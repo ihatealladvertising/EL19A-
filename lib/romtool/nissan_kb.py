@@ -25,6 +25,8 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Set, Tuple
 
 NISSAN_KB_SCHEMA = "nissan-sh705x-kb-v1"
+NISSAN_KB_VERSION = "1.4.0"
+EL19A_TARGET_FEEDBACK_PATH = Path("EVIDENCE") / "EL19A_TARGET_FEEDBACK_V1.json"
 
 EL19A_EXPECTED_SHA256 = "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
 JUKE_SEMANTIC_TRANSFER_EXCLUSIONS = frozenset({
@@ -336,6 +338,221 @@ def infer_target_aspiration(
     return "na"
 
 
+def _engine_profile(engine_code: str = "", **metadata: Any) -> dict:
+    code = re.sub(r"[^A-Z0-9]", "", str(engine_code or "").upper())
+    family = "MR" if code == "M4R" or code.startswith("MR") else next(
+        (prefix for prefix in ("HR", "VQ", "VK", "QR", "SR") if code.startswith(prefix)),
+        "",
+    )
+    cylinders = 4 if family in ("MR", "HR", "QR", "SR") else 6 if family == "VQ" else 8 if family == "VK" else None
+    profile = {
+        "engine_code": code or None,
+        "engine_family": family or None,
+        "cylinder_count": cylinders,
+    }
+    profile.update({k: v for k, v in metadata.items() if v not in (None, "")})
+    return profile
+
+
+def _load_vehicle_identity_index(repo_root: Path) -> Dict[str, List[dict]]:
+    """Load high-confidence ROM identifier-to-engine metadata for target selection."""
+    path = repo_root / "EVIDENCE" / "NISSAN_ROM_FAMILY_INDEX" / "nissan_rom_identifier_links.tsv"
+    out: Dict[str, List[dict]] = defaultdict(list)
+    if not path.exists():
+        return {}
+    with path.open("r", encoding="utf-8", errors="replace", newline="") as handle:
+        for row in csv.DictReader(handle, delimiter="\t"):
+            code = str(row.get("normalized_identifier") or row.get("identifier") or "").strip().upper()
+            engine = str(row.get("engine_code") or "").strip().upper()
+            confidence = str(row.get("match_confidence") or "").upper()
+            status = str(row.get("link_status") or "").upper()
+            if not code or not engine or "LOW" in confidence or "PREFIX_CANDIDATE" in status:
+                continue
+            profile = _engine_profile(
+                engine,
+                model=str(row.get("model") or "").strip(),
+                vehicle_year=str(row.get("vehicle_year") or "").strip(),
+                make=str(row.get("make") or "").strip(),
+                aspiration_class="fi" if any(k in engine for k in _FI_ENGINE_KEYWORDS) else "na",
+            )
+            if profile not in out[code]:
+                out[code].append(profile)
+    return {key: sorted(rows, key=lambda row: (row.get("engine_code") or "", row.get("model") or "")) for key, rows in out.items()}
+
+
+def _resolve_vehicle_profile(
+    identifiers: Iterable[str],
+    identity_index: Mapping[str, List[dict]],
+    *,
+    processor_profile: str = "",
+    aspiration_class: str = "",
+) -> dict:
+    tokens = {str(token or "").strip().upper() for token in identifiers if str(token or "").strip()}
+    matches = [
+        profile
+        for token in tokens
+        for profile in identity_index.get(token, [])
+    ]
+    distinct = {
+        (p.get("engine_code"), p.get("engine_family"), p.get("cylinder_count"), p.get("model"), p.get("vehicle_year"))
+        for p in matches
+    }
+    result: dict = {
+        "identifiers": sorted(tokens),
+        "processor_profile": str(processor_profile or "").upper() or None,
+    }
+    if len(distinct) == 1:
+        result.update(matches[0])
+    elif matches:
+        engine_families = {p.get("engine_family") for p in matches if p.get("engine_family")}
+        if len(engine_families) == 1:
+            result["engine_family"] = next(iter(engine_families))
+            result["cylinder_count"] = next(iter({p.get("cylinder_count") for p in matches if p.get("cylinder_count")}), None)
+        result["identity_ambiguous"] = True
+    if aspiration_class:
+        result["aspiration_class"] = aspiration_class
+    return result
+
+
+def _exemplar_similarity(target: Mapping[str, Any], source: Mapping[str, Any]) -> dict:
+    """Return an explainable 0..1 similarity score; unknown metadata is neutral."""
+    weights = {
+        "engine_family": 0.32,
+        "engine_code": 0.10,
+        "aspiration_class": 0.18,
+        "cylinder_count": 0.12,
+        "processor_profile": 0.12,
+        "vehicle_year": 0.08,
+    }
+    earned = 0.0
+    available = 0.0
+    reasons = []
+    for field, weight in weights.items():
+        left, right = target.get(field), source.get(field)
+        if left in (None, "") or right in (None, ""):
+            continue
+        available += weight
+        if field == "vehicle_year":
+            try:
+                proximity = max(0.0, 1.0 - abs(int(left) - int(right)) / 10.0)
+            except (TypeError, ValueError):
+                continue
+            earned += weight * proximity
+            reasons.append(f"vehicle_year_proximity:{proximity:.2f}")
+            continue
+        if field == "processor_profile":
+            left = re.sub(r"[^A-Z0-9]", "", str(left).upper())
+            right = re.sub(r"[^A-Z0-9]", "", str(right).upper())
+        else:
+            left, right = str(left).strip().lower(), str(right).strip().lower()
+        if left == right:
+            earned += weight
+            reasons.append(f"same_{field}")
+        else:
+            reasons.append(f"different_{field}")
+
+    preferred = {str(v).upper() for v in source.get("preferred_for_identifiers") or []}
+    target_ids = {str(v).upper() for v in target.get("identifiers") or []}
+    curated_affinity = bool(preferred & target_ids)
+    if curated_affinity:
+        reasons.append("curated_target_affinity")
+    metadata_score = earned / available if available else 0.0
+    score = 1.0 if curated_affinity else metadata_score
+    return {
+        "score": round(score, 6),
+        "metadata_score": round(metadata_score, 6),
+        "curated_affinity": curated_affinity,
+        "reasons": reasons,
+        "compared_weight": round(available, 4),
+    }
+
+
+def select_primary_exemplar(target: Mapping[str, Any], sources: Iterable[Mapping[str, Any]]) -> dict:
+    """Rank all available exemplars by target similarity without discarding lower-ranked sources."""
+    ranked = []
+    seen = set()
+    for source in sources:
+        source_id = str(source.get("source_id") or "")
+        rom_sha = str(source.get("source_rom_sha256") or source.get("rom_sha256") or "")
+        key = rom_sha or source_id
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        scored = _exemplar_similarity(target, source)
+        ranked.append({
+            **dict(source),
+            "similarity_score": scored["score"],
+            "metadata_similarity_score": scored["metadata_score"],
+            "curated_affinity": scored["curated_affinity"],
+            "similarity_reasons": scored["reasons"],
+            "compared_weight": scored["compared_weight"],
+        })
+    ranked.sort(key=lambda row: (
+        -int(row["curated_affinity"]),
+        -row["similarity_score"],
+        row.get("source_id") or "",
+        row.get("source_rom_sha256") or row.get("rom_sha256") or "",
+    ))
+    return {
+        "policy": "engine-aspiration-cylinder-processor-generation",
+        "target_profile": dict(target),
+        "primary": ranked[0] if ranked else None,
+        "ranked_sources": ranked,
+        "source_count": len(ranked),
+    }
+
+
+def _target_exemplar_profile(catalogue: dict, kb: dict, target_sha: str, aspiration: str) -> dict:
+    manifest = catalogue.get("manifest") or {}
+    image = manifest.get("input") or {}
+    identity = catalogue.get("target_identity") or {}
+    labels = []
+    for key in ("rom_path", "source_path", "path", "selected_archive_member"):
+        value = str(image.get(key) or "").split("!")[-1]
+        if value:
+            labels.append(re.split(r"[\\/]", value)[-1])
+    label = " ".join(labels)
+    identifiers = set(re.findall(r"[0-9A-Z]{4,12}", label.upper()))
+    for key in ("fid", "ecu_id", "engine_code", "rom_code", "internal_id"):
+        value = str(identity.get(key) or image.get(key) or "").strip().upper()
+        if value:
+            identifiers.add(value)
+    target_profile = dict(
+        (kb.get("source_profiles_by_rom_sha256") or {}).get(target_sha, {})
+    )
+    if not target_profile:
+        target_profile = _resolve_vehicle_profile(
+            identifiers,
+            kb.get("vehicle_identity_index") or {},
+        )
+    else:
+        target_profile.setdefault("identifiers", sorted(identifiers))
+    target_profile["identifiers"] = sorted(set(target_profile.get("identifiers") or []) | identifiers)
+    target_profile["aspiration_class"] = aspiration
+    target_profile["processor_profile"] = str(
+        manifest.get("processor_profile")
+        or identity.get("fid_cpu")
+        or target_profile.get("processor_profile")
+        or ""
+    ).upper() or None
+    return target_profile
+
+
+def _source_profile_for_entry(entry: Mapping[str, Any], kb: dict) -> dict:
+    sha = str(entry.get("source_rom_sha256") or "").lower()
+    profile = (kb.get("source_profiles_by_rom_sha256") or {}).get(sha)
+    if profile:
+        return dict(profile)
+    source_id = str(entry.get("source_id") or "")
+    profile = (kb.get("source_profiles_by_id") or {}).get(source_id)
+    if profile:
+        return dict(profile)
+    return _resolve_vehicle_profile(
+        (entry.get(key) for key in ("fid", "rom_code", "source_id")),
+        kb.get("vehicle_identity_index") or {},
+    )
+
+
 def _is_raw_name(name: str) -> bool:
     u = (name or "").strip().upper()
     return u.startswith("RAW_") or u.startswith("UNKNOWN ") or u.startswith("UNRESOLVED ")
@@ -441,7 +658,8 @@ def _read_v22_xml_entries(xml_path: Path, rom_bytes: bytes) -> Tuple[List[dict],
     rom_el = tree.getroot().find(".//rom")
     if rom_el is None:
         return [], []
-    rid = {ch.tag: (ch.text or "").strip() for ch in (rom_el.find("./romid") or [])}
+    romid_el = rom_el.find("./romid")
+    rid = {ch.tag: (ch.text or "").strip() for ch in romid_el} if romid_el is not None else {}
     fid = rid.get("internalidstring") or rid.get("ecuid") or "EL19A"
 
     tables: List[dict] = []
@@ -567,6 +785,134 @@ def _read_v22_xml_entries(xml_path: Path, rom_bytes: bytes) -> Tuple[List[dict],
     return tables, axes_bank
 
 
+def _apply_target_feedback_overlay(
+    tables: List[dict],
+    axes_bank: List[dict],
+    feedback: dict,
+    *,
+    rom_bytes: bytes,
+    target_rom_sha256: str,
+    source_xml_sha256: str,
+) -> dict:
+    """Apply hash-pinned target trace findings to the EL19A source rows."""
+    if feedback.get("schema") != "nissan-sh705x-target-feedback-v1":
+        raise ValueError(f"Unsupported target feedback schema: {feedback.get('schema')!r}")
+    if str(feedback.get("target_rom_sha256") or "").lower() != target_rom_sha256.lower():
+        raise ValueError("Target feedback ROM SHA-256 does not match the paired source ROM")
+    if str(feedback.get("base_xml_sha256") or "").lower() != source_xml_sha256.lower():
+        raise ValueError("Target feedback base XML SHA-256 does not match the paired V22 XML")
+
+    tables_by_addr: Dict[str, List[dict]] = defaultdict(list)
+    for table in tables:
+        tables_by_addr[str(table.get("address_hex") or "").upper()].append(table)
+
+    seen_table_addrs: Set[str] = set()
+    referenced_axes: Set[str] = set()
+    for entry in feedback.get("tables") or []:
+        addr_hex = str(entry.get("address_hex") or "").upper()
+        if not addr_hex or addr_hex in seen_table_addrs:
+            raise ValueError(f"Target feedback has a missing or duplicate table address: {addr_hex!r}")
+        seen_table_addrs.add(addr_hex)
+        matches = tables_by_addr.get(addr_hex) or []
+        if len(matches) != 1:
+            raise ValueError(f"Target feedback table {addr_hex} does not identify exactly one V22 row")
+        table = matches[0]
+        expected = entry.get("expected_geometry") or {}
+        actual = {
+            "element_type": _norm_storage(table.get("element_type")),
+            "dim1": int(table.get("dim1") or 1),
+            "dim2": int(table.get("dim2") or 1),
+        }
+        normalized_expected = {
+            "element_type": _norm_storage(expected.get("element_type")),
+            "dim1": int(expected.get("dim1") or 0),
+            "dim2": int(expected.get("dim2") or 0),
+        }
+        if actual != normalized_expected:
+            raise ValueError(
+                f"Target feedback geometry mismatch at {addr_hex}: "
+                f"expected {normalized_expected}, found {actual}"
+            )
+
+        name = str(entry.get("name") or "").strip()
+        category = str(entry.get("category") or "").strip()
+        description = str(entry.get("description") or "").strip()
+        evidence_refs = entry.get("evidence_refs") or []
+        if not name or not category or not description or not evidence_refs:
+            raise ValueError(f"Target feedback entry {addr_hex} is missing its role or evidence reference")
+        if not all(isinstance(ref, str) and ref.strip() for ref in evidence_refs):
+            raise ValueError(f"Target feedback entry {addr_hex} has an invalid evidence reference")
+
+        table["name"] = name
+        table["category"] = category
+        table["description"] = description
+        table["authority"] = "target_verified"
+        table["scaling"] = dict(DEFAULT_RAW_SCALINGS.get(actual["element_type"], DEFAULT_RAW_SCALINGS["uint16"]))
+        table["target_feedback_evidence_refs"] = sorted(set(ref.strip() for ref in evidence_refs))
+
+        row_axes = {
+            str(axis.get("address_hex") or "").upper(): axis
+            for axis in table.get("axes") or []
+            if axis.get("address_hex")
+        }
+        seen_row_axes: Set[str] = set()
+        for axis_entry in entry.get("axes") or []:
+            axis_hex = str(axis_entry.get("address_hex") or "").upper()
+            axis_name = str(axis_entry.get("name") or "").strip()
+            axis_row = row_axes.get(axis_hex)
+            if not axis_hex or axis_hex in seen_row_axes or axis_row is None or not axis_name:
+                raise ValueError(f"Target feedback table {addr_hex} has an invalid axis override: {axis_hex!r}")
+            seen_row_axes.add(axis_hex)
+            axis_row["name"] = axis_name
+            axis_row["scaling"] = dict(
+                DEFAULT_RAW_SCALINGS.get(_norm_storage(axis_row.get("storagetype")), DEFAULT_RAW_SCALINGS["uint16"])
+            )
+            referenced_axes.add(axis_hex)
+
+    axis_overrides: Dict[str, dict] = {}
+    for entry in feedback.get("axis_overrides") or []:
+        addr_hex = str(entry.get("address_hex") or "").upper()
+        name = str(entry.get("name") or "").strip()
+        storage = _norm_storage(entry.get("storagetype") or "uint16")
+        count = int(entry.get("count") or 0)
+        if not addr_hex or addr_hex in axis_overrides or not name or count <= 0:
+            raise ValueError(f"Target feedback has an invalid or duplicate axis override: {addr_hex!r}")
+        if addr_hex not in referenced_axes:
+            raise ValueError(f"Target feedback axis {addr_hex} is not referenced by a feedback table")
+        addr = _safe_hex_int(addr_hex)
+        if addr is None or _decode_bytes(rom_bytes, addr, count, storage) is None:
+            raise ValueError(f"Target feedback axis {addr_hex} is outside the paired ROM")
+        axis_overrides[addr_hex] = {
+            "name": name,
+            "storagetype": storage,
+            "count": count,
+            "scaling": dict(DEFAULT_RAW_SCALINGS.get(storage, DEFAULT_RAW_SCALINGS["uint16"])),
+            "basis": "target_trace_feedback",
+        }
+
+    declared_axis_addrs = {
+        str(entry.get("address_hex") or "").upper()
+        for entry in feedback.get("axis_overrides") or []
+    }
+    if declared_axis_addrs != referenced_axes:
+        raise ValueError("Target feedback axis overrides must cover every referenced feedback axis exactly")
+
+    axes_bank[:] = [
+        axis for axis in axes_bank
+        if not (
+            str(axis.get("address_hex") or "").upper() in axis_overrides
+            and str(axis.get("source_rom_sha256") or "").lower() == target_rom_sha256.lower()
+        )
+    ]
+    return {
+        "target_rom_sha256": target_rom_sha256.lower(),
+        "base_xml_sha256": source_xml_sha256.lower(),
+        "entry_count": len(seen_table_addrs),
+        "axis_override_count": len(axis_overrides),
+        "axis_overrides": axis_overrides,
+    }
+
+
 def _read_query_domain_rules(crosswalk_tsv: Path) -> List[dict]:
     """Compile verified helper/query RAM domain rules from EL19A_HELPER_AXIS_QUERY_MULTIPLIER_CROSSWALK_V3.tsv."""
     if not crosswalk_tsv.exists():
@@ -609,19 +955,39 @@ def _ingest_paired_a2l(
     source_id: str,
     *,
     exclusions: frozenset[str] = frozenset(),
+    loader_kind: str = "sh705x",
+    source_profile: Optional[dict] = None,
 ) -> Tuple[List[dict], List[dict]]:
-    """Parse a source-paired SH7058 A2L + ROM binary into KB table/scalar/axis records."""
+    """Parse a paired A2L and ROM into KB table/scalar/axis records."""
     from tools.romraider_ref_index import parse_a2l_relational
     from tools.sh705x_rom_loader import load_any_rom, parse_nissan_metadata
 
     if not a2l_path.exists() or not rom_path.exists():
         return [], []
-    rom_bytes = load_any_rom(rom_path)
+    if loader_kind == "sh705x":
+        rom_bytes = load_any_rom(rom_path)
+
+        def _rom_offset(address: int) -> Optional[int]:
+            return address if 0 <= address < len(rom_bytes) else None
+    elif loader_kind == "ems3110":
+        from tools.sh705x_rom_loader import load_ems3110_cal_bytes
+
+        rom_bytes, _loader_meta = load_ems3110_cal_bytes(rom_path.read_bytes())
+
+        def _rom_offset(address: int) -> Optional[int]:
+            if 0xA0000000 <= address < 0xA0000000 + len(rom_bytes):
+                return address - 0xA0000000
+            return address if 0 <= address < len(rom_bytes) else None
+    else:
+        raise ValueError(f"Unsupported paired A2L ROM loader: {loader_kind!r}")
     meta = parse_nissan_metadata(rom_bytes)
     rom_sha = sha256_bytes(rom_bytes)
     a2l = parse_a2l_relational(a2l_path)
     compu_methods = a2l.get("compu_methods") or {}
     rec_layouts = a2l.get("record_layouts") or {}
+    source_domain = dict(source_profile or {})
+    source_domain.pop("source_id", None)
+    source_domain.pop("preferred_for_identifiers", None)
 
     axis_pts_by_name: Dict[str, dict] = {}
     axes_bank: List[dict] = []
@@ -632,10 +998,8 @@ def _ingest_paired_a2l(
         addr = sym.get("address")
         if addr is None:
             continue
-        # Handle A2L high-bit or segment alias if > len(rom_bytes)
-        if addr >= 0xA0000000:
-            continue
-        if addr >= len(rom_bytes):
+        data_addr = _rom_offset(int(addr))
+        if data_addr is None:
             continue
         layout_name = sym.get("record_layout") or ""
         dtype_hint = sym.get("datatype_hint")
@@ -648,7 +1012,6 @@ def _ingest_paired_a2l(
         layout_rec = rec_layouts.get(layout_name) or {}
         raw_blk = layout_rec.get("raw_block") or ""
         hdr_m = re.search(r"\bNO_AXIS_PTS_X\s+\d+\s+(\S+)", raw_blk)
-        data_addr = int(addr)
         if hdr_m:
             hdr_st = _norm_storage(hdr_m.group(1))
             hdr_w = _storage_width(hdr_st)
@@ -677,15 +1040,22 @@ def _ingest_paired_a2l(
             "source_id": source_id,
             "source_rom_sha256": rom_sha,
             "fid": meta.get("fid") or "",
+            **source_domain,
         }
         axis_pts_by_name[name] = ax_info
         is_juke_src = "juke" in source_id.lower()
         if not _is_raw_scaling(ax_sc):
-            axes_bank.append(dict(
-                ax_info,
-                quarantined_m4r=False,
-                aspiration_class="fi" if (is_juke_src or _is_fi_symbol_or_desc(name=ax_info["desc"], symbol=name)) else "na",
-            ))
+            axis_aspiration = (
+                source_profile.get("aspiration_class")
+                if source_profile and source_profile.get("aspiration_class") in ("na", "fi")
+                else "fi" if (is_juke_src or _is_fi_symbol_or_desc(name=ax_info["desc"], symbol=name)) else "na"
+            )
+            if loader_kind == "sh705x":
+                axes_bank.append(dict(
+                    ax_info,
+                    quarantined_m4r=False,
+                    aspiration_class=axis_aspiration,
+                ))
 
     tables: List[dict] = []
     for idx, sym in enumerate(a2l.get("symbols") or []):
@@ -693,7 +1063,10 @@ def _ingest_paired_a2l(
             continue
         name = sym.get("name", "")
         addr = sym.get("address")
-        if addr is None or addr < 0 or addr >= len(rom_bytes):
+        if addr is None:
+            continue
+        rom_addr = _rom_offset(int(addr))
+        if rom_addr is None:
             continue
         ch_type = (sym.get("char_type") or "").upper()
         ax_descs = sym.get("axes") or []
@@ -720,7 +1093,7 @@ def _ingest_paired_a2l(
             continue
 
         count = dim1 * dim2
-        dec = _decode_bytes(rom_bytes, addr, count, st)
+        dec = _decode_bytes(rom_bytes, rom_addr, count, st)
         if dec is None:
             continue
         raw_b, vals = dec
@@ -773,6 +1146,8 @@ def _ingest_paired_a2l(
         desc = (sym.get("desc") or "").strip()
         display_name = f"{name} - {desc}" if desc and desc.lower() != name.lower() else name
         is_fi = ("juke" in source_id.lower()) or _is_fi_symbol_or_desc(name=display_name, symbol=name, category=category, desc=desc)
+        if source_profile and source_profile.get("aspiration_class") in ("na", "fi"):
+            is_fi = source_profile["aspiration_class"] == "fi"
 
         tables.append({
             "kb_id": f"{source_id}:{idx}:0x{addr:05X}",
@@ -803,6 +1178,7 @@ def _ingest_paired_a2l(
             "scaling": sc_spec,
             "axes": child_axes,
             "description": desc,
+            **source_domain,
         })
     return tables, axes_bank
 
@@ -1267,14 +1643,43 @@ def build_nissan_kb(
     all_axes: List[dict] = []
     source_manifest: List[dict] = []
     exemplar_inputs: List[Tuple[str, Path, List[dict]]] = []
+    vehicle_identity_index = _load_vehicle_identity_index(root)
+    target_feedback = None
 
     # 1. EL19A V22 Verified & Consensus Corpus
     v22_xml = root / "CALIBRATIONS" / "EL19A_SH7058_tunable_v22.xml"
     versa_candidates = [root / "VERSA f501.bin", root / "EVIDENCE" / "VERSA f501.bin"]
     versa_path = next((p for p in versa_candidates if p.exists()), None)
+    feedback_path = root / EL19A_TARGET_FEEDBACK_PATH
+    if feedback_path.exists() and (not v22_xml.exists() or versa_path is None):
+        raise ValueError(f"Target feedback requires its paired V22 XML and ROM: {feedback_path}")
     if v22_xml.exists() and versa_path is not None:
         versa_bytes = load_any_rom(versa_path)
         v22_tables, v22_axes = _read_v22_xml_entries(v22_xml, versa_bytes)
+        if feedback_path.exists():
+            feedback_bytes = feedback_path.read_bytes()
+            feedback_doc = json.loads(feedback_bytes.decode("utf-8"))
+            target_feedback = _apply_target_feedback_overlay(
+                v22_tables,
+                v22_axes,
+                feedback_doc,
+                rom_bytes=versa_bytes,
+                target_rom_sha256=sha256_bytes(versa_bytes),
+                source_xml_sha256=sha256_bytes(v22_xml.read_bytes()),
+            )
+            target_feedback.update({
+                "source_id": "el19a_target_feedback_v1",
+                "path": str(feedback_path.relative_to(root)),
+                "source_sha256": sha256_bytes(feedback_bytes),
+            })
+            source_manifest.append({
+                "source_id": target_feedback["source_id"],
+                "path": target_feedback["path"],
+                "sha256": target_feedback["source_sha256"],
+                "target_rom_sha256": target_feedback["target_rom_sha256"],
+                "entry_count": target_feedback["entry_count"],
+                "axis_override_count": target_feedback["axis_override_count"],
+            })
         all_tables.extend(v22_tables)
         all_axes.extend(v22_axes)
         exemplar_inputs.append(("el19a_v22_xml", versa_path, v22_tables))
@@ -1291,7 +1696,7 @@ def build_nissan_kb(
     cw_v3 = root / "EVIDENCE" / "EL19A_HELPER_AXIS_QUERY_MULTIPLIER_CROSSWALK_V3.tsv"
     query_domain_rules = _read_query_domain_rules(cw_v3)
 
-    # 3. Paired A2L + ROM corpora (Juke & V4Y713 HR16DE)
+    # 3. Paired A2L + ROM corpora
     v4y_cross_axes = _load_v4y713_cross_family_axes(root)
     if include_a2l_pairs:
         pairs = [
@@ -1300,27 +1705,81 @@ def build_nissan_kb(
                 root / "EVIDENCE" / "RFCC_2XHK19BDF1.a2l",
                 root / "EVIDENCE" / "side project" / "9APCTDEM06.s19",
                 JUKE_SEMANTIC_TRANSFER_EXCLUSIONS,
+                "sh705x",
+                _engine_profile("MR16DDT", model="Juke", aspiration_class="fi", processor_profile="SH7058"),
+                True,
             ),
             (
                 "v4y713_sh7058_a2l",
                 root / "upload" / "4y713" / "64811000p2_m.a2l",
                 root / "upload" / "4y713" / "64810223F121200000.s19",
                 frozenset(),
+                "sh705x",
+                _engine_profile("HR16DE", model="V4Y713", aspiration_class="na", processor_profile="SH7058"),
+                True,
+            ),
+            (
+                "m4r_ems3110_rd9a",
+                root / "EVIDENCE" / "renault new" / "m4r" / "RD9A0200_INV.A2L",
+                root / "EVIDENCE" / "renault new" / "m4r" / "D9A0201653_DOSMOT.S19",
+                frozenset(),
+                "ems3110",
+                _engine_profile(
+                    "M4R",
+                    model="M4R",
+                    aspiration_class="na",
+                    processor_profile="EMS3110",
+                    preferred_for_identifiers=["EL19A"],
+                ),
+                False,
+            ),
+            (
+                "m4r_ems3110_rd96",
+                root / "EVIDENCE" / "renault new" / "m4r" / "m4r_2" / "RD96C000_INV.A2L",
+                root / "EVIDENCE" / "renault new" / "m4r" / "m4r_2" / "D96C002553_B_ED_2.S19",
+                frozenset(),
+                "ems3110",
+                _engine_profile(
+                    "M4R",
+                    model="M4R",
+                    aspiration_class="na",
+                    processor_profile="EMS3110",
+                    preferred_for_identifiers=["EL19A"],
+                ),
+                False,
             ),
         ]
-        for src_id, a2l_p, rom_p, excl in pairs:
+        for src_id, a2l_p, rom_p, excl, loader_kind, source_profile, function_exemplar in pairs:
             if not a2l_p.exists():
-                for alt_dir in (root / "upload" / "4y713", root / "EVIDENCE" / "side project", root / "EVIDENCE"):
+                for alt_dir in (
+                    root / "upload" / "4y713",
+                    root / "EVIDENCE" / "side project",
+                    root / "EVIDENCE",
+                    root / "EVIDENCE" / "renault new" / "m4r",
+                ):
                     if (alt_dir / a2l_p.name).exists():
                         a2l_p = alt_dir / a2l_p.name
                         break
             if not rom_p.exists():
-                for alt_dir in (root / "upload" / "4y713", root / "EVIDENCE" / "side project", root / "EVIDENCE"):
+                for alt_dir in (
+                    root / "upload" / "4y713",
+                    root / "EVIDENCE" / "side project",
+                    root / "EVIDENCE",
+                    root / "EVIDENCE" / "renault new" / "m4r",
+                    root / "EVIDENCE" / "renault new" / "m4r" / "m4r_2",
+                ):
                     if (alt_dir / rom_p.name).exists():
                         rom_p = alt_dir / rom_p.name
                         break
             if a2l_p.exists() and rom_p.exists():
-                t_rows, ax_rows = _ingest_paired_a2l(a2l_p, rom_p, src_id, exclusions=excl)
+                t_rows, ax_rows = _ingest_paired_a2l(
+                    a2l_p,
+                    rom_p,
+                    src_id,
+                    exclusions=excl,
+                    loader_kind=loader_kind,
+                    source_profile=source_profile,
+                )
                 if src_id == "v4y713_sh7058_a2l" and v4y_cross_axes:
                     for t in t_rows:
                         sym = t.get("symbol") or ""
@@ -1346,13 +1805,19 @@ def build_nissan_kb(
                                     })
                 all_tables.extend(t_rows)
                 all_axes.extend(ax_rows)
-                exemplar_inputs.append((src_id, rom_p, t_rows))
+                if function_exemplar:
+                    exemplar_inputs.append((src_id, rom_p, t_rows))
                 source_manifest.append({
                     "source_id": src_id,
                     "a2l_path": str(a2l_p.relative_to(root)),
                     "rom_path": str(rom_p.relative_to(root)),
                     "table_count": len(t_rows),
                     "axis_count": len(ax_rows),
+                    "engine_code": source_profile.get("engine_code"),
+                    "engine_family": source_profile.get("engine_family"),
+                    "aspiration_class": source_profile.get("aspiration_class"),
+                    "processor_profile": source_profile.get("processor_profile"),
+                    "function_exemplar": function_exemplar,
                 })
 
     aspiration_index = _load_aspiration_rom_index(root)
@@ -1377,12 +1842,42 @@ def build_nissan_kb(
 
     axis_vectors = _consolidate_axis_vectors(all_axes)
     exemplar_functions = _build_kb_exemplar_functions(exemplar_inputs) if include_exemplar_functions else []
+    source_profiles_by_rom_sha256: Dict[str, dict] = {}
+    source_profiles_by_id: Dict[str, dict] = {}
+    for table in all_tables:
+        source_id = str(table.get("source_id") or "")
+        profile = _engine_profile(
+            str(table.get("engine_code") or ""),
+            model=str(table.get("model") or ""),
+            vehicle_year=str(table.get("vehicle_year") or ""),
+            aspiration_class=str(table.get("aspiration_class") or ""),
+            processor_profile=str(table.get("processor_profile") or ""),
+        ) if table.get("engine_code") else _resolve_vehicle_profile(
+            (table.get(key) for key in ("fid", "rom_code", "source_id")),
+            vehicle_identity_index,
+        )
+        if source_id.startswith("m4r_ems3110_"):
+            profile["preferred_for_identifiers"] = ["EL19A"]
+        profile["source_id"] = source_id
+        profile["source_rom_sha256"] = str(table.get("source_rom_sha256") or "").lower()
+        source_profiles_by_id.setdefault(source_id, profile)
+        if profile["source_rom_sha256"]:
+            source_profiles_by_rom_sha256.setdefault(profile["source_rom_sha256"], profile)
+
+    for function in exemplar_functions:
+        profile = source_profiles_by_rom_sha256.get(str(function.get("rom_sha256") or "").lower())
+        if profile:
+            function.update({
+                key: value
+                for key, value in profile.items()
+                if key not in ("source_id", "source_rom_sha256")
+            })
 
     # Sort canonically for deterministic output
     all_tables.sort(key=lambda r: (r["source_kind"], r["source_id"], r["address"], r["kb_id"]))
     body = {
         "schema": NISSAN_KB_SCHEMA,
-        "version": "1.2.0",
+        "version": NISSAN_KB_VERSION,
         "sources": source_manifest,
         "summary": {
             "total_table_entries": len(all_tables),
@@ -1397,6 +1892,13 @@ def build_nissan_kb(
             "fi_separated_entries": sum(1 for t in all_tables if t.get("aspiration_class") == "fi"),
         },
         "aspiration_index": aspiration_index,
+        "vehicle_identity_index": vehicle_identity_index,
+        "source_profiles_by_rom_sha256": source_profiles_by_rom_sha256,
+        "source_profiles_by_id": source_profiles_by_id,
+        "exemplar_source_profiles": sorted(
+            source_profiles_by_rom_sha256.values(),
+            key=lambda row: (row.get("engine_code") or "", row.get("source_id") or "", row.get("source_rom_sha256") or ""),
+        ),
         "domain_scalings": CANONICAL_DOMAIN_SCALINGS,
         "global_xml_scalings": {
             k: _canonical_scaling_dict(v, str(v.get("storagetype") or "uint16"))
@@ -1406,6 +1908,7 @@ def build_nissan_kb(
         "query_domain_rules": query_domain_rules,
         "axis_vectors": axis_vectors,
         "exemplar_functions": exemplar_functions,
+        "target_feedback": target_feedback,
         "tables": all_tables,
         "quarantine_rules": {
             "m4r_quarantine_lifted": True,
@@ -1452,9 +1955,14 @@ def _shape_key(dim1: int, dim2: int, elem_type: str) -> str:
 
 
 def _canonical_table_cluster_name(entries: List[dict]) -> str:
-    """Pick clean, informative display name prioritizing V22 -> A2L -> XML."""
+    """Prefer target-verified names, then the closest source and existing source-kind order."""
     order = {"el19a_v22_xml": 0, "romraider_xml_paired": 1, "a2l_paired": 2}
-    best = min(entries, key=lambda e: (order.get(e.get("source_kind", ""), 9), len(e.get("name", ""))))
+    best = min(entries, key=lambda e: (
+        0 if e.get("authority") == "target_verified" else 1,
+        -float(e.get("exemplar_similarity_score") or 0.0),
+        order.get(e.get("source_kind", ""), 9),
+        len(e.get("name", "")),
+    ))
     return best["name"]
 
 
@@ -1463,8 +1971,43 @@ def _best_scaling_from_entries(entries: List[dict]) -> Optional[dict]:
     if not non_raw:
         return None
     order = {"el19a_v22_xml": 0, "romraider_xml_paired": 1, "a2l_paired": 2}
-    best = min(non_raw, key=lambda e: order.get(e.get("source_kind", ""), 9))
+    best = min(non_raw, key=lambda e: (
+        0 if e.get("authority") == "target_verified" else 1,
+        -float(e.get("exemplar_similarity_score") or 0.0),
+        order.get(e.get("source_kind", ""), 9),
+    ))
     return dict(best["scaling"])
+
+
+def _ranked_source_evidence(entries: Iterable[Mapping[str, Any]]) -> List[dict]:
+    ranked: Dict[str, dict] = {}
+    for entry in entries:
+        sha = str(entry.get("source_rom_sha256") or "")
+        key = sha or str(entry.get("source_id") or "")
+        if not key:
+            continue
+        item = {
+            "source_id": entry.get("source_id"),
+            "source_rom_sha256": sha or None,
+            "engine_code": entry.get("engine_code"),
+            "engine_family": entry.get("engine_family"),
+            "similarity_score": float(entry.get("exemplar_similarity_score") or 0.0),
+            "curated_affinity": bool(entry.get("exemplar_curated_affinity")),
+            "similarity_reasons": list(entry.get("exemplar_similarity_reasons") or []),
+            "name": entry.get("name"),
+        }
+        prior = ranked.get(key)
+        if prior is None or item["similarity_score"] > prior["similarity_score"]:
+            ranked[key] = item
+    return sorted(
+        ranked.values(),
+        key=lambda row: (
+            -int(row["curated_affinity"]),
+            -row["similarity_score"],
+            row.get("source_id") or "",
+            row.get("source_rom_sha256") or "",
+        ),
+    )
 
 
 def _infer_implicit_grid_semantics(
@@ -1520,8 +2063,9 @@ def match_kb_exemplars(
     *,
     min_similarity: float = 0.85,
     allow_fi: bool = False,
+    target_profile: Optional[dict] = None,
 ) -> Dict[str, dict]:
-    """Match target function profiles against KB exemplar functions (exact + tolerant LCS)."""
+    """Match function roles and rank every compatible exemplar by target similarity."""
     from lib.romtool.exemplar_templates import _catalogue_profiles, _processor_family
 
     kb_funcs = kb.get("exemplar_functions") or []
@@ -1529,6 +2073,7 @@ def match_kb_exemplars(
         return {}
 
     target_sha = str(((catalogue.get("manifest") or {}).get("input") or {}).get("decoded_rom_sha256") or "").lower()
+    target_profile = target_profile or _target_exemplar_profile(catalogue, kb, target_sha, "na")
     target_profiles = _catalogue_profiles(catalogue)
     by_sig: Dict[str, List[dict]] = defaultdict(list)
     for kf in kb_funcs:
@@ -1573,12 +2118,12 @@ def match_kb_exemplars(
         if not t_slots:
             continue
 
-        # Tier 1: Exact function signature matches
+        # Exact architecture-compatible signatures retain every independent source ROM.
         exact_profs = [
             kf for kf in by_sig.get(prof["signature_sha256"], [])
             if not proc or not _processor_family(kf.get("processor_profile")) or _processor_family(kf.get("processor_profile")) == proc
         ]
-        slot_matches: List[Tuple[int, dict, str]] = []  # (target_slot_idx, donor_slot, basis)
+        slot_matches: List[Tuple[int, dict, str, float, float, dict]] = []
         if exact_profs:
             by_rom = defaultdict(list)
             for kf in exact_profs:
@@ -1586,14 +2131,16 @@ def match_kb_exemplars(
             for _rsha, klist in sorted(by_rom.items()):
                 if len(klist) != 1:
                     continue
-                kslots = klist[0].get("slots") or []
+                kf = klist[0]
+                kslots = kf.get("slots") or []
+                domain_score = _exemplar_similarity(target_profile, kf)["score"]
                 for idx in range(min(len(t_slots), len(kslots))):
                     if _slot_shape(t_slots[idx]) == _slot_shape(kslots[idx]) and _defn_allowed(kslots[idx].get("definition")):
-                        slot_matches.append((idx, kslots[idx], "kb_exemplar_exact_signature"))
+                        slot_matches.append((idx, kslots[idx], "kb_exemplar_exact_signature", 1.0, domain_score, kf))
         elif len(t_slots) >= 3:
-            # Tier 2: Tolerant LCS alignment on multi-slot functions
+            # Tolerant matches all clear the structural threshold; domain similarity orders them.
             t_shapes = [_slot_shape(s) for s in t_slots]
-            best_cands = []
+            candidates = []
             for kf in kb_funcs:
                 if kf.get("rom_sha256") == target_sha:
                     continue
@@ -1610,22 +2157,27 @@ def match_kb_exemplars(
                     continue
                 sim = (2.0 * len(pairs)) / float(len(t_slots) + len(kslots))
                 if sim >= min_similarity:
-                    best_cands.append((sim, kf, pairs))
-            if best_cands:
-                top_sim = max(c[0] for c in best_cands)
-                top_hits = [c for c in best_cands if c[0] >= top_sim - 1e-6]
-                if len({c[1]["rom_sha256"] for c in top_hits}) == len(top_hits):
-                    for _sim, kf, pairs in top_hits:
-                        kslots = kf.get("slots") or []
-                        for ti, ki in pairs:
-                            if _defn_allowed(kslots[ki].get("definition")):
-                                slot_matches.append((ti, kslots[ki], "kb_exemplar_lcs_alignment"))
+                    domain_score = _exemplar_similarity(target_profile, kf)["score"]
+                    combined_score = 0.75 * sim + 0.25 * domain_score
+                    candidates.append((combined_score, sim, domain_score, kf, pairs))
+            by_rom_candidates: Dict[str, List[tuple]] = defaultdict(list)
+            for candidate in candidates:
+                by_rom_candidates[str(candidate[3].get("rom_sha256") or "")].append(candidate)
+            for _rsha, rows in sorted(by_rom_candidates.items()):
+                rows.sort(key=lambda row: (-row[0], row[3].get("source_id") or ""))
+                if len(rows) > 1 and abs(rows[0][0] - rows[1][0]) <= 1e-6:
+                    continue
+                _combined, sim, domain_score, kf, pairs = rows[0]
+                kslots = kf.get("slots") or []
+                for ti, ki in pairs:
+                    if _defn_allowed(kslots[ki].get("definition")):
+                        slot_matches.append((ti, kslots[ki], "kb_exemplar_lcs_alignment", sim, domain_score, kf))
 
         if not slot_matches:
             continue
-        by_t_idx: Dict[int, List[Tuple[dict, str]]] = defaultdict(list)
-        for ti, kslot, basis in slot_matches:
-            by_t_idx[ti].append((kslot, basis))
+        by_t_idx: Dict[int, List[tuple]] = defaultdict(list)
+        for ti, kslot, basis, function_score, domain_score, kf in slot_matches:
+            by_t_idx[ti].append((kslot, basis, function_score, domain_score, kf))
 
         for ti, hits in by_t_idx.items():
             tslot = t_slots[ti]
@@ -1633,28 +2185,47 @@ def match_kb_exemplars(
             if not addr_hex:
                 continue
             defs = []
-            names = set()
             bases = set()
-            for kslot, basis in hits:
+            names_by_rom: Dict[str, set] = defaultdict(set)
+            for kslot, basis, function_score, domain_score, kf in hits:
                 defn = kslot["definition"]
                 cname = _strip_v22_name(defn.get("name") or "")
                 if not cname or _is_raw_name(cname):
                     continue
-                names.add(cname)
                 bases.add(basis)
+                source_sha = str(kf.get("rom_sha256") or "")
+                names_by_rom[source_sha].add(cname)
+                combined_score = 0.75 * function_score + 0.25 * domain_score
                 defs.append({
                     "name": defn.get("name"),
                     "category": defn.get("category") or "",
                     "scaling_spec": defn.get("scaling"),
                     "axes": defn.get("axes") or [],
+                    "source_id": kf.get("source_id"),
+                    "source_rom_sha256": source_sha,
+                    "engine_code": kf.get("engine_code"),
+                    "engine_family": kf.get("engine_family"),
+                    "function_similarity": round(function_score, 6),
+                    "domain_similarity": round(domain_score, 6),
+                    "similarity_score": round(combined_score, 6),
                 })
-            if len(names) == 1 and defs:
-                cname = next(iter(names))
+            if defs:
+                defs.sort(key=lambda row: (-row["similarity_score"], row.get("source_id") or "", row.get("source_rom_sha256") or ""))
+                distinct_names = {name for names in names_by_rom.values() for name in names}
+                consensus_name = None
+                if (
+                    len(names_by_rom) >= 2
+                    and all(len(names) == 1 for names in names_by_rom.values())
+                    and len(distinct_names) == 1
+                ):
+                    consensus_name = next(iter(distinct_names))
                 out[addr_hex] = {
-                    "name_consensus": cname if len(defs) >= 2 else None,
-                    "name_lead": cname,
-                    "name_conflict": False,
+                    "name_consensus": consensus_name,
+                    "name_lead": _strip_v22_name(defs[0]["name"]),
+                    "name_conflict": len(distinct_names) > 1,
                     "basis": sorted(bases)[0],
+                    "primary_exemplar": defs[0],
+                    "exemplar_source_count": len({row["source_rom_sha256"] for row in defs}),
                     "function_matches": [{
                         "geometry_status": "exact_slot_geometry",
                         "source_definitions": defs,
@@ -1701,7 +2272,23 @@ def match_catalogue_against_kb(
     resolved_aspiration = infer_target_aspiration(rom_bytes, rom_label, kb, explicit=target_aspiration)
     allow_fi_donors = (resolved_aspiration == "fi")
 
-    kb_tables = kb.get("tables") or []
+    target_profile = _target_exemplar_profile(catalogue, kb, target_sha, resolved_aspiration)
+    source_profiles = [
+        profile
+        for profile in (kb.get("exemplar_source_profiles") or [])
+        if str(profile.get("source_rom_sha256") or "").lower() != target_sha
+    ]
+    exemplar_selection = select_primary_exemplar(target_profile, source_profiles)
+
+    kb_tables = []
+    for source_entry in kb.get("tables") or []:
+        entry = dict(source_entry)
+        source_profile = _source_profile_for_entry(entry, kb)
+        similarity = _exemplar_similarity(target_profile, source_profile)
+        entry["exemplar_similarity_score"] = similarity["score"]
+        entry["exemplar_curated_affinity"] = similarity["curated_affinity"]
+        entry["exemplar_similarity_reasons"] = similarity["reasons"]
+        kb_tables.append(entry)
     axis_vectors = kb.get("axis_vectors") or {}
 
     def _entry_blocked_by_na_fi(entry: dict) -> bool:
@@ -1792,6 +2379,31 @@ def match_catalogue_against_kb(
                     "basis": f"kb_exact_axis_vector:{','.join(kb_ax.get('sources', [])[:3])}",
                 }
 
+    target_feedback_axis_count = 0
+    feedback = kb.get("target_feedback") or {}
+    if target_sha and target_sha == str(feedback.get("target_rom_sha256") or "").lower():
+        target_axes = {
+            str(ax.get("address_hex") or "").upper(): ax
+            for ax in catalogue.get("axes") or []
+        }
+        for addr_hex, override in (feedback.get("axis_overrides") or {}).items():
+            axis = target_axes.get(str(addr_hex).upper())
+            if axis is None:
+                continue
+            if (
+                int(axis.get("count") or 0) != int(override.get("count") or 0)
+                or _norm_storage(axis.get("axis_type") or axis.get("storagetype") or "uint8")
+                != _norm_storage(override.get("storagetype") or "uint8")
+            ):
+                raise ValueError(f"Target feedback axis geometry mismatch at {addr_hex}")
+            axis_resolutions[str(addr_hex).upper()] = {
+                "name": override["name"],
+                "scaling": override["scaling"],
+                "consensus": False,
+                "basis": "kb_target_trace_feedback",
+            }
+            target_feedback_axis_count += 1
+
     # Index target table raw payloads if rom_bytes supplied
     target_verified: Dict[str, dict] = {}
     sh7058_consensus: Dict[str, dict] = {}
@@ -1802,7 +2414,12 @@ def match_catalogue_against_kb(
         for k, v in ((exemplar_matches or {}).get("candidates") or {}).items()
     }
     if not exemplar_cands and mode == "full" and kb.get("exemplar_functions"):
-        exemplar_cands = match_kb_exemplars(catalogue, kb, allow_fi=allow_fi_donors)
+        exemplar_cands = match_kb_exemplars(
+            catalogue,
+            kb,
+            allow_fi=allow_fi_donors,
+            target_profile=target_profile,
+        )
     xref_cands = {
         str(k).upper(): v
         for k, v in ((crossref_matches or {}).get("candidates") or {}).items()
@@ -1843,7 +2460,12 @@ def match_catalogue_against_kb(
                         "scaling": exact_t["scaling"],
                         "axes": ax_ovr,
                         "description": exact_t.get("description") or "",
-                        "basis": "kb_pinned_target_verified",
+                        "basis": (
+                            "kb_pinned_target_feedback"
+                            if exact_t.get("target_feedback_evidence_refs")
+                            else "kb_pinned_target_verified"
+                        ),
+                        "evidence_refs": exact_t.get("target_feedback_evidence_refs") or [],
                     }
                     continue
                 elif exact_t["authority"] in ("sh7058_consensus", "paired_donor"):
@@ -1894,6 +2516,8 @@ def match_catalogue_against_kb(
                         "category": rep_cat,
                         "scaling": rep_sc,
                         "axes": ax_ovr,
+                        "exemplar_sources": _ranked_source_evidence(hits),
+                        "primary_exemplar": (_ranked_source_evidence(hits) or [None])[0],
                         "tag_suffix": " [SH7058-CONSENSUS]",
                         "description": f"KB exact payload+geometry match across {len(hits)} source(s) ({', '.join(sorted({h['source_id'] for h in hits})[:3])}).",
                         "basis": "kb_exact_payload_consensus",
@@ -1905,6 +2529,8 @@ def match_catalogue_against_kb(
                         "category": f"{rep_cat} [Donor Payload]" if rep_cat else "Provisional Donor Leads",
                         "scaling": rep_sc,
                         "axes": ax_ovr,
+                        "exemplar_sources": _ranked_source_evidence(hits),
+                        "primary_exemplar": (_ranked_source_evidence(hits) or [None])[0],
                         "tag_suffix": " [DONOR-PAYLOAD]",
                         "description": f"Single-source KB exact payload+geometry match ({hits[0]['source_id']}).",
                         "basis": "kb_single_donor_exact_payload",
@@ -1938,6 +2564,8 @@ def match_catalogue_against_kb(
                         "category": ex_cat,
                         "scaling": ex_sc if isinstance(ex_sc, dict) and not _is_raw_scaling(ex_sc) else None,
                         "axes": ex_axes,
+                        "primary_exemplar": ex_hit.get("primary_exemplar"),
+                        "exemplar_source_count": ex_hit.get("exemplar_source_count", len(ex_defs)),
                         "tag_suffix": " [EXEMPLAR]",
                         "description": f"Matched by SH705x function-role signature across {len(ex_defs)} exemplar slot(s).",
                         "basis": ex_hit.get("basis") or "kb_exemplar_function_match",
@@ -1955,17 +2583,21 @@ def match_catalogue_against_kb(
                         if r is not None and r >= 0.996:
                             scored.append((r, h))
                     if scored:
-                        scored.sort(key=lambda pair: -pair[0])
-                        top_r, top_h = scored[0]
-                        top_names = {_strip_v22_name(h["name"]).lower() for _, h in scored if _ >= 0.996 and _ >= top_r - 0.002}
+                        scored.sort(key=lambda pair: (-pair[0], -float(pair[1].get("exemplar_similarity_score") or 0.0)))
+                        top_r = scored[0][0]
+                        near_top = [(r, h) for r, h in scored if r >= top_r - 0.002]
+                        top_h = near_top[0][1]
+                        top_names = {_strip_v22_name(h["name"]).lower() for _, h in near_top}
                         if len(top_names) == 1:
                             rep_sc = top_h.get("scaling") if not _is_raw_scaling(top_h.get("scaling")) else None
                             provisional_leads[addr_key] = {
                                 "name": _strip_v22_name(top_h["name"]),
                                 "category": top_h.get("category") or "Normalized Curve Donor Matches",
                                 "scaling": rep_sc,
+                                "exemplar_sources": _ranked_source_evidence(h for _, h in near_top),
+                                "primary_exemplar": (_ranked_source_evidence(h for _, h in near_top) or [None])[0],
                                 "tag_suffix": f" [CURVE r={top_r:.3f}]",
-                                "description": f"Normalized 16-bin curve correlation r={top_r:.4f} against {top_h['source_id']} ({top_h['raw_name']}).",
+                                "description": f"Normalized 16-bin curve correlation r={top_r:.4f} against {top_h['source_id']} ({top_h['raw_name']}); source ranking is target-domain weighted.",
                                 "basis": "kb_curve_correlation_match",
                             }
                             continue
@@ -1991,6 +2623,7 @@ def match_catalogue_against_kb(
         "schema": "nissan-kb-match-result-v1",
         "target_rom_sha256": target_sha,
         "target_aspiration": resolved_aspiration,
+        "exemplar_selection": exemplar_selection,
         "mode": mode,
         "target_verified_semantics": target_verified,
         "sh7058_consensus": sh7058_consensus,
@@ -1999,8 +2632,13 @@ def match_catalogue_against_kb(
         "scalar_resolutions": scalar_resolutions,
         "summary": {
             "target_aspiration": resolved_aspiration,
+            "primary_exemplar_source_id": (
+                (exemplar_selection.get("primary") or {}).get("source_id")
+            ),
+            "ranked_exemplar_source_count": len(exemplar_selection.get("ranked_sources") or []),
             "target_verified_count": len(target_verified),
             "sh7058_consensus_count": len(sh7058_consensus),
+            "target_feedback_axis_override_count": target_feedback_axis_count,
             "m4r_quarantined_count": 0,
             "juke_fi_blocked_count": len(juke_fi_blocked_addrs),
             "provisional_lead_count": len(provisional_leads),

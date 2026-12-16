@@ -6,6 +6,14 @@ Reuse completed definitions as cross-ROM exemplars so a new scan can recognize r
 
 This is an additive proposal layer. It does not change the ROM family-component algorithm, source catalogues, crosswalk, workbooks, or release XML.
 
+## Automatic exemplar selection in `auto_define_rom`
+
+The unified Nissan KB also ranks donor ROMs for each target using lightweight identity metadata: engine family, exact engine code, aspiration, cylinder count, processor profile, and model-year proximity. The result is returned as `exemplar_selection`, including the primary donor, scores, reasons, and the full ranked source list. Ranking changes donor evidence priority; it does not discard lower-ranked sources.
+
+The M4R A2L/S19 pairs are now ingested through the EMS3110 loader as calibration evidence. M4R is explicitly preferred for EL19A, reflecting the chosen golden exemplar, while a VQ/V6 target naturally ranks matching VQ/V6 donors higher. M4R's EMS3110 address space and axes are not treated as SH705x addresses or global SH705x axis consensus. Existing hard compatibility rules, including NA/FI semantic exclusions, remain in force; a high similarity score is not permission to transfer an incompatible definition.
+
+Selection is a transparent heuristic, not a learned model or semantic proof. Missing metadata is neutral, and all available compatible donors can still contribute evidence. The separate optional function-index matcher continues to require matching processor structure and its existing component/geometry safeguards.
+
 ## Current repository inputs
 
 `tools/build_nissan_exemplar_index.py` consumes:
@@ -58,3 +66,15 @@ Inspect `exemplar_matches.json` before using any proposed label:
 - `axis_hints` preserve donor source references and are never applied to target axes.
 
 This is sufficient to let repeated function/table structure do useful matching work without requiring an end-to-end actuator trace for every table. It remains a structural proposal mechanism; physical behavior, units, scaling, and semantic role need their own target-side evidence before promotion.
+
+## Target-trace feedback loop
+
+The auto-definer can feed target-confirmed roles back into the exemplar KB without editing a protected calibration XML. `EVIDENCE/EL19A_TARGET_FEEDBACK_V1.json` is pinned to both the decoded EL19A ROM SHA-256 and the V22 source XML SHA-256. A KB rebuild validates those pins, each table's geometry, and the referenced axis extents before promoting the six traced EL19A rows. Target-specific query vectors are forced to raw scaling and are applied only to the pinned ROM; the calibrated table definitions can still contribute as EL19A exemplar evidence on later targets.
+
+The first iteration regenerates a preview with:
+
+```powershell
+python tools/auto_define_rom.py "VERSA f501.bin" --out-dir out\el19a_feedback_loop_02 --stem EL19A_feedback_round2 --mode full --flow-mode cfg --rebuild-kb
+```
+
+For each loop, compare the emitted XML and provenance against the trace, add only evidence-backed role/axis corrections, rebuild, and run a separate similar-ROM holdout. A holdout exemplar match remains provisional—not target-verified—and names/categories must omit source-specific addresses and RAM variables. Track target-supported table roles, correct axes, raw-versus-scaled decisions, false promotions, and unresolved candidates; table count or a higher label count alone is not coverage. The initial six-row feedback is trace evidence for lookup/curve use, not proof of physical endpoint or engineering units.

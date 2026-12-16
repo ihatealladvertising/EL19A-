@@ -26,10 +26,13 @@ from lib.romtool.nissan_kb import (
     _normalize_curve_16,
     _scaling_from_a2l_compu,
     _strip_v22_name,
+    _target_exemplar_profile,
+    _apply_target_feedback_overlay,
     build_nissan_kb,
     infer_target_aspiration,
     load_nissan_kb,
     match_catalogue_against_kb,
+    select_primary_exemplar,
     save_nissan_kb,
 )
 
@@ -69,7 +72,25 @@ class NissanAutoDefinerTests(unittest.TestCase):
         self.assertGreater(kb["summary"]["query_domain_rule_count"], 0)
         self.assertGreater(kb["summary"]["consensus_axis_vectors"], 5)
 
-        legacy_m4r = [t for t in kb["tables"] if t.get("legacy_m4r_quarantined")]
+        feedback_rows = {
+            row["address_hex"]: row
+            for row in kb["tables"]
+            if row.get("target_feedback_evidence_refs")
+        }
+        self.assertEqual(
+            set(feedback_rows),
+            {"0x128FE", "0x12D58", "0x10EAA", "0x10ECA", "0x12B3E", "0x12B5E"},
+        )
+        self.assertTrue(all(row["authority"] == "target_verified" for row in feedback_rows.values()))
+        self.assertTrue(all(row["scaling"]["name"] == "Raw_UWORD" for row in feedback_rows.values()))
+        self.assertTrue(all("0x" not in row["name"] and "FFFF" not in row["name"] for row in feedback_rows.values()))
+        self.assertEqual(kb["target_feedback"]["entry_count"], 6)
+        self.assertEqual(kb["target_feedback"]["axis_override_count"], 4)
+
+        legacy_m4r = [
+            t for t in kb["tables"]
+            if t.get("legacy_m4r_quarantined") and not t.get("target_feedback_evidence_refs")
+        ]
         self.assertGreaterEqual(len(legacy_m4r), 25)
         for t in legacy_m4r:
             self.assertFalse(t["quarantined_m4r"])
@@ -80,6 +101,112 @@ class NissanAutoDefinerTests(unittest.TestCase):
             reloaded = load_nissan_kb(p)
             self.assertEqual(reloaded["deterministic_id"], kb["deterministic_id"])
             self.assertEqual(reloaded["summary"], kb["summary"])
+
+    def test_primary_exemplar_is_target_specific_and_keeps_all_sources(self):
+        m4r_a = {
+            "source_id": "m4r_ems3110_rd9a",
+            "source_rom_sha256": "a" * 64,
+            "engine_code": "M4R",
+            "engine_family": "MR",
+            "cylinder_count": 4,
+            "aspiration_class": "na",
+            "processor_profile": "EMS3110",
+            "preferred_for_identifiers": ["EL19A"],
+        }
+        m4r_b = dict(m4r_a, source_id="m4r_ems3110_rd96", source_rom_sha256="b" * 64)
+        v6 = {
+            "source_id": "vq35de_sh7058",
+            "source_rom_sha256": "c" * 64,
+            "engine_code": "VQ35DE",
+            "engine_family": "VQ",
+            "cylinder_count": 6,
+            "aspiration_class": "na",
+            "processor_profile": "SH7058",
+        }
+        hr = {
+            "source_id": "hr16de_sh7058",
+            "source_rom_sha256": "d" * 64,
+            "engine_code": "HR16DE",
+            "engine_family": "HR",
+            "cylinder_count": 4,
+            "aspiration_class": "na",
+            "processor_profile": "SH7058",
+        }
+        el19a = {
+            "engine_code": "MR20DE",
+            "engine_family": "MR",
+            "cylinder_count": 4,
+            "aspiration_class": "na",
+            "processor_profile": "SH7058",
+            "identifiers": ["EL19A"],
+        }
+        selection = select_primary_exemplar(el19a, [v6, hr, m4r_a, m4r_b])
+        self.assertTrue(selection["primary"]["source_id"].startswith("m4r_ems3110_"))
+        self.assertEqual(len(selection["ranked_sources"]), 4)
+        self.assertEqual(selection["source_count"], 4)
+
+        z350 = {
+            "engine_code": "VQ35DE",
+            "engine_family": "VQ",
+            "cylinder_count": 6,
+            "aspiration_class": "na",
+            "processor_profile": "SH7058",
+            "identifiers": ["350Z"],
+        }
+        self.assertEqual(select_primary_exemplar(z350, [m4r_a, v6, hr])["primary"]["source_id"], "vq35de_sh7058")
+
+        path_target = _target_exemplar_profile(
+            {
+                "manifest": {"input": {"rom_path": r"C:\work\EL19A\350Z_stock.bin"}},
+            },
+            {
+                "vehicle_identity_index": {
+                    "350Z": [{
+                        "engine_code": "VQ35DE",
+                        "engine_family": "VQ",
+                        "cylinder_count": 6,
+                        "aspiration_class": "na",
+                    }],
+                },
+            },
+            "e" * 64,
+            "na",
+        )
+        self.assertIn("350Z", path_target["identifiers"])
+        self.assertNotIn("EL19A", path_target["identifiers"])
+        self.assertEqual(select_primary_exemplar(path_target, [m4r_a, v6, hr])["primary"]["source_id"], "vq35de_sh7058")
+
+    def test_kb_ingests_paired_m4r_ems3110_exemplars(self):
+        kb = build_nissan_kb(
+            ROOT,
+            include_paired_xml_roms=False,
+            include_a2l_pairs=True,
+            include_exemplar_functions=False,
+        )
+        m4r_profiles = [
+            row for row in kb["exemplar_source_profiles"]
+            if str(row.get("source_id") or "").startswith("m4r_ems3110_")
+        ]
+        self.assertEqual(len(m4r_profiles), 2)
+        self.assertTrue(all(row["engine_family"] == "MR" for row in m4r_profiles))
+        self.assertTrue(all(row["cylinder_count"] == 4 for row in m4r_profiles))
+        self.assertTrue(all(row["aspiration_class"] == "na" for row in m4r_profiles))
+        self.assertGreater(
+            sum(1 for row in kb["tables"] if str(row.get("source_id") or "").startswith("m4r_ems3110_")),
+            10000,
+        )
+        target = {
+            "engine_code": "MR20DE",
+            "engine_family": "MR",
+            "cylinder_count": 4,
+            "aspiration_class": "na",
+            "processor_profile": "SH7058",
+            "identifiers": ["EL19A"],
+        }
+        donors = [row for row in kb["exemplar_source_profiles"] if row.get("source_id") != "el19a_v22_xml"]
+        selection = select_primary_exemplar(target, donors)
+        self.assertTrue(selection["primary"]["source_id"].startswith("m4r_ems3110_"))
+        self.assertEqual(selection["source_count"], len(donors))
 
     def _synthetic_kb_and_target(self):
         rom = bytearray([0xFF] * 0x4000)
@@ -255,6 +382,59 @@ class NissanAutoDefinerTests(unittest.TestCase):
             ],
         }
         return bytes(rom), kb, catalogue
+
+    def test_target_feedback_axis_overrides_are_rom_pinned(self):
+        rom_b, kb, cat = self._synthetic_kb_and_target()
+        target_sha = hashlib.sha256(rom_b).hexdigest()
+        kb["target_feedback"] = {
+            "target_rom_sha256": target_sha,
+            "axis_overrides": {
+                "0x02000": {
+                    "name": "Target query coordinate (raw)",
+                    "storagetype": "uint8",
+                    "count": 4,
+                    "scaling": {
+                        "name": "Raw_UBYTE",
+                        "units": "raw",
+                        "expression": "x",
+                        "to_byte": "x",
+                        "format": "0",
+                        "fineincrement": "1",
+                        "coarseincrement": "5",
+                        "storagetype": "uint8",
+                        "endian": "big",
+                    },
+                }
+            },
+        }
+
+        matched = match_catalogue_against_kb(cat, kb, rom_bytes=rom_b, mode="consensus")
+        self.assertEqual(matched["axis_resolutions"]["0X02000"]["name"], "Target query coordinate (raw)")
+        self.assertEqual(matched["axis_resolutions"]["0X02000"]["basis"], "kb_target_trace_feedback")
+        self.assertEqual(matched["axis_resolutions"]["0X02000"]["scaling"]["name"], "Raw_UBYTE")
+        self.assertEqual(matched["summary"]["target_feedback_axis_override_count"], 1)
+
+        kb["target_feedback"]["target_rom_sha256"] = "f" * 64
+        unmatched = match_catalogue_against_kb(cat, kb, rom_bytes=rom_b, mode="consensus")
+        self.assertEqual(unmatched["axis_resolutions"]["0X02000"]["name"], "Engine Speed")
+        self.assertEqual(unmatched["summary"]["target_feedback_axis_override_count"], 0)
+
+    def test_target_feedback_rejects_changed_source_hashes(self):
+        feedback = {
+            "schema": "nissan-sh705x-target-feedback-v1",
+            "target_rom_sha256": "a" * 64,
+            "base_xml_sha256": "b" * 64,
+            "tables": [],
+            "axis_overrides": [],
+        }
+        with self.assertRaisesRegex(ValueError, "ROM SHA-256"):
+            _apply_target_feedback_overlay(
+                [], [], feedback, rom_bytes=b"", target_rom_sha256="c" * 64, source_xml_sha256="b" * 64,
+            )
+        with self.assertRaisesRegex(ValueError, "base XML SHA-256"):
+            _apply_target_feedback_overlay(
+                [], [], feedback, rom_bytes=b"", target_rom_sha256="a" * 64, source_xml_sha256="d" * 64,
+            )
 
     def test_mode_tiers_lifted_m4r_and_juke_na_fi_separation(self):
         rom_b, kb, cat = self._synthetic_kb_and_target()

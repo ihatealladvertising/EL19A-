@@ -47,4 +47,4 @@ M4R-quarantined existing classifications are preserved. No M4R-only scaling or s
 
 ## Validation
 
-The XML passed the local tag-balance/entity preflight. The package contains 374 unique top-level addresses, 384 axis children and 758 inline scaling elements. All 42 explicit Pop-B slots and all 12 table geometry/axis entries reconcile. Every untouched V21 root block and all original root headers and root-Z scaling tags are byte-identical. Pinned-target XML-audit, work-order registry checks and readback remain required before closure.
+The XML passed the local tag-balance/entity preflight. The package contains 374 unique top-level addresses, 384 axis children and 758 inline scaling elements. All 42 explicit Pop-B slots and all 12 table geometry/axis entries reconcile. Every untouched V21 root block and all original root headers and root-Z scaling tags are byte-identical. Pinned-target XML audit, exporter regression, work-order registry, inbound-reference audit and package readback passed; see the machine-readable manifest and `CONTROL/WO90267.md` final closure.

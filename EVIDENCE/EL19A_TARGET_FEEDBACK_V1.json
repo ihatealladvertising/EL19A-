@@ -1,0 +1,153 @@
+{
+  "schema": "nissan-sh705x-target-feedback-v1",
+  "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+  "base_xml_sha256": "82a279cafe45fe5313ae3c14b7bdf275e36f34debb62a1d1d36de4b241f9b553",
+  "tables": [
+    {
+      "address_hex": "0x128FE",
+      "expected_geometry": {
+        "element_type": "uint16",
+        "dim1": 1,
+        "dim2": 32
+      },
+      "name": "Reciprocal Lookup Curve A",
+      "category": "ETC//Reciprocal Lookup Curves",
+      "description": "At 0x68D58 the target passes 0x128FE to the lookup helper with U16[FFFF2C92], storing the result at FFFF1784. Its payload is identical to 0x0F712. The reciprocal call at 0x6810A queries 0x12D58 with FFFF1784 and stores the result at FFFF1756. These calls establish reciprocal lookup roles only; query meaning and engineering-unit scaling remain unresolved. Evidence: EVIDENCE/EL19A_WEIGHTED_XML_TARGETED_TRACE_V1.md:15-20.",
+      "evidence_refs": [
+        "EVIDENCE/EL19A_WEIGHTED_XML_TARGETED_TRACE_V1.md:15-20"
+      ],
+      "axes": [
+        {
+          "address_hex": "0x12D58",
+          "name": "Reciprocal lookup coordinate at 0x12D58 (raw; physical meaning unresolved)"
+        }
+      ]
+    },
+    {
+      "address_hex": "0x12D58",
+      "expected_geometry": {
+        "element_type": "uint16",
+        "dim1": 1,
+        "dim2": 32
+      },
+      "name": "Reciprocal Lookup Curve B",
+      "category": "ETC//Reciprocal Lookup Curves",
+      "description": "At 0x6810A the target passes 0x12D58 to the lookup helper with FFFF1784, storing the result at FFFF1756. Its payload is identical to 0x10F8A. The reciprocal call at 0x68D58 queries 0x128FE with U16[FFFF2C92] and stores the result at FFFF1784. These calls establish reciprocal lookup roles only; query meaning and engineering-unit scaling remain unresolved. Evidence: EVIDENCE/EL19A_WEIGHTED_XML_TARGETED_TRACE_V1.md:15-20.",
+      "evidence_refs": [
+        "EVIDENCE/EL19A_WEIGHTED_XML_TARGETED_TRACE_V1.md:15-20"
+      ],
+      "axes": [
+        {
+          "address_hex": "0x128FE",
+          "name": "Reciprocal lookup coordinate at 0x128FE (raw; physical meaning unresolved)"
+        }
+      ]
+    },
+    {
+      "address_hex": "0x10EAA",
+      "expected_geometry": {
+        "element_type": "uint16",
+        "dim1": 1,
+        "dim2": 16
+      },
+      "name": "Paired Envelope Curve B",
+      "category": "Control//Paired Lookup Curves",
+      "description": "At 0x7007C in sub_7004E the target passes 0x10EAA as curve data on coordinate array 0x105DC, queried with U16[FFFF854A]. Its payload is identical to 0x12B3E. The paired curve 0x10ECA is an exact twin of 0x12B5E. Table roles are confirmed; physical query meaning and data units remain unresolved. Evidence: EVIDENCE/EL19A_WEIGHTED_XML_TARGETED_TRACE_V1.md:22-28.",
+      "evidence_refs": [
+        "EVIDENCE/EL19A_WEIGHTED_XML_TARGETED_TRACE_V1.md:22-28"
+      ],
+      "axes": [
+        {
+          "address_hex": "0x105DC",
+          "name": "Lookup coordinate U16[FFFF854A] at 0x105DC (raw; physical meaning unresolved)"
+        }
+      ]
+    },
+    {
+      "address_hex": "0x10ECA",
+      "expected_geometry": {
+        "element_type": "uint16",
+        "dim1": 1,
+        "dim2": 16
+      },
+      "name": "Paired Envelope Curve A",
+      "category": "Control//Paired Lookup Curves",
+      "description": "At 0x7006C in sub_7004E the target passes 0x10ECA as curve data on coordinate array 0x105DC, queried with U16[FFFF854A]. Its payload is identical to 0x12B5E. The paired curve 0x10EAA is an exact twin of 0x12B3E. Table roles are confirmed; physical query meaning and data units remain unresolved. Evidence: EVIDENCE/EL19A_WEIGHTED_XML_TARGETED_TRACE_V1.md:22-28.",
+      "evidence_refs": [
+        "EVIDENCE/EL19A_WEIGHTED_XML_TARGETED_TRACE_V1.md:22-28"
+      ],
+      "axes": [
+        {
+          "address_hex": "0x105DC",
+          "name": "Lookup coordinate U16[FFFF854A] at 0x105DC (raw; physical meaning unresolved)"
+        }
+      ]
+    },
+    {
+      "address_hex": "0x12B3E",
+      "expected_geometry": {
+        "element_type": "uint16",
+        "dim1": 1,
+        "dim2": 16
+      },
+      "name": "Paired Envelope Curve B",
+      "category": "Control//Paired Lookup Curves",
+      "description": "At 0x701BA in sub_70168 the target passes 0x12B3E as curve data on coordinate array 0x12B7E, queried with U16[FFFF84EA]. Its payload is identical to 0x10EAA. The paired curve 0x12B5E is an exact twin of 0x10ECA. Table roles are confirmed; physical query meaning and data units remain unresolved. Evidence: EVIDENCE/EL19A_WEIGHTED_XML_TARGETED_TRACE_V1.md:22-28.",
+      "evidence_refs": [
+        "EVIDENCE/EL19A_WEIGHTED_XML_TARGETED_TRACE_V1.md:22-28"
+      ],
+      "axes": [
+        {
+          "address_hex": "0x12B7E",
+          "name": "Lookup coordinate U16[FFFF84EA] at 0x12B7E (raw; physical meaning unresolved)"
+        }
+      ]
+    },
+    {
+      "address_hex": "0x12B5E",
+      "expected_geometry": {
+        "element_type": "uint16",
+        "dim1": 1,
+        "dim2": 16
+      },
+      "name": "Paired Envelope Curve A",
+      "category": "Control//Paired Lookup Curves",
+      "description": "At 0x701AC in sub_70168 the target passes 0x12B5E as curve data on coordinate array 0x12B7E, queried with U16[FFFF84EA]. Its payload is identical to 0x10ECA. The paired curve 0x12B3E is an exact twin of 0x10EAA. Table roles are confirmed; physical query meaning and data units remain unresolved. Evidence: EVIDENCE/EL19A_WEIGHTED_XML_TARGETED_TRACE_V1.md:22-28.",
+      "evidence_refs": [
+        "EVIDENCE/EL19A_WEIGHTED_XML_TARGETED_TRACE_V1.md:22-28"
+      ],
+      "axes": [
+        {
+          "address_hex": "0x12B7E",
+          "name": "Lookup coordinate U16[FFFF84EA] at 0x12B7E (raw; physical meaning unresolved)"
+        }
+      ]
+    }
+  ],
+  "axis_overrides": [
+    {
+      "address_hex": "0x12D58",
+      "storagetype": "uint16",
+      "count": 32,
+      "name": "Reciprocal lookup coordinate at 0x12D58 (raw; physical meaning unresolved)"
+    },
+    {
+      "address_hex": "0x128FE",
+      "storagetype": "uint16",
+      "count": 32,
+      "name": "Reciprocal lookup coordinate at 0x128FE (raw; physical meaning unresolved)"
+    },
+    {
+      "address_hex": "0x105DC",
+      "storagetype": "uint16",
+      "count": 16,
+      "name": "Lookup coordinate U16[FFFF854A] at 0x105DC (raw; physical meaning unresolved)"
+    },
+    {
+      "address_hex": "0x12B7E",
+      "storagetype": "uint16",
+      "count": 16,
+      "name": "Lookup coordinate U16[FFFF84EA] at 0x12B7E (raw; physical meaning unresolved)"
+    }
+  ]
+}

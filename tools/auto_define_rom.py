@@ -29,6 +29,7 @@ for candidate in (str(ROOT_DIR), str(TOOLS_DIR)):
 
 from lib.romtool.exemplar_templates import load_exemplar_index, match_exemplars_tolerant  # noqa: E402
 from lib.romtool.nissan_kb import (  # noqa: E402
+    NISSAN_KB_VERSION,
     build_nissan_kb,
     load_nissan_kb,
     match_catalogue_against_kb,
@@ -113,7 +114,13 @@ def auto_define_rom(
             resolved_kb = root_p / resolved_kb
         if resolved_kb.exists() and not rebuild_kb:
             kb = load_nissan_kb(resolved_kb)
-            kb_source_note = str(resolved_kb)
+            if kb.get("version") == NISSAN_KB_VERSION:
+                kb_source_note = str(resolved_kb)
+            else:
+                old_version = kb.get("version") or "unknown"
+                kb = build_nissan_kb(root_p)
+                save_nissan_kb(kb, resolved_kb)
+                kb_source_note = f"{resolved_kb} (rebuilt from stale version {old_version})"
         else:
             kb = build_nissan_kb(root_p)
             save_nissan_kb(kb, resolved_kb)
@@ -128,6 +135,11 @@ def auto_define_rom(
     catalogue["implicit_grids"] = {f"0x{k:05X}": v for k, v in extract_implicit_grids(rom_bytes, helpers).items()}
     catalogue.setdefault("manifest", {}).setdefault("input", {}).setdefault("decoded_rom_sha256", rom_sha)
     catalogue["manifest"]["input"].setdefault("decoded_rom_size_bytes", len(rom_bytes))
+    catalogue["manifest"]["input"].setdefault("rom_path", str(rom_path))
+    target_identity = dict(catalogue.get("target_identity") or {})
+    target_identity.setdefault("fid", meta.get("fid"))
+    target_identity.setdefault("fid_cpu", meta.get("fid_cpu"))
+    catalogue["target_identity"] = target_identity
 
     scalar_candidates: List[dict] = []
     if include_scalars and len(rom_bytes) >= 0x8200:
@@ -232,6 +244,7 @@ def auto_define_rom(
             "scalar_candidate_count": len(scalar_candidates),
         },
         "match_summary": kb_matches.get("summary"),
+        "exemplar_selection": kb_matches.get("exemplar_selection"),
         "export_summary": val_sum,
         "validation": {
             "valid": bundle["validation"].get("valid"),
