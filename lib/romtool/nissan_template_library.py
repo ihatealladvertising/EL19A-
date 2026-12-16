@@ -485,11 +485,27 @@ def match_nissan_template_library(
             "transfer_applied": False,
         })
 
+    target_names_by_table_address: dict[int, set[str]] = {}
+    for table_match in report["table_matches"]:
+        table_address = _integer(table_match.get("target_address"))
+        if table_address is None:
+            continue
+        target_names_by_table_address[table_address] = (
+            set(table_match.get("name_variants") or [])
+            if not table_match.get("name_conflict")
+            else set()
+        )
+
     roles_by_axis_id: dict[str, set[str]] = defaultdict(set)
+    table_names_by_axis_id: dict[str, set[str]] = defaultdict(set)
     for candidate in catalogue.get("candidates") or []:
+        candidate_address = _integer(candidate.get("base"))
+        matched_table_names = target_names_by_table_address.get(candidate_address, set())
         for link in candidate.get("axis_links") or []:
-            if link.get("axis_id") and link.get("role"):
-                roles_by_axis_id[str(link["axis_id"])].add(str(link["role"]).lower())
+            axis_id = str(link.get("axis_id") or "")
+            if axis_id and link.get("role"):
+                roles_by_axis_id[axis_id].add(str(link["role"]).lower())
+                table_names_by_axis_id[axis_id].update(matched_table_names)
     axis_occurrences_by_signature: dict[str, list[dict]] = defaultdict(list)
     for occurrence in library.get("axis_occurrences") or []:
         axis_occurrences_by_signature[str(occurrence.get("axis_signature_sha256") or "")].append(occurrence)
@@ -497,6 +513,7 @@ def match_nissan_template_library(
         str(template.get("axis_signature_sha256") or ""): template
         for template in library.get("axis_templates") or []
     }
+    axis_family_context_abstention_count = 0
     for axis in catalogue.get("axes") or []:
         address = _integer(axis.get("address"))
         count = _integer(axis.get("count"))
@@ -556,6 +573,22 @@ def match_nissan_template_library(
                 })
             if not source_occurrences:
                 continue
+            target_table_names = table_names_by_axis_id.get(
+                str(axis.get("axis_id") or ""), set()
+            )
+            source_table_names = {
+                str(source.get("table_name") or "")
+                for source in source_occurrences
+                if source.get("table_name")
+            }
+            matching_table_names = target_table_names & source_table_names
+            if not matching_table_names:
+                axis_family_context_abstention_count += 1
+                continue
+            source_occurrences = [
+                source for source in source_occurrences
+                if str(source.get("table_name") or "") in matching_table_names
+            ]
             report["axis_matches"].append({
                 "target_address": address,
                 "target_address_hex": str(axis.get("address_hex") or f"0x{address:05X}").upper(),
@@ -566,6 +599,9 @@ def match_nissan_template_library(
                 "axis_template_id": template.get("axis_template_id"),
                 "axis_signature_sha256": signature,
                 "axis_role": template.get("axis_role"),
+                "target_table_name_variants": sorted(target_table_names),
+                "source_table_name_variants": sorted(source_table_names),
+                "matching_table_name_variants": sorted(matching_table_names),
                 "axis_name_variants": sorted({
                     str(source.get("axis_name") or "")
                     for source in source_occurrences
@@ -588,5 +624,6 @@ def match_nissan_template_library(
     report["summary"].update({
         "exact_payload_geometry_match_count": len(report["table_matches"]),
         "exact_axis_vector_match_count": len(report["axis_matches"]),
+        "axis_family_context_abstention_count": axis_family_context_abstention_count,
     })
     return report
