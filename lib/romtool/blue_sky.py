@@ -26,6 +26,7 @@ from romraider_xml_export import (
 
 BLUE_SKY_SCHEMA = "nissan-sh705x-blue-sky-v1"
 BLUE_SKY_MATCH_SCHEMA = "nissan-sh705x-blue-sky-hypotheses-v1"
+BLUE_SKY_FEEDBACK_SCHEMA = "nissan-sh705x-blue-sky-feedback-v1"
 BLUE_SKY_CATEGORY = "BLUE-SKY EXPERIMENTAL // NOT FOR ECU TUNING"
 BLUE_SKY_CURVE_MIN_POINTS = 12
 BLUE_SKY_CURVE_MIN_DISTINCT_BYTES = 4
@@ -61,6 +62,26 @@ def _proc_family(value: Any) -> str:
 
 def _name_key(value: Any) -> str:
     return re.sub(r"\s+", " ", str(value or "")).strip().casefold()
+
+
+def _stable_id(*parts: Any) -> str:
+    payload = json.dumps(parts, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:20]
+
+
+def _annotate_hypothesis(item: dict, *, target_sha: str, address_hex: str,
+                         geometry_signature_id: str) -> dict:
+    hypothesis_type = str(item.get("hypothesis_type") or "candidate")
+    name = _name_key(item.get("name") or item.get("name_hypothesis"))
+    basis = str(item.get("basis") or item.get("evidence_tier") or "")
+    item["pattern_id"] = _stable_id("pattern", hypothesis_type, name, basis)
+    item["hypothesis_id"] = _stable_id(
+        "hypothesis", target_sha, address_hex.upper(), geometry_signature_id,
+        hypothesis_type, name, basis, item.get("source_id"),
+        item.get("source_rom_sha256"), item.get("score"),
+    )
+    item["geometry_signature_id"] = geometry_signature_id
+    return item
 
 
 def _decode(rom: bytes, address: Any, count: Any, storage: Any) -> Optional[tuple[bytes, list[int]]]:
@@ -196,9 +217,16 @@ def _label_hypotheses(kb_matches: dict, exemplar_matches: Optional[dict],
                 "source_evidence": hit.get("exemplar_sources") or hit.get("primary_exemplar"),
                 "scaling_proposal": hit.get("scaling"),
                 "scaling_transfer_applied": False,
-                "is_target_proof": tier == "target_pinned",
+                "source_authority": tier,
+                "source_claimed_target_verified": tier == "target_pinned",
+                "is_target_proof": False,
+                "semantic_equivalence_asserted": False,
             })
-    ex_hit = ((exemplar_matches or {}).get("candidates") or {}).get(addr_key)
+    ex_candidates = (exemplar_matches or {}).get("candidates") or {}
+    ex_hit = next(
+        (value for key, value in ex_candidates.items() if str(key).upper() == addr_key),
+        None,
+    )
     if ex_hit:
         for fm in ex_hit.get("function_matches") or []:
             for definition in fm.get("source_definitions") or []:
@@ -353,8 +381,16 @@ def build_blue_sky_hypothesis_report(
             payload_sha = _sha256(raw)
             distinct_bytes = len(set(raw))
             _, raw_values = _decode(rom_bytes, base, d1 * d2, st)
+            axis_signature = [
+                (a["role"], a["storage"], a["count"], a["payload_sha256"])
+                for a in geom.get("axes") or []
+            ]
+            geometry_signature_id = _stable_id(
+                "geometry", geom.get("helper_kind"), st, d1, d2, payload_sha, axis_signature
+            )
             hypothesis = {
                 "geometry_id": f"{addr_hex}:G{index:02d}",
+                "geometry_signature_id": geometry_signature_id,
                 "helper_kind": geom.get("helper_kind"),
                 "element_type": st,
                 "dim1": d1,
@@ -525,6 +561,23 @@ def build_blue_sky_hypothesis_report(
             hypothesis["table_name_hypotheses"] = names
             if len({ _name_key(n.get("name")) for n in names }) > 1:
                 name_conflict_count += 1
+
+            for name_item in hypothesis["table_name_hypotheses"]:
+                _annotate_hypothesis(
+                    name_item, target_sha=target_sha, address_hex=addr_hex,
+                    geometry_signature_id=geometry_signature_id,
+                )
+            for collection, default_type in (
+                ("exact_payload_matches", "exact_payload_geometry_match"),
+                ("curve_similarity_matches", "curve_shape_match"),
+                ("axes", "axis_vector_match"),
+            ):
+                for item in hypothesis.get(collection) or []:
+                    item.setdefault("hypothesis_type", default_type)
+                    _annotate_hypothesis(
+                        item, target_sha=target_sha, address_hex=addr_hex,
+                        geometry_signature_id=geometry_signature_id,
+                    )
 
             candidate_record["geometry_hypotheses"].append(hypothesis)
             retained_geometry_hypotheses += 1
@@ -826,13 +879,60 @@ def write_blue_sky_bundle(
     xml_path = out / f"{stem}.blue_sky.preview.xml"
     hypotheses_path = out / f"{stem}.blue_sky.hypotheses.json"
     validation_path = out / f"{stem}.blue_sky.validation.json"
+    feedback_path = out / f"{stem}.blue_sky.feedback.template.json"
     manifest_path = out / f"{stem}.blue_sky.manifest.json"
     xml_bytes = xml_text.encode("utf-8")
     hypotheses_bytes = (json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8")
     validation_bytes = (json.dumps(report["validation"], indent=2, sort_keys=True) + "\n").encode("utf-8")
+
+    # Stable hypothesis IDs make evidence from separate test ROMs linkable back
+    # to a precise proposal without collapsing alternative explanations.
+    feedback_rows = []
+    seen_feedback_ids = set()
+    for candidate in report.get("candidates") or []:
+        for geom in candidate.get("geometry_hypotheses") or []:
+            for collection in (
+                "table_name_hypotheses", "exact_payload_matches",
+                "curve_similarity_matches", "axes",
+            ):
+                for item in geom.get(collection) or []:
+                    hypothesis_id = item.get("hypothesis_id")
+                    if not hypothesis_id or hypothesis_id in seen_feedback_ids:
+                        continue
+                    seen_feedback_ids.add(hypothesis_id)
+                    feedback_rows.append({
+                        "hypothesis_id": hypothesis_id,
+                        "pattern_id": item.get("pattern_id"),
+                        "address_hex": candidate.get("address_hex"),
+                        "geometry_id": geom.get("geometry_id"),
+                        "geometry_signature_id": geom.get("geometry_signature_id"),
+                        "hypothesis_type": item.get("hypothesis_type"),
+                        "proposed_name": item.get("name") or item.get("name_hypothesis"),
+                        "evidence_tier": item.get("evidence_tier"),
+                        "status": "untested",
+                        "test_target_rom_sha256": None,
+                        "supporting_evidence_refs": [],
+                        "contradicting_evidence_refs": [],
+                        "notes": "",
+                    })
+    feedback_template = {
+        "schema": BLUE_SKY_FEEDBACK_SCHEMA,
+        "target_rom_sha256": report.get("target_rom_sha256"),
+        "source_hypotheses_sha256": _sha256(hypotheses_bytes),
+        "result_status_values": ["supported", "contradicted", "inconclusive", "not_tested"],
+        "test_targets": [],
+        "hypothesis_results": feedback_rows,
+        "lessons": [],
+        "promotion_policy": (
+            "Feedback is evidence only. A hypothesis is not promoted by its own test record; "
+            "promotion requires explicit target-side or independently corroborated evidence."
+        ),
+    }
+    feedback_bytes = (json.dumps(feedback_template, indent=2, sort_keys=True) + "\n").encode("utf-8")
     xml_path.write_bytes(xml_bytes)
     hypotheses_path.write_bytes(hypotheses_bytes)
     validation_path.write_bytes(validation_bytes)
+    feedback_path.write_bytes(feedback_bytes)
     manifest = {
         "schema": BLUE_SKY_SCHEMA,
         "mode": "blue-sky",
@@ -851,6 +951,7 @@ def write_blue_sky_bundle(
             xml_path.name: {"sha256": _sha256(xml_bytes), "bytes": len(xml_bytes)},
             hypotheses_path.name: {"sha256": _sha256(hypotheses_bytes), "bytes": len(hypotheses_bytes)},
             validation_path.name: {"sha256": _sha256(validation_bytes), "bytes": len(validation_bytes)},
+            feedback_path.name: {"sha256": _sha256(feedback_bytes), "bytes": len(feedback_bytes)},
         },
     }
     manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
@@ -858,6 +959,7 @@ def write_blue_sky_bundle(
         "xml_path": str(xml_path),
         "hypotheses_path": str(hypotheses_path),
         "validation_path": str(validation_path),
+        "feedback_template_path": str(feedback_path),
         "manifest_path": str(manifest_path),
         "validation": validation,
         "summary": report["summary"],
