@@ -117,7 +117,7 @@ jobs:
               "blue_sky": {
                   "valid": blue["validation"]["valid"],
                   "xml_tables": blue["blue_sky_summary"].get("xml_table_count"),
-                  "xml_axes": blue["validation"].get("axis_count"),
+                  "xml_axes": blue["export_summary"].get("axis_count"),
                   "scanner_candidates": blue["blue_sky_summary"].get("source_candidate_count"),
                   "candidates_with_valid_geometry": blue["blue_sky_summary"].get("candidate_count_with_valid_geometry"),
                   "geometry_hypotheses": blue["blue_sky_summary"].get("retained_geometry_hypothesis_count"),
