@@ -193,6 +193,62 @@ class BlueSkyHypothesisTests(unittest.TestCase):
         self.assertTrue(all(row["scaling_transfer_applied"] is False for row in first["exact_payload_matches"]))
         self.assertTrue(all(row["semantic_equivalence_asserted"] is False for row in first["exact_payload_matches"]))
 
+    def test_exemplar_lookup_is_case_insensitive_and_ids_are_stable(self):
+        rom, kb, catalogue, matches = self._fixture()
+        exemplar = {
+            "candidates": {
+                "0x01000": {
+                    "name_lead": "Function Role Alternative",
+                    "name_conflict": False,
+                    "basis": "exact_signature",
+                    "function_matches": [{
+                        "match_method": "exact_signature",
+                        "geometry_status": "exact_slot_geometry",
+                        "source_definitions": [{
+                            "name": "Function Role Alternative",
+                            "category": "Control",
+                            "scaling_spec": {"name": "Donor_Physical", "units": "g/s"},
+                            "source": {"source_rom_sha256": "d" * 64},
+                        }],
+                    }],
+                }
+            }
+        }
+        report_a = build_blue_sky_hypothesis_report(
+            catalogue, kb, rom, matches, exemplar_matches=exemplar
+        )
+        report_b = build_blue_sky_hypothesis_report(
+            catalogue, kb, rom, matches, exemplar_matches=exemplar
+        )
+        target_a = next(row for row in report_a["candidates"] if row["address_hex"] == "0x01000")
+        target_b = next(row for row in report_b["candidates"] if row["address_hex"] == "0x01000")
+        names_a = target_a["geometry_hypotheses"][0]["table_name_hypotheses"]
+        names_b = target_b["geometry_hypotheses"][0]["table_name_hypotheses"]
+        self.assertIn("Function Role Alternative", {row["name"] for row in names_a})
+        ids_a = {row["hypothesis_id"] for row in names_a}
+        ids_b = {row["hypothesis_id"] for row in names_b}
+        self.assertEqual(ids_a, ids_b)
+        self.assertTrue(all(row["is_target_proof"] is False for row in names_a))
+        self.assertTrue(all(row["pattern_id"] for row in names_a))
+
+    def test_target_verified_source_authority_is_not_promoted_as_blue_sky_proof(self):
+        rom, kb, catalogue, matches = self._fixture()
+        matches["target_verified_semantics"] = {
+            "0X01000": {
+                "name": "Known Target Function",
+                "category": "Control",
+                "basis": "pinned_target_trace",
+            }
+        }
+        report = build_blue_sky_hypothesis_report(catalogue, kb, rom, matches)
+        target = next(row for row in report["candidates"] if row["address_hex"] == "0x01000")
+        rows = target["geometry_hypotheses"][0]["table_name_hypotheses"]
+        target_row = next(row for row in rows if row["name"] == "Known Target Function")
+        self.assertEqual(target_row["source_authority"], "target_pinned")
+        self.assertTrue(target_row["source_claimed_target_verified"])
+        self.assertFalse(target_row["is_target_proof"])
+        self.assertFalse(target_row["semantic_equivalence_asserted"])
+
     def test_low_variation_exact_payload_is_kept_but_not_promoted_as_xml_name(self):
         rom, kb, catalogue, matches = self._fixture()
         report = build_blue_sky_hypothesis_report(catalogue, kb, rom, matches)
@@ -275,6 +331,7 @@ class BlueSkyHypothesisTests(unittest.TestCase):
             self.assertTrue(Path(result["outputs"]["xml_path"]).is_file())
             self.assertTrue(Path(result["outputs"]["hypotheses_path"]).is_file())
             self.assertTrue(Path(result["outputs"]["manifest_path"]).is_file())
+            self.assertTrue(Path(result["outputs"]["feedback_template_path"]).is_file())
 
     def test_invalid_geometry_is_rejected_and_bundle_is_hash_manifested(self):
         rom, kb, catalogue, matches = self._fixture()
@@ -287,6 +344,12 @@ class BlueSkyHypothesisTests(unittest.TestCase):
             self.assertTrue(result["validation"]["valid"], result["validation"]["errors"])
             self.assertTrue(Path(result["xml_path"]).is_file())
             self.assertTrue(Path(result["hypotheses_path"]).is_file())
+            self.assertTrue(Path(result["feedback_template_path"]).is_file())
+            feedback = json.loads(Path(result["feedback_template_path"]).read_text(encoding="utf-8"))
+            self.assertEqual(feedback["schema"], "nissan-sh705x-blue-sky-feedback-v1")
+            self.assertGreater(len(feedback["hypothesis_results"]), 0)
+            self.assertTrue(all(row["status"] == "untested" for row in feedback["hypothesis_results"]))
+
             report = json.loads(Path(result["hypotheses_path"]).read_text(encoding="utf-8"))
             self.assertGreaterEqual(report["summary"]["rejected_geometry_hypothesis_count"], 1)
             self.assertTrue(report["policy"]["all_table_scalings_raw"])
