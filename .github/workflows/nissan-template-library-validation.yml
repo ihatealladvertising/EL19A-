@@ -179,6 +179,9 @@ jobs:
           assert {t.get("name") for t in tables} == {row.get("xml_name") for row in provenance.get("emitted_tables", [])}
           assert all(str(t.get("scaling", "")).startswith("Raw_") for t in root.findall(".//table"))
           assert all(str(row.get("scaling", "")).startswith("Raw_") for row in provenance.get("emitted_tables", []))
+          assert (validation.get("summary") or {}).get("emitted_root_table_count") == len(tables)
+          assert (validation.get("summary") or {}).get("emitted_candidate_table_count") == hypotheses.get("candidate_emitted_raw_count")
+          assert (validation.get("summary") or {}).get("emitted_raw_scalar_count", -1) >= 0
           assert hypotheses.get("candidate_count", 0) >= hypotheses.get("candidate_emitted_raw_count", 0)
           assert hypotheses.get("geometry_hypothesis_count", 0) >= hypotheses.get("candidate_emitted_raw_count", 0)
           corpus = hypotheses.get("candidate_corpus_matches") or {}
