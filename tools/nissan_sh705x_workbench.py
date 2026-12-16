@@ -1566,6 +1566,45 @@ def cmd_export_xml(args):
     )
 
 
+def cmd_auto_define(args):
+    from auto_define_rom import auto_define_rom
+
+    res = auto_define_rom(
+        args.rom,
+        out_dir=args.out_dir,
+        stem=args.stem,
+        kb_path=args.kb,
+        rebuild_kb=args.rebuild_kb,
+        mode=args.mode,
+        flow_mode=args.flow_mode,
+        include_scalars=not args.no_scalars,
+        skip_trivial=args.skip_trivial,
+        exemplar_index_path=args.exemplar_index,
+        aspiration=args.aspiration,
+        strict=not args.no_strict,
+    )
+    if args.json:
+        print(json.dumps(res, indent=2, sort_keys=True))
+    else:
+        meta = res["metadata"]
+        ms = res["match_summary"]
+        es = res["export_summary"]
+        print(
+            f"[{res['mode']}] {Path(res['rom_input']).name} "
+            f"(FID={meta.get('fid') or 'UNKNOWN'}, CPU={meta.get('fid_cpu') or 'SH705x'}, "
+            f"ASP={str(meta.get('aspiration') or 'na').upper()}) "
+            f"-> {es.get('table_count', 0)} tables ({es.get('axis_count', 0)} axes), "
+            f"verified={ms.get('target_verified_count', 0)}, "
+            f"consensus={ms.get('sh7058_consensus_count', 0)}, "
+            f"provisional={ms.get('provisional_lead_count', 0)}, "
+            f"axes_resolved={ms.get('resolved_axis_vector_count', 0)}, "
+            f"scalars_resolved={ms.get('resolved_scalar_count', 0)}, "
+            f"fi_blocked={ms.get('juke_fi_blocked_count', 0)}, "
+            f"valid={res['validation']['valid']} ({res['elapsed_seconds']}s)"
+        )
+        print(f"XML: {res['outputs']['xml_path']}")
+
+
 def cmd_xml_audit(args):
     xml_text = Path(args.xml).read_text(encoding="utf-8")
     rom_bytes = load_any_rom(Path(args.rom)) if args.rom else None
@@ -1923,6 +1962,25 @@ def main():
     p_exp.add_argument("--index-dir", help="Optional hash-validated prebuilt EL19A INDEX directory")
     p_exp.add_argument("--expected-el19a-sha256", default=EL19A_PINNED_SHA256)
     p_exp.set_defaults(func=cmd_export_xml)
+
+    p_auto = sub.add_parser("auto-define", help="Turnkey Nissan SH705x automatic RomRaider calibration table definer")
+    p_auto.add_argument("rom", help="Target ROM path (.bin/.dat/.s19/.hex/.OsirisROM or .zip!member)")
+    p_auto.add_argument("--out-dir", help="Output directory (never CALIBRATIONS/; default out/auto_def/<stem>)")
+    p_auto.add_argument("--stem", help="Output filename stem (default <FID>_<sha8>)")
+    p_auto.add_argument("--kb", default="out/nissan_sh705x_kb.json.gz", help="Compiled Nissan KB path (.json or .json.gz)")
+    p_auto.add_argument("--rebuild-kb", action="store_true", help="Force rebuild of the Nissan KB before scanning")
+    p_auto.add_argument("--mode", choices=["conservative", "consensus", "full"], default="consensus",
+                        help="Semantic promotion tier (default: consensus)")
+    p_auto.add_argument("--flow-mode", choices=["bounded", "cfg"], default="cfg",
+                        help="Call extraction flow mode (default: cfg)")
+    p_auto.add_argument("--no-scalars", action="store_true", help="Omit classified 1D scalar tables")
+    p_auto.add_argument("--skip-trivial", action="store_true", help="Route <=2-distinct-byte surfaces to unresolved report")
+    p_auto.add_argument("--exemplar-index", help="Optional external exemplar index (.json or .json.gz)")
+    p_auto.add_argument("--aspiration", choices=["auto", "na", "fi"], default="auto",
+                        help="Target ROM aspiration profile for NA/FI donor separation (default: auto)")
+    p_auto.add_argument("--no-strict", action="store_true", help="Write bundle even if XML validation reports errors")
+    p_auto.add_argument("--json", action="store_true", help="Print full JSON result summary")
+    p_auto.set_defaults(func=cmd_auto_define)
 
     p_xml_audit = sub.add_parser(
         "xml-audit",

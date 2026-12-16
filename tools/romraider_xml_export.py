@@ -77,6 +77,10 @@ def resolve_candidate_evidence(
     implicit_grids: Optional[Dict[str, dict]] = None,
     target_verified_semantics: Optional[Dict[str, dict]] = None,
     sh7058_consensus: Optional[Dict[str, dict]] = None,
+    provisional_leads: Optional[Dict[str, dict]] = None,
+    axis_resolutions: Optional[Dict[str, dict]] = None,
+    scalar_candidates: Optional[List[dict]] = None,
+    scalar_resolutions: Optional[Dict[str, dict]] = None,
     exemplar_matches: Optional[dict] = None,
 ) -> dict:
     """
@@ -88,6 +92,9 @@ def resolve_candidate_evidence(
     has_code_twin = bool(code_twins)
     verified_map = {k.upper(): v for k, v in (target_verified_semantics or {}).items()}
     consensus_map = {k.upper(): v for k, v in (sh7058_consensus or {}).items()}
+    provisional_map = {k.upper(): v for k, v in (provisional_leads or {}).items()}
+    axis_res_map = {k.upper(): v for k, v in (axis_resolutions or {}).items()}
+    scalar_res_map = {k.upper(): v for k, v in (scalar_resolutions or {}).items()}
     exemplar_cands = {
         str(key).upper(): value
         for key, value in ((exemplar_matches or {}).get("candidates") or {}).items()
@@ -156,6 +163,7 @@ def resolve_candidate_evidence(
         # 4) Semantic confidence (STRICT barrier: donor hits never equal target verification)
         verified_entry = verified_map.get(addr_key)
         cons_entry = consensus_map.get(addr_key)
+        prov_entry = provisional_map.get(addr_key)
         cons_quarantined = bool(
             cons_entry
             and (cons_entry.get("quarantined_m4r") or cons_entry.get("quarantine_reason"))
@@ -177,7 +185,7 @@ def resolve_candidate_evidence(
             semantic_conf = "target_verified"
         elif cons_entry is not None and not cons_quarantined:
             semantic_conf = "sh7058_consensus_lead"
-        elif donor_names or nontriv_pay or exemplar_name:
+        elif donor_names or nontriv_pay or exemplar_name or (prov_entry is not None and not cons_quarantined):
             semantic_conf = "provisional_donor_lead"
         else:
             semantic_conf = "unknown_raw_only"
@@ -206,6 +214,8 @@ def resolve_candidate_evidence(
         for link in cand.get("axis_links", []):
             ax_obj = axes_by_id.get(link["axis_id"])
             if ax_obj:
+                ax_hex_u = str(ax_obj.get("address_hex") or "").upper()
+                ax_resolved = axis_res_map.get(ax_hex_u)
                 axis_descriptors.append({
                     "role": link["role"],
                     "axis_origin": "explicit_rom_axis",
@@ -216,6 +226,7 @@ def resolve_candidate_evidence(
                     "count": ax_obj["count"],
                     "shared_consumers": ax_obj["shared_count"],
                     "orientation_proven": False,
+                    "resolved_axis": ax_resolved,
                 })
         # Check implicit stub grids via associated helper addresses
         if not axis_descriptors and primary_var and primary_var.get("helper_kind", "").endswith("_IMPL"):
@@ -255,6 +266,7 @@ def resolve_candidate_evidence(
             "call_pcs": cand.get("call_pcs", []),
             "target_verified": verified_entry,
             "sh7058_consensus": cons_entry,
+            "provisional_lead": prov_entry,
             "exemplar_match": exemplar_match,
             "m4r_quarantined": cons_quarantined,
             "donor_leads": {
@@ -266,12 +278,23 @@ def resolve_candidate_evidence(
             },
         })
 
+    resolved_scalars: List[dict] = []
+    for sc in (scalar_candidates or catalogue.get("scalar_candidates") or []):
+        sc_hex = str(sc.get("address_hex") or "").upper()
+        if not sc_hex:
+            continue
+        rec = dict(sc)
+        if sc_hex in scalar_res_map:
+            rec["resolved_scalar"] = scalar_res_map[sc_hex]
+        resolved_scalars.append(rec)
+
     return {
         "schema": SCHEMA_RESOLUTION_V1,
         "output_schema_version": DATA_MODEL_VERSION,
         "target_rom_sha256": catalogue.get("manifest", {}).get("input", {}).get("decoded_rom_sha256"),
         "code_twin_matches": code_twins,
         "resolved_candidates": resolved_rows,
+        "resolved_scalars": resolved_scalars,
     }
 
 
@@ -363,10 +386,12 @@ def generate_romraider_preview(
     rom_bytes: Optional[bytes] = None,
     romid_override: Optional[dict] = None,
     allow_provisional_donor_names: bool = False,
+    allow_provisional_donor_scalings: bool = False,
     allow_sh7058_consensus: bool = False,
     separate_const_flat: bool = False,
     protocol_profile: Optional[str] = None,
     skip_trivial: bool = False,
+    include_scalars: bool = False,
 ) -> Tuple[str, dict, dict, dict]:
     """
     Generate the 4 preview artifacts in memory:
@@ -486,41 +511,56 @@ def generate_romraider_preview(
                 if scaling_name not in declared_scalings:
                     declared_scalings[scaling_name] = dict(custom_sc)
         elif allow_provisional_donor_names and entry["semantic_confidence"] == "provisional_donor_lead" and not c_quarantined:
-            xh = entry["donor_leads"]
-            cand_names = (
-                [h["name"] for h in xh.get("xml_hits", []) if h.get("name")]
-                + [h.get("name") for h in xh.get("a2l_hits", []) if h.get("name")]
-                + [
-                    p.get("table_name") or p.get("name")
-                    for p in xh.get("payload_hits", [])
-                    if p.get("table_name") or p.get("name")
-                ]
-            )
-            exemplar_match = entry.get("exemplar_match") or {}
-            exemplar_name = None
-            if not exemplar_match.get("name_conflict"):
-                exemplar_name = exemplar_match.get("name_consensus") or exemplar_match.get("name_lead")
-                if not any(
-                    row.get("geometry_status") == "exact_slot_geometry"
-                    for row in exemplar_match.get("function_matches", [])
-                ):
-                    exemplar_name = None
-            if exemplar_name:
-                cand_names.append(exemplar_name)
-            if cand_names and not xh.get("conflicts"):
-                base_name = f"{cand_names[0]} [PROVISIONAL {addr_hex}]"
-                category = "Provisional Donor Leads (Unverified Scaling)"
-                name_source = (
-                    "provisional_exemplar_name_with_raw_scaling"
-                    if not any(
-                        h.get("name") == cand_names[0]
-                        for h in xh.get("xml_hits", []) + xh.get("a2l_hits", [])
-                    )
-                    else "provisional_donor_name_with_raw_scaling"
-                )
+            prov_entry = entry.get("provisional_lead")
+            if prov_entry is not None:
+                suffix = prov_entry.get("tag_suffix")
+                if suffix is None:
+                    suffix = f" [PROVISIONAL {addr_hex}]"
+                base_name = f"{prov_entry.get('name') or f'PROVISIONAL_{addr_hex}'}{suffix}"
+                category = prov_entry.get("category") or "Provisional Donor Leads"
+                name_source = prov_entry.get("basis") or "provisional_kb_lead"
+                if allow_provisional_donor_scalings:
+                    custom_sc = prov_entry.get("scaling")
+                    if isinstance(custom_sc, dict) and custom_sc.get("name"):
+                        scaling_name = custom_sc["name"]
+                        if scaling_name not in declared_scalings:
+                            declared_scalings[scaling_name] = dict(custom_sc)
             else:
-                base_name = f"RAW_{addr_hex}_{geom.get('helper_kind', 'TBL')}_{etype}_{geom.get('dim1')}x{geom.get('dim2')}"
-                category = "Raw Discovered Tables (Conflicting Donor Leads)" if xh.get("conflicts") else "Raw Discovered Tables"
+                xh = entry["donor_leads"]
+                cand_names = (
+                    [h["name"] for h in xh.get("xml_hits", []) if h.get("name")]
+                    + [h.get("name") for h in xh.get("a2l_hits", []) if h.get("name")]
+                    + [
+                        p.get("table_name") or p.get("name")
+                        for p in xh.get("payload_hits", [])
+                        if p.get("table_name") or p.get("name")
+                    ]
+                )
+                exemplar_match = entry.get("exemplar_match") or {}
+                exemplar_name = None
+                if not exemplar_match.get("name_conflict"):
+                    exemplar_name = exemplar_match.get("name_consensus") or exemplar_match.get("name_lead")
+                    if not any(
+                        row.get("geometry_status") == "exact_slot_geometry"
+                        for row in exemplar_match.get("function_matches", [])
+                    ):
+                        exemplar_name = None
+                if exemplar_name:
+                    cand_names.append(exemplar_name)
+                if cand_names and not xh.get("conflicts"):
+                    base_name = f"{cand_names[0]} [PROVISIONAL {addr_hex}]"
+                    category = "Provisional Donor Leads (Unverified Scaling)"
+                    name_source = (
+                        "provisional_exemplar_name_with_raw_scaling"
+                        if not any(
+                            h.get("name") == cand_names[0]
+                            for h in xh.get("xml_hits", []) + xh.get("a2l_hits", [])
+                        )
+                        else "provisional_donor_name_with_raw_scaling"
+                    )
+                else:
+                    base_name = f"RAW_{addr_hex}_{geom.get('helper_kind', 'TBL')}_{etype}_{geom.get('dim1')}x{geom.get('dim2')}"
+                    category = "Raw Discovered Tables (Conflicting Donor Leads)" if xh.get("conflicts") else "Raw Discovered Tables"
         else:
             base_name = f"RAW_{addr_hex}_{geom.get('helper_kind', 'TBL')}_{etype}_{geom.get('dim1')}x{geom.get('dim2')}"
             category = "M4R Shape-Only Quarantined (Raw Only)" if c_quarantined else "Raw Discovered Tables"
@@ -558,7 +598,14 @@ def generate_romraider_preview(
         _append_inline_scaling(tbl_el, scaling_name, declared_scalings)
 
         # Emit axis children cleanly preserving explicit vs computed implicit-grid distinction
-        cons_axes = (c_sem.get("axes") or {}) if (allow_sh7058_consensus and c_sem and not c_quarantined) else {}
+        prov_entry_ref = entry.get("provisional_lead") if (allow_provisional_donor_names and allow_provisional_donor_scalings and not c_quarantined) else None
+        cons_axes = {}
+        if v_sem is not None:
+            cons_axes = dict(v_sem.get("axes") or {})
+        elif allow_sh7058_consensus and c_sem and not c_quarantined:
+            cons_axes = dict(c_sem.get("axes") or {})
+        elif prov_entry_ref:
+            cons_axes = dict(prov_entry_ref.get("axes") or {})
         seen_ax_names: Dict[str, int] = defaultdict(int)
         has_x_axis = False
         has_y_axis = False
@@ -573,6 +620,10 @@ def generate_romraider_preview(
         for ax in entry.get("axes", []):
             role = ax.get("role")
             ax_ovr = cons_axes.get(role) or cons_axes.get(ax.get("address_hex", "")) or {}
+            if not ax_ovr and not c_quarantined:
+                ax_res = ax.get("resolved_axis")
+                if ax_res and ((allow_sh7058_consensus and ax_res.get("consensus")) or (allow_provisional_donor_names and allow_provisional_donor_scalings)):
+                    ax_ovr = ax_res
             if ax.get("axis_origin") == "explicit_rom_axis":
                 ax_etype = ax.get("axis_type") if ax.get("axis_type") in RAW_SCALINGS else "uint8"
                 ax_sc = RAW_SCALINGS[ax_etype]["name"]
@@ -669,6 +720,96 @@ def generate_romraider_preview(
             "exemplar_match": entry.get("exemplar_match"),
         })
 
+    # Emit classified 1D scalar tables (with inline <scaling>) when opted in
+    scalar_classes = {"scalar_compare", "scalar_bitmask", "scalar_arith", "scalar_direct_read"}
+    emitted_spans = [
+        (r["address"], r["end_exclusive"])
+        for r in emitted_records
+        if r.get("address") is not None and r.get("end_exclusive") is not None
+    ]
+    emitted_addrs = {r["address_hex"].upper() for r in emitted_records if r.get("address_hex")}
+    scalar_pool = resolution.get("resolved_scalars") or catalogue.get("scalar_candidates") or []
+    unpromoted_scalars = list(catalogue.get("scalar_candidates", []))
+    if include_scalars and scalar_pool:
+        kept_unpromoted: List[dict] = []
+        for sc in scalar_pool:
+            uclass = sc.get("usage_class")
+            sc_addr = sc.get("address")
+            sc_hex = str(sc.get("address_hex") or "")
+            sc_hex_u = sc_hex.upper()
+            stype = sc.get("inferred_storage") or "uint16"
+            if stype not in RAW_SCALINGS:
+                stype = "uint16"
+            if (
+                uclass not in scalar_classes
+                or not sc_hex
+                or sc_hex_u in emitted_addrs
+                or (sc_addr is not None and any(s <= sc_addr < e for s, e in emitted_spans))
+            ):
+                kept_unpromoted.append(sc)
+                continue
+            sc_res = sc.get("resolved_scalar")
+            sc_scale_spec = RAW_SCALINGS[stype]
+            sc_scale_name = sc_scale_spec["name"]
+            sc_sem_conf = "unknown_raw_only"
+            sc_name_src = "raw_scalar_placeholder"
+            sc_base_name = f"RAW_{sc_hex}_1D_{uclass}_{stype}"
+            sc_cat = f"Raw Discovered Scalars ({uclass})"
+            if sc_res:
+                auth = sc_res.get("authority") or ""
+                allowed = (auth == "target_verified") or (
+                    allow_sh7058_consensus and auth in ("sh7058_consensus", "paired_donor")
+                ) or (allow_provisional_donor_names and allow_provisional_donor_scalings)
+                if allowed:
+                    sc_base_name = sc_res.get("name") or sc_base_name
+                    sc_cat = sc_res.get("category") or sc_cat
+                    sc_sem_conf = "target_verified" if auth == "target_verified" else "sh7058_consensus_lead"
+                    sc_name_src = sc_res.get("basis") or "kb_resolved_scalar"
+                    c_sc = sc_res.get("scaling")
+                    if isinstance(c_sc, dict) and c_sc.get("name"):
+                        sc_scale_name = c_sc["name"]
+                        if sc_scale_name not in declared_scalings:
+                            declared_scalings[sc_scale_name] = dict(c_sc)
+
+            used_names[sc_base_name] += 1
+            sc_final_name = sc_base_name if used_names[sc_base_name] == 1 else f"{sc_base_name} #{used_names[sc_base_name]}"
+            sc_el = ET.SubElement(
+                rom_el,
+                "table",
+                {
+                    "name": sc_final_name,
+                    "category": sc_cat,
+                    "type": "1D",
+                    "scaling": sc_scale_name,
+                    "storageaddress": sc_hex,
+                    "storagetype": stype,
+                    "endian": "big",
+                    "sizex": "1",
+                    "sizey": "1",
+                },
+            )
+            _append_inline_scaling(sc_el, sc_scale_name, declared_scalings)
+            w = _storage_width(stype) or 2
+            emitted_addrs.add(sc_hex_u)
+            if sc_addr is not None:
+                emitted_spans.append((sc_addr, sc_addr + w))
+            emitted_records.append({
+                "xml_name": sc_final_name,
+                "address": sc_addr,
+                "address_hex": sc_hex,
+                "byte_length": w,
+                "end_exclusive": (sc_addr + w) if sc_addr is not None else None,
+                "name_source": sc_name_src,
+                "scaling": sc_scale_name,
+                "structural_confidence": "verified_in_bounds",
+                "crossref_confidence": "none",
+                "runtime_confidence": "scalar_context",
+                "semantic_confidence": sc_sem_conf,
+                "export_eligibility": "eligible_scalar",
+                "axes_origin": [],
+            })
+        unpromoted_scalars = kept_unpromoted
+
     # Include unresolved call observations & scalar candidates in the unresolved report
     for obs in catalogue.get("observations", []):
         if obs.get("base") is None:
@@ -700,7 +841,7 @@ def generate_romraider_preview(
         "target_rom_sha256": decoded_sha,
         "unresolved_count": len(unresolved_objects),
         "unresolved_items": unresolved_objects,
-        "unpromoted_scalar_candidates": catalogue.get("scalar_candidates", []),
+        "unpromoted_scalar_candidates": unpromoted_scalars,
     }
     validation_report = validate_romraider_xml(
         xml_text,
@@ -1287,10 +1428,12 @@ def write_preview_bundle(
     *,
     rom_bytes: Optional[bytes] = None,
     allow_provisional_donor_names: bool = False,
+    allow_provisional_donor_scalings: bool = False,
     allow_sh7058_consensus: bool = False,
     separate_const_flat: bool = False,
     protocol_profile: Optional[str] = None,
     skip_trivial: bool = False,
+    include_scalars: bool = False,
     strict: bool = True,
 ) -> dict:
     """Build and validate in memory, then atomically write all 4 preview artifacts."""
@@ -1301,10 +1444,12 @@ def write_preview_bundle(
         resolution,
         rom_bytes=rom_bytes,
         allow_provisional_donor_names=allow_provisional_donor_names,
+        allow_provisional_donor_scalings=allow_provisional_donor_scalings,
         allow_sh7058_consensus=allow_sh7058_consensus,
         separate_const_flat=separate_const_flat,
         protocol_profile=protocol_profile,
         skip_trivial=skip_trivial,
+        include_scalars=include_scalars,
     )
     if strict and not val["valid"]:
         raise ValueError(f"Preview XML failed strict validation: {val['errors']}")
@@ -1934,7 +2079,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                     continue
                 stype = sc.get("inferred_storage") or "uint16"
                 raw_sc = RAW_SCALINGS.get(stype, RAW_SCALINGS["uint16"])
-                ET.SubElement(
+                sc_tbl = ET.SubElement(
                     rom_el,
                     "table",
                     {
@@ -1949,6 +2094,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                         "sizey": "1",
                     },
                 )
+                ET.SubElement(sc_tbl, "scaling", {k: str(v) for k, v in raw_sc.items()})
                 existing_addrs.add(addr_hex)
                 added += 1
             ET.indent(tree, space="  ")

@@ -51,6 +51,10 @@ def main(argv: list[str] | None = None) -> int:
     crosswalk = Path(args.crosswalk)
     if not crosswalk.is_absolute():
         crosswalk = root / crosswalk
+    if not crosswalk.is_file() and crosswalk.name.endswith(".tsv.gz"):
+        uncompressed = crosswalk.with_suffix("")
+        if uncompressed.is_file():
+            crosswalk = uncompressed
     family_index = None
     if not args.no_family_index:
         family_index = Path(args.family_index)

@@ -19,6 +19,11 @@ def _read_json(path: Path) -> dict:
         return json.load(handle)
 
 
+def _open_text_table(path: Path):
+    opener = gzip.open if path.suffix.lower() == ".gz" else open
+    return opener(path, "rt", encoding="utf-8", errors="replace", newline="")
+
+
 def _int_value(value: Any) -> Optional[int]:
     if isinstance(value, bool) or value is None:
         return None
@@ -99,6 +104,9 @@ def _definition_row(row: dict) -> Optional[dict]:
         "element_type": str(row.get("element_type") or row.get("storagetype_normalized") or ""),
         "dim1": _int_value(row.get("sizex")),
         "dim2": _int_value(row.get("sizey")) or 1,
+        "scaling": str(row.get("scaling") or ""),
+        "scaling_units": str(row.get("scaling_units") or ""),
+        "scaling_expression": str(row.get("scaling_expression") or ""),
         "axis_hints": axes if isinstance(axes, list) else [],
         "axis_hints_error": axes_error,
         "source": {
@@ -217,7 +225,7 @@ def build_exemplar_index(
     """Build a compact index from saved scan catalogues and exact-FID XML rows."""
     definitions: dict[tuple[str, int], list[dict]] = {}
     unique_definitions = set()
-    with gzip.open(crosswalk_path, "rt", encoding="utf-8", newline="") as handle:
+    with _open_text_table(Path(crosswalk_path)) as handle:
         reader = csv.DictReader(handle, delimiter="\t")
         for row in reader:
             definition = _definition_row(row)
@@ -513,4 +521,154 @@ def match_exemplars(catalogue: dict, index: dict) -> dict:
 
 def load_exemplar_index(path: Path) -> dict:
     return _read_json(Path(path))
+
+
+def _lcs_pairs(a: list[tuple], b: list[tuple]) -> list[tuple[int, int]]:
+    m, n = len(a), len(b)
+    if m == 0 or n == 0 or m * n > 2500:
+        return []
+    dp = [[0] * (n + 1) for _ in range(m + 1)]
+    for i in range(m - 1, -1, -1):
+        for j in range(n - 1, -1, -1):
+            if a[i] == b[j]:
+                dp[i][j] = 1 + dp[i + 1][j + 1]
+            else:
+                dp[i][j] = dp[i + 1][j] if dp[i + 1][j] >= dp[i][j + 1] else dp[i][j + 1]
+    out: list[tuple[int, int]] = []
+    i = j = 0
+    while i < m and j < n:
+        if a[i] == b[j]:
+            out.append((i, j))
+            i += 1
+            j += 1
+        elif dp[i + 1][j] >= dp[i][j + 1]:
+            i += 1
+        else:
+            j += 1
+    return out
+
+
+def match_exemplars_tolerant(catalogue: dict, index: dict, *, min_similarity: float = 0.80) -> dict:
+    """Run exact exemplar matching plus tolerant LCS slot alignment for multi-slot functions."""
+    exact_result = match_exemplars(catalogue, index)
+    matches_by_address = dict(exact_result.get("candidates") or {})
+    target_sha = str(((catalogue.get("manifest") or {}).get("input") or {}).get("decoded_rom_sha256") or "").lower()
+    target_profiles = _catalogue_profiles(catalogue)
+    candidate_by_base = {
+        _int_value(row.get("base")): row
+        for row in catalogue.get("candidates") or []
+        if _int_value(row.get("base")) is not None
+    }
+    index_funcs = [
+        p for p in (index.get("functions") or [])
+        if p.get("rom_sha256") != target_sha
+    ]
+
+    for tp in target_profiles:
+        t_slots = tp.get("slots") or []
+        if len(t_slots) < 3:
+            continue
+        proc = _processor_family(tp.get("processor_profile"))
+        t_sig = [tuple(s["feature"]) for s in t_slots]
+        best_sim = 0.0
+        best_matches: list[tuple[dict, list[tuple[int, int]]]] = []
+        for dp in index_funcs:
+            if proc and _processor_family(dp.get("processor_profile")) != proc:
+                continue
+            if dp.get("signature_sha256") == tp.get("signature_sha256"):
+                continue  # already handled by exact match
+            d_slots = dp.get("slots") or []
+            if abs(len(d_slots) - len(t_slots)) > max(2, len(t_slots) // 4):
+                continue
+            pairs = _lcs_pairs(t_sig, [tuple(s["feature"]) for s in d_slots])
+            if len(pairs) < 2:
+                continue
+            sim = (2.0 * len(pairs)) / float(len(t_slots) + len(d_slots))
+            if sim < min_similarity:
+                continue
+            if sim > best_sim + 1e-6:
+                best_sim = sim
+                best_matches = [(dp, pairs)]
+            elif abs(sim - best_sim) <= 1e-6:
+                best_matches.append((dp, pairs))
+
+        if not best_matches:
+            continue
+        for ti, _t_feat in enumerate(t_sig):
+            tslot = t_slots[ti]
+            base = tslot.get("base")
+            if base is None or base not in candidate_by_base:
+                continue
+            addr_hex = "0x{:05X}".format(base)
+            if addr_hex in matches_by_address:
+                continue
+            tc = candidate_by_base[base]
+            if tc.get("geometry_conflict") or tc.get("axis1_conflict") or tc.get("axis2_conflict"):
+                continue
+            slot_sources = []
+            for dp, pairs in best_matches:
+                di = next((dj for tj, dj in pairs if tj == ti), None)
+                if di is None:
+                    continue
+                dslot = (dp.get("slots") or [])[di]
+                if dslot.get("dim1") != tslot.get("dim1") or dslot.get("dim2") != tslot.get("dim2"):
+                    continue
+                if _normalized_text(dslot.get("element_type")) != _normalized_text(tslot.get("element_type")):
+                    continue
+                for defn in dslot.get("definitions") or []:
+                    if not defn.get("geometry_matches_scan"):
+                        continue
+                    slot_sources.append({
+                        "name": defn["name"],
+                        "category": defn.get("category") or "",
+                        "element_type": defn.get("element_type") or "",
+                        "dim1": defn.get("dim1"),
+                        "dim2": defn.get("dim2"),
+                        "axis_hints": defn.get("axis_hints") or [],
+                        "axis_hints_error": defn.get("axis_hints_error"),
+                        "source_rom_sha256": dp["rom_sha256"],
+                        "source_candidate_component_id": dp.get("candidate_component_id"),
+                        "source_function_id": dp["function_id"],
+                        "source_function_start": dp["function_start"],
+                        "source_address_hex": dslot.get("address_hex"),
+                        "source": defn["source"],
+                    })
+            if not slot_sources:
+                continue
+            all_names = {s["name"] for s in slot_sources}
+            matches_by_address[addr_hex] = {
+                "candidate_id": tc.get("candidate_id"),
+                "address": base,
+                "address_hex": addr_hex,
+                "name_consensus": next(iter(all_names)) if (len(all_names) == 1 and len({s["source_rom_sha256"] for s in slot_sources}) >= 2) else None,
+                "name_lead": next(iter(all_names)) if len(all_names) == 1 else None,
+                "name_conflict": len(all_names) > 1,
+                "function_matches": [{
+                    "match_method": "lcs_tolerant",
+                    "lcs_similarity": round(best_sim, 4),
+                    "target_function_start": tp["function_start"],
+                    "target_slot": tslot["slot"],
+                    "geometry_status": "exact_slot_geometry",
+                    "source_rom_count": len({s["source_rom_sha256"] for s in slot_sources}),
+                    "source_definitions": slot_sources,
+                    "name_consensus": next(iter(all_names)) if (len(all_names) == 1 and len({s["source_rom_sha256"] for s in slot_sources}) >= 2) else None,
+                    "name_lead": next(iter(all_names)) if len(all_names) == 1 else None,
+                    "transfer_applied": False,
+                    "target_proof": False,
+                    "semantic_equivalence_asserted": False,
+                    "axis_hints_applied": False,
+                }],
+                "axis_hints": [],
+                "transfer_applied": False,
+                "target_proof": False,
+                "semantic_equivalence_asserted": False,
+            }
+
+    exact_result["candidates"] = matches_by_address
+    exact_result["summary"]["matched_candidate_count"] = len(matches_by_address)
+    exact_result["summary"]["name_consensus_count"] = sum(
+        bool(row.get("name_consensus")) for row in matches_by_address.values()
+    )
+    return exact_result
+
 
