@@ -140,6 +140,67 @@ jobs:
           print(json.dumps(summary, indent=2, sort_keys=True))
           PY
 
+      - name: Generate EL19A exploratory-only backdrop
+        run: |
+          mkdir -p out/el19a_exploratory_backdrop
+          python tools/auto_define_rom.py "VERSA f501.bin" \
+            --out-dir out/el19a_exploratory_backdrop \
+            --stem EL19A_research \
+            --output-type exploratory \
+            --flow-mode cfg \
+            --json > out/el19a_exploratory_backdrop/EL19A_research.run.json
+
+      - name: Verify exploratory backdrop is raw-only and hypothesis-complete
+        run: |
+          python - <<'PY'
+          import json
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          out = Path("out/el19a_exploratory_backdrop")
+          validation = json.loads((out / "EL19A_research.exploratory.validation.json").read_text(encoding="utf-8"))
+          provenance = json.loads((out / "EL19A_research.exploratory.provenance.json").read_text(encoding="utf-8"))
+          hypotheses = json.loads((out / "EL19A_research.exploratory.hypotheses.json").read_text(encoding="utf-8"))
+          run = json.loads((out / "EL19A_research.run.json").read_text(encoding="utf-8"))
+          root = ET.parse(out / "EL19A_research.exploratory.xml").getroot()
+
+          assert validation.get("valid") is True, validation.get("errors")
+          assert provenance.get("output_type") == "exploratory_non_tunable"
+          assert provenance.get("tuning_allowed") is False
+          assert provenance.get("flash_eligible") is False
+          assert hypotheses.get("tuning_allowed") is False
+          assert hypotheses.get("flash_eligible") is False
+          tables = root.findall("./rom/table")
+          assert tables, "exploratory export produced no tables"
+          assert all(t.get("name", "").startswith("RESEARCH_ONLY_") for t in tables)
+          assert all(t.get("category") == "RESEARCH ONLY - NON-TUNABLE - DO NOT USE FOR CALIBRATION" for t in tables)
+          assert all(str(t.get("scaling", "")).startswith("Raw_") for t in root.findall(".//table"))
+          assert all(str(row.get("scaling", "")).startswith("Raw_") for row in provenance.get("emitted_tables", []))
+          assert hypotheses.get("candidate_count", 0) >= hypotheses.get("candidate_emitted_raw_count", 0)
+          assert hypotheses.get("geometry_hypothesis_count", 0) >= hypotheses.get("candidate_count", 0)
+          summary = {
+              "xml_valid": validation.get("valid"),
+              "table_count": (validation.get("summary") or {}).get("table_count"),
+              "axis_count": (validation.get("summary") or {}).get("axis_count"),
+              "candidate_count": hypotheses.get("candidate_count"),
+              "candidate_emitted_raw_count": hypotheses.get("candidate_emitted_raw_count"),
+              "candidate_not_emitted_count": hypotheses.get("candidate_not_emitted_count"),
+              "geometry_hypothesis_count": hypotheses.get("geometry_hypothesis_count"),
+              "tuning_allowed": provenance.get("tuning_allowed"),
+              "flash_eligible": provenance.get("flash_eligible"),
+              "match_summary": run.get("match_summary"),
+          }
+          print(json.dumps(summary, indent=2, sort_keys=True))
+          PY
+
+      - name: Upload EL19A exploratory-only backdrop
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-exploratory-non-tunable-backdrop
+          path: out/el19a_exploratory_backdrop/
+          if-no-files-found: error
+          retention-days: 90
+
       - name: Upload EL19A regeneration and validation outputs
         uses: actions/upload-artifact@v4
         with:
