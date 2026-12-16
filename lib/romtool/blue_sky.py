@@ -12,7 +12,7 @@ import json
 import re
 import struct
 import xml.etree.ElementTree as ET
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Optional
 
@@ -345,14 +345,14 @@ def _collect_function_role_candidates(
                 profile_matches.append((1.0, "kb_exemplar_exact_signature", donor, pairs))
         else:
             target_features = [tuple(slot.get("feature") or []) for slot in target_slots]
-            target_feature_set = set(target_features)
+            target_feature_counts = Counter(target_features)
             candidates_by_rom: dict[str, list[tuple[float, dict, list[tuple[int, int]]]]] = defaultdict(list)
             for donor in eligible_donors:
                 donor_slots = donor.get("slots") or []
                 if not donor_slots or abs(len(donor_slots) - len(target_slots)) > max(2, len(target_slots) // 4):
                     continue
                 donor_features = [tuple(slot.get("feature") or []) for slot in donor_slots]
-                if len(target_feature_set.intersection(set(donor_features))) < 2:
+                if sum((target_feature_counts & Counter(donor_features)).values()) < 2:
                     continue
                 pairs = _lcs_pairs(target_features, donor_features)
                 if len(pairs) < 2:
@@ -1149,7 +1149,7 @@ def write_blue_sky_bundle(
                         "hypothesis_type": item.get("hypothesis_type"),
                         "proposed_name": item.get("name") or item.get("name_hypothesis"),
                         "evidence_tier": item.get("evidence_tier"),
-                        "status": "untested",
+                        "status": "not_tested",
                         "test_target_rom_sha256": None,
                         "supporting_evidence_refs": [],
                         "contradicting_evidence_refs": [],
