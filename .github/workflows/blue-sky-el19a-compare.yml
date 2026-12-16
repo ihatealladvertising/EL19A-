@@ -1,0 +1,154 @@
+name: EL19A Full vs Blue-Sky Definition Comparison
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "tools/auto_define_rom.py"
+      - "lib/romtool/blue_sky.py"
+      - "lib/romtool/nissan_kb.py"
+      - "tools/romraider_xml_export.py"
+      - "tools/sh7058_cross_rom_scanner.py"
+      - "tools/sh705x_discovery_v2.py"
+      - "VERSA f501.bin"
+      - "EVIDENCE/NISSAN_TEMPLATE_LIBRARY_V0_1/**"
+  push:
+    branches: [main]
+    paths:
+      - "tools/auto_define_rom.py"
+      - "lib/romtool/blue_sky.py"
+      - "lib/romtool/nissan_kb.py"
+      - "tools/romraider_xml_export.py"
+      - "tools/sh7058_cross_rom_scanner.py"
+      - "tools/sh705x_discovery_v2.py"
+      - "VERSA f501.bin"
+      - "EVIDENCE/NISSAN_TEMPLATE_LIBRARY_V0_1/**"
+
+permissions:
+  contents: read
+
+jobs:
+  compare-el19a:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Compile blue-sky implementation
+        run: >
+          python3 -m py_compile
+          lib/romtool/blue_sky.py
+          tools/auto_define_rom.py
+          tools/romraider_xml_export.py
+
+      - name: Generate paired full and blue-sky EL19A previews
+        env:
+          PYTHONPATH: tools
+        run: |
+          set -euo pipefail
+          KB="${RUNNER_TEMP}/nissan_sh705x_kb.json.gz"
+          FULL_OUT="${RUNNER_TEMP}/el19a-full"
+          BLUE_OUT="${RUNNER_TEMP}/el19a-blue-sky"
+          mkdir -p "$FULL_OUT" "$BLUE_OUT"
+
+          python3 tools/auto_define_rom.py "VERSA f501.bin" \
+            --out-dir "$FULL_OUT" \
+            --stem EL19A_full_baseline \
+            --kb "$KB" --rebuild-kb \
+            --mode full --flow-mode cfg --json \
+            > "${RUNNER_TEMP}/el19a-full-summary.json"
+
+          python3 tools/auto_define_rom.py "VERSA f501.bin" \
+            --out-dir "$BLUE_OUT" \
+            --stem EL19A_blue_sky \
+            --kb "$KB" \
+            --mode blue-sky --flow-mode cfg --json \
+            > "${RUNNER_TEMP}/el19a-blue-sky-summary.json"
+
+          python3 - <<'PY'
+          import json
+          import os
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          tmp = Path(os.environ["RUNNER_TEMP"])
+          full = json.loads((tmp / "el19a-full-summary.json").read_text(encoding="utf-8"))
+          blue = json.loads((tmp / "el19a-blue-sky-summary.json").read_text(encoding="utf-8"))
+          expected_sha = "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+          assert full["decoded_rom_sha256"] == expected_sha, full["decoded_rom_sha256"]
+          assert blue["decoded_rom_sha256"] == expected_sha, blue["decoded_rom_sha256"]
+          assert full["validation"]["valid"], full["validation"]
+          assert blue["validation"]["valid"], blue["validation"]
+
+          full_xml = Path(full["outputs"]["xml_path"])
+          blue_xml = Path(blue["outputs"]["xml_path"])
+          blue_manifest = json.loads(Path(blue["outputs"]["manifest_path"]).read_text(encoding="utf-8"))
+          blue_hypotheses = json.loads(Path(blue["outputs"]["hypotheses_path"]).read_text(encoding="utf-8"))
+          feedback = json.loads(Path(blue["outputs"]["feedback_template_path"]).read_text(encoding="utf-8"))
+
+          root = ET.parse(blue_xml).getroot()
+          tables = root.findall("./rom/table")
+          assert tables, "blue-sky produced no XML tables"
+          assert all(t.attrib.get("category") == "BLUE-SKY EXPERIMENTAL // NOT FOR ECU TUNING" for t in tables)
+          assert all(str(t.attrib.get("scaling", "")).startswith("Raw_") for t in tables)
+          for table in tables:
+              assert all(str(axis.attrib.get("scaling", "")).startswith("Raw_") for axis in table.findall("./table"))
+          assert blue_manifest["not_for_tuning"] is True
+          assert blue_manifest["all_table_scalings_raw"] is True
+          assert blue_manifest["all_axis_scalings_raw"] is True
+          assert blue_manifest["donor_scaling_transfer_applied"] is False
+          assert feedback["schema"] == "nissan-sh705x-blue-sky-feedback-v1"
+
+          summary = {
+              "target_rom_sha256": expected_sha,
+              "full_mode": {
+                  "valid": full["validation"]["valid"],
+                  "tables": full["export_summary"].get("table_count"),
+                  "axes": full["export_summary"].get("axis_count"),
+                  "target_verified": (full.get("match_summary") or {}).get("target_verified_count"),
+                  "consensus": (full.get("match_summary") or {}).get("sh7058_consensus_count"),
+                  "provisional": (full.get("match_summary") or {}).get("provisional_lead_count"),
+              },
+              "blue_sky": {
+                  "valid": blue["validation"]["valid"],
+                  "xml_tables": blue["blue_sky_summary"].get("xml_table_count"),
+                  "xml_axes": blue["validation"].get("axis_count"),
+                  "scanner_candidates": blue["blue_sky_summary"].get("source_candidate_count"),
+                  "candidates_with_valid_geometry": blue["blue_sky_summary"].get("candidate_count_with_valid_geometry"),
+                  "geometry_hypotheses": blue["blue_sky_summary"].get("retained_geometry_hypothesis_count"),
+                  "rejected_invalid_geometry": blue["blue_sky_summary"].get("rejected_geometry_hypothesis_count"),
+                  "exact_payload_candidates": blue["blue_sky_summary"].get("exact_payload_geometry_candidate_count"),
+                  "curve_similarity_matches": blue["blue_sky_summary"].get("curve_similarity_match_count"),
+                  "axis_hypotheses": blue["blue_sky_summary"].get("axis_hypothesis_count"),
+                  "conflicting_name_candidates": blue["blue_sky_summary"].get("candidate_name_conflict_count"),
+                  "feedback_hypothesis_rows": len(feedback.get("hypothesis_results") or []),
+                  "not_for_tuning": blue_manifest["not_for_tuning"],
+                  "raw_scaling_only": blue_manifest["all_table_scalings_raw"] and blue_manifest["all_axis_scalings_raw"],
+              },
+              "full_xml": str(full_xml),
+              "blue_sky_xml": str(blue_xml),
+          }
+          (tmp / "el19a-full-vs-blue-sky.json").write_text(
+              json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+          )
+          print(json.dumps(summary, indent=2, sort_keys=True))
+          PY
+
+      - name: Upload paired EL19A previews and comparison
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-full-vs-blue-sky-preview
+          path: |
+            ${{ runner.temp }}/el19a-full/
+            ${{ runner.temp }}/el19a-blue-sky/
+            ${{ runner.temp }}/el19a-full-summary.json
+            ${{ runner.temp }}/el19a-blue-sky-summary.json
+            ${{ runner.temp }}/el19a-full-vs-blue-sky.json
+          if-no-files-found: warn
+          retention-days: 30
