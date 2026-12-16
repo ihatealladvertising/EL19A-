@@ -84,7 +84,7 @@ def auto_define_rom(
     Run full end-to-end auto-definition on a Nissan SH705x ROM image and write a
     validated RomRaider XML + provenance/validation/unresolved bundle.
     """
-    if mode not in ("conservative", "consensus", "full"):
+    if mode not in ("conservative", "consensus", "full", "blue-sky"):
         raise ValueError(f"Unsupported auto-define mode: {mode!r}")
     if flow_mode not in ("bounded", "cfg"):
         raise ValueError(f"Unsupported flow_mode: {flow_mode!r}")
@@ -158,12 +158,14 @@ def auto_define_rom(
             idx_p = root_p / idx_p
         ext_exemplar_matches = match_exemplars_tolerant(catalogue, load_exemplar_index(idx_p))
 
-    # Match against unified Nissan KB
+    # Blue-sky uses full-mode evidence providers as inputs, but keeps its own
+    # multi-hypothesis export policy separate from the single-answer full exporter.
+    match_mode = "full" if mode == "blue-sky" else mode
     kb_matches = match_catalogue_against_kb(
         catalogue,
         kb,
         rom_bytes=rom_bytes,
-        mode=mode,
+        mode=match_mode,
         scalar_candidates=scalar_candidates,
         exemplar_matches=ext_exemplar_matches,
         target_aspiration=aspiration,
@@ -180,6 +182,68 @@ def auto_define_rom(
         scalar_resolutions=kb_matches.get("scalar_resolutions"),
         exemplar_matches=ext_exemplar_matches,
     )
+
+    if mode == "blue-sky":
+        from lib.romtool.blue_sky import write_blue_sky_bundle
+
+        blue_bundle = write_blue_sky_bundle(
+            target_out,
+            effective_stem,
+            catalogue,
+            kb,
+            rom_bytes,
+            meta,
+            kb_matches,
+            exemplar_matches=ext_exemplar_matches,
+            scalar_candidates=scalar_candidates,
+            include_scalars=include_scalars,
+            strict=strict,
+        )
+        blue_validation = blue_bundle["validation"]
+        blue_summary = blue_bundle["summary"]
+        return {
+            "schema": "nissan-sh705x-auto-define-v1",
+            "elapsed_seconds": round(time.monotonic() - t0, 3),
+            "mode": "blue-sky",
+            "flow_mode": flow_mode,
+            "rom_input": str(rom_path),
+            "decoded_rom_sha256": rom_sha,
+            "decoded_rom_size_bytes": len(rom_bytes),
+            "metadata": {
+                "fid": meta.get("fid"),
+                "fid_cpu": meta.get("fid_cpu"),
+                "fid_addr_hex": _address_hex(meta["fid_addr"]) if meta.get("fid_addr") else None,
+                "aspiration": kb_matches.get("target_aspiration") or "na",
+            },
+            "kb": {
+                "source": kb_source_note,
+                "deterministic_id": kb.get("deterministic_id"),
+                "summary": kb.get("summary"),
+            },
+            "scan_summary": {
+                "helper_count": len(helpers),
+                "call_count": len(calls),
+                "table_candidate_count": len(catalogue.get("candidates") or []),
+                "explicit_axis_count": len(catalogue.get("axes") or []),
+                "implicit_grid_count": len(catalogue.get("implicit_grids") or {}),
+                "scalar_candidate_count": len(scalar_candidates),
+            },
+            "match_summary": kb_matches.get("summary"),
+            "exemplar_selection": kb_matches.get("exemplar_selection"),
+            "blue_sky_summary": blue_summary,
+            "export_summary": blue_validation.get("summary") or {},
+            "validation": {
+                "valid": blue_validation.get("valid"),
+                "error_count": len(blue_validation.get("errors") or []),
+                "warning_count": len(blue_validation.get("warnings") or []),
+            },
+            "outputs": {
+                "xml_path": blue_bundle["xml_path"],
+                "hypotheses_path": blue_bundle["hypotheses_path"],
+                "validation_path": blue_bundle["validation_path"],
+                "manifest_path": blue_bundle["manifest_path"],
+            },
+        }
 
     if mode == "conservative":
         proto = PROTOCOL_PRE_DEC5_CONSERVATIVE
@@ -282,9 +346,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--rebuild-kb", action="store_true", help="Force rebuild of the Nissan KB before scanning")
     ap.add_argument(
         "--mode",
-        choices=["conservative", "consensus", "full"],
+        choices=["conservative", "consensus", "full", "blue-sky"],
         default="consensus",
-        help="Semantic promotion tier (default: consensus)",
+        help="Output policy: conservative, consensus, full, or isolated blue-sky experimental hypotheses",
     )
     ap.add_argument(
         "--flow-mode",
@@ -329,7 +393,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             f"[{res['mode']}] {Path(res['rom_input']).name} "
             f"(FID={meta.get('fid') or 'UNKNOWN'}, CPU={meta.get('fid_cpu') or 'SH705x'}, "
             f"ASP={str(meta.get('aspiration') or 'na').upper()}) "
-            f"-> {es.get('table_count', 0)} tables ({es.get('axis_count', 0)} axes), "
+            f"-> {es.get('table_count', es.get('xml_table_count', 0))} tables ({es.get('axis_count', 0)} axes), "
             f"verified={ms.get('target_verified_count', 0)}, "
             f"consensus={ms.get('sh7058_consensus_count', 0)}, "
             f"provisional={ms.get('provisional_lead_count', 0)}, "
