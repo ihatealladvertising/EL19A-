@@ -26,7 +26,7 @@ The builder joins a definition to a scan only on the linked decoded-ROM SHA-256 
 
 The separate metadata-level template library is now pinned under `EVIDENCE/NISSAN_TEMPLATE_LIBRARY_V0_1/`, with its source archive at `upload/nissan_template_library_v0_1.zip`. It contains 782 name families, 1,231 name/geometry variants, 1,410 strict payload occurrences, 101 exact static-axis vectors with 2,720 source occurrences, and 2,222 same-ROM co-occurrence pairs. `lib/romtool/nissan_template_library.py` validates every manifest-pinned input/output hash before the KB uses it.
 
-This library is distinct from the ordered function-role index described above. Exact target payload + geometry matches, restricted to the same processor family, can provide a provisional table name in full mode. An exact target axis-vector + role match can also provide a provisional axis name; conflicting donor names abstain. These leads never enter `target_verified_semantics` or SH7058 consensus. Table scaling and axis values, addresses, units and conversions are not copied from the library: the strict payload records do not contain a complete round-trip table scaling definition, and exact axis matches use values read from the target ROM. The separate `.template_library_matches.json` report retains ROM/XML/address provenance, scaling variants, and axis-vector/co-occurrence context. Co-occurrence counts are contextual priors, not independent votes.
+This library is distinct from the ordered function-role index described above. Exact target payload + geometry matches, restricted to the same processor family, can provide a provisional table name in full mode. An exact target axis-vector + role match can provide a provisional axis name only when the target axis is linked to a target table that independently matches the same donor table-name family by exact payload hash and geometry, and the donor axis occurrence belongs to that same family. Axis-vector matches with only unrelated donor table families, without an exact target table match, or with conflicting table/axis names abstain. These leads never enter `target_verified_semantics` or SH7058 consensus. Table scaling and axis values, addresses, units and conversions are not copied from the library: the strict payload records do not contain a complete round-trip table scaling definition, and exact axis matches use values read from the target ROM. The separate `.template_library_matches.json` report retains ROM/XML/address provenance, scaling variants, and axis-vector/co-occurrence context. Co-occurrence counts are contextual priors, not independent votes.
 
 ## Matching and transfer rules
 
@@ -65,7 +65,7 @@ The Nissan auto-definer loads the pinned template library when rebuilding its KB
 python tools/auto_define_rom.py "VERSA f501.bin" --out-dir out\el19a_template_library --stem EL19A_library --mode full --rebuild-kb
 ```
 
-Review `<stem>.template_library_matches.json` before relying on any donor label. The report's exact axis-vector matches remain donor context and do not assign axis names or scaling to the generated XML.
+Review `<stem>.template_library_matches.json` before relying on any donor label. Exact axis-vector matches remain donor context unless the same exact table-family gate is satisfied; any emitted axis label is explicitly provisional and name-only. The report does not authorize donor axis scaling, units, breakpoints, or addresses.
 
 ## Review signals
 
