@@ -317,13 +317,17 @@ class NissanTemplateLibraryTests(unittest.TestCase):
         report = matched["template_library_match_report"]
         self.assertTrue(report["table_matches"][0]["name_conflict"])
         self.assertNotIn("0X00100", matched["provisional_leads"])
+        self.assertEqual(report["axis_matches"], [])
+        self.assertNotIn("0X00200", matched["axis_resolutions"])
 
-        kb["template_library"]["axis_occurrences"].append(dict(
-            kb["template_library"]["axis_occurrences"][0],
+        # Test axis-name conflict independently under a unique, exact table-family match.
+        axis_rom, axis_catalogue, axis_kb = self._fixture()
+        axis_kb["template_library"]["axis_occurrences"].append(dict(
+            axis_kb["template_library"]["axis_occurrences"][0],
             axis_name="Conflicting Axis Name",
         ))
         axis_conflict = match_catalogue_against_kb(
-            catalogue, kb, rom_bytes=rom, mode="full"
+            axis_catalogue, axis_kb, rom_bytes=axis_rom, mode="full"
         )
         axis_match = axis_conflict["template_library_match_report"]["axis_matches"][0]
         self.assertTrue(axis_match["name_conflict"])
