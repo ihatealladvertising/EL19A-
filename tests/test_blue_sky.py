@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -241,6 +242,39 @@ class BlueSkyHypothesisTests(unittest.TestCase):
         )
         self.assertTrue(validation["valid"], validation["errors"])
         self.assertFalse(any(row.get("scaling") == "Donor_Physical" for row in emitted))
+
+
+    def test_auto_define_exposes_blue_sky_as_separate_mode(self):
+        import sys
+        tools_dir = Path(__file__).resolve().parents[1] / "tools"
+        if str(tools_dir) not in sys.path:
+            sys.path.insert(0, str(tools_dir))
+        from auto_define_rom import auto_define_rom
+
+        with tempfile.TemporaryDirectory() as tmp:
+            rom_path = Path(tmp) / "empty_ff.bin"
+            rom_path.write_bytes(b"\xFF" * (128 * 1024))
+            kb = {
+                "schema": "nissan-sh705x-kb-v1",
+                "version": "1.5.0",
+                "tables": [],
+                "axis_vectors": {},
+                "exemplar_functions": [],
+                "exemplar_source_profiles": [],
+            }
+            result = auto_define_rom(
+                rom_path,
+                out_dir=Path(tmp) / "blue_sky",
+                kb=kb,
+                include_scalars=False,
+                flow_mode="bounded",
+                mode="blue-sky",
+            )
+            self.assertEqual(result["mode"], "blue-sky")
+            self.assertTrue(result["validation"]["valid"])
+            self.assertTrue(Path(result["outputs"]["xml_path"]).is_file())
+            self.assertTrue(Path(result["outputs"]["hypotheses_path"]).is_file())
+            self.assertTrue(Path(result["outputs"]["manifest_path"]).is_file())
 
     def test_invalid_geometry_is_rejected_and_bundle_is_hash_manifested(self):
         rom, kb, catalogue, matches = self._fixture()
