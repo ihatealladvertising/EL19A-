@@ -1,9 +1,11 @@
+import hashlib
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from tools.research_xml_export import (
+    build_exploratory_candidate_corpus_matches,
     prepare_exploratory_resolution,
     write_exploratory_preview_bundle,
 )
@@ -127,6 +129,71 @@ class ExploratoryXmlExportTests(unittest.TestCase):
             self.assertFalse(bundle["tuning_allowed"])
             self.assertFalse(bundle["flash_eligible"])
             self.assertTrue(Path(bundle["hypotheses_path"]).is_file())
+
+    def test_corpus_sidecar_keeps_conflicting_cross_arch_and_fi_donor_hypotheses(self):
+        rom = bytearray(64)
+        rom[0x10:0x12] = b"\\x01\\x02"
+        rom[0x30:0x32] = b"\\x05\\x06"
+        payload_sha = hashlib.sha256(bytes(rom[0x10:0x12])).hexdigest()
+        axis_sha = hashlib.sha256(bytes(rom[0x30:0x32])).hexdigest()
+        catalogue = fixture_catalogue()
+        catalogue["target_identity"] = {"processor_profile": "SH7058"}
+        catalogue["candidates"] = [{
+            "base": 0x10,
+            "base_hex": "0x00010",
+            "axis_links": [{"role": "axis1", "axis_id": "ax-30"}],
+            "geometry_variants": [{
+                "in_bounds": True, "dim1": 2, "dim2": 1,
+                "element_type": "uint8", "byte_length": 2,
+            }],
+        }]
+        catalogue["axes"] = [{
+            "axis_id": "ax-30", "address": 0x30, "address_hex": "0x00030",
+            "count": 2, "axis_type": "uint8",
+        }]
+        kb = {
+            "tables": [
+                {
+                    "name": "NA Donor Fuel", "source_id": "EE310",
+                    "source_rom_sha256": "b" * 64, "processor_profile": "SH7058",
+                    "aspiration_class": "na", "dim1": 2, "dim2": 1,
+                    "element_type": "uint8", "payload_sha256": payload_sha,
+                },
+                {
+                    "name": "FI Donor Pump", "source_id": "Juke-FI",
+                    "source_rom_sha256": "c" * 64, "processor_profile": "EMS3110",
+                    "aspiration_class": "fi", "excluded_juke": True,
+                    "dim1": 1, "dim2": 2, "element_type": "uint8",
+                    "payload_sha256": payload_sha,
+                },
+            ],
+            "axis_vectors": {
+                f"{axis_sha}:uint8:2": {
+                    "name": "Conflicted Donor Axis",
+                    "conflict": True,
+                    "fi_only": True,
+                    "sources": ["Juke-FI", "M4R"],
+                },
+            },
+        }
+        result = build_exploratory_candidate_corpus_matches(
+            catalogue, kb, bytes(rom)
+        )
+        exact = result["exact_payload_geometry_matches"]
+        self.assertEqual(len(exact), 1)
+        self.assertTrue(exact[0]["name_conflict"])
+        self.assertEqual(
+            {row["name"] for row in exact[0]["source_occurrences"]},
+            {"NA Donor Fuel", "FI Donor Pump"},
+        )
+        self.assertIn(
+            "FI Donor Pump",
+            {row.get("name") for row in exact[0]["source_occurrences"]},
+        )
+        self.assertFalse(result["processor_and_aspiration_filters_applied"])
+        self.assertEqual(len(result["axis_vector_matches"]), 1)
+        self.assertTrue(result["axis_vector_matches"][0]["conflict_retained"])
+        self.assertTrue(result["axis_vector_matches"][0]["fi_only_retained"])
 
     def test_protected_calibrations_directory_remains_blocked(self):
         with self.assertRaisesRegex(ValueError, "CALIBRATIONS"):
