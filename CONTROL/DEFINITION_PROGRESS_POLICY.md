@@ -100,4 +100,12 @@ During `v2`–`v7` iteration, XML cell scalings remained `96.9%` raw (`311/321` 
 2. **Avoid ChatGPT duplication of local micro-WOs:** ChatGPT should focus on `WO90220`–`WO90223` consensus integration, subsystem batches, and reconciling closed local-agent results into `v8+`, leaving individual `WO90150`–`WO90219` execution to local agents.
 3. **Hard stop on reset/interrupt/SCI-protocol deep dives:** Do not authorize multi-round traces of startup RAM fills, ATU interrupt nesting, or SCI/K-line diagnostic command parsers (`WO90092`-style) unless an explicit tuning map's axis or data scaling is directly blocked by it.
 
+## 10. Separate exploratory XML from calibration definitions
 
+The auto-definer has a distinct `--output-type exploratory` research profile. This is a **discovery backdrop, not a third calibration-release confidence tier**.
+
+- Exploratory generation uses the broad KB match pass and an additional unfiltered corpus comparison across processor families and aspiration classes. Conflicting donor names, cross-architecture shape-only matches, excluded donor families, conflicting axis vectors, and alternate geometry hypotheses are retained as competing evidence in the sidecar.
+- The XML is intentionally non-semantic: generic research-only table names, a conspicuous non-tunable/do-not-use category, and raw identity scalings for table data and axes. The XML must not receive donor units, physical scalings, provisional symbol names, or inferred axis labels.
+- A candidate may appear in the XML when at least one geometry interpretation is bounded in the target ROM, even if another interpretation conflicts. The XML displays one deterministic geometry view; every alternative is preserved in the hypotheses report. Candidates without a bounded ROM span remain in the sidecar and are not emitted as XML tables.
+- Exploratory output is written outside `CALIBRATIONS/` under a separate output directory. It is not a calibration baseline, must not be used to tune or flash an ECU, and must not replace or become the base of a released definition.
+- The ordinary `definition` output and its existing conservative/consensus mode behavior remain unchanged. Evidence from the exploratory sidecar may feed further traces and later definition improvements, but each proposed promotion must still be evaluated under §§2–6. Exploratory inclusion itself is never proof of target semantics or practical tuneability.
