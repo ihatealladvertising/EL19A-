@@ -265,9 +265,9 @@
       "status": "STRICT_LAYOUT_CANDIDATE_COMPONENT_NOT_VERIFIED_FAMILY"
     },
     {
-      "candidate_component_id": "CANDIDATE_FAMILY:547a90b0966a",
-      "image_count": 2,
-      "image_ids": "ROMIMG:9f3127dc0fbd2c96;ROMIMG:e229413c726ef34c",
+      "candidate_component_id": "CANDIDATE_FAMILY:bd1a27c17a1c",
+      "image_count": 3,
+      "image_ids": "ROMIMG:9f3127dc0fbd2c96;ROMIMG:e229413c726ef34c;ROMIMG:f58aa7e14cf3cfe8",
       "status": "STRICT_LAYOUT_CANDIDATE_COMPONENT_NOT_VERIFIED_FAMILY"
     },
     {
@@ -865,6 +865,21 @@
       "transmission": "MT",
       "unique_images": 5,
       "vehicle_year": "2005"
+    },
+    {
+      "engine_code": "VQ35DE",
+      "full_geometry_images": 1,
+      "make": "Nissan",
+      "max_scanned_table_count": 281,
+      "median_scanned_table_count": 281,
+      "metadata_basis": "UPREV_ROM_CODE",
+      "min_scanned_table_count": 281,
+      "model": "350Z",
+      "structural_observations": 281,
+      "summary_only_images": 0,
+      "transmission": "AT",
+      "unique_images": 1,
+      "vehicle_year": "2006"
     },
     {
       "engine_code": "VQ35DE",
@@ -2037,6 +2052,24 @@
       "source_paths": "EVIDENCE/rr roms/350Z CD405.bin.zip",
       "transmission": "AT",
       "vehicle_year": "2003"
+    },
+    {
+      "engine_code": "VQ35DE",
+      "identifier": "CF44C",
+      "identifier_namespace": "UPREV_ROM_CODE",
+      "image_id": "ROMIMG:f58aa7e14cf3cfe8",
+      "is_master_rom": "NO",
+      "link_basis": "exact_filename_token",
+      "link_status": "EXACT_CATALOGUE_CODE_MATCH",
+      "make": "Nissan",
+      "master_rom_id": "CF44D",
+      "match_confidence": "HIGH_FOR_CODE_TOKEN",
+      "model": "350Z",
+      "normalized_identifier": "CF44C",
+      "source_line": "65",
+      "source_paths": "EVIDENCE/rr roms/350Z_CF44C_stock.bin",
+      "transmission": "AT",
+      "vehicle_year": "2006"
     },
     {
       "engine_code": "VQ35",
@@ -201044,7 +201077,7 @@
     },
     {
       "call_count": 375,
-      "candidate_component_id": "CANDIDATE_FAMILY:547a90b0966a",
+      "candidate_component_id": "CANDIDATE_FAMILY:bd1a27c17a1c",
       "catalogue_vehicle_years": "",
       "cpu_tags": "SH705823N",
       "decoded_rom_sha256": "9f3127dc0fbd2c9699e8de33edc41905dba0fc511b4fa97532ba3f453e0a8b65",
@@ -276678,7 +276711,7 @@
     },
     {
       "call_count": 375,
-      "candidate_component_id": "CANDIDATE_FAMILY:547a90b0966a",
+      "candidate_component_id": "CANDIDATE_FAMILY:bd1a27c17a1c",
       "catalogue_vehicle_years": "",
       "cpu_tags": "SH705823N",
       "decoded_rom_sha256": "e229413c726ef34c81088539dcce02e30e057a7aeb7d19ecbb4b0bdc42309a00",
@@ -299763,6 +299796,32 @@
       "structural_observation_count": 0,
       "table_count": 0,
       "unique_geometry_signatures": 0
+    },
+    {
+      "call_count": 375,
+      "candidate_component_id": "CANDIDATE_FAMILY:bd1a27c17a1c",
+      "catalogue_vehicle_years": "2006",
+      "cpu_tags": "SH705823N",
+      "decoded_rom_sha256": "f58aa7e14cf3cfe89a09249378a4aa455e7a9163e81e5a5a7eba529b8b7d5e1f",
+      "exact_catalogue_code_links": 1,
+      "exact_fid_inventory_links": 0,
+      "helper_count": 34,
+      "image_id": "ROMIMG:f58aa7e14cf3cfe8",
+      "loader_values": "LOADER60",
+      "master_rom_groups": "CF44D",
+      "master_status_values": "NO",
+      "nissan_fid_values": "6ZV2RN10",
+      "nontrivial_table_count": 0,
+      "observed_rom_codes": "CF44C",
+      "profile_basis": "FULL_GEOMETRY",
+      "resolved_calls": 362,
+      "rom_size_bytes": "1048576",
+      "scan_datasets": "rr_roms_workbench;workbench_structural_catalogue",
+      "source_count": 1,
+      "source_paths": "EVIDENCE/rr roms/350Z_CF44C_stock.bin",
+      "structural_observation_count": 281,
+      "table_count": 281,
+      "unique_geometry_signatures": 28
     },
     {
       "call_count": 0,
@@ -397379,6 +397438,13 @@
     },
     {
       "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:e229413c726ef34c",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
+      "relationship_score": 0.8,
+      "relationship_types": "HIGH_STRICT_LAYOUT_OVERLAP;SHAPE_PROFILE_SIMILARITY_LEAD;REPEATED_EXACT_PAYLOADS_AT_SAME_ADDRESS;SAME_PRIMARY_FID_GROUP"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
       "image_a": "ROMIMG:4e02bc4ce0ab6922",
       "image_b": "ROMIMG:81419d32ba869002",
       "relationship_score": 0.8,
@@ -397423,6 +397489,13 @@
       "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
       "image_a": "ROMIMG:9f3127dc0fbd2c96",
       "image_b": "ROMIMG:e229413c726ef34c",
+      "relationship_score": 0.8,
+      "relationship_types": "HIGH_STRICT_LAYOUT_OVERLAP;SHAPE_PROFILE_SIMILARITY_LEAD;REPEATED_EXACT_PAYLOADS_AT_SAME_ADDRESS;SAME_PRIMARY_FID_GROUP"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:9f3127dc0fbd2c96",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
       "relationship_score": 0.8,
       "relationship_types": "HIGH_STRICT_LAYOUT_OVERLAP;SHAPE_PROFILE_SIMILARITY_LEAD;REPEATED_EXACT_PAYLOADS_AT_SAME_ADDRESS;SAME_PRIMARY_FID_GROUP"
     },
@@ -446898,6 +446971,13 @@
     {
       "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
       "image_a": "ROMIMG:5de214416c9fabd9",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
+      "relationship_score": 0.363828,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:5de214416c9fabd9",
       "image_b": "ROMIMG:9f3127dc0fbd2c96",
       "relationship_score": 0.363828,
       "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
@@ -446918,6 +446998,13 @@
     },
     {
       "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:91d019dcb7d32f67",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
+      "relationship_score": 0.363828,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
       "image_a": "ROMIMG:9f3127dc0fbd2c96",
       "image_b": "ROMIMG:f7b77565caad7115",
       "relationship_score": 0.363828,
@@ -446926,6 +447013,13 @@
     {
       "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
       "image_a": "ROMIMG:e229413c726ef34c",
+      "image_b": "ROMIMG:f7b77565caad7115",
+      "relationship_score": 0.363828,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:f58aa7e14cf3cfe8",
       "image_b": "ROMIMG:f7b77565caad7115",
       "relationship_score": 0.363828,
       "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
@@ -511297,6 +511391,13 @@
     },
     {
       "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:021e3714d89c8d85",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
+      "relationship_score": 0.33879,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
       "image_a": "ROMIMG:624c359ef095cab7",
       "image_b": "ROMIMG:97dff2f85f7c9a77",
       "relationship_score": 0.338761,
@@ -515742,6 +515843,13 @@
     },
     {
       "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:c3bb35ee6bf1d4e3",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
+      "relationship_score": 0.337163,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
       "image_a": "ROMIMG:9f3127dc0fbd2c96",
       "image_b": "ROMIMG:c3bb35ee6bf1d4e3",
       "relationship_score": 0.337163,
@@ -515763,8 +515871,22 @@
     },
     {
       "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:57df8bf084f67744",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
+      "relationship_score": 0.337152,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
       "image_a": "ROMIMG:62b6c3f26b06686b",
       "image_b": "ROMIMG:e229413c726ef34c",
+      "relationship_score": 0.337152,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:62b6c3f26b06686b",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
       "relationship_score": 0.337152,
       "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
     },
@@ -515777,8 +515899,22 @@
     },
     {
       "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:e3f08db9e634f8c1",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
+      "relationship_score": 0.337152,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
       "image_a": "ROMIMG:4a05815be4c0a8d3",
       "image_b": "ROMIMG:e229413c726ef34c",
+      "relationship_score": 0.337152,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:4a05815be4c0a8d3",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
       "relationship_score": 0.337152,
       "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
     },
@@ -515793,6 +515929,13 @@
       "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
       "image_a": "ROMIMG:5d2f108d126ea73c",
       "image_b": "ROMIMG:e229413c726ef34c",
+      "relationship_score": 0.337152,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:5d2f108d126ea73c",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
       "relationship_score": 0.337152,
       "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
     },
@@ -520271,6 +520414,13 @@
     },
     {
       "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:3960782cfeedffae",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
+      "relationship_score": 0.336348,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
       "image_a": "ROMIMG:5192f1440b64891b",
       "image_b": "ROMIMG:9f3127dc0fbd2c96",
       "relationship_score": 0.336348,
@@ -520280,6 +520430,13 @@
       "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
       "image_a": "ROMIMG:5192f1440b64891b",
       "image_b": "ROMIMG:e229413c726ef34c",
+      "relationship_score": 0.336348,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:5192f1440b64891b",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
       "relationship_score": 0.336348,
       "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
     },
@@ -520299,8 +520456,22 @@
     },
     {
       "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:ddd74f6bcb982979",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
+      "relationship_score": 0.336348,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
       "image_a": "ROMIMG:e229413c726ef34c",
       "image_b": "ROMIMG:e9d3382d4222d985",
+      "relationship_score": 0.336348,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:e9d3382d4222d985",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
       "relationship_score": 0.336348,
       "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
     },
@@ -536679,8 +536850,22 @@
     },
     {
       "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:4e02bc4ce0ab6922",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
+      "relationship_score": 0.332746,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
       "image_a": "ROMIMG:b2c3588b4d03807c",
       "image_b": "ROMIMG:e229413c726ef34c",
+      "relationship_score": 0.332746,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:b2c3588b4d03807c",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
       "relationship_score": 0.332746,
       "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
     },
@@ -536700,6 +536885,13 @@
     },
     {
       "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:81419d32ba869002",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
+      "relationship_score": 0.332746,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
       "image_a": "ROMIMG:9f3127dc0fbd2c96",
       "image_b": "ROMIMG:b2c3588b4d03807c",
       "relationship_score": 0.332746,
@@ -536709,6 +536901,13 @@
       "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
       "image_a": "ROMIMG:e229413c726ef34c",
       "image_b": "ROMIMG:f30f437ec2f48954",
+      "relationship_score": 0.332746,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:f30f437ec2f48954",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
       "relationship_score": 0.332746,
       "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
     },
@@ -536730,6 +536929,13 @@
       "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
       "image_a": "ROMIMG:60783ceca44ff85b",
       "image_b": "ROMIMG:e229413c726ef34c",
+      "relationship_score": 0.332746,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:60783ceca44ff85b",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
       "relationship_score": 0.332746,
       "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
     },
@@ -581227,6 +581433,13 @@
     },
     {
       "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:c1208aa61840b940",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
+      "relationship_score": 0.32049,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
       "image_a": "ROMIMG:9f3127dc0fbd2c96",
       "image_b": "ROMIMG:c1208aa61840b940",
       "relationship_score": 0.32049,
@@ -619316,6 +619529,13 @@
       "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
       "image_a": "ROMIMG:43df4b0590b8890e",
       "image_b": "ROMIMG:e229413c726ef34c",
+      "relationship_score": 0.311715,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:43df4b0590b8890e",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
       "relationship_score": 0.311715,
       "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
     },
@@ -743207,6 +743427,13 @@
     },
     {
       "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:b9f225d30aa4d4c7",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
+      "relationship_score": 0.303979,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
       "image_a": "ROMIMG:9f3127dc0fbd2c96",
       "image_b": "ROMIMG:b9f225d30aa4d4c7",
       "relationship_score": 0.303979,
@@ -749243,6 +749470,13 @@
       "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
       "image_a": "ROMIMG:0dd17b8e37c7211c",
       "image_b": "ROMIMG:e229413c726ef34c",
+      "relationship_score": 0.302542,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:0dd17b8e37c7211c",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
       "relationship_score": 0.302542,
       "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
     },
@@ -779075,6 +779309,13 @@
     },
     {
       "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:b515a81f80bb3299",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
+      "relationship_score": 0.299029,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
       "image_a": "ROMIMG:9f3127dc0fbd2c96",
       "image_b": "ROMIMG:b515a81f80bb3299",
       "relationship_score": 0.299029,
@@ -781338,6 +781579,13 @@
       "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
       "image_a": "ROMIMG:50acb08f0e913a04",
       "image_b": "ROMIMG:e229413c726ef34c",
+      "relationship_score": 0.298065,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:50acb08f0e913a04",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
       "relationship_score": 0.298065,
       "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
     },
@@ -806704,6 +806952,13 @@
     },
     {
       "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:d04611ea99b19941",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
+      "relationship_score": 0.291259,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
       "image_a": "ROMIMG:3960782cfeedffae",
       "image_b": "ROMIMG:b515a81f80bb3299",
       "relationship_score": 0.290909,
@@ -817176,8 +817431,22 @@
     },
     {
       "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:b20ea2be52bf01e2",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
+      "relationship_score": 0.28838,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
       "image_a": "ROMIMG:26865ee224e10202",
       "image_b": "ROMIMG:e229413c726ef34c",
+      "relationship_score": 0.28838,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:26865ee224e10202",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
       "relationship_score": 0.28838,
       "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
     },
@@ -817190,8 +817459,22 @@
     },
     {
       "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:6fb9352aedd317be",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
+      "relationship_score": 0.28838,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
       "image_a": "ROMIMG:da8d1f39e2b1c929",
       "image_b": "ROMIMG:e229413c726ef34c",
+      "relationship_score": 0.28838,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:da8d1f39e2b1c929",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
       "relationship_score": 0.28838,
       "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
     },
@@ -831477,6 +831760,13 @@
     },
     {
       "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:929deb61fe4f4488",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
+      "relationship_score": 0.283621,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
       "image_a": "ROMIMG:b2c3588b4d03807c",
       "image_b": "ROMIMG:f77485d3ecc9dbfd",
       "relationship_score": 0.283513,
@@ -832598,6 +832888,13 @@
     {
       "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
       "image_a": "ROMIMG:9d5efbd9010db790",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
+      "relationship_score": 0.27592,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:9d5efbd9010db790",
       "image_b": "ROMIMG:9f3127dc0fbd2c96",
       "relationship_score": 0.27592,
       "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
@@ -833059,6 +833356,13 @@
     },
     {
       "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:b3276637f0fa79ae",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
+      "relationship_score": 0.27064,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
       "image_a": "ROMIMG:9f3127dc0fbd2c96",
       "image_b": "ROMIMG:b3276637f0fa79ae",
       "relationship_score": 0.27064,
@@ -833199,6 +833503,13 @@
     },
     {
       "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:bc823d2954e68f6b",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
+      "relationship_score": 0.269416,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
       "image_a": "ROMIMG:80ad3c7ba931b581",
       "image_b": "ROMIMG:9f3127dc0fbd2c96",
       "relationship_score": 0.269416,
@@ -833208,6 +833519,13 @@
       "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
       "image_a": "ROMIMG:80ad3c7ba931b581",
       "image_b": "ROMIMG:e229413c726ef34c",
+      "relationship_score": 0.269416,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:80ad3c7ba931b581",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
       "relationship_score": 0.269416,
       "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
     },
@@ -834230,6 +834548,13 @@
       "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
       "image_a": "ROMIMG:95262c9b79d86def",
       "image_b": "ROMIMG:e229413c726ef34c",
+      "relationship_score": 0.254545,
+      "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
+    },
+    {
+      "evidence_boundary": "STRUCTURAL_FAMILY_CANDIDATE_NOT_SEMANTIC_OR_ECU_IDENTITY",
+      "image_a": "ROMIMG:95262c9b79d86def",
+      "image_b": "ROMIMG:f58aa7e14cf3cfe8",
       "relationship_score": 0.254545,
       "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD"
     },
@@ -837247,7 +837572,7 @@
   "relationships_detail": {
     "note": "Full per-edge evidence fields are in the companion TSV; the JSON projection retains query fields only.",
     "path": "nissan_rom_family_relationships.tsv",
-    "row_count": 62842
+    "row_count": 62880
   },
   "scan_sources": [
     {
@@ -838990,6 +839315,32 @@
       "scan_status": "SCAN_OK",
       "source_count": "",
       "source_path": "EVIDENCE/rr roms/350Z CD405.bin.zip",
+      "unique_tables": ""
+    },
+    {
+      "call_sites": "",
+      "codec": "",
+      "container_sha256": "f58aa7e14cf3cfe89a09249378a4aa455e7a9163e81e5a5a7eba529b8b7d5e1f",
+      "cpu_tags": "",
+      "dataset": "workbench_scan",
+      "decoded_rom_sha256": "f58aa7e14cf3cfe89a09249378a4aa455e7a9163e81e5a5a7eba529b8b7d5e1f",
+      "detailed_positive_431_match": "",
+      "error": "",
+      "fid_tags": "",
+      "file_inventory_classifications": "",
+      "file_inventory_match_count": "",
+      "file_inventory_paths": "",
+      "filename": "350Z_CF44C_stock.bin",
+      "helper_kinds": "",
+      "helpers": "",
+      "image_id": "ROMIMG:f58aa7e14cf3cfe8",
+      "input_key": "",
+      "loader": "",
+      "resolved_calls": "",
+      "rom_size_bytes": "",
+      "scan_status": "SCAN_OK",
+      "source_count": "",
+      "source_path": "EVIDENCE/rr roms/350Z_CF44C_stock.bin",
       "unique_tables": ""
     },
     {
@@ -1382114,7 +1382465,7 @@
     },
     {
       "call_count": 375,
-      "candidate_component_id": "CANDIDATE_FAMILY:547a90b0966a",
+      "candidate_component_id": "CANDIDATE_FAMILY:bd1a27c17a1c",
       "cpu_tags": "SH705823N",
       "decoded_rom_sha256": "9f3127dc0fbd2c9699e8de33edc41905dba0fc511b4fa97532ba3f453e0a8b65",
       "helper_count": 34,
@@ -1443203,7 +1443554,7 @@
     },
     {
       "call_count": 375,
-      "candidate_component_id": "CANDIDATE_FAMILY:547a90b0966a",
+      "candidate_component_id": "CANDIDATE_FAMILY:bd1a27c17a1c",
       "cpu_tags": "SH705823N",
       "decoded_rom_sha256": "e229413c726ef34c81088539dcce02e30e057a7aeb7d19ecbb4b0bdc42309a00",
       "helper_count": 34,
@@ -1461850,6 +1462201,27 @@
       "unique_geometry_signatures": 0
     },
     {
+      "call_count": 375,
+      "candidate_component_id": "CANDIDATE_FAMILY:bd1a27c17a1c",
+      "cpu_tags": "SH705823N",
+      "decoded_rom_sha256": "f58aa7e14cf3cfe89a09249378a4aa455e7a9163e81e5a5a7eba529b8b7d5e1f",
+      "helper_count": 34,
+      "image_id": "ROMIMG:f58aa7e14cf3cfe8",
+      "nissan_fid_values": "6ZV2RN10",
+      "nontrivial_table_count": 0,
+      "payload_hash_count": 211,
+      "profile_basis": "FULL_GEOMETRY",
+      "resolved_calls": 362,
+      "rom_size_bytes": "1048576",
+      "scan_datasets": "rr_roms_workbench;workbench_structural_catalogue",
+      "source_paths": "EVIDENCE/rr roms/350Z_CF44C_stock.bin",
+      "strict_signature_count": 281,
+      "structural_observation_count": 281,
+      "table_count": 281,
+      "table_kind_counts_json": "{\"2D_AXIS\": 85, \"2D_IMPL\": 158, \"3D_AXIS\": 34, \"3D_IMPL\": 4}",
+      "unique_geometry_signatures": 28
+    },
+    {
       "call_count": 0,
       "candidate_component_id": "",
       "cpu_tags": "",
@@ -1471513,20 +1471885,20 @@
   "summary": {
     "base_table_object_rows": 129481,
     "candidate_components": 49,
-    "component_images": 485,
+    "component_images": 486,
     "direct_dat_detailed_rows": 431,
     "ecu_fid_inventory_rows": 43,
     "exact_ecuid_to_catalogue_code_links": 17,
-    "family_relationship_edges": 62842,
+    "family_relationship_edges": 62880,
     "full_geometry_table_objects": {
-      "bytes": 2278085,
+      "bytes": 2289928,
       "compression": "gzip_mtime_0_fixed_filename",
       "ordering": "image_id,address,extent,kind,element_type,dimensions,payload_sha256",
       "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz",
-      "rows": 155888,
+      "rows": 156169,
       "schema": "nissan-rom-full-geometry-table-objects-v1",
-      "sha256": "e05f305eb94450c3a3be684b8513d896a1edc0c35da49eb9c577b631e15d6941",
-      "unique_images": 542
+      "sha256": "654476338779af6dc76fd8cedd543d5d23a09344e161b1c154d651469d0e8bf0",
+      "unique_images": 543
     },
     "historical_mass_scan_detailed_positive_match_rows": 431,
     "historical_mass_scan_exact_file_sha_match_result_rows": 11744,
@@ -1471541,8 +1471913,8 @@
     "historical_mass_scan_unique_input_hashes": 13698,
     "historical_mass_scan_unmatched_file_sha_result_rows": 2922,
     "historical_mass_scan_unmatched_input_sha256_groups": 2026,
-    "identifier_links": 939,
-    "image_profile_full_geometry": 542,
+    "identifier_links": 940,
+    "image_profile_full_geometry": 543,
     "image_profile_summary_only": 10750,
     "inputs": {
       "EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_BASE_TABLE_OBJECTS_2026-11-27.tsv.gz": {
@@ -1471558,12 +1471930,12 @@
         "sha256": "eaa5ff414069f511580e5b2caa28a5c07c59a04e72ecd6b00e81c8d5f3f4c09d"
       },
       "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/workbench/rr_roms_reference_index.json": {
-        "bytes": 55120770,
-        "sha256": "a7b19496f69b6d12388b8d7dc3103c09f096c2142a79fb52bc9ab4e2790c9623"
+        "bytes": 55409779,
+        "sha256": "cd4e6be1590424c3b19d3b98fab970069ed375f6b7bf72055558b327724c8caf"
       },
       "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/workbench/scan_inventory.tsv": {
-        "bytes": 51737,
-        "sha256": "2c3975f027ebd078133b80082b5bfe3712d6ef34759d5231710332d35297f463"
+        "bytes": 52032,
+        "sha256": "100d5888fa38ce7418898f456c2f0999a613d98be5602a2504ead1b035f93a1c"
       },
       "EVIDENCE/NISSAN_ROM_ID_CROSSWALK_2026-11-27.tsv": {
         "bytes": 802808,
@@ -1471589,24 +1471961,24 @@
     "master_rom_code_rows": 3691,
     "master_rom_groups": 2161,
     "master_rom_ids": 3691,
-    "metadata_normalization_distinct_images": 11292,
-    "metadata_normalization_images_with_engine_code": 856,
-    "metadata_normalization_images_with_model": 856,
-    "metadata_normalization_images_with_normalized_year": 819,
+    "metadata_normalization_distinct_images": 11293,
+    "metadata_normalization_images_with_engine_code": 857,
+    "metadata_normalization_images_with_model": 857,
+    "metadata_normalization_images_with_normalized_year": 820,
     "metadata_normalization_images_year_conflicting_sources": 17,
     "metadata_normalization_images_year_missing": 10436,
     "metadata_normalization_images_year_two_digit_normalized": 9,
     "metadata_normalization_images_year_unresolved": 20,
     "metadata_normalization_join_basis_counts": {
-      "EXACT_CATALOGUE_CODE_MATCH": 49,
+      "EXACT_CATALOGUE_CODE_MATCH": 50,
       "EXACT_CATALOGUE_CODE_VIA_ECUID": 14,
       "EXACT_CATALOGUE_CODE_VIA_ECU_PART_NUMBER": 771,
       "EXACT_IN_ECU_FID_INVENTORY": 46
     },
-    "metadata_normalization_relationship_edges_with_engine_code_a": 3013,
-    "metadata_normalization_relationship_edges_with_engine_code_b": 2179,
-    "metadata_normalization_relationship_edges_with_model_year_a": 778,
-    "metadata_normalization_relationship_edges_with_model_year_b": 961,
+    "metadata_normalization_relationship_edges_with_engine_code_a": 3036,
+    "metadata_normalization_relationship_edges_with_engine_code_b": 2217,
+    "metadata_normalization_relationship_edges_with_model_year_a": 790,
+    "metadata_normalization_relationship_edges_with_model_year_b": 999,
     "original_file_inventory_class_counts": {
       "7Z_PACKAGE": 80,
       "ANCILLARY_OR_UNSUPPORTED": 3442,
@@ -1471618,23 +1471990,23 @@
     "original_file_inventory_rows_without_sha256": 3442,
     "profile_schema": "nissan-rom-structural-profile-v1",
     "relationship_policy": "exact code-region hashes and strict address+geometry overlap can form candidate components; address-ignored shape similarity, payload reuse, same-FID and master-ROM-group links remain separate leads and never imply semantic identity",
-    "scan_inventory_rows": 177,
-    "scanner_catalogue_files": 144,
+    "scan_inventory_rows": 178,
+    "scanner_catalogue_files": 145,
     "schema": "nissan-rom-family-index-v1",
-    "source_scan_records": 15274,
-    "unique_decoded_images": 11292,
+    "source_scan_records": 15275,
+    "unique_decoded_images": 11293,
     "vehicle_catalog_rows": 2161,
     "xml_crosswalk_schema": "nissan-xml-table-payload-crosswalk-v1",
     "xml_table_payload_crosswalk_export": {
-      "bytes": 25765012,
+      "bytes": 26700402,
       "compression": "gzip_mtime_0_fixed_filename_level_1",
       "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_xml_table_payload_crosswalk.tsv.gz",
-      "sha256": "982767ff187a6a9bff9c1dcd1ef30378f38e49936424a319fec03b1196b4ff38",
+      "sha256": "f1f64c58b5fb41672c507b2cb1b054d807be56586754831e5c6a67615a0cef9a",
       "uncompressed_tsv": true
     },
-    "xml_table_payload_crosswalk_rows": 436550,
+    "xml_table_payload_crosswalk_rows": 455481,
     "xml_table_payload_crosswalk_summary": {
-      "decoded_roms_with_fid": 141,
+      "decoded_roms_with_fid": 142,
       "docs_by_match_basis": {
         "ABSENT_XML_ECUID": 4,
         "EXACT_XML_CASEID_EQUALS_DECODED_ROM_FID": 135,
@@ -1471645,42 +1472017,42 @@
       "docs_total": 319,
       "docs_unlinked_xml_identity": 85,
       "exact_payload_lookup_keys": 4133,
-      "exact_payload_placement_rows": 27581,
-      "full_geometry_observation_rows_indexed": 155888,
-      "linked_candidate_images": 428,
-      "pinned_target_counterpart_rows": 3956,
+      "exact_payload_placement_rows": 27862,
+      "full_geometry_observation_rows_indexed": 156169,
+      "linked_candidate_images": 435,
+      "pinned_target_counterpart_rows": 4107,
       "rows_by_classification": {
-        "EXACT_PAYLOAD_AND_GEOMETRY_MATCH": 242456,
-        "EXACT_PAYLOAD_GEOMETRY_OR_REPRESENTATION_CONFLICT": 162992,
-        "NO_EXACT_SCAN_PAYLOAD_MATCH": 4417,
-        "SAME_ADDRESS_ONLY_WEAK": 22919,
+        "EXACT_PAYLOAD_AND_GEOMETRY_MATCH": 255109,
+        "EXACT_PAYLOAD_GEOMETRY_OR_REPRESENTATION_CONFLICT": 168555,
+        "NO_EXACT_SCAN_PAYLOAD_MATCH": 4477,
+        "SAME_ADDRESS_ONLY_WEAK": 23574,
         "UNLINKED_XML_IDENTITY": 2976,
         "UNSUPPORTED_OR_INCOMPLETE_XML_TABLE": 790
       },
       "rows_by_extraction_disposition": {
-        "EXTRACTED": 432784,
+        "EXTRACTED": 451715,
         "MISSING_GEOMETRY_OR_ADDRESS": 22,
         "UNLINKED_XML_IDENTITY": 2976,
         "UNSUPPORTED_STORAGE_TYPE": 768
       },
-      "rows_total": 436550,
+      "rows_total": 455481,
       "schema": "nissan-xml-table-payload-crosswalk-v1",
-      "table_bearing_decoded_images": 56,
+      "table_bearing_decoded_images": 57,
       "table_bearing_docs": 155,
       "table_bearing_exact_fid_docs": 101,
       "target_identity_basis": "configured_pinned_decoded_rom_sha256",
-      "xml_payload_records": 11496
+      "xml_payload_records": 11616
     }
   },
   "xml_table_payload_crosswalk": {
-    "bytes": 25765012,
+    "bytes": 26700402,
     "note": "Full row-level crosswalk is stored in the deterministic compressed TSV companion; this JSON carries only its verified pointer and summary.",
     "path": "nissan_xml_table_payload_crosswalk.tsv.gz",
-    "row_count": 436550,
+    "row_count": 455481,
     "schema": "nissan-xml-table-payload-crosswalk-v1",
-    "sha256": "982767ff187a6a9bff9c1dcd1ef30378f38e49936424a319fec03b1196b4ff38",
+    "sha256": "f1f64c58b5fb41672c507b2cb1b054d807be56586754831e5c6a67615a0cef9a",
     "summary": {
-      "decoded_roms_with_fid": 141,
+      "decoded_roms_with_fid": 142,
       "docs_by_match_basis": {
         "ABSENT_XML_ECUID": 4,
         "EXACT_XML_CASEID_EQUALS_DECODED_ROM_FID": 135,
@@ -1471691,31 +1472063,31 @@
       "docs_total": 319,
       "docs_unlinked_xml_identity": 85,
       "exact_payload_lookup_keys": 4133,
-      "exact_payload_placement_rows": 27581,
-      "full_geometry_observation_rows_indexed": 155888,
-      "linked_candidate_images": 428,
-      "pinned_target_counterpart_rows": 3956,
+      "exact_payload_placement_rows": 27862,
+      "full_geometry_observation_rows_indexed": 156169,
+      "linked_candidate_images": 435,
+      "pinned_target_counterpart_rows": 4107,
       "rows_by_classification": {
-        "EXACT_PAYLOAD_AND_GEOMETRY_MATCH": 242456,
-        "EXACT_PAYLOAD_GEOMETRY_OR_REPRESENTATION_CONFLICT": 162992,
-        "NO_EXACT_SCAN_PAYLOAD_MATCH": 4417,
-        "SAME_ADDRESS_ONLY_WEAK": 22919,
+        "EXACT_PAYLOAD_AND_GEOMETRY_MATCH": 255109,
+        "EXACT_PAYLOAD_GEOMETRY_OR_REPRESENTATION_CONFLICT": 168555,
+        "NO_EXACT_SCAN_PAYLOAD_MATCH": 4477,
+        "SAME_ADDRESS_ONLY_WEAK": 23574,
         "UNLINKED_XML_IDENTITY": 2976,
         "UNSUPPORTED_OR_INCOMPLETE_XML_TABLE": 790
       },
       "rows_by_extraction_disposition": {
-        "EXTRACTED": 432784,
+        "EXTRACTED": 451715,
         "MISSING_GEOMETRY_OR_ADDRESS": 22,
         "UNLINKED_XML_IDENTITY": 2976,
         "UNSUPPORTED_STORAGE_TYPE": 768
       },
-      "rows_total": 436550,
+      "rows_total": 455481,
       "schema": "nissan-xml-table-payload-crosswalk-v1",
-      "table_bearing_decoded_images": 56,
+      "table_bearing_decoded_images": 57,
       "table_bearing_docs": 155,
       "table_bearing_exact_fid_docs": 101,
       "target_identity_basis": "configured_pinned_decoded_rom_sha256",
-      "xml_payload_records": 11496
+      "xml_payload_records": 11616
     }
   }
 }

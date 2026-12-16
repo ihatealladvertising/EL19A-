@@ -348,13 +348,13 @@
       "available": true,
       "candidate_components": 49,
       "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz",
-      "rows_indexed": 155888,
-      "sha256": "e05f305eb94450c3a3be684b8513d896a1edc0c35da49eb9c577b631e15d6941",
+      "rows_indexed": 156169,
+      "sha256": "654476338779af6dc76fd8cedd543d5d23a09344e161b1c154d651469d0e8bf0",
       "target_component_id": "",
       "target_image_present": true,
       "target_image_rows": 291,
       "unique_components": 49,
-      "unique_images": 542
+      "unique_images": 543
     },
     "local_donor_roms": [
       {
@@ -390,29 +390,29 @@
       "all_rows_is_target_proof_false": true,
       "available": true,
       "classifications": {
-        "EXACT_PAYLOAD_AND_GEOMETRY_MATCH": 242456,
-        "EXACT_PAYLOAD_GEOMETRY_OR_REPRESENTATION_CONFLICT": 162992,
-        "NO_EXACT_SCAN_PAYLOAD_MATCH": 4417,
-        "SAME_ADDRESS_ONLY_WEAK": 22919,
+        "EXACT_PAYLOAD_AND_GEOMETRY_MATCH": 255109,
+        "EXACT_PAYLOAD_GEOMETRY_OR_REPRESENTATION_CONFLICT": 168555,
+        "NO_EXACT_SCAN_PAYLOAD_MATCH": 4477,
+        "SAME_ADDRESS_ONLY_WEAK": 23574,
         "UNLINKED_XML_IDENTITY": 2976,
         "UNSUPPORTED_OR_INCOMPLETE_XML_TABLE": 790
       },
       "exact_identity_linked_documents": 0,
-      "extracted_rows": 432784,
+      "extracted_rows": 451715,
       "extraction_dispositions": {
-        "EXTRACTED": 432784,
+        "EXTRACTED": 451715,
         "MISSING_GEOMETRY_OR_ADDRESS": 22,
         "UNLINKED_XML_IDENTITY": 2976,
         "UNSUPPORTED_STORAGE_TYPE": 768
       },
-      "family_index_full_geometry_sha256": "e05f305eb94450c3a3be684b8513d896a1edc0c35da49eb9c577b631e15d6941",
-      "family_index_xml_crosswalk_sha256": "982767ff187a6a9bff9c1dcd1ef30378f38e49936424a319fec03b1196b4ff38",
+      "family_index_full_geometry_sha256": "654476338779af6dc76fd8cedd543d5d23a09344e161b1c154d651469d0e8bf0",
+      "family_index_xml_crosswalk_sha256": "f1f64c58b5fb41672c507b2cb1b054d807be56586754831e5c6a67615a0cef9a",
       "family_run_summary_path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/run_summary.json",
-      "family_run_summary_sha256": "e02c4b1732041b6be71a56569c9b4a00acc04f6f61d1fa1213118b38b2195f37",
+      "family_run_summary_sha256": "f6439811ab36400e757550cdaceed8c1a170c9f4823592c27c4c42c8dd11ab26",
       "linked_decoded_images": 0,
       "local_direct_extracted_rows": 0,
       "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_xml_table_payload_crosswalk.tsv.gz",
-      "pinned_exact_rows": 2418,
+      "pinned_exact_rows": 2525,
       "reference_index_exact_identity_linked_documents": 234,
       "reference_index_identity_match_bases": {
         "ABSENT_XML_ECUID": 4,
@@ -420,13 +420,13 @@
         "EXACT_XML_HWID_EQUALS_DECODED_ROM_FID": 99,
         "NO_EXACT_DECODED_ROM_FID": 81
       },
-      "reference_index_linked_candidate_images": 428,
+      "reference_index_linked_candidate_images": 435,
       "reference_index_unlinked_xml_documents": 85,
       "reference_index_xml_documents": 319,
-      "reference_index_xml_payload_records": 11496,
-      "rows_total": 436550,
-      "sha256": "982767ff187a6a9bff9c1dcd1ef30378f38e49936424a319fec03b1196b4ff38",
-      "table_bearing_decoded_images": 56,
+      "reference_index_xml_payload_records": 11616,
+      "rows_total": 455481,
+      "sha256": "f1f64c58b5fb41672c507b2cb1b054d807be56586754831e5c6a67615a0cef9a",
+      "table_bearing_decoded_images": 57,
       "table_bearing_exact_identity_linked_documents": 101,
       "table_bearing_xml_documents": 155,
       "xml_documents": 0
@@ -836,12 +836,12 @@
           "CANDIDATE_FAMILY:4260a5a7415f",
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c",
-          "CANDIDATE_FAMILY:547a90b0966a",
           "CANDIDATE_FAMILY:6e2f01c3d811",
-          "CANDIDATE_FAMILY:8e9cb8bdc062"
+          "CANDIDATE_FAMILY:8e9cb8bdc062",
+          "CANDIDATE_FAMILY:a5ac4ee929af"
         ],
         "base541_exact_fids": 46,
-        "base541_exact_images": 61,
+        "base541_exact_images": 62,
         "base541_standalone_images": 27,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -1417,12 +1417,12 @@
           "CANDIDATE_FAMILY:4260a5a7415f",
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c",
-          "CANDIDATE_FAMILY:547a90b0966a",
           "CANDIDATE_FAMILY:6e2f01c3d811",
-          "CANDIDATE_FAMILY:8e9cb8bdc062"
+          "CANDIDATE_FAMILY:8e9cb8bdc062",
+          "CANDIDATE_FAMILY:a5ac4ee929af"
         ],
         "base541_exact_fids": 46,
-        "base541_exact_images": 61,
+        "base541_exact_images": 62,
         "base541_standalone_images": 27,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -2003,7 +2003,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 68,
-        "base541_exact_images": 93,
+        "base541_exact_images": 94,
         "base541_standalone_images": 41,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -2517,7 +2517,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 68,
-        "base541_exact_images": 93,
+        "base541_exact_images": 94,
         "base541_standalone_images": 41,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -6325,11 +6325,11 @@
           "CANDIDATE_FAMILY:1c10088bf930",
           "CANDIDATE_FAMILY:4068b1580d29",
           "CANDIDATE_FAMILY:51248fb6bb0c",
-          "CANDIDATE_FAMILY:547a90b0966a",
-          "CANDIDATE_FAMILY:a5ac4ee929af"
+          "CANDIDATE_FAMILY:a5ac4ee929af",
+          "CANDIDATE_FAMILY:bd1a27c17a1c"
         ],
         "base541_exact_fids": 11,
-        "base541_exact_images": 16,
+        "base541_exact_images": 17,
         "base541_standalone_images": 4,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -7304,12 +7304,12 @@
           "CANDIDATE_FAMILY:4260a5a7415f",
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c",
-          "CANDIDATE_FAMILY:547a90b0966a",
           "CANDIDATE_FAMILY:6e2f01c3d811",
-          "CANDIDATE_FAMILY:a5ac4ee929af"
+          "CANDIDATE_FAMILY:a5ac4ee929af",
+          "CANDIDATE_FAMILY:bd1a27c17a1c"
         ],
         "base541_exact_fids": 44,
-        "base541_exact_images": 59,
+        "base541_exact_images": 60,
         "base541_standalone_images": 28,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -14254,7 +14254,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 66,
-        "base541_exact_images": 91,
+        "base541_exact_images": 92,
         "base541_standalone_images": 39,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -14711,7 +14711,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -15681,7 +15681,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 70,
-        "base541_exact_images": 95,
+        "base541_exact_images": 96,
         "base541_standalone_images": 43,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -16129,10 +16129,10 @@
           "CANDIDATE_FAMILY:4260a5a7415f",
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c",
-          "CANDIDATE_FAMILY:547a90b0966a"
+          "CANDIDATE_FAMILY:6e2f01c3d811"
         ],
         "base541_exact_fids": 55,
-        "base541_exact_images": 77,
+        "base541_exact_images": 78,
         "base541_standalone_images": 32,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -16584,10 +16584,10 @@
           "CANDIDATE_FAMILY:4260a5a7415f",
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c",
-          "CANDIDATE_FAMILY:547a90b0966a"
+          "CANDIDATE_FAMILY:6e2f01c3d811"
         ],
         "base541_exact_fids": 64,
-        "base541_exact_images": 88,
+        "base541_exact_images": 89,
         "base541_standalone_images": 38,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -17040,12 +17040,12 @@
           "CANDIDATE_FAMILY:4260a5a7415f",
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c",
-          "CANDIDATE_FAMILY:547a90b0966a",
           "CANDIDATE_FAMILY:6e2f01c3d811",
-          "CANDIDATE_FAMILY:8e9cb8bdc062"
+          "CANDIDATE_FAMILY:8e9cb8bdc062",
+          "CANDIDATE_FAMILY:a5ac4ee929af"
         ],
         "base541_exact_fids": 50,
-        "base541_exact_images": 66,
+        "base541_exact_images": 67,
         "base541_standalone_images": 32,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -17468,7 +17468,7 @@
           "CANDIDATE_FAMILY:4e8a921754bc"
         ],
         "base541_exact_fids": 78,
-        "base541_exact_images": 110,
+        "base541_exact_images": 111,
         "base541_standalone_images": 55,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -17970,7 +17970,7 @@
           "CANDIDATE_FAMILY:4e8a921754bc"
         ],
         "base541_exact_fids": 78,
-        "base541_exact_images": 110,
+        "base541_exact_images": 111,
         "base541_standalone_images": 55,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -19107,10 +19107,10 @@
           "CANDIDATE_FAMILY:4260a5a7415f",
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c",
-          "CANDIDATE_FAMILY:547a90b0966a"
+          "CANDIDATE_FAMILY:8e9cb8bdc062"
         ],
         "base541_exact_fids": 59,
-        "base541_exact_images": 82,
+        "base541_exact_images": 83,
         "base541_standalone_images": 34,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -20198,13 +20198,13 @@
           "CANDIDATE_FAMILY:40992e3c7869",
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c",
-          "CANDIDATE_FAMILY:547a90b0966a",
           "CANDIDATE_FAMILY:6e2f01c3d811",
           "CANDIDATE_FAMILY:8e9cb8bdc062",
-          "CANDIDATE_FAMILY:a5ac4ee929af"
+          "CANDIDATE_FAMILY:a5ac4ee929af",
+          "CANDIDATE_FAMILY:bd1a27c17a1c"
         ],
         "base541_exact_fids": 34,
-        "base541_exact_images": 47,
+        "base541_exact_images": 48,
         "base541_standalone_images": 21,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -20874,7 +20874,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 61,
-        "base541_exact_images": 86,
+        "base541_exact_images": 87,
         "base541_standalone_images": 34,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -21546,12 +21546,12 @@
           "CANDIDATE_FAMILY:40992e3c7869",
           "CANDIDATE_FAMILY:4260a5a7415f",
           "CANDIDATE_FAMILY:51248fb6bb0c",
-          "CANDIDATE_FAMILY:547a90b0966a",
           "CANDIDATE_FAMILY:6e2f01c3d811",
-          "CANDIDATE_FAMILY:8e9cb8bdc062"
+          "CANDIDATE_FAMILY:8e9cb8bdc062",
+          "CANDIDATE_FAMILY:a5ac4ee929af"
         ],
         "base541_exact_fids": 44,
-        "base541_exact_images": 61,
+        "base541_exact_images": 62,
         "base541_standalone_images": 25,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -22166,10 +22166,10 @@
           "CANDIDATE_FAMILY:4260a5a7415f",
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c",
-          "CANDIDATE_FAMILY:547a90b0966a"
+          "CANDIDATE_FAMILY:6e2f01c3d811"
         ],
         "base541_exact_fids": 49,
-        "base541_exact_images": 68,
+        "base541_exact_images": 69,
         "base541_standalone_images": 28,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -22789,13 +22789,13 @@
           "CANDIDATE_FAMILY:40992e3c7869",
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c",
-          "CANDIDATE_FAMILY:547a90b0966a",
           "CANDIDATE_FAMILY:6e2f01c3d811",
           "CANDIDATE_FAMILY:8e9cb8bdc062",
-          "CANDIDATE_FAMILY:a5ac4ee929af"
+          "CANDIDATE_FAMILY:a5ac4ee929af",
+          "CANDIDATE_FAMILY:bd1a27c17a1c"
         ],
         "base541_exact_fids": 34,
-        "base541_exact_images": 47,
+        "base541_exact_images": 48,
         "base541_standalone_images": 21,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -23445,12 +23445,12 @@
           "CANDIDATE_FAMILY:4260a5a7415f",
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c",
-          "CANDIDATE_FAMILY:547a90b0966a",
           "CANDIDATE_FAMILY:6e2f01c3d811",
-          "CANDIDATE_FAMILY:a5ac4ee929af"
+          "CANDIDATE_FAMILY:a5ac4ee929af",
+          "CANDIDATE_FAMILY:bd1a27c17a1c"
         ],
         "base541_exact_fids": 31,
-        "base541_exact_images": 44,
+        "base541_exact_images": 45,
         "base541_standalone_images": 18,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -24105,12 +24105,12 @@
           "CANDIDATE_FAMILY:4260a5a7415f",
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c",
-          "CANDIDATE_FAMILY:547a90b0966a",
           "CANDIDATE_FAMILY:6e2f01c3d811",
-          "CANDIDATE_FAMILY:b9507841da7c"
+          "CANDIDATE_FAMILY:b9507841da7c",
+          "CANDIDATE_FAMILY:bd1a27c17a1c"
         ],
         "base541_exact_fids": 36,
-        "base541_exact_images": 50,
+        "base541_exact_images": 51,
         "base541_standalone_images": 20,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -25250,11 +25250,11 @@
           "CANDIDATE_FAMILY:40992e3c7869",
           "CANDIDATE_FAMILY:4260a5a7415f",
           "CANDIDATE_FAMILY:51248fb6bb0c",
-          "CANDIDATE_FAMILY:547a90b0966a",
-          "CANDIDATE_FAMILY:8e9cb8bdc062"
+          "CANDIDATE_FAMILY:8e9cb8bdc062",
+          "CANDIDATE_FAMILY:a5ac4ee929af"
         ],
         "base541_exact_fids": 44,
-        "base541_exact_images": 61,
+        "base541_exact_images": 62,
         "base541_standalone_images": 25,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -25850,7 +25850,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 51,
-        "base541_exact_images": 72,
+        "base541_exact_images": 73,
         "base541_standalone_images": 29,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -26920,11 +26920,11 @@
           "CANDIDATE_FAMILY:4068b1580d29",
           "CANDIDATE_FAMILY:40992e3c7869",
           "CANDIDATE_FAMILY:51248fb6bb0c",
-          "CANDIDATE_FAMILY:547a90b0966a",
-          "CANDIDATE_FAMILY:8e9cb8bdc062"
+          "CANDIDATE_FAMILY:8e9cb8bdc062",
+          "CANDIDATE_FAMILY:bd1a27c17a1c"
         ],
         "base541_exact_fids": 22,
-        "base541_exact_images": 31,
+        "base541_exact_images": 32,
         "base541_standalone_images": 13,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -28704,11 +28704,11 @@
           "CANDIDATE_FAMILY:40992e3c7869",
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c",
-          "CANDIDATE_FAMILY:547a90b0966a",
-          "CANDIDATE_FAMILY:8e9cb8bdc062"
+          "CANDIDATE_FAMILY:8e9cb8bdc062",
+          "CANDIDATE_FAMILY:bd1a27c17a1c"
         ],
         "base541_exact_fids": 35,
-        "base541_exact_images": 54,
+        "base541_exact_images": 55,
         "base541_standalone_images": 16,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -44609,10 +44609,10 @@
       "axis1_conservation": {
         "base541_component_count": 1,
         "base541_components_sample": [
-          "CANDIDATE_FAMILY:547a90b0966a"
+          "CANDIDATE_FAMILY:bd1a27c17a1c"
         ],
         "base541_exact_fids": 10,
-        "base541_exact_images": 11,
+        "base541_exact_images": 12,
         "base541_standalone_images": 9,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -50933,11 +50933,11 @@
           "CANDIDATE_FAMILY:4260a5a7415f",
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c",
-          "CANDIDATE_FAMILY:547a90b0966a",
-          "CANDIDATE_FAMILY:6e2f01c3d811"
+          "CANDIDATE_FAMILY:6e2f01c3d811",
+          "CANDIDATE_FAMILY:bd1a27c17a1c"
         ],
         "base541_exact_fids": 22,
-        "base541_exact_images": 30,
+        "base541_exact_images": 31,
         "base541_standalone_images": 11,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -51431,11 +51431,11 @@
         "base541_component_count": 3,
         "base541_components_sample": [
           "CANDIDATE_FAMILY:1c10088bf930",
-          "CANDIDATE_FAMILY:547a90b0966a",
-          "CANDIDATE_FAMILY:a5ac4ee929af"
+          "CANDIDATE_FAMILY:a5ac4ee929af",
+          "CANDIDATE_FAMILY:bd1a27c17a1c"
         ],
         "base541_exact_fids": 14,
-        "base541_exact_images": 17,
+        "base541_exact_images": 18,
         "base541_standalone_images": 11,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -57767,7 +57767,7 @@
           "CANDIDATE_FAMILY:4e8a921754bc"
         ],
         "base541_exact_fids": 78,
-        "base541_exact_images": 110,
+        "base541_exact_images": 111,
         "base541_standalone_images": 55,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -58228,7 +58228,7 @@
           "CANDIDATE_FAMILY:4e8a921754bc"
         ],
         "base541_exact_fids": 78,
-        "base541_exact_images": 110,
+        "base541_exact_images": 111,
         "base541_standalone_images": 55,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -58696,7 +58696,7 @@
           "CANDIDATE_FAMILY:4e8a921754bc"
         ],
         "base541_exact_fids": 76,
-        "base541_exact_images": 108,
+        "base541_exact_images": 109,
         "base541_standalone_images": 53,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -79940,7 +79940,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -80412,12 +80412,12 @@
           "CANDIDATE_FAMILY:4260a5a7415f",
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c",
-          "CANDIDATE_FAMILY:547a90b0966a",
           "CANDIDATE_FAMILY:6e2f01c3d811",
-          "CANDIDATE_FAMILY:8e9cb8bdc062"
+          "CANDIDATE_FAMILY:8e9cb8bdc062",
+          "CANDIDATE_FAMILY:a5ac4ee929af"
         ],
         "base541_exact_fids": 50,
-        "base541_exact_images": 66,
+        "base541_exact_images": 67,
         "base541_standalone_images": 32,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -80840,7 +80840,7 @@
           "CANDIDATE_FAMILY:4e8a921754bc"
         ],
         "base541_exact_fids": 76,
-        "base541_exact_images": 108,
+        "base541_exact_images": 109,
         "base541_standalone_images": 53,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -81414,13 +81414,13 @@
           "CANDIDATE_FAMILY:4260a5a7415f",
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c",
-          "CANDIDATE_FAMILY:547a90b0966a",
           "CANDIDATE_FAMILY:6e2f01c3d811",
           "CANDIDATE_FAMILY:a5ac4ee929af",
-          "CANDIDATE_FAMILY:b9507841da7c"
+          "CANDIDATE_FAMILY:b9507841da7c",
+          "CANDIDATE_FAMILY:bd1a27c17a1c"
         ],
         "base541_exact_fids": 29,
-        "base541_exact_images": 40,
+        "base541_exact_images": 41,
         "base541_standalone_images": 16,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -82730,7 +82730,7 @@
           "CANDIDATE_FAMILY:4e8a921754bc"
         ],
         "base541_exact_fids": 76,
-        "base541_exact_images": 104,
+        "base541_exact_images": 105,
         "base541_standalone_images": 49,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -83917,13 +83917,13 @@
           "CANDIDATE_FAMILY:2e863e1b2e80",
           "CANDIDATE_FAMILY:40992e3c7869",
           "CANDIDATE_FAMILY:4e8a921754bc",
-          "CANDIDATE_FAMILY:547a90b0966a",
           "CANDIDATE_FAMILY:8e9cb8bdc062",
           "CANDIDATE_FAMILY:a5ac4ee929af",
+          "CANDIDATE_FAMILY:bd1a27c17a1c",
           "CANDIDATE_FAMILY:c4db4d1d4d33"
         ],
         "base541_exact_fids": 48,
-        "base541_exact_images": 60,
+        "base541_exact_images": 61,
         "base541_standalone_images": 33,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -85511,13 +85511,13 @@
           "CANDIDATE_FAMILY:40992e3c7869",
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c",
-          "CANDIDATE_FAMILY:547a90b0966a",
           "CANDIDATE_FAMILY:6e2f01c3d811",
           "CANDIDATE_FAMILY:8e9cb8bdc062",
-          "CANDIDATE_FAMILY:a5ac4ee929af"
+          "CANDIDATE_FAMILY:a5ac4ee929af",
+          "CANDIDATE_FAMILY:bd1a27c17a1c"
         ],
         "base541_exact_fids": 34,
-        "base541_exact_images": 48,
+        "base541_exact_images": 49,
         "base541_standalone_images": 20,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -98565,7 +98565,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -98592,7 +98592,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 803,
+        "pinned_exact_crosswalk_hits": 829,
         "pinned_exact_names": [
           "Bosch Fuel Cut Table",
           "Fuel Cut Extreme Short Rest Time Map",
@@ -99327,7 +99327,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -99354,7 +99354,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 1276,
+        "pinned_exact_crosswalk_hits": 1342,
         "pinned_exact_names": [
           "Coolant Temperature MBT Compensation Table",
           "High Coolant Temperature Increase Compensation Table",
@@ -101110,7 +101110,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -101536,10 +101536,10 @@
           "CANDIDATE_FAMILY:4260a5a7415f",
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c",
-          "CANDIDATE_FAMILY:547a90b0966a"
+          "CANDIDATE_FAMILY:6e2f01c3d811"
         ],
         "base541_exact_fids": 51,
-        "base541_exact_images": 67,
+        "base541_exact_images": 68,
         "base541_standalone_images": 29,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -101996,7 +101996,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -102023,7 +102023,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 803,
+        "pinned_exact_crosswalk_hits": 829,
         "pinned_exact_names": [
           "Bosch Fuel Cut Table",
           "Fuel Cut Extreme Short Rest Time Map",
@@ -102834,10 +102834,10 @@
           "CANDIDATE_FAMILY:4260a5a7415f",
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c",
-          "CANDIDATE_FAMILY:547a90b0966a"
+          "CANDIDATE_FAMILY:6e2f01c3d811"
         ],
         "base541_exact_fids": 55,
-        "base541_exact_images": 77,
+        "base541_exact_images": 78,
         "base541_standalone_images": 30,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -102860,7 +102860,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 32,
+        "pinned_exact_crosswalk_hits": 33,
         "pinned_exact_names": [
           "Cold Intake Cam Timing Map (8x8)",
           "Intake Cam Timing Cold (8x8)"
@@ -103261,7 +103261,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -103288,7 +103288,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 803,
+        "pinned_exact_crosswalk_hits": 829,
         "pinned_exact_names": [
           "Bosch Fuel Cut Table",
           "Fuel Cut Extreme Short Rest Time Map",
@@ -104323,7 +104323,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -104350,7 +104350,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 1276,
+        "pinned_exact_crosswalk_hits": 1342,
         "pinned_exact_names": [
           "Coolant Temperature MBT Compensation Table",
           "High Coolant Temperature Increase Compensation Table",
@@ -104785,7 +104785,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -104812,7 +104812,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 803,
+        "pinned_exact_crosswalk_hits": 829,
         "pinned_exact_names": [
           "Bosch Fuel Cut Table",
           "Fuel Cut Extreme Short Rest Time Map",
@@ -105155,7 +105155,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -105182,7 +105182,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 803,
+        "pinned_exact_crosswalk_hits": 829,
         "pinned_exact_names": [
           "Bosch Fuel Cut Table",
           "Fuel Cut Extreme Short Rest Time Map",
@@ -105491,7 +105491,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -105518,7 +105518,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 803,
+        "pinned_exact_crosswalk_hits": 829,
         "pinned_exact_names": [
           "Bosch Fuel Cut Table",
           "Fuel Cut Extreme Short Rest Time Map",
@@ -105835,7 +105835,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -105862,7 +105862,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 803,
+        "pinned_exact_crosswalk_hits": 829,
         "pinned_exact_names": [
           "Bosch Fuel Cut Table",
           "Fuel Cut Extreme Short Rest Time Map",
@@ -106175,7 +106175,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -106202,7 +106202,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 803,
+        "pinned_exact_crosswalk_hits": 829,
         "pinned_exact_names": [
           "Bosch Fuel Cut Table",
           "Fuel Cut Extreme Short Rest Time Map",
@@ -106512,12 +106512,12 @@
           "CANDIDATE_FAMILY:4260a5a7415f",
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c",
-          "CANDIDATE_FAMILY:547a90b0966a",
           "CANDIDATE_FAMILY:6e2f01c3d811",
-          "CANDIDATE_FAMILY:8e9cb8bdc062"
+          "CANDIDATE_FAMILY:8e9cb8bdc062",
+          "CANDIDATE_FAMILY:a5ac4ee929af"
         ],
         "base541_exact_fids": 44,
-        "base541_exact_images": 60,
+        "base541_exact_images": 61,
         "base541_standalone_images": 24,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -106859,7 +106859,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -106886,7 +106886,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 1276,
+        "pinned_exact_crosswalk_hits": 1342,
         "pinned_exact_names": [
           "Coolant Temperature MBT Compensation Table",
           "High Coolant Temperature Increase Compensation Table",
@@ -107204,7 +107204,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -107231,7 +107231,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 803,
+        "pinned_exact_crosswalk_hits": 829,
         "pinned_exact_names": [
           "Bosch Fuel Cut Table",
           "Fuel Cut Extreme Short Rest Time Map",
@@ -107547,7 +107547,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -107574,7 +107574,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 1276,
+        "pinned_exact_crosswalk_hits": 1342,
         "pinned_exact_names": [
           "Coolant Temperature MBT Compensation Table",
           "High Coolant Temperature Increase Compensation Table",
@@ -107881,13 +107881,13 @@
           "CANDIDATE_FAMILY:40992e3c7869",
           "CANDIDATE_FAMILY:4260a5a7415f",
           "CANDIDATE_FAMILY:51248fb6bb0c",
-          "CANDIDATE_FAMILY:547a90b0966a",
           "CANDIDATE_FAMILY:6e2f01c3d811",
           "CANDIDATE_FAMILY:8e9cb8bdc062",
+          "CANDIDATE_FAMILY:bd1a27c17a1c",
           "CANDIDATE_FAMILY:e9dfcc6f164a"
         ],
         "base541_exact_fids": 31,
-        "base541_exact_images": 43,
+        "base541_exact_images": 44,
         "base541_standalone_images": 17,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -108253,7 +108253,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -108280,7 +108280,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 1276,
+        "pinned_exact_crosswalk_hits": 1342,
         "pinned_exact_names": [
           "Coolant Temperature MBT Compensation Table",
           "High Coolant Temperature Increase Compensation Table",
@@ -108592,7 +108592,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 70,
-        "base541_exact_images": 95,
+        "base541_exact_images": 96,
         "base541_standalone_images": 43,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -108929,7 +108929,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -109267,7 +109267,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -109294,7 +109294,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 1276,
+        "pinned_exact_crosswalk_hits": 1342,
         "pinned_exact_names": [
           "Coolant Temperature MBT Compensation Table",
           "High Coolant Temperature Increase Compensation Table",
@@ -109605,12 +109605,12 @@
           "CANDIDATE_FAMILY:4260a5a7415f",
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c",
-          "CANDIDATE_FAMILY:547a90b0966a",
           "CANDIDATE_FAMILY:8e9cb8bdc062",
-          "CANDIDATE_FAMILY:a5ac4ee929af"
+          "CANDIDATE_FAMILY:a5ac4ee929af",
+          "CANDIDATE_FAMILY:bd1a27c17a1c"
         ],
         "base541_exact_fids": 43,
-        "base541_exact_images": 59,
+        "base541_exact_images": 60,
         "base541_standalone_images": 26,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -109932,7 +109932,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -109959,7 +109959,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 1276,
+        "pinned_exact_crosswalk_hits": 1342,
         "pinned_exact_names": [
           "Coolant Temperature MBT Compensation Table",
           "High Coolant Temperature Increase Compensation Table",
@@ -110277,7 +110277,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -110304,7 +110304,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 1276,
+        "pinned_exact_crosswalk_hits": 1342,
         "pinned_exact_names": [
           "Coolant Temperature MBT Compensation Table",
           "High Coolant Temperature Increase Compensation Table",
@@ -110610,12 +110610,12 @@
         "base541_components_sample": [
           "CANDIDATE_FAMILY:19e085789330",
           "CANDIDATE_FAMILY:1c10088bf930",
-          "CANDIDATE_FAMILY:547a90b0966a",
           "CANDIDATE_FAMILY:a5ac4ee929af",
+          "CANDIDATE_FAMILY:bd1a27c17a1c",
           "CANDIDATE_FAMILY:e9dfcc6f164a"
         ],
         "base541_exact_fids": 26,
-        "base541_exact_images": 31,
+        "base541_exact_images": 32,
         "base541_standalone_images": 21,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -110938,7 +110938,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -110965,7 +110965,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 252,
+        "pinned_exact_crosswalk_hits": 264,
         "pinned_exact_names": [
           "Target AFR MBT Compensation Table",
           "Target AFR MBT Compensation Table 2",
@@ -111311,7 +111311,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -111338,7 +111338,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 252,
+        "pinned_exact_crosswalk_hits": 264,
         "pinned_exact_names": [
           "Target AFR MBT Compensation Table",
           "Target AFR MBT Compensation Table 2",
@@ -111960,7 +111960,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -111987,7 +111987,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 1276,
+        "pinned_exact_crosswalk_hits": 1342,
         "pinned_exact_names": [
           "Coolant Temperature MBT Compensation Table",
           "High Coolant Temperature Increase Compensation Table",
@@ -112301,7 +112301,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -112328,7 +112328,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 1276,
+        "pinned_exact_crosswalk_hits": 1342,
         "pinned_exact_names": [
           "Coolant Temperature MBT Compensation Table",
           "High Coolant Temperature Increase Compensation Table",
@@ -112646,7 +112646,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -112668,7 +112668,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 18,
+        "pinned_exact_crosswalk_hits": 20,
         "pinned_exact_names": [
           "VVT MBT Compensation Quantity Table"
         ],
@@ -112978,7 +112978,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -113005,7 +113005,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 252,
+        "pinned_exact_crosswalk_hits": 264,
         "pinned_exact_names": [
           "Target AFR MBT Compensation Table",
           "Target AFR MBT Compensation Table 2",
@@ -113321,7 +113321,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -113348,7 +113348,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 803,
+        "pinned_exact_crosswalk_hits": 829,
         "pinned_exact_names": [
           "Bosch Fuel Cut Table",
           "Fuel Cut Extreme Short Rest Time Map",
@@ -113661,7 +113661,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -113688,7 +113688,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 803,
+        "pinned_exact_crosswalk_hits": 829,
         "pinned_exact_names": [
           "Bosch Fuel Cut Table",
           "Fuel Cut Extreme Short Rest Time Map",
@@ -114005,7 +114005,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -114032,7 +114032,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 1276,
+        "pinned_exact_crosswalk_hits": 1342,
         "pinned_exact_names": [
           "Coolant Temperature MBT Compensation Table",
           "High Coolant Temperature Increase Compensation Table",
@@ -114343,12 +114343,12 @@
           "CANDIDATE_FAMILY:4260a5a7415f",
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c",
-          "CANDIDATE_FAMILY:547a90b0966a",
           "CANDIDATE_FAMILY:6e2f01c3d811",
-          "CANDIDATE_FAMILY:8e9cb8bdc062"
+          "CANDIDATE_FAMILY:8e9cb8bdc062",
+          "CANDIDATE_FAMILY:a5ac4ee929af"
         ],
         "base541_exact_fids": 42,
-        "base541_exact_images": 57,
+        "base541_exact_images": 58,
         "base541_standalone_images": 25,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -114666,12 +114666,12 @@
           "CANDIDATE_FAMILY:4260a5a7415f",
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c",
-          "CANDIDATE_FAMILY:547a90b0966a",
           "CANDIDATE_FAMILY:6e2f01c3d811",
-          "CANDIDATE_FAMILY:8e9cb8bdc062"
+          "CANDIDATE_FAMILY:8e9cb8bdc062",
+          "CANDIDATE_FAMILY:a5ac4ee929af"
         ],
         "base541_exact_fids": 42,
-        "base541_exact_images": 57,
+        "base541_exact_images": 58,
         "base541_standalone_images": 25,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -114996,7 +114996,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -115023,7 +115023,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 252,
+        "pinned_exact_crosswalk_hits": 264,
         "pinned_exact_names": [
           "Target AFR MBT Compensation Table",
           "Target AFR MBT Compensation Table 2",
@@ -115649,7 +115649,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -115676,7 +115676,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 252,
+        "pinned_exact_crosswalk_hits": 264,
         "pinned_exact_names": [
           "Target AFR MBT Compensation Table",
           "Target AFR MBT Compensation Table 2",
@@ -115988,7 +115988,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -116015,7 +116015,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 1276,
+        "pinned_exact_crosswalk_hits": 1342,
         "pinned_exact_names": [
           "Coolant Temperature MBT Compensation Table",
           "High Coolant Temperature Increase Compensation Table",
@@ -116333,7 +116333,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -116360,7 +116360,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 803,
+        "pinned_exact_crosswalk_hits": 829,
         "pinned_exact_names": [
           "Bosch Fuel Cut Table",
           "Fuel Cut Extreme Short Rest Time Map",
@@ -116669,7 +116669,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -116696,7 +116696,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 803,
+        "pinned_exact_crosswalk_hits": 829,
         "pinned_exact_names": [
           "Bosch Fuel Cut Table",
           "Fuel Cut Extreme Short Rest Time Map",
@@ -117013,7 +117013,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -117040,7 +117040,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 803,
+        "pinned_exact_crosswalk_hits": 829,
         "pinned_exact_names": [
           "Bosch Fuel Cut Table",
           "Fuel Cut Extreme Short Rest Time Map",
@@ -117354,7 +117354,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -117381,7 +117381,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 803,
+        "pinned_exact_crosswalk_hits": 829,
         "pinned_exact_names": [
           "Bosch Fuel Cut Table",
           "Fuel Cut Extreme Short Rest Time Map",
@@ -117698,7 +117698,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -117725,7 +117725,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 803,
+        "pinned_exact_crosswalk_hits": 829,
         "pinned_exact_names": [
           "Bosch Fuel Cut Table",
           "Fuel Cut Extreme Short Rest Time Map",
@@ -118352,7 +118352,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 70,
-        "base541_exact_images": 95,
+        "base541_exact_images": 96,
         "base541_standalone_images": 43,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -119006,7 +119006,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 70,
-        "base541_exact_images": 95,
+        "base541_exact_images": 96,
         "base541_standalone_images": 43,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -119341,7 +119341,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -119368,7 +119368,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 1276,
+        "pinned_exact_crosswalk_hits": 1342,
         "pinned_exact_names": [
           "Coolant Temperature MBT Compensation Table",
           "High Coolant Temperature Increase Compensation Table",
@@ -119682,7 +119682,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -119709,7 +119709,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 1276,
+        "pinned_exact_crosswalk_hits": 1342,
         "pinned_exact_names": [
           "Coolant Temperature MBT Compensation Table",
           "High Coolant Temperature Increase Compensation Table",
@@ -120023,7 +120023,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -120050,7 +120050,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 1276,
+        "pinned_exact_crosswalk_hits": 1342,
         "pinned_exact_names": [
           "Coolant Temperature MBT Compensation Table",
           "High Coolant Temperature Increase Compensation Table",
@@ -120368,7 +120368,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -120395,7 +120395,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 1276,
+        "pinned_exact_crosswalk_hits": 1342,
         "pinned_exact_names": [
           "Coolant Temperature MBT Compensation Table",
           "High Coolant Temperature Increase Compensation Table",
@@ -120709,7 +120709,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -120736,7 +120736,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 1276,
+        "pinned_exact_crosswalk_hits": 1342,
         "pinned_exact_names": [
           "Coolant Temperature MBT Compensation Table",
           "High Coolant Temperature Increase Compensation Table",
@@ -121372,7 +121372,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -121399,7 +121399,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 1276,
+        "pinned_exact_crosswalk_hits": 1342,
         "pinned_exact_names": [
           "Coolant Temperature MBT Compensation Table",
           "High Coolant Temperature Increase Compensation Table",
@@ -121713,7 +121713,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -121740,7 +121740,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 1276,
+        "pinned_exact_crosswalk_hits": 1342,
         "pinned_exact_names": [
           "Coolant Temperature MBT Compensation Table",
           "High Coolant Temperature Increase Compensation Table",
@@ -122054,7 +122054,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -122081,7 +122081,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 1276,
+        "pinned_exact_crosswalk_hits": 1342,
         "pinned_exact_names": [
           "Coolant Temperature MBT Compensation Table",
           "High Coolant Temperature Increase Compensation Table",
@@ -122716,7 +122716,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -122743,7 +122743,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 1276,
+        "pinned_exact_crosswalk_hits": 1342,
         "pinned_exact_names": [
           "Coolant Temperature MBT Compensation Table",
           "High Coolant Temperature Increase Compensation Table",
@@ -123059,7 +123059,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -123384,12 +123384,12 @@
           "CANDIDATE_FAMILY:40992e3c7869",
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c",
-          "CANDIDATE_FAMILY:547a90b0966a",
           "CANDIDATE_FAMILY:8e9cb8bdc062",
+          "CANDIDATE_FAMILY:bd1a27c17a1c",
           "CANDIDATE_FAMILY:e9dfcc6f164a"
         ],
         "base541_exact_fids": 25,
-        "base541_exact_images": 36,
+        "base541_exact_images": 37,
         "base541_standalone_images": 14,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -123714,7 +123714,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -123741,7 +123741,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 1276,
+        "pinned_exact_crosswalk_hits": 1342,
         "pinned_exact_names": [
           "Coolant Temperature MBT Compensation Table",
           "High Coolant Temperature Increase Compensation Table",
@@ -124402,7 +124402,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -124735,7 +124735,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -125377,7 +125377,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -125399,7 +125399,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 18,
+        "pinned_exact_crosswalk_hits": 20,
         "pinned_exact_names": [
           "VVT MBT Compensation Quantity Table"
         ],
@@ -126040,7 +126040,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -126067,7 +126067,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 252,
+        "pinned_exact_crosswalk_hits": 264,
         "pinned_exact_names": [
           "Target AFR MBT Compensation Table",
           "Target AFR MBT Compensation Table 2",
@@ -126379,7 +126379,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -126406,7 +126406,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 803,
+        "pinned_exact_crosswalk_hits": 829,
         "pinned_exact_names": [
           "Bosch Fuel Cut Table",
           "Fuel Cut Extreme Short Rest Time Map",
@@ -126718,7 +126718,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -127042,12 +127042,12 @@
           "CANDIDATE_FAMILY:4260a5a7415f",
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c",
-          "CANDIDATE_FAMILY:547a90b0966a",
           "CANDIDATE_FAMILY:6e2f01c3d811",
-          "CANDIDATE_FAMILY:8e9cb8bdc062"
+          "CANDIDATE_FAMILY:8e9cb8bdc062",
+          "CANDIDATE_FAMILY:a5ac4ee929af"
         ],
         "base541_exact_fids": 52,
-        "base541_exact_images": 66,
+        "base541_exact_images": 67,
         "base541_standalone_images": 36,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -127375,7 +127375,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -127712,7 +127712,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -128036,12 +128036,12 @@
           "CANDIDATE_FAMILY:4260a5a7415f",
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c",
-          "CANDIDATE_FAMILY:547a90b0966a",
           "CANDIDATE_FAMILY:6e2f01c3d811",
-          "CANDIDATE_FAMILY:8e9cb8bdc062"
+          "CANDIDATE_FAMILY:8e9cb8bdc062",
+          "CANDIDATE_FAMILY:a5ac4ee929af"
         ],
         "base541_exact_fids": 52,
-        "base541_exact_images": 66,
+        "base541_exact_images": 67,
         "base541_standalone_images": 36,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -128378,7 +128378,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -128405,7 +128405,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 803,
+        "pinned_exact_crosswalk_hits": 829,
         "pinned_exact_names": [
           "Bosch Fuel Cut Table",
           "Fuel Cut Extreme Short Rest Time Map",
@@ -128719,7 +128719,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -128746,7 +128746,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 803,
+        "pinned_exact_crosswalk_hits": 829,
         "pinned_exact_names": [
           "Bosch Fuel Cut Table",
           "Fuel Cut Extreme Short Rest Time Map",
@@ -129064,7 +129064,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -129091,7 +129091,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 803,
+        "pinned_exact_crosswalk_hits": 829,
         "pinned_exact_names": [
           "Bosch Fuel Cut Table",
           "Fuel Cut Extreme Short Rest Time Map",
@@ -129405,7 +129405,7 @@
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
         "base541_exact_fids": 71,
-        "base541_exact_images": 96,
+        "base541_exact_images": 97,
         "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
@@ -129432,7 +129432,7 @@
       },
       "axis2_expanded_xml": {
         "leads": [],
-        "pinned_exact_crosswalk_hits": 803,
+        "pinned_exact_crosswalk_hits": 829,
         "pinned_exact_names": [
           "Bosch Fuel Cut Table",
           "Fuel Cut Extreme Short Rest Time Map",
