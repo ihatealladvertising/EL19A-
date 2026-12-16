@@ -68,6 +68,10 @@ This does not resolve the EL19A subtype placements. It does show why a simple th
 7. Table scaling and axis values, addresses, units, and conversions are not copied from a table-payload match. The source-pinned strict payload records do not supply a complete round-trip table scaling definition; exact axis-vector matches use values read from the target ROM and do not transfer donor breakpoints or addresses. Unresolved fields retain raw scaling.
 8. The distinct `.template_library_matches.json` report preserves source ROM/XML/address provenance, scaling variants, exact axis vectors and co-occurrence context. Co-occurrence remains context only, not a vote.
 
+## Axis-name family gate
+
+A provisional target axis name requires both an exact numeric vector/role match and a table-family join: the target table must independently match the same donor table name by exact payload and geometry. Axis-vector matches associated only with unrelated donor table families, or with no exact target table match, abstain. Conflicting target table names and axis names also abstain.
+
 ## Rebuild
 
 Python standard library only:
