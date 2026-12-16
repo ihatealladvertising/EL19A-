@@ -1,0 +1,140 @@
+name: Nissan template-library validation
+
+on:
+  push:
+    branches:
+      - main
+      - fix/nissan-template-axis-family-gate-20261216
+    paths:
+      - "VERSA f501.bin"
+      - "lib/romtool/nissan_template_library.py"
+      - "lib/romtool/nissan_kb.py"
+      - "tools/auto_define_rom.py"
+      - "tests/test_nissan_template_library.py"
+      - "tests/test_auto_define_rom.py"
+      - "EVIDENCE/NISSAN_TEMPLATE_LIBRARY_V0_1/**"
+      - ".github/workflows/nissan-template-library-validation.yml"
+  pull_request:
+    paths:
+      - "VERSA f501.bin"
+      - "lib/romtool/nissan_template_library.py"
+      - "lib/romtool/nissan_kb.py"
+      - "tools/auto_define_rom.py"
+      - "tests/test_nissan_template_library.py"
+      - "tests/test_auto_define_rom.py"
+      - "EVIDENCE/NISSAN_TEMPLATE_LIBRARY_V0_1/**"
+      - ".github/workflows/nissan-template-library-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-template-library:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Compile changed Python modules
+        run: |
+          python -m py_compile \
+            lib/romtool/nissan_template_library.py \
+            lib/romtool/nissan_kb.py \
+            tools/auto_define_rom.py \
+            tests/test_nissan_template_library.py
+
+      - name: Run Nissan template-library integration regressions
+        run: python tests/test_nissan_template_library.py
+
+      - name: Run original template-corpus builder tests
+        run: python EVIDENCE/NISSAN_TEMPLATE_LIBRARY_V0_1/tests/test_build_nissan_template_library.py
+
+      - name: Run auto-definer CLI regressions
+        run: python tests/test_auto_define_rom.py
+
+      - name: Regenerate full-mode EL19A preview
+        run: |
+          python tools/auto_define_rom.py "VERSA f501.bin" \
+            --out-dir out/el19a_template_library_axis_family_gate \
+            --stem EL19A_library \
+            --mode full \
+            --rebuild-kb \
+            --flow-mode cfg
+
+      - name: Verify regenerated XML and family-gated donor labels
+        run: |
+          python - <<'PY'
+          import json
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          out = Path("out/el19a_template_library_axis_family_gate")
+          report = json.loads((out / "EL19A_library.template_library_matches.json").read_text(encoding="utf-8"))
+          validation = json.loads((out / "EL19A_library.validation.json").read_text(encoding="utf-8"))
+          provenance = json.loads((out / "EL19A_library.provenance.json").read_text(encoding="utf-8"))
+          root = ET.parse(out / "EL19A_library.preview.xml").getroot()
+
+          assert validation.get("valid") is True, validation.get("errors")
+          assert report.get("semantic_equivalence_asserted") is False
+          assert report.get("transfer_applied") is False
+
+          axis_matches = report.get("axis_matches") or []
+          for match in axis_matches:
+              target_names = set(match.get("target_table_name_variants") or [])
+              source_names = set(match.get("source_table_name_variants") or [])
+              matching_names = set(match.get("matching_table_name_variants") or [])
+              assert matching_names, match
+              assert matching_names <= target_names, match
+              assert matching_names <= source_names, match
+
+          added_axes = [row for row in axis_matches if row.get("provisional_axis_name_added")]
+          assert len(added_axes) == (report.get("summary") or {}).get("provisional_axis_name_count", 0)
+
+          for match in added_axes:
+              expected = f"{match['axis_name_variants'][0]} [TEMPLATE-LIBRARY-DONOR]"
+              address = str(match.get("target_address_hex") or "").upper()
+              emitted = [
+                  axis
+                  for table in root.findall("./rom/table")
+                  for axis in table.findall("./table")
+                  if str(axis.attrib.get("storageaddress") or "").upper() == address
+              ]
+              assert any(axis.attrib.get("name") == expected for axis in emitted), (address, expected)
+
+          tagged_tables = [
+              row for row in provenance.get("emitted_tables", [])
+              if "[TEMPLATE-LIBRARY-DONOR]" in str(row.get("xml_name") or "")
+          ]
+          nonraw_scalings = [
+              row for row in tagged_tables
+              if not str(row.get("scaling") or "").startswith("Raw_")
+          ]
+          assert not nonraw_scalings, nonraw_scalings
+
+          summary = {
+              "xml_valid": validation.get("valid"),
+              "table_count": (validation.get("summary") or {}).get("table_count"),
+              "axis_match_count_after_table_family_gate": len(axis_matches),
+              "axis_family_context_abstention_count": (report.get("summary") or {}).get("axis_family_context_abstention_count", 0),
+              "provisional_axis_name_count": len(added_axes),
+              "provisional_table_name_count": sum(bool(row.get("provisional_name_lead_added")) for row in report.get("table_matches") or []),
+              "tagged_table_count": len(tagged_tables),
+              "tagged_table_nonraw_scaling_count": len(nonraw_scalings),
+          }
+          print(json.dumps(summary, indent=2, sort_keys=True))
+          PY
+
+      - name: Upload EL19A regeneration and validation outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-template-library-axis-family-gate
+          path: out/el19a_template_library_axis_family_gate/
+          if-no-files-found: error
+          retention-days: 90
