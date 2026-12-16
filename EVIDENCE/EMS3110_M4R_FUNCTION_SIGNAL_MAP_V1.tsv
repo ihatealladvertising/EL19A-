@@ -1,0 +1,72 @@
+source	object_kind	symbol	address	type_or_dtype	description_or_role	function_or_group	axis_or_reference	evidence_class	boundary
+M4R712	CHARACTERISTIC	Cmp_n_map_cart_iga_bch	0xA0023120	MAP	ignition advance map; bench mode only; engine speed x manifold pressure	CbIgnSpt_Igfinxx	Ctb_n;Ctb_prs	DIRECT_A2L_DECLARATION	Not normal running base spark map
+M4R746	CHARACTERISTIC	Cmp_n_map_cart_iga_bch	0xA0027918	MAP	ignition advance map; bench mode only; engine speed x manifold pressure	CbIgnSpt_Igfinxx	Ctb_n;Ctb_prs	DIRECT_A2L_DECLARATION	Not normal running base spark map
+M4R712	CHARACTERISTIC	Cmp_n_tco_sta_iga	0xA0026AFC	MAP	starting advance vs coolant temperature and engine speed	CbIgnSpt_Igstaxx	Ctb_sta_tco;Ctb_sta_n	DIRECT_A2L_DECLARATION	Starting strategy calibration
+M4R746	CHARACTERISTIC	Cmp_n_tco_sta_iga	0xA0027ADC	MAP	starting advance vs coolant temperature and engine speed	CbIgnSpt_Igstaxx	Ctb_sta_tco;Ctb_sta_n	DIRECT_A2L_DECLARATION	Starting strategy calibration
+M4R712	CHARACTERISTIC	Cmp_n_tco_sta_iga_alco	0xA002EBB0	MAP	flex-fuel starting advance	CbIgnSpt_Alcoxxx	Ctb_sta_tco;Ctb_sta_n	DIRECT_A2L_DECLARATION	Variant/fuel-specific starting strategy
+M4R746	CHARACTERISTIC	Cmp_n_tco_sta_iga_alco	0xA00278C4	MAP	flex-fuel starting advance	CbIgnSpt_Alcoxxx	Ctb_sta_tco;Ctb_sta_n	DIRECT_A2L_DECLARATION	Variant/fuel-specific starting strategy
+M4R712	CHARACTERISTIC	Cmp_n_eal_vvtc_iga	0xA002DC0C	MAP	maximum advance for warm-engine valve timings	CbIgnLim_Maxigxx	Ctb_n;Ctb_eal	DIRECT_A2L_DECLARATION	Not M4R746 symbol equivalence
+M4R712	CHARACTERISTIC	Cmp_n_eal_vvtc_off_iga	0xA002DD4C	MAP	maximum advance at VVT minimum reference angle	CbIgnLim_Maxigxx	Ctb_n;Ctb_eal	DIRECT_A2L_DECLARATION	Not M4R746 symbol equivalence
+M4R712	CHARACTERISTIC	Cmp_n_eal_vvtc_on_iga	0xA002DE8C	MAP	basic advance for nominal valve timing	CbIgnLim_Maxigxx	Ctb_n;Ctb_eal	DIRECT_A2L_DECLARATION	M4R712 only in this symbol form
+M4R712	CHARACTERISTIC	Cmp_eal_n_min_iga_cor	0xA002FD74	MAP	temporary advance correction to static minimum	CbIgnLim_Minigxx	Ctb_eal2;Ctb_n2	DIRECT_A2L_DECLARATION	Timing-limit/correction calibration
+M4R746	CHARACTERISTIC	Cmp_eal_n_min_iga_cor	0xA0026D3C	MAP	temporary advance correction to static minimum	CbIgnLim_Minigxx	Ctb_eal2;Ctb_n2	DIRECT_A2L_DECLARATION	Timing-limit/correction calibration
+M4R712	CHARACTERISTIC	Cmp_iga_tco_cor	0xA002FDC8	MAP	minimum advance correction vs coolant temperature	CbIgnLim_Minigxx	Ctb_eal2;Ctb_tco	DIRECT_A2L_DECLARATION	Timing-limit/correction calibration
+M4R746	CHARACTERISTIC	Cmp_iga_tco_cor	0xA0026D90	MAP	minimum advance correction vs coolant temperature	CbIgnLim_Minigxx	Ctb_eal2;Ctb_tco	DIRECT_A2L_DECLARATION	Timing-limit/correction calibration
+M4R712	CHARACTERISTIC	Cmp_iga_tq_min	0xA002FE58	MAP	minimum advance vs engine speed and air load	CbIgnLim_Minigxx	Ctb_eal2;Ctb_n2	DIRECT_A2L_DECLARATION	Not main base spark map
+M4R746	CHARACTERISTIC	Cmp_iga_tq_min	0xA0026E20	MAP	minimum advance vs engine speed and air load	CbIgnLim_Minigxx	Ctb_eal2;Ctb_n2	DIRECT_A2L_DECLARATION	Not main base spark map
+M4R712	CHARACTERISTIC	Cmp_tco_slow_comb_iga_cor	0xA002FF18	MAP	low-temperature slow-combustion advance correction	CbIgnLim_Slcbcxx	Ctb_tco;Ctb_eal	DIRECT_A2L_DECLARATION	Correction map
+M4R746	CHARACTERISTIC	Cmp_tco_slow_comb_iga_cor	0xA00272B8	MAP	low-temperature slow-combustion advance correction	CbIgnLim_Slcbcxx	Ctb_tco;Ctb_eal	DIRECT_A2L_DECLARATION	Correction map
+M4R746	CHARACTERISTIC	Cmp_n_eal_ol_knk_iga_cor	0xA0026EC0	MAP	preventive knock correction vs speed and air load	CbIgnLim_Pknkcxx	Ctb_n;Ctb_eal	DIRECT_A2L_DECLARATION	M4R746 specific named object
+M4R746	CHARACTERISTIC	Cmp_n_eal_ol_knk_mat_ref	0xA0027000	MAP	reference manifold temperature for preventive knock correction	CbIgnLim_Pknkcxx	Ctb_n;Ctb_eal	DIRECT_A2L_DECLARATION	M4R746 specific named object
+M4R712	CHARACTERISTIC	Ctp_tco_pinj_fim	0xA0025AA4	CURVE	pre-injection fuel mass setpoint vs coolant temperature	CbFfwTsp_Pinjxxx	Ctb_sta_tco	DIRECT_A2L_DECLARATION	Pre-injection only
+M4R746	CHARACTERISTIC	Ctp_tco_pinj_fim	0xA0025E44	CURVE	pre-injection fuel mass setpoint vs coolant temperature	CbFfwTsp_Pinjxxx	Ctb_sta_tco	DIRECT_A2L_DECLARATION	Pre-injection only
+M4R712	CHARACTERISTIC	ip_tia_mes	0xA002D10C	CURVE	intake-temperature sensor voltage linearization	BiAsiIat	ldpm_vp_tia_1_airt	DIRECT_A2L_DECLARATION	Sensor conditioning
+M4R746	CHARACTERISTIC	ip_tia_mes	0xA0024588	CURVE	intake-temperature sensor voltage linearization	BiAsiIat	ldpm_vp_tia_1_airt	DIRECT_A2L_DECLARATION	Sensor conditioning
+M4R712	CHARACTERISTIC	ip_tco_mes	0xA002D0DC	CURVE	coolant sensor voltage linearization	BiCliCoi	ldp_vp_tco_ip_tco_mes	DIRECT_A2L_DECLARATION	Sensor conditioning
+M4R746	CHARACTERISTIC	ip_tco_mes	0xA0024578	CURVE	coolant sensor voltage linearization	BiCliCoi	ldp_vp_tco_ip_tco_mes	DIRECT_A2L_DECLARATION	Sensor conditioning
+M4R712	CHARACTERISTIC	ip_td	0xA00272F8	MAP	dwell correction vs battery voltage and engine speed	IGRE_Dwell_time_control	ldpm_vb_1_igre;ldpm_n_32_1_igre	DIRECT_A2L_DECLARATION	Dwell preparation
+M4R746	CHARACTERISTIC	ip_td	0xA0022FAC	MAP	dwell correction vs battery voltage and engine speed	IGRE_Dwell_time_control	ldpm_vb_1_igre;ldpm_n_32_1_igre	DIRECT_A2L_DECLARATION	Dwell preparation
+M4R712	CHARACTERISTIC	ip_td_fac	0xA0027378	MAP	dwell boost factor	IGRE_Dwell_time_factor_calc	ldpm_vb_1_igre;ldpm_n_32_1_igre	DIRECT_A2L_DECLARATION	Dwell preparation
+M4R746	CHARACTERISTIC	ip_td_fac	0xA002302C	MAP	dwell boost factor	IGRE_Dwell_time_factor_calc	ldpm_vb_1_igre;ldpm_n_32_1_igre	DIRECT_A2L_DECLARATION	Dwell preparation
+M4R712	CHARACTERISTIC	ip_td_st_fac	0xA00273C8	MAP	starting dwell boost factor	IGRE_Dwell_time_factor_calc	ldpm_vb_1_igre;ldpm_n_32_1_igre	DIRECT_A2L_DECLARATION	Dwell preparation
+M4R746	CHARACTERISTIC	ip_td_st_fac	0xA002307C	MAP	starting dwell boost factor	IGRE_Dwell_time_factor_calc	ldpm_vb_1_igre;ldpm_n_32_1_igre	DIRECT_A2L_DECLARATION	Dwell preparation
+M4R712	CHARACTERISTIC	ip_td_temp_fac	0xA0027408	MAP	dwell temperature correction factor	IGRE_Dwell_time_factor_calc	ldpm_vb_1_igre;ldp_tco_ip_id_temp_fac	DIRECT_A2L_DECLARATION	Dwell preparation
+M4R746	CHARACTERISTIC	ip_td_temp_fac	0xA00230BC	MAP	dwell temperature correction factor	IGRE_Dwell_time_factor_calc	ldpm_vb_1_igre;ldp_tco_ip_id_temp_fac	DIRECT_A2L_DECLARATION	Dwell preparation
+M4R712	CHARACTERISTIC	ip_nr_mpl	0xA00272B8	MAP	multiple-spark count vs speed and coolant temperature	IGRE_Ignition_multiple_spark	ldpm_n_32_1_igre;ldp_tco_ip_nr_mpl	DIRECT_A2L_DECLARATION	Multiple spark
+M4R746	CHARACTERISTIC	ip_nr_mpl	0xA0022F6C	MAP	multiple-spark count vs speed and coolant temperature	IGRE_Ignition_multiple_spark	ldpm_n_32_1_igre;ldp_tco_ip_nr_mpl	DIRECT_A2L_DECLARATION	Multiple spark
+M4R712	CHARACTERISTIC	ip_td_mpl	0xA00273B8	CURVE	multiple-spark dwell time vs battery voltage	IGRE_Ignition_multiple_spark	ldpm_vb_1_igre	DIRECT_A2L_DECLARATION	Multiple spark
+M4R746	CHARACTERISTIC	ip_td_mpl	0xA002306C	CURVE	multiple-spark dwell time vs battery voltage	IGRE_Ignition_multiple_spark	ldpm_vb_1_igre	DIRECT_A2L_DECLARATION	Multiple spark
+M4R712	MEASUREMENT	Vxx_iga_appl	0xD0004F93	UBYTE	applied ignition advance after knock correction	CbIgnSpt_Igfinxx	-	DIRECT_A2L_DECLARATION	Internal RAM observable, not physical spark output
+M4R712	MEASUREMENT	Vxx_iga_pred	0xD0004F94	UBYTE	predicted/applied ignition advance for next TDC	CbIgnSpt_Igfinxx	-	DIRECT_A2L_DECLARATION	Internal RAM observable, not physical spark output
+M4R712	MEASUREMENT	Vxx_nom_iga	0xD0004F95	UBYTE	nominal ignition advance observable	CbIgnSpt_Igfinxx	-	DIRECT_A2L_DECLARATION	Description differs by A2L revision
+M4R746	MEASUREMENT	Vxx_iga_appl	0xD00066A4	UBYTE	applied ignition advance after knock correction	CbIgnSpt_Igfinxx	-	DIRECT_A2L_DECLARATION	Internal RAM observable, not physical spark output
+M4R746	MEASUREMENT	Vxx_iga_pred	0xD00066A5	UBYTE	applied ignition advance after knock correction for next TDC	CbIgnSpt_Igfinxx	-	DIRECT_A2L_DECLARATION	Internal RAM observable, not physical spark output
+M4R746	MEASUREMENT	Vxx_nom_iga	0xD00066A9	UBYTE	applied advance before knock correction	CbIgnSpt_Igfinxx	-	DIRECT_A2L_DECLARATION	Internal RAM observable, not physical spark output
+M4R712	MEASUREMENT	Vxx_pinj_fim	0xD0003868	UWORD	pre-injection fuel mass setpoint, cylinder-independent	CbFfwTsp_Pinjxxx	-	DIRECT_A2L_DECLARATION	Internal RAM observable, not injector driver write
+M4R746	MEASUREMENT	Vxx_pinj_fim	0xD0003F5E	UWORD	pre-injection fuel mass setpoint, cylinder-independent	CbFfwTsp_Pinjxxx	-	DIRECT_A2L_DECLARATION	Internal RAM observable, not injector driver write
+M4R712	MEASUREMENT	Vbx_pinj	0xD00047C5	UBYTE	pre-injection authorization	CbFfwTsp_Pinjxxx	-	DIRECT_A2L_DECLARATION	Internal RAM observable, not injector driver write
+M4R746	MEASUREMENT	Vbx_pinj	0xD000662C	UBYTE	pre-injection authorization	CbFfwTsp_Pinjxxx	-	DIRECT_A2L_DECLARATION	Internal RAM observable, not injector driver write
+M4R712	MEASUREMENT	Vxx_inj1_pinj_clos_angl	0xD00047C7	UBYTE	pre-injection closure angle setpoint injector 1	CbFfwTsp_Pinjxxx	-	DIRECT_A2L_DECLARATION	Per-cylinder scheduling setpoint, not electrical output
+M4R712	MEASUREMENT	Vxx_inj2_pinj_clos_angl	0xD00047C8	UBYTE	pre-injection closure angle setpoint injector 2	CbFfwTsp_Pinjxxx	-	DIRECT_A2L_DECLARATION	Per-cylinder scheduling setpoint, not electrical output
+M4R712	MEASUREMENT	Vxx_inj3_pinj_clos_angl	0xD00047C9	UBYTE	pre-injection closure angle setpoint injector 3	CbFfwTsp_Pinjxxx	-	DIRECT_A2L_DECLARATION	Per-cylinder scheduling setpoint, not electrical output
+M4R712	MEASUREMENT	Vxx_inj4_pinj_clos_angl	0xD00047CA	UBYTE	pre-injection closure angle setpoint injector 4	CbFfwTsp_Pinjxxx	-	DIRECT_A2L_DECLARATION	Per-cylinder scheduling setpoint, not electrical output
+M4R746	MEASUREMENT	Vxx_inj1_pinj_clos_angl	0xD000662E	UBYTE	pre-injection closure angle setpoint injector 1	CbFfwTsp_Pinjxxx	-	DIRECT_A2L_DECLARATION	Per-cylinder scheduling setpoint, not electrical output
+M4R746	MEASUREMENT	Vxx_inj2_pinj_clos_angl	0xD000662F	UBYTE	pre-injection closure angle setpoint injector 2	CbFfwTsp_Pinjxxx	-	DIRECT_A2L_DECLARATION	Per-cylinder scheduling setpoint, not electrical output
+M4R746	MEASUREMENT	Vxx_inj3_pinj_clos_angl	0xD0006630	UBYTE	pre-injection closure angle setpoint injector 3	CbFfwTsp_Pinjxxx	-	DIRECT_A2L_DECLARATION	Per-cylinder scheduling setpoint, not electrical output
+M4R746	MEASUREMENT	Vxx_inj4_pinj_clos_angl	0xD0006631	UBYTE	pre-injection closure angle setpoint injector 4	CbFfwTsp_Pinjxxx	-	DIRECT_A2L_DECLARATION	Per-cylinder scheduling setpoint, not electrical output
+M4R712	MEASUREMENT	Vxx_eal	0xD0002ED2	UWORD	engine air load	InAsiIaf_Airwhxx	-	DIRECT_A2L_DECLARATION	Internal RAM observable
+M4R712	MEASUREMENT	Vxx_pred_air_wht_frh	0xD0002ED8	UWORD	trapped air mass in cylinder for next ignition	InAsiIaf_Airwhxx	-	DIRECT_A2L_DECLARATION	Predicted state, not final actuator output
+M4R712	MEASUREMENT	Vxx_pred_eal	0xD0002EDA	UWORD	engine air load using predicted pressure	InAsiIaf_Airwhxx	-	DIRECT_A2L_DECLARATION	Internal RAM observable
+M4R712	MEASUREMENT	Vxx_pump_maf	0xD0002EDC	UWORD	amount of air pumped into cylinder	InAsiIaf_Airwhxx	-	DIRECT_A2L_DECLARATION	Internal RAM observable
+M4R712	MEASUREMENT	Vxx_pump_maf_fil	0xD0002EDE	UWORD	filtered amount of air pumped into cylinder	InAsiIaf_Airwhxx	-	DIRECT_A2L_DECLARATION	Internal RAM observable
+M4R712	MEASUREMENT	vp_tia[0]	0xD00033F2	UWORD	intake air temperature raw sensor voltage	BiAsiIat	-	DIRECT_A2L_DECLARATION	Sensor acquisition variable
+M4R712	MEASUREMENT	tia_mes[0]	0xD0004629	UBYTE	intake air raw measured temperature	BiAsiIat	-	DIRECT_A2L_DECLARATION	Linearized sensor value
+M4R712	MEASUREMENT	vp_tco[0]	0xD0005984	UWORD	coolant temperature sensor raw voltage	BiCliCoi	-	DIRECT_A2L_DECLARATION	Sensor acquisition variable
+M4R712	MEASUREMENT	Vxx_raw_sens_tco	0xD0002F60	UWORD	raw engine coolant temperature	BiCliCoi	-	DIRECT_A2L_DECLARATION	Sensor conditioning variable
+M4R712	MEASUREMENT	lv_err_tco	0xD0004BD8	UBYTE	global coolant temperature error flag	BiCliCoi	-	DIRECT_A2L_DECLARATION	Diagnostic state
+M4R712	MEASUREMENT	egy_knk	0xD0003232	UWORD	common knock energy level	KNCK_Detection	-	DIRECT_A2L_DECLARATION	Internal knock state
+M4R712	MEASUREMENT	lv_knk	0xD00041E0	UBYTE	knock detection recognition flag	KNCK_Detection	-	DIRECT_A2L_DECLARATION	Internal knock state
+M4R712	MEASUREMENT	knks_thd[0]	0xD0004BF4	UBYTE	knock threshold cylinder 1	KNCK_Detection	-	DIRECT_A2L_DECLARATION	Internal knock state
+M4R746	MEASUREMENT	egy_knk	0xD0003D76	UWORD	common knock energy level	KNCK_Detection	-	DIRECT_A2L_DECLARATION	Internal knock state
+M4R746	MEASUREMENT	lv_knk	0xD00063C9	UBYTE	knock detection recognition flag	KNCK_Detection	-	DIRECT_A2L_DECLARATION	Internal knock state
+M4R746	MEASUREMENT	knks_thd[0]	0xD00063E8	UBYTE	knock threshold cylinder 1	KNCK_Detection	-	DIRECT_A2L_DECLARATION	Internal knock state
