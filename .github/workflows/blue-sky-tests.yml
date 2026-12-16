@@ -1,0 +1,39 @@
+name: Blue-Sky Experimental Unit Tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "lib/romtool/blue_sky.py"
+      - "tools/auto_define_rom.py"
+      - "tests/test_blue_sky.py"
+  push:
+    branches: [main]
+    paths:
+      - "lib/romtool/blue_sky.py"
+      - "tools/auto_define_rom.py"
+      - "tests/test_blue_sky.py"
+
+permissions:
+  contents: read
+
+jobs:
+  blue-sky-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile experimental implementation
+        run: >
+          python3 -m py_compile
+          lib/romtool/blue_sky.py
+          tools/auto_define_rom.py
+          tests/test_blue_sky.py
+      - name: Run focused blue-sky regressions
+        env:
+          PYTHONPATH: tools
+        run: python3 -m unittest -v tests.test_blue_sky
