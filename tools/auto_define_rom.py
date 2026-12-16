@@ -42,6 +42,7 @@ from romraider_xml_export import (  # noqa: E402
     resolve_candidate_evidence,
     write_preview_bundle,
 )
+from research_xml_export import write_exploratory_preview_bundle  # noqa: E402
 from sh7058_cross_rom_scanner import (  # noqa: E402
     _address_hex,
     build_scan_export,
@@ -79,6 +80,7 @@ def auto_define_rom(
     exemplar_index_path: Optional[Path | str] = None,
     aspiration: str = "auto",
     strict: bool = True,
+    output_type: str = "definition",
 ) -> dict:
     """
     Run full end-to-end auto-definition on a Nissan SH705x ROM image and write a
@@ -86,6 +88,11 @@ def auto_define_rom(
     """
     if mode not in ("conservative", "consensus", "full"):
         raise ValueError(f"Unsupported auto-define mode: {mode!r}")
+    if output_type not in ("definition", "exploratory"):
+        raise ValueError(f"Unsupported output_type: {output_type!r}")
+    # Exploratory output always gathers the fullest available KB hypothesis set.
+    # This does not alter the requested definition mode or its eligibility rules.
+    match_mode = "full" if output_type == "exploratory" else mode
     if flow_mode not in ("bounded", "cfg"):
         raise ValueError(f"Unsupported flow_mode: {flow_mode!r}")
 
@@ -104,7 +111,8 @@ def auto_define_rom(
 
     default_stem = _sanitize_stem(f"{fid}_{rom_sha[:8]}" if fid else f"{rom_p.name.split('!')[-1]}_{rom_sha[:8]}")
     effective_stem = _sanitize_stem(stem) if stem else default_stem
-    target_out = Path(out_dir) if out_dir is not None else (root_p / "out" / "auto_def" / effective_stem)
+    default_out_parent = "exploratory" if output_type == "exploratory" else "auto_def"
+    target_out = Path(out_dir) if out_dir is not None else (root_p / "out" / default_out_parent / effective_stem)
     _assert_safe_output_dir(target_out)
 
     # Load or compile unified Nissan KB
@@ -163,7 +171,7 @@ def auto_define_rom(
         catalogue,
         kb,
         rom_bytes=rom_bytes,
-        mode=mode,
+        mode=match_mode,
         scalar_candidates=scalar_candidates,
         exemplar_matches=ext_exemplar_matches,
         target_aspiration=aspiration,
@@ -200,27 +208,43 @@ def auto_define_rom(
         allow_prov_sc = True
         sep_const = True
 
-    bundle = write_preview_bundle(
-        target_out,
-        effective_stem,
-        catalogue,
-        resolution,
-        rom_bytes=rom_bytes,
-        allow_provisional_donor_names=allow_prov,
-        allow_provisional_donor_scalings=allow_prov_sc,
-        allow_sh7058_consensus=allow_cons,
-        separate_const_flat=sep_const,
-        protocol_profile=proto,
-        skip_trivial=skip_trivial,
-        include_scalars=include_scalars,
-        strict=strict,
-    )
+    if output_type == "exploratory":
+        bundle = write_exploratory_preview_bundle(
+            target_out,
+            effective_stem,
+            catalogue,
+            resolution,
+            rom_bytes=rom_bytes,
+            kb_match_context=kb_matches,
+            include_scalars=include_scalars,
+            strict=strict,
+        )
+    else:
+        bundle = write_preview_bundle(
+            target_out,
+            effective_stem,
+            catalogue,
+            resolution,
+            rom_bytes=rom_bytes,
+            allow_provisional_donor_names=allow_prov,
+            allow_provisional_donor_scalings=allow_prov_sc,
+            allow_sh7058_consensus=allow_cons,
+            separate_const_flat=sep_const,
+            protocol_profile=proto,
+            skip_trivial=skip_trivial,
+            include_scalars=include_scalars,
+            strict=strict,
+        )
 
     val_sum = bundle["validation"].get("summary") or {}
     result = {
         "schema": "nissan-sh705x-auto-define-v1",
         "elapsed_seconds": round(time.monotonic() - t0, 3),
-        "mode": mode,
+        "mode": match_mode,
+        "requested_mode": mode,
+        "output_type": output_type,
+        "tuning_allowed": output_type != "exploratory",
+        "flash_eligible": output_type != "exploratory",
         "flow_mode": flow_mode,
         "rom_input": str(rom_path),
         "decoded_rom_sha256": rom_sha,
@@ -284,7 +308,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "--mode",
         choices=["conservative", "consensus", "full"],
         default="consensus",
-        help="Semantic promotion tier (default: consensus)",
+        help="Semantic promotion tier for definition output (default: consensus; exploratory always gathers full hypotheses)",
+    )
+    ap.add_argument(
+        "--output-type",
+        choices=["definition", "exploratory"],
+        default="definition",
+        help="Output contract: normal calibration definition or separate raw-only research backdrop (default: definition)",
     )
     ap.add_argument(
         "--flow-mode",
@@ -318,6 +348,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         exemplar_index_path=args.exemplar_index,
         aspiration=args.aspiration,
         strict=not args.no_strict,
+        output_type=args.output_type,
     )
     if args.json:
         print(json.dumps(res, indent=2, sort_keys=True))
@@ -326,7 +357,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         ms = res["match_summary"]
         es = res["export_summary"]
         print(
-            f"[{res['mode']}] {Path(res['rom_input']).name} "
+            f"[{res['output_type']} / {res['mode']}] {Path(res['rom_input']).name} "
             f"(FID={meta.get('fid') or 'UNKNOWN'}, CPU={meta.get('fid_cpu') or 'SH705x'}, "
             f"ASP={str(meta.get('aspiration') or 'na').upper()}) "
             f"-> {es.get('table_count', 0)} tables ({es.get('axis_count', 0)} axes), "
