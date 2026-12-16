@@ -126,6 +126,8 @@ jobs:
                   "curve_similarity_matches": blue["blue_sky_summary"].get("curve_similarity_match_count"),
                   "axis_hypotheses": blue["blue_sky_summary"].get("axis_hypothesis_count"),
                   "conflicting_name_candidates": blue["blue_sky_summary"].get("candidate_name_conflict_count"),
+                  "function_role_hypotheses": blue["blue_sky_summary"].get("function_role_hypothesis_count"),
+                  "near_geometry_function_role_hypotheses": blue["blue_sky_summary"].get("near_geometry_function_role_count"),
                   "feedback_hypothesis_rows": len(feedback.get("hypothesis_results") or []),
                   "not_for_tuning": blue_manifest["not_for_tuning"],
                   "raw_scaling_only": blue_manifest["all_table_scalings_raw"] and blue_manifest["all_axis_scalings_raw"],
