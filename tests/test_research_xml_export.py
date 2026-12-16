@@ -1,0 +1,140 @@
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+from tools.research_xml_export import (
+    prepare_exploratory_resolution,
+    write_exploratory_preview_bundle,
+)
+
+
+def fixture_resolution():
+    g1 = {"helper_kind": "2D_U8", "element_type": "uint8", "dim1": 2, "dim2": 1,
+          "byte_length": 2, "end_exclusive": 0x12, "in_bounds": True, "distinct_byte_values": 2}
+    g2 = {"helper_kind": "2D_U8_ALT", "element_type": "uint8", "dim1": 1, "dim2": 2,
+          "byte_length": 2, "end_exclusive": 0x12, "in_bounds": True, "distinct_byte_values": 2}
+    return {
+        "schema": "sh705x-evidence-resolution-v1",
+        "target_rom_sha256": "a" * 64,
+        "code_twin_matches": [],
+        "resolved_candidates": [
+            {
+                "candidate_id": "c-10", "address": 0x10, "address_hex": "0x00010",
+                "address_space": "rom_ea", "structural_confidence": "conflicting_geometry",
+                "crossref_confidence": "donor_conflict", "runtime_confidence": "helper_call_backed",
+                "semantic_confidence": "provisional_donor_lead", "export_eligibility": "hold_for_conflict",
+                "primary_geometry": g1, "all_geometry_variants": [g1, g2],
+                "axes": [{
+                    "role": "axis1", "axis_origin": "explicit_rom_axis", "axis_id": "ax-30",
+                    "address": 0x30, "address_hex": "0x00030", "axis_type": "uint8",
+                    "count": 2, "shared_consumers": 1, "orientation_proven": False,
+                    "resolved_axis": {
+                        "name": "Engine Speed",
+                        "scaling": {"name": "RPM", "units": "rpm", "expression": "x*50",
+                                    "to_byte": "x/50", "format": "0", "fineincrement": "50",
+                                    "coarseincrement": "250", "storagetype": "uint8", "endian": "big"},
+                        "consensus": True,
+                    },
+                }],
+                "target_verified": {"name": "Verified Fuel", "scaling": {"name": "FuelScale"}},
+                "sh7058_consensus": {"name": "Consensus Fuel", "is_target_proof": False},
+                "provisional_lead": {"name": "Donor Fuel", "is_target_proof": False},
+                "exemplar_match": {"name_lead": "Exemplar Fuel", "is_target_proof": False},
+                "m4r_quarantined": False,
+                "donor_leads": {"conflicts": [{"names": ["Fuel A", "Fuel B"]}],
+                                "payload_hits": [{"name": "Fuel A"}]},
+            },
+            {
+                "candidate_id": "c-40", "address": 0x40, "address_hex": "0x00040",
+                "address_space": "rom_ea", "structural_confidence": "out_of_bounds",
+                "crossref_confidence": "none", "runtime_confidence": "literal_only",
+                "semantic_confidence": "unknown_raw_only", "export_eligibility": "excluded_invalid_span",
+                "primary_geometry": None,
+                "all_geometry_variants": [{
+                    "helper_kind": "2D_U8", "element_type": "uint8", "dim1": 16, "dim2": 1,
+                    "byte_length": 16, "end_exclusive": 0x50, "in_bounds": False,
+                }],
+                "axes": [], "donor_leads": {},
+            },
+        ],
+        "resolved_scalars": [{
+            "address": 0x20, "address_hex": "0x00020", "usage_class": "scalar_compare",
+            "inferred_storage": "uint8",
+            "resolved_scalar": {"name": "Verified Scalar", "authority": "target_verified",
+                                "scaling": {"name": "ScalarScale", "units": "unit"}},
+        }],
+    }
+
+
+def fixture_catalogue():
+    return {
+        "manifest": {"input": {"decoded_rom_sha256": "a" * 64, "decoded_rom_size_bytes": 64}},
+        "target_identity": {"fid": "TEST"},
+        "axes": [], "observations": [],
+        "scalar_candidates": [{
+            "address": 0x20, "address_hex": "0x00020",
+            "usage_class": "scalar_compare", "inferred_storage": "uint8",
+        }],
+    }
+
+
+class ExploratoryXmlExportTests(unittest.TestCase):
+    def test_conflicted_but_bounded_candidate_is_admitted_and_hypotheses_preserved(self):
+        original = fixture_resolution()
+        display, hypotheses = prepare_exploratory_resolution(original, rom_size=64)
+        row = display["resolved_candidates"][0]
+        self.assertEqual(row["export_eligibility"], "eligible_research_raw")
+        self.assertEqual(row["semantic_confidence"], "research_hypothesis_only")
+        self.assertIsNone(row["target_verified"])
+        self.assertIsNone(row["sh7058_consensus"])
+        self.assertIsNone(row["provisional_lead"])
+        self.assertNotIn("resolved_axis", row["axes"][0])
+        geom = hypotheses["candidates"][0]["geometry_hypotheses"]
+        self.assertEqual(len(geom), 2)
+        self.assertEqual(sum(x["selected_for_xml_display"] for x in geom), 1)
+        self.assertEqual(
+            hypotheses["candidates"][0]["semantic_hypotheses"]["target_verified"]["name"],
+            "Verified Fuel",
+        )
+
+    def test_unbounded_candidate_is_not_emitted_but_is_retained(self):
+        display, hypotheses = prepare_exploratory_resolution(fixture_resolution(), rom_size=64)
+        self.assertEqual(display["resolved_candidates"][1]["export_eligibility"], "excluded_no_bounded_geometry")
+        self.assertEqual(hypotheses["candidates"][1]["xml_status"], "not_emitted")
+
+    def test_xml_is_research_only_raw_and_semantic_hypotheses_stay_in_sidecar(self):
+        rom = bytearray(64)
+        rom[0x10:0x12] = b"\x01\x02"
+        rom[0x30:0x32] = b"\x05\x06"
+        with tempfile.TemporaryDirectory() as td:
+            bundle = write_exploratory_preview_bundle(
+                td, "sample", fixture_catalogue(), fixture_resolution(),
+                rom_bytes=bytes(rom), include_scalars=True,
+            )
+            xml_path = Path(bundle["xml_path"])
+            xml_text = xml_path.read_text(encoding="utf-8")
+            self.assertTrue(xml_path.name.endswith(".exploratory.xml"))
+            self.assertIn("RESEARCH ONLY", xml_text)
+            self.assertIn("RESEARCH_ONLY_", xml_text)
+            for semantic in ("Verified Fuel", "Consensus Fuel", "Donor Fuel", "Engine Speed", "Verified Scalar"):
+                self.assertNotIn(semantic, xml_text)
+            root = ET.fromstring(xml_text)
+            table = root.find("./rom/table")
+            self.assertEqual(table.get("category"), "RESEARCH ONLY - NON-TUNABLE - DO NOT USE FOR CALIBRATION")
+            self.assertEqual(table.get("scaling"), "Raw_UBYTE")
+            self.assertTrue(bundle["validation"]["valid"], bundle["validation"].get("errors"))
+            self.assertFalse(bundle["tuning_allowed"])
+            self.assertFalse(bundle["flash_eligible"])
+            self.assertTrue(Path(bundle["hypotheses_path"]).is_file())
+
+    def test_protected_calibrations_directory_remains_blocked(self):
+        with self.assertRaisesRegex(ValueError, "CALIBRATIONS"):
+            write_exploratory_preview_bundle(
+                Path("CALIBRATIONS") / "research", "sample",
+                fixture_catalogue(), fixture_resolution(), rom_bytes=bytes(64),
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
