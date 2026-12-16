@@ -488,7 +488,14 @@ def write_exploratory_preview_bundle(
         require_inline_scaling=True,
     )
     validation.setdefault("summary", {})["output_type"] = "exploratory_non_tunable"
-    validation["summary"]["candidate_emitted_raw_count"] = len(provenance.get("emitted_tables") or [])
+    emitted_rows = provenance.get("emitted_tables") or []
+    validation["summary"]["emitted_root_table_count"] = len(emitted_rows)
+    validation["summary"]["emitted_candidate_table_count"] = sum(
+        1 for row in emitted_rows if row.get("name_source") != "raw_scalar_placeholder"
+    )
+    validation["summary"]["emitted_raw_scalar_count"] = sum(
+        1 for row in emitted_rows if row.get("name_source") == "raw_scalar_placeholder"
+    )
     validation["summary"]["tuning_allowed"] = False
 
     unresolved = copy.deepcopy(unresolved)
