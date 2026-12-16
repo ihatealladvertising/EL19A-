@@ -1,0 +1,11 @@
+test_axis_vectors_are_deduplicated_but_occurrences_are_preserved (test_build_nissan_template_library.TemplateLibraryTests.test_axis_vectors_are_deduplicated_but_occurrences_are_preserved) ... ok
+test_donor_metadata_never_promotes_target_proof (test_build_nissan_template_library.TemplateLibraryTests.test_donor_metadata_never_promotes_target_proof) ... ok
+test_geometry_variants_are_not_collapsed (test_build_nissan_template_library.TemplateLibraryTests.test_geometry_variants_are_not_collapsed) ... ok
+test_numeric_axis_formatting_collapses_exact_vectors (test_build_nissan_template_library.TemplateLibraryTests.test_numeric_axis_formatting_collapses_exact_vectors) ... ok
+test_only_strict_labels_become_payload_exemplars (test_build_nissan_template_library.TemplateLibraryTests.test_only_strict_labels_become_payload_exemplars) ... ok
+test_repeated_build_is_byte_deterministic (test_build_nissan_template_library.TemplateLibraryTests.test_repeated_build_is_byte_deterministic) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.017s
+
+OK

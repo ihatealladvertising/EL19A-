@@ -6,9 +6,9 @@ Single-command pipeline that accepts any Nissan SH705x ROM image
 (`.bin`, `.dat`, `.s19`, `.hex`, `.OsirisROM`, or `.zip!member`), discovers 2D/3D
 tables, implicit grids, explicit axes, and classified 1D scalars, matches against
 the unified Nissan Calibration Knowledge Base (pinned V22, paired A2L+ROM, linked
-XML+ROM consensus, axis breakpoint vectors, function-role exemplars, curve shape,
-and Juke NA/FI aspiration separation), and exports a validated RomRaider definition XML +
-provenance/validation/unresolved bundle.
+XML+ROM consensus, axis breakpoint vectors, function-role exemplars, the pinned Nissan
+template library, curve shape, and Juke NA/FI aspiration separation), and exports a
+validated RomRaider definition XML + provenance/validation/unresolved bundle.
 """
 from __future__ import annotations
 
@@ -49,6 +49,7 @@ from sh7058_cross_rom_scanner import (  # noqa: E402
     extract_calls,
 )
 from sh705x_discovery_v2 import (  # noqa: E402
+    atomic_write_json,
     extract_implicit_grids,
     to_per_address_catalogue,
 )
@@ -216,7 +217,7 @@ def auto_define_rom(
     )
 
     val_sum = bundle["validation"].get("summary") or {}
-    return {
+    result = {
         "schema": "nissan-sh705x-auto-define-v1",
         "elapsed_seconds": round(time.monotonic() - t0, 3),
         "mode": mode,
@@ -258,6 +259,16 @@ def auto_define_rom(
             "unresolved_path": bundle["unresolved_path"],
         },
     }
+    library_report = kb_matches.get("template_library_match_report")
+    if library_report is not None:
+        library_report_path = target_out / f"{effective_stem}.template_library_matches.json"
+        atomic_write_json(library_report_path, library_report)
+        result["template_library"] = {
+            "summary": library_report.get("summary"),
+            "status": library_report.get("status"),
+        }
+        result["outputs"]["template_library_matches_path"] = str(library_report_path)
+    return result
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

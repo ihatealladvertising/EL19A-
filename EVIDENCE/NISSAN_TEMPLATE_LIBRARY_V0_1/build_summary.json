@@ -1,0 +1,83 @@
+{
+  "counts": {
+    "axes_without_embedded_static_values": 4330,
+    "axis_value_template_occurrences": 2720,
+    "distinct_roms_with_strict_labels": 43,
+    "distinct_xml_documents": 155,
+    "geometry_variants": 1231,
+    "strict_labelled_sh7055_512kib_roms": 21,
+    "strict_labelled_sh7058_1mib_roms": 21,
+    "strict_payload_exemplar_occurrences": 1410,
+    "table_name_cooccurrence_pairs": 2222,
+    "table_names": 782,
+    "unique_axis_value_templates": 101
+  },
+  "inputs": {
+    "table_definitions": {
+      "bytes": 6347079,
+      "path": "table_definition_registry_v1.tsv",
+      "sha256": "4131974d937c2f0b14f0023d095846c896d483f37d2a41c9bd96d07e5cc2214a"
+    },
+    "table_rom_assignments": {
+      "bytes": 9102317,
+      "path": "table_rom_assignment_registry_v1.tsv",
+      "sha256": "60570a02c0f2413d012b2dc1b954b869283b9f6487c7f14a6cf26092cd2842b8"
+    },
+    "verified_labels": {
+      "bytes": 893251,
+      "path": "verified_label_links_v1.tsv",
+      "sha256": "5c7283be82e5a7362115dd8842cee2c2ba560396c881866187bcc556dde7de19"
+    }
+  },
+  "limitations": [
+    "All XML table names, axis labels, scaling expressions and axis values are donor-definition metadata, not EL19A target proof.",
+    "Payload exemplars are indexed by payload SHA-256 and source identity; raw table value vectors are not included in these registry inputs.",
+    "Table-name co-occurrence is observed only among strict label links in the same decoded ROM image; it is a donor-side relationship prior, not proof that a label applies to another target ROM.",
+    "Only axes with explicit static_values in XML can become exact axis-value templates. Dynamically stored axes without embedded values are not decoded by this build.",
+    "Exact vector grouping is not a fuzzy axis matcher and does not establish a universal family axis convention.",
+    "Distinct decoded ROM images and XML document counts are reported separately; they are not asserted to be statistically independent donor votes.",
+    "No scanner ranking, XML generation, target calibration label, or work-order/repository state is modified by this builder."
+  ],
+  "method": {
+    "axis_template_rule": "exact vector equality after numeric string normalization; role remains part of the signature; raw source values and every occurrence retained",
+    "exact_fid_coverage_rule": "unique decoded ROM SHA from exact-FID assignment rows; identity link only, not table payload/semantic proof",
+    "family_key": "exact XML table_name; geometry variants retained separately",
+    "no_semantic_promotion": true,
+    "no_similarity_claim": true,
+    "strict_exemplar_rule": "only rows from verified_label_links_v1.tsv; those labels require exact identity, address, payload and geometry evidence in the source registry"
+  },
+  "outputs": {
+    "nissan_axis_template_occurrences_v0_1.tsv": {
+      "bytes": 1461873,
+      "rows": 2720,
+      "sha256": "559c0e78bb767f7e47ca99096f5343d4dab32cb6a56f7de3f9b10176cd77ff8f"
+    },
+    "nissan_axis_value_templates_v0_1.tsv": {
+      "bytes": 46785,
+      "rows": 101,
+      "sha256": "d53262dc6252d9854380e099a3d8f4a5fdd8ecfa5262c7eb0e3dd00cbeece54d"
+    },
+    "nissan_payload_exemplar_index_v0_1.tsv": {
+      "bytes": 680370,
+      "rows": 1410,
+      "sha256": "84e7b71c89caafdae4d9326b53cfd8db3f26b9be8414a6fe6386b1fb8e4dde58"
+    },
+    "nissan_table_family_cooccurrence_v0_1.tsv": {
+      "bytes": 1057452,
+      "rows": 2222,
+      "sha256": "4454b43d3c6f2860e76d6c39d1a4730c460689ce1b8a4d9b0f2cd4e3e36b2ce7"
+    },
+    "nissan_table_family_profiles_v0_1.tsv": {
+      "bytes": 144391,
+      "rows": 782,
+      "sha256": "51781217cc27ca7bdf63148b0d8cd5b4320abf01e60098e84c610c7a017a426d"
+    },
+    "nissan_table_geometry_variants_v0_1.tsv": {
+      "bytes": 495254,
+      "rows": 1231,
+      "sha256": "884022b41f01f29a673619c32061e8f113eae41ff3c9df0db1c4e7cf6c77385a"
+    }
+  },
+  "schema": "nissan-calibration-template-library-v0.1",
+  "source_registry_version": "cross-rom-calibration-registry-v1"
+}

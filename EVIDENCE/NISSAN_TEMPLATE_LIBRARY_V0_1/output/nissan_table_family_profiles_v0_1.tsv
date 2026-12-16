@@ -1,0 +1,783 @@
+table_name	declaration_count	distinct_xml_documents	categories_json	table_types_json	storage_types_json	geometry_variant_count	exact_fid_linked_decoded_rom_count	strict_payload_geometry_verified_rom_count	strict_verified_sh7058_1mib_rom_count	strict_verified_sh7055_512kib_rom_count	strict_verified_other_rom_count	strict_payload_geometry_verified_doc_count	strict_payload_hash_count	declaration_payload_hash_count	explicit_axis_vector_signature_count	scaling_variant_count	scaling_variants_json	donor_only	is_target_proof
+(P0031) REAR O2 SENSOR LOW INPUT	1	1	"[""Diagnostic Trouble Codes""]"	"{""SWITCH"":1}"	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+(P0032) REAR O2 SENSOR HIGH INPUT	1	1	"[""Diagnostic Trouble Codes""]"	"{""SWITCH"":1}"	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+(P0139) REAR O2 SENSOR SLOW	1	1	"[""Diagnostic Trouble Codes""]"	"{""SWITCH"":1}"	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+A Hand-Operated Purge Cut Flag	3	2	"[""Options//Flags""]"	"{""BITWISESWITCH"":3}"	{}	1	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Acceleration Fuel Compensation Map	32	31	"[""Fuel Delivery//Transient Correction""]"	"{""3D"":32}"	"{""uint8"":32}"	3	29	16	15	1	0	12	2	5	0	1	"[{""declaration_count"":32,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Adhesion Magnification Basic Value (1 Cylinder Hit)	1	1	[]	{}	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Adhesion Magnification Rotation Compensation Rate	1	1	[]	{}	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Advance Side Limiter	5	4	"[""Ignition Timing//Limiters""]"	"{""1D"":5}"	"{""int8"":5}"	2	2	0	0	0	0	0	0	2	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Advance Side Maximum Change Width	7	6	"[""Ignition Timing//Limiters""]"	"{""1D"":7}"	"{""uint8"":7}"	2	3	0	0	0	0	0	0	2	0	1	"[{""declaration_count"":7,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Advance Side Maximum Change Width (2)	7	6	"[""Ignition Timing//Limiters""]"	"{""1D"":7}"	"{""uint8"":7}"	2	3	0	0	0	0	0	0	3	0	1	"[{""declaration_count"":7,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+AFM Backup TP	1	1	[]	{}	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+AFR Compensation Limits	3	3	[]	{}	{}	1	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+AFR Conversion Table	17	16	"[""Diagnostics//Oxygen Sensor Calibration//Wideband O2 Sensor//Main""]"	"{""2D"":17}"	"{""uint16"":17}"	2	12	0	0	0	0	0	0	3	0	1	"[{""declaration_count"":17,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+AFR Correction Map (Bank 1)	22	21	"[""Diagnostics//Oxygen Sensor Calibration//Wideband O2 Sensor//Main""]"	"{""3D"":22}"	"{""uint16"":22}"	2	19	0	0	0	0	0	0	5	0	1	"[{""declaration_count"":22,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+AFR Correction Map (Bank 2)	22	21	"[""Diagnostics//Oxygen Sensor Calibration//Wideband O2 Sensor//Main""]"	"{""3D"":22}"	"{""uint16"":22}"	2	19	0	0	0	0	0	0	5	0	1	"[{""declaration_count"":22,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Air fuel Target	1	1	"[""Fuel""]"	"{""3D"":1}"	"{""uint8"":1}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""A/F ratio""}]"	TRUE	FALSE
+Air/Fuel correction limits, % (MALPRV)	2	2	"[""Fuel""]"	"{""2D"":2}"	"{""uint8"":2}"	2	1	0	0	0	0	0	0	1	1	1	"[{""declaration_count"":2,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+APO Threshold (Brake)	31	30	"[""Electronic Throttle Control//Accelerator Pedal//Limiters""]"	"{""1D"":31}"	"{""uint16"":31}"	2	27	0	0	0	0	0	0	2	0	1	"[{""declaration_count"":31,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+ASCD DTCs	5	5	"[""DTC""]"	"{""BITWISESWITCH"":5}"	{}	1	8	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+ASCD Max Calc Speed	4	4	"[""Cruise""]"	"{""2D"":3}"	"{""int32"":3}"	3	2	0	0	0	0	0	0	1	1	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+ASCD Max Set Speed	4	4	"[""Cruise""]"	"{""2D"":3}"	"{""int32"":3}"	3	2	0	0	0	0	0	0	2	1	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+ASCD Min Calc Speed	4	4	"[""Cruise""]"	"{""2D"":3}"	"{""int32"":3}"	3	2	0	0	0	0	0	0	2	1	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+ASCD Min Set Speed	4	4	"[""Cruise""]"	"{""2D"":3}"	"{""int32"":3}"	3	2	0	0	0	0	0	0	2	1	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+AT1 DTCs	6	6	"[""DTC""]"	"{""BITWISESWITCH"":6}"	{}	1	9	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":6,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+AT2 DTCs	6	6	"[""DTC""]"	"{""BITWISESWITCH"":6}"	{}	1	9	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":6,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+AT3 VIAS DTCs	5	5	"[""DTC""]"	"{""BITWISESWITCH"":5}"	{}	1	8	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+AT4 DTCs	2	2	"[""DTC""]"	"{""BITWISESWITCH"":2}"	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":2,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+AT5 DTCs	2	2	"[""DTC""]"	"{""BITWISESWITCH"":2}"	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":2,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+ATRET Limit	10	9	"[""Transmission//DUETTE Control""]"	"{""1D"":10}"	"{""int8"":10}"	2	4	0	0	0	0	0	0	2	0	1	"[{""declaration_count"":10,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Availability Hack	1	1	[]	{}	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Base throttle open-degree table (APOFS shaft conversion)	4	4	"[""Accelerator""]"	"{""2D"":4}"	"{""uint16"":4}"	2	7	0	0	0	0	0	0	0	1	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Basic Laminar Flow Flame Speed Map	2	2	[]	{}	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":2,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+BFS limits, ms (TPRV)	3	3	"[""Fuel""]"	"{""2D"":3}"	"{""uint16"":3}"	2	1	0	0	0	0	0	0	1	1	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Bosch Fuel Cut Table	45	44	"[""Fuel Delivery//Fuel Cut//Main""]"	"{""2D"":45}"	"{""uint8"":45}"	3	34	33	20	13	0	25	1	3	1	1	"[{""declaration_count"":45,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Bosch Fuel Restore Table	42	41	"[""Fuel Delivery//Fuel Cut//Main""]"	"{""2D"":42}"	"{""uint8"":42}"	3	31	30	20	10	0	23	7	9	1	1	"[{""declaration_count"":42,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+C/S Backup Excuse Flag	7	6	"[""Options//Flags""]"	"{""BITWISESWITCH"":7}"	{}	1	3	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":7,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CAN DTCs	5	5	"[""DTC""]"	"{""BITWISESWITCH"":5}"	{}	1	8	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Catalyst CEL Fix (P0420, P0430)	5	5	"[""OBD-II""]"	"{""SWITCH"":5}"	{}	1	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Catalyst DTC Max Threshold Fix (P0420, P0430)	5	5	"[""OBD-II""]"	"{""SWITCH"":5}"	{}	1	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Catalyst DTC Min Threshold Fix (P0420, P0430)	5	5	"[""OBD-II""]"	"{""SWITCH"":5}"	{}	1	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Catalyst DTCs	21	21	"[""DTC""]"	"{""BITWISESWITCH"":15}"	{}	2	16	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":21,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1100	1	1	"[""Misc""]"	"{""3D"":1}"	"{""uint16"":1}"	1	0	0	0	0	0	0	0	0	2	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1100 Supmask	9	8	"[""Options//Supmasks//CIDs""]"	"{""BITWISESWITCH"":9}"	"{""uint32"":9}"	2	6	0	0	0	0	0	0	3	0	1	"[{""declaration_count"":9,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1100 supmask	5	5	"[""ECUPeriphery"",""Options//Supmasks//CIDs""]"	"{""BITWISESWITCH"":5}"	"{""uint32"":1}"	2	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1120 Supmask	10	9	"[""Options//Supmasks//CIDs""]"	"{""BITWISESWITCH"":10}"	"{""uint32"":10}"	2	8	0	0	0	0	0	0	4	0	1	"[{""declaration_count"":10,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1120 supmask	5	5	"[""ECUPeriphery"",""Options//Supmasks//CIDs""]"	"{""BITWISESWITCH"":5}"	"{""uint32"":1}"	2	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1140 Supmask	9	8	"[""Options//Supmasks//CIDs""]"	"{""BITWISESWITCH"":9}"	"{""uint32"":9}"	2	6	0	0	0	0	0	0	3	0	1	"[{""declaration_count"":9,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1140 supmask	5	5	"[""ECUPeriphery"",""Options//Supmasks//CIDs""]"	"{""BITWISESWITCH"":5}"	"{""uint32"":1}"	2	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1160 Supmask	9	8	"[""Options//Supmasks//CIDs""]"	"{""BITWISESWITCH"":9}"	"{""uint32"":9}"	2	6	0	0	0	0	0	0	2	0	1	"[{""declaration_count"":9,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1160 supmask	5	5	"[""ECUPeriphery"",""Options//Supmasks//CIDs""]"	"{""BITWISESWITCH"":5}"	"{""uint32"":1}"	2	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1200 Supmask	10	9	"[""Options//Supmasks//CIDs""]"	"{""BITWISESWITCH"":10}"	"{""uint32"":10}"	2	8	0	0	0	0	0	0	4	0	1	"[{""declaration_count"":10,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1200 supmask	5	5	"[""ECUPeriphery"",""Options//Supmasks//CIDs""]"	"{""BITWISESWITCH"":5}"	"{""uint32"":1}"	2	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1220 Supmask	10	9	"[""Options//Supmasks//CIDs""]"	"{""BITWISESWITCH"":10}"	"{""uint32"":10}"	2	8	0	0	0	0	0	0	2	0	1	"[{""declaration_count"":10,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1220 supmask	5	5	"[""ECUPeriphery"",""Options//Supmasks//CIDs""]"	"{""BITWISESWITCH"":5}"	"{""uint32"":1}"	2	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1240 Supmask	7	6	"[""Options//Supmasks//CIDs""]"	"{""BITWISESWITCH"":7}"	"{""uint32"":7}"	2	5	0	0	0	0	0	0	1	0	1	"[{""declaration_count"":7,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1240 supmask	1	1	"[""ECUPeriphery""]"	"{""BITWISESWITCH"":1}"	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1300 Supmask	7	6	[]	{}	{}	1	5	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":7,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1300 supmask	5	5	"[""ECUPeriphery""]"	"{""BITWISESWITCH"":4}"	{}	2	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1301 Supmask	1	1	[]	{}	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1301 supmask	5	5	"[""ECUPeriphery""]"	"{""BITWISESWITCH"":4}"	{}	2	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1302 Supmask	1	1	[]	{}	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1302 supmask	5	5	"[""ECUPeriphery""]"	"{""BITWISESWITCH"":4}"	{}	2	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1303 Supmask	1	1	[]	{}	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1303 supmask	5	5	"[""ECUPeriphery""]"	"{""BITWISESWITCH"":4}"	{}	2	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1304 Supmask	1	1	[]	{}	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1304 supmask	5	5	"[""ECUPeriphery""]"	"{""BITWISESWITCH"":4}"	{}	2	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1305 Supmask	1	1	[]	{}	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1305 supmask	5	5	"[""ECUPeriphery""]"	"{""BITWISESWITCH"":4}"	{}	2	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1306 Supmask	1	1	[]	{}	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1306 supmask	5	5	"[""ECUPeriphery""]"	"{""BITWISESWITCH"":4}"	{}	2	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1307 Supmask	1	1	[]	{}	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1307 supmask	5	5	"[""ECUPeriphery""]"	"{""BITWISESWITCH"":4}"	{}	2	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1308 Supmask	1	1	[]	{}	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1308 supmask	5	5	"[""ECUPeriphery""]"	"{""BITWISESWITCH"":4}"	{}	2	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1309 Supmask	1	1	[]	{}	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1309 supmask	5	5	"[""ECUPeriphery""]"	"{""BITWISESWITCH"":4}"	{}	2	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID130A Supmask	1	1	[]	{}	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID130A supmask	5	5	"[""ECUPeriphery""]"	"{""BITWISESWITCH"":4}"	{}	2	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID130B Supmask	1	1	[]	{}	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID130B supmask	5	5	"[""ECUPeriphery""]"	"{""BITWISESWITCH"":4}"	{}	2	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID130C Supmask	1	1	[]	{}	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID130C supmask	5	5	"[""ECUPeriphery""]"	"{""BITWISESWITCH"":4}"	{}	2	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID130D supmask	1	1	"[""ECUPeriphery""]"	"{""BITWISESWITCH"":1}"	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID130E supmask	1	1	"[""ECUPeriphery""]"	"{""BITWISESWITCH"":1}"	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID130F Supmask	1	1	[]	{}	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID130F supmask	5	5	"[""ECUPeriphery""]"	"{""BITWISESWITCH"":4}"	{}	2	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1310 Supmask	1	1	[]	{}	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1310 supmask	5	5	"[""ECUPeriphery""]"	"{""BITWISESWITCH"":4}"	{}	2	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1311 supmask	3	3	"[""ECUPeriphery""]"	"{""BITWISESWITCH"":2}"	{}	2	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1312 supmask	1	1	"[""ECUPeriphery""]"	"{""BITWISESWITCH"":1}"	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1313 supmask	3	3	"[""ECUPeriphery""]"	"{""BITWISESWITCH"":2}"	{}	2	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1314 supmask	1	1	"[""ECUPeriphery""]"	"{""BITWISESWITCH"":1}"	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1400 Supmask	6	5	[]	{}	{}	1	5	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":6,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1420 Supmask	6	5	[]	{}	{}	1	5	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":6,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CID1500 Supmask	6	5	[]	{}	{}	1	5	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":6,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CL Fuel Scalar	4	4	"[""Fuel""]"	"{""2D"":4}"	"{""uint8"":4}"	2	2	0	0	0	0	0	0	1	1	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Closed Loop to Open Loop Delay	29	28	"[""Fuel Delivery//Air Fuel Ratio//Delays""]"	"{""1D"":29}"	"{""uint8"":29}"	3	25	0	0	0	0	0	0	5	0	1	"[{""declaration_count"":29,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+CO Variable Flag	9	8	"[""Options//Flags""]"	"{""BITWISESWITCH"":9}"	{}	1	4	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":9,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Cold Idle Ignition Timing Table	33	32	"[""Idle Speed Control//Ignition Timing//GOV Control""]"	"{""2D"":33}"	"{""uint8"":33}"	3	33	19	18	1	0	13	2	5	1	1	"[{""declaration_count"":33,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Cold ign timing	1	1	"[""Timing""]"	"{""3D"":1}"	"{""uint8"":1}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""units""}]"	TRUE	FALSE
+Cold Ignition Timing Map (16x16)	54	53	"[""Ignition Timing//Main""]"	"{""3D"":54}"	"{""uint8"":54}"	2	49	25	20	5	0	20	10	13	0	1	"[{""declaration_count"":54,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Cold Ignition Timing Map Knock Window	51	50	"[""Ignition Timing//Knock Control//Main""]"	"{""3D"":51}"	"{""uint8"":51}"	2	48	24	19	5	0	18	9	12	0	1	"[{""declaration_count"":51,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Cold Ignition Trim	54	54	"[""Ignition Timing""]"	"{""3D"":54}"	"{""uint8"":54}"	2	38	14	10	4	0	14	9	17	0	1	"[{""declaration_count"":54,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Cold Intake Cam Timing Map (8x8)	45	39	"[""Variable Valve Timing//Main""]"	"{""3D"":45}"	"{""uint8"":45}"	2	36	32	20	12	0	24	4	6	0	1	"[{""declaration_count"":45,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Complete Combustion RPM	1	1	[]	{}	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Consult Ignition Adjustment ITAC Limits	1	1	[]	{}	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Consult Ignition Adjustment RPM Limits	1	1	[]	{}	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Consult Ignition Timing Adjustment Limits	10	9	"[""Ignition Timing//Limiters""]"	"{""2D"":10}"	"{""int8"":10}"	2	4	0	0	0	0	0	0	3	1	1	"[{""declaration_count"":10,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Control control throttle open-degree table (APOFS shaft conversion)	4	4	"[""Accelerator""]"	"{""2D"":4}"	"{""uint16"":4}"	2	7	0	0	0	0	0	0	1	1	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Control Switching Flag	8	7	"[""Options//Flags""]"	"{""BITWISESWITCH"":8}"	{}	1	3	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":8,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Coolant Temperature Flame Speed Compensation Table	2	2	[]	{}	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":2,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Coolant Temperature Flame Speed Compensation Table 2	2	2	[]	{}	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":2,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Coolant Temperature MBT Compensation Table	27	26	"[""Ignition Timing//MBT Calculation""]"	"{""2D"":27}"	"{""uint8"":27}"	3	20	12	12	0	0	9	3	4	2	1	"[{""declaration_count"":27,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Coolant Temperature MBT Compensation Table 2	26	25	"[""Ignition Timing//MBT Calculation""]"	"{""2D"":26}"	"{""uint8"":26}"	3	20	0	0	0	0	0	0	4	1	1	"[{""declaration_count"":26,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Crank Fueling TP value	6	6	"[""Starting""]"	"{""2D"":6}"	"{""uint16"":6}"	2	9	0	0	0	0	0	0	2	1	1	"[{""declaration_count"":6,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Crank Inj Atmospheric Pressure Compensation	3	3	"[""Engine Start Performance//Cranking Control//Fuel Delivery""]"	"{""2D"":3}"	"{""uint8"":3}"	2	0	0	0	0	0	0	0	0	1	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Crank Inj Atmospheric pressure compensation	4	4	"[""Starting""]"	"{""2D"":4}"	"{""uint8"":4}"	2	8	0	0	0	0	0	0	2	1	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Crank Inj Coolant Compensation	4	4	"[""Starting""]"	"{""2D"":4}"	"{""uint8"":4}"	2	8	0	0	0	0	0	0	3	1	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Crank Inj Rotation Compensation	4	4	"[""Starting""]"	"{""2D"":4}"	"{""uint8"":4}"	2	8	0	0	0	0	0	0	2	1	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Cranking Advance	6	5	"[""Starting""]"	"{""2D"":6}"	"{""uint8"":6}"	2	8	0	0	0	0	0	0	3	1	1	"[{""declaration_count"":6,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Cranking Base Fuel Schedule Table	25	24	"[""Engine Start Performance//Cranking Control//Fuel Delivery""]"	"{""2D"":25}"	"{""uint16"":25}"	2	23	0	0	0	0	0	0	3	1	1	"[{""declaration_count"":25,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Cranking Enrichment	4	4	"[""Fuel""]"	"{""2D"":2}"	"{""uint16"":2}"	3	2	0	0	0	0	0	0	1	1	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Cranking Ignition Timing Table	27	26	"[""Engine Start Performance//Cranking Control//Ignition Timing""]"	"{""2D"":27}"	"{""uint8"":27}"	2	28	21	19	2	0	15	3	5	1	1	"[{""declaration_count"":27,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Cruise Control Specifications Choice Flags	12	11	"[""Options//Flags""]"	"{""BITWISESWITCH"":12}"	{}	1	5	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":12,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Cruise Control, PTD Open-Degree Operation Switching Flag	12	11	"[""Options//Flags""]"	"{""BITWISESWITCH"":12}"	{}	1	5	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":12,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Cylinder Filling Up Efficiency Scaler	41	40	"[""Fuel Delivery//Fuel Injector Calibration//Specifications//Main""]"	"{""1D"":41}"	"{""uint16"":41}"	2	40	0	0	0	0	0	0	5	0	1	"[{""declaration_count"":41,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Cylinder Fresh Air Rate Map	35	33	"[""Ignition Timing//MBT Calculation""]"	"{""3D"":35}"	"{""uint8"":35}"	3	27	18	11	7	0	12	1	3	0	1	"[{""declaration_count"":35,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+DDL Data Monitor Permission Flags	1	1	[]	{}	{}	1	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Deceleration Fuel Compensation Map	32	31	"[""Fuel Delivery//Transient Correction""]"	"{""3D"":32}"	"{""uint8"":32}"	3	29	9	0	9	0	6	1	5	0	1	"[{""declaration_count"":32,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Dilution Modification Coefficient	19	18	"[""Ignition Timing//MBT Calculation""]"	"{""1D"":19}"	"{""uint8"":19}"	2	11	0	0	0	0	0	0	2	0	1	"[{""declaration_count"":19,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+DOMON Distinction Flag	1	1	[]	{}	{}	1	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Drive Idle Ignition Timing Addition Table	32	31	"[""Idle Speed Control//Ignition Timing//GOV Control""]"	"{""2D"":3}"	"{""uint8"":3}"	3	33	0	0	0	0	0	0	0	1	1	"[{""declaration_count"":32,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+DTC 1	40	38	"[""Options//DTCs//Lists""]"	"{""BITWISESWITCH"":40}"	"{""uint32"":40}"	2	35	0	0	0	0	0	0	8	0	1	"[{""declaration_count"":40,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+DTC 10	35	34	"[""Options//DTCs//Lists""]"	"{""BITWISESWITCH"":35}"	"{""uint32"":35}"	2	35	0	0	0	0	0	0	3	0	1	"[{""declaration_count"":35,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+DTC 11	35	34	"[""Options//DTCs//Lists""]"	"{""BITWISESWITCH"":35}"	"{""uint32"":35}"	2	35	0	0	0	0	0	0	8	0	1	"[{""declaration_count"":35,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+DTC 12	35	34	"[""Options//DTCs//Lists""]"	"{""BITWISESWITCH"":35}"	"{""uint32"":35}"	2	35	0	0	0	0	0	0	5	0	1	"[{""declaration_count"":35,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+DTC 13	35	34	"[""Options//DTCs//Lists""]"	"{""BITWISESWITCH"":35}"	"{""uint32"":35}"	2	35	0	0	0	0	0	0	9	0	1	"[{""declaration_count"":35,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+DTC 14	35	34	"[""Options//DTCs//Lists""]"	"{""BITWISESWITCH"":35}"	"{""uint32"":35}"	2	35	0	0	0	0	0	0	11	0	1	"[{""declaration_count"":35,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+DTC 15	35	34	"[""Options//DTCs//Lists""]"	"{""BITWISESWITCH"":35}"	"{""uint32"":35}"	2	35	0	0	0	0	0	0	6	0	1	"[{""declaration_count"":35,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+DTC 16	35	34	"[""Options//DTCs//Lists""]"	"{""BITWISESWITCH"":35}"	"{""uint32"":35}"	2	35	0	0	0	0	0	0	7	0	1	"[{""declaration_count"":35,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+DTC 17	35	34	"[""Options//DTCs//Lists""]"	"{""BITWISESWITCH"":35}"	"{""uint32"":35}"	2	35	0	0	0	0	0	0	5	0	1	"[{""declaration_count"":35,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+DTC 18	33	32	"[""Options//DTCs//Lists""]"	"{""BITWISESWITCH"":33}"	"{""uint32"":33}"	2	32	0	0	0	0	0	0	8	0	1	"[{""declaration_count"":33,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+DTC 19	1	1	[]	{}	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+DTC 2	35	34	"[""Options//DTCs//Lists""]"	"{""BITWISESWITCH"":35}"	"{""uint32"":35}"	2	35	0	0	0	0	0	0	8	0	1	"[{""declaration_count"":35,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+DTC 20	1	1	[]	{}	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+DTC 3	35	34	"[""Options//DTCs//Lists""]"	"{""BITWISESWITCH"":35}"	"{""uint32"":35}"	2	35	0	0	0	0	0	0	7	0	1	"[{""declaration_count"":35,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+DTC 4	35	34	"[""Options//DTCs//Lists""]"	"{""BITWISESWITCH"":35}"	"{""uint32"":35}"	2	35	0	0	0	0	0	0	7	0	1	"[{""declaration_count"":35,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+DTC 5	35	34	"[""Options//DTCs//Lists""]"	"{""BITWISESWITCH"":35}"	"{""uint32"":35}"	2	35	0	0	0	0	0	0	6	0	1	"[{""declaration_count"":35,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+DTC 6	35	34	"[""Options//DTCs//Lists""]"	"{""BITWISESWITCH"":35}"	"{""uint32"":35}"	2	35	0	0	0	0	0	0	7	0	1	"[{""declaration_count"":35,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+DTC 7	35	34	"[""Options//DTCs//Lists""]"	"{""BITWISESWITCH"":35}"	"{""uint32"":35}"	2	35	0	0	0	0	0	0	4	0	1	"[{""declaration_count"":35,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+DTC 8	35	34	"[""Options//DTCs//Lists""]"	"{""BITWISESWITCH"":35}"	"{""uint32"":35}"	2	35	0	0	0	0	0	0	3	0	1	"[{""declaration_count"":35,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+DTC 9	35	34	"[""Options//DTCs//Lists""]"	"{""BITWISESWITCH"":35}"	"{""uint32"":35}"	2	35	0	0	0	0	0	0	7	0	1	"[{""declaration_count"":35,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Dwell Battery Table	11	10	"[""Ignition Timing//Dwell Time//Main""]"	"{""2D"":11}"	"{""uint8"":11}"	2	5	5	5	0	0	4	2	3	1	1	"[{""declaration_count"":11,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Dwell battery table	6	6	"[""Ignition (Advanced)""]"	"{""2D"":6}"	"{""uint8"":6}"	2	6	0	0	0	0	0	0	2	1	1	"[{""declaration_count"":6,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Dwell Limits	8	7	"[""Ignition Timing//Dwell Time//Limiters""]"	"{""2D"":8}"	"{""uint8"":8}"	2	4	0	0	0	0	0	0	3	1	1	"[{""declaration_count"":8,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Dwell RPM Table	8	7	"[""Ignition Timing//Dwell Time//Main""]"	"{""2D"":8}"	"{""uint8"":8}"	2	3	3	3	0	0	2	1	2	1	1	"[{""declaration_count"":8,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Dwell RPM table	6	6	"[""Ignition (Advanced)""]"	"{""2D"":6}"	"{""uint8"":6}"	2	6	0	0	0	0	0	0	2	1	1	"[{""declaration_count"":6,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Dwell TIM Coefficient	4	3	"[""Ignition Timing//Dwell Time//Main""]"	"{""1D"":4}"	"{""uint8"":4}"	2	2	0	0	0	0	0	0	2	0	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Dwell Time Coefficient	1	1	"[""Ignition (Advanced)""]"	"{""2D"":1}"	"{""uint8"":1}"	1	0	0	0	0	0	0	0	0	1	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Dwell VB Coefficient	8	7	"[""Ignition Timing//Dwell Time//Main""]"	"{""1D"":8}"	"{""uint16"":8}"	2	4	0	0	0	0	0	0	4	0	1	"[{""declaration_count"":8,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Dwell Voltage Coefficient	1	1	"[""Ignition (Advanced)""]"	"{""2D"":1}"	"{""uint16"":1}"	1	0	0	0	0	0	0	0	0	1	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+ECT Curve	2	2	"[""Sensors""]"	"{""2D"":2}"	"{""uint8"":2}"	1	0	0	0	0	0	0	0	0	1	1	"[{""declaration_count"":2,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+ECU ID	1	1	"[""Limits""]"	"{""2D"":1}"	"{""uint8"":1}"	1	0	0	0	0	0	0	0	0	1	1	"[{""declaration_count"":1,""expression"":"""",""units"":""units""}]"	TRUE	FALSE
+ECU Periphery0 (FAA) Bits	1	1	"[""ECUPeriphery""]"	"{""2D"":1}"	"{""bloblist"":1}"	1	0	0	0	0	0	0	0	0	1	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+ECU Periphery00 (F9A) Bits	1	1	"[""ECUPeriphery""]"	"{""2D"":1}"	"{""bloblist"":1}"	1	0	0	0	0	0	0	0	0	1	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+EGR Modification Coefficient	11	10	"[""Ignition Timing//MBT Calculation""]"	"{""1D"":11}"	"{""uint8"":11}"	2	10	0	0	0	0	0	0	1	0	1	"[{""declaration_count"":11,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Electronic Throttle Control Flags	13	12	"[""Options//Flags""]"	"{""BITWISESWITCH"":13}"	{}	1	7	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":13,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Emission DTCs	2	2	"[""DTC""]"	"{""BITWISESWITCH"":2}"	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":2,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Engine Torque Map	46	45	"[""Transmission//Shifting Performance""]"	"{""3D"":46}"	"{""uint16"":46}"	2	45	0	0	0	0	0	0	8	2	1	"[{""declaration_count"":46,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Engine Torque Map 2	1	1	[]	{}	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Engine torque value map	17	17	"[""Torque Management""]"	"{""3D"":15}"	"{""uint16"":15}"	3	15	6	3	3	0	3	3	6	4	1	"[{""declaration_count"":17,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+ETC 1	1	1	"[""Intake""]"	"{""3D"":1}"	"{""uint16"":1}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""units""}]"	TRUE	FALSE
+ETC 2	1	1	"[""Intake""]"	"{""3D"":1}"	"{""uint16"":1}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""units""}]"	TRUE	FALSE
+ETC 3	1	1	"[""Intake""]"	"{""3D"":1}"	"{""uint16"":1}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""units""}]"	TRUE	FALSE
+ETC related table	1	1	"[""Intake""]"	"{""3D"":1}"	"{""uint16"":1}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""units""}]"	TRUE	FALSE
+Evap 2 DTCs	15	15	"[""DTC""]"	"{""BITWISESWITCH"":11}"	{}	2	13	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":15,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Evap DTCs	15	15	"[""DTC""]"	"{""BITWISESWITCH"":11}"	{}	2	13	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":15,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Evap Leaks DTCs	15	15	"[""DTC""]"	"{""BITWISESWITCH"":11}"	{}	2	13	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":15,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Evap Pressure Flow DTCs	15	15	"[""DTC""]"	"{""BITWISESWITCH"":11}"	{}	2	13	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":15,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Exhaust Cam Timing	10	10	"[""Variable Cam Timing""]"	"{""3D"":10}"	"{""uint8"":10}"	2	5	5	5	0	0	5	1	1	0	1	"[{""declaration_count"":10,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Exhaust Cam Timing Map	5	5	"[""Variable Valve Timing//Main""]"	"{""3D"":5}"	"{""uint8"":5}"	2	2	2	2	0	0	3	1	1	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Exhaust Cam Timing Map (16x16)	4	4	[]	{}	{}	1	4	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Flags 1	10	9	[]	{}	{}	1	8	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":10,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Flags 10	6	5	[]	{}	{}	1	5	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":6,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Flags 11	9	8	[]	{}	{}	1	6	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":9,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Flags 12	9	8	[]	{}	{}	1	6	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":9,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Flags 13	4	3	[]	{}	{}	1	4	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Flags 14	16	15	[]	{}	{}	1	12	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":16,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Flags 15	8	7	[]	{}	{}	1	6	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":8,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Flags 16	9	8	[]	{}	{}	1	6	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":9,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Flags 17	9	8	[]	{}	{}	1	6	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":9,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Flags 18	8	7	[]	{}	{}	1	6	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":8,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Flags 19	9	8	[]	{}	{}	1	6	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":9,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Flags 2	9	8	[]	{}	{}	1	7	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":9,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Flags 20	8	7	[]	{}	{}	1	6	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":8,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Flags 21	9	8	[]	{}	{}	1	6	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":9,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Flags 22	8	7	[]	{}	{}	1	5	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":8,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Flags 23	8	7	[]	{}	{}	1	6	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":8,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Flags 24	11	10	[]	{}	{}	1	8	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":11,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Flags 25	6	5	[]	{}	{}	1	5	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":6,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Flags 26	6	5	[]	{}	{}	1	3	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":6,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Flags 27	8	7	[]	{}	{}	1	4	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":8,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Flags 3	10	9	[]	{}	{}	1	7	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":10,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Flags 4	9	8	[]	{}	{}	1	6	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":9,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Flags 5	8	7	[]	{}	{}	1	6	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":8,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Flags 6	9	8	[]	{}	{}	1	6	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":9,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Flags 7	8	7	[]	{}	{}	1	6	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":8,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Flags 9	9	8	[]	{}	{}	1	6	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":9,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Flow Potential Vehicle Speed Upper Limit Table	1	1	[]	{}	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Force Catalyst Availabilty (for Readiness)	1	1	"[""Hack""]"	"{""SWITCH"":1}"	{}	1	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Force Emissions Readiness	7	7	"[""Hack""]"	"{""SWITCH"":7}"	{}	2	12	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":7,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Force System Availabilty (for Readiness)	5	5	"[""Hack""]"	"{""SWITCH"":5}"	{}	2	11	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Fresh air rate	6	6	"[""Ignition (Advanced)""]"	"{""3D"":6}"	"{""uint8"":6}"	2	8	0	0	0	0	0	0	2	0	1	"[{""declaration_count"":6,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Friction Torque Table	1	1	[]	{}	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Fuel Compensation	86	86	"[""Fuel""]"	"{""3D"":86}"	"{""uint8"":86}"	2	42	24	11	12	1	29	10	18	0	1	"[{""declaration_count"":86,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Fuel Compensation Cold	10	10	"[""Fuel""]"	"{""3D"":8}"	"{""uint8"":8}"	3	2	0	0	0	0	0	0	1	0	1	"[{""declaration_count"":10,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Fuel Compensation Map (16x16)	58	57	"[""Fuel Delivery//Main""]"	"{""3D"":58}"	"{""uint8"":58}"	3	49	36	20	16	0	28	11	15	0	1	"[{""declaration_count"":58,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Fuel compesation	1	1	"[""Fuel""]"	"{""3D"":1}"	"{""uint8"":1}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""units""}]"	TRUE	FALSE
+Fuel consumption quantity coefficient	1	1	"[""Fuel""]"	"{""2D"":1}"	"{""uint16"":1}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Fuel correction limits, % (MALPRV)	15	15	"[""Fuel""]"	"{""2D"":13}"	"{""uint8"":13}"	3	13	0	0	0	0	0	0	3	1	1	"[{""declaration_count"":15,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Fuel Cut Bosch	23	23	"[""Fuel""]"	"{""2D"":23}"	"{""uint8"":23}"	2	24	0	0	0	0	0	0	4	1	1	"[{""declaration_count"":23,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Fuel Cut Extreme Short Rest Time Map	10	9	"[""Traction Control System""]"	"{""3D"":10}"	"{""uint8"":10}"	2	8	7	5	2	0	5	2	3	0	1	"[{""declaration_count"":10,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Fuel Cut Ignition Retard	3	3	"[""Ignition Timing""]"	"{""2D"":3}"	"{""uint8"":3}"	2	5	0	0	0	0	0	0	1	1	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Fuel Cut JECS	23	23	"[""Fuel""]"	"{""2D"":23}"	"{""uint8"":23}"	2	24	0	0	0	0	0	0	7	1	1	"[{""declaration_count"":23,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Fuel Cut Prohibition Speed	12	12	"[""Misc""]"	"{""2D"":11}"	"{""uint8"":11}"	3	14	0	0	0	0	0	0	4	1	1	"[{""declaration_count"":12,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Fuel Cut Suspension Time:Operation Time Ratio Map	7	6	"[""Traction Control System""]"	"{""3D"":7}"	"{""uint8"":7}"	2	7	6	4	2	0	3	1	2	0	1	"[{""declaration_count"":7,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Fuel Cut Timing Retard Delay	3	3	"[""Fuel""]"	"{""2D"":3}"	"{""uint8"":3}"	2	2	0	0	0	0	0	0	2	1	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Fuel Cut Timing Retard Delay Table	10	9	"[""Fuel Delivery//Fuel Cut//Advanced""]"	"{""2D"":10}"	"{""uint8"":10}"	2	6	6	3	3	0	5	1	2	1	1	"[{""declaration_count"":10,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Fuel Evap Purge Solenoid DTCs	15	15	"[""DTC""]"	"{""BITWISESWITCH"":11}"	{}	2	13	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":15,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Fuel Injection Multiplier	81	81	"[""Fuel""]"	"{""2D"":81}"	"{""uint16"":81}"	2	42	0	0	0	0	0	0	12	1	1	"[{""declaration_count"":81,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Fuel Injection Quantity Lower Limit	4	4	[]	{}	{}	1	3	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Fuel Injector Latency Adder	60	59	"[""Fuel"",""Fuel Delivery//Fuel Injector Calibration//Specifications//Main""]"	"{""1D"":38,""2D"":22}"	"{""uint8"":60}"	5	41	0	0	0	0	0	0	6	0	1	"[{""declaration_count"":60,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Fuel Injector Latency at 14V	37	36	"[""Fuel Delivery//Fuel Injector Calibration//Specifications//Main""]"	"{""1D"":37}"	"{""uint8"":37}"	3	34	0	0	0	0	0	0	5	0	1	"[{""declaration_count"":37,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Fuel Level DTCs	4	4	"[""DTC""]"	"{""BITWISESWITCH"":4}"	{}	1	8	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Fuel Restore Bosch	23	23	"[""Fuel""]"	"{""2D"":23}"	"{""uint8"":23}"	2	24	0	0	0	0	0	0	9	1	1	"[{""declaration_count"":23,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Fuel Restore JECS	23	23	"[""Fuel""]"	"{""2D"":23}"	"{""uint8"":23}"	2	24	0	0	0	0	0	0	8	1	1	"[{""declaration_count"":23,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Fuel Target	80	80	"[""Fuel""]"	"{""3D"":80}"	"{""uint8"":80}"	2	40	24	11	12	1	29	6	13	0	1	"[{""declaration_count"":80,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Fuel Target (Warm)	1	1	"[""Fuel""]"	"{""3D"":1}"	"{""uint8"":1}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Fuel Target 16x16	8	8	"[""Fuel""]"	"{""3D"":8}"	"{""uint8"":8}"	2	2	0	0	0	0	0	0	2	0	1	"[{""declaration_count"":8,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Full DTC List	1	1	[]	{}	{}	1	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Gear Ratio Table	22	22	"[""Transmission//Gear Ratio Calibration//Main""]"	"{""2D"":22}"	"{""uint16"":22}"	2	21	0	0	0	0	0	0	3	1	1	"[{""declaration_count"":22,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Gear Ratio Table 2	3	3	[]	{}	{}	1	4	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Gear Ratio Table Trustful	7	7	"[""Transmission//Gear Ratio Calibration//Main""]"	"{""2D"":7}"	"{""uint16"":7}"	2	2	0	0	0	0	0	0	2	1	1	"[{""declaration_count"":7,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Generic u8 16b*16b 1	4	2	"[""Unknown""]"	"{""3D"":2}"	"{""uint8"":2}"	2	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Generic u8 16b*16b 2	4	2	"[""Unknown""]"	"{""3D"":2}"	"{""uint8"":2}"	2	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Generic u8 16b*16b 3	4	2	"[""Unknown""]"	"{""3D"":2}"	"{""uint8"":2}"	2	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+High Coolant Temperature Increase Compensation Table	34	33	"[""Fuel Delivery//Engine Cooling""]"	"{""2D"":34}"	"{""uint8"":34}"	3	25	25	18	7	0	19	2	3	1	1	"[{""declaration_count"":34,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+High Detonation Ignition Timing Map (16x16)	58	57	"[""Ignition Timing//Main""]"	"{""3D"":58}"	"{""uint8"":58}"	3	49	12	1	11	0	9	3	13	0	1	"[{""declaration_count"":58,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+High Detonation Ignition Timing Map Knock Window	54	53	"[""Ignition Timing//Knock Control"",""Ignition Timing//Knock Control//Main""]"	"{""3D"":54}"	"{""uint8"":54}"	3	48	12	1	11	0	9	3	13	0	1	"[{""declaration_count"":54,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+High Detonation Intake Cam Timing Map (4x4)	14	13	"[""Variable Valve Timing//Main""]"	"{""3D"":14}"	"{""uint8"":14}"	2	10	10	10	0	0	6	2	2	0	1	"[{""declaration_count"":14,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+High Detonation Knock Limit Map	10	9	"[""Ignition Timing//Knock Control//Limiters""]"	"{""3D"":10}"	"{""uint8"":10}"	2	4	0	0	0	0	0	0	3	2	1	"[{""declaration_count"":10,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+High Detonation Knock Retard Limit Map	3	3	"[""Ignition Timing//Knock Control//Limits""]"	"{""3D"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	2	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+High Octane Ignition Timing Map (16x16)	54	53	"[""Ignition Timing//Main""]"	"{""3D"":54}"	"{""uint8"":54}"	3	48	35	19	16	0	27	11	11	0	1	"[{""declaration_count"":54,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+High Octane Ignition Timing Map Knock Window	50	49	"[""Ignition Timing//Knock Control"",""Ignition Timing//Knock Control//Main""]"	"{""3D"":50}"	"{""uint8"":50}"	3	47	34	18	16	0	25	11	11	0	1	"[{""declaration_count"":50,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+High Octane Ignition Trim	50	50	"[""Ignition Timing""]"	"{""3D"":50}"	"{""uint8"":50}"	2	37	20	9	10	1	17	10	16	0	1	"[{""declaration_count"":50,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+High Octane Knock Limit	5	5	"[""Ignition Timing""]"	"{""3D"":5}"	"{""uint8"":5}"	2	8	0	0	0	0	0	0	3	2	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+High Octane Knock Limit Map	8	7	"[""Ignition Timing//Knock Control//Limiters""]"	"{""3D"":8}"	"{""uint8"":8}"	2	3	0	0	0	0	0	0	3	2	1	"[{""declaration_count"":8,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+High Octane Knock Retard Limit Map	3	3	"[""Ignition Timing//Knock Control//Limits""]"	"{""3D"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	2	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+High Temp Enrichment	1	1	"[""Fuel""]"	"{""2D"":1}"	"{""uint16"":1}"	1	0	0	0	0	0	0	0	0	1	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+High Temp Fuel Comp	5	4	"[""Fuel""]"	"{""3D"":5}"	"{""uint8"":5}"	2	5	0	0	0	0	0	0	3	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+High Temperature Fuel Compensation Map	24	23	"[""Fuel Delivery//Engine Cooling""]"	"{""3D"":24}"	"{""uint8"":24}"	3	17	0	0	0	0	0	0	3	2	1	"[{""declaration_count"":24,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+High Temperature Fuel Filling Bin Upper Limits	3	3	"[""Fuel Delivery//Engine Cooling""]"	"{""2D"":3}"	"{""uint8"":3}"	2	0	0	0	0	0	0	0	0	1	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+High Temperature Fuel RPM Bin Upper Limits	3	3	"[""Fuel Delivery//Engine Cooling""]"	"{""2D"":3}"	"{""uint8"":3}"	2	0	0	0	0	0	0	0	0	1	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Idle BFS Limits	7	7	"[""Idle Speed Control//Fuel Delivery//Limiters""]"	"{""2D"":7}"	"{""uint16"":7}"	2	7	0	0	0	0	0	0	1	1	1	"[{""declaration_count"":7,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Idle BFS limits	1	1	"[""Idle Speed Control//Fuel Delivery//Limiters""]"	"{""2D"":1}"	"{""uint16"":1}"	1	2	0	0	0	0	0	0	1	1	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Idle BFS limits, ms (TPRV)	15	15	"[""Fuel""]"	"{""2D"":13}"	"{""uint16"":13}"	3	15	0	0	0	0	0	0	4	1	1	"[{""declaration_count"":15,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Idle Control	1	1	"[""Idle""]"	"{""2D"":1}"	"{""uint8"":1}"	1	0	0	0	0	0	0	0	0	1	1	"[{""declaration_count"":1,""expression"":"""",""units"":""RPM""}]"	TRUE	FALSE
+Idle Control 2	1	1	"[""Idle""]"	"{""2D"":1}"	"{""uint8"":1}"	1	0	0	0	0	0	0	0	0	1	1	"[{""declaration_count"":1,""expression"":"""",""units"":""RPM""}]"	TRUE	FALSE
+Idle Ignition Timing Table	35	34	"[""Idle Speed Control//Ignition Timing//GOV Control""]"	"{""2D"":35}"	"{""uint8"":35}"	3	34	1	0	1	0	1	1	7	1	1	"[{""declaration_count"":35,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Idle LTFT Limits	4	3	"[""Idle Speed Control//Fuel Delivery//Limiters""]"	"{""2D"":4}"	"{""uint8"":4}"	2	2	0	0	0	0	0	0	2	1	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Idle Target	72	70	"[""Idle"",""Misc""]"	"{""2D"":72}"	"{""uint8"":72}"	2	38	0	0	0	0	0	0	17	1	1	"[{""declaration_count"":72,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Idle Target 2	12	12	"[""Idle"",""Misc""]"	"{""2D"":12}"	"{""uint8"":12}"	2	8	0	0	0	0	0	0	3	1	1	"[{""declaration_count"":12,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Idle Target C	4	4	[]	{}	{}	1	4	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Idle Timing (Clutch)	1	1	"[""Ignition Timing""]"	"{""2D"":1}"	"{""uint8"":1}"	1	0	0	0	0	0	0	0	0	1	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Idle Timing (GOV)	4	4	"[""Ignition Timing""]"	"{""2D"":4}"	"{""uint8"":4}"	2	8	0	0	0	0	0	0	2	1	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Idle Timing (GOV3)	4	4	"[""Ignition Timing""]"	"{""2D"":4}"	"{""uint8"":4}"	2	8	0	0	0	0	0	0	2	1	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Idle Timing (Lean)	4	4	"[""Ignition Timing""]"	"{""2D"":4}"	"{""uint8"":4}"	2	8	0	0	0	0	0	0	3	1	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Ignition Adjustment Limits (Engine RPM)	6	5	"[""Ignition Timing//Limiters""]"	"{""2D"":6}"	"{""uint8"":6}"	2	4	0	0	0	0	0	0	2	1	1	"[{""declaration_count"":6,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Ignition Adjustment Limits (Filling Up Efficiency)	6	5	"[""Ignition Timing//Limiters""]"	"{""2D"":6}"	"{""uint8"":6}"	2	4	0	0	0	0	0	0	2	1	1	"[{""declaration_count"":6,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Ignition Delay Time	23	22	"[""Ignition Timing//MBT Calculation""]"	"{""1D"":23}"	"{""uint8"":23}"	3	12	0	0	0	0	0	0	4	0	1	"[{""declaration_count"":23,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Ignition Timing Change Rate Limiter	5	4	"[""Ignition Timing//Limiters""]"	"{""1D"":5}"	"{""uint8"":5}"	2	3	0	0	0	0	0	0	2	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Ignition Timing Compensation Advance Limiter	5	4	"[""Ignition Timing//Transient Correction//Limiters""]"	"{""1D"":5}"	"{""uint8"":5}"	2	3	0	0	0	0	0	0	2	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Ignition Timing Compensation Retard Limiter	10	9	"[""Ignition Timing//Transient Correction//Limiters""]"	"{""1D"":10}"	"{""uint8"":10}"	2	7	0	0	0	0	0	0	3	0	1	"[{""declaration_count"":10,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Ignition Timing During Torque Control	1	1	[]	{}	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Ignition Timing Initial Value	5	4	"[""Ignition Timing//Main""]"	"{""1D"":5}"	"{""uint8"":5}"	2	2	0	0	0	0	0	0	2	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Ignition Timing Main Constant	23	22	"[""Ignition Timing//MBT Calculation""]"	"{""1D"":23}"	"{""uint8"":23}"	3	12	0	0	0	0	0	0	4	0	1	"[{""declaration_count"":23,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Ignition Timing Retard Limit	4	4	"[""Ignition Timing""]"	"{""2D"":4}"	"{""int8"":4}"	2	8	0	0	0	0	0	0	2	1	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Individual Cylinder Fuel Trims	59	55	"[""Fuel"",""Fuel Delivery//Main""]"	"{""2D"":59}"	"{""uint8"":59}"	9	36	0	0	0	0	0	0	7	4	1	"[{""declaration_count"":59,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Initial Retard Quantity Table	28	27	"[""Ignition Timing//Transient Correction//Main""]"	"{""2D"":28}"	"{""uint8"":28}"	2	29	0	0	0	0	0	0	1	1	1	"[{""declaration_count"":28,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Initial Retard Quantity Table (Fuel Cut Lock-Up)	28	27	"[""Ignition Timing//Transient Correction//Main""]"	"{""2D"":28}"	"{""uint8"":28}"	2	29	0	0	0	0	0	0	4	1	1	"[{""declaration_count"":28,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Initial Retard Quantity Table (Fuel Cut)	31	30	"[""Ignition Timing//Transient Correction//Main""]"	"{""2D"":31}"	"{""uint8"":31}"	3	29	0	0	0	0	0	0	3	1	1	"[{""declaration_count"":31,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Initial Retard Quantity Table (Idle)	19	19	[]	{}	{}	1	21	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":19,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Initial Retard Quantity Table (Lock-Up)	27	26	"[""Ignition Timing//Transient Correction//Main""]"	"{""2D"":27}"	"{""uint8"":27}"	2	28	0	0	0	0	0	0	1	1	1	"[{""declaration_count"":27,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Initial Retard Quantity Table (Stepping on from Idle)	8	7	"[""Ignition Timing//Transient Correction//Main""]"	"{""2D"":8}"	"{""uint8"":8}"	2	4	0	0	0	0	0	0	1	1	1	"[{""declaration_count"":8,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Injection End Timing Map 1	3	3	"[""Fuel Delivery//Injection Timing""]"	"{""3D"":3}"	"{""uint8"":3}"	2	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Injection End Timing Map 2	3	3	"[""Fuel Delivery//Injection Timing""]"	"{""3D"":3}"	"{""uint8"":3}"	2	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Injector Latency at 14V	24	24	"[""Fuel""]"	"{""2D"":23}"	"{""uint8"":23}"	3	22	0	0	0	0	0	0	6	0	1	"[{""declaration_count"":24,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Injector Magnification Reciprocal Number	12	11	"[""Fuel Delivery//Fuel Injector Calibration//Main""]"	"{""1D"":12}"	"{""uint16"":12}"	2	7	0	0	0	0	0	0	2	0	1	"[{""declaration_count"":12,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Intake cam cold advance	1	1	"[""CAMSHAFT""]"	"{""3D"":1}"	"{""uint8"":1}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""units""}]"	TRUE	FALSE
+Intake cam full advance (for PID)	3	3	"[""Variable Cam Timing""]"	"{""2D"":3}"	"{""uint8"":3}"	2	5	0	0	0	0	0	0	2	1	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Intake cam max target	3	3	"[""Variable Cam Timing""]"	"{""2D"":3}"	"{""uint8"":3}"	2	5	0	0	0	0	0	0	2	1	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Intake Cam Timing (16x16)	62	62	"[""Variable Cam Timing""]"	"{""3D"":62}"	"{""uint8"":62}"	2	30	19	9	9	1	21	5	8	0	1	"[{""declaration_count"":62,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Intake Cam Timing (4x4)	6	6	"[""Variable Cam Timing""]"	"{""3D"":6}"	"{""uint8"":6}"	2	5	0	0	0	0	0	0	2	0	1	"[{""declaration_count"":6,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Intake Cam Timing (8x8)	21	21	"[""Variable Cam Timing""]"	"{""3D"":21}"	"{""uint8"":21}"	2	9	1	1	0	0	2	1	4	0	1	"[{""declaration_count"":21,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Intake Cam Timing Cold (8x8)	22	22	"[""Variable Cam Timing""]"	"{""3D"":22}"	"{""uint8"":22}"	2	9	4	2	2	0	7	3	4	0	1	"[{""declaration_count"":22,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Intake Cam Timing Map (16x16)	46	45	"[""Variable Valve Timing//Main""]"	"{""3D"":46}"	"{""uint8"":46}"	2	40	32	18	14	0	24	6	6	0	1	"[{""declaration_count"":46,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Intake cam warm advance	1	1	"[""CAMSHAFT""]"	"{""3D"":1}"	"{""uint8"":1}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""units""}]"	TRUE	FALSE
+ISC Opening Area Upper Limit Table	20	19	"[""Idle Speed Control//Limiters//Throttle Limiters""]"	"{""2D"":20}"	"{""uint16"":20}"	2	18	0	0	0	0	0	0	5	1	1	"[{""declaration_count"":20,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+ISC Opening Area Upper Limit Table (RPM Compensation)	17	16	"[""Idle Speed Control//Limiters//Throttle Limiters""]"	"{""2D"":17}"	"{""uint16"":17}"	2	11	0	0	0	0	0	0	3	1	1	"[{""declaration_count"":17,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+ISC Opening Area Upper Limit Table 2	10	9	"[""Idle Speed Control//Limiters//Throttle Limiters""]"	"{""2D"":10}"	"{""uint16"":10}"	2	7	0	0	0	0	0	0	5	1	1	"[{""declaration_count"":10,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+ISC Opening Area Upper Limit Table 2 (RPM Compensation)	8	7	"[""Idle Speed Control//Limiters//Throttle Limiters""]"	"{""2D"":8}"	"{""uint16"":8}"	2	4	0	0	0	0	0	0	4	1	1	"[{""declaration_count"":8,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+JAR Sound Compensation Table (Coolant Temperature)	16	15	"[""Ignition Timing//Main""]"	"{""2D"":16}"	"{""uint8"":16}"	2	12	11	11	0	0	9	1	1	1	1	"[{""declaration_count"":16,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+JAR Sound Compensation Table (Engine RPM)	16	15	"[""Ignition Timing//Main""]"	"{""2D"":16}"	"{""uint8"":16}"	2	12	11	11	0	0	9	1	1	1	1	"[{""declaration_count"":16,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+JECS Fuel Cut Table	46	45	"[""Fuel Delivery//Fuel Cut//Main""]"	"{""2D"":46}"	"{""uint8"":46}"	3	34	15	2	13	0	12	5	7	1	1	"[{""declaration_count"":46,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+JECS Fuel Restore Table	41	40	"[""Fuel Delivery//Fuel Cut//Main""]"	"{""2D"":41}"	"{""uint8"":41}"	3	31	27	19	8	0	20	5	8	1	1	"[{""declaration_count"":41,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+K Fuel injection multiplier	1	1	"[""Fuel""]"	"{""1D"":1}"	"{""uint16"":1}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""units""}]"	TRUE	FALSE
+K-Value	56	54	"[""Fuel Delivery//Fuel Injector Calibration//Specifications//Main""]"	"{""1D"":56}"	"{""uint16"":56}"	3	49	0	0	0	0	0	0	5	0	1	"[{""declaration_count"":56,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+K1 Table (Acceleration Retard)	14	13	"[""Ignition Timing//Transient Correction//Main""]"	"{""2D"":14}"	"{""uint8"":14}"	2	17	11	10	1	0	7	2	2	1	1	"[{""declaration_count"":14,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+K2Y Table (Deceleration Advance)	14	13	"[""Ignition Timing//Transient Correction//Main""]"	"{""2D"":14}"	"{""uint8"":14}"	2	17	11	10	1	0	7	1	2	1	1	"[{""declaration_count"":14,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+KATHOS Choice Flag	11	10	"[""Options//Flags""]"	"{""BITWISESWITCH"":11}"	{}	1	4	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":11,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Knock Retard Load Bin Upper Limits	3	3	"[""Ignition Timing//Knock Control//Limits""]"	"{""2D"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	1	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Knock Retard Speed Bin Upper Limits	3	3	"[""Ignition Timing//Knock Control//Limits""]"	"{""2D"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	1	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Knock sensor CEL (P0327, P0328)	8	8	"[""OBD-II""]"	"{""SWITCH"":8}"	{}	1	4	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":8,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Knock Sensor Diagnosis Voltage Lower Limit	3	3	"[""Ignition Timing//Knock Control//Sensor Diagnosis""]"	"{""1D"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Knock Sensor Diagnosis Voltage Upper Limit	3	3	"[""Ignition Timing//Knock Control//Sensor Diagnosis""]"	"{""1D"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Knock Sensor Failure Timing Correction	3	3	"[""Ignition Timing//Knock Control//Timing""]"	"{""1D"":3}"	"{""int8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Knock Slice Map	42	41	"[""Ignition Timing//Knock Control//Detection"",""Ignition Timing//Knock Control//Thresholds""]"	"{""3D"":42}"	"{""uint16"":42}"	3	38	0	0	0	0	0	0	7	3	1	"[{""declaration_count"":42,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Knock Slice Table	8	8	"[""Knock""]"	"{""3D"":8}"	"{""uint16"":8}"	2	9	0	0	0	0	0	0	4	2	1	"[{""declaration_count"":8,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Knock Timing Correction Maximum Change	3	3	"[""Ignition Timing//Knock Control//Timing""]"	"{""1D"":3}"	"{""uint16"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Knock Timing Recovery Step	3	3	"[""Ignition Timing//Knock Control//Timing""]"	"{""1D"":3}"	"{""int16"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Knock Timing Retard per Count	3	3	"[""Ignition Timing//Knock Control//Timing""]"	"{""1D"":3}"	"{""int16"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+KT Low Oil Temperature Fuel Cut/Restore	2	2	"[""Fuel Delivery//Fuel Cut//Oil Temperature""]"	"{""2D"":2}"	"{""uint16"":2}"	2	1	0	0	0	0	0	0	1	1	1	"[{""declaration_count"":2,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+KTRM Variable Flag	10	9	"[""Options//Flags""]"	"{""BITWISESWITCH"":10}"	{}	1	4	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":10,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Lean Burn Idle Ignition Timing Table	33	32	"[""Idle Speed Control//Ignition Timing//GOV Control""]"	"{""2D"":33}"	"{""uint8"":33}"	3	33	0	0	0	0	0	0	3	1	1	"[{""declaration_count"":33,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Learning map N shaft lattice point table	11	11	"[""Fuel""]"	"{""2D"":11}"	"{""uint8"":11}"	2	10	0	0	0	0	0	0	2	1	1	"[{""declaration_count"":11,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Learning map TP shaft lattice point table	13	11	"[""Fuel""]"	"{""2D"":13}"	"{""uint8"":13}"	2	10	0	0	0	0	0	0	2	1	1	"[{""declaration_count"":13,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Load Base Fuel Schedule	32	32	"[""Fuel""]"	"{""2D"":32}"	"{""uint16"":32}"	2	24	0	0	0	0	0	0	7	1	1	"[{""declaration_count"":32,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Load Base Fuel Schedule Table	40	40	"[""Fuel Delivery//Main""]"	"{""2D"":40}"	"{""uint16"":40}"	3	34	0	0	0	0	0	0	4	1	1	"[{""declaration_count"":40,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Long Term Fuel Trim Limits	8	8	[]	{}	{}	1	12	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":8,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+LTFT Map BFS Axis	22	21	"[""Fuel Delivery//Closed-Loop Fueling//Main""]"	"{""2D"":22}"	"{""uint8"":22}"	2	15	0	0	0	0	0	0	4	1	1	"[{""declaration_count"":22,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+LTFT Map RPM Axis	22	21	"[""Fuel Delivery//Closed-Loop Fueling//Main""]"	"{""2D"":22}"	"{""uint8"":22}"	2	16	0	0	0	0	0	0	4	1	1	"[{""declaration_count"":22,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+MAF	81	81	"[""Airflow""]"	"{""2D"":81}"	"{""uint16"":81}"	2	41	0	0	0	0	0	0	16	1	1	"[{""declaration_count"":81,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Maf	2	2	"[""Airflow""]"	"{""2D"":2}"	"{""uint16"":2}"	1	0	0	0	0	0	0	0	0	1	1	"[{""declaration_count"":2,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+MAF 2	2	2	"[""Airflow""]"	"{""2D"":2}"	"{""uint16"":2}"	1	0	0	0	0	0	0	0	0	1	1	"[{""declaration_count"":2,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+MAF Characteristic Coefficient	8	8	"[""Airflow//Main""]"	"{""1D"":8}"	"{""uint8"":8}"	2	5	0	0	0	0	0	0	2	0	1	"[{""declaration_count"":8,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+MAF Factor	39	38	"[""Airflow//Main""]"	"{""1D"":39}"	"{""uint8"":39}"	3	38	0	0	0	0	0	0	5	0	1	"[{""declaration_count"":39,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+MAF factor	26	26	"[""Airflow""]"	"{""2D"":26}"	"{""uint8"":26}"	2	21	0	0	0	0	0	0	8	1	1	"[{""declaration_count"":26,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+MAF Idle Voltage Limits	23	22	"[""Idle Speed Control//Limiters//General Limiters""]"	"{""2D"":23}"	"{""uint16"":23}"	2	24	0	0	0	0	0	0	4	1	1	"[{""declaration_count"":23,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+MAF idle voltage limits (USRV)	16	16	"[""Airflow""]"	"{""2D"":16}"	"{""uint16"":16}"	2	14	0	0	0	0	0	0	4	1	1	"[{""declaration_count"":16,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+MAF low voltage range_b	4	4	"[""Airflow""]"	"{""2D"":4}"	"{""uint8"":4}"	2	3	0	0	0	0	0	0	1	1	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+MAF low voltage range_w	7	7	"[""Airflow""]"	"{""2D"":6}"	"{""uint16"":6}"	3	5	0	0	0	0	0	0	2	1	1	"[{""declaration_count"":7,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+MAF Offset	6	6	"[""Mass Airflow Sensor//Main""]"	"{""1D"":3}"	"{""uint16"":3}"	3	6	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":6,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+MAF offset	7	7	"[""Airflow""]"	"{""2D"":7}"	"{""uint16"":7}"	2	8	0	0	0	0	0	0	2	1	1	"[{""declaration_count"":7,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Maf Scale	1	1	"[""Fuel""]"	"{""2D"":1}"	"{""uint16"":1}"	1	0	0	0	0	0	0	0	0	1	1	"[{""declaration_count"":1,""expression"":"""",""units"":""units""}]"	TRUE	FALSE
+MAF Stable-Signal Voltage Lower Limit	3	3	"[""Airflow//Fault Thresholds""]"	"{""1D"":3}"	"{""uint16"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+MAF Stable-Signal Voltage Upper Limit	3	3	"[""Airflow//Fault Thresholds""]"	"{""1D"":3}"	"{""uint16"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+MAF Startup TVO Limit	1	1	"[""Airflow//Limiters""]"	"{""1D"":1}"	"{""uint8"":1}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+MAF Startup Voltage Limit	14	14	"[""Airflow//Limiters""]"	"{""1D"":14}"	"{""uint16"":14}"	2	11	0	0	0	0	0	0	1	0	1	"[{""declaration_count"":14,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+MAF Startup Voltage Limit 2	16	16	"[""Airflow//Limiters""]"	"{""1D"":16}"	"{""uint16"":16}"	2	12	0	0	0	0	0	0	1	0	1	"[{""declaration_count"":16,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+MAF Table	58	56	"[""Airflow//Main""]"	"{""2D"":58}"	"{""uint16"":58}"	3	49	0	0	0	0	0	0	14	1	1	"[{""declaration_count"":58,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+MAF Table 2	1	1	[]	{}	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+MAF Table 3	1	1	[]	{}	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+MAF Voltage Limits	1	1	[]	{}	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+MAF voltage limits	10	10	"[""Airflow""]"	"{""2D"":9}"	"{""uint16"":9}"	3	8	0	0	0	0	0	0	5	1	1	"[{""declaration_count"":10,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+MAF Voltage Lower Limit	17	17	"[""Airflow//Fault Thresholds"",""Airflow//Limiters""]"	"{""1D"":17}"	"{""uint16"":17}"	3	11	0	0	0	0	0	0	1	0	1	"[{""declaration_count"":17,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+MAF Voltage Upper Limit	19	19	"[""Airflow//Fault Thresholds"",""Airflow//Limiters""]"	"{""1D"":19}"	"{""uint16"":19}"	3	12	0	0	0	0	0	0	1	0	1	"[{""declaration_count"":19,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Master Fueling Transition Delay	8	8	"[""Fuel""]"	"{""2D"":8}"	"{""uint8"":8}"	2	12	0	0	0	0	0	0	4	1	1	"[{""declaration_count"":8,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Max rpm cut	1	1	"[""Limits""]"	"{""3D"":1}"	"{""uint16"":1}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""units""}]"	TRUE	FALSE
+Maximum Injector Pulsewidth Table	10	10	"[""Fuel Delivery//Fuel Injector Calibration//Specifications//Main""]"	"{""2D"":10}"	"{""uint8"":10}"	3	2	1	1	0	0	2	1	2	1	1	"[{""declaration_count"":10,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+MBT Flame Speed	10	10	"[""Ignition (Advanced)""]"	"{""3D"":10}"	"{""uint8"":10}"	2	12	4	4	0	0	3	1	2	0	1	"[{""declaration_count"":10,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+MBT Flame Speed Map	41	40	"[""Ignition Timing//MBT Calculation""]"	"{""3D"":41}"	"{""uint8"":41}"	3	32	23	15	8	0	18	2	5	0	1	"[{""declaration_count"":41,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+mDILU	5	5	"[""Ignition (Advanced)""]"	"{""2D"":5}"	"{""uint8"":5}"	2	5	0	0	0	0	0	0	2	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+mIDOS TCS	1	1	"[""Nissan""]"	"{""BITWISESWITCH"":1}"	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+mIDOS2 CVT	1	1	"[""Nissan""]"	"{""BITWISESWITCH"":1}"	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+mIDOS5 Fuel Octane	1	1	"[""Nissan""]"	"{""BITWISESWITCH"":1}"	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Minimum Injector Pulse Width	52	51	"[""Fuel"",""Fuel Delivery//Fuel Injector Calibration//Specifications//Main""]"	"{""1D"":39,""2D"":13}"	"{""uint16"":52}"	5	38	0	0	0	0	0	0	5	0	1	"[{""declaration_count"":52,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Misfire Diagnosis Basic Map	36	35	"[""Ignition Timing//Misfire Detection//Main""]"	"{""3D"":36}"	"{""uint8"":36}"	2	34	25	17	8	0	19	6	6	0	1	"[{""declaration_count"":36,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Misfire Diagnosis Map A	36	35	"[""Ignition Timing//Misfire Detection//Main""]"	"{""3D"":36}"	"{""uint8"":36}"	2	34	25	17	8	0	19	6	6	0	1	"[{""declaration_count"":36,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Misfire Diagnosis Map B	36	35	"[""Ignition Timing//Misfire Detection//Main""]"	"{""3D"":36}"	"{""uint8"":36}"	2	34	25	17	8	0	19	5	5	0	1	"[{""declaration_count"":36,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+mMBTM	5	5	"[""Ignition (Advanced)""]"	"{""2D"":5}"	"{""uint8"":5}"	2	5	0	0	0	0	0	0	2	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+mMBTT	5	5	"[""Ignition (Advanced)""]"	"{""2D"":5}"	"{""uint8"":5}"	2	5	0	0	0	0	0	0	2	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+mMTFDD	20	20	"[""Torque Management""]"	"{""3D"":15}"	"{""uint16"":15}"	3	14	4	2	2	0	5	2	3	0	1	"[{""declaration_count"":20,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+mMTFDD_S	17	17	"[""Torque Management""]"	"{""3D"":13}"	"{""uint16"":13}"	3	14	11	6	5	0	8	2	4	0	1	"[{""declaration_count"":17,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+mMTFDDS	20	20	"[""Torque Management""]"	"{""3D"":15}"	"{""uint16"":15}"	3	14	1	1	0	0	1	1	3	0	1	"[{""declaration_count"":20,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+mMTFDDS_S	17	17	"[""Torque Management""]"	"{""3D"":13}"	"{""uint16"":13}"	3	14	5	0	5	0	2	1	4	0	1	"[{""declaration_count"":17,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Mode 6 TID 01-20 supmask	5	5	"[""OBD-II""]"	"{""BITWISESWITCH"":4}"	{}	2	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Mode 6 TID 21-40 supmask	5	5	"[""OBD-II""]"	"{""BITWISESWITCH"":4}"	{}	2	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Mode 6 TID 41-60 supmask	3	3	"[""OBD-II""]"	"{""BITWISESWITCH"":2}"	{}	2	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Model matching gain constant	1	1	[]	{}	{}	1	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+MSATH	19	19	"[""Misfire Detection""]"	"{""3D"":19}"	"{""uint8"":19}"	2	18	10	6	3	1	8	5	5	0	1	"[{""declaration_count"":19,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+MSATHA	19	19	"[""Misfire Detection""]"	"{""3D"":19}"	"{""uint8"":19}"	2	18	10	6	3	1	8	5	5	0	1	"[{""declaration_count"":19,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+MSATHB	19	19	"[""Misfire Detection""]"	"{""3D"":19}"	"{""uint8"":19}"	2	18	10	6	3	1	8	5	5	0	1	"[{""declaration_count"":19,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+mSpecDIRCT AT/MT	1	1	"[""Nissan""]"	"{""BITWISESWITCH"":1}"	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+mSWASCD	1	1	[]	{}	{}	1	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+mSWASCD ASCD specifications choice SW	1	1	"[""Nissan""]"	"{""BITWISESWITCH"":1}"	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+mSWASCD2 ASCD control for the choice SW	1	1	"[""Nissan""]"	"{""BITWISESWITCH"":1}"	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+mSWDOS DOS control switching SW	1	1	"[""Nissan""]"	"{""BITWISESWITCH"":1}"	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+mTAU0	5	5	"[""Ignition (Advanced)""]"	"{""2D"":5}"	"{""uint8"":5}"	2	5	0	0	0	0	0	0	2	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+mTDENS	7	7	"[""Ignition (Advanced)""]"	"{""2D"":7}"	"{""uint8"":7}"	2	6	0	0	0	0	0	0	1	1	1	"[{""declaration_count"":7,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+mTFLTW	7	7	"[""Ignition (Advanced)""]"	"{""2D"":7}"	"{""uint8"":7}"	2	6	0	0	0	0	0	0	3	1	1	"[{""declaration_count"":7,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+mTP100	13	13	"[""Fuel""]"	"{""2D"":13}"	"{""uint16"":13}"	2	16	0	0	0	0	0	0	7	0	1	"[{""declaration_count"":13,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+mVIASN0A	2	2	[]	{}	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":2,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+mVIASN0B	1	1	[]	{}	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+mVIASN1A	2	2	[]	{}	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":2,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+mVIASN1B	1	1	[]	{}	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+mVIAST1A	2	2	[]	{}	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":2,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+mVIAST1B	1	1	[]	{}	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+mVSPCT2 Speed Limiter (cut)	2	2	[]	{}	{}	1	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":2,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+mVSPRC2 Speed Limiter (restore)	2	2	[]	{}	{}	1	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":2,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+NATS	1	1	"[""Security""]"	"{""SWITCH"":1}"	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+NATS DTCs	8	8	"[""DTC""]"	"{""BITWISESWITCH"":8}"	{}	1	13	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":8,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Neutral Idle Ignition Timing Addition Table	32	31	"[""Idle Speed Control//Ignition Timing//GOV Control""]"	"{""2D"":3}"	"{""uint8"":3}"	3	33	0	0	0	0	0	0	0	1	1	"[{""declaration_count"":32,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+No Load Rev Limit (Fuel Cut)	29	29	"[""Limiters""]"	"{""2D"":29}"	"{""uint16"":29}"	2	29	0	0	0	0	0	0	6	1	1	"[{""declaration_count"":29,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+No load-fuel restore	1	1	"[""Limits""]"	"{""3D"":1}"	"{""uint16"":1}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""units""}]"	TRUE	FALSE
+No load-rpm cut	1	1	"[""Limits""]"	"{""3D"":1}"	"{""uint16"":1}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""units""}]"	TRUE	FALSE
+O2 Sensor Position Flags	19	18	"[""Options//Flags""]"	"{""BITWISESWITCH"":19}"	{}	1	11	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":19,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+O2/S System Choice Flag	13	12	"[""Options//Flags""]"	"{""BITWISESWITCH"":13}"	{}	1	4	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":13,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+OBD Function Choice Flags	9	9	"[""Options//Flags""]"	"{""BITWISESWITCH"":9}"	{}	1	4	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":9,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+OBD Function Choice Flags 2	9	9	"[""Options//Flags""]"	"{""BITWISESWITCH"":9}"	{}	1	4	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":9,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+OBD Function Choice Flags 3	8	8	"[""Options//Flags""]"	"{""BITWISESWITCH"":8}"	{}	1	3	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":8,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+OBD Function Choice Flags 4	2	2	"[""Options//Flags""]"	"{""BITWISESWITCH"":2}"	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":2,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+OBD O2 sensors present	3	3	"[""OBD-II""]"	"{""BITWISESWITCH"":3}"	{}	1	5	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+OBD-2 PID 01-20 Supmask	8	8	"[""Options//Supmasks//OBD-II PIDs""]"	"{""BITWISESWITCH"":8}"	"{""uint32"":8}"	2	3	0	0	0	0	0	0	2	0	1	"[{""declaration_count"":8,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+OBD-2 PID 01-20 supmask	13	12	"[""OBD-II"",""Options//Supmasks//OBD-II PIDs""]"	"{""BITWISESWITCH"":13}"	"{""uint32"":9}"	3	10	0	0	0	0	0	0	1	0	1	"[{""declaration_count"":13,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+OBD-2 PID 21-40 Supmask	1	1	"[""Options//Supmasks//OBD-II PIDs""]"	"{""BITWISESWITCH"":1}"	"{""uint32"":1}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+OBD-2 PID 21-40 supmask	5	5	"[""OBD-II"",""Options//Supmasks//OBD-II PIDs""]"	"{""BITWISESWITCH"":5}"	"{""uint32"":1}"	2	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+OBD-2 PID 41-60 Supmask	10	10	[]	{}	{}	1	11	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":10,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Open loop fuel target delay	5	5	"[""Fuel""]"	"{""2D"":3}"	"{""uint8"":3}"	3	3	0	0	0	0	0	0	2	1	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P-Gain Computed Map	1	1	[]	{}	{}	1	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P-Gain Computed Map (Bank 1)	14	13	"[""Variable Valve Timing//PID Control""]"	"{""3D"":14}"	"{""uint8"":14}"	2	10	10	10	0	0	8	1	2	0	1	"[{""declaration_count"":14,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P-Gain Computed Map (Bank 2)	14	13	"[""Variable Valve Timing//PID Control""]"	"{""3D"":14}"	"{""uint8"":14}"	2	12	2	0	2	0	1	1	2	0	1	"[{""declaration_count"":14,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0100 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0100 Reporting (Record 1)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0105 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0105 Reporting (Record 31)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0110 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0110 Reporting (Record 15)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0115 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0115 Reporting (Record 2)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0120 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0120 Reporting (Record 17)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0125 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0125 Reporting (Record 37)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0130 / P0133 / P0134 Monitor Enable (Shared)	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0130 Reporting (Record 11)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0131 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0131 Reporting (Record 78)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0132 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0132 Reporting (Record 77)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0133 Reporting (Record 76)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0134 Reporting (Record 79)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0135 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0135 Reporting (Record 33)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0137 Reporting (Record 81)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0138 Reporting (Record 80)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0139 / P0138 / P0137 / P0140 Monitor Enable (Shared)	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0139 Reporting (Record 28)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0140 Reporting (Record 82)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0141 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0141 Reporting (Record 34)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0170 Reporting (Record 27)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0171 Reporting (Record 67)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0172 / P0171 Monitor Enable (Shared)	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0172 Reporting (Record 66)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0180 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0180 Reporting (Record 16)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0217 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0217 Reporting (Record 69)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0300 Reporting (Record 23)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0301 Reporting (Record 22)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0302 Reporting (Record 21)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0303 Reporting (Record 20)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0304 / P0303 / P0302 / P0301 / P0300 Monitor Enable (Shared)	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0304 Reporting (Record 19)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0325 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0325 Reporting (Record 12)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0335 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0335 Reporting (Record 30)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0340 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0340 Reporting (Record 0)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0400 / P1402 Monitor Enable (Shared)	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0400 Reporting (Record 10)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0403 EGR DTC	2	2	"[""DTC""]"	"{""BITWISESWITCH"":2}"	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":2,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0403 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0403 Reporting (Record 86)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0420 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0420 Reporting (Record 24)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0440 / P1441 / P1440 / P0455 Monitor Enable (Shared)	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0440 / P1441 Monitor Enable (Shared)	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0440 Reporting (Record 26)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0443 / P1444 Monitor Enable (Shared)	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0443 Reporting (Record 40)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0446 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0446 Reporting (Record 35)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0450 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0450 Reporting (Record 25)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0455 Reporting (Record 73)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0460 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0460 Reporting (Record 97)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0461 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0461 Reporting (Record 96)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0464 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0464 Reporting (Record 95)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0500 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0500 Reporting (Record 3)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0505 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0505 Reporting (Record 84)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0510 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0510 Reporting (Record 6)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0600 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0600 Reporting (Record 18)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0605 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0605 Reporting (Record 9)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0705 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0705 Reporting (Record 41)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0710 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0710 Reporting (Record 55)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0715 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0715 Reporting (Record 89)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0720 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0720 Reporting (Record 42)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0725 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0725 Reporting (Record 54)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0731 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0731 Reporting (Record 43)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0732 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0732 Reporting (Record 44)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0733 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0733 Reporting (Record 45)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0734 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0734 Reporting (Record 46)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0740 Monitor Enable (Path 1)	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0740 Monitor Enable (Path 2)	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0740 Reporting (Record 51)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0740 Reporting (Record 92)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0744 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0744 Reporting (Record 47)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0745 Monitor Enable (Path 1)	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0745 Monitor Enable (Path 2)	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0745 Reporting (Record 52)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0745 Reporting (Record 93)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0750 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0750 Reporting (Record 48)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0755 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P0755 Reporting (Record 49)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1106 Reporting (Record 4)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1121 Throttle DTCs	5	5	"[""DTC""]"	"{""BITWISESWITCH"":5}"	{}	1	8	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1126 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1126 Reporting (Record 85)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1130 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1130 Reporting (Record 39)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1131 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1131 Reporting (Record 87)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1134 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1134 Reporting (Record 57)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1148 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1148 Reporting (Record 14)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1165 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1165 Reporting (Record 65)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1217 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1217 Reporting (Record 8)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1220 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1220 Reporting (Record 56)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1320 Ignition Monitor Update Enable (Record 5)	3	3	"[""Diagnostics//DTC Monitor Lifecycle""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1320 Reporting (Record 5)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1336 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1336 Reporting (Record 36)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1401 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1401 Reporting (Record 13)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1402 EGR DTC	2	2	"[""DTC""]"	"{""BITWISESWITCH"":2}"	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":2,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1402 Reporting (Record 83)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1440 Reporting (Record 70)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1441 Reporting (Record 68)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1441 Reporting (Record 94)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1444 Reporting (Record 71)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1446 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1446 Reporting (Record 72)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1447 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1447 Reporting (Record 64)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1448 EVAP Test Initiation Enable (Record 74)	3	3	"[""Diagnostics//DTC Monitor Lifecycle""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1448 Reporting (Record 74)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1464 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1464 Reporting (Record 98)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1490	5	5	"[""DTC""]"	"{""BITWISESWITCH"":5}"	{}	1	8	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1490 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1490 Reporting (Record 29)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1491 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1491 Reporting (Record 75)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1505 Reporting (Record 7)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1605 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1605 Reporting (Record 32)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1610 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1610 Reporting (Record 58)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1611 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1611 Reporting (Record 59)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1612 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1612 Reporting (Record 60)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1613 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1613 Reporting (Record 61)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1614 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1614 Reporting (Record 62)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1615 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1615 Reporting (Record 63)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1705 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1705 Reporting (Record 53)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1706 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1706 Reporting (Record 38)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1760 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1760 Reporting (Record 50)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1777 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1777 Reporting (Record 90)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1778 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1778 Reporting (Record 88)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1791 Monitor Enable	3	3	"[""Diagnostics//DTC Monitor Enables""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+P1791 Reporting (Record 91)	3	3	"[""Diagnostics//DTC Reporting""]"	"{""BITWISESWITCH"":3}"	"{""uint8"":3}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Post-Start Enrichment	4	4	"[""Starting""]"	"{""2D"":4}"	"{""uint8"":4}"	2	8	0	0	0	0	0	0	2	1	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Post-Start Enrichment Decrease Rate	3	3	[]	{}	{}	1	8	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Power Hop Upper Limit Table	1	1	[]	{}	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Power Steering DTC	14	14	"[""DTC""]"	"{""BITWISESWITCH"":11}"	{}	2	13	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":14,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Powertrain Force 1	3	3	"[""Electronic Throttle""]"	"{""3D"":3}"	"{""uint16"":3}"	2	4	2	0	2	0	1	1	1	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Powertrain Force 2	3	3	"[""Electronic Throttle""]"	"{""3D"":3}"	"{""uint16"":3}"	2	4	4	2	2	0	2	1	1	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Primary O2 DTCs	10	10	"[""DTC""]"	"{""BITWISESWITCH"":8}"	{}	2	9	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":10,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Primary O2 Heaters DTC Fix (P0031, P0032, P0051, P0052)	1	1	[]	{}	{}	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Primary O2 Idle DTCs	10	10	"[""DTC""]"	"{""BITWISESWITCH"":8}"	{}	2	9	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":10,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+PTD On/Off Switchover Step Value Table	1	1	[]	{}	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+PTD On/Off Switchover Step Value Table (Low Speed)	1	1	[]	{}	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+PTD specifications choice SW1	2	2	"[""Throttle""]"	"{""BITWISESWITCH"":2}"	{}	1	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":2,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+QH0 High Flow Quantity Table	21	20	"[""Airflow//Main""]"	"{""2D"":21}"	"{""uint16"":21}"	3	13	0	0	0	0	0	0	5	1	1	"[{""declaration_count"":21,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+QH0 Low Flow Quantity Table	23	22	"[""Airflow//Main""]"	"{""2D"":23}"	"{""uint16"":23}"	3	19	0	0	0	0	0	0	4	1	1	"[{""declaration_count"":23,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+QH0 Operation Flags	10	9	"[""Options//Flags""]"	"{""BITWISESWITCH"":10}"	{}	1	4	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":10,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+QH0 Operation for the Choice Flag	1	1	[]	{}	{}	1	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+QH0 Upper Limit Table	2	2	[]	{}	{}	1	3	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":2,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+QH0 Vehicle Speed Upper Limit Table	1	1	[]	{}	{}	1	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+QH0/ Torque Conversion Map	50	49	"[""Electronic Throttle Control//Main""]"	"{""3D"":50}"	"{""uint16"":50}"	2	47	0	0	0	0	0	0	10	0	1	"[{""declaration_count"":50,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+QH0/ torque conversion map	38	38	"[""Torque Management""]"	"{""3D"":38}"	"{""uint16"":38}"	2	34	4	0	3	1	2	1	12	0	1	"[{""declaration_count"":38,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+QH0/ Torque Conversion Map 2	4	4	[]	{}	{}	1	4	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+QH0/ torque conversion map 2	33	33	"[""Torque Management""]"	"{""3D"":33}"	"{""uint16"":33}"	2	30	4	0	3	1	2	1	9	0	1	"[{""declaration_count"":33,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+QH0/ Torque Conversion Map Trustful	40	38	"[""Electronic Throttle Control//Main""]"	"{""3D"":40}"	"{""uint16"":40}"	2	39	0	0	0	0	0	0	7	0	1	"[{""declaration_count"":40,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Radiator Fan High Coolant	9	9	"[""Misc""]"	"{""2D"":5}"	"{""uint8"":5}"	3	8	0	0	0	0	0	0	2	1	1	"[{""declaration_count"":9,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Radiator Fan Switch Point	6	6	"[""Misc""]"	"{""2D"":2}"	"{""uint8"":2}"	3	4	0	0	0	0	0	0	1	1	1	"[{""declaration_count"":6,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Regular Fuel Compensation	17	17	"[""Fuel""]"	"{""2D"":17}"	"{""uint8"":17}"	2	17	0	0	0	0	0	0	4	1	1	"[{""declaration_count"":17,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Regular Ignition Trim	56	56	"[""Ignition Timing""]"	"{""3D"":56}"	"{""uint8"":56}"	2	39	8	1	6	1	5	3	18	0	1	"[{""declaration_count"":56,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Regular Knock Limit	5	5	"[""Ignition Timing""]"	"{""3D"":5}"	"{""uint8"":5}"	2	8	0	0	0	0	0	0	3	2	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Retard Limiter TEST	1	1	"[""Ignition Timing""]"	"{""2D"":1}"	"{""uint8"":1}"	1	3	0	0	0	0	0	0	1	1	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Retard Side Limiter	4	3	"[""Ignition Timing//Limiters""]"	"{""1D"":4}"	"{""int8"":4}"	2	2	0	0	0	0	0	0	2	0	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Retard Side Maximum Change Width	11	10	"[""Ignition Timing//Limiters""]"	"{""1D"":11}"	"{""uint8"":11}"	2	6	0	0	0	0	0	0	2	0	1	"[{""declaration_count"":11,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Rev Limit (Fuel Cut - 2D)	7	7	"[""Limiters""]"	"{""2D"":4}"	"{""uint16"":4}"	3	1	0	0	0	0	0	0	1	1	1	"[{""declaration_count"":7,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Rev Limit (Fuel Cut - 3D)	94	92	"[""Fuel Delivery//Fuel Cut//Main"",""Limiters""]"	"{""3D"":94}"	"{""uint16"":94}"	4	53	0	0	0	0	0	0	13	3	1	"[{""declaration_count"":94,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Rev Limit (Fuel Cut)	36	36	"[""Limiters""]"	"{""2D"":36}"	"{""uint16"":36}"	4	31	0	0	0	0	0	0	10	2	1	"[{""declaration_count"":36,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Rev Limit (Fuel Restore)	6	6	"[""Limiters""]"	"{""2D"":6}"	"{""uint16"":6}"	2	9	0	0	0	0	0	0	2	1	1	"[{""declaration_count"":6,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Rev Limit Fuel Cut Mode A	3	3	"[""Fuel Delivery//Fuel Cut//Main""]"	"{""1D"":3}"	"{""uint16"":3}"	2	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Rev Limit Fuel Cut Mode B	3	3	"[""Fuel Delivery//Fuel Cut//Main""]"	"{""1D"":3}"	"{""uint16"":3}"	2	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Rev Limit Fuel Restore Mode A	3	3	"[""Fuel Delivery//Fuel Cut//Main""]"	"{""1D"":3}"	"{""uint16"":3}"	2	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Rev Limit Fuel Restore Mode B	3	3	"[""Fuel Delivery//Fuel Cut//Main""]"	"{""1D"":3}"	"{""uint16"":3}"	2	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Rev Limiter Fuel Cut Delay	3	3	"[""Limiters""]"	"{""2D"":2}"	"{""uint8"":2}"	3	2	0	0	0	0	0	0	1	1	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Reverse Rev Limit (Fuel Cut)	1	1	"[""Limiters""]"	"{""2D"":1}"	"{""uint16"":1}"	1	0	0	0	0	0	0	0	0	1	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Reverse Rev Limit (Fuel Restore)	1	1	"[""Limiters""]"	"{""2D"":1}"	"{""uint16"":1}"	1	0	0	0	0	0	0	0	0	1	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Rpm cut-fuel restore	1	1	"[""Limits""]"	"{""3D"":1}"	"{""uint16"":1}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""units""}]"	TRUE	FALSE
+Secondary O2 DTCs	17	17	"[""DTC""]"	"{""BITWISESWITCH"":12}"	{}	2	13	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":17,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Secondary O2 Heaters DTC Fix (P0037, P0038, P0057, P0058)	5	5	"[""OBD-II""]"	"{""SWITCH"":5}"	{}	1	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Secondary O2 Knock DTCs	17	17	"[""DTC""]"	"{""BITWISESWITCH"":12}"	{}	2	13	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":17,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Short Term Fuel Trim Limits	15	14	"[""Fuel Delivery//Limiters""]"	"{""2D"":15}"	"{""uint16"":15}"	2	11	0	0	0	0	0	0	2	1	1	"[{""declaration_count"":15,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Speed Limiter	87	84	"[""Diagnostics//Gauge Cluster//Vehicle Speed Control//Speed Limiters"",""Limiters""]"	"{""1D"":40,""2D"":47}"	"{""uint16"":87}"	4	47	0	0	0	0	0	0	12	2	1	"[{""declaration_count"":87,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Speed Limiter (F/C Restore)	6	6	"[""Limiters""]"	"{""2D"":6}"	"{""uint8"":6}"	2	12	0	0	0	0	0	0	3	1	1	"[{""declaration_count"":6,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Speed Limiter (Fuel Cut)	27	26	"[""Diagnostics//Gauge Cluster//Vehicle Speed Control//Speed Limiters"",""Limiters""]"	"{""1D"":21,""2D"":6}"	"{""uint8"":27}"	4	33	0	0	0	0	0	0	9	1	1	"[{""declaration_count"":27,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Speed Limiter (Fuel Restore)	18	17	"[""Diagnostics//Gauge Cluster//Vehicle Speed Control//Speed Limiters""]"	"{""1D"":18}"	"{""uint8"":18}"	2	20	0	0	0	0	0	0	5	0	1	"[{""declaration_count"":18,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Speed Limiter (km/h)	15	15	"[""Limiters""]"	"{""2D"":11}"	"{""uint16"":11}"	3	13	0	0	0	0	0	0	5	1	1	"[{""declaration_count"":15,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+SRTEND Distinction Flag	1	1	[]	{}	{}	1	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+SRTRSL Distinction Flag	1	1	[]	{}	{}	1	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+SRTTST Distinction Flag	1	1	[]	{}	{}	1	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Startup ISC Airflow Base Quantity	3	3	"[""Idle Speed Control//Startup Airflow""]"	"{""2D"":3}"	"{""uint8"":3}"	2	0	0	0	0	0	0	0	0	1	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Startup ISC Airflow Decay Value	3	3	"[""Idle Speed Control//Startup Airflow""]"	"{""2D"":3}"	"{""uint8"":3}"	2	0	0	0	0	0	0	0	0	1	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Startup ISC Airflow Engine Speed Compensation	3	3	"[""Idle Speed Control//Startup Airflow""]"	"{""2D"":3}"	"{""uint8"":3}"	2	0	0	0	0	0	0	0	0	1	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Startup ISC Airflow Initial Value	3	3	"[""Idle Speed Control//Startup Airflow""]"	"{""2D"":3}"	"{""uint8"":3}"	2	0	0	0	0	0	0	0	0	1	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Steady State Judgement Smoothing Coefficient Map	4	4	"[""Fuel Delivery//Advanced""]"	"{""3D"":4}"	"{""uint8"":4}"	2	1	1	1	0	0	1	1	1	0	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+STFT Compensation Limits	7	6	"[""Fuel Delivery//Limiters""]"	"{""2D"":7}"	"{""uint16"":7}"	2	4	0	0	0	0	0	0	2	1	1	"[{""declaration_count"":7,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Target AFR Compensation Multiplier (High Detonation)	3	3	"[""Fuel Delivery//Air Fuel Ratio//Main""]"	"{""2D"":3}"	"{""uint8"":3}"	2	0	0	0	0	0	0	0	0	1	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Target AFR Flame Speed Compensation Table	2	2	[]	{}	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":2,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Target AFR Flame Speed Compensation Table 2	2	2	[]	{}	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":2,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Target AFR Map	1	1	[]	{}	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Target AFR Map (16x16)	3	3	"[""Fuel Delivery//Air Fuel Ratio//Main""]"	"{""3D"":3}"	"{""uint8"":3}"	2	1	0	0	0	0	0	0	1	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Target AFR Map (8x8)	56	55	"[""Fuel Delivery//Air Fuel Ratio//Main""]"	"{""3D"":56}"	"{""uint8"":56}"	3	48	35	20	15	0	27	6	9	0	1	"[{""declaration_count"":56,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Target AFR MBT Compensation Table	21	20	"[""Ignition Timing//MBT Calculation""]"	"{""2D"":21}"	"{""uint8"":21}"	3	12	0	0	0	0	0	0	2	2	1	"[{""declaration_count"":21,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Target AFR MBT Compensation Table 2	26	25	"[""Ignition Timing//MBT Calculation""]"	"{""2D"":26}"	"{""uint8"":26}"	3	20	0	0	0	0	0	0	2	2	1	"[{""declaration_count"":26,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Target AFR Table (High Detonation)	35	33	"[""Fuel Delivery//Air Fuel Ratio//Main""]"	"{""2D"":35}"	"{""uint8"":35}"	2	27	27	20	7	0	21	3	3	1	1	"[{""declaration_count"":35,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Target AFR Table (Regular Fuel)	1	1	[]	{}	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Target Idle RPM Table	50	49	"[""Idle Speed Control//PID Control//Main"",""Ignition Timing//Main""]"	"{""2D"":50}"	"{""uint8"":50}"	3	46	35	19	16	0	26	10	11	1	1	"[{""declaration_count"":50,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Target Idle Table 2	3	3	[]	{}	{}	1	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Target Throttle Valve Opening Table	41	40	"[""Electronic Throttle Control//Main""]"	"{""2D"":41}"	"{""uint16"":41}"	2	37	0	0	0	0	0	0	5	0	1	"[{""declaration_count"":41,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Target Throttle Valve Opening Table (Trustful)	35	34	"[""Electronic Throttle Control//Main""]"	"{""2D"":35}"	"{""uint16"":35}"	2	29	0	0	0	0	0	0	5	0	1	"[{""declaration_count"":35,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+TCS Fuel Cut Prohibition RPM Table	14	14	"[""Traction Control System""]"	"{""2D"":14}"	"{""uint8"":14}"	2	12	4	4	0	0	4	1	1	1	1	"[{""declaration_count"":14,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+TCS Fuel Cut Prohibition Speed Table	13	13	[]	{}	{}	1	17	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":13,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+TFBYA Variable Flag	8	7	"[""Options//Flags""]"	"{""BITWISESWITCH"":8}"	{}	1	3	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":8,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+The Whole Area Torque Going Down Control Switching Flag	11	10	"[""Options//Flags""]"	"{""BITWISESWITCH"":11}"	{}	1	4	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":11,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle ? A	6	6	"[""Electronic Throttle""]"	"{""3D"":6}"	"{""uint16"":6}"	2	6	1	0	1	0	1	1	1	0	1	"[{""declaration_count"":6,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle ? B	6	6	"[""Electronic Throttle""]"	"{""3D"":6}"	"{""uint16"":6}"	2	6	0	0	0	0	0	0	1	0	1	"[{""declaration_count"":6,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Body Opening Area Calibration Table	35	34	"[""Electronic Throttle Control//Main""]"	"{""2D"":35}"	"{""uint16"":35}"	2	31	0	0	0	0	0	0	3	1	1	"[{""declaration_count"":35,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle DTCs	5	5	"[""DTC""]"	"{""BITWISESWITCH"":5}"	{}	1	8	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Flow Potential Table	35	34	"[""Electronic Throttle Control//Accelerator Pedal//Main""]"	"{""2D"":35}"	"{""uint16"":35}"	2	28	0	0	0	0	0	0	2	0	1	"[{""declaration_count"":35,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Flow Potential Table (High Flow-Quantity)	37	36	"[""Electronic Throttle Control//Accelerator Pedal//Main""]"	"{""2D"":37}"	"{""uint16"":37}"	2	30	0	0	0	0	0	0	3	0	1	"[{""declaration_count"":37,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Flow Potential Table (High Flow-Quantity) Trustful	17	16	"[""Electronic Throttle Control//Accelerator Pedal//Main""]"	"{""2D"":17}"	"{""uint16"":17}"	2	12	0	0	0	0	0	0	2	0	1	"[{""declaration_count"":17,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Flow Potential Table 2	23	23	[]	{}	{}	1	24	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":23,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Flow Potential Table 2 (High Flow-Quantity)	23	23	[]	{}	{}	1	24	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":23,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Flow Potential Table Trustful	18	17	"[""Electronic Throttle Control//Accelerator Pedal//Main""]"	"{""2D"":18}"	"{""uint16"":18}"	2	14	0	0	0	0	0	0	2	0	1	"[{""declaration_count"":18,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Map 1	4	4	"[""Accelerator""]"	"{""2D"":4}"	"{""uint16"":4}"	2	7	0	0	0	0	0	0	1	1	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Map 1_S	4	4	"[""Accelerator""]"	"{""2D"":4}"	"{""uint16"":4}"	2	7	0	0	0	0	0	0	1	1	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Map 2	4	4	"[""Accelerator""]"	"{""2D"":4}"	"{""uint16"":4}"	2	7	0	0	0	0	0	0	1	1	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Map 2_S	4	4	"[""Accelerator""]"	"{""2D"":4}"	"{""uint16"":4}"	2	7	0	0	0	0	0	0	1	1	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Map 3	4	4	"[""Accelerator""]"	"{""2D"":4}"	"{""uint16"":4}"	2	7	0	0	0	0	0	0	2	1	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Map 3_S	4	4	"[""Accelerator""]"	"{""2D"":4}"	"{""uint16"":4}"	2	7	0	0	0	0	0	0	2	1	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Map 4	4	4	"[""Accelerator""]"	"{""2D"":4}"	"{""uint16"":4}"	2	7	0	0	0	0	0	0	1	1	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Map 4_S	4	4	"[""Accelerator""]"	"{""2D"":4}"	"{""uint16"":4}"	2	7	0	0	0	0	0	0	1	1	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Map 5	4	4	"[""Accelerator""]"	"{""2D"":4}"	"{""uint16"":4}"	2	7	0	0	0	0	0	0	1	1	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Map 5_S	4	4	"[""Accelerator""]"	"{""2D"":4}"	"{""uint16"":4}"	2	7	0	0	0	0	0	0	1	1	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Map 6	4	4	"[""Accelerator""]"	"{""2D"":4}"	"{""uint16"":4}"	2	7	0	0	0	0	0	0	1	1	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Map 6_S	4	4	"[""Accelerator""]"	"{""2D"":4}"	"{""uint16"":4}"	2	7	0	0	0	0	0	0	2	1	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Open	20	20	"[""Electronic Throttle""]"	"{""3D"":20}"	"{""uint16"":20}"	2	22	1	0	1	0	1	1	6	0	1	"[{""declaration_count"":20,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Open 2	14	14	"[""Electronic Throttle""]"	"{""3D"":14}"	"{""uint16"":14}"	2	16	1	0	1	0	1	1	6	0	1	"[{""declaration_count"":14,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Open Conversion	3	3	"[""Throttle""]"	"{""2D"":3}"	"{""uint16"":3}"	2	4	0	0	0	0	0	0	2	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Open Conversion (Sub)	2	2	"[""Throttle""]"	"{""2D"":2}"	"{""uint16"":2}"	2	2	0	0	0	0	0	0	1	0	1	"[{""declaration_count"":2,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Rev Limit	19	19	"[""Limiters""]"	"{""2D"":19}"	"{""uint16"":19}"	2	9	0	0	0	0	0	0	3	1	1	"[{""declaration_count"":19,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Rev Limiter	25	24	"[""Diagnostics//Gauge Cluster//Vehicle Speed Control//Speed Limiters""]"	"{""1D"":25}"	"{""uint16"":25}"	2	20	0	0	0	0	0	0	6	0	1	"[{""declaration_count"":25,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Table 1	1	1	[]	{}	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Table 10	1	1	[]	{}	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Table 11	1	1	[]	{}	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Table 12	1	1	[]	{}	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Table 2	1	1	[]	{}	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Table 3	1	1	[]	{}	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Table 4	1	1	[]	{}	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Table 5	1	1	[]	{}	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Table 6	1	1	[]	{}	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Table 7	1	1	[]	{}	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Table 8	1	1	[]	{}	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Throttle Table 9	1	1	[]	{}	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Time of Closed Loop, GOV-Neutral Compensation Table	8	7	[]	{}	{}	1	9	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":8,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Time of PI Control, GOV-Neutral Compensation Table	11	10	"[""Idle Speed Control//Ignition Timing//GOV Control""]"	"{""2D"":11}"	"{""uint8"":11}"	2	10	0	0	0	0	0	0	1	1	1	"[{""declaration_count"":11,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Timing high det	1	1	"[""Timing""]"	"{""3D"":1}"	"{""uint8"":1}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""units""}]"	TRUE	FALSE
+Timing High Detonation	30	30	"[""Ignition Timing""]"	"{""3D"":30}"	"{""uint8"":30}"	2	29	3	1	2	0	2	2	11	0	1	"[{""declaration_count"":30,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Timing lowdet	1	1	"[""Timing""]"	"{""3D"":1}"	"{""uint8"":1}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""units""}]"	TRUE	FALSE
+Timing main	1	1	"[""Timing""]"	"{""3D"":1}"	"{""uint8"":1}"	1	0	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""units""}]"	TRUE	FALSE
+Timing Main Low Detonation	31	31	"[""Ignition Timing""]"	"{""3D"":31}"	"{""uint8"":31}"	2	30	14	7	7	0	11	10	13	0	1	"[{""declaration_count"":31,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Timing1	31	31	"[""Ignition Timing""]"	"{""3D"":31}"	"{""uint8"":31}"	2	30	11	6	5	0	9	7	11	0	1	"[{""declaration_count"":31,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+TINT Compensation Permission Flag	8	7	"[""Options//Flags""]"	"{""BITWISESWITCH"":8}"	{}	1	3	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":8,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Torque Converter Torque Ratio Table	9	9	"[""Transmission//Torque Converter//Main""]"	"{""2D"":9}"	"{""uint16"":9}"	2	3	0	0	0	0	0	0	3	1	1	"[{""declaration_count"":9,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Torque Converter Torque Ratio Table 2	9	9	"[""Transmission//Torque Converter//Main""]"	"{""2D"":9}"	"{""uint16"":9}"	2	3	0	0	0	0	0	0	3	1	1	"[{""declaration_count"":9,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Torque Limiter (Vehicle Speed R/L)	1	1	[]	{}	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Torque Management	5	5	"[""Electronic Throttle""]"	"{""3D"":5}"	"{""uint16"":5}"	2	5	1	0	1	0	1	1	3	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Torque Request 1	5	5	"[""Electronic Throttle""]"	"{""3D"":5}"	"{""uint8"":5}"	2	5	3	2	1	0	2	2	3	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Torque Request 2	5	5	"[""Electronic Throttle""]"	"{""3D"":5}"	"{""uint8"":5}"	2	5	3	2	1	0	2	2	2	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Torque Request 3	5	5	"[""Electronic Throttle""]"	"{""3D"":5}"	"{""uint8"":5}"	2	5	3	2	1	0	2	2	2	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Transient ADV Addend Table A	3	3	"[""Ignition Timing//Transient Correction//Advanced""]"	"{""2D"":3}"	"{""uint8"":3}"	2	0	0	0	0	0	0	0	0	1	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+TRQPIG Reference Table	1	1	[]	{}	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+TTEPTD Torque Compensation Map	35	34	"[""Electronic Throttle Control//Main""]"	"{""3D"":35}"	"{""uint16"":35}"	2	35	0	0	0	0	0	0	6	0	1	"[{""declaration_count"":35,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+TTEPTD torque compensation map	3	3	"[""Torque Management""]"	"{""3D"":3}"	"{""uint16"":3}"	2	4	2	2	0	0	1	2	0	0	1	"[{""declaration_count"":3,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+TVO Upper Limit Table	13	12	"[""Electronic Throttle Control//Limiters//Degree Based""]"	"{""2D"":13}"	"{""uint8"":13}"	2	4	0	0	0	0	0	0	4	0	1	"[{""declaration_count"":13,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+TVO Upper Limit Table 2	10	9	"[""Electronic Throttle Control//Limiters//Degree Based""]"	"{""2D"":10}"	"{""uint8"":10}"	2	3	0	0	0	0	0	0	3	0	1	"[{""declaration_count"":10,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+TVO Upper Limit Table Trustful	1	1	[]	{}	{}	1	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Unburned Gas Density Table	18	17	"[""Ignition Timing//MBT Calculation""]"	"{""2D"":18}"	"{""uint8"":18}"	2	12	10	10	0	0	8	1	3	1	1	"[{""declaration_count"":18,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Unknown thresholds 1	2	2	"[""Misc""]"	"{""2D"":2}"	"{""uint8"":2}"	1	1	0	0	0	0	0	0	1	1	1	"[{""declaration_count"":2,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Unknown thresholds 1b	2	2	"[""Misc""]"	"{""2D"":2}"	"{""uint8"":2}"	1	1	0	0	0	0	0	0	1	1	1	"[{""declaration_count"":2,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Unknown thresholds 1c	2	2	"[""Misc""]"	"{""2D"":2}"	"{""uint8"":2}"	1	1	0	0	0	0	0	0	1	1	1	"[{""declaration_count"":2,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Unknown u16 16x16 1	8	4	"[""Misc""]"	"{""3D"":4}"	"{""uint16"":4}"	2	3	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":8,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Unknown u16 16x16 2	4	2	"[""Misc""]"	"{""3D"":2}"	"{""uint16"":2}"	2	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Unknown u16 8x8 1A	4	2	"[""Misc""]"	"{""3D"":2}"	"{""uint16"":2}"	2	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Unknown u16 8x8 1B	4	2	"[""Misc""]"	"{""3D"":2}"	"{""uint16"":2}"	2	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Unknown u16 8x8 2A	4	2	"[""Misc""]"	"{""3D"":2}"	"{""uint16"":2}"	2	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Unknown u16 8x8 2B	4	2	"[""Misc""]"	"{""3D"":2}"	"{""uint16"":2}"	2	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+Unknown u8 16x16 1	4	2	"[""Misc""]"	"{""3D"":2}"	"{""uint8"":2}"	2	1	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+VIAS A Lower Engine Speed	4	4	"[""VIAS""]"	"{""2D"":4}"	"{""uint8"":4}"	2	5	0	0	0	0	0	0	2	1	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+VIAS A Minimum IPW	4	4	"[""VIAS""]"	"{""2D"":4}"	"{""uint8"":4}"	2	5	0	0	0	0	0	0	1	1	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+VIAS A Upper Engine Speed	4	4	"[""VIAS""]"	"{""2D"":4}"	"{""uint8"":4}"	2	5	0	0	0	0	0	0	2	1	1	"[{""declaration_count"":4,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+VIAS B Lower Engine Speed	1	1	"[""VIAS""]"	"{""2D"":1}"	"{""uint8"":1}"	1	0	0	0	0	0	0	0	0	1	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+VIAS B Minimum IPW	1	1	"[""VIAS""]"	"{""2D"":1}"	"{""uint8"":1}"	1	0	0	0	0	0	0	0	0	1	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+VIAS B Upper Engine Speed	1	1	"[""VIAS""]"	"{""2D"":1}"	"{""uint8"":1}"	1	0	0	0	0	0	0	0	0	1	1	"[{""declaration_count"":1,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+VIAS DTCs	5	5	[]	{}	{}	1	5	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+VIAS Setpoints	2	2	"[""Induction""]"	"{""2D"":2}"	"{""uint8"":2}"	1	0	0	0	0	0	0	0	0	1	1	"[{""declaration_count"":2,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+VIAS Solenoid CEL (P1800)	5	5	"[""OBD-II""]"	"{""SWITCH"":5}"	{}	1	2	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":5,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+VTC Drive Abnormality Diagnosis Judgement Delay Map	2	2	[]	{}	{}	1	4	0	0	0	0	0	0	0	0	1	"[{""declaration_count"":2,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+VVT Drive Abnormality Diagnosis Judgement Delay Map	11	10	"[""Variable Valve Timing//Main""]"	"{""3D"":11}"	"{""uint8"":11}"	2	6	0	0	0	0	0	0	2	0	1	"[{""declaration_count"":11,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+VVT MBT Compensation Quantity Table	11	10	"[""Ignition Timing//Compensations//Variable Valve Timing""]"	"{""2D"":11}"	"{""uint8"":11}"	2	8	8	8	0	0	5	1	2	1	1	"[{""declaration_count"":11,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+VVT NK Threshold TP Table	10	9	"[""Ignition Timing//Compensations//Variable Valve Timing""]"	"{""2D"":10}"	"{""uint8"":10}"	2	8	0	0	0	0	0	0	2	0	1	"[{""declaration_count"":10,""expression"":"""",""units"":""""}]"	TRUE	FALSE
+War Way Speed Weight Constant	19	18	"[""Ignition Timing//MBT Calculation""]"	"{""1D"":19}"	"{""uint8"":19}"	2	11	0	0	0	0	0	0	3	0	1	"[{""declaration_count"":19,""expression"":"""",""units"":""""}]"	TRUE	FALSE

@@ -22,7 +22,11 @@ Selection is a transparent heuristic, not a learned model or semantic proof. Mis
 - `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_xml_table_payload_crosswalk.tsv.gz` for definitions linked to a source image by exact decoded-ROM FID;
 - `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_family_index.json` for candidate-component context.
 
-The builder joins a definition to a scan only on the linked decoded-ROM SHA-256 and exact table address. Its exported corpus size is computed from these inputs; this repository does not contain the separate 782-family / 1,410-exemplar / 101-axis-template / 2,222-co-occurrence library, and this index does not claim to reproduce those figures.
+The builder joins a definition to a scan only on the linked decoded-ROM SHA-256 and exact table address. Its exported corpus size is computed from these inputs; it is a distinct function-role index and does not reproduce the template-library counts.
+
+The separate metadata-level template library is now pinned under `EVIDENCE/NISSAN_TEMPLATE_LIBRARY_V0_1/`, with its source archive at `upload/nissan_template_library_v0_1.zip`. It contains 782 name families, 1,231 name/geometry variants, 1,410 strict payload occurrences, 101 exact static-axis vectors with 2,720 source occurrences, and 2,222 same-ROM co-occurrence pairs. `lib/romtool/nissan_template_library.py` validates every manifest-pinned input/output hash before the KB uses it.
+
+This library is distinct from the ordered function-role index described above. Exact target payload + geometry matches, restricted to the same processor family, can provide a provisional table name in full mode. An exact target axis-vector + role match can also provide a provisional axis name; conflicting donor names abstain. These leads never enter `target_verified_semantics` or SH7058 consensus. Table scaling and axis values, addresses, units and conversions are not copied from the library: the strict payload records do not contain a complete round-trip table scaling definition, and exact axis matches use values read from the target ROM. The separate `.template_library_matches.json` report retains ROM/XML/address provenance, scaling variants, and axis-vector/co-occurrence context. Co-occurrence counts are contextual priors, not independent votes.
 
 ## Matching and transfer rules
 
@@ -54,6 +58,14 @@ python tools/romraider_xml_export.py --catalogue out\target-scan\catalogue.json 
 ```
 
 This produces raw placeholder names by default. To preview only agreed or unique exemplar names as provisional labels, add `--allow-provisional-donor-names`. The emitted table keeps `Raw_*` scaling, and the provenance artifact identifies exemplar-derived names.
+
+The Nissan auto-definer loads the pinned template library when rebuilding its KB. To generate a separate, provenance-rich exact-match report and expose eligible name-only leads in full mode:
+
+```powershell
+python tools/auto_define_rom.py "VERSA f501.bin" --out-dir out\el19a_template_library --stem EL19A_library --mode full --rebuild-kb
+```
+
+Review `<stem>.template_library_matches.json` before relying on any donor label. The report's exact axis-vector matches remain donor context and do not assign axis names or scaling to the generated XML.
 
 ## Review signals
 

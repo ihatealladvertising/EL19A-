@@ -24,9 +24,15 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Set, Tuple
 
+from lib.romtool.nissan_template_library import (
+    load_nissan_template_library,
+    match_nissan_template_library,
+)
+
 NISSAN_KB_SCHEMA = "nissan-sh705x-kb-v1"
-NISSAN_KB_VERSION = "1.4.0"
+NISSAN_KB_VERSION = "1.5.0"
 EL19A_TARGET_FEEDBACK_PATH = Path("EVIDENCE") / "EL19A_TARGET_FEEDBACK_V1.json"
+NISSAN_TEMPLATE_LIBRARY_PATH = Path("EVIDENCE") / "NISSAN_TEMPLATE_LIBRARY_V0_1"
 
 EL19A_EXPECTED_SHA256 = "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
 JUKE_SEMANTIC_TRANSFER_EXCLUSIONS = frozenset({
@@ -1634,6 +1640,7 @@ def build_nissan_kb(
     include_paired_xml_roms: bool = True,
     include_a2l_pairs: bool = True,
     include_exemplar_functions: bool = True,
+    include_template_library: bool = True,
 ) -> dict:
     """Compile the complete Nissan SH705x Calibration Knowledge Base from disk sources."""
     root = Path(repo_root).resolve()
@@ -1645,6 +1652,15 @@ def build_nissan_kb(
     exemplar_inputs: List[Tuple[str, Path, List[dict]]] = []
     vehicle_identity_index = _load_vehicle_identity_index(root)
     target_feedback = None
+    template_library = None
+    template_library_dir = root / NISSAN_TEMPLATE_LIBRARY_PATH
+    if include_template_library and template_library_dir.exists():
+        template_library = load_nissan_template_library(template_library_dir)
+        source_manifest.append({
+            "source_id": "nissan_template_library_v0_1",
+            "manifest_sha256": template_library["manifest_sha256"],
+            "counts": dict(template_library["counts"]),
+        })
 
     # 1. EL19A V22 Verified & Consensus Corpus
     v22_xml = root / "CALIBRATIONS" / "EL19A_SH7058_tunable_v22.xml"
@@ -1917,6 +1933,9 @@ def build_nissan_kb(
             "juke_fi_specific_symbols": sorted(JUKE_FI_SPECIFIC_SYMBOLS),
         },
     }
+    if template_library is not None:
+        body["template_library"] = template_library
+        body["summary"]["template_library_counts"] = dict(template_library["counts"])
     body["deterministic_id"] = hashlib.sha256(
         json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
     ).hexdigest()
@@ -2619,7 +2638,7 @@ def match_catalogue_against_kb(
             }
             continue
 
-    return {
+    result = {
         "schema": "nissan-kb-match-result-v1",
         "target_rom_sha256": target_sha,
         "target_aspiration": resolved_aspiration,
@@ -2646,3 +2665,85 @@ def match_catalogue_against_kb(
             "resolved_scalar_count": len(scalar_resolutions),
         },
     }
+    if kb.get("template_library"):
+        library_report = match_nissan_template_library(
+            catalogue,
+            kb["template_library"],
+            rom_bytes=rom_bytes,
+            target_profile=target_profile,
+        )
+        library_lead_count = 0
+        library_axis_name_count = 0
+        for match in library_report.get("table_matches") or []:
+            addr_key = str(match.get("target_address_hex") or "").upper()
+            name_variants = match.get("name_variants") or []
+            if (
+                not addr_key
+                or match.get("name_conflict")
+                or len(name_variants) != 1
+                or addr_key in target_verified
+                or addr_key in sh7058_consensus
+                or addr_key in provisional_leads
+            ):
+                continue
+            sources = match.get("source_occurrences") or []
+            if not sources:
+                continue
+            source_refs = [{
+                "source_id": "nissan_template_library_v0_1",
+                "source_rom_sha256": source.get("source_rom_sha256"),
+                "rom_fid": source.get("rom_fid"),
+                "cohort": source.get("cohort"),
+                "xml_doc_id": source.get("xml_doc_id"),
+                "table_index": source.get("table_index"),
+                "address": source.get("source_address"),
+            } for source in sources]
+            provisional_leads[addr_key] = {
+                "name": name_variants[0],
+                "category": "Nissan Template Library // Provisional Donor Name",
+                "scaling": None,
+                "axes": {},
+                "primary_exemplar": source_refs[0],
+                "exemplar_sources": source_refs,
+                "tag_suffix": " [TEMPLATE-LIBRARY-DONOR]",
+                "description": (
+                    "Exact target payload and geometry match to source-pinned donor ROM occurrence(s); "
+                    "table name only; table-payload matches do not transfer scaling or axis definitions."
+                ),
+                "basis": "nissan_template_library_exact_payload_geometry",
+            }
+            library_lead_count += 1
+            match["provisional_name_lead_added"] = True
+        if mode == "full":
+            for match in library_report.get("axis_matches") or []:
+                addr_key = str(match.get("target_address_hex") or "").upper()
+                name_variants = match.get("axis_name_variants") or []
+                if (
+                    not addr_key
+                    or match.get("name_conflict")
+                    or len(name_variants) != 1
+                    or not name_variants[0]
+                    or addr_key in axis_resolutions
+                ):
+                    continue
+                axis_resolutions[addr_key] = {
+                    "name": f"{name_variants[0]} [TEMPLATE-LIBRARY-DONOR]",
+                    "scaling": None,
+                    "consensus": False,
+                    "basis": "nissan_template_library_exact_axis_vector_and_role",
+                }
+                match["provisional_axis_name_added"] = True
+                library_axis_name_count += 1
+        library_report["summary"]["provisional_axis_name_count"] = library_axis_name_count
+        result["template_library_match_report"] = library_report
+        result["summary"].update({
+            "template_library_payload_match_count": len(library_report.get("table_matches") or []),
+            "template_library_axis_match_count": len(library_report.get("axis_matches") or []),
+            "template_library_name_conflict_count": (
+                library_report.get("summary") or {}
+            ).get("name_conflict_count", 0),
+            "template_library_provisional_lead_count": library_lead_count,
+            "template_library_provisional_axis_name_count": library_axis_name_count,
+            "provisional_lead_count": len(provisional_leads),
+        })
+    return result
