@@ -54,7 +54,9 @@ jobs:
         run: python tests/test_nissan_template_library.py
 
       - name: Run original template-corpus builder tests
-        run: python EVIDENCE/NISSAN_TEMPLATE_LIBRARY_V0_1/tests/test_build_nissan_template_library.py
+        run: |
+          cd EVIDENCE/NISSAN_TEMPLATE_LIBRARY_V0_1
+          python tests/test_build_nissan_template_library.py
 
       - name: Run auto-definer CLI regressions
         run: python tests/test_auto_define_rom.py
