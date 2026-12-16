@@ -132,8 +132,8 @@ class ExploratoryXmlExportTests(unittest.TestCase):
 
     def test_corpus_sidecar_keeps_conflicting_cross_arch_and_fi_donor_hypotheses(self):
         rom = bytearray(64)
-        rom[0x10:0x12] = b"\\x01\\x02"
-        rom[0x30:0x32] = b"\\x05\\x06"
+        rom[0x10:0x12] = b"\x01\x02"
+        rom[0x30:0x32] = b"\x05\x06"
         payload_sha = hashlib.sha256(bytes(rom[0x10:0x12])).hexdigest()
         axis_sha = hashlib.sha256(bytes(rom[0x30:0x32])).hexdigest()
         catalogue = fixture_catalogue()
