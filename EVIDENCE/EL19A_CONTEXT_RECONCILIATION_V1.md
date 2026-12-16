@@ -45,7 +45,7 @@ The 2,072 direct-reader rows have **zero verified coordinate mappings**; their 5
 - `candidate_review.tsv` — 5,239 bounded leads and exceptions from the joined evidence.
 - `source_only_curve_candidates.tsv` — 56 source-only reader-register rows, including target payload bytes/hash checks, V22 membership, query/axis context, and donor-axis context without semantic transfer.
 
-The current generated files are under `out/context_reconciliation/multimodal_v2/` and are staging outputs, not release artifacts. Direct-reader and scalar inputs were downloaded from Actions run `49482457234`; the original run artifact must be available to reproduce those two joins. Regenerate the contextual scan and exemplar matches with the pinned index before running the reconciliation builder.
+The current generated files are under `out/context_reconciliation/multimodal_v2/` and are staging outputs, not release artifacts. A durable compressed bundle of the reconciliation outputs, EL19A and CD002 exemplar scans/previews, and pinned exemplar index is preserved at `EVIDENCE/EL19A_CALIBRATION_RECOGNITION_ARTIFACTS_2026-12-16.zip`. It contains 50 files (590,311,193 uncompressed bytes; 21,917,029 compressed bytes), passed ZIP CRC verification, and has SHA-256 `d50b786f7123672e7a5a87248ad47ce404b6a25c1645ba85c1ddb13d63f3313c`. The archive is a storage convenience for staging evidence, not a release artifact. Direct-reader and scalar inputs were downloaded from Actions run `49482457234`; the original run artifact must be available to reproduce those two joins. Regenerate the contextual scan and exemplar matches with the pinned index before running the reconciliation builder.
 
 ## Next bounded work
 
