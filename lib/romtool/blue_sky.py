@@ -16,7 +16,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any, Optional
 
-from lib.romtool.nissan_kb import _normalize_curve_16, _pearson
+from lib.romtool.nissan_kb import _canon_dims, _normalize_curve_16, _pearson
 from romraider_xml_export import (
     RAW_SCALINGS,
     _append_inline_scaling,
@@ -32,6 +32,8 @@ BLUE_SKY_CURVE_MIN_POINTS = 12
 BLUE_SKY_CURVE_MIN_DISTINCT_BYTES = 4
 BLUE_SKY_CURVE_MIN_CORRELATION = 0.98
 BLUE_SKY_MAX_CURVE_MATCHES = 40
+BLUE_SKY_FUNCTION_MIN_SIMILARITY = 0.70
+BLUE_SKY_MAX_FUNCTION_MATCHES_PER_PROFILE = 40
 BLUE_SKY_MAX_XML_NAME_ALTERNATIVES = 4
 _STORAGE_FORMATS = {
     "uint8": (">B", 1), "int8": (">b", 1),
@@ -281,6 +283,184 @@ def _label_hypotheses(kb_matches: dict, exemplar_matches: Optional[dict],
     return out
 
 
+def _collect_function_role_candidates(
+    catalogue: dict,
+    kb: dict,
+    target_sha: str,
+    target_processor: str,
+    target_aspiration: str,
+) -> dict[int, list[dict]]:
+    """Collect function-role matches without requiring donor/target slot geometry equality.
+
+    The helper preserves function fingerprint/LCS relationships as hypotheses and records
+    geometry mismatches explicitly. It does not transfer donor scaling or axis metadata.
+    """
+    from lib.romtool.exemplar_templates import _catalogue_profiles, _lcs_pairs
+
+    profiles = _catalogue_profiles(catalogue)
+    donor_functions = list(kb.get("exemplar_functions") or [])
+    if not profiles or not donor_functions:
+        return {}
+
+    by_signature: dict[str, list[dict]] = defaultdict(list)
+    eligible_donors: list[dict] = []
+    for donor in donor_functions:
+        donor_sha = str(donor.get("rom_sha256") or "").lower()
+        if not donor_sha or donor_sha == target_sha:
+            continue
+        donor_id = str(donor.get("source_id") or "")
+        if target_aspiration != "fi" and (
+            donor.get("aspiration_class") == "fi" or "juke" in donor_id.lower()
+        ):
+            continue
+        donor_processor = _proc_family(donor.get("processor_profile"))
+        if target_processor and donor_processor != target_processor:
+            continue
+        eligible_donors.append(donor)
+        signature = str(donor.get("signature_sha256") or "")
+        if signature:
+            by_signature[signature].append(donor)
+
+    by_base: dict[int, list[dict]] = defaultdict(list)
+    for target_profile in profiles:
+        target_slots = target_profile.get("slots") or []
+        if not target_slots:
+            continue
+        target_signature = str(target_profile.get("signature_sha256") or "")
+        exact = list(by_signature.get(target_signature, []))
+        profile_matches: list[tuple[float, str, dict, list[tuple[int, int]]]] = []
+
+        if exact:
+            by_rom: dict[str, list[dict]] = defaultdict(list)
+            for donor in exact:
+                by_rom[str(donor.get("rom_sha256") or "")].append(donor)
+            for donor_sha, rows in sorted(by_rom.items()):
+                # Multiple identical-signature functions in one ROM are ambiguous;
+                # retain them as source ambiguity rather than counting them twice.
+                if len(rows) != 1:
+                    continue
+                donor = rows[0]
+                donor_slots = donor.get("slots") or []
+                pairs = [(i, i) for i in range(min(len(target_slots), len(donor_slots)))]
+                profile_matches.append((1.0, "kb_exemplar_exact_signature", donor, pairs))
+        else:
+            target_features = [tuple(slot.get("feature") or []) for slot in target_slots]
+            target_feature_set = set(target_features)
+            candidates_by_rom: dict[str, list[tuple[float, dict, list[tuple[int, int]]]]] = defaultdict(list)
+            for donor in eligible_donors:
+                donor_slots = donor.get("slots") or []
+                if not donor_slots or abs(len(donor_slots) - len(target_slots)) > max(2, len(target_slots) // 4):
+                    continue
+                donor_features = [tuple(slot.get("feature") or []) for slot in donor_slots]
+                if len(target_feature_set.intersection(set(donor_features))) < 2:
+                    continue
+                pairs = _lcs_pairs(target_features, donor_features)
+                if len(pairs) < 2:
+                    continue
+                similarity = (2.0 * len(pairs)) / float(len(target_slots) + len(donor_slots))
+                if similarity < BLUE_SKY_FUNCTION_MIN_SIMILARITY:
+                    continue
+                donor_sha = str(donor.get("rom_sha256") or "")
+                candidates_by_rom[donor_sha].append((similarity, donor, pairs))
+
+            for donor_sha, rows in sorted(candidates_by_rom.items()):
+                rows.sort(key=lambda row: (-row[0], str(row[1].get("source_id") or "")))
+                if len(rows) > 1 and abs(rows[0][0] - rows[1][0]) <= 1e-6:
+                    continue
+                similarity, donor, pairs = rows[0]
+                profile_matches.append((similarity, "kb_exemplar_lcs_alignment", donor, pairs))
+
+        profile_matches.sort(key=lambda row: (
+            -row[0], str(row[2].get("source_id") or ""),
+            str(row[2].get("rom_sha256") or ""), _int(row[2].get("function_start"), 0) or 0,
+        ))
+        for function_score, method, donor, pairs in profile_matches[:BLUE_SKY_MAX_FUNCTION_MATCHES_PER_PROFILE]:
+            donor_slots = donor.get("slots") or []
+            for target_index, donor_index in pairs:
+                if target_index >= len(target_slots) or donor_index >= len(donor_slots):
+                    continue
+                target_slot = target_slots[target_index]
+                donor_slot = donor_slots[donor_index]
+                definition = donor_slot.get("definition")
+                if not definition or not definition.get("name"):
+                    continue
+                authority = str(definition.get("authority") or "")
+                if authority in ("", "raw_unresolved", "excluded_juke"):
+                    continue
+                symbol = str(definition.get("symbol") or "")
+                name = str(definition.get("name") or "")
+                if target_aspiration != "fi" and (
+                    definition.get("aspiration_class") == "fi"
+                    or "juke" in str(donor.get("source_id") or "").lower()
+                    or any(exclusion in symbol or exclusion in name
+                           for exclusion in ("mTURBO", "TURBO", "MR16DDT"))
+                ):
+                    continue
+                base = _int(target_slot.get("base"))
+                if base is None:
+                    continue
+                by_base[base].append({
+                    "name": name,
+                    "category": definition.get("category") or "",
+                    "basis": method,
+                    "function_match_method": method,
+                    "function_similarity": round(float(function_score), 6),
+                    "source_id": donor.get("source_id"),
+                    "source_rom_sha256": donor.get("rom_sha256"),
+                    "source_processor_profile": donor.get("processor_profile"),
+                    "source_function_start": donor.get("function_start"),
+                    "target_function_start": target_profile.get("function_start"),
+                    "target_boundary_kind": target_profile.get("boundary_kind"),
+                    "target_slot": target_slot.get("slot"),
+                    "donor_slot": donor_slot.get("slot"),
+                    "target_slot_geometry": {
+                        "dim1": target_slot.get("dim1"),
+                        "dim2": target_slot.get("dim2"),
+                        "element_type": target_slot.get("element_type"),
+                        "axis1_type": target_slot.get("axis1_type"),
+                        "axis2_type": target_slot.get("axis2_type"),
+                    },
+                    "donor_slot_geometry": {
+                        "dim1": donor_slot.get("dim1"),
+                        "dim2": donor_slot.get("dim2"),
+                        "element_type": donor_slot.get("element_type"),
+                        "axis1_type": donor_slot.get("axis1_type"),
+                        "axis2_type": donor_slot.get("axis2_type"),
+                    },
+                    "scaling_proposal": definition.get("scaling"),
+                    "axis_proposals": definition.get("axes") or [],
+                    "scaling_transfer_applied": False,
+                    "axis_transfer_applied": False,
+                    "is_target_proof": False,
+                    "semantic_equivalence_asserted": False,
+                })
+    return by_base
+
+
+def _function_geometry_disposition(donor_slot: dict, target_geometry: dict) -> tuple[str, list[str]]:
+    """Compare a donor function slot with one independently observed target geometry."""
+    differences = []
+    donor_dims = _canon_dims(donor_slot.get("dim1"), donor_slot.get("dim2"))
+    target_dims = _canon_dims(target_geometry.get("dim1"), target_geometry.get("dim2"))
+    if donor_dims != target_dims:
+        differences.append("dimension_mismatch")
+    if str(donor_slot.get("element_type") or "").strip().lower() != str(target_geometry.get("element_type") or "").strip().lower():
+        differences.append("storage_mismatch")
+    target_axes = {
+        str(axis.get("role") or ""): str(axis.get("storage") or "").strip().lower()
+        for axis in target_geometry.get("axes") or []
+        if axis.get("storage")
+    }
+    for role, field in (("axis1", "axis1_type"), ("axis2", "axis2_type")):
+        donor_type = str(donor_slot.get(field) or "").strip().lower()
+        target_type = target_axes.get(role)
+        if donor_type and target_type and donor_type != target_type:
+            differences.append(f"{role}_type_mismatch")
+    if not differences:
+        return "exact_slot_geometry", []
+    return "near_geometry:" + "+".join(differences), differences
+
+
 def build_blue_sky_hypothesis_report(
     catalogue: dict,
     kb: dict,
@@ -304,6 +484,9 @@ def build_blue_sky_hypothesis_report(
         for row in (kb.get("exemplar_source_profiles") or [])
     }
     table_entries = list(kb.get("tables") or [])
+    function_role_by_base = _collect_function_role_candidates(
+        catalogue, kb, target_sha, target_processor, target_aspiration
+    )
     curve_index: dict[tuple, list[dict]] = defaultdict(list)
     exact_payload_index: dict[tuple, list[dict]] = defaultdict(list)
     for entry in table_entries:
@@ -405,6 +588,7 @@ def build_blue_sky_hypothesis_report(
                 "call_ids": list(geom.get("call_ids") or []),
                 "axes": [],
                 "table_name_hypotheses": _label_hypotheses(kb_matches, exemplar_matches, template_report, addr_hex),
+                "function_role_hypotheses": [],
                 "exact_payload_matches": [],
                 "curve_similarity_matches": [],
                 "rejected_matches": [],
@@ -553,6 +737,43 @@ def build_blue_sky_hypothesis_report(
                     "semantic_equivalence_asserted": False,
                 })
 
+            # Independent function-role matching preserves donor names even when target
+            # slot dimensions/storage differ; the mismatch remains explicit and weak.
+            for fr_hit in function_role_by_base.get(base, []):
+                geometry_status, geometry_differences = _function_geometry_disposition(fr_hit["donor_slot_geometry"], geom)
+                near = geometry_status != "exact_slot_geometry"
+                function_hypothesis = dict(fr_hit)
+                function_hypothesis.update({
+                    "hypothesis_type": "function_role_name",
+                    "geometry_status": geometry_status,
+                    "geometry_differences": geometry_differences,
+                    "evidence_tier": "function_role_near_geometry" if near else "function_role_candidate",
+                })
+                hypothesis["function_role_hypotheses"].append(function_hypothesis)
+                hypothesis["table_name_hypotheses"].append({
+                    "hypothesis_type": "function_role_name",
+                    "name": fr_hit.get("name"),
+                    "category": fr_hit.get("category"),
+                    "evidence_tier": "function_role_near_geometry" if near else "function_role_candidate",
+                    "basis": fr_hit.get("basis"),
+                    "geometry_status": geometry_status,
+                    "geometry_differences": geometry_differences,
+                    "function_similarity": fr_hit.get("function_similarity"),
+                    "source_rom_count": 1,
+                    "source_evidence": {
+                        "source_id": fr_hit.get("source_id"),
+                        "source_rom_sha256": fr_hit.get("source_rom_sha256"),
+                        "source_function_start": fr_hit.get("source_function_start"),
+                        "target_function_start": fr_hit.get("target_function_start"),
+                        "target_slot": fr_hit.get("target_slot"),
+                        "donor_slot": fr_hit.get("donor_slot"),
+                    },
+                    "scaling_proposal": fr_hit.get("scaling_proposal"),
+                    "scaling_transfer_applied": False,
+                    "is_target_proof": False,
+                    "semantic_equivalence_asserted": False,
+                })
+
             # Deduplicate names from all independent routes without collapsing conflicts.
             names, seen_names = [], set()
             for item in hypothesis["table_name_hypotheses"]:
@@ -572,6 +793,7 @@ def build_blue_sky_hypothesis_report(
             for collection, default_type in (
                 ("exact_payload_matches", "exact_payload_geometry_match"),
                 ("curve_similarity_matches", "curve_shape_match"),
+                ("function_role_hypotheses", "function_role_name"),
                 ("axes", "axis_vector_match"),
             ):
                 for item in hypothesis.get(collection) or []:
@@ -602,6 +824,7 @@ def build_blue_sky_hypothesis_report(
             "semantic_equivalence_assertion_allowed": False,
             "curve_min_correlation": BLUE_SKY_CURVE_MIN_CORRELATION,
             "curve_min_points": BLUE_SKY_CURVE_MIN_POINTS,
+            "function_role_min_similarity": BLUE_SKY_FUNCTION_MIN_SIMILARITY,
             "curve_min_distinct_bytes": BLUE_SKY_CURVE_MIN_DISTINCT_BYTES,
             "exact_axis_vector_without_table_family_is_hypothesis_only": True,
         },
@@ -615,6 +838,16 @@ def build_blue_sky_hypothesis_report(
             "curve_similarity_match_count": curve_hypotheses,
             "axis_hypothesis_count": axis_hypotheses,
             "candidate_name_conflict_count": name_conflict_count,
+            "function_role_hypothesis_count": sum(
+                len(geom.get("function_role_hypotheses") or [])
+                for candidate in candidate_rows for geom in candidate.get("geometry_hypotheses") or []
+            ),
+            "near_geometry_function_role_count": sum(
+                1 for candidate in candidate_rows
+                for geom in candidate.get("geometry_hypotheses") or []
+                for item in geom.get("function_role_hypotheses") or []
+                if item.get("geometry_status") != "exact_slot_geometry"
+            ),
         },
         "candidates": candidate_rows,
         "rejected_geometry_hypotheses": rejected_rows,
@@ -649,7 +882,7 @@ def _xml_name_alternatives(geom: dict) -> list[str]:
             0 if item.get("is_target_proof") else
             1 if tier in ("exact_payload_geometry_multi_rom", "exact_payload_geometry_template") else
             2 if tier == "function_role_candidate" else
-            3 if "curve" in tier else
+            3 if ("curve" in tier or tier == "function_role_near_geometry") else
             4
         )
         ranked.append((rank, name))
@@ -899,8 +1132,8 @@ def write_blue_sky_bundle(
     for candidate in report.get("candidates") or []:
         for geom in candidate.get("geometry_hypotheses") or []:
             for collection in (
-                "table_name_hypotheses", "exact_payload_matches",
-                "curve_similarity_matches", "axes",
+                "table_name_hypotheses", "function_role_hypotheses",
+                "exact_payload_matches", "curve_similarity_matches", "axes",
             ):
                 for item in geom.get(collection) or []:
                     hypothesis_id = item.get("hypothesis_id")
