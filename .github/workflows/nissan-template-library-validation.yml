@@ -11,6 +11,8 @@ on:
       - "lib/romtool/nissan_kb.py"
       - "tools/auto_define_rom.py"
       - "tools/research_xml_export.py"
+      - "tools/run_exploratory_rom_cohort.py"
+      - "tests/test_exploratory_rom_cohort.py"
       - "tests/test_nissan_template_library.py"
       - "tests/test_auto_define_rom.py"
       - "tests/test_research_xml_export.py"
@@ -36,7 +38,7 @@ permissions:
 jobs:
   validate-template-library:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -53,6 +55,8 @@ jobs:
             lib/romtool/nissan_kb.py \
             tools/auto_define_rom.py \
             tools/research_xml_export.py \
+            tools/run_exploratory_rom_cohort.py \
+            tests/test_exploratory_rom_cohort.py \
             tests/test_nissan_template_library.py \
             tests/test_research_xml_export.py
 
@@ -67,6 +71,9 @@ jobs:
 
       - name: Run exploratory XML output regressions
         run: python -m unittest -v tests.test_research_xml_export
+
+      - name: Run exploratory cohort donor-boundary regressions
+        run: python -m unittest -v tests.test_exploratory_rom_cohort
 
       - name: Regenerate full-mode EL19A preview
         run: |
@@ -205,6 +212,56 @@ jobs:
           }
           print(json.dumps(summary, indent=2, sort_keys=True))
           PY
+
+      - name: Run full MR18/MR20 exploratory cohort and M4R native donor ingestion
+        run: |
+          python tools/run_exploratory_rom_cohort.py \
+            --out-dir out/nissan_exploratory_cohort \
+            --kb out/nissan_sh705x_kb.json.gz \
+            --json
+
+      - name: Verify cross-ROM cohort coverage and exploratory-only boundary
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path("out/nissan_exploratory_cohort")
+          report = json.loads((root / "exploratory_cohort_summary.json").read_text())
+          nissan = report["nissan_sh705x"]
+          m4r = report["m4r"]
+          assert report["output_type"] == "exploratory_non_tunable"
+          assert report["tuning_allowed"] is False and report["flash_eligible"] is False
+          assert nissan["source_reference_count"] == 10
+          assert nissan["successful_exploratory_runs"] + nissan["duplicate_image_alias_count"] == 10
+          assert not nissan["failures"], nissan["failures"]
+          assert m4r["source_reference_count"] == 8
+          assert not m4r["decode_or_ingest_failures"], m4r["decode_or_ingest_failures"]
+          assert m4r["unique_additional_decoded_images"] > 0
+          for item in nissan["results"]:
+              assert item["status"] in ("OK", "DUPLICATE_DECODED_IMAGE"), item
+              if item["status"] == "OK":
+                  assert item["output_type"] == "exploratory_non_tunable"
+                  assert item["tuning_allowed"] is False and item["flash_eligible"] is False
+          print(json.dumps({
+              "nissan_source_references": nissan["source_reference_count"],
+              "nissan_unique_decoded_roms": nissan["unique_decoded_rom_count"],
+              "nissan_successful_runs": nissan["successful_exploratory_runs"],
+              "m4r_source_references": m4r["source_reference_count"],
+              "m4r_new_unique_images": m4r["unique_additional_decoded_images"],
+              "m4r_new_characteristics": m4r["new_characteristic_records"],
+              "m4r_new_axis_hypotheses": m4r["new_axis_hypotheses"],
+              "status": "PASS",
+          }, indent=2, sort_keys=True))
+          PY
+
+      - name: Upload MR18 MR20 M4R exploratory cohort
+        uses: actions/upload-artifact@v4
+        with:
+          name: mr18-mr20-m4r-exploratory-cohort
+          path: out/nissan_exploratory_cohort/
+          if-no-files-found: error
+          retention-days: 90
 
       - name: Upload EL19A exploratory-only backdrop
         uses: actions/upload-artifact@v4

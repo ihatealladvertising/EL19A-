@@ -71,6 +71,7 @@ def auto_define_rom(
     stem: Optional[str] = None,
     kb_path: Optional[Path | str] = DEFAULT_KB_PATH,
     kb: Optional[dict] = None,
+    exploratory_kb: Optional[dict] = None,
     rebuild_kb: bool = False,
     repo_root: Path | str = ROOT_DIR,
     mode: str = "consensus",
@@ -216,7 +217,7 @@ def auto_define_rom(
             resolution,
             rom_bytes=rom_bytes,
             kb_match_context=kb_matches,
-            kb=kb,
+            kb=exploratory_kb if exploratory_kb is not None else kb,
             include_scalars=include_scalars,
             strict=strict,
         )

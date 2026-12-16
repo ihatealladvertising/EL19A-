@@ -252,11 +252,21 @@ def build_exploratory_candidate_corpus_matches(
             "dim1", "dim2", "element_type", "source_id", "source_kind",
             "source_rom_sha256", "rom_fid", "processor_profile", "authority",
             "aspiration_class", "excluded_juke", "address", "address_hex",
-            "payload_sha256", "raw_name",
+            "payload_sha256", "raw_name", "evidence_class", "sh705x_compatible",
+            "is_target_proof", "quarantined_m4r", "semantic_equivalence_asserted",
         )
         row = {key: copy.deepcopy(donor.get(key)) for key in keys if donor.get(key) is not None}
         source_sha = str(donor.get("source_rom_sha256") or "").lower()
         row["source_is_target_rom"] = bool(target_sha and source_sha == target_sha)
+        if str(row.get("source_id") or "").startswith("m4r_ems3110_"):
+            row.update({
+                "evidence_class": "cross_arch_donor",
+                "processor_profile": "EMS3110",
+                "sh705x_compatible": False,
+                "is_target_proof": False,
+                "quarantined_m4r": True,
+                "semantic_equivalence_asserted": False,
+            })
         if target_profile and donor.get("processor_profile"):
             row["processor_profile_matches_target_label"] = (
                 str(donor.get("processor_profile")).lower() == str(target_profile).lower()
