@@ -279,6 +279,9 @@ jobs:
           tools/test_romraider_ref_index.py
           tools/romraider_xml_export.py
           tools/test_romraider_xml_export.py
+          lib/romtool/blue_sky.py
+          tools/auto_define_rom.py
+          tests/test_blue_sky.py
           tools/build_nissan_exemplar_index.py
           tools/test_exemplar_templates.py
           tools/romraider_scalar_alignment.py
@@ -722,6 +725,7 @@ jobs:
           tools/test_sh705x_discovery_v2.py
           tools/test_romraider_ref_index.py
           tools/test_romraider_xml_export.py
+          tests/test_blue_sky.py
           tools/test_romraider_scalar_alignment.py
           tools/test_nissan_rom_family_index.py
           tools/test_reader_trace_graph.py
