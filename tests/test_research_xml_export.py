@@ -126,6 +126,10 @@ class ExploratoryXmlExportTests(unittest.TestCase):
             self.assertEqual(table.get("category"), "RESEARCH ONLY - NON-TUNABLE - DO NOT USE FOR CALIBRATION")
             self.assertEqual(table.get("scaling"), "Raw_UBYTE")
             self.assertTrue(bundle["validation"]["valid"], bundle["validation"].get("errors"))
+            summary = bundle["validation"]["summary"]
+            self.assertEqual(summary["emitted_root_table_count"], 2)
+            self.assertEqual(summary["emitted_candidate_table_count"], 1)
+            self.assertEqual(summary["emitted_raw_scalar_count"], 1)
             self.assertFalse(bundle["tuning_allowed"])
             self.assertFalse(bundle["flash_eligible"])
             self.assertTrue(Path(bundle["hypotheses_path"]).is_file())
