@@ -6,7 +6,7 @@
     "--out-dir",
     "EVIDENCE/NISSAN_ROM_FAMILY_INDEX"
   ],
-  "base_commit": "3968a943159ac6057d48caa161a8332781c9a224",
+  "base_commit": "e50a4ab6698f8f86029731de38a9185b8142280f",
   "ems3110_decoded_images": {
     "EVIDENCE/renault new/m4r.zip!m4r712/D96C002553_B_ED_BMS.ULP": {
       "a2l_source_path": "EVIDENCE/renault new/m4r.zip!m4r712/RD96C000_INV.A2L",
@@ -4393,11 +4393,11 @@
       "sha256": "40d4c8ecae964a794eda958a63d7a85dddda4a0e24096c1c1f95bafb299f5b39"
     },
     "workbench": {
-      "bytes": 95530,
+      "bytes": 98867,
       "exists": true,
-      "git_blob_sha256": "f25ef6fadcb70cb165c796909447c9ec50695114",
+      "git_blob_sha256": "551be42aa18a4749aa96b63af92de62af0a63ede",
       "path": "/home/runner/work/EL19A-/EL19A-/tools/nissan_sh705x_workbench.py",
-      "sha256": "c1369f6f1a3ad3ac87fd17f6d3764270f11fa055167fafb2f732e283e2cd9d84"
+      "sha256": "802c9610627791402a2f00f9e5ce620b751db12b54b568d850c12453dfa2285f"
     }
   }
 }
