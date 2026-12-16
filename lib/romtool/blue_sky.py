@@ -37,6 +37,7 @@ _STORAGE_FORMATS = {
     "uint8": (">B", 1), "int8": (">b", 1),
     "uint16": (">H", 2), "int16": (">h", 2),
 }
+_RAW_SCALINGS_BY_NAME = {spec["name"]: dict(spec) for spec in RAW_SCALINGS.values()}
 
 
 def _sha256(data: bytes) -> str:
@@ -336,7 +337,8 @@ def build_blue_sky_hypothesis_report(
         base = _int(candidate.get("base"))
         if base is None:
             continue
-        addr_hex = str(candidate.get("base_hex") or f"0x{base:05X}").upper()
+        raw_addr_hex = str(candidate.get("base_hex") or f"0x{base:05X}")
+        addr_hex = "0x" + raw_addr_hex[2:].upper() if raw_addr_hex.lower().startswith("0x") else raw_addr_hex.upper()
         geometries = _target_geometry_rows(candidate, observations_by_base.get(base, []), rom_bytes)
         candidate_record = {
             "candidate_id": candidate.get("candidate_id"),
@@ -664,7 +666,8 @@ def _xml_name_alternatives(geom: dict) -> list[str]:
 
 
 def _add_raw_axis(parent: ET.Element, *, name: str, role: str, address_hex: Optional[str],
-                  storage: str, count: int, values: Optional[list[int]]) -> None:
+                  storage: str, count: int, values: Optional[list[int]],
+                  declared_scalings: dict) -> None:
     if storage not in RAW_SCALINGS or count <= 0:
         return
     axis_type = "X Axis" if role == "axis1" and parent.attrib.get("type") == "3D" else "Y Axis"
@@ -680,7 +683,7 @@ def _add_raw_axis(parent: ET.Element, *, name: str, role: str, address_hex: Opti
     if address_hex:
         attrs["storageaddress"] = address_hex
     axis_el = ET.SubElement(parent, "table", attrs)
-    _append_inline_scaling(axis_el, attrs["scaling"], RAW_SCALINGS)
+    _append_inline_scaling(axis_el, attrs["scaling"], declared_scalings)
     if not address_hex:
         for value in (values or list(range(count))):
             item = ET.SubElement(axis_el, "data")
@@ -721,6 +724,7 @@ def generate_blue_sky_xml(
 
     emitted: list[dict] = []
     used_names: set[str] = set()
+    declared_scalings = {name: dict(spec) for name, spec in _RAW_SCALINGS_BY_NAME.items()}
     for candidate in hypotheses.get("candidates") or []:
         addr_hex = str(candidate.get("address_hex") or "")
         for geom in candidate.get("geometry_hypotheses") or []:
@@ -756,7 +760,7 @@ def generate_blue_sky_xml(
                 else:
                     attrs["sizex"], attrs["sizey"] = "1", "1"
                 table_el = ET.SubElement(rom_el, "table", attrs)
-                _append_inline_scaling(table_el, attrs["scaling"], RAW_SCALINGS)
+                _append_inline_scaling(table_el, attrs["scaling"], declared_scalings)
 
                 has_x, has_y = False, False
                 for axis in geom.get("axes") or []:
@@ -775,17 +779,20 @@ def generate_blue_sky_xml(
                         storage=str(axis.get("storage")),
                         count=int(axis.get("count") or 0),
                         values=axis.get("raw_values"),
+                        declared_scalings=declared_scalings,
                     )
                 if t_type == "3D" and not has_x:
                     _add_raw_axis(
                         table_el, name=f"{addr_hex} sample index X", role="axis1",
                         address_hex=None, storage="uint16", count=d1, values=list(range(d1)),
+                        declared_scalings=declared_scalings,
                     )
                 if t_type in ("2D", "3D") and not has_y:
                     y_count = d2 if t_type == "3D" else dim_total
                     _add_raw_axis(
                         table_el, name=f"{addr_hex} sample index Y", role="axis2",
                         address_hex=None, storage="uint16", count=y_count, values=list(range(y_count)),
+                        declared_scalings=declared_scalings,
                     )
                 emitted.append({
                     "xml_name": final_name, "address_hex": addr_hex,
@@ -815,7 +822,7 @@ def generate_blue_sky_xml(
                 "storagetype": st, "endian": "big", "sizex": "1", "sizey": "1",
             }
             node = ET.SubElement(rom_el, "table", attrs)
-            _append_inline_scaling(node, attrs["scaling"], RAW_SCALINGS)
+            _append_inline_scaling(node, attrs["scaling"], declared_scalings)
             emitted.append({
                 "xml_name": name, "address_hex": addr_hex,
                 "scaling": RAW_SCALINGS[st]["name"], "semantic_equivalence_asserted": False,
