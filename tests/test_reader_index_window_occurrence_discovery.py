@@ -157,6 +157,13 @@ class ReaderIndexWindowOccurrenceDiscoveryTests(unittest.TestCase):
                         {"start": 0x7F0, "byte_length": 0x20},
                         {"start": 0x9FE, "byte_length": 4},
                     ],
+                },
+                {
+                    "candidate_id": "payload-duplicate-span-test",
+                    "base": 0x900,
+                    "address_space": "file_offset",
+                    "helper_kinds": [],
+                    "spans": [{"start": 0x9F0, "byte_length": 0x20}],
                 }
             ]
         }
@@ -165,14 +172,15 @@ class ReaderIndexWindowOccurrenceDiscoveryTests(unittest.TestCase):
             enabled=True, include_full_window=True,
             include_prefix_clusters=True,
             min_prefix_cluster_starts=3,
-            suppress_prefix_clusters_fully_contained_by_existing_spans=True,
+            suppress_prefix_clusters_fully_contained_by_helper_spans=True,
         )
         prefix = [
             row for row in result["candidates"]
             if row["candidate_kind"] == "reader_index_prefix_cluster_candidate"
         ]
-        # 0x800 is fully contained by the 0x7F0..0x810 helper span.
-        # 0xA00 only partially overlaps 0x9FE..0xA02 and must remain.
+        # 0x800 is fully contained by the helper span and is suppressed.
+        # 0xA00 is fully contained by a payload-duplicate span but only
+        # partially overlaps the helper span; this helper-only filter keeps it.
         self.assertEqual([row["base"] for row in prefix], [0xA00])
         self.assertEqual(result["summary"]["skipped_fully_contained_prefix_cluster_count"], 1)
         skipped = result["summary"]["skipped_fully_contained_prefix_clusters"]
