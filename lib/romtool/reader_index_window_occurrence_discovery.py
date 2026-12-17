@@ -91,6 +91,7 @@ def discover_reader_index_window_occurrence_candidates(
     include_full_window: bool = True,
     include_prefix_clusters: bool = False,
     max_prefix_clusters: int = 128,
+    min_prefix_cluster_starts: int = 1,
 ) -> dict:
     """Discover raw byte-window occurrences after validating reader-only provenance.
 
@@ -103,6 +104,8 @@ def discover_reader_index_window_occurrence_candidates(
         rom_bytes = bytes(rom_bytes)
     if max_prefix_clusters <= 0:
         raise ValueError("max_prefix_clusters must be positive")
+    if min_prefix_cluster_starts <= 0:
+        raise ValueError("min_prefix_cluster_starts must be positive")
 
     target_sha = _sha256(rom_bytes)
     config = {
@@ -110,6 +113,7 @@ def discover_reader_index_window_occurrence_candidates(
         "include_full_window": include_full_window,
         "include_prefix_clusters": include_prefix_clusters,
         "max_prefix_clusters": max_prefix_clusters,
+        "min_prefix_cluster_starts": min_prefix_cluster_starts,
         "search_scope": "entire_decoded_image",
         "sample_source": "reader-derived indexed-read address window",
         "prefix_match_clustering": "merge only exact matches whose byte spans overlap",
@@ -131,6 +135,8 @@ def discover_reader_index_window_occurrence_candidates(
         "formed_candidate_count": 0,
         "skipped_existing_candidate_or_overlap_count": 0,
         "truncated_prefix_cluster_count": 0,
+        "filtered_prefix_cluster_below_minimum_count": 0,
+        "eligible_prefix_cluster_count": 0,
         "known_good_anchor_input": False,
     }
     if not enabled:
@@ -395,9 +401,11 @@ def discover_reader_index_window_occurrence_candidates(
         prefix = window[:4]
         prefix_matches = _find_all(rom_bytes, prefix)
         all_clusters = _overlap_clusters(prefix_matches, len(prefix))
-        if len(all_clusters) > max_prefix_clusters:
+        eligible_clusters = [cluster for cluster in all_clusters if cluster["match_start_count"] >= min_prefix_cluster_starts]
+        filtered_below_minimum = len(all_clusters) - len(eligible_clusters)
+        if len(eligible_clusters) > max_prefix_clusters:
             truncated += 1
-        prefix_clusters = all_clusters[:max_prefix_clusters]
+        prefix_clusters = eligible_clusters[:max_prefix_clusters]
         pattern = {
             "sample_kind": "reader_index_window_prefix_fingerprint",
             "seed_address": f"0x{base:06X}",
@@ -409,7 +417,15 @@ def discover_reader_index_window_occurrence_candidates(
             "exact_occurrence_count": len(prefix_matches),
             "overlap_cluster_count": len(all_clusters),
             "cluster_limit": max_prefix_clusters,
-            "cluster_list_truncated": len(prefix_clusters) < len(all_clusters),
+            "minimum_match_start_count": min_prefix_cluster_starts,
+            "all_cluster_count": len(all_clusters),
+            "eligible_cluster_count": len(eligible_clusters),
+            "filtered_below_minimum_count": filtered_below_minimum,
+            "filtered_clusters_below_minimum": [
+                {"start": f"0x{cluster[\"start\"]:06X}", "match_start_count": cluster["match_start_count"]}
+                for cluster in all_clusters if cluster["match_start_count"] < min_prefix_cluster_starts
+            ],
+            "cluster_list_truncated": len(prefix_clusters) < len(eligible_clusters),
             "clusters": [],
             "candidate_offsets_added": [],
             "skipped_offsets": [],
@@ -448,6 +464,15 @@ def discover_reader_index_window_occurrence_candidates(
         "formed_candidate_count": len(candidates),
         "skipped_existing_candidate_or_overlap_count": skipped,
         "truncated_prefix_cluster_count": truncated,
+        "filtered_prefix_cluster_below_minimum_count": sum(
+            cluster["match_start_count"] < min_prefix_cluster_starts
+            for cluster in _overlap_clusters(prefix_matches, 4)
+        ) if include_prefix_clusters else 0,
+        "eligible_prefix_cluster_count": sum(
+            cluster["match_start_count"] >= min_prefix_cluster_starts
+            for cluster in _overlap_clusters(prefix_matches, 4)
+        ) if include_prefix_clusters else 0,
+        "min_prefix_cluster_starts": min_prefix_cluster_starts,
         "known_good_anchor_input": False,
     }
     return {
