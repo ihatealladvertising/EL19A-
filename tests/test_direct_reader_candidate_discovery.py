@@ -114,6 +114,25 @@ class AliasReaderCandidateDiscoveryTests(unittest.TestCase):
         self.assertEqual(row["spans"][0]["byte_length"], 2)
         self.assertEqual(row["extent_status"], "observed_single_access_width_only")
 
+    def test_rejects_single_observation_scalar_even_when_one_reader_site_is_present(self):
+        candidate, observations = make_reader_candidate(
+            0x1250, 2, [0], [0x350],
+            candidate_id="one-observation-scalar",
+            discovery_class="DIRECT_POINTER_READ",
+        )
+        report = discover_alias_reader_candidates({
+            "candidates": [],
+            "direct_reader_candidates": [candidate],
+            "direct_reader_observations": observations,
+        }, self.rom, min_scalar_observations=2)
+
+        self.assertEqual(report["candidates"], [])
+        self.assertEqual(report["roots"], [])
+        self.assertEqual(
+            report["rejected"][0]["reason_code"],
+            "insufficient_scalar_observation_count",
+        )
+
     def test_rejects_short_or_single_site_noise_and_unresolved_index_seed(self):
         cases = [
             make_reader_candidate(0x1300, 2, [0, 2, 4], [0x410], candidate_id="short-noise"),
