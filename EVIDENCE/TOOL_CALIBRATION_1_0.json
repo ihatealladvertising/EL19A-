@@ -1,7 +1,7 @@
 {
   "schema": "nissan-sh705x-tool-calibration-1.0",
   "profile_id": "TOOL-CALIBRATION-1.0",
-  "record_status": "WIDE_OPEN_BASELINE_FROZEN_PROFILE_TRIALS_MEASURED_CI_VERIFIER_FIX_PENDING_ADJUDICATION_PENDING",
+  "record_status": "WIDE_OPEN_BASELINE_FROZEN_PROFILE_SWEEP_CI_SUCCESS_ADJUDICATION_PENDING",
   "created_utc": "2026-12-17",
   "governing_work_order": "WO90338",
   "work_orders": {
@@ -1574,7 +1574,7 @@
       "experiment_records": []
     },
     "adjudication_frame": {
-      "status": "GENERATED_AND_READ_BACK_CI_VERIFIER_FIX_PENDING",
+      "status": "GENERATED_AND_VERIFIED_IN_CLEAN_CI_RUN274; SOURCE_CATALOGUE_ENRICHMENT_PENDING_RUN276",
       "manifest_path": "EVIDENCE/EM43A_WIDE_OPEN_ADJUDICATION_FRAME_V1.json",
       "builder_path": "tools/build_wide_open_adjudication_frame.py",
       "source_hypotheses_sha256": "349983a340335fded10b56cbf8e8996a993aac4f15db243f78a4d3bbf8e15cb7",
@@ -2172,6 +2172,21 @@
         "0x0C2238"
       ],
       "adjudication": "All are still unadjudicated candidates; overlap match starts are correlated and not independent corroboration."
+    },
+    "clean_profile_sweep_run": {
+      "workflow_run_id": 50158361606,
+      "workflow_run_number": 274,
+      "workflow_head_commit": "e284cd77f9fd85097c9cee22640bae661e6841bc",
+      "workflow_conclusion": "success",
+      "completed_steps": 46,
+      "failed_steps": 0,
+      "artifact_id": 17164422600,
+      "artifact_zip_sha256": "852710ea0664d652f17ff97ebed629dbc2f6020b79040538ed740a16c2e78abf",
+      "artifact_bytes": 47593356,
+      "artifact_readback": true,
+      "profile_results_match_run272": true,
+      "frame_verifier": "PASS",
+      "wide_open_identity_fingerprints": "PASS"
     }
   }
 }
