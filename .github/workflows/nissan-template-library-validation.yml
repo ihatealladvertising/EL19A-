@@ -37,6 +37,12 @@ on:
   pull_request:
     paths:
       - "VERSA f501.bin"
+      - "tools/audit_nissan_fingerprint_sources.py"
+      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_family_index_manifest.json"
+      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz"
+      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects_calibration_snapshot_2026-12-02.manifest.json"
+      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects_calibration_snapshot_2026-12-02.tsv.gz"
+      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_xml_table_payload_crosswalk.tsv.gz"
       - "lib/romtool/nissan_template_library.py"
       - "lib/romtool/nissan_kb.py"
       - "tools/auto_define_rom.py"
