@@ -26,3 +26,23 @@ jobs:
       - name: Run parser and address-boundary tests
         run: |
           python -m unittest discover -s tools -p "test_ems3110_srec_to_segments.py" -v
+      - name: Convert pinned M4R-712 ULP without filling gaps
+        run: |
+          python tools/ems3110_srec_to_segments.py "EVIDENCE/renault new/m4r/m4r_2/D96C002553_B_ED_BMS.ULP" --out-dir "$RUNNER_TEMP/ems3110-segments" > "$RUNNER_TEMP/ems3110-manifest.stdout.json"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          manifest = json.loads(Path("$RUNNER_TEMP/ems3110-segments/image_manifest.json").read_text())
+          regions = manifest["regions"]
+          assert manifest["record_type_counts"] == {"0": 4, "2": 27556, "8": 1}, manifest["record_type_counts"]
+          assert manifest["data_record_count"] == 27556
+          assert manifest["record_payload_bytes"] == 909312
+          assert manifest["unique_populated_bytes"] == 909312
+          assert [(r["start"], r["end_exclusive"], r["length"], r["classification"]) for r in regions] == [
+              ("0xA0020000", "0xA003E400", 123904, "A2L_CAL"),
+              ("0xA0040000", "0xA00FFC00", 785408, "OUTSIDE_A2L_CAL_UNCLASSIFIED"),
+          ], regions
+          assert all(r["executable"] is False for r in regions)
+          print("Pinned ULP conversion: exact CAL and extra regions, no gap fill.")
+          PY
