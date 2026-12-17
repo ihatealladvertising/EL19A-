@@ -172,5 +172,108 @@ class SH705xDirectROMReadTests(unittest.TestCase):
         self.assertEqual(result["observations"], [])
 
 
+    def _high_ram_reader_rom(self):
+        rom = bytearray(b"\x00\x09" * (0x200 // 2))
+        put16(rom, 0x00, 0xD40F)  # first literal pointer seed
+        put16(rom, 0x02, 0xD410)  # replace R4 with high-RAM alias pointer
+        put16(rom, 0x04, 0x6540)  # mov.b @r4,r5
+        put16(rom, 0x06, 0x000B)
+        put16(rom, 0x08, 0x0009)
+        put32(rom, 0x40, 0x00000120)
+        put32(rom, 0x44, 0xFFFF9000)
+        return bytes(rom)
+
+    def test_verified_ram_alias_read_maps_to_file_offset_only_with_explicit_delta(self):
+        rom = self._high_ram_reader_rom()
+        alias = {
+            "id": "synthetic_ram_mirror",
+            "source_space": "RAM_EA",
+            "source_start": 0xFFFF9000,
+            "source_end_exclusive": 0xFFFF9100,
+            "backing_space": "ROM_EA",
+            "backing_start": 0x100,
+            "length": 0x100,
+            "rom_ea_to_file_offset_delta": 0,
+            "rom_ea_to_file_offset_delta_explicit": True,
+        }
+        result = discover_direct_rom_reads(
+            rom,
+            code_start=0,
+            data_low=0x100,
+            data_high=0x180,
+            ram_aliases=[alias],
+        )
+        self.assertEqual(result["coverage"]["ram_alias_seed_count"], 1)
+        self.assertEqual(result["coverage"]["ram_alias_mapped_read_event_count"], 1)
+        self.assertEqual(result["coverage"]["non_rom_memory_event_count"], 0)
+        self.assertEqual(result["coverage"]["ram_alias_mapped_candidate_count"], 1)
+        candidate = result["candidates"][0]
+        self.assertEqual(candidate["object_base"], 0x100)
+        self.assertEqual(candidate["address_space"], "file_offset")
+        self.assertEqual(candidate["ram_alias_ids"], ["synthetic_ram_mirror"])
+        observation = result["observations"][0]
+        self.assertEqual(observation["source_ram_base_value"], 0xFFFF9000)
+        self.assertEqual(observation["source_ram_effective_ea"], 0xFFFF9000)
+        self.assertEqual(observation["object_base"], 0x100)
+        self.assertEqual(observation["effective_ea"], 0x100)
+        self.assertEqual(observation["address_space"], "file_offset")
+        self.assertEqual(observation["ram_alias_translation_basis"], "explicit_rom_ea_to_file_offset_delta")
+
+    def test_ram_alias_without_explicit_file_delta_stays_in_rom_ea_domain(self):
+        rom = self._high_ram_reader_rom()
+        alias = {
+            "id": "synthetic_ram_mirror",
+            "source_space": "RAM_EA",
+            "source_start": 0xFFFF9000,
+            "source_end_exclusive": 0xFFFF9100,
+            "backing_space": "ROM_EA",
+            "backing_start": 0x100,
+            "length": 0x100,
+            "rom_ea_to_file_offset_delta": 0,
+            "rom_ea_to_file_offset_delta_explicit": False,
+        }
+        result = discover_direct_rom_reads(
+            rom,
+            code_start=0,
+            data_low=0x100,
+            data_high=0x180,
+            ram_aliases=[alias],
+        )
+        self.assertEqual(result["coverage"]["ram_alias_mapped_read_event_count"], 1)
+        self.assertEqual(result["candidates"][0]["address_space"], "rom_ea_candidate")
+        self.assertEqual(result["candidates"][0]["object_base"], 0x100)
+        self.assertIsNone(result["observations"][0].get("file_offset"))
+        self.assertEqual(
+            result["observations"][0]["ram_alias_translation_basis"],
+            "ram_ea_to_rom_ea_only_no_file_offset_delta",
+        )
+
+    def test_ram_alias_mapping_does_not_apply_outside_declared_source_range(self):
+        rom = self._high_ram_reader_rom()
+        alias = {
+            "id": "synthetic_ram_mirror",
+            "source_space": "RAM_EA",
+            "source_start": 0xFFFF9001,
+            "source_end_exclusive": 0xFFFF9100,
+            "backing_space": "ROM_EA",
+            "backing_start": 0x100,
+            "length": 0xFF,
+            "rom_ea_to_file_offset_delta": 0,
+            "rom_ea_to_file_offset_delta_explicit": True,
+        }
+        result = discover_direct_rom_reads(
+            rom,
+            code_start=0,
+            data_low=0x100,
+            data_high=0x180,
+            ram_aliases=[alias],
+        )
+        self.assertEqual(result["coverage"]["ram_alias_seed_count"], 0)
+        self.assertEqual(result["coverage"]["ram_alias_mapped_read_event_count"], 0)
+        self.assertEqual(result["coverage"]["non_rom_memory_event_count"], 1)
+        self.assertEqual(result["candidates"], [])
+
+
+
 if __name__ == "__main__":
     unittest.main()
