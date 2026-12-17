@@ -2240,6 +2240,49 @@
         }
       },
       "acceptance": "Do not accept until full Blue-Sky XML integration, exact anchor set comparison, and artifact readback. Preserve all rejected candidate provenance."
+    },
+    "next_scalar_seed_support_control": {
+      "name": "DIRECT_READER_MIN_SCALAR_SITES",
+      "status": "QUEUED_AFTER_PREFIX_CONTAINMENT_SWEEP",
+      "baseline_value": 1,
+      "proposed_values": [
+        2,
+        3,
+        5
+      ],
+      "source_occurrence_population": 124,
+      "source_seed_patterns": [
+        {
+          "seed": "0x0C0760",
+          "reader_sites": 5,
+          "reader_observations": 8,
+          "occurrences": 5
+        },
+        {
+          "seed": "0x0C0762",
+          "reader_sites": 2,
+          "reader_observations": 4,
+          "occurrences": 6
+        },
+        {
+          "seed": "0x0C0764",
+          "reader_sites": 1,
+          "reader_observations": 2,
+          "occurrences": 33
+        },
+        {
+          "seed": "0x0C0766",
+          "reader_sites": 5,
+          "reader_observations": 13,
+          "occurrences": 80
+        }
+      ],
+      "projected_candidate_reduction_vs_baseline": {
+        "min_sites_2": 33,
+        "min_sites_3": 39
+      },
+      "projection_caveat": "Source-seed occurrence counts only; direct reader roots, downstream geometry, XML and recall may change. Not a measured result.",
+      "one_control_at_a_time": true
     }
   }
 }
