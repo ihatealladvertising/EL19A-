@@ -18,6 +18,12 @@ on:
       - "EVIDENCE/EM43A.bin"
       - "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
       - "EVIDENCE/osiris/EM43A Back To Stock.OsirisROM.romdata.bin"
+      - "EVIDENCE/64811000p2_m.a2l"
+      - "EVIDENCE/64810223F121200000.hex"
+      - "EVIDENCE/RFCC_2XHK19BDF1.a2l"
+      - "EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM06.s19"
+      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_masterrom_application_context.json.gz"
+      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_masterrom_application_context_manifest.json"
 
 permissions:
   contents: read
@@ -63,6 +69,49 @@ jobs:
           --address-space file_offset
           --address-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
           --compare-rom "EVIDENCE/EM43A.bin"
+      - name: Additive CFG helper-flow comparison
+        run: >
+          python tools/context_aware_scantool.py
+          --rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+          --out-dir "out/em43a/tuned-cfg"
+          --profile SH7058
+          --address-space file_offset
+          --address-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
+          --compare-rom "EVIDENCE/EM43A.bin"
+          --helper-call-flow-mode cfg
+      - name: Additive V6 and Juke A2L plus MasterROM context run
+        run: >
+          python tools/context_aware_scantool.py
+          --rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+          --out-dir "out/em43a/tuned-reference-enriched"
+          --profile SH7058
+          --address-space file_offset
+          --address-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
+          --a2l "EVIDENCE/64811000p2_m.a2l"
+          --a2l "EVIDENCE/RFCC_2XHK19BDF1.a2l"
+          --donor-rom "EVIDENCE/64810223F121200000.hex"
+          --donor-rom "EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM06.s19"
+          --masterrom-context "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_masterrom_application_context.json.gz"
+          --expected-masterrom-sha256 "63fd3ab1610df0db89637484e44f60a67f3fa6d6616ff0ebd3aaa0aff26d7a93"
+      - name: Verify additive component run outputs
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          cfg = json.loads(Path("out/em43a/tuned-cfg/evidence_dossier.json").read_text(encoding="utf-8"))
+          assert cfg["stages"]["scan"]["status"] == "completed"
+          assert cfg["stages"]["scan"].get("helper_call_flow_mode") == "cfg"
+          assert Path("out/em43a/tuned-cfg/scan_export.json").is_file()
+
+          enriched = json.loads(Path("out/em43a/tuned-reference-enriched/evidence_dossier.json").read_text(encoding="utf-8"))
+          assert enriched["stages"]["scan"]["status"] == "completed"
+          assert enriched["stages"]["reference_index"]["status"] == "completed"
+          assert enriched["stages"]["masterrom"]["status"] in {"completed", "unavailable"}
+          assert Path("out/em43a/tuned-reference-enriched/reference_matches.json").is_file()
+          print("CFG scan and donor-reference sidecar outputs present.")
+          print("MasterROM stage:", enriched["stages"]["masterrom"])
+          PY
       - name: Verify alias-aware EM43A findings
         run: >
           python tests/verify_em43a_context_alias_scan.py
