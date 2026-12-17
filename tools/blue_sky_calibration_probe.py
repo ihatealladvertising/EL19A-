@@ -57,6 +57,87 @@ def _empty_kb() -> dict[str, Any]:
     }
 
 
+
+def _calibration_address(value: Any):
+    if isinstance(value, int) and not isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        try:
+            return int(value, 16) if value.lower().startswith("0x") else int(value)
+        except ValueError:
+            return None
+    return None
+
+
+def _direct_reader_anchor_evidence(catalogue: dict, anchors: list[dict]) -> dict:
+    """Join reader events to expected extents only after the reader scan has finished."""
+    candidates = list(catalogue.get("direct_reader_candidates") or [])
+    observations = list(catalogue.get("direct_reader_observations") or [])
+    rows = []
+    for anchor in anchors:
+        address = _calibration_address(anchor.get("target_file_offset"))
+        size = _calibration_address(anchor.get("byte_length"))
+        if address is None or size is None or size <= 0:
+            continue
+        end = address + size
+        base_hits = [
+            row for row in candidates
+            if str(row.get("address_space") or "") == "file_offset"
+            and _calibration_address(row.get("object_base")) == address
+        ]
+        read_hits = []
+        for row in observations:
+            if str(row.get("address_space") or "") != "file_offset":
+                continue
+            ea = _calibration_address(row.get("effective_ea"))
+            width = _calibration_address(row.get("element_width_bytes")) or 1
+            if ea is not None and ea < end and address < ea + width:
+                read_hits.append(row)
+        unjoined_numeric = []
+        for row in candidates + observations:
+            if str(row.get("address_space") or "") == "file_offset":
+                continue
+            base = _calibration_address(row.get("object_base"))
+            ea = _calibration_address(row.get("effective_ea"))
+            width = _calibration_address(row.get("element_width_bytes")) or 1
+            if base == address or (ea is not None and ea < end and address < ea + width):
+                unjoined_numeric.append(row)
+        rows.append({
+            "anchor_id": str(anchor.get("placement_kind") or "expected").upper() + "-" + f"{address:06X}",
+            "placement_kind": anchor.get("placement_kind"),
+            "anchor_address": f"0x{address:06X}",
+            "anchor_extent": [f"0x{address:06X}", f"0x{end:06X}"],
+            "mapped_file_offset_candidate_base_hits": len(base_hits),
+            "mapped_file_offset_read_overlap_hits": len(read_hits),
+            "mapped_reader_pcs": sorted({
+                _calibration_address(row.get("reader_pc"))
+                for row in base_hits + read_hits
+                if _calibration_address(row.get("reader_pc")) is not None
+            }),
+            "mapped_alias_ids": sorted({
+                str(row.get("ram_alias_id") or alias_id)
+                for row in base_hits + read_hits
+                for alias_id in (row.get("ram_alias_ids") or [row.get("ram_alias_id")])
+                if alias_id
+            }),
+            "unjoined_numeric_coincidences": len(unjoined_numeric),
+            "read_events_are_not_extent_proof": True,
+        })
+    return {
+        "anchor_placement_count": len(rows),
+        "exact_base_anchor_count": sum(row["mapped_file_offset_candidate_base_hits"] > 0 for row in rows),
+        "read_overlap_anchor_count": sum(row["mapped_file_offset_read_overlap_hits"] > 0 for row in rows),
+        "any_mapped_reader_evidence_anchor_count": sum(
+            row["mapped_file_offset_candidate_base_hits"] > 0 or row["mapped_file_offset_read_overlap_hits"] > 0
+            for row in rows
+        ),
+        "unjoined_numeric_coincidence_count": sum(row["unjoined_numeric_coincidences"] for row in rows),
+        "anchors": rows,
+        "candidate_extent_or_geometry_inferred": False,
+        "semantic_equivalence_asserted": False,
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rom", required=True, help="Decoded EM43A ROMData image")
@@ -266,6 +347,15 @@ def main(argv: list[str] | None = None) -> int:
         "blue_sky_summary": report.get("summary", {}),
         "calibration_trace_summary": trace.get("summary", {}),
         "direct_reader_inventory": direct_reader_counts,
+        "direct_reader_alias_comparison": {
+            "schema": "sh705x-direct-reader-alias-calibration-comparison-v1",
+            "mapped_catalogue_sha256": _sha256(Path(args.direct_reader_catalogue).read_bytes()) if args.direct_reader_catalogue else None,
+            "broad_control_catalogue_sha256": _sha256(direct_reader_control_path.read_bytes()) if direct_reader_control_path else None,
+            "mapped_alias": _direct_reader_anchor_evidence(catalogue, anchors) if args.direct_reader_catalogue else None,
+            "broad_control": _direct_reader_anchor_evidence(direct_reader_control, anchors) if direct_reader_control is not None else None,
+            "control_and_mapped_inputs_same_target": direct_reader_control is not None,
+            "labels_joined_after_scan_only": True,
+        },
         "expected_positives_injected": False,
         "anchors_joined_after_discovery_only": True,
         "outputs": {
