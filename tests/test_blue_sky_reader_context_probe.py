@@ -27,7 +27,7 @@ class ReaderContextDiscriminationTests(unittest.TestCase):
         rom = bytearray([0xEE]) * 0x1000
         rom[0x100:0x108] = bytes.fromhex("123456789abcdef0")
         rom[0x300:0x308] = bytes.fromhex("123456789abcdef0")
-        rom[0x500:0x508] = bytes.fromhex("12ffffffffffeeee")
+        rom[0x500:0x508] = bytes.fromhex("1234ffffffffffee")
         report = build_context_report(bytes(rom), sample_report(bytes(rom)), window_sizes=(2, 4, 8))
         rows = {row["context_window_bytes"]: row for row in report["contexts"]}
         self.assertEqual(rows[2]["occurrence_search"]["total_match_count"], 3)
