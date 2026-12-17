@@ -2520,6 +2520,17 @@
       "completed_steps": 10,
       "failed_steps": 0,
       "scope": "SH7058 Stage 4 integration tests for contained-prefix provider change"
+    },
+    "evidence_quality_audit": {
+      "path": "EVIDENCE/EM43A_WIDE_OPEN_EVIDENCE_QUALITY_AUDIT_V1.json",
+      "status": "ANCHOR_BLIND_EVIDENCE_STRENGTH_REVIEW_PRIORITIES_ONLY",
+      "source_workflow_run_id": 50159289233,
+      "source_artifact_id": 17166645669,
+      "source_frame_sha256": "faa29cfbb35a297d61d0d6124b4f05122e3ebc9f5f7a7f2a132c2064f61a5ebe",
+      "review_rows": 338,
+      "dispositions_assigned": 0,
+      "measured_noise_rate": "UNKNOWN",
+      "note": "Stratum evidence distributions and review priorities only; not candidate adjudication or a precision/noise estimate."
     }
   }
 }
