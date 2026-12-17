@@ -933,7 +933,7 @@ class BlueSkyHypothesisTests(unittest.TestCase):
             self.assertEqual(trace["summary"]["root_only_evidence_after_initial_absence_count"], 2)
             self.assertEqual(
                 trace["summary"]["recovered_by_alternative_discovery_stage_counts"],
-                {"payload_duplicate_scan": 0, "direct_reader_candidate_formation": 4, "reader_sample_occurrence_discovery": 0},
+                {"payload_duplicate_scan": 0, "direct_reader_candidate_formation": 4, "reader_sample_occurrence_discovery": 0, "reader_index_window_occurrence_discovery": 0},
             )
             self.assertTrue(trace["calibration_context"]["anchors_joined_after_discovery_only"])
 
