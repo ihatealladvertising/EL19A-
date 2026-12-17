@@ -945,18 +945,16 @@ EM43A_UPREV_TARGET_FID = "6CMCAZNP2"
 EM43A_UPREV_PAGE_BASE = 0x0C0000
 
 
-def build_em43a_uprev_known_good_objects(
+def build_em43a_uprev_calibration_anchors(
     rom_bytes: bytes,
     slot_specs: list[dict],
     *,
     page_base: int = EM43A_UPREV_PAGE_BASE,
 ) -> list[dict]:
-    """Build mandatory raw-only XML placements for OEM source and UpRev mirror copies.
+    """Build diagnostic-only labels for known-good OEM and UpRev mirror placements.
 
-    The target image retains both the original OEM source extents and the appended
-    UpRev page copies. Each source placement becomes its own XML object; each unique
-    page slot becomes one additional XML object. All entries use bytes read from the
-    target image, and source/page relationships remain explicit.
+    The returned rows are evaluation anchors only. They must never be supplied to
+    candidate generation, geometry inference, filtering, or XML serialization.
     """
     grouped: dict[tuple[int, int], dict] = {}
     lengths_by_offset: dict[int, int] = {}
@@ -1036,8 +1034,8 @@ def build_em43a_uprev_known_good_objects(
                 "source_placements": [],
                 "source_placement_count": 0,
                 "source_origin_count": 0,
-                "evidence_class": "uprev_known_good_calibration_entity",
-                "xml_policy": "mandatory_raw_identity_research_only",
+                "evidence_class": "uprev_known_positive_calibration_anchor",
+                "xml_policy": "diagnostic_only_never_injected",
                 "semantic_equivalence_asserted": False,
                 "is_target_proof": False,
             }
