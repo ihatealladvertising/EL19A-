@@ -96,9 +96,9 @@ class ExactPayloadDuplicateDiscoveryTests(unittest.TestCase):
         rom = bytearray([0xEE]) * 0x3000
         payload = bytes((index * 7 + 2) & 0xFF for index in range(32))
         rom[0x100:0x120] = payload
-        rom[0x1008:0x1028] = payload
         other = bytes((index * 11 + 1) & 0xFF for index in range(0x100))
         rom[0x1000:0x1100] = other
+        rom[0x1008:0x1028] = payload
         source_catalogue = scanner_catalogue(bytes(rom), 0x100, payload, dim1=32, dim2=1)
         covering = scanner_catalogue(bytes(rom), 0x1000, other, dim1=256, dim2=1)["candidates"][0]
         source_catalogue["candidates"].append(covering)
