@@ -197,6 +197,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--direct-reader-min-vector-sites", type=int, default=2)
     parser.add_argument("--direct-reader-min-vector-offsets", type=int, default=4)
     parser.add_argument("--direct-reader-max-vector-span-bytes", type=int, default=256)
+    parser.add_argument("--enable-reader-minimum-span-candidates", action="store_true")
+    parser.add_argument("--enable-reader-scalar-occurrence-candidates", action="store_true")
+    parser.add_argument("--reader-sample-max-occurrences", type=int, default=128)
     args = parser.parse_args(argv)
 
     rom_path = Path(args.rom)
@@ -410,6 +413,12 @@ def main(argv: list[str] | None = None) -> int:
             "min_vector_distinct_offsets": args.direct_reader_min_vector_offsets,
             "max_vector_span_bytes": args.direct_reader_max_vector_span_bytes,
         },
+        reader_sample_candidate_options={
+            "enabled": args.enable_reader_minimum_span_candidates or args.enable_reader_scalar_occurrence_candidates,
+            "include_minimum_span_roots": args.enable_reader_minimum_span_candidates,
+            "include_scalar_occurrences": args.enable_reader_scalar_occurrence_candidates,
+            "max_occurrences_per_pattern": args.reader_sample_max_occurrences,
+        },
         include_scalars=False,
     )
 
@@ -433,6 +442,11 @@ def main(argv: list[str] | None = None) -> int:
             "configuration": report.get("direct_reader_candidate_discovery", {}).get("configuration") or {},
             "roots": report.get("direct_reader_candidate_discovery", {}).get("roots") or [],
             "rejected": report.get("direct_reader_candidate_discovery", {}).get("rejected") or [],
+        },
+        "reader_sample_candidate_summary": {
+            **(report.get("reader_sample_occurrence_discovery", {}).get("summary") or {}),
+            "configuration": report.get("reader_sample_occurrence_discovery", {}).get("configuration") or {},
+            "patterns": report.get("reader_sample_occurrence_discovery", {}).get("patterns") or [],
         },
         "blue_sky_summary": report.get("summary", {}),
         "calibration_trace_summary": trace.get("summary", {}),

@@ -72,6 +72,10 @@ jobs:
         run: python -m unittest discover -s tests -p "test_blue_sky_reader_sample_probe.py"
       - name: Run reader-context discrimination regressions
         run: python -m unittest discover -s tests -p "test_blue_sky_reader_context_probe.py"
+      - name: Run reader-sample occurrence candidate discovery regressions
+        run: python -m unittest discover -s tests -p "test_reader_sample_occurrence_discovery.py"
+      - name: Run Blue-Sky reader-sample integration regressions
+        run: python -m unittest discover -s tests -p "test_blue_sky_reader_sample_integration.py"
       - name: Run alias-mapped direct-reader candidate discovery regressions
         run: python -m unittest discover -s tests -p "test_direct_reader_candidate_discovery.py"
       - name: Run alias resolver regressions
@@ -417,6 +421,84 @@ jobs:
                 v1["blue_sky_summary"]["xml_table_count"], v2["blue_sky_summary"]["xml_table_count"],
                 v3["blue_sky_summary"]["xml_table_count"])
           print("Direct-reader inventory remains a separate address-space evidence set:", v3["direct_reader_inventory"])
+          PY
+      - name: Blue-Sky V4A with minimum-span reader-sample candidates only
+        run: >
+          python tools/blue_sky_calibration_probe.py
+          --rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+          --catalogue "out/em43a/tuned-cfg/catalogue.json"
+          --run-manifest "out/em43a/tuned-cfg/run_manifest.json"
+          --direct-reader-catalogue "out/em43a/tuned-direct-reader/catalogue.json"
+          --direct-reader-control-catalogue "out/em43a/calibration-baseline/direct_reader_unaliased_control.json"
+          --alias-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
+          --out-dir "out/em43a/calibration-reader-minimum-span-v4"
+          --experiment-id "TC1-EM43A-CFG-ALIAS-READER-MIN-SPAN-V4A-001"
+          --enable-direct-reader-candidate-discovery
+          --direct-reader-min-scalar-sites 1
+          --direct-reader-min-scalar-observations 2
+          --direct-reader-min-vector-sites 2
+          --direct-reader-min-vector-offsets 4
+          --direct-reader-max-vector-span-bytes 256
+          --enable-reader-minimum-span-candidates
+          --reader-sample-max-occurrences 128
+      - name: Blue-Sky V4B with minimum-span plus scalar occurrence candidates
+        run: >
+          python tools/blue_sky_calibration_probe.py
+          --rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+          --catalogue "out/em43a/tuned-cfg/catalogue.json"
+          --run-manifest "out/em43a/tuned-cfg/run_manifest.json"
+          --direct-reader-catalogue "out/em43a/tuned-direct-reader/catalogue.json"
+          --direct-reader-control-catalogue "out/em43a/calibration-baseline/direct_reader_unaliased_control.json"
+          --alias-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
+          --out-dir "out/em43a/calibration-reader-min-span-scalar-v4"
+          --experiment-id "TC1-EM43A-CFG-ALIAS-READER-MIN-SPAN-SCALAR-V4B-001"
+          --enable-direct-reader-candidate-discovery
+          --direct-reader-min-scalar-sites 1
+          --direct-reader-min-scalar-observations 2
+          --direct-reader-min-vector-sites 2
+          --direct-reader-min-vector-offsets 4
+          --direct-reader-max-vector-span-bytes 256
+          --enable-reader-minimum-span-candidates
+          --enable-reader-scalar-occurrence-candidates
+          --reader-sample-max-occurrences 128
+      - name: Verify V4 reader-sample calibration profiles
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          profiles = {
+              "V4A_minimum_span": Path("out/em43a/calibration-reader-minimum-span-v4"),
+              "V4B_minimum_span_plus_scalars": Path("out/em43a/calibration-reader-min-span-scalar-v4"),
+          }
+          summaries = {}
+          for name, directory in profiles.items():
+              summary = json.loads((directory / "calibration_probe_summary.json").read_text())
+              assert summary["target_rom_sha256"] == "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca"
+              assert summary["expected_positives_injected"] is False
+              assert summary["anchors_joined_after_discovery_only"] is True
+              reader = summary["reader_sample_candidate_summary"]
+              assert reader["configuration"]["enabled"] is True
+              assert reader["configuration"]["known_good_anchor_input"] is False
+              assert reader["configuration"]["uprev_crosswalk_input"] is False
+              assert reader["formed_candidate_count"] > 0
+              assert summary["calibration_trace_summary"]["anchor_placement_count"] == 29
+              trace = json.loads((directory / "em43a_tool_calibration_1_0.blue_sky.calibration_trace.json").read_text())
+              assert len(trace["anchors"]) == 29
+              summaries[name] = {
+                  "sample_candidates": reader["formed_candidate_count"],
+                  "sample_patterns": reader["sample_pattern_count"],
+                  "sample_occurrence_hits": reader["total_exact_occurrence_hits"],
+                  "xml_tables": summary["blue_sky_summary"]["xml_table_count"],
+                  "uprev_xml_placements": sum(
+                      1 for row in trace["anchors"]
+                      if any(stage["stage"] == "xml_serialization_emission_validation" and stage["outcome"] == "emitted"
+                             for stage in row["stages"])
+                  ),
+                  "sample_route_recoveries": trace["summary"]["recovered_by_alternative_discovery_stage_counts"].get("reader_sample_occurrence_discovery", 0),
+              }
+          assert summaries["V4B_minimum_span_plus_scalars"]["sample_candidates"] >= summaries["V4A_minimum_span"]["sample_candidates"]
+          print(json.dumps(summaries, indent=2, sort_keys=True))
           PY
       - name: Additive V6 and Juke A2L plus MasterROM context run
         run: >

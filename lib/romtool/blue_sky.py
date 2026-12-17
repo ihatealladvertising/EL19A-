@@ -19,6 +19,7 @@ from typing import Any, Optional
 from lib.romtool.nissan_kb import _canon_dims, _normalize_curve_16, _pearson
 from lib.romtool.payload_duplicate_discovery import discover_exact_payload_duplicate_candidates
 from lib.romtool.direct_reader_candidate_discovery import discover_alias_reader_candidates
+from lib.romtool.reader_sample_occurrence_discovery import discover_reader_sample_occurrence_candidates
 from tools.romraider_xml_export import (
     RAW_SCALINGS,
     _append_inline_scaling,
@@ -1456,6 +1457,10 @@ def build_blue_sky_calibration_trace(
             row for row in semantic_hits
             if row.get("candidate_kind") == "direct_reader_candidate"
         ]
+        reader_sample_hits = [
+            row for row in semantic_hits
+            if row.get("candidate_kind") == "reader_sample_occurrence_candidate"
+        ]
         semantic_context_hits = []
         semantic_context_hypothesis_count = 0
         for candidate_row in semantic_hits:
@@ -1483,6 +1488,7 @@ def build_blue_sky_calibration_trace(
             for row in emitted_hits
         })
         reader_discovery = hypotheses.get("direct_reader_candidate_discovery") or {}
+        reader_sample_discovery = hypotheses.get("reader_sample_occurrence_discovery") or {}
         reader_root_hits = [
             row for row in (reader_discovery.get("roots") or [])
             if _calibration_address(row.get("base")) == address
@@ -1752,11 +1758,37 @@ def build_blue_sky_calibration_trace(
                 },
             },
             {
+                "stage": "reader_sample_occurrence_discovery",
+                "outcome": (
+                    "not_applicable" if helper_hits else
+                    "observed" if reader_sample_hits else
+                    "missing" if (reader_sample_discovery.get("configuration") or {}).get("enabled") else "not_run"
+                ),
+                "reason_code": (
+                    "anchor_already_present_as_helper_candidate" if helper_hits else
+                    "reader_sample_exact_occurrence_candidate_created" if reader_sample_hits else
+                    "no_reader_sample_occurrence_candidate_created"
+                    if (reader_sample_discovery.get("configuration") or {}).get("enabled")
+                    else "reader_sample_occurrence_provider_disabled"
+                ),
+                "reason_confidence": "proven",
+                "evidence_refs": ["blue_sky.reader_sample_occurrence_discovery.patterns", "blue_sky.hypotheses.candidates"],
+                "details": {
+                    "reader_sample_candidate_count": len(reader_sample_hits),
+                    "reader_sample_candidate_ids": [str(row.get("candidate_id") or "") for row in reader_sample_hits],
+                    "provider_summary": reader_sample_discovery.get("summary") or {},
+                    "provider_enabled": bool((reader_sample_discovery.get("configuration") or {}).get("enabled")),
+                    "known_good_anchor_input": False,
+                    "complete_object_extent_proven": False,
+                },
+            },
+            {
                 "stage": "candidate_root_geometry",
                 "outcome": "observed" if (helper_hits or semantic_hits) else "missing",
                 "reason_code": (
                     "helper_candidate_root_present" if helper_hits else
                     "blue_sky_candidate_created_by_direct_reader_formation" if reader_candidate_hits else
+                    "blue_sky_candidate_created_by_reader_sample_occurrence" if reader_sample_hits else
                     "blue_sky_candidate_created_by_payload_duplicate_expansion" if duplicate_hits else
                     "blue_sky_candidate_geometry_present" if semantic_hits else
                     "no_blue_sky_candidate_geometry_at_anchor"
@@ -1768,6 +1800,7 @@ def build_blue_sky_calibration_trace(
                     "blue_sky_candidate_count": len(semantic_hits),
                     "candidate_kinds": semantic_candidate_kinds,
                     "direct_reader_candidate_count": len(reader_candidate_hits),
+                    "reader_sample_candidate_count": len(reader_sample_hits),
                     "payload_duplicate_candidate_count": len(duplicate_hits),
                     "geometry_hypothesis_count": geometry_count,
                     "exact_payload_extent_match": any(
@@ -1812,6 +1845,7 @@ def build_blue_sky_calibration_trace(
                 "outcome": "observed" if emitted_hits else "missing",
                 "reason_code": (
                     "direct_reader_candidate_selected_for_xml" if "direct_reader_candidate" in emitted_candidate_kinds else
+                    "reader_sample_candidate_selected_for_xml" if "reader_sample_occurrence_candidate" in emitted_candidate_kinds else
                     "payload_duplicate_candidate_selected_for_xml" if "exact_payload_duplicate" in emitted_candidate_kinds else
                     "normal_candidate_selected_for_xml" if emitted_hits else
                     "not_selected_for_blue_sky_xml"
@@ -1827,6 +1861,9 @@ def build_blue_sky_calibration_trace(
                     "payload_duplicate_selected_count": sum(
                         row.get("candidate_kind") == "exact_payload_duplicate" for row in emitted_hits
                     ),
+                    "reader_sample_selected_count": sum(
+                        row.get("candidate_kind") == "reader_sample_occurrence_candidate" for row in emitted_hits
+                    ),
                 },
             },
             {
@@ -1841,6 +1878,7 @@ def build_blue_sky_calibration_trace(
                     "emitted_candidate_kinds": emitted_candidate_kinds,
                     "direct_reader_candidate_serialized": "direct_reader_candidate" in emitted_candidate_kinds,
                     "payload_duplicate_candidate_serialized": "exact_payload_duplicate" in emitted_candidate_kinds,
+                    "reader_sample_candidate_serialized": "reader_sample_occurrence_candidate" in emitted_candidate_kinds,
                 },
             },
         ]
@@ -1867,6 +1905,8 @@ def build_blue_sky_calibration_trace(
                     candidate_count = int(stage.get("details", {}).get("formed_candidate_count") or 0)
                 elif stage["stage"] == "payload_duplicate_scan":
                     candidate_count = int(stage.get("details", {}).get("duplicate_candidate_count") or 0)
+                elif stage["stage"] == "reader_sample_occurrence_discovery":
+                    candidate_count = int(stage.get("details", {}).get("reader_sample_candidate_count") or 0)
                 else:
                     candidate_count = 0
                 if candidate_count > 0:
@@ -1938,7 +1978,7 @@ def build_blue_sky_calibration_trace(
         "input_identity_decode", "address_space_alias_resolution",
         "helper_cfg_direct_observation", "direct_reader_scalar_data_use",
         "direct_reader_inventory", "direct_reader_candidate_formation",
-        "payload_duplicate_scan", "candidate_root_geometry",
+        "payload_duplicate_scan", "reader_sample_occurrence_discovery", "candidate_root_geometry",
         "axis_vector_association",
         "semantic_kb_exemplar_donor_context", "blue_sky_selection",
         "xml_serialization_emission_validation",
@@ -1986,6 +2026,12 @@ def build_blue_sky_calibration_trace(
                     for stage in row["stages"])
                 for row in results
             ),
+            "reader_sample_occurrence_candidate_count": sum(
+                any(stage["stage"] == "reader_sample_occurrence_discovery"
+                    and int(stage.get("details", {}).get("reader_sample_candidate_count") or 0) > 0
+                    for stage in row["stages"])
+                for row in results
+            ),
             "direct_reader_root_only_count": sum(
                 any(stage["stage"] == "direct_reader_candidate_formation"
                     and int(stage.get("details", {}).get("root_only_count") or 0) > 0
@@ -2006,7 +2052,7 @@ def build_blue_sky_calibration_trace(
                     any(route.get("stage") == name for route in (row.get("recovered_after_first_absence") or {}).get("discovery_routes", []))
                     for row in results
                 )
-                for name in ("payload_duplicate_scan", "direct_reader_candidate_formation")
+                for name in ("payload_duplicate_scan", "direct_reader_candidate_formation", "reader_sample_occurrence_discovery")
             },
             "normal_helper_xml_placements_not_counted_as_intervention_recovery": sum(
                 1 for row in results
@@ -2061,6 +2107,7 @@ def write_blue_sky_bundle(
     calibration_context: Optional[dict] = None,
     payload_duplicate_options: Optional[dict] = None,
     direct_reader_candidate_options: Optional[dict] = None,
+    reader_sample_candidate_options: Optional[dict] = None,
     strict: bool = True,
 ) -> dict:
     """Write exploratory XML and a diagnostic-only trace of known-positive discovery."""
@@ -2102,11 +2149,23 @@ def write_blue_sky_bundle(
             "candidates": [],
             "is_target_proof": False,
         }
+    reader_sample_options = dict(reader_sample_candidate_options or {})
+    reader_sample_enabled = bool(reader_sample_options.pop("enabled", False))
+    reader_sample_discovery = discover_reader_sample_occurrence_candidates(
+        catalogue, rom_bytes, direct_reader_discovery,
+        enabled=reader_sample_enabled,
+        include_minimum_span_roots=bool(reader_sample_options.get("include_minimum_span_roots", True)),
+        include_scalar_occurrences=bool(reader_sample_options.get("include_scalar_occurrences", False)),
+        max_occurrences_per_pattern=int(reader_sample_options.get("max_occurrences_per_pattern", 128)),
+    )
+    reader_sample_candidates_added = list(reader_sample_discovery.get("candidates") or [])
+
     blue_sky_catalogue = dict(catalogue)
     blue_sky_catalogue["candidates"] = (
         list(catalogue.get("candidates") or [])
         + direct_reader_candidates_added
         + list(duplicate_discovery.get("candidates") or [])
+        + reader_sample_candidates_added
     )
     report = build_blue_sky_hypothesis_report(
         blue_sky_catalogue, kb, rom_bytes, kb_matches, exemplar_matches=exemplar_matches
@@ -2118,11 +2177,17 @@ def write_blue_sky_bundle(
         **{key: value for key, value in direct_reader_discovery.items() if key != "candidates"},
         "formed_candidate_ids": [str(row.get("candidate_id") or "") for row in direct_reader_candidates_added],
     }
+    report["reader_sample_occurrence_discovery"] = {
+        **{key: value for key, value in reader_sample_discovery.items() if key != "candidates"},
+        "formed_candidate_ids": [str(row.get("candidate_id") or "") for row in reader_sample_candidates_added],
+    }
     report["summary"]["source_scanner_candidate_count"] = len(catalogue.get("candidates") or [])
     report["summary"]["direct_reader_candidate_count"] = len(direct_reader_candidates_added)
     report["summary"]["direct_reader_root_count"] = len(direct_reader_discovery.get("roots") or [])
     report["summary"]["direct_reader_candidate_discovery_enabled"] = direct_enabled
     report["summary"]["payload_duplicate_candidate_count"] = len(duplicate_discovery.get("candidates") or [])
+    report["summary"]["reader_sample_candidate_count"] = len(reader_sample_candidates_added)
+    report["summary"]["reader_sample_candidate_discovery_enabled"] = reader_sample_enabled
     report["summary"]["blue_sky_candidate_count_after_expansion"] = len(blue_sky_catalogue.get("candidates") or [])
     report["summary"]["payload_duplicate_expansion_enabled"] = duplicate_enabled
     calibration_anchors = list(calibration_anchors or [])

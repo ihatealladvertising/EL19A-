@@ -126,6 +126,22 @@ def discover_reader_sample_occurrence_candidates(
         }
 
     existing_bases, existing_extents = _existing_extents(catalogue)
+    direct_scalar_bases = {
+        _number(row.get("base"))
+        for row in (direct_reader_discovery.get("candidates") or [])
+        if row.get("candidate_kind") == "direct_reader_candidate"
+        and row.get("address_space") == "file_offset"
+        and _number(row.get("base")) is not None
+    }
+    existing_bases.update(direct_scalar_bases)
+    for row in (direct_reader_discovery.get("candidates") or []):
+        if row.get("candidate_kind") != "direct_reader_candidate" or row.get("address_space") != "file_offset":
+            continue
+        base = _number(row.get("base"))
+        geom = next(iter(row.get("geometry_variants") or []), {})
+        width = _STORAGE_WIDTHS.get(str(geom.get("element_type") or "").lower(), 0)
+        if base is not None and width:
+            existing_extents.append((base, base + width))
     formed_by_key: dict[tuple[int, int, str], dict] = {}
     formed_extents: list[tuple[int, int]] = []
     patterns: list[dict] = []
