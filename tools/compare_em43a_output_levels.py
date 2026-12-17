@@ -11,6 +11,12 @@ All four use the identical decoded ROM bytes, in-memory compiled Nissan KB,
 scanner flow, scalar setting, and tool source revision. The exploratory output
 is an independent non-tunable output contract, not a fourth semantic promotion
 step in an ordered ladder.
+
+For this comparison harness only, exploratory XML also receives the explicit
+Full-profile raw single-cell backdrop needed to measure complete definition-address
+coverage. Every supplemental row is retained separately in the hypotheses sidecar
+as backdrop-only evidence; this does not change the normal exploratory default or
+count as native Blue-Sky discovery or semantic promotion.
 """
 from __future__ import annotations
 
