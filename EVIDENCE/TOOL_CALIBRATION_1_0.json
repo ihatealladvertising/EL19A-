@@ -1,7 +1,7 @@
 {
   "schema": "nissan-sh705x-tool-calibration-1.0",
   "profile_id": "TOOL-CALIBRATION-1.0",
-  "record_status": "WIDE_OPEN_BASELINE_FROZEN_PROFILE_TRIALS_RUNNING_ADJUDICATION_PENDING",
+  "record_status": "WIDE_OPEN_BASELINE_FROZEN_PROFILE_TRIALS_MEASURED_CI_VERIFIER_FIX_PENDING_ADJUDICATION_PENDING",
   "created_utc": "2026-12-17",
   "governing_work_order": "WO90338",
   "work_orders": {
@@ -1465,7 +1465,7 @@
     "candidate_adjudication_status": "PENDING",
     "measured_noise_rate": "UNKNOWN",
     "narrowing_experiments": [],
-    "selected_recall_preserving_profile": "NOT_SELECTED_PENDING_ADJUDICATION_AND_RUN_READBACK",
+    "selected_recall_preserving_profile": "SWEET-SPOT_MIN3_PROVISIONAL_RECALL_CANDIDATE_NOT_NOISE_SELECTED",
     "operating_envelope": {
       "required_profiles": [
         {
@@ -1528,11 +1528,13 @@
       "experiment_records": []
     },
     "adjudication_frame": {
-      "status": "BUILDER_COMMITTED_CI_GENERATION_PENDING",
+      "status": "GENERATED_AND_READ_BACK_CI_VERIFIER_FIX_PENDING",
       "manifest_path": "EVIDENCE/EM43A_WIDE_OPEN_ADJUDICATION_FRAME_V1.json",
       "builder_path": "tools/build_wide_open_adjudication_frame.py",
-      "source_hypotheses_sha256": "31e379d13b82177eff8b3513f015abb141f607ade2809b48bc4c8b944f97d495",
-      "population_candidates": 609,
+      "source_hypotheses_sha256": "349983a340335fded10b56cbf8e8996a993aac4f15db243f78a4d3bbf8e15cb7",
+      "review_frame_sha256": "2114cb47f2ed4893f87fd05ef5f46cc22bd3aa561eaef3e77fc1890beb62aa09",
+      "review_frame_bytes": 702761,
+      "candidate_population": 609,
       "review_frame_candidates": 338,
       "sampling_seed": 90349,
       "non_helper_full_census": 238,
@@ -1547,7 +1549,7 @@
       {
         "experiment_id": "TC1-EM43A-PREFIX-CLUSTER-MIN4-PRECISION-SIDE-001",
         "profile": "PRECISION-SIDE",
-        "status": "RUNNING_IN_CI",
+        "status": "MEASURED_PROFILE_CANDIDATE_NOT_ADJUDICATED",
         "control": "min_prefix_cluster_starts",
         "value": 4,
         "all_other_settings": "identical_to_V5B_WIDE_OPEN",
@@ -1603,12 +1605,38 @@
           "emitted_prefix_candidates_after_existing_suppression": 37,
           "added_addresses_vs_stricter_profile": [],
           "expected_anchor_placements_hypothesis": 28
-        }
+        },
+        "measured": {
+          "profile": "PRECISION-SIDE",
+          "candidate_roots": 592,
+          "geometry_hypotheses": 652,
+          "xml_tables": 652,
+          "index_window_candidates": 42,
+          "full_window_candidates": 5,
+          "prefix_candidates": 37,
+          "eligible_raw_clusters": 54,
+          "filtered_raw_clusters": 24,
+          "skipped_existing_or_overlap": 17,
+          "expected_placements": "28/29",
+          "missing": [
+            "0x00ECF0"
+          ],
+          "validation_valid": true,
+          "validation_errors": 0,
+          "overlap_warnings": 83,
+          "axis_count": 609,
+          "declared_physical_scalings": 0,
+          "target_verified_definitions": 0,
+          "xml_sha256": "86720e6de1a4ebb0346ab944b9f8204e5746fa75fc54a7902fc86340aceac743"
+        },
+        "workflow_run_id": 50156541039,
+        "artifact_id": 17164193854,
+        "useful_yield_adjudication": "PENDING"
       },
       {
         "experiment_id": "TC1-EM43A-PREFIX-CLUSTER-MIN3-SWEET-SPOT-001",
         "profile": "SWEET-SPOT",
-        "status": "RUNNING_IN_CI",
+        "status": "MEASURED_PROFILE_CANDIDATE_NOT_ADJUDICATED",
         "control": "min_prefix_cluster_starts",
         "value": 3,
         "all_other_settings": "identical_to_V5B_WIDE_OPEN",
@@ -1667,12 +1695,36 @@
             "0x00ECF0"
           ],
           "expected_anchor_placements_hypothesis": 29
-        }
+        },
+        "measured": {
+          "profile": "SWEET-SPOT",
+          "candidate_roots": 594,
+          "geometry_hypotheses": 654,
+          "xml_tables": 654,
+          "index_window_candidates": 44,
+          "full_window_candidates": 5,
+          "prefix_candidates": 39,
+          "eligible_raw_clusters": 57,
+          "filtered_raw_clusters": 21,
+          "skipped_existing_or_overlap": 18,
+          "expected_placements": "29/29",
+          "missing": [],
+          "validation_valid": true,
+          "validation_errors": 0,
+          "overlap_warnings": 83,
+          "axis_count": 611,
+          "declared_physical_scalings": 0,
+          "target_verified_definitions": 0,
+          "xml_sha256": "3e41b1714d068e9e20c43d64821274030d5939f098a5f762e8e6d5b28cf1d194"
+        },
+        "workflow_run_id": 50156541039,
+        "artifact_id": 17164193854,
+        "useful_yield_adjudication": "PENDING"
       },
       {
         "experiment_id": "TC1-EM43A-PREFIX-CLUSTER-MIN2-RECALL-SIDE-001",
         "profile": "RECALL-SIDE",
-        "status": "RUNNING_IN_CI",
+        "status": "MEASURED_PROFILE_CANDIDATE_NOT_ADJUDICATED",
         "control": "min_prefix_cluster_starts",
         "value": 2,
         "all_other_settings": "identical_to_V5B_WIDE_OPEN",
@@ -1733,7 +1785,31 @@
             "0x00E00D"
           ],
           "expected_anchor_placements_hypothesis": 29
-        }
+        },
+        "measured": {
+          "profile": "RECALL-SIDE",
+          "candidate_roots": 598,
+          "geometry_hypotheses": 658,
+          "xml_tables": 658,
+          "index_window_candidates": 48,
+          "full_window_candidates": 5,
+          "prefix_candidates": 43,
+          "eligible_raw_clusters": 61,
+          "filtered_raw_clusters": 17,
+          "skipped_existing_or_overlap": 18,
+          "expected_placements": "29/29",
+          "missing": [],
+          "validation_valid": true,
+          "validation_errors": 0,
+          "overlap_warnings": 83,
+          "axis_count": 615,
+          "declared_physical_scalings": 0,
+          "target_verified_definitions": 0,
+          "xml_sha256": "f266a655d4873326947c2511b1a81767f93c162021ac4ed830de0975accf5035"
+        },
+        "workflow_run_id": 50156541039,
+        "artifact_id": 17164193854,
+        "useful_yield_adjudication": "PENDING"
       }
     ],
     "structural_census_v2": {
@@ -1805,6 +1881,28 @@
       "physical_scaling_transfer": false,
       "target_proof_promotion": false,
       "output_contract": "preview_only_not_for_tuning_raw_scalings"
+    },
+    "profile_sweep_run": {
+      "workflow_run_id": 50156541039,
+      "workflow_run_number": 272,
+      "workflow_head_commit": "012cc4749c1f53b1530f8267d7a49adac1974bff",
+      "workflow_conclusion": "failure",
+      "failure_scope": "Frame verifier used stale pre-schema hypotheses SHA; profile-generation steps and frame generation succeeded; corrected verifier committed and new run pending",
+      "artifact_id": 17164193854,
+      "artifact_zip_sha256": "8f8f70b850556ff00cf57c488d29d515e3bd906b5247471acbc34e1c6255accb",
+      "artifact_bytes": 43221530,
+      "artifact_readback": true,
+      "wide_open_replay": {
+        "candidates": 609,
+        "geometry_hypotheses": 669,
+        "xml_tables": 669,
+        "prefix_candidates": 54,
+        "expected_placements": "29/29",
+        "xml_sha256": "c74ec31a0d4451627bc8dce489a23e2072d2a762cf80a8d54d403717278273ab",
+        "candidate_id_set_sha256": "544431f351c53a17bbb318f71c51ff2a4ede4e077ac8086e5612a923942b3192",
+        "geometry_record_set_sha256": "290eb0963e517534c0abd90d7cf9bf7d79ee4ad9f6da90f735faafe4bd0c2620",
+        "xml_emitted_identity_set_sha256": "cb16ec5e135e3181e46d2e583ea28579189f5282602f9201e2c9a3082bc92830"
+      }
     }
   }
 }
