@@ -193,6 +193,7 @@ def main(argv: list[str] | None = None) -> int:
         help="Form raw Blue-Sky scalar and minimum-span candidates from explicit alias-mapped direct-reader evidence.",
     )
     parser.add_argument("--direct-reader-min-scalar-sites", type=int, default=1)
+    parser.add_argument("--direct-reader-min-scalar-observations", type=int, default=2)
     parser.add_argument("--direct-reader-min-vector-sites", type=int, default=2)
     parser.add_argument("--direct-reader-min-vector-offsets", type=int, default=4)
     parser.add_argument("--direct-reader-max-vector-span-bytes", type=int, default=256)
@@ -385,6 +386,7 @@ def main(argv: list[str] | None = None) -> int:
             "direct_reader_candidate_parameters": {
                 "enabled": args.enable_direct_reader_candidate_discovery,
                 "min_scalar_reader_sites": args.direct_reader_min_scalar_sites,
+                "min_scalar_observations": args.direct_reader_min_scalar_observations,
                 "min_vector_reader_sites": args.direct_reader_min_vector_sites,
                 "min_vector_distinct_offsets": args.direct_reader_min_vector_offsets,
                 "max_vector_span_bytes": args.direct_reader_max_vector_span_bytes,
@@ -403,6 +405,7 @@ def main(argv: list[str] | None = None) -> int:
         direct_reader_candidate_options={
             "enabled": args.enable_direct_reader_candidate_discovery,
             "min_scalar_reader_sites": args.direct_reader_min_scalar_sites,
+            "min_scalar_observations": args.direct_reader_min_scalar_observations,
             "min_vector_reader_sites": args.direct_reader_min_vector_sites,
             "min_vector_distinct_offsets": args.direct_reader_min_vector_offsets,
             "max_vector_span_bytes": args.direct_reader_max_vector_span_bytes,
@@ -427,6 +430,7 @@ def main(argv: list[str] | None = None) -> int:
         "direct_reader_candidate_summary": {
             **(report.get("direct_reader_candidate_discovery", {}).get("summary") or {}),
             "configuration": report.get("direct_reader_candidate_discovery", {}).get("configuration") or {},
+            "roots": report.get("direct_reader_candidate_discovery", {}).get("roots") or [],
             "rejected": report.get("direct_reader_candidate_discovery", {}).get("rejected") or [],
         },
         "blue_sky_summary": report.get("summary", {}),
