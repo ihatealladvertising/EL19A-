@@ -561,7 +561,7 @@ class Em43aUpRevXmlDyeTests(unittest.TestCase):
         self.assertTrue(all(row.find("./scaling") is not None for row in tables))
 
         throttle_xml = next(
-            row for row in tables if row.attrib["storageaddress"].upper() == throttle["address_hex"]
+            row for row in tables if row.attrib["storageaddress"].upper() == throttle["address_hex"].upper()
         )
         description = throttle_xml.findtext("./description") or ""
         self.assertIn("0x00CA9E", description)
