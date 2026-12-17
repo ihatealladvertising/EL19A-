@@ -363,6 +363,30 @@ jobs:
           assert rejected_v3[0x0C0440] == "insufficient_distinct_vector_offsets"
           assert rejected_v3[0x0C0768] == "no_resolved_effective_address_in_explicit_alias_domain"
           assert v3_recovered >= v2_recovered
+
+          base_trace = baseline["calibration_trace_summary"]
+          v1_trace = v1["calibration_trace_summary"]
+          v2_trace = v2["calibration_trace_summary"]
+          v3_trace = v3["calibration_trace_summary"]
+          assert base_trace["recovered_after_initial_absence_count"] == 0
+          assert v1_trace["recovered_after_initial_absence_count"] == 8
+          assert v2_trace["recovered_after_initial_absence_count"] == 8
+          assert v3_trace["recovered_after_initial_absence_count"] == 12
+          assert v1_trace["recovered_by_alternative_discovery_stage_counts"] == {
+              "payload_duplicate_scan": 8,
+              "direct_reader_candidate_formation": 0,
+          }
+          assert v2_trace["recovered_by_alternative_discovery_stage_counts"] == {
+              "payload_duplicate_scan": 8,
+              "direct_reader_candidate_formation": 0,
+          }
+          assert v3_trace["recovered_by_alternative_discovery_stage_counts"] == {
+              "payload_duplicate_scan": 8,
+              "direct_reader_candidate_formation": 4,
+          }
+          assert v3_trace["direct_reader_root_only_count"] == 2
+          assert v3_trace["normal_helper_xml_placements_not_counted_as_intervention_recovery"] == 7
+
           print("Expected UpRev positives emitted; baseline/V1/V2/V3:", base_recovered, v1_recovered, v2_recovered, v3_recovered)
           print("Duplicate candidates added; V1/V2:", v1_added, v2_added)
           print("Reader candidate formation summary:", v3["direct_reader_candidate_summary"])
