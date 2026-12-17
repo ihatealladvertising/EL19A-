@@ -436,6 +436,11 @@ def main(argv: list[str] | None = None) -> int:
         },
         "blue_sky_summary": report.get("summary", {}),
         "calibration_trace_summary": trace.get("summary", {}),
+        "calibration_trace_recovery_contract": {
+            "recovered_after_initial_absence_requires_xml_emission": True,
+            "later_reader_evidence_is_reported_separately": True,
+            "root_only_sparse_evidence_is_not_recovery": True,
+        },
         "direct_reader_inventory": direct_reader_counts,
         "direct_reader_alias_comparison": {
             "schema": "sh705x-direct-reader-alias-calibration-comparison-v1",
