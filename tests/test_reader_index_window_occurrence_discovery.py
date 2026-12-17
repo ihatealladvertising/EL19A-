@@ -200,6 +200,75 @@ class ReaderIndexWindowOccurrenceDiscoveryTests(unittest.TestCase):
         self.assertEqual(len(pattern["skipped_fully_contained_clusters"]), 1)
         self.assertEqual(pattern["skipped_offsets"], ["0x000800"])
 
+
+    def test_payload_duplicate_containment_is_independent_and_preserves_partial_overlaps(self):
+        rom, report = self._fixture()
+        rom2 = bytearray(rom)
+        rom2[0xC00:0xC08] = b"\\x80" * 8
+        rom2 = bytes(rom2)
+        report = dict(report)
+        report["target_rom_sha256"] = hashlib.sha256(rom2).hexdigest()
+        catalogue = {
+            "candidates": [
+                {
+                    "candidate_id": "helper-span-test",
+                    "base": 0x700,
+                    "address_space": "file_offset",
+                    "helper_kinds": ["2D_IMPL"],
+                    "spans": [{"start": 0x7F0, "byte_length": 0x20}],
+                },
+                {
+                    "candidate_id": "payload-duplicate-span-test",
+                    "base": 0x900,
+                    "address_space": "file_offset",
+                    "helper_kinds": ["EXACT_PAYLOAD_DUPLICATE"],
+                    "spans": [
+                        {"start": 0x9F0, "byte_length": 0x20},
+                        {"start": 0xBFE, "byte_length": 4},
+                    ],
+                },
+            ]
+        }
+        result = discover_reader_index_window_occurrence_candidates(
+            catalogue, rom2, report,
+            enabled=True, include_full_window=False,
+            include_prefix_clusters=True,
+            min_prefix_cluster_starts=3,
+            suppress_prefix_clusters_fully_contained_by_payload_duplicate_spans=True,
+        )
+        prefix = [
+            row for row in result["candidates"]
+            if row["candidate_kind"] == "reader_index_prefix_cluster_candidate"
+        ]
+        # 0x800 is helper-contained but must survive the duplicate-only control.
+        # 0xA00 is fully duplicate-contained and is suppressed.
+        # 0xC00 only partially overlaps the duplicate span and must survive.
+        self.assertEqual([row["base"] for row in prefix], [0x800, 0xC00])
+        self.assertEqual(result["configuration"]["suppress_prefix_clusters_fully_contained_by_helper_spans"], False)
+        self.assertTrue(result["configuration"]["suppress_prefix_clusters_fully_contained_by_payload_duplicate_spans"])
+        self.assertEqual(result["summary"]["containment_filter"], "payload_duplicate_span")
+        self.assertEqual(result["summary"]["skipped_fully_contained_by_helper_span_count"], 0)
+        self.assertEqual(result["summary"]["skipped_fully_contained_by_payload_duplicate_span_count"], 1)
+        skipped = result["summary"]["skipped_fully_contained_prefix_clusters"]
+        self.assertEqual(skipped[0]["candidate_offset"], "0x000A00")
+        self.assertEqual(skipped[0]["containment_filter"], "payload_duplicate_span")
+        self.assertEqual(skipped[0]["matched_existing_spans"][0]["candidate_id"], "payload-duplicate-span-test")
+        self.assertEqual(skipped[0]["matched_existing_spans"][0]["helper_kinds"], ["EXACT_PAYLOAD_DUPLICATE"])
+        self.assertEqual(
+            skipped[0]["rejection_reason"],
+            "prefix_window_fully_contained_in_exact_payload_duplicate_file_offset_span",
+        )
+
+    def test_helper_and_payload_duplicate_containment_controls_cannot_be_combined(self):
+        rom, report = self._fixture()
+        with self.assertRaisesRegex(ValueError, "run independently"):
+            discover_reader_index_window_occurrence_candidates(
+                {"candidates": []}, rom, report,
+                enabled=True, include_prefix_clusters=True,
+                suppress_prefix_clusters_fully_contained_by_helper_spans=True,
+                suppress_prefix_clusters_fully_contained_by_payload_duplicate_spans=True,
+            )
+
     def test_rom_ea_numeric_collision_does_not_suppress_file_offset_match(self):
         rom, report = self._fixture()
         catalogue = {
