@@ -735,6 +735,15 @@ class Em43aUpRevXmlDyeTests(unittest.TestCase):
             self.assertEqual(trace["schema"], "sh705x-blue-sky-calibration-trace-v1")
             self.assertEqual(trace["summary"]["anchor_placement_count"], 29)
             self.assertEqual(trace["summary"]["normal_xml_placement_count"], 0)
+            # The synthetic ROM does not contain the independently expected UpRev
+            # payloads. The ledger must not compare each anchor against its own
+            # just-read target hash and report a trivial success.
+            self.assertEqual(trace["summary"]["exact_payload_match_count"], 0)
+            self.assertTrue(all(row["payload_match"] is False for row in trace["anchors"]))
+            self.assertTrue(all(
+                row["expected_uprev_payload_sha256"] != row["observed_target_payload_sha256"]
+                for row in trace["anchors"]
+            ))
             self.assertTrue(trace["calibration_context"]["anchors_joined_after_discovery_only"])
             manifest = json.loads(Path(result["manifest_path"]).read_text(encoding="utf-8"))
             trace_name = Path(result["calibration_trace_path"]).name
