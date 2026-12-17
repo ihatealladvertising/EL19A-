@@ -290,7 +290,7 @@ jobs:
           --expected-sha256 "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca"
           --evaluation-anchors "EVIDENCE/EM43A_SCANNER_CALIBRATION_ANCHORS_V1.json"
           --out "out/em43a/calibration-direct-reader-v3/reader_context_discrimination.json"
-          --window-sizes 2,4,8,16,32,64,128
+          --window-sizes 2,4,8,16,32,64,128,256,512,1024,2048
           --max-occurrences 512
       - name: Verify calibration probe separates labels from normal discovery
         run: |
