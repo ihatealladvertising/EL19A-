@@ -1620,7 +1620,25 @@
         "enriched_json_local_sha256": "767fcc309672bfe8779b651f440f7d48e836a4773b7513cfe3e165b786a65e59"
       },
       "enriched_frame_sha256": "faa29cfbb35a297d61d0d6124b4f05122e3ebc9f5f7a7f2a132c2064f61a5ebe",
-      "enriched_frame_bytes": 969602
+      "enriched_frame_bytes": 969602,
+      "axis_variant_interpretation": {
+        "flag_semantics": "axis1_conflict/axis2_conflict can reflect multiple pointer addresses across call contexts; not proof of contradictory payload values",
+        "candidate_0x0FAEC": {
+          "candidate_roots": 1,
+          "axis1_pointer_variants": 53,
+          "blue_sky_geometry_hypotheses": 54,
+          "variant_payloads_differ": true,
+          "review_focus": "group call contexts and consumers; do not treat 54 geometry variants as independent roots"
+        },
+        "candidate_0x0C0260": {
+          "helper_kind": "3D_AXIS",
+          "axis1_address_variants": 2,
+          "axis2_address_variants": 2,
+          "axis1_payloads_identical_across_addresses": true,
+          "axis2_payloads_identical_across_addresses": true,
+          "interpretation": "repeated axis storage instances, not value conflict"
+        }
+      }
     },
     "experiment_records": [
       {
