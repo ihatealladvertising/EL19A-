@@ -324,7 +324,7 @@
     "v3_hypotheses_sha256": "d1f6a780ae5b7c7154de6497f7db554d4665856035e9a1373923775c472f900f",
     "v3_validation_sha256": "7951cdc455e1b3b57b830d826244960980708d93e3d86f5c711b853e1e52b703",
     "v3_manifest_sha256": "22ef39ea6bddf727ab7d53303fd60e1d89945be522dfe5e7f6821ee293471f48",
-    "v3_trace_sha256": "a4d0d02a9de6b8bb79d4b648f8f63831c913d96d92f22cfcb5733bd51ff6026b",
+    "v3_trace_sha256": "25836c585f28abe1139dc6b3cf7d60b622b735f7557d07c22444f9c06e42f97e",
     "output_hashes_by_profile": {
       "baseline": {
         "xml": "d127a4586c83f28cf46705a8e4b562025be6ff93fe113de09f2a5293d5547bea",
@@ -346,9 +346,44 @@
       },
       "v3": {
         "xml": "001eccad60bc169769cef8b897628ed5636eebcda8a29723b0b11967c6c90359",
-        "trace": "a4d0d02a9de6b8bb79d4b648f8f63831c913d96d92f22cfcb5733bd51ff6026b",
+        "trace": "25836c585f28abe1139dc6b3cf7d60b622b735f7557d07c22444f9c06e",
         "xml_tables": 474,
         "positive_xml_placements": 19
+      }
+    },
+    "trace_attribution_validation": {
+      "workflow_run_id": 49975790537,
+      "workflow_run_number": 227,
+      "workflow_head_commit": "8bbc91ee444046aa9ed8c8bf27bb5b699a344173",
+      "workflow_conclusion": "success",
+      "artifact_id": 17080962747,
+      "artifact_zip_sha256": "16b601944e18f572c970990e88a07d54712b8a1fdf8e5a931b41876cdea8436a",
+      "corrected_v3_trace_sha256": "25836c585f28abe1139dc6b3cf7d60b622b735f7557d07c22444f9c06e42f97e",
+      "corrected_v3_hypotheses_sha256": "86954225c48af9422344b83e3fed043dd984700b9b0002c1b2ca434be43c2c7a",
+      "corrected_v3_manifest_sha256": "89deb73520a40ff6e6799a3c413929d213422b1a0b98e4aded6005dc395e32eb",
+      "corrected_v3_preview_xml_sha256": "001eccad60bc169769cef8b897628ed5636eebcda8a29723b0b11967c6c90359",
+      "candidate_root_geometry_reason_counts": {
+        "helper_candidate_root_present": 7,
+        "blue_sky_candidate_created_by_payload_duplicate_expansion": 8,
+        "blue_sky_candidate_created_by_direct_reader_formation": 4,
+        "no_blue_sky_candidate_geometry_at_anchor": 10
+      },
+      "semantic_kb_exemplar_donor_context": {
+        "anchors_with_hypothesis": 0,
+        "anchors_without_hypothesis": 29,
+        "note": "The probe intentionally uses an empty KB. Candidate geometry and raw-reader provenance are not semantic evidence."
+      },
+      "route_specific_xml_recoveries": {
+        "payload_duplicate_scan": 8,
+        "direct_reader_candidate_formation": 4,
+        "total_intervention_recoveries": 12,
+        "normal_helper_xml_placements_not_counted_as_intervention_recoveries": 7,
+        "root_only_reader_records_not_counted_as_xml_recoveries": 2
+      },
+      "previous_artifact_superseded_for_trace_attribution": {
+        "workflow_run_id": 49974775099,
+        "artifact_id": 17079673127,
+        "reason": "The earlier trace labeled reader candidates as payload-duplicate candidates and treated candidate existence as semantic support. Its XML/recovery totals remain unchanged; use the corrected follow-up trace for route attribution."
       }
     }
   },
@@ -418,6 +453,11 @@
       "trace interpretation separates explicit alias-translated file-offset joins from untransformed ROM-EA numeric coincidences"
     ],
     "validation_run_id": "49975790537",
-    "status": "PENDING_WORKFLOW_COMPLETION"
+    "status": "VALIDATED",
+    "validation_head_commit": "8bbc91ee444046aa9ed8c8bf27bb5b699a344173",
+    "workflow_conclusion": "success",
+    "artifact_id": 17080962747,
+    "artifact_zip_sha256": "16b601944e18f572c970990e88a07d54712b8a1fdf8e5a931b41876cdea8436a",
+    "corrected_trace_sha256": "25836c585f28abe1139dc6b3cf7d60b622b735f7557d07c22444f9c06e42f97e"
   }
 }
