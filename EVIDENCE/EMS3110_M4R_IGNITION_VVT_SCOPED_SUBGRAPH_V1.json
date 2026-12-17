@@ -1,7 +1,7 @@
 {
   "schema": "ems3110_m4r_scoped_control_subgraph_v1",
   "created": "2026-12-16",
-  "scope": "Selected A2L ignition/VVT/sensor subgraph joined to source-paired M4R raw optimal-advance calibration payloads.",
+  "scope": "Selected A2L ignition/VVT/sensor graph and source-paired M4R raw optimal-advance map payloads.",
   "evidence_policy": {
     "all_edges_is_target_proof": false,
     "semantic_equivalence_asserted": false,
@@ -285,266 +285,6 @@
       "kind": "A2L_FUNCTION",
       "application": "M4R746",
       "symbol": "CbIgnOpt_Alcoxxx",
-      "evidence_class": "DIRECT_A2L_DECLARATION"
-    },
-    {
-      "id": "MAP:M4R712:Vxx_otl_iga",
-      "kind": "CALIBRATION_CHARACTERISTIC",
-      "application": "M4R712",
-      "symbol": "Vxx_otl_iga",
-      "address": "0xD0004C22",
-      "dtype": "MEASUREMENT",
-      "description": "Optimal advance",
-      "axes": [
-        "-",
-        "-"
-      ],
-      "dimensions": [
-        "-",
-        "-"
-      ],
-      "function": "CbIgnOpt_Optigxx",
-      "evidence_class": "DIRECT_A2L_DECLARATION"
-    },
-    {
-      "id": "AXIS:M4R712:-",
-      "kind": "AXIS_PTS",
-      "application": "M4R712",
-      "symbol": "-",
-      "address": "",
-      "dtype": "UWORD",
-      "evidence_class": "DIRECT_A2L_DECLARATION_PLUS_S19_VECTOR"
-    },
-    {
-      "id": "MAP:M4R712:Vxx_raw_otl_iga",
-      "kind": "CALIBRATION_CHARACTERISTIC",
-      "application": "M4R712",
-      "symbol": "Vxx_raw_otl_iga",
-      "address": "0xD0004C23",
-      "dtype": "MEASUREMENT",
-      "description": "Raw optimal advance depending on speed/load/VVT angle",
-      "axes": [
-        "-",
-        "-"
-      ],
-      "dimensions": [
-        "-",
-        "-"
-      ],
-      "function": "CbIgnOpt_Optigxx",
-      "evidence_class": "DIRECT_A2L_DECLARATION"
-    },
-    {
-      "id": "MAP:M4R712:Vsx_otl_iga_vld",
-      "kind": "CALIBRATION_CHARACTERISTIC",
-      "application": "M4R712",
-      "symbol": "Vsx_otl_iga_vld",
-      "address": "0xD0004C21",
-      "dtype": "MEASUREMENT",
-      "description": "Optimal advance validity status",
-      "axes": [
-        "-",
-        "-"
-      ],
-      "dimensions": [
-        "-",
-        "-"
-      ],
-      "function": "CbIgnOpt_Optigxx",
-      "evidence_class": "DIRECT_A2L_DECLARATION"
-    },
-    {
-      "id": "MAP:M4R712:Vxx_iga_appl",
-      "kind": "CALIBRATION_CHARACTERISTIC",
-      "application": "M4R712",
-      "symbol": "Vxx_iga_appl",
-      "address": "0xD0004F93",
-      "dtype": "MEASUREMENT",
-      "description": "Applied advance after knock correction",
-      "axes": [
-        "-",
-        "-"
-      ],
-      "dimensions": [
-        "-",
-        "-"
-      ],
-      "function": "CbIgnSpt_Igfinxx",
-      "evidence_class": "DIRECT_A2L_DECLARATION"
-    },
-    {
-      "id": "FUNCTION:M4R712:CbIgnSpt_Igfinxx",
-      "kind": "A2L_FUNCTION",
-      "application": "M4R712",
-      "symbol": "CbIgnSpt_Igfinxx",
-      "evidence_class": "DIRECT_A2L_DECLARATION"
-    },
-    {
-      "id": "MAP:M4R712:Vxx_iga_pred",
-      "kind": "CALIBRATION_CHARACTERISTIC",
-      "application": "M4R712",
-      "symbol": "Vxx_iga_pred",
-      "address": "0xD0004F94",
-      "dtype": "MEASUREMENT",
-      "description": "Applied advance after knock correction for next TDC (version wording)",
-      "axes": [
-        "-",
-        "-"
-      ],
-      "dimensions": [
-        "-",
-        "-"
-      ],
-      "function": "CbIgnSpt_Igfinxx",
-      "evidence_class": "DIRECT_A2L_DECLARATION"
-    },
-    {
-      "id": "MAP:M4R712:Vxx_nom_iga",
-      "kind": "CALIBRATION_CHARACTERISTIC",
-      "application": "M4R712",
-      "symbol": "Vxx_nom_iga",
-      "address": "0xD0004F95",
-      "dtype": "MEASUREMENT",
-      "description": "Nominal ignition advance (older description ambiguous)",
-      "axes": [
-        "-",
-        "-"
-      ],
-      "dimensions": [
-        "-",
-        "-"
-      ],
-      "function": "CbIgnSpt_Igfinxx",
-      "evidence_class": "DIRECT_A2L_DECLARATION"
-    },
-    {
-      "id": "MAP:M4R746:Vxx_otl_iga",
-      "kind": "CALIBRATION_CHARACTERISTIC",
-      "application": "M4R746",
-      "symbol": "Vxx_otl_iga",
-      "address": "0xD0006696",
-      "dtype": "MEASUREMENT",
-      "description": "Optimal advance",
-      "axes": [
-        "-",
-        "-"
-      ],
-      "dimensions": [
-        "-",
-        "-"
-      ],
-      "function": "CbIgnOpt_Optigxx",
-      "evidence_class": "DIRECT_A2L_DECLARATION"
-    },
-    {
-      "id": "AXIS:M4R746:-",
-      "kind": "AXIS_PTS",
-      "application": "M4R746",
-      "symbol": "-",
-      "address": "",
-      "dtype": "UWORD",
-      "evidence_class": "DIRECT_A2L_DECLARATION_PLUS_S19_VECTOR"
-    },
-    {
-      "id": "MAP:M4R746:Vxx_raw_otl_iga",
-      "kind": "CALIBRATION_CHARACTERISTIC",
-      "application": "M4R746",
-      "symbol": "Vxx_raw_otl_iga",
-      "address": "0xD0006697",
-      "dtype": "MEASUREMENT",
-      "description": "Raw optimal advance depending on speed/load/VVT angle",
-      "axes": [
-        "-",
-        "-"
-      ],
-      "dimensions": [
-        "-",
-        "-"
-      ],
-      "function": "CbIgnOpt_Optigxx",
-      "evidence_class": "DIRECT_A2L_DECLARATION"
-    },
-    {
-      "id": "MAP:M4R746:Vsx_otl_iga_vld",
-      "kind": "CALIBRATION_CHARACTERISTIC",
-      "application": "M4R746",
-      "symbol": "Vsx_otl_iga_vld",
-      "address": "0xD0006695",
-      "dtype": "MEASUREMENT",
-      "description": "Optimal advance validity status",
-      "axes": [
-        "-",
-        "-"
-      ],
-      "dimensions": [
-        "-",
-        "-"
-      ],
-      "function": "CbIgnOpt_Optigxx",
-      "evidence_class": "DIRECT_A2L_DECLARATION"
-    },
-    {
-      "id": "MAP:M4R746:Vxx_iga_appl",
-      "kind": "CALIBRATION_CHARACTERISTIC",
-      "application": "M4R746",
-      "symbol": "Vxx_iga_appl",
-      "address": "0xD00066A4",
-      "dtype": "MEASUREMENT",
-      "description": "Applied advance after knock correction",
-      "axes": [
-        "-",
-        "-"
-      ],
-      "dimensions": [
-        "-",
-        "-"
-      ],
-      "function": "CbIgnSpt_Igfinxx",
-      "evidence_class": "DIRECT_A2L_DECLARATION"
-    },
-    {
-      "id": "FUNCTION:M4R746:CbIgnSpt_Igfinxx",
-      "kind": "A2L_FUNCTION",
-      "application": "M4R746",
-      "symbol": "CbIgnSpt_Igfinxx",
-      "evidence_class": "DIRECT_A2L_DECLARATION"
-    },
-    {
-      "id": "MAP:M4R746:Vxx_iga_pred",
-      "kind": "CALIBRATION_CHARACTERISTIC",
-      "application": "M4R746",
-      "symbol": "Vxx_iga_pred",
-      "address": "0xD00066A5",
-      "dtype": "MEASUREMENT",
-      "description": "Applied advance after knock correction for next TDC",
-      "axes": [
-        "-",
-        "-"
-      ],
-      "dimensions": [
-        "-",
-        "-"
-      ],
-      "function": "CbIgnSpt_Igfinxx",
-      "evidence_class": "DIRECT_A2L_DECLARATION"
-    },
-    {
-      "id": "MAP:M4R746:Vxx_nom_iga",
-      "kind": "CALIBRATION_CHARACTERISTIC",
-      "application": "M4R746",
-      "symbol": "Vxx_nom_iga",
-      "address": "0xD00066A9",
-      "dtype": "MEASUREMENT",
-      "description": "Applied advance before knock correction",
-      "axes": [
-        "-",
-        "-"
-      ],
-      "dimensions": [
-        "-",
-        "-"
-      ],
-      "function": "CbIgnSpt_Igfinxx",
       "evidence_class": "DIRECT_A2L_DECLARATION"
     },
     {
@@ -994,6 +734,13 @@
       "evidence_class": "DIRECT_A2L_DECLARATION"
     },
     {
+      "id": "FUNCTION:M4R712:CbIgnSpt_Igfinxx",
+      "kind": "A2L_FUNCTION",
+      "application": "M4R712",
+      "symbol": "CbIgnSpt_Igfinxx",
+      "evidence_class": "DIRECT_A2L_DECLARATION"
+    },
+    {
       "id": "MEAS:M4R712:Vxx_iga_pred",
       "kind": "RAM_MEASUREMENT",
       "application": "M4R712",
@@ -1024,6 +771,13 @@
       "evidence_class": "DIRECT_A2L_DECLARATION"
     },
     {
+      "id": "FUNCTION:M4R746:CbIgnSpt_Igfinxx",
+      "kind": "A2L_FUNCTION",
+      "application": "M4R746",
+      "symbol": "CbIgnSpt_Igfinxx",
+      "evidence_class": "DIRECT_A2L_DECLARATION"
+    },
+    {
       "id": "MEAS:M4R746:Vxx_iga_pred",
       "kind": "RAM_MEASUREMENT",
       "application": "M4R746",
@@ -1051,7 +805,7 @@
       "address": "0xA002D10C",
       "dtype": "16x1 UBYTE CURVE; _REC_A1CUR_20_u1_u2",
       "description": "Sensor curve; _CNV_A_R_LINEAR_____42_CM; degC",
-      "evidence_class": "DIRECT_A2L_DECLARATION_PLUS_S19_RAW_DATA"
+      "evidence_class": "DIRECT_A2L_DECLARATION"
     },
     {
       "id": "AXIS:M4R712:ldpm_vp_tia_1_airt",
@@ -1060,7 +814,7 @@
       "symbol": "ldpm_vp_tia_1_airt",
       "address": "0xA002C33C",
       "dtype": "UWORD",
-      "description": "input quantity vp_tia[0]; _CNV_A_R_LINEAR_____16_CM; V; COEFFS 0 6553.599999999993 0. 0 0 1",
+      "description": "input vp_tia[0]; _CNV_A_R_LINEAR_____16_CM; V; COEFFS 0 6553.599999999993 0. 0 0 1",
       "evidence_class": "DIRECT_A2L_DECLARATION"
     },
     {
@@ -1085,7 +839,7 @@
       "address": "0xA0024588",
       "dtype": "16x1 UBYTE CURVE; _REC_A1CUR_20_u1_u2",
       "description": "Sensor curve; _CNV_A_R_LINEAR_____41_CM; degC",
-      "evidence_class": "DIRECT_A2L_DECLARATION_PLUS_S19_RAW_DATA"
+      "evidence_class": "DIRECT_A2L_DECLARATION"
     },
     {
       "id": "AXIS:M4R746:ldpm_vp_tia_1_airt",
@@ -1094,7 +848,7 @@
       "symbol": "ldpm_vp_tia_1_airt",
       "address": "0xA0023838",
       "dtype": "UWORD",
-      "description": "input quantity vp_tia[0]; _CNV_A_R_LINEAR_____14_CM; V; COEFFS 0 6553.599999999993 0. 0 0 1",
+      "description": "input vp_tia[0]; _CNV_A_R_LINEAR_____14_CM; V; COEFFS 0 6553.599999999993 0. 0 0 1",
       "evidence_class": "DIRECT_A2L_DECLARATION"
     },
     {
@@ -1119,7 +873,7 @@
       "address": "0xA002D0DC",
       "dtype": "16x1 UBYTE CURVE; _REC_A1CUR_20_u1_u2",
       "description": "Sensor curve; _CNV_A_R_LINEAR_____42_CM; degC",
-      "evidence_class": "DIRECT_A2L_DECLARATION_PLUS_S19_RAW_DATA"
+      "evidence_class": "DIRECT_A2L_DECLARATION"
     },
     {
       "id": "AXIS:M4R712:ldp_vp_tco_ip_tco_mes",
@@ -1128,7 +882,7 @@
       "symbol": "ldp_vp_tco_ip_tco_mes",
       "address": "0xA002C2FC",
       "dtype": "UWORD",
-      "description": "input quantity vp_tco[0]; _CNV_A_R_LINEAR_____16_CM; V; COEFFS 0 6553.599999999993 0. 0 0 1",
+      "description": "input vp_tco[0]; _CNV_A_R_LINEAR_____16_CM; V; COEFFS 0 6553.599999999993 0. 0 0 1",
       "evidence_class": "DIRECT_A2L_DECLARATION"
     },
     {
@@ -1153,7 +907,7 @@
       "address": "0xA0024578",
       "dtype": "16x1 UBYTE CURVE; _REC_A1CUR_20_u1_u2",
       "description": "Sensor curve; _CNV_A_R_LINEAR_____41_CM; degC",
-      "evidence_class": "DIRECT_A2L_DECLARATION_PLUS_S19_RAW_DATA"
+      "evidence_class": "DIRECT_A2L_DECLARATION"
     },
     {
       "id": "AXIS:M4R746:ldp_vp_tco_ip_tco_mes",
@@ -1162,7 +916,7 @@
       "symbol": "ldp_vp_tco_ip_tco_mes",
       "address": "0xA0023804",
       "dtype": "UWORD",
-      "description": "input quantity vp_tco[0]; _CNV_A_R_LINEAR_____14_CM; V; COEFFS 0 6553.599999999993 0. 0 0 1",
+      "description": "input vp_tco[0]; _CNV_A_R_LINEAR_____14_CM; V; COEFFS 0 6553.599999999993 0. 0 0 1",
       "evidence_class": "DIRECT_A2L_DECLARATION"
     },
     {
@@ -1187,7 +941,7 @@
       "address": "0xA0021F9C",
       "dtype": "16x1 UBYTE CURVE; _REC_A1CUR_20_u1_u2",
       "description": "Sensor curve; output limits -40..200",
-      "evidence_class": "DIRECT_A2L_DECLARATION_PLUS_S19_RAW_DATA"
+      "evidence_class": "DIRECT_A2L_DECLARATION"
     },
     {
       "id": "AXIS:M4R712:Ctb_sfty_sens_tco_v",
@@ -1196,7 +950,7 @@
       "symbol": "Ctb_sfty_sens_tco_v",
       "address": "NOT_RESOLVED",
       "dtype": "UWORD",
-      "description": "input quantity NO_INPUT_QUANTITY; 0..25000 declared; unit/formula not parsed",
+      "description": "input NO_INPUT_QUANTITY; 0..25000 declared; unit/formula not parsed",
       "evidence_class": "DIRECT_A2L_DECLARATION"
     },
     {
@@ -1221,7 +975,7 @@
       "address": "0xA00224DC",
       "dtype": "16x1 UBYTE CURVE; _REC_A1CUR_20_u1_u2",
       "description": "Sensor curve; output limits -40..200",
-      "evidence_class": "DIRECT_A2L_DECLARATION_PLUS_S19_RAW_DATA"
+      "evidence_class": "DIRECT_A2L_DECLARATION"
     },
     {
       "id": "AXIS:M4R746:Ctb_sfty_sens_tco_v",
@@ -1230,7 +984,7 @@
       "symbol": "Ctb_sfty_sens_tco_v",
       "address": "NOT_RESOLVED",
       "dtype": "UWORD",
-      "description": "input quantity NO_INPUT_QUANTITY; 0..25000 declared; unit/formula not parsed",
+      "description": "input NO_INPUT_QUANTITY; 0..25000 declared; unit/formula not parsed",
       "evidence_class": "DIRECT_A2L_DECLARATION"
     },
     {
@@ -1287,7 +1041,7 @@
       "evidence_class": "DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS",
       "is_target_proof": false,
       "semantic_equivalence_asserted": false,
-      "note": "Exact address 0xA002264C; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv."
+      "note": "Exact map address 0xA002264C; payload bytes in raw extract ledger."
     },
     {
       "id": "E0005",
@@ -1317,7 +1071,7 @@
       "evidence_class": "DIRECT_A2L_DECLARATION",
       "is_target_proof": false,
       "semantic_equivalence_asserted": false,
-      "note": "A2L function association; not executed-call proof."
+      "note": "A2L function association; not executable call-flow proof."
     },
     {
       "id": "E0008",
@@ -1337,7 +1091,7 @@
       "evidence_class": "DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS",
       "is_target_proof": false,
       "semantic_equivalence_asserted": false,
-      "note": "Exact address 0xA002278C; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv."
+      "note": "Exact map address 0xA002278C; payload bytes in raw extract ledger."
     },
     {
       "id": "E0010",
@@ -1367,7 +1121,7 @@
       "evidence_class": "DIRECT_A2L_DECLARATION",
       "is_target_proof": false,
       "semantic_equivalence_asserted": false,
-      "note": "A2L function association; not executed-call proof."
+      "note": "A2L function association; not executable call-flow proof."
     },
     {
       "id": "E0013",
@@ -1387,7 +1141,7 @@
       "evidence_class": "DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS",
       "is_target_proof": false,
       "semantic_equivalence_asserted": false,
-      "note": "Exact address 0xA00228CC; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv."
+      "note": "Exact map address 0xA00228CC; payload bytes in raw extract ledger."
     },
     {
       "id": "E0015",
@@ -1417,7 +1171,7 @@
       "evidence_class": "DIRECT_A2L_DECLARATION",
       "is_target_proof": false,
       "semantic_equivalence_asserted": false,
-      "note": "A2L function association; not executed-call proof."
+      "note": "A2L function association; not executable call-flow proof."
     },
     {
       "id": "E0018",
@@ -1437,7 +1191,7 @@
       "evidence_class": "DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS",
       "is_target_proof": false,
       "semantic_equivalence_asserted": false,
-      "note": "Exact address 0xA002E44C; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv."
+      "note": "Exact map address 0xA002E44C; payload bytes in raw extract ledger."
     },
     {
       "id": "E0020",
@@ -1467,7 +1221,7 @@
       "evidence_class": "DIRECT_A2L_DECLARATION",
       "is_target_proof": false,
       "semantic_equivalence_asserted": false,
-      "note": "A2L function association; not executed-call proof."
+      "note": "A2L function association; not executable call-flow proof."
     },
     {
       "id": "E0023",
@@ -1487,7 +1241,7 @@
       "evidence_class": "DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS",
       "is_target_proof": false,
       "semantic_equivalence_asserted": false,
-      "note": "Exact address 0xA0027504; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv."
+      "note": "Exact map address 0xA0027504; payload bytes in raw extract ledger."
     },
     {
       "id": "E0025",
@@ -1517,7 +1271,7 @@
       "evidence_class": "DIRECT_A2L_DECLARATION",
       "is_target_proof": false,
       "semantic_equivalence_asserted": false,
-      "note": "A2L function association; not executed-call proof."
+      "note": "A2L function association; not executable call-flow proof."
     },
     {
       "id": "E0028",
@@ -1537,7 +1291,7 @@
       "evidence_class": "DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS",
       "is_target_proof": false,
       "semantic_equivalence_asserted": false,
-      "note": "Exact address 0xA0027644; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv."
+      "note": "Exact map address 0xA0027644; payload bytes in raw extract ledger."
     },
     {
       "id": "E0030",
@@ -1567,7 +1321,7 @@
       "evidence_class": "DIRECT_A2L_DECLARATION",
       "is_target_proof": false,
       "semantic_equivalence_asserted": false,
-      "note": "A2L function association; not executed-call proof."
+      "note": "A2L function association; not executable call-flow proof."
     },
     {
       "id": "E0033",
@@ -1587,7 +1341,7 @@
       "evidence_class": "DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS",
       "is_target_proof": false,
       "semantic_equivalence_asserted": false,
-      "note": "Exact address 0xA0027784; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv."
+      "note": "Exact map address 0xA0027784; payload bytes in raw extract ledger."
     },
     {
       "id": "E0035",
@@ -1617,7 +1371,7 @@
       "evidence_class": "DIRECT_A2L_DECLARATION",
       "is_target_proof": false,
       "semantic_equivalence_asserted": false,
-      "note": "A2L function association; not executed-call proof."
+      "note": "A2L function association; not executable call-flow proof."
     },
     {
       "id": "E0038",
@@ -1637,7 +1391,7 @@
       "evidence_class": "DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS",
       "is_target_proof": false,
       "semantic_equivalence_asserted": false,
-      "note": "Exact address 0xA00273C4; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv."
+      "note": "Exact map address 0xA00273C4; payload bytes in raw extract ledger."
     },
     {
       "id": "E0040",
@@ -1667,610 +1421,10 @@
       "evidence_class": "DIRECT_A2L_DECLARATION",
       "is_target_proof": false,
       "semantic_equivalence_asserted": false,
-      "note": "A2L function association; not executed-call proof."
+      "note": "A2L function association; not executable call-flow proof."
     },
     {
       "id": "E0043",
-      "from": "A2L:M4R712",
-      "relation": "A2L_DECLARES_CHARACTERISTIC",
-      "to": "MAP:M4R712:Vxx_otl_iga",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "A2L-declared RAM output; not final coil event"
-    },
-    {
-      "id": "E0044",
-      "from": "CAL:M4R712",
-      "relation": "CALIBRATION_IMAGE_CONTAINS_PAYLOAD",
-      "to": "MAP:M4R712:Vxx_otl_iga",
-      "evidence_class": "DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Exact address 0xD0004C22; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv."
-    },
-    {
-      "id": "E0045",
-      "from": "MAP:M4R712:Vxx_otl_iga",
-      "relation": "CHARACTERISTIC_AXIS_PTS_REF",
-      "to": "AXIS:M4R712:-",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Declared - reference; source-local vector in raw extract."
-    },
-    {
-      "id": "E0046",
-      "from": "MAP:M4R712:Vxx_otl_iga",
-      "relation": "CHARACTERISTIC_AXIS_PTS_REF",
-      "to": "AXIS:M4R712:-",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Declared - reference; source-local vector in raw extract."
-    },
-    {
-      "id": "E0047",
-      "from": "MAP:M4R712:Vxx_otl_iga",
-      "relation": "CHARACTERISTIC_FUNCTION_ASSOCIATION",
-      "to": "FUNCTION:M4R712:CbIgnOpt_Optigxx",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "A2L function association; not executed-call proof."
-    },
-    {
-      "id": "E0048",
-      "from": "A2L:M4R712",
-      "relation": "A2L_DECLARES_CHARACTERISTIC",
-      "to": "MAP:M4R712:Vxx_raw_otl_iga",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Internal RAM output"
-    },
-    {
-      "id": "E0049",
-      "from": "CAL:M4R712",
-      "relation": "CALIBRATION_IMAGE_CONTAINS_PAYLOAD",
-      "to": "MAP:M4R712:Vxx_raw_otl_iga",
-      "evidence_class": "DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Exact address 0xD0004C23; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv."
-    },
-    {
-      "id": "E0050",
-      "from": "MAP:M4R712:Vxx_raw_otl_iga",
-      "relation": "CHARACTERISTIC_AXIS_PTS_REF",
-      "to": "AXIS:M4R712:-",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Declared - reference; source-local vector in raw extract."
-    },
-    {
-      "id": "E0051",
-      "from": "MAP:M4R712:Vxx_raw_otl_iga",
-      "relation": "CHARACTERISTIC_AXIS_PTS_REF",
-      "to": "AXIS:M4R712:-",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Declared - reference; source-local vector in raw extract."
-    },
-    {
-      "id": "E0052",
-      "from": "MAP:M4R712:Vxx_raw_otl_iga",
-      "relation": "CHARACTERISTIC_FUNCTION_ASSOCIATION",
-      "to": "FUNCTION:M4R712:CbIgnOpt_Optigxx",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "A2L function association; not executed-call proof."
-    },
-    {
-      "id": "E0053",
-      "from": "A2L:M4R712",
-      "relation": "A2L_DECLARES_CHARACTERISTIC",
-      "to": "MAP:M4R712:Vsx_otl_iga_vld",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Internal RAM validity status"
-    },
-    {
-      "id": "E0054",
-      "from": "CAL:M4R712",
-      "relation": "CALIBRATION_IMAGE_CONTAINS_PAYLOAD",
-      "to": "MAP:M4R712:Vsx_otl_iga_vld",
-      "evidence_class": "DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Exact address 0xD0004C21; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv."
-    },
-    {
-      "id": "E0055",
-      "from": "MAP:M4R712:Vsx_otl_iga_vld",
-      "relation": "CHARACTERISTIC_AXIS_PTS_REF",
-      "to": "AXIS:M4R712:-",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Declared - reference; source-local vector in raw extract."
-    },
-    {
-      "id": "E0056",
-      "from": "MAP:M4R712:Vsx_otl_iga_vld",
-      "relation": "CHARACTERISTIC_AXIS_PTS_REF",
-      "to": "AXIS:M4R712:-",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Declared - reference; source-local vector in raw extract."
-    },
-    {
-      "id": "E0057",
-      "from": "MAP:M4R712:Vsx_otl_iga_vld",
-      "relation": "CHARACTERISTIC_FUNCTION_ASSOCIATION",
-      "to": "FUNCTION:M4R712:CbIgnOpt_Optigxx",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "A2L function association; not executed-call proof."
-    },
-    {
-      "id": "E0058",
-      "from": "A2L:M4R712",
-      "relation": "A2L_DECLARES_CHARACTERISTIC",
-      "to": "MAP:M4R712:Vxx_iga_appl",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Internal RAM output"
-    },
-    {
-      "id": "E0059",
-      "from": "CAL:M4R712",
-      "relation": "CALIBRATION_IMAGE_CONTAINS_PAYLOAD",
-      "to": "MAP:M4R712:Vxx_iga_appl",
-      "evidence_class": "DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Exact address 0xD0004F93; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv."
-    },
-    {
-      "id": "E0060",
-      "from": "MAP:M4R712:Vxx_iga_appl",
-      "relation": "CHARACTERISTIC_AXIS_PTS_REF",
-      "to": "AXIS:M4R712:-",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Declared - reference; source-local vector in raw extract."
-    },
-    {
-      "id": "E0061",
-      "from": "MAP:M4R712:Vxx_iga_appl",
-      "relation": "CHARACTERISTIC_AXIS_PTS_REF",
-      "to": "AXIS:M4R712:-",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Declared - reference; source-local vector in raw extract."
-    },
-    {
-      "id": "E0062",
-      "from": "MAP:M4R712:Vxx_iga_appl",
-      "relation": "CHARACTERISTIC_FUNCTION_ASSOCIATION",
-      "to": "FUNCTION:M4R712:CbIgnSpt_Igfinxx",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "A2L function association; not executed-call proof."
-    },
-    {
-      "id": "E0063",
-      "from": "A2L:M4R712",
-      "relation": "A2L_DECLARES_CHARACTERISTIC",
-      "to": "MAP:M4R712:Vxx_iga_pred",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Internal RAM output"
-    },
-    {
-      "id": "E0064",
-      "from": "CAL:M4R712",
-      "relation": "CALIBRATION_IMAGE_CONTAINS_PAYLOAD",
-      "to": "MAP:M4R712:Vxx_iga_pred",
-      "evidence_class": "DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Exact address 0xD0004F94; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv."
-    },
-    {
-      "id": "E0065",
-      "from": "MAP:M4R712:Vxx_iga_pred",
-      "relation": "CHARACTERISTIC_AXIS_PTS_REF",
-      "to": "AXIS:M4R712:-",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Declared - reference; source-local vector in raw extract."
-    },
-    {
-      "id": "E0066",
-      "from": "MAP:M4R712:Vxx_iga_pred",
-      "relation": "CHARACTERISTIC_AXIS_PTS_REF",
-      "to": "AXIS:M4R712:-",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Declared - reference; source-local vector in raw extract."
-    },
-    {
-      "id": "E0067",
-      "from": "MAP:M4R712:Vxx_iga_pred",
-      "relation": "CHARACTERISTIC_FUNCTION_ASSOCIATION",
-      "to": "FUNCTION:M4R712:CbIgnSpt_Igfinxx",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "A2L function association; not executed-call proof."
-    },
-    {
-      "id": "E0068",
-      "from": "A2L:M4R712",
-      "relation": "A2L_DECLARES_CHARACTERISTIC",
-      "to": "MAP:M4R712:Vxx_nom_iga",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Internal RAM output; do not infer stage from old descriptor alone"
-    },
-    {
-      "id": "E0069",
-      "from": "CAL:M4R712",
-      "relation": "CALIBRATION_IMAGE_CONTAINS_PAYLOAD",
-      "to": "MAP:M4R712:Vxx_nom_iga",
-      "evidence_class": "DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Exact address 0xD0004F95; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv."
-    },
-    {
-      "id": "E0070",
-      "from": "MAP:M4R712:Vxx_nom_iga",
-      "relation": "CHARACTERISTIC_AXIS_PTS_REF",
-      "to": "AXIS:M4R712:-",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Declared - reference; source-local vector in raw extract."
-    },
-    {
-      "id": "E0071",
-      "from": "MAP:M4R712:Vxx_nom_iga",
-      "relation": "CHARACTERISTIC_AXIS_PTS_REF",
-      "to": "AXIS:M4R712:-",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Declared - reference; source-local vector in raw extract."
-    },
-    {
-      "id": "E0072",
-      "from": "MAP:M4R712:Vxx_nom_iga",
-      "relation": "CHARACTERISTIC_FUNCTION_ASSOCIATION",
-      "to": "FUNCTION:M4R712:CbIgnSpt_Igfinxx",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "A2L function association; not executed-call proof."
-    },
-    {
-      "id": "E0073",
-      "from": "A2L:M4R746",
-      "relation": "A2L_DECLARES_CHARACTERISTIC",
-      "to": "MAP:M4R746:Vxx_otl_iga",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "A2L-declared RAM output; not final coil event"
-    },
-    {
-      "id": "E0074",
-      "from": "CAL:M4R746",
-      "relation": "CALIBRATION_IMAGE_CONTAINS_PAYLOAD",
-      "to": "MAP:M4R746:Vxx_otl_iga",
-      "evidence_class": "DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Exact address 0xD0006696; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv."
-    },
-    {
-      "id": "E0075",
-      "from": "MAP:M4R746:Vxx_otl_iga",
-      "relation": "CHARACTERISTIC_AXIS_PTS_REF",
-      "to": "AXIS:M4R746:-",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Declared - reference; source-local vector in raw extract."
-    },
-    {
-      "id": "E0076",
-      "from": "MAP:M4R746:Vxx_otl_iga",
-      "relation": "CHARACTERISTIC_AXIS_PTS_REF",
-      "to": "AXIS:M4R746:-",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Declared - reference; source-local vector in raw extract."
-    },
-    {
-      "id": "E0077",
-      "from": "MAP:M4R746:Vxx_otl_iga",
-      "relation": "CHARACTERISTIC_FUNCTION_ASSOCIATION",
-      "to": "FUNCTION:M4R746:CbIgnOpt_Optigxx",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "A2L function association; not executed-call proof."
-    },
-    {
-      "id": "E0078",
-      "from": "A2L:M4R746",
-      "relation": "A2L_DECLARES_CHARACTERISTIC",
-      "to": "MAP:M4R746:Vxx_raw_otl_iga",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Internal RAM output"
-    },
-    {
-      "id": "E0079",
-      "from": "CAL:M4R746",
-      "relation": "CALIBRATION_IMAGE_CONTAINS_PAYLOAD",
-      "to": "MAP:M4R746:Vxx_raw_otl_iga",
-      "evidence_class": "DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Exact address 0xD0006697; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv."
-    },
-    {
-      "id": "E0080",
-      "from": "MAP:M4R746:Vxx_raw_otl_iga",
-      "relation": "CHARACTERISTIC_AXIS_PTS_REF",
-      "to": "AXIS:M4R746:-",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Declared - reference; source-local vector in raw extract."
-    },
-    {
-      "id": "E0081",
-      "from": "MAP:M4R746:Vxx_raw_otl_iga",
-      "relation": "CHARACTERISTIC_AXIS_PTS_REF",
-      "to": "AXIS:M4R746:-",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Declared - reference; source-local vector in raw extract."
-    },
-    {
-      "id": "E0082",
-      "from": "MAP:M4R746:Vxx_raw_otl_iga",
-      "relation": "CHARACTERISTIC_FUNCTION_ASSOCIATION",
-      "to": "FUNCTION:M4R746:CbIgnOpt_Optigxx",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "A2L function association; not executed-call proof."
-    },
-    {
-      "id": "E0083",
-      "from": "A2L:M4R746",
-      "relation": "A2L_DECLARES_CHARACTERISTIC",
-      "to": "MAP:M4R746:Vsx_otl_iga_vld",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Internal RAM validity status"
-    },
-    {
-      "id": "E0084",
-      "from": "CAL:M4R746",
-      "relation": "CALIBRATION_IMAGE_CONTAINS_PAYLOAD",
-      "to": "MAP:M4R746:Vsx_otl_iga_vld",
-      "evidence_class": "DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Exact address 0xD0006695; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv."
-    },
-    {
-      "id": "E0085",
-      "from": "MAP:M4R746:Vsx_otl_iga_vld",
-      "relation": "CHARACTERISTIC_AXIS_PTS_REF",
-      "to": "AXIS:M4R746:-",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Declared - reference; source-local vector in raw extract."
-    },
-    {
-      "id": "E0086",
-      "from": "MAP:M4R746:Vsx_otl_iga_vld",
-      "relation": "CHARACTERISTIC_AXIS_PTS_REF",
-      "to": "AXIS:M4R746:-",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Declared - reference; source-local vector in raw extract."
-    },
-    {
-      "id": "E0087",
-      "from": "MAP:M4R746:Vsx_otl_iga_vld",
-      "relation": "CHARACTERISTIC_FUNCTION_ASSOCIATION",
-      "to": "FUNCTION:M4R746:CbIgnOpt_Optigxx",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "A2L function association; not executed-call proof."
-    },
-    {
-      "id": "E0088",
-      "from": "A2L:M4R746",
-      "relation": "A2L_DECLARES_CHARACTERISTIC",
-      "to": "MAP:M4R746:Vxx_iga_appl",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Internal RAM output"
-    },
-    {
-      "id": "E0089",
-      "from": "CAL:M4R746",
-      "relation": "CALIBRATION_IMAGE_CONTAINS_PAYLOAD",
-      "to": "MAP:M4R746:Vxx_iga_appl",
-      "evidence_class": "DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Exact address 0xD00066A4; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv."
-    },
-    {
-      "id": "E0090",
-      "from": "MAP:M4R746:Vxx_iga_appl",
-      "relation": "CHARACTERISTIC_AXIS_PTS_REF",
-      "to": "AXIS:M4R746:-",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Declared - reference; source-local vector in raw extract."
-    },
-    {
-      "id": "E0091",
-      "from": "MAP:M4R746:Vxx_iga_appl",
-      "relation": "CHARACTERISTIC_AXIS_PTS_REF",
-      "to": "AXIS:M4R746:-",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Declared - reference; source-local vector in raw extract."
-    },
-    {
-      "id": "E0092",
-      "from": "MAP:M4R746:Vxx_iga_appl",
-      "relation": "CHARACTERISTIC_FUNCTION_ASSOCIATION",
-      "to": "FUNCTION:M4R746:CbIgnSpt_Igfinxx",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "A2L function association; not executed-call proof."
-    },
-    {
-      "id": "E0093",
-      "from": "A2L:M4R746",
-      "relation": "A2L_DECLARES_CHARACTERISTIC",
-      "to": "MAP:M4R746:Vxx_iga_pred",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Internal RAM output"
-    },
-    {
-      "id": "E0094",
-      "from": "CAL:M4R746",
-      "relation": "CALIBRATION_IMAGE_CONTAINS_PAYLOAD",
-      "to": "MAP:M4R746:Vxx_iga_pred",
-      "evidence_class": "DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Exact address 0xD00066A5; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv."
-    },
-    {
-      "id": "E0095",
-      "from": "MAP:M4R746:Vxx_iga_pred",
-      "relation": "CHARACTERISTIC_AXIS_PTS_REF",
-      "to": "AXIS:M4R746:-",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Declared - reference; source-local vector in raw extract."
-    },
-    {
-      "id": "E0096",
-      "from": "MAP:M4R746:Vxx_iga_pred",
-      "relation": "CHARACTERISTIC_AXIS_PTS_REF",
-      "to": "AXIS:M4R746:-",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Declared - reference; source-local vector in raw extract."
-    },
-    {
-      "id": "E0097",
-      "from": "MAP:M4R746:Vxx_iga_pred",
-      "relation": "CHARACTERISTIC_FUNCTION_ASSOCIATION",
-      "to": "FUNCTION:M4R746:CbIgnSpt_Igfinxx",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "A2L function association; not executed-call proof."
-    },
-    {
-      "id": "E0098",
-      "from": "A2L:M4R746",
-      "relation": "A2L_DECLARES_CHARACTERISTIC",
-      "to": "MAP:M4R746:Vxx_nom_iga",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Internal RAM output"
-    },
-    {
-      "id": "E0099",
-      "from": "CAL:M4R746",
-      "relation": "CALIBRATION_IMAGE_CONTAINS_PAYLOAD",
-      "to": "MAP:M4R746:Vxx_nom_iga",
-      "evidence_class": "DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Exact address 0xD00066A9; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv."
-    },
-    {
-      "id": "E0100",
-      "from": "MAP:M4R746:Vxx_nom_iga",
-      "relation": "CHARACTERISTIC_AXIS_PTS_REF",
-      "to": "AXIS:M4R746:-",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Declared - reference; source-local vector in raw extract."
-    },
-    {
-      "id": "E0101",
-      "from": "MAP:M4R746:Vxx_nom_iga",
-      "relation": "CHARACTERISTIC_AXIS_PTS_REF",
-      "to": "AXIS:M4R746:-",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "Declared - reference; source-local vector in raw extract."
-    },
-    {
-      "id": "E0102",
-      "from": "MAP:M4R746:Vxx_nom_iga",
-      "relation": "CHARACTERISTIC_FUNCTION_ASSOCIATION",
-      "to": "FUNCTION:M4R746:CbIgnSpt_Igfinxx",
-      "evidence_class": "DIRECT_A2L_DECLARATION",
-      "is_target_proof": false,
-      "semantic_equivalence_asserted": false,
-      "note": "A2L function association; not executed-call proof."
-    },
-    {
-      "id": "E0103",
       "from": "FUNCTION:M4R712:InAsiAei_Ivvtpsn",
       "relation": "MEASUREMENT_DECLARED_FUNCTION_CONTEXT",
       "to": "MEAS:M4R712:PSN_CAM_IN_1",
@@ -2280,7 +1434,7 @@
       "note": "Position observable; do not equate with phaser feedback"
     },
     {
-      "id": "E0104",
+      "id": "E0044",
       "from": "FUNCTION:M4R746:InAsiAei_Ivvtpsn",
       "relation": "MEASUREMENT_DECLARED_FUNCTION_CONTEXT",
       "to": "MEAS:M4R746:PSN_CAM_IN_1",
@@ -2290,7 +1444,7 @@
       "note": "Position observable; do not equate with phaser feedback"
     },
     {
-      "id": "E0105",
+      "id": "E0045",
       "from": "FUNCTION:M4R712:Acq_of_camshaft_signal__200J",
       "relation": "MEASUREMENT_DECLARED_FUNCTION_CONTEXT",
       "to": "MEAS:M4R712:LV_VLD_PSN_CAM_IN_1",
@@ -2300,7 +1454,7 @@
       "note": "Synchronization/validity state"
     },
     {
-      "id": "E0106",
+      "id": "E0046",
       "from": "FUNCTION:M4R746:Acq_of_camshaft_signal__200J",
       "relation": "MEASUREMENT_DECLARED_FUNCTION_CONTEXT",
       "to": "MEAS:M4R746:LV_VLD_PSN_CAM_IN_1",
@@ -2310,7 +1464,7 @@
       "note": "Synchronization/validity state"
     },
     {
-      "id": "E0107",
+      "id": "E0047",
       "from": "FUNCTION:M4R712:Acq_of_camshaft_signal__200J",
       "relation": "MEASUREMENT_DECLARED_FUNCTION_CONTEXT",
       "to": "MEAS:M4R712:LV_SYN_CAM_IN_1",
@@ -2320,7 +1474,7 @@
       "note": "Synchronization state"
     },
     {
-      "id": "E0108",
+      "id": "E0048",
       "from": "FUNCTION:M4R746:Acq_of_camshaft_signal__200J",
       "relation": "MEASUREMENT_DECLARED_FUNCTION_CONTEXT",
       "to": "MEAS:M4R746:LV_SYN_CAM_IN_1",
@@ -2330,7 +1484,7 @@
       "note": "Synchronization state"
     },
     {
-      "id": "E0109",
+      "id": "E0049",
       "from": "FUNCTION:M4R712:InAsiAei_Ivvtpsn",
       "relation": "MEASUREMENT_DECLARED_FUNCTION_CONTEXT",
       "to": "MEAS:M4R712:Vxx_in_vvtc_angl_mes",
@@ -2340,7 +1494,7 @@
       "note": "Leading ignition-selector input candidate"
     },
     {
-      "id": "E0110",
+      "id": "E0050",
       "from": "FUNCTION:M4R746:InAsiAei_Ivvtpsn",
       "relation": "MEASUREMENT_DECLARED_FUNCTION_CONTEXT",
       "to": "MEAS:M4R746:Vxx_in_vvtc_angl_mes",
@@ -2350,7 +1504,7 @@
       "note": "Leading ignition-selector input candidate"
     },
     {
-      "id": "E0111",
+      "id": "E0051",
       "from": "FUNCTION:M4R712:InAsiAei_Ivvtpsn",
       "relation": "MEASUREMENT_DECLARED_FUNCTION_CONTEXT",
       "to": "MEAS:M4R712:Vxx_in_vvtc_angl_fil",
@@ -2360,7 +1514,7 @@
       "note": "Alternative selector input candidate"
     },
     {
-      "id": "E0112",
+      "id": "E0052",
       "from": "FUNCTION:M4R746:InAsiAei_Ivvtpsn",
       "relation": "MEASUREMENT_DECLARED_FUNCTION_CONTEXT",
       "to": "MEAS:M4R746:Vxx_in_vvtc_angl_fil",
@@ -2370,7 +1524,7 @@
       "note": "Alternative selector input candidate"
     },
     {
-      "id": "E0113",
+      "id": "E0053",
       "from": "FUNCTION:M4R712:InAsiAei_Ivvtpsn",
       "relation": "MEASUREMENT_DECLARED_FUNCTION_CONTEXT",
       "to": "MEAS:M4R712:Vxx_in_vvtc_angl_raw",
@@ -2380,7 +1534,7 @@
       "note": "Raw/diagnostic candidate"
     },
     {
-      "id": "E0114",
+      "id": "E0054",
       "from": "FUNCTION:M4R746:InAsiAei_Ivvtpsn",
       "relation": "MEASUREMENT_DECLARED_FUNCTION_CONTEXT",
       "to": "MEAS:M4R746:Vxx_in_vvtc_angl_raw",
@@ -2390,7 +1544,7 @@
       "note": "Raw/diagnostic candidate"
     },
     {
-      "id": "E0115",
+      "id": "E0055",
       "from": "FUNCTION:M4R712:InAsiAei_Ivvtpsn",
       "relation": "MEASUREMENT_DECLARED_FUNCTION_CONTEXT",
       "to": "MEAS:M4R712:Vsx_in_vvtc_angl_vld",
@@ -2400,7 +1554,7 @@
       "note": "Candidate selector validity gate"
     },
     {
-      "id": "E0116",
+      "id": "E0056",
       "from": "FUNCTION:M4R746:InAsiAei_Ivvtpsn",
       "relation": "MEASUREMENT_DECLARED_FUNCTION_CONTEXT",
       "to": "MEAS:M4R746:Vsx_in_vvtc_angl_vld",
@@ -2410,7 +1564,7 @@
       "note": "Candidate selector validity gate"
     },
     {
-      "id": "E0117",
+      "id": "E0057",
       "from": "FUNCTION:M4R712:AsAerVvt_Inspxxx",
       "relation": "MEASUREMENT_DECLARED_FUNCTION_CONTEXT",
       "to": "MEAS:M4R712:Vxx_vvtc_in_angl_sp_nom",
@@ -2420,7 +1574,7 @@
       "note": "Requested angle"
     },
     {
-      "id": "E0118",
+      "id": "E0058",
       "from": "FUNCTION:M4R746:AsAerVvt_Inspxxx",
       "relation": "MEASUREMENT_DECLARED_FUNCTION_CONTEXT",
       "to": "MEAS:M4R746:Vxx_vvtc_in_angl_sp_nom",
@@ -2430,7 +1584,7 @@
       "note": "Requested angle"
     },
     {
-      "id": "E0119",
+      "id": "E0059",
       "from": "FUNCTION:M4R712:AsAerVvt_Inspxxx",
       "relation": "MEASUREMENT_DECLARED_FUNCTION_CONTEXT",
       "to": "MEAS:M4R712:Vxx_vvtc_in_angl_sp_tgt",
@@ -2440,7 +1594,7 @@
       "note": "Requested angle"
     },
     {
-      "id": "E0120",
+      "id": "E0060",
       "from": "FUNCTION:M4R746:AsAerVvt_Inspxxx",
       "relation": "MEASUREMENT_DECLARED_FUNCTION_CONTEXT",
       "to": "MEAS:M4R746:Vxx_vvtc_in_angl_sp_tgt",
@@ -2450,7 +1604,7 @@
       "note": "Requested angle"
     },
     {
-      "id": "E0121",
+      "id": "E0061",
       "from": "FUNCTION:M4R712:AsAerVvt_Inspxxx",
       "relation": "MEASUREMENT_DECLARED_FUNCTION_CONTEXT",
       "to": "MEAS:M4R712:Vxx_vvtc_in_angl_sp_trs",
@@ -2460,7 +1614,7 @@
       "note": "Transient requested angle"
     },
     {
-      "id": "E0122",
+      "id": "E0062",
       "from": "FUNCTION:M4R746:AsAerVvt_Inspxxx",
       "relation": "MEASUREMENT_DECLARED_FUNCTION_CONTEXT",
       "to": "MEAS:M4R746:Vxx_vvtc_in_angl_sp_trs",
@@ -2470,7 +1624,7 @@
       "note": "Transient requested angle"
     },
     {
-      "id": "E0123",
+      "id": "E0063",
       "from": "FUNCTION:M4R712:OuAsoAeo_Ivvtctl",
       "relation": "MEASUREMENT_DECLARED_FUNCTION_CONTEXT",
       "to": "MEAS:M4R712:Vxx_in_vvtc_angl_sp",
@@ -2480,7 +1634,7 @@
       "note": "Controller setpoint"
     },
     {
-      "id": "E0124",
+      "id": "E0064",
       "from": "FUNCTION:M4R746:OuAsoAeo_Ivvtctl",
       "relation": "MEASUREMENT_DECLARED_FUNCTION_CONTEXT",
       "to": "MEAS:M4R746:Vxx_in_vvtc_angl_sp",
@@ -2490,7 +1644,7 @@
       "note": "Controller setpoint"
     },
     {
-      "id": "E0125",
+      "id": "E0065",
       "from": "FUNCTION:M4R712:OuAsoAeo_Ivvtctl",
       "relation": "MEASUREMENT_DECLARED_FUNCTION_CONTEXT",
       "to": "MEAS:M4R712:Vxx_in_vvtc_tgt_sp",
@@ -2500,7 +1654,7 @@
       "note": "Controller target"
     },
     {
-      "id": "E0126",
+      "id": "E0066",
       "from": "FUNCTION:M4R746:OuAsoAeo_Ivvtctl",
       "relation": "MEASUREMENT_DECLARED_FUNCTION_CONTEXT",
       "to": "MEAS:M4R746:Vxx_in_vvtc_tgt_sp",
@@ -2510,7 +1664,7 @@
       "note": "Controller target"
     },
     {
-      "id": "E0127",
+      "id": "E0067",
       "from": "FUNCTION:M4R712:OuAsoAeo_Ivvtctl",
       "relation": "MEASUREMENT_DECLARED_FUNCTION_CONTEXT",
       "to": "MEAS:M4R712:Vxx_in_vvtc_tgt_sp_cho",
@@ -2520,7 +1674,7 @@
       "note": "Chosen target"
     },
     {
-      "id": "E0128",
+      "id": "E0068",
       "from": "FUNCTION:M4R746:OuAsoAeo_Ivvtctl",
       "relation": "MEASUREMENT_DECLARED_FUNCTION_CONTEXT",
       "to": "MEAS:M4R746:Vxx_in_vvtc_tgt_sp_cho",
@@ -2530,7 +1684,7 @@
       "note": "Chosen target"
     },
     {
-      "id": "E0129",
+      "id": "E0069",
       "from": "FUNCTION:M4R712:OuAsoAeo_Ivvtctl",
       "relation": "MEASUREMENT_DECLARED_FUNCTION_CONTEXT",
       "to": "MEAS:M4R712:Vbx_in_vvtc_ena_run",
@@ -2540,7 +1694,7 @@
       "note": "Actuation enable/status"
     },
     {
-      "id": "E0130",
+      "id": "E0070",
       "from": "FUNCTION:M4R746:OuAsoAeo_Ivvtctl",
       "relation": "MEASUREMENT_DECLARED_FUNCTION_CONTEXT",
       "to": "MEAS:M4R746:Vbx_in_vvtc_ena_run",
@@ -2550,7 +1704,7 @@
       "note": "Actuation enable/status"
     },
     {
-      "id": "E0131",
+      "id": "E0071",
       "from": "FUNCTION:M4R712:OuAsoAeo_Ivvtctl",
       "relation": "MEASUREMENT_DECLARED_FUNCTION_CONTEXT",
       "to": "MEAS:M4R712:Vxx_in_vvtc_pcmd",
@@ -2560,7 +1714,7 @@
       "note": "Controller output observable"
     },
     {
-      "id": "E0132",
+      "id": "E0072",
       "from": "FUNCTION:M4R746:OuAsoAeo_Ivvtctl",
       "relation": "MEASUREMENT_DECLARED_FUNCTION_CONTEXT",
       "to": "MEAS:M4R746:Vxx_in_vvtc_pcmd",
@@ -2570,7 +1724,7 @@
       "note": "Controller output observable"
     },
     {
-      "id": "E0133",
+      "id": "E0073",
       "from": "FUNCTION:M4R712:OuAsoAeo_Ivvtctl",
       "relation": "MEASUREMENT_DECLARED_FUNCTION_CONTEXT",
       "to": "MEAS:M4R712:Vxx_in_vvtc_pwm",
@@ -2580,7 +1734,7 @@
       "note": "RAM observable; pin/register write not proven"
     },
     {
-      "id": "E0134",
+      "id": "E0074",
       "from": "FUNCTION:M4R746:OuAsoAeo_Ivvtctl",
       "relation": "MEASUREMENT_DECLARED_FUNCTION_CONTEXT",
       "to": "MEAS:M4R746:Vxx_in_vvtc_pwm",
@@ -2590,7 +1744,7 @@
       "note": "RAM observable; pin/register write not proven"
     },
     {
-      "id": "E0135",
+      "id": "E0075",
       "from": "FUNCTION:M4R712:CbIgnOpt_Optigxx",
       "relation": "FUNCTION_DECLARED_OUTPUT_MEASUREMENT",
       "to": "MEAS:M4R712:Vxx_otl_iga",
@@ -2600,7 +1754,7 @@
       "note": "Output from VVT-dependent optimal advance function"
     },
     {
-      "id": "E0136",
+      "id": "E0076",
       "from": "FUNCTION:M4R746:CbIgnOpt_Optigxx",
       "relation": "FUNCTION_DECLARED_OUTPUT_MEASUREMENT",
       "to": "MEAS:M4R746:Vxx_otl_iga",
@@ -2610,7 +1764,7 @@
       "note": "Output from VVT-dependent optimal advance function"
     },
     {
-      "id": "E0137",
+      "id": "E0077",
       "from": "FUNCTION:M4R712:CbIgnOpt_Optigxx",
       "relation": "FUNCTION_DECLARED_OUTPUT_MEASUREMENT",
       "to": "MEAS:M4R712:Vxx_raw_otl_iga",
@@ -2620,7 +1774,7 @@
       "note": "Candidate VVT angle selector consumer"
     },
     {
-      "id": "E0138",
+      "id": "E0078",
       "from": "FUNCTION:M4R746:CbIgnOpt_Optigxx",
       "relation": "FUNCTION_DECLARED_OUTPUT_MEASUREMENT",
       "to": "MEAS:M4R746:Vxx_raw_otl_iga",
@@ -2630,7 +1784,7 @@
       "note": "Candidate VVT angle selector consumer"
     },
     {
-      "id": "E0139",
+      "id": "E0079",
       "from": "FUNCTION:M4R712:CbIgnOpt_Optigxx",
       "relation": "FUNCTION_DECLARED_OUTPUT_MEASUREMENT",
       "to": "MEAS:M4R712:Vsx_otl_iga_vld",
@@ -2640,7 +1794,7 @@
       "note": "Optimal advance validity"
     },
     {
-      "id": "E0140",
+      "id": "E0080",
       "from": "FUNCTION:M4R746:CbIgnOpt_Optigxx",
       "relation": "FUNCTION_DECLARED_OUTPUT_MEASUREMENT",
       "to": "MEAS:M4R746:Vsx_otl_iga_vld",
@@ -2650,7 +1804,7 @@
       "note": "Optimal advance validity"
     },
     {
-      "id": "E0141",
+      "id": "E0081",
       "from": "FUNCTION:M4R712:CbIgnSpt_Igfinxx",
       "relation": "FUNCTION_DECLARED_MEASUREMENT",
       "to": "MEAS:M4R712:Vxx_iga_appl",
@@ -2660,7 +1814,7 @@
       "note": "Internal RAM observable, not physical spark output"
     },
     {
-      "id": "E0142",
+      "id": "E0082",
       "from": "FUNCTION:M4R712:CbIgnSpt_Igfinxx",
       "relation": "FUNCTION_DECLARED_MEASUREMENT",
       "to": "MEAS:M4R712:Vxx_iga_pred",
@@ -2670,7 +1824,7 @@
       "note": "Internal RAM observable, not physical spark output"
     },
     {
-      "id": "E0143",
+      "id": "E0083",
       "from": "FUNCTION:M4R712:CbIgnSpt_Igfinxx",
       "relation": "FUNCTION_DECLARED_MEASUREMENT",
       "to": "MEAS:M4R712:Vxx_nom_iga",
@@ -2680,7 +1834,7 @@
       "note": "Description differs by A2L revision"
     },
     {
-      "id": "E0144",
+      "id": "E0084",
       "from": "FUNCTION:M4R746:CbIgnSpt_Igfinxx",
       "relation": "FUNCTION_DECLARED_MEASUREMENT",
       "to": "MEAS:M4R746:Vxx_iga_appl",
@@ -2690,7 +1844,7 @@
       "note": "Internal RAM observable, not physical spark output"
     },
     {
-      "id": "E0145",
+      "id": "E0085",
       "from": "FUNCTION:M4R746:CbIgnSpt_Igfinxx",
       "relation": "FUNCTION_DECLARED_MEASUREMENT",
       "to": "MEAS:M4R746:Vxx_iga_pred",
@@ -2700,7 +1854,7 @@
       "note": "Internal RAM observable, not physical spark output"
     },
     {
-      "id": "E0146",
+      "id": "E0086",
       "from": "FUNCTION:M4R746:CbIgnSpt_Igfinxx",
       "relation": "FUNCTION_DECLARED_MEASUREMENT",
       "to": "MEAS:M4R746:Vxx_nom_iga",
@@ -2710,7 +1864,7 @@
       "note": "Internal RAM observable, not physical spark output"
     },
     {
-      "id": "E0147",
+      "id": "E0087",
       "from": "A2L:M4R712",
       "relation": "A2L_DECLARES_CHARACTERISTIC",
       "to": "CURVE:M4R712:ip_tia_mes",
@@ -2720,7 +1874,7 @@
       "note": "A2L declaration only; no runtime consumer or ECU hardware endpoint"
     },
     {
-      "id": "E0148",
+      "id": "E0088",
       "from": "CURVE:M4R712:ip_tia_mes",
       "relation": "CHARACTERISTIC_AXIS_PTS_REF",
       "to": "AXIS:M4R712:ldpm_vp_tia_1_airt",
@@ -2730,7 +1884,7 @@
       "note": "Axis input quantity vp_tia[0]."
     },
     {
-      "id": "E0149",
+      "id": "E0089",
       "from": "CURVE:M4R712:ip_tia_mes",
       "relation": "CHARACTERISTIC_FUNCTION_ASSOCIATION",
       "to": "FUNCTION:M4R712:BiAsiIat",
@@ -2740,17 +1894,27 @@
       "note": "ldpm_vp_tia_1_airt; ip_tia_mes"
     },
     {
-      "id": "E0150",
+      "id": "E0090",
       "from": "AXIS:M4R712:ldpm_vp_tia_1_airt",
       "relation": "AXIS_INPUT_QUANTITY",
       "to": "MEAS:M4R712:vp_tia[0]",
       "evidence_class": "DIRECT_A2L_DECLARATION",
       "is_target_proof": false,
       "semantic_equivalence_asserted": false,
-      "note": "Axis input quantity as declared by A2L; not hardware input pin proof."
+      "note": "Declared axis input quantity; not physical pin proof."
     },
     {
-      "id": "E0151",
+      "id": "E0091",
+      "from": "CAL:M4R712",
+      "relation": "CALIBRATION_IMAGE_CONTAINS_PAYLOAD",
+      "to": "CURVE:M4R712:ip_tia_mes",
+      "evidence_class": "DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS",
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false,
+      "note": "Payload SHA-256 633f2250ba5c70aaae1c3afcb4ef9345f9bf4f6dd0276391d7b2bdba6e563f79; source address 0xA002D10C."
+    },
+    {
+      "id": "E0092",
       "from": "A2L:M4R746",
       "relation": "A2L_DECLARES_CHARACTERISTIC",
       "to": "CURVE:M4R746:ip_tia_mes",
@@ -2760,7 +1924,7 @@
       "note": "A2L declaration only; same payload as RD96 IAT, not independent vote"
     },
     {
-      "id": "E0152",
+      "id": "E0093",
       "from": "CURVE:M4R746:ip_tia_mes",
       "relation": "CHARACTERISTIC_AXIS_PTS_REF",
       "to": "AXIS:M4R746:ldpm_vp_tia_1_airt",
@@ -2770,7 +1934,7 @@
       "note": "Axis input quantity vp_tia[0]."
     },
     {
-      "id": "E0153",
+      "id": "E0094",
       "from": "CURVE:M4R746:ip_tia_mes",
       "relation": "CHARACTERISTIC_FUNCTION_ASSOCIATION",
       "to": "FUNCTION:M4R746:BiAsiIat",
@@ -2780,17 +1944,27 @@
       "note": "ldpm_vp_tia_1_airt; ip_tia_mes"
     },
     {
-      "id": "E0154",
+      "id": "E0095",
       "from": "AXIS:M4R746:ldpm_vp_tia_1_airt",
       "relation": "AXIS_INPUT_QUANTITY",
       "to": "MEAS:M4R746:vp_tia[0]",
       "evidence_class": "DIRECT_A2L_DECLARATION",
       "is_target_proof": false,
       "semantic_equivalence_asserted": false,
-      "note": "Axis input quantity as declared by A2L; not hardware input pin proof."
+      "note": "Declared axis input quantity; not physical pin proof."
     },
     {
-      "id": "E0155",
+      "id": "E0096",
+      "from": "CAL:M4R746",
+      "relation": "CALIBRATION_IMAGE_CONTAINS_PAYLOAD",
+      "to": "CURVE:M4R746:ip_tia_mes",
+      "evidence_class": "DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS",
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false,
+      "note": "Payload SHA-256 633f2250ba5c70aaae1c3afcb4ef9345f9bf4f6dd0276391d7b2bdba6e563f79; source address 0xA0024588."
+    },
+    {
+      "id": "E0097",
       "from": "A2L:M4R712",
       "relation": "A2L_DECLARES_CHARACTERISTIC",
       "to": "CURVE:M4R712:ip_tco_mes",
@@ -2800,7 +1974,7 @@
       "note": "A2L declaration only; no runtime consumer or hardware endpoint"
     },
     {
-      "id": "E0156",
+      "id": "E0098",
       "from": "CURVE:M4R712:ip_tco_mes",
       "relation": "CHARACTERISTIC_AXIS_PTS_REF",
       "to": "AXIS:M4R712:ldp_vp_tco_ip_tco_mes",
@@ -2810,7 +1984,7 @@
       "note": "Axis input quantity vp_tco[0]."
     },
     {
-      "id": "E0157",
+      "id": "E0099",
       "from": "CURVE:M4R712:ip_tco_mes",
       "relation": "CHARACTERISTIC_FUNCTION_ASSOCIATION",
       "to": "FUNCTION:M4R712:BiCliCoi",
@@ -2820,17 +1994,27 @@
       "note": "ldp_vp_tco_ip_tco_mes; ip_tco_mes"
     },
     {
-      "id": "E0158",
+      "id": "E0100",
       "from": "AXIS:M4R712:ldp_vp_tco_ip_tco_mes",
       "relation": "AXIS_INPUT_QUANTITY",
       "to": "MEAS:M4R712:vp_tco[0]",
       "evidence_class": "DIRECT_A2L_DECLARATION",
       "is_target_proof": false,
       "semantic_equivalence_asserted": false,
-      "note": "Axis input quantity as declared by A2L; not hardware input pin proof."
+      "note": "Declared axis input quantity; not physical pin proof."
     },
     {
-      "id": "E0159",
+      "id": "E0101",
+      "from": "CAL:M4R712",
+      "relation": "CALIBRATION_IMAGE_CONTAINS_PAYLOAD",
+      "to": "CURVE:M4R712:ip_tco_mes",
+      "evidence_class": "DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS",
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false,
+      "note": "Payload SHA-256 adcbcbf0e315a5fdba35ec897b7cab7c60fb36f3d1eadd7ff8a2da0bfb25eb43; source address 0xA002D0DC."
+    },
+    {
+      "id": "E0102",
       "from": "A2L:M4R746",
       "relation": "A2L_DECLARES_CHARACTERISTIC",
       "to": "CURVE:M4R746:ip_tco_mes",
@@ -2840,7 +2024,7 @@
       "note": "A2L declaration only; RD9A ECT curve differs from RD96"
     },
     {
-      "id": "E0160",
+      "id": "E0103",
       "from": "CURVE:M4R746:ip_tco_mes",
       "relation": "CHARACTERISTIC_AXIS_PTS_REF",
       "to": "AXIS:M4R746:ldp_vp_tco_ip_tco_mes",
@@ -2850,7 +2034,7 @@
       "note": "Axis input quantity vp_tco[0]."
     },
     {
-      "id": "E0161",
+      "id": "E0104",
       "from": "CURVE:M4R746:ip_tco_mes",
       "relation": "CHARACTERISTIC_FUNCTION_ASSOCIATION",
       "to": "FUNCTION:M4R746:BiCliCoi",
@@ -2860,17 +2044,27 @@
       "note": "ldp_vp_tco_ip_tco_mes; ip_tco_mes"
     },
     {
-      "id": "E0162",
+      "id": "E0105",
       "from": "AXIS:M4R746:ldp_vp_tco_ip_tco_mes",
       "relation": "AXIS_INPUT_QUANTITY",
       "to": "MEAS:M4R746:vp_tco[0]",
       "evidence_class": "DIRECT_A2L_DECLARATION",
       "is_target_proof": false,
       "semantic_equivalence_asserted": false,
-      "note": "Axis input quantity as declared by A2L; not hardware input pin proof."
+      "note": "Declared axis input quantity; not physical pin proof."
     },
     {
-      "id": "E0163",
+      "id": "E0106",
+      "from": "CAL:M4R746",
+      "relation": "CALIBRATION_IMAGE_CONTAINS_PAYLOAD",
+      "to": "CURVE:M4R746:ip_tco_mes",
+      "evidence_class": "DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS",
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false,
+      "note": "Payload SHA-256 ba6763251f2475c5e6978587ac5541199f8fab892dfd103c5708b3de75537a21; source address 0xA0024578."
+    },
+    {
+      "id": "E0107",
       "from": "A2L:M4R712",
       "relation": "A2L_DECLARES_CHARACTERISTIC",
       "to": "CURVE:M4R712:Ctp_sfty_sens_tco",
@@ -2880,7 +2074,7 @@
       "note": "Secondary shape-only safety curve; NO_INPUT_QUANTITY; not a direct sensor-voltage linearization."
     },
     {
-      "id": "E0164",
+      "id": "E0108",
       "from": "CURVE:M4R712:Ctp_sfty_sens_tco",
       "relation": "CHARACTERISTIC_AXIS_PTS_REF",
       "to": "AXIS:M4R712:Ctb_sfty_sens_tco_v",
@@ -2890,7 +2084,7 @@
       "note": "Axis input quantity NO_INPUT_QUANTITY."
     },
     {
-      "id": "E0165",
+      "id": "E0109",
       "from": "CURVE:M4R712:Ctp_sfty_sens_tco",
       "relation": "CHARACTERISTIC_FUNCTION_ASSOCIATION",
       "to": "FUNCTION:M4R712:NOT_DECLARED",
@@ -2900,17 +2094,17 @@
       "note": "NOT_DECLARED"
     },
     {
-      "id": "E0166",
+      "id": "E0110",
       "from": "AXIS:M4R712:Ctb_sfty_sens_tco_v",
       "relation": "AXIS_INPUT_QUANTITY",
       "to": "MEAS:M4R712:NO_INPUT_QUANTITY",
       "evidence_class": "DIRECT_A2L_DECLARATION",
       "is_target_proof": false,
       "semantic_equivalence_asserted": false,
-      "note": "Axis input quantity as declared by A2L; not hardware input pin proof."
+      "note": "Declared axis input quantity; not physical pin proof."
     },
     {
-      "id": "E0167",
+      "id": "E0111",
       "from": "A2L:M4R746",
       "relation": "A2L_DECLARES_CHARACTERISTIC",
       "to": "CURVE:M4R746:Ctp_sfty_sens_tco",
@@ -2920,7 +2114,7 @@
       "note": "Secondary shape-only safety curve; NO_INPUT_QUANTITY; not a direct sensor-voltage linearization."
     },
     {
-      "id": "E0168",
+      "id": "E0112",
       "from": "CURVE:M4R746:Ctp_sfty_sens_tco",
       "relation": "CHARACTERISTIC_AXIS_PTS_REF",
       "to": "AXIS:M4R746:Ctb_sfty_sens_tco_v",
@@ -2930,7 +2124,7 @@
       "note": "Axis input quantity NO_INPUT_QUANTITY."
     },
     {
-      "id": "E0169",
+      "id": "E0113",
       "from": "CURVE:M4R746:Ctp_sfty_sens_tco",
       "relation": "CHARACTERISTIC_FUNCTION_ASSOCIATION",
       "to": "FUNCTION:M4R746:NOT_DECLARED",
@@ -2940,14 +2134,14 @@
       "note": "NOT_DECLARED"
     },
     {
-      "id": "E0170",
+      "id": "E0114",
       "from": "AXIS:M4R746:Ctb_sfty_sens_tco_v",
       "relation": "AXIS_INPUT_QUANTITY",
       "to": "MEAS:M4R746:NO_INPUT_QUANTITY",
       "evidence_class": "DIRECT_A2L_DECLARATION",
       "is_target_proof": false,
       "semantic_equivalence_asserted": false,
-      "note": "Axis input quantity as declared by A2L; not hardware input pin proof."
+      "note": "Declared axis input quantity; not physical pin proof."
     }
   ],
   "unresolved": [
@@ -2959,7 +2153,7 @@
     {
       "from_symbol": "Vxx_otl_iga / Vxx_raw_otl_iga",
       "to_symbol": "Vxx_nom_iga",
-      "issue": "No direct function-to-function or measurement hand-off is declared between the optimal-advance and ignition-finalization groups."
+      "issue": "No direct function-to-function or measurement hand-off is declared between optimal-advance and ignition-finalization groups."
     },
     {
       "from_symbol": "Vxx_nom_iga / Vxx_iga_appl / Vxx_iga_pred",
@@ -2969,7 +2163,7 @@
     {
       "from_symbol": "Vxx_in_vvtc_pwm",
       "to_symbol": "VVTC pin / timer register",
-      "issue": "Signal description refers to PWM applied to the solenoid driver, but final peripheral writer is not established."
+      "issue": "A2L description refers to PWM applied to the solenoid driver, but final peripheral register write is not established."
     },
     {
       "from_symbol": "Cmp_iga_efv_degr_a",
@@ -2979,7 +2173,7 @@
     {
       "from_symbol": "ip_tia_mes / ip_tco_mes",
       "to_symbol": "EL19A 0x0EB40",
-      "issue": "M4R sensor graph is a donor-side declaration graph; EL19A 0x0EB40 input-path evidence contradicts direct voltage-to-temperature identity."
+      "issue": "M4R sensor declarations are donor-side; EL19A 0x0EB40 input-path evidence does not support direct 0–5 V sensor identity."
     }
   ]
 }
