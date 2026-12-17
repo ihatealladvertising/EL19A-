@@ -11,6 +11,7 @@ on:
       - "tools/osiris_rom_inspector.py"
       - "tools/sh705x_discovery_v2.py"
       - "tools/sh705x_rom_loader.py"
+      - "tools/blue_sky_calibration_probe.py"
       - "tools/romraider_ref_index.py"
       - "lib/romtool/**"
       - "tests/**"
@@ -35,6 +36,7 @@ on:
       - "tools/osiris_rom_inspector.py"
       - "tools/sh705x_discovery_v2.py"
       - "tools/sh705x_rom_loader.py"
+      - "tools/blue_sky_calibration_probe.py"
       - "tools/romraider_ref_index.py"
       - "lib/romtool/**"
       - "tests/**"
@@ -56,7 +58,7 @@ permissions:
 jobs:
   em43a-context-scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -195,6 +197,72 @@ jobs:
           print("Bounded-to-CFG differential scanner-calibration manifest verified.")
           print("Root/axis/observation/alias deltas:", 82, 62, 708, 167)
           print("Known-positive anchors:", len(anchors), "UpRev XML placements:", len(uprev))
+          PY
+      - name: Run separate EM43A direct-reader inventory
+        run: >
+          python tools/context_aware_scantool.py
+          --rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+          --out-dir "out/em43a/tuned-direct-reader"
+          --profile SH7058
+          --address-space file_offset
+          --address-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
+          --helper-call-flow-mode cfg
+          --direct-reader-scan
+          --direct-reader-code-start 0x20000
+          --direct-reader-data-low 0x04000
+          --direct-reader-data-high 0x100000
+      - name: Blue-Sky baseline probe with duplicate expansion disabled
+        run: >
+          python tools/blue_sky_calibration_probe.py
+          --rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+          --catalogue "out/em43a/tuned-cfg/catalogue.json"
+          --run-manifest "out/em43a/tuned-cfg/run_manifest.json"
+          --direct-reader-catalogue "out/em43a/tuned-direct-reader/catalogue.json"
+          --alias-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
+          --out-dir "out/em43a/calibration-baseline"
+          --disable-payload-duplicates
+      - name: Blue-Sky calibrated probe with generic relocated-payload discovery
+        run: >
+          python tools/blue_sky_calibration_probe.py
+          --rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+          --catalogue "out/em43a/tuned-cfg/catalogue.json"
+          --run-manifest "out/em43a/tuned-cfg/run_manifest.json"
+          --direct-reader-catalogue "out/em43a/tuned-direct-reader/catalogue.json"
+          --alias-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
+          --out-dir "out/em43a/calibration-payload-duplicate-v1"
+      - name: Verify calibration probe separates labels from normal discovery
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          baseline = json.loads(Path("out/em43a/calibration-baseline/calibration_probe_summary.json").read_text())
+          expanded = json.loads(Path("out/em43a/calibration-payload-duplicate-v1/calibration_probe_summary.json").read_text())
+          assert baseline["experiment_id"] == expanded["experiment_id"] == "TC1-EM43A-CFG-ALIAS-BASE-001"
+          assert baseline["normal_scanner_candidate_count"] == expanded["normal_scanner_candidate_count"]
+          assert baseline["calibration_trace_summary"]["anchor_placement_count"] == 29
+          assert expanded["calibration_trace_summary"]["anchor_placement_count"] == 29
+          assert baseline["payload_duplicate_summary"].get("exact_payload_duplicate_candidate_count", 0) == 0
+          assert expanded["calibration_trace_summary"]["expected_positives_injected"] is False
+          assert baseline["calibration_trace_summary"]["expected_positives_injected"] is False
+          assert baseline["direct_reader_inventory"]["joined_to_file_offset"] is False
+          assert expanded["direct_reader_inventory"]["joined_to_file_offset"] is False
+
+          before = {row["anchor_id"]: row for row in json.loads(Path(
+              "out/em43a/calibration-baseline/em43a_tool_calibration_1_0.blue_sky.calibration_trace.json"
+          ).read_text())["anchors"]}
+          after = {row["anchor_id"]: row for row in json.loads(Path(
+              "out/em43a/calibration-payload-duplicate-v1/em43a_tool_calibration_1_0.blue_sky.calibration_trace.json"
+          ).read_text())["anchors"]}
+          assert set(before) == set(after)
+          assert len(before) == 29
+          print("Baseline helper roots / XML:", baseline["calibration_trace_summary"]["normal_helper_root_count"],
+                baseline["calibration_trace_summary"]["normal_xml_placement_count"])
+          print("Expanded Blue-Sky candidates / XML:", expanded["calibration_trace_summary"]["blue_sky_candidate_count_after_expansion"],
+                expanded["calibration_trace_summary"]["normal_xml_placement_count"])
+          print("Duplicate placements added:", expanded["payload_duplicate_summary"]["exact_payload_duplicate_candidate_count"])
+          print("Direct-reader inventory remains a separate address-space evidence set:",
+                expanded["direct_reader_inventory"])
           PY
       - name: Additive V6 and Juke A2L plus MasterROM context run
         run: >
