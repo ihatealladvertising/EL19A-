@@ -35,11 +35,12 @@ def _ram_alias_resolution(address: Optional[int], aliases: Iterable[dict]) -> Op
             source_start = int(alias["source_start"])
             source_end = int(alias["source_end_exclusive"])
             backing_start = int(alias["backing_start"])
+            source_space = str(alias.get("source_space") or "RAM_EA")
             backing_space = str(alias["backing_space"])
             alias_id = str(alias["id"])
         except (KeyError, TypeError, ValueError):
             continue
-        if not source_start <= address < source_end:
+        if source_space.casefold() != "ram_ea" or not source_start <= address < source_end:
             continue
         offset = address - source_start
         backing_address = backing_start + offset
@@ -71,16 +72,7 @@ def _ram_alias_resolution(address: Optional[int], aliases: Iterable[dict]) -> Op
                     if explicit_delta else "ram_ea_to_rom_ea_only_no_file_offset_delta"
                 ),
             }
-        return {
-            "alias_id": alias_id,
-            "source_ram_ea": address,
-            "alias_offset": offset,
-            "backing_address": backing_address,
-            "backing_rom_ea": None,
-            "file_offset": None,
-            "address_space": "untranslated_backing_space",
-            "translation_basis": "unsupported_backing_space",
-        }
+        return None
     return None
 
 
