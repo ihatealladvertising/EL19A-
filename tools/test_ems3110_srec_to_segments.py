@@ -85,6 +85,17 @@ class EMS3110SrecTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "checksum mismatch"):
             parse_srecords(corrupted)
 
+    def test_termination_record_address_is_preserved_raw(self):
+        records, counts = parse_srecords(make_srec("8", 0x000000))
+        memory, meta = build_sparse_image([
+            SRecord("2", 0x20000, b"AB", 1),
+            records[0],
+        ])
+        self.assertEqual(counts["8"], 1)
+        self.assertEqual(meta["entries"][0]["raw_address"], 0)
+        self.assertNotIn("normalized_address", meta["entries"][0])
+        self.assertIn("unverified", meta["entries"][0]["address_interpretation"])
+
     def test_cal_region_classification(self):
         self.assertEqual(
             classify_region(0xA0020000, 0xA003E400, 0xA0020000, 0x1E400),
