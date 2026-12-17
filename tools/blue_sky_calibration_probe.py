@@ -73,8 +73,16 @@ def _calibration_address(value: Any):
 
 def _direct_reader_anchor_evidence(catalogue: dict, anchors: list[dict]) -> dict:
     """Join reader events to expected extents only after the reader scan has finished."""
-    candidates = list(catalogue.get("direct_reader_candidates") or [])
-    observations = list(catalogue.get("direct_reader_observations") or [])
+    candidates = list(
+        catalogue.get("direct_reader_candidates")
+        or catalogue.get("candidates")
+        or []
+    )
+    observations = list(
+        catalogue.get("direct_reader_observations")
+        or catalogue.get("observations")
+        or []
+    )
     rows = []
     for anchor in anchors:
         address = _calibration_address(anchor.get("target_file_offset"))
