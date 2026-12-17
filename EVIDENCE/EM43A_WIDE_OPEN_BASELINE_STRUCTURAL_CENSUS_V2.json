@@ -241,6 +241,24 @@
       "helper_kind": "2D_AXIS",
       "interpretation": "A shared axis with 53 scanner-catalogue consumer links is a high-value reuse pattern, not evidence of 54 independent bad table geometries."
     },
-    "interpretation": "Scanner-catalogue axis links provide additional structural corroboration for 170 helper candidates. This is a second scanner-derived evidence layer, not external OEM validation and not physical semantic proof. Candidates without axis links remain unresolved rather than false positives."
+    "interpretation": "Scanner-catalogue axis links provide additional structural corroboration for 170 helper candidates. This is a second scanner-derived evidence layer, not external OEM validation and not physical semantic proof. Candidates without axis links remain unresolved rather than false positives.",
+    "conflict_candidates": [
+      {
+        "address": "0x0FAEC",
+        "helper_kind": "2D_AXIS",
+        "axis1_conflict": true,
+        "axis2_conflict": false,
+        "axis_link_count": 53,
+        "interpretation": "Shared-axis candidate with 53 axis1 consumer links; multiple variants require review, not an automatic rejection."
+      },
+      {
+        "address": "0x0C0260",
+        "helper_kind": "3D_AXIS",
+        "axis1_conflict": true,
+        "axis2_conflict": true,
+        "axis_link_count": 4,
+        "interpretation": "3D-axis candidate has two axis1 and two axis2 variants across consumers; inspect call-context compatibility."
+      }
+    ]
   }
 }
