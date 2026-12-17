@@ -696,7 +696,7 @@ jobs:
           --enable-reader-index-prefix-cluster-candidates
           --reader-index-prefix-max-clusters 128
           --reader-index-prefix-min-cluster-starts 4
-          --reader-index-prefix-suppress-contained-by-existing-spans
+          --reader-index-prefix-suppress-contained-by-helper-spans
       - name: Blue-Sky SWEET-SPOT contained-prefix filter at minimum three starts
         run: >
           python tools/blue_sky_calibration_probe.py
@@ -722,7 +722,7 @@ jobs:
           --enable-reader-index-prefix-cluster-candidates
           --reader-index-prefix-max-clusters 128
           --reader-index-prefix-min-cluster-starts 3
-          --reader-index-prefix-suppress-contained-by-existing-spans
+          --reader-index-prefix-suppress-contained-by-helper-spans
       - name: Blue-Sky RECALL-SIDE contained-prefix filter at minimum two starts
         run: >
           python tools/blue_sky_calibration_probe.py
@@ -748,7 +748,7 @@ jobs:
           --enable-reader-index-prefix-cluster-candidates
           --reader-index-prefix-max-clusters 128
           --reader-index-prefix-min-cluster-starts 2
-          --reader-index-prefix-suppress-contained-by-existing-spans
+          --reader-index-prefix-suppress-contained-by-helper-spans
       - name: Build deterministic anchor-blind WIDE-OPEN adjudication frame
         run: >
           python tools/build_wide_open_adjudication_frame.py
