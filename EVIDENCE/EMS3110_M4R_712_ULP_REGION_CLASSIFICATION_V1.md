@@ -29,7 +29,8 @@ The raw ULP file `EVIDENCE/renault new/m4r/m4r_2/D96C002553_B_ED_BMS.ULP` has Gi
 
 Independent decoding after stripping base64 line wrapping confirms:
 - 27,556 S2 data records.
-- 909,312 bytes of record payload, no record overlaps, no invalid S-record lines.
+- 909,312 bytes of record payload, 909,312 unique record-covered addresses, no record overlaps, no invalid S-record lines or checksum failures.
+- 871,758 of the record-covered bytes are non-0xFF; this is the non-erased-byte count, not the total record coverage.
 - Unique address coverage in **two distinct regions**:
   1. `0x00020000–0x0003E400` (end-exclusive), exactly 123,904 bytes.
   2. `0x00040000–0x000FFC00` (end-exclusive), exactly 785,408 bytes.
@@ -76,7 +77,7 @@ Third-party EMS3110 family support references list TC1766; retain this as a fami
 
 ## 6. Required next step
 
-WO90324 should no longer treat the whole ULP as an undifferentiated 871,758-populated-byte image. Record three separate source classes:
+WO90324 should no longer treat the whole ULP as an undifferentiated 909,312-record-covered-byte image (871,758 non-0xFF bytes). Record three separate source classes:
 - A2L-mapped calibration segment: 123,904 bytes.
 - Unmapped additional flash candidate: 785,408 bytes.
 - Unpopulated gap: 7,168 bytes.
