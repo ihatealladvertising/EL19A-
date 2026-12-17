@@ -1452,6 +1452,22 @@ def build_blue_sky_calibration_trace(
             row for row in semantic_hits
             if row.get("candidate_kind") == "exact_payload_duplicate"
         ]
+        reader_candidate_hits = [
+            row for row in semantic_hits
+            if row.get("candidate_kind") == "direct_reader_candidate"
+        ]
+        reader_discovery = hypotheses.get("direct_reader_candidate_discovery") or {}
+        reader_rejections = [
+            row for row in (reader_discovery.get("rejected") or [])
+            if _calibration_address(row.get("object_base")) == address
+        ]
+        reader_rejection_reason = (
+            str(reader_rejections[0].get("reason_code"))
+            if reader_rejections else None
+        )
+        reader_candidate_discovery_enabled = bool(
+            (reader_discovery.get("configuration") or {}).get("enabled")
+        )
         duplicate_expansion_enabled = bool(
             (hypotheses.get("summary") or {}).get("payload_duplicate_expansion_enabled")
         )
@@ -1650,6 +1666,37 @@ def build_blue_sky_calibration_trace(
                 },
             },
             {
+                "stage": "direct_reader_candidate_formation",
+                "outcome": (
+                    "observed" if reader_candidate_hits else
+                    "filtered" if reader_rejection_reason else
+                    "not_applicable" if helper_hits else
+                    "missing" if reader_candidate_discovery_enabled else "not_run"
+                ),
+                "reason_code": (
+                    "alias_mapped_reader_candidate_created" if reader_candidate_hits else
+                    reader_rejection_reason if reader_rejection_reason else
+                    "helper_candidate_already_present" if helper_hits else
+                    "no_eligible_alias_mapped_reader_candidate" if reader_candidate_discovery_enabled else
+                    "direct_reader_candidate_discovery_disabled"
+                ),
+                "reason_confidence": "proven",
+                "evidence_refs": [
+                    "catalogue.direct_reader_candidates",
+                    "catalogue.direct_reader_observations",
+                    "blue_sky.direct_reader_candidate_discovery",
+                ],
+                "details": {
+                    "formed_candidate_count": len(reader_candidate_hits),
+                    "formed_candidate_ids": [str(row.get("candidate_id") or "") for row in reader_candidate_hits],
+                    "rejection_reason": reader_rejection_reason,
+                    "rejected_source_candidate_count": len(reader_rejections),
+                    "candidate_discovery_enabled": reader_candidate_discovery_enabled,
+                    "known_good_anchor_input": False,
+                    "complete_object_extent_proven": False,
+                },
+            },
+            {
                 "stage": "payload_duplicate_scan",
                 "outcome": (
                     "not_applicable" if helper_hits else
@@ -1771,7 +1818,8 @@ def build_blue_sky_calibration_trace(
     stage_names = [
         "input_identity_decode", "address_space_alias_resolution",
         "helper_cfg_direct_observation", "direct_reader_scalar_data_use",
-        "direct_reader_inventory", "payload_duplicate_scan", "candidate_root_geometry",
+        "direct_reader_inventory", "direct_reader_candidate_formation",
+        "payload_duplicate_scan", "candidate_root_geometry",
         "axis_vector_association",
         "semantic_kb_exemplar_donor_context", "blue_sky_selection",
         "xml_serialization_emission_validation",
@@ -1811,6 +1859,11 @@ def build_blue_sky_calibration_trace(
                 any(stage["stage"] == "candidate_root_geometry"
                     and int(stage.get("details", {}).get("blue_sky_candidate_count") or 0) > 0
                     for stage in row["stages"])
+                for row in results
+            ),
+            "direct_reader_candidate_formation_count": sum(
+                any(stage["stage"] == "direct_reader_candidate_formation"
+                    and stage["outcome"] == "observed" for stage in row["stages"])
                 for row in results
             ),
             "recovered_after_initial_absence_count": sum(
