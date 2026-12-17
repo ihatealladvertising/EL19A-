@@ -115,7 +115,7 @@ class AliasReaderCandidateDiscoveryTests(unittest.TestCase):
         self.assertEqual(row["geometry_variants"][0]["dim1"], 1)
         self.assertEqual(row["geometry_variants"][0]["dim2"], 1)
         self.assertEqual(row["spans"][0]["byte_length"], 2)
-        self.assertEqual(row["extent_status"], "observed_single_access_width_only")
+        self.assertEqual(row["extent_status"], "observed_scalar_load_width_only")
 
     def test_rejects_single_observation_scalar_even_when_one_reader_site_is_present(self):
         candidate, observations = make_reader_candidate(
