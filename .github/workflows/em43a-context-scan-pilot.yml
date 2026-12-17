@@ -595,6 +595,81 @@ jobs:
           --enable-reader-index-window-candidates
           --enable-reader-index-prefix-cluster-candidates
           --reader-index-prefix-max-clusters 128
+      - name: Blue-Sky PRECISION-SIDE prefix clusters with at least four overlapping starts
+        run: >
+          python tools/blue_sky_calibration_probe.py
+          --rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+          --catalogue "out/em43a/tuned-cfg/catalogue.json"
+          --run-manifest "out/em43a/tuned-cfg/run_manifest.json"
+          --direct-reader-catalogue "out/em43a/tuned-direct-reader/catalogue.json"
+          --direct-reader-control-catalogue "out/em43a/calibration-baseline/direct_reader_unaliased_control.json"
+          --alias-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
+          --out-dir "out/em43a/calibration-prefix-min4"
+          --experiment-id "TC1-EM43A-PREFIX-CLUSTER-MIN4-PRECISION-SIDE-001"
+          --enable-direct-reader-candidate-discovery
+          --direct-reader-min-scalar-sites 1
+          --direct-reader-min-scalar-observations 2
+          --direct-reader-min-vector-sites 2
+          --direct-reader-min-vector-offsets 4
+          --direct-reader-max-vector-span-bytes 256
+          --enable-reader-minimum-span-candidates
+          --enable-reader-scalar-occurrence-candidates
+          --reader-sample-max-occurrences 128
+          --reader-index-window-report "out/em43a/reader_index_window_0C0768_anchor_free.json"
+          --enable-reader-index-window-candidates
+          --enable-reader-index-prefix-cluster-candidates
+          --reader-index-prefix-max-clusters 128
+          --reader-index-prefix-min-cluster-starts 4
+      - name: Blue-Sky SWEET-SPOT prefix clusters with at least three overlapping starts
+        run: >
+          python tools/blue_sky_calibration_probe.py
+          --rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+          --catalogue "out/em43a/tuned-cfg/catalogue.json"
+          --run-manifest "out/em43a/tuned-cfg/run_manifest.json"
+          --direct-reader-catalogue "out/em43a/tuned-direct-reader/catalogue.json"
+          --direct-reader-control-catalogue "out/em43a/calibration-baseline/direct_reader_unaliased_control.json"
+          --alias-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
+          --out-dir "out/em43a/calibration-prefix-min3"
+          --experiment-id "TC1-EM43A-PREFIX-CLUSTER-MIN3-SWEET-SPOT-001"
+          --enable-direct-reader-candidate-discovery
+          --direct-reader-min-scalar-sites 1
+          --direct-reader-min-scalar-observations 2
+          --direct-reader-min-vector-sites 2
+          --direct-reader-min-vector-offsets 4
+          --direct-reader-max-vector-span-bytes 256
+          --enable-reader-minimum-span-candidates
+          --enable-reader-scalar-occurrence-candidates
+          --reader-sample-max-occurrences 128
+          --reader-index-window-report "out/em43a/reader_index_window_0C0768_anchor_free.json"
+          --enable-reader-index-window-candidates
+          --enable-reader-index-prefix-cluster-candidates
+          --reader-index-prefix-max-clusters 128
+          --reader-index-prefix-min-cluster-starts 3
+      - name: Blue-Sky RECALL-SIDE prefix clusters with at least two overlapping starts
+        run: >
+          python tools/blue_sky_calibration_probe.py
+          --rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+          --catalogue "out/em43a/tuned-cfg/catalogue.json"
+          --run-manifest "out/em43a/tuned-cfg/run_manifest.json"
+          --direct-reader-catalogue "out/em43a/tuned-direct-reader/catalogue.json"
+          --direct-reader-control-catalogue "out/em43a/calibration-baseline/direct_reader_unaliased_control.json"
+          --alias-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
+          --out-dir "out/em43a/calibration-prefix-min2"
+          --experiment-id "TC1-EM43A-PREFIX-CLUSTER-MIN2-RECALL-SIDE-001"
+          --enable-direct-reader-candidate-discovery
+          --direct-reader-min-scalar-sites 1
+          --direct-reader-min-scalar-observations 2
+          --direct-reader-min-vector-sites 2
+          --direct-reader-min-vector-offsets 4
+          --direct-reader-max-vector-span-bytes 256
+          --enable-reader-minimum-span-candidates
+          --enable-reader-scalar-occurrence-candidates
+          --reader-sample-max-occurrences 128
+          --reader-index-window-report "out/em43a/reader_index_window_0C0768_anchor_free.json"
+          --enable-reader-index-window-candidates
+          --enable-reader-index-prefix-cluster-candidates
+          --reader-index-prefix-max-clusters 128
+          --reader-index-prefix-min-cluster-starts 2
       - name: Verify V5 reader-index window calibration profiles
         run: |
           python - <<'PY'
