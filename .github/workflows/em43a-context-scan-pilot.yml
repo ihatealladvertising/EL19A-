@@ -866,6 +866,9 @@ jobs:
           assert results["PRECISION_SIDE_min4_contained"]["skipped_fully_contained_prefix_clusters"] == 8
           assert results["PRECISION_SIDE_min4_contained"]["prefix_cluster_candidates"] == 29
           assert results["PRECISION_SIDE_min4_contained"]["candidate_count"] == 584
+          assert results["PRECISION_SIDE_min4_contained"]["xml_tables"] == 644
+          assert results["SWEET_SPOT_min3_contained"]["xml_tables"] == 645
+          assert results["RECALL_SIDE_min2_contained"]["xml_tables"] == 648
           assert results["PRECISION_SIDE_min4_contained"]["emitted_expected_placements"] == 28
           assert results["PRECISION_SIDE_min4_contained"]["missing_expected_placements"] == ["0x00ECF0"]
           assert results["SWEET_SPOT_min3_contained"]["skipped_fully_contained_prefix_clusters"] == 9
