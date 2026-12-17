@@ -1,0 +1,90 @@
+name: EM43A reader-derived indexed window probe
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/em43a-reader-index-window.yml"
+      - "tools/blue_sky_reader_index_window_probe.py"
+      - "tests/test_blue_sky_reader_index_window_probe.py"
+      - "EVIDENCE/EM43A_0C0768_READER_OBSERVATION_V1.json"
+      - "EVIDENCE/EM43A_SCANNER_CALIBRATION_ANCHORS_V1.json"
+      - "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+      - "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
+      - "lib/romtool/processors/sh705x.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reader-index-window:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run reader-index window regressions
+        run: python -m unittest discover -s tests -p "test_blue_sky_reader_index_window_probe.py"
+      - name: Rebuild producer CFG source
+        run: >
+          python tools/blue_sky_reader_producer_cfg_probe.py
+          --rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+          --expected-sha256 "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca"
+          --entry-pc 0x4CA70
+          --max-blocks 128
+          --max-instructions-per-block 64
+          --out "out/em43a/reader_producer_cfg_sub_4CA70.json"
+      - name: Extract reader-index address window before attaching labels
+        run: >
+          python tools/blue_sky_reader_index_window_probe.py
+          --rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+          --reader-evidence "EVIDENCE/EM43A_0C0768_READER_OBSERVATION_V1.json"
+          --producer-cfg "out/em43a/reader_producer_cfg_sub_4CA70.json"
+          --alias-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
+          --expected-sha256 "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca"
+          --index-values 0,1,5,7,15,31
+          --out "out/em43a/reader_index_window_0C0768.json"
+      - name: Attach known-positive labels after the byte window is fixed
+        run: >
+          python tools/blue_sky_reader_index_window_probe.py
+          --rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+          --reader-evidence "EVIDENCE/EM43A_0C0768_READER_OBSERVATION_V1.json"
+          --producer-cfg "out/em43a/reader_producer_cfg_sub_4CA70.json"
+          --alias-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
+          --expected-sha256 "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca"
+          --index-values 0,1,5,7,15,31
+          --evaluation-anchors "EVIDENCE/EM43A_SCANNER_CALIBRATION_ANCHORS_V1.json"
+          --out "out/em43a/reader_index_window_0C0768.json"
+      - name: Verify non-promoting output and post-extraction label comparison
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          p = Path("out/em43a/reader_index_window_0C0768.json")
+          report = json.loads(p.read_text())
+          assert report["target_rom_sha256"] == "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca"
+          assert report["alias_translation"]["file_offset"] == 0x0C0768
+          assert report["index_domain_hypothesis"]["values"] == [0, 1, 5, 7, 15, 31]
+          assert report["extracted_window"]["byte_length"] == 32
+          assert report["evaluation_after_extraction"]["labels_attached_after_window_extraction"] is True
+          assert report["evaluation_after_extraction"]["anchors_used_as_window_seeds"] is False
+          assert report["search_and_output_policy"]["candidate_count_added"] == 0
+          assert report["search_and_output_policy"]["xml_declarations_added"] == 0
+          print("Reader-derived 32-byte window extracted; UpRev labels attached post-extraction only.")
+          print("Window SHA-256:", report["extracted_window"]["sha256"])
+          for row in report["evaluation_after_extraction"]["anchor_rows"]:
+              print(row["anchor_id"], row["payload_match"], row["actual_payload_sha256"])
+          PY
+      - name: Upload reader-index window evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: em43a-reader-index-window-0c0768
+          path: out/em43a/reader_index_window_0C0768.json
+          if-no-files-found: error
+          retention-days: 30
