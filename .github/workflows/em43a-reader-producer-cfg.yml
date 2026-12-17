@@ -52,6 +52,8 @@ jobs:
           assert callee["callee_entry_pc"] == 0x2610C
           assert callee["known_initial_registers_used"]["R4"] == 0x5E
           assert callee["cfg_block_count"] > 0
+          assert report["wrapper_continuation_after_unknown_call"]["continue_after_unknown_callee"] is True
+          assert report["summary"]["wrapper_continued_instruction_count"] >= report["summary"]["instruction_count"]
           assert report["summary"]["candidate_count_added"] == 0
           assert report["summary"]["xml_declarations_added"] == 0
           assert report["interpretation_limits"]["producer_return_r0_value_proven"] is False

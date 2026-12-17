@@ -79,6 +79,31 @@ def build_producer_cfg_report(
     transforms = list(cfg.get("transforms") or [])
     boundaries = list(cfg.get("boundaries") or [])
 
+    wrapper_continued_cfg = build_bounded_cfg(
+        rom,
+        entry_pc,
+        max_blocks=max_blocks,
+        max_instructions_per_block=max_instructions_per_block,
+        default_evidence_ref="ev:em43a-sub-4ca70-wrapper-continue-after-indirect-call",
+        continue_after_unknown_callee=True,
+    )
+    continued_blocks = wrapper_continued_cfg.get("blocks") or []
+    continued_instructions = []
+    for block in continued_blocks:
+        for insn in block.get("instructions") or []:
+            pc = _number(insn.get("pc"))
+            word = _number(insn.get("word_hex"))
+            continued_instructions.append({
+                "block_id": block.get("block_id"),
+                "pc": pc,
+                "pc_hex": f"0x{pc:05X}" if pc is not None else None,
+                "word_hex": insn.get("word_hex"),
+                "decode_status": insn.get("decode_status"),
+                "delay_slot_of_pc": insn.get("delay_slot_of_pc"),
+                "return_instruction_candidate": word in (0x000B, 0x002B) if word is not None else False,
+            })
+    continued_instructions.sort(key=lambda row: (_number(row.get("pc")) or -1, str(row.get("block_id") or "")))
+
     resolved_callee_cfgs = []
     for call_index, call in enumerate(call_sites):
         target = _number(call.get("helper_ea"))
@@ -195,6 +220,9 @@ def build_producer_cfg_report(
             "instruction_count": len(instructions),
             "return_instruction_candidate_count": len(return_candidates),
             "resolved_callee_cfg_count": len(resolved_callee_cfgs),
+            "wrapper_continued_block_count": len(continued_blocks),
+            "wrapper_continued_instruction_count": len(continued_instructions),
+            "wrapper_continued_return_candidate_count": sum(1 for row in continued_instructions if row.get("return_instruction_candidate")),
             "memory_access_event_count": len(memory_events),
             "call_site_state_count": len(call_sites),
             "pool_event_count": len(pool_events),
@@ -209,6 +237,16 @@ def build_producer_cfg_report(
         "edges": cfg.get("edges") or [],
         "instructions": instructions,
         "return_instruction_candidates": return_candidates,
+        "wrapper_continuation_after_unknown_call": {
+            "continue_after_unknown_callee": True,
+            "blocks": continued_blocks,
+            "edges": wrapper_continued_cfg.get("edges") or [],
+            "instructions": continued_instructions,
+            "call_site_states": wrapper_continued_cfg.get("call_site_states") or [],
+            "boundaries": wrapper_continued_cfg.get("boundaries") or [],
+            "unknown_transitions": wrapper_continued_cfg.get("unknown_transitions") or [],
+            "interpretation_limit": "Continuation decodes later wrapper instructions but does not prove the unknown callee register effects or the wrapper return value.",
+        },
         "resolved_callee_cfgs": resolved_callee_cfgs,
         "memory_access_events": memory_events,
         "call_site_states": call_sites,
