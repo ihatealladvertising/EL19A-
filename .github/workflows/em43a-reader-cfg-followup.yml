@@ -1,0 +1,89 @@
+name: EM43A unresolved indexed-reader CFG follow-up
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/em43a-reader-cfg-followup.yml"
+      - "tools/blue_sky_reader_cfg_probe.py"
+      - "EVIDENCE/EM43A_0C0768_READER_OBSERVATION_V1.json"
+      - "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+      - "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
+      - "lib/romtool/processors/sh705x.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reader-cfg-followup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate explicit alias and evidence identity
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from tools.blue_sky_reader_cfg_probe import resolve_alias_address
+
+          evidence = json.loads(Path("EVIDENCE/EM43A_0C0768_READER_OBSERVATION_V1.json").read_text())
+          alias = json.loads(Path("EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json").read_text())
+          target_sha = evidence["target"]["decoded_rom_sha256"]
+          obs = evidence["scanner_observation"]
+          translated = resolve_alias_address(
+              alias, target_sha, obs["source_ram_base_value"]
+          )
+          assert translated["alias_id"] == obs["ram_alias_id"]
+          assert translated["file_offset"] == obs["object_base_file_offset"] == 0x0C0768
+          assert obs["reader_pc"] == 0x4AE64
+          assert obs["function_entry_pc"] == 0x4ADBA
+          assert obs["index_register"] == "R0"
+          assert obs["index_register_value"] is None
+          print("Pinned direct-reader evidence and alias translation validated.")
+          PY
+      - name: Rebuild bounded CFG and preserve predecessor alternatives
+        run: >
+          python tools/blue_sky_reader_cfg_probe.py
+          --rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+          --reader-evidence "EVIDENCE/EM43A_0C0768_READER_OBSERVATION_V1.json"
+          --alias-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
+          --expected-sha256 "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca"
+          --out "out/em43a/reader_cfg_followup_0C0768.json"
+          --max-blocks 96
+          --max-instructions-per-block 64
+      - name: Verify CFG report retained uncertainty and no promotion
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("out/em43a/reader_cfg_followup_0C0768.json").read_text())
+          reader = report["reader_instruction"]
+          assert report["target_rom_sha256"] == "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca"
+          assert report["alias_translation"]["file_offset"] == 0x0C0768
+          assert reader["reader_pc"] == 0x4AE64
+          assert reader["cfg_reproduction_match"] is True
+          assert reader["index_register"] == "R0"
+          assert reader["cfg_index_register_value"] is None
+          assert reader["effective_ea_resolved"] is False
+          assert report["summary"]["candidate_count_added"] == 0
+          assert report["summary"]["xml_declarations_added"] == 0
+          assert report["interpretation_limits"]["object_extent_inferred"] is False
+          print("Reader CFG evidence reproduced; unresolved R0 and extent remain unresolved.")
+          print("Predecessor blocks:", report["summary"]["predecessor_closure_block_count"])
+          print("CFG boundaries:", report["summary"]["function_boundary_count"])
+          PY
+      - name: Upload indexed-reader CFG evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: em43a-reader-cfg-followup-0c0768
+          path: out/em43a/reader_cfg_followup_0C0768.json
+          if-no-files-found: error
+          retention-days: 30
