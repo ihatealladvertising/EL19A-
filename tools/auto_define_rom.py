@@ -97,6 +97,8 @@ def auto_define_rom(
     payload_duplicate_expansion: bool = True,
     payload_duplicate_min_bytes: int = 16,
     payload_duplicate_min_distinct_values: int = 2,
+    payload_duplicate_short_extent_max_bytes: int = 64,
+    payload_duplicate_short_extent_min_distinct_values: int = 4,
     payload_duplicate_max_matches: int = 128,
 ) -> dict:
     """
@@ -309,6 +311,8 @@ def auto_define_rom(
                 "enabled": payload_duplicate_expansion,
                 "min_byte_length": payload_duplicate_min_bytes,
                 "min_distinct_byte_values": payload_duplicate_min_distinct_values,
+                "short_extent_max_byte_length": payload_duplicate_short_extent_max_bytes,
+                "short_extent_min_distinct_byte_values": payload_duplicate_short_extent_min_distinct_values,
                 "max_matches_per_pattern": payload_duplicate_max_matches,
             },
             strict=strict,
@@ -623,6 +627,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     help="Minimum exact-payload extent length for Blue-Sky duplicate placement discovery.")
     ap.add_argument("--payload-duplicate-min-distinct-values", type=int, default=2,
                     help="Minimum distinct byte values required before exact-payload duplicate placement discovery.")
+    ap.add_argument("--payload-duplicate-short-extent-max-bytes", type=int, default=64,
+                    help="Apply the short-extent diversity gate below this byte length.")
+    ap.add_argument("--payload-duplicate-short-extent-min-distinct-values", type=int, default=4,
+                    help="Minimum distinct byte values required for short exact-payload duplicates; use 0 to disable this V2 filter.")
     ap.add_argument("--payload-duplicate-max-matches", type=int, default=128,
                     help="Maximum added duplicate placements per exact payload/geometry pattern.")
     ap.add_argument("--skip-trivial", action="store_true", help="Route <=2-distinct-byte surfaces to unresolved report")
@@ -657,6 +665,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         payload_duplicate_expansion=not args.no_payload_duplicate_expansion,
         payload_duplicate_min_bytes=args.payload_duplicate_min_bytes,
         payload_duplicate_min_distinct_values=args.payload_duplicate_min_distinct_values,
+        payload_duplicate_short_extent_max_bytes=args.payload_duplicate_short_extent_max_bytes,
+        payload_duplicate_short_extent_min_distinct_values=args.payload_duplicate_short_extent_min_distinct_values,
         payload_duplicate_max_matches=args.payload_duplicate_max_matches,
     )
     if args.json:
