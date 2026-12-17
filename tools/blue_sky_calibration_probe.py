@@ -417,6 +417,7 @@ def main(argv: list[str] | None = None) -> int:
     trace = _read_json(Path(result["calibration_trace_path"]))
     summary = {
         "schema": "sh705x-blue-sky-calibration-probe-summary-v1",
+        "verification_contract": "stage counts are flattened at summary root; direct-reader candidate details are in direct_reader_candidate_summary",
         "experiment_id": args.experiment_id,
         "target_rom_sha256": decoded_sha,
         "fid": fid,
