@@ -70,6 +70,8 @@ jobs:
         run: python -m unittest discover -s tests -p "test_blue_sky.py"
       - name: Run reader-sample occurrence probe regressions
         run: python -m unittest discover -s tests -p "test_blue_sky_reader_sample_probe.py"
+      - name: Run reader-context discrimination regressions
+        run: python -m unittest discover -s tests -p "test_blue_sky_reader_context_probe.py"
       - name: Run alias-mapped direct-reader candidate discovery regressions
         run: python -m unittest discover -s tests -p "test_direct_reader_candidate_discovery.py"
       - name: Run alias resolver regressions
@@ -280,6 +282,16 @@ jobs:
           --evaluation-anchors "EVIDENCE/EM43A_SCANNER_CALIBRATION_ANCHORS_V1.json"
           --out "out/em43a/calibration-direct-reader-v3/reader_sample_occurrences.json"
           --max-occurrences-per-sample 512
+      - name: Discriminate exact reader-byte contexts (diagnostic only)
+        run: >
+          python tools/blue_sky_reader_context_probe.py
+          --rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+          --sample-report "out/em43a/calibration-direct-reader-v3/reader_sample_occurrences.json"
+          --expected-sha256 "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca"
+          --evaluation-anchors "EVIDENCE/EM43A_SCANNER_CALIBRATION_ANCHORS_V1.json"
+          --out "out/em43a/calibration-direct-reader-v3/reader_context_discrimination.json"
+          --window-sizes 2,4,8,16,32,64,128
+          --max-occurrences 512
       - name: Verify calibration probe separates labels from normal discovery
         run: |
           python - <<'PY'
