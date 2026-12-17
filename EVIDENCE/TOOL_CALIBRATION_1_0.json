@@ -2757,6 +2757,64 @@
       "dispositions_assigned": 0,
       "measured_noise_rate": "UNKNOWN",
       "note": "Stratum evidence distributions and review priorities only; not candidate adjudication or a precision/noise estimate."
+    },
+    "profile_run_observations": {
+      "status": "ARTIFACT_READBACK_VERIFIER_CORRECTION_PENDING_RERUN",
+      "source_workflow_run_number": 282,
+      "source_workflow_run_id": 50161158540,
+      "source_artifact_id": 17167640132,
+      "verifier_correction_commit": "4e40df9ef36dc3b5fca8310dfdb4197b3fbcbf91",
+      "verifier_failure_cause": "stale_hard_coded_expected_counts_conflicted_with_actual_profile_summaries",
+      "profiles": {
+        "prefix_min4": {
+          "prefix_candidates": 37,
+          "candidate_roots": 592,
+          "xml_tables": 652,
+          "expected_placements": 28,
+          "missing": [
+            "0x00ECF0"
+          ],
+          "containment": false
+        },
+        "prefix_min3": {
+          "prefix_candidates": 39,
+          "candidate_roots": 594,
+          "xml_tables": 654,
+          "expected_placements": 29,
+          "missing": [],
+          "containment": false
+        },
+        "prefix_min2": {
+          "prefix_candidates": 43,
+          "candidate_roots": 598,
+          "xml_tables": 658,
+          "expected_placements": 29,
+          "missing": [],
+          "containment": false
+        },
+        "prefix_min3_contained": {
+          "prefix_candidates": 15,
+          "candidate_roots": 570,
+          "xml_tables": 630,
+          "expected_placements": 29,
+          "missing": [],
+          "fully_contained_clusters_suppressed": 24,
+          "containment": true
+        },
+        "prefix_min2_contained": {
+          "prefix_candidates": 18,
+          "candidate_roots": 573,
+          "xml_tables": 633,
+          "expected_placements": 29,
+          "missing": [],
+          "fully_contained_clusters_suppressed": 25,
+          "containment": true
+        }
+      },
+      "min4_contained": "NOT_PRESENT_IN_RUN_282_ARTIFACT_PENDING_LATER_RUN",
+      "noise_rate": "UNKNOWN",
+      "precision": "NOT_ESTIMATED",
+      "note": "Counts are structural output metrics only. They do not adjudicate candidates or establish a lower noise rate."
     }
   }
 }
