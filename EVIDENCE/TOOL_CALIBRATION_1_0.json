@@ -1489,7 +1489,52 @@
         "value": 4,
         "all_other_settings": "identical_to_V5B_WIDE_OPEN",
         "expected_recall_hypothesis": "28/29; 0x00ECF0 expected absent",
-        "measured_recall": null
+        "measured_recall": null,
+        "settings_vector": {
+          "mode": "blue-sky",
+          "scan_type": "alias-aware",
+          "helper_call_flow_mode": "cfg",
+          "payload_duplicate": {
+            "enabled": true,
+            "min_byte_length": 16,
+            "min_distinct_byte_values": 2,
+            "short_extent_max_byte_length": 64,
+            "short_extent_min_distinct_byte_values": 4,
+            "max_matches_per_pattern": 128
+          },
+          "direct_reader_candidate_discovery": {
+            "enabled": true,
+            "min_scalar_reader_sites": 1,
+            "min_scalar_observations": 2,
+            "min_vector_reader_sites": 2,
+            "min_vector_distinct_offsets": 4,
+            "max_vector_span_bytes": 256,
+            "required_alias_id": true,
+            "required_translation_basis": "explicit_rom_ea_to_file_offset_delta"
+          },
+          "reader_sample_occurrence": {
+            "minimum_span_candidates": true,
+            "scalar_occurrence_candidates": true,
+            "max_occurrences_per_pattern": 128
+          },
+          "reader_index_window": {
+            "enabled": true,
+            "include_full_window": true,
+            "include_prefix_clusters": true,
+            "max_prefix_clusters": 128,
+            "min_prefix_cluster_starts": 4
+          },
+          "alias_map": "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json",
+          "reader_index_report": "out/em43a/reader_index_window_0C0768_anchor_free.json",
+          "known_good_anchor_input": false,
+          "uprev_crosswalk_input": false,
+          "donor_input": false,
+          "semantic_transfer": false,
+          "physical_scaling_transfer": false,
+          "target_proof_promotion": false,
+          "output_contract": "preview_only_not_for_tuning_raw_scalings"
+        },
+        "changed_control_only": "reader_index_window.min_prefix_cluster_starts"
       },
       {
         "experiment_id": "TC1-EM43A-PREFIX-CLUSTER-MIN3-SWEET-SPOT-001",
@@ -1499,7 +1544,52 @@
         "value": 3,
         "all_other_settings": "identical_to_V5B_WIDE_OPEN",
         "expected_recall_hypothesis": "29/29",
-        "measured_recall": null
+        "measured_recall": null,
+        "settings_vector": {
+          "mode": "blue-sky",
+          "scan_type": "alias-aware",
+          "helper_call_flow_mode": "cfg",
+          "payload_duplicate": {
+            "enabled": true,
+            "min_byte_length": 16,
+            "min_distinct_byte_values": 2,
+            "short_extent_max_byte_length": 64,
+            "short_extent_min_distinct_byte_values": 4,
+            "max_matches_per_pattern": 128
+          },
+          "direct_reader_candidate_discovery": {
+            "enabled": true,
+            "min_scalar_reader_sites": 1,
+            "min_scalar_observations": 2,
+            "min_vector_reader_sites": 2,
+            "min_vector_distinct_offsets": 4,
+            "max_vector_span_bytes": 256,
+            "required_alias_id": true,
+            "required_translation_basis": "explicit_rom_ea_to_file_offset_delta"
+          },
+          "reader_sample_occurrence": {
+            "minimum_span_candidates": true,
+            "scalar_occurrence_candidates": true,
+            "max_occurrences_per_pattern": 128
+          },
+          "reader_index_window": {
+            "enabled": true,
+            "include_full_window": true,
+            "include_prefix_clusters": true,
+            "max_prefix_clusters": 128,
+            "min_prefix_cluster_starts": 3
+          },
+          "alias_map": "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json",
+          "reader_index_report": "out/em43a/reader_index_window_0C0768_anchor_free.json",
+          "known_good_anchor_input": false,
+          "uprev_crosswalk_input": false,
+          "donor_input": false,
+          "semantic_transfer": false,
+          "physical_scaling_transfer": false,
+          "target_proof_promotion": false,
+          "output_contract": "preview_only_not_for_tuning_raw_scalings"
+        },
+        "changed_control_only": "reader_index_window.min_prefix_cluster_starts"
       },
       {
         "experiment_id": "TC1-EM43A-PREFIX-CLUSTER-MIN2-RECALL-SIDE-001",
@@ -1509,7 +1599,52 @@
         "value": 2,
         "all_other_settings": "identical_to_V5B_WIDE_OPEN",
         "expected_recall_hypothesis": "29/29 and more permissive than SWEET-SPOT",
-        "measured_recall": null
+        "measured_recall": null,
+        "settings_vector": {
+          "mode": "blue-sky",
+          "scan_type": "alias-aware",
+          "helper_call_flow_mode": "cfg",
+          "payload_duplicate": {
+            "enabled": true,
+            "min_byte_length": 16,
+            "min_distinct_byte_values": 2,
+            "short_extent_max_byte_length": 64,
+            "short_extent_min_distinct_byte_values": 4,
+            "max_matches_per_pattern": 128
+          },
+          "direct_reader_candidate_discovery": {
+            "enabled": true,
+            "min_scalar_reader_sites": 1,
+            "min_scalar_observations": 2,
+            "min_vector_reader_sites": 2,
+            "min_vector_distinct_offsets": 4,
+            "max_vector_span_bytes": 256,
+            "required_alias_id": true,
+            "required_translation_basis": "explicit_rom_ea_to_file_offset_delta"
+          },
+          "reader_sample_occurrence": {
+            "minimum_span_candidates": true,
+            "scalar_occurrence_candidates": true,
+            "max_occurrences_per_pattern": 128
+          },
+          "reader_index_window": {
+            "enabled": true,
+            "include_full_window": true,
+            "include_prefix_clusters": true,
+            "max_prefix_clusters": 128,
+            "min_prefix_cluster_starts": 2
+          },
+          "alias_map": "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json",
+          "reader_index_report": "out/em43a/reader_index_window_0C0768_anchor_free.json",
+          "known_good_anchor_input": false,
+          "uprev_crosswalk_input": false,
+          "donor_input": false,
+          "semantic_transfer": false,
+          "physical_scaling_transfer": false,
+          "target_proof_promotion": false,
+          "output_contract": "preview_only_not_for_tuning_raw_scalings"
+        },
+        "changed_control_only": "reader_index_window.min_prefix_cluster_starts"
       }
     ],
     "structural_census_v2": {
@@ -1537,6 +1672,49 @@
       "prefix_match_start_counts_are_correlated": true,
       "prefix_overlap_cluster_count_is_not_independent_corroboration": true,
       "cluster_threshold_is_admission_sensitivity_not_confidence_score": true
+    },
+    "common_settings_vector": {
+      "mode": "blue-sky",
+      "scan_type": "alias-aware",
+      "helper_call_flow_mode": "cfg",
+      "payload_duplicate": {
+        "enabled": true,
+        "min_byte_length": 16,
+        "min_distinct_byte_values": 2,
+        "short_extent_max_byte_length": 64,
+        "short_extent_min_distinct_byte_values": 4,
+        "max_matches_per_pattern": 128
+      },
+      "direct_reader_candidate_discovery": {
+        "enabled": true,
+        "min_scalar_reader_sites": 1,
+        "min_scalar_observations": 2,
+        "min_vector_reader_sites": 2,
+        "min_vector_distinct_offsets": 4,
+        "max_vector_span_bytes": 256,
+        "required_alias_id": true,
+        "required_translation_basis": "explicit_rom_ea_to_file_offset_delta"
+      },
+      "reader_sample_occurrence": {
+        "minimum_span_candidates": true,
+        "scalar_occurrence_candidates": true,
+        "max_occurrences_per_pattern": 128
+      },
+      "reader_index_window": {
+        "enabled": true,
+        "include_full_window": true,
+        "include_prefix_clusters": true,
+        "max_prefix_clusters": 128
+      },
+      "alias_map": "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json",
+      "reader_index_report": "out/em43a/reader_index_window_0C0768_anchor_free.json",
+      "known_good_anchor_input": false,
+      "uprev_crosswalk_input": false,
+      "donor_input": false,
+      "semantic_transfer": false,
+      "physical_scaling_transfer": false,
+      "target_proof_promotion": false,
+      "output_contract": "preview_only_not_for_tuning_raw_scalings"
     }
   }
 }
