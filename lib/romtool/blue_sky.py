@@ -1,0 +1,1206 @@
+"""Blue-sky, non-tunable Nissan SH705x calibration candidate exploration.
+
+This module deliberately runs beside (not inside) the conservative/consensus/full
+semantic resolver. It preserves every in-bounds helper-call geometry hypothesis,
+collects competing donor/function/curve/axis interpretations, and emits raw-scaled
+RomRaider-readable exploratory XML. It never promotes donor scaling or target proof.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import struct
+import xml.etree.ElementTree as ET
+from collections import Counter, defaultdict
+from pathlib import Path
+from typing import Any, Optional
+
+from lib.romtool.nissan_kb import _canon_dims, _normalize_curve_16, _pearson
+from tools.romraider_xml_export import (
+    RAW_SCALINGS,
+    _append_inline_scaling,
+    _assert_safe_output_dir,
+    validate_romraider_xml,
+)
+
+BLUE_SKY_SCHEMA = "nissan-sh705x-blue-sky-v1"
+BLUE_SKY_MATCH_SCHEMA = "nissan-sh705x-blue-sky-hypotheses-v1"
+BLUE_SKY_FEEDBACK_SCHEMA = "nissan-sh705x-blue-sky-feedback-v1"
+BLUE_SKY_CATEGORY = "BLUE-SKY EXPERIMENTAL // NOT FOR ECU TUNING"
+BLUE_SKY_CURVE_MIN_POINTS = 12
+BLUE_SKY_CURVE_MIN_DISTINCT_BYTES = 4
+BLUE_SKY_CURVE_MIN_CORRELATION = 0.98
+BLUE_SKY_MAX_CURVE_MATCHES = 40
+BLUE_SKY_FUNCTION_MIN_SIMILARITY = 0.70
+BLUE_SKY_MAX_FUNCTION_MATCHES_PER_PROFILE = 40
+BLUE_SKY_MAX_XML_NAME_ALTERNATIVES = 4
+_STORAGE_FORMATS = {
+    "uint8": (">B", 1), "int8": (">b", 1),
+    "uint16": (">H", 2), "int16": (">h", 2),
+}
+_RAW_SCALINGS_BY_NAME = {spec["name"]: dict(spec) for spec in RAW_SCALINGS.values()}
+
+
+def _sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _int(value: Any, default: Optional[int] = None) -> Optional[int]:
+    try:
+        if value is None:
+            return default
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def _proc_family(value: Any) -> str:
+    compact = re.sub(r"[^A-Z0-9]", "", str(value or "").upper())
+    for family in ("SH7058", "SH7055"):
+        if compact.startswith(family):
+            return family
+    return ""
+
+
+def _name_key(value: Any) -> str:
+    return re.sub(r"\s+", " ", str(value or "")).strip().casefold()
+
+
+def _stable_id(*parts: Any) -> str:
+    payload = json.dumps(parts, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:20]
+
+
+def _annotate_hypothesis(item: dict, *, target_sha: str, address_hex: str,
+                         geometry_signature_id: str) -> dict:
+    hypothesis_type = str(item.get("hypothesis_type") or "candidate")
+    name = _name_key(item.get("name") or item.get("name_hypothesis"))
+    basis = str(item.get("basis") or item.get("evidence_tier") or "")
+    item["pattern_id"] = _stable_id("pattern", hypothesis_type, name, basis)
+    item["hypothesis_id"] = _stable_id(
+        "hypothesis", target_sha, address_hex.upper(), geometry_signature_id,
+        hypothesis_type, name, basis, item.get("source_id"),
+        item.get("source_rom_sha256"), item.get("score"),
+    )
+    item["geometry_signature_id"] = geometry_signature_id
+    return item
+
+
+def _decode(rom: bytes, address: Any, count: Any, storage: Any) -> Optional[tuple[bytes, list[int]]]:
+    addr = _int(address)
+    n = _int(count)
+    st = str(storage or "").strip().lower()
+    spec = _STORAGE_FORMATS.get(st)
+    if addr is None or n is None or n <= 0 or spec is None:
+        return None
+    fmt, width = spec
+    end = addr + n * width
+    if addr < 0 or end > len(rom):
+        return None
+    raw = rom[addr:end]
+    values = [struct.unpack_from(fmt, raw, i * width)[0] for i in range(n)]
+    return raw, values
+
+
+def _target_geometry_rows(candidate: dict, observations: list[dict], rom: bytes) -> list[dict]:
+    """Preserve call-correlated geometry/axis variants rather than selecting one winner."""
+    base = _int(candidate.get("base"))
+    rows: list[dict] = []
+    seen: set[tuple] = set()
+    for obs in observations:
+        if _int(obs.get("base")) != base:
+            continue
+        span = obs.get("table_span") or {}
+        row = {
+            "helper_kind": obs.get("helper_kind") or "",
+            "element_type": str(obs.get("element_type") or "").lower(),
+            "dim1": _int(obs.get("dim1"), 0) or 0,
+            "dim2": _int(obs.get("dim2"), 0) or 0,
+            "byte_length": _int(span.get("byte_length")),
+            "end_exclusive": _int(span.get("end_exclusive")),
+            "in_bounds": bool(span.get("in_bounds")),
+            "payload_sha256": span.get("sha256"),
+            "distinct_byte_values": _int(span.get("distinct_byte_values")),
+            "call_pcs": [obs.get("call_pc")],
+            "call_ids": [obs.get("call_id")],
+            "axes": [],
+        }
+        for index in (1, 2):
+            addr = _int(obs.get(f"axis{index}"))
+            axis_span = obs.get(f"axis{index}_span") or {}
+            storage = str(obs.get(f"axis{index}_type") or "").lower()
+            count = _int(axis_span.get("count"), _int(obs.get(f"dim{index}"), 0))
+            decoded = _decode(rom, addr, count, storage) if addr is not None else None
+            row["axes"].append({
+                "role": f"axis{index}",
+                "address": addr,
+                "address_hex": f"0x{addr:05X}" if addr is not None else None,
+                "storage": storage,
+                "count": count,
+                "in_bounds": bool(axis_span.get("in_bounds")) and decoded is not None,
+                "payload_sha256": _sha256(decoded[0]) if decoded else None,
+                "raw_values": decoded[1] if decoded else None,
+            })
+        key = (
+            row["helper_kind"], row["element_type"], row["dim1"], row["dim2"],
+            row["payload_sha256"],
+            tuple((a["role"], a["address"], a["storage"], a["count"], a["payload_sha256"]) for a in row["axes"]),
+        )
+        if key in seen:
+            for existing in rows:
+                ekey = (
+                    existing["helper_kind"], existing["element_type"], existing["dim1"], existing["dim2"],
+                    existing["payload_sha256"],
+                    tuple((a["role"], a["address"], a["storage"], a["count"], a["payload_sha256"]) for a in existing["axes"]),
+                )
+                if ekey == key:
+                    existing["call_pcs"].extend(row["call_pcs"])
+                    existing["call_ids"].extend(row["call_ids"])
+                    break
+            continue
+        seen.add(key)
+        rows.append(row)
+
+    # Keep uncorrelated geometry variants too (including conflicts), if a call row
+    # was unavailable in an older catalogue snapshot.
+    if not rows:
+        for variant in candidate.get("geometry_variants") or []:
+            row = dict(variant)
+            row.update({
+                "helper_kind": variant.get("helper_kind") or "",
+                "element_type": str(variant.get("element_type") or "").lower(),
+                "dim1": _int(variant.get("dim1"), 0) or 0,
+                "dim2": _int(variant.get("dim2"), 0) or 0,
+                "axes": [],
+                "call_pcs": list(candidate.get("call_pcs") or []),
+                "call_ids": [],
+            })
+            rows.append(row)
+    return rows
+
+
+def _source_is_eligible(entry: dict, source_profiles: dict, target_processor: str,
+                        target_aspiration: str) -> tuple[bool, str]:
+    source_id = str(entry.get("source_id") or "")
+    if entry.get("excluded_juke") or entry.get("authority") == "excluded_juke":
+        return False, "explicit_donor_exclusion"
+    if target_aspiration != "fi" and (
+        entry.get("aspiration_class") == "fi" or "juke" in source_id.lower()
+    ):
+        return False, "na_fi_donor_separation"
+    profile = source_profiles.get(source_id) or {}
+    source_processor = _proc_family(entry.get("processor_profile") or profile.get("processor_profile"))
+    if target_processor and source_processor and source_processor != target_processor:
+        return False, "processor_family_mismatch"
+    if target_processor and not source_processor:
+        return False, "processor_family_unresolved"
+    if entry.get("authority") in (None, "", "raw_unresolved", "excluded_juke"):
+        return False, "donor_has_no_usable_semantic_label"
+    return True, "eligible_same_processor_family"
+
+
+def _label_hypotheses(kb_matches: dict, exemplar_matches: Optional[dict],
+                      template_report: Optional[dict], address_hex: str) -> list[dict]:
+    hypotheses: list[dict] = []
+    addr_key = address_hex.upper()
+    for field, tier in (
+        ("target_verified_semantics", "target_pinned"),
+        ("sh7058_consensus", "cross_rom_consensus"),
+        ("provisional_leads", "provisional_full_mode"),
+    ):
+        hit = (kb_matches.get(field) or {}).get(addr_key)
+        if hit and hit.get("name"):
+            hypotheses.append({
+                "hypothesis_type": "table_name",
+                "name": hit.get("name"),
+                "category": hit.get("category"),
+                "evidence_tier": tier,
+                "basis": hit.get("basis"),
+                "source_evidence": hit.get("exemplar_sources") or hit.get("primary_exemplar"),
+                "scaling_proposal": hit.get("scaling"),
+                "scaling_transfer_applied": False,
+                "source_authority": tier,
+                "source_claimed_target_verified": tier == "target_pinned",
+                "is_target_proof": False,
+                "semantic_equivalence_asserted": False,
+            })
+    ex_candidates = (exemplar_matches or {}).get("candidates") or {}
+    ex_hit = next(
+        (value for key, value in ex_candidates.items() if str(key).upper() == addr_key),
+        None,
+    )
+    if ex_hit:
+        for fm in ex_hit.get("function_matches") or []:
+            for definition in fm.get("source_definitions") or []:
+                if definition.get("name"):
+                    hypotheses.append({
+                        "hypothesis_type": "function_role_name",
+                        "name": definition.get("name"),
+                        "category": definition.get("category"),
+                        "evidence_tier": "function_role_candidate",
+                        "basis": fm.get("match_method") or "function_role_match",
+                        "geometry_status": fm.get("geometry_status"),
+                        "similarity": fm.get("lcs_similarity"),
+                        "source_evidence": definition.get("source"),
+                        "scaling_proposal": definition.get("scaling_spec"),
+                        "scaling_transfer_applied": False,
+                        "is_target_proof": False,
+                    })
+        if ex_hit.get("name_lead") or ex_hit.get("name_consensus"):
+            hypotheses.append({
+                "hypothesis_type": "function_role_name",
+                "name": ex_hit.get("name_consensus") or ex_hit.get("name_lead"),
+                "evidence_tier": "function_role_candidate",
+                "basis": ex_hit.get("basis") or "function_role_index",
+                "name_conflict": bool(ex_hit.get("name_conflict")),
+                "source_evidence": ex_hit.get("function_matches"),
+                "scaling_transfer_applied": False,
+                "is_target_proof": False,
+            })
+    if template_report:
+        for hit in template_report.get("table_matches") or []:
+            if str(hit.get("target_address_hex") or "").upper() != addr_key:
+                continue
+            for name in hit.get("name_variants") or []:
+                hypotheses.append({
+                    "hypothesis_type": "template_library_name",
+                    "name": name,
+                    "evidence_tier": "exact_payload_geometry_template",
+                    "basis": hit.get("basis"),
+                    "source_evidence": hit.get("source_occurrences"),
+                    "scaling_transfer_applied": False,
+                    "is_target_proof": False,
+                    "semantic_equivalence_asserted": False,
+                })
+    # Deduplicate exact same name/basis while retaining different evidence paths.
+    out, seen = [], set()
+    for item in hypotheses:
+        key = (_name_key(item.get("name")), item.get("hypothesis_type"), item.get("basis"))
+        if key[0] and key not in seen:
+            seen.add(key)
+            out.append(item)
+    return out
+
+
+def _collect_function_role_candidates(
+    catalogue: dict,
+    kb: dict,
+    target_sha: str,
+    target_processor: str,
+    target_aspiration: str,
+) -> dict[int, list[dict]]:
+    """Collect function-role matches without requiring donor/target slot geometry equality.
+
+    The helper preserves function fingerprint/LCS relationships as hypotheses and records
+    geometry mismatches explicitly. It does not transfer donor scaling or axis metadata.
+    """
+    from lib.romtool.exemplar_templates import _catalogue_profiles, _lcs_pairs
+
+    profiles = _catalogue_profiles(catalogue)
+    donor_functions = list(kb.get("exemplar_functions") or [])
+    if not profiles or not donor_functions:
+        return {}
+
+    by_signature: dict[str, list[dict]] = defaultdict(list)
+    eligible_donors: list[dict] = []
+    for donor in donor_functions:
+        donor_sha = str(donor.get("rom_sha256") or "").lower()
+        if not donor_sha or donor_sha == target_sha:
+            continue
+        donor_id = str(donor.get("source_id") or "")
+        if target_aspiration != "fi" and (
+            donor.get("aspiration_class") == "fi" or "juke" in donor_id.lower()
+        ):
+            continue
+        donor_processor = _proc_family(donor.get("processor_profile"))
+        if target_processor and donor_processor != target_processor:
+            continue
+        eligible_donors.append(donor)
+        signature = str(donor.get("signature_sha256") or "")
+        if signature:
+            by_signature[signature].append(donor)
+
+    by_base: dict[int, list[dict]] = defaultdict(list)
+    for target_profile in profiles:
+        target_slots = target_profile.get("slots") or []
+        if not target_slots:
+            continue
+        target_signature = str(target_profile.get("signature_sha256") or "")
+        exact = list(by_signature.get(target_signature, []))
+        profile_matches: list[tuple[float, str, dict, list[tuple[int, int]]]] = []
+
+        if exact:
+            by_rom: dict[str, list[dict]] = defaultdict(list)
+            for donor in exact:
+                by_rom[str(donor.get("rom_sha256") or "")].append(donor)
+            for donor_sha, rows in sorted(by_rom.items()):
+                # Multiple identical-signature functions in one ROM are ambiguous;
+                # retain them as source ambiguity rather than counting them twice.
+                if len(rows) != 1:
+                    continue
+                donor = rows[0]
+                donor_slots = donor.get("slots") or []
+                pairs = [(i, i) for i in range(min(len(target_slots), len(donor_slots)))]
+                profile_matches.append((1.0, "kb_exemplar_exact_signature", donor, pairs))
+        else:
+            target_features = [tuple(slot.get("feature") or []) for slot in target_slots]
+            target_feature_counts = Counter(target_features)
+            candidates_by_rom: dict[str, list[tuple[float, dict, list[tuple[int, int]]]]] = defaultdict(list)
+            for donor in eligible_donors:
+                donor_slots = donor.get("slots") or []
+                if not donor_slots or abs(len(donor_slots) - len(target_slots)) > max(2, len(target_slots) // 4):
+                    continue
+                donor_features = [tuple(slot.get("feature") or []) for slot in donor_slots]
+                if sum((target_feature_counts & Counter(donor_features)).values()) < 2:
+                    continue
+                pairs = _lcs_pairs(target_features, donor_features)
+                if len(pairs) < 2:
+                    continue
+                similarity = (2.0 * len(pairs)) / float(len(target_slots) + len(donor_slots))
+                if similarity < BLUE_SKY_FUNCTION_MIN_SIMILARITY:
+                    continue
+                donor_sha = str(donor.get("rom_sha256") or "")
+                candidates_by_rom[donor_sha].append((similarity, donor, pairs))
+
+            for donor_sha, rows in sorted(candidates_by_rom.items()):
+                rows.sort(key=lambda row: (-row[0], str(row[1].get("source_id") or "")))
+                if len(rows) > 1 and abs(rows[0][0] - rows[1][0]) <= 1e-6:
+                    continue
+                similarity, donor, pairs = rows[0]
+                profile_matches.append((similarity, "kb_exemplar_lcs_alignment", donor, pairs))
+
+        profile_matches.sort(key=lambda row: (
+            -row[0], str(row[2].get("source_id") or ""),
+            str(row[2].get("rom_sha256") or ""), _int(row[2].get("function_start"), 0) or 0,
+        ))
+        for function_score, method, donor, pairs in profile_matches[:BLUE_SKY_MAX_FUNCTION_MATCHES_PER_PROFILE]:
+            donor_slots = donor.get("slots") or []
+            for target_index, donor_index in pairs:
+                if target_index >= len(target_slots) or donor_index >= len(donor_slots):
+                    continue
+                target_slot = target_slots[target_index]
+                donor_slot = donor_slots[donor_index]
+                definition = donor_slot.get("definition")
+                if not definition or not definition.get("name"):
+                    continue
+                authority = str(definition.get("authority") or "")
+                if authority in ("", "raw_unresolved", "excluded_juke"):
+                    continue
+                symbol = str(definition.get("symbol") or "")
+                name = str(definition.get("name") or "")
+                if target_aspiration != "fi" and (
+                    definition.get("aspiration_class") == "fi"
+                    or "juke" in str(donor.get("source_id") or "").lower()
+                    or any(exclusion in symbol or exclusion in name
+                           for exclusion in ("mTURBO", "TURBO", "MR16DDT"))
+                ):
+                    continue
+                base = _int(target_slot.get("base"))
+                if base is None:
+                    continue
+                by_base[base].append({
+                    "name": name,
+                    "category": definition.get("category") or "",
+                    "basis": method,
+                    "function_match_method": method,
+                    "function_similarity": round(float(function_score), 6),
+                    "source_id": donor.get("source_id"),
+                    "source_rom_sha256": donor.get("rom_sha256"),
+                    "source_processor_profile": donor.get("processor_profile"),
+                    "source_function_start": donor.get("function_start"),
+                    "target_function_start": target_profile.get("function_start"),
+                    "target_boundary_kind": target_profile.get("boundary_kind"),
+                    "target_slot": target_slot.get("slot"),
+                    "donor_slot": donor_slot.get("slot"),
+                    "target_slot_geometry": {
+                        "dim1": target_slot.get("dim1"),
+                        "dim2": target_slot.get("dim2"),
+                        "element_type": target_slot.get("element_type"),
+                        "axis1_type": target_slot.get("axis1_type"),
+                        "axis2_type": target_slot.get("axis2_type"),
+                    },
+                    "donor_slot_geometry": {
+                        "dim1": donor_slot.get("dim1"),
+                        "dim2": donor_slot.get("dim2"),
+                        "element_type": donor_slot.get("element_type"),
+                        "axis1_type": donor_slot.get("axis1_type"),
+                        "axis2_type": donor_slot.get("axis2_type"),
+                    },
+                    "scaling_proposal": definition.get("scaling"),
+                    "axis_proposals": definition.get("axes") or [],
+                    "scaling_transfer_applied": False,
+                    "axis_transfer_applied": False,
+                    "is_target_proof": False,
+                    "semantic_equivalence_asserted": False,
+                })
+    return by_base
+
+
+def _function_geometry_disposition(donor_slot: dict, target_geometry: dict) -> tuple[str, list[str]]:
+    """Compare a donor function slot with one independently observed target geometry."""
+    differences = []
+    donor_dims = _canon_dims(donor_slot.get("dim1"), donor_slot.get("dim2"))
+    target_dims = _canon_dims(target_geometry.get("dim1"), target_geometry.get("dim2"))
+    if donor_dims != target_dims:
+        differences.append("dimension_mismatch")
+    if str(donor_slot.get("element_type") or "").strip().lower() != str(target_geometry.get("element_type") or "").strip().lower():
+        differences.append("storage_mismatch")
+    target_axes = {
+        str(axis.get("role") or ""): str(axis.get("storage") or "").strip().lower()
+        for axis in target_geometry.get("axes") or []
+        if axis.get("storage")
+    }
+    for role, field in (("axis1", "axis1_type"), ("axis2", "axis2_type")):
+        donor_type = str(donor_slot.get(field) or "").strip().lower()
+        target_type = target_axes.get(role)
+        if donor_type and target_type and donor_type != target_type:
+            differences.append(f"{role}_type_mismatch")
+    if not differences:
+        return "exact_slot_geometry", []
+    return "near_geometry:" + "+".join(differences), differences
+
+
+def build_blue_sky_hypothesis_report(
+    catalogue: dict,
+    kb: dict,
+    rom_bytes: bytes,
+    kb_matches: Optional[dict] = None,
+    *,
+    exemplar_matches: Optional[dict] = None,
+) -> dict:
+    """Enumerate alternative table/axis/function/curve interpretations without promotion."""
+    kb_matches = kb_matches or {}
+    target_sha = str(
+        ((catalogue.get("manifest") or {}).get("input") or {}).get("decoded_rom_sha256") or _sha256(rom_bytes)
+    ).lower()
+    target_identity = catalogue.get("target_identity") or {}
+    target_processor = _proc_family(
+        target_identity.get("fid_cpu") or catalogue.get("processor_profile") or "SH7058"
+    )
+    target_aspiration = str(kb_matches.get("target_aspiration") or "na").lower()
+    source_profiles = {
+        str(row.get("source_id") or ""): row
+        for row in (kb.get("exemplar_source_profiles") or [])
+    }
+    table_entries = list(kb.get("tables") or [])
+    function_role_by_base = _collect_function_role_candidates(
+        catalogue, kb, target_sha, target_processor, target_aspiration
+    )
+    curve_index: dict[tuple, list[dict]] = defaultdict(list)
+    exact_payload_index: dict[tuple, list[dict]] = defaultdict(list)
+    for entry in table_entries:
+        st = str(entry.get("element_type") or "").lower()
+        d1, d2 = _int(entry.get("dim1")), _int(entry.get("dim2"))
+        if d1 is None or d2 is None or d1 <= 0 or d2 <= 0:
+            continue
+        key = (st, d1, d2)
+        if entry.get("payload_sha256"):
+            exact_payload_index[(str(entry.get("payload_sha256")).lower(),) + key].append(entry)
+        if entry.get("curve_norm16"):
+            curve_index[key].append(entry)
+
+    observations_by_base: dict[int, list[dict]] = defaultdict(list)
+    for obs in catalogue.get("observations") or []:
+        base = _int(obs.get("base"))
+        if base is not None:
+            observations_by_base[base].append(obs)
+
+    template_report = kb_matches.get("template_library_match_report")
+    candidate_rows: list[dict] = []
+    rejected_rows: list[dict] = []
+    total_geometry_hypotheses = 0
+    retained_geometry_hypotheses = 0
+    exact_payload_hypotheses = 0
+    curve_hypotheses = 0
+    axis_hypotheses = 0
+    name_conflict_count = 0
+
+    for candidate in sorted(catalogue.get("candidates") or [], key=lambda row: _int(row.get("base"), 0) or 0):
+        base = _int(candidate.get("base"))
+        if base is None:
+            continue
+        raw_addr_hex = str(candidate.get("base_hex") or f"0x{base:05X}")
+        addr_hex = "0x" + raw_addr_hex[2:].upper() if raw_addr_hex.lower().startswith("0x") else raw_addr_hex.upper()
+        geometries = _target_geometry_rows(candidate, observations_by_base.get(base, []), rom_bytes)
+        candidate_record = {
+            "candidate_id": candidate.get("candidate_id"),
+            "address": base,
+            "address_hex": addr_hex,
+            "address_space": candidate.get("address_space"),
+            "geometry_conflict_in_source_scan": bool(candidate.get("geometry_conflict")),
+            "axis1_conflict_in_source_scan": bool(candidate.get("axis1_conflict")),
+            "axis2_conflict_in_source_scan": bool(candidate.get("axis2_conflict")),
+            "call_pcs": list(candidate.get("call_pcs") or []),
+            "geometry_hypotheses": [],
+            "is_target_proof": False,
+            "semantic_equivalence_asserted": False,
+        }
+
+        for index, geom in enumerate(geometries, 1):
+            total_geometry_hypotheses += 1
+            st = str(geom.get("element_type") or "").lower()
+            d1, d2 = _int(geom.get("dim1"), 0) or 0, _int(geom.get("dim2"), 0) or 0
+            width_info = _STORAGE_FORMATS.get(st)
+            byte_length = _int(geom.get("byte_length"))
+            if width_info and (byte_length is None or byte_length <= 0):
+                byte_length = d1 * d2 * width_info[1]
+            end = base + byte_length if byte_length else None
+            valid = bool(
+                width_info and d1 > 0 and d2 > 0 and byte_length == d1 * d2 * width_info[1]
+                and geom.get("in_bounds") and end is not None and 0 <= base < end <= len(rom_bytes)
+            )
+            if not valid:
+                rejected_rows.append({
+                    "address_hex": addr_hex,
+                    "geometry_index": index,
+                    "geometry": {"helper_kind": geom.get("helper_kind"), "element_type": st,
+                                 "dim1": d1, "dim2": d2, "byte_length": byte_length},
+                    "reason": "unsupported_storage_or_invalid_unverified_extent",
+                    "call_pcs": geom.get("call_pcs") or [],
+                    "emitted_to_xml": False,
+                })
+                continue
+
+            raw = rom_bytes[base:end]
+            payload_sha = _sha256(raw)
+            distinct_bytes = len(set(raw))
+            _, raw_values = _decode(rom_bytes, base, d1 * d2, st)
+            axis_signature = [
+                (a["role"], a["storage"], a["count"], a["payload_sha256"])
+                for a in geom.get("axes") or []
+            ]
+            geometry_signature_id = _stable_id(
+                "geometry", geom.get("helper_kind"), st, d1, d2, payload_sha, axis_signature
+            )
+            hypothesis = {
+                "geometry_id": f"{addr_hex}:G{index:02d}",
+                "geometry_signature_id": geometry_signature_id,
+                "helper_kind": geom.get("helper_kind"),
+                "element_type": st,
+                "dim1": d1,
+                "dim2": d2,
+                "byte_length": byte_length,
+                "end_exclusive": end,
+                "payload_sha256": payload_sha,
+                "distinct_byte_values": distinct_bytes,
+                "call_pcs": list(geom.get("call_pcs") or []),
+                "call_ids": list(geom.get("call_ids") or []),
+                "axes": [],
+                "table_name_hypotheses": _label_hypotheses(kb_matches, exemplar_matches, template_report, addr_hex),
+                "function_role_hypotheses": [],
+                "exact_payload_matches": [],
+                "curve_similarity_matches": [],
+                "rejected_matches": [],
+                "is_target_proof": False,
+                "semantic_equivalence_asserted": False,
+                "scaling_transfer_applied": False,
+            }
+
+            # Exact target bytes + exact geometry: preserve every eligible donor name,
+            # including low-variation collisions, but grade low-information matches.
+            exact_hits = exact_payload_index.get((payload_sha, st, d1, d2), [])
+            eligible_hits = []
+            for donor in exact_hits:
+                allowed, reason = _source_is_eligible(donor, source_profiles, target_processor, target_aspiration)
+                if not allowed:
+                    hypothesis["rejected_matches"].append({
+                        "source_id": donor.get("source_id"), "name": donor.get("name"), "reason": reason,
+                    })
+                    continue
+                if str(donor.get("source_rom_sha256") or "").lower() == target_sha:
+                    continue
+                eligible_hits.append(donor)
+            exact_names = sorted({str(row.get("name") or "").strip() for row in eligible_hits if row.get("name")})
+            donor_rom_count = len({str(row.get("source_rom_sha256") or "") for row in eligible_hits if row.get("source_rom_sha256")})
+            exact_tier = (
+                "exact_payload_geometry_multi_rom"
+                if distinct_bytes >= 4 and donor_rom_count >= 2
+                else "exact_payload_geometry_single_rom"
+                if distinct_bytes >= 4 and donor_rom_count == 1
+                else "low_variation_exact_payload_requires_independent_corroboration"
+            )
+            for donor in eligible_hits:
+                hypothesis["exact_payload_matches"].append({
+                    "name": donor.get("name"),
+                    "category": donor.get("category"),
+                    "source_id": donor.get("source_id"),
+                    "source_rom_sha256": donor.get("source_rom_sha256"),
+                    "fid": donor.get("fid"),
+                    "processor_profile": (
+                        donor.get("processor_profile")
+                        or (source_profiles.get(str(donor.get("source_id") or "")) or {}).get("processor_profile")
+                    ),
+                    "authority": donor.get("authority"),
+                    "source_address": donor.get("address_hex"),
+                    "source_geometry": {"element_type": donor.get("element_type"),
+                                        "dim1": donor.get("dim1"), "dim2": donor.get("dim2")},
+                    "scaling_proposal": donor.get("scaling"),
+                    "scaling_transfer_applied": False,
+                    "evidence_tier": exact_tier,
+                    "is_target_proof": False,
+                    "semantic_equivalence_asserted": False,
+                })
+            if exact_names:
+                exact_payload_hypotheses += 1
+                for name in exact_names:
+                    hypothesis["table_name_hypotheses"].append({
+                        "hypothesis_type": "exact_payload_name",
+                        "name": name,
+                        "evidence_tier": exact_tier,
+                        "source_rom_count": donor_rom_count,
+                        "scaling_transfer_applied": False,
+                        "is_target_proof": False,
+                    })
+
+            # Wider, graded curve-shape exploration. It is an alternative lead, never a
+            # name promotion; exact storage/geometry and same processor family still apply.
+            if d1 * d2 >= BLUE_SKY_CURVE_MIN_POINTS and distinct_bytes >= BLUE_SKY_CURVE_MIN_DISTINCT_BYTES:
+                target_curve = _normalize_curve_16(raw_values or [])
+                if target_curve is not None:
+                    scored = []
+                    for donor in curve_index.get((st, d1, d2), []):
+                        if str(donor.get("source_rom_sha256") or "").lower() == target_sha:
+                            continue
+                        allowed, reason = _source_is_eligible(donor, source_profiles, target_processor, target_aspiration)
+                        if not allowed:
+                            continue
+                        score = _pearson(target_curve, donor.get("curve_norm16") or [])
+                        if score is not None and score >= BLUE_SKY_CURVE_MIN_CORRELATION:
+                            scored.append((float(score), donor))
+                    scored.sort(key=lambda pair: (-pair[0], str(pair[1].get("source_id") or ""), str(pair[1].get("name") or "")))
+                    for score, donor in scored[:BLUE_SKY_MAX_CURVE_MATCHES]:
+                        hypothesis["curve_similarity_matches"].append({
+                            "name": donor.get("name"),
+                            "source_id": donor.get("source_id"),
+                            "source_rom_sha256": donor.get("source_rom_sha256"),
+                            "score": round(score, 6),
+                            "evidence_tier": "strong_shape_candidate" if score >= 0.996 else "exploratory_shape_candidate",
+                            "scaling_proposal": donor.get("scaling"),
+                            "scaling_transfer_applied": False,
+                            "is_target_proof": False,
+                            "semantic_equivalence_asserted": False,
+                        })
+                    if scored:
+                        curve_hypotheses += len(hypothesis["curve_similarity_matches"])
+                        for name in sorted({str(d.get("name") or "") for _, d in scored[:BLUE_SKY_MAX_CURVE_MATCHES] if d.get("name")}):
+                            hypothesis["table_name_hypotheses"].append({
+                                "hypothesis_type": "curve_shape_name",
+                                "name": name,
+                                "evidence_tier": "exploratory_curve_shape",
+                                "scaling_transfer_applied": False,
+                                "is_target_proof": False,
+                            })
+
+            # Exact axis vectors are retained as independent hypotheses. The stricter
+            # template-library table-family join remains separately visible in the report.
+            for axis in geom.get("axes") or []:
+                if not axis.get("in_bounds") or not axis.get("payload_sha256"):
+                    continue
+                axis_key = f"{axis['payload_sha256']}:{axis.get('storage')}:{axis.get('count')}"
+                axis_hit = (kb.get("axis_vectors") or {}).get(axis_key)
+                if not axis_hit or axis_hit.get("conflict") or axis_hit.get("fi_only") and target_aspiration != "fi":
+                    continue
+                axis_hypotheses += 1
+                hypothesis["axes"].append({
+                    "role": axis.get("role"),
+                    "target_address_hex": axis.get("address_hex"),
+                    "target_storage": axis.get("storage"),
+                    "target_count": axis.get("count"),
+                    "target_raw_values": axis.get("raw_values"),
+                    "name_hypothesis": axis_hit.get("name"),
+                    "source_ids": axis_hit.get("sources") or [],
+                    "distinct_source_rom_count": axis_hit.get("distinct_rom_count"),
+                    "basis": "exact_axis_vector_only_table_family_unproven",
+                    "family_gate_satisfied": False,
+                    "scaling_proposal": axis_hit.get("scaling"),
+                    "scaling_transfer_applied": False,
+                    "is_target_proof": False,
+                    "semantic_equivalence_asserted": False,
+                })
+
+            # Add the strict table-family-approved axis matches as a distinct, stronger tier.
+            for match in (template_report or {}).get("axis_matches") or []:
+                if str(match.get("target_address_hex") or "").upper() not in {
+                    str(a.get("address_hex") or "").upper() for a in geom.get("axes") or []
+                }:
+                    continue
+                hypothesis["axes"].append({
+                    "role": match.get("axis_role"),
+                    "target_address_hex": match.get("target_address_hex"),
+                    "name_hypotheses": match.get("axis_name_variants") or [],
+                    "source_evidence": match.get("source_occurrences") or [],
+                    "basis": "exact_axis_vector_role_and_table_family",
+                    "family_gate_satisfied": True,
+                    "scaling_transfer_applied": False,
+                    "is_target_proof": False,
+                    "semantic_equivalence_asserted": False,
+                })
+
+            # Independent function-role matching preserves donor names even when target
+            # slot dimensions/storage differ; the mismatch remains explicit and weak.
+            for fr_hit in function_role_by_base.get(base, []):
+                geometry_status, geometry_differences = _function_geometry_disposition(fr_hit["donor_slot_geometry"], geom)
+                near = geometry_status != "exact_slot_geometry"
+                function_hypothesis = dict(fr_hit)
+                function_hypothesis.update({
+                    "hypothesis_type": "function_role_name",
+                    "geometry_status": geometry_status,
+                    "geometry_differences": geometry_differences,
+                    "evidence_tier": "function_role_near_geometry" if near else "function_role_candidate",
+                })
+                hypothesis["function_role_hypotheses"].append(function_hypothesis)
+                hypothesis["table_name_hypotheses"].append({
+                    "hypothesis_type": "function_role_name",
+                    "name": fr_hit.get("name"),
+                    "category": fr_hit.get("category"),
+                    "evidence_tier": "function_role_near_geometry" if near else "function_role_candidate",
+                    "basis": fr_hit.get("basis"),
+                    "geometry_status": geometry_status,
+                    "geometry_differences": geometry_differences,
+                    "function_similarity": fr_hit.get("function_similarity"),
+                    "source_rom_count": 1,
+                    "source_evidence": {
+                        "source_id": fr_hit.get("source_id"),
+                        "source_rom_sha256": fr_hit.get("source_rom_sha256"),
+                        "source_function_start": fr_hit.get("source_function_start"),
+                        "target_function_start": fr_hit.get("target_function_start"),
+                        "target_slot": fr_hit.get("target_slot"),
+                        "donor_slot": fr_hit.get("donor_slot"),
+                    },
+                    "scaling_proposal": fr_hit.get("scaling_proposal"),
+                    "scaling_transfer_applied": False,
+                    "is_target_proof": False,
+                    "semantic_equivalence_asserted": False,
+                })
+
+            # Deduplicate names from all independent routes without collapsing conflicts.
+            names, seen_names = [], set()
+            for item in hypothesis["table_name_hypotheses"]:
+                key = _name_key(item.get("name"))
+                if key and key not in seen_names:
+                    seen_names.add(key)
+                    names.append(item)
+            hypothesis["table_name_hypotheses"] = names
+            if len({ _name_key(n.get("name")) for n in names }) > 1:
+                name_conflict_count += 1
+
+            for name_item in hypothesis["table_name_hypotheses"]:
+                _annotate_hypothesis(
+                    name_item, target_sha=target_sha, address_hex=addr_hex,
+                    geometry_signature_id=geometry_signature_id,
+                )
+            for collection, default_type in (
+                ("exact_payload_matches", "exact_payload_geometry_match"),
+                ("curve_similarity_matches", "curve_shape_match"),
+                ("function_role_hypotheses", "function_role_name"),
+                ("axes", "axis_vector_match"),
+            ):
+                for item in hypothesis.get(collection) or []:
+                    item.setdefault("hypothesis_type", default_type)
+                    _annotate_hypothesis(
+                        item, target_sha=target_sha, address_hex=addr_hex,
+                        geometry_signature_id=geometry_signature_id,
+                    )
+
+            candidate_record["geometry_hypotheses"].append(hypothesis)
+            retained_geometry_hypotheses += 1
+
+        if candidate_record["geometry_hypotheses"]:
+            candidate_rows.append(candidate_record)
+
+    return {
+        "schema": BLUE_SKY_MATCH_SCHEMA,
+        "target_rom_sha256": target_sha,
+        "target_processor_family": target_processor,
+        "target_aspiration": target_aspiration,
+        "policy": {
+            "purpose": "candidate generation and falsification; not calibration/tuning",
+            "all_table_scalings_raw": True,
+            "all_axis_scalings_raw": True,
+            "donor_scaling_transfer_allowed": False,
+            "donor_axis_value_transfer_allowed": False,
+            "target_proof_promotion_allowed": False,
+            "semantic_equivalence_assertion_allowed": False,
+            "curve_min_correlation": BLUE_SKY_CURVE_MIN_CORRELATION,
+            "curve_min_points": BLUE_SKY_CURVE_MIN_POINTS,
+            "function_role_min_similarity": BLUE_SKY_FUNCTION_MIN_SIMILARITY,
+            "curve_min_distinct_bytes": BLUE_SKY_CURVE_MIN_DISTINCT_BYTES,
+            "exact_axis_vector_without_table_family_is_hypothesis_only": True,
+        },
+        "summary": {
+            "source_candidate_count": len(catalogue.get("candidates") or []),
+            "candidate_count_with_valid_geometry": len(candidate_rows),
+            "geometry_hypothesis_count": total_geometry_hypotheses,
+            "retained_geometry_hypothesis_count": retained_geometry_hypotheses,
+            "rejected_geometry_hypothesis_count": len(rejected_rows),
+            "exact_payload_geometry_candidate_count": exact_payload_hypotheses,
+            "curve_similarity_match_count": curve_hypotheses,
+            "axis_hypothesis_count": axis_hypotheses,
+            "candidate_name_conflict_count": name_conflict_count,
+            "function_role_hypothesis_count": sum(
+                len(geom.get("function_role_hypotheses") or [])
+                for candidate in candidate_rows for geom in candidate.get("geometry_hypotheses") or []
+            ),
+            "near_geometry_function_role_count": sum(
+                1 for candidate in candidate_rows
+                for geom in candidate.get("geometry_hypotheses") or []
+                for item in geom.get("function_role_hypotheses") or []
+                if item.get("geometry_status") != "exact_slot_geometry"
+            ),
+        },
+        "candidates": candidate_rows,
+        "rejected_geometry_hypotheses": rejected_rows,
+        "source_kb_deterministic_id": kb.get("deterministic_id"),
+        "source_kb_version": kb.get("version"),
+        "is_target_proof": False,
+        "semantic_equivalence_asserted": False,
+    }
+
+
+def _xml_table_type(helper_kind: str, dim1: int, dim2: int) -> str:
+    return "3D" if str(helper_kind).startswith("3D") or (dim1 > 1 and dim2 > 1) else ("2D" if dim1 * dim2 > 1 else "1D")
+
+
+def _safe_xml_token(value: Any) -> str:
+    text = re.sub(r"[^A-Za-z0-9 _.-]+", "_", str(value or ""))
+    return re.sub(r"\s+", " ", text).strip(" ._-")[:72] or "Unlabeled"
+
+
+def _xml_name_alternatives(geom: dict) -> list[str]:
+    ranked = []
+    for item in geom.get("table_name_hypotheses") or []:
+        name = str(item.get("name") or "").strip()
+        tier = str(item.get("evidence_tier") or "")
+        if not name:
+            continue
+        # Low-variation exact payload matches stay in the ledger; they do not label XML
+        # unless independently supported by at least two donor ROMs.
+        if tier == "low_variation_exact_payload_requires_independent_corroboration" and _int(item.get("source_rom_count"), 0) < 2:
+            continue
+        rank = (
+            0 if item.get("is_target_proof") else
+            1 if tier in ("exact_payload_geometry_multi_rom", "exact_payload_geometry_template") else
+            2 if tier == "function_role_candidate" else
+            3 if ("curve" in tier or tier == "function_role_near_geometry") else
+            4
+        )
+        ranked.append((rank, name))
+    out, seen = [], set()
+    for _, name in sorted(ranked, key=lambda pair: (pair[0], pair[1].casefold())):
+        key = _name_key(name)
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(name)
+        if len(out) >= BLUE_SKY_MAX_XML_NAME_ALTERNATIVES:
+            break
+    return out or ["Unresolved raw candidate"]
+
+
+def _add_raw_axis(parent: ET.Element, *, name: str, role: str, address_hex: Optional[str],
+                  storage: str, count: int, values: Optional[list[int]],
+                  declared_scalings: dict) -> None:
+    if storage not in RAW_SCALINGS or count <= 0:
+        return
+    axis_type = "X Axis" if role == "axis1" and parent.attrib.get("type") == "3D" else "Y Axis"
+    axis_name = f"BSKY {name} ({axis_type}; raw; role unverified)"
+    attrs = {
+        "name": axis_name,
+        "type": axis_type,
+        "scaling": RAW_SCALINGS[storage]["name"],
+        "storagetype": storage,
+        "endian": "big",
+        "sizex" if axis_type == "X Axis" else "sizey": str(count),
+    }
+    if address_hex:
+        attrs["storageaddress"] = address_hex
+    axis_el = ET.SubElement(parent, "table", attrs)
+    _append_inline_scaling(axis_el, attrs["scaling"], declared_scalings)
+    if not address_hex:
+        for value in (values or list(range(count))):
+            item = ET.SubElement(axis_el, "data")
+            item.text = str(value)
+
+
+def generate_blue_sky_xml(
+    hypotheses: dict,
+    *,
+    rom_bytes: bytes,
+    metadata: dict,
+    include_scalars: bool = True,
+    scalar_candidates: Optional[list[dict]] = None,
+) -> tuple[str, list[dict]]:
+    """Emit one raw-scaled XML object per valid geometry/name alternative."""
+    root = ET.Element("roms")
+    rom_el = ET.SubElement(root, "rom")
+    rid = ET.SubElement(rom_el, "romid")
+    fid = str(metadata.get("fid") or "UNKNOWN_ECU")
+    cpu = str(metadata.get("fid_cpu") or "SH7058")
+    fid_addr = metadata.get("fid_addr")
+    fields = {
+        "xmlid": f"BLUE_SKY_{fid}_{hypotheses.get('target_rom_sha256', '')[:8]}",
+        "internalidaddress": f"0x{int(fid_addr):05X}" if fid_addr is not None else "0x00000",
+        "internalidstring": fid, "ecuid": fid, "make": "Nissan",
+        "model": "SH705x_BLUE_SKY_EXPERIMENTAL",
+        "memmodel": cpu, "endian": "Big",
+        "filesize": f"{len(rom_bytes) // 1024}kb",
+    }
+    for key, value in fields.items():
+        child = ET.SubElement(rid, key)
+        child.text = str(value)
+    rom_el.append(ET.Comment(
+        " BLUE-SKY EXPERIMENTAL CANDIDATE DEFINITIONS — NOT FOR ECU TUNING. "
+        "All table/axis scalings are raw identity; competing interpretations are in the "
+        "companion hypotheses JSON. No donor scaling, physical units, or target proof is transferred. "
+    ))
+
+    emitted: list[dict] = []
+    used_names: set[str] = set()
+    declared_scalings = {name: dict(spec) for name, spec in _RAW_SCALINGS_BY_NAME.items()}
+    for candidate in hypotheses.get("candidates") or []:
+        addr_hex = str(candidate.get("address_hex") or "")
+        for geom in candidate.get("geometry_hypotheses") or []:
+            st = str(geom.get("element_type") or "").lower()
+            if st not in RAW_SCALINGS:
+                continue
+            d1, d2 = int(geom.get("dim1") or 0), int(geom.get("dim2") or 0)
+            dim_total = d1 * d2
+            t_type = _xml_table_type(str(geom.get("helper_kind") or ""), d1, d2)
+            names = _xml_name_alternatives(geom)
+            for alt_index, proposed_name in enumerate(names, 1):
+                stem = _safe_xml_token(proposed_name)
+                base_name = f"BSKY {addr_hex} G{geom.get('geometry_id', '').split(':G')[-1]} H{alt_index:02d} {stem}"
+                final_name = base_name
+                suffix = 2
+                while final_name.casefold() in used_names:
+                    final_name = f"{base_name} #{suffix}"
+                    suffix += 1
+                used_names.add(final_name.casefold())
+                attrs = {
+                    "name": final_name,
+                    "category": BLUE_SKY_CATEGORY,
+                    "type": t_type,
+                    "scaling": RAW_SCALINGS[st]["name"],
+                    "storageaddress": addr_hex,
+                    "storagetype": st,
+                    "endian": "big",
+                }
+                if t_type == "3D":
+                    attrs["sizex"], attrs["sizey"] = str(d1), str(d2)
+                elif t_type == "2D":
+                    attrs["sizey"] = str(dim_total)
+                else:
+                    attrs["sizex"], attrs["sizey"] = "1", "1"
+                table_el = ET.SubElement(rom_el, "table", attrs)
+                _append_inline_scaling(table_el, attrs["scaling"], declared_scalings)
+
+                has_x, has_y = False, False
+                for axis in geom.get("axes") or []:
+                    if not axis.get("in_bounds") or axis.get("storage") not in RAW_SCALINGS:
+                        continue
+                    role = str(axis.get("role") or "")
+                    if role == "axis1" and t_type == "3D":
+                        has_x = True
+                    else:
+                        has_y = True
+                    _add_raw_axis(
+                        table_el,
+                        name=f"{addr_hex} {role}",
+                        role=role,
+                        address_hex=axis.get("address_hex"),
+                        storage=str(axis.get("storage")),
+                        count=int(axis.get("count") or 0),
+                        values=axis.get("raw_values"),
+                        declared_scalings=declared_scalings,
+                    )
+                if t_type == "3D" and not has_x:
+                    _add_raw_axis(
+                        table_el, name=f"{addr_hex} sample index X", role="axis1",
+                        address_hex=None, storage="uint16", count=d1, values=list(range(d1)),
+                        declared_scalings=declared_scalings,
+                    )
+                if t_type in ("2D", "3D") and not has_y:
+                    y_count = d2 if t_type == "3D" else dim_total
+                    _add_raw_axis(
+                        table_el, name=f"{addr_hex} sample index Y", role="axis2",
+                        address_hex=None, storage="uint16", count=y_count, values=list(range(y_count)),
+                        declared_scalings=declared_scalings,
+                    )
+                emitted.append({
+                    "xml_name": final_name, "address_hex": addr_hex,
+                    "geometry_id": geom.get("geometry_id"),
+                    "proposed_name": proposed_name,
+                    "scaling": RAW_SCALINGS[st]["name"],
+                    "axis_scalings": "raw_identity_only",
+                    "name_hypothesis_count": len(geom.get("table_name_hypotheses") or []),
+                    "semantic_equivalence_asserted": False,
+                    "is_target_proof": False,
+                })
+
+    if include_scalars:
+        for scalar in scalar_candidates or []:
+            addr = _int(scalar.get("address"))
+            st = str(scalar.get("inferred_storage") or "uint16").lower()
+            if addr is None or st not in RAW_SCALINGS or addr < 0 or addr + RAW_SCALINGS[st].get("width_bytes", (1 if st in ("uint8", "int8") else 2)) > len(rom_bytes):
+                continue
+            addr_hex = str(scalar.get("address_hex") or f"0x{addr:05X}").upper()
+            name = f"BSKY {addr_hex} scalar candidate {scalar.get('usage_class') or 'unclassified'}"
+            if name.casefold() in used_names:
+                continue
+            used_names.add(name.casefold())
+            attrs = {
+                "name": name, "category": BLUE_SKY_CATEGORY, "type": "1D",
+                "scaling": RAW_SCALINGS[st]["name"], "storageaddress": addr_hex,
+                "storagetype": st, "endian": "big", "sizex": "1", "sizey": "1",
+            }
+            node = ET.SubElement(rom_el, "table", attrs)
+            _append_inline_scaling(node, attrs["scaling"], declared_scalings)
+            emitted.append({
+                "xml_name": name, "address_hex": addr_hex,
+                "scaling": RAW_SCALINGS[st]["name"], "semantic_equivalence_asserted": False,
+                "is_target_proof": False, "candidate_kind": "scalar_candidate",
+            })
+
+    ET.indent(root, space="  ")
+    xml_text = '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root, encoding="unicode") + "\n"
+    return xml_text, emitted
+
+
+def write_blue_sky_bundle(
+    out_dir: Path,
+    stem: str,
+    catalogue: dict,
+    kb: dict,
+    rom_bytes: bytes,
+    metadata: dict,
+    kb_matches: Optional[dict] = None,
+    *,
+    exemplar_matches: Optional[dict] = None,
+    scalar_candidates: Optional[list[dict]] = None,
+    include_scalars: bool = True,
+    strict: bool = True,
+) -> dict:
+    """Write an isolated experimental XML + hypothesis ledger + validation manifest."""
+    out = Path(out_dir)
+    _assert_safe_output_dir(out)
+    out.mkdir(parents=True, exist_ok=True)
+    report = build_blue_sky_hypothesis_report(
+        catalogue, kb, rom_bytes, kb_matches, exemplar_matches=exemplar_matches
+    )
+    xml_text, emitted = generate_blue_sky_xml(
+        report, rom_bytes=rom_bytes, metadata=metadata,
+        include_scalars=include_scalars, scalar_candidates=scalar_candidates,
+    )
+    validation = validate_romraider_xml(
+        xml_text, rom_size=len(rom_bytes), rom_bytes=rom_bytes,
+        require_complete_axes=True, require_inline_scaling=True,
+    )
+    if strict and not validation.get("valid"):
+        raise ValueError(f"Blue-sky experimental XML failed structural validation: {validation.get('errors')}")
+
+    report["xml_emitted"] = emitted
+    report["summary"]["xml_table_count"] = len(emitted)
+    report["summary"]["xml_geometry_definition_count"] = sum(
+        1 for row in emitted if row.get("geometry_id")
+    )
+    report["summary"]["xml_name_alternative_limit"] = BLUE_SKY_MAX_XML_NAME_ALTERNATIVES
+    report["validation"] = {
+        "valid": validation.get("valid"),
+        "errors": validation.get("errors") or [],
+        "warnings": validation.get("warnings") or [],
+        "summary": validation.get("summary") or {},
+    }
+    report["non_tunable_notice"] = (
+        "This experimental output is for discovery/falsification only. "
+        "It is not an ECU tuning definition. Do not use it to flash or modify a calibration."
+    )
+
+    xml_path = out / f"{stem}.blue_sky.preview.xml"
+    hypotheses_path = out / f"{stem}.blue_sky.hypotheses.json"
+    validation_path = out / f"{stem}.blue_sky.validation.json"
+    feedback_path = out / f"{stem}.blue_sky.feedback.template.json"
+    manifest_path = out / f"{stem}.blue_sky.manifest.json"
+    xml_bytes = xml_text.encode("utf-8")
+    hypotheses_bytes = (json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    validation_bytes = (json.dumps(report["validation"], indent=2, sort_keys=True) + "\n").encode("utf-8")
+
+    # Stable hypothesis IDs make evidence from separate test ROMs linkable back
+    # to a precise proposal without collapsing alternative explanations.
+    feedback_rows = []
+    seen_feedback_ids = set()
+    for candidate in report.get("candidates") or []:
+        for geom in candidate.get("geometry_hypotheses") or []:
+            for collection in (
+                "table_name_hypotheses", "function_role_hypotheses",
+                "exact_payload_matches", "curve_similarity_matches", "axes",
+            ):
+                for item in geom.get(collection) or []:
+                    hypothesis_id = item.get("hypothesis_id")
+                    if not hypothesis_id or hypothesis_id in seen_feedback_ids:
+                        continue
+                    seen_feedback_ids.add(hypothesis_id)
+                    feedback_rows.append({
+                        "hypothesis_id": hypothesis_id,
+                        "pattern_id": item.get("pattern_id"),
+                        "address_hex": candidate.get("address_hex"),
+                        "geometry_id": geom.get("geometry_id"),
+                        "geometry_signature_id": geom.get("geometry_signature_id"),
+                        "hypothesis_type": item.get("hypothesis_type"),
+                        "proposed_name": item.get("name") or item.get("name_hypothesis"),
+                        "evidence_tier": item.get("evidence_tier"),
+                        "status": "not_tested",
+                        "test_target_rom_sha256": None,
+                        "supporting_evidence_refs": [],
+                        "contradicting_evidence_refs": [],
+                        "notes": "",
+                    })
+    feedback_template = {
+        "schema": BLUE_SKY_FEEDBACK_SCHEMA,
+        "target_rom_sha256": report.get("target_rom_sha256"),
+        "source_hypotheses_sha256": _sha256(hypotheses_bytes),
+        "result_status_values": ["supported", "contradicted", "inconclusive", "not_tested"],
+        "test_targets": [],
+        "hypothesis_results": feedback_rows,
+        "lessons": [],
+        "promotion_policy": (
+            "Feedback is evidence only. A hypothesis is not promoted by its own test record; "
+            "promotion requires explicit target-side or independently corroborated evidence."
+        ),
+    }
+    feedback_bytes = (json.dumps(feedback_template, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    xml_path.write_bytes(xml_bytes)
+    hypotheses_path.write_bytes(hypotheses_bytes)
+    validation_path.write_bytes(validation_bytes)
+    feedback_path.write_bytes(feedback_bytes)
+    manifest = {
+        "schema": BLUE_SKY_SCHEMA,
+        "mode": "blue-sky",
+        "target_rom_sha256": report.get("target_rom_sha256"),
+        "preview_only": True,
+        "experimental": True,
+        "not_for_tuning": True,
+        "all_table_scalings_raw": True,
+        "all_axis_scalings_raw": True,
+        "donor_scaling_transfer_applied": False,
+        "target_proof_promotion_applied": False,
+        "semantic_equivalence_asserted": False,
+        "validation_valid": bool(validation.get("valid")),
+        "summary": report["summary"],
+        "files": {
+            xml_path.name: {"sha256": _sha256(xml_bytes), "bytes": len(xml_bytes)},
+            hypotheses_path.name: {"sha256": _sha256(hypotheses_bytes), "bytes": len(hypotheses_bytes)},
+            validation_path.name: {"sha256": _sha256(validation_bytes), "bytes": len(validation_bytes)},
+            feedback_path.name: {"sha256": _sha256(feedback_bytes), "bytes": len(feedback_bytes)},
+        },
+    }
+    manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    return {
+        "xml_path": str(xml_path),
+        "hypotheses_path": str(hypotheses_path),
+        "validation_path": str(validation_path),
+        "feedback_template_path": str(feedback_path),
+        "manifest_path": str(manifest_path),
+        "validation": validation,
+        "summary": report["summary"],
+    }
