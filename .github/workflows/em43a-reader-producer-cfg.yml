@@ -47,10 +47,15 @@ jobs:
           assert report["target_rom_sha256"] == "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca"
           assert report["producer"]["entry_pc"] == 0x4CA70
           assert report["summary"]["cfg_block_count"] > 0
+          assert report["summary"]["resolved_callee_cfg_count"] == 1
+          callee = report["resolved_callee_cfgs"][0]
+          assert callee["callee_entry_pc"] == 0x2610C
+          assert callee["known_initial_registers_used"]["R4"] == 0x5E
+          assert callee["cfg_block_count"] > 0
           assert report["summary"]["candidate_count_added"] == 0
           assert report["summary"]["xml_declarations_added"] == 0
           assert report["interpretation_limits"]["producer_return_r0_value_proven"] is False
-          print("sub_4CA70 bounded CFG captured; return value remains unproven.")
+          print("sub_4CA70 wrapper and resolved sub_2610C callee CFG captured; byte return remains unproven.")
           print("Blocks:", report["summary"]["cfg_block_count"],
                 "memory events:", report["summary"]["memory_access_event_count"],
                 "boundaries:", report["summary"]["boundary_count"])

@@ -79,6 +79,79 @@ def build_producer_cfg_report(
     transforms = list(cfg.get("transforms") or [])
     boundaries = list(cfg.get("boundaries") or [])
 
+    resolved_callee_cfgs = []
+    for call_index, call in enumerate(call_sites):
+        target = _number(call.get("helper_ea"))
+        if target is None or call.get("helper_resolution_status") != "resolved_indirect_target":
+            continue
+        raw_regs = call.get("helper_entry_registers") or {}
+        initial_registers = {}
+        for register_name, register_value in raw_regs.items():
+            if not isinstance(register_name, str) or not register_name.startswith("R"):
+                continue
+            if not register_name[1:].isdigit() or register_value is None:
+                continue
+            initial_registers[int(register_name[1:])] = _number(register_value)
+        callee_cfg = build_bounded_cfg(
+            rom,
+            target,
+            initial_registers=initial_registers,
+            max_blocks=max_blocks,
+            max_instructions_per_block=max_instructions_per_block,
+            default_evidence_ref=f"ev:em43a-sub-4ca70-callee-{call_index}",
+            continue_after_unknown_callee=False,
+        )
+        callee_blocks = callee_cfg.get("blocks") or []
+        callee_instructions = []
+        for block in callee_blocks:
+            for insn in block.get("instructions") or []:
+                pc = _number(insn.get("pc"))
+                word = _number(insn.get("word_hex"))
+                callee_instructions.append({
+                    "block_id": block.get("block_id"),
+                    "pc": pc,
+                    "pc_hex": f"0x{pc:05X}" if pc is not None else None,
+                    "word_hex": insn.get("word_hex"),
+                    "decode_status": insn.get("decode_status"),
+                    "fields": insn.get("fields"),
+                    "delay_slot_of_pc": insn.get("delay_slot_of_pc"),
+                    "return_instruction_candidate": word in (0x000B, 0x002B) if word is not None else False,
+                })
+        callee_instructions.sort(key=lambda row: (_number(row.get("pc")) or -1, str(row.get("block_id") or "")))
+        resolved_callee_cfgs.append({
+            "call_index": call_index,
+            "call_pc": call.get("call_pc"),
+            "call_pc_hex": f"0x{_number(call.get('call_pc')):05X}" if _number(call.get("call_pc")) is not None else None,
+            "callee_entry_pc": target,
+            "callee_entry_pc_hex": f"0x{target:05X}",
+            "callee_registers_at_entry": raw_regs,
+            "known_initial_registers_used": {
+                f"R{reg}": value for reg, value in sorted(initial_registers.items())
+            },
+            "cfg_block_count": len(callee_blocks),
+            "cfg_edge_count": len(callee_cfg.get("edges") or []),
+            "instruction_count": len(callee_instructions),
+            "return_instruction_candidates": [
+                row for row in callee_instructions if row.get("return_instruction_candidate")
+            ],
+            "blocks": callee_blocks,
+            "edges": callee_cfg.get("edges") or [],
+            "instructions": callee_instructions,
+            "memory_access_events": callee_cfg.get("memory_access_events") or [],
+            "call_site_states": callee_cfg.get("call_site_states") or [],
+            "pool_events": callee_cfg.get("pool_events") or [],
+            "transforms": callee_cfg.get("transforms") or [],
+            "boundaries": callee_cfg.get("boundaries") or [],
+            "unknown_transitions": callee_cfg.get("unknown_transitions") or [],
+            "unsupported_transitions": callee_cfg.get("unsupported_transitions") or [],
+            "interpretation_limits": {
+                "only_reported_known_call_entry_registers_seeded": True,
+                "other_registers_unknown": True,
+                "callee_return_value_proven": False,
+                "semantic_role": "UNRESOLVED",
+            },
+        })
+
     return {
         "schema": "sh705x-em43a-byte-producer-cfg-probe-v1",
         "target_rom_sha256": target_sha,
@@ -121,6 +194,7 @@ def build_producer_cfg_report(
             "cfg_edge_count": len(cfg.get("edges") or []),
             "instruction_count": len(instructions),
             "return_instruction_candidate_count": len(return_candidates),
+            "resolved_callee_cfg_count": len(resolved_callee_cfgs),
             "memory_access_event_count": len(memory_events),
             "call_site_state_count": len(call_sites),
             "pool_event_count": len(pool_events),
@@ -135,6 +209,7 @@ def build_producer_cfg_report(
         "edges": cfg.get("edges") or [],
         "instructions": instructions,
         "return_instruction_candidates": return_candidates,
+        "resolved_callee_cfgs": resolved_callee_cfgs,
         "memory_access_events": memory_events,
         "call_site_states": call_sites,
         "pool_events": pool_events,
