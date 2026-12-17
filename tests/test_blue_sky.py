@@ -619,6 +619,67 @@ class BlueSkyHypothesisTests(unittest.TestCase):
 
 
 
+    def test_calibration_trace_joins_direct_reader_only_with_explicit_file_offset_domain(self):
+        rom = bytes([0xA5]) * 0x4000
+        xml_text = """<?xml version="1.0" encoding="UTF-8"?>
+<roms><rom><romid><ecuid>TEST</ecuid></romid></rom></roms>"""
+        trace = build_blue_sky_calibration_trace(
+            anchors=[{
+                "anchor_id": "direct-reader-domain-test",
+                "address_space": "file_offset",
+                "address": "0x02100",
+            }],
+            catalogue={
+                "candidates": [], "observations": [], "axes": [],
+                "direct_reader_candidates": [
+                    {
+                        "object_base": 0x2100,
+                        "address_space": "file_offset",
+                        "ram_alias_ids": ["test-alias"],
+                    },
+                    {
+                        "object_base": 0x2100,
+                        "address_space": "rom_ea_candidate",
+                    },
+                ],
+                "direct_reader_observations": [
+                    {
+                        "effective_ea": 0x2100,
+                        "address_space": "file_offset",
+                        "reader_pc": 0x300,
+                        "ram_alias_id": "test-alias",
+                    },
+                    {
+                        "effective_ea": 0x2100,
+                        "address_space": "rom_ea_candidate",
+                        "reader_pc": 0x304,
+                    },
+                ],
+            },
+            hypotheses={"candidates": []},
+            emitted=[],
+            xml_text=xml_text,
+            rom_bytes=rom,
+            metadata={"fid": "TEST", "fid_cpu": "SH705822N"},
+            context={
+                "expected_target_rom_sha256": sha(rom),
+                "direct_reader_inventory": {
+                    "candidate_count": 2,
+                    "observation_count": 2,
+                    "file_offset_join_basis": "explicit_ram_alias_translation_only",
+                },
+            },
+        )
+        row = trace["anchors"][0]
+        direct_stage = next(stage for stage in row["stages"] if stage["stage"] == "direct_reader_inventory")
+        self.assertEqual(direct_stage["outcome"], "observed")
+        self.assertEqual(direct_stage["details"]["mapped_file_offset_candidate_base_hits"], 1)
+        self.assertEqual(direct_stage["details"]["mapped_file_offset_effective_read_hits"], 1)
+        self.assertEqual(direct_stage["details"]["unjoined_numeric_coincidences"], 2)
+        self.assertTrue(direct_stage["details"]["numeric_address_coincidence_is_not_translation"])
+
+
+
 class Em43aUpRevXmlDyeTests(unittest.TestCase):
     def _synthetic_target(self):
         rom = bytearray([0xFF]) * 0x100000
