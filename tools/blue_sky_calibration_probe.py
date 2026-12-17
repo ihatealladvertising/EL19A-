@@ -30,6 +30,8 @@ from lib.romtool.blue_sky import (  # noqa: E402
 )
 from sh705x_rom_loader import load_any_rom, parse_nissan_metadata  # noqa: E402
 from auto_define_scan import resolve_scan_alias_map  # noqa: E402
+from sh7058_cross_rom_scanner import discover_helpers  # noqa: E402
+from lib.romtool.processors.sh705x_direct import discover_direct_rom_reads  # noqa: E402
 
 
 def _sha256(data: bytes) -> str:
@@ -158,6 +160,14 @@ def main(argv: list[str] | None = None) -> int:
         "--direct-reader-control-catalogue",
         help="Optional same-revision broad direct-reader catalogue without alias mapping, for post-scan comparison only.",
     )
+    parser.add_argument(
+        "--compute-direct-reader-control",
+        action="store_true",
+        help="Create one unaliased direct-reader control from the same ROM/helper inventory and explicit code/data bounds.",
+    )
+    parser.add_argument("--direct-reader-code-start", type=lambda value: int(value, 0))
+    parser.add_argument("--direct-reader-data-low", type=lambda value: int(value, 0))
+    parser.add_argument("--direct-reader-data-high", type=lambda value: int(value, 0))
     parser.add_argument("--min-duplicate-bytes", type=int, default=16)
     parser.add_argument("--min-distinct-byte-values", type=int, default=2)
     parser.add_argument("--short-extent-max-bytes", type=int, default=64)
@@ -237,9 +247,35 @@ def main(argv: list[str] | None = None) -> int:
             "file_offset_join_basis": "explicit_ram_alias_translation_only",
             "object_crosswalk_consumed": False,
         }
+    if args.compute_direct_reader_control:
+        if any(value is None for value in (
+            args.direct_reader_code_start, args.direct_reader_data_low, args.direct_reader_data_high
+        )):
+            raise ValueError("--compute-direct-reader-control requires explicit code-start and data-low/high values")
+        helpers = discover_helpers(rom)
+        direct_reader_control = discover_direct_rom_reads(
+            rom,
+            code_start=args.direct_reader_code_start,
+            data_low=args.direct_reader_data_low,
+            data_high=args.direct_reader_data_high,
+            helper_addresses=helpers.keys(),
+            ram_aliases=[],
+            evidence_ref="ev:blue-sky-calibration:direct-reader-unaliased-control:" + decoded_sha,
+            data_window_basis=(
+                "unaliased control; explicit decoded-image interval "
+                "[0x{:X},0x{:X}); same target/code window/helper set as alias cohort"
+            ).format(args.direct_reader_data_low, args.direct_reader_data_high),
+        )
+        out_dir.mkdir(parents=True, exist_ok=True)
+        direct_reader_control_path = out_dir / "direct_reader_unaliased_control.json"
+        direct_reader_control_path.write_text(
+            json.dumps(direct_reader_control, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
     if args.direct_reader_control_catalogue:
         direct_reader_control_path = Path(args.direct_reader_control_catalogue)
-        direct_reader_control = _read_json(direct_reader_control_path)
+        if direct_reader_control is None:
+            direct_reader_control = _read_json(direct_reader_control_path)
         control_sha = str(
             direct_reader_control.get("target_identity", {}).get("decoded_rom_sha256") or decoded_sha
         ).lower()
