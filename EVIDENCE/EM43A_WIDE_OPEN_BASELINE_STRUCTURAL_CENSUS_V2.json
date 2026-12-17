@@ -132,5 +132,13 @@
     "Candidate roots, geometry hypotheses, XML tables, and overlapping match hits are different units and must not be interchanged.",
     "The 29 known placements remain evaluation-only and are not used to classify or filter this census."
   ],
-  "adjudication_status": "NOT_STARTED_NO_DISPOSITIONS_ASSIGNED_NOISE_RATE_UNKNOWN"
+  "adjudication_status": "NOT_STARTED_NO_DISPOSITIONS_ASSIGNED_NOISE_RATE_UNKNOWN",
+  "baseline_identity_fingerprints": {
+    "candidate_id_set_count": 609,
+    "candidate_id_set_sha256": "544431f351c53a17bbb318f71c51ff2a4ede4e077ac8086e5612a923942b3192",
+    "geometry_record_count": 669,
+    "geometry_record_set_sha256": "290eb0963e517534c0abd90d7cf9bf7d79ee4ad9f6da90f735faafe4bd0c2620",
+    "xml_emitted_geometry_count": 669,
+    "xml_emitted_identity_set_sha256": "cb16ec5e135e3181e46d2e583ea28579189f5282602f9201e2c9a3082bc92830"
+  }
 }
