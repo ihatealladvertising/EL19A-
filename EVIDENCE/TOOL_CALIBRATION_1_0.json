@@ -459,5 +459,225 @@
     "artifact_id": 17080962747,
     "artifact_zip_sha256": "16b601944e18f572c970990e88a07d54712b8a1fdf8e5a931b41876cdea8436a",
     "corrected_trace_sha256": "25836c585f28abe1139dc6b3cf7d60b622b735f7557d07c22444f9c06e42f97e"
-  }
+  },
+  "diagnostic_followups": [
+    {
+      "experiment_id": "TC1-EM43A-READER-CONTEXT-FULL-PAGE-V4-001",
+      "status": "MEASURED_DIAGNOSTIC_ONLY",
+      "target_decoded_rom_sha256": "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca",
+      "workflow_run_id": 49987238018,
+      "workflow_head_commit": "117d3d0bac89713fc3f9e21f12d7bfdd9f09362f",
+      "artifact_id": 17086166137,
+      "artifact_zip_sha256": "e085f3858d9b242bba91005db611f2f15c48665913ad268f4a23689d9885389e",
+      "source_probe": "tools/blue_sky_reader_context_probe.py",
+      "search_configuration": {
+        "seed_source": "V3 alias-mapped reader-sample occurrence report only",
+        "context_window_bytes": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024,
+          2048
+        ],
+        "search_scope": "entire decoded image",
+        "anchor_usage": "labels joined only after context fingerprints were generated",
+        "context_length_is_object_extent": false
+      },
+      "measured_summary": {
+        "reader_seed_count": 6,
+        "context_fingerprint_count": 66,
+        "contexts_with_multiple_occurrences": 66,
+        "contexts_with_unique_occurrence": 0,
+        "contexts_without_occurrence": 0,
+        "candidate_count_added": 0,
+        "xml_declarations_added": 0
+      },
+      "per_seed_full_page_window": {
+        "0x0C0000": {
+          "sample_kind": "sparse_reader_observed_word_pattern",
+          "window_bytes": 2048,
+          "exact_occurrence_count": 5,
+          "match_offsets": [
+            "0x0C0000",
+            "0x0C0800",
+            "0x0C1000",
+            "0x0C1800",
+            "0x0C2000"
+          ]
+        },
+        "0x0C0010": {
+          "sample_kind": "sparse_reader_observed_word_pattern",
+          "window_bytes": 2048,
+          "exact_occurrence_count": 4,
+          "match_offsets": [
+            "0x0C0010",
+            "0x0C0810",
+            "0x0C1010",
+            "0x0C1810"
+          ]
+        },
+        "0x0C0760": {
+          "sample_kind": "direct_reader_scalar_load",
+          "window_bytes": 2048,
+          "exact_occurrence_count": 4,
+          "match_offsets": [
+            "0x0C0760",
+            "0x0C0F60",
+            "0x0C1760",
+            "0x0C1F60"
+          ]
+        },
+        "0x0C0762": {
+          "sample_kind": "direct_reader_scalar_load",
+          "window_bytes": 2048,
+          "exact_occurrence_count": 4,
+          "match_offsets": [
+            "0x0C0762",
+            "0x0C0F62",
+            "0x0C1762",
+            "0x0C1F62"
+          ]
+        },
+        "0x0C0764": {
+          "sample_kind": "direct_reader_scalar_load",
+          "window_bytes": 2048,
+          "exact_occurrence_count": 4,
+          "match_offsets": [
+            "0x0C0764",
+            "0x0C0F64",
+            "0x0C1764",
+            "0x0C1F64"
+          ]
+        },
+        "0x0C0766": {
+          "sample_kind": "direct_reader_scalar_load",
+          "window_bytes": 2048,
+          "exact_occurrence_count": 4,
+          "match_offsets": [
+            "0x0C0766",
+            "0x0C0F66",
+            "0x0C1766",
+            "0x0C1F66"
+          ]
+        }
+      },
+      "evaluation_after_search": {
+        "evaluation_label_count": 42,
+        "labels_with_any_sample_context_match": 12,
+        "labels_used_as_scan_seeds": false,
+        "interpretation": "The reader-backed patterns repeat across multiple page placements. A 2048-byte fingerprint is a context window, not a scanner candidate, object extent, or proof that each page placement is an active calibration object."
+      },
+      "limitations": {
+        "unique_source_or_mirror_identity_not_established": true,
+        "complete_object_extent_not_established": true,
+        "scanner_detection": false,
+        "xml_recovery": false,
+        "precision_not_estimated": true,
+        "is_target_proof": false
+      }
+    },
+    {
+      "experiment_id": "TC1-EM43A-0C0768-INDEX-RETURN-PRODUCER-V1",
+      "status": "MEASURED_STATIC_CFG_WITH_UNRESOLVED_T_BRANCHES",
+      "target_decoded_rom_sha256": "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca",
+      "workflow_run_id": 49987962461,
+      "workflow_head_commit": "97ef89f09cf9233c9cc839b78a5f56494d9fc3d4",
+      "artifact_id": 17086365113,
+      "artifact_zip_sha256": "c835e47d08401d7327279ea2a5305549090bd3ef8d3657f6267a438a8bad2364",
+      "source_probe": "tools/blue_sky_reader_producer_cfg_probe.py",
+      "indexed_reader": {
+        "reader_pc": "0x4AE64",
+        "function_entry": "0x4ADBA",
+        "instruction": "mov.b @(R0,R5),R2",
+        "base_ram_ea": "0xFFFF67A8",
+        "alias_backing_file_offset": "0x0C0768",
+        "width_bytes": 1,
+        "index_register": "R0",
+        "index_source_path_candidate": "GBR=0xFFFF1BF0; mov.b @(4,GBR),R0 at 0x4ADDC",
+        "derived_index_ram_cell_candidate": "0xFFFF1BF4",
+        "index_value_at_reader": "UNRESOLVED"
+      },
+      "producer_chain": {
+        "function": "sub_4CA70",
+        "sub_2610C_call_arg_r4": "0x5E",
+        "sub_2610C_behavior": "MOVT R0 followed by byte zero-extension; T-producing GBR-indexed test remains unmodelled; candidate return domain {0,1}",
+        "zero_path": "TST R0,R0; BT zero branch returns R0=0",
+        "nonzero_path": [
+          "sub_4CA98",
+          "sub_4CB18"
+        ],
+        "sub_4CA98": {
+          "input_read": "signed byte at 0xFFFF85A5 (base 0xFFFF8598 plus 0x0D)",
+          "normalization": "EXTU.B",
+          "threshold_immediates": [
+            43,
+            44,
+            45,
+            46,
+            47,
+            48
+          ],
+          "delay_slot_return_immediates": [
+            0,
+            1,
+            5,
+            7,
+            15,
+            31
+          ],
+          "cfg_block_count": 18,
+          "unresolved_T_branch_conditions": 7,
+          "mapping_note": "Static branch structure implies return codes 0 below 43, 1 at 43, 5 at 44, 7 at 45, 15 at 46 or >=48, and 31 at 47; branch predicates remain unresolved by the bounded CFG."
+        },
+        "sub_4CB18": {
+          "reads": [
+            "U8[0xFFFF852C]",
+            "U8[0xFFFF850A]",
+            "GBR-indexed byte at (GBR+R0)"
+          ],
+          "thresholds": {
+            "address": "0xFFFF852C",
+            "comparison": ">=2"
+          },
+          "output_constants": [
+            0,
+            15
+          ],
+          "cfg_block_count": 6,
+          "unresolved_T_branch_conditions": 2,
+          "note": "The second test's GBR base is not resolved; output path is not dynamically verified."
+        },
+        "wrapper_composition": {
+          "save_first_helper_result": "mov.b R0,@R15 in delay slot at 0x4CA84",
+          "restore_first_helper_result": "mov.b @R15,R5 at 0x4CA86",
+          "combine": "OR R0,R5 at 0x4CA88",
+          "final_zero_extend": "EXTU.B R5,R0 in BRA delay slot at 0x4CA8C",
+          "candidate_final_index_values": [
+            0,
+            1,
+            5,
+            7,
+            15,
+            31
+          ],
+          "confidence": "CODE_DERIVED_RANGE_HYPOTHESIS_ONLY"
+        }
+      },
+      "limits": {
+        "T_flag_predicates_not_fully_modelled": true,
+        "runtime_index_value_not_observed": true,
+        "same_invocation_writer_reader_relationship_not_proven": true,
+        "reader_object_extent_not_proven": true,
+        "candidate_count_added": 0,
+        "xml_declarations_added": 0,
+        "is_target_proof": false
+      }
+    }
+  ]
 }
