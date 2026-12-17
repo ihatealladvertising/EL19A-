@@ -7,7 +7,7 @@
 
 ## Executive result
 
-A code-complete EMS3110 image matching the M4R-746 A2L has **not** yet been established. However, the initial evidence now identifies a more promising local candidate than the small M4R-746 S19: the paired M4R-712 `.ULP` image. The canonical M4R relational exporter decodes it as an S-record image with 871,758 populated bytes across raw addresses 0x00020000–0x000FFC00 (1 MiB buffer). That makes it a priority for executable-content testing, but it does **not** yet establish that the image contains executable code, reset vectors, or a complete flash address map.
+A code-complete EMS3110 image matching the M4R-746 A2L has **not** yet been established. However, the initial evidence now identifies a more promising local candidate than the small M4R-746 S19: the paired M4R-712 `.ULP` image. The canonical M4R relational exporter decodes it as an S-record image with 909,312 record-covered bytes across raw addresses 0x00020000–0x000FFC00 (1 MiB buffer), of which 871,758 bytes are non-0xFF. That makes it a priority for executable-content testing, but it does **not** yet establish that the image contains executable code, reset vectors, or a complete flash address map.
 
 The exact M4R-746 A2L is also not sufficient to establish the processor: its relational manifest records `processor_identity: null`. Public ECU programming catalogues consistently associate the Continental EMS3110 family with Infineon TC1766, and the TC1766 is therefore the leading processor hypothesis for planning tools and memory-map checks. Instance-level confirmation remains mandatory.
 
