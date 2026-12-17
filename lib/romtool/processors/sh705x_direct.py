@@ -328,18 +328,22 @@ def discover_direct_rom_reads(
                 else source_effective_ea
             )
             mapped_space = base_alias["address_space"] if ram_alias_used else "rom_ea_candidate"
-            base_is_rom = (
-                isinstance(base_value, int) and (
-                    _inside(base_value, data_low, data_high)
-                    if mapped_space == "file_offset" else ram_alias_used
+            if ram_alias_used:
+                base_is_rom = (
+                    isinstance(base_value, int) and (
+                        _inside(base_value, data_low, data_high)
+                        if mapped_space == "file_offset" else mapped_space == "rom_ea_candidate"
+                    )
                 )
-            )
-            effective_is_rom = (
-                isinstance(effective_ea, int) and (
-                    _inside(effective_ea, data_low, data_high)
-                    if mapped_space == "file_offset" else ram_alias_used
+                effective_is_rom = (
+                    isinstance(effective_ea, int) and (
+                        _inside(effective_ea, data_low, data_high)
+                        if mapped_space == "file_offset" else mapped_space == "rom_ea_candidate"
+                    )
                 )
-            )
+            else:
+                base_is_rom = _inside(source_base_value, data_low, data_high)
+                effective_is_rom = _inside(source_effective_ea, data_low, data_high)
             pointer_origin = (
                 "pool_" in base_origin
                 or base_origin.startswith("add@")
