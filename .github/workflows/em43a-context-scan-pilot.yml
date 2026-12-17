@@ -627,13 +627,13 @@ jobs:
               }
               missing = sorted(row["address"] for row in trace["anchors"] if row["address"] not in emitted)
               results[name] = {
-                  "full_window_occurrences": provider["summary"]["full_window_occurrence_count"],
-                  "prefix_exact_occurrences": provider["summary"]["prefix_exact_occurrence_count"],
-                  "prefix_overlap_clusters": provider["summary"]["prefix_overlap_cluster_count"],
-                  "full_window_candidates": provider["summary"]["formed_full_window_candidate_count"],
-                  "prefix_cluster_candidates": provider["summary"]["formed_prefix_cluster_candidate_count"],
-                  "total_index_window_candidates": provider["summary"]["formed_candidate_count"],
-                  "skipped_overlaps": provider["summary"]["skipped_existing_candidate_or_overlap_count"],
+                  "full_window_occurrences": provider["full_window_occurrence_count"],
+                  "prefix_exact_occurrences": provider["prefix_exact_occurrence_count"],
+                  "prefix_overlap_clusters": provider["prefix_overlap_cluster_count"],
+                  "full_window_candidates": provider["formed_full_window_candidate_count"],
+                  "prefix_cluster_candidates": provider["formed_prefix_cluster_candidate_count"],
+                  "total_index_window_candidates": provider["formed_candidate_count"],
+                  "skipped_overlaps": provider["skipped_existing_candidate_or_overlap_count"],
                   "xml_tables": summary["blue_sky_summary"]["xml_table_count"],
                   "emitted_expected_placements": len(emitted),
                   "missing_expected_placements": missing,
