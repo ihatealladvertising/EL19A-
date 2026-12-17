@@ -1,0 +1,145 @@
+import hashlib
+import unittest
+
+from lib.romtool.reader_index_window_occurrence_discovery import (
+    discover_reader_index_window_occurrence_candidates,
+)
+
+
+class ReaderIndexWindowOccurrenceDiscoveryTests(unittest.TestCase):
+    def _fixture(self):
+        rom = bytearray([0xEE] * 0x2000)
+        window = bytes.fromhex("80808080ffff74ff")
+        for address in (0x100, 0x500):
+            rom[address:address + len(window)] = window
+        rom[0x800:0x808] = b"\x80" * 8
+        rom[0xA00:0xA006] = b"\x80" * 6
+        window = bytes(rom[0x100:0x108])
+        report = {
+            "schema": "sh705x-reader-index-window-probe-v1",
+            "target_rom_sha256": hashlib.sha256(rom).hexdigest(),
+            "input_contract": {
+                "known_good_anchor_input": False,
+                "uprev_crosswalk_input": False,
+                "donor_input": False,
+            },
+            "alias_translation": {
+                "translation_basis": "explicit_rom_ea_to_file_offset_delta",
+                "file_offset": "0x000100",
+                "alias_id": "test-alias",
+            },
+            "reader_observation": {
+                "reader_pc": "0x4AE64",
+                "reader_instruction": "mov.b @(R0,R5),R2",
+                "addressing_mode": "indexed",
+                "element_width_bytes": 1,
+                "base_ram_ea": "0xFFFF67A8",
+            },
+            "selector_code_envelope": {
+                "values": [0, 1, 5, 7, 15, 31],
+                "basis": "static-code-literals-only",
+                "is_proven_runtime_index_domain": False,
+                "window_is_complete_object_extent": False,
+            },
+            "extracted_window": {
+                "start": "0x000100",
+                "byte_length": len(window),
+                "bytes_hex": window.hex(),
+                "sha256": hashlib.sha256(window).hexdigest(),
+            },
+            "search_and_output_policy": {
+                "evaluation_labels_used_during_extraction": False,
+                "candidate_count_added": 0,
+                "xml_declarations_added": 0,
+            },
+            "evaluation_after_extraction": None,
+        }
+        return bytes(rom), report
+
+    def test_full_window_occurrences_are_exact_and_non_promoting(self):
+        rom, report = self._fixture()
+        result = discover_reader_index_window_occurrence_candidates(
+            {"candidates": []}, rom, report,
+            enabled=True, include_full_window=True,
+            include_prefix_clusters=False,
+        )
+        self.assertEqual(result["summary"]["full_window_occurrence_count"], 2)
+        self.assertEqual(result["summary"]["formed_candidate_count"], 2)
+        self.assertEqual(
+            [row["base"] for row in result["candidates"]],
+            [0x100, 0x500],
+        )
+        for row in result["candidates"]:
+            self.assertEqual(row["candidate_kind"], "reader_index_window_occurrence_candidate")
+            self.assertEqual(row["extent_status"], "code_derived_possible_index_window_only")
+            self.assertFalse(row["complete_object_extent_proven"])
+            self.assertFalse(row["discovery_evidence"]["runtime_index_domain_proven"])
+            self.assertFalse(row["discovery_evidence"]["known_good_anchor_input"])
+            self.assertEqual(row["geometry_variants"][0]["axes"], [])
+
+    def test_prefix_hits_collapse_to_overlapping_clusters_and_skip_full_windows(self):
+        rom, report = self._fixture()
+        result = discover_reader_index_window_occurrence_candidates(
+            {"candidates": []}, rom, report,
+            enabled=True, include_full_window=True,
+            include_prefix_clusters=True,
+        )
+        summary = result["summary"]
+        self.assertEqual(summary["full_window_occurrence_count"], 2)
+        self.assertEqual(summary["prefix_exact_occurrence_count"], 18)
+        self.assertEqual(summary["prefix_overlap_cluster_count"], 4)
+        self.assertEqual(summary["formed_full_window_candidate_count"], 2)
+        self.assertEqual(summary["formed_prefix_cluster_candidate_count"], 2)
+        self.assertEqual(summary["formed_candidate_count"], 4)
+        prefix_candidates = [
+            row for row in result["candidates"]
+            if row["candidate_kind"] == "reader_index_prefix_cluster_candidate"
+        ]
+        self.assertEqual([row["base"] for row in prefix_candidates], [0x800, 0xA00])
+        self.assertTrue(all(row["extent_status"] == "reader_window_prefix_fingerprint_only" for row in prefix_candidates))
+        self.assertTrue(all(not row["complete_object_extent_proven"] for row in prefix_candidates))
+        prefix_pattern = next(row for row in result["patterns"] if row["sample_kind"].endswith("prefix_fingerprint"))
+        self.assertEqual([row["start"] for row in prefix_pattern["clusters"]], ["0x000100", "0x000500", "0x000800", "0x000A00"])
+        self.assertEqual(len(prefix_pattern["skipped_offsets"]), 2)
+
+    def test_prefix_cluster_cap_is_reported(self):
+        rom, report = self._fixture()
+        rom2 = bytearray(rom)
+        for address in (0xC00, 0xE00, 0x1000):
+            rom2[address:address + 4] = b"\x80" * 4
+        report["target_rom_sha256"] = hashlib.sha256(rom2).hexdigest()
+        result = discover_reader_index_window_occurrence_candidates(
+            {"candidates": []}, bytes(rom2), report,
+            enabled=True, include_full_window=False,
+            include_prefix_clusters=True, max_prefix_clusters=2,
+        )
+        self.assertEqual(result["summary"]["prefix_overlap_cluster_count"], 7)
+        self.assertEqual(result["summary"]["formed_prefix_cluster_candidate_count"], 2)
+        self.assertEqual(result["summary"]["truncated_prefix_cluster_count"], 1)
+
+    def test_anchor_labeled_or_wrong_target_input_is_rejected(self):
+        rom, report = self._fixture()
+        bad = dict(report)
+        bad["evaluation_after_extraction"] = {"labels_attached_after_window_extraction": True}
+        with self.assertRaisesRegex(ValueError, "anchor-free"):
+            discover_reader_index_window_occurrence_candidates(
+                {"candidates": []}, rom, bad, enabled=True,
+            )
+        bad = dict(report)
+        bad["target_rom_sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "target SHA"):
+            discover_reader_index_window_occurrence_candidates(
+                {"candidates": []}, rom, bad, enabled=True,
+            )
+
+    def test_disabled_provider_does_not_require_report(self):
+        rom, _ = self._fixture()
+        result = discover_reader_index_window_occurrence_candidates(
+            {"candidates": []}, rom, None, enabled=False,
+        )
+        self.assertEqual(result["summary"]["formed_candidate_count"], 0)
+        self.assertFalse(result["configuration"]["enabled"])
+
+
+if __name__ == "__main__":
+    unittest.main()
