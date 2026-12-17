@@ -876,6 +876,13 @@ class BlueSkyHypothesisTests(unittest.TestCase):
                 self.assertEqual(stage["details"]["root_only_count"], 1)
                 self.assertFalse(stage["details"]["root_only_geometry_synthesized"])
                 self.assertFalse(trace_rows[address.upper()]["stages"][-1]["outcome"] == "emitted")
+                self.assertIsNone(trace_rows[address.upper()].get("recovered_after_first_absence"))
+                self.assertEqual(
+                    trace_rows[address.upper()]["root_only_evidence_after_first_absence"]["root_only_count"],
+                    1,
+                )
+            self.assertEqual(trace["summary"]["recovered_after_initial_absence_count"], 4)
+            self.assertEqual(trace["summary"]["root_only_evidence_after_initial_absence_count"], 2)
             self.assertTrue(trace["calibration_context"]["anchors_joined_after_discovery_only"])
 
 
