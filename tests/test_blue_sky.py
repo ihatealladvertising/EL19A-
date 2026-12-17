@@ -559,6 +559,39 @@ class Em43aUpRevXmlDyeTests(unittest.TestCase):
         self.assertIn("0x011BC4", description)
         self.assertIn("raw identity only", description)
 
+    def test_known_good_uprev_xml_declaration_takes_precedence_over_scanner_candidate_same_address(self):
+        rom = self._synthetic_target()
+        objects = build_em43a_uprev_known_good_objects(rom, EM43A_BUILTIN_SLOT_SPECS)
+        forced = next(row for row in objects if row["bank_offset"] == 0x460)
+        hypotheses = {
+            "target_rom_sha256": sha(rom),
+            "candidates": [{
+                "address_hex": forced["address_hex"].lower(),
+                "geometry_hypotheses": [{
+                    "element_type": forced["storage"],
+                    "dim1": forced["dim1"],
+                    "dim2": forced["dim2"],
+                    "helper_kind": "3D_AXIS",
+                }],
+            }],
+        }
+        xml_text, emitted = generate_blue_sky_xml(
+            hypotheses,
+            rom_bytes=rom,
+            metadata={"fid": "6CMCAZNP2", "fid_cpu": "SH705822N"},
+            include_scalars=False,
+            known_good_objects=objects,
+        )
+        self.assertEqual(len(emitted), 14)
+        declarations = ET.fromstring(xml_text).findall("./rom/table")
+        at_address = [
+            row for row in declarations
+            if row.attrib.get("storageaddress", "").upper() == forced["address_hex"]
+        ]
+        self.assertEqual(len(at_address), 1)
+        self.assertTrue(at_address[0].attrib["name"].startswith("UPREV KNOWN GOOD"))
+        self.assertFalse(any(row.get("geometry_id") for row in emitted))
+
     def test_uprev_xml_backfill_keeps_uniform_payload_and_records_source_hash_difference(self):
         rom = bytearray(self._synthetic_target())
         neutral = next(row for row in EM43A_BUILTIN_SLOT_SPECS if row["label"] == "engine_op_map_8x8_u16")
