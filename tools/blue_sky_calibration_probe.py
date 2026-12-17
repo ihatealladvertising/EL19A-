@@ -200,12 +200,23 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--enable-reader-minimum-span-candidates", action="store_true")
     parser.add_argument("--enable-reader-scalar-occurrence-candidates", action="store_true")
     parser.add_argument("--reader-sample-max-occurrences", type=int, default=128)
+    parser.add_argument("--reader-index-window-report")
+    parser.add_argument("--enable-reader-index-window-candidates", action="store_true")
+    parser.add_argument("--enable-reader-index-prefix-cluster-candidates", action="store_true")
+    parser.add_argument("--reader-index-prefix-max-clusters", type=int, default=128)
     args = parser.parse_args(argv)
 
     rom_path = Path(args.rom)
     catalogue_path = Path(args.catalogue)
     manifest_path = Path(args.run_manifest)
     out_dir = Path(args.out_dir)
+    index_window_report = _read_json(Path(args.reader_index_window_report)) if args.reader_index_window_report else None
+    index_window_enabled = (
+        args.enable_reader_index_window_candidates
+        or args.enable_reader_index_prefix_cluster_candidates
+    )
+    if index_window_enabled and index_window_report is None:
+        raise ValueError("reader-index-window candidates require --reader-index-window-report")
     rom = load_any_rom(rom_path)
     decoded_sha = _sha256(rom)
     if decoded_sha != EM43A_UPREV_TARGET_ROM_SHA256:
@@ -394,6 +405,17 @@ def main(argv: list[str] | None = None) -> int:
                 "min_vector_distinct_offsets": args.direct_reader_min_vector_offsets,
                 "max_vector_span_bytes": args.direct_reader_max_vector_span_bytes,
             },
+            "reader_index_window_candidate_parameters": {
+                "enabled": index_window_enabled,
+                "include_full_window": args.enable_reader_index_window_candidates,
+                "include_prefix_clusters": args.enable_reader_index_prefix_cluster_candidates,
+                "max_prefix_clusters": args.reader_index_prefix_max_clusters,
+                "source_report_sha256": _sha256(Path(args.reader_index_window_report).read_bytes()) if args.reader_index_window_report else None,
+                "known_good_anchor_input": False,
+                "uprev_crosswalk_input": False,
+                "runtime_index_domain_proven": False,
+                "complete_object_extent_proven": False,
+            },
             "known_good_addresses_are_not_candidate_rules": True,
             "strict_definition_profiles_unchanged": True,
         },
@@ -419,6 +441,13 @@ def main(argv: list[str] | None = None) -> int:
             "include_scalar_occurrences": args.enable_reader_scalar_occurrence_candidates,
             "max_occurrences_per_pattern": args.reader_sample_max_occurrences,
         },
+        reader_index_window_candidate_options={
+            "enabled": index_window_enabled,
+            "include_full_window": args.enable_reader_index_window_candidates,
+            "include_prefix_clusters": args.enable_reader_index_prefix_cluster_candidates,
+            "max_prefix_clusters": args.reader_index_prefix_max_clusters,
+        },
+        reader_index_window_report=index_window_report,
         include_scalars=False,
     )
 
@@ -447,6 +476,12 @@ def main(argv: list[str] | None = None) -> int:
             **(report.get("reader_sample_occurrence_discovery", {}).get("summary") or {}),
             "configuration": report.get("reader_sample_occurrence_discovery", {}).get("configuration") or {},
             "patterns": report.get("reader_sample_occurrence_discovery", {}).get("patterns") or [],
+        },
+        "reader_index_window_candidate_summary": {
+            **(report.get("reader_index_window_occurrence_discovery", {}).get("summary") or {}),
+            "configuration": report.get("reader_index_window_occurrence_discovery", {}).get("configuration") or {},
+            "reader_seed": report.get("reader_index_window_occurrence_discovery", {}).get("reader_seed"),
+            "patterns": report.get("reader_index_window_occurrence_discovery", {}).get("patterns") or [],
         },
         "blue_sky_summary": report.get("summary", {}),
         "calibration_trace_summary": trace.get("summary", {}),
