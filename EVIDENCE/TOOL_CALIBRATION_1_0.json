@@ -2879,6 +2879,15 @@
         "conclusion": "failure",
         "reason": "run started before helper-only scope correction; broad containment diagnostic only"
       }
-    ]
+    ],
+    "corrected_helper_only_ci": {
+      "implementation_commit": "7f7601968af840e14a35088228aeb3e27aaedb8d",
+      "regression_commit": "6f7b47d1a13df8123ecc3b2b87e521f129995557",
+      "workflow_run_id": 50163183069,
+      "workflow_run_number": 292,
+      "status": "IN_PROGRESS",
+      "pre_correction_run_287_diagnostic_only": true,
+      "acceptance": "Wait for all three helper-only profile runs, invariant verification, artifact upload, and readback."
+    }
   }
 }
