@@ -102,6 +102,48 @@ class ReaderIndexWindowOccurrenceDiscoveryTests(unittest.TestCase):
         self.assertEqual([row["start"] for row in prefix_pattern["clusters"]], ["0x000100", "0x000500", "0x000800", "0x000A00"])
         self.assertEqual(len(prefix_pattern["skipped_offsets"]), 2)
 
+    def test_minimum_prefix_cluster_start_threshold_is_anchor_blind_and_audited(self):
+        rom, report = self._fixture()
+        result = discover_reader_index_window_occurrence_candidates(
+            {"candidates": []}, rom, report,
+            enabled=True, include_full_window=True,
+            include_prefix_clusters=True,
+            min_prefix_cluster_starts=3,
+        )
+        prefix = [
+            row for row in result["candidates"]
+            if row["candidate_kind"] == "reader_index_prefix_cluster_candidate"
+        ]
+        self.assertEqual([row["base"] for row in prefix], [0x800, 0xA00])
+        pattern = next(
+            row for row in result["patterns"]
+            if row["sample_kind"].endswith("prefix_fingerprint")
+        )
+        self.assertEqual(pattern["minimum_match_start_count"], 3)
+        self.assertEqual(pattern["all_cluster_count"], 4)
+        self.assertEqual(pattern["eligible_cluster_count"], 2)
+        self.assertEqual(pattern["filtered_below_minimum_count"], 2)
+        self.assertEqual(
+            {row["start"] for row in pattern["filtered_clusters_below_minimum"]},
+            {"0x000100", "0x000500"},
+        )
+        self.assertEqual(result["summary"]["min_prefix_cluster_starts"], 3)
+        self.assertEqual(result["summary"]["filtered_prefix_cluster_below_minimum_count"], 2)
+        self.assertEqual(result["summary"]["eligible_prefix_cluster_count"], 2)
+        self.assertFalse(result["configuration"]["known_good_anchor_input"])
+
+        stricter = discover_reader_index_window_occurrence_candidates(
+            {"candidates": []}, rom, report,
+            enabled=True, include_full_window=True,
+            include_prefix_clusters=True,
+            min_prefix_cluster_starts=4,
+        )
+        stricter_prefix = [
+            row for row in stricter["candidates"]
+            if row["candidate_kind"] == "reader_index_prefix_cluster_candidate"
+        ]
+        self.assertEqual([row["base"] for row in stricter_prefix], [0x800])
+
     def test_rom_ea_numeric_collision_does_not_suppress_file_offset_match(self):
         rom, report = self._fixture()
         catalogue = {
