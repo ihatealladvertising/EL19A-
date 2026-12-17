@@ -923,6 +923,118 @@ def _add_raw_axis(parent: ET.Element, *, name: str, role: str, address_hex: Opti
             item.text = str(value)
 
 
+EM43A_UPREV_KNOWN_GOOD_LAYOUTS = {
+    "uprev_scalar_blk_16b": ("uint8", 16, 1),
+    "uprev_scalar_blk_14b": ("uint8", 14, 1),
+    "engine_op_curve_64x1_u16": ("uint16", 64, 1),
+    "op_corr_map_8x8_u8": ("uint8", 8, 8),
+    "throttle_map_16x16_u16_a": ("uint16", 16, 16),
+    "throttle_map_16x16_u16_b": ("uint16", 16, 16),
+    "engine_op_map_16x16_u16": ("uint16", 16, 16),
+    "fuel_comp_map_16x16_u8": ("uint8", 16, 16),
+    "uprev_scalar_u16_a": ("uint16", 1, 1),
+    "uprev_scalar_u16_b": ("uint16", 1, 1),
+    "uprev_scalar_u16_mid": ("uint16", 1, 1),
+    "uprev_scalar_u16_c": ("uint16", 1, 1),
+    "uprev_scalar_blk_4b": ("uint8", 4, 1),
+    "engine_op_curve_16x1_u8": ("uint8", 16, 1),
+    "engine_op_map_8x8_u16": ("uint16", 8, 8),
+}
+EM43A_UPREV_TARGET_ROM_SHA256 = "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca"
+EM43A_UPREV_TARGET_FID = "6CMCAZNP2"
+EM43A_UPREV_PAGE_BASE = 0x0C0000
+
+
+def build_em43a_uprev_known_good_objects(
+    rom_bytes: bytes,
+    slot_specs: list[dict],
+    *,
+    page_base: int = EM43A_UPREV_PAGE_BASE,
+) -> list[dict]:
+    """Build raw-only XML inclusion rows from the pinned UpRev slot/source manifest.
+
+    Duplicate OEM source placements sharing one page slot are grouped into one
+    XML object while every source origin remains explicit in the provenance row.
+    The observed target bytes are always emitted; a source-hash mismatch is
+    recorded, never silently replaced with the OEM source payload.
+    """
+    grouped: dict[tuple[int, int], dict] = {}
+    for spec in slot_specs:
+        label = str(spec.get("label") or "")
+        layout = EM43A_UPREV_KNOWN_GOOD_LAYOUTS.get(label)
+        if layout is None:
+            raise ValueError(f"Unknown EM43A UpRev known-good slot label: {label!r}")
+        storage, dim1, dim2 = layout
+        width = _STORAGE_FORMATS.get(storage, (None, 0))[1]
+        byte_length = int(spec.get("byte_length") or 0)
+        bank_offset = int(spec.get("bank_offset") or 0)
+        source_addr = int(spec.get("em43a_stock_addr") or 0)
+        expected_hash = str(spec.get("sha256") or "").lower()
+        if width <= 0 or dim1 <= 0 or dim2 <= 0 or dim1 * dim2 * width != byte_length:
+            raise ValueError(f"UpRev slot {label} has inconsistent declared extent/layout")
+        if len(expected_hash) != 64 or any(ch not in "0123456789abcdef" for ch in expected_hash):
+            raise ValueError(f"UpRev slot {label} has an invalid source SHA-256")
+        key = (bank_offset, byte_length)
+        row = grouped.get(key)
+        if row is None:
+            target_offset = page_base + bank_offset
+            end = target_offset + byte_length
+            if target_offset < 0 or end > len(rom_bytes):
+                raise ValueError(
+                    f"UpRev target slot {label} is outside decoded ROM: "
+                    f"[0x{target_offset:X},0x{end:X})"
+                )
+            target_bytes = rom_bytes[target_offset:end]
+            row = {
+                "label": label,
+                "storage": storage,
+                "dim1": dim1,
+                "dim2": dim2,
+                "byte_length": byte_length,
+                "bank_offset": bank_offset,
+                "target_file_offset": target_offset,
+                "address_hex": f"0x{target_offset:06X}",
+                "target_payload_sha256": _sha256(target_bytes),
+                "expected_source_payload_sha256": expected_hash,
+                "payload_comparison_status": (
+                    "exact_payload_match" if _sha256(target_bytes) == expected_hash
+                    else "payload_differs"
+                ),
+                "uniform_payload": len(set(target_bytes)) <= 1,
+                "source_placements": [],
+                "evidence_class": "uprev_known_good_calibration_entity",
+                "xml_policy": "mandatory_raw_identity_research_only",
+                "semantic_equivalence_asserted": False,
+                "is_target_proof": False,
+            }
+            grouped[key] = row
+        else:
+            if (row["storage"], row["dim1"], row["dim2"]) != layout:
+                raise ValueError(f"Conflicting layouts point to UpRev page slot +0x{bank_offset:X}")
+            if row["expected_source_payload_sha256"] != expected_hash:
+                raise ValueError(f"Conflicting source payload hashes point to UpRev page slot +0x{bank_offset:X}")
+            row["shared_page_slot"] = True
+
+        row["source_placements"].append({
+            "label": label,
+            "stock_source_address": f"0x{source_addr:05X}",
+            "bank_offset": bank_offset,
+            "byte_length": byte_length,
+            "source_payload_sha256": expected_hash,
+            "shared_with_prev": bool(spec.get("shared_with_prev")),
+        })
+
+    result = []
+    for row in sorted(grouped.values(), key=lambda item: item["target_file_offset"]):
+        row["source_placements"].sort(key=lambda item: (item["stock_source_address"], item["label"]))
+        row["source_placement_count"] = len(row["source_placements"])
+        row["source_labels"] = [item["label"] for item in row["source_placements"]]
+        row["source_addresses"] = [item["stock_source_address"] for item in row["source_placements"]]
+        row["shared_page_slot"] = row["source_placement_count"] > 1
+        result.append(row)
+    return result
+
+
 def generate_blue_sky_xml(
     hypotheses: dict,
     *,
@@ -930,8 +1042,9 @@ def generate_blue_sky_xml(
     metadata: dict,
     include_scalars: bool = True,
     scalar_candidates: Optional[list[dict]] = None,
+    known_good_objects: Optional[list[dict]] = None,
 ) -> tuple[str, list[dict]]:
-    """Emit one raw-scaled XML object per valid geometry/name alternative."""
+    """Emit scanner hypotheses plus mandatory target-pinned raw-only known-good objects."""
     root = ET.Element("roms")
     rom_el = ET.SubElement(root, "rom")
     rid = ET.SubElement(rom_el, "romid")
@@ -958,8 +1071,114 @@ def generate_blue_sky_xml(
     emitted: list[dict] = []
     used_names: set[str] = set()
     declared_scalings = {name: dict(spec) for name, spec in _RAW_SCALINGS_BY_NAME.items()}
+    known_good_objects = list(known_good_objects or [])
+    known_good_addresses: set[str] = set()
+
+    # Mandatory UpRev known-good backfill is independent of scanner candidate
+    # creation and geometry/axis/uniform-payload filters. Each object uses the
+    # actual target mirror bytes and raw identity scaling only.
+    for known in known_good_objects:
+        addr_hex = str(known.get("address_hex") or "").upper()
+        address = _int(known.get("target_file_offset"))
+        storage = str(known.get("storage") or "").lower()
+        dim1, dim2 = int(known.get("dim1") or 0), int(known.get("dim2") or 0)
+        byte_length = int(known.get("byte_length") or 0)
+        width = _STORAGE_FORMATS.get(storage, (None, 0))[1]
+        if not addr_hex or address is None or width <= 0 or dim1 <= 0 or dim2 <= 0:
+            raise ValueError(f"Invalid mandatory UpRev XML inclusion row: {known!r}")
+        if dim1 * dim2 * width != byte_length or address < 0 or address + byte_length > len(rom_bytes):
+            raise ValueError(f"Invalid or out-of-bounds mandatory UpRev XML extent: {addr_hex}")
+        target_raw = rom_bytes[address:address + byte_length]
+        observed_hash = _sha256(target_raw)
+        if observed_hash != str(known.get("target_payload_sha256") or "").lower():
+            raise ValueError(f"Target payload changed after UpRev manifest construction: {addr_hex}")
+        if addr_hex in known_good_addresses:
+            raise ValueError(f"Duplicate mandatory UpRev XML storage slot: {addr_hex}")
+        known_good_addresses.add(addr_hex)
+
+        total = dim1 * dim2
+        table_type = "3D" if dim1 > 1 and dim2 > 1 else ("2D" if total > 1 else "1D")
+        source_labels = ", ".join(str(x) for x in known.get("source_labels") or [])
+        name = f"UPREV KNOWN GOOD {addr_hex} {source_labels} RAW ONLY"
+        while name.casefold() in used_names:
+            name += " #2"
+        used_names.add(name.casefold())
+        attrs = {
+            "name": name,
+            "category": BLUE_SKY_CATEGORY,
+            "type": table_type,
+            "scaling": RAW_SCALINGS[storage]["name"],
+            "storageaddress": addr_hex,
+            "storagetype": storage,
+            "endian": "big",
+        }
+        if table_type == "3D":
+            attrs["sizex"], attrs["sizey"] = str(dim1), str(dim2)
+        elif table_type == "2D":
+            attrs["sizey"] = str(total)
+        else:
+            attrs["sizex"], attrs["sizey"] = "1", "1"
+        table_el = ET.SubElement(rom_el, "table", attrs)
+        _append_inline_scaling(table_el, attrs["scaling"], declared_scalings)
+
+        # Sample-index axes are explicit placeholders, never claimed as recovered
+        # physical axes. Actual axis alternatives remain in the hypothesis ledger.
+        if table_type == "3D":
+            _add_raw_axis(
+                table_el, name=f"{addr_hex} sample-index X", role="axis1",
+                address_hex=None, storage="uint16", count=dim1,
+                values=list(range(dim1)), declared_scalings=declared_scalings,
+            )
+            _add_raw_axis(
+                table_el, name=f"{addr_hex} sample-index Y", role="axis2",
+                address_hex=None, storage="uint16", count=dim2,
+                values=list(range(dim2)), declared_scalings=declared_scalings,
+            )
+        elif table_type == "2D":
+            _add_raw_axis(
+                table_el, name=f"{addr_hex} sample-index", role="axis2",
+                address_hex=None, storage="uint16", count=total,
+                values=list(range(total)), declared_scalings=declared_scalings,
+            )
+
+        trace = {
+            "evidence_class": known.get("evidence_class"),
+            "target_storage_address": addr_hex,
+            "target_file_offset": address,
+            "target_payload_sha256": observed_hash,
+            "expected_source_payload_sha256": known.get("expected_source_payload_sha256"),
+            "payload_comparison_status": known.get("payload_comparison_status"),
+            "source_placements": known.get("source_placements") or [],
+            "physical_axis_status": "not_asserted; sample-index axes only",
+            "semantic_assignment": "NONE; raw identity only",
+            "uniform_payload": bool(known.get("uniform_payload")),
+        }
+        ET.SubElement(table_el, "description").text = (
+            "Mandatory UpRev known-good entity. Research-only raw identity; not a tuneable definition. "
+            + json.dumps(trace, sort_keys=True)
+        )
+        emitted.append({
+            "xml_name": name,
+            "address_hex": addr_hex,
+            "candidate_kind": "uprev_known_good_backfill",
+            "evidence_class": "uprev_known_good_calibration_entity",
+            "source_placement_count": int(known.get("source_placement_count") or 0),
+            "source_addresses": list(known.get("source_addresses") or []),
+            "byte_length": byte_length,
+            "storage": storage,
+            "dim1": dim1,
+            "dim2": dim2,
+            "target_payload_sha256": observed_hash,
+            "payload_comparison_status": known.get("payload_comparison_status"),
+            "uniform_payload": bool(known.get("uniform_payload")),
+            "semantic_equivalence_asserted": False,
+            "is_target_proof": False,
+        })
+
     for candidate in hypotheses.get("candidates") or []:
-        addr_hex = str(candidate.get("address_hex") or "")
+        addr_hex = str(candidate.get("address_hex") or "").upper()
+        if addr_hex in known_good_addresses:
+            continue
         for geom in candidate.get("geometry_hypotheses") or []:
             st = str(geom.get("element_type") or "").lower()
             if st not in RAW_SCALINGS:
@@ -1045,6 +1264,8 @@ def generate_blue_sky_xml(
             if addr is None or st not in RAW_SCALINGS or addr < 0 or addr + RAW_SCALINGS[st].get("width_bytes", (1 if st in ("uint8", "int8") else 2)) > len(rom_bytes):
                 continue
             addr_hex = str(scalar.get("address_hex") or f"0x{addr:05X}").upper()
+            if addr_hex in known_good_addresses:
+                continue
             name = f"BSKY {addr_hex} scalar candidate {scalar.get('usage_class') or 'unclassified'}"
             if name.casefold() in used_names:
                 continue
@@ -1176,18 +1397,44 @@ def write_blue_sky_bundle(
     exemplar_matches: Optional[dict] = None,
     scalar_candidates: Optional[list[dict]] = None,
     include_scalars: bool = True,
+    known_good_objects: Optional[list[dict]] = None,
     strict: bool = True,
 ) -> dict:
-    """Write an isolated experimental XML + hypothesis ledger + validation manifest."""
+    """Write experimental XML plus scanner hypotheses and mandatory known-good backfills."""
     out = Path(out_dir)
     _assert_safe_output_dir(out)
     out.mkdir(parents=True, exist_ok=True)
     report = build_blue_sky_hypothesis_report(
         catalogue, kb, rom_bytes, kb_matches, exemplar_matches=exemplar_matches
     )
+    known_good_objects = list(known_good_objects or [])
+    known_good_manifest = []
+    candidate_bases = {
+        _int(row.get("base")) for row in (catalogue.get("candidates") or [])
+        if _int(row.get("base")) is not None
+    }
+    for row in known_good_objects:
+        annotated = dict(row)
+        annotated["scanner_detected_in_helper_catalogue"] = (
+            _int(row.get("target_file_offset")) in candidate_bases
+        )
+        annotated["scanner_filtered_or_missing_reason"] = (
+            None if annotated["scanner_detected_in_helper_catalogue"]
+            else "known_good_backfill_required; not present as a helper-catalogue root"
+        )
+        known_good_manifest.append(annotated)
+    report["uprev_known_good_inclusions"] = known_good_manifest
+    report["summary"]["uprev_known_good_unique_slot_count"] = len(known_good_manifest)
+    report["summary"]["uprev_known_good_source_placement_count"] = sum(
+        int(row.get("source_placement_count") or 0) for row in known_good_manifest
+    )
+    report["summary"]["uprev_known_good_scanner_detected_count"] = sum(
+        bool(row.get("scanner_detected_in_helper_catalogue")) for row in known_good_manifest
+    )
     xml_text, emitted = generate_blue_sky_xml(
         report, rom_bytes=rom_bytes, metadata=metadata,
         include_scalars=include_scalars, scalar_candidates=scalar_candidates,
+        known_good_objects=known_good_manifest,
     )
     validation = validate_romraider_xml(
         xml_text, rom_size=len(rom_bytes), rom_bytes=rom_bytes,
