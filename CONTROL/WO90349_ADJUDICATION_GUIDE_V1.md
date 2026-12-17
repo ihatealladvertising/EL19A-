@@ -61,7 +61,7 @@ Flags describe evidence. They do not automatically imply a disposition.
 
 The source scanner catalogue has 371 helper candidates, 209 axes, and 170 helper candidates with axis links (276 links total). All 209 axes have consumer tables. This is meaningful corroboration but is still scanner-derived evidence, not OEM semantic validation.
 
-The candidate at `0x0FAEC` has 53 axis-consumer links and 54 Blue-Sky geometry hypotheses. Treat it as a shared-axis reuse case; do not classify it as noise merely because of its high fan-out.
+The candidate at `0x0FAEC` is one helper candidate root observed with 53 axis1 pointer variants across call contexts, producing 54 Blue-Sky geometry hypotheses. These are context variants attached to one root, not 54 independent candidate roots. Do not classify it as noise merely because of its high fan-out; inspect the consumer/call-context families.
 
 The 124 scalar-occurrence candidates derive from four reader seeds with differing reader-site support. Their reader-site/observation counts belong to the source seed and are inherited by each exact occurrence; they are not independent reader observations at every matched location.
 
@@ -115,7 +115,7 @@ The merge utility permits partial review but requires the CSV to contain the exa
 ## Scanner axis-variant conflict cases requiring targeted review
 
 The source catalogue reports two helper candidates with axis-variant conflicts:
-- `0x0FAEC`: 2D_AXIS, 53 axis1 consumer links, axis1 conflict. It is a high-reuse shared-axis case; inspect the 53 consumers/variants rather than treating fan-out or conflict as noise.
-- `0x0C0260`: 3D_AXIS, four links (two axis1 and two axis2 variants), both axis1 and axis2 conflict. Inspect whether the variants correspond to distinct call contexts/consumer families.
+- `0x0FAEC`: 2D_AXIS, 53 axis1 pointer variants across call contexts, axis1 conflict flag. It is one candidate root with many context variants; inspect the call-context families and variant payloads rather than treating fan-out or the boolean flag as noise.
+- `0x0C0260`: 3D_AXIS, four links (two axis1 and two axis2 address variants). The paired axis1 payload hashes are identical across addresses, and the paired axis2 payload hashes are identical across addresses. This appears to be repeated axis storage, not contradictory values.
 
-Neither conflict flag is itself a non-calibration disposition. Record the exact incompatible variants and the context that distinguishes them; use UNRESOLVED if the source evidence cannot resolve the conflict.
+Neither conflict flag is itself a non-calibration disposition. The flags can be raised by multiple pointer addresses across calls even when payload hashes match. Compare the actual payload hashes and call contexts before deciding whether variants are genuinely incompatible; use UNRESOLVED if the source evidence cannot resolve them.
