@@ -649,6 +649,13 @@ class Em43aUpRevXmlDyeTests(unittest.TestCase):
         self.assertEqual(len(emitted), 29)
         self.assertEqual(sum(row["placement_kind"] == "mirror_page" for row in objects), 14)
         self.assertEqual(sum(row["source_placement_count"] for row in objects), 15)
+        self.assertTrue(all(row["payload_comparison_status"] == "exact_payload_match" for row in objects))
+        actual_root_tables = ET.fromstring(xml_text).findall("./rom/table")
+        self.assertEqual(len(actual_root_tables), 29)
+        self.assertEqual(
+            {row.attrib["storageaddress"] for row in actual_root_tables},
+            {row["address_hex"] for row in objects},
+        )
         for row in objects:
             start = int(row["target_file_offset"])
             end = start + int(row["byte_length"])
