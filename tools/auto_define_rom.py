@@ -45,7 +45,10 @@ from romraider_xml_export import (  # noqa: E402
 )
 from research_xml_export import build_exploratory_candidate_corpus_matches  # noqa: E402
 from lib.romtool.blue_sky import (  # noqa: E402
+    EM43A_UPREV_TARGET_FID,
+    EM43A_UPREV_TARGET_ROM_SHA256,
     append_raw_definition_backdrop,
+    build_em43a_uprev_known_good_objects,
     write_blue_sky_bundle,
 )
 from auto_define_scan import resolve_scan_alias_map  # noqa: E402
@@ -263,10 +266,23 @@ def auto_define_rom(
 
     if output_type == "exploratory":
         research_kb = exploratory_kb if exploratory_kb is not None else kb
+        uprev_known_good_objects: List[dict] = []
+        if rom_sha.lower() == EM43A_UPREV_TARGET_ROM_SHA256:
+            if fid != EM43A_UPREV_TARGET_FID:
+                raise ValueError(
+                    "Pinned EM43A UpRev known-good payload hash has an unexpected FID: "
+                    + repr(fid)
+                )
+            from uprev_live_sci_port import EM43A_BUILTIN_SLOT_SPECS  # noqa: E402
+
+            uprev_known_good_objects = build_em43a_uprev_known_good_objects(
+                rom_bytes, EM43A_BUILTIN_SLOT_SPECS,
+            )
         blue_bundle = write_blue_sky_bundle(
             target_out, effective_stem, catalogue, research_kb, rom_bytes, meta, kb_matches,
             exemplar_matches=ext_exemplar_matches, scalar_candidates=scalar_candidates,
-            include_scalars=include_scalars, strict=strict,
+            include_scalars=include_scalars, known_good_objects=uprev_known_good_objects,
+            strict=strict,
         )
 
         # Backfill raw structural single-cell objects present in Full but absent
@@ -356,6 +372,16 @@ def auto_define_rom(
                 "stats": alias_stats, "semantic_equivalence_asserted": False, "is_target_proof": False,
             } if address_alias_details is not None else None,
             "candidate_corpus_match_summary": corpus_matches.get("summary"),
+            "uprev_known_good_xml_inclusion": {
+                "target_sha256": rom_sha,
+                "status": "complete" if uprev_known_good_objects else "not_applicable",
+                "unique_page_slots": len(uprev_known_good_objects),
+                "source_placements": sum(
+                    int(row.get("source_placement_count") or 0) for row in uprev_known_good_objects
+                ),
+                "evidence_class": "known_good_target_manifest_backfill",
+                "tuning_allowed": False,
+            },
         })
         blue_manifest.setdefault("files", {})[blue_xml.name] = {
             "sha256": hashlib.sha256(blue_xml.read_bytes()).hexdigest(),
@@ -386,6 +412,7 @@ def auto_define_rom(
         blue_summary["candidate_corpus_matches"] = corpus_matches.get("summary") or {}
         blue_summary["full_definition_raw_backdrop_object_count"] = len(backdrop_additions)
         blue_manifest["summary"] = blue_summary
+        atomic_write_json(manifest_path, blue_manifest)
         bundle = {
             "xml_path": blue_bundle["xml_path"],
             "provenance_path": str(manifest_path),
