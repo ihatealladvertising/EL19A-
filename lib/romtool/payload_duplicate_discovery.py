@@ -270,7 +270,7 @@ def discover_exact_payload_duplicate_candidates(
         })
 
     additions.sort(key=lambda row: (
-        row["base"], row["discovery_evidence"]["payload_sha256"], row["candidate_id"]
+        row["base"], row["discovery_evidence"]["source_payload_sha256"], row["candidate_id"]
     ))
     return {
         "schema": "sh705x-exact-payload-duplicate-discovery-v1",
