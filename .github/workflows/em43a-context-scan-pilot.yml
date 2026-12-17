@@ -413,6 +413,7 @@ jobs:
               "payload_duplicate_scan": 8,
               "direct_reader_candidate_formation": 0,
               "reader_sample_occurrence_discovery": 0,
+              "reader_index_window_occurrence_discovery": 0,
           }
           assert v3_trace["recovered_by_alternative_discovery_stage_counts"] == {
               "payload_duplicate_scan": 8,
