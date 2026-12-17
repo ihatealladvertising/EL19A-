@@ -177,6 +177,86 @@ def build_producer_cfg_report(
             },
         })
 
+    downstream_helper_cfgs = []
+    wrapper_call_sites = wrapper_continued_cfg.get("call_site_states") or []
+    seen_downstream_targets = set()
+    for call_index, call in enumerate(wrapper_call_sites):
+        target = _number(call.get("helper_ea"))
+        if target not in (0x4CA98, 0x4CB18) or target in seen_downstream_targets:
+            continue
+        seen_downstream_targets.add(target)
+        if target == 0x4CA98:
+            # This call is reached only when the wrapper's TST R0,R0 branch
+            # at 0x4CA7C falls through. Given the bounded sub_2610C output
+            # candidate {0,1}, this path-conditioned edge implies R0=1.
+            initial_registers = {0: 1}
+            initial_basis = (
+                "path-conditioned: sub_2610C candidate return domain {0,1}; "
+                "TST R0,R0 at 0x4CA7A followed by BT at 0x4CA7C; "
+                "fallthrough to sub_4CA98 requires nonzero R0"
+            )
+        else:
+            initial_registers = {}
+            initial_basis = (
+                "unknown: sub_4CB18 follows sub_4CA98 whose register effects "
+                "are not yet summarized"
+            )
+        helper_cfg = build_bounded_cfg(
+            rom,
+            target,
+            initial_registers=initial_registers,
+            max_blocks=max_blocks,
+            max_instructions_per_block=max_instructions_per_block,
+            default_evidence_ref=f"ev:em43a-sub-4ca70-downstream-{call_index}",
+            continue_after_unknown_callee=False,
+        )
+        helper_blocks = helper_cfg.get("blocks") or []
+        helper_instructions = []
+        for block in helper_blocks:
+            for insn in block.get("instructions") or []:
+                pc = _number(insn.get("pc"))
+                word = _number(insn.get("word_hex"))
+                helper_instructions.append({
+                    "block_id": block.get("block_id"),
+                    "pc": pc,
+                    "pc_hex": f"0x{pc:05X}" if pc is not None else None,
+                    "word_hex": insn.get("word_hex"),
+                    "delay_slot_of_pc": insn.get("delay_slot_of_pc"),
+                    "return_instruction_candidate": word in (0x000B, 0x002B) if word is not None else False,
+                })
+        helper_instructions.sort(key=lambda row: (_number(row.get("pc")) or -1, str(row.get("block_id") or "")))
+        downstream_helper_cfgs.append({
+            "call_index": call_index,
+            "call_pc": call.get("call_pc"),
+            "call_pc_hex": f"0x{_number(call.get('call_pc')):05X}" if _number(call.get("call_pc")) is not None else None,
+            "callee_entry_pc": target,
+            "callee_entry_pc_hex": f"0x{target:05X}",
+            "initial_registers_used": {f"R{reg}": value for reg, value in initial_registers.items()},
+            "initial_register_basis": initial_basis,
+            "cfg_block_count": len(helper_blocks),
+            "cfg_edge_count": len(helper_cfg.get("edges") or []),
+            "instruction_count": len(helper_instructions),
+            "return_instruction_candidates": [
+                row for row in helper_instructions if row.get("return_instruction_candidate")
+            ],
+            "blocks": helper_blocks,
+            "edges": helper_cfg.get("edges") or [],
+            "instructions": helper_instructions,
+            "memory_access_events": helper_cfg.get("memory_access_events") or [],
+            "call_site_states": helper_cfg.get("call_site_states") or [],
+            "pool_events": helper_cfg.get("pool_events") or [],
+            "transforms": helper_cfg.get("transforms") or [],
+            "boundaries": helper_cfg.get("boundaries") or [],
+            "unknown_transitions": helper_cfg.get("unknown_transitions") or [],
+            "unsupported_transitions": helper_cfg.get("unsupported_transitions") or [],
+            "interpretation_limits": {
+                "all_unlisted_registers_unknown": True,
+                "caller_branch_and_argument_path_assumed_only_as_described": True,
+                "callee_return_value_proven": False,
+                "semantic_role": "UNRESOLVED",
+            },
+        })
+
     return {
         "schema": "sh705x-em43a-byte-producer-cfg-probe-v1",
         "target_rom_sha256": target_sha,
@@ -223,6 +303,7 @@ def build_producer_cfg_report(
             "wrapper_continued_block_count": len(continued_blocks),
             "wrapper_continued_instruction_count": len(continued_instructions),
             "wrapper_continued_return_candidate_count": sum(1 for row in continued_instructions if row.get("return_instruction_candidate")),
+            "downstream_helper_cfg_count": len(downstream_helper_cfgs),
             "memory_access_event_count": len(memory_events),
             "call_site_state_count": len(call_sites),
             "pool_event_count": len(pool_events),
@@ -237,6 +318,7 @@ def build_producer_cfg_report(
         "edges": cfg.get("edges") or [],
         "instructions": instructions,
         "return_instruction_candidates": return_candidates,
+        "downstream_helper_cfgs": downstream_helper_cfgs,
         "wrapper_continuation_after_unknown_call": {
             "continue_after_unknown_callee": True,
             "blocks": continued_blocks,

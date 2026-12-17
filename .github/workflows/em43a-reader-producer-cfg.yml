@@ -54,6 +54,11 @@ jobs:
           assert callee["cfg_block_count"] > 0
           assert report["wrapper_continuation_after_unknown_call"]["continue_after_unknown_callee"] is True
           assert report["summary"]["wrapper_continued_instruction_count"] >= report["summary"]["instruction_count"]
+          assert report["summary"]["downstream_helper_cfg_count"] == 2
+          downstream = {row["callee_entry_pc"]: row for row in report["downstream_helper_cfgs"]}
+          assert set(downstream) == {0x4CA98, 0x4CB18}
+          assert downstream[0x4CA98]["initial_registers_used"] == {"R0": 1}
+          assert downstream[0x4CB18]["initial_registers_used"] == {}
           assert report["summary"]["candidate_count_added"] == 0
           assert report["summary"]["xml_declarations_added"] == 0
           assert report["interpretation_limits"]["producer_return_r0_value_proven"] is False
