@@ -92,6 +92,45 @@ class ExactPayloadDuplicateDiscoveryTests(unittest.TestCase):
         self.assertEqual(report["summary"]["skipped_source_geometry"]["below_minimum_extent"], 1)
         self.assertEqual(report["summary"]["skipped_source_geometry"]["below_minimum_byte_diversity"], 1)
 
+    def test_v2_short_low_diversity_gate_preserves_short_curves_and_long_maps(self):
+        rom = bytearray([0xFF]) * 0x5000
+        short_low = b"\x11" * 16 + b"\x22" * 16
+        short_high = bytes(range(16))
+        long_low = b"\x11\x11" * 32 + b"\x22\x22" * 32
+        source_low, target_low = 0x100, 0x1100
+        source_high, target_high = 0x200, 0x1200
+        source_long, target_long = 0x400, 0x1800
+        for offset, payload in (
+            (source_low, short_low), (target_low, short_low),
+            (source_high, short_high), (target_high, short_high),
+            (source_long, long_low), (target_long, long_low),
+        ):
+            rom[offset:offset + len(payload)] = payload
+
+        candidates = [
+            scanner_catalogue(bytes(rom), source_low, short_low, dim1=32, dim2=1)["candidates"][0],
+            scanner_catalogue(bytes(rom), source_high, short_high, dim1=16, dim2=1)["candidates"][0],
+            scanner_catalogue(bytes(rom), source_long, long_low, dim1=8, dim2=8, storage="uint16")["candidates"][0],
+        ]
+        report = discover_exact_payload_duplicate_candidates(
+            {"candidates": candidates}, bytes(rom),
+            min_byte_length=16,
+            min_distinct_byte_values=2,
+            short_extent_max_byte_length=64,
+            short_extent_min_distinct_byte_values=4,
+        )
+        self.assertEqual(report["summary"]["exact_payload_duplicate_candidate_count"], 2)
+        self.assertEqual(
+            [row["base"] for row in report["candidates"]],
+            [target_high, target_long],
+        )
+        self.assertEqual(
+            report["summary"]["skipped_source_geometry"]["below_short_extent_byte_diversity"],
+            1,
+        )
+        self.assertEqual(report["configuration"]["short_extent_max_byte_length"], 64)
+        self.assertEqual(report["configuration"]["short_extent_min_distinct_byte_values"], 4)
+
     def test_exact_copy_inside_an_existing_candidate_extent_is_not_added(self):
         rom = bytearray([0xEE]) * 0x3000
         payload = bytes((index * 7 + 2) & 0xFF for index in range(32))
