@@ -678,6 +678,86 @@
         "xml_declarations_added": 0,
         "is_target_proof": false
       }
+    },
+    {
+      "experiment_id": "TC1-EM43A-0C0768-READER-INDEX-WINDOW-POST-LABEL-001",
+      "status": "MEASURED_DIAGNOSTIC_ONLY",
+      "target_decoded_rom_sha256": "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca",
+      "workflow_run_id": 49988759139,
+      "workflow_head_commit": "425697fa95ec505eae2b2e1cc12dd2c95e42f794",
+      "artifact_id": 17086656339,
+      "artifact_zip_sha256": "732bb58c9d3a761f9a9dbdd2648f4758c07d04b2601b7e29e1a9ce04545601c5",
+      "source_tool": "tools/blue_sky_reader_index_window_probe.py",
+      "source_evidence_id": "EM43A-DIRECT-READER-0C0768-INDEXED-001",
+      "producer_cfg_artifact_id": 17086365113,
+      "alias_translation": {
+        "ram_ea": "0xFFFF67A8",
+        "rom_ea": "0x0C0768",
+        "file_offset": "0x0C0768",
+        "alias_id": "EM43A_RAM_MIRROR_PAGE_FFFF6040",
+        "translation_basis": "explicit_rom_ea_to_file_offset_delta"
+      },
+      "index_domain_hypothesis": {
+        "values": [
+          0,
+          1,
+          5,
+          7,
+          15,
+          31
+        ],
+        "maximum_index": 31,
+        "minimum_forward_byte_window": 32,
+        "basis": "static CFG/code-path return-code analysis recorded in WO90345 Phase B3",
+        "observed_runtime_values": false,
+        "complete_object_extent_proven": false
+      },
+      "extracted_window": {
+        "start": "0x0C0768",
+        "end_exclusive": "0x0C0788",
+        "byte_length": 32,
+        "bytes_hex": "80808080ffff74ff6464636362616160525044383838383c8000800080008000",
+        "sha256": "051e564be34e08671113e77497417eb32808546ed22ea31e48cc24b5f44f79ce",
+        "distinct_byte_values": 14,
+        "values_at_hypothesized_indices": {
+          "0": "0x80",
+          "1": "0x80",
+          "5": "0xFF",
+          "7": "0xFF",
+          "15": "0x60",
+          "31": "0x00"
+        }
+      },
+      "post_extraction_label_comparison": {
+        "labels_attached_after_extraction": true,
+        "labels_used_as_extraction_seeds": false,
+        "oem_source": {
+          "anchor_id": "UPREV-SRC-00ECF0",
+          "address": "0x00ECF0",
+          "byte_length": 4,
+          "expected_and_actual_sha256": "8d65a89d33fc69d31f85fd8ed396d6dd5672cd59f80bd2ced560d4bbaeb43222",
+          "payload_match": true
+        },
+        "mirror": {
+          "anchor_id": "UPREV-MIRROR-0C0768",
+          "address": "0x0C0768",
+          "byte_length": 4,
+          "expected_and_actual_sha256": "8d65a89d33fc69d31f85fd8ed396d6dd5672cd59f80bd2ced560d4bbaeb43222",
+          "payload_match": true
+        },
+        "reader_window_prefix_hex": "80808080",
+        "reader_window_prefix_sha256": "8d65a89d33fc69d31f85fd8ed396d6dd5672cd59f80bd2ced560d4bbaeb43222",
+        "interpretation": "The independently labeled four-byte source/mirror payload is exactly the prefix of the reader-derived 32-byte window. This verifies the prefix payload relation, not the full 32-byte object identity or extent."
+      },
+      "scope": {
+        "candidate_count_added": 0,
+        "xml_declarations_added": 0,
+        "scanner_detection": false,
+        "xml_recovery": false,
+        "complete_object_extent_proven": false,
+        "physical_semantics_inferred": false,
+        "is_target_proof": false
+      }
     }
   ]
 }
