@@ -2494,6 +2494,14 @@
       "helper_axis_linked_in_sample": 44,
       "helper_sample_size": 100,
       "dispositions_assigned": 0
+    },
+    "containment_stage4_integration": {
+      "workflow_run_id": 50161126936,
+      "workflow_run_number": 984,
+      "workflow_conclusion": "success",
+      "completed_steps": 10,
+      "failed_steps": 0,
+      "scope": "SH7058 Stage 4 integration tests for contained-prefix provider change"
     }
   }
 }
