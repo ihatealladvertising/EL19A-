@@ -1,7 +1,7 @@
 # EMS3110 / M4R Optimal Ignition Advance Map Architecture V1
 
 **Date:** 2026-12-16  
-**Work order:** WO90329 (IN_PROGRESS)  
+**Work order:** WO90329 (CLOSED — BOUNDED COMPLETE, 2026-12-17)  
 **Evidence class:** DIRECT_A2L_DECLARATION  
 **Scope:** Two M4R EMS3110 A2Ls. No executable consumer/writer path claimed.
 
@@ -102,3 +102,24 @@ Compare these structural and signal relationships with EL19A ignition candidates
 4. Trace minimum/maximum/knock/slow-combustion corrections and determine where the nominal advance is clipped or arbitrated.
 5. Trace dwell preparation separately to coil/timer output.
 6. Compare the confirmed signal/dataflow fingerprints with target EL19A ignition candidate addresses, maintaining strict donor/target proof separation.
+
+
+## 9. Final evidence dispositions — 2026-12-17
+
+| Required item | Disposition | Basis |
+|---|---|---|
+| Eight map contents and exact payload bytes | POSITIVE | Source-local raw extract in `EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv`; 20x16 UBYTE maps; source-scoped conversions. |
+| Axis vectors, dimensions and conversion methods | POSITIVE | 20-point RPM axis and 16-point EAL axis for both variants; variant-specific EAL vectors and conversions retained. |
+| VVT selection/interpolation logic | UNRESOLVED | A2L declares three reference outputs and VVT-dependent optimal advance, but no input measurement or blend formula. Ghidra TC176x toolchain is validated (WO90328), but no executable reader/selector path is proven. |
+| Timing-limit / knock / slow-combustion / flex arbitration | UNRESOLVED | A2L declarations separate these branches; no runtime arbitration order is traced. |
+| `Vxx_otl_iga -> Vxx_nom_iga -> Vxx_iga_appl/Vxx_iga_pred` hand-off | UNRESOLVED | Separate A2L output groups and RAM observables exist; no executable writer/reader chain is proven. |
+| Torque-model coefficient `Cmp_iga_efv_degr_a` role | UNRESOLVED | Separate A2L function and outputs; no code consumer is proven. |
+| EL19A candidate crosswalk `0x09B2E`, `0x09C2E`, `0x09DAE` | UNRESOLVED / DONOR-ONLY | Structural signal hypotheses only; no target proof and no production XML change. |
+
+### Bounded executable-reference check
+
+A raw little-endian scan of the 785,408-byte outside-CAL code candidate (`region_01_A0040000_A00FFC00_OUTSIDE_A2L_CAL_UNCLASSIFIED.bin`, SHA-256 `245b5da448ca3310368636cf57b1f179253986fb80fc38d53ecc820cb7b147f4`) found zero occurrences of the eight absolute map addresses and zero occurrences of their `0xA0020000`-relative 32-bit offsets. One literal `0xA0020000` base pointer was found at `0xA004B429`.
+
+This is a direct-byte negative only. It does not exclude computed addresses, partial-address arithmetic, pointer tables or analysis of a different code region. The map reader and spark hand-off remain unresolved.
+
+WO90329 closes as BOUNDED COMPLETE with the above positive and unresolved dispositions. No ROM, A2L, XML, calibration or ECU write was made.
