@@ -684,6 +684,184 @@ class BlueSkyHypothesisTests(unittest.TestCase):
 
 
 
+    def test_alias_mapped_reader_candidates_flow_through_blue_sky_without_anchor_seeding(self):
+        rom = bytes((index * 13 + 7) & 0xFF for index in range(0x100000))
+        reader_candidates = []
+        reader_observations = []
+        anchors = []
+
+        def add_reader_candidate(
+            base, width, offsets, reader_pcs, candidate_id,
+            discovery_class="DIRECT_INDEXED_READ", signedness="unsigned",
+            unresolved=False,
+        ):
+            observation_ids = []
+            for index, offset in enumerate(offsets):
+                obs_id = f"{candidate_id}-obs-{index}"
+                observation_ids.append(obs_id)
+                effective = None if unresolved else base + offset
+                reader_observations.append({
+                    "observation_id": obs_id,
+                    "object_base": base,
+                    "effective_ea": effective,
+                    "byte_offset_from_base": None if unresolved else offset,
+                    "element_width_bytes": width,
+                    "addressing_mode": "register_indirect" if discovery_class == "DIRECT_POINTER_READ" else "indexed",
+                    "discovery_class": discovery_class,
+                    "reader_pc": reader_pcs[index % len(reader_pcs)],
+                    "element_signedness": signedness,
+                    "load_extension": "zero_extend" if signedness == "unsigned" else "sign_extend",
+                    "address_space": "file_offset",
+                    "ram_alias_id": "TEST_RAM_ALIAS",
+                    "ram_alias_translation_basis": "explicit_rom_ea_to_file_offset_delta",
+                    "is_target_proof": False,
+                })
+            reader_candidates.append({
+                "candidate_id": candidate_id,
+                "object_base": base,
+                "object_base_hex": f"0x{base:06X}",
+                "element_width_bytes": width,
+                "address_space": "file_offset",
+                "ram_alias_ids": ["TEST_RAM_ALIAS"],
+                "discovery_class": discovery_class,
+                "reader_sites": reader_pcs,
+                "observations": observation_ids,
+                "extent_bytes": None,
+                "extent_status": "NOT_PROVEN",
+                "is_target_proof": False,
+            })
+
+        def add_anchor(base, length, label, kind="mirror_page"):
+            payload = rom[base:base + length]
+            anchors.append({
+                "label": label,
+                "placement_kind": kind,
+                "target_file_offset": base,
+                "address_space": "file_offset",
+                "byte_length": length,
+                "expected_source_payload_sha256": sha(payload),
+                "target_payload_sha256": sha(payload),
+                "payload_comparison_status": "exact_payload_match",
+                "is_target_proof": False,
+            })
+
+        add_reader_candidate(0x0C0000, 2, [0, 6, 8, 14], [0x20000, 0x20020], "vector-16b")
+        add_reader_candidate(0x0C0010, 2, [0, 2, 8, 10, 12], [0x20040, 0x20060], "vector-14b")
+        for base, sites in (
+            (0x0C0760, [0x20100]),
+            (0x0C0762, [0x20120]),
+            (0x0C0764, [0x20140]),
+            (0x0C0766, [0x20160]),
+        ):
+            add_reader_candidate(
+                base, 2, [0], sites, f"scalar-{base:06X}",
+                discovery_class="DIRECT_POINTER_READ",
+            )
+            add_anchor(base, 2, f"expected-{base:06X}")
+        add_anchor(0x0C0000, 16, "expected-vector-16b")
+        add_anchor(0x0C0010, 14, "expected-vector-14b")
+
+        # The extra control has only three distinct offsets and one instruction site.
+        add_reader_candidate(0x0C0440, 2, [0, 2, 4], [0x20200], "extra-control")
+        # The indexed seed has no resolved effective address and is not a read-confirmed candidate.
+        add_reader_candidate(0x0C0768, 1, [0], [0x20220], "unresolved-index", unresolved=True)
+
+        catalogue = {
+            "manifest": {"input": {"decoded_rom_sha256": sha(rom)}},
+            "target_identity": {"fid_cpu": "SH705822N"},
+            "candidates": [{"candidate_id": "helper-throttle", "base": 0x0C0260, "base_hex": "0x0C0260"}],
+            "observations": [],
+            "axes": [],
+            "scalar_candidates": [],
+            "direct_reader_candidates": reader_candidates,
+            "direct_reader_observations": reader_observations,
+        }
+        kb = {
+            "schema": "nissan-sh705x-kb-v1",
+            "version": "test-empty",
+            "tables": [],
+            "axis_vectors": {},
+            "exemplar_functions": [],
+            "exemplar_source_profiles": [],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            result = write_blue_sky_bundle(
+                Path(tmp), "direct_reader_candidate_test", catalogue, kb, rom,
+                {"fid": "TEST", "fid_cpu": "SH705822N"},
+                calibration_anchors=anchors,
+                calibration_context={"expected_target_rom_sha256": sha(rom)},
+                direct_reader_candidate_options={
+                    "enabled": True,
+                    "min_scalar_reader_sites": 1,
+                    "min_vector_reader_sites": 2,
+                    "min_vector_distinct_offsets": 4,
+                    "max_vector_span_bytes": 256,
+                },
+                payload_duplicate_options={"enabled": False},
+                include_scalars=False,
+            )
+            report = json.loads(Path(result["hypotheses_path"]).read_text(encoding="utf-8"))
+            reader_summary = report["direct_reader_candidate_discovery"]["summary"]
+            self.assertEqual(reader_summary["formed_scalar_candidate_count"], 4)
+            self.assertEqual(reader_summary["formed_vector_candidate_count"], 2)
+            self.assertEqual(reader_summary["formed_candidate_count"], 6)
+
+            formed = {
+                row["address_hex"]: row
+                for row in report["candidates"]
+                if row.get("candidate_kind") == "direct_reader_candidate"
+            }
+            self.assertEqual(set(formed), {
+                "0x0C0000", "0x0C0010", "0x0C0760", "0x0C0762", "0x0C0764", "0x0C0766",
+            })
+            for row in formed.values():
+                self.assertFalse(row["is_target_proof"])
+                self.assertFalse(row["semantic_equivalence_asserted"])
+                self.assertFalse(row["discovery_evidence"]["complete_object_extent_proven"])
+                self.assertEqual(row["discovery_evidence"]["translation_basis"], "explicit_rom_ea_to_file_offset_delta")
+            self.assertEqual(formed["0x0C0000"]["geometry_hypotheses"][0]["byte_length"], 16)
+            self.assertEqual(formed["0x0C0010"]["geometry_hypotheses"][0]["byte_length"], 14)
+            self.assertEqual(formed["0x0C0760"]["geometry_hypotheses"][0]["byte_length"], 2)
+
+            rejected = {
+                row["source_candidate_id"]: row["reason_code"]
+                for row in report["direct_reader_candidate_discovery"]["rejected"]
+            }
+            self.assertEqual(rejected["extra-control"], "insufficient_distinct_vector_offsets")
+            self.assertEqual(
+                rejected["unresolved-index"],
+                "no_resolved_effective_address_in_explicit_alias_domain",
+            )
+
+            emitted = {
+                row["address_hex"]: row
+                for row in report["xml_emitted"]
+                if row.get("candidate_kind") == "direct_reader_candidate"
+            }
+            self.assertEqual(set(emitted), set(formed))
+            self.assertTrue(result["validation"]["valid"], result["validation"]["errors"])
+            xml_root = ET.fromstring(Path(result["xml_path"]).read_text(encoding="utf-8"))
+            xml_addresses = {
+                row.attrib["storageaddress"].upper()
+                for row in xml_root.findall("./rom/table")
+            }
+            self.assertTrue(set(formed).issubset(xml_addresses))
+            self.assertNotIn("0X0C0440", xml_addresses)
+            self.assertNotIn("0X0C0768", xml_addresses)
+
+            trace = json.loads(Path(result["calibration_trace_path"]).read_text(encoding="utf-8"))
+            trace_rows = {row["address"].upper(): row for row in trace["anchors"]}
+            for address in formed:
+                stage = next(
+                    item for item in trace_rows[address]["stages"]
+                    if item["stage"] == "direct_reader_candidate_formation"
+                )
+                self.assertEqual(stage["outcome"], "observed")
+                self.assertEqual(stage["details"]["formed_candidate_count"], 1)
+            self.assertTrue(trace["calibration_context"]["anchors_joined_after_discovery_only"])
+
+
+
 class Em43aUpRevXmlDyeTests(unittest.TestCase):
     def _synthetic_target(self):
         rom = bytearray([0xFF]) * 0x100000
