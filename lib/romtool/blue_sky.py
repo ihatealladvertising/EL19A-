@@ -2247,6 +2247,9 @@ def write_blue_sky_bundle(
         suppress_prefix_clusters_fully_contained_by_helper_spans=bool(
             reader_index_options.get("suppress_prefix_clusters_fully_contained_by_helper_spans", False)
         ),
+        suppress_prefix_clusters_fully_contained_by_payload_duplicate_spans=bool(
+            reader_index_options.get("suppress_prefix_clusters_fully_contained_by_payload_duplicate_spans", False)
+        ),
     )
     reader_index_candidates_added = list(reader_index_discovery.get("candidates") or [])
 
