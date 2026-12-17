@@ -68,6 +68,8 @@ jobs:
           python-version: "3.11"
       - name: Run Blue Sky and UpRev XML-generation dye tests
         run: python -m unittest discover -s tests -p "test_blue_sky.py"
+      - name: Run reader-sample occurrence probe regressions
+        run: python -m unittest discover -s tests -p "test_blue_sky_reader_sample_probe.py"
       - name: Run alias-mapped direct-reader candidate discovery regressions
         run: python -m unittest discover -s tests -p "test_direct_reader_candidate_discovery.py"
       - name: Run alias resolver regressions
@@ -269,6 +271,15 @@ jobs:
           --direct-reader-min-vector-sites 2
           --direct-reader-min-vector-offsets 4
           --direct-reader-max-vector-span-bytes 256
+      - name: Probe exact occurrences of V3 reader-backed byte samples (diagnostic only)
+        run: >
+          python tools/blue_sky_reader_sample_probe.py
+          --rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+          --hypotheses "out/em43a/calibration-direct-reader-v3/em43a_tool_calibration_1_0.blue_sky.hypotheses.json"
+          --expected-sha256 "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca"
+          --evaluation-anchors "EVIDENCE/EM43A_SCANNER_CALIBRATION_ANCHORS_V1.json"
+          --out "out/em43a/calibration-direct-reader-v3/reader_sample_occurrences.json"
+          --max-occurrences-per-sample 512
       - name: Verify calibration probe separates labels from normal discovery
         run: |
           python - <<'PY'
