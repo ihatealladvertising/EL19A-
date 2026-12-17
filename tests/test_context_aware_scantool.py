@@ -95,6 +95,11 @@ class ContextAwareScanCliTests(unittest.TestCase):
         self.assertEqual(args.profile, "UNKNOWN")
         self.assertEqual(args.address_space, "file_offset")
         self.assertEqual(args.helper_call_flow_mode, "bounded")
+        self.assertEqual(args.scan_strategy, "helper-first")
+        self.assertEqual(args.pattern_min_points, 6)
+        self.assertEqual(args.pattern_min_distinct, 4)
+        self.assertFalse(args.pattern_include_32bit)
+        self.assertEqual(args.pattern_max_controls, 64)
         self.assertIsNone(args.address_map)
         self.assertEqual(args.compare_address_map, [])
         alias_args = cli._parser().parse_args([
@@ -109,6 +114,11 @@ class ContextAwareScanCliTests(unittest.TestCase):
         self.assertIsNone(args.direct_reader_code_start)
         cfg_args = cli._parser().parse_args(["--rom", "target.bin", "--out-dir", "out", "--helper-call-flow-mode", "cfg"])
         self.assertEqual(cfg_args.helper_call_flow_mode, "cfg")
+        pat_args = cli._parser().parse_args(["--rom", "target.bin", "--out-dir", "out", "--scan-strategy", "pattern-first", "--pattern-include-32bit"])
+        self.assertEqual(pat_args.scan_strategy, "pattern-first")
+        self.assertTrue(pat_args.pattern_include_32bit)
+        hyb_args = cli._parser().parse_args(["--rom", "target.bin", "--out-dir", "out", "--scan-strategy", "hybrid"])
+        self.assertEqual(hyb_args.scan_strategy, "hybrid")
         with self.assertRaises(SystemExit):
             cli._parser().parse_args(["--rom", "target.bin", "--out-dir", "out", "--address-space", "rom_ea"])
 

@@ -1,0 +1,1481 @@
+"""Independent pattern-first calibration axis discovery, table association,
+and address-independent cross-ROM vector correspondence for SH705x ROMs.
+
+Design boundaries (WO90344):
+- Purely additive provider alongside existing helper-first, direct-reader,
+  and alias-aware infrastructure; never replaces or downgrades them.
+- Zero discovery seeding from helper calls, helper table roots, A2L/XML
+  declarations, donor axis lists, or calibration evaluation anchors.
+- Distinguishes raw vector discovery, structural axis plausibility,
+  table-dimension binding (with X vs Y dimension role split), and physical
+  domain claims. A pattern or shape match is never semantic target proof
+  (`is_target_proof = False`, `semantic_equivalence_asserted = False`).
+- Unmapped virtual/RAM/ROM-EA addresses are never coerced into `file_offset`.
+"""
+from __future__ import annotations
+
+import hashlib
+import math
+import struct
+from collections import Counter, defaultdict
+from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
+
+PATTERN_DISCOVERY_SCHEMA = "sh705x-pattern-axis-discovery-v1"
+REGION_COVERAGE_SCHEMA = "sh705x-pattern-region-coverage-v1"
+VECTOR_ASSOCIATION_SCHEMA = "sh705x-pattern-axis-table-association-v1"
+CROSS_ROM_CORRESPONDENCE_SCHEMA = "sh705x-cross-rom-vector-correspondence-v1"
+OUTPUT_SCHEMA_VERSION = "1.0.0"
+
+STANDARD_CALIBRATION_COUNTS: Tuple[int, ...] = (8, 16, 32)
+
+# SH705x Big-Endian storage interpretations. Width, struct fmt, signedness, byte_order, align.
+_STORAGE_SPECS: Dict[str, Tuple[int, str, str, str, int]] = {
+    "uint8": (1, ">B", "unsigned", "single_byte", 1),
+    "int8": (1, ">b", "signed", "single_byte", 1),
+    "uint16": (2, ">H", "unsigned", "big_endian", 2),
+    "int16": (2, ">h", "signed", "big_endian", 2),
+    "uint32": (4, ">I", "unsigned", "big_endian", 4),
+    "int32": (4, ">i", "signed", "big_endian", 4),
+}
+
+_TYPE_ALIASES: Dict[str, str] = {
+    "ubyte": "uint8",
+    "byte": "uint8",
+    "uint8": "uint8",
+    "sbyte": "int8",
+    "int8": "int8",
+    "uword": "uint16",
+    "word": "uint16",
+    "uint16": "uint16",
+    "sword": "int16",
+    "int16": "int16",
+    "ulong": "uint32",
+    "uint32": "uint32",
+    "slong": "int32",
+    "int32": "int32",
+}
+
+CORRESPONDENCE_CLASSES: Tuple[str, ...] = (
+    "EXACT_RAW_TYPED",
+    "EXACT_RAW_COMPATIBLE_ALTERNATE_DECL",
+    "AFFINE_NORMALIZED_MATCH",
+    "NORMALIZED_SHAPE_OR_NONLINEAR_ONLY",
+    "PARTIAL_SUBSEQUENCE_MATCH",
+    "MORPHOLOGY_ONLY_CANDIDATE",
+    "NO_MATCH_OR_UNAVAILABLE",
+)
+
+
+def normalize_storage_type(raw_type: Any) -> Optional[str]:
+    text = str(raw_type or "").strip().lower()
+    return _TYPE_ALIASES.get(text)
+
+
+def _sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _hex(value: Optional[int], width: int = 5) -> Optional[str]:
+    if value is None:
+        return None
+    return f"0x{int(value):0{width}X}"
+
+
+def _int_or_none(value: Any) -> Optional[int]:
+    if value is None or isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    text = str(value).strip()
+    if not text:
+        return None
+    try:
+        return int(text, 16 if text.lower().startswith("0x") else 10)
+    except ValueError:
+        return None
+
+
+def _alias_provenance(
+    address_alias_map: Optional[Mapping[str, Any]],
+    alias_map_sha256: Optional[str] = None,
+) -> dict[str, Any]:
+    if not isinstance(address_alias_map, Mapping):
+        return {
+            "available": False,
+            "alias_map_id": None,
+            "alias_map_sha256": None,
+            "target_rom_sha256": None,
+            "alias_count": 0,
+            "unmapped_domains_coerced": False,
+        }
+    return {
+        "available": True,
+        "alias_map_id": address_alias_map.get("alias_id") or address_alias_map.get("alias_map_id"),
+        "alias_map_sha256": alias_map_sha256,
+        "target_rom_sha256": address_alias_map.get("target_rom_sha256"),
+        "alias_count": len(address_alias_map.get("aliases") or []),
+        "unmapped_domains_coerced": False,
+    }
+
+
+def classify_rom_regions(
+    rom: bytes,
+    *,
+    address_space: str = "file_offset",
+    explicit_regions: Optional[Sequence[Tuple[int, int, str, str]]] = None,
+    address_alias_map: Optional[Mapping[str, Any]] = None,
+    alias_map_sha256: Optional[str] = None,
+    min_fill_bytes: int = 128,
+    fill_boundary_margin: int = 2,
+    exclude_ivt: bool = True,
+) -> dict[str, Any]:
+    """Build explicit, gap-free structural region coverage for a ROM image.
+
+    Regions are derived purely from image bytes, structural header size,
+    and optional user-supplied layout overrides (`scanned`, `excluded`,
+    `unknown`, `unsupported`). Never invents a generic calibration window or
+    coerces unmapped virtual domains.
+    """
+    n = len(rom)
+    if n == 0:
+        return {
+            "schema": REGION_COVERAGE_SCHEMA,
+            "output_schema_version": OUTPUT_SCHEMA_VERSION,
+            "rom_size_bytes": 0,
+            "address_space": str(address_space),
+            "scanned_bytes": 0,
+            "excluded_bytes": 0,
+            "unknown_bytes": 0,
+            "unsupported_bytes": 0,
+            "region_counts": {"scanned": 0, "excluded": 0, "unknown": 0, "unsupported": 0},
+            "regions": [],
+            "scanned_intervals": [],
+            "external_or_unmapped_domains": [
+                {
+                    "domain": "ram_mirror_or_peripheral",
+                    "classification": "unsupported",
+                    "reason": "no_raw_bytes_in_decoded_image_without_explicit_alias_map",
+                }
+            ],
+            "alias_map_provenance": _alias_provenance(address_alias_map, alias_map_sha256),
+        }
+
+    # Build partition boundaries across [0, n)
+    overrides: List[Tuple[int, int, str, str]] = []
+    if exclude_ivt and n >= 0x4000:
+        overrides.append((0, min(0x400, n), "excluded", "interrupt_vector_table_region"))
+
+    if min_fill_bytes > 0:
+        i = 0
+        while i < n:
+            b = rom[i]
+            j = i + 1
+            while j < n and rom[j] == b:
+                j += 1
+            if j - i >= min_fill_bytes:
+                # Retain small margin inside constant-fill boundaries so an
+                # adjacent multi-byte vector with leading 0x00 / trailing 0x00
+                # (or 0xFF) is never clipped at the boundary.
+                margin = max(0, int(fill_boundary_margin))
+                es = min(j, i + margin)
+                ee = max(es, j - margin)
+                if ee > es:
+                    overrides.append((es, ee, "excluded", f"constant_byte_fill_0x{b:02X}"))
+            i = j
+
+    # Track non-ROM virtual/external domain constraints separately.
+    external_domains: List[dict[str, Any]] = [
+        {
+            "domain": "sh705x_ram_or_mmio_space",
+            "address_range": "0xFFFF0000..0xFFFFFFFF",
+            "classification": "unsupported",
+            "reason": "volatile_ram_and_mmio_not_present_in_static_rom_bytes",
+        }
+    ]
+    if not isinstance(address_alias_map, Mapping):
+        external_domains.append({
+            "domain": "unmapped_rom_ea_or_ram_mirror",
+            "classification": "unsupported",
+            "reason": "explicit_validated_alias_map_not_supplied;no_domain_coercion",
+        })
+
+    allowed_classes = {"scanned", "excluded", "unknown", "unsupported"}
+    explicit_list: List[Tuple[int, int, str, str]] = []
+    if explicit_regions:
+        for start, end, cls_name, reason in explicit_regions:
+            cls_norm = str(cls_name or "").strip().lower()
+            if cls_norm not in allowed_classes:
+                raise ValueError(f"Invalid region classification {cls_name!r}")
+            s = max(0, min(n, int(start)))
+            e = max(s, min(n, int(end)))
+            if e > s:
+                explicit_list.append((s, e, cls_norm, str(reason or "explicit_region_override")))
+
+    # Break [0, n) at all segment endpoints cleanly.
+    points = {0, n}
+    for s, e, _, _ in overrides:
+        points.add(s)
+        points.add(e)
+    for s, e, _, _ in explicit_list:
+        points.add(s)
+        points.add(e)
+    sorted_pts = sorted(points)
+
+    raw_segments: List[dict[str, Any]] = []
+    for idx in range(len(sorted_pts) - 1):
+        s, e = sorted_pts[idx], sorted_pts[idx + 1]
+        if e <= s:
+            continue
+        cls_name = "scanned"
+        reason = "eligible_decoded_rom_bytes"
+        # First structural rules, then explicit overrides take precedence
+        for os_, oe_, ocls, orea in overrides:
+            if os_ <= s and e <= oe_:
+                cls_name, reason = ocls, orea
+                break
+        for xs, xe, xcls, xrea in explicit_list:
+            if xs <= s and e <= xe:
+                cls_name, reason = xcls, xrea
+        raw_segments.append({
+            "start": s,
+            "end_exclusive": e,
+            "start_hex": _hex(s),
+            "end_exclusive_hex": _hex(e),
+            "byte_length": e - s,
+            "classification": cls_name,
+            "reason": reason,
+        })
+
+    # Merge adjacent segments with identical classification & reason
+    merged: List[dict[str, Any]] = []
+    for seg in raw_segments:
+        if (
+            merged
+            and merged[-1]["end_exclusive"] == seg["start"]
+            and merged[-1]["classification"] == seg["classification"]
+            and merged[-1]["reason"] == seg["reason"]
+        ):
+            prev = merged[-1]
+            prev["end_exclusive"] = seg["end_exclusive"]
+            prev["end_exclusive_hex"] = seg["end_exclusive_hex"]
+            prev["byte_length"] = prev["end_exclusive"] - prev["start"]
+        else:
+            merged.append(seg)
+
+    by_class_bytes = {"scanned": 0, "excluded": 0, "unknown": 0, "unsupported": 0}
+    by_class_counts = {"scanned": 0, "excluded": 0, "unknown": 0, "unsupported": 0}
+    scanned_intervals: List[Tuple[int, int]] = []
+    for seg in merged:
+        c = seg["classification"]
+        by_class_bytes[c] += seg["byte_length"]
+        by_class_counts[c] += 1
+        if c == "scanned":
+            if scanned_intervals and scanned_intervals[-1][1] == seg["start"]:
+                scanned_intervals[-1] = (scanned_intervals[-1][0], seg["end_exclusive"])
+            else:
+                scanned_intervals.append((seg["start"], seg["end_exclusive"]))
+
+    return {
+        "schema": REGION_COVERAGE_SCHEMA,
+        "output_schema_version": OUTPUT_SCHEMA_VERSION,
+        "rom_size_bytes": n,
+        "address_space": str(address_space),
+        "scanned_bytes": by_class_bytes["scanned"],
+        "excluded_bytes": by_class_bytes["excluded"],
+        "unknown_bytes": by_class_bytes["unknown"],
+        "unsupported_bytes": by_class_bytes["unsupported"],
+        "region_counts": by_class_counts,
+        "regions": merged,
+        "scanned_intervals": scanned_intervals,
+        "external_or_unmapped_domains": external_domains,
+        "alias_map_provenance": _alias_provenance(address_alias_map, alias_map_sha256),
+    }
+
+
+def _vector_shape_metrics(vals: Sequence[int]) -> dict[str, Any]:
+    """Compute explainable shape, monotonicity, step uniformity, linearity, and entropy."""
+    n = len(vals)
+    if n == 0:
+        return {}
+    if n == 1:
+        return {
+            "monotonicity": "single_point",
+            "stored_order": "single_point",
+            "distinct_values": 1,
+            "uniqueness_ratio": 1.0,
+            "min_value": vals[0],
+            "max_value": vals[0],
+            "value_range": 0,
+            "min_step": 0,
+            "max_step": 0,
+            "mean_step": 0.0,
+            "step_uniformity": 1.0,
+            "linearity_rmse": 0.0,
+            "linearity_r2": 1.0,
+            "shannon_entropy": 0.0,
+            "pattern_class": "constant_flat",
+        }
+
+    diffs = [vals[i + 1] - vals[i] for i in range(n - 1)]
+    distinct_cnt = len(set(vals))
+    uniqueness_ratio = round(distinct_cnt / n, 6)
+    min_v = min(vals)
+    max_v = max(vals)
+    val_range = max_v - min_v
+
+    all_zero = all(d == 0 for d in diffs)
+    if all_zero:
+        mono = "constant"
+        stored_order = "constant"
+    elif all(d > 0 for d in diffs):
+        mono = "strictly_increasing"
+        stored_order = "ascending"
+    elif all(d >= 0 for d in diffs):
+        mono = "non_decreasing"
+        stored_order = "ascending_non_strict"
+    elif all(d < 0 for d in diffs):
+        mono = "strictly_decreasing"
+        stored_order = "descending"
+    elif all(d <= 0 for d in diffs):
+        mono = "non_increasing"
+        stored_order = "descending_non_strict"
+    else:
+        mono = "non_monotonic"
+        stored_order = "non_monotonic"
+
+    abs_diffs = [abs(d) for d in diffs]
+    min_step = min(abs_diffs)
+    max_step = max(abs_diffs)
+    mean_step = sum(abs_diffs) / len(abs_diffs)
+
+    # Compute OLS linearity vs index (0..n-1) in pure Python
+    mean_x = (n - 1) / 2.0
+    mean_y = sum(vals) / n
+    ss_x = (n * (n * n - 1)) / 12.0
+    cov_xy = sum((i - mean_x) * (vals[i] - mean_y) for i in range(n))
+    ss_tot = sum((vals[i] - mean_y) ** 2 for i in range(n))
+    if ss_x > 0:
+        slope = cov_xy / ss_x
+        intercept = mean_y - slope * mean_x
+        ss_res = sum((vals[i] - (slope * i + intercept)) ** 2 for i in range(n))
+    else:
+        ss_res = 0.0
+    rmse = math.sqrt(ss_res / n)
+    r2 = 1.0 - (ss_res / ss_tot) if ss_tot > 0 else 1.0
+
+    # Step uniformity: 1.0 means constant step size; lower means non-uniform / piecewise
+    if max_step == 0:
+        step_uniformity = 1.0
+    elif len(abs_diffs) > 1:
+        step_var = sum((d - mean_step) ** 2 for d in abs_diffs) / len(abs_diffs)
+        step_cv = math.sqrt(step_var) / mean_step if mean_step > 0 else 0.0
+        step_uniformity = round(1.0 / (1.0 + step_cv), 6)
+    else:
+        step_uniformity = 1.0
+
+    # Shannon entropy across element distribution (bits)
+    counts = Counter(vals)
+    entropy = 0.0
+    for c in counts.values():
+        p = c / n
+        entropy -= p * math.log2(p)
+
+    # Assign descriptive pattern class covering all WO90344 classes cleanly
+    if mono == "constant":
+        pattern_class = "constant_flat"
+    elif mono == "non_monotonic":
+        pattern_class = "non_monotonic_control"
+    elif mono in ("non_decreasing", "non_increasing"):
+        pattern_class = "non_strict_monotonic_with_repeats"
+    else:
+        # Strictly increasing or strictly decreasing: distinguish piecewise/irregular from smooth
+        rel_rmse = (rmse / val_range) if val_range > 0 else 0.0
+        step_ratio = (max_step / min_step) if min_step > 0 else float(max_step)
+        if step_uniformity < 0.70 or rel_rmse >= 0.04 or step_ratio >= 3.0:
+            pattern_class = "piecewise_irregular_monotonic"
+        elif mono == "strictly_increasing":
+            pattern_class = "strictly_increasing"
+        else:
+            pattern_class = "strictly_decreasing"
+
+    return {
+        "monotonicity": mono,
+        "stored_order": stored_order,
+        "distinct_values": distinct_cnt,
+        "uniqueness_ratio": uniqueness_ratio,
+        "min_value": min_v,
+        "max_value": max_v,
+        "value_range": val_range,
+        "min_step": min_step,
+        "max_step": max_step,
+        "mean_step": round(mean_step, 6),
+        "step_uniformity": step_uniformity,
+        "linearity_rmse": round(rmse, 6),
+        "linearity_r2": round(r2, 6),
+        "shannon_entropy": round(entropy, 6),
+        "pattern_class": pattern_class,
+    }
+
+
+def _make_vector_record(
+    *,
+    rom: bytes,
+    rom_sha256: str,
+    start: int,
+    elem_type: str,
+    vals: Sequence[int],
+    address_space: str,
+    boundary_split_kind: str,
+    is_maximal_run: bool,
+    retention_reason: str,
+    plausibility_tier: str,
+    alias_provenance: Mapping[str, Any],
+    input_path: Optional[str] = None,
+    container_sha256: Optional[str] = None,
+) -> dict[str, Any]:
+    width, _fmt, signedness, byte_order, _align = _STORAGE_SPECS[elem_type]
+    count = len(vals)
+    byte_len = count * width
+    end = start + byte_len
+    raw = rom[start:end]
+    payload_sha = _sha256_bytes(raw)
+    metrics = _vector_shape_metrics(vals)
+    vector_id = (
+        f"patvec:{rom_sha256[:12]}:{address_space}:0x{start:05X}:"
+        f"{byte_len}:{elem_type}:{byte_order}:{payload_sha[:12]}"
+    )
+    return {
+        "vector_id": vector_id,
+        "target_rom_sha256": rom_sha256,
+        "input_path": input_path,
+        "container_sha256": container_sha256,
+        "address_space": address_space,
+        "alias_map_provenance": dict(alias_provenance),
+        "address": start,
+        "address_hex": _hex(start),
+        "end_exclusive": end,
+        "end_exclusive_hex": _hex(end),
+        "byte_length": byte_len,
+        "stride_bytes": width,
+        "element_type": elem_type,
+        "element_width_bytes": width,
+        "signedness": signedness,
+        "byte_order": byte_order,
+        "count": count,
+        "raw_bytes_hex": raw.hex(),
+        "raw_values": list(vals),
+        "payload_sha256": payload_sha,
+        **metrics,
+        "is_standard_length": count in STANDARD_CALIBRATION_COUNTS,
+        "is_even_aligned": (start % 2) == 0,
+        "is_maximal_run": bool(is_maximal_run),
+        "boundary_split_kind": boundary_split_kind,
+        "plausibility_tier": plausibility_tier,
+        "retention_reason": retention_reason,
+        "evidence_class": "target_pattern_structural",
+        "derived_from_helpers": False,
+        "derived_from_anchors": False,
+        "is_target_proof": False,
+        "semantic_equivalence_asserted": False,
+    }
+
+
+def _plausibility_tier(metrics: Mapping[str, Any], start: int, count: int) -> str:
+    pclass = str(metrics.get("pattern_class") or "")
+    mono = str(metrics.get("monotonicity") or "")
+    if pclass in ("constant_flat", "non_monotonic_control"):
+        return "low_control"
+    if mono in ("strictly_increasing", "strictly_decreasing") and count in STANDARD_CALIBRATION_COUNTS:
+        if (start % 2) == 0:
+            return "high"
+        return "medium"
+    if mono in ("non_decreasing", "non_increasing") and float(metrics.get("uniqueness_ratio") or 0.0) >= 0.70:
+        if count in STANDARD_CALIBRATION_COUNTS and (start % 2) == 0:
+            return "high"
+        return "medium"
+    return "medium"
+
+
+def discover_pattern_vectors(
+    rom: bytes,
+    *,
+    address_space: str = "file_offset",
+    region_coverage: Optional[Mapping[str, Any]] = None,
+    explicit_regions: Optional[Sequence[Tuple[int, int, str, str]]] = None,
+    address_alias_map: Optional[Mapping[str, Any]] = None,
+    alias_map_sha256: Optional[str] = None,
+    target_rom_sha256: Optional[str] = None,
+    input_path: Optional[str] = None,
+    container_sha256: Optional[str] = None,
+    min_points: int = 6,
+    min_distinct: int = 4,
+    min_uniqueness_ratio: float = 0.50,
+    standard_lengths: Tuple[int, ...] = STANDARD_CALIBRATION_COUNTS,
+    max_run_points: int = 64,
+    include_32bit: bool = False,
+    max_controls: int = 64,
+    exclude_ivt: bool = True,
+) -> dict[str, Any]:
+    """Independently discover typed pattern vectors from scanned ROM regions.
+
+    Zero helper calls, table roots, UpRev anchors, expected axes, or A2L
+    declarations are accepted or inspected. Alternate overlapping types,
+    signedness, and split boundaries are preserved without forced collapse.
+    """
+    if min_points < 2:
+        raise ValueError("min_points must be >= 2")
+    rom_sha = (target_rom_sha256 or _sha256_bytes(rom)).lower()
+    coverage = dict(region_coverage) if isinstance(region_coverage, Mapping) else classify_rom_regions(
+        rom,
+        address_space=address_space,
+        explicit_regions=explicit_regions,
+        address_alias_map=address_alias_map,
+        alias_map_sha256=alias_map_sha256,
+        fill_boundary_margin=4 if include_32bit else 2,
+        exclude_ivt=exclude_ivt,
+    )
+    alias_prov = dict(coverage.get("alias_map_provenance") or _alias_provenance(address_alias_map, alias_map_sha256))
+    scanned_intervals: List[Tuple[int, int]] = [
+        (int(s), int(e)) for s, e in (coverage.get("scanned_intervals") or [])
+    ]
+    if not scanned_intervals and coverage.get("regions"):
+        for reg in coverage["regions"]:
+            if reg.get("classification") == "scanned":
+                scanned_intervals.append((int(reg["start"]), int(reg["end_exclusive"])))
+
+    active_types = ["uint8", "int8", "uint16", "int16"]
+    if include_32bit:
+        active_types.extend(["uint32", "int32"])
+
+    rejected_counts: Counter[str] = Counter()
+    # Keyed by (start, elem_type, count) to deduplicate overlapping boundary slices while preserving distinct types/lengths
+    emitted_by_key: Dict[Tuple[int, str, int], dict[str, Any]] = {}
+    constant_candidates: List[Tuple[int, str, int, List[int]]] = []
+    non_monotonic_candidates: List[Tuple[int, str, int, List[int]]] = []
+
+    ctrl_win = min(8, max(min_points, 4))
+
+    for elem_type in active_types:
+        width, fmt, _signedness, _byte_order, align = _STORAGE_SPECS[elem_type]
+        for rs, re in scanned_intervals:
+            rem = rs % align
+            s0 = rs if rem == 0 else rs + (align - rem)
+            if re - s0 < width * min_points:
+                continue
+            vals = [struct.unpack_from(fmt, rom, off)[0] for off in range(s0, re - width + 1, width)]
+            m = len(vals)
+
+            # 1) Maximal contiguous constant runs (>= min_points)
+            c_start = 0
+            for idx in range(1, m + 1):
+                if idx == m or vals[idx] != vals[c_start]:
+                    c_len = idx - c_start
+                    if c_len >= min_points:
+                        keep_len = min(c_len, max_run_points)
+                        constant_candidates.append((s0 + c_start * width, elem_type, keep_len, vals[c_start : c_start + keep_len]))
+                    c_start = idx
+
+            # 2) Maximal non-strict monotonic runs (increasing and decreasing), preserving strict splits + standard boundary splits
+            for want_dir in (1, -1):
+                start_idx = 0
+                for idx in range(1, m + 1):
+                    cont = False
+                    if idx < m:
+                        d = vals[idx] - vals[idx - 1]
+                        cont = (d >= 0) if want_dir == 1 else (d <= 0)
+                    if not cont:
+                        run_len = idx - start_idx
+                        if run_len >= min_points:
+                            sub = vals[start_idx:idx]
+
+                            def _try_emit(a_idx: int, ln: int, split_kind: str, is_max: bool) -> None:
+                                if ln < min_points:
+                                    rejected_counts["below_min_points"] += 1
+                                    return
+                                if ln > max_run_points:
+                                    rejected_counts["exceeds_max_run_points"] += 1
+                                    return
+                                off = s0 + a_idx * width
+                                key = (off, elem_type, ln)
+                                if key in emitted_by_key:
+                                    rejected_counts["deduplicated_same_type_span"] += 1
+                                    return
+                                sl = vals[a_idx : a_idx + ln]
+                                dcnt = len(set(sl))
+                                if dcnt <= 1:
+                                    rejected_counts["constant_flat_in_monotonic_pass"] += 1
+                                    return
+                                req_dist = 3 if ln < 6 else int(min_distinct)
+                                if dcnt < req_dist or (dcnt / ln) < float(min_uniqueness_ratio):
+                                    rejected_counts["low_diversity_plateau_below_threshold"] += 1
+                                    return
+                                rec = _make_vector_record(
+                                    rom=rom,
+                                    rom_sha256=rom_sha,
+                                    start=off,
+                                    elem_type=elem_type,
+                                    vals=sl,
+                                    address_space=address_space,
+                                    boundary_split_kind=split_kind,
+                                    is_maximal_run=is_max,
+                                    retention_reason="",
+                                    plausibility_tier="",
+                                    alias_provenance=alias_prov,
+                                    input_path=input_path,
+                                    container_sha256=container_sha256,
+                                )
+                                tier = _plausibility_tier(rec, off, ln)
+                                rec["plausibility_tier"] = tier
+                                if not is_max:
+                                    rec["retention_reason"] = f"retained_boundary_split_{rec['pattern_class']}"
+                                elif rec["is_standard_length"]:
+                                    rec["retention_reason"] = f"retained_standard_length_{rec['pattern_class']}"
+                                else:
+                                    rec["retention_reason"] = f"retained_{rec['pattern_class']}"
+                                emitted_by_key[key] = rec
+
+                            if len(set(sub)) >= 2:
+                                _try_emit(start_idx, run_len, "maximal_non_strict", True)
+
+                                # Strict monotonic sub-runs inside non-strict run (e.g. touching plateau ends like 64512 == 64512)
+                                st = 0
+                                for k in range(1, run_len + 1):
+                                    st_cont = (k < run_len) and ((sub[k] > sub[k - 1]) if want_dir == 1 else (sub[k] < sub[k - 1]))
+                                    if not st_cont:
+                                        s_len = k - st
+                                        if s_len >= min_points:
+                                            _try_emit(start_idx + st, s_len, "maximal_strict", True)
+                                            for std_len in standard_lengths:
+                                                if s_len > std_len:
+                                                    _try_emit(start_idx + st, std_len, "prefix_standard_length", False)
+                                                    _try_emit(start_idx + k - std_len, std_len, "suffix_standard_length", False)
+                                                    rem_len = s_len - std_len
+                                                    if min_points <= rem_len <= max_run_points:
+                                                        _try_emit(start_idx + st + std_len, rem_len, "post_prefix_remainder", False)
+                                        st = k
+
+                                # Standard-length prefix/suffix on full non-strict run (e.g. trailing repeated clamping values)
+                                for std_len in standard_lengths:
+                                    if run_len > std_len:
+                                        _try_emit(start_idx, std_len, "prefix_standard_length", False)
+                                        _try_emit(idx - std_len, std_len, "suffix_standard_length", False)
+                        start_idx = idx
+
+            # 3) Non-monotonic negative control windows (even aligned for 16/32-bit, byte aligned for 8-bit)
+            if m >= ctrl_win:
+                step = ctrl_win
+                for pos in range(0, m - ctrl_win + 1, step):
+                    wvals = vals[pos : pos + ctrl_win]
+                    if len(set(wvals)) <= 1:
+                        continue
+                    diffs = [wvals[k + 1] - wvals[k] for k in range(ctrl_win - 1)]
+                    if not (all(d >= 0 for d in diffs) or all(d <= 0 for d in diffs)):
+                        non_monotonic_candidates.append((s0 + pos * width, elem_type, ctrl_win, wvals))
+
+    # Bounded deterministic retention for constant_flat and non_monotonic_control classes
+    constant_total = len(constant_candidates)
+    non_mono_total = len(non_monotonic_candidates)
+    retained_constants = 0
+    if constant_total > 0 and max_controls > 0:
+        stride_c = max(1, constant_total // max_controls)
+        chosen_c = constant_candidates[::stride_c][:max_controls]
+        for off, etype, ln, cvals in chosen_c:
+            key = (off, etype, ln)
+            if key not in emitted_by_key:
+                emitted_by_key[key] = _make_vector_record(
+                    rom=rom,
+                    rom_sha256=rom_sha,
+                    start=off,
+                    elem_type=etype,
+                    vals=cvals,
+                    address_space=address_space,
+                    boundary_split_kind="constant_flat_run",
+                    is_maximal_run=True,
+                    retention_reason="retained_constant_flat_control",
+                    plausibility_tier="low_control",
+                    alias_provenance=alias_prov,
+                    input_path=input_path,
+                    container_sha256=container_sha256,
+                )
+                retained_constants += 1
+        if constant_total > retained_constants:
+            rejected_counts["constant_flat_truncated_beyond_control_cap"] += constant_total - retained_constants
+
+    retained_non_mono = 0
+    if non_mono_total > 0 and max_controls > 0:
+        stride_n = max(1, non_mono_total // max_controls)
+        chosen_n = non_monotonic_candidates[::stride_n][:max_controls]
+        for off, etype, ln, nvals in chosen_n:
+            key = (off, etype, ln)
+            if key not in emitted_by_key:
+                emitted_by_key[key] = _make_vector_record(
+                    rom=rom,
+                    rom_sha256=rom_sha,
+                    start=off,
+                    elem_type=etype,
+                    vals=nvals,
+                    address_space=address_space,
+                    boundary_split_kind="non_monotonic_control_window",
+                    is_maximal_run=False,
+                    retention_reason="retained_non_monotonic_control",
+                    plausibility_tier="low_control",
+                    alias_provenance=alias_prov,
+                    input_path=input_path,
+                    container_sha256=container_sha256,
+                )
+                retained_non_mono += 1
+        if non_mono_total > retained_non_mono:
+            rejected_counts["non_monotonic_not_retained_beyond_control_cap"] += non_mono_total - retained_non_mono
+
+    vectors = sorted(
+        emitted_by_key.values(),
+        key=lambda row: (int(row["address"]), int(row["byte_length"]), str(row["element_type"]), str(row["vector_id"])),
+    )
+
+    by_class = Counter(row["pattern_class"] for row in vectors)
+    by_type = Counter(row["element_type"] for row in vectors)
+    by_mono = Counter(row["monotonicity"] for row in vectors)
+    by_tier = Counter(row["plausibility_tier"] for row in vectors)
+    unique_payloads = len({row["payload_sha256"] for row in vectors})
+    unique_starts = len({row["address"] for row in vectors})
+
+    return {
+        "schema": PATTERN_DISCOVERY_SCHEMA,
+        "output_schema_version": OUTPUT_SCHEMA_VERSION,
+        "target_rom_sha256": rom_sha,
+        "input_path": input_path,
+        "container_sha256": container_sha256,
+        "address_space": address_space,
+        "alias_map_provenance": alias_prov,
+        "configuration": {
+            "min_points": int(min_points),
+            "min_distinct": int(min_distinct),
+            "min_uniqueness_ratio": float(min_uniqueness_ratio),
+            "standard_lengths": list(standard_lengths),
+            "max_run_points": int(max_run_points),
+            "include_32bit": bool(include_32bit),
+            "max_controls": int(max_controls),
+            "supported_storage_types": active_types,
+        },
+        "region_coverage": coverage,
+        "summary": {
+            "total_vectors_emitted": len(vectors),
+            "unique_raw_payload_count": unique_payloads,
+            "unique_start_address_count": unique_starts,
+            "counts_by_pattern_class": dict(sorted(by_class.items())),
+            "counts_by_element_type": dict(sorted(by_type.items())),
+            "counts_by_monotonicity": dict(sorted(by_mono.items())),
+            "counts_by_plausibility_tier": dict(sorted(by_tier.items())),
+            "filtered_or_rejected_counts": dict(sorted(rejected_counts.items())),
+            "control_sample_counts": {
+                "constant_flat_total_detected": constant_total,
+                "constant_flat_retained": retained_constants,
+                "non_monotonic_total_windows_evaluated": non_mono_total,
+                "non_monotonic_retained": retained_non_mono,
+            },
+        },
+        "vectors": vectors,
+        "evidence_policy": {
+            "helper_calls_used_as_seeds": False,
+            "anchors_or_a2l_used_as_seeds": False,
+            "unmapped_addresses_coerced": False,
+            "is_target_proof": False,
+            "semantic_equivalence_asserted": False,
+            "physical_semantics_assigned": False,
+        },
+    }
+
+
+def _extract_table_descriptors(
+    candidates: Sequence[Mapping[str, Any]],
+    direct_reader_candidates: Sequence[Mapping[str, Any]],
+    observations: Sequence[Mapping[str, Any]],
+    helper_axes: Sequence[Mapping[str, Any]],
+) -> List[dict[str, Any]]:
+    """Build normalized table-dimension descriptors without forcing single geometry choices."""
+    obs_by_base: Dict[int, List[Mapping[str, Any]]] = defaultdict(list)
+    for obs in observations or ():
+        base = _int_or_none(obs.get("base"))
+        if base is not None:
+            obs_by_base[base].append(obs)
+
+    axes_by_id: Dict[str, Mapping[str, Any]] = {
+        str(ax.get("axis_id")): ax for ax in (helper_axes or ()) if ax.get("axis_id")
+    }
+
+    tables: List[dict[str, Any]] = []
+    for src_provider, rows in (("helper_candidate", candidates or ()), ("direct_reader_candidate", direct_reader_candidates or ())):
+        for row in rows:
+            space = str(row.get("address_space") or "file_offset").strip().lower()
+            if space != "file_offset":
+                # Preserve separation; do not coerce rom_ea_candidate / unmapped domains into file_offset.
+                continue
+            base = _int_or_none(row.get("file_offset") if row.get("file_offset") is not None else row.get("base"))
+            if base is None:
+                continue
+            cid = str(row.get("candidate_id") or f"{src_provider}:0x{base:05X}")
+            geom_variants = list(row.get("geometry_variants") or [])
+            spans = list(row.get("spans") or [])
+
+            dim1_values: set[int] = set()
+            dim2_values: set[int] = set()
+            end_positions: List[int] = []
+            payload_elem_widths: set[int] = set()
+
+            for gv in geom_variants:
+                d1 = _int_or_none(gv.get("dim1") if gv.get("dim1") is not None else gv.get("rows") or gv.get("length"))
+                d2 = _int_or_none(gv.get("dim2") if gv.get("dim2") is not None else gv.get("cols"))
+                if d1 is not None and d1 > 0:
+                    dim1_values.add(d1)
+                if d2 is not None and d2 > 0:
+                    dim2_values.add(d2)
+                w = _int_or_none(gv.get("element_width_bytes"))
+                if w is None and gv.get("type"):
+                    nt = normalize_storage_type(gv.get("type"))
+                    if nt in _STORAGE_SPECS:
+                        w = _STORAGE_SPECS[nt][0]
+                if w:
+                    payload_elem_widths.add(w)
+                bl = _int_or_none(gv.get("byte_length"))
+                if bl and bl > 0:
+                    end_positions.append(base + bl)
+
+            for sp in spans:
+                se = _int_or_none(sp.get("end_exclusive"))
+                if se is not None:
+                    end_positions.append(se)
+
+            # Axis1 / Axis2 link metadata declared by helper calls (if present)
+            linked_axes: Dict[str, List[dict[str, Any]]] = {"axis1": [], "axis2": []}
+            for var_key, role_key in (("axis1_variants", "axis1"), ("axis2_variants", "axis2")):
+                for av in (row.get(var_key) or []):
+                    a_addr = _int_or_none(av.get("address") if av.get("address") is not None else av.get("axis_address"))
+                    a_cnt = _int_or_none(av.get("count"))
+                    a_type = normalize_storage_type(av.get("type") or av.get("axis_type"))
+                    if a_addr is not None or a_cnt is not None:
+                        linked_axes[role_key].append({
+                            "address": a_addr,
+                            "count": a_cnt,
+                            "element_type": a_type,
+                            "payload_sha256": av.get("payload_sha256") or av.get("sha256"),
+                        })
+                        if a_cnt:
+                            (dim1_values if role_key == "axis1" else dim2_values).add(a_cnt)
+
+            for link in (row.get("axis_links") or []):
+                role_raw = str(link.get("role") or "axis1").lower()
+                role_key = "axis2" if "2" in role_raw or role_raw == "y" else "axis1"
+                aid = str(link.get("axis_id") or "")
+                ax = axes_by_id.get(aid)
+                if ax:
+                    a_addr = _int_or_none(ax.get("address"))
+                    a_cnt = _int_or_none(ax.get("count"))
+                    a_type = normalize_storage_type(ax.get("axis_type") or ax.get("type"))
+                    linked_axes[role_key].append({
+                        "axis_id": aid,
+                        "address": a_addr,
+                        "count": a_cnt,
+                        "element_type": a_type,
+                        "payload_sha256": ax.get("sha256") or ax.get("payload_sha256"),
+                    })
+                    if a_cnt:
+                        (dim1_values if role_key == "axis1" else dim2_values).add(a_cnt)
+
+            if not end_positions:
+                min_span = _int_or_none(row.get("min_observed_span_bytes"))
+                end_positions.append(base + (min_span or 16))
+
+            call_pcs = sorted({
+                pc for pc in (
+                    [_int_or_none(o.get("call_pc")) for o in obs_by_base.get(base, [])]
+                    + [_int_or_none(v) for v in (row.get("call_pcs") or [])]
+                ) if pc is not None
+            })
+            funcs = sorted({
+                fn for fn in ([_int_or_none(o.get("function_ea")) for o in obs_by_base.get(base, [])])
+                if fn is not None
+            })
+
+            tables.append({
+                "candidate_id": cid,
+                "provider": src_provider,
+                "base": base,
+                "base_hex": _hex(base),
+                "end_exclusive": max(end_positions),
+                "address_space": space,
+                "dim1_values": sorted(dim1_values),
+                "dim2_values": sorted(dim2_values),
+                "payload_element_widths": sorted(payload_elem_widths),
+                "linked_axes": linked_axes,
+                "call_pcs": call_pcs,
+                "function_eas": funcs,
+            })
+    return tables
+
+
+def associate_vectors_to_tables(
+    pattern_vectors: Sequence[Mapping[str, Any]],
+    *,
+    candidates: Sequence[Mapping[str, Any]] = (),
+    direct_reader_candidates: Sequence[Mapping[str, Any]] = (),
+    observations: Sequence[Mapping[str, Any]] = (),
+    helper_axes: Sequence[Mapping[str, Any]] = (),
+    reference_matches: Optional[Mapping[str, Any]] = None,
+    proximity_window_bytes: int = 256,
+) -> dict[str, Any]:
+    """Many-to-many evidence-bearing association between pattern vectors and tables.
+
+    Separate X (`axis1`) and Y (`axis2`) dimension claims are evaluated without
+    selecting a forced single winner. Unbound vectors remain first-class.
+    Proximity alone is marked weak (`proximity_weak_only=True`) and is never
+    sufficient on its own to prove an axis binding.
+    """
+    tables = _extract_table_descriptors(candidates, direct_reader_candidates, observations, helper_axes)
+
+    # Index tables for linear-time lookup across ~15k vectors x ~300 tables
+    tables_by_axis_addr: Dict[Tuple[str, int], List[dict[str, Any]]] = defaultdict(list)
+    tables_by_axis_sha: Dict[Tuple[str, str], List[dict[str, Any]]] = defaultdict(list)
+    tables_by_dim: Dict[Tuple[str, int], List[dict[str, Any]]] = defaultdict(list)
+
+    for tbl in tables:
+        for role_key in ("axis1", "axis2"):
+            for lax in tbl["linked_axes"][role_key]:
+                if lax.get("address") is not None:
+                    tables_by_axis_addr[(role_key, int(lax["address"]))].append(tbl)
+                if lax.get("payload_sha256"):
+                    tables_by_axis_sha[(role_key, str(lax["payload_sha256"]).lower())].append(tbl)
+            dims = tbl["dim1_values"] if role_key == "axis1" else tbl["dim2_values"]
+            for d in dims:
+                tables_by_dim[(role_key, int(d))].append(tbl)
+
+    # Build helper-axis observations index for reader/callsite lookup
+    obs_axis_addrs: Dict[int, set[int]] = defaultdict(set)
+    for obs in observations or ():
+        base = _int_or_none(obs.get("base"))
+        pc = _int_or_none(obs.get("call_pc"))
+        for field in ("axis1", "axis2", "axis"):
+            ax_a = _int_or_none(obs.get(field))
+            if ax_a is not None and pc is not None:
+                obs_axis_addrs[ax_a].add(pc)
+            if ax_a is not None and base is not None:
+                pass
+
+    ref_candidates = dict((reference_matches or {}).get("candidates") or {}) if isinstance(reference_matches, Mapping) else {}
+
+    edges: List[dict[str, Any]] = []
+    edge_conflicts: List[dict[str, Any]] = []
+    vector_reuse_tables: Dict[str, set[str]] = defaultdict(set)
+    table_dim_edges: Dict[Tuple[str, str], List[dict[str, Any]]] = defaultdict(list)
+
+    # Exclude low_control classes from speculative table proximity edges (still eligible only if explicitly exact-linked)
+    for vec in pattern_vectors:
+        v_id = str(vec.get("vector_id") or "")
+        v_addr = _int_or_none(vec.get("address"))
+        v_end = _int_or_none(vec.get("end_exclusive"))
+        v_cnt = _int_or_none(vec.get("count"))
+        v_type = str(vec.get("element_type") or "")
+        v_width = _int_or_none(vec.get("element_width_bytes"))
+        v_sha = str(vec.get("payload_sha256") or "").lower()
+        v_space = str(vec.get("address_space") or "file_offset").lower()
+        v_order = str(vec.get("stored_order") or "")
+        is_control = str(vec.get("pattern_class") or "") in ("constant_flat", "non_monotonic_control")
+        if v_addr is None or v_end is None or v_cnt is None or v_space != "file_offset":
+            continue
+
+        # Collect candidate tables for this vector via structural indexes (avoid O(N*M) full product)
+        candidate_roles: Dict[Tuple[str, str], dict[str, Any]] = {}
+
+        def _ensure_tbl(tbl: dict[str, Any], role_key: str) -> None:
+            key = (tbl["candidate_id"], role_key)
+            if key not in candidate_roles:
+                candidate_roles[key] = tbl
+
+        for role_key in ("axis1", "axis2"):
+            for tbl in tables_by_axis_addr.get((role_key, v_addr), ()):
+                _ensure_tbl(tbl, role_key)
+            if not is_control:
+                for tbl in tables_by_axis_sha.get((role_key, v_sha), ()):
+                    _ensure_tbl(tbl, role_key)
+                # Proximity + compatible dim: only check tables matching this dimension count within proximity_window_bytes
+                for tbl in tables_by_dim.get((role_key, v_cnt), ()):
+                    dist = min(abs(v_addr - tbl["end_exclusive"]), abs(tbl["base"] - v_end), abs(v_addr - tbl["base"]))
+                    if dist <= proximity_window_bytes:
+                        _ensure_tbl(tbl, role_key)
+
+        for (cid, role_key), tbl in candidate_roles.items():
+            linked = tbl["linked_axes"][role_key]
+            dims = tbl["dim1_values"] if role_key == "axis1" else tbl["dim2_values"]
+
+            # 1) Exact / duplicate / alias address link
+            exact_addr_links = [ax for ax in linked if ax.get("address") == v_addr]
+            dup_payload_links = [ax for ax in linked if ax.get("payload_sha256") and str(ax["payload_sha256"]).lower() == v_sha and ax.get("address") != v_addr]
+
+            # 2) Type / width compatibility
+            declared_types = {ax.get("element_type") for ax in exact_addr_links if ax.get("element_type")}
+            if exact_addr_links and declared_types:
+                if v_type in declared_types:
+                    type_compat = "exact_storage_type_match"
+                elif v_width and any(_STORAGE_SPECS.get(dt, (0,))[0] == v_width for dt in declared_types if dt in _STORAGE_SPECS):
+                    type_compat = "same_width_signedness_alternative"
+                else:
+                    type_compat = "type_width_conflict"
+            elif tbl["payload_element_widths"]:
+                type_compat = "compatible_with_table_payload_width" if v_width in tbl["payload_element_widths"] else "differs_from_table_payload_width"
+            else:
+                type_compat = "no_table_axis_type_declared"
+
+            # 3) Point count vs table dimension compatibility
+            if exact_addr_links and any(ax.get("count") is not None for ax in exact_addr_links):
+                declared_cnts = {ax.get("count") for ax in exact_addr_links if ax.get("count") is not None}
+                count_compat = "exact_axis_count_match" if v_cnt in declared_cnts else "count_conflict"
+            elif dims:
+                count_compat = (
+                    "matches_table_dim1" if role_key == "axis1" else "matches_table_dim2"
+                ) if v_cnt in dims else "count_conflict"
+            else:
+                count_compat = "no_table_dimension_declared"
+
+            # 4) Address/extent & reader link
+            if exact_addr_links and count_compat == "exact_axis_count_match":
+                addr_extent_status = "exact_linked_axis_address_and_extent"
+            elif exact_addr_links:
+                addr_extent_status = "exact_linked_axis_address_extent_mismatch"
+            elif dup_payload_links:
+                addr_extent_status = "duplicate_payload_relocation"
+            else:
+                addr_extent_status = "none"
+
+            shared_pcs = sorted(set(tbl["call_pcs"]) & obs_axis_addrs.get(v_addr, set()))
+            has_reader_link = bool(exact_addr_links or shared_pcs)
+
+            # 5) Placement proximity (strictly weak evidence)
+            if v_end <= tbl["base"]:
+                dist = tbl["base"] - v_end
+            elif tbl["end_exclusive"] <= v_addr:
+                dist = v_addr - tbl["end_exclusive"]
+            else:
+                dist = 0
+            within_prox = dist <= proximity_window_bytes
+
+            # Do not generate proximity-only edges when neither count nor reader/address link exists
+            if addr_extent_status == "none" and not has_reader_link and not within_prox:
+                continue
+
+            contradictions: List[str] = []
+            if type_compat == "type_width_conflict":
+                contradictions.append("element_type_width_conflict")
+            if count_compat == "count_conflict":
+                contradictions.append("point_count_dimension_conflict")
+            if is_control:
+                contradictions.append("control_or_non_monotonic_vector")
+
+            is_weak_only = (addr_extent_status == "none" and not has_reader_link and within_prox)
+            if addr_extent_status == "exact_linked_axis_address_and_extent" and type_compat == "exact_storage_type_match":
+                edge_strength = "exact_structural_and_reader_link"
+            elif addr_extent_status != "none" or has_reader_link:
+                edge_strength = "structural_or_payload_link"
+            else:
+                edge_strength = "weak_proximity_and_dim_only"
+
+            donor_corr = []
+            t_ref = ref_candidates.get(tbl["base_hex"])
+            if isinstance(t_ref, Mapping) and (t_ref.get("a2l_same_address_hits") or t_ref.get("xml_address_hits")):
+                donor_corr.append({
+                    "source": "reference_index_table_hit",
+                    "table_hex": tbl["base_hex"],
+                    "is_target_proof": False,
+                    "semantic_equivalence_asserted": False,
+                })
+
+            edge = {
+                "edge_id": f"edge:{cid}:{role_key}:{v_id}",
+                "table_candidate_id": cid,
+                "table_provider": tbl["provider"],
+                "table_base": tbl["base"],
+                "table_base_hex": tbl["base_hex"],
+                "dimension_role": role_key,
+                "dimension_label": "X" if role_key == "axis1" else "Y",
+                "vector_id": v_id,
+                "vector_address": v_addr,
+                "vector_address_hex": vec.get("address_hex"),
+                "vector_element_type": v_type,
+                "vector_count": v_cnt,
+                "vector_payload_sha256": v_sha,
+                "type_compatibility": type_compat,
+                "count_dimension_compatibility": count_compat,
+                "address_or_extent_link": addr_extent_status,
+                "reader_or_consumer_context_linked": has_reader_link,
+                "shared_call_pcs": [f"0x{pc:05X}" for pc in shared_pcs],
+                "relative_placement_proximity_bytes": dist,
+                "proximity_weak_only": bool(is_weak_only),
+                "proximity_sufficient_by_itself": False,
+                "reverse_order_detected": v_order in ("descending", "descending_non_strict"),
+                "stored_order": v_order,
+                "edge_strength": edge_strength,
+                "contradictions": contradictions,
+                "donor_corroboration": donor_corr,
+                "semantic_domain_assigned": None,
+                "is_target_proof": False,
+                "semantic_equivalence_asserted": False,
+            }
+            edges.append(edge)
+            vector_reuse_tables[v_id].add(cid)
+            table_dim_edges[(cid, role_key)].append(edge)
+            if contradictions:
+                edge_conflicts.append({
+                    "edge_id": edge["edge_id"],
+                    "table_candidate_id": cid,
+                    "dimension_role": role_key,
+                    "vector_id": v_id,
+                    "contradictions": list(contradictions),
+                })
+
+    # Attach vector_reuse_count onto every edge
+    for edge in edges:
+        edge["vector_reuse_count"] = len(vector_reuse_tables.get(edge["vector_id"], set()))
+
+    edges.sort(key=lambda e: (e["table_base"], e["dimension_role"], e["vector_address"], e["vector_element_type"], e["vector_count"]))
+
+    # Record multi-candidate ambiguities per (table, dimension_role) without collapsing to a single choice
+    dimension_ambiguities: List[dict[str, Any]] = []
+    for (cid, role_key), dim_edges in sorted(table_dim_edges.items()):
+        distinct_types_counts = {(e["vector_id"], e["vector_element_type"], e["vector_count"]) for e in dim_edges}
+        if len(distinct_types_counts) > 1:
+            dimension_ambiguities.append({
+                "table_candidate_id": cid,
+                "table_base_hex": dim_edges[0]["table_base_hex"],
+                "dimension_role": role_key,
+                "competing_edge_count": len(dim_edges),
+                "competing_vector_ids": [e["vector_id"] for e in dim_edges],
+                "single_winner_forced": False,
+            })
+
+    bound_vector_ids = sorted(vector_reuse_tables.keys())
+    bound_set = set(bound_vector_ids)
+    unbound_vector_ids = [str(v.get("vector_id") or "") for v in pattern_vectors if str(v.get("vector_id") or "") not in bound_set]
+
+    return {
+        "schema": VECTOR_ASSOCIATION_SCHEMA,
+        "output_schema_version": OUTPUT_SCHEMA_VERSION,
+        "summary": {
+            "total_pattern_vectors": len(pattern_vectors),
+            "table_candidate_count": len(tables),
+            "edge_count": len(edges),
+            "bound_vector_count": len(bound_vector_ids),
+            "unbound_vector_count": len(unbound_vector_ids),
+            "shared_vector_count": sum(1 for tbls in vector_reuse_tables.values() if len(tbls) > 1),
+            "dimension_ambiguity_count": len(dimension_ambiguities),
+            "edge_conflict_count": len(edge_conflicts),
+            "edges_with_reverse_order": sum(1 for e in edges if e["reverse_order_detected"]),
+            "edges_weak_proximity_only": sum(1 for e in edges if e["proximity_weak_only"]),
+        },
+        "edges": edges,
+        "dimension_ambiguities": dimension_ambiguities,
+        "edge_conflicts": edge_conflicts,
+        "bound_vector_ids": bound_vector_ids,
+        "unbound_vector_ids": unbound_vector_ids,
+        "evidence_policy": {
+            "single_axis_winner_forced": False,
+            "unbound_vectors_first_class": True,
+            "x_y_dimension_claims_separate": True,
+            "proximity_sufficient_by_itself": False,
+            "donor_matches_are_hypotheses_only": True,
+            "is_target_proof": False,
+            "semantic_equivalence_asserted": False,
+        },
+    }
+
+
+def _pearson_and_affine(vals_a: Sequence[float], vals_b: Sequence[float]) -> Tuple[Optional[float], Optional[float], Optional[float], Optional[float], Optional[float]]:
+    """Compute Pearson r, best affine fit (alpha, beta), max_abs_residual, norm_rmse."""
+    n = len(vals_a)
+    if n < 2 or n != len(vals_b):
+        return None, None, None, None, None
+    ma = sum(vals_a) / n
+    mb = sum(vals_b) / n
+    da = [x - ma for x in vals_a]
+    db = [y - mb for y in vals_b]
+    saa = sum(x * x for x in da)
+    sbb = sum(y * y for y in db)
+    sab = sum(x * y for x, y in zip(da, db))
+    if saa <= 0 or sbb <= 0:
+        return None, None, None, None, None
+    r = sab / math.sqrt(saa * sbb)
+    alpha = sab / saa
+    beta = mb - alpha * ma
+    resids = [abs(b - (alpha * a + beta)) for a, b in zip(vals_a, vals_b)]
+    max_res = max(resids)
+    rmse = math.sqrt(sum(e * e for e in resids) / n)
+    rng_b = max(vals_b) - min(vals_b)
+    norm_rmse = (rmse / rng_b) if rng_b > 0 else 0.0
+    return r, alpha, beta, max_res, norm_rmse
+
+
+def _subsequence_offset(seq_short: Sequence[float], seq_long: Sequence[float], *, affine_tol: float = 1e-4) -> Tuple[Optional[int], Optional[dict[str, Any]]]:
+    """Check exact or affine contiguous subsequence match (len >= 4)."""
+    ls, ll = len(seq_short), len(seq_long)
+    if ls < 4 or ll <= ls:
+        return None, None
+    for off in range(0, ll - ls + 1):
+        sl = seq_long[off : off + ls]
+        if all(a == b for a, b in zip(seq_short, sl)):
+            return off, {"mode": "exact_values", "alpha": 1.0, "beta": 0.0, "max_abs_residual": 0.0, "pearson_r": 1.0}
+        if len(set(seq_short)) >= 3:
+            r, alpha, beta, max_res, norm_rmse = _pearson_and_affine(seq_short, sl)
+            if r is not None and r >= 0.99999 and norm_rmse is not None and norm_rmse <= affine_tol:
+                return off, {
+                    "mode": "affine_subsequence",
+                    "alpha": round(alpha, 8) if alpha is not None else None,
+                    "beta": round(beta, 8) if beta is not None else None,
+                    "max_abs_residual": round(max_res, 6) if max_res is not None else None,
+                    "pearson_r": round(r, 8),
+                }
+    return None, None
+
+
+def _compare_vector_pair(vec_a: Mapping[str, Any], vec_b: Mapping[str, Any]) -> Tuple[str, dict[str, Any]]:
+    """Classify one source-local vector pair into one of the 7 WO90344 correspondence classes."""
+    vals_a = vec_a.get("raw_values")
+    vals_b = vec_b.get("raw_values")
+    if not vals_a or not vals_b or not isinstance(vals_a, Sequence) or not isinstance(vals_b, Sequence):
+        return "NO_MATCH_OR_UNAVAILABLE", {"reason": "raw_vector_unavailable"}
+
+    sha_a = str(vec_a.get("payload_sha256") or "").lower()
+    sha_b = str(vec_b.get("payload_sha256") or "").lower()
+    type_a = normalize_storage_type(vec_a.get("element_type") or vec_a.get("storage_type") or vec_a.get("type"))
+    type_b = normalize_storage_type(vec_b.get("element_type") or vec_b.get("storage_type") or vec_b.get("type"))
+    bo_a = str(vec_a.get("byte_order") or "big_endian").lower()
+    bo_b = str(vec_b.get("byte_order") or "big_endian").lower()
+    cnt_a = len(vals_a)
+    cnt_b = len(vals_b)
+
+    fvals_a = [float(x) for x in vals_a]
+    fvals_b = [float(x) for x in vals_b]
+
+    if cnt_a == cnt_b:
+        if sha_a and sha_b and sha_a == sha_b and type_a == type_b and bo_a == bo_b:
+            return "EXACT_RAW_TYPED", {
+                "alpha": 1.0,
+                "beta": 0.0,
+                "pearson_r": 1.0,
+                "max_abs_residual": 0.0,
+                "normalized_rmse": 0.0,
+                "comparison_basis": "identical_payload_sha256_storage_type_byte_order_count",
+            }
+        if (sha_a and sha_b and sha_a == sha_b) or all(a == b for a, b in zip(fvals_a, fvals_b)):
+            return "EXACT_RAW_COMPATIBLE_ALTERNATE_DECL", {
+                "alpha": 1.0,
+                "beta": 0.0,
+                "pearson_r": 1.0,
+                "max_abs_residual": 0.0,
+                "normalized_rmse": 0.0,
+                "comparison_basis": "identical_raw_or_decoded_values_with_alternate_storage_declaration",
+            }
+        if len(set(fvals_a)) >= 3 and len(set(fvals_b)) >= 3:
+            r, alpha, beta, max_res, norm_rmse = _pearson_and_affine(fvals_a, fvals_b)
+            if r is not None and norm_rmse is not None:
+                if r >= 0.99999 and norm_rmse <= 1e-3:
+                    return "AFFINE_NORMALIZED_MATCH", {
+                        "alpha": round(alpha, 8) if alpha is not None else None,
+                        "beta": round(beta, 8) if beta is not None else None,
+                        "pearson_r": round(r, 8),
+                        "max_abs_residual": round(max_res, 6) if max_res is not None else None,
+                        "normalized_rmse": round(norm_rmse, 8),
+                        "comparison_basis": "representation_aware_affine_transform",
+                    }
+                if abs(r) >= 0.985 or norm_rmse <= 0.06:
+                    return "NORMALIZED_SHAPE_OR_NONLINEAR_ONLY", {
+                        "alpha": round(alpha, 8) if alpha is not None else None,
+                        "beta": round(beta, 8) if beta is not None else None,
+                        "pearson_r": round(r, 8),
+                        "max_abs_residual": round(max_res, 6) if max_res is not None else None,
+                        "normalized_rmse": round(norm_rmse, 8),
+                        "comparison_basis": "shape_correlation_or_nonlinear_fit_only",
+                    }
+                if abs(r) >= 0.90:
+                    return "MORPHOLOGY_ONLY_CANDIDATE", {
+                        "alpha": round(alpha, 8) if alpha is not None else None,
+                        "beta": round(beta, 8) if beta is not None else None,
+                        "pearson_r": round(r, 8),
+                        "max_abs_residual": round(max_res, 6) if max_res is not None else None,
+                        "normalized_rmse": round(norm_rmse, 8),
+                        "weak_generic_linear_or_morphology_only": True,
+                        "comparison_basis": "coarse_monotonic_or_linear_morphology_only",
+                    }
+        return "NO_MATCH_OR_UNAVAILABLE", {"reason": "same_count_value_and_shape_mismatch"}
+
+    # Different point counts: check partial / contiguous subsequence match (>= 4 elements)
+    if cnt_a < cnt_b:
+        off, sub_info = _subsequence_offset(fvals_a, fvals_b)
+        if off is not None and sub_info is not None:
+            return "PARTIAL_SUBSEQUENCE_MATCH", {
+                "direction": "a_in_b",
+                "subsequence_offset": off,
+                **sub_info,
+                "comparison_basis": "contiguous_subsequence_within_longer_vector",
+            }
+    else:
+        off, sub_info = _subsequence_offset(fvals_b, fvals_a)
+        if off is not None and sub_info is not None:
+            return "PARTIAL_SUBSEQUENCE_MATCH", {
+                "direction": "b_in_a",
+                "subsequence_offset": off,
+                **sub_info,
+                "comparison_basis": "contiguous_subsequence_within_longer_vector",
+            }
+    return "NO_MATCH_OR_UNAVAILABLE", {"reason": f"point_count_mismatch_{cnt_a}_vs_{cnt_b}"}
+
+
+def _vector_source_summary(vec: Mapping[str, Any], default_image_sha: str = "") -> dict[str, Any]:
+    return {
+        "vector_id": vec.get("vector_id") or vec.get("record_id") or vec.get("axis_id"),
+        "image_sha256": vec.get("target_rom_sha256") or vec.get("image_sha256") or default_image_sha,
+        "address_space": vec.get("address_space") or "file_offset",
+        "address_hex": vec.get("address_hex") or vec.get("address"),
+        "element_type": normalize_storage_type(vec.get("element_type") or vec.get("storage_type") or vec.get("type")),
+        "count": vec.get("count") or len(vec.get("raw_values") or ()),
+        "byte_order": vec.get("byte_order") or "big_endian",
+        "payload_sha256": vec.get("payload_sha256"),
+        "source_family": vec.get("source_family"),
+    }
+
+
+def classify_cross_rom_vector_correspondence(
+    vectors_a: Sequence[Mapping[str, Any]],
+    vectors_b: Sequence[Mapping[str, Any]],
+    *,
+    image_a_sha256: str = "",
+    image_b_sha256: str = "",
+    cross_architecture: bool = False,
+    related_family_non_independent: bool = False,
+    include_non_matches: bool = False,
+    max_pairs: int = 5000,
+) -> dict[str, Any]:
+    """Address-independent cross-ROM vector correspondence across 7 WO90344 classes.
+
+    Never joins by numeric address equality across ROMs and never asserts target
+    proof or physical semantic equivalence from shape/correlation/donor matches.
+    """
+    class_counts: Counter[str] = Counter()
+    pairs: List[dict[str, Any]] = []
+    truncated = False
+
+    # Index B by (sha256) and (count) for fast candidate prefiltering on large ROMs
+    b_by_sha: Dict[str, List[int]] = defaultdict(list)
+    b_by_count: Dict[int, List[int]] = defaultdict(list)
+    b_unavailable_indices: List[int] = []
+    for idx_b, vb in enumerate(vectors_b):
+        vals_b = vb.get("raw_values")
+        if not vals_b:
+            b_unavailable_indices.append(idx_b)
+            continue
+        sha_b = str(vb.get("payload_sha256") or "").lower()
+        if sha_b:
+            b_by_sha[sha_b].append(idx_b)
+        b_by_count[len(vals_b)].append(idx_b)
+
+    # When both sets are modest (<= 400 each), evaluate all pairs so subsequence + no_match checks cover every pair.
+    exhaustive = (len(vectors_a) * len(vectors_b)) <= 160_000
+
+    for idx_a, va in enumerate(vectors_a):
+        vals_a = va.get("raw_values")
+        if exhaustive:
+            cand_indices = list(range(len(vectors_b)))
+        elif not vals_a:
+            cand_indices = list(range(len(vectors_b))) if include_non_matches else []
+        else:
+            cnt_a = len(vals_a)
+            sha_a = str(va.get("payload_sha256") or "").lower()
+            seen_b: set[int] = set()
+            cand_indices = []
+            for idx_b in b_by_sha.get(sha_a, ()):
+                if idx_b not in seen_b:
+                    seen_b.add(idx_b)
+                    cand_indices.append(idx_b)
+            for idx_b in b_by_count.get(cnt_a, ()):
+                if idx_b not in seen_b:
+                    seen_b.add(idx_b)
+                    cand_indices.append(idx_b)
+            if include_non_matches:
+                for idx_b in b_unavailable_indices:
+                    if idx_b not in seen_b:
+                        seen_b.add(idx_b)
+                        cand_indices.append(idx_b)
+
+        for idx_b in cand_indices:
+            vb = vectors_b[idx_b]
+            cls_name, transform = _compare_vector_pair(va, vb)
+            class_counts[cls_name] += 1
+            if cls_name == "NO_MATCH_OR_UNAVAILABLE" and not include_non_matches:
+                continue
+            if len(pairs) >= max_pairs:
+                truncated = True
+                continue
+            src_a = _vector_source_summary(va, image_a_sha256)
+            src_b = _vector_source_summary(vb, image_b_sha256)
+            pairs.append({
+                "correspondence_class": cls_name,
+                "source_a": src_a,
+                "source_b": src_b,
+                "transform": transform,
+                "raw_numeric_address_join_used": False,
+                "cross_architecture": bool(cross_architecture),
+                "same_architecture_sh705x": not bool(cross_architecture),
+                "related_family_non_independent": bool(related_family_non_independent),
+                "is_target_proof": False,
+                "semantic_equivalence_asserted": False,
+            })
+
+    if not exhaustive and include_non_matches:
+        total_possible = len(vectors_a) * len(vectors_b)
+        evaluated = sum(class_counts.values())
+        if total_possible > evaluated:
+            class_counts["NO_MATCH_OR_UNAVAILABLE"] += (total_possible - evaluated)
+
+    pairs.sort(
+        key=lambda row: (
+            CORRESPONDENCE_CLASSES.index(row["correspondence_class"]),
+            str(row["source_a"].get("address_hex") or ""),
+            str(row["source_b"].get("address_hex") or ""),
+        )
+    )
+
+    return {
+        "schema": CROSS_ROM_CORRESPONDENCE_SCHEMA,
+        "output_schema_version": OUTPUT_SCHEMA_VERSION,
+        "image_a_sha256": image_a_sha256,
+        "image_b_sha256": image_b_sha256,
+        "cross_architecture": bool(cross_architecture),
+        "related_family_non_independent": bool(related_family_non_independent),
+        "summary": {
+            "vectors_a_count": len(vectors_a),
+            "vectors_b_count": len(vectors_b),
+            "emitted_pair_count": len(pairs),
+            "truncated_at_max_pairs": truncated,
+            "counts_by_class": {k: int(class_counts.get(k, 0)) for k in CORRESPONDENCE_CLASSES},
+        },
+        "pairs": pairs,
+        "evidence_policy": {
+            "address_independent_comparison": True,
+            "raw_numeric_address_equality_join": False,
+            "cross_architecture_shape_only_not_independent_vote": True,
+            "is_target_proof": False,
+            "semantic_equivalence_asserted": False,
+        },
+    }
+
+
+__all__ = [
+    "CORRESPONDENCE_CLASSES",
+    "CROSS_ROM_CORRESPONDENCE_SCHEMA",
+    "OUTPUT_SCHEMA_VERSION",
+    "PATTERN_DISCOVERY_SCHEMA",
+    "REGION_COVERAGE_SCHEMA",
+    "STANDARD_CALIBRATION_COUNTS",
+    "VECTOR_ASSOCIATION_SCHEMA",
+    "associate_vectors_to_tables",
+    "classify_cross_rom_vector_correspondence",
+    "classify_rom_regions",
+    "discover_pattern_vectors",
+    "normalize_storage_type",
+]

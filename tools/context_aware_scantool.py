@@ -69,6 +69,12 @@ try:
     from lib.romtool.evidence.access_index_provider import AccessIndexProvider  # noqa: E402
     from lib.romtool.evidence.diagnostic_provider import DiagnosticProvider  # noqa: E402
     from lib.romtool.processors.sh705x_direct import discover_direct_rom_reads  # noqa: E402
+    from lib.romtool.pattern_axis_discovery import (  # noqa: E402
+        associate_vectors_to_tables,
+        classify_cross_rom_vector_correspondence,
+        classify_rom_regions,
+        discover_pattern_vectors,
+    )
 except Exception as exc:
     # Keep the CLI importable so main() can write a failure manifest if a
     # required module or one of its transitive imports is missing.
@@ -378,6 +384,20 @@ def _parser() -> argparse.ArgumentParser:
                         help="Optional hash-pinned address alias map for the corresponding --compare-rom (one entry per comparison image)")
     parser.add_argument("--helper-call-flow-mode", choices=("bounded", "cfg"), default="bounded",
                         help="Helper-call argument analysis: unchanged bounded baseline or opt-in path-sensitive CFG")
+    parser.add_argument(
+        "--scan-strategy",
+        choices=("helper-first", "pattern-first", "hybrid"),
+        default="helper-first",
+        help="Axis/table discovery strategy: default helper-first, independent pattern-first, or hybrid union",
+    )
+    parser.add_argument("--pattern-min-points", type=_positive_int, default=6,
+                        help="Minimum vector length in points for pattern-first / hybrid discovery (default: 6)")
+    parser.add_argument("--pattern-min-distinct", type=_positive_int, default=4,
+                        help="Minimum distinct decoded values for monotonic pattern vectors >=6 pts (default: 4)")
+    parser.add_argument("--pattern-include-32bit", action="store_true",
+                        help="Include uint32/int32 interpretations in pattern-first / hybrid discovery")
+    parser.add_argument("--pattern-max-controls", type=int, default=64,
+                        help="Maximum retained constant_flat and non_monotonic_control samples per run (default: 64)")
     parser.add_argument("--crossrom-window", type=_positive_int, default=128,
                         help="Enhanced helper-call register window for explicitly requested ROM profiles")
     parser.add_argument("--crossrom-cfg", action="store_true",
@@ -451,6 +471,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     # manifests retain their existing tool list and identities.
     if args.address_map or args.compare_address_map:
         tool_paths.append(TOOLS / "nissan_sh705x_address_aliases.py")
+    if args.scan_strategy != "helper-first":
+        tool_paths.append(ROOT / "lib/romtool/pattern_axis_discovery.py")
     for tool_path in tool_paths:
         tool_row = _source_record_local(
             "tool:" + tool_path.name,
@@ -565,14 +587,21 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "reason": "",
         })
 
+        target_pattern_doc: Optional[dict[str, Any]] = None
+
         def _scan():
-            nonlocal direct_reader_discovery, target_alias_map, target_alias_details
-            helpers = discover_helpers(target_rom)
-            cfg_coverage = [] if args.helper_call_flow_mode == "cfg" else None
-            calls = extract_calls(
-                target_rom, helpers, flow_mode=args.helper_call_flow_mode,
-                cfg_coverage_out=cfg_coverage,
-            )
+            nonlocal direct_reader_discovery, target_alias_map, target_alias_details, target_pattern_doc
+            if args.scan_strategy == "pattern-first":
+                helpers = {}
+                cfg_coverage = None
+                calls = []
+            else:
+                helpers = discover_helpers(target_rom)
+                cfg_coverage = [] if args.helper_call_flow_mode == "cfg" else None
+                calls = extract_calls(
+                    target_rom, helpers, flow_mode=args.helper_call_flow_mode,
+                    cfg_coverage_out=cfg_coverage,
+                )
             alias_stats = None
             if args.address_map:
                 map_path = _resolve(root, args.address_map)
@@ -695,14 +724,102 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 "cfg_function_counts_by_status": (scan_doc.get("cfg_coverage") or {}).get("function_counts_by_status"),
                 "cfg_termination_counts": (scan_doc.get("cfg_coverage") or {}).get("termination_counts"),
             }
+            if args.scan_strategy != "helper-first":
+                stages["scan"]["scan_strategy"] = args.scan_strategy
             cat = to_per_address_catalogue(
                 scan_doc,
                 address_space=args.address_space,
                 processor_profile=args.profile,
                 direct_reader_discovery=direct_reader_discovery,
             )
-            cat["implicit_grids"] = extract_implicit_grids(target_rom, helpers)
+            cat["implicit_grids"] = {} if args.scan_strategy == "pattern-first" else extract_implicit_grids(target_rom, helpers)
             cat["target_identity"] = dict(target)
+
+            if args.scan_strategy in ("pattern-first", "hybrid"):
+                region_cov = classify_rom_regions(
+                    target_rom,
+                    address_space=args.address_space,
+                    address_alias_map=target_alias_map,
+                    alias_map_sha256=(target_alias_details or {}).get("file_sha256"),
+                    fill_boundary_margin=4 if args.pattern_include_32bit else 2,
+                )
+                pattern_res = discover_pattern_vectors(
+                    target_rom,
+                    address_space=args.address_space,
+                    region_coverage=region_cov,
+                    address_alias_map=target_alias_map,
+                    alias_map_sha256=(target_alias_details or {}).get("file_sha256"),
+                    target_rom_sha256=decoded_sha,
+                    input_path=str(target_path),
+                    container_sha256=raw_container_sha or None,
+                    min_points=int(args.pattern_min_points),
+                    min_distinct=int(args.pattern_min_distinct),
+                    include_32bit=bool(args.pattern_include_32bit),
+                    max_controls=max(0, int(args.pattern_max_controls)),
+                )
+                assoc_res = associate_vectors_to_tables(
+                    pattern_res["vectors"],
+                    candidates=cat.get("candidates") or [],
+                    direct_reader_candidates=cat.get("direct_reader_candidates") or [],
+                    observations=cat.get("observations") or [],
+                    helper_axes=cat.get("axes") or [],
+                )
+                helper_addrs = {
+                    (int(a["address"]), str(a.get("axis_type") or a.get("type") or "").lower(), int(a["count"]))
+                    for a in (cat.get("axes") or [])
+                    if a.get("address") is not None and a.get("count") is not None
+                }
+                pattern_addrs = {
+                    (int(v["address"]), str(v["element_type"]), int(v["count"]))
+                    for v in pattern_res["vectors"]
+                }
+                provider_comparison = {
+                    "scan_strategy": args.scan_strategy,
+                    "helper_axis_vector_count": len(cat.get("axes") or []),
+                    "pattern_vector_count": len(pattern_res["vectors"]),
+                    "exact_tuple_overlap_count": len(helper_addrs & pattern_addrs),
+                    "helper_only_tuple_count": len(helper_addrs - pattern_addrs),
+                    "pattern_only_tuple_count": len(pattern_addrs - helper_addrs),
+                }
+                target_pattern_doc = {
+                    **pattern_res,
+                    "scan_strategy": args.scan_strategy,
+                    "provider_comparison": provider_comparison,
+                    "associations": assoc_res,
+                }
+                pat_artifact = atomic_write_json(out_dir / "pattern_axis_discovery.json", target_pattern_doc)
+                artifacts.append(pat_artifact)
+                cat["pattern_axis_discovery"] = {
+                    "schema": pattern_res["schema"],
+                    "scan_strategy": args.scan_strategy,
+                    "artifact": "pattern_axis_discovery.json",
+                    "artifact_sha256": pat_artifact["sha256"],
+                    "configuration": pattern_res["configuration"],
+                    "region_coverage_summary": {
+                        "rom_size_bytes": region_cov["rom_size_bytes"],
+                        "scanned_bytes": region_cov["scanned_bytes"],
+                        "excluded_bytes": region_cov["excluded_bytes"],
+                        "unknown_bytes": region_cov["unknown_bytes"],
+                        "unsupported_bytes": region_cov["unsupported_bytes"],
+                        "region_counts": region_cov["region_counts"],
+                    },
+                    "summary": pattern_res["summary"],
+                    "association_summary": assoc_res["summary"],
+                    "provider_comparison": provider_comparison,
+                    "evidence_policy": pattern_res["evidence_policy"],
+                }
+                stages["pattern_axis_discovery"] = {
+                    "status": "completed",
+                    "scan_strategy": args.scan_strategy,
+                    "vector_count": pattern_res["summary"]["total_vectors_emitted"],
+                    "unique_raw_payload_count": pattern_res["summary"]["unique_raw_payload_count"],
+                    "association_edge_count": assoc_res["summary"]["edge_count"],
+                    "unbound_vector_count": assoc_res["summary"]["unbound_vector_count"],
+                    "scanned_bytes": region_cov["scanned_bytes"],
+                    "excluded_bytes": region_cov["excluded_bytes"],
+                    "artifact": "pattern_axis_discovery.json",
+                }
+
             cat_path = out_dir / "catalogue.json"
             artifacts.append(atomic_write_json(cat_path, cat))
             stages["catalogue"] = {
@@ -714,6 +831,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 "direct_reader_candidate_count": len(cat.get("direct_reader_candidates") or []),
                 "direct_reader_observation_count": len(cat.get("direct_reader_observations") or []),
             }
+            if isinstance(cat.get("pattern_axis_discovery"), Mapping):
+                stages["catalogue"]["pattern_vector_count"] = cat["pattern_axis_discovery"]["summary"]["total_vectors_emitted"]
             return cat
 
         catalogue = _stage(
@@ -1231,6 +1350,44 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             )
             artifacts.append(atomic_write_json(out_dir / "cross_rom_profiles.json", profiles))
             artifacts.append(atomic_write_json(out_dir / "cross_rom_comparison.json", comparison))
+            if args.scan_strategy != "helper-first" and target_pattern_doc is not None:
+                corr_results = []
+                for idx_c, src_info in enumerate(compare_sources):
+                    cmp_rom = load_any_rom(_resolve(root, args.compare_rom[idx_c]))
+                    cmp_sha = src_info["decoded_sha256"]
+                    cmp_pat = discover_pattern_vectors(
+                        cmp_rom,
+                        address_space=args.address_space,
+                        address_alias_map=compare_alias_map,
+                        alias_map_sha256=(compare_alias_details or {}).get("file_sha256"),
+                        target_rom_sha256=cmp_sha,
+                        input_path=src_info["path"],
+                        container_sha256=src_info["container_sha256"],
+                        min_points=int(args.pattern_min_points),
+                        min_distinct=int(args.pattern_min_distinct),
+                        include_32bit=bool(args.pattern_include_32bit),
+                        max_controls=max(0, int(args.pattern_max_controls)),
+                    )
+                    corr_results.append(classify_cross_rom_vector_correspondence(
+                        target_pattern_doc["vectors"],
+                        cmp_pat["vectors"],
+                        image_a_sha256=decoded_sha,
+                        image_b_sha256=cmp_sha,
+                        cross_architecture=False,
+                    ))
+                corr_bundle = {
+                    "schema": "sh705x-cross-rom-vector-correspondence-bundle-v1",
+                    "target_rom_sha256": decoded_sha,
+                    "comparisons": corr_results,
+                }
+                corr_art = atomic_write_json(out_dir / "cross_rom_vector_correspondence.json", corr_bundle)
+                artifacts.append(corr_art)
+                comparison["pattern_vector_correspondence"] = {
+                    "artifact": "cross_rom_vector_correspondence.json",
+                    "artifact_sha256": corr_art["sha256"],
+                    "comparison_count": len(corr_results),
+                    "summaries": [row["summary"] for row in corr_results],
+                }
             return {"profiles": profiles, "comparison": comparison, "sources": compare_sources}
 
         comparison_bundle = _stage(

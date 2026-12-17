@@ -1042,6 +1042,17 @@ def build_run_dossier(
         summary["direct_reader_audit_path_count"] = len(audit.get("reader_paths") or [])
         summary["direct_reader_audit_regression_example_count"] = len(audit.get("regression_examples") or [])
 
+    pattern_discovery = catalogue.get("pattern_axis_discovery")
+    if isinstance(pattern_discovery, Mapping):
+        p_sum = pattern_discovery.get("summary") or {}
+        a_sum = pattern_discovery.get("association_summary") or {}
+        summary["pattern_scan_strategy"] = pattern_discovery.get("scan_strategy")
+        summary["pattern_vector_count"] = p_sum.get("total_vectors_emitted", 0)
+        summary["pattern_unique_raw_payload_count"] = p_sum.get("unique_raw_payload_count", 0)
+        summary["pattern_association_edge_count"] = a_sum.get("edge_count", 0)
+        summary["pattern_bound_vector_count"] = a_sum.get("bound_vector_count", 0)
+        summary["pattern_unbound_vector_count"] = a_sum.get("unbound_vector_count", 0)
+
     dossier = {
         "schema": RUN_DOSSIER_SCHEMA,
         "output_schema_version": "1.0.0",
@@ -1107,6 +1118,8 @@ def build_run_dossier(
     if audit is not None:
         # Archived listing-derived observations stay separate from live scan candidates.
         dossier["direct_reader_audit"] = audit
+    if isinstance(pattern_discovery, Mapping):
+        dossier["pattern_axis_discovery"] = dict(pattern_discovery)
     dossier["deterministic_id"] = stable_identity_sha256(dossier)
     return dossier
 
@@ -1324,7 +1337,14 @@ def _diff_run_configuration(run: Mapping[str, Any]) -> dict[str, Any]:
                 "expected_sha256": row.get("expected_sha256"),
             })
     source_rows.sort(key=lambda row: (row["source_id"], row["path"]))
-    return {
+    scan_strategy = scan_stage.get("scan_strategy")
+    if not scan_strategy:
+        for index, value in enumerate(command):
+            if value == "--scan-strategy" and index + 1 < len(command):
+                scan_strategy = command[index + 1]
+            elif value.startswith("--scan-strategy="):
+                scan_strategy = value.split("=", 1)[1]
+    config_row = {
         "processor_profile": target.get("processor_profile"),
         "address_space": target.get("address_space"),
         "helper_call_flow_mode": str(flow_mode),
@@ -1334,6 +1354,9 @@ def _diff_run_configuration(run: Mapping[str, Any]) -> dict[str, Any]:
         "tool_sources": tool_rows,
         "input_sources": source_rows,
     }
+    if scan_strategy and str(scan_strategy) != "helper-first":
+        config_row["scan_strategy"] = str(scan_strategy)
+    return config_row
 
 
 def _diff_target_identity(run: Mapping[str, Any]) -> dict[str, Any]:
@@ -1778,6 +1801,35 @@ def build_scan_diff(
             "is_target_proof": False,
         },
     }
+    before_pat = before_catalogue.get("pattern_axis_discovery")
+    after_pat = after_catalogue.get("pattern_axis_discovery")
+    if isinstance(before_pat, Mapping) or isinstance(after_pat, Mapping):
+        b_sum = dict((before_pat or {}).get("summary") or {}) if isinstance(before_pat, Mapping) else {}
+        a_sum = dict((after_pat or {}).get("summary") or {}) if isinstance(after_pat, Mapping) else {}
+        b_asum = dict((before_pat or {}).get("association_summary") or {}) if isinstance(before_pat, Mapping) else {}
+        a_asum = dict((after_pat or {}).get("association_summary") or {}) if isinstance(after_pat, Mapping) else {}
+        b_vec = int(b_sum.get("total_vectors_emitted", 0))
+        a_vec = int(a_sum.get("total_vectors_emitted", 0))
+        b_edge = int(b_asum.get("edge_count", 0))
+        a_edge = int(a_asum.get("edge_count", 0))
+        result["pattern_axis_discovery_comparison"] = {
+            "before_enabled": isinstance(before_pat, Mapping),
+            "after_enabled": isinstance(after_pat, Mapping),
+            "before_strategy": (before_pat or {}).get("scan_strategy") if isinstance(before_pat, Mapping) else None,
+            "after_strategy": (after_pat or {}).get("scan_strategy") if isinstance(after_pat, Mapping) else None,
+            "pattern_vectors_before": b_vec,
+            "pattern_vectors_after": a_vec,
+            "pattern_vectors_delta": a_vec - b_vec,
+            "unique_raw_payloads_before": int(b_sum.get("unique_raw_payload_count", 0)),
+            "unique_raw_payloads_after": int(a_sum.get("unique_raw_payload_count", 0)),
+            "association_edges_before": b_edge,
+            "association_edges_after": a_edge,
+            "association_edges_delta": a_edge - b_edge,
+            "unbound_vectors_before": int(b_asum.get("unbound_vector_count", 0)),
+            "unbound_vectors_after": int(a_asum.get("unbound_vector_count", 0)),
+            "dimension_ambiguities_after": int(a_asum.get("dimension_ambiguity_count", 0)),
+            "edge_conflicts_after": int(a_asum.get("edge_conflict_count", 0)),
+        }
     result["deterministic_id"] = stable_identity_sha256(result)
     return result
 
