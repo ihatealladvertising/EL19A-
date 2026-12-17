@@ -1,0 +1,57 @@
+name: EM43A minimum-span reader-context discrimination
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/em43a-reader-context-min-span.yml"
+      - "tools/blue_sky_reader_context_probe.py"
+      - "tests/test_blue_sky_reader_context_probe.py"
+      - "EVIDENCE/EM43A_READER_SAMPLE_SEEDS_V3.json"
+      - "EVIDENCE/EM43A_SCANNER_CALIBRATION_ANCHORS_V1.json"
+      - "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  min-span-context:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run reader-context probe regressions
+        run: python -m unittest discover -s tests -p "test_blue_sky_reader_context_probe.py"
+      - name: Compare exact minimum reader-span contexts
+        run: >
+          python tools/blue_sky_reader_context_probe.py
+          --rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+          --sample-report "EVIDENCE/EM43A_READER_SAMPLE_SEEDS_V3.json"
+          --expected-sha256 "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca"
+          --evaluation-anchors "EVIDENCE/EM43A_SCANNER_CALIBRATION_ANCHORS_V1.json"
+          --out "out/em43a/reader_context_minimum_spans.json"
+          --window-sizes 14,16
+          --max-occurrences 512
+      - name: Verify anchor-free seed use and diagnostic-only output
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=json.loads(Path("out/em43a/reader_context_minimum_spans.json").read_text())
+          assert p["target_rom_sha256"] == "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca"
+          assert p["input_contract"]["known_good_anchor_input"] is False
+          assert p["input_contract"]["uprev_crosswalk_input"] is False
+          assert p["search_policy"]["candidate_count_added"] == 0
+          assert p["search_policy"]["xml_declarations_added"] == 0
+          assert len(p["contexts"]) == 12
+          print("14/16-byte reader-context fingerprints measured; labels joined after search only.")
+          print("Post-search source/mirror anchor matches:",p["evaluation_after_discovery"]["anchors_with_context_occurrence_match"])
+          PY
+      - name: Upload minimum-span context evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: em43a-reader-context-minimum-spans
+          path: out/em43a/reader_context_minimum_spans.json
+          if-no-files-found: error
+          retention-days: 30

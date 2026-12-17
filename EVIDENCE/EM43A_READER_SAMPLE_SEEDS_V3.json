@@ -1,0 +1,64 @@
+{
+  "schema": "sh705x-reader-sample-seeds-v1",
+  "target_rom_sha256": "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca",
+  "source_artifact": {
+    "workflow_run_id": 49981033836,
+    "artifact_id": 17082517949,
+    "artifact_zip_sha256": "57defa4c1a7f64f500f734a26743c5ca7babcc5f5a2143897025c8b2e555536a",
+    "source_path": "calibration-direct-reader-v3/reader_sample_occurrences.json"
+  },
+  "input_contract": {
+    "seed_source": "V3 reader-sample occurrence probe",
+    "known_good_anchor_input": false,
+    "uprev_crosswalk_input": false,
+    "donor_input": false
+  },
+  "samples": [
+    {
+      "sample_id": "direct-reader:a5df3efd5425:0C0760:2:DIRECT_READER_SCALAR",
+      "sample_kind": "direct_reader_scalar_load",
+      "seed_address": "0x0C0760",
+      "seed_address_space": "file_offset",
+      "element_width_bytes": 2,
+      "sample_byte_length": 2
+    },
+    {
+      "sample_id": "direct-reader:a5df3efd5425:0C0762:2:DIRECT_READER_SCALAR",
+      "sample_kind": "direct_reader_scalar_load",
+      "seed_address": "0x0C0762",
+      "seed_address_space": "file_offset",
+      "element_width_bytes": 2,
+      "sample_byte_length": 2
+    },
+    {
+      "sample_id": "direct-reader:a5df3efd5425:0C0764:2:DIRECT_READER_SCALAR",
+      "sample_kind": "direct_reader_scalar_load",
+      "seed_address": "0x0C0764",
+      "seed_address_space": "file_offset",
+      "element_width_bytes": 2,
+      "sample_byte_length": 2
+    },
+    {
+      "sample_id": "direct-reader:a5df3efd5425:0C0766:2:DIRECT_READER_SCALAR",
+      "sample_kind": "direct_reader_scalar_load",
+      "seed_address": "0x0C0766",
+      "seed_address_space": "file_offset",
+      "element_width_bytes": 2,
+      "sample_byte_length": 2
+    },
+    {
+      "sample_id": "direct-reader-root:a5df3efd5425:0C0000:2",
+      "sample_kind": "sparse_reader_observed_word_pattern",
+      "seed_address": "0x0C0000",
+      "seed_address_space": "file_offset",
+      "element_width_bytes": 2
+    },
+    {
+      "sample_id": "direct-reader-root:a5df3efd5425:0C0010:2",
+      "sample_kind": "sparse_reader_observed_word_pattern",
+      "seed_address": "0x0C0010",
+      "seed_address_space": "file_offset",
+      "element_width_bytes": 2
+    }
+  ]
+}
