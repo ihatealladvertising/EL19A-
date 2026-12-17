@@ -822,6 +822,8 @@ jobs:
                   "prefix_cluster_candidates": provider["formed_prefix_cluster_candidate_count"],
                   "total_index_window_candidates": provider["formed_candidate_count"],
                   "skipped_overlaps": provider["skipped_existing_candidate_or_overlap_count"],
+                  "candidate_count": summary["blue_sky_summary"]["blue_sky_candidate_count_after_expansion"],
+                  "geometry_hypothesis_count": summary["blue_sky_summary"]["geometry_hypothesis_count"],
                   "xml_tables": summary["blue_sky_summary"]["xml_table_count"],
                   "emitted_expected_placements": len(emitted),
                   "missing_expected_placements": missing,
