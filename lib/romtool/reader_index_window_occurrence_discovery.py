@@ -56,7 +56,7 @@ def _existing_extent_records(catalogue: Mapping[str, Any]) -> list[dict[str, Any
     records: list[dict[str, Any]] = []
     for row in catalogue.get("candidates") or []:
         helper_kinds = row.get("helper_kinds") or []
-        if not helper_kinds:
+        if not any(kind in {"2D_IMPL", "2D_AXIS", "3D_AXIS", "3D_IMPL"} for kind in helper_kinds):
             continue
         explicit_file_offset = _number(row.get("file_offset"))
         address_space = str(row.get("address_space") or "").lower()
