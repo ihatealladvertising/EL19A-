@@ -202,6 +202,8 @@ def main(argv: list[str] | None = None) -> int:
         "blue_sky_summary": report.get("summary", {}),
         "calibration_trace_summary": trace.get("summary", {}),
         "direct_reader_inventory": direct_reader_counts,
+        "expected_positives_injected": False,
+        "anchors_joined_after_discovery_only": True,
         "outputs": {
             "xml": result["xml_path"],
             "hypotheses": result["hypotheses_path"],
