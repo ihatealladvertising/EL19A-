@@ -2200,7 +2200,7 @@
     },
     "next_control_hypothesis": {
       "name": "SUPPRESS_PREFIX_CANDIDATE_FULLY_CONTAINED_IN_EXISTING_HELPER_SPAN",
-      "status": "PROPOSED_NOT_IMPLEMENTED_OR_MEASURED",
+      "status": "IMPLEMENTED_OPT_IN_CI_RUN282_PENDING",
       "address_space": "file_offset_only",
       "scope": "reader-index four-byte prefix candidates only",
       "containment_rule": "candidate_start >= helper_span_start AND candidate_end <= helper_span_end",
@@ -2239,7 +2239,17 @@
           "expected_recall_hypothesis": "29/29"
         }
       },
-      "acceptance": "Do not accept until full Blue-Sky XML integration, exact anchor set comparison, and artifact readback. Preserve all rejected candidate provenance."
+      "acceptance": "Do not accept until full Blue-Sky XML integration, exact anchor set comparison, and artifact readback. Preserve all rejected candidate provenance.",
+      "implementation": {
+        "provider": "lib/romtool/reader_index_window_occurrence_discovery.py",
+        "cli_flag": "--reader-index-prefix-suppress-contained-by-existing-spans",
+        "default_enabled": false,
+        "tests": "tests/test_reader_index_window_occurrence_discovery.py",
+        "rejection_reason": "prefix_window_fully_contained_in_existing_file_offset_span",
+        "partial_overlaps_preserved": true,
+        "exact_existing_base_suppression_unchanged": true,
+        "provenance_records_matched_candidate_id_and_span": true
+      }
     },
     "next_scalar_seed_support_control": {
       "name": "DIRECT_READER_MIN_SCALAR_SITES",
@@ -2283,6 +2293,31 @@
       },
       "projection_caveat": "Source-seed occurrence counts only; direct reader roots, downstream geometry, XML and recall may change. Not a measured result.",
       "one_control_at_a_time": true
-    }
+    },
+    "containment_profile_trials": [
+      {
+        "experiment_id": "TC1-EM43A-PREFIX-MIN3-CONTAINED-SWEET-SPOT-001",
+        "profile": "SWEET-SPOT-CONTAINED",
+        "min_prefix_cluster_starts": 3,
+        "suppress_fully_contained": true,
+        "status": "RUNNING_IN_CI",
+        "projected_prefix_candidates": 30,
+        "projected_candidate_roots": 585,
+        "projected_xml_tables": 645,
+        "projected_recall": "29/29"
+      },
+      {
+        "experiment_id": "TC1-EM43A-PREFIX-MIN2-CONTAINED-RECALL-SIDE-001",
+        "profile": "RECALL-SIDE-CONTAINED",
+        "min_prefix_cluster_starts": 2,
+        "suppress_fully_contained": true,
+        "status": "RUNNING_IN_CI",
+        "projected_prefix_candidates": 33,
+        "projected_candidate_roots": 588,
+        "projected_xml_tables": 648,
+        "projected_recall": "29/29"
+      }
+    ],
+    "containment_sweep_run_id": 50161126697
   }
 }
