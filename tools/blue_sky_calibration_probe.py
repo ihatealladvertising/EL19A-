@@ -120,12 +120,31 @@ def main(argv: list[str] | None = None) -> int:
         direct_observations = list(direct_doc.get("direct_reader_observations") or [])
         catalogue["direct_reader_candidates"] = direct_candidates
         catalogue["direct_reader_observations"] = direct_observations
+        candidate_address_spaces = sorted({
+            str(row.get("address_space") or "unknown") for row in direct_candidates
+        })
+        observation_address_spaces = sorted({
+            str(row.get("address_space") or "unknown") for row in direct_observations
+        })
+        explicit_alias_candidate_count = sum(
+            bool(row.get("ram_alias_ids")) and row.get("address_space") == "file_offset"
+            for row in direct_candidates
+        )
+        explicit_alias_observation_count = sum(
+            bool(row.get("ram_alias_id")) and row.get("address_space") == "file_offset"
+            for row in direct_observations
+        )
         direct_reader_counts = {
             "candidate_count": len(direct_candidates),
             "observation_count": len(direct_observations),
             "source_catalogue": str(direct_path),
-            "address_space": "rom_ea_candidate",
-            "joined_to_file_offset": False,
+            "candidate_address_spaces": candidate_address_spaces,
+            "observation_address_spaces": observation_address_spaces,
+            "explicit_alias_mapped_candidate_count": explicit_alias_candidate_count,
+            "explicit_alias_mapped_observation_count": explicit_alias_observation_count,
+            "joined_to_file_offset": bool(explicit_alias_candidate_count or explicit_alias_observation_count),
+            "file_offset_join_basis": "explicit_ram_alias_translation_only",
+            "object_crosswalk_consumed": False,
         }
 
     alias_details: dict[str, Any] = {}
