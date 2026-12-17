@@ -135,3 +135,22 @@ Other textual `h'2B4` occurrences cannot be treated as aliases of `FFFF1308`:
 The literal `h'2B5` occurrence found in the pinned LST is the local correction store at `0x4F956–0x4F958` to `FFFF1309`. This is a search result, not proof that no computed/indexed/bulk-copy reader or writer exists.
 
 **Updated disposition:** two direct writers of `FFFF1308` are now established (lookup result at `0x4F918`; sentinel `0xFF` at `0x51F88`). The potential `0x64410` reader remains unassigned because GBR is unknown. `FFFF1308/FFFF1309` downstream semantics and an exhaustive reader/writer census remain open; WO90335 stays IN_PROGRESS.
+
+## Final direct-reader/writer census — 2026-12-17
+
+The pinned NEXT6_16 listing was searched for literal `h'2B4` / `h'2B5` displacements, bytes `FF FF 13 08` / `FF FF 13 09`, `FFFF1308` / `FFFF1309` symbols, and all `GBR`-relative uses. The candidate `GBR+0x2B4` accesses at `0x64018` and `0x64410` are now resolved to **`FFFF9108`**, not `FFFF1308`.
+
+### GBR/candidate resolutions
+
+- `sub_5FA70` sets `GBR = FFFF8E54` at `0x5FA86` and keeps it through `0x6449C`. Therefore `0x64018` writes and `0x64410` reads `FFFF8E54 + 0x2B4 = FFFF9108`. This is a separate structure field.
+- `loc_21366` sets `GBR = FFFF2150` at `0x21378`; `0x213F2` and `0x21472` write `FFFF2150 + 0x2B4 = FFFF2404`. `sub_21542` also writes `FFFF2404` via `r6=FFFF2150` at `0x2154A`.
+- `0x29A18` stores a byte through `r5=FFFF1990`, so its target is `FFFF1C44`, not `FFFF1308`.
+- Other `h'2B4` hits are data constants or unrelated `h'2B414` / `h'2B472` operands.
+
+### Direct access census for `FFFF1308` / `FFFF1309`
+
+- `FFFF1308` direct writes: `0x4F918` (0x0EB40 lookup result) and `0x51F88` (`0xFF` sentinel). No third direct write was found.
+- `FFFF1309` direct write: `0x4F958` (local signed correction). No second direct write was found.
+- No instruction in the pinned listing directly reads `FFFF1308` or `FFFF1309` by literal absolute address, literal displacement, or the resolved candidate GBR/base paths. Reads inside the 0x0EB40 routine use the live registers (`R6` for the lookup result, `R2` for the correction), not memory reloads from these two bytes.
+
+**Final disposition:** the two bytes are direct write/staging cells with **no direct reader in the pinned listing**. The first meaningful semantic consumer remains **UNRESOLVED** and is bounded to indirect/indexed pointers, bulk copies, or unlisted computed-address access. This is a direct-access negative, not a global proof over every possible alias. No later named measurement, diagnostic export, scheduler hand-off, or actuator endpoint is established. No IAT/ECT label is promoted; M4R IAT/ECT remain donor shape-only comparisons. WO90335 closes as BOUNDED COMPLETE.
