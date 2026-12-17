@@ -205,6 +205,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--enable-reader-index-prefix-cluster-candidates", action="store_true")
     parser.add_argument("--reader-index-prefix-max-clusters", type=int, default=128)
     parser.add_argument("--reader-index-prefix-min-cluster-starts", type=int, default=1)
+    parser.add_argument(
+        "--reader-index-prefix-suppress-contained-by-existing-spans",
+        action="store_true",
+        help="Suppress only four-byte prefix windows fully contained in an existing explicit file-offset candidate span",
+    )
     args = parser.parse_args(argv)
 
     rom_path = Path(args.rom)
@@ -412,6 +417,7 @@ def main(argv: list[str] | None = None) -> int:
                 "include_prefix_clusters": args.enable_reader_index_prefix_cluster_candidates,
                 "max_prefix_clusters": args.reader_index_prefix_max_clusters,
                 "min_prefix_cluster_starts": args.reader_index_prefix_min_cluster_starts,
+                "suppress_prefix_clusters_fully_contained_by_existing_spans": args.reader_index_prefix_suppress_contained_by_existing_spans,
                 "source_report_sha256": _sha256(Path(args.reader_index_window_report).read_bytes()) if args.reader_index_window_report else None,
                 "known_good_anchor_input": False,
                 "uprev_crosswalk_input": False,
@@ -449,6 +455,7 @@ def main(argv: list[str] | None = None) -> int:
             "include_prefix_clusters": args.enable_reader_index_prefix_cluster_candidates,
             "max_prefix_clusters": args.reader_index_prefix_max_clusters,
             "min_prefix_cluster_starts": args.reader_index_prefix_min_cluster_starts,
+            "suppress_prefix_clusters_fully_contained_by_existing_spans": args.reader_index_prefix_suppress_contained_by_existing_spans,
         },
         reader_index_window_report=index_window_report,
         include_scalars=False,
