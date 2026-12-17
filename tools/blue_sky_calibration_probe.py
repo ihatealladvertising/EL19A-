@@ -187,6 +187,15 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--max-duplicates-per-pattern", type=int, default=128)
     parser.add_argument("--disable-payload-duplicates", action="store_true")
+    parser.add_argument(
+        "--enable-direct-reader-candidate-discovery",
+        action="store_true",
+        help="Form raw Blue-Sky scalar and minimum-span candidates from explicit alias-mapped direct-reader evidence.",
+    )
+    parser.add_argument("--direct-reader-min-scalar-sites", type=int, default=1)
+    parser.add_argument("--direct-reader-min-vector-sites", type=int, default=2)
+    parser.add_argument("--direct-reader-min-vector-offsets", type=int, default=4)
+    parser.add_argument("--direct-reader-max-vector-span-bytes", type=int, default=256)
     args = parser.parse_args(argv)
 
     rom_path = Path(args.rom)
@@ -373,6 +382,13 @@ def main(argv: list[str] | None = None) -> int:
                 "short_extent_min_distinct_byte_values": args.short_extent_min_distinct_values,
                 "max_matches_per_pattern": args.max_duplicates_per_pattern,
             },
+            "direct_reader_candidate_parameters": {
+                "enabled": args.enable_direct_reader_candidate_discovery,
+                "min_scalar_reader_sites": args.direct_reader_min_scalar_sites,
+                "min_vector_reader_sites": args.direct_reader_min_vector_sites,
+                "min_vector_distinct_offsets": args.direct_reader_min_vector_offsets,
+                "max_vector_span_bytes": args.direct_reader_max_vector_span_bytes,
+            },
             "known_good_addresses_are_not_candidate_rules": True,
             "strict_definition_profiles_unchanged": True,
         },
@@ -383,6 +399,13 @@ def main(argv: list[str] | None = None) -> int:
             "short_extent_max_byte_length": args.short_extent_max_bytes,
             "short_extent_min_distinct_byte_values": args.short_extent_min_distinct_values,
             "max_matches_per_pattern": args.max_duplicates_per_pattern,
+        },
+        direct_reader_candidate_options={
+            "enabled": args.enable_direct_reader_candidate_discovery,
+            "min_scalar_reader_sites": args.direct_reader_min_scalar_sites,
+            "min_vector_reader_sites": args.direct_reader_min_vector_sites,
+            "min_vector_distinct_offsets": args.direct_reader_min_vector_offsets,
+            "max_vector_span_bytes": args.direct_reader_max_vector_span_bytes,
         },
         include_scalars=False,
     )
@@ -400,6 +423,11 @@ def main(argv: list[str] | None = None) -> int:
         "payload_duplicate_summary": {
             **(report.get("payload_duplicate_discovery", {}).get("summary") or {}),
             "configuration": report.get("payload_duplicate_discovery", {}).get("configuration") or {},
+        },
+        "direct_reader_candidate_summary": {
+            **(report.get("direct_reader_candidate_discovery", {}).get("summary") or {}),
+            "configuration": report.get("direct_reader_candidate_discovery", {}).get("configuration") or {},
+            "rejected": report.get("direct_reader_candidate_discovery", {}).get("rejected") or [],
         },
         "blue_sky_summary": report.get("summary", {}),
         "calibration_trace_summary": trace.get("summary", {}),
