@@ -749,6 +749,84 @@ jobs:
           --reader-index-prefix-max-clusters 128
           --reader-index-prefix-min-cluster-starts 2
           --reader-index-prefix-suppress-contained-by-helper-spans
+      - name: Blue-Sky independent payload-duplicate-only control at minimum four starts
+        run: >
+          python tools/blue_sky_calibration_probe.py
+          --rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+          --catalogue "out/em43a/tuned-cfg/catalogue.json"
+          --run-manifest "out/em43a/tuned-cfg/run_manifest.json"
+          --direct-reader-catalogue "out/em43a/tuned-direct-reader/catalogue.json"
+          --direct-reader-control-catalogue "out/em43a/calibration-baseline/direct_reader_unaliased_control.json"
+          --alias-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
+          --out-dir "out/em43a/calibration-prefix-min4-payload-duplicate-contained"
+          --experiment-id "TC1-EM43A-PREFIX-MIN4-PAYLOAD-DUPLICATE-ONLY-001"
+          --enable-direct-reader-candidate-discovery
+          --direct-reader-min-scalar-sites 1
+          --direct-reader-min-scalar-observations 2
+          --direct-reader-min-vector-sites 2
+          --direct-reader-min-vector-offsets 4
+          --direct-reader-max-vector-span-bytes 256
+          --enable-reader-minimum-span-candidates
+          --enable-reader-scalar-occurrence-candidates
+          --reader-sample-max-occurrences 128
+          --reader-index-window-report "out/em43a/reader_index_window_0C0768_anchor_free.json"
+          --enable-reader-index-window-candidates
+          --enable-reader-index-prefix-cluster-candidates
+          --reader-index-prefix-max-clusters 128
+          --reader-index-prefix-min-cluster-starts 4
+          --reader-index-prefix-suppress-contained-by-payload-duplicate-spans
+      - name: Blue-Sky independent payload-duplicate-only control at minimum three starts
+        run: >
+          python tools/blue_sky_calibration_probe.py
+          --rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+          --catalogue "out/em43a/tuned-cfg/catalogue.json"
+          --run-manifest "out/em43a/tuned-cfg/run_manifest.json"
+          --direct-reader-catalogue "out/em43a/tuned-direct-reader/catalogue.json"
+          --direct-reader-control-catalogue "out/em43a/calibration-baseline/direct_reader_unaliased_control.json"
+          --alias-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
+          --out-dir "out/em43a/calibration-prefix-min3-payload-duplicate-contained"
+          --experiment-id "TC1-EM43A-PREFIX-MIN3-PAYLOAD-DUPLICATE-ONLY-001"
+          --enable-direct-reader-candidate-discovery
+          --direct-reader-min-scalar-sites 1
+          --direct-reader-min-scalar-observations 2
+          --direct-reader-min-vector-sites 2
+          --direct-reader-min-vector-offsets 4
+          --direct-reader-max-vector-span-bytes 256
+          --enable-reader-minimum-span-candidates
+          --enable-reader-scalar-occurrence-candidates
+          --reader-sample-max-occurrences 128
+          --reader-index-window-report "out/em43a/reader_index_window_0C0768_anchor_free.json"
+          --enable-reader-index-window-candidates
+          --enable-reader-index-prefix-cluster-candidates
+          --reader-index-prefix-max-clusters 128
+          --reader-index-prefix-min-cluster-starts 3
+          --reader-index-prefix-suppress-contained-by-payload-duplicate-spans
+      - name: Blue-Sky independent payload-duplicate-only control at minimum two starts
+        run: >
+          python tools/blue_sky_calibration_probe.py
+          --rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+          --catalogue "out/em43a/tuned-cfg/catalogue.json"
+          --run-manifest "out/em43a/tuned-cfg/run_manifest.json"
+          --direct-reader-catalogue "out/em43a/tuned-direct-reader/catalogue.json"
+          --direct-reader-control-catalogue "out/em43a/calibration-baseline/direct_reader_unaliased_control.json"
+          --alias-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
+          --out-dir "out/em43a/calibration-prefix-min2-payload-duplicate-contained"
+          --experiment-id "TC1-EM43A-PREFIX-MIN2-PAYLOAD-DUPLICATE-ONLY-001"
+          --enable-direct-reader-candidate-discovery
+          --direct-reader-min-scalar-sites 1
+          --direct-reader-min-scalar-observations 2
+          --direct-reader-min-vector-sites 2
+          --direct-reader-min-vector-offsets 4
+          --direct-reader-max-vector-span-bytes 256
+          --enable-reader-minimum-span-candidates
+          --enable-reader-scalar-occurrence-candidates
+          --reader-sample-max-occurrences 128
+          --reader-index-window-report "out/em43a/reader_index_window_0C0768_anchor_free.json"
+          --enable-reader-index-window-candidates
+          --enable-reader-index-prefix-cluster-candidates
+          --reader-index-prefix-max-clusters 128
+          --reader-index-prefix-min-cluster-starts 2
+          --reader-index-prefix-suppress-contained-by-payload-duplicate-spans
       - name: Build deterministic anchor-blind WIDE-OPEN adjudication frame
         run: >
           python tools/build_wide_open_adjudication_frame.py
@@ -819,6 +897,9 @@ jobs:
               "PRECISION_SIDE_min4_contained": Path("out/em43a/calibration-prefix-min4-contained"),
               "SWEET_SPOT_min3_contained": Path("out/em43a/calibration-prefix-min3-contained"),
               "RECALL_SIDE_min2_contained": Path("out/em43a/calibration-prefix-min2-contained"),
+              "PAYLOAD_DUPLICATE_ONLY_min4": Path("out/em43a/calibration-prefix-min4-payload-duplicate-contained"),
+              "PAYLOAD_DUPLICATE_ONLY_min3": Path("out/em43a/calibration-prefix-min3-payload-duplicate-contained"),
+              "PAYLOAD_DUPLICATE_ONLY_min2": Path("out/em43a/calibration-prefix-min2-payload-duplicate-contained"),
           }
           results = {}
           for name, directory in profiles.items():
@@ -859,6 +940,11 @@ jobs:
                   "filtered_prefix_clusters_below_minimum": provider.get("filtered_prefix_cluster_below_minimum_count", 0),
                   "eligible_prefix_clusters": provider.get("eligible_prefix_cluster_count", 0),
                   "skipped_fully_contained_prefix_clusters": provider.get("skipped_fully_contained_prefix_cluster_count", 0),
+                  "skipped_by_helper_spans": provider.get("skipped_fully_contained_by_helper_span_count", 0),
+                  "skipped_by_payload_duplicate_spans": provider.get("skipped_fully_contained_by_payload_duplicate_span_count", 0),
+                  "containment_filter": provider.get("containment_filter"),
+                  "helper_containment_enabled": provider["configuration"].get("suppress_prefix_clusters_fully_contained_by_helper_spans", False),
+                  "payload_duplicate_containment_enabled": provider["configuration"].get("suppress_prefix_clusters_fully_contained_by_payload_duplicate_spans", False),
               }
           # Validate measured invariants, not stale guessed absolute counts. Counts are emitted
           # in the run artifact and must be reviewed against the actual provider trace.
@@ -887,6 +973,22 @@ jobs:
           assert results["RECALL_SIDE_min2"]["prefix_cluster_candidates"] <= results["V5B_full_window_plus_prefix_clusters"]["prefix_cluster_candidates"]
           assert results["V5B_full_window_plus_prefix_clusters"]["total_index_window_candidates"] >= results["V5A_full_window"]["total_index_window_candidates"]
           assert results["V5B_full_window_plus_prefix_clusters"]["emitted_expected_placements"] >= results["V5A_full_window"]["emitted_expected_placements"]
+          for name, minimum in (("PAYLOAD_DUPLICATE_ONLY_min4", 4), ("PAYLOAD_DUPLICATE_ONLY_min3", 3), ("PAYLOAD_DUPLICATE_ONLY_min2", 2)):
+              assert results[name]["minimum_prefix_cluster_starts"] == minimum
+              assert results[name]["payload_duplicate_containment_enabled"] is True
+              assert results[name]["helper_containment_enabled"] is False
+              assert results[name]["containment_filter"] == "payload_duplicate_span"
+              assert results[name]["skipped_by_payload_duplicate_spans"] > 0
+              assert results[name]["skipped_by_helper_spans"] == 0
+          for base, duplicate_only in (
+              ("PRECISION_SIDE_min4", "PAYLOAD_DUPLICATE_ONLY_min4"),
+              ("SWEET_SPOT_min3", "PAYLOAD_DUPLICATE_ONLY_min3"),
+              ("RECALL_SIDE_min2", "PAYLOAD_DUPLICATE_ONLY_min2"),
+          ):
+              assert results[duplicate_only]["candidate_count"] <= results[base]["candidate_count"]
+              assert results[duplicate_only]["xml_tables"] <= results[base]["xml_tables"]
+              assert results[duplicate_only]["emitted_expected_placements"] == results[base]["emitted_expected_placements"]
+              assert results[duplicate_only]["missing_expected_placements"] == results[base]["missing_expected_placements"]
           print(json.dumps(results, indent=2, sort_keys=True))
           PY
       - name: Additive V6 and Juke A2L plus MasterROM context run
