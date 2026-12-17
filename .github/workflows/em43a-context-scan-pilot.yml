@@ -12,6 +12,7 @@ on:
       - "tools/sh705x_discovery_v2.py"
       - "tools/sh705x_rom_loader.py"
       - "tools/blue_sky_calibration_probe.py"
+      - "tools/build_wide_open_adjudication_frame.py"
       - "tools/romraider_ref_index.py"
       - "lib/romtool/**"
       - "tests/**"
@@ -670,6 +671,32 @@ jobs:
           --enable-reader-index-prefix-cluster-candidates
           --reader-index-prefix-max-clusters 128
           --reader-index-prefix-min-cluster-starts 2
+      - name: Build deterministic anchor-blind WIDE-OPEN adjudication frame
+        run: >
+          python tools/build_wide_open_adjudication_frame.py
+          --hypotheses "out/em43a/calibration-reader-index-prefix-v5/em43a_tool_calibration_1_0.blue_sky.hypotheses.json"
+          --output "out/em43a/calibration-reader-index-prefix-v5/wide_open_adjudication_frame.json"
+          --seed 90349
+          --helper-sample-size 100
+      - name: Verify WIDE-OPEN adjudication frame contract
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          directory = Path("out/em43a/calibration-reader-index-prefix-v5")
+          frame = json.loads((directory / "wide_open_adjudication_frame.json").read_text())
+          hypotheses = json.loads((directory / "em43a_tool_calibration_1_0.blue_sky.hypotheses.json").read_text())
+          assert frame["schema"] == "em43a-wide-open-blinded-adjudication-frame-v1"
+          assert frame["target_rom_sha256"] == hypotheses["target_rom_sha256"]
+          assert frame["source_hypotheses_sha256"] == "31e379d13b82177eff8b3513f015abb141f607ade2809b48bc4c8b944f97d495"
+          assert frame["sampling"]["candidate_population_count"] == 609
+          assert frame["sampling"]["selected_candidate_count"] == 338
+          assert all(not row["review_primary_disposition"] for row in frame["candidates"])
+          assert all(row["address_space"] == "file_offset" for row in frame["candidates"])
+          assert all("anchor" not in row for row in frame["candidates"])
+          print("Anchor-blind adjudication frame:", frame["sampling"]["selected_candidate_count"], "of", frame["sampling"]["candidate_population_count"])
+          PY
       - name: Verify V5 reader-index window calibration profiles
         run: |
           python - <<'PY'
