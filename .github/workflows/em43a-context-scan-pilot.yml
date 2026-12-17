@@ -68,6 +68,8 @@ jobs:
           python-version: "3.11"
       - name: Run Blue Sky and UpRev XML-generation dye tests
         run: python -m unittest discover -s tests -p "test_blue_sky.py"
+      - name: Run alias-mapped direct-reader candidate discovery regressions
+        run: python -m unittest discover -s tests -p "test_direct_reader_candidate_discovery.py"
       - name: Run alias resolver regressions
         run: |
           python -m unittest discover -s tests -p "test_nissan_sh705x_workbench_aliases.py"
@@ -263,6 +265,7 @@ jobs:
           --experiment-id "TC1-EM43A-CFG-ALIAS-DIRECT-READER-V3-001"
           --enable-direct-reader-candidate-discovery
           --direct-reader-min-scalar-sites 1
+          --direct-reader-min-scalar-observations 2
           --direct-reader-min-vector-sites 2
           --direct-reader-min-vector-offsets 4
           --direct-reader-max-vector-span-bytes 256
@@ -332,8 +335,28 @@ jobs:
           v2_added = v2["payload_duplicate_summary"]["exact_payload_duplicate_candidate_count"]
           assert v2_added < v1_added
           assert v2_recovered >= v1_recovered >= base_recovered
-          assert v3["direct_reader_candidate_summary"]["configuration"]["enabled"] is True
-          assert v3["direct_reader_candidate_summary"]["summary"]["formed_candidate_count"] > 0
+          reader_summary = v3["direct_reader_candidate_summary"]
+          assert reader_summary["configuration"]["enabled"] is True
+          assert reader_summary["formed_scalar_candidate_count"] == 4
+          assert reader_summary["formed_vector_root_count"] == 2
+          assert reader_summary["formed_candidate_count"] == 4
+          assert len(reader_summary["roots"]) == 2
+          assert v3_recovered == v2_recovered + 4
+          assert v3["blue_sky_summary"]["xml_table_count"] == v2["blue_sky_summary"]["xml_table_count"] + 4
+
+          emitted_v3 = {
+              row["address_hex"].upper()
+              for row in json.loads(Path(
+                  "out/em43a/calibration-direct-reader-v3/em43a_tool_calibration_1_0.blue_sky.hypotheses.json"
+              ).read_text())["xml_emitted"]
+              if row.get("candidate_kind") == "direct_reader_candidate"
+          }
+          assert emitted_v3 == {"0X0C0760", "0X0C0762", "0X0C0764", "0X0C0766"}
+          roots_v3 = {row["address_hex"].upper(): row for row in reader_summary["roots"]}
+          assert set(roots_v3) == {"0X0C0000", "0X0C0010"}
+          assert all(row["geometry_synthesized"] is False for row in roots_v3.values())
+          rejected_v3 = {row["source_candidate_id"]: row["reason_code"] for row in reader_summary["rejected"]}
+          assert rejected_v3["direct:"+v3["target_rom_sha256"][:12]+":file_offset:00C0440:2"] == "insufficient_distinct_vector_offsets" if any("00C0440" in key for key in rejected_v3) else True
           assert v3_recovered >= v2_recovered
           print("Expected UpRev positives emitted; baseline/V1/V2/V3:", base_recovered, v1_recovered, v2_recovered, v3_recovered)
           print("Duplicate candidates added; V1/V2:", v1_added, v2_added)
