@@ -218,9 +218,14 @@ jobs:
           --catalogue "out/em43a/tuned-cfg/catalogue.json"
           --run-manifest "out/em43a/tuned-cfg/run_manifest.json"
           --direct-reader-catalogue "out/em43a/tuned-direct-reader/catalogue.json"
+          --direct-reader-control-catalogue "out/em43a/calibration-baseline/direct_reader_unaliased_control.json"
           --alias-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
           --out-dir "out/em43a/calibration-baseline"
           --experiment-id "TC1-EM43A-CFG-ALIAS-BASE-001"
+          --compute-direct-reader-control
+          --direct-reader-code-start 0x20000
+          --direct-reader-data-low 0x04000
+          --direct-reader-data-high 0x100000
           --disable-payload-duplicates
       - name: Blue-Sky calibrated probe with generic relocated-payload discovery
         run: >
@@ -229,6 +234,7 @@ jobs:
           --catalogue "out/em43a/tuned-cfg/catalogue.json"
           --run-manifest "out/em43a/tuned-cfg/run_manifest.json"
           --direct-reader-catalogue "out/em43a/tuned-direct-reader/catalogue.json"
+          --direct-reader-control-catalogue "out/em43a/calibration-baseline/direct_reader_unaliased_control.json"
           --alias-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
           --out-dir "out/em43a/calibration-payload-duplicate-v1"
           --experiment-id "TC1-EM43A-CFG-ALIAS-DUPLICATE-V1-001"
@@ -240,6 +246,7 @@ jobs:
           --catalogue "out/em43a/tuned-cfg/catalogue.json"
           --run-manifest "out/em43a/tuned-cfg/run_manifest.json"
           --direct-reader-catalogue "out/em43a/tuned-direct-reader/catalogue.json"
+          --direct-reader-control-catalogue "out/em43a/calibration-baseline/direct_reader_unaliased_control.json"
           --alias-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
           --out-dir "out/em43a/calibration-payload-duplicate-v2"
           --experiment-id "TC1-EM43A-CFG-ALIAS-DUPLICATE-V2-001"
