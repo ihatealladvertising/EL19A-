@@ -1454,14 +1454,31 @@ def build_blue_sky_calibration_trace(
             (hypotheses.get("summary") or {}).get("payload_duplicate_expansion_enabled")
         )
         emitted_hits = _hits(emitted, address, ("address_hex", "storageaddress", "address"))
-        direct_hits = _hits(
-            direct_candidates + direct_observations,
-            address,
-            ("object_base", "object_base_hex", "base", "address"),
-        )
-        # Direct-reader inventory uses rom_ea_candidate; anchor rows use file_offset.
-        # Matching numbers are reported, never joined as equivalent addresses.
         anchor_address_space = str(anchor.get("address_space") or "file_offset")
+        direct_file_offset_base_hits = [
+            row for row in direct_candidates
+            if str(row.get("address_space") or "") == anchor_address_space
+            and any(
+                _calibration_address(row.get(field)) == address
+                for field in ("object_base", "file_offset", "address")
+            )
+        ]
+        direct_file_offset_effective_hits = [
+            row for row in direct_observations
+            if str(row.get("address_space") or "") == anchor_address_space
+            and _calibration_address(row.get("effective_ea")) == address
+        ]
+        direct_unjoined_numeric_hits = [
+            row for row in direct_candidates + direct_observations
+            if str(row.get("address_space") or "") != anchor_address_space
+            and any(
+                _calibration_address(row.get(field)) == address
+                for field in ("object_base", "file_offset", "base", "address", "effective_ea")
+            )
+        ]
+        direct_hits = direct_file_offset_base_hits + direct_file_offset_effective_hits
+        direct_inventory_meta = dict(ctx.get("direct_reader_inventory") or {})
+        direct_inventory_available = bool(direct_inventory_meta) or bool(direct_candidates or direct_observations)
         alias_rows = []
         incomparable_alias_rows = []
         for alias_range in alias_ranges:
@@ -1571,11 +1588,51 @@ def build_blue_sky_calibration_trace(
                     "direct_reader_inventory": {
                         "candidate_count": len(direct_candidates),
                         "observation_count": len(direct_observations),
-                        "numeric_coincidences_unjoined": len(direct_hits),
-                        "source_address_space": "rom_ea_candidate",
-                        "anchor_address_space": "file_offset",
+                        "mapped_file_offset_candidate_base_hits": len(direct_file_offset_base_hits),
+                        "mapped_file_offset_effective_read_hits": len(direct_file_offset_effective_hits),
+                        "numeric_coincidences_unjoined": len(direct_unjoined_numeric_hits),
+                        "anchor_address_space": anchor_address_space,
+                        "reader_candidate_address_spaces": sorted({
+                            str(row.get("address_space") or "unknown")
+                            for row in direct_candidates + direct_observations
+                        }),
                         "global_translation_asserted": False,
                     },
+                },
+            },
+            {
+                "stage": "direct_reader_inventory",
+                "outcome": (
+                    "observed" if direct_hits else
+                    "not_observed" if direct_inventory_available else "not_run"
+                ),
+                "reason_code": (
+                    "explicit_file_offset_direct_reader_evidence_present" if direct_hits else
+                    "no_file_offset_direct_reader_evidence_at_anchor" if direct_inventory_available else
+                    "direct_reader_inventory_not_supplied"
+                ),
+                "reason_confidence": "proven",
+                "evidence_refs": [
+                    "catalogue.direct_reader_candidates",
+                    "catalogue.direct_reader_observations",
+                    "run_manifest.address_alias_map",
+                ],
+                "details": {
+                    **direct_inventory_meta,
+                    "mapped_file_offset_candidate_base_hits": len(direct_file_offset_base_hits),
+                    "mapped_file_offset_effective_read_hits": len(direct_file_offset_effective_hits),
+                    "unjoined_numeric_coincidences": len(direct_unjoined_numeric_hits),
+                    "matched_reader_pcs": sorted({
+                        _calibration_address(row.get("reader_pc"))
+                        for row in direct_file_offset_base_hits + direct_file_offset_effective_hits
+                        if _calibration_address(row.get("reader_pc")) is not None
+                    }),
+                    "reader_candidate_address_spaces": sorted({
+                        str(row.get("address_space") or "unknown")
+                        for row in direct_candidates + direct_observations
+                    }),
+                    "anchor_address_space": anchor_address_space,
+                    "numeric_address_coincidence_is_not_translation": True,
                 },
             },
             {
@@ -1700,7 +1757,8 @@ def build_blue_sky_calibration_trace(
     stage_names = [
         "input_identity_decode", "address_space_alias_resolution",
         "helper_cfg_direct_observation", "direct_reader_scalar_data_use",
-        "payload_duplicate_scan", "candidate_root_geometry", "axis_vector_association",
+        "direct_reader_inventory", "payload_duplicate_scan", "candidate_root_geometry",
+        "axis_vector_association",
         "semantic_kb_exemplar_donor_context", "blue_sky_selection",
         "xml_serialization_emission_validation",
     ]
