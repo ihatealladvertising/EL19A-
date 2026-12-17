@@ -2775,8 +2775,11 @@
     "containment_stage4_integration": {
       "workflow_run_id": 50163766630,
       "workflow_run_number": 1031,
-      "workflow_conclusion": "in_progress",
-      "scope": "SH7058 Stage 4 integration for final helper-kind allowlist"
+      "workflow_conclusion": "success",
+      "scope": "SH7058 Stage 4 integration for final helper-kind allowlist",
+      "completed_steps": 10,
+      "failed_steps": 0,
+      "verified_helper_kind_allowlist": true
     },
     "evidence_quality_audit": {
       "path": "EVIDENCE/EM43A_WIDE_OPEN_EVIDENCE_QUALITY_AUDIT_V1.json",
