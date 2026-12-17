@@ -374,6 +374,9 @@ def discover_alias_reader_candidates(
                 },
             )
             continue
+        if base + min_span > len(rom):
+            reject("vector_minimum_observed_span_out_of_bounds")
+            continue
         roots.append({
             "root_id": f"direct-reader-root:{target_sha[:12]}:{base:06X}:{width}",
             "source_direct_reader_candidate_id": candidate_id,
