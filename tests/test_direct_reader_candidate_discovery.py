@@ -25,6 +25,7 @@ def make_reader_candidate(
 ) -> tuple[dict, list[dict]]:
     if alias_ids is None:
         alias_ids = ["TEST_RAM_ALIAS"] if address_space == "file_offset" else []
+    effective_alias_ids = list(alias_ids) if alias_ids is not None else ["TEST_RAM_ALIAS"]
     obs = []
     obs_ids = []
     for index, offset in enumerate(offsets):
@@ -43,8 +44,8 @@ def make_reader_candidate(
             "element_signedness": signedness,
             "load_extension": "zero_extend" if signedness == "unsigned" else "sign_extend",
             "address_space": address_space,
-            "ram_alias_id": "TEST_RAM_ALIAS" if alias_ids else None,
-            "ram_alias_translation_basis": "explicit_rom_ea_to_file_offset_delta" if alias_ids else None,
+            "ram_alias_id": effective_alias_ids[0] if effective_alias_ids else None,
+            "ram_alias_translation_basis": "explicit_rom_ea_to_file_offset_delta" if effective_alias_ids else None,
             "is_target_proof": False,
         })
     candidate = {
@@ -53,7 +54,7 @@ def make_reader_candidate(
         "object_base_hex": f"0x{base:06X}",
         "element_width_bytes": width,
         "address_space": address_space,
-        "ram_alias_ids": list(alias_ids or []),
+        "ram_alias_ids": effective_alias_ids,
         "discovery_class": discovery_class,
         "reader_sites": reader_pcs,
         "observations": obs_ids,
