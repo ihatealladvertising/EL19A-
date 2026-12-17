@@ -75,6 +75,13 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--min-duplicate-bytes", type=int, default=16)
     parser.add_argument("--min-distinct-byte-values", type=int, default=2)
+    parser.add_argument("--short-extent-max-bytes", type=int, default=64)
+    parser.add_argument(
+        "--short-extent-min-distinct-values",
+        type=int,
+        default=4,
+        help="Set to 0 to reproduce V1 without the short low-diversity suppression.",
+    )
     parser.add_argument("--max-duplicates-per-pattern", type=int, default=128)
     parser.add_argument("--disable-payload-duplicates", action="store_true")
     args = parser.parse_args(argv)
@@ -179,6 +186,8 @@ def main(argv: list[str] | None = None) -> int:
                 "enabled": not args.disable_payload_duplicates,
                 "min_byte_length": args.min_duplicate_bytes,
                 "min_distinct_byte_values": args.min_distinct_byte_values,
+                "short_extent_max_byte_length": args.short_extent_max_bytes,
+                "short_extent_min_distinct_byte_values": args.short_extent_min_distinct_values,
                 "max_matches_per_pattern": args.max_duplicates_per_pattern,
             },
             "known_good_addresses_are_not_candidate_rules": True,
@@ -188,6 +197,8 @@ def main(argv: list[str] | None = None) -> int:
             "enabled": not args.disable_payload_duplicates,
             "min_byte_length": args.min_duplicate_bytes,
             "min_distinct_byte_values": args.min_distinct_byte_values,
+            "short_extent_max_byte_length": args.short_extent_max_bytes,
+            "short_extent_min_distinct_byte_values": args.short_extent_min_distinct_values,
             "max_matches_per_pattern": args.max_duplicates_per_pattern,
         },
         include_scalars=False,
