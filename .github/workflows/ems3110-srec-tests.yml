@@ -1,0 +1,28 @@
+name: EMS3110 S-record import utility tests
+
+on:
+  push:
+    paths:
+      - "tools/ems3110_srec_to_segments.py"
+      - "tools/test_ems3110_srec_to_segments.py"
+      - ".github/workflows/ems3110-srec-tests.yml"
+  pull_request:
+    paths:
+      - "tools/ems3110_srec_to_segments.py"
+      - "tools/test_ems3110_srec_to_segments.py"
+      - ".github/workflows/ems3110-srec-tests.yml"
+
+jobs:
+  test-srec-segmenter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile utility and tests
+        run: |
+          python -m py_compile tools/ems3110_srec_to_segments.py tools/test_ems3110_srec_to_segments.py
+      - name: Run parser and address-boundary tests
+        run: |
+          python -m unittest discover -s tools -p "test_ems3110_srec_to_segments.py" -v
