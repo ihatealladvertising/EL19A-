@@ -120,7 +120,8 @@ class ReaderIndexWindowBlueSkyIntegrationTests(unittest.TestCase):
             trace = json.loads(Path(result["calibration_trace_path"]).read_text())
             stage_names = trace["stage_order"]
             self.assertIn("reader_index_window_occurrence_discovery", stage_names)
-            self.assertFalse(trace["expected_positives_injected"])
+            self.assertTrue(trace["calibration_context"]["anchors_joined_after_discovery_only"])
+            self.assertTrue(trace["calibration_context"]["known_good_addresses_are_not_candidate_rules"])
 
 
 if __name__ == "__main__":
