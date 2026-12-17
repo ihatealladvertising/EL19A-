@@ -671,6 +671,58 @@ jobs:
           --enable-reader-index-prefix-cluster-candidates
           --reader-index-prefix-max-clusters 128
           --reader-index-prefix-min-cluster-starts 2
+      - name: Blue-Sky SWEET-SPOT contained-prefix filter at minimum three starts
+        run: >
+          python tools/blue_sky_calibration_probe.py
+          --rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+          --catalogue "out/em43a/tuned-cfg/catalogue.json"
+          --run-manifest "out/em43a/tuned-cfg/run_manifest.json"
+          --direct-reader-catalogue "out/em43a/tuned-direct-reader/catalogue.json"
+          --direct-reader-control-catalogue "out/em43a/calibration-baseline/direct_reader_unaliased_control.json"
+          --alias-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
+          --out-dir "out/em43a/calibration-prefix-min3-contained"
+          --experiment-id "TC1-EM43A-PREFIX-MIN3-CONTAINED-SWEET-SPOT-001"
+          --enable-direct-reader-candidate-discovery
+          --direct-reader-min-scalar-sites 1
+          --direct-reader-min-scalar-observations 2
+          --direct-reader-min-vector-sites 2
+          --direct-reader-min-vector-offsets 4
+          --direct-reader-max-vector-span-bytes 256
+          --enable-reader-minimum-span-candidates
+          --enable-reader-scalar-occurrence-candidates
+          --reader-sample-max-occurrences 128
+          --reader-index-window-report "out/em43a/reader_index_window_0C0768_anchor_free.json"
+          --enable-reader-index-window-candidates
+          --enable-reader-index-prefix-cluster-candidates
+          --reader-index-prefix-max-clusters 128
+          --reader-index-prefix-min-cluster-starts 3
+          --reader-index-prefix-suppress-contained-by-existing-spans
+      - name: Blue-Sky RECALL-SIDE contained-prefix filter at minimum two starts
+        run: >
+          python tools/blue_sky_calibration_probe.py
+          --rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+          --catalogue "out/em43a/tuned-cfg/catalogue.json"
+          --run-manifest "out/em43a/tuned-cfg/run_manifest.json"
+          --direct-reader-catalogue "out/em43a/tuned-direct-reader/catalogue.json"
+          --direct-reader-control-catalogue "out/em43a/calibration-baseline/direct_reader_unaliased_control.json"
+          --alias-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
+          --out-dir "out/em43a/calibration-prefix-min2-contained"
+          --experiment-id "TC1-EM43A-PREFIX-MIN2-CONTAINED-RECALL-SIDE-001"
+          --enable-direct-reader-candidate-discovery
+          --direct-reader-min-scalar-sites 1
+          --direct-reader-min-scalar-observations 2
+          --direct-reader-min-vector-sites 2
+          --direct-reader-min-vector-offsets 4
+          --direct-reader-max-vector-span-bytes 256
+          --enable-reader-minimum-span-candidates
+          --enable-reader-scalar-occurrence-candidates
+          --reader-sample-max-occurrences 128
+          --reader-index-window-report "out/em43a/reader_index_window_0C0768_anchor_free.json"
+          --enable-reader-index-window-candidates
+          --enable-reader-index-prefix-cluster-candidates
+          --reader-index-prefix-max-clusters 128
+          --reader-index-prefix-min-cluster-starts 2
+          --reader-index-prefix-suppress-contained-by-existing-spans
       - name: Build deterministic anchor-blind WIDE-OPEN adjudication frame
         run: >
           python tools/build_wide_open_adjudication_frame.py
@@ -738,6 +790,8 @@ jobs:
               "PRECISION_SIDE_min4": Path("out/em43a/calibration-prefix-min4"),
               "SWEET_SPOT_min3": Path("out/em43a/calibration-prefix-min3"),
               "RECALL_SIDE_min2": Path("out/em43a/calibration-prefix-min2"),
+              "SWEET_SPOT_min3_contained": Path("out/em43a/calibration-prefix-min3-contained"),
+              "RECALL_SIDE_min2_contained": Path("out/em43a/calibration-prefix-min2-contained"),
           }
           results = {}
           for name, directory in profiles.items():
@@ -775,7 +829,20 @@ jobs:
                   "minimum_prefix_cluster_starts": provider["configuration"].get("min_prefix_cluster_starts", 1),
                   "filtered_prefix_clusters_below_minimum": provider.get("filtered_prefix_cluster_below_minimum_count", 0),
                   "eligible_prefix_clusters": provider.get("eligible_prefix_cluster_count", 0),
+                  "skipped_fully_contained_prefix_clusters": provider.get("skipped_fully_contained_prefix_cluster_count", 0),
               }
+          assert results["SWEET_SPOT_min3_contained"]["minimum_prefix_cluster_starts"] == 3
+          assert results["RECALL_SIDE_min2_contained"]["minimum_prefix_cluster_starts"] == 2
+          assert results["SWEET_SPOT_min3_contained"]["skipped_fully_contained_prefix_clusters"] == 9
+          assert results["RECALL_SIDE_min2_contained"]["skipped_fully_contained_prefix_clusters"] == 10
+          assert results["SWEET_SPOT_min3_contained"]["emitted_expected_placements"] == 29
+          assert results["SWEET_SPOT_min3_contained"]["missing_expected_placements"] == []
+          assert results["RECALL_SIDE_min2_contained"]["emitted_expected_placements"] == 29
+          assert results["RECALL_SIDE_min2_contained"]["missing_expected_placements"] == []
+          assert results["SWEET_SPOT_min3_contained"]["prefix_cluster_candidates"] == 30
+          assert results["RECALL_SIDE_min2_contained"]["prefix_cluster_candidates"] == 33
+          assert results["SWEET_SPOT_min3_contained"]["candidate_count"] == 585
+          assert results["RECALL_SIDE_min2_contained"]["candidate_count"] == 588
           assert results["PRECISION_SIDE_min4"]["minimum_prefix_cluster_starts"] == 4
           assert results["SWEET_SPOT_min3"]["minimum_prefix_cluster_starts"] == 3
           assert results["RECALL_SIDE_min2"]["minimum_prefix_cluster_starts"] == 2
