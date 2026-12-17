@@ -1,6 +1,8 @@
 name: EM43A Four Auto-Definition Output Levels
 
 on:
+  push:
+    branches: [tool/exploratory-xml-output]
   pull_request:
     branches: [main]
     paths:
