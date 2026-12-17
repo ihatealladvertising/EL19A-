@@ -76,6 +76,10 @@ jobs:
         run: python -m unittest discover -s tests -p "test_reader_sample_occurrence_discovery.py"
       - name: Run Blue-Sky reader-sample integration regressions
         run: python -m unittest discover -s tests -p "test_blue_sky_reader_sample_integration.py"
+      - name: Run reader-index window occurrence discovery regressions
+        run: python -m unittest discover -s tests -p "test_reader_index_window_occurrence_discovery.py"
+      - name: Run Blue-Sky reader-index window integration regressions
+        run: python -m unittest discover -s tests -p "test_blue_sky_reader_index_window_integration.py"
       - name: Run alias-mapped direct-reader candidate discovery regressions
         run: python -m unittest discover -s tests -p "test_direct_reader_candidate_discovery.py"
       - name: Run alias resolver regressions
@@ -504,6 +508,139 @@ jobs:
               }
           assert summaries["V4B_minimum_span_plus_scalars"]["sample_candidates"] >= summaries["V4A_minimum_span"]["sample_candidates"]
           print(json.dumps(summaries, indent=2, sort_keys=True))
+          PY
+      - name: Rebuild producer CFG for indexed reader window
+        run: >
+          python tools/blue_sky_reader_producer_cfg_probe.py
+          --rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+          --expected-sha256 "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca"
+          --entry-pc 0x4CA70
+          --max-blocks 128
+          --max-instructions-per-block 64
+          --out "out/em43a/reader_producer_cfg_sub_4CA70.json"
+      - name: Extract anchor-free reader-index address window
+        run: >
+          python tools/blue_sky_reader_index_window_probe.py
+          --rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+          --reader-evidence "EVIDENCE/EM43A_0C0768_READER_OBSERVATION_V1.json"
+          --producer-cfg "out/em43a/reader_producer_cfg_sub_4CA70.json"
+          --alias-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
+          --expected-sha256 "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca"
+          --selector-codes 0,1,5,7,15,31
+          --out "out/em43a/reader_index_window_0C0768_anchor_free.json"
+      - name: Verify reader-index seed report is anchor-free and byte-pinned
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = json.loads(Path("out/em43a/reader_index_window_0C0768_anchor_free.json").read_text())
+          assert p["schema"] == "sh705x-reader-index-window-probe-v1"
+          assert p["target_rom_sha256"] == "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca"
+          assert p["alias_translation"]["file_offset"] == 0x0C0768
+          assert p["alias_translation"]["translation_basis"] == "explicit_rom_ea_to_file_offset_delta"
+          assert p["extracted_window"]["byte_length"] == 32
+          assert p["extracted_window"]["bytes_hex"] == "80808080ffff74ff6464636362616160525044383838383c8000800080008000"
+          assert p["input_contract"]["known_good_anchor_input"] is False
+          assert p["input_contract"]["uprev_crosswalk_input"] is False
+          assert p["input_contract"]["donor_input"] is False
+          assert p["evaluation_after_extraction"] is None
+          assert p["search_and_output_policy"]["candidate_count_added"] == 0
+          assert p["search_and_output_policy"]["xml_declarations_added"] == 0
+          print("Pinned anchor-free reader-index report:", p["extracted_window"]["sha256"])
+          PY
+      - name: Blue-Sky V5A exact indexed-reader window occurrences
+        run: >
+          python tools/blue_sky_calibration_probe.py
+          --rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+          --catalogue "out/em43a/tuned-cfg/catalogue.json"
+          --run-manifest "out/em43a/tuned-cfg/run_manifest.json"
+          --direct-reader-catalogue "out/em43a/tuned-direct-reader/catalogue.json"
+          --direct-reader-control-catalogue "out/em43a/calibration-baseline/direct_reader_unaliased_control.json"
+          --alias-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
+          --out-dir "out/em43a/calibration-reader-index-window-v5"
+          --experiment-id "TC1-EM43A-CFG-ALIAS-READER-INDEX-WINDOW-V5A-001"
+          --enable-direct-reader-candidate-discovery
+          --direct-reader-min-scalar-sites 1
+          --direct-reader-min-scalar-observations 2
+          --direct-reader-min-vector-sites 2
+          --direct-reader-min-vector-offsets 4
+          --direct-reader-max-vector-span-bytes 256
+          --enable-reader-minimum-span-candidates
+          --enable-reader-scalar-occurrence-candidates
+          --reader-sample-max-occurrences 128
+          --reader-index-window-report "out/em43a/reader_index_window_0C0768_anchor_free.json"
+          --enable-reader-index-window-candidates
+      - name: Blue-Sky V5B indexed window plus four-byte prefix clusters
+        run: >
+          python tools/blue_sky_calibration_probe.py
+          --rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+          --catalogue "out/em43a/tuned-cfg/catalogue.json"
+          --run-manifest "out/em43a/tuned-cfg/run_manifest.json"
+          --direct-reader-catalogue "out/em43a/tuned-direct-reader/catalogue.json"
+          --direct-reader-control-catalogue "out/em43a/calibration-baseline/direct_reader_unaliased_control.json"
+          --alias-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
+          --out-dir "out/em43a/calibration-reader-index-prefix-v5"
+          --experiment-id "TC1-EM43A-CFG-ALIAS-READER-INDEX-PREFIX-CLUSTER-V5B-001"
+          --enable-direct-reader-candidate-discovery
+          --direct-reader-min-scalar-sites 1
+          --direct-reader-min-scalar-observations 2
+          --direct-reader-min-vector-sites 2
+          --direct-reader-min-vector-offsets 4
+          --direct-reader-max-vector-span-bytes 256
+          --enable-reader-minimum-span-candidates
+          --enable-reader-scalar-occurrence-candidates
+          --reader-sample-max-occurrences 128
+          --reader-index-window-report "out/em43a/reader_index_window_0C0768_anchor_free.json"
+          --enable-reader-index-window-candidates
+          --enable-reader-index-prefix-cluster-candidates
+          --reader-index-prefix-max-clusters 128
+      - name: Verify V5 reader-index window calibration profiles
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          profiles = {
+              "V5A_full_window": Path("out/em43a/calibration-reader-index-window-v5"),
+              "V5B_full_window_plus_prefix_clusters": Path("out/em43a/calibration-reader-index-prefix-v5"),
+          }
+          results = {}
+          for name, directory in profiles.items():
+              summary = json.loads((directory / "calibration_probe_summary.json").read_text())
+              assert summary["target_rom_sha256"] == "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca"
+              assert summary["expected_positives_injected"] is False
+              assert summary["anchors_joined_after_discovery_only"] is True
+              provider = summary["reader_index_window_candidate_summary"]
+              assert provider["configuration"]["enabled"] is True
+              assert provider["configuration"]["known_good_anchor_input"] is False
+              assert provider["configuration"]["uprev_crosswalk_input"] is False
+              assert provider["configuration"]["runtime_index_domain_proven"] is False
+              assert provider["configuration"]["complete_object_extent_inferred"] is False
+              assert summary["calibration_trace_summary"]["anchor_placement_count"] == 29
+              trace = json.loads((directory / "em43a_tool_calibration_1_0.blue_sky.calibration_trace.json").read_text())
+              assert len(trace["anchors"]) == 29
+              emitted = {
+                  row["address"] for row in trace["anchors"]
+                  if any(stage["stage"] == "xml_serialization_emission_validation" and stage["outcome"] == "emitted"
+                         for stage in row["stages"])
+              }
+              missing = sorted(row["address"] for row in trace["anchors"] if row["address"] not in emitted)
+              results[name] = {
+                  "full_window_occurrences": provider["summary"]["full_window_occurrence_count"],
+                  "prefix_exact_occurrences": provider["summary"]["prefix_exact_occurrence_count"],
+                  "prefix_overlap_clusters": provider["summary"]["prefix_overlap_cluster_count"],
+                  "full_window_candidates": provider["summary"]["formed_full_window_candidate_count"],
+                  "prefix_cluster_candidates": provider["summary"]["formed_prefix_cluster_candidate_count"],
+                  "total_index_window_candidates": provider["summary"]["formed_candidate_count"],
+                  "skipped_overlaps": provider["summary"]["skipped_existing_candidate_or_overlap_count"],
+                  "xml_tables": summary["blue_sky_summary"]["xml_table_count"],
+                  "emitted_expected_placements": len(emitted),
+                  "missing_expected_placements": missing,
+                  "index_window_route_recoveries": trace["summary"]["recovered_by_alternative_discovery_stage_counts"].get("reader_index_window_occurrence_discovery", 0),
+              }
+          assert results["V5B_full_window_plus_prefix_clusters"]["total_index_window_candidates"] >= results["V5A_full_window"]["total_index_window_candidates"]
+          assert results["V5B_full_window_plus_prefix_clusters"]["emitted_expected_placements"] >= results["V5A_full_window"]["emitted_expected_placements"]
+          print(json.dumps(results, indent=2, sort_keys=True))
           PY
       - name: Additive V6 and Juke A2L plus MasterROM context run
         run: >
