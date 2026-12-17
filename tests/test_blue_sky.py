@@ -9,13 +9,16 @@ from pathlib import Path
 
 from lib.romtool.blue_sky import (
     BLUE_SKY_CATEGORY,
+    EM43A_UPREV_PAGE_BASE,
     append_raw_definition_backdrop,
+    build_em43a_uprev_known_good_objects,
     build_blue_sky_hypothesis_report,
     generate_blue_sky_xml,
     write_blue_sky_bundle,
 )
 from lib.romtool.nissan_kb import _normalize_curve_16
 from tools.romraider_xml_export import RAW_SCALINGS, validate_romraider_xml
+from tools.uprev_live_sci_port import EM43A_BUILTIN_SLOT_SPECS
 
 
 def sha(data: bytes) -> str:
@@ -482,6 +485,110 @@ class BlueSkyHypothesisTests(unittest.TestCase):
             self.assertGreaterEqual(report["summary"]["rejected_geometry_hypothesis_count"], 1)
             self.assertTrue(report["policy"]["all_table_scalings_raw"])
             self.assertTrue(report["policy"]["all_axis_scalings_raw"])
+
+
+class Em43aUpRevXmlDyeTests(unittest.TestCase):
+    def _synthetic_target(self):
+        rom = bytearray([0xFF]) * 0x100000
+        for index in range(0x800):
+            rom[EM43A_UPREV_PAGE_BASE + index] = (index * 37 + (index >> 3) + 11) & 0xFF
+        return bytes(rom)
+
+    def test_all_uprev_source_placements_reach_raw_xml_via_unique_page_slots(self):
+        rom = self._synthetic_target()
+        objects = build_em43a_uprev_known_good_objects(rom, EM43A_BUILTIN_SLOT_SPECS)
+
+        self.assertEqual(len(EM43A_BUILTIN_SLOT_SPECS), 15)
+        self.assertEqual(len(objects), 14)
+        self.assertEqual(sum(row["source_placement_count"] for row in objects), 15)
+
+        throttle = next(row for row in objects if row["bank_offset"] == 0x260)
+        self.assertEqual(throttle["source_placement_count"], 2)
+        self.assertEqual(
+            throttle["source_addresses"],
+            ["0x00CA9E", "0x011BC4"],
+        )
+        self.assertTrue(throttle["shared_page_slot"])
+
+        expected_addresses = {
+            f"0x{EM43A_UPREV_PAGE_BASE + int(spec['bank_offset']):06X}"
+            for spec in EM43A_BUILTIN_SLOT_SPECS
+        }
+        self.assertEqual(
+            {row["address_hex"] for row in objects},
+            expected_addresses,
+        )
+
+        hypotheses = {
+            "target_rom_sha256": sha(rom),
+            "candidates": [],
+        }
+        xml_text, emitted = generate_blue_sky_xml(
+            hypotheses,
+            rom_bytes=rom,
+            metadata={"fid": "6CMCAZNP2", "fid_cpu": "SH705822N"},
+            include_scalars=False,
+            known_good_objects=objects,
+        )
+        validation = validate_romraider_xml(
+            xml_text,
+            rom_size=len(rom),
+            rom_bytes=rom,
+            require_complete_axes=True,
+            require_inline_scaling=True,
+        )
+        self.assertTrue(validation["valid"], validation["errors"])
+        self.assertEqual(len(emitted), 14)
+        self.assertTrue(all(row["candidate_kind"] == "uprev_known_good_backfill" for row in emitted))
+        self.assertEqual(sum(row["source_placement_count"] for row in emitted), 15)
+
+        root = ET.fromstring(xml_text)
+        tables = root.findall("./rom/table")
+        self.assertEqual(len(tables), 14)
+        self.assertEqual({row.attrib["storageaddress"].upper() for row in tables}, expected_addresses)
+        self.assertTrue(all(row.attrib["category"] == BLUE_SKY_CATEGORY for row in tables))
+        self.assertTrue(all("RAW ONLY" in row.attrib["name"] for row in tables))
+        self.assertTrue(all(row.find("./scaling") is not None for row in tables))
+
+        throttle_xml = next(
+            row for row in tables if row.attrib["storageaddress"].upper() == throttle["address_hex"]
+        )
+        description = throttle_xml.findtext("./description") or ""
+        self.assertIn("0x00CA9E", description)
+        self.assertIn("0x011BC4", description)
+        self.assertIn("raw identity only", description)
+
+    def test_uprev_xml_backfill_keeps_uniform_payload_and_records_source_hash_difference(self):
+        rom = bytearray(self._synthetic_target())
+        neutral = next(row for row in EM43A_BUILTIN_SLOT_SPECS if row["label"] == "engine_op_map_8x8_u16")
+        start = EM43A_UPREV_PAGE_BASE + int(neutral["bank_offset"])
+        rom[start:start + int(neutral["byte_length"])] = b"\x80\x00" * 64
+        objects = build_em43a_uprev_known_good_objects(bytes(rom), EM43A_BUILTIN_SLOT_SPECS)
+        row = next(item for item in objects if item["bank_offset"] == int(neutral["bank_offset"]))
+        self.assertTrue(row["uniform_payload"])
+        self.assertEqual(row["payload_comparison_status"], "payload_differs")
+        self.assertEqual(row["target_payload_sha256"], sha(bytes(rom[start:start + 128])))
+
+        xml_text, emitted = generate_blue_sky_xml(
+            {"target_rom_sha256": sha(bytes(rom)), "candidates": []},
+            rom_bytes=bytes(rom),
+            metadata={"fid": "6CMCAZNP2", "fid_cpu": "SH705822N"},
+            include_scalars=False,
+            known_good_objects=objects,
+        )
+        self.assertTrue(any(item["address_hex"] == row["address_hex"] for item in emitted))
+        self.assertIn(row["address_hex"], xml_text)
+        self.assertIn("uniform_payload", xml_text)
+
+    def test_uprev_xml_backfill_rejects_out_of_bounds_or_inconsistent_manifest_extents(self):
+        rom = self._synthetic_target()
+        bad_bounds = [dict(EM43A_BUILTIN_SLOT_SPECS[0], bank_offset=0x200000)]
+        with self.assertRaisesRegex(ValueError, "outside decoded ROM"):
+            build_em43a_uprev_known_good_objects(rom, bad_bounds)
+
+        bad_extent = [dict(EM43A_BUILTIN_SLOT_SPECS[0], byte_length=15)]
+        with self.assertRaisesRegex(ValueError, "inconsistent declared extent/layout"):
+            build_em43a_uprev_known_good_objects(rom, bad_extent)
 
 
 if __name__ == "__main__":
