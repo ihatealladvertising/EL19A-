@@ -1387,7 +1387,12 @@
     "expected_anchor_placements": 29,
     "expected_anchor_recall": "29/29",
     "frozen": true,
-    "noise_rate": "UNKNOWN_PENDING_ADJUDICATION"
+    "noise_rate": "UNKNOWN_PENDING_ADJUDICATION",
+    "identity_fingerprints": {
+      "candidate_id_set_sha256": "544431f351c53a17bbb318f71c51ff2a4ede4e077ac8086e5612a923942b3192",
+      "geometry_record_set_sha256": "290eb0963e517534c0abd90d7cf9bf7d79ee4ad9f6da90f735faafe4bd0c2620",
+      "xml_emitted_identity_set_sha256": "cb16ec5e135e3181e46d2e583ea28579189f5282602f9201e2c9a3082bc92830"
+    }
   },
   "noise_calibration": {
     "work_order": "WO90349",
