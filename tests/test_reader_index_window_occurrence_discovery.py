@@ -204,7 +204,7 @@ class ReaderIndexWindowOccurrenceDiscoveryTests(unittest.TestCase):
     def test_payload_duplicate_containment_is_independent_and_preserves_partial_overlaps(self):
         rom, report = self._fixture()
         rom2 = bytearray(rom)
-        rom2[0xC00:0xC08] = b"\\x80" * 8
+        rom2[0xC00:0xC08] = b"\x80" * 8
         rom2 = bytes(rom2)
         report = dict(report)
         report["target_rom_sha256"] = hashlib.sha256(rom2).hexdigest()
