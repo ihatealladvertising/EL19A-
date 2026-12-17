@@ -122,7 +122,9 @@ def discover_reader_index_window_occurrence_candidates(
     Full-window candidates represent the byte window selected by a static
     code-derived selector envelope. Prefix candidates are one candidate per
     connected cluster of overlapping exact prefix matches. Their byte lengths
-    are fingerprint lengths only, never complete-object extent claims.
+    are fingerprint lengths only, never complete-object extent claims. An
+    optional filter suppresses prefix windows only when fully contained in an
+    existing explicit file-offset span; partial overlaps remain candidates.
     """
     if not isinstance(rom_bytes, bytes):
         rom_bytes = bytes(rom_bytes)
@@ -412,10 +414,10 @@ def discover_reader_index_window_occurrence_candidates(
                     "rejection_reason": "prefix_window_fully_contained_in_existing_file_offset_span",
                 })
                 return False
-        # Existing file-offset geometry may partially overlap a reader
-        # fingerprint without being the same hypothesis. Preserve those
-        # independent exploratory candidates; only suppress an exact existing
-        # base and collisions with candidates emitted by this provider.
+        # Partial overlap with an existing file-offset span is not enough
+        # to suppress a candidate. The opt-in containment filter above is
+        # deliberately stricter; provider-local overlapping hypotheses remain
+        # deduplicated here.
         if _overlap(offset, end, formed_extents):
             skipped += 1
             return False
