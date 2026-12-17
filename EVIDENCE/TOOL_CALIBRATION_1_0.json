@@ -2908,6 +2908,33 @@
       "status": "IN_PROGRESS",
       "pre_correction_run_287_diagnostic_only": true,
       "acceptance": "Wait for all three helper-only profile runs, invariant verification, artifact upload, and readback."
+    },
+    "next_payload_duplicate_containment_control": {
+      "name": "SUPPRESS_PREFIX_CANDIDATE_FULLY_CONTAINED_IN_EXACT_PAYLOAD_DUPLICATE_SPAN",
+      "status": "QUEUED_AFTER_HELPER_ONLY_SWEEP",
+      "scope": "reader-index four-byte prefix candidates only",
+      "address_space": "explicit file_offset spans only",
+      "filter_helper_kind": "EXACT_PAYLOAD_DUPLICATE",
+      "candidate_addresses": [
+        "0x00A58A",
+        "0x00AA72",
+        "0x00AA7A",
+        "0x0C0A28",
+        "0x0C0A30",
+        "0x0C0F50",
+        "0x0C1228",
+        "0x0C1230",
+        "0x0C1750",
+        "0x0C1A28",
+        "0x0C1A30",
+        "0x0C1F50",
+        "0x0C2228",
+        "0x0C2230",
+        "0x0C2750"
+      ],
+      "projected_marginal_reduction": 15,
+      "status_note": "Broad combined run #282 suppressed these alongside helper-span candidates and retained 29/29, but separate marginal effect has not yet been tested.",
+      "acceptance": "Test independently after helper-only profile sweep; retain candidate/hash/span rejection provenance; measure recall and useful-yield impact."
     }
   }
 }
