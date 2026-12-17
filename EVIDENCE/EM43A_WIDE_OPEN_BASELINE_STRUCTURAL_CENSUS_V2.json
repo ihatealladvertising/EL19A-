@@ -43,7 +43,7 @@
         "8": 2,
         "13": 1
       },
-      "review_note": "One candidate at 0x0FAEC carries 54 geometry hypotheses; preserve as a high-complexity review case, not an automatic false positive."
+      "review_note": "371 helper roots expand to 431 Blue-Sky geometry hypotheses. The 54-geometry fan-out at 0x0FAEC corresponds to a shared 2D_AXIS with 53 scanner-catalogue axis links; treat as shared-axis evidence, not a presumed false-positive explosion."
     },
     {
       "class": "DIRECT_READER_SCALAR_OCCURRENCE",
@@ -187,5 +187,60 @@
       ]
     },
     "interpretation": "Reader site/observation counts describe the source seed's evidence and are inherited by exact occurrence candidates; they are not independent per-occurrence reader observations. A possible later control is minimum seed-site support, to be evaluated only after baseline adjudication."
+  },
+  "scanner_catalogue_cross_evidence": {
+    "source_artifact_run_id": 50156541039,
+    "source_catalogue_path": "tuned-cfg/catalogue.json",
+    "source_catalogue_sha256": "051a18c10ada182fb5d163894f1b7cbf3d814dda80508901688e4205b7409617",
+    "helper_candidate_count": 371,
+    "axis_count": 209,
+    "helper_candidates_with_axis_links": 170,
+    "helper_candidates_without_axis_links": 201,
+    "total_axis_links": 276,
+    "axis1_links": 223,
+    "axis2_links": 53,
+    "candidates_with_axis1_variants": 170,
+    "candidates_with_axis2_variants": 52,
+    "candidates_with_geometry_conflict": 0,
+    "candidates_with_axis1_conflict": 2,
+    "candidates_with_axis2_conflict": 1,
+    "helper_kind_breakdown": {
+      "2D_AXIS": {
+        "candidate_count": 121,
+        "with_axis_links": 118,
+        "with_axis2_variants": 0
+      },
+      "2D_IMPL": {
+        "candidate_count": 195,
+        "with_axis_links": 0,
+        "with_axis2_variants": 0
+      },
+      "3D_AXIS": {
+        "candidate_count": 52,
+        "with_axis_links": 52,
+        "with_axis2_variants": 52
+      },
+      "3D_IMPL": {
+        "candidate_count": 3,
+        "with_axis_links": 0,
+        "with_axis2_variants": 0
+      }
+    },
+    "axis_link_count_distribution": {
+      "0": 201,
+      "1": 117,
+      "2": 51,
+      "4": 1,
+      "53": 1
+    },
+    "all_axes_have_consumer_tables": true,
+    "max_shared_axis_candidate": {
+      "address": "0x0FAEC",
+      "axis_link_count": 53,
+      "blue_sky_geometry_hypotheses": 54,
+      "helper_kind": "2D_AXIS",
+      "interpretation": "A shared axis with 53 scanner-catalogue consumer links is a high-value reuse pattern, not evidence of 54 independent bad table geometries."
+    },
+    "interpretation": "Scanner-catalogue axis links provide additional structural corroboration for 170 helper candidates. This is a second scanner-derived evidence layer, not external OEM validation and not physical semantic proof. Candidates without axis links remain unresolved rather than false positives."
   }
 }
