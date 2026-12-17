@@ -385,6 +385,9 @@ def discover_reader_index_window_occurrence_candidates(
     ) -> bool:
         nonlocal skipped
         end = offset + len(sample)
+        if offset in existing_bases:
+            skipped += 1
+            return False
         if suppress_if_fully_contained:
             containing = [
                 row for row in existing_extent_records
@@ -413,7 +416,7 @@ def discover_reader_index_window_occurrence_candidates(
         # fingerprint without being the same hypothesis. Preserve those
         # independent exploratory candidates; only suppress an exact existing
         # base and collisions with candidates emitted by this provider.
-        if offset in existing_bases or _overlap(offset, end, formed_extents):
+        if _overlap(offset, end, formed_extents):
             skipped += 1
             return False
         sample_sha = _sha256(sample)
