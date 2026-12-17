@@ -46,6 +46,41 @@ class ReaderSampleOccurrenceDiscoveryTests(unittest.TestCase):
         self.assertEqual(report["summary"]["total_exact_occurrence_hits"], 3)
         self.assertFalse(report["configuration"]["known_good_anchor_input"])
 
+    def test_occurrence_alignment_and_per_pattern_cap_are_enforced(self):
+        rom = bytearray([0xEE] * 0x1000)
+        sample = bytes.fromhex("1020304050607080")
+        for address in (0x100, 0x300, 0x500, 0x701):
+            rom[address:address + len(sample)] = sample
+        direct = {
+            "target_rom_sha256": hashlib.sha256(rom).hexdigest(),
+            "candidates": [],
+            "roots": [{
+                "root_id": "aligned-root",
+                "base": 0x100,
+                "address_space": "file_offset",
+                "root_status": "sparse_reader_root_lower_bound_only",
+                "element_width_bytes": 2,
+                "element_type_hypothesis": "uint16",
+                "observed_offsets": [0, 2, 6],
+                "minimum_observed_span_bytes": 8,
+                "reader_sites": ["0x310"],
+                "observation_count": 2,
+            }],
+        }
+        report = discover_reader_sample_occurrence_candidates(
+            {"candidates": []}, bytes(rom), direct,
+            enabled=True, include_minimum_span_roots=True,
+            include_scalar_occurrences=False, max_occurrences_per_pattern=2,
+        )
+        pattern = report["patterns"][0]
+        self.assertEqual(pattern["exact_occurrence_count"], 3)
+        self.assertEqual(pattern["match_offsets"], ["0x000100", "0x000300"])
+        self.assertTrue(pattern["match_list_truncated"])
+        self.assertEqual(report["summary"]["truncated_pattern_count"], 1)
+        self.assertEqual(report["summary"]["formed_candidate_count"], 2)
+        self.assertEqual([row["base"] for row in report["candidates"]], [0x100, 0x300])
+        self.assertNotIn("0x000701", pattern["match_offsets"])
+
     def test_scalar_occurrences_keep_value_collisions_as_explicit_review_load(self):
         rom = bytearray([0xFF] * 0x1000)
         for address in (0x100, 0x300, 0x500, 0x700):
