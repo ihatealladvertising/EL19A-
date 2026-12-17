@@ -1,0 +1,56 @@
+name: EM43A ROM-EA direct-reader CFG follow-up
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/em43a-rom-ea-reader-followup.yml"
+      - "tools/blue_sky_rom_ea_reader_cfg_probe.py"
+      - "EVIDENCE/EM43A_09680_ROM_EA_READER_EVIDENCE_V1.json"
+      - "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+      - "lib/romtool/processors/sh705x.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rom-ea-reader-cfg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run ROM-EA direct-reader CFG probe regressions
+        run: python -m unittest discover -s tests -p "test_blue_sky_rom_ea_reader_cfg_probe.py"
+      - name: Replay CFG for the direct-reader discovered 0x09680 base
+        run: >
+          python tools/blue_sky_rom_ea_reader_cfg_probe.py
+          --rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+          --reader-evidence "EVIDENCE/EM43A_09680_ROM_EA_READER_EVIDENCE_V1.json"
+          --expected-sha256 "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca"
+          --out "out/em43a/rom_ea_reader_cfg_09680.json"
+      - name: Verify domain separation and preserve non-promotion
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          r=json.loads(Path("out/em43a/rom_ea_reader_cfg_09680.json").read_text())
+          assert r["target_rom_sha256"] == "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca"
+          assert r["candidate_identity"]["address_space"] == "rom_ea_candidate"
+          assert r["candidate_identity"]["observed_effective_eas"] == ["0x009692","0x009694","0x009696","0x009698"]
+          assert r["summary"]["matched_reader_events"] > 0
+          hits=[e for fn in r["functions"] for e in fn["matched_reader_events"]]
+          assert any((e.get("effective_data_ea")==0x9692 or e.get("effective_ea")==0x9692) for e in hits)
+          assert r["input_contract"]["file_offset_translation_applied"] is False
+          assert r["summary"]["candidate_count_added"] == 0
+          assert r["summary"]["xml_declarations_added"] == 0
+          print("ROM-EA candidate CFG replayed without file-offset join or XML promotion.")
+          print("Functions:",r["summary"]["function_count"],"matched events:",r["summary"]["matched_reader_events"])
+          PY
+      - name: Upload ROM-EA direct-reader CFG evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: em43a-rom-ea-reader-cfg-09680
+          path: out/em43a/rom_ea_reader_cfg_09680.json
+          if-no-files-found: error
+          retention-days: 30
