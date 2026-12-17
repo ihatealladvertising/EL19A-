@@ -57,7 +57,7 @@ jobs:
           --producer-cfg "out/em43a/reader_producer_cfg_sub_4CA70.json"
           --alias-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
           --expected-sha256 "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca"
-          --index-values 0,1,5,7,15,31
+          --selector-codes 0,1,5,7,15,31
           --evaluation-anchors "EVIDENCE/EM43A_SCANNER_CALIBRATION_ANCHORS_V1.json"
           --out "out/em43a/reader_index_window_0C0768.json"
       - name: Verify non-promoting output and post-extraction label comparison
