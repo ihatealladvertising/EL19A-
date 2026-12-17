@@ -67,7 +67,7 @@ The flex-fuel warm-angle correction uses `_CNV_A_R_LINEAR_____30_CM` (M4R-712) o
 | `Cmp_eal_n_vvtc_off_otl_iga` | 41 | 279 | 0.942583 | 2.196094 |
 | `Cmp_eal_n_vvtc_on_otl_iga` | 88 | 232 | 0.951883 | 2.066016 |
 | `Cmp_eal_n_vvtc_otl_iga` | 74 | 246 | 0.949816 | 1.845703 |
-| `Cmp_eal_n_vvtc_otl_iga_alco` | 6 | 314 | NaN | 4.116797 |
+| `Cmp_eal_n_vvtc_otl_iga_alco` | 6 | 314 | N/A (constant M4R-712 vector) | 4.116797 |
 
 M4R-712/M4R-746 are correlated source variants, and calibration states differ. The comparison demonstrates the degree of payload divergence; it is not independent corroboration or evidence of a particular runtime selection/blending formula.
 
