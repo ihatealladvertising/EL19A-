@@ -1,0 +1,1106 @@
+#!/usr/bin/env python3
+"""Controlled reproducible benchmark and calibration evaluator for WO90344.
+
+Executes controlled same-image scantool runs across:
+- EL19A (`VERSA f501.bin`) with helper-first (bounded/CFG), pattern-first,
+  and hybrid (bounded/CFG);
+- EM43A (`EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin`) with helper-first
+  (bounded/CFG + alias), pattern-first (no-alias vs alias), and hybrid (CFG + alias);
+- Cross-ROM pattern vector correspondence (`EL19A` vs `EM43A` CLI run and
+  `EL19A` 59 ROM_AXIS vs `M4R` 574 donor AXIS_PTS).
+
+All benchmark evaluation labels are joined strictly AFTER discovery. Held-out
+SH705x portability remains explicitly UNVERIFIED because no independent held-out
+SH705x ROM with paired axis ground truth is present in this workspace.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import gzip
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+import time
+from collections import Counter
+from pathlib import Path
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from lib.romtool.pattern_axis_discovery import (  # noqa: E402
+    CORRESPONDENCE_CLASSES,
+    classify_cross_rom_vector_correspondence,
+    normalize_storage_type,
+)
+
+EL19A_ROM = Path("VERSA f501.bin")
+EL19A_AXES_JSONL = Path("EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl")
+EM43A_ROM = Path("EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin")
+EM43A_ALIAS = Path("EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json")
+EM43A_ANCHORS = Path("EVIDENCE/EM43A_SCANNER_CALIBRATION_ANCHORS_V1.json")
+M4R_CATALOGUE = Path("EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_axis_catalogue_v1.tsv.gz")
+SCANTOOL = Path("tools/context_aware_scantool.py")
+
+OUT_JSON = Path("EVIDENCE/WO90344_PATTERN_FIRST_AXIS_BENCHMARK_V1.json")
+OUT_MD = Path("EVIDENCE/WO90344_PATTERN_FIRST_AXIS_BENCHMARK_V1.md")
+
+TOOL_FILES = (
+    Path("lib/romtool/pattern_axis_discovery.py"),
+    Path("lib/romtool/context_scan.py"),
+    Path("tools/context_aware_scantool.py"),
+    Path("tools/evaluate_wo90344_pattern_axis.py"),
+)
+
+
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        while chunk := fh.read(1 << 20):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _load_json(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _int_addr(value: Any) -> Optional[int]:
+    if value is None or isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    s = str(value).strip()
+    if not s:
+        return None
+    try:
+        return int(s, 16 if s.lower().startswith("0x") else 10)
+    except ValueError:
+        return None
+
+
+def _shape_hint_from_values(values: Sequence[float]) -> str:
+    if len(values) < 2:
+        return "too_short"
+    if len(set(values)) == 1:
+        return "constant_flat"
+    diffs = [values[i + 1] - values[i] for i in range(len(values) - 1)]
+    if all(d > 0 for d in diffs):
+        return "strictly_increasing"
+    if all(d < 0 for d in diffs):
+        return "strictly_decreasing"
+    if all(d >= 0 for d in diffs):
+        return "non_strict_increasing"
+    if all(d <= 0 for d in diffs):
+        return "non_strict_decreasing"
+    return "non_monotonic_control"
+
+
+def _run_scantool(name: str, args: Sequence[str], out_dir: Path, work_dir: Path) -> dict[str, Any]:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    cmd = [sys.executable, str(SCANTOOL), *args, "--out-dir", str(out_dir)]
+    t0 = time.monotonic()
+    proc = subprocess.run(
+        cmd,
+        cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    elapsed = round(time.monotonic() - t0, 3)
+    if proc.returncode != 0:
+        raise RuntimeError(
+            f"Run {name!r} failed (rc={proc.returncode}):\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
+        )
+    cli_summary = json.loads(proc.stdout)
+    rel_args = []
+    for a in args:
+        try:
+            p = Path(a)
+            if p.is_absolute() and work_dir in p.parents:
+                rel_args.append("<work_dir>/" + str(p.relative_to(work_dir)))
+            else:
+                rel_args.append(a)
+        except Exception:
+            rel_args.append(a)
+    repro_cmd = "python3 tools/context_aware_scantool.py " + " ".join(
+        f'"{x}"' if " " in x else x for x in (*rel_args, "--out-dir", f"<out_dir>/{name}")
+    )
+    manifest_path = out_dir / "run_manifest.json"
+    catalogue_path = out_dir / "catalogue.json"
+    dossier_path = out_dir / "evidence_dossier.json"
+    pattern_path = out_dir / "pattern_axis_discovery.json"
+    diff_path = out_dir / "scan_diff.json"
+    cross_corr_path = out_dir / "cross_rom_vector_correspondence.json"
+
+    manifest = _load_json(manifest_path)
+    catalogue = _load_json(catalogue_path)
+    pattern_doc = _load_json(pattern_path) if pattern_path.exists() else None
+    diff_doc = _load_json(diff_path) if diff_path.exists() else None
+    cross_corr_doc = _load_json(cross_corr_path) if cross_corr_path.exists() else None
+
+    hashes = {
+        "run_manifest_sha256": _sha256_file(manifest_path),
+        "catalogue_sha256": _sha256_file(catalogue_path),
+        "evidence_dossier_sha256": _sha256_file(dossier_path),
+        "scan_export_sha256": _sha256_file(out_dir / "scan_export.json"),
+        "pattern_axis_discovery_sha256": _sha256_file(pattern_path) if pattern_path.exists() else None,
+        "scan_diff_sha256": _sha256_file(diff_path) if diff_path.exists() else None,
+        "cross_rom_vector_correspondence_sha256": _sha256_file(cross_corr_path) if cross_corr_path.exists() else None,
+    }
+    return {
+        "run_name": name,
+        "reproduction_command": repro_cmd,
+        "elapsed_seconds": elapsed,
+        "run_status": cli_summary.get("run_status"),
+        "exit_status": cli_summary.get("exit_status"),
+        "artifact_hashes": hashes,
+        "manifest": manifest,
+        "catalogue": catalogue,
+        "pattern_doc": pattern_doc,
+        "diff_doc": diff_doc,
+        "cross_corr_doc": cross_corr_doc,
+    }
+
+
+def _extract_run_metrics(run: Mapping[str, Any]) -> dict[str, Any]:
+    cat = run["catalogue"]
+    manifest = run["manifest"]
+    pdoc = run["pattern_doc"]
+    diff = run["diff_doc"]
+
+    helper_axes = cat.get("axes") or []
+    candidates = cat.get("candidates") or []
+    observations = cat.get("observations") or []
+    cfg_cov = (manifest.get("stages") or {}).get("scan") or {}
+    alias_stage = (manifest.get("stages") or {}).get("address_alias_resolution") or {}
+
+    base_summary = {
+        "run_name": run["run_name"],
+        "reproduction_command": run["reproduction_command"],
+        "elapsed_seconds": run["elapsed_seconds"],
+        "scan_strategy": cfg_cov.get("scan_strategy") or "helper-first",
+        "helper_call_flow_mode": cfg_cov.get("helper_call_flow_mode"),
+        "address_alias_status": alias_stage.get("status"),
+        "helper_count": cfg_cov.get("helper_count", 0),
+        "call_count": cfg_cov.get("call_count", 0),
+        "candidate_root_count": len(candidates),
+        "helper_observation_count": len(observations),
+        "helper_axis_count": len(helper_axes),
+        "implicit_grid_count": len(cat.get("implicit_grids") or {}),
+        "direct_reader_candidate_count": len(cat.get("direct_reader_candidates") or []),
+        "artifact_hashes": run["artifact_hashes"],
+    }
+
+    if isinstance(pdoc, Mapping):
+        ps = pdoc.get("summary") or {}
+        rc = pdoc.get("region_coverage") or {}
+        assoc_s = (pdoc.get("associations") or {}).get("summary") or {}
+        pcmp = pdoc.get("provider_comparison") or {}
+        base_summary["pattern_discovery_summary"] = {
+            "total_vectors_emitted": ps.get("total_vectors_emitted", 0),
+            "unique_raw_payload_count": ps.get("unique_raw_payload_count", 0),
+            "unique_start_address_count": ps.get("unique_start_address_count", 0),
+            "counts_by_pattern_class": dict(ps.get("counts_by_pattern_class") or {}),
+            "counts_by_plausibility_tier": dict(ps.get("counts_by_plausibility_tier") or {}),
+            "counts_by_element_type": dict(ps.get("counts_by_element_type") or {}),
+            "counts_by_stored_order": dict(ps.get("counts_by_stored_order") or {}),
+            "region_coverage": {
+                "rom_size_bytes": rc.get("rom_size_bytes"),
+                "scanned_bytes": rc.get("scanned_bytes"),
+                "excluded_bytes": rc.get("excluded_bytes"),
+                "unknown_bytes": rc.get("unknown_bytes"),
+                "unsupported_bytes": rc.get("unsupported_bytes"),
+                "region_counts": dict(rc.get("region_counts") or {}),
+            },
+            "association_summary": dict(assoc_s),
+            "provider_comparison": dict(pcmp),
+            "review_load_note": "Unreviewed pattern vectors and association edges are candidate review-load proxies, not false-positive rates.",
+        }
+    else:
+        base_summary["pattern_discovery_summary"] = None
+
+    if isinstance(diff, Mapping):
+        base_summary["scan_diff_summary"] = dict(diff.get("summary") or {})
+    else:
+        base_summary["scan_diff_summary"] = None
+
+    return base_summary
+
+
+def _evaluate_el19a(
+    runs: Mapping[str, Mapping[str, Any]],
+    rom_axes: Sequence[Mapping[str, Any]],
+) -> dict[str, Any]:
+    # Build per-run lookup indexes after discovery completes.
+    run_order = [
+        "el19a_helper_bounded",
+        "el19a_helper_cfg",
+        "el19a_pattern_first",
+        "el19a_hybrid_bounded",
+        "el19a_hybrid_cfg",
+    ]
+    per_run_eval: Dict[str, Any] = {}
+    run_indexes: Dict[str, dict[str, Any]] = {}
+
+    for rname in run_order:
+        cat = runs[rname]["catalogue"]
+        pdoc = runs[rname]["pattern_doc"]
+        h_axes = cat.get("axes") or []
+        p_vecs = (pdoc or {}).get("vectors") or []
+        p_edges = ((pdoc or {}).get("associations") or {}).get("edges") or []
+
+        h_exact: Dict[Tuple[int, str, int], List[Mapping[str, Any]]] = {}
+        h_by_addr: Dict[int, List[Mapping[str, Any]]] = {}
+        for ax in h_axes:
+            addr = _int_addr(ax.get("address"))
+            stype = normalize_storage_type(ax.get("axis_type") or ax.get("type"))
+            cnt = _int_addr(ax.get("count"))
+            if addr is None:
+                continue
+            h_by_addr.setdefault(addr, []).append(ax)
+            if stype and cnt is not None:
+                h_exact.setdefault((addr, stype, cnt), []).append(ax)
+
+        p_exact: Dict[Tuple[int, str, int], List[Mapping[str, Any]]] = {}
+        p_by_addr: Dict[int, List[Mapping[str, Any]]] = {}
+        for vec in p_vecs:
+            addr = _int_addr(vec.get("address"))
+            stype = normalize_storage_type(vec.get("element_type"))
+            cnt = _int_addr(vec.get("count"))
+            if addr is None:
+                continue
+            p_by_addr.setdefault(addr, []).append(vec)
+            if stype and cnt is not None:
+                p_exact.setdefault((addr, stype, cnt), []).append(vec)
+
+        edges_by_vec_tuple: Dict[Tuple[int, str, int], List[Mapping[str, Any]]] = {}
+        for edge in p_edges:
+            va = _int_addr(edge.get("vector_address"))
+            vt = normalize_storage_type(edge.get("vector_element_type"))
+            vc = _int_addr(edge.get("vector_count"))
+            if va is not None and vt and vc is not None:
+                edges_by_vec_tuple.setdefault((va, vt, vc), []).append(edge)
+
+        run_indexes[rname] = {
+            "h_exact": h_exact,
+            "h_by_addr": h_by_addr,
+            "p_exact": p_exact,
+            "p_by_addr": p_by_addr,
+            "edges_by_vec_tuple": edges_by_vec_tuple,
+        }
+
+        vec_exact_hits = 0
+        vec_addr_hits = 0
+        helper_vec_exact_hits = 0
+        pattern_vec_exact_hits = 0
+        helper_bound_hits = 0
+        pattern_bound_any_hits = 0
+        pattern_bound_exact_struct_hits = 0
+        combined_bound_any_hits = 0
+
+        by_storage: Dict[str, Dict[str, int]] = {}
+        by_count: Dict[str, Dict[str, int]] = {}
+        by_shape: Dict[str, Dict[str, int]] = {}
+        provider_split = Counter()
+
+        for row in rom_axes:
+            addr = _int_addr(row["address"])
+            stype = normalize_storage_type(row["storage_type"])
+            cnt = int(row["count"])
+            key = (addr, stype, cnt)
+            shape = _shape_hint_from_values(row.get("raw_values") or [])
+
+            in_h = key in h_exact
+            in_p = key in p_exact
+            in_any = in_h or in_p
+            addr_any = (addr in h_by_addr) or (addr in p_by_addr)
+
+            if in_h:
+                helper_vec_exact_hits += 1
+            if in_p:
+                pattern_vec_exact_hits += 1
+            if in_any:
+                vec_exact_hits += 1
+            if addr_any:
+                vec_addr_hits += 1
+
+            if in_h and in_p:
+                prov_cls = "both"
+            elif in_h:
+                prov_cls = "helper_only"
+            elif in_p:
+                prov_cls = "pattern_only"
+            else:
+                prov_cls = "neither"
+            provider_split[prov_cls] += 1
+
+            h_bound = any(bool(ax.get("consumer_tables")) for ax in h_exact.get(key, []))
+            p_edges_row = edges_by_vec_tuple.get(key, [])
+            p_bound_any = bool(p_edges_row)
+            p_bound_exact = any(
+                e.get("edge_strength") == "exact_structural_and_reader_link" for e in p_edges_row
+            )
+            if h_bound:
+                helper_bound_hits += 1
+            if p_bound_any:
+                pattern_bound_any_hits += 1
+            if p_bound_exact:
+                pattern_bound_exact_struct_hits += 1
+            if h_bound or p_bound_any:
+                combined_bound_any_hits += 1
+
+            for bucket, bkey in ((by_storage, str(stype)), (by_count, str(cnt)), (by_shape, shape)):
+                entry = bucket.setdefault(bkey, {"total": 0, "exact_vector_recall": 0, "helper_exact": 0, "pattern_exact": 0, "bound_any": 0})
+                entry["total"] += 1
+                entry["exact_vector_recall"] += int(in_any)
+                entry["helper_exact"] += int(in_h)
+                entry["pattern_exact"] += int(in_p)
+                entry["bound_any"] += int(h_bound or p_bound_any)
+
+        total = len(rom_axes)
+        per_run_eval[rname] = {
+            "total_verified_rom_axes": total,
+            "vector_discovery_recall": {
+                "combined_exact_tuple_count": vec_exact_hits,
+                "combined_exact_tuple_rate": round(vec_exact_hits / total, 4),
+                "helper_exact_tuple_count": helper_vec_exact_hits,
+                "pattern_exact_tuple_count": pattern_vec_exact_hits,
+                "start_address_any_interp_count": vec_addr_hits,
+                "provider_attribution": {
+                    "both": int(provider_split["both"]),
+                    "helper_only": int(provider_split["helper_only"]),
+                    "pattern_only": int(provider_split["pattern_only"]),
+                    "neither": int(provider_split["neither"]),
+                },
+            },
+            "table_binding_recall": {
+                "note": "Reported separately from vector discovery recall. Helper binding requires consumer_tables; pattern binding reflects association graph edges.",
+                "helper_consumer_bound_count": helper_bound_hits,
+                "pattern_association_edge_bound_count": pattern_bound_any_hits,
+                "pattern_exact_structural_link_count": pattern_bound_exact_struct_hits,
+                "combined_bound_count": combined_bound_any_hits,
+                "combined_bound_rate": round(combined_bound_any_hits / total, 4),
+            },
+            "breakdown_by_storage_type": by_storage,
+            "breakdown_by_point_count": dict(sorted(by_count.items(), key=lambda kv: int(kv[0]))),
+            "breakdown_by_truth_shape": by_shape,
+        }
+
+    # Per-vector 59-row reconciliation across all stages
+    reconciliation_rows: List[dict[str, Any]] = []
+    stage_order = [
+        ("el19a_helper_bounded", "helper_bounded"),
+        ("el19a_helper_cfg", "helper_cfg"),
+        ("el19a_pattern_first", "pattern_first"),
+        ("el19a_hybrid_bounded", "hybrid_bounded"),
+        ("el19a_hybrid_cfg", "hybrid_cfg"),
+    ]
+    for row in rom_axes:
+        addr = _int_addr(row["address"])
+        stype = normalize_storage_type(row["storage_type"])
+        cnt = int(row["count"])
+        key = (addr, stype, cnt)
+        shape = _shape_hint_from_values(row.get("raw_values") or [])
+        first_stage = None
+        states: Dict[str, Any] = {}
+        for rname, label in stage_order:
+            idx = run_indexes[rname]
+            in_h = key in idx["h_exact"]
+            in_p = key in idx["p_exact"]
+            p_matches = idx["p_exact"].get(key, [])
+            p_classes = sorted({str(m.get("pattern_class")) for m in p_matches})
+            h_bound = any(bool(ax.get("consumer_tables")) for ax in idx["h_exact"].get(key, []))
+            p_edges = idx["edges_by_vec_tuple"].get(key, [])
+            detected = in_h or in_p
+            if first_stage is None and detected:
+                first_stage = label
+            states[label] = {
+                "detected_exact": detected,
+                "helper_exact": in_h,
+                "pattern_exact": in_p,
+                "pattern_classes": p_classes,
+                "bound_to_table": h_bound or bool(p_edges),
+            }
+        reconciliation_rows.append({
+            "record_id": row.get("record_id"),
+            "address": row.get("address"),
+            "storage_type": stype,
+            "count": cnt,
+            "truth_shape": shape,
+            "axis_view": row.get("axis_view"),
+            "parent_map_address": row.get("parent_map_address"),
+            "used_by_curve_ids": list(row.get("used_by_curve_ids") or []),
+            "first_stage_detected": first_stage or "MISSED_ALL_STAGES",
+            "states": states,
+        })
+
+    return {
+        "ground_truth_denominator": len(rom_axes),
+        "ground_truth_breakdown": {
+            "storage_type": dict(Counter(str(normalize_storage_type(r["storage_type"])) for r in rom_axes)),
+            "count": {str(k): v for k, v in sorted(Counter(int(r["count"]) for r in rom_axes).items())},
+            "shape": dict(Counter(_shape_hint_from_values(r.get("raw_values") or []) for r in rom_axes)),
+        },
+        "per_run": per_run_eval,
+        "per_vector_reconciliation": reconciliation_rows,
+    }
+
+
+def _evaluate_em43a(
+    runs: Mapping[str, Mapping[str, Any]],
+    anchor_doc: Mapping[str, Any],
+) -> dict[str, Any]:
+    anchors = [a for a in (anchor_doc.get("anchors") or []) if isinstance(a, Mapping)]
+    run_order = [
+        "em43a_helper_bounded_alias",
+        "em43a_helper_cfg_alias",
+        "em43a_pattern_first_no_alias",
+        "em43a_pattern_first_alias",
+        "em43a_hybrid_cfg_alias",
+    ]
+    per_run_eval: Dict[str, Any] = {}
+    run_indexes: Dict[str, dict[str, Any]] = {}
+
+    for rname in run_order:
+        cat = runs[rname]["catalogue"]
+        pdoc = runs[rname]["pattern_doc"]
+        cand_addrs = {_int_addr(c.get("base")) for c in (cat.get("candidates") or []) if _int_addr(c.get("base")) is not None}
+        h_axes_by_addr: Dict[int, List[Mapping[str, Any]]] = {}
+        for ax in (cat.get("axes") or []):
+            a = _int_addr(ax.get("address"))
+            if a is not None:
+                h_axes_by_addr.setdefault(a, []).append(ax)
+
+        p_by_addr: Dict[int, List[Mapping[str, Any]]] = {}
+        p_all: List[Mapping[str, Any]] = (pdoc or {}).get("vectors") or []
+        for vec in p_all:
+            a = _int_addr(vec.get("address"))
+            if a is not None:
+                p_by_addr.setdefault(a, []).append(vec)
+        p_edges_by_addr: Dict[int, List[Mapping[str, Any]]] = {}
+        for edge in ((pdoc or {}).get("associations") or {}).get("edges") or []:
+            va = _int_addr(edge.get("vector_address"))
+            if va is not None:
+                p_edges_by_addr.setdefault(va, []).append(edge)
+
+        run_indexes[rname] = {
+            "cand_addrs": cand_addrs,
+            "h_axes_by_addr": h_axes_by_addr,
+            "p_by_addr": p_by_addr,
+            "p_edges_by_addr": p_edges_by_addr,
+        }
+
+        by_class: Dict[str, Dict[str, int]] = {}
+        total_any = 0
+        for anc in anchors:
+            cls_name = str(anc.get("anchor_class") or "unknown")
+            addr = _int_addr(anc.get("address"))
+            exp_len = _int_addr(((anc.get("expected_storage") or {}).get("byte_length")))
+            exp_sha = str(((anc.get("expected_storage") or {}).get("payload_sha256")) or "").lower()
+
+            in_cand = addr in cand_addrs
+            in_h_ax = addr in h_axes_by_addr
+            p_matches = p_by_addr.get(addr, [])
+            in_p_start = bool(p_matches)
+            in_p_exact_extent = bool(
+                exp_len is not None
+                and any(
+                    (_int_addr(m.get("byte_length")) == exp_len)
+                    and (not exp_sha or str(m.get("payload_sha256") or "").lower() == exp_sha)
+                    for m in p_matches
+                )
+            )
+            in_any = in_cand or in_h_ax or in_p_start
+            if in_any:
+                total_any += 1
+            entry = by_class.setdefault(
+                cls_name,
+                {
+                    "total": 0,
+                    "helper_candidate_hit": 0,
+                    "helper_axis_hit": 0,
+                    "pattern_start_hit": 0,
+                    "pattern_exact_extent_hit": 0,
+                    "combined_any_hit": 0,
+                },
+            )
+            entry["total"] += 1
+            entry["helper_candidate_hit"] += int(in_cand)
+            entry["helper_axis_hit"] += int(in_h_ax)
+            entry["pattern_start_hit"] += int(in_p_start)
+            entry["pattern_exact_extent_hit"] += int(in_p_exact_extent)
+            entry["combined_any_hit"] += int(in_any)
+
+        # Negative / unjoined controls check at 0x0C0440 and 0x0C0768
+        c0440_p = [str(v.get("pattern_class")) for v in p_by_addr.get(0x0C0440, [])]
+        c0768_p = [str(v.get("pattern_class")) for v in p_by_addr.get(0x0C0768, [])]
+
+        per_run_eval[rname] = {
+            "total_anchors": len(anchors),
+            "combined_any_address_hits": total_any,
+            "by_anchor_class": by_class,
+            "controls": {
+                "0x0C0440_in_helper_axes": 0x0C0440 in h_axes_by_addr,
+                "0x0C0440_pattern_classes": sorted(set(c0440_p)),
+                "0x0C0768_in_helper_axes": 0x0C0768 in h_axes_by_addr,
+                "0x0C0768_pattern_classes": sorted(set(c0768_p)),
+            },
+        }
+
+    # Reconcile all 42 anchors individually
+    stage_order = [
+        ("em43a_helper_bounded_alias", "helper_bounded_alias"),
+        ("em43a_helper_cfg_alias", "helper_cfg_alias"),
+        ("em43a_pattern_first_no_alias", "pattern_first_no_alias"),
+        ("em43a_pattern_first_alias", "pattern_first_alias"),
+        ("em43a_hybrid_cfg_alias", "hybrid_cfg_alias"),
+    ]
+    anchor_rows: List[dict[str, Any]] = []
+    for anc in anchors:
+        addr = _int_addr(anc.get("address"))
+        exp_len = _int_addr(((anc.get("expected_storage") or {}).get("byte_length")))
+        first_stage = None
+        states: Dict[str, Any] = {}
+        for rname, label in stage_order:
+            idx = run_indexes[rname]
+            in_cand = addr in idx["cand_addrs"]
+            in_h_ax = addr in idx["h_axes_by_addr"]
+            p_matches = idx["p_by_addr"].get(addr, [])
+            in_p = bool(p_matches)
+            in_p_exact = bool(exp_len is not None and any(_int_addr(m.get("byte_length")) == exp_len for m in p_matches))
+            hit = in_cand or in_h_ax or in_p
+            if first_stage is None and hit:
+                first_stage = label
+            states[label] = {
+                "helper_candidate": in_cand,
+                "helper_axis": in_h_ax,
+                "pattern_start": in_p,
+                "pattern_exact_extent": in_p_exact,
+                "pattern_classes": sorted({str(m.get("pattern_class")) for m in p_matches}),
+                "pattern_association_edges": len(idx["p_edges_by_addr"].get(addr, [])),
+            }
+        anchor_rows.append({
+            "anchor_id": anc.get("anchor_id"),
+            "address": anc.get("address"),
+            "anchor_class": anc.get("anchor_class"),
+            "expected_role": anc.get("expected_role"),
+            "expected_byte_length": exp_len,
+            "first_stage_detected": first_stage or "NOT_DETECTED_AS_1D_OR_HELPER_ROOT",
+            "states": states,
+        })
+
+    # Verify pattern-first no-alias vs alias identity on decoded ROM vectors
+    p_no_alias = {(v["vector_id"], v["payload_sha256"]) for v in (runs["em43a_pattern_first_no_alias"]["pattern_doc"] or {}).get("vectors") or []}
+    p_alias = {(v["vector_id"], v["payload_sha256"]) for v in (runs["em43a_pattern_first_alias"]["pattern_doc"] or {}).get("vectors") or []}
+
+    return {
+        "anchor_denominator": len(anchors),
+        "anchor_class_counts": dict(Counter(str(a.get("anchor_class")) for a in anchors)),
+        "per_run": per_run_eval,
+        "pattern_no_alias_vs_alias_vector_set_identical": p_no_alias == p_alias,
+        "per_anchor_reconciliation": anchor_rows,
+    }
+
+
+def _evaluate_cross_rom(
+    el19a_vs_em43a_run: Mapping[str, Any],
+    el19a_rom_axes: Sequence[Mapping[str, Any]],
+) -> dict[str, Any]:
+    el19a_sha = str(el19a_rom_axes[0].get("target_rom_sha256") or "")
+    cross_corr_doc = el19a_vs_em43a_run["cross_corr_doc"] or {}
+    cmp0 = (cross_corr_doc.get("comparisons") or [{}])[0]
+
+    # Sample notable non-control matches from EL19A vs EM43A
+    interesting_classes = {
+        "EXACT_RAW_TYPED",
+        "EXACT_RAW_COMPATIBLE_ALTERNATE_DECL",
+        "AFFINE_NORMALIZED_MATCH",
+        "NORMALIZED_SHAPE_OR_NONLINEAR_ONLY",
+    }
+    el_em_samples: List[dict[str, Any]] = []
+    for p in cmp0.get("pairs") or []:
+        if p.get("correspondence_class") in interesting_classes and len(el_em_samples) < 25:
+            el_em_samples.append({
+                "correspondence_class": p["correspondence_class"],
+                "el19a_addr": p["source_a"].get("address_hex"),
+                "el19a_type": p["source_a"].get("element_type"),
+                "el19a_count": p["source_a"].get("count"),
+                "em43a_addr": p["source_b"].get("address_hex"),
+                "em43a_type": p["source_b"].get("element_type"),
+                "em43a_count": p["source_b"].get("count"),
+                "pearson_r": (p.get("transform") or {}).get("pearson_r"),
+                "is_target_proof": p.get("is_target_proof"),
+                "semantic_equivalence_asserted": p.get("semantic_equivalence_asserted"),
+            })
+
+    # Direct Phase D cross-architecture evaluation: EL19A 59 ROM_AXIS vs M4R 574 AXIS_PTS
+    m4r_rows: List[dict[str, Any]] = []
+    m4r_raw_available = 0
+    with gzip.open(ROOT / M4R_CATALOGUE, "rt", encoding="utf-8") as fh:
+        for raw_row in csv.DictReader(fh, delimiter="\t"):
+            raw_vals_str = str(raw_row.get("raw_values") or "").strip()
+            vals = json.loads(raw_vals_str) if raw_vals_str and raw_vals_str.startswith("[") else []
+            if vals:
+                m4r_raw_available += 1
+            bo_raw = str(raw_row.get("raw_byte_order") or "").strip().lower()
+            stype = normalize_storage_type(raw_row.get("datatype"))
+            if stype in ("uint8", "int8"):
+                bo = "single_byte"
+            elif bo_raw in ("little", "lsb_first", "msb_last"):
+                bo = "little_endian"
+            else:
+                bo = bo_raw or "little_endian"
+            m4r_rows.append({
+                "vector_id": f"{raw_row.get('source_key')}:{raw_row.get('axis_name')}@{raw_row.get('axis_address')}",
+                "image_sha256": raw_row.get("decoded_calibration_sha256") or raw_row.get("calibration_container_sha256") or "",
+                "address_space": raw_row.get("address_space") or "rom_ea",
+                "address": raw_row.get("axis_address"),
+                "element_type": stype,
+                "count": len(vals),
+                "byte_order": bo,
+                "payload_sha256": raw_row.get("raw_payload_sha256") or None,
+                "raw_values": vals if vals else None,
+                "source_family": raw_row.get("source_key"),
+                "axis_name": raw_row.get("axis_name"),
+            })
+
+    m4r_corr = classify_cross_rom_vector_correspondence(
+        el19a_rom_axes,
+        m4r_rows,
+        image_a_sha256=el19a_sha,
+        image_b_sha256="m4r_712_746_donor_bundle",
+        cross_architecture=True,
+        related_family_non_independent=True,
+        include_non_matches=True,
+        max_pairs=5000,
+    )
+    m4r_top_leads = [
+        {
+            "correspondence_class": p["correspondence_class"],
+            "el19a_addr": p["source_a"].get("address_hex"),
+            "el19a_type": p["source_a"].get("element_type"),
+            "el19a_count": p["source_a"].get("count"),
+            "m4r_vector_id": p["source_b"].get("vector_id"),
+            "m4r_type": p["source_b"].get("element_type"),
+            "m4r_count": p["source_b"].get("count"),
+            "alpha": (p.get("transform") or {}).get("alpha"),
+            "beta": (p.get("transform") or {}).get("beta"),
+            "pearson_r": (p.get("transform") or {}).get("pearson_r"),
+            "cross_architecture": p.get("cross_architecture"),
+            "related_family_non_independent": p.get("related_family_non_independent"),
+            "is_target_proof": p.get("is_target_proof"),
+            "semantic_equivalence_asserted": p.get("semantic_equivalence_asserted"),
+        }
+        for p in m4r_corr["pairs"]
+        if p["correspondence_class"]
+        in (
+            "EXACT_RAW_TYPED",
+            "EXACT_RAW_COMPATIBLE_ALTERNATE_DECL",
+            "AFFINE_NORMALIZED_MATCH",
+            "NORMALIZED_SHAPE_OR_NONLINEAR_ONLY",
+        )
+    ][:30]
+
+    return {
+        "el19a_vs_em43a_pattern_cli": {
+            "run_name": el19a_vs_em43a_run["run_name"],
+            "reproduction_command": el19a_vs_em43a_run["reproduction_command"],
+            "artifact_hashes": el19a_vs_em43a_run["artifact_hashes"],
+            "schema": cross_corr_doc.get("schema"),
+            "cross_architecture": cmp0.get("cross_architecture"),
+            "summary": cmp0.get("summary"),
+            "evidence_policy": cmp0.get("evidence_policy"),
+            "sample_high_structural_matches": el_em_samples,
+        },
+        "el19a_59_vs_m4r_574_donor_catalogue": {
+            "m4r_total_rows": len(m4r_rows),
+            "m4r_raw_available_rows": m4r_raw_available,
+            "m4r_raw_unavailable_rows": len(m4r_rows) - m4r_raw_available,
+            "cross_architecture": m4r_corr.get("cross_architecture"),
+            "related_family_non_independent": m4r_corr.get("related_family_non_independent"),
+            "summary": m4r_corr.get("summary"),
+            "evidence_policy": m4r_corr.get("evidence_policy"),
+            "top_structural_leads": m4r_top_leads,
+        },
+    }
+
+
+def _render_markdown(report: Mapping[str, Any]) -> str:
+    el_eval = report["el19a_evaluation"]
+    em_eval = report["em43a_evaluation"]
+    cross = report["cross_rom_correspondence"]
+    runs_meta = report["run_summaries"]
+
+    lines: List[str] = [
+        "# WO90344 — Pattern-First Calibration Axis Discovery & Binding Benchmark (V1)",
+        "",
+        "**Work Order:** `WO90344` (Parent: `WO90338`; Calibration ledger: `WO90341` / `EVIDENCE/TOOL_CALIBRATION_1_0.json`)  ",
+        "**Generated UTC:** `{}`  ".format(report["generated_utc"]),
+        "**Held-out SH705x Portability:** **UNVERIFIED** — no separately held-out SH705x ROM with paired independent axis truth is available in this workspace.  ",
+        "**Semantic & Target Proof Boundary:** Pattern discovery, table-edge scoring, and cross-ROM/M4R correspondence set `is_target_proof=false` and `semantic_equivalence_asserted=false`; no physical domain, unit, conversion, or XML/ROM mutation is performed.",
+        "",
+        "## 1. Pinned Inputs & Tool Fingerprints",
+        "",
+        "| Artifact | Path | SHA-256 |",
+        "|---|---|---|",
+    ]
+    for label, info in report["input_pins"].items():
+        lines.append(f"| {label} | `{info['path']}` | `{info['sha256']}` |")
+    for label, info in report["tool_pins"].items():
+        lines.append(f"| tool:{label} | `{info['path']}` | `{info['sha256']}` |")
+
+    lines.extend([
+        "",
+        "## 2. EL19A Controlled Comparison (`VERSA f501.bin`, 59 Verified `ROM_AXIS` Vectors)",
+        "",
+        "Notice vector-discovery recall and table-binding recall are reported separately. Candidate counts added by `pattern-first` are reported as **review-load proxies**, not precision or false-positive rates.",
+        "",
+        "| Run | Strategy | Flow | Helper Axes | Pattern Vectors (Unique Payloads) | Vector Exact Recall (Combined) | Pattern Exact Recall | Combined Table-Bound | Assoc Edges (Unbound Vectors) |",
+        "|---|---|---|---:|---:|---:|---:|---:|---:|",
+    ])
+    for rname in (
+        "el19a_helper_bounded",
+        "el19a_helper_cfg",
+        "el19a_pattern_first",
+        "el19a_hybrid_bounded",
+        "el19a_hybrid_cfg",
+    ):
+        rm = runs_meta[rname]
+        ev = el_eval["per_run"][rname]
+        vr = ev["vector_discovery_recall"]
+        tb = ev["table_binding_recall"]
+        ps = rm["pattern_discovery_summary"]
+        p_str = f"{ps['total_vectors_emitted']} ({ps['unique_raw_payload_count']})" if ps else "—"
+        e_str = (
+            f"{ps['association_summary'].get('edge_count', 0)} ({ps['association_summary'].get('unbound_vector_count', 0)})"
+            if ps
+            else "—"
+        )
+        lines.append(
+            f"| `{rname}` | `{rm['scan_strategy']}` | `{rm['helper_call_flow_mode']}` | "
+            f"{rm['helper_axis_count']} | {p_str} | "
+            f"**{vr['combined_exact_tuple_count']}/59** ({vr['combined_exact_tuple_rate']*100:.1f}%) | "
+            f"{vr['pattern_exact_tuple_count']}/59 | "
+            f"{tb['combined_bound_count']}/59 ({tb['combined_bound_rate']*100:.1f}%) | {e_str} |"
+        )
+
+    el_pf = el_eval["per_run"]["el19a_pattern_first"]
+    lines.extend([
+        "",
+        "### EL19A `pattern-first` Recall Breakdown (Helper Disabled, 59 Verified `ROM_AXIS`)",
+        "",
+        "| Axis Slice | Total | Pattern Exact Recall | Bound to Table Edge |",
+        "|---|---:|---:|---:|",
+    ])
+    for k, v in el_pf["breakdown_by_storage_type"].items():
+        lines.append(f"| storage `{k}` | {v['total']} | {v['pattern_exact']}/{v['total']} | {v['bound_any']}/{v['total']} |")
+    for k, v in el_pf["breakdown_by_point_count"].items():
+        lines.append(f"| count `{k}` | {v['total']} | {v['pattern_exact']}/{v['total']} | {v['bound_any']}/{v['total']} |")
+    for k, v in el_pf["breakdown_by_truth_shape"].items():
+        lines.append(f"| shape `{k}` | {v['total']} | {v['pattern_exact']}/{v['total']} | {v['bound_any']}/{v['total']} |")
+
+    hy_cfg_prov = el_eval["per_run"]["el19a_hybrid_cfg"]["vector_discovery_recall"]["provider_attribution"]
+    lines.extend([
+        "",
+        f"### EL19A `hybrid` (`cfg`) Provider Attribution (59 `ROM_AXIS`): `both={hy_cfg_prov['both']}`, `helper_only={hy_cfg_prov['helper_only']}`, `pattern_only={hy_cfg_prov['pattern_only']}`, `neither={hy_cfg_prov['neither']}`.",
+        "",
+        "## 3. EM43A Controlled Comparison (`EM43A.OsirisROM.romdata.bin`, 42 Calibration Anchors)",
+        "",
+        f"Explicit RAM/ROM alias map preservation in `pattern-first`: decoded vector identity set identical across no-alias vs `--address-map` = **{em_eval['pattern_no_alias_vs_alias_vector_set_identical']}** (alias provenance preserved when supplied; unmapped addresses never coerced).",
+        "",
+        "| Run | Strategy | Flow / Alias | Helper Axes | Pattern Vectors (Unique Payloads) | `helper_axis_positive` (10) | `uprev_oem_source` (15) Pattern Starts | `uprev_mirror_page` (14) Pattern Starts | `helper_map_positive` (1) | `scalar` (2) |",
+        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|",
+    ])
+    for rname in (
+        "em43a_helper_bounded_alias",
+        "em43a_helper_cfg_alias",
+        "em43a_pattern_first_no_alias",
+        "em43a_pattern_first_alias",
+        "em43a_hybrid_cfg_alias",
+    ):
+        rm = runs_meta[rname]
+        ev = em_eval["per_run"][rname]["by_anchor_class"]
+        ps = rm["pattern_discovery_summary"]
+        p_str = f"{ps['total_vectors_emitted']} ({ps['unique_raw_payload_count']})" if ps else "—"
+        ha = ev["helper_axis_positive"]
+        ha_hits = ha["pattern_start_hit"] if rm["scan_strategy"] == "pattern-first" else (
+            ev["helper_axis_positive"]["helper_axis_hit"]
+            if rm["scan_strategy"] == "helper-first"
+            else ha["combined_any_hit"]
+        )
+        lines.append(
+            f"| `{rname}` | `{rm['scan_strategy']}` | `{rm['helper_call_flow_mode']}` / `{rm['address_alias_status']}` | "
+            f"{rm['helper_axis_count']} | {p_str} | "
+            f"**{ha_hits}/{ha['total']}** | "
+            f"{ev['uprev_oem_source']['pattern_start_hit']}/{ev['uprev_oem_source']['total']} | "
+            f"{ev['uprev_mirror_page']['pattern_start_hit']}/{ev['uprev_mirror_page']['total']} | "
+            f"{ev['helper_map_positive']['combined_any_hit']}/{ev['helper_map_positive']['total']} | "
+            f"{ev['scalar_data_use_target']['combined_any_hit']}/{ev['scalar_data_use_target']['total']} |"
+        )
+
+    lines.extend([
+        "",
+        "## 4. Cross-ROM Vector Correspondence (Address-Independent, Phase D)",
+        "",
+        "### 4.1 EL19A (`VERSA f501.bin`) vs EM43A (`EM43A.OsirisROM.romdata.bin`) via `--compare-rom`",
+        "",
+        "| Correspondence Class | Pair Count |",
+        "|---|---:|",
+    ])
+    el_em_counts = (cross["el19a_vs_em43a_pattern_cli"]["summary"] or {}).get("counts_by_class") or {}
+    for cls_name in CORRESPONDENCE_CLASSES:
+        lines.append(f"| `{cls_name}` | {el_em_counts.get(cls_name, 0)} |")
+
+    lines.extend([
+        "",
+        "### 4.2 EL19A (59 Verified `ROM_AXIS`) vs M4R-712/746 Donor Catalogue (574 `AXIS_PTS`, 557 Raw Available)",
+        "",
+        "`cross_architecture=true`, `related_family_non_independent=true`, `is_target_proof=false`, `semantic_equivalence_asserted=false`.",
+        "",
+        "| Correspondence Class | Pair Count |",
+        "|---|---:|",
+    ])
+    m4r_counts = (cross["el19a_59_vs_m4r_574_donor_catalogue"]["summary"] or {}).get("counts_by_class") or {}
+    for cls_name in CORRESPONDENCE_CLASSES:
+        lines.append(f"| `{cls_name}` | {m4r_counts.get(cls_name, 0)} |")
+
+    lines.extend([
+        "",
+        "## 5. Reproduction Commands",
+        "",
+    ])
+    for rname, rm in runs_meta.items():
+        lines.append(f"- `{rname}`: `{rm['reproduction_command']}`")
+
+    lines.extend([
+        "",
+        "## 6. Portability & Explicit Limits",
+        "",
+        "- **Held-out SH705x portability:** **UNVERIFIED** (no valid paired held-out SH705x ROM with independent axis truth exists in this repo execution).",
+        "- **Non-target / review-load boundary:** Emitted `pattern-first` vectors and edges without adjudicated negative labels measure candidate generation and review load, not precision or false-positive rate.",
+        "- **Direct-reader note:** Orthogonal EM43A CFG alias-aware direct-reader full-ROM telemetry remains pinned in `EVIDENCE/TOOL_CALIBRATION_1_0.json` (`TC1-EM43A-CFG-ALIAS-DIRECT-READER-V3-001`, `V4`, `V5`); this benchmark did not alter target ROMs, LST, A2L, ECU state, or calibration XML.",
+        "",
+    ])
+    return "\n".join(lines)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Execute WO90344 pattern-first axis discovery benchmark.")
+    parser.add_argument("--work-dir", default="/tmp/wo90344_bench", help="Scratch directory for scantool run bundles.")
+    parser.add_argument("--keep-work-dir", action="store_true", help="Retain temporary scantool run bundles after generating reports.")
+    args = parser.parse_args()
+
+    work_dir = Path(args.work_dir).resolve()
+    if work_dir.exists():
+        shutil.rmtree(work_dir)
+    work_dir.mkdir(parents=True, exist_ok=True)
+
+    try:
+        input_pins = {
+            "el19a_rom": {"path": str(EL19A_ROM), "sha256": _sha256_file(ROOT / EL19A_ROM)},
+            "el19a_verified_axes": {"path": str(EL19A_AXES_JSONL), "sha256": _sha256_file(ROOT / EL19A_AXES_JSONL)},
+            "em43a_rom": {"path": str(EM43A_ROM), "sha256": _sha256_file(ROOT / EM43A_ROM)},
+            "em43a_alias_map": {"path": str(EM43A_ALIAS), "sha256": _sha256_file(ROOT / EM43A_ALIAS)},
+            "em43a_calibration_anchors": {"path": str(EM43A_ANCHORS), "sha256": _sha256_file(ROOT / EM43A_ANCHORS)},
+            "m4r_donor_axis_catalogue": {"path": str(M4R_CATALOGUE), "sha256": _sha256_file(ROOT / M4R_CATALOGUE)},
+        }
+        tool_pins = {
+            p.stem: {"path": str(p), "sha256": _sha256_file(ROOT / p)}
+            for p in TOOL_FILES
+        }
+
+        runs: Dict[str, dict[str, Any]] = {}
+
+        # 1. EL19A controlled runs
+        runs["el19a_helper_bounded"] = _run_scantool(
+            "el19a_helper_bounded",
+            ["--input", str(EL19A_ROM), "--profile", "SH7058", "--scan-strategy", "helper-first", "--helper-call-flow-mode", "bounded"],
+            work_dir / "el19a_helper_bounded",
+            work_dir,
+        )
+        runs["el19a_helper_cfg"] = _run_scantool(
+            "el19a_helper_cfg",
+            [
+                "--input", str(EL19A_ROM), "--profile", "SH7058",
+                "--scan-strategy", "helper-first", "--helper-call-flow-mode", "cfg",
+                "--compare-run-dir", str(work_dir / "el19a_helper_bounded"),
+            ],
+            work_dir / "el19a_helper_cfg",
+            work_dir,
+        )
+        runs["el19a_pattern_first"] = _run_scantool(
+            "el19a_pattern_first",
+            [
+                "--input", str(EL19A_ROM), "--profile", "SH7058",
+                "--scan-strategy", "pattern-first",
+                "--compare-run-dir", str(work_dir / "el19a_helper_bounded"),
+            ],
+            work_dir / "el19a_pattern_first",
+            work_dir,
+        )
+        runs["el19a_hybrid_bounded"] = _run_scantool(
+            "el19a_hybrid_bounded",
+            [
+                "--input", str(EL19A_ROM), "--profile", "SH7058",
+                "--scan-strategy", "hybrid", "--helper-call-flow-mode", "bounded",
+                "--compare-run-dir", str(work_dir / "el19a_helper_bounded"),
+            ],
+            work_dir / "el19a_hybrid_bounded",
+            work_dir,
+        )
+        runs["el19a_hybrid_cfg"] = _run_scantool(
+            "el19a_hybrid_cfg",
+            [
+                "--input", str(EL19A_ROM), "--profile", "SH7058",
+                "--scan-strategy", "hybrid", "--helper-call-flow-mode", "cfg",
+                "--compare-run-dir", str(work_dir / "el19a_helper_cfg"),
+            ],
+            work_dir / "el19a_hybrid_cfg",
+            work_dir,
+        )
+
+        # 2. EM43A controlled runs
+        runs["em43a_helper_bounded_alias"] = _run_scantool(
+            "em43a_helper_bounded_alias",
+            [
+                "--input", str(EM43A_ROM), "--profile", "SH7058",
+                "--scan-strategy", "helper-first", "--helper-call-flow-mode", "bounded",
+                "--address-map", str(EM43A_ALIAS),
+            ],
+            work_dir / "em43a_helper_bounded_alias",
+            work_dir,
+        )
+        runs["em43a_helper_cfg_alias"] = _run_scantool(
+            "em43a_helper_cfg_alias",
+            [
+                "--input", str(EM43A_ROM), "--profile", "SH7058",
+                "--scan-strategy", "helper-first", "--helper-call-flow-mode", "cfg",
+                "--address-map", str(EM43A_ALIAS),
+                "--calibration-anchors", str(EM43A_ANCHORS),
+                "--compare-run-dir", str(work_dir / "em43a_helper_bounded_alias"),
+            ],
+            work_dir / "em43a_helper_cfg_alias",
+            work_dir,
+        )
+        runs["em43a_pattern_first_no_alias"] = _run_scantool(
+            "em43a_pattern_first_no_alias",
+            [
+                "--input", str(EM43A_ROM), "--profile", "SH7058",
+                "--scan-strategy", "pattern-first",
+            ],
+            work_dir / "em43a_pattern_first_no_alias",
+            work_dir,
+        )
+        runs["em43a_pattern_first_alias"] = _run_scantool(
+            "em43a_pattern_first_alias",
+            [
+                "--input", str(EM43A_ROM), "--profile", "SH7058",
+                "--scan-strategy", "pattern-first",
+                "--address-map", str(EM43A_ALIAS),
+                "--calibration-anchors", str(EM43A_ANCHORS),
+                "--compare-run-dir", str(work_dir / "em43a_pattern_first_no_alias"),
+            ],
+            work_dir / "em43a_pattern_first_alias",
+            work_dir,
+        )
+        runs["em43a_hybrid_cfg_alias"] = _run_scantool(
+            "em43a_hybrid_cfg_alias",
+            [
+                "--input", str(EM43A_ROM), "--profile", "SH7058",
+                "--scan-strategy", "hybrid", "--helper-call-flow-mode", "cfg",
+                "--address-map", str(EM43A_ALIAS),
+                "--calibration-anchors", str(EM43A_ANCHORS),
+                "--compare-run-dir", str(work_dir / "em43a_helper_cfg_alias"),
+            ],
+            work_dir / "em43a_hybrid_cfg_alias",
+            work_dir,
+        )
+
+        # 3. Cross-ROM CLI run: EL19A vs EM43A pattern-first
+        runs["el19a_vs_em43a_pattern"] = _run_scantool(
+            "el19a_vs_em43a_pattern",
+            [
+                "--input", str(EL19A_ROM), "--profile", "SH7058",
+                "--scan-strategy", "pattern-first",
+                "--compare-rom", str(EM43A_ROM),
+                "--compare-address-map", str(EM43A_ALIAS),
+            ],
+            work_dir / "el19a_vs_em43a_pattern",
+            work_dir,
+        )
+
+        # Post-discovery truth loading
+        with (ROOT / EL19A_AXES_JSONL).open("r", encoding="utf-8") as fh:
+            el19a_rows = [json.loads(line) for line in fh if line.strip()]
+        el19a_rom_axes = [
+            r for r in el19a_rows
+            if r.get("vector_role") == "ROM_AXIS" and r.get("validation") == "DIRECT_TARGET_ROM_BYTES_VERIFIED"
+        ]
+        em43a_anchor_doc = _load_json(ROOT / EM43A_ANCHORS)
+
+        el19a_eval = _evaluate_el19a(runs, el19a_rom_axes)
+        em43a_eval = _evaluate_em43a(runs, em43a_anchor_doc)
+        cross_eval = _evaluate_cross_rom(runs["el19a_vs_em43a_pattern"], el19a_rom_axes)
+
+        run_summaries = {name: _extract_run_metrics(run) for name, run in runs.items()}
+
+        report = {
+            "schema": "wo90344-pattern-first-axis-benchmark-v1",
+            "output_schema_version": "1.0.0",
+            "work_order": "WO90344",
+            "governing_calibration": "WO90341",
+            "generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "input_pins": input_pins,
+            "tool_pins": tool_pins,
+            "run_summaries": run_summaries,
+            "el19a_evaluation": el19a_eval,
+            "em43a_evaluation": em43a_eval,
+            "cross_rom_correspondence": cross_eval,
+            "portability": {
+                "held_out_sh705x_portability": "UNVERIFIED",
+                "reason": "No separately held-out SH705x ROM with independent paired axis ground truth is available in this workspace execution.",
+                "related_m4r_variants_independent": False,
+                "precision_claimed": False,
+                "precision_note": "Candidate additions without an independently adjudicated negative set represent review-load proxies, not false-positive rates.",
+            },
+            "safety_and_scope": {
+                "labels_joined_after_discovery_only": True,
+                "expected_positives_used_as_seeds": False,
+                "target_rom_or_xml_modified": False,
+                "helper_first_preserved_unchanged": True,
+                "unmapped_addresses_coerced": False,
+                "is_target_proof": False,
+                "semantic_equivalence_asserted": False,
+            },
+        }
+
+        out_json = ROOT / OUT_JSON
+        out_md = ROOT / OUT_MD
+        out_json.write_text(json.dumps(report, indent=2, sort_keys=False) + "\n", encoding="utf-8")
+        out_md.write_text(_render_markdown(report), encoding="utf-8")
+
+        summary_print = {
+            "out_json": str(OUT_JSON),
+            "out_json_sha256": _sha256_file(out_json),
+            "out_md": str(OUT_MD),
+            "out_md_sha256": _sha256_file(out_md),
+            "el19a_pattern_first_exact_recall": el19a_eval["per_run"]["el19a_pattern_first"]["vector_discovery_recall"]["combined_exact_tuple_count"],
+            "el19a_hybrid_cfg_exact_recall": el19a_eval["per_run"]["el19a_hybrid_cfg"]["vector_discovery_recall"]["combined_exact_tuple_count"],
+            "em43a_pattern_first_helper_axes": em43a_eval["per_run"]["em43a_pattern_first_alias"]["by_anchor_class"]["helper_axis_positive"]["pattern_start_hit"],
+            "em43a_hybrid_cfg_helper_axes": em43a_eval["per_run"]["em43a_hybrid_cfg_alias"]["by_anchor_class"]["helper_axis_positive"]["combined_any_hit"],
+            "held_out_sh705x_portability": report["portability"]["held_out_sh705x_portability"],
+        }
+        print(json.dumps(summary_print, indent=2))
+        return 0
+    finally:
+        if not args.keep_work_dir and work_dir.exists():
+            shutil.rmtree(work_dir, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

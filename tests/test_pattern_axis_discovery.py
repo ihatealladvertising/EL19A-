@@ -93,6 +93,7 @@ class PatternAxisDiscoveryUnitTests(unittest.TestCase):
         buf[0x0800:0x0810] = _pack_i16([-400, -300, -200, -100, 0, 100, 200, 300])
         # 6) Adjacent standard boundary split: 16 consecutive increasing u16 values = two 8-pt axes back-to-back
         buf[0x0900:0x0920] = _pack_u16([100 * i for i in range(1, 17)])
+        buf[0x0920:0x0922] = _pack_u16([0])  # boundary breaker after 16-pt run
         # 7) Low-diversity plateau (only 2 distinct values over 8 pts) -> filtered with recorded reason
         buf[0x0A00:0x0A10] = _pack_u16([500, 500, 500, 500, 500, 500, 500, 900])
         # 8) Constant flat run u16[8] at 0x0B00
@@ -101,6 +102,10 @@ class PatternAxisDiscoveryUnitTests(unittest.TestCase):
         buf[0x0C00:0x0C10] = _pack_u16([100, 900, 200, 800, 300, 700, 400, 600])
         # 10) Signed int8 negative-to-positive vector at 0x0D00
         buf[0x0D00:0x0D08] = _pack_i8([-40, -30, -20, -10, 0, 10, 20, 30])
+        # 11) Sentinel-flanked uint8[8] vector where byte before (0x00) <= first and byte after (0xFF) >= last
+        buf[0x0DFF] = 0x00
+        buf[0x0E00:0x0E08] = _pack_u8([10, 20, 30, 40, 50, 60, 70, 80])
+        buf[0x0E08] = 0xFF
 
         rom = bytes(buf)
         res = discover_pattern_vectors(rom, exclude_ivt=False, min_points=6, min_distinct=4, max_controls=64)
@@ -122,6 +127,8 @@ class PatternAxisDiscoveryUnitTests(unittest.TestCase):
         self.assertEqual(by_key[(0x0800, "int16", 8)]["raw_values"][0], -400)
         self.assertEqual(by_key[(0x0D00, "int8", 8)]["pattern_class"], "strictly_increasing")
         self.assertEqual(by_key[(0x0D00, "int8", 8)]["raw_values"][0], -40)
+        self.assertIn((0x0E00, "uint8", 8), by_key)
+        self.assertEqual(by_key[(0x0E00, "uint8", 8)]["raw_values"], [10, 20, 30, 40, 50, 60, 70, 80])
 
         # Boundary split retains 16-pt maximal AND 8-pt prefix + suffix/post-prefix
         self.assertIn((0x0900, "uint16", 16), by_key)
@@ -151,7 +158,6 @@ class PatternAxisDiscoveryUnitTests(unittest.TestCase):
         rom[0x0400:0x0410] = _pack_u16(vec_x_vals)      # exact link shared by Table A & Table B
         rom[0x041E:0x0420] = _pack_u16([0])               # boundary breaker before descending vector
         rom[0x0420:0x0430] = _pack_u16(vec_y_vals)      # descending axis2 exact link to Table A
-        rom[0x0430:0x0440] = _pack_u16(vec_alt_x_vals)  # Wait: 100 < 1000 so put boundary sentinel before 0x0430? Actually set vec_alt_x_vals[0] > 1000 or put at 0x0434
         rom[0x0430:0x0432] = _pack_u16([9999])            # boundary breaker after descending vector
         rom[0x0434:0x0444] = _pack_u16(vec_alt_x_vals)  # nearby 8-pt competing vector for Table A axis1 (proximity only)
         rom[0x1500:0x1510] = _pack_u16(vec_unbound_vals)  # far from any table -> remains unbound
@@ -251,7 +257,7 @@ class PatternAxisDiscoveryUnitTests(unittest.TestCase):
             _vec("b_affine", "0x83000", "uint16", [2 * x + 150 for x in base_vals]),
             _vec("b_nonlin", "0x84000", "uint16", [100, 140, 200, 270, 350, 440, 540, 650]),  # r~0.992 -> NORMALIZED_SHAPE_OR_NONLINEAR_ONLY
             _vec("b_subseq", "0x85000", "uint16", [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000]),
-            _vec("b_morph", "0x86000", "uint16", [0, 2, 4, 6, 8, 10, 12, 38]),  # r~0.916
+            _vec("b_morph", "0x86000", "uint16", [0, 2, 4, 6, 8, 10, 12, 22]),  # r~0.943 -> MORPHOLOGY_ONLY_CANDIDATE
             {"vector_id": "b_unavail", "address_hex": "0x87000", "element_type": "uint16", "raw_values": None},
         ]
         # Pairwise controlled checks on matching slots

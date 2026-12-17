@@ -652,6 +652,9 @@ def discover_pattern_vectors(
                                                     rem_len = s_len - std_len
                                                     if min_points <= rem_len <= max_run_points:
                                                         _try_emit(start_idx + st + std_len, rem_len, "post_prefix_remainder", False)
+                                                    if rem_len <= 6:
+                                                        for shift in range(1, rem_len):
+                                                            _try_emit(start_idx + st + shift, std_len, "interior_standard_length_shift", False)
                                         st = k
 
                                 # Standard-length prefix/suffix on full non-strict run (e.g. trailing repeated clamping values)
@@ -659,6 +662,9 @@ def discover_pattern_vectors(
                                     if run_len > std_len:
                                         _try_emit(start_idx, std_len, "prefix_standard_length", False)
                                         _try_emit(idx - std_len, std_len, "suffix_standard_length", False)
+                                        if run_len - std_len <= 6:
+                                            for shift in range(1, run_len - std_len):
+                                                _try_emit(start_idx + shift, std_len, "interior_standard_length_shift", False)
                         start_idx = idx
 
             # 3) Non-monotonic negative control windows (even aligned for 16/32-bit, byte aligned for 8-bit)
