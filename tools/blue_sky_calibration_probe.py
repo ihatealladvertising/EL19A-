@@ -63,6 +63,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--catalogue", required=True, help="Normal scanner catalogue JSON")
     parser.add_argument("--run-manifest", required=True, help="Run manifest for the scanner catalogue")
     parser.add_argument("--out-dir", required=True, help="New output directory")
+    parser.add_argument(
+        "--experiment-id",
+        default="TC1-EM43A-CFG-ALIAS-BASE-001",
+        help="Unique append-only calibration intervention identifier",
+    )
     parser.add_argument("--alias-map", help="Optional target-local alias map used by the scanner run")
     parser.add_argument(
         "--direct-reader-catalogue",
@@ -159,7 +164,7 @@ def main(argv: list[str] | None = None) -> int:
         metadata,
         calibration_anchors=anchors,
         calibration_context={
-            "experiment_id": "TC1-EM43A-CFG-ALIAS-BASE-001",
+            "experiment_id": args.experiment_id,
             "expected_target_rom_sha256": decoded_sha,
             "scan_type": "alias-aware" if args.alias_map else "standard",
             "flow_mode": flow_mode,
@@ -192,7 +197,7 @@ def main(argv: list[str] | None = None) -> int:
     trace = _read_json(Path(result["calibration_trace_path"]))
     summary = {
         "schema": "sh705x-blue-sky-calibration-probe-summary-v1",
-        "experiment_id": "TC1-EM43A-CFG-ALIAS-BASE-001",
+        "experiment_id": args.experiment_id,
         "target_rom_sha256": decoded_sha,
         "fid": fid,
         "source_catalogue_sha256": _sha256(catalogue_bytes),
