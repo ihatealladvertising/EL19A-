@@ -629,6 +629,7 @@ class BlueSkyHypothesisTests(unittest.TestCase):
                 "anchor_id": "direct-reader-domain-test",
                 "address_space": "file_offset",
                 "address": "0x02100",
+                "byte_length": 16,
             }],
             catalogue={
                 "candidates": [], "observations": [], "axes": [],
@@ -645,13 +646,15 @@ class BlueSkyHypothesisTests(unittest.TestCase):
                 ],
                 "direct_reader_observations": [
                     {
-                        "effective_ea": 0x2100,
+                        "effective_ea": 0x2104,
+                        "element_width_bytes": 2,
                         "address_space": "file_offset",
                         "reader_pc": 0x300,
                         "ram_alias_id": "test-alias",
                     },
                     {
-                        "effective_ea": 0x2100,
+                        "effective_ea": 0x2104,
+                        "element_width_bytes": 2,
                         "address_space": "rom_ea_candidate",
                         "reader_pc": 0x304,
                     },
