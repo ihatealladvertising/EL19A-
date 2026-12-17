@@ -1799,6 +1799,8 @@ def write_blue_sky_bundle(
             catalogue, rom_bytes,
             min_byte_length=int(duplicate_options.get("min_byte_length", 16)),
             min_distinct_byte_values=int(duplicate_options.get("min_distinct_byte_values", 2)),
+            short_extent_max_byte_length=int(duplicate_options.get("short_extent_max_byte_length", 64)),
+            short_extent_min_distinct_byte_values=int(duplicate_options.get("short_extent_min_distinct_byte_values", 4)),
             max_matches_per_pattern=int(duplicate_options.get("max_matches_per_pattern", 128)),
         )
         blue_sky_catalogue = dict(catalogue)
