@@ -212,7 +212,15 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Suppress only four-byte prefix windows fully contained in an existing helper candidate span in explicit file_offset space",
     )
+    parser.add_argument(
+        "--reader-index-prefix-suppress-contained-by-payload-duplicate-spans",
+        dest="reader_index_prefix_suppress_contained_by_payload_duplicate_spans",
+        action="store_true",
+        help="Independent control: suppress only four-byte prefix windows fully contained in exact payload-duplicate spans in explicit file_offset space",
+    )
     args = parser.parse_args(argv)
+    if args.reader_index_prefix_suppress_contained_by_helper_spans and args.reader_index_prefix_suppress_contained_by_payload_duplicate_spans:
+        raise ValueError("helper-span and payload-duplicate containment controls must be run independently")
 
     rom_path = Path(args.rom)
     catalogue_path = Path(args.catalogue)
@@ -420,6 +428,8 @@ def main(argv: list[str] | None = None) -> int:
                 "max_prefix_clusters": args.reader_index_prefix_max_clusters,
                 "min_prefix_cluster_starts": args.reader_index_prefix_min_cluster_starts,
                 "suppress_prefix_clusters_fully_contained_by_helper_spans": args.reader_index_prefix_suppress_contained_by_helper_spans,
+                "suppress_prefix_clusters_fully_contained_by_payload_duplicate_spans": args.reader_index_prefix_suppress_contained_by_payload_duplicate_spans,
+                "containment_controls_are_mutually_exclusive": True,
                 "source_report_sha256": _sha256(Path(args.reader_index_window_report).read_bytes()) if args.reader_index_window_report else None,
                 "known_good_anchor_input": False,
                 "uprev_crosswalk_input": False,
@@ -458,6 +468,7 @@ def main(argv: list[str] | None = None) -> int:
             "max_prefix_clusters": args.reader_index_prefix_max_clusters,
             "min_prefix_cluster_starts": args.reader_index_prefix_min_cluster_starts,
             "suppress_prefix_clusters_fully_contained_by_helper_spans": args.reader_index_prefix_suppress_contained_by_helper_spans,
+            "suppress_prefix_clusters_fully_contained_by_payload_duplicate_spans": args.reader_index_prefix_suppress_contained_by_payload_duplicate_spans,
         },
         reader_index_window_report=index_window_report,
         include_scalars=False,
