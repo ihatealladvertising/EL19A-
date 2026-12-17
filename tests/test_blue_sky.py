@@ -605,6 +605,7 @@ class BlueSkyHypothesisTests(unittest.TestCase):
                         "backing_start": "0x02000",
                         "length": "0x100",
                         "rom_ea_to_file_offset_delta": 0x100,
+                        "rom_ea_to_file_offset_delta_explicit": True,
                     }],
                 },
             },
