@@ -204,7 +204,8 @@ class SH705xDirectROMReadTests(unittest.TestCase):
             ram_aliases=[alias],
         )
         self.assertEqual(result["coverage"]["ram_alias_seed_count"], 1)
-        self.assertEqual(result["coverage"]["ram_alias_mapped_read_event_count"], 1)
+        # The CFG retains distinct incoming path states as distinct read events.
+        self.assertEqual(result["coverage"]["ram_alias_mapped_read_event_count"], 2)
         self.assertEqual(result["coverage"]["non_rom_memory_event_count"], 0)
         self.assertEqual(result["coverage"]["ram_alias_mapped_candidate_count"], 1)
         candidate = result["candidates"][0]
@@ -239,7 +240,8 @@ class SH705xDirectROMReadTests(unittest.TestCase):
             data_high=0x180,
             ram_aliases=[alias],
         )
-        self.assertEqual(result["coverage"]["ram_alias_mapped_read_event_count"], 1)
+        # Read-event counts are path-state-aware, even when candidate identity deduplicates.
+        self.assertEqual(result["coverage"]["ram_alias_mapped_read_event_count"], 2)
         self.assertEqual(result["candidates"][0]["address_space"], "rom_ea_candidate")
         self.assertEqual(result["candidates"][0]["object_base"], 0x100)
         self.assertIsNone(result["observations"][0].get("file_offset"))
