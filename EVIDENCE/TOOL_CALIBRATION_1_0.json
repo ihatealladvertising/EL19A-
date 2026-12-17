@@ -2298,29 +2298,48 @@
     },
     "containment_profile_trials": [
       {
+        "experiment_id": "TC1-EM43A-PREFIX-MIN4-CONTAINED-PRECISION-SIDE-001",
+        "profile": "PRECISION-SIDE-CONTAINED",
+        "min_prefix_cluster_starts": 4,
+        "suppress_fully_contained": true,
+        "status": "QUEUED_CI",
+        "projected_prefix_candidates": 29,
+        "projected_candidate_roots": 584,
+        "projected_xml_tables": 644,
+        "projected_recall": "28/29",
+        "projected_missing": [
+          "0x00ECF0"
+        ],
+        "projected_suppressed_contained": 8
+      },
+      {
         "experiment_id": "TC1-EM43A-PREFIX-MIN3-CONTAINED-SWEET-SPOT-001",
         "profile": "SWEET-SPOT-CONTAINED",
         "min_prefix_cluster_starts": 3,
         "suppress_fully_contained": true,
-        "status": "RUNNING_IN_CI",
+        "status": "QUEUED_CI",
         "projected_prefix_candidates": 30,
         "projected_candidate_roots": 585,
         "projected_xml_tables": 645,
-        "projected_recall": "29/29"
+        "projected_recall": "29/29",
+        "projected_missing": [],
+        "projected_suppressed_contained": 9
       },
       {
         "experiment_id": "TC1-EM43A-PREFIX-MIN2-CONTAINED-RECALL-SIDE-001",
         "profile": "RECALL-SIDE-CONTAINED",
         "min_prefix_cluster_starts": 2,
         "suppress_fully_contained": true,
-        "status": "RUNNING_IN_CI",
+        "status": "QUEUED_CI",
         "projected_prefix_candidates": 33,
         "projected_candidate_roots": 588,
         "projected_xml_tables": 648,
-        "projected_recall": "29/29"
+        "projected_recall": "29/29",
+        "projected_missing": [],
+        "projected_suppressed_contained": 10
       }
     ],
-    "containment_sweep_run_id": 50161126697,
+    "containment_sweep_run_id": "PENDING_AFTER_92550BB",
     "enriched_frame_run": {
       "workflow_run_id": 50159289233,
       "workflow_run_number": 276,
