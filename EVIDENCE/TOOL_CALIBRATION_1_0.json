@@ -1903,6 +1903,210 @@
         "geometry_record_set_sha256": "290eb0963e517534c0abd90d7cf9bf7d79ee4ad9f6da90f735faafe4bd0c2620",
         "xml_emitted_identity_set_sha256": "cb16ec5e135e3181e46d2e583ea28579189f5282602f9201e2c9a3082bc92830"
       }
+    },
+    "prefix_threshold_delta_candidate_sets": {
+      "min4_excluded_from_wide_open": [
+        {
+          "address": "0x00AA82",
+          "overlap_match_starts": 1
+        },
+        {
+          "address": "0x00AB7A",
+          "overlap_match_starts": 1
+        },
+        {
+          "address": "0x00AB82",
+          "overlap_match_starts": 1
+        },
+        {
+          "address": "0x00AB8A",
+          "overlap_match_starts": 2
+        },
+        {
+          "address": "0x00AB92",
+          "overlap_match_starts": 2
+        },
+        {
+          "address": "0x00AFEA",
+          "overlap_match_starts": 1
+        },
+        {
+          "address": "0x00AFFA",
+          "overlap_match_starts": 2
+        },
+        {
+          "address": "0x00B00A",
+          "overlap_match_starts": 3
+        },
+        {
+          "address": "0x00E00D",
+          "overlap_match_starts": 2
+        },
+        {
+          "address": "0x00E22C",
+          "overlap_match_starts": 1
+        },
+        {
+          "address": "0x00E962",
+          "overlap_match_starts": 1
+        },
+        {
+          "address": "0x00ECF0",
+          "overlap_match_starts": 3
+        },
+        {
+          "address": "0x0C0238",
+          "overlap_match_starts": 1
+        },
+        {
+          "address": "0x0C0A38",
+          "overlap_match_starts": 1
+        },
+        {
+          "address": "0x0C1238",
+          "overlap_match_starts": 1
+        },
+        {
+          "address": "0x0C1A38",
+          "overlap_match_starts": 1
+        },
+        {
+          "address": "0x0C2238",
+          "overlap_match_starts": 1
+        }
+      ],
+      "min3_excluded_from_wide_open": [
+        {
+          "address": "0x00AA82",
+          "overlap_match_starts": 1
+        },
+        {
+          "address": "0x00AB7A",
+          "overlap_match_starts": 1
+        },
+        {
+          "address": "0x00AB82",
+          "overlap_match_starts": 1
+        },
+        {
+          "address": "0x00AB8A",
+          "overlap_match_starts": 2
+        },
+        {
+          "address": "0x00AB92",
+          "overlap_match_starts": 2
+        },
+        {
+          "address": "0x00AFEA",
+          "overlap_match_starts": 1
+        },
+        {
+          "address": "0x00AFFA",
+          "overlap_match_starts": 2
+        },
+        {
+          "address": "0x00E00D",
+          "overlap_match_starts": 2
+        },
+        {
+          "address": "0x00E22C",
+          "overlap_match_starts": 1
+        },
+        {
+          "address": "0x00E962",
+          "overlap_match_starts": 1
+        },
+        {
+          "address": "0x0C0238",
+          "overlap_match_starts": 1
+        },
+        {
+          "address": "0x0C0A38",
+          "overlap_match_starts": 1
+        },
+        {
+          "address": "0x0C1238",
+          "overlap_match_starts": 1
+        },
+        {
+          "address": "0x0C1A38",
+          "overlap_match_starts": 1
+        },
+        {
+          "address": "0x0C2238",
+          "overlap_match_starts": 1
+        }
+      ],
+      "min2_excluded_from_wide_open": [
+        {
+          "address": "0x00AA82",
+          "overlap_match_starts": 1
+        },
+        {
+          "address": "0x00AB7A",
+          "overlap_match_starts": 1
+        },
+        {
+          "address": "0x00AB82",
+          "overlap_match_starts": 1
+        },
+        {
+          "address": "0x00AFEA",
+          "overlap_match_starts": 1
+        },
+        {
+          "address": "0x00E22C",
+          "overlap_match_starts": 1
+        },
+        {
+          "address": "0x00E962",
+          "overlap_match_starts": 1
+        },
+        {
+          "address": "0x0C0238",
+          "overlap_match_starts": 1
+        },
+        {
+          "address": "0x0C0A38",
+          "overlap_match_starts": 1
+        },
+        {
+          "address": "0x0C1238",
+          "overlap_match_starts": 1
+        },
+        {
+          "address": "0x0C1A38",
+          "overlap_match_starts": 1
+        },
+        {
+          "address": "0x0C2238",
+          "overlap_match_starts": 1
+        }
+      ],
+      "added_min4_to_min3": [
+        "0x00B00A",
+        "0x00ECF0"
+      ],
+      "added_min3_to_min2": [
+        "0x00AB8A",
+        "0x00AB92",
+        "0x00AFFA",
+        "0x00E00D"
+      ],
+      "added_min2_to_wide_open": [
+        "0x00AA82",
+        "0x00AB7A",
+        "0x00AB82",
+        "0x00AFEA",
+        "0x00E22C",
+        "0x00E962",
+        "0x0C0238",
+        "0x0C0A38",
+        "0x0C1238",
+        "0x0C1A38",
+        "0x0C2238"
+      ],
+      "adjudication": "All are still unadjudicated candidates; overlap match starts are correlated and not independent corroboration."
     }
   }
 }
