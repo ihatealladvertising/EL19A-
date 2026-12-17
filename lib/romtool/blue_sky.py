@@ -1457,6 +1457,10 @@ def build_blue_sky_calibration_trace(
             if row.get("candidate_kind") == "direct_reader_candidate"
         ]
         reader_discovery = hypotheses.get("direct_reader_candidate_discovery") or {}
+        reader_root_hits = [
+            row for row in (reader_discovery.get("roots") or [])
+            if _calibration_address(row.get("base")) == address
+        ]
         reader_rejections = [
             row for row in (reader_discovery.get("rejected") or [])
             if _calibration_address(row.get("object_base")) == address
@@ -1668,13 +1672,14 @@ def build_blue_sky_calibration_trace(
             {
                 "stage": "direct_reader_candidate_formation",
                 "outcome": (
-                    "observed" if reader_candidate_hits else
+                    "observed" if reader_candidate_hits or reader_root_hits else
                     "filtered" if reader_rejection_reason else
                     "not_applicable" if helper_hits else
                     "missing" if reader_candidate_discovery_enabled else "not_run"
                 ),
                 "reason_code": (
-                    "alias_mapped_reader_candidate_created" if reader_candidate_hits else
+                    "alias_mapped_scalar_candidate_created" if reader_candidate_hits else
+                    "alias_mapped_sparse_reader_root_retained_without_geometry" if reader_root_hits else
                     reader_rejection_reason if reader_rejection_reason else
                     "helper_candidate_already_present" if helper_hits else
                     "no_eligible_alias_mapped_reader_candidate" if reader_candidate_discovery_enabled else
@@ -1689,6 +1694,9 @@ def build_blue_sky_calibration_trace(
                 "details": {
                     "formed_candidate_count": len(reader_candidate_hits),
                     "formed_candidate_ids": [str(row.get("candidate_id") or "") for row in reader_candidate_hits],
+                    "root_only_count": len(reader_root_hits),
+                    "root_only_ids": [str(row.get("root_id") or "") for row in reader_root_hits],
+                    "root_only_geometry_synthesized": False,
                     "rejection_reason": reader_rejection_reason,
                     "rejected_source_candidate_count": len(reader_rejections),
                     "candidate_discovery_enabled": reader_candidate_discovery_enabled,
@@ -1863,7 +1871,14 @@ def build_blue_sky_calibration_trace(
             ),
             "direct_reader_candidate_formation_count": sum(
                 any(stage["stage"] == "direct_reader_candidate_formation"
-                    and stage["outcome"] == "observed" for stage in row["stages"])
+                    and int(stage.get("details", {}).get("formed_candidate_count") or 0) > 0
+                    for stage in row["stages"])
+                for row in results
+            ),
+            "direct_reader_root_only_count": sum(
+                any(stage["stage"] == "direct_reader_candidate_formation"
+                    and int(stage.get("details", {}).get("root_only_count") or 0) > 0
+                    for stage in row["stages"])
                 for row in results
             ),
             "recovered_after_initial_absence_count": sum(
@@ -1970,6 +1985,7 @@ def write_blue_sky_bundle(
     }
     report["summary"]["source_scanner_candidate_count"] = len(catalogue.get("candidates") or [])
     report["summary"]["direct_reader_candidate_count"] = len(direct_reader_candidates_added)
+    report["summary"]["direct_reader_root_count"] = len(direct_reader_discovery.get("roots") or [])
     report["summary"]["direct_reader_candidate_discovery_enabled"] = direct_enabled
     report["summary"]["payload_duplicate_candidate_count"] = len(duplicate_discovery.get("candidates") or [])
     report["summary"]["blue_sky_candidate_count_after_expansion"] = len(blue_sky_catalogue.get("candidates") or [])
