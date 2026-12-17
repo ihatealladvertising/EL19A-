@@ -23,6 +23,8 @@ def make_reader_candidate(
     signedness: str = "unsigned",
     unresolved: bool = False,
 ) -> tuple[dict, list[dict]]:
+    if alias_ids is None:
+        alias_ids = ["TEST_RAM_ALIAS"] if address_space == "file_offset" else []
     obs = []
     obs_ids = []
     for index, offset in enumerate(offsets):
