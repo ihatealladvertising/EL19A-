@@ -48,7 +48,7 @@ from lib.romtool.blue_sky import (  # noqa: E402
     EM43A_UPREV_TARGET_FID,
     EM43A_UPREV_TARGET_ROM_SHA256,
     append_raw_definition_backdrop,
-    build_em43a_uprev_known_good_objects,
+    build_em43a_uprev_calibration_anchors,
     write_blue_sky_bundle,
 )
 from auto_define_scan import resolve_scan_alias_map  # noqa: E402
@@ -266,32 +266,40 @@ def auto_define_rom(
 
     if output_type == "exploratory":
         research_kb = exploratory_kb if exploratory_kb is not None else kb
-        uprev_known_good_objects: List[dict] = []
+        uprev_calibration_anchors: List[dict] = []
         if rom_sha.lower() == EM43A_UPREV_TARGET_ROM_SHA256:
             if fid != EM43A_UPREV_TARGET_FID:
                 raise ValueError(
-                    "Pinned EM43A UpRev known-good payload hash has an unexpected FID: "
+                    "Pinned EM43A UpRev calibration fixture has an unexpected FID: "
                     + repr(fid)
                 )
             from uprev_live_sci_port import EM43A_BUILTIN_SLOT_SPECS  # noqa: E402
 
-            uprev_known_good_objects = build_em43a_uprev_known_good_objects(
+            uprev_calibration_anchors = build_em43a_uprev_calibration_anchors(
                 rom_bytes, EM43A_BUILTIN_SLOT_SPECS,
             )
-            uprev_page_slot_count = sum(row.get("placement_kind") == "mirror_page" for row in uprev_known_good_objects)
+            uprev_page_slot_count = sum(row.get("placement_kind") == "mirror_page" for row in uprev_calibration_anchors)
             uprev_source_placement_count = sum(
-                int(row.get("source_placement_count") or 0) for row in uprev_known_good_objects
+                int(row.get("source_placement_count") or 0) for row in uprev_calibration_anchors
             )
-            if len(uprev_known_good_objects) != 29 or uprev_page_slot_count != 14 or uprev_source_placement_count != 15:
+            if len(uprev_calibration_anchors) != 29 or uprev_page_slot_count != 14 or uprev_source_placement_count != 15:
                 raise RuntimeError(
-                    "Pinned EM43A UpRev manifest changed: expected 15 OEM source placements + "
-                    "14 mirror slots = 29 XML placements, got "
-                    f"{uprev_source_placement_count} + {uprev_page_slot_count} = {len(uprev_known_good_objects)}"
+                    "Pinned EM43A calibration anchor manifest changed: expected 15 OEM source placements + "
+                    "14 mirror slots = 29 diagnostic anchors, got "
+                    f"{uprev_source_placement_count} + {uprev_page_slot_count} = {len(uprev_calibration_anchors)}"
                 )
         blue_bundle = write_blue_sky_bundle(
             target_out, effective_stem, catalogue, research_kb, rom_bytes, meta, kb_matches,
             exemplar_matches=ext_exemplar_matches, scalar_candidates=scalar_candidates,
-            include_scalars=include_scalars, known_good_objects=uprev_known_good_objects,
+            include_scalars=include_scalars, calibration_anchors=uprev_calibration_anchors,
+            calibration_context={
+                "expected_target_rom_sha256": EM43A_UPREV_TARGET_ROM_SHA256 if uprev_calibration_anchors else rom_sha,
+                "scan_type": scan_type,
+                "flow_mode": flow_mode,
+                "address_alias_map": address_alias_details,
+                "address_alias_resolution_stats": alias_stats,
+                "strict_definition_profiles_unchanged": True,
+            },
             strict=strict,
         )
 
@@ -382,16 +390,17 @@ def auto_define_rom(
                 "stats": alias_stats, "semantic_equivalence_asserted": False, "is_target_proof": False,
             } if address_alias_details is not None else None,
             "candidate_corpus_match_summary": corpus_matches.get("summary"),
-            "uprev_known_good_xml_inclusion": {
+            "uprev_calibration_evaluation": {
                 "target_sha256": rom_sha,
-                "status": "complete" if uprev_known_good_objects else "not_applicable",
-                "unique_page_slots": sum(row.get("placement_kind") == "mirror_page" for row in uprev_known_good_objects),
-                "source_placements": sum(
-                    int(row.get("source_placement_count") or 0) for row in uprev_known_good_objects
+                "status": "evaluation_only" if uprev_calibration_anchors else "not_applicable",
+                "expected_placement_count": len(uprev_calibration_anchors),
+                "expected_unique_mirror_slots": sum(row.get("placement_kind") == "mirror_page" for row in uprev_calibration_anchors),
+                "expected_oem_source_placements": sum(
+                    int(row.get("source_placement_count") or 0) for row in uprev_calibration_anchors
                 ),
-                "xml_storage_placements": len(uprev_known_good_objects),
-                "evidence_class": "known_good_target_manifest_backfill",
-                "tuning_allowed": False,
+                "candidate_injection": False,
+                "xml_backfill": False,
+                "is_target_proof": False,
             },
         })
         blue_manifest.setdefault("files", {})[blue_xml.name] = {
