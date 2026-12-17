@@ -92,3 +92,21 @@ Report separately:
 - operational trash (collision + redundant) only as a clearly defined combined metric.
 
 Do not use "garbage rate" as a synonym for 1 minus target recall, raw XML count, or overlap-warning count.
+
+
+## CSV review workflow
+
+The CSV review worksheet can be edited without losing the JSON evidence frame. After review, merge it back by exact candidate ID:
+
+```bash
+python tools/apply_wide_open_adjudication_csv.py \\
+  --frame wide_open_adjudication_frame.json \\
+  --review-csv EM43A_WIDE_OPEN_ADJUDICATION_REVIEW_V1.csv \\
+  --output wide_open_adjudication_frame.reviewed.json
+
+python tools/analyze_wide_open_adjudication.py \\
+  --frame wide_open_adjudication_frame.reviewed.json \\
+  --output wide_open_adjudication_estimate.json
+```
+
+The merge utility permits partial review but requires the CSV to contain the exact candidate-ID set. The estimator requires a valid primary disposition and rationale for every row before calculating weighted rates.
