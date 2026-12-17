@@ -951,12 +951,12 @@ def build_em43a_uprev_known_good_objects(
     *,
     page_base: int = EM43A_UPREV_PAGE_BASE,
 ) -> list[dict]:
-    """Build raw-only XML inclusion rows from the pinned UpRev slot/source manifest.
+    """Build mandatory raw-only XML placements for OEM source and UpRev mirror copies.
 
-    Duplicate OEM source placements sharing one page slot are grouped into one
-    XML object while every source origin remains explicit in the provenance row.
-    The observed target bytes are always emitted; a source-hash mismatch is
-    recorded, never silently replaced with the OEM source payload.
+    The target image retains both the original OEM source extents and the appended
+    UpRev page copies. Each source placement becomes its own XML object; each unique
+    page slot becomes one additional XML object. All entries use bytes read from the
+    target image, and source/page relationships remain explicit.
     """
     grouped: dict[tuple[int, int], dict] = {}
     lengths_by_offset: dict[int, int] = {}
@@ -979,6 +979,28 @@ def build_em43a_uprev_known_good_objects(
         if prior_length is not None and prior_length != byte_length:
             raise ValueError(f"Conflicting extents point to UpRev page slot +0x{bank_offset:X}")
         lengths_by_offset[bank_offset] = byte_length
+
+        source_end = source_addr + byte_length
+        if source_addr < 0 or source_end > len(rom_bytes):
+            raise ValueError(
+                f"UpRev OEM source {label} is outside decoded ROM: "
+                f"[0x{source_addr:X},0x{source_end:X})"
+            )
+        source_bytes = rom_bytes[source_addr:source_end]
+        source_hash = _sha256(source_bytes)
+        source_placement = {
+            "label": label,
+            "stock_source_address": f"0x{source_addr:06X}",
+            "bank_offset": bank_offset,
+            "byte_length": byte_length,
+            "source_payload_sha256": expected_hash,
+            "observed_target_source_sha256": source_hash,
+            "payload_comparison_status": (
+                "exact_payload_match" if source_hash == expected_hash else "payload_differs"
+            ),
+            "shared_with_prev": bool(spec.get("shared_with_prev")),
+        }
+
         key = (bank_offset, byte_length)
         row = grouped.get(key)
         if row is None:
@@ -986,12 +1008,14 @@ def build_em43a_uprev_known_good_objects(
             end = target_offset + byte_length
             if target_offset < 0 or end > len(rom_bytes):
                 raise ValueError(
-                    f"UpRev target slot {label} is outside decoded ROM: "
+                    f"UpRev mirror slot {label} is outside decoded ROM: "
                     f"[0x{target_offset:X},0x{end:X})"
                 )
             target_bytes = rom_bytes[target_offset:end]
+            target_hash = _sha256(target_bytes)
             row = {
                 "label": label,
+                "source_labels": [],
                 "storage": storage,
                 "dim1": dim1,
                 "dim2": dim2,
@@ -999,14 +1023,19 @@ def build_em43a_uprev_known_good_objects(
                 "bank_offset": bank_offset,
                 "target_file_offset": target_offset,
                 "address_hex": f"0x{target_offset:06X}",
-                "target_payload_sha256": _sha256(target_bytes),
+                "placement_kind": "mirror_page",
+                "mirror_address_hex": f"0x{target_offset:06X}",
+                "target_payload_sha256": target_hash,
                 "expected_source_payload_sha256": expected_hash,
                 "payload_comparison_status": (
-                    "exact_payload_match" if _sha256(target_bytes) == expected_hash
-                    else "payload_differs"
+                    "exact_payload_match" if target_hash == expected_hash else "payload_differs"
                 ),
-                "uniform_payload": len({value[0] for value in struct.iter_unpack(_STORAGE_FORMATS[storage][0], target_bytes)}) <= 1,
+                "uniform_payload": len({
+                    value[0] for value in struct.iter_unpack(_STORAGE_FORMATS[storage][0], target_bytes)
+                }) <= 1,
                 "source_placements": [],
+                "source_placement_count": 0,
+                "source_origin_count": 0,
                 "evidence_class": "uprev_known_good_calibration_entity",
                 "xml_policy": "mandatory_raw_identity_research_only",
                 "semantic_equivalence_asserted": False,
@@ -1020,24 +1049,55 @@ def build_em43a_uprev_known_good_objects(
                 raise ValueError(f"Conflicting source payload hashes point to UpRev page slot +0x{bank_offset:X}")
             row["shared_page_slot"] = True
 
-        row["source_placements"].append({
-            "label": label,
-            "stock_source_address": f"0x{source_addr:06X}",
-            "bank_offset": bank_offset,
-            "byte_length": byte_length,
-            "source_payload_sha256": expected_hash,
-            "shared_with_prev": bool(spec.get("shared_with_prev")),
-        })
+        row["source_placements"].append(source_placement)
+        row["source_labels"].append(label)
 
-    result = []
+    mirror_rows = []
+    source_rows = []
     for row in sorted(grouped.values(), key=lambda item: item["target_file_offset"]):
         row["source_placements"].sort(key=lambda item: (item["stock_source_address"], item["label"]))
-        row["source_placement_count"] = len(row["source_placements"])
-        row["source_labels"] = [item["label"] for item in row["source_placements"]]
+        row["source_labels"] = sorted(row["source_labels"])
         row["source_addresses"] = [item["stock_source_address"] for item in row["source_placements"]]
-        row["shared_page_slot"] = row["source_placement_count"] > 1
-        result.append(row)
-    return result
+        row["source_origin_count"] = len(row["source_placements"])
+        row["shared_page_slot"] = row["source_origin_count"] > 1
+        mirror_rows.append(row)
+
+        for origin in row["source_placements"]:
+            source_offset = int(origin["stock_source_address"], 16)
+            source_length = int(origin["byte_length"])
+            source_bytes = rom_bytes[source_offset:source_offset + source_length]
+            source_rows.append({
+                "label": origin["label"],
+                "source_labels": [origin["label"]],
+                "storage": row["storage"],
+                "dim1": row["dim1"],
+                "dim2": row["dim2"],
+                "byte_length": source_length,
+                "bank_offset": row["bank_offset"],
+                "target_file_offset": source_offset,
+                "address_hex": origin["stock_source_address"],
+                "placement_kind": "oem_source",
+                "source_address_hex": origin["stock_source_address"],
+                "mirror_address_hex": row["address_hex"],
+                "target_payload_sha256": _sha256(source_bytes),
+                "expected_source_payload_sha256": origin["source_payload_sha256"],
+                "payload_comparison_status": origin["payload_comparison_status"],
+                "uniform_payload": len({
+                    value[0] for value in struct.iter_unpack(_STORAGE_FORMATS[row["storage"]][0], source_bytes)
+                }) <= 1,
+                "source_placements": [origin],
+                "source_placement_count": 1,
+                "source_origin_count": 1,
+                "evidence_class": "uprev_known_good_calibration_entity",
+                "xml_policy": "mandatory_raw_identity_research_only",
+                "semantic_equivalence_asserted": False,
+                "is_target_proof": False,
+            })
+
+    return sorted(
+        source_rows + mirror_rows,
+        key=lambda item: (item["target_file_offset"], item["placement_kind"], item["label"]),
+    )
 
 
 def generate_blue_sky_xml(
@@ -1104,7 +1164,8 @@ def generate_blue_sky_xml(
         total = dim1 * dim2
         table_type = "3D" if dim1 > 1 and dim2 > 1 else ("2D" if total > 1 else "1D")
         source_labels = ", ".join(str(x) for x in known.get("source_labels") or [])
-        name = f"UPREV KNOWN GOOD {addr_hex} {source_labels} RAW ONLY"
+        placement_label = str(known.get("placement_kind") or "known_good").upper()
+        name = f"UPREV KNOWN GOOD {placement_label} {addr_hex} {source_labels} RAW ONLY"
         while name.casefold() in used_names:
             name += " #2"
         used_names.add(name.casefold())
@@ -1148,8 +1209,11 @@ def generate_blue_sky_xml(
 
         trace = {
             "evidence_class": known.get("evidence_class"),
+            "placement_kind": known.get("placement_kind"),
             "target_storage_address": addr_hex,
             "target_file_offset": address,
+            "mirror_address_hex": known.get("mirror_address_hex"),
+            "source_address_hex": known.get("source_address_hex"),
             "target_payload_sha256": observed_hash,
             "expected_source_payload_sha256": known.get("expected_source_payload_sha256"),
             "payload_comparison_status": known.get("payload_comparison_status"),
@@ -1166,8 +1230,11 @@ def generate_blue_sky_xml(
             "xml_name": name,
             "address_hex": addr_hex,
             "candidate_kind": "uprev_known_good_backfill",
+            "placement_kind": known.get("placement_kind"),
             "evidence_class": "uprev_known_good_calibration_entity",
             "source_placement_count": int(known.get("source_placement_count") or 0),
+            "source_origin_count": int(known.get("source_origin_count") or 0),
+            "mirror_address_hex": known.get("mirror_address_hex"),
             "source_addresses": list(known.get("source_addresses") or []),
             "byte_length": byte_length,
             "storage": storage,
@@ -1429,10 +1496,13 @@ def write_blue_sky_bundle(
         )
         known_good_manifest.append(annotated)
     report["uprev_known_good_inclusions"] = known_good_manifest
-    report["summary"]["uprev_known_good_unique_slot_count"] = len(known_good_manifest)
+    report["summary"]["uprev_known_good_unique_slot_count"] = sum(
+        row.get("placement_kind") == "mirror_page" for row in known_good_manifest
+    )
     report["summary"]["uprev_known_good_source_placement_count"] = sum(
         int(row.get("source_placement_count") or 0) for row in known_good_manifest
     )
+    report["summary"]["uprev_known_good_xml_placement_count"] = len(known_good_manifest)
     report["summary"]["uprev_known_good_scanner_detected_count"] = sum(
         bool(row.get("scanner_detected_in_helper_catalogue")) for row in known_good_manifest
     )
