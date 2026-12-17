@@ -449,6 +449,9 @@ def auto_define_rom(
                 "function_role_hypothesis_count": blue_summary.get("function_role_hypothesis_count", 0),
                 "near_geometry_function_role_hypothesis_count": blue_summary.get("near_geometry_function_role_count", 0),
                 "candidate_corpus_matches": corpus_matches.get("summary") or {},
+                "uprev_known_good_unique_page_slot_count": blue_summary.get("uprev_known_good_unique_slot_count", 0),
+                "uprev_known_good_source_placement_count": blue_summary.get("uprev_known_good_source_placement_count", 0),
+                "uprev_known_good_xml_placement_count": blue_summary.get("uprev_known_good_xml_placement_count", 0),
             },
         }
     else:
