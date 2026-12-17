@@ -2,7 +2,9 @@ name: EM43A Four Auto-Definition Output Levels
 
 on:
   push:
-    branches: [integration/auto-definition-scan-output-unification-20261217b]
+    branches:
+      - integration/auto-definition-scan-output-unification-20261217b
+      - fix/em43a-exploratory-backdrop-comparison-20261217
   pull_request:
     branches: [main]
     paths:
