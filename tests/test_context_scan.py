@@ -12,6 +12,7 @@ from lib.romtool.context_scan import (
     atomic_write_gzip_json,
     build_run_dossier,
     build_run_manifest,
+    build_scan_diff,
     sha256_file,
     source_record,
 )
@@ -693,6 +694,180 @@ class ContextScanCompositionTests(unittest.TestCase):
         )
         self.assertNotIn("corpus_lead_reconciliation", result)
         self.assertNotIn("corpus_lead_row_count", result["summary"])
+
+
+    def test_scan_diff_tracks_candidate_axis_observation_and_anchor_transitions(self):
+        target_sha = "a" * 64
+        before_catalogue = {
+            "schema": "sh705x-per-address-catalogue-v1",
+            "manifest": {"address_space": "file_offset"},
+            "candidates": [{
+                "candidate_id": "before-cand",
+                "base": 0x09000, "base_hex": "0x09000", "address_space": "file_offset",
+                "geometry_variants": [{"dim1": 16, "dim2": 16}],
+                "geometry_conflict": False, "axis1_conflict": False, "axis2_conflict": False,
+                "axis_links": [],
+            }],
+            "axes": [],
+            "observations": [{
+                "base": 0x09000, "base_hex": "0x09000", "call_pc": 0x22010,
+                "call_pc_hex": "0x22010", "helper_ea": 0x22E10,
+                "resolution_status": "candidate_resolved",
+            }],
+            "scalar_candidates": [],
+            "implicit_grids": {},
+        }
+        after_catalogue = {
+            "schema": "sh705x-per-address-catalogue-v1",
+            "manifest": {"address_space": "file_offset"},
+            "candidates": [
+                {
+                    "candidate_id": "after-cand",
+                    "base": 0x09000, "base_hex": "0x09000", "address_space": "file_offset",
+                    "geometry_variants": [{"dim1": 16, "dim2": 16}],
+                    "geometry_conflict": False, "axis1_conflict": False, "axis2_conflict": False,
+                    "axis_links": [{"role": "axis1", "axis_id": "axis:0E1CC"}],
+                },
+                {
+                    "candidate_id": "recovered",
+                    "base": 0x09D36, "base_hex": "0x09D36", "address_space": "file_offset",
+                    "geometry_variants": [{"dim1": 16, "dim2": 16}],
+                    "geometry_conflict": False, "axis1_conflict": False, "axis2_conflict": False,
+                    "axis_links": [{"role": "axis1", "axis_id": "axis:0E1CC"}],
+                },
+            ],
+            "axes": [{
+                "axis_id": "axis:0E1CC", "address": 0x0E1CC, "address_hex": "0x0E1CC",
+                "address_space": "file_offset", "count": 16, "axis_type": "uint8",
+                "payload_sha256": "c" * 64,
+            }],
+            "observations": [
+                {
+                    "base": 0x09000, "base_hex": "0x09000", "call_pc": 0x22010,
+                    "call_pc_hex": "0x22010", "helper_ea": 0x22E10,
+                    "resolution_status": "candidate_resolved",
+                },
+                {
+                    "base": 0x09D36, "base_hex": "0x09D36", "call_pc": 0x22120,
+                    "call_pc_hex": "0x22120", "helper_ea": 0x22E10,
+                    "resolution_status": "candidate_resolved",
+                },
+            ],
+            "scalar_candidates": [],
+            "implicit_grids": {},
+        }
+        before_catalogue["candidates"].append({
+            "candidate_id": "uprev-mirror", "base": 0x0C0260, "base_hex": "0x0C0260",
+            "address_space": "file_offset", "geometry_variants": [{
+                "byte_length": 512, "payload_sha256": "d" * 64,
+            }], "geometry_conflict": False, "axis1_conflict": False, "axis2_conflict": False,
+            "axis_links": [],
+        })
+        after_catalogue["candidates"].append({
+            "candidate_id": "uprev-mirror", "base": 0x0C0260, "base_hex": "0x0C0260",
+            "address_space": "file_offset", "geometry_variants": [{
+                "byte_length": 512, "payload_sha256": "d" * 64,
+            }], "geometry_conflict": False, "axis1_conflict": False, "axis2_conflict": False,
+            "axis_links": [],
+        })
+        before_manifest = {
+            "run_status": "success", "deterministic_id": "before-run",
+            "target": {"decoded_rom_sha256": target_sha, "processor_profile": "SH7058", "address_space": "file_offset"},
+            "stages": {"scan": {"helper_call_flow_mode": "bounded"}, "address_aliases": {"alias_resolved_arguments": 20}},
+            "command_line": ["context_aware_scantool.py", "--helper-call-flow-mode", "bounded"],
+            "tool_sources": [{"path": "scanner.py", "observed_sha256": "b" * 64}],
+            "sources": [],
+        }
+        after_manifest = {
+            "run_status": "success", "deterministic_id": "after-run",
+            "target": {"decoded_rom_sha256": target_sha, "processor_profile": "SH7058", "address_space": "file_offset"},
+            "stages": {"scan": {"helper_call_flow_mode": "cfg"}, "address_aliases": {"alias_resolved_arguments": 187}},
+            "command_line": ["context_aware_scantool.py", "--helper-call-flow-mode", "cfg"],
+            "tool_sources": [{"path": "scanner.py", "observed_sha256": "b" * 64}],
+            "sources": [],
+        }
+        anchors = {
+            "schema": "sh705x-scan-calibration-anchor-set-v1",
+            "target_decoded_rom_sha256": target_sha,
+            "anchors": [
+                {"anchor_id": "map-09D36", "address": "0x09D36", "address_space": "file_offset", "expected_role": "map"},
+                {"anchor_id": "scalar-09964", "address": "0x09964", "address_space": "file_offset", "expected_role": "scalar"},
+                {"anchor_id": "uprev-mirror-0C0260", "address": "0x0C0260", "address_space": "file_offset", "expected_role": "UpRev mirror", "anchor_class": "uprev_mirror_page", "expected_storage": {"byte_length": 512, "payload_sha256": "d" * 64}},
+            ],
+            "independent_provider_expectations": {
+                "provider_id": "uprev_known_good_xml",
+                "expected_placement_count": 29,
+                "scanner_detection_is_not_implied": True,
+            },
+        }
+        before_scan_export = {
+            "summary": {"helper_count": 1, "call_count": 1, "resolved_call_count": 1, "unresolved_call_count": 0},
+            "helpers": [{"address": 0x22E10, "address_hex": "0x22E10", "kind": "2D_AXIS"}],
+            "calls": [{"call_pc": 0x22010, "helper": 0x22E10, "call_form": "bsr", "table": 0x09000}],
+        }
+        after_scan_export = {
+            "summary": {"helper_count": 1, "call_count": 2, "resolved_call_count": 2, "unresolved_call_count": 0},
+            "helpers": [{"address": 0x22E10, "address_hex": "0x22E10", "kind": "2D_AXIS"}],
+            "calls": [
+                {"call_pc": 0x22010, "helper": 0x22E10, "call_form": "bsr", "table": 0x09000},
+                {"call_pc": 0x22120, "helper": 0x22E10, "call_form": "bsr", "table": 0x09D36},
+            ],
+            "cfg_coverage": {
+                "schema": "sh705x-helper-call-cfg-coverage-v1",
+                "function_count": 1,
+                "function_counts_by_status": {"BOUNDED_COMPLETE": 1},
+                "termination_counts": {"normal_return": 1},
+                "functions": [{
+                    "function_start": 0x22000, "function_start_hex": "0x22000",
+                    "coverage_status": "BOUNDED_COMPLETE", "states_explored": 4,
+                    "termination_counts": {"normal_return": 1},
+                }],
+            },
+        }
+        result = build_scan_diff(
+            before_catalogue=before_catalogue, after_catalogue=after_catalogue,
+            before_manifest=before_manifest, after_manifest=after_manifest,
+            calibration_anchor_manifest=anchors,
+            before_scan_export=before_scan_export,
+            after_scan_export=after_scan_export,
+        )
+        self.assertEqual(result["schema"], "context-aware-sh705x-scan-differential-v1")
+        self.assertEqual(result["summary"]["candidate_roots_delta"], 1)
+        self.assertEqual(result["summary"]["axis_vectors_delta"], 1)
+        self.assertEqual(result["summary"]["helper_observations_delta"], 1)
+        self.assertEqual(result["summary"]["alias_resolved_arguments_before"], 20)
+        self.assertEqual(result["summary"]["alias_resolved_arguments_after"], 187)
+        self.assertEqual(result["summary"]["alias_resolved_arguments_delta"], 167)
+        anchors_by_id = {row["anchor_id"]: row for row in result["known_positive_anchor_outcomes"]}
+        self.assertEqual(anchors_by_id["map-09D36"]["transition"], "recovered")
+        self.assertEqual(anchors_by_id["scalar-09964"]["transition"], "still_missing")
+        self.assertEqual(anchors_by_id["uprev-mirror-0C0260"]["transition"], "retained")
+        self.assertIs(anchors_by_id["uprev-mirror-0C0260"]["after"]["payload_match"], True)
+        self.assertEqual(anchors_by_id["uprev-mirror-0C0260"]["after"]["payload_status"], "EXACT_EXTENT_AND_PAYLOAD_MATCH")
+        self.assertEqual(result["independent_provider_expectations"]["expected_placement_count"], 29)
+        self.assertTrue(result["interpretation_limits"]["scanner_detection_is_distinct_from_xml_provider_inclusion"])
+        self.assertTrue(result["interpretation_limits"]["precision_not_estimated_without_adjudicated_negative_set"])
+        self.assertEqual(result["candidate_evidence_attribution"]["newly_detected"][0]["associated_call_pcs"], ["0x22120"])
+        self.assertEqual(result["scanner_execution"]["helper_inventory"]["unchanged_count"], 1)
+        self.assertEqual(result["scanner_execution"]["call_inventory"]["added_count"], 1)
+        self.assertEqual(result["scanner_execution"]["after"]["cfg_coverage"]["function_count"], 1)
+        self.assertEqual(result["scanner_execution"]["cfg_function_coverage"]["function_count_delta"], None)
+        self.assertEqual(result, build_scan_diff(
+            before_catalogue=before_catalogue, after_catalogue=after_catalogue,
+            before_manifest=before_manifest, after_manifest=after_manifest,
+            calibration_anchor_manifest=anchors,
+            before_scan_export=before_scan_export,
+            after_scan_export=after_scan_export,
+        ))
+
+    def test_scan_diff_rejects_different_target_rom_hashes(self):
+        before = {"run_status": "success", "target": {"decoded_rom_sha256": "a" * 64}}
+        after = {"run_status": "success", "target": {"decoded_rom_sha256": "b" * 64}}
+        with self.assertRaisesRegex(ValueError, "same exact decoded ROM"):
+            build_scan_diff(
+                before_catalogue={}, after_catalogue={},
+                before_manifest=before, after_manifest=after,
+            )
 
 
 if __name__ == "__main__":

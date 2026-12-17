@@ -47,6 +47,7 @@ try:
         atomic_write_json,
         build_run_dossier,
         build_run_manifest,
+        build_scan_diff,
         sha256_file,
         source_record,
         stable_identity_sha256,
@@ -383,6 +384,8 @@ def _parser() -> argparse.ArgumentParser:
                         help="Enable bounded CFG for explicitly requested cross-ROM profiles (more expensive)")
     parser.add_argument("--include-uniform-crossrom", action="store_true",
                         help="Include uniform-byte payloads in explicit cross-ROM comparisons")
+    parser.add_argument("--compare-run-dir", help="Prior scan output directory containing catalogue.json and run_manifest.json; target SHA-256 must match")
+    parser.add_argument("--calibration-anchors", help="Target-hash-pinned anchor-set JSON used only with --compare-run-dir")
     parser.add_argument("--root", default=str(ROOT), help="Repository root for resolving relative inputs")
     return parser
 
@@ -399,6 +402,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         parser.error("supply exactly one --compare-address-map for each --compare-rom")
     if args.compare_address_map and not args.compare_rom:
         parser.error("--compare-address-map requires --compare-rom")
+    if args.calibration_anchors and not args.compare_run_dir:
+        parser.error("--calibration-anchors requires --compare-run-dir")
     if bool(args.exemplar_index) != bool(args.expected_exemplar_index_sha256):
         parser.error("--exemplar-index and --expected-exemplar-index-sha256 must be supplied together")
     command_line = list(argv if argv is not None else sys.argv[1:])
@@ -1316,6 +1321,118 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 "reason": "target catalogue has no candidates or observations",
             }
             errors.append("exemplar_matching: target catalogue has no candidates or observations")
+
+
+    if args.compare_run_dir:
+        def _build_differential():
+            baseline_dir = _resolve(root, args.compare_run_dir).resolve()
+            current_dir = out_dir.resolve()
+            if baseline_dir == current_dir or baseline_dir in current_dir.parents or current_dir in baseline_dir.parents:
+                raise ValueError("--compare-run-dir and --out-dir must be separate, non-overlapping directories")
+            baseline_catalogue_path = baseline_dir / "catalogue.json"
+            baseline_manifest_path = baseline_dir / "run_manifest.json"
+            baseline_scan_export_path = baseline_dir / "scan_export.json"
+            baseline_catalogue_source = _add_source(
+                sources, source_keys, "comparison-baseline-catalogue",
+                baseline_catalogue_path, "comparison", required=True,
+            )
+            baseline_manifest_source = _add_source(
+                sources, source_keys, "comparison-baseline-run-manifest",
+                baseline_manifest_path, "comparison", required=True,
+            )
+            baseline_scan_export_source = _add_source(
+                sources, source_keys, "comparison-baseline-scan-export",
+                baseline_scan_export_path, "comparison", required=True,
+            )
+            if baseline_catalogue_source.get("availability_state") != "available":
+                raise ValueError("baseline catalogue unavailable: " + str(baseline_catalogue_source.get("reason") or "missing"))
+            if baseline_manifest_source.get("availability_state") != "available":
+                raise ValueError("baseline run manifest unavailable: " + str(baseline_manifest_source.get("reason") or "missing"))
+            if baseline_scan_export_source.get("availability_state") != "available":
+                raise ValueError("baseline scan export unavailable: " + str(baseline_scan_export_source.get("reason") or "missing"))
+            before_catalogue = _json_load(baseline_catalogue_path)
+            before_manifest = _json_load(baseline_manifest_path)
+            before_scan_export = _json_load(baseline_scan_export_path)
+            if before_manifest.get("run_status") != "success":
+                raise ValueError("baseline run manifest must report run_status='success'")
+            baseline_artifact_rows = before_manifest.get("artifacts") or []
+            catalogue_pin = next((
+                row for row in baseline_artifact_rows
+                if isinstance(row, dict) and Path(str(row.get("path") or "")).name == "catalogue.json"
+            ), None)
+            if not catalogue_pin or not catalogue_pin.get("sha256"):
+                raise ValueError("baseline run manifest does not pin catalogue.json")
+            if str(catalogue_pin["sha256"]).lower() != str(baseline_catalogue_source.get("observed_sha256") or "").lower():
+                raise ValueError("baseline catalogue does not match the SHA-256 pinned by its run manifest")
+            scan_export_pin = next((
+                row for row in baseline_artifact_rows
+                if isinstance(row, dict) and Path(str(row.get("path") or "")).name == "scan_export.json"
+            ), None)
+            if not scan_export_pin or not scan_export_pin.get("sha256"):
+                raise ValueError("baseline run manifest does not pin scan_export.json")
+            if str(scan_export_pin["sha256"]).lower() != str(baseline_scan_export_source.get("observed_sha256") or "").lower():
+                raise ValueError("baseline scan export does not match the SHA-256 pinned by its run manifest")
+
+            anchor_manifest = None
+            if args.calibration_anchors:
+                anchors_path = _resolve(root, args.calibration_anchors)
+                anchor_source = _add_source(
+                    sources, source_keys, "calibration-anchor-manifest",
+                    anchors_path, "calibration_anchor", required=True,
+                )
+                if anchor_source.get("availability_state") != "available":
+                    raise ValueError("calibration anchor manifest unavailable: " + str(anchor_source.get("reason") or "missing"))
+                anchor_manifest = _json_load(anchors_path)
+
+            after_context = {
+                "target": dict(target),
+                "tool_sources": [dict(row) for row in tool_sources],
+                "sources": [dict(row) for row in sources],
+                "stages": {str(k): dict(v) for k, v in stages.items()},
+                "command_line": [TOOL_NAME] + list(command_line),
+                "run_status": "success" if not errors else "failure",
+                "exit_status": 1 if errors else 0,
+            }
+            differential = build_scan_diff(
+                before_catalogue=before_catalogue,
+                after_catalogue=catalogue,
+                before_manifest=before_manifest,
+                after_manifest=after_context,
+                calibration_anchor_manifest=anchor_manifest,
+                before_manifest_sha256=str(baseline_manifest_source.get("observed_sha256") or ""),
+                before_catalogue_sha256=str(baseline_catalogue_source.get("observed_sha256") or ""),
+                after_catalogue_sha256=sha256_file(out_dir / "catalogue.json"),
+                before_scan_export=before_scan_export,
+                after_scan_export=_json_load(out_dir / "scan_export.json"),
+                before_scan_export_sha256=str(baseline_scan_export_source.get("observed_sha256") or ""),
+                after_scan_export_sha256=sha256_file(out_dir / "scan_export.json"),
+            )
+            differential_artifact = atomic_write_json(out_dir / "scan_diff.json", differential)
+            artifacts.append(differential_artifact)
+            return differential
+
+        differential = _stage(
+            "differential_comparison", _build_differential, stages, logs,
+            required=True, errors=errors, warnings=warnings,
+        )
+        if differential is not None:
+            stages["differential_comparison"].update({
+                "before_run_id": differential["comparison"]["before_run_id"],
+                "after_scan_context_id": differential["comparison"]["after_scan_context_id"],
+                "target_decoded_rom_sha256": differential["comparison"]["target_decoded_rom_sha256"],
+                "candidate_roots_before": differential["summary"]["candidate_roots_before"],
+                "candidate_roots_after": differential["summary"]["candidate_roots_after"],
+                "candidate_roots_delta": differential["summary"]["candidate_roots_delta"],
+                "axis_vectors_delta": differential["summary"]["axis_vectors_delta"],
+                "helper_observations_delta": differential["summary"]["helper_observations_delta"],
+                "alias_resolved_arguments_delta": differential["summary"]["alias_resolved_arguments_delta"],
+                "helper_inventory_delta": differential["scanner_execution"]["helper_inventory"]["delta"],
+                "scanner_call_inventory_delta": differential["scanner_execution"]["call_inventory"]["delta"],
+                "cfg_function_count_after": differential["scanner_execution"]["after"]["cfg_coverage"].get("function_count"),
+                "known_positive_anchor_recovered_count": differential["summary"]["known_positive_anchor_recovered_count"],
+                "known_positive_anchor_still_missing_count": differential["summary"]["known_positive_anchor_still_missing_count"],
+                "artifact": "scan_diff.json",
+            })
 
     # Preserve log output as an artifact, then compose the whole-run dossier.
     log_artifact = atomic_write_json(out_dir / "run_logs.json", logs)

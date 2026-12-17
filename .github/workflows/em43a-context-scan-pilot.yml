@@ -15,6 +15,7 @@ on:
       - "lib/romtool/**"
       - "tests/**"
       - "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
+      - "EVIDENCE/EM43A_SCANNER_CALIBRATION_ANCHORS_V1.json"
       - "EVIDENCE/EM43A.bin"
       - "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
       - "EVIDENCE/osiris/EM43A Back To Stock.OsirisROM.romdata.bin"
@@ -38,6 +39,7 @@ on:
       - "lib/romtool/**"
       - "tests/**"
       - "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
+      - "EVIDENCE/EM43A_SCANNER_CALIBRATION_ANCHORS_V1.json"
       - "EVIDENCE/EM43A.bin"
       - "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
       - "EVIDENCE/osiris/EM43A Back To Stock.OsirisROM.romdata.bin"
@@ -68,6 +70,7 @@ jobs:
         run: |
           python -m unittest discover -s tests -p "test_nissan_sh705x_workbench_aliases.py"
           python -m unittest discover -s tests -p "test_context_aware_scantool.py"
+          python -m unittest discover -s tests -p "test_context_scan.py"
           python -m unittest discover -s tests -p "test_cross_rom_axis_reader.py"
       - name: Scan stock EM43A payload and compare tuned payload
         run: >
@@ -104,6 +107,95 @@ jobs:
           --address-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
           --compare-rom "EVIDENCE/EM43A.bin"
           --helper-call-flow-mode cfg
+          --compare-run-dir "out/em43a/tuned"
+          --calibration-anchors "EVIDENCE/EM43A_SCANNER_CALIBRATION_ANCHORS_V1.json"
+      - name: Verify bounded-to-CFG differential scanner-calibration manifest
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          diff = json.loads(Path("out/em43a/tuned-cfg/scan_diff.json").read_text(encoding="utf-8"))
+          assert diff["schema"] == "context-aware-sh705x-scan-differential-v1"
+          assert diff["comparison"]["same_target_image"] is True
+          assert diff["comparison"]["target_decoded_rom_sha256"] == "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca"
+
+          before = diff["scanner_configuration"]["before"]
+          after = diff["scanner_configuration"]["after"]
+          assert before["helper_call_flow_mode"] == "bounded"
+          assert after["helper_call_flow_mode"] == "cfg"
+          assert before["processor_profile"] == after["processor_profile"] == "SH7058"
+          assert before["address_space"] == after["address_space"] == "file_offset"
+          assert before["scan_type"] == after["scan_type"] == "alias-aware"
+          assert before["address_alias_map"] == after["address_alias_map"]
+          assert before["tool_sources"] == after["tool_sources"]
+
+          summary = diff["summary"]
+          assert summary["candidate_roots_before"] == 289
+          assert summary["candidate_roots_after"] == 371
+          assert summary["candidate_roots_delta"] == 82
+          assert summary["axis_vectors_before"] == 147
+          assert summary["axis_vectors_after"] == 209
+          assert summary["axis_vectors_delta"] == 62
+          assert summary["helper_observations_before"] == 374
+          assert summary["helper_observations_after"] == 1082
+          assert summary["helper_observations_delta"] == 708
+          assert summary["resolved_observations_before"] == 359
+          assert summary["resolved_observations_after"] == 1038
+          assert summary["alias_resolved_arguments_before"] == 20
+          assert summary["alias_resolved_arguments_after"] == 187
+          assert summary["alias_resolved_arguments_delta"] == 167
+
+          execution = diff["scanner_execution"]
+          assert execution["before"]["call_count"] == 374
+          assert execution["after"]["call_count"] == 1082
+          assert execution["helper_inventory"]["before_count"] == execution["helper_inventory"]["after_count"]
+          assert execution["helper_inventory"]["added_count"] == 0
+          assert execution["helper_inventory"]["removed_count"] == 0
+          cfg = execution["after"]["cfg_coverage"]
+          assert cfg["availability_state"] == "available"
+          assert cfg["function_count"] > 0
+          assert sum(cfg["function_counts_by_status"].values()) == cfg["function_count"]
+          assert sum(cfg["termination_counts"].values()) >= cfg["function_count"]
+          assert execution["cfg_function_coverage"]["after_functions_available"] is True
+
+          anchors = {row["anchor_id"]: row for row in diff["known_positive_anchor_outcomes"]}
+          assert anchors["EM43A-09D36"]["transition"] == "recovered"
+          assert anchors["EM43A-09964"]["transition"] == "still_missing"
+          assert anchors["EM43A-0996C"]["transition"] == "still_missing"
+          axis_anchor_ids = (
+              "EM43A-AXIS-0E1BC", "EM43A-AXIS-0E1CC", "EM43A-AXIS-0DD52",
+              "EM43A-AXIS-0DF5D", "EM43A-AXIS-0DFA1", "EM43A-AXIS-0E049",
+              "EM43A-AXIS-0DFD9", "EM43A-AXIS-0FAEC",
+              "EM43A-AXIS-0100D8", "EM43A-AXIS-0100C8",
+          )
+          assert len(axis_anchor_ids) == 10
+          for anchor_id in axis_anchor_ids:
+              assert anchors[anchor_id]["after"]["detected"] is True
+              assert anchors[anchor_id]["transition"] in {"recovered", "retained"}
+
+          uprev = [row for row in diff["known_positive_anchor_outcomes"]
+                   if row["anchor_class"] in {"uprev_oem_source", "uprev_mirror_page"}]
+          assert len(uprev) == 29
+          assert all(row["after"]["expected_storage"]["byte_length"] > 0 for row in uprev)
+          assert all(len(row["after"]["expected_storage"]["payload_sha256"]) == 64 for row in uprev)
+          assert all(row["after"]["payload_status"] in {"EXACT_EXTENT_AND_PAYLOAD_MATCH", "ADDRESS_PRESENT_PAYLOAD_MISMATCH_OR_UNVERIFIED", "ADDRESS_NOT_DETECTED"} for row in uprev)
+          provider = diff["independent_provider_expectations"]
+          assert provider["expected_placement_count"] == 29
+          assert provider["expected_oem_source_placement_count"] == 15
+          assert provider["expected_unique_mirror_page_placement_count"] == 14
+          assert provider["shared_mirror_source_addresses"] == ["0x00CA9E", "0x011BC4"]
+          assert provider["duplicate_source_origins_preserved"] is True
+          assert provider["xml_generation_regression"] == "separately_verified"
+
+          assert diff["interpretation_limits"]["scanner_detection_is_distinct_from_xml_provider_inclusion"]
+          assert diff["interpretation_limits"]["precision_not_estimated_without_adjudicated_negative_set"]
+          assert diff["interpretation_limits"]["causal_attribution_is_associative_not_instruction_level_proof"]
+          assert Path("out/em43a/tuned-cfg/run_manifest.json").is_file()
+          print("Bounded-to-CFG differential scanner-calibration manifest verified.")
+          print("Root/axis/observation/alias deltas:", 82, 62, 708, 167)
+          print("Known-positive anchors:", len(anchors), "UpRev XML placements:", len(uprev))
+          PY
       - name: Additive V6 and Juke A2L plus MasterROM context run
         run: >
           python tools/context_aware_scantool.py

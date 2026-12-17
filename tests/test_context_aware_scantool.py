@@ -9,7 +9,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest import mock
 
-from lib.romtool.context_scan import atomic_write_gzip_json, build_run_manifest, sha256_file
+from lib.romtool.context_scan import atomic_write_gzip_json, atomic_write_json, build_run_manifest, sha256_file
 from tools import context_aware_scantool as cli
 
 
@@ -643,6 +643,67 @@ class ContextAwareScanCliTests(unittest.TestCase):
             self.assertIn("source_hash_mismatch", dossier["stages"]["reference_index"]["reason"])
             self.assertEqual(dossier["reference_index_summary"]["candidate_count"], 0)
             self.assertTrue(any("reference_index:" in warning for warning in dossier["warnings"]))
+
+
+    def test_cli_writes_first_class_differential_manifest_against_pinned_baseline_run(self):
+        decoded = b"same exact target for bounded and CFG comparison"
+        decoded_sha = hashlib.sha256(decoded).hexdigest()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rom_path = root / "target.bin"
+            rom_path.write_bytes(b"container bytes")
+            baseline_dir = root / "baseline"
+            baseline_dir.mkdir()
+            output_dir = root / "cfg"
+            before_scan_doc, before_catalogue = self._mock_pipeline(decoded)
+            before_catalogue["candidates"].append({
+                "candidate_id": "baseline-only",
+                "base": 0x09100, "base_hex": "0x09100",
+                "address_space": "file_offset", "ea": None, "file_offset": 0x09100,
+                "evidence_class": "target", "geometry_variants": [],
+                "geometry_conflict": False, "axis1_conflict": False, "axis2_conflict": False,
+                "axis_links": [], "spans": [],
+            })
+            catalogue_info = atomic_write_json(baseline_dir / "catalogue.json", before_catalogue)
+            scan_export_info = atomic_write_json(baseline_dir / "scan_export.json", before_scan_doc)
+            before_manifest = build_run_manifest(
+                target={"decoded_rom_sha256": decoded_sha, "processor_profile": "SH7058", "address_space": "file_offset"},
+                tool_sources=[{"path": "tools/context_aware_scantool.py", "observed_sha256": "a" * 64}],
+                sources=[],
+                stages={"scan": {"status": "completed", "helper_call_flow_mode": "bounded"}},
+                artifacts=[catalogue_info, scan_export_info],
+                command_line=["context_aware_scantool.py", "--rom", "target.bin", "--helper-call-flow-mode", "bounded"],
+                working_directory=".",
+                exit_status=0,
+            )
+            atomic_write_json(baseline_dir / "run_manifest.json", before_manifest)
+
+            scan_doc, catalogue = self._mock_pipeline(decoded)
+            output = io.StringIO()
+            with (
+                mock.patch.object(cli, "load_any_rom", return_value=decoded),
+                mock.patch.object(cli, "parse_nissan_metadata", return_value={"fid": None, "fid_cpu": None}),
+                mock.patch.object(cli, "discover_helpers", return_value={}),
+                mock.patch.object(cli, "extract_calls", return_value=[]),
+                mock.patch.object(cli, "build_scan_export", return_value=scan_doc),
+                mock.patch.object(cli, "to_per_address_catalogue", return_value=catalogue),
+                mock.patch.object(cli, "extract_implicit_grids", return_value={}),
+                redirect_stdout(output),
+            ):
+                rc = cli.main([
+                    "--rom", str(rom_path), "--out-dir", str(output_dir), "--root", str(root),
+                    "--profile", "SH7058", "--helper-call-flow-mode", "cfg",
+                    "--compare-run-dir", str(baseline_dir),
+                ])
+            self.assertEqual(rc, 0, output.getvalue())
+            differential = json.loads((output_dir / "scan_diff.json").read_text(encoding="utf-8"))
+            manifest = json.loads((output_dir / "run_manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(differential["comparison"]["target_decoded_rom_sha256"], decoded_sha)
+            self.assertEqual(differential["scanner_configuration"]["before"]["helper_call_flow_mode"], "bounded")
+            self.assertEqual(differential["scanner_configuration"]["after"]["helper_call_flow_mode"], "cfg")
+            self.assertEqual(differential["collections"]["candidate_roots"]["removed_count"], 1)
+            self.assertTrue(any(Path(row["path"]).name == "scan_diff.json" for row in manifest["artifacts"]))
+            self.assertEqual(manifest["stages"]["differential_comparison"]["status"], "completed")
 
 
 if __name__ == "__main__":

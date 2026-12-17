@@ -1,0 +1,660 @@
+{
+  "schema": "sh705x-scan-calibration-anchor-set-v1",
+  "output_schema_version": "1.0.0",
+  "target_decoded_rom_sha256": "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca",
+  "description": "EM43A scanner-calibration anchors. The 29 UpRev source and mirror placements are independently required by the research XML provider and are not scanner detections.",
+  "anchors": [
+    {
+      "anchor_id": "UPREV-SRC-009568",
+      "address_space": "file_offset",
+      "address": "0x009568",
+      "anchor_class": "uprev_oem_source",
+      "expected_role": "16-byte OEM support block",
+      "provider_expectation": {
+        "provider_id": "uprev_known_good_xml",
+        "placement_kind": "oem_source",
+        "xml_inclusion_required": true
+      },
+      "expected_storage": {
+        "byte_length": 16,
+        "payload_sha256": "13f8772b9f73965875885594de57f0b4c448563797e2cbb529df75ee2f81f551",
+        "comparison": "exact_byte_extent_and_sha256"
+      }
+    },
+    {
+      "anchor_id": "UPREV-SRC-0096D8",
+      "address_space": "file_offset",
+      "address": "0x0096D8",
+      "anchor_class": "uprev_oem_source",
+      "expected_role": "14-byte OEM support block",
+      "provider_expectation": {
+        "provider_id": "uprev_known_good_xml",
+        "placement_kind": "oem_source",
+        "xml_inclusion_required": true
+      },
+      "expected_storage": {
+        "byte_length": 14,
+        "payload_sha256": "3ec3caf8ac8e8902171b621ebdb05fd023e2948067b1b4794ef632c990d6adf5",
+        "comparison": "exact_byte_extent_and_sha256"
+      }
+    },
+    {
+      "anchor_id": "UPREV-SRC-00FB0C",
+      "address_space": "file_offset",
+      "address": "0x00FB0C",
+      "anchor_class": "uprev_oem_source",
+      "expected_role": "64-point UWORD curve",
+      "provider_expectation": {
+        "provider_id": "uprev_known_good_xml",
+        "placement_kind": "oem_source",
+        "xml_inclusion_required": true
+      },
+      "expected_storage": {
+        "byte_length": 128,
+        "payload_sha256": "71cf0268e20b79013e347f52ee20ee2c15839c0ffbb8f045e30327ad7fe87be7",
+        "comparison": "exact_byte_extent_and_sha256"
+      }
+    },
+    {
+      "anchor_id": "UPREV-SRC-00AA6A",
+      "address_space": "file_offset",
+      "address": "0x00AA6A",
+      "anchor_class": "uprev_oem_source",
+      "expected_role": "8x8 UBYTE surface",
+      "provider_expectation": {
+        "provider_id": "uprev_known_good_xml",
+        "placement_kind": "oem_source",
+        "xml_inclusion_required": true
+      },
+      "expected_storage": {
+        "byte_length": 64,
+        "payload_sha256": "b935687525ab388c3041c31d3fe44e073baa6722d40da6ea78c5deb3c5e52277",
+        "comparison": "exact_byte_extent_and_sha256"
+      }
+    },
+    {
+      "anchor_id": "UPREV-SRC-00CA9E",
+      "address_space": "file_offset",
+      "address": "0x00CA9E",
+      "anchor_class": "uprev_oem_source",
+      "expected_role": "16x16 UWORD surface duplicate origin A",
+      "provider_expectation": {
+        "provider_id": "uprev_known_good_xml",
+        "placement_kind": "oem_source",
+        "xml_inclusion_required": true,
+        "shared_mirror_address": "0x0C0260"
+      },
+      "expected_storage": {
+        "byte_length": 512,
+        "payload_sha256": "ce2972def2fcd512d72135f96e0a023be05a529b83a06df3ee4af799001a303a",
+        "comparison": "exact_byte_extent_and_sha256"
+      }
+    },
+    {
+      "anchor_id": "UPREV-SRC-011BC4",
+      "address_space": "file_offset",
+      "address": "0x011BC4",
+      "anchor_class": "uprev_oem_source",
+      "expected_role": "16x16 UWORD surface duplicate origin B",
+      "provider_expectation": {
+        "provider_id": "uprev_known_good_xml",
+        "placement_kind": "oem_source",
+        "xml_inclusion_required": true,
+        "shared_mirror_address": "0x0C0260"
+      },
+      "expected_storage": {
+        "byte_length": 512,
+        "payload_sha256": "ce2972def2fcd512d72135f96e0a023be05a529b83a06df3ee4af799001a303a",
+        "comparison": "exact_byte_extent_and_sha256"
+      }
+    },
+    {
+      "anchor_id": "UPREV-SRC-00D61E",
+      "address_space": "file_offset",
+      "address": "0x00D61E",
+      "anchor_class": "uprev_oem_source",
+      "expected_role": "16x16 UWORD surface",
+      "provider_expectation": {
+        "provider_id": "uprev_known_good_xml",
+        "placement_kind": "oem_source",
+        "xml_inclusion_required": true
+      },
+      "expected_storage": {
+        "byte_length": 512,
+        "payload_sha256": "f04d825538a11d50f9ffae07606adb8cb2df5dea058fb8485fad9e2a071e00be",
+        "comparison": "exact_byte_extent_and_sha256"
+      }
+    },
+    {
+      "anchor_id": "UPREV-SRC-00A49A",
+      "address_space": "file_offset",
+      "address": "0x00A49A",
+      "anchor_class": "uprev_oem_source",
+      "expected_role": "16x16 UBYTE surface",
+      "provider_expectation": {
+        "provider_id": "uprev_known_good_xml",
+        "placement_kind": "oem_source",
+        "xml_inclusion_required": true
+      },
+      "expected_storage": {
+        "byte_length": 256,
+        "payload_sha256": "15cddf2099e6689ef69aaa755d70b8c4a2dad69adba8b8b26161644cdab809d2",
+        "comparison": "exact_byte_extent_and_sha256"
+      }
+    },
+    {
+      "anchor_id": "UPREV-SRC-009784",
+      "address_space": "file_offset",
+      "address": "0x009784",
+      "anchor_class": "uprev_oem_source",
+      "expected_role": "UWORD scalar storage",
+      "provider_expectation": {
+        "provider_id": "uprev_known_good_xml",
+        "placement_kind": "oem_source",
+        "xml_inclusion_required": true
+      },
+      "expected_storage": {
+        "byte_length": 2,
+        "payload_sha256": "6e46228fbb8c67c085b68078d06d36c3a6062e9d08fba8f600b281654c6cd772",
+        "comparison": "exact_byte_extent_and_sha256"
+      }
+    },
+    {
+      "anchor_id": "UPREV-SRC-009486",
+      "address_space": "file_offset",
+      "address": "0x009486",
+      "anchor_class": "uprev_oem_source",
+      "expected_role": "UWORD scalar storage",
+      "provider_expectation": {
+        "provider_id": "uprev_known_good_xml",
+        "placement_kind": "oem_source",
+        "xml_inclusion_required": true
+      },
+      "expected_storage": {
+        "byte_length": 2,
+        "payload_sha256": "4721a443e7c67d214c1642a5a68e93b3edfd80f80f528c49d66b26a2fc01f9c6",
+        "comparison": "exact_byte_extent_and_sha256"
+      }
+    },
+    {
+      "anchor_id": "UPREV-SRC-009692",
+      "address_space": "file_offset",
+      "address": "0x009692",
+      "anchor_class": "uprev_oem_source",
+      "expected_role": "UWORD scalar storage",
+      "provider_expectation": {
+        "provider_id": "uprev_known_good_xml",
+        "placement_kind": "oem_source",
+        "xml_inclusion_required": true
+      },
+      "expected_storage": {
+        "byte_length": 2,
+        "payload_sha256": "869f1dfb999a452f497a4cf7f44db2d6ee661f74a9e7e05251bc1420e50672d4",
+        "comparison": "exact_byte_extent_and_sha256"
+      }
+    },
+    {
+      "anchor_id": "UPREV-SRC-009724",
+      "address_space": "file_offset",
+      "address": "0x009724",
+      "anchor_class": "uprev_oem_source",
+      "expected_role": "UWORD scalar storage",
+      "provider_expectation": {
+        "provider_id": "uprev_known_good_xml",
+        "placement_kind": "oem_source",
+        "xml_inclusion_required": true
+      },
+      "expected_storage": {
+        "byte_length": 2,
+        "payload_sha256": "e8f1a7e7bd2af4cff5632d7d3b8863078bc4c7ea28064115144916dc63ac8c8a",
+        "comparison": "exact_byte_extent_and_sha256"
+      }
+    },
+    {
+      "anchor_id": "UPREV-SRC-00ECF0",
+      "address_space": "file_offset",
+      "address": "0x00ECF0",
+      "anchor_class": "uprev_oem_source",
+      "expected_role": "four-byte OEM block",
+      "provider_expectation": {
+        "provider_id": "uprev_known_good_xml",
+        "placement_kind": "oem_source",
+        "xml_inclusion_required": true
+      },
+      "expected_storage": {
+        "byte_length": 4,
+        "payload_sha256": "8d65a89d33fc69d31f85fd8ed396d6dd5672cd59f80bd2ced560d4bbaeb43222",
+        "comparison": "exact_byte_extent_and_sha256"
+      }
+    },
+    {
+      "anchor_id": "UPREV-SRC-00EAA0",
+      "address_space": "file_offset",
+      "address": "0x00EAA0",
+      "anchor_class": "uprev_oem_source",
+      "expected_role": "16-point UBYTE curve",
+      "provider_expectation": {
+        "provider_id": "uprev_known_good_xml",
+        "placement_kind": "oem_source",
+        "xml_inclusion_required": true
+      },
+      "expected_storage": {
+        "byte_length": 16,
+        "payload_sha256": "bc3639490d63763582a9719de4a311cc9642293cc9db052f420ef11555b612a6",
+        "comparison": "exact_byte_extent_and_sha256"
+      }
+    },
+    {
+      "anchor_id": "UPREV-SRC-00D59E",
+      "address_space": "file_offset",
+      "address": "0x00D59E",
+      "anchor_class": "uprev_oem_source",
+      "expected_role": "8x8 UWORD surface",
+      "provider_expectation": {
+        "provider_id": "uprev_known_good_xml",
+        "placement_kind": "oem_source",
+        "xml_inclusion_required": true
+      },
+      "expected_storage": {
+        "byte_length": 128,
+        "payload_sha256": "24cc375134281dcad4aa0b870746cbc9f9be5b2d4da75b4f53d9750e01b9457f",
+        "comparison": "exact_byte_extent_and_sha256"
+      }
+    },
+    {
+      "anchor_id": "UPREV-MIRROR-0C0000",
+      "address_space": "file_offset",
+      "address": "0x0C0000",
+      "anchor_class": "uprev_mirror_page",
+      "expected_role": "16-byte OEM support block mirror",
+      "provider_expectation": {
+        "provider_id": "uprev_known_good_xml",
+        "placement_kind": "mirror_page",
+        "xml_inclusion_required": true,
+        "source_addresses": [
+          "0x009568"
+        ]
+      },
+      "expected_storage": {
+        "byte_length": 16,
+        "payload_sha256": "13f8772b9f73965875885594de57f0b4c448563797e2cbb529df75ee2f81f551",
+        "comparison": "exact_byte_extent_and_sha256"
+      }
+    },
+    {
+      "anchor_id": "UPREV-MIRROR-0C0010",
+      "address_space": "file_offset",
+      "address": "0x0C0010",
+      "anchor_class": "uprev_mirror_page",
+      "expected_role": "14-byte OEM support block mirror",
+      "provider_expectation": {
+        "provider_id": "uprev_known_good_xml",
+        "placement_kind": "mirror_page",
+        "xml_inclusion_required": true,
+        "source_addresses": [
+          "0x0096D8"
+        ]
+      },
+      "expected_storage": {
+        "byte_length": 14,
+        "payload_sha256": "3ec3caf8ac8e8902171b621ebdb05fd023e2948067b1b4794ef632c990d6adf5",
+        "comparison": "exact_byte_extent_and_sha256"
+      }
+    },
+    {
+      "anchor_id": "UPREV-MIRROR-0C0120",
+      "address_space": "file_offset",
+      "address": "0x0C0120",
+      "anchor_class": "uprev_mirror_page",
+      "expected_role": "64-point UWORD curve mirror",
+      "provider_expectation": {
+        "provider_id": "uprev_known_good_xml",
+        "placement_kind": "mirror_page",
+        "xml_inclusion_required": true,
+        "source_addresses": [
+          "0x00FB0C"
+        ]
+      },
+      "expected_storage": {
+        "byte_length": 128,
+        "payload_sha256": "71cf0268e20b79013e347f52ee20ee2c15839c0ffbb8f045e30327ad7fe87be7",
+        "comparison": "exact_byte_extent_and_sha256"
+      }
+    },
+    {
+      "anchor_id": "UPREV-MIRROR-0C0220",
+      "address_space": "file_offset",
+      "address": "0x0C0220",
+      "anchor_class": "uprev_mirror_page",
+      "expected_role": "8x8 UBYTE surface mirror",
+      "provider_expectation": {
+        "provider_id": "uprev_known_good_xml",
+        "placement_kind": "mirror_page",
+        "xml_inclusion_required": true,
+        "source_addresses": [
+          "0x00AA6A"
+        ]
+      },
+      "expected_storage": {
+        "byte_length": 64,
+        "payload_sha256": "b935687525ab388c3041c31d3fe44e073baa6722d40da6ea78c5deb3c5e52277",
+        "comparison": "exact_byte_extent_and_sha256"
+      }
+    },
+    {
+      "anchor_id": "UPREV-MIRROR-0C0260",
+      "address_space": "file_offset",
+      "address": "0x0C0260",
+      "anchor_class": "uprev_mirror_page",
+      "expected_role": "16x16 UWORD surface mirror with two OEM origins",
+      "provider_expectation": {
+        "provider_id": "uprev_known_good_xml",
+        "placement_kind": "mirror_page",
+        "xml_inclusion_required": true,
+        "source_addresses": [
+          "0x00CA9E",
+          "0x011BC4"
+        ]
+      },
+      "expected_storage": {
+        "byte_length": 512,
+        "payload_sha256": "ce2972def2fcd512d72135f96e0a023be05a529b83a06df3ee4af799001a303a",
+        "comparison": "exact_byte_extent_and_sha256"
+      }
+    },
+    {
+      "anchor_id": "UPREV-MIRROR-0C0460",
+      "address_space": "file_offset",
+      "address": "0x0C0460",
+      "anchor_class": "uprev_mirror_page",
+      "expected_role": "16x16 UWORD surface mirror",
+      "provider_expectation": {
+        "provider_id": "uprev_known_good_xml",
+        "placement_kind": "mirror_page",
+        "xml_inclusion_required": true,
+        "source_addresses": [
+          "0x00D61E"
+        ]
+      },
+      "expected_storage": {
+        "byte_length": 512,
+        "payload_sha256": "f04d825538a11d50f9ffae07606adb8cb2df5dea058fb8485fad9e2a071e00be",
+        "comparison": "exact_byte_extent_and_sha256"
+      }
+    },
+    {
+      "anchor_id": "UPREV-MIRROR-0C0660",
+      "address_space": "file_offset",
+      "address": "0x0C0660",
+      "anchor_class": "uprev_mirror_page",
+      "expected_role": "16x16 UBYTE surface mirror",
+      "provider_expectation": {
+        "provider_id": "uprev_known_good_xml",
+        "placement_kind": "mirror_page",
+        "xml_inclusion_required": true,
+        "source_addresses": [
+          "0x00A49A"
+        ]
+      },
+      "expected_storage": {
+        "byte_length": 256,
+        "payload_sha256": "15cddf2099e6689ef69aaa755d70b8c4a2dad69adba8b8b26161644cdab809d2",
+        "comparison": "exact_byte_extent_and_sha256"
+      }
+    },
+    {
+      "anchor_id": "UPREV-MIRROR-0C0760",
+      "address_space": "file_offset",
+      "address": "0x0C0760",
+      "anchor_class": "uprev_mirror_page",
+      "expected_role": "UWORD scalar mirror",
+      "provider_expectation": {
+        "provider_id": "uprev_known_good_xml",
+        "placement_kind": "mirror_page",
+        "xml_inclusion_required": true,
+        "source_addresses": [
+          "0x009784"
+        ]
+      },
+      "expected_storage": {
+        "byte_length": 2,
+        "payload_sha256": "6e46228fbb8c67c085b68078d06d36c3a6062e9d08fba8f600b281654c6cd772",
+        "comparison": "exact_byte_extent_and_sha256"
+      }
+    },
+    {
+      "anchor_id": "UPREV-MIRROR-0C0762",
+      "address_space": "file_offset",
+      "address": "0x0C0762",
+      "anchor_class": "uprev_mirror_page",
+      "expected_role": "UWORD scalar mirror",
+      "provider_expectation": {
+        "provider_id": "uprev_known_good_xml",
+        "placement_kind": "mirror_page",
+        "xml_inclusion_required": true,
+        "source_addresses": [
+          "0x009486"
+        ]
+      },
+      "expected_storage": {
+        "byte_length": 2,
+        "payload_sha256": "4721a443e7c67d214c1642a5a68e93b3edfd80f80f528c49d66b26a2fc01f9c6",
+        "comparison": "exact_byte_extent_and_sha256"
+      }
+    },
+    {
+      "anchor_id": "UPREV-MIRROR-0C0764",
+      "address_space": "file_offset",
+      "address": "0x0C0764",
+      "anchor_class": "uprev_mirror_page",
+      "expected_role": "UWORD scalar mirror",
+      "provider_expectation": {
+        "provider_id": "uprev_known_good_xml",
+        "placement_kind": "mirror_page",
+        "xml_inclusion_required": true,
+        "source_addresses": [
+          "0x009692"
+        ]
+      },
+      "expected_storage": {
+        "byte_length": 2,
+        "payload_sha256": "869f1dfb999a452f497a4cf7f44db2d6ee661f74a9e7e05251bc1420e50672d4",
+        "comparison": "exact_byte_extent_and_sha256"
+      }
+    },
+    {
+      "anchor_id": "UPREV-MIRROR-0C0766",
+      "address_space": "file_offset",
+      "address": "0x0C0766",
+      "anchor_class": "uprev_mirror_page",
+      "expected_role": "UWORD scalar mirror",
+      "provider_expectation": {
+        "provider_id": "uprev_known_good_xml",
+        "placement_kind": "mirror_page",
+        "xml_inclusion_required": true,
+        "source_addresses": [
+          "0x009724"
+        ]
+      },
+      "expected_storage": {
+        "byte_length": 2,
+        "payload_sha256": "e8f1a7e7bd2af4cff5632d7d3b8863078bc4c7ea28064115144916dc63ac8c8a",
+        "comparison": "exact_byte_extent_and_sha256"
+      }
+    },
+    {
+      "anchor_id": "UPREV-MIRROR-0C0768",
+      "address_space": "file_offset",
+      "address": "0x0C0768",
+      "anchor_class": "uprev_mirror_page",
+      "expected_role": "four-byte OEM block mirror",
+      "provider_expectation": {
+        "provider_id": "uprev_known_good_xml",
+        "placement_kind": "mirror_page",
+        "xml_inclusion_required": true,
+        "source_addresses": [
+          "0x00ECF0"
+        ]
+      },
+      "expected_storage": {
+        "byte_length": 4,
+        "payload_sha256": "8d65a89d33fc69d31f85fd8ed396d6dd5672cd59f80bd2ced560d4bbaeb43222",
+        "comparison": "exact_byte_extent_and_sha256"
+      }
+    },
+    {
+      "anchor_id": "UPREV-MIRROR-0C0770",
+      "address_space": "file_offset",
+      "address": "0x0C0770",
+      "anchor_class": "uprev_mirror_page",
+      "expected_role": "16-point UBYTE curve mirror",
+      "provider_expectation": {
+        "provider_id": "uprev_known_good_xml",
+        "placement_kind": "mirror_page",
+        "xml_inclusion_required": true,
+        "source_addresses": [
+          "0x00EAA0"
+        ]
+      },
+      "expected_storage": {
+        "byte_length": 16,
+        "payload_sha256": "bc3639490d63763582a9719de4a311cc9642293cc9db052f420ef11555b612a6",
+        "comparison": "exact_byte_extent_and_sha256"
+      }
+    },
+    {
+      "anchor_id": "UPREV-MIRROR-0C0780",
+      "address_space": "file_offset",
+      "address": "0x0C0780",
+      "anchor_class": "uprev_mirror_page",
+      "expected_role": "8x8 UWORD surface mirror",
+      "provider_expectation": {
+        "provider_id": "uprev_known_good_xml",
+        "placement_kind": "mirror_page",
+        "xml_inclusion_required": true,
+        "source_addresses": [
+          "0x00D59E"
+        ]
+      },
+      "expected_storage": {
+        "byte_length": 128,
+        "payload_sha256": "24cc375134281dcad4aa0b870746cbc9f9be5b2d4da75b4f53d9750e01b9457f",
+        "comparison": "exact_byte_extent_and_sha256"
+      }
+    },
+    {
+      "anchor_id": "EM43A-AXIS-0E1BC",
+      "address_space": "file_offset",
+      "address": "0x0E1BC",
+      "anchor_class": "helper_axis_positive",
+      "expected_role": "16-point operating axis"
+    },
+    {
+      "anchor_id": "EM43A-AXIS-0E1CC",
+      "address_space": "file_offset",
+      "address": "0x0E1CC",
+      "anchor_class": "helper_axis_positive",
+      "expected_role": "16-point operating axis"
+    },
+    {
+      "anchor_id": "EM43A-AXIS-0DD52",
+      "address_space": "file_offset",
+      "address": "0x0DD52",
+      "anchor_class": "helper_axis_positive",
+      "expected_role": "8-point axis"
+    },
+    {
+      "anchor_id": "EM43A-AXIS-0DF5D",
+      "address_space": "file_offset",
+      "address": "0x0DF5D",
+      "anchor_class": "helper_axis_positive",
+      "expected_role": "8-point axis"
+    },
+    {
+      "anchor_id": "EM43A-AXIS-0DFA1",
+      "address_space": "file_offset",
+      "address": "0x0DFA1",
+      "anchor_class": "helper_axis_positive",
+      "expected_role": "16-point axis"
+    },
+    {
+      "anchor_id": "EM43A-AXIS-0E049",
+      "address_space": "file_offset",
+      "address": "0x0E049",
+      "anchor_class": "helper_axis_positive",
+      "expected_role": "16-point axis"
+    },
+    {
+      "anchor_id": "EM43A-AXIS-0DFD9",
+      "address_space": "file_offset",
+      "address": "0x0DFD9",
+      "anchor_class": "helper_axis_positive",
+      "expected_role": "16-point axis context variant"
+    },
+    {
+      "anchor_id": "EM43A-AXIS-0FAEC",
+      "address_space": "file_offset",
+      "address": "0x0FAEC",
+      "anchor_class": "helper_axis_positive",
+      "expected_role": "16-point UWORD axis/correction vector"
+    },
+    {
+      "anchor_id": "EM43A-AXIS-0100D8",
+      "address_space": "file_offset",
+      "address": "0x0100D8",
+      "anchor_class": "helper_axis_positive",
+      "expected_role": "8-point axis"
+    },
+    {
+      "anchor_id": "EM43A-AXIS-0100C8",
+      "address_space": "file_offset",
+      "address": "0x0100C8",
+      "anchor_class": "helper_axis_positive",
+      "expected_role": "8-point axis"
+    },
+    {
+      "anchor_id": "EM43A-09D36",
+      "address_space": "file_offset",
+      "address": "0x09D36",
+      "anchor_class": "helper_map_positive",
+      "expected_role": "16x16 UBYTE map recovered by CFG"
+    },
+    {
+      "anchor_id": "EM43A-09964",
+      "address_space": "file_offset",
+      "address": "0x09964",
+      "anchor_class": "scalar_data_use_target",
+      "expected_role": "UWORD scalar/compare candidate; no physical meaning assigned"
+    },
+    {
+      "anchor_id": "EM43A-0996C",
+      "address_space": "file_offset",
+      "address": "0x0996C",
+      "anchor_class": "scalar_data_use_target",
+      "expected_role": "UWORD scalar/compare candidate; no physical meaning assigned"
+    }
+  ],
+  "independent_provider_expectations": {
+    "provider_id": "uprev_known_good_xml",
+    "expected_placement_count": 29,
+    "expected_oem_source_placement_count": 15,
+    "expected_unique_mirror_page_placement_count": 14,
+    "duplicate_source_origins_preserved": true,
+    "shared_mirror_address": "0x0C0260",
+    "shared_mirror_source_addresses": [
+      "0x00CA9E",
+      "0x011BC4"
+    ],
+    "xml_generation_regression": "separately_verified",
+    "regression_suite": "tests/test_blue_sky.py",
+    "scanner_detection_is_not_implied": true,
+    "evidence_ref": "WO90336; tools/uprev_live_sci_port.py::EM43A_BUILTIN_SLOT_SPECS"
+  },
+  "evidence_policy": {
+    "anchor_presence_means": "the scanner catalogue or explicitly separate direct-reader catalogue contains the exact address and matching address space",
+    "xml_provider_expectations_are_separate": true,
+    "units_and_physical_semantics_promoted": false,
+    "is_target_proof": false,
+    "address_detection_and_payload_validation_are_separate": true
+  }
+}

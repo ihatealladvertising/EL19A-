@@ -1164,9 +1164,629 @@ def build_run_manifest(
     return manifest
 
 
+
+SCAN_DIFF_SCHEMA = "context-aware-sh705x-scan-differential-v1"
+
+
+def _diff_address(value: Any) -> Optional[int]:
+    """Parse an explicit numeric address without converting address spaces."""
+    if value is None or isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    text = str(value).strip()
+    if not text:
+        return None
+    try:
+        return int(text, 16 if text.lower().startswith("0x") else 10)
+    except ValueError:
+        return None
+
+
+def _diff_row_identity(row: Mapping[str, Any], default_space: str, kind: str) -> Optional[str]:
+    identity = row.get("identity_key") if isinstance(row.get("identity_key"), Mapping) else {}
+    space = str(row.get("address_space") or identity.get("address_space") or default_space or "unknown").strip().lower()
+    address = None
+    if kind == "candidate":
+        fields = ("base", "file_offset", "ea", "address")
+    elif kind == "function":
+        fields = ("function_start", "function_start_hex")
+    else:
+        fields = ("address", "file_offset", "ea", "base")
+    for field in fields:
+        address = _diff_address(row.get(field))
+        if address is not None:
+            break
+    if address is None:
+        for field in ("base_hex", "address_hex"):
+            address = _diff_address(row.get(field))
+            if address is not None:
+                break
+    if address is None:
+        return None
+    return "{}:0x{:X}".format(space, address)
+
+
+def _diff_index_rows(rows: Any, *, default_space: str, kind: str) -> dict[str, dict[str, Any]]:
+    if isinstance(rows, Mapping):
+        source_rows = []
+        for key, value in rows.items():
+            if isinstance(value, Mapping):
+                row = dict(value)
+                row.setdefault("address_hex", str(key))
+                source_rows.append(row)
+    elif isinstance(rows, list):
+        source_rows = [dict(row) for row in rows if isinstance(row, Mapping)]
+    else:
+        source_rows = []
+
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    for row in source_rows:
+        identity = _diff_row_identity(row, default_space, kind)
+        if kind == "observation":
+            call_pc = _diff_address(row.get("call_pc", row.get("call_pc_hex")))
+            helper = None
+            for field in ("helper_ea", "helper", "helper_address", "helper_hex"):
+                helper = _diff_address(row.get(field))
+                if helper is not None:
+                    break
+            if call_pc is not None:
+                form = str(row.get("call_form") or row.get("helper_kind") or "")
+                identity = "call:0x{:X}:helper:{}:{}".format(
+                    call_pc, "0x{:X}".format(helper) if helper is not None else "?", form
+                )
+        if identity is None:
+            identity = "{}:{}".format(kind, sha256_json(row))
+        grouped.setdefault(identity, []).append(row)
+
+    indexed: dict[str, dict[str, Any]] = {}
+    for identity, values in grouped.items():
+        values.sort(key=canonical_json)
+        if len(values) == 1:
+            indexed[identity] = values[0]
+        else:
+            for index, row in enumerate(values):
+                indexed["{}#{}".format(identity, index + 1)] = row
+    return dict(sorted(indexed.items()))
+
+
+def _diff_changed_fields(before: Mapping[str, Any], after: Mapping[str, Any]) -> list[str]:
+    return [
+        key for key in sorted(set(before) | set(after))
+        if canonical_json(before.get(key)) != canonical_json(after.get(key))
+    ]
+
+
+def _diff_collection(before_rows: Mapping[str, Mapping[str, Any]], after_rows: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
+    before_keys, after_keys = set(before_rows), set(after_rows)
+    added_keys, removed_keys = sorted(after_keys - before_keys), sorted(before_keys - after_keys)
+    changed, unchanged = [], 0
+    for key in sorted(before_keys & after_keys):
+        fields = _diff_changed_fields(before_rows[key], after_rows[key])
+        if fields:
+            changed.append({
+                "identity": key,
+                "changed_fields": fields,
+                "before": dict(before_rows[key]),
+                "after": dict(after_rows[key]),
+            })
+        else:
+            unchanged += 1
+    added = [{"identity": key, "record": dict(after_rows[key])} for key in added_keys]
+    removed = [{"identity": key, "record": dict(before_rows[key])} for key in removed_keys]
+    return {
+        "before_count": len(before_rows), "after_count": len(after_rows),
+        "delta": len(after_rows) - len(before_rows),
+        "added_count": len(added), "removed_count": len(removed),
+        "changed_count": len(changed), "unchanged_count": unchanged,
+        "added": added, "removed": removed, "changed": changed,
+    }
+
+
+def _diff_run_configuration(run: Mapping[str, Any]) -> dict[str, Any]:
+    target = run.get("target") if isinstance(run.get("target"), Mapping) else {}
+    stages = run.get("stages") if isinstance(run.get("stages"), Mapping) else {}
+    scan_stage = stages.get("scan") if isinstance(stages.get("scan"), Mapping) else {}
+    alias_stage = stages.get("address_aliases") if isinstance(stages.get("address_aliases"), Mapping) else {}
+    alias_map = target.get("address_alias_map") or alias_stage
+    flow_mode = scan_stage.get("helper_call_flow_mode")
+    command = [str(value) for value in (run.get("command_line") or [])]
+    if not flow_mode:
+        for index, value in enumerate(command):
+            if value == "--helper-call-flow-mode" and index + 1 < len(command):
+                flow_mode = command[index + 1]
+            elif value.startswith("--helper-call-flow-mode="):
+                flow_mode = value.split("=", 1)[1]
+    if not flow_mode:
+        flow_mode = "bounded"
+
+    tool_rows = []
+    for row in run.get("tool_sources") or []:
+        if isinstance(row, Mapping):
+            tool_rows.append({
+                "path": str(row.get("path") or ""),
+                "sha256": str(row.get("observed_sha256") or row.get("sha256") or ""),
+                "availability_state": row.get("availability_state", "unknown"),
+            })
+    tool_rows.sort(key=lambda row: row["path"])
+    source_rows = []
+    for row in run.get("sources") or []:
+        if isinstance(row, Mapping) and str(row.get("source_id") or "") not in {
+            "comparison-baseline-catalogue", "comparison-baseline-run-manifest",
+            "calibration-anchor-manifest",
+        }:
+            source_rows.append({
+                "source_id": str(row.get("source_id") or ""),
+                "path": str(row.get("path") or ""),
+                "evidence_class": row.get("evidence_class"),
+                "availability_state": row.get("availability_state", "unknown"),
+                "observed_sha256": row.get("observed_sha256") or row.get("decoded_sha256"),
+                "expected_sha256": row.get("expected_sha256"),
+            })
+    source_rows.sort(key=lambda row: (row["source_id"], row["path"]))
+    return {
+        "processor_profile": target.get("processor_profile"),
+        "address_space": target.get("address_space"),
+        "helper_call_flow_mode": str(flow_mode),
+        "scan_type": "alias-aware" if alias_map else "standard",
+        "address_alias_map": dict(alias_map) if isinstance(alias_map, Mapping) else None,
+        "address_alias_stage": dict(alias_stage) if alias_stage else None,
+        "tool_sources": tool_rows,
+        "input_sources": source_rows,
+    }
+
+
+def _diff_target_identity(run: Mapping[str, Any]) -> dict[str, Any]:
+    target = run.get("target") if isinstance(run.get("target"), Mapping) else {}
+    return {
+        "decoded_rom_sha256": str(target.get("decoded_rom_sha256") or "").lower(),
+        "decoded_rom_size_bytes": target.get("decoded_rom_size_bytes"),
+        "fid": target.get("fid"),
+        "fid_cpu": target.get("fid_cpu"),
+        "processor_profile": target.get("processor_profile"),
+        "address_space": target.get("address_space"),
+    }
+
+
+def _diff_resolution_counts(rows: Any) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    if isinstance(rows, list):
+        for row in rows:
+            if isinstance(row, Mapping):
+                status = str(row.get("resolution_status") or "unspecified")
+                counts[status] = counts.get(status, 0) + 1
+    return dict(sorted(counts.items()))
+
+
+def _diff_anchor_state(catalogue: Mapping[str, Any], anchor: Mapping[str, Any]) -> dict[str, Any]:
+    default_space = str(
+        anchor.get("address_space") or (catalogue.get("manifest") or {}).get("address_space") or "unknown"
+    ).lower()
+    address = _diff_address(anchor.get("address", anchor.get("address_hex")))
+    if address is None:
+        raise ValueError("calibration anchor is missing a valid address")
+    target_key = "{}:0x{:X}".format(default_space, address)
+    roles = []
+    matched_records: list[tuple[str, dict[str, Any]]] = []
+    for collection_name, row_kind, role_name in (
+        ("candidates", "candidate", "candidate"),
+        ("axes", "axis", "axis"),
+        ("scalar_candidates", "scalar", "scalar"),
+        ("direct_reader_candidates", "candidate", "direct_reader_candidate"),
+    ):
+        rows = _diff_index_rows(catalogue.get(collection_name), default_space=default_space, kind=row_kind)
+        for key, row in rows.items():
+            if key == target_key or key.startswith(target_key + "#"):
+                roles.append(role_name)
+                matched_records.append((role_name, row))
+
+    expected_storage = anchor.get("expected_storage")
+    expected_storage = dict(expected_storage) if isinstance(expected_storage, Mapping) else {}
+    expected_length = _diff_address(expected_storage.get("byte_length"))
+    expected_sha = str(expected_storage.get("payload_sha256") or "").strip().lower()
+    observed_payloads = []
+    for role_name, row in matched_records:
+        payload_rows = [row]
+        for field in ("geometry_variants", "spans", "payload_variants"):
+            values = row.get(field)
+            if isinstance(values, list):
+                payload_rows.extend(value for value in values if isinstance(value, Mapping))
+        for payload_row in payload_rows:
+            length = _diff_address(
+                payload_row.get("byte_length", payload_row.get("length_bytes"))
+            )
+            digest = str(
+                payload_row.get("payload_sha256")
+                or payload_row.get("sha256")
+                or payload_row.get("data_sha256")
+                or ""
+            ).strip().lower()
+            if length is not None or digest:
+                observed_payloads.append({
+                    "role": role_name,
+                    "byte_length": length,
+                    "payload_sha256": digest or None,
+                })
+    expected_payload_configured = expected_length is not None or bool(expected_sha)
+    payload_match = None
+    if expected_payload_configured and observed_payloads:
+        payload_match = any(
+            (expected_length is None or row["byte_length"] == expected_length)
+            and (not expected_sha or row["payload_sha256"] == expected_sha)
+            for row in observed_payloads
+        )
+    payload_status = (
+        "NOT_CONFIGURED" if not expected_payload_configured
+        else "ADDRESS_NOT_DETECTED" if not matched_records
+        else "EXACT_EXTENT_AND_PAYLOAD_MATCH" if payload_match is True
+        else "ADDRESS_PRESENT_PAYLOAD_MISMATCH_OR_UNVERIFIED"
+    )
+    observed_payloads.sort(key=canonical_json)
+    return {
+        "detected": bool(roles),
+        "detected_roles": sorted(set(roles)),
+        "address_identity": target_key,
+        "expected_storage": expected_storage or None,
+        "payload_match": payload_match,
+        "payload_status": payload_status,
+        "observed_payload_evidence": observed_payloads,
+    }
+
+
+def _diff_candidate_attribution(
+    candidate_rows: Sequence[Mapping[str, Any]],
+    observations: Mapping[str, Mapping[str, Any]],
+    axes: Mapping[str, Mapping[str, Any]],
+) -> list[dict[str, Any]]:
+    output = []
+    for candidate in candidate_rows:
+        base = _diff_address(candidate.get("base", candidate.get("base_hex")))
+        space = str(candidate.get("address_space") or "unknown").lower()
+        observation_keys, call_pcs, helper_addresses = [], set(), set()
+        for key, observation in observations.items():
+            obs_base = _diff_address(observation.get("base", observation.get("base_hex")))
+            if obs_base != base:
+                continue
+            observation_keys.append(key)
+            pc = _diff_address(observation.get("call_pc", observation.get("call_pc_hex")))
+            if pc is not None:
+                call_pcs.add("0x{:X}".format(pc))
+            for field in ("helper_ea", "helper", "helper_address", "helper_hex"):
+                helper = _diff_address(observation.get(field))
+                if helper is not None:
+                    helper_addresses.add("0x{:X}".format(helper))
+                    break
+        linked_axis_ids = {
+            str(link.get("axis_id"))
+            for link in (candidate.get("axis_links") or [])
+            if isinstance(link, Mapping) and link.get("axis_id")
+        }
+        linked_axis_addresses = []
+        for axis in axes.values():
+            if str(axis.get("axis_id") or "") in linked_axis_ids:
+                value = _diff_address(axis.get("address", axis.get("address_hex")))
+                if value is not None:
+                    linked_axis_addresses.append("0x{:X}".format(value))
+        output.append({
+            "candidate_identity": "{}:0x{:X}".format(space, base) if base is not None else None,
+            "candidate_id": candidate.get("candidate_id"),
+            "associated_observation_keys": sorted(observation_keys),
+            "associated_call_pcs": sorted(call_pcs),
+            "associated_helper_addresses": sorted(helper_addresses),
+            "linked_axis_addresses": sorted(set(linked_axis_addresses)),
+            "association_basis": "same candidate base plus explicit axis_links",
+            "causality_limit": "association identifies relevant evidence; it does not prove one observation alone caused candidate discovery",
+        })
+    return output
+
+
+def build_scan_diff(
+    *,
+    before_catalogue: Mapping[str, Any],
+    after_catalogue: Mapping[str, Any],
+    before_manifest: Mapping[str, Any],
+    after_manifest: Mapping[str, Any],
+    calibration_anchor_manifest: Optional[Mapping[str, Any]] = None,
+    before_manifest_sha256: Optional[str] = None,
+    before_catalogue_sha256: Optional[str] = None,
+    after_catalogue_sha256: Optional[str] = None,
+    before_scan_export: Optional[Mapping[str, Any]] = None,
+    after_scan_export: Optional[Mapping[str, Any]] = None,
+    before_scan_export_sha256: Optional[str] = None,
+    after_scan_export_sha256: Optional[str] = None,
+) -> dict[str, Any]:
+    """Build a deterministic, evidence-level before/after scan comparison.
+
+    Both runs must target the exact same decoded ROM. Scanner structures remain
+    separate from provider output: XML inclusion is never counted as discovery.
+    """
+    before_target, after_target = _diff_target_identity(before_manifest), _diff_target_identity(after_manifest)
+    before_sha, after_sha = before_target["decoded_rom_sha256"], after_target["decoded_rom_sha256"]
+    if len(before_sha) != 64 or before_sha != after_sha:
+        raise ValueError("scan differential requires the same exact decoded ROM SHA-256")
+    if before_manifest.get("run_status") not in (None, "success"):
+        raise ValueError("baseline scan run must have run_status='success'")
+    if after_manifest.get("run_status") not in (None, "success"):
+        raise ValueError("after scan run must have run_status='success'")
+
+    target_sha = before_sha
+    anchor_manifest = dict(calibration_anchor_manifest or {})
+    if anchor_manifest:
+        anchor_sha = str(anchor_manifest.get("target_decoded_rom_sha256") or "").lower()
+        if anchor_sha and anchor_sha != target_sha:
+            raise ValueError("calibration anchor manifest target SHA-256 does not match scan target")
+        if anchor_manifest.get("schema") not in ("sh705x-scan-calibration-anchor-set-v1", None):
+            raise ValueError("unsupported calibration anchor manifest schema")
+
+    before_space = str((before_catalogue.get("manifest") or {}).get("address_space") or before_target.get("address_space") or "unknown")
+    after_space = str((after_catalogue.get("manifest") or {}).get("address_space") or after_target.get("address_space") or "unknown")
+    indexes = {}
+    for label, catalogue, default_space in (
+        ("before", before_catalogue, before_space), ("after", after_catalogue, after_space)
+    ):
+        indexes[label] = {
+            "candidate_roots": _diff_index_rows(catalogue.get("candidates"), default_space=default_space, kind="candidate"),
+            "axis_vectors": _diff_index_rows(catalogue.get("axes"), default_space=default_space, kind="axis"),
+            "helper_observations": _diff_index_rows(catalogue.get("observations"), default_space=default_space, kind="observation"),
+            "scalar_candidates": _diff_index_rows(catalogue.get("scalar_candidates"), default_space=default_space, kind="scalar"),
+            "implicit_grids": _diff_index_rows(catalogue.get("implicit_grids"), default_space=default_space, kind="axis"),
+            "direct_reader_candidates": _diff_index_rows(catalogue.get("direct_reader_candidates"), default_space=default_space, kind="candidate"),
+            "direct_reader_observations": _diff_index_rows(catalogue.get("direct_reader_observations"), default_space=default_space, kind="observation"),
+        }
+    collections = {
+        key: _diff_collection(indexes["before"][key], indexes["after"][key])
+        for key in indexes["before"]
+    }
+
+    before_config, after_config = _diff_run_configuration(before_manifest), _diff_run_configuration(after_manifest)
+    configuration_changes = [
+        {"field": key, "before": before_config.get(key), "after": after_config.get(key)}
+        for key in sorted(set(before_config) | set(after_config))
+        if canonical_json(before_config.get(key)) != canonical_json(after_config.get(key))
+    ]
+
+    added_observations = {row["identity"]: row["record"] for row in collections["helper_observations"]["added"]}
+    changed_observations = {row["identity"]: row["after"] for row in collections["helper_observations"]["changed"]}
+    evidence_observations = {**added_observations, **changed_observations}
+    after_axes = indexes["after"]["axis_vectors"]
+    candidate_attribution = {
+        "newly_detected": _diff_candidate_attribution(
+            [row["record"] for row in collections["candidate_roots"]["added"]],
+            evidence_observations, after_axes,
+        ),
+        "changed": _diff_candidate_attribution(
+            [row["after"] for row in collections["candidate_roots"]["changed"]],
+            evidence_observations, after_axes,
+        ),
+    }
+
+    anchor_results = []
+    for anchor in anchor_manifest.get("anchors") or []:
+        if not isinstance(anchor, Mapping):
+            continue
+        before_state, after_state = _diff_anchor_state(before_catalogue, anchor), _diff_anchor_state(after_catalogue, anchor)
+        if before_state["detected"] and after_state["detected"]:
+            transition = "retained"
+        elif not before_state["detected"] and after_state["detected"]:
+            transition = "recovered"
+        elif before_state["detected"] and not after_state["detected"]:
+            transition = "regressed"
+        else:
+            transition = "still_missing"
+        anchor_results.append({
+            "anchor_id": str(anchor.get("anchor_id") or anchor.get("id") or before_state["address_identity"]),
+            "address_identity": before_state["address_identity"],
+            "expected_role": anchor.get("expected_role"),
+            "anchor_class": anchor.get("anchor_class"),
+            "before": before_state, "after": after_state,
+            "transition": transition,
+            "provider_expectation": dict(anchor.get("provider_expectation") or {}),
+        })
+    anchor_results.sort(key=lambda row: (row["address_identity"], row["anchor_id"]))
+
+    after_candidates = list(indexes["after"]["candidate_roots"].values())
+    conflict_count = sum(
+        1 for row in after_candidates
+        if row.get("geometry_conflict") or row.get("axis1_conflict") or row.get("axis2_conflict")
+    )
+    no_axis_link_count = sum(1 for row in after_candidates if not (row.get("axis_links") or []))
+    before_resolution = _diff_resolution_counts(before_catalogue.get("observations"))
+    after_resolution = _diff_resolution_counts(after_catalogue.get("observations"))
+    before_total = len(before_catalogue.get("observations") or [])
+    after_total = len(after_catalogue.get("observations") or [])
+    before_unresolved = sum(count for status, count in before_resolution.items() if "unresolved" in status)
+    after_unresolved = sum(count for status, count in after_resolution.items() if "unresolved" in status)
+
+    def _scan_export_snapshot(document: Optional[Mapping[str, Any]]) -> dict[str, Any]:
+        if not isinstance(document, Mapping):
+            return {
+                "availability_state": "not_available",
+                "summary": {},
+                "helper_count": 0,
+                "call_count": 0,
+                "helper_inventory": {},
+                "call_inventory": {},
+                "cfg_coverage": {"availability_state": "not_available"},
+            }
+        summary = dict(document.get("summary") or {})
+        helpers = _diff_index_rows(
+            document.get("helpers"), default_space="helper_code_ea", kind="axis"
+        )
+        calls = _diff_index_rows(
+            document.get("calls"), default_space="helper_code_ea", kind="observation"
+        )
+        cfg = document.get("cfg_coverage")
+        if isinstance(cfg, Mapping):
+            functions = _diff_index_rows(
+                cfg.get("functions"), default_space="helper_code_ea", kind="function"
+            )
+            cfg_snapshot = {
+                "availability_state": "available",
+                "schema": cfg.get("schema"),
+                "function_count": cfg.get("function_count", len(functions)),
+                "function_counts_by_status": dict(cfg.get("function_counts_by_status") or {}),
+                "termination_counts": dict(cfg.get("termination_counts") or {}),
+                "functions": functions,
+            }
+        else:
+            functions = {}
+            cfg_snapshot = {"availability_state": "not_enabled"}
+        return {
+            "availability_state": "available",
+            "summary": summary,
+            "helper_count": len(helpers),
+            "call_count": len(calls),
+            "helper_inventory": helpers,
+            "call_inventory": calls,
+            "cfg_coverage": cfg_snapshot,
+        }
+
+    before_scan = _scan_export_snapshot(before_scan_export)
+    after_scan = _scan_export_snapshot(after_scan_export)
+    cfg_before = before_scan["cfg_coverage"]
+    cfg_after = after_scan["cfg_coverage"]
+    cfg_function_diff = _diff_collection(
+        cfg_before.get("functions") or {},
+        cfg_after.get("functions") or {},
+    )
+    cfg_status_keys = set(cfg_before.get("function_counts_by_status") or {}) | set(
+        cfg_after.get("function_counts_by_status") or {}
+    )
+    cfg_status_delta = {
+        key: (cfg_after.get("function_counts_by_status") or {}).get(key, 0)
+             - (cfg_before.get("function_counts_by_status") or {}).get(key, 0)
+        for key in sorted(cfg_status_keys)
+    }
+    cfg_termination_keys = set(cfg_before.get("termination_counts") or {}) | set(
+        cfg_after.get("termination_counts") or {}
+    )
+    cfg_termination_delta = {
+        key: (cfg_after.get("termination_counts") or {}).get(key, 0)
+             - (cfg_before.get("termination_counts") or {}).get(key, 0)
+        for key in sorted(cfg_termination_keys)
+    }
+    scanner_execution = {
+        "before": {
+            "availability_state": before_scan["availability_state"],
+            "summary": before_scan["summary"],
+            "helper_count": before_scan["helper_count"],
+            "call_count": before_scan["call_count"],
+            "cfg_coverage": {key: value for key, value in cfg_before.items() if key != "functions"},
+        },
+        "after": {
+            "availability_state": after_scan["availability_state"],
+            "summary": after_scan["summary"],
+            "helper_count": after_scan["helper_count"],
+            "call_count": after_scan["call_count"],
+            "cfg_coverage": {key: value for key, value in cfg_after.items() if key != "functions"},
+        },
+        "helper_inventory": _diff_collection(before_scan["helper_inventory"], after_scan["helper_inventory"]),
+        "call_inventory": _diff_collection(before_scan["call_inventory"], after_scan["call_inventory"]),
+        "cfg_function_coverage": {
+            "function_records": cfg_function_diff,
+            "function_count_delta": (
+                int(cfg_after.get("function_count", 0)) - int(cfg_before.get("function_count", 0))
+                if cfg_before.get("availability_state") == "available"
+                   and cfg_after.get("availability_state") == "available"
+                else None
+            ),
+            "function_status_count_delta": cfg_status_delta,
+            "termination_count_delta": cfg_termination_delta,
+            "before_functions_available": cfg_before.get("availability_state") == "available",
+            "after_functions_available": cfg_after.get("availability_state") == "available",
+        },
+    }
+
+    before_run_id = str(before_manifest.get("deterministic_id") or stable_identity_sha256(before_manifest))
+    after_scan_context_id = stable_identity_sha256(after_manifest)
+
+    result = {
+        "schema": SCAN_DIFF_SCHEMA,
+        "output_schema_version": "1.0.0",
+        "comparison": {
+            "before_run_id": before_run_id,
+            "after_scan_context_id": after_scan_context_id,
+            "target_decoded_rom_sha256": target_sha,
+            "same_target_image": True,
+            "before_run_manifest_sha256": str(before_manifest_sha256 or "") or None,
+            "before_catalogue_sha256": str(before_catalogue_sha256 or "") or None,
+            "after_catalogue_sha256": str(after_catalogue_sha256 or "") or None,
+            "before_scan_export_sha256": str(before_scan_export_sha256 or "") or None,
+            "after_scan_export_sha256": str(after_scan_export_sha256 or "") or None,
+            "after_run_manifest_sha256": None,
+            "after_run_manifest_note": "The final run manifest pins this differential artifact; its own hash is omitted here to avoid a circular dependency. after_scan_context_id identifies the pre-manifest scan context, not the final manifest.",
+        },
+        "target_identity": {"before": before_target, "after": after_target, "unchanged": before_target == after_target},
+        "scanner_configuration": {"before": before_config, "after": after_config, "changes": configuration_changes},
+        "summary": {
+            "candidate_roots_before": collections["candidate_roots"]["before_count"],
+            "candidate_roots_after": collections["candidate_roots"]["after_count"],
+            "candidate_roots_delta": collections["candidate_roots"]["delta"],
+            "axis_vectors_before": collections["axis_vectors"]["before_count"],
+            "axis_vectors_after": collections["axis_vectors"]["after_count"],
+            "axis_vectors_delta": collections["axis_vectors"]["delta"],
+            "helper_observations_before": collections["helper_observations"]["before_count"],
+            "helper_observations_after": collections["helper_observations"]["after_count"],
+            "helper_observations_delta": collections["helper_observations"]["delta"],
+            "alias_resolved_arguments_before": (before_config.get("address_alias_stage") or {}).get("alias_resolved_arguments"),
+            "alias_resolved_arguments_after": (after_config.get("address_alias_stage") or {}).get("alias_resolved_arguments"),
+            "alias_resolved_arguments_delta": (
+                (after_config.get("address_alias_stage") or {}).get("alias_resolved_arguments", 0)
+                - (before_config.get("address_alias_stage") or {}).get("alias_resolved_arguments", 0)
+            ) if (
+                (after_config.get("address_alias_stage") or {}).get("alias_resolved_arguments") is not None
+                and (before_config.get("address_alias_stage") or {}).get("alias_resolved_arguments") is not None
+            ) else None,
+            "resolved_observations_before": int(before_scan["summary"].get("resolved_call_count", before_total - before_unresolved)),
+            "resolved_observations_after": int(after_scan["summary"].get("resolved_call_count", after_total - after_unresolved)),
+            "unresolved_observations_before": int(before_scan["summary"].get("unresolved_call_count", before_unresolved)),
+            "unresolved_observations_after": int(after_scan["summary"].get("unresolved_call_count", after_unresolved)),
+            "known_positive_anchor_count": len(anchor_results),
+            "known_positive_anchor_recovered_count": sum(1 for row in anchor_results if row["transition"] == "recovered"),
+            "known_positive_anchor_still_missing_count": sum(1 for row in anchor_results if row["transition"] == "still_missing"),
+            "uprev_anchor_addresses_detected_after": sum(1 for row in anchor_results if str(row.get("anchor_class") or "").startswith("uprev_") and row["after"]["detected"]),
+            "uprev_anchor_exact_payload_matches_after": sum(1 for row in anchor_results if str(row.get("anchor_class") or "").startswith("uprev_") and row["after"]["payload_match"] is True),
+            "uprev_anchor_payload_unverified_or_mismatched_after": sum(1 for row in anchor_results if str(row.get("anchor_class") or "").startswith("uprev_") and row["after"]["detected"] and row["after"]["payload_match"] is not True),
+            "helper_inventory_before": scanner_execution["helper_inventory"]["before_count"],
+            "helper_inventory_after": scanner_execution["helper_inventory"]["after_count"],
+            "scanner_call_inventory_before": scanner_execution["call_inventory"]["before_count"],
+            "scanner_call_inventory_after": scanner_execution["call_inventory"]["after_count"],
+            "cfg_function_count_before": cfg_before.get("function_count"),
+            "cfg_function_count_after": cfg_after.get("function_count"),
+        },
+        "collections": collections,
+        "scanner_execution": scanner_execution,
+        "observation_resolution_status_counts": {"before": before_resolution, "after": after_resolution},
+        "candidate_evidence_attribution": candidate_attribution,
+        "known_positive_anchor_outcomes": anchor_results,
+        "independent_provider_expectations": dict(anchor_manifest.get("independent_provider_expectations") or {}),
+        "review_load_proxy": {
+            "new_candidate_roots": collections["candidate_roots"]["added_count"],
+            "changed_candidate_roots": collections["candidate_roots"]["changed_count"],
+            "after_candidates_with_geometry_or_axis_conflicts": conflict_count,
+            "after_candidates_without_explicit_axis_links": no_axis_link_count,
+            "interpretation": "Structural review-load indicators only; not measured human time/cost and not a precision estimate.",
+        },
+        "interpretation_limits": {
+            "scanner_detection_is_distinct_from_xml_provider_inclusion": True,
+            "provider_expectations_are_not_counted_as_scanner_hits": True,
+            "same_target_hash_required": True,
+            "donor_and_cross_rom_evidence_are_not_target_semantic_proof": True,
+            "precision_not_estimated_without_adjudicated_negative_set": True,
+            "causal_attribution_is_associative_not_instruction_level_proof": True,
+            "physical_units_or_control_strategy_inferred": False,
+            "is_target_proof": False,
+        },
+    }
+    result["deterministic_id"] = stable_identity_sha256(result)
+    return result
+
+
 __all__ = [
     "RUN_DOSSIER_SCHEMA",
     "RUN_MANIFEST_SCHEMA",
+    "SCAN_DIFF_SCHEMA",
+    "build_scan_diff",
     "canonical_json",
     "sha256_bytes",
     "sha256_json",
