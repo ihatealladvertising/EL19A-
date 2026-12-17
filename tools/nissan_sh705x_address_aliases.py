@@ -110,7 +110,9 @@ def validate_address_alias_map(alias_map: dict, rom_sha256: str, rom_size: int) 
             "id": aid, "source_space": source_space, "source_start": source_start,
             "source_end_exclusive": source_end, "backing_space": backing_space,
             "backing_start": backing_start, "length": length,
-            "rom_ea_to_file_offset_delta": delta, "provenance": raw.get("provenance"),
+            "rom_ea_to_file_offset_delta": delta,
+            "rom_ea_to_file_offset_delta_explicit": "rom_ea_to_file_offset_delta" in raw,
+            "provenance": raw.get("provenance"),
         })
 
     crosswalk = alias_map.get("object_crosswalk")
