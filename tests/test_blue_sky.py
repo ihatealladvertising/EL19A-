@@ -731,11 +731,11 @@ class BlueSkyHypothesisTests(unittest.TestCase):
                 "is_target_proof": False,
             })
 
-        def add_anchor(base, length, label, kind="mirror_page"):
+        def add_anchor(base, length, label):
             payload = rom[base:base + length]
             anchors.append({
                 "label": label,
-                "placement_kind": kind,
+                "placement_kind": "mirror_page",
                 "target_file_offset": base,
                 "address_space": "file_offset",
                 "byte_length": length,
@@ -747,14 +747,14 @@ class BlueSkyHypothesisTests(unittest.TestCase):
 
         add_reader_candidate(0x0C0000, 2, [0, 6, 8, 14], [0x20000, 0x20020], "vector-16b")
         add_reader_candidate(0x0C0010, 2, [0, 2, 8, 10, 12], [0x20040, 0x20060], "vector-14b")
-        for base, sites in (
-            (0x0C0760, [0x20100]),
-            (0x0C0762, [0x20120]),
-            (0x0C0764, [0x20140]),
-            (0x0C0766, [0x20160]),
+        for base, site in (
+            (0x0C0760, 0x20100),
+            (0x0C0762, 0x20120),
+            (0x0C0764, 0x20140),
+            (0x0C0766, 0x20160),
         ):
             add_reader_candidate(
-                base, 2, [0], sites, f"scalar-{base:06X}",
+                base, 2, [0, 0], [site], f"scalar-{base:06X}",
                 discovery_class="DIRECT_POINTER_READ",
             )
             add_anchor(base, 2, f"expected-{base:06X}")
@@ -763,7 +763,7 @@ class BlueSkyHypothesisTests(unittest.TestCase):
 
         # The extra control has only three distinct offsets and one instruction site.
         add_reader_candidate(0x0C0440, 2, [0, 2, 4], [0x20200], "extra-control")
-        # The indexed seed has no resolved effective address and is not a read-confirmed candidate.
+        # The indexed seed has no resolved effective address and is not read-confirmed.
         add_reader_candidate(0x0C0768, 1, [0], [0x20220], "unresolved-index", unresolved=True)
 
         catalogue = {
@@ -793,6 +793,7 @@ class BlueSkyHypothesisTests(unittest.TestCase):
                 direct_reader_candidate_options={
                     "enabled": True,
                     "min_scalar_reader_sites": 1,
+                    "min_scalar_observations": 2,
                     "min_vector_reader_sites": 2,
                     "min_vector_distinct_offsets": 4,
                     "max_vector_span_bytes": 256,
@@ -803,8 +804,8 @@ class BlueSkyHypothesisTests(unittest.TestCase):
             report = json.loads(Path(result["hypotheses_path"]).read_text(encoding="utf-8"))
             reader_summary = report["direct_reader_candidate_discovery"]["summary"]
             self.assertEqual(reader_summary["formed_scalar_candidate_count"], 4)
-            self.assertEqual(reader_summary["formed_vector_candidate_count"], 2)
-            self.assertEqual(reader_summary["formed_candidate_count"], 6)
+            self.assertEqual(reader_summary["formed_vector_root_count"], 2)
+            self.assertEqual(reader_summary["formed_candidate_count"], 4)
 
             formed = {
                 row["address_hex"]: row
@@ -812,16 +813,22 @@ class BlueSkyHypothesisTests(unittest.TestCase):
                 if row.get("candidate_kind") == "direct_reader_candidate"
             }
             self.assertEqual(set(formed), {
-                "0x0C0000", "0x0C0010", "0x0C0760", "0x0C0762", "0x0C0764", "0x0C0766",
+                "0x0C0760", "0x0C0762", "0x0C0764", "0x0C0766",
             })
             for row in formed.values():
                 self.assertFalse(row["is_target_proof"])
                 self.assertFalse(row["semantic_equivalence_asserted"])
                 self.assertFalse(row["discovery_evidence"]["complete_object_extent_proven"])
                 self.assertEqual(row["discovery_evidence"]["translation_basis"], "explicit_rom_ea_to_file_offset_delta")
-            self.assertEqual(formed["0x0C0000"]["geometry_hypotheses"][0]["byte_length"], 16)
-            self.assertEqual(formed["0x0C0010"]["geometry_hypotheses"][0]["byte_length"], 14)
             self.assertEqual(formed["0x0C0760"]["geometry_hypotheses"][0]["byte_length"], 2)
+
+            roots = {row["address_hex"]: row for row in report["direct_reader_candidate_discovery"]["roots"]}
+            self.assertEqual(set(roots), {"0x0C0000", "0x0C0010"})
+            self.assertEqual(roots["0x0C0000"]["minimum_observed_span_bytes"], 16)
+            self.assertEqual(roots["0x0C0010"]["minimum_observed_span_bytes"], 14)
+            self.assertFalse(roots["0x0C0000"]["geometry_synthesized"])
+            self.assertFalse(roots["0x0C0010"]["geometry_synthesized"])
+            self.assertNotIn("geometry_variants", roots["0x0C0000"])
 
             rejected = {
                 row["source_candidate_id"]: row["reason_code"]
@@ -846,6 +853,8 @@ class BlueSkyHypothesisTests(unittest.TestCase):
                 for row in xml_root.findall("./rom/table")
             }
             self.assertTrue(set(formed).issubset(xml_addresses))
+            self.assertNotIn("0X0C0000", xml_addresses)
+            self.assertNotIn("0X0C0010", xml_addresses)
             self.assertNotIn("0X0C0440", xml_addresses)
             self.assertNotIn("0X0C0768", xml_addresses)
 
@@ -853,13 +862,21 @@ class BlueSkyHypothesisTests(unittest.TestCase):
             trace_rows = {row["address"].upper(): row for row in trace["anchors"]}
             for address in formed:
                 stage = next(
-                    item for item in trace_rows[address]["stages"]
+                    item for item in trace_rows[address.upper()]["stages"]
                     if item["stage"] == "direct_reader_candidate_formation"
                 )
                 self.assertEqual(stage["outcome"], "observed")
                 self.assertEqual(stage["details"]["formed_candidate_count"], 1)
+            for address in ("0x0C0000", "0x0C0010"):
+                stage = next(
+                    item for item in trace_rows[address.upper()]["stages"]
+                    if item["stage"] == "direct_reader_candidate_formation"
+                )
+                self.assertEqual(stage["outcome"], "observed")
+                self.assertEqual(stage["details"]["root_only_count"], 1)
+                self.assertFalse(stage["details"]["root_only_geometry_synthesized"])
+                self.assertFalse(trace_rows[address.upper()]["stages"][-1]["outcome"] == "emitted")
             self.assertTrue(trace["calibration_context"]["anchors_joined_after_discovery_only"])
-
 
 
 class Em43aUpRevXmlDyeTests(unittest.TestCase):
