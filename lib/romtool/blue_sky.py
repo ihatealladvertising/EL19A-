@@ -1105,9 +1105,8 @@ def generate_blue_sky_xml(
     metadata: dict,
     include_scalars: bool = True,
     scalar_candidates: Optional[list[dict]] = None,
-    known_good_objects: Optional[list[dict]] = None,
 ) -> tuple[str, list[dict]]:
-    """Emit scanner hypotheses plus mandatory target-pinned raw-only known-good objects."""
+    """Emit only scanner-discovered Blue-Sky hypotheses and scalar candidates."""
     root = ET.Element("roms")
     rom_el = ET.SubElement(root, "rom")
     rid = ET.SubElement(rom_el, "romid")
@@ -1134,121 +1133,8 @@ def generate_blue_sky_xml(
     emitted: list[dict] = []
     used_names: set[str] = set()
     declared_scalings = {name: dict(spec) for name, spec in _RAW_SCALINGS_BY_NAME.items()}
-    known_good_objects = list(known_good_objects or [])
-    known_good_addresses: set[str] = set()
-
-    # Mandatory UpRev known-good backfill is independent of scanner candidate
-    # creation and geometry/axis/uniform-payload filters. Each object uses the
-    # actual target mirror bytes and raw identity scaling only.
-    for known in known_good_objects:
-        addr_hex = str(known.get("address_hex") or "").strip()
-        address = _int(known.get("target_file_offset"))
-        storage = str(known.get("storage") or "").lower()
-        dim1, dim2 = int(known.get("dim1") or 0), int(known.get("dim2") or 0)
-        byte_length = int(known.get("byte_length") or 0)
-        width = _STORAGE_FORMATS.get(storage, (None, 0))[1]
-        if not addr_hex or address is None or width <= 0 or dim1 <= 0 or dim2 <= 0:
-            raise ValueError(f"Invalid mandatory UpRev XML inclusion row: {known!r}")
-        if dim1 * dim2 * width != byte_length or address < 0 or address + byte_length > len(rom_bytes):
-            raise ValueError(f"Invalid or out-of-bounds mandatory UpRev XML extent: {addr_hex}")
-        target_raw = rom_bytes[address:address + byte_length]
-        observed_hash = _sha256(target_raw)
-        if observed_hash != str(known.get("target_payload_sha256") or "").lower():
-            raise ValueError(f"Target payload changed after UpRev manifest construction: {addr_hex}")
-        if addr_hex.upper() in known_good_addresses:
-            raise ValueError(f"Duplicate mandatory UpRev XML storage slot: {addr_hex}")
-        known_good_addresses.add(addr_hex.upper())
-
-        total = dim1 * dim2
-        table_type = "3D" if dim1 > 1 and dim2 > 1 else ("2D" if total > 1 else "1D")
-        source_labels = ", ".join(str(x) for x in known.get("source_labels") or [])
-        placement_label = str(known.get("placement_kind") or "known_good").upper()
-        name = f"UPREV KNOWN GOOD {placement_label} {addr_hex} {source_labels} RAW ONLY"
-        while name.casefold() in used_names:
-            name += " #2"
-        used_names.add(name.casefold())
-        attrs = {
-            "name": name,
-            "category": BLUE_SKY_CATEGORY,
-            "type": table_type,
-            "scaling": RAW_SCALINGS[storage]["name"],
-            "storageaddress": addr_hex,
-            "storagetype": storage,
-            "endian": "big",
-        }
-        if table_type == "3D":
-            attrs["sizex"], attrs["sizey"] = str(dim1), str(dim2)
-        elif table_type == "2D":
-            attrs["sizey"] = str(total)
-        else:
-            attrs["sizex"], attrs["sizey"] = "1", "1"
-        table_el = ET.SubElement(rom_el, "table", attrs)
-        _append_inline_scaling(table_el, attrs["scaling"], declared_scalings)
-
-        # Sample-index axes are explicit placeholders, never claimed as recovered
-        # physical axes. Actual axis alternatives remain in the hypothesis ledger.
-        if table_type == "3D":
-            _add_raw_axis(
-                table_el, name=f"{addr_hex} sample-index X", role="axis1",
-                address_hex=None, storage="uint16", count=dim1,
-                values=list(range(dim1)), declared_scalings=declared_scalings,
-            )
-            _add_raw_axis(
-                table_el, name=f"{addr_hex} sample-index Y", role="axis2",
-                address_hex=None, storage="uint16", count=dim2,
-                values=list(range(dim2)), declared_scalings=declared_scalings,
-            )
-        elif table_type == "2D":
-            _add_raw_axis(
-                table_el, name=f"{addr_hex} sample-index", role="axis2",
-                address_hex=None, storage="uint16", count=total,
-                values=list(range(total)), declared_scalings=declared_scalings,
-            )
-
-        trace = {
-            "evidence_class": known.get("evidence_class"),
-            "placement_kind": known.get("placement_kind"),
-            "target_storage_address": addr_hex,
-            "target_file_offset": address,
-            "mirror_address_hex": known.get("mirror_address_hex"),
-            "source_address_hex": known.get("source_address_hex"),
-            "target_payload_sha256": observed_hash,
-            "expected_source_payload_sha256": known.get("expected_source_payload_sha256"),
-            "payload_comparison_status": known.get("payload_comparison_status"),
-            "source_placements": known.get("source_placements") or [],
-            "physical_axis_status": "not_asserted; sample-index axes only",
-            "semantic_assignment": "NONE; raw identity only",
-            "uniform_payload": bool(known.get("uniform_payload")),
-        }
-        ET.SubElement(table_el, "description").text = (
-            "Mandatory UpRev known-good entity. Research-only raw identity; not a tuneable definition. "
-            + json.dumps(trace, sort_keys=True)
-        )
-        emitted.append({
-            "xml_name": name,
-            "address_hex": addr_hex,
-            "candidate_kind": "uprev_known_good_backfill",
-            "placement_kind": known.get("placement_kind"),
-            "evidence_class": "uprev_known_good_calibration_entity",
-            "source_placement_count": int(known.get("source_placement_count") or 0),
-            "source_origin_count": int(known.get("source_origin_count") or 0),
-            "mirror_address_hex": known.get("mirror_address_hex"),
-            "source_addresses": list(known.get("source_addresses") or []),
-            "byte_length": byte_length,
-            "storage": storage,
-            "dim1": dim1,
-            "dim2": dim2,
-            "target_payload_sha256": observed_hash,
-            "payload_comparison_status": known.get("payload_comparison_status"),
-            "uniform_payload": bool(known.get("uniform_payload")),
-            "semantic_equivalence_asserted": False,
-            "is_target_proof": False,
-        })
-
     for candidate in hypotheses.get("candidates") or []:
         addr_hex = str(candidate.get("address_hex") or "")
-        if addr_hex.upper() in known_good_addresses:
-            continue
         for geom in candidate.get("geometry_hypotheses") or []:
             st = str(geom.get("element_type") or "").lower()
             if st not in RAW_SCALINGS:
@@ -1334,8 +1220,6 @@ def generate_blue_sky_xml(
             if addr is None or st not in RAW_SCALINGS or addr < 0 or addr + RAW_SCALINGS[st].get("width_bytes", (1 if st in ("uint8", "int8") else 2)) > len(rom_bytes):
                 continue
             addr_hex = str(scalar.get("address_hex") or f"0x{addr:05X}").upper()
-            if addr_hex in known_good_addresses:
-                continue
             name = f"BSKY {addr_hex} scalar candidate {scalar.get('usage_class') or 'unclassified'}"
             if name.casefold() in used_names:
                 continue
