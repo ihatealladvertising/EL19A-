@@ -1,0 +1,39 @@
+application	symbol	address	dtype	description	function_context	evidence_class	limit
+M4R712	PSN_CAM_IN_1	0xD00017F4	UWORD	Actual intake camshaft position relative to adapted passive position	InAsiAei_Ivvtpsn	DIRECT_A2L_DECLARATION	Position observable; do not equate with phaser feedback
+M4R746	PSN_CAM_IN_1	0xD0002418	UWORD	Actual intake camshaft position relative to adapted passive position	InAsiAei_Ivvtpsn	DIRECT_A2L_DECLARATION	Position observable; do not equate with phaser feedback
+M4R712	LV_VLD_PSN_CAM_IN_1	0xD00017DA	UBYTE	Intake camshaft position measurement valid	Acq_of_camshaft_signal__200J	DIRECT_A2L_DECLARATION	Synchronization/validity state
+M4R746	LV_VLD_PSN_CAM_IN_1	0xD00023FE	UBYTE	Intake camshaft position measurement valid	Acq_of_camshaft_signal__200J	DIRECT_A2L_DECLARATION	Synchronization/validity state
+M4R712	LV_SYN_CAM_IN_1	0xD00017DB	UBYTE	Intake camshaft synchronized	Acq_of_camshaft_signal__200J	DIRECT_A2L_DECLARATION	Synchronization state
+M4R746	LV_SYN_CAM_IN_1	0xD00023FF	UBYTE	Intake camshaft synchronized	Acq_of_camshaft_signal__200J	DIRECT_A2L_DECLARATION	Synchronization state
+M4R712	Vxx_in_vvtc_angl_mes	0xD0002CF6	UWORD	Measured intake VVTC angle for closed-loop control	InAsiAei_Ivvtpsn	DIRECT_A2L_DECLARATION	Leading ignition-selector input candidate
+M4R746	Vxx_in_vvtc_angl_mes	0xD000417E	UWORD	Measured intake VVTC angle for closed-loop control	InAsiAei_Ivvtpsn	DIRECT_A2L_DECLARATION	Leading ignition-selector input candidate
+M4R712	Vxx_in_vvtc_angl_fil	0xD0002CF2	UWORD	Filtered measured intake VVTC angle	InAsiAei_Ivvtpsn	DIRECT_A2L_DECLARATION	Alternative selector input candidate
+M4R746	Vxx_in_vvtc_angl_fil	0xD000417A	UWORD	Filtered measured intake VVTC angle	InAsiAei_Ivvtpsn	DIRECT_A2L_DECLARATION	Alternative selector input candidate
+M4R712	Vxx_in_vvtc_angl_raw	0xD0002CFA	SWORD	Raw measured intake VVTC actuator angle	InAsiAei_Ivvtpsn	DIRECT_A2L_DECLARATION	Raw/diagnostic candidate
+M4R746	Vxx_in_vvtc_angl_raw	0xD0004182	SWORD	Raw measured intake VVTC actuator angle	InAsiAei_Ivvtpsn	DIRECT_A2L_DECLARATION	Raw/diagnostic candidate
+M4R712	Vsx_in_vvtc_angl_vld	0xD000414F	UBYTE	Intake VVTC angle validity status	InAsiAei_Ivvtpsn	DIRECT_A2L_DECLARATION	Candidate selector validity gate
+M4R746	Vsx_in_vvtc_angl_vld	0xD0006AB5	UBYTE	Intake VVTC angle validity status	InAsiAei_Ivvtpsn	DIRECT_A2L_DECLARATION	Candidate selector validity gate
+M4R712	Vxx_vvtc_in_angl_sp_nom	0xD0002FB4	UWORD	Nominal intake VVT relative-angle setpoint	AsAerVvt_Inspxxx	DIRECT_A2L_DECLARATION	Requested angle
+M4R746	Vxx_vvtc_in_angl_sp_nom	0xD0003DB2	UWORD	Nominal intake VVT relative-angle setpoint	AsAerVvt_Inspxxx	DIRECT_A2L_DECLARATION	Requested angle
+M4R712	Vxx_vvtc_in_angl_sp_tgt	0xD0002FB6	UWORD	Target intake VVT relative angle	AsAerVvt_Inspxxx	DIRECT_A2L_DECLARATION	Requested angle
+M4R746	Vxx_vvtc_in_angl_sp_tgt	0xD0003DB4	UWORD	Target intake VVT relative angle	AsAerVvt_Inspxxx	DIRECT_A2L_DECLARATION	Requested angle
+M4R712	Vxx_vvtc_in_angl_sp_trs	0xD0002FB8	UWORD	Transient intake VVT relative-angle setpoint	AsAerVvt_Inspxxx	DIRECT_A2L_DECLARATION	Transient requested angle
+M4R746	Vxx_vvtc_in_angl_sp_trs	0xD0003DB6	UWORD	Transient intake VVT relative-angle setpoint	AsAerVvt_Inspxxx	DIRECT_A2L_DECLARATION	Transient requested angle
+M4R712	Vxx_in_vvtc_angl_sp	0xD0003164	UWORD	Intake VVTC system angular-position setpoint	OuAsoAeo_Ivvtctl	DIRECT_A2L_DECLARATION	Controller setpoint
+M4R746	Vxx_in_vvtc_angl_sp	0xD0003DA4	UWORD	Intake VVTC system angular-position setpoint	OuAsoAeo_Ivvtctl	DIRECT_A2L_DECLARATION	Controller setpoint
+M4R712	Vxx_in_vvtc_tgt_sp	0xD0003954	UWORD	Target setpoint for closed-loop VVTC angular position	OuAsoAeo_Ivvtctl	DIRECT_A2L_DECLARATION	Controller target
+M4R746	Vxx_in_vvtc_tgt_sp	0xD000456C	UWORD	Target setpoint for closed-loop VVTC angular position	OuAsoAeo_Ivvtctl	DIRECT_A2L_DECLARATION	Controller target
+M4R712	Vxx_in_vvtc_tgt_sp_cho	0xD000395A	UWORD	Chosen target setpoint for closed-loop VVTC control	OuAsoAeo_Ivvtctl	DIRECT_A2L_DECLARATION	Chosen target
+M4R746	Vxx_in_vvtc_tgt_sp_cho	0xD0004572	UWORD	Chosen target setpoint for closed-loop VVTC control	OuAsoAeo_Ivvtctl	DIRECT_A2L_DECLARATION	Chosen target
+M4R712	Vbx_in_vvtc_ena_run	0xD000482F	UBYTE	VVTC is operating and setpoint is applied	OuAsoAeo_Ivvtctl	DIRECT_A2L_DECLARATION	Actuation enable/status
+M4R746	Vbx_in_vvtc_ena_run	0xD0006455	UBYTE	VVTC is operating and setpoint is applied	OuAsoAeo_Ivvtctl	DIRECT_A2L_DECLARATION	Actuation enable/status
+M4R712	Vxx_in_vvtc_pcmd	0xD0003942	UWORD	Feedforward control value	OuAsoAeo_Ivvtctl	DIRECT_A2L_DECLARATION	Controller output observable
+M4R746	Vxx_in_vvtc_pcmd	0xD000455A	UWORD	Feedforward control value	OuAsoAeo_Ivvtctl	DIRECT_A2L_DECLARATION	Controller output observable
+M4R712	Vxx_in_vvtc_pwm	0xD0003948	UWORD	PWM control applied to VVTC solenoid driver	OuAsoAeo_Ivvtctl	DIRECT_A2L_DECLARATION	RAM observable; pin/register write not proven
+M4R746	Vxx_in_vvtc_pwm	0xD0004560	UWORD	PWM control applied to VVTC solenoid driver	OuAsoAeo_Ivvtctl	DIRECT_A2L_DECLARATION	RAM observable; pin/register write not proven
+M4R712	Vxx_otl_iga	0xD0004C22	UBYTE	Optimal advance	CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	Output from VVT-dependent optimal advance function
+M4R746	Vxx_otl_iga	0xD0006696	UBYTE	Optimal advance	CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	Output from VVT-dependent optimal advance function
+M4R712	Vxx_raw_otl_iga	0xD0004C23	UBYTE	Raw optimal advance vs RPM, air load and intake VVT angle	CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	Candidate VVT angle selector consumer
+M4R746	Vxx_raw_otl_iga	0xD0006697	UBYTE	Raw optimal advance vs RPM, air load and intake VVT angle	CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	Candidate VVT angle selector consumer
+M4R712	Vsx_otl_iga_vld	0xD0004C21	UBYTE	Optimal advance validity status	CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	Optimal advance validity
+M4R746	Vsx_otl_iga_vld	0xD0006695	UBYTE	Optimal advance validity status	CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	Optimal advance validity
