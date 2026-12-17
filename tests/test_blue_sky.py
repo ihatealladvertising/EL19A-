@@ -508,7 +508,8 @@ class Em43aUpRevXmlDyeTests(unittest.TestCase):
         self.assertEqual(sum(row["source_placement_count"] for row in objects), 15)
 
         throttle = next(row for row in mirror_rows if row["bank_offset"] == 0x260)
-        self.assertEqual(throttle["source_placement_count"], 2)
+        self.assertEqual(throttle["source_placement_count"], 0)
+        self.assertEqual(throttle["source_origin_count"], 2)
         self.assertEqual(
             throttle["source_addresses"],
             ["0x00CA9E", "0x011BC4"],
