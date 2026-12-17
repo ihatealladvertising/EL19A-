@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 
-def compact_candidate(candidate: dict[str, Any]) -> dict[str, Any]:
+def compact_candidate(candidate: dict[str, Any], source_candidate: dict[str, Any] | None = None) -> dict[str, Any]:
     evidence = candidate.get("discovery_evidence") or {}
     geometries = []
     for geometry in candidate.get("geometry_hypotheses") or []:
@@ -29,6 +29,26 @@ def compact_candidate(candidate: dict[str, Any]) -> dict[str, Any]:
             "exact_payload_match_count": len(geometry.get("exact_payload_matches") or []),
             "rejected_match_count": len(geometry.get("rejected_matches") or []),
         })
+    source_candidate = source_candidate or {}
+    source_axis_links = source_candidate.get("axis_links") or []
+    source_evidence = {
+        "catalogue_candidate_present": bool(source_candidate),
+        "evidence_class": source_candidate.get("evidence_class"),
+        "helper_kinds": source_candidate.get("helper_kinds") or [],
+        "call_pc_count": len(source_candidate.get("call_pcs") or []),
+        "axis_link_count": len(source_axis_links),
+        "axis1_link_count": sum(link.get("role") == "axis1" for link in source_axis_links),
+        "axis2_link_count": sum(link.get("role") == "axis2" for link in source_axis_links),
+        "axis1_variant_count": len(source_candidate.get("axis1_variants") or []),
+        "axis2_variant_count": len(source_candidate.get("axis2_variants") or []),
+        "geometry_conflict": source_candidate.get("geometry_conflict"),
+        "axis1_conflict": source_candidate.get("axis1_conflict"),
+        "axis2_conflict": source_candidate.get("axis2_conflict"),
+        "axis_links": source_axis_links,
+        "resolution_statuses": source_candidate.get("resolution_statuses") or [],
+        "span_count": len(source_candidate.get("spans") or []),
+        "spans": source_candidate.get("spans") or [],
+    }
     return {
         "candidate_id": candidate.get("candidate_id"),
         "address_hex": candidate.get("address_hex"),
@@ -59,6 +79,7 @@ def compact_candidate(candidate: dict[str, Any]) -> dict[str, Any]:
             "axis1": candidate.get("axis1_conflict_in_source_scan"),
             "axis2": candidate.get("axis2_conflict_in_source_scan"),
         },
+        "source_catalogue_evidence": source_evidence,
         "review_primary_disposition": "",
         "review_secondary_flags": [],
         "review_rationale": "",
@@ -67,7 +88,13 @@ def compact_candidate(candidate: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def build_frame(document: dict[str, Any], *, seed: int = 90349, helper_sample_size: int = 100) -> dict[str, Any]:
+def build_frame(
+    document: dict[str, Any],
+    *,
+    source_catalogue: dict[str, Any] | None = None,
+    seed: int = 90349,
+    helper_sample_size: int = 100,
+) -> dict[str, Any]:
     candidates = document.get("candidates")
     if not isinstance(candidates, list):
         raise ValueError("hypotheses document must contain a candidates list")
@@ -75,6 +102,11 @@ def build_frame(document: dict[str, Any], *, seed: int = 90349, helper_sample_si
     for candidate in candidates:
         by_class.setdefault(str(candidate.get("discovery_class") or "UNKNOWN"), []).append(candidate)
 
+    source_candidates = {
+        row.get("candidate_id"): row
+        for row in (source_catalogue or {}).get("candidates", [])
+        if row.get("candidate_id")
+    }
     rng = random.Random(seed)
     selected: list[dict[str, Any]] = []
     strata = []
@@ -99,7 +131,10 @@ def build_frame(document: dict[str, Any], *, seed: int = 90349, helper_sample_si
             "seed": seed if method == "SRS_WITHOUT_REPLACEMENT" else None,
         })
 
-    rows = [compact_candidate(candidate) for candidate in selected]
+    rows = [
+        compact_candidate(candidate, source_candidates.get(candidate.get("candidate_id")))
+        for candidate in selected
+    ]
     rows.sort(key=lambda row: (
         row["discovery_class"],
         int(str(row["address_hex"]), 16),
@@ -120,6 +155,15 @@ def build_frame(document: dict[str, Any], *, seed: int = 90349, helper_sample_si
             "strata": strata,
             "selected_candidate_count": len(rows),
             "candidate_population_count": len(candidates),
+            "source_catalogue_sha256": document.get("_source_catalogue_sha256"),
+            "source_catalogue_candidate_count": len(source_candidates),
+            "matched_source_catalogue_candidate_count": sum(
+                candidate.get("candidate_id") in source_candidates for candidate in candidates
+            ),
+            "helper_candidates_with_axis_links": sum(
+                bool(source_candidates.get(candidate.get("candidate_id"), {}).get("axis_links"))
+                for candidate in candidates if candidate.get("discovery_class") == "HELPER_CALL"
+            ),
             "helper_sample_reason": (
                 "Largest stratum. Expand to a census or larger sample if confidence "
                 "intervals or observed heterogeneity are inadequate."
@@ -140,6 +184,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--hypotheses", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--source-catalogue", type=Path)
     parser.add_argument("--seed", type=int, default=90349)
     parser.add_argument("--helper-sample-size", type=int, default=100)
     args = parser.parse_args()
@@ -149,7 +194,17 @@ def main() -> int:
     if not isinstance(document, dict):
         raise ValueError("hypotheses input must be a JSON object")
     document["_source_sha256"] = hashlib.sha256(raw).hexdigest()
-    frame = build_frame(document, seed=args.seed, helper_sample_size=args.helper_sample_size)
+    source_catalogue = None
+    if args.source_catalogue:
+        source_raw = args.source_catalogue.read_bytes()
+        source_catalogue = json.loads(source_raw)
+        document["_source_catalogue_sha256"] = hashlib.sha256(source_raw).hexdigest()
+    frame = build_frame(
+        document,
+        source_catalogue=source_catalogue,
+        seed=args.seed,
+        helper_sample_size=args.helper_sample_size,
+    )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(frame, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({
@@ -157,6 +212,9 @@ def main() -> int:
         "candidate_population_count": frame["sampling"]["candidate_population_count"],
         "selected_candidate_count": frame["sampling"]["selected_candidate_count"],
         "source_hypotheses_sha256": frame["source_hypotheses_sha256"],
+        "source_catalogue_sha256": frame["sampling"]["source_catalogue_sha256"],
+        "matched_source_catalogue_candidate_count": frame["sampling"]["matched_source_catalogue_candidate_count"],
+        "helper_candidates_with_axis_links": frame["sampling"]["helper_candidates_with_axis_links"],
         "review_frame_sha256": hashlib.sha256(args.output.read_bytes()).hexdigest(),
         "strata": frame["sampling"]["strata"],
     }, indent=2, sort_keys=True))
