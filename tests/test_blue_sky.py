@@ -861,12 +861,20 @@ class BlueSkyHypothesisTests(unittest.TestCase):
             trace = json.loads(Path(result["calibration_trace_path"]).read_text(encoding="utf-8"))
             trace_rows = {row["address"].upper(): row for row in trace["anchors"]}
             for address in formed:
+                trace_row = trace_rows[address.upper()]
                 stage = next(
-                    item for item in trace_rows[address.upper()]["stages"]
+                    item for item in trace_row["stages"]
                     if item["stage"] == "direct_reader_candidate_formation"
                 )
                 self.assertEqual(stage["outcome"], "observed")
                 self.assertEqual(stage["details"]["formed_candidate_count"], 1)
+                recovered = trace_row["recovered_after_first_absence"]
+                self.assertEqual(
+                    recovered["discovery_routes"],
+                    [{"stage": "direct_reader_candidate_formation", "candidate_count": 1}],
+                )
+                self.assertTrue(recovered["xml_emitted"])
+                self.assertEqual(recovered["xml_stage"], "xml_serialization_emission_validation")
             for address in ("0x0C0000", "0x0C0010"):
                 stage = next(
                     item for item in trace_rows[address.upper()]["stages"]
