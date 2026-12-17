@@ -1471,31 +1471,40 @@
         {
           "name": "WIDE-OPEN",
           "role": "immutable maximum-recall discovery baseline",
-          "status": "FROZEN",
+          "status": "FROZEN_AND_REPLAY_IDENTITY_VERIFIED",
           "recall": "29/29",
-          "noise_rate": "UNKNOWN"
+          "noise_rate": "UNKNOWN",
+          "measured_recall": "29/29"
         },
         {
           "name": "PRECISION-SIDE",
           "role": "very low-noise near-boundary reference that misses the smallest defensible number of targets",
-          "status": "NOT_YET_MEASURED",
+          "status": "MEASURED_RECALL_CANDIDATE_NOT_NOISE_ADJUDICATED",
           "recall": "BELOW_29/29",
           "noise_rate": "UNKNOWN",
-          "select_as_deliberate_failed_experiment": false
+          "select_as_deliberate_failed_experiment": false,
+          "measured_recall": "28/29",
+          "missing_addresses": [
+            "0x00ECF0"
+          ]
         },
         {
           "name": "SWEET-SPOT",
           "role": "default selected profile; best measured quality while retaining all 29 targets",
-          "status": "NOT_YET_MEASURED",
+          "status": "MEASURED_29_OF_29_CANDIDATE_NOT_NOISE_SELECTED",
           "recall": "MUST_BE_29/29",
-          "noise_rate": "UNKNOWN"
+          "noise_rate": "UNKNOWN",
+          "measured_recall": "29/29",
+          "missing_addresses": []
         },
         {
           "name": "RECALL-SIDE",
           "role": "slightly more permissive than SWEET-SPOT; retains 29/29 and useful additional candidate yield",
-          "status": "NOT_YET_MEASURED",
+          "status": "MEASURED_29_OF_29_CANDIDATE_USEFUL_YIELD_PENDING",
           "recall": "MUST_BE_29/29",
-          "noise_rate": "UNKNOWN"
+          "noise_rate": "UNKNOWN",
+          "measured_recall": "29/29",
+          "missing_addresses": []
         }
       ],
       "ordering_requirements": {
