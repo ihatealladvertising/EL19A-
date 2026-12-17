@@ -875,6 +875,36 @@ class BlueSkyHypothesisTests(unittest.TestCase):
                 )
                 self.assertTrue(recovered["xml_emitted"])
                 self.assertEqual(recovered["xml_stage"], "xml_serialization_emission_validation")
+                root_stage = next(
+                    item for item in trace_row["stages"]
+                    if item["stage"] == "candidate_root_geometry"
+                )
+                self.assertEqual(
+                    root_stage["reason_code"],
+                    "blue_sky_candidate_created_by_direct_reader_formation",
+                )
+                semantic_stage = next(
+                    item for item in trace_row["stages"]
+                    if item["stage"] == "semantic_kb_exemplar_donor_context"
+                )
+                self.assertEqual(semantic_stage["outcome"], "missing")
+                self.assertEqual(
+                    semantic_stage["reason_code"],
+                    "no_kb_exemplar_or_donor_hypothesis_at_candidate",
+                )
+                selection_stage = next(
+                    item for item in trace_row["stages"]
+                    if item["stage"] == "blue_sky_selection"
+                )
+                self.assertEqual(
+                    selection_stage["reason_code"],
+                    "direct_reader_candidate_selected_for_xml",
+                )
+                xml_stage = next(
+                    item for item in trace_row["stages"]
+                    if item["stage"] == "xml_serialization_emission_validation"
+                )
+                self.assertTrue(xml_stage["details"]["direct_reader_candidate_serialized"])
             for address in ("0x0C0000", "0x0C0010"):
                 stage = next(
                     item for item in trace_rows[address.upper()]["stages"]
@@ -883,6 +913,16 @@ class BlueSkyHypothesisTests(unittest.TestCase):
                 self.assertEqual(stage["outcome"], "observed")
                 self.assertEqual(stage["details"]["root_only_count"], 1)
                 self.assertFalse(stage["details"]["root_only_geometry_synthesized"])
+                root_stage = next(
+                    item for item in trace_rows[address.upper()]["stages"]
+                    if item["stage"] == "candidate_root_geometry"
+                )
+                self.assertEqual(root_stage["outcome"], "missing")
+                semantic_stage = next(
+                    item for item in trace_rows[address.upper()]["stages"]
+                    if item["stage"] == "semantic_kb_exemplar_donor_context"
+                )
+                self.assertEqual(semantic_stage["outcome"], "missing")
                 self.assertFalse(trace_rows[address.upper()]["stages"][-1]["outcome"] == "emitted")
                 self.assertIsNone(trace_rows[address.upper()].get("recovered_after_first_absence"))
                 self.assertEqual(
