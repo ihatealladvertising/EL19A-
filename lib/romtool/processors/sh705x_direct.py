@@ -22,6 +22,68 @@ def _inside(value: Optional[int], low: int, high: int) -> bool:
     return isinstance(value, int) and low <= value < high
 
 
+def _ram_alias_resolution(address: Optional[int], aliases: Iterable[dict]) -> Optional[dict]:
+    """Translate a RAM EA through declared alias metadata only.
+
+    A ROM-EA backing becomes a file offset only when the delta was explicitly
+    present in the source alias map. Otherwise the result remains ROM-EA-domain.
+    """
+    if not isinstance(address, int) or isinstance(address, bool):
+        return None
+    for alias in aliases:
+        try:
+            source_start = int(alias["source_start"])
+            source_end = int(alias["source_end_exclusive"])
+            backing_start = int(alias["backing_start"])
+            backing_space = str(alias["backing_space"])
+            alias_id = str(alias["id"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if not source_start <= address < source_end:
+            continue
+        offset = address - source_start
+        backing_address = backing_start + offset
+        if backing_space.casefold() in ("file_offset", "decoded_rom_file_offset"):
+            return {
+                "alias_id": alias_id,
+                "source_ram_ea": address,
+                "alias_offset": offset,
+                "backing_address": backing_address,
+                "backing_rom_ea": None,
+                "file_offset": backing_address,
+                "address_space": "file_offset",
+                "translation_basis": "explicit_file_offset_backing",
+            }
+        if backing_space.casefold() == "rom_ea":
+            explicit_delta = bool(alias.get("rom_ea_to_file_offset_delta_explicit"))
+            delta = alias.get("rom_ea_to_file_offset_delta")
+            file_offset = backing_address + int(delta or 0) if explicit_delta else None
+            return {
+                "alias_id": alias_id,
+                "source_ram_ea": address,
+                "alias_offset": offset,
+                "backing_address": backing_address,
+                "backing_rom_ea": backing_address,
+                "file_offset": file_offset,
+                "address_space": "file_offset" if file_offset is not None else "rom_ea_candidate",
+                "translation_basis": (
+                    "explicit_rom_ea_to_file_offset_delta"
+                    if explicit_delta else "ram_ea_to_rom_ea_only_no_file_offset_delta"
+                ),
+            }
+        return {
+            "alias_id": alias_id,
+            "source_ram_ea": address,
+            "alias_offset": offset,
+            "backing_address": backing_address,
+            "backing_rom_ea": None,
+            "file_offset": None,
+            "address_space": "untranslated_backing_space",
+            "translation_basis": "unsupported_backing_space",
+        }
+    return None
+
+
 def _function_entry_for_seed(
     rom: bytes,
     seed_pc: int,
@@ -53,6 +115,7 @@ def discover_direct_rom_reads(
     data_low: int,
     data_high: int,
     helper_addresses: Optional[Iterable[int]] = None,
+    ram_aliases: Optional[Iterable[dict]] = None,
     max_function_lookback: int = 0x1000,
     max_routines: int = 4096,
     max_blocks_per_routine: int = DEFAULT_MAX_BLOCKS_PER_ROUTINE,
@@ -83,6 +146,7 @@ def discover_direct_rom_reads(
 
     helper_set = set(int(x) for x in (helper_addresses or ()))
     helper_padding = 0x200
+    alias_rows = [dict(row) for row in (ram_aliases or ()) if isinstance(row, dict)]
 
     seed_rows = {}
     skipped_helper_literals = 0
@@ -91,9 +155,11 @@ def discover_direct_rom_reads(
         if (word >> 12) not in (0xD, 0x9):
             continue
         value = resolve_pc_relative_pool(rom, pc, word)
-        if not _inside(value, data_low, data_high):
+        ram_alias_seed = _ram_alias_resolution(value, alias_rows)
+        direct_rom_seed = _inside(value, data_low, data_high)
+        if not direct_rom_seed and ram_alias_seed is None:
             continue
-        if any(abs(value - helper) <= helper_padding for helper in helper_set):
+        if direct_rom_seed and any(abs(value - helper) <= helper_padding for helper in helper_set):
             skipped_helper_literals += 1
             continue
         entry_pc, boundary_method = _function_entry_for_seed(
@@ -105,9 +171,18 @@ def discover_direct_rom_reads(
             "function_entry_method": boundary_method,
             "seed_literal_load_pcs": [],
             "seed_pointer_values": [],
+            "seed_ram_aliases": [],
         })
         row["seed_literal_load_pcs"].append(pc)
         row["seed_pointer_values"].append(value)
+        if ram_alias_seed is not None:
+            row["seed_ram_aliases"].append({
+                "alias_id": ram_alias_seed["alias_id"],
+                "source_ram_ea": f"0x{value:08X}",
+                "backing_address": f"0x{ram_alias_seed['backing_address']:X}",
+                "address_space": ram_alias_seed["address_space"],
+                "translation_basis": ram_alias_seed["translation_basis"],
+            })
 
     ordered_seeds = [seed_rows[key] for key in sorted(seed_rows)]
     omitted_routines = max(0, len(ordered_seeds) - max_routines)
@@ -130,7 +205,10 @@ def discover_direct_rom_reads(
     nonread_events = 0
     non_rom_memory_events = 0
     outside_candidate_window_pointer_events = 0
+    ram_alias_mapped_read_events = 0
+    ram_alias_unmapped_read_events = 0
     non_rom_memory_samples = []
+    ram_alias_memory_samples = []
     outside_window_pointer_samples = []
 
     for seed in selected_seeds:
@@ -230,33 +308,95 @@ def discover_direct_rom_reads(
             if event.get("access") != "read":
                 nonread_events += 1
                 continue
-            base_value = event.get("base_register_value_before_access")
+            source_base_value = event.get("base_register_value_before_access")
+            source_effective_ea = event.get("effective_data_ea")
             base_origin = str(event.get("base_register_origin_before_access") or "unknown")
             index_value = event.get("index_register_value_before_access")
-            effective_ea = event.get("effective_data_ea")
             mode = str(event.get("addressing_mode") or "unknown")
-            base_is_rom = _inside(base_value, data_low, data_high)
-            effective_is_rom = _inside(effective_ea, data_low, data_high)
+            base_alias = _ram_alias_resolution(source_base_value, alias_rows)
+            effective_alias = _ram_alias_resolution(source_effective_ea, alias_rows)
+            ram_alias_used = bool(
+                base_alias and (
+                    source_effective_ea is None
+                    or (
+                        effective_alias
+                        and effective_alias["alias_id"] == base_alias["alias_id"]
+                        and effective_alias["address_space"] == base_alias["address_space"]
+                    )
+                )
+            )
+            base_value = (
+                base_alias["file_offset"] if ram_alias_used and base_alias["file_offset"] is not None
+                else base_alias["backing_address"] if ram_alias_used
+                else source_base_value
+            )
+            effective_ea = (
+                effective_alias["file_offset"] if ram_alias_used and effective_alias and effective_alias["file_offset"] is not None
+                else effective_alias["backing_address"] if ram_alias_used and effective_alias
+                else source_effective_ea
+            )
+            mapped_space = base_alias["address_space"] if ram_alias_used else "rom_ea_candidate"
+            base_is_rom = (
+                isinstance(base_value, int) and (
+                    _inside(base_value, data_low, data_high)
+                    if mapped_space == "file_offset" else ram_alias_used
+                )
+            )
+            effective_is_rom = (
+                isinstance(effective_ea, int) and (
+                    _inside(effective_ea, data_low, data_high)
+                    if mapped_space == "file_offset" else ram_alias_used
+                )
+            )
             pointer_origin = (
                 "pool_" in base_origin
                 or base_origin.startswith("add@")
                 or base_origin.startswith("sub@")
                 or base_origin.startswith("mov")
             )
-
-            # Known SH705x high-memory accesses (RAM/MMIO address space)
-            # are not unresolved ROM-reader candidates. Retain bounded samples
-            # and a separate denominator rather than polluting the ROM inventory.
-            if isinstance(base_value, int) and 0xFFFF0000 <= base_value <= 0xFFFFFFFF:
+            if ram_alias_used and base_is_rom and (effective_ea is None or effective_is_rom):
+                ram_alias_mapped_read_events += 1
+                if len(ram_alias_memory_samples) < 64:
+                    ram_alias_memory_samples.append({
+                        "reader_pc": event.get("instruction_pc"),
+                        "source_ram_base": source_base_value,
+                        "source_ram_effective_ea": source_effective_ea,
+                        "mapped_base": base_value,
+                        "mapped_effective_ea": effective_ea,
+                        "address_space": mapped_space,
+                        "alias_id": base_alias["alias_id"],
+                        "translation_basis": base_alias["translation_basis"],
+                        "width_bytes": event.get("width_bytes"),
+                    })
+            elif isinstance(source_base_value, int) and 0xFFFF0000 <= source_base_value <= 0xFFFFFFFF:
                 non_rom_memory_events += 1
+                if base_alias is not None:
+                    ram_alias_unmapped_read_events += 1
                 if len(non_rom_memory_samples) < 64:
                     non_rom_memory_samples.append({
                         "reader_pc": event.get("instruction_pc"),
-                        "base_value": base_value,
+                        "base_value": source_base_value,
                         "addressing_mode": mode,
-                        "effective_ea": effective_ea,
+                        "effective_ea": source_effective_ea,
                         "width_bytes": event.get("width_bytes"),
                         "path_state_id": event.get("path_state_id"),
+                        "alias_mapping_attempted": base_alias is not None,
+                        "alias_mapping_failure": (
+                            "effective_ea_not_translatable_through_same_alias"
+                            if base_alias is not None else "base_not_in_declared_alias"
+                        ),
+                    })
+                continue
+            elif base_alias is not None and not ram_alias_used:
+                ram_alias_unmapped_read_events += 1
+                if len(ram_alias_memory_samples) < 64:
+                    ram_alias_memory_samples.append({
+                        "reader_pc": event.get("instruction_pc"),
+                        "source_ram_base": source_base_value,
+                        "source_ram_effective_ea": source_effective_ea,
+                        "alias_id": base_alias["alias_id"],
+                        "mapping_status": "effective_address_not_translatable_through_same_alias",
+                        "width_bytes": event.get("width_bytes"),
                     })
                 continue
 
@@ -280,7 +420,7 @@ def discover_direct_rom_reads(
                     })
                 continue
 
-            if not base_is_rom or not pointer_origin:
+            if not base_is_rom or not (pointer_origin or ram_alias_used):
                 unresolved_base_events += 1
                 obs_key = (
                     f"unresolved:{entry_pc:05X}:{event.get('instruction_pc', 0):05X}:"
@@ -332,6 +472,10 @@ def discover_direct_rom_reads(
                 "effective_ea_hex": (
                     f"0x{effective_ea:05X}" if isinstance(effective_ea, int) else None
                 ),
+                "source_ram_base_value": source_base_value if ram_alias_used else None,
+                "source_ram_effective_ea": source_effective_ea if ram_alias_used else None,
+                "ram_alias_id": base_alias["alias_id"] if ram_alias_used else None,
+                "ram_alias_translation_basis": base_alias["translation_basis"] if ram_alias_used else None,
                 "byte_offset_from_base": offset,
                 "element_width_bytes": width,
                 "index_register": event.get("index_register"),
@@ -349,9 +493,13 @@ def discover_direct_rom_reads(
                 "base_register_origin": base_origin,
                 "element_signedness": event.get("signedness"),
                 "load_extension": event.get("load_extension"),
-                "pointer_provenance_status": "ROM_POINTER_REGISTER_ORIGIN_PRESENT",
-                "address_space": "rom_ea_candidate",
+                "pointer_provenance_status": (
+                    "VERIFIED_RAM_ALIAS_TRANSLATION"
+                    if ram_alias_used else "ROM_POINTER_REGISTER_ORIGIN_PRESENT"
+                ),
+                "address_space": mapped_space,
                 "candidate_window": [data_low, data_high],
+                "candidate_window_applies": mapped_space == "file_offset",
                 "candidate_window_is_universal": False,
                 "extent_bytes": None,
                 "dimensions": None,
@@ -364,18 +512,20 @@ def discover_direct_rom_reads(
             }
             observations[obs["observation_id"]] = obs
 
-            ckey = (base, width)
+            ckey = (base, width, mapped_space)
             candidate = candidates.setdefault(ckey, {
                 "candidate_id": (
                     f"direct:{hashlib.sha256(rom).hexdigest()[:12]}:"
-                    f"{base:05X}:{width}"
+                    f"{mapped_space}:{base:05X}:{width}"
                 ),
                 "discovery_class": discovery_class,
                 "object_base": base,
                 "object_base_hex": f"0x{base:05X}",
                 "element_width_bytes": width,
                 "candidate_window": [data_low, data_high],
-                "address_space": "rom_ea_candidate",
+                "candidate_window_applies": mapped_space == "file_offset",
+                "address_space": mapped_space,
+                "ram_alias_ids": [],
                 "reader_sites": [],
                 "observations": [],
                 "observed_offsets": [],
@@ -389,6 +539,8 @@ def discover_direct_rom_reads(
             })
             candidate["reader_sites"].append(event.get("instruction_pc"))
             candidate["observations"].append(obs["observation_id"])
+            if ram_alias_used:
+                candidate["ram_alias_ids"].append(base_alias["alias_id"])
             if offset is not None and offset >= 0:
                 candidate["observed_offsets"].append(offset)
                 candidate["minimum_observed_span_bytes"] = max(
@@ -403,8 +555,10 @@ def discover_direct_rom_reads(
         candidate["observed_offsets"] = sorted(set(candidate["observed_offsets"]))
         normalized_candidates.append(candidate)
     normalized_candidates.sort(key=lambda row: (
-        row["object_base"], row["element_width_bytes"], row["discovery_class"]
+        row["address_space"], row["object_base"], row["element_width_bytes"], row["discovery_class"]
     ))
+    for candidate in normalized_candidates:
+        candidate["ram_alias_ids"] = sorted(set(candidate.get("ram_alias_ids") or []))
 
     observation_rows = sorted(observations.values(), key=lambda row: (
         row.get("function_entry_pc") or 0,
@@ -444,6 +598,13 @@ def discover_direct_rom_reads(
             "memory_access_event_count": total_memory_events,
             "direct_rom_read_observation_count": direct_count,
             "direct_rom_read_candidate_count": len(normalized_candidates),
+            "ram_alias_seed_count": sum(len(row.get("seed_ram_aliases") or []) for row in ordered_seeds),
+            "ram_alias_mapped_read_event_count": ram_alias_mapped_read_events,
+            "ram_alias_unmapped_read_event_count": ram_alias_unmapped_read_events,
+            "ram_alias_mapped_candidate_count": sum(
+                bool(row.get("ram_alias_ids")) for row in normalized_candidates
+            ),
+            "ram_alias_memory_samples": ram_alias_memory_samples,
             "unresolved_base_or_provenance_count": unresolved_base_events,
             "non_rom_memory_event_count": non_rom_memory_events,
             "outside_candidate_window_pointer_event_count": outside_candidate_window_pointer_events,
@@ -464,5 +625,11 @@ def discover_direct_rom_reads(
         "candidates": normalized_candidates,
         "observations": observation_rows,
         "helper_candidates_are_separate": True,
+        "ram_alias_mapping": {
+            "alias_count": len(alias_rows),
+            "alias_ids": sorted(str(row.get("id") or "") for row in alias_rows),
+            "translation_requires_explicit_delta_for_rom_ea_to_file_offset": True,
+            "object_crosswalk_consumed": False,
+        },
         "physical_semantics_promoted": False,
     }
