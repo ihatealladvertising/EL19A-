@@ -35,6 +35,8 @@ def discover_exact_payload_duplicate_candidates(
     *,
     min_byte_length: int = 16,
     min_distinct_byte_values: int = 2,
+    short_extent_max_byte_length: int = 64,
+    short_extent_min_distinct_byte_values: int = 4,
     max_matches_per_pattern: int = 128,
 ) -> dict:
     """Find exact copies of scanner-discovered extents at new target offsets.
@@ -46,7 +48,13 @@ def discover_exact_payload_duplicate_candidates(
     """
     if not isinstance(rom_bytes, bytes):
         rom_bytes = bytes(rom_bytes)
-    if min_byte_length <= 0 or min_distinct_byte_values <= 0 or max_matches_per_pattern <= 0:
+    if (
+        min_byte_length <= 0
+        or min_distinct_byte_values <= 0
+        or short_extent_max_byte_length < 0
+        or short_extent_min_distinct_byte_values < 0
+        or max_matches_per_pattern <= 0
+    ):
         raise ValueError("duplicate-discovery limits must be positive")
 
     target_sha = _sha256(rom_bytes)
@@ -70,6 +78,7 @@ def discover_exact_payload_duplicate_candidates(
         "source_payload_hash_mismatch": 0,
         "below_minimum_extent": 0,
         "below_minimum_byte_diversity": 0,
+        "below_short_extent_byte_diversity": 0,
     }
     source_geometry_count = 0
 
@@ -106,6 +115,13 @@ def discover_exact_payload_duplicate_candidates(
             distinct_bytes = len(set(payload))
             if distinct_bytes < min_distinct_byte_values:
                 skipped["below_minimum_byte_diversity"] += 1
+                continue
+            if (
+                short_extent_min_distinct_byte_values > 0
+                and length < short_extent_max_byte_length
+                and distinct_bytes < short_extent_min_distinct_byte_values
+            ):
+                skipped["below_short_extent_byte_diversity"] += 1
                 continue
 
             key = (payload_sha, length, storage, dim1, dim2, address_space)
@@ -278,6 +294,8 @@ def discover_exact_payload_duplicate_candidates(
         "configuration": {
             "min_byte_length": min_byte_length,
             "min_distinct_byte_values": min_distinct_byte_values,
+            "short_extent_max_byte_length": short_extent_max_byte_length,
+            "short_extent_min_distinct_byte_values": short_extent_min_distinct_byte_values,
             "max_matches_per_pattern": max_matches_per_pattern,
             "search_scope": "entire_decoded_rom",
             "candidate_seed_source": "normal scanner catalogue geometry only",
