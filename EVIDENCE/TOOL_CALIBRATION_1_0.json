@@ -2197,6 +2197,49 @@
       "profile_results_match_run272": true,
       "frame_verifier": "PASS",
       "wide_open_identity_fingerprints": "PASS"
+    },
+    "next_control_hypothesis": {
+      "name": "SUPPRESS_PREFIX_CANDIDATE_FULLY_CONTAINED_IN_EXISTING_HELPER_SPAN",
+      "status": "PROPOSED_NOT_IMPLEMENTED_OR_MEASURED",
+      "address_space": "file_offset_only",
+      "scope": "reader-index four-byte prefix candidates only",
+      "containment_rule": "candidate_start >= helper_span_start AND candidate_end <= helper_span_end",
+      "partial_overlaps_suppressed": false,
+      "rejection_provenance_required": true,
+      "fully_contained_prefix_candidates_in_wide_open": 13,
+      "partial_overlap_prefix_candidates": 1,
+      "partial_overlap_candidate": "0x00F08C",
+      "required_target_candidate_outside_helper_spans": "0x00ECF0",
+      "fully_contained_addresses": [
+        "0x00AEF2",
+        "0x00AFEA",
+        "0x00AFFA",
+        "0x00B00A",
+        "0x00B01A",
+        "0x00B02A",
+        "0x00B03A",
+        "0x00B04A",
+        "0x00E22C",
+        "0x0C0228",
+        "0x0C0230",
+        "0x0C0238",
+        "0x0C0750"
+      ],
+      "frozen_projections": {
+        "min3": {
+          "prefix_candidates": 30,
+          "candidate_roots": 585,
+          "xml_tables": 645,
+          "expected_recall_hypothesis": "29/29"
+        },
+        "min2": {
+          "prefix_candidates": 33,
+          "candidate_roots": 588,
+          "xml_tables": 648,
+          "expected_recall_hypothesis": "29/29"
+        }
+      },
+      "acceptance": "Do not accept until full Blue-Sky XML integration, exact anchor set comparison, and artifact readback. Preserve all rejected candidate provenance."
     }
   }
 }
