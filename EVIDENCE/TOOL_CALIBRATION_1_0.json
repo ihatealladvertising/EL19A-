@@ -466,7 +466,7 @@
     {
       "sequence": 9,
       "id": "TC1-EM43A-PREFIX-CONTAINMENT-SWEEP-001",
-      "status": "RUNNING_CORRECTED_HELPER_ONLY_SCOPE",
+      "status": "FINAL_HELPER_KIND_DISCRIMINATOR_FRESH_CI_PENDING",
       "control": "suppress_prefix_clusters_fully_contained_by_helper_spans",
       "control_default": false,
       "scope": "four-byte reader-index prefix candidates only",
@@ -510,7 +510,16 @@
       "preservation": "All suppressed candidates retain explicit candidate ID, candidate file-offset range, matched source candidate ID, source span, helper kinds, and rejection reason in trace.",
       "acceptance": "Run complete Blue-Sky XML for each profile; compare exact 29-address set; validate XML; read back artifact. Do not promote until adjudication demonstrates lower noise/useful-yield trade-off.",
       "latest_workflow_run_id": 50163183069,
-      "diagnostic_broad_scope_run_id": 50161126697
+      "diagnostic_broad_scope_run_id": 50161126697,
+      "helper_kind_allowlist": [
+        "2D_IMPL",
+        "2D_AXIS",
+        "3D_AXIS",
+        "3D_IMPL"
+      ],
+      "excluded_pseudo_helper_kinds": [
+        "EXACT_PAYLOAD_DUPLICATE"
+      ]
     },
     {
       "sequence": 10,
@@ -2364,7 +2373,17 @@
         "partial_overlaps_preserved": true,
         "exact_existing_base_suppression_unchanged": true,
         "provenance_records_matched_candidate_id_and_span": true,
-        "payload_duplicate_spans_suppressed": false
+        "payload_duplicate_spans_suppressed": false,
+        "helper_kind_allowlist": [
+          "2D_IMPL",
+          "2D_AXIS",
+          "3D_AXIS",
+          "3D_IMPL"
+        ],
+        "excluded_pseudo_helper_kinds": [
+          "EXACT_PAYLOAD_DUPLICATE"
+        ],
+        "filter_revision": "helper-kind allowlist; non-empty helper_kinds alone is insufficient"
       },
       "containing_span_map": [
         {
@@ -2550,7 +2569,7 @@
         "profile": "PRECISION-SIDE-CONTAINED",
         "min_prefix_cluster_starts": 4,
         "suppress_fully_contained": true,
-        "status": "RUNNING_CORRECTED_HELPER_ONLY_SCOPE",
+        "status": "FINAL_HELPER_KIND_DISCRIMINATOR_FRESH_CI_PENDING",
         "projected_prefix_candidates": 29,
         "projected_candidate_roots": 584,
         "projected_xml_tables": 644,
@@ -2610,7 +2629,7 @@
         "profile": "SWEET-SPOT-CONTAINED",
         "min_prefix_cluster_starts": 3,
         "suppress_fully_contained": true,
-        "status": "RUNNING_CORRECTED_HELPER_ONLY_SCOPE",
+        "status": "FINAL_HELPER_KIND_DISCRIMINATOR_FRESH_CI_PENDING",
         "projected_prefix_candidates": 30,
         "projected_candidate_roots": 585,
         "projected_xml_tables": 645,
@@ -2668,7 +2687,7 @@
         "profile": "RECALL-SIDE-CONTAINED",
         "min_prefix_cluster_starts": 2,
         "suppress_fully_contained": true,
-        "status": "RUNNING_CORRECTED_HELPER_ONLY_SCOPE",
+        "status": "FINAL_HELPER_KIND_DISCRIMINATOR_FRESH_CI_PENDING",
         "projected_prefix_candidates": 33,
         "projected_candidate_roots": 588,
         "projected_xml_tables": 648,
@@ -2722,7 +2741,7 @@
         }
       }
     ],
-    "containment_sweep_run_id": 50163183069,
+    "containment_sweep_run_id": "PENDING_AFTER_580B7BA",
     "enriched_frame_run": {
       "workflow_run_id": 50159289233,
       "workflow_run_number": 276,
@@ -2855,7 +2874,7 @@
       "disposition": "DIAGNOSTIC_ONLY_NOT_ACCEPTED_FOR_HELPER_SPAN_CONTROL"
     },
     "containment_sweep_run_number": 292,
-    "containment_sweep_status": "RUNNING_CORRECTED_HELPER_ONLY_SCOPE",
+    "containment_sweep_status": "FINAL_HELPER_KIND_DISCRIMINATOR_COMMITTED_FRESH_CI_PENDING",
     "intermediate_ci_diagnostics": [
       {
         "workflow_run_id": 50163068203,
