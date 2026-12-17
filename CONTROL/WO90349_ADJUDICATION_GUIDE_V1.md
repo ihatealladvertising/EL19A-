@@ -110,3 +110,12 @@ python tools/analyze_wide_open_adjudication.py \\
 ```
 
 The merge utility permits partial review but requires the CSV to contain the exact candidate-ID set. The estimator requires a valid primary disposition and rationale for every row before calculating weighted rates.
+
+
+## Scanner axis-variant conflict cases requiring targeted review
+
+The source catalogue reports two helper candidates with axis-variant conflicts:
+- `0x0FAEC`: 2D_AXIS, 53 axis1 consumer links, axis1 conflict. It is a high-reuse shared-axis case; inspect the 53 consumers/variants rather than treating fan-out or conflict as noise.
+- `0x0C0260`: 3D_AXIS, four links (two axis1 and two axis2 variants), both axis1 and axis2 conflict. Inspect whether the variants correspond to distinct call contexts/consumer families.
+
+Neither conflict flag is itself a non-calibration disposition. Record the exact incompatible variants and the context that distinguishes them; use UNRESOLVED if the source evidence cannot resolve the conflict.
