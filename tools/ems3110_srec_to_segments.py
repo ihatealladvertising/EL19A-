@@ -141,8 +141,10 @@ def build_sparse_image(
             entry_records.append({
                 "record_type": rec.record_type,
                 "raw_address": rec.address,
-                "normalized_address": normalize_address(rec.address, flash_base, flash_size)
-                    if rec.address < flash_size else rec.address,
+                "address_interpretation": (
+                    "termination-record address preserved raw; execution-entry semantics "
+                    "are unverified and it is not used as a load address"
+                ),
                 "line_number": rec.line_number,
             })
 
