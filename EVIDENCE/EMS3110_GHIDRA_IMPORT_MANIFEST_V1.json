@@ -1,0 +1,184 @@
+{
+  "schema": "ems3110-ghidra-import-manifest-v1",
+  "work_order": "WO90328",
+  "source_image": {
+    "a2l_cal_segment": {
+      "end_exclusive": "0xA003E400",
+      "size": 123904,
+      "start": "0xA0020000"
+    },
+    "data_record_count": 27556,
+    "duplicate_same_byte_writes": 0,
+    "entry_record_count": 1,
+    "flash_base": "0xA0000000",
+    "flash_size": "0x100000",
+    "interpretation": "Address-normalized sparse S-record regions only. OUTSIDE_A2L_CAL_UNCLASSIFIED does not mean executable code.",
+    "record_payload_bytes": 909312,
+    "record_type_counts": {
+      "0": 4,
+      "2": 27556,
+      "8": 1
+    },
+    "regions": [
+      {
+        "classification": "A2L_CAL",
+        "end_exclusive": "0xA003E400",
+        "executable": false,
+        "file": "region_00_A0020000_A003E400_A2L_CAL.bin",
+        "length": 123904,
+        "sha256": "e6542150a122ed1dcc0254cd8e054c8a2ccb0c4ebf85f5d261a6a23259e99c84",
+        "start": "0xA0020000"
+      },
+      {
+        "classification": "OUTSIDE_A2L_CAL_UNCLASSIFIED",
+        "end_exclusive": "0xA00FFC00",
+        "executable": false,
+        "file": "region_01_A0040000_A00FFC00_OUTSIDE_A2L_CAL_UNCLASSIFIED.bin",
+        "length": 785408,
+        "sha256": "245b5da448ca3310368636cf57b1f179253986fb80fc38d53ecc820cb7b147f4",
+        "start": "0xA0040000"
+      }
+    ],
+    "schema": "ems3110-srec-segment-manifest-v1",
+    "source_file": "D96C002553_B_ED_BMS.ULP",
+    "source_sha256": "5440d64ef8e825b21830ee7fc55270125e5741120c991178be3956c3f8b027a0",
+    "termination_records": [
+      {
+        "address_interpretation": "termination-record address preserved raw; execution-entry semantics are unverified and it is not used as a load address",
+        "line_number": 27561,
+        "raw_address": 0,
+        "record_type": "8"
+      }
+    ],
+    "unique_populated_bytes": 909312
+  },
+  "toolchain": {
+    "name": "Ghidra",
+    "version": "11.4.3 PUBLIC 20251203",
+    "release_tag": "Ghidra_11.4.3_build",
+    "release_url": "https://github.com/NationalSecurityAgency/ghidra/releases/tag/Ghidra_11.4.3_build",
+    "archive": "ghidra_11.4.3_PUBLIC_20251203.zip",
+    "archive_size_bytes": 456551841,
+    "archive_sha256": "b22a8baebb14339f19903c54363ba7e01781930cc43ab430539aabce0d58547a",
+    "archive_sha256_verified": true,
+    "java": "21.0.12"
+  },
+  "language": {
+    "language_id": "tricore:LE:32:tc176x",
+    "processor": "tricore",
+    "endian": "little",
+    "size": 32
+  },
+  "import": {
+    "loader": "BinaryLoader",
+    "region": "region_01_A0040000_A00FFC00_OUTSIDE_A2L_CAL_UNCLASSIFIED.bin",
+    "base_address": "0xA0040000",
+    "block_name": "FLASH_EXTRA_UNCLASSIFIED",
+    "block_length": 785408,
+    "analysis_mode": "noanalysis smoke test plus controlled DisassembleCommand windows",
+    "block_execute_after_import": false,
+    "raw_segments_committed": false
+  },
+  "sample_windows": [
+    {
+      "address": "0xA0048000",
+      "bytes": "06 80 82 1A 02 AA 02 AC",
+      "decoded": [
+        {
+          "pc": "0xa0048000",
+          "instruction": "sh d0,#-0x8",
+          "length": 2
+        },
+        {
+          "pc": "0xa0048002",
+          "instruction": "mov d10,#0x1",
+          "length": 2
+        },
+        {
+          "pc": "0xa0048004",
+          "instruction": "mov d10,d10",
+          "length": 2
+        },
+        {
+          "pc": "0xa0048006",
+          "instruction": "mov d12,d10",
+          "length": 2
+        },
+        {
+          "pc": "0xa0048008",
+          "instruction": "j 0xa0048016",
+          "length": 2
+        }
+      ]
+    },
+    {
+      "address": "0xA0080000",
+      "bytes": "D9 0D 14 0D 14 D0 0B 0F",
+      "decoded": [
+        {
+          "pc": "0xa0080000",
+          "instruction": "lea a13,[a0]-0x2fec",
+          "length": 4
+        },
+        {
+          "pc": "0xa0080004",
+          "instruction": "ld.bu d0,[a13]",
+          "length": 2
+        },
+        {
+          "pc": "0xa0080006",
+          "instruction": "ne d15,d15,d0",
+          "length": 4
+        },
+        {
+          "pc": "0xa008000a",
+          "instruction": "mov d0,#0x0",
+          "length": 2
+        },
+        {
+          "pc": "0xa008000c",
+          "instruction": "ld.bu d1,[a15]",
+          "length": 2
+        }
+      ]
+    },
+    {
+      "address": "0xA00C0000",
+      "bytes": "14 FF 76 F8 D9 02 6E FC",
+      "decoded": [
+        {
+          "pc": "0xa00c0000",
+          "instruction": "ld.bu d15,[a15]",
+          "length": 2
+        },
+        {
+          "pc": "0xa00c0002",
+          "instruction": "jz d15,0xa00c0012",
+          "length": 2
+        },
+        {
+          "pc": "0xa00c0004",
+          "instruction": "lea a2,[a0]-0x3812",
+          "length": 4
+        },
+        {
+          "pc": "0xa00c0008",
+          "instruction": "ld.bu d15,[a2]",
+          "length": 2
+        },
+        {
+          "pc": "0xa00c000a",
+          "instruction": "jnz d15,0xa00c0012",
+          "length": 2
+        }
+      ]
+    }
+  ],
+  "disposition": {
+    "toolchain_smoke_test": "PASS",
+    "processor_language_loaded": true,
+    "sample_instructions_decoded": true,
+    "extra_region_executable_classification": "CANDIDATE_ONLY_NOT_GLOBALLY_PROVEN",
+    "mcu_derivative": "TC176x family language validated; exact M4R silicon derivative not hardware-confirmed"
+  }
+}

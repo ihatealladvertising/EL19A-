@@ -124,3 +124,35 @@ Pinned official source files:
 - Runtime/build requirements: https://github.com/NationalSecurityAgency/ghidra/blob/Ghidra_11.4.3_build/README.md
 
 Preferred deployment is the official 11.4.3 binary release, not a community processor add-on. The archive has not been obtained in this execution runtime: outbound download attempts did not produce a local archive. Therefore archive checksum verification, installation, headless launch and actual disassembly remain pending. Do not state that Ghidra is installed. This is an acquisition/runtime availability blocker, not a JDK incompatibility.
+
+
+## 2026-12-17 Ghidra 11.4.3 acquisition, checksum and headless smoke-test PASS
+
+The outbound-network limitation was transient and is no longer applicable in this runtime. The official NSA Ghidra 11.4.3 release archive was downloaded from the GitHub release asset and verified before use.
+
+Pinned toolchain:
+- Release tag: `Ghidra_11.4.3_build`
+- Archive: `ghidra_11.4.3_PUBLIC_20251203.zip`, 456,551,841 bytes
+- Published and computed SHA-256: `b22a8baebb14339f19903c54363ba7e01781930cc43ab430539aabce0d58547a` (MATCH)
+- Java runtime: OpenJDK 21.0.12 LTS
+- Language: `tricore:LE:32:tc176x`; processor: `tricore`; little-endian; 32-bit
+
+Import and smoke test:
+- Ran `python tools/ems3110_srec_to_segments.py` on the pinned ULP; it produced the same 909,312 covered bytes and the two exact segments (123,904 A2L_CAL bytes and 785,408 outside-CAL unclassified bytes).
+- Imported only the outside-CAL unclassified segment as a raw binary with Ghidra `BinaryLoader`, base address `0xA0040000`, block name `FLASH_EXTRA_UNCLASSIFIED`, length 785,408 bytes.
+- Used `-noanalysis` for the initial import; the block was explicitly changed to `execute=false` before controlled disassembly windows.
+- Ghidra loaded `tricore:LE:32:tc176x` and decoded valid TriCore/TC176x instructions in multiple independent windows:
+  - `0xA0048000`: `sh d0,#-0x8`, `mov d10,#0x1`, `mov d10,d10`, `mov d12,d10`, `j 0xA0048016`.
+  - `0xA0080000`: `lea a13,[a0]-0x2fec`, `ld.bu d0,[a13]`, `ne d15,d15,d0`, `mov d0,#0x0`, `ld.bu d1,[a15]`.
+  - `0xA00C0000`: `ld.bu d15,[a15]`, `jz d15,0xA00C0012`, `lea a2,[a0]-0x3812`, `ld.bu d15,[a2]`, `jnz d15,0xA00C0012`.
+- A first zero-padded window at `0xA0040000` decodes as `nop`; the first non-zero byte is at offset `0x200` (`0xA0040200`). That window is treated as data/table/padding until flow evidence supports execution.
+
+Disposition:
+- Toolchain smoke test: **PASS**. The processor language loads and decodes TC176x instructions from the candidate segment.
+- S-record parser/import preparation: previously validated by CI and re-run locally.
+- The outside-CAL segment remains **CANDIDATE_ONLY**; instruction legality in sample windows does not prove the whole segment is executable code, does not prove function boundaries and does not prove the exact M4R silicon derivative.
+- Raw extracted segments remain in the temporary runtime directory only and are not committed.
+- Manifest: `EVIDENCE/EMS3110_GHIDRA_IMPORT_MANIFEST_V1.json`.
+- Reproducible helper script: `tools/ghidra/ValidateTC176x.java`.
+
+WO90328 closes as BOUNDED COMPLETE for toolchain validation and import/disassembly smoke testing. WO90326 remains BLOCKED pending confirmation of the exact M4R MCU derivative and a full executable-coverage/path-tracing pass.
