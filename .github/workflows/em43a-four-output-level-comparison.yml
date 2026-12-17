@@ -1,0 +1,88 @@
+name: EM43A Four Auto-Definition Output Levels
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/em43a-four-output-level-comparison.yml"
+      - "tools/compare_em43a_output_levels.py"
+      - "tools/auto_define_rom.py"
+      - "tools/research_xml_export.py"
+      - "tools/romraider_xml_export.py"
+      - "lib/romtool/**"
+      - "tools/sh7058_cross_rom_scanner.py"
+      - "tools/sh705x_discovery_v2.py"
+      - "tools/sh705x_rom_loader.py"
+      - "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare-four-output-levels:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out source-pinned branch
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile the toolchain
+        run: |
+          python -m py_compile \
+            tools/auto_define_rom.py \
+            tools/research_xml_export.py \
+            tools/romraider_xml_export.py \
+            tools/compare_em43a_output_levels.py
+      - name: Generate all four outputs from one ROM and one KB
+        run: |
+          python tools/compare_em43a_output_levels.py \
+            --rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin" \
+            --out-dir "out/em43a_four_output_levels" \
+            --expected-sha "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca" \
+            --flow-mode cfg
+      - name: Verify four-way comparison manifest and XML invariants
+        run: |
+          python - <<'PY'
+          import json
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          out = Path("out/em43a_four_output_levels")
+          manifest = json.loads((out / "run_manifest.json").read_text(encoding="utf-8"))
+          report = json.loads((out / "EM43A_OUTPUT_LEVEL_COMPARISON.json").read_text(encoding="utf-8"))
+          assert manifest["target"]["sha256"] == "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca"
+          assert manifest["compiled_kb"]["deterministic_id"]
+          assert set(report["levels"]) == {"conservative", "consensus", "full", "exploratory"}
+          assert all(x["valid"] is True for x in report["levels"].values())
+          assert all(x["root_tables"] > 0 for x in report["levels"].values())
+          assert report["interpretation"]["alias_map_used"] is False
+          exp = Path("out/em43a_four_output_levels/exploratory")
+          provenance = next(exp.glob("*.provenance.json"))
+          pdata = json.loads(provenance.read_text(encoding="utf-8"))
+          assert pdata.get("tuning_allowed") is False
+          assert pdata.get("flash_eligible") is False
+          xml = next(exp.glob("*.exploratory.xml"))
+          root = ET.parse(xml).getroot()
+          tables = root.findall("./rom/table")
+          assert tables and all(t.get("category") == "RESEARCH ONLY - NON-TUNABLE - DO NOT USE FOR CALIBRATION" for t in tables)
+          print(json.dumps({
+              "status": "PASS",
+              "target_sha256": manifest["target"]["sha256"],
+              "kb_deterministic_id": manifest["compiled_kb"]["deterministic_id"],
+              "levels": {k: {"tables": v["root_tables"], "axes": v["nested_axes"], "valid": v["valid"]}
+                         for k, v in report["levels"].items()},
+              "address_union": report["set_relationships"]["union_address_count"],
+              "address_intersection": report["set_relationships"]["intersection_address_count"]
+          }, indent=2, sort_keys=True))
+          PY
+      - name: Upload all XMLs, manifests, and object crosswalk
+        uses: actions/upload-artifact@v4
+        with:
+          name: em43a-four-output-level-comparison
+          path: out/em43a_four_output_levels/
+          if-no-files-found: error
+          retention-days: 90
