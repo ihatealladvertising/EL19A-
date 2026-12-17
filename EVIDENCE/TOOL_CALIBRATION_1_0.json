@@ -805,6 +805,120 @@
         "xml_recovery": false,
         "is_target_proof": false
       }
+    },
+    {
+      "experiment_id": "TC1-EM43A-ROM-EA-DIRECT-READER-ANCHOR-CROSSCHECK-001",
+      "status": "MEASURED_NUMERIC_COINCIDENCE_ONLY",
+      "target_decoded_rom_sha256": "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca",
+      "source_artifact_id": 17082517949,
+      "source_artifact_zip_sha256": "57defa4c1a7f64f500f734a26743c5ca7babcc5f5a2143897025c8b2e555536a",
+      "source_direct_reader_path": "tuned-direct-reader/direct_reader_discovery.json",
+      "inventory_candidate_count": 2023,
+      "observation_records_examined": 107259,
+      "post_inventory_label_comparison": true,
+      "oem_source_anchors": {
+        "0x009486": {
+          "exact_numeric_effective_ea_hits": 0
+        },
+        "0x009568": {
+          "exact_numeric_effective_ea_hits": 0
+        },
+        "0x009692": {
+          "exact_numeric_effective_ea_hits": 12,
+          "candidate_id": "direct:a5df3efd5425:rom_ea_candidate:09680:2",
+          "candidate_address_space": "rom_ea_candidate",
+          "candidate_base": "0x09680",
+          "candidate_observed_offsets": [
+            18,
+            20,
+            22,
+            24
+          ],
+          "candidate_width_bytes": 2,
+          "candidate_extent_bytes": null,
+          "observed_effective_eas": [
+            "0x09692",
+            "0x09694",
+            "0x09696",
+            "0x09698"
+          ],
+          "reader_sites": [
+            "0x6DD12",
+            "0x6DDBC",
+            "0x6DDC2",
+            "0x6DE14",
+            "0x6DE1A",
+            "0x6DE24"
+          ],
+          "function_entries": [
+            "0x6DD06",
+            "0x6E0C0",
+            "0x6EBE8"
+          ],
+          "representative": {
+            "observation_id": "direct-read:4db7c9deeb71d94c3b9759c6",
+            "reader_pc": "0x6DD12",
+            "instruction_word": "0x8599",
+            "mnemonic": "mov.w",
+            "literal_pool_origin": "pool_u32@0x6DD0C=0x00009680",
+            "addressing": "R9+0x12",
+            "displacement_scale": 2,
+            "effective_ea": "0x09692",
+            "width_bytes": 2,
+            "signedness": "signed",
+            "path_confidence": "high",
+            "path_unresolved": false
+          },
+          "file_offset": null,
+          "anchor_address_space": "file_offset",
+          "address_translation": "UNRESOLVED",
+          "is_scanner_detection": false,
+          "is_xml_recovery": false
+        },
+        "0x0096D8": {
+          "exact_numeric_effective_ea_hits": 0
+        },
+        "0x009724": {
+          "exact_numeric_effective_ea_hits": 0
+        },
+        "0x009784": {
+          "exact_numeric_effective_ea_hits": 0
+        },
+        "0x00ECF0": {
+          "exact_numeric_effective_ea_hits": 0
+        }
+      },
+      "controls": {
+        "uprev_anchor_addresses_not_used_as_discovery_inputs": true,
+        "numeric_ea_file_offset_coincidence_not_promoted": true,
+        "candidate_count_added": 0,
+        "xml_declarations_added": 0,
+        "physical_semantics": "UNRESOLVED",
+        "is_target_proof": false
+      }
+    },
+    {
+      "experiment_id": "TC1-EM43A-0C0768-READER-INDEX-WINDOW-SELECTOR-CODE-REPEAT-001",
+      "status": "REVALIDATED_CI_SUCCESS",
+      "target_decoded_rom_sha256": "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca",
+      "workflow_run_id": 49989731951,
+      "workflow_head_commit": "3cfab776c428782e50b55082128cc349b8f3b0d4",
+      "artifact_id": 17086701413,
+      "artifact_zip_sha256": "b3d1750aa830370a990b667c319e66097baae6e40d035849dcd336ad45120b5b",
+      "selector_code_envelope": [
+        0,
+        1,
+        5,
+        7,
+        15,
+        31
+      ],
+      "runtime_index_domain_proven": false,
+      "mirror_window_sha256": "051e564be34e08671113e77497417eb32808546ed22ea31e48cc24b5f44f79ce",
+      "prefix_four_byte_sha256": "8d65a89d33fc69d31f85fd8ed396d6dd5672cd59f80bd2ced560d4bbaeb43222",
+      "full_32_byte_oem_source_match": false,
+      "candidate_count_added": 0,
+      "xml_declarations_added": 0
     }
   ]
 }
