@@ -1,7 +1,7 @@
 {
   "schema": "nissan-sh705x-tool-calibration-1.0",
   "profile_id": "TOOL-CALIBRATION-1.0",
-  "record_status": "ACTIVE_MEASURED_HOLDOUT_VALIDATION_PENDING",
+  "record_status": "WIDE_OPEN_BASELINE_FROZEN_NOISE_ADJUDICATION_PENDING",
   "created_utc": "2026-12-17",
   "governing_work_order": "WO90338",
   "work_orders": {
@@ -11,7 +11,8 @@
     "alias_reader_inventory": "WO90342",
     "alias_reader_candidate_formation": "WO90343",
     "reader_sample_occurrence": "WO90347",
-    "reader_index_window_occurrence": "WO90348"
+    "reader_index_window_occurrence": "WO90348",
+    "noise_adjudication": "WO90349"
   },
   "target": {
     "name": "EM43A Osiris ROMData",
@@ -1368,5 +1369,24 @@
       "work_order_status": "WO90348_CLOSED",
       "disposition": "29/29 anchor placement coverage is reached; physical identity and complete extent proof remain separate future analysis."
     }
+  },
+  "wide_open_baseline": {
+    "experiment_id": "TC1-EM43A-CFG-ALIAS-READER-INDEX-PREFIX-CLUSTER-V5B-001",
+    "profile": "WIDE-OPEN",
+    "source_work_order": "WO90348",
+    "target_rom_sha256": "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca",
+    "workflow_run_id": 50114395733,
+    "artifact_id": 17142949082,
+    "artifact_zip_sha256": "388ec2b0637e3ee203440ab34b5de3fe73b23503accf2123cbce5f9eb4332184",
+    "hypotheses_sha256": "31e379d13b82177eff8b3513f015abb141f607ade2809b48bc4c8b944f97d495",
+    "xml_sha256": "c74ec31a0d4451627bc8dce489a23e2072d2a762cf80a8d54d403717278273ab",
+    "manifest_sha256": "bdc99a1d7535025641c59726ce71f62e7ccda48a11603061873a857b0f4adc1f",
+    "xml_tables": 669,
+    "hypothesis_candidates": 609,
+    "geometry_hypotheses": 669,
+    "expected_anchor_placements": 29,
+    "expected_anchor_recall": "29/29",
+    "frozen": true,
+    "noise_rate": "UNKNOWN_PENDING_ADJUDICATION"
   }
 }
