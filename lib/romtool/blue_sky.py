@@ -2244,8 +2244,8 @@ def write_blue_sky_bundle(
         include_prefix_clusters=bool(reader_index_options.get("include_prefix_clusters", False)),
         max_prefix_clusters=int(reader_index_options.get("max_prefix_clusters", 128)),
         min_prefix_cluster_starts=int(reader_index_options.get("min_prefix_cluster_starts", 1)),
-        suppress_prefix_clusters_fully_contained_by_existing_spans=bool(
-            reader_index_options.get("suppress_prefix_clusters_fully_contained_by_existing_spans", False)
+        suppress_prefix_clusters_fully_contained_by_helper_spans=bool(
+            reader_index_options.get("suppress_prefix_clusters_fully_contained_by_helper_spans", False)
         ),
     )
     reader_index_candidates_added = list(reader_index_discovery.get("candidates") or [])
