@@ -2887,7 +2887,7 @@
       "disposition": "DIAGNOSTIC_ONLY_NOT_ACCEPTED_FOR_HELPER_SPAN_CONTROL"
     },
     "containment_sweep_run_number": 294,
-    "containment_sweep_status": "FINAL_HELPER_KIND_ALLOWLIST_CI_RUNNING",
+    "containment_sweep_status": "FINAL_HELPER_KIND_ALLOWLIST_CI_SUCCESS_ARTIFACT_READBACK_VERIFIED",
     "intermediate_ci_diagnostics": [
       {
         "workflow_run_id": 50163068203,
@@ -2919,13 +2919,13 @@
       "regression_commit": "6f7b47d1a13df8123ecc3b2b87e521f129995557",
       "workflow_run_id": 50163183069,
       "workflow_run_number": 292,
-      "status": "IN_PROGRESS",
+      "status": "SUPERSEDED_DIAGNOSTIC_PRE_FINAL_ALLOWLIST",
       "pre_correction_run_287_diagnostic_only": true,
-      "acceptance": "Wait for all three helper-only profile runs, invariant verification, artifact upload, and readback."
+      "acceptance": "Runs #291/#292 completed and artifacts were uploaded, but both predate the final helper-kind allowlist; do not use as authoritative containment results."
     },
     "next_payload_duplicate_containment_control": {
       "name": "SUPPRESS_PREFIX_CANDIDATE_FULLY_CONTAINED_IN_EXACT_PAYLOAD_DUPLICATE_SPAN",
-      "status": "QUEUED_AFTER_HELPER_ONLY_SWEEP",
+      "status": "READY_FOR_INDEPENDENT_EXPERIMENT_AFTER_HELPER_ONLY_SWEEP",
       "scope": "reader-index four-byte prefix candidates only",
       "address_space": "explicit file_offset spans only",
       "filter_helper_kind": "EXACT_PAYLOAD_DUPLICATE",
@@ -2947,8 +2947,113 @@
         "0x0C2750"
       ],
       "projected_marginal_reduction": 15,
-      "status_note": "Broad combined run #282 suppressed these alongside helper-span candidates and retained 29/29, but separate marginal effect has not yet been tested.",
+      "status_note": "The authoritative helper-kind allowlist sweep has completed and been read back. Run this as a separate control; no payload-duplicate containment is enabled in the accepted helper-only profiles.",
       "acceptance": "Test independently after helper-only profile sweep; retain candidate/hash/span rejection provenance; measure recall and useful-yield impact."
+    },
+    "helper_only_final_profile_sweep": {
+      "workflow_run_number": 294,
+      "workflow_run_id": 50163766533,
+      "workflow_conclusion": "success",
+      "head_sha": "580b7baee43eb8da67c298445c61477883c18004",
+      "artifact_id": 17168565709,
+      "artifact_bytes": 48121239,
+      "artifact_zip_sha256": "6511e65144d9e9a9e1b0f139c04594164b236a618cd56aae89d30fb94a8f1cd1",
+      "artifact_readback": true,
+      "stage4_integration": {
+        "workflow_run_number": 1031,
+        "workflow_run_id": 50163766630,
+        "workflow_conclusion": "success",
+        "completed_steps": 10,
+        "failed_steps": 0,
+        "verified_helper_kind_allowlist": true
+      },
+      "source_scanner_catalogue_sha256": "051a18c10ada182fb5d163894f1b7cbf3d814dda80508901688e4205b7409617",
+      "source_reader_index_report_sha256": "2e03349d5c4481f3630e85ecd27f703a141b9b776e3d719252ede7d57611b7fd",
+      "helper_kind_allowlist": [
+        "2D_IMPL",
+        "2D_AXIS",
+        "3D_AXIS",
+        "3D_IMPL"
+      ],
+      "excluded_helper_kind": "EXACT_PAYLOAD_DUPLICATE",
+      "suppression_scope": "four-byte reader-index prefix candidates fully contained in helper geometry spans in explicit file_offset space",
+      "partial_helper_overlaps_preserved": true,
+      "payload_duplicate_spans_suppressed": false,
+      "suppressed_candidates_helper_kinds": [
+        "3D_AXIS"
+      ],
+      "profiles": {
+        "prefix_min4_contained": {
+          "min_prefix_cluster_starts": 4,
+          "prefix_candidates_before": 42,
+          "prefix_candidates_after": 34,
+          "helper_contained_prefixes_suppressed": 8,
+          "candidate_roots": 584,
+          "geometry_hypotheses": 644,
+          "xml_tables": 644,
+          "axes": 601,
+          "overlap_warnings": 79,
+          "target_xml_placements": "28/29",
+          "missing": [
+            "0x00ECF0"
+          ],
+          "validation_valid": true,
+          "validation_errors": 0,
+          "declared_scalings": 0,
+          "target_verified_definitions": 0
+        },
+        "prefix_min3_contained": {
+          "min_prefix_cluster_starts": 3,
+          "prefix_candidates_before": 44,
+          "prefix_candidates_after": 35,
+          "helper_contained_prefixes_suppressed": 9,
+          "candidate_roots": 585,
+          "geometry_hypotheses": 645,
+          "xml_tables": 645,
+          "axes": 602,
+          "overlap_warnings": 79,
+          "target_xml_placements": "29/29",
+          "missing": [],
+          "validation_valid": true,
+          "validation_errors": 0,
+          "declared_scalings": 0,
+          "target_verified_definitions": 0
+        },
+        "prefix_min2_contained": {
+          "min_prefix_cluster_starts": 2,
+          "prefix_candidates_before": 48,
+          "prefix_candidates_after": 38,
+          "helper_contained_prefixes_suppressed": 10,
+          "candidate_roots": 588,
+          "geometry_hypotheses": 648,
+          "xml_tables": 648,
+          "axes": 605,
+          "overlap_warnings": 79,
+          "target_xml_placements": "29/29",
+          "missing": [],
+          "validation_valid": true,
+          "validation_errors": 0,
+          "declared_scalings": 0,
+          "target_verified_definitions": 0
+        }
+      },
+      "matched_profile_pairs_share_source_catalogue": true,
+      "same_29_anchor_identities_and_source_mirror_associations": true,
+      "expected_positives_injected": false,
+      "anchors_joined_after_discovery_only": true,
+      "known_good_anchor_input": false,
+      "uprev_crosswalk_input": false,
+      "physical_scaling_transfer": false,
+      "target_proof_promotion": false,
+      "profile_disposition": {
+        "precision_side": "prefix_min4_contained",
+        "sweet_spot": "prefix_min3_contained",
+        "recall_side": "prefix_min2_contained",
+        "status": "STRUCTURAL_OPERATING_POINTS_PENDING_BLIND_QUALITY_ADJUDICATION"
+      },
+      "measured_noise_rate": "UNKNOWN",
+      "precision": "NOT_ESTIMATED",
+      "note": "The 28/29, 29/29 and candidate/table counts are structural coverage/output metrics only; they do not adjudicate false positives, semantic usefulness, or precision."
     }
   }
 }
