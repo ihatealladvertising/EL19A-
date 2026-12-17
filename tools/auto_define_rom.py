@@ -93,6 +93,7 @@ def auto_define_rom(
     exemplar_index_path: Optional[Path | str] = None,
     aspiration: str = "auto",
     strict: bool = True,
+    include_full_raw_backdrop: bool = False,
 ) -> dict:
     """
     Run full end-to-end auto-definition on a Nissan SH705x ROM image and write a
@@ -303,32 +304,35 @@ def auto_define_rom(
             strict=strict,
         )
 
-        # Backfill raw structural single-cell objects present in Full but absent
-        # from Blue-Sky's independent scalar selector. Do not copy donor names,
-        # engineering units or conversions into the research XML.
-        with tempfile.TemporaryDirectory(prefix="nissan_full_raw_backdrop_") as temp_dir:
-            full_reference = write_preview_bundle(
-                Path(temp_dir),
-                effective_stem + "_full_reference",
-                catalogue,
-                resolution,
-                rom_bytes=rom_bytes,
-                allow_provisional_donor_names=True,
-                allow_provisional_donor_scalings=True,
-                allow_sh7058_consensus=True,
-                separate_const_flat=True,
-                protocol_profile=PROTOCOL_DEC5_SHIFT,
-                skip_trivial=skip_trivial,
-                include_scalars=include_scalars,
-                strict=strict,
-            )
-            blue_xml = Path(blue_bundle["xml_path"])
-            merged_xml, merged_validation, backdrop_additions = append_raw_definition_backdrop(
-                blue_xml.read_text(encoding="utf-8"),
-                Path(full_reference["xml_path"]).read_text(encoding="utf-8"),
-                rom_bytes,
-            )
-        blue_xml.write_text(merged_xml, encoding="utf-8")
+        # Keep the Full-only raw scalar backdrop as an explicit compatibility option.
+        # The default Blue-Sky calibration path must expose its own discovery/selection
+        # misses rather than appending rows selected by a separate definition profile.
+        backdrop_additions = []
+        blue_xml = Path(blue_bundle["xml_path"])
+        merged_validation = blue_bundle["validation"]
+        if include_full_raw_backdrop:
+            with tempfile.TemporaryDirectory(prefix="nissan_full_raw_backdrop_") as temp_dir:
+                full_reference = write_preview_bundle(
+                    Path(temp_dir),
+                    effective_stem + "_full_reference",
+                    catalogue,
+                    resolution,
+                    rom_bytes=rom_bytes,
+                    allow_provisional_donor_names=True,
+                    allow_provisional_donor_scalings=True,
+                    allow_sh7058_consensus=True,
+                    separate_const_flat=True,
+                    protocol_profile=PROTOCOL_DEC5_SHIFT,
+                    skip_trivial=skip_trivial,
+                    include_scalars=include_scalars,
+                    strict=strict,
+                )
+                merged_xml, merged_validation, backdrop_additions = append_raw_definition_backdrop(
+                    blue_xml.read_text(encoding="utf-8"),
+                    Path(full_reference["xml_path"]).read_text(encoding="utf-8"),
+                    rom_bytes,
+                )
+            blue_xml.write_text(merged_xml, encoding="utf-8")
         blue_bundle["validation"] = merged_validation
         blue_bundle.setdefault("summary", {})["xml_table_count"] = merged_validation.get("summary", {}).get("table_count", 0)
         blue_bundle["summary"]["full_definition_raw_backdrop_object_count"] = len(backdrop_additions)
@@ -441,6 +445,7 @@ def auto_define_rom(
             "unresolved_path": blue_bundle["hypotheses_path"],
             "hypotheses_path": blue_bundle["hypotheses_path"],
             "feedback_template_path": blue_bundle["feedback_template_path"],
+            "calibration_trace_path": blue_bundle.get("calibration_trace_path"),
             "validation": merged_validation,
             "hypotheses_summary": {
                 "candidate_count": blue_summary.get("candidate_count_with_valid_geometry", 0),
@@ -537,6 +542,7 @@ def auto_define_rom(
             "unresolved_path": bundle["unresolved_path"],
             "hypotheses_path": bundle.get("hypotheses_path"),
             "feedback_template_path": bundle.get("feedback_template_path"),
+            "calibration_trace_path": bundle.get("calibration_trace_path"),
             "scan_path": str(scan_path),
             "address_alias_resolution_path": str(alias_resolution_path) if alias_resolution_path else None,
         },
@@ -593,6 +599,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         help="Call extraction flow mode (default: cfg)",
     )
     ap.add_argument("--no-scalars", action="store_true", help="Omit classified 1D scalar tables")
+    ap.add_argument(
+        "--include-full-raw-backdrop",
+        action="store_true",
+        help="Compatibility option: append raw single-cell objects selected by the separate Full definition profile; these are not Blue-Sky discoveries.",
+    )
     ap.add_argument("--skip-trivial", action="store_true", help="Route <=2-distinct-byte surfaces to unresolved report")
     ap.add_argument("--exemplar-index", help="Optional external exemplar index (.json or .json.gz)")
     ap.add_argument(
@@ -621,6 +632,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         exemplar_index_path=args.exemplar_index,
         aspiration=args.aspiration,
         strict=not args.no_strict,
+        include_full_raw_backdrop=args.include_full_raw_backdrop,
     )
     if args.json:
         print(json.dumps(res, indent=2, sort_keys=True))
