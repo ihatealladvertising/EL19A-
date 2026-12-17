@@ -466,7 +466,7 @@
     {
       "sequence": 9,
       "id": "TC1-EM43A-PREFIX-CONTAINMENT-SWEEP-001",
-      "status": "RUNNING_CI_PENDING_ARTIFACT_READBACK",
+      "status": "RUNNING_CORRECTED_HELPER_ONLY_SCOPE",
       "control": "suppress_prefix_clusters_fully_contained_by_helper_spans",
       "control_default": false,
       "scope": "four-byte reader-index prefix candidates only",
@@ -508,7 +508,9 @@
         }
       ],
       "preservation": "All suppressed candidates retain explicit candidate ID, candidate file-offset range, matched source candidate ID, source span, helper kinds, and rejection reason in trace.",
-      "acceptance": "Run complete Blue-Sky XML for each profile; compare exact 29-address set; validate XML; read back artifact. Do not promote until adjudication demonstrates lower noise/useful-yield trade-off."
+      "acceptance": "Run complete Blue-Sky XML for each profile; compare exact 29-address set; validate XML; read back artifact. Do not promote until adjudication demonstrates lower noise/useful-yield trade-off.",
+      "latest_workflow_run_id": 50163183069,
+      "diagnostic_broad_scope_run_id": 50161126697
     },
     {
       "sequence": 10,
@@ -2548,7 +2550,7 @@
         "profile": "PRECISION-SIDE-CONTAINED",
         "min_prefix_cluster_starts": 4,
         "suppress_fully_contained": true,
-        "status": "CORRECTED_HELPER_ONLY_SCOPE_FRESH_CI_PENDING",
+        "status": "RUNNING_CORRECTED_HELPER_ONLY_SCOPE",
         "projected_prefix_candidates": 29,
         "projected_candidate_roots": 584,
         "projected_xml_tables": 644,
@@ -2608,7 +2610,7 @@
         "profile": "SWEET-SPOT-CONTAINED",
         "min_prefix_cluster_starts": 3,
         "suppress_fully_contained": true,
-        "status": "CORRECTED_HELPER_ONLY_SCOPE_FRESH_CI_PENDING",
+        "status": "RUNNING_CORRECTED_HELPER_ONLY_SCOPE",
         "projected_prefix_candidates": 30,
         "projected_candidate_roots": 585,
         "projected_xml_tables": 645,
@@ -2666,7 +2668,7 @@
         "profile": "RECALL-SIDE-CONTAINED",
         "min_prefix_cluster_starts": 2,
         "suppress_fully_contained": true,
-        "status": "CORRECTED_HELPER_ONLY_SCOPE_FRESH_CI_PENDING",
+        "status": "RUNNING_CORRECTED_HELPER_ONLY_SCOPE",
         "projected_prefix_candidates": 33,
         "projected_candidate_roots": 588,
         "projected_xml_tables": 648,
