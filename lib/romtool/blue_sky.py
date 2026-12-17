@@ -1431,6 +1431,13 @@ def build_blue_sky_calibration_trace(
         observation_hits = _hits(observations, address, ("base", "table", "file_offset", "address"))
         scalar_hits = _hits(scalars, address, ("address", "base", "file_offset"))
         semantic_hits = _hits(semantic, address, ("address", "base", "file_offset"))
+        duplicate_hits = [
+            row for row in semantic_hits
+            if row.get("candidate_kind") == "exact_payload_duplicate"
+        ]
+        duplicate_expansion_enabled = bool(
+            (hypotheses.get("summary") or {}).get("payload_duplicate_expansion_enabled")
+        )
         emitted_hits = _hits(emitted, address, ("address_hex", "storageaddress", "address"))
         direct_hits = _hits(
             direct_candidates + direct_observations,
@@ -1517,14 +1524,40 @@ def build_blue_sky_calibration_trace(
                 },
             },
             {
+                "stage": "payload_duplicate_scan",
+                "outcome": (
+                    "not_applicable" if helper_hits else
+                    "observed" if duplicate_hits else
+                    "missing" if duplicate_expansion_enabled else "not_run"
+                ),
+                "reason_code": (
+                    "anchor_already_present_as_helper_candidate" if helper_hits else
+                    "exact_payload_duplicate_candidate_created" if duplicate_hits else
+                    "no_exact_payload_duplicate_candidate_created" if duplicate_expansion_enabled else
+                    "payload_duplicate_expansion_disabled"
+                ),
+                "reason_confidence": "proven",
+                "evidence_refs": ["blue_sky.payload_duplicate_discovery.patterns", "blue_sky.hypotheses.candidates"],
+                "details": {
+                    "duplicate_candidate_count": len(duplicate_hits),
+                    "duplicate_candidate_ids": [str(row.get("candidate_id") or "") for row in duplicate_hits],
+                    "expansion_enabled": duplicate_expansion_enabled,
+                    "known_good_anchor_input": False,
+                },
+            },
+            {
                 "stage": "candidate_root_geometry",
-                "outcome": "observed" if helper_hits else "missing",
-                "reason_code": "helper_candidate_root_present" if helper_hits else "no_helper_candidate_root_at_anchor",
+                "outcome": "observed" if (helper_hits or semantic_hits) else "missing",
+                "reason_code": (
+                    "helper_candidate_root_present" if helper_hits else
+                    "blue_sky_candidate_created_by_duplicate_expansion" if semantic_hits else
+                    "no_blue_sky_candidate_geometry_at_anchor"
+                ),
                 "reason_confidence": "proven",
                 "evidence_refs": ["catalogue.candidates", "catalogue.spans", "blue_sky.hypotheses.candidates"],
                 "details": {
                     "helper_candidate_count": len(helper_hits),
-                    "semantic_candidate_count": len(semantic_hits),
+                    "blue_sky_candidate_count": len(semantic_hits),
                     "geometry_hypothesis_count": geometry_count,
                     "exact_payload_extent_match": any(
                         str(span.get("sha256") or "").lower() == expected_payload_sha
@@ -1570,6 +1603,12 @@ def build_blue_sky_calibration_trace(
             (row for row in stages if row["outcome"] in ("missing", "filtered")),
             None,
         )
+        first_absence_index = stages.index(first_absence) if first_absence else -1
+        recovered_after = next(
+            (row for row in stages[first_absence_index + 1:]
+             if row["outcome"] in ("observed", "emitted")),
+            None,
+        ) if first_absence else None
         results.append({
             "anchor_id": str(anchor.get("label") or anchor.get("anchor_id") or f"0x{address:X}"),
             "placement_kind": anchor.get("placement_kind"),
@@ -1589,6 +1628,10 @@ def build_blue_sky_calibration_trace(
                 "reason_code": first_absence["reason_code"],
                 "reason_confidence": first_absence["reason_confidence"],
             } if first_absence else None,
+            "recovered_after_first_absence": {
+                "stage": recovered_after["stage"],
+                "reason_code": recovered_after["reason_code"],
+            } if recovered_after else None,
             "evaluation_label_only": True,
             "is_target_proof": False,
         })
@@ -1596,7 +1639,7 @@ def build_blue_sky_calibration_trace(
     stage_names = [
         "input_identity_decode", "address_space_alias_resolution",
         "helper_cfg_direct_observation", "direct_reader_scalar_data_use",
-        "candidate_root_geometry", "axis_vector_association",
+        "payload_duplicate_scan", "candidate_root_geometry", "axis_vector_association",
         "semantic_kb_exemplar_donor_context", "blue_sky_selection",
         "xml_serialization_emission_validation",
     ]
@@ -1626,8 +1669,19 @@ def build_blue_sky_calibration_trace(
             "anchor_placement_count": len(results),
             "exact_payload_match_count": sum(row["payload_match"] is True for row in results),
             "normal_helper_root_count": sum(
-                any(stage["stage"] == "candidate_root_geometry" and stage["outcome"] == "observed" for stage in row["stages"])
+                any(stage["stage"] == "candidate_root_geometry"
+                    and int(stage.get("details", {}).get("helper_candidate_count") or 0) > 0
+                    for stage in row["stages"])
                 for row in results
+            ),
+            "blue_sky_candidate_count_after_expansion": sum(
+                any(stage["stage"] == "candidate_root_geometry"
+                    and int(stage.get("details", {}).get("blue_sky_candidate_count") or 0) > 0
+                    for stage in row["stages"])
+                for row in results
+            ),
+            "recovered_after_initial_absence_count": sum(
+                row.get("recovered_after_first_absence") is not None for row in results
             ),
             "normal_xml_placement_count": sum(
                 any(stage["stage"] == "xml_serialization_emission_validation" and stage["outcome"] == "emitted" for stage in row["stages"])
