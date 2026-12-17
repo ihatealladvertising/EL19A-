@@ -11,6 +11,7 @@ on:
       - "lib/romtool/nissan_template_library.py"
       - "lib/romtool/nissan_kb.py"
       - "tools/auto_define_rom.py"
+      - "tools/compare_em43a_output_levels.py"
       - "tools/auto_define_scan.py"
       - "tools/nissan_sh705x_address_aliases.py"
       - "lib/romtool/blue_sky.py"
@@ -21,6 +22,7 @@ on:
       - "tests/test_exploratory_rom_cohort.py"
       - "tests/test_nissan_template_library.py"
       - "tests/test_auto_define_rom.py"
+      - "tests/test_em43a_output_levels.py"
       - "tests/test_research_xml_export.py"
       - "tests/test_auto_define_scan_types.py"
       - "tests/test_blue_sky.py"
@@ -62,6 +64,7 @@ jobs:
             lib/romtool/nissan_template_library.py \
             lib/romtool/nissan_kb.py \
             tools/auto_define_rom.py \
+            tools/compare_em43a_output_levels.py \
             tools/auto_define_scan.py \
             tools/nissan_sh705x_address_aliases.py \
             tools/research_xml_export.py \
@@ -71,6 +74,7 @@ jobs:
             tests/test_nissan_template_library.py \
             tests/test_research_xml_export.py \
             tests/test_auto_define_scan_types.py \
+            tests/test_em43a_output_levels.py \
             tests/test_blue_sky.py
 
       - name: Run Nissan template-library integration regressions
@@ -86,6 +90,9 @@ jobs:
         run: python -m unittest -v tests.test_research_xml_export
       - name: Run alias-aware auto-definer scan regressions
         run: python -m unittest -v tests.test_auto_define_scan_types
+
+      - name: Run four-output comparison contract regressions
+        run: python -m unittest -v tests.test_em43a_output_levels
 
       - name: Run unified Blue-Sky exploratory regressions
         run: python -m unittest -v tests.test_blue_sky
