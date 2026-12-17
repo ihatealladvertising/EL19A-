@@ -403,6 +403,7 @@ jobs:
               "payload_duplicate_scan": 8,
               "direct_reader_candidate_formation": 0,
               "reader_sample_occurrence_discovery": 0,
+              "reader_index_window_occurrence_discovery": 0,
           }
           assert v2_trace["recovered_by_alternative_discovery_stage_counts"] == {
               "payload_duplicate_scan": 8,
@@ -413,6 +414,7 @@ jobs:
               "payload_duplicate_scan": 8,
               "direct_reader_candidate_formation": 4,
               "reader_sample_occurrence_discovery": 0,
+              "reader_index_window_occurrence_discovery": 0,
           }
           assert v3_trace["direct_reader_root_only_count"] == 2
           assert v3_trace["normal_helper_xml_placements_not_counted_as_intervention_recovery"] == 7
