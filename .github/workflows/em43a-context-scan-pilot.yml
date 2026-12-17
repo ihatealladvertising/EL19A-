@@ -355,8 +355,13 @@ jobs:
           roots_v3 = {row["address_hex"].upper(): row for row in reader_summary["roots"]}
           assert set(roots_v3) == {"0X0C0000", "0X0C0010"}
           assert all(row["geometry_synthesized"] is False for row in roots_v3.values())
-          rejected_v3 = {row["source_candidate_id"]: row["reason_code"] for row in reader_summary["rejected"]}
-          assert rejected_v3["direct:"+v3["target_rom_sha256"][:12]+":file_offset:00C0440:2"] == "insufficient_distinct_vector_offsets" if any("00C0440" in key for key in rejected_v3) else True
+          rejected_v3 = {
+              int(row["object_base"]): row["reason_code"]
+              for row in reader_summary["rejected"]
+              if row.get("object_base") is not None
+          }
+          assert rejected_v3[0x0C0440] == "insufficient_distinct_vector_offsets"
+          assert rejected_v3[0x0C0768] == "no_resolved_effective_address_in_explicit_alias_domain"
           assert v3_recovered >= v2_recovered
           print("Expected UpRev positives emitted; baseline/V1/V2/V3:", base_recovered, v1_recovered, v2_recovered, v3_recovered)
           print("Duplicate candidates added; V1/V2:", v1_added, v2_added)
