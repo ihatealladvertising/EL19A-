@@ -1,0 +1,129 @@
+{
+  "schema": "em43a_wide_open_evidence_quality_audit_v1",
+  "work_order": "WO90349",
+  "source_artifact": {
+    "workflow_run_number": 276,
+    "workflow_run_id": 50159289233,
+    "artifact_id": 17166645669,
+    "artifact_zip_sha256": "464a4faeca1452139413d1e66dddfe9aa9dd4c06603f2ccb5f5431c71a482653"
+  },
+  "frame": {
+    "path_in_artifact": "calibration-reader-index-prefix-v5/wide_open_adjudication_frame.json",
+    "sha256": "faa29cfbb35a297d61d0d6124b4f05122e3ebc9f5f7a7f2a132c2064f61a5ebe",
+    "bytes": 969602,
+    "candidate_rows": 338,
+    "candidate_population": 609,
+    "anchor_manifest_consumed": false
+  },
+  "adjudication": {
+    "dispositions_assigned": 0,
+    "noise_rate": "UNKNOWN",
+    "purpose": "evidence-strength and review-priority audit only; not candidate truth adjudication"
+  },
+  "strata": {
+    "DIRECT_READER_MINIMUM_SPAN_OCCURRENCE": {
+      "review_rows": 12,
+      "extent": "minimum_observed_access_span_only",
+      "lengths_bytes": {
+        "14": 6,
+        "16": 6
+      },
+      "reader_sites": {
+        "4": 6,
+        "5": 6
+      },
+      "observations": {
+        "5": 6,
+        "12": 6
+      }
+    },
+    "DIRECT_READER_SCALAR": {
+      "review_rows": 4,
+      "evidence": "explicit_ram_alias_translated_resolved_direct_pointer_reads",
+      "sample_width_bytes": 2,
+      "reader_sites": {
+        "1": 1,
+        "2": 1,
+        "5": 2
+      }
+    },
+    "DIRECT_READER_SCALAR_OCCURRENCE": {
+      "review_rows": 124,
+      "extent": "observed_scalar_load_width_only",
+      "sample_width_bytes": 2,
+      "reader_site_observation_pairs": {
+        "1_sites_2_observations": 33,
+        "2_sites_4_observations": 6,
+        "5_sites_8_observations": 5,
+        "5_sites_13_observations": 80
+      }
+    },
+    "EXACT_PAYLOAD_DUPLICATE": {
+      "review_rows": 39,
+      "evidence": "exact_payload_sha256_plus_byte_length_storage_and_geometry",
+      "adjudication": "pending"
+    },
+    "HELPER_CALL": {
+      "population": 371,
+      "review_rows": 100,
+      "selection": "SRS_WITHOUT_REPLACEMENT",
+      "seed": 90349,
+      "inclusion_probability": 0.2695417789757412,
+      "axis_linked_sample": 44,
+      "no_axis_link_sample": 56,
+      "helper_kind_counts": {
+        "2D_IMPL": 54,
+        "2D_AXIS": 27,
+        "3D_AXIS": 18,
+        "3D_IMPL": 1
+      },
+      "call_pc_count": {
+        "1": 85,
+        "2": 10,
+        "3": 1,
+        "4": 3,
+        "5": 1
+      },
+      "one_axis1_conflict": true,
+      "all_sampled_spans_in_bounds": true
+    },
+    "READER_INDEX_PREFIX_CLUSTER": {
+      "review_rows": 54,
+      "extent": "reader_window_prefix_fingerprint_only",
+      "sample_width_bytes": 4,
+      "unique_sample_patterns": 1,
+      "distinct_byte_values_per_pattern": 1,
+      "cluster_match_start_counts": {
+        "1": 11,
+        "2": 4,
+        "3": 2,
+        "4": 14,
+        "5": 10,
+        "6": 7,
+        "7": 1,
+        "13": 1,
+        "15": 1,
+        "45": 1,
+        "61": 2
+      },
+      "interpretation_limit": "overlapping match starts are correlated, not independent corroboration"
+    },
+    "READER_INDEX_WINDOW_OCCURRENCE": {
+      "review_rows": 5,
+      "extent": "code_derived_possible_index_window_only",
+      "sample_width_bytes": 32
+    }
+  },
+  "review_priorities": [
+    "Review prefix candidates at overlap-cluster level; the entire stratum is one low-diversity four-byte fingerprint, not 54 independent confirmations.",
+    "Review scalar occurrence families by originating reader seed; 39 of 124 inherit only one or two reader sites, so occurrences are correlated.",
+    "Expand or adjudicate the 100/371 helper sample with sampling weights; absence of an axis link is not a false-positive label.",
+    "Distinguish exact payload duplicates that are redundant representations from genuine repeated calibration structures."
+  ],
+  "limits": [
+    "No primary candidate dispositions have been assigned.",
+    "No noise, precision, collision, redundancy, or useful-yield rate is estimated.",
+    "Axis links and helper spans are supporting structural evidence, not semantic calibration proof.",
+    "The 29 expected target addresses were not consumed by the frame builder and are not used in this audit."
+  ]
+}
