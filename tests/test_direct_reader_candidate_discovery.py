@@ -78,26 +78,25 @@ class AliasReaderCandidateDiscoveryTests(unittest.TestCase):
             "direct_reader_observations": observations,
         }, self.rom)
 
-        self.assertEqual(report["summary"]["formed_candidate_count"], 1)
-        self.assertEqual(report["summary"]["formed_vector_candidate_count"], 1)
-        row = report["candidates"][0]
-        self.assertEqual(row["base"], base)
-        self.assertEqual(row["address_space"], "file_offset")
-        self.assertEqual(row["geometry_variants"][0]["element_type"], "uint16")
-        self.assertEqual(row["geometry_variants"][0]["dim1"], 1)
-        self.assertEqual(row["geometry_variants"][0]["dim2"], 8)
-        self.assertEqual(row["geometry_variants"][0]["byte_length"], 16)
-        self.assertEqual(row["extent_status"], "minimum_observed_access_span_not_complete_extent")
-        self.assertFalse(row["complete_object_extent_proven"])
-        self.assertEqual(row["geometry_variants"][0]["axes"], [])
-        self.assertFalse(row["discovery_evidence"]["axes_transferred"])
-        self.assertFalse(row["is_target_proof"])
+        self.assertEqual(report["summary"]["formed_candidate_count"], 0)
+        self.assertEqual(report["summary"]["formed_scalar_candidate_count"], 0)
+        self.assertEqual(report["summary"]["formed_vector_root_count"], 1)
+        self.assertEqual(report["candidates"], [])
+        root = report["roots"][0]
+        self.assertEqual(root["base"], base)
+        self.assertEqual(root["address_space"], "file_offset")
+        self.assertEqual(root["observed_offsets"], [0, 6, 8, 14])
+        self.assertEqual(root["minimum_observed_span_bytes"], 16)
+        self.assertEqual(root["root_status"], "sparse_reader_root_lower_bound_only")
+        self.assertFalse(root["complete_object_extent_proven"])
+        self.assertFalse(root["geometry_synthesized"])
+        self.assertFalse(root["is_target_proof"])
         self.assertFalse(report["configuration"]["known_good_anchor_input"])
 
     def test_forms_raw_scalar_only_from_resolved_base_pointer_reads(self):
         base = 0x1200
         candidate, observations = make_reader_candidate(
-            base, 2, [0], [0x310],
+            base, 2, [0, 0], [0x310],
             candidate_id="scalar-1",
             discovery_class="DIRECT_POINTER_READ",
         )
@@ -164,7 +163,7 @@ class AliasReaderCandidateDiscoveryTests(unittest.TestCase):
     def test_does_not_duplicate_helper_roots(self):
         base = 0x1700
         candidate, observations = make_reader_candidate(
-            base, 2, [0], [0x610],
+            base, 2, [0, 0], [0x610],
             candidate_id="already-helper",
             discovery_class="DIRECT_POINTER_READ",
         )
