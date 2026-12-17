@@ -13,7 +13,7 @@ class ReaderIndexWindowOccurrenceDiscoveryTests(unittest.TestCase):
         for address in (0x100, 0x500):
             rom[address:address + len(window)] = window
         rom[0x800:0x808] = b"\x80" * 8
-        rom[0xA00:0xA006] = b"\x80" * 6
+        rom[0xA00:0xA06] = b"\x80" * 6
         window = bytes(rom[0x100:0x108])
         report = {
             "schema": "sh705x-reader-index-window-probe-v1",
