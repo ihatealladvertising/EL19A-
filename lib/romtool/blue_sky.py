@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from lib.romtool.nissan_kb import _canon_dims, _normalize_curve_16, _pearson
+from lib.romtool.payload_duplicate_discovery import discover_exact_payload_duplicate_candidates
 from tools.romraider_xml_export import (
     RAW_SCALINGS,
     _append_inline_scaling,
@@ -528,6 +529,9 @@ def build_blue_sky_hypothesis_report(
             "address": base,
             "address_hex": addr_hex,
             "address_space": candidate.get("address_space"),
+            "candidate_kind": candidate.get("candidate_kind") or "helper_candidate",
+            "discovery_class": candidate.get("discovery_class") or "HELPER_CALL",
+            "discovery_evidence": candidate.get("discovery_evidence"),
             "geometry_conflict_in_source_scan": bool(candidate.get("geometry_conflict")),
             "axis1_conflict_in_source_scan": bool(candidate.get("axis1_conflict")),
             "axis2_conflict_in_source_scan": bool(candidate.get("axis2_conflict")),
@@ -1205,6 +1209,10 @@ def generate_blue_sky_xml(
                 emitted.append({
                     "xml_name": final_name, "address_hex": addr_hex,
                     "geometry_id": geom.get("geometry_id"),
+                    "candidate_id": candidate.get("candidate_id"),
+                    "candidate_kind": candidate_record.get("candidate_kind"),
+                    "discovery_class": candidate_record.get("discovery_class"),
+                    "discovery_evidence": candidate_record.get("discovery_evidence"),
                     "proposed_name": proposed_name,
                     "scaling": RAW_SCALINGS[st]["name"],
                     "axis_scalings": "raw_identity_only",
@@ -1662,15 +1670,48 @@ def write_blue_sky_bundle(
     include_scalars: bool = True,
     calibration_anchors: Optional[list[dict]] = None,
     calibration_context: Optional[dict] = None,
+    payload_duplicate_options: Optional[dict] = None,
     strict: bool = True,
 ) -> dict:
     """Write exploratory XML and a diagnostic-only trace of known-positive discovery."""
     out = Path(out_dir)
     _assert_safe_output_dir(out)
     out.mkdir(parents=True, exist_ok=True)
+    duplicate_options = dict(payload_duplicate_options or {})
+    duplicate_enabled = bool(duplicate_options.pop("enabled", True))
+    if duplicate_enabled:
+        duplicate_discovery = discover_exact_payload_duplicate_candidates(
+            catalogue, rom_bytes,
+            min_byte_length=int(duplicate_options.get("min_byte_length", 16)),
+            min_distinct_byte_values=int(duplicate_options.get("min_distinct_byte_values", 2)),
+            max_matches_per_pattern=int(duplicate_options.get("max_matches_per_pattern", 128)),
+        )
+        blue_sky_catalogue = dict(catalogue)
+        blue_sky_catalogue["candidates"] = (
+            list(catalogue.get("candidates") or [])
+            + list(duplicate_discovery.get("candidates") or [])
+        )
+    else:
+        duplicate_discovery = {
+            "schema": "sh705x-exact-payload-duplicate-discovery-v1",
+            "target_rom_sha256": _sha256(rom_bytes),
+            "configuration": {"enabled": False, "known_good_anchor_input": False},
+            "summary": {"exact_payload_duplicate_candidate_count": 0},
+            "patterns": [],
+            "candidates": [],
+            "is_target_proof": False,
+        }
+        blue_sky_catalogue = dict(catalogue)
     report = build_blue_sky_hypothesis_report(
-        catalogue, kb, rom_bytes, kb_matches, exemplar_matches=exemplar_matches
+        blue_sky_catalogue, kb, rom_bytes, kb_matches, exemplar_matches=exemplar_matches
     )
+    report["payload_duplicate_discovery"] = {
+        key: value for key, value in duplicate_discovery.items() if key != "candidates"
+    }
+    report["summary"]["source_scanner_candidate_count"] = len(catalogue.get("candidates") or [])
+    report["summary"]["payload_duplicate_candidate_count"] = len(duplicate_discovery.get("candidates") or [])
+    report["summary"]["blue_sky_candidate_count_after_expansion"] = len(blue_sky_catalogue.get("candidates") or [])
+    report["summary"]["payload_duplicate_expansion_enabled"] = duplicate_enabled
     calibration_anchors = list(calibration_anchors or [])
     xml_text, emitted = generate_blue_sky_xml(
         report, rom_bytes=rom_bytes, metadata=metadata,
