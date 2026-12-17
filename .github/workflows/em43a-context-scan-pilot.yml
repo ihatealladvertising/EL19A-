@@ -263,12 +263,22 @@ jobs:
           assert v1["experiment_id"] == "TC1-EM43A-CFG-ALIAS-DUPLICATE-V1-001"
           assert v2["experiment_id"] == "TC1-EM43A-CFG-ALIAS-DUPLICATE-V2-001"
           assert baseline["normal_scanner_candidate_count"] == v1["normal_scanner_candidate_count"] == v2["normal_scanner_candidate_count"]
+          reader_alias_hashes = set()
+          reader_control_hashes = set()
           for run in (baseline, v1, v2):
               assert run["calibration_trace_summary"]["anchor_placement_count"] == 29
               assert run["expected_positives_injected"] is False
               assert run["anchors_joined_after_discovery_only"] is True
               assert run["direct_reader_inventory"]["file_offset_join_basis"] == "explicit_ram_alias_translation_only"
               assert run["direct_reader_inventory"]["object_crosswalk_consumed"] is False
+              comparison = run["direct_reader_alias_comparison"]
+              assert comparison["control_and_mapped_inputs_same_target"] is True
+              assert comparison["mapped_alias"]["anchor_placement_count"] == 29
+              assert comparison["broad_control"]["anchor_placement_count"] == 29
+              reader_alias_hashes.add(comparison["mapped_catalogue_sha256"])
+              reader_control_hashes.add(comparison["broad_control_catalogue_sha256"])
+          assert len(reader_alias_hashes) == 1
+          assert len(reader_control_hashes) == 1
           assert baseline["payload_duplicate_summary"].get("exact_payload_duplicate_candidate_count", 0) == 0
           assert v1["payload_duplicate_summary"]["configuration"]["short_extent_min_distinct_byte_values"] == 0
           assert v2["payload_duplicate_summary"]["configuration"]["short_extent_min_distinct_byte_values"] == 4
