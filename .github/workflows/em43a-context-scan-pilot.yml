@@ -681,21 +681,41 @@ jobs:
       - name: Verify WIDE-OPEN adjudication frame contract
         run: |
           python - <<'PY'
+          import hashlib
           import json
           from pathlib import Path
 
           directory = Path("out/em43a/calibration-reader-index-prefix-v5")
-          frame = json.loads((directory / "wide_open_adjudication_frame.json").read_text())
-          hypotheses = json.loads((directory / "em43a_tool_calibration_1_0.blue_sky.hypotheses.json").read_text())
+          frame_path = directory / "wide_open_adjudication_frame.json"
+          hypotheses_path = directory / "em43a_tool_calibration_1_0.blue_sky.hypotheses.json"
+          hypotheses_bytes = hypotheses_path.read_bytes()
+          frame = json.loads(frame_path.read_text())
+          hypotheses = json.loads(hypotheses_bytes)
           assert frame["schema"] == "em43a-wide-open-blinded-adjudication-frame-v1"
           assert frame["target_rom_sha256"] == hypotheses["target_rom_sha256"]
-          assert frame["source_hypotheses_sha256"] == "31e379d13b82177eff8b3513f015abb141f607ade2809b48bc4c8b944f97d495"
+          assert frame["source_hypotheses_sha256"] == hashlib.sha256(hypotheses_bytes).hexdigest()
           assert frame["sampling"]["candidate_population_count"] == 609
           assert frame["sampling"]["selected_candidate_count"] == 338
           assert all(not row["review_primary_disposition"] for row in frame["candidates"])
           assert all(row["address_space"] == "file_offset" for row in frame["candidates"])
           assert all("anchor" not in row for row in frame["candidates"])
+
+          candidate_ids = "\\n".join(sorted(row["candidate_id"] for row in hypotheses["candidates"])) + "\\n"
+          geometry_rows = []
+          for candidate in hypotheses["candidates"]:
+              for geometry in candidate.get("geometry_hypotheses") or []:
+                  geometry_rows.append(
+                      candidate["candidate_id"] + "|" + str(geometry.get("geometry_id")) + "|" + str(geometry.get("payload_sha256"))
+                  )
+          geometry_ids = "\\n".join(sorted(geometry_rows)) + "\\n"
+          xml_rows = "\\n".join(sorted(
+              row["candidate_id"] + "|" + row["geometry_id"] for row in hypotheses["xml_emitted"]
+          )) + "\\n"
+          assert hashlib.sha256(candidate_ids.encode()).hexdigest() == "544431f351c53a17bbb318f71c51ff2a4ede4e077ac8086e5612a923942b3192"
+          assert hashlib.sha256(geometry_ids.encode()).hexdigest() == "290eb0963e517534c0abd90d7cf9bf7d79ee4ad9f6da90f735faafe4bd0c2620"
+          assert hashlib.sha256(xml_rows.encode()).hexdigest() == "cb16ec5e135e3181e46d2e583ea28579189f5282602f9201e2c9a3082bc92830"
           print("Anchor-blind adjudication frame:", frame["sampling"]["selected_candidate_count"], "of", frame["sampling"]["candidate_population_count"])
+          print("WIDE-OPEN candidate, geometry and XML identity fingerprints reproduced.")
           PY
       - name: Verify V5 reader-index window calibration profiles
         run: |
