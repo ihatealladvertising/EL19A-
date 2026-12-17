@@ -534,6 +534,10 @@ def build_blue_sky_hypothesis_report(
             "candidate_kind": candidate.get("candidate_kind") or "helper_candidate",
             "discovery_class": candidate.get("discovery_class") or "HELPER_CALL",
             "discovery_evidence": candidate.get("discovery_evidence"),
+            **({
+                "extent_status": candidate.get("extent_status"),
+                "complete_object_extent_proven": bool(candidate.get("complete_object_extent_proven")),
+            } if candidate.get("candidate_kind") == "reader_sample_occurrence_candidate" else {}),
             "geometry_conflict_in_source_scan": bool(candidate.get("geometry_conflict")),
             "axis1_conflict_in_source_scan": bool(candidate.get("axis1_conflict")),
             "axis2_conflict_in_source_scan": bool(candidate.get("axis2_conflict")),
