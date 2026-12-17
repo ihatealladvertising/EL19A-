@@ -1456,6 +1456,7 @@ def build_blue_sky_calibration_trace(
         )
         emitted_hits = _hits(emitted, address, ("address_hex", "storageaddress", "address"))
         anchor_address_space = str(anchor.get("address_space") or "file_offset")
+        anchor_end = address + size if size is not None and size > 0 else address + 1
         direct_file_offset_base_hits = [
             row for row in direct_candidates
             if str(row.get("address_space") or "") == anchor_address_space
@@ -1467,14 +1468,24 @@ def build_blue_sky_calibration_trace(
         direct_file_offset_effective_hits = [
             row for row in direct_observations
             if str(row.get("address_space") or "") == anchor_address_space
-            and _calibration_address(row.get("effective_ea")) == address
+            and (
+                (lambda ea, width: ea is not None and ea < anchor_end and address < ea + width)(
+                    _calibration_address(row.get("effective_ea")),
+                    max(_calibration_address(row.get("element_width_bytes")) or 1, 1),
+                )
+            )
         ]
         direct_unjoined_numeric_hits = [
             row for row in direct_candidates + direct_observations
             if str(row.get("address_space") or "") != anchor_address_space
-            and any(
-                _calibration_address(row.get(field)) == address
-                for field in ("object_base", "file_offset", "base", "address", "effective_ea")
+            and (
+                _calibration_address(row.get("object_base")) == address
+                or (
+                    (lambda ea, width: ea is not None and ea < anchor_end and address < ea + width)(
+                        _calibration_address(row.get("effective_ea")),
+                        max(_calibration_address(row.get("element_width_bytes")) or 1, 1),
+                    )
+                )
             )
         ]
         direct_hits = direct_file_offset_base_hits + direct_file_offset_effective_hits
