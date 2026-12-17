@@ -179,6 +179,7 @@ def build_window_report(
 
 
 def evaluate_labels_after_extraction(report: dict, rom: bytes, anchors: dict) -> dict:
+    labels = list(anchors.get("anchors") or [])
     base = int(report["alias_translation"]["file_offset"])
     window = bytes.fromhex(report["extracted_window"]["bytes_hex"])
     window_hash = report["extracted_window"]["sha256"]
