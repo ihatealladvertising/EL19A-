@@ -117,6 +117,8 @@ def main(argv: list[str] | None = None) -> int:
         raise ValueError("scanner catalogue target SHA does not match decoded ROM")
 
     direct_reader_counts = {"candidate_count": 0, "observation_count": 0}
+    direct_reader_control = None
+    direct_reader_control_path = None
     if args.direct_reader_catalogue:
         direct_path = Path(args.direct_reader_catalogue)
         direct_doc = _read_json(direct_path)
@@ -146,30 +148,22 @@ def main(argv: list[str] | None = None) -> int:
             "observation_address_spaces": observation_address_spaces,
             "explicit_alias_mapped_candidate_count": explicit_alias_candidate_count,
             "explicit_alias_mapped_observation_count": explicit_alias_observation_count,
+            "unmapped_rom_ea_candidate_count": sum(
+                row.get("address_space") == "rom_ea_candidate"
+                for row in direct_candidates + direct_observations
+            ),
             "joined_to_file_offset": bool(explicit_alias_candidate_count or explicit_alias_observation_count),
             "file_offset_join_basis": "explicit_ram_alias_translation_only",
             "object_crosswalk_consumed": False,
         }
-
-    alias_details: dict[str, Any] = {}
-    alias_map_details = None
-    alias_stats = None
-    if args.alias_map:
-        alias_path = Path(args.alias_map)
-        alias_map_json = _read_json(alias_path)
-        if str(alias_map_json.get("target_rom_sha256") or "").lower() != decoded_sha:
-            raise ValueError("alias map target SHA does not match decoded ROM")
-        alias_details = {
-            **(target.get("address_alias_map") or {}),
-            "path": str(alias_path),
-            "aliases": list(alias_map_json.get("aliases") or []),
-        }
-        alias_map_details, alias_stats = resolve_scan_alias_map(
-            [], rom, scan_type="alias-aware", address_map_path=alias_path,
-            repo_root=ROOT,
-        )
-        alias_details.update(alias_map_details)
-        alias_details["aliases"] = list(alias_map_json.get("aliases") or [])
+    if args.direct_reader_control_catalogue:
+        direct_reader_control_path = Path(args.direct_reader_control_catalogue)
+        direct_reader_control = _read_json(direct_reader_control_path)
+        control_sha = str(
+            direct_reader_control.get("target_identity", {}).get("decoded_rom_sha256") or decoded_sha
+        ).lower()
+        if control_sha != decoded_sha:
+            raise ValueError("direct-reader control catalogue target SHA does not match decoded ROM")
 
     anchors = build_em43a_uprev_calibration_anchors(
         rom,
