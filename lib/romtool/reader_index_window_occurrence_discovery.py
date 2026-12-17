@@ -51,6 +51,29 @@ def _existing_extents(catalogue: Mapping[str, Any]) -> tuple[set[int], list[tupl
     return bases, extents
 
 
+def _existing_extent_records(catalogue: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Return existing file-offset spans with source candidate provenance."""
+    records: list[dict[str, Any]] = []
+    for row in catalogue.get("candidates") or []:
+        explicit_file_offset = _number(row.get("file_offset"))
+        address_space = str(row.get("address_space") or "").lower()
+        if explicit_file_offset is None and address_space != "file_offset":
+            continue
+        base = explicit_file_offset if explicit_file_offset is not None else _number(row.get("base"))
+        for span in row.get("spans") or []:
+            start = _number(span.get("start"))
+            length = _number(span.get("byte_length"))
+            if start is not None and length is not None and length > 0:
+                records.append({
+                    "start": start,
+                    "end_exclusive": start + length,
+                    "candidate_id": row.get("candidate_id"),
+                    "candidate_base": base,
+                    "helper_kinds": row.get("helper_kinds") or [],
+                })
+    return records
+
+
 def _find_all(rom: bytes, sample: bytes) -> list[int]:
     found: list[int] = []
     pos = rom.find(sample)
@@ -92,6 +115,7 @@ def discover_reader_index_window_occurrence_candidates(
     include_prefix_clusters: bool = False,
     max_prefix_clusters: int = 128,
     min_prefix_cluster_starts: int = 1,
+    suppress_prefix_clusters_fully_contained_by_existing_spans: bool = False,
 ) -> dict:
     """Discover raw byte-window occurrences after validating reader-only provenance.
 
@@ -114,6 +138,7 @@ def discover_reader_index_window_occurrence_candidates(
         "include_prefix_clusters": include_prefix_clusters,
         "max_prefix_clusters": max_prefix_clusters,
         "min_prefix_cluster_starts": min_prefix_cluster_starts,
+        "suppress_prefix_clusters_fully_contained_by_existing_spans": suppress_prefix_clusters_fully_contained_by_existing_spans,
         "search_scope": "entire_decoded_image",
         "sample_source": "reader-derived indexed-read address window",
         "prefix_match_clustering": "merge only exact matches whose byte spans overlap",
@@ -137,6 +162,8 @@ def discover_reader_index_window_occurrence_candidates(
         "truncated_prefix_cluster_count": 0,
         "filtered_prefix_cluster_below_minimum_count": 0,
         "eligible_prefix_cluster_count": 0,
+        "skipped_fully_contained_prefix_cluster_count": 0,
+        "skipped_fully_contained_prefix_clusters": [],
         "known_good_anchor_input": False,
     }
     if not enabled:
@@ -217,6 +244,8 @@ def discover_reader_index_window_occurrence_candidates(
     }
 
     existing_bases, existing_extents = _existing_extents(catalogue)
+    existing_extent_records = _existing_extent_records(catalogue)
+    skipped_fully_contained_prefix_clusters: list[dict[str, Any]] = []
     formed: dict[tuple[int, int, str, str], dict] = {}
     formed_extents: list[tuple[int, int]] = []
     patterns: list[dict] = []
@@ -344,10 +373,42 @@ def discover_reader_index_window_occurrence_candidates(
             "is_target_proof": False,
         }
 
-    def add_candidate(offset: int, sample: bytes, kind: str, extent_status: str,
-                      basis: str, cluster: dict | None = None) -> bool:
+    def add_candidate(
+        offset: int,
+        sample: bytes,
+        kind: str,
+        extent_status: str,
+        basis: str,
+        cluster: dict | None = None,
+        *,
+        suppress_if_fully_contained: bool = False,
+    ) -> bool:
         nonlocal skipped
         end = offset + len(sample)
+        if suppress_if_fully_contained:
+            containing = [
+                row for row in existing_extent_records
+                if row["start"] <= offset and end <= row["end_exclusive"]
+            ]
+            if containing:
+                skipped += 1
+                skipped_fully_contained_prefix_clusters.append({
+                    "candidate_offset": f"0x{offset:06X}",
+                    "candidate_end_exclusive": f"0x{end:06X}",
+                    "sample_byte_length": len(sample),
+                    "matched_existing_spans": [
+                        {
+                            "start": f"0x{row['start']:06X}",
+                            "end_exclusive": f"0x{row['end_exclusive']:06X}",
+                            "candidate_id": row.get("candidate_id"),
+                            "candidate_base": f"0x{row['candidate_base']:06X}" if row.get("candidate_base") is not None else None,
+                            "helper_kinds": row.get("helper_kinds") or [],
+                        }
+                        for row in containing
+                    ],
+                    "rejection_reason": "prefix_window_fully_contained_in_existing_file_offset_span",
+                })
+                return False
         # Existing file-offset geometry may partially overlap a reader
         # fingerprint without being the same hypothesis. Preserve those
         # independent exploratory candidates; only suppress an exact existing
@@ -429,6 +490,7 @@ def discover_reader_index_window_occurrence_candidates(
             "clusters": [],
             "candidate_offsets_added": [],
             "skipped_offsets": [],
+            "skipped_fully_contained_clusters": [],
         }
         for cluster in prefix_clusters:
             public_cluster = {
@@ -444,10 +506,16 @@ def discover_reader_index_window_occurrence_candidates(
                 "reader_window_prefix_fingerprint_only",
                 "exact_reader_window_prefix_in_overlapping_match_cluster",
                 public_cluster,
+                suppress_if_fully_contained=suppress_prefix_clusters_fully_contained_by_existing_spans,
             ):
                 pattern["candidate_offsets_added"].append(f"0x{cluster['start']:06X}")
             else:
                 pattern["skipped_offsets"].append(f"0x{cluster['start']:06X}")
+        cluster_offsets = {f"0x{cluster['start']:06X}" for cluster in prefix_clusters}
+        pattern["skipped_fully_contained_clusters"] = [
+            row for row in skipped_fully_contained_prefix_clusters
+            if row["candidate_offset"] in cluster_offsets
+        ]
         patterns.append(pattern)
 
     candidates = sorted(formed.values(), key=lambda row: (row["base"], row["candidate_kind"]))
@@ -473,6 +541,8 @@ def discover_reader_index_window_occurrence_candidates(
             for cluster in _overlap_clusters(prefix_matches, 4)
         ) if include_prefix_clusters else 0,
         "min_prefix_cluster_starts": min_prefix_cluster_starts,
+        "skipped_fully_contained_prefix_cluster_count": len(skipped_fully_contained_prefix_clusters),
+        "skipped_fully_contained_prefix_clusters": skipped_fully_contained_prefix_clusters,
         "known_good_anchor_input": False,
     }
     return {
