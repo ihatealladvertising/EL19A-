@@ -67,7 +67,9 @@ jobs:
           assert manifest["run_configuration"]["scan_type"] == "alias-aware"
           assert manifest["run_configuration"]["address_map"].endswith("EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json")
           assert manifest["run_configuration"]["address_map_sha256"]
+          assert manifest["run_configuration"]["exploratory_full_raw_backdrop"] is True
           assert report["interpretation"]["alias_map_used"] is True
+          assert report["interpretation"]["exploratory_full_raw_backdrop_enabled"] is True
           assert set(report["levels"]) == {"conservative", "consensus", "full", "exploratory"}
           assert all(x["valid"] is True for x in report["levels"].values())
           assert all(x["root_tables"] > 0 for x in report["levels"].values())
@@ -86,7 +88,26 @@ jobs:
           assert hypotheses["candidate_corpus_matches"]["status"] == "AVAILABLE"
           assert report["set_relationships"]["exploratory_covers_all_definition_addresses"] is True
           assert report["set_relationships"]["exploratory_missing_definition_address_count"] == 0
-          assert research["hypotheses_summary"]["full_definition_raw_backdrop_object_count"] >= 0
+
+          # Supplemental raw single-cell rows close the comparison address union;
+          # they remain separately tagged and must not masquerade as native discoveries.
+          backdrop = hypotheses.get("full_definition_raw_backdrop_objects") or []
+          backdrop_emitted = [
+              row for row in hypotheses.get("xml_emitted") or []
+              if row.get("backdrop_only") is True
+          ]
+          backdrop_count = research["hypotheses_summary"]["full_definition_raw_backdrop_object_count"]
+          assert backdrop_count > 0
+          assert report["interpretation"]["exploratory_full_raw_backdrop_object_count"] == backdrop_count
+          assert len(backdrop) == backdrop_count == len(backdrop_emitted)
+          assert all(row.get("source_semantics_copied") is False for row in backdrop)
+          assert all(row.get("raw_identity_scaling") is True for row in backdrop)
+          assert all(row.get("is_target_proof") is False for row in backdrop)
+          assert all(row.get("evidence_class") == "target_structural_baseline" for row in backdrop_emitted)
+          assert all(row.get("is_target_proof") is False for row in backdrop_emitted)
+          backdrop_addresses = {str(row["storageaddress"]).upper() for row in backdrop}
+          emitted_backdrop_addresses = {str(row["storageaddress"]).upper() for row in backdrop_emitted}
+          assert backdrop_addresses == emitted_backdrop_addresses
           print(json.dumps({
               "status": "PASS",
               "scan_type": manifest["run_configuration"]["scan_type"],
