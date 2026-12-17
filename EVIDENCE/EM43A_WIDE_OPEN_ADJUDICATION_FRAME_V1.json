@@ -1,7 +1,7 @@
 {
   "schema": "em43a-wide-open-adjudication-frame-manifest-v1",
   "work_order": "WO90349",
-  "status": "BASELINE_FRAME_CI_VERIFIED; SOURCE_CATALOGUE_ENRICHMENT_PENDING_RUN276",
+  "status": "ENRICHED_FRAME_GENERATED_VERIFIED; ADJUDICATION_NOT_STARTED",
   "baseline_profile": "WIDE-OPEN",
   "target_rom_sha256": "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca",
   "source_artifact": {
@@ -45,7 +45,7 @@
     "candidate_generation_modified": false,
     "all_candidate_address_domains_file_offset": true
   },
-  "interpretation": "Initial frame generated and read back in run 272. The source-catalogue join is being added so candidate review includes scanner-derived axis-link corroboration. No candidate dispositions assigned; noise rate remains UNKNOWN.",
+  "interpretation": "All 338 sampled/census review rows remain blank. Source catalogue axis-link evidence is joined by exact candidate ID. No anchor labels are used by the builder.",
   "source_catalogue": {
     "path": "tuned-cfg/catalogue.json",
     "sha256": "051a18c10ada182fb5d163894f1b7cbf3d814dda80508901688e4205b7409617",
@@ -68,5 +68,19 @@
     "frame_sha256": "2114cb47f2ed4893f87fd05ef5f46cc22bd3aa561eaef3e77fc1890beb62aa09",
     "frame_bytes": 702761,
     "verifier": "PASS"
+  },
+  "enriched_ci_generation": {
+    "workflow_run_id": 50159289233,
+    "workflow_run_number": 276,
+    "artifact_id": 17166645669,
+    "artifact_zip_sha256": "464a4faeca1452139413d1e66dddfe9aa9dd4c06603f2ccb5f5431c71a482653",
+    "frame_path": "calibration-reader-index-prefix-v5/wide_open_adjudication_frame.json",
+    "frame_sha256": "faa29cfbb35a297d61d0d6124b4f05122e3ebc9f5f7a7f2a132c2064f61a5ebe",
+    "frame_bytes": 969602,
+    "verifier": "PASS",
+    "source_catalogue_sha256": "051a18c10ada182fb5d163894f1b7cbf3d814dda80508901688e4205b7409617",
+    "matched_source_catalogue_candidate_count": 371,
+    "helper_candidates_with_axis_links": 170,
+    "axis_count": 209
   }
 }
