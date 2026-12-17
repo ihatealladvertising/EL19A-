@@ -1,0 +1,254 @@
+{
+  "schema": "em43a-reader-index-window-occurrence-v5-calibration-1.0",
+  "work_order": "WO90348",
+  "measurement_status": "MEASURED_CI_SUCCESS_ARTIFACT_READBACK_COMPLETE",
+  "target": {
+    "name": "EM43A Osiris ROMData",
+    "fid": "6CMCAZNP2",
+    "cpu": "SH705822N",
+    "decoded_rom_sha256": "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca",
+    "anchor_address_space": "file_offset"
+  },
+  "run": {
+    "workflow_name": "EM43A Context-Aware Scan Pilot",
+    "workflow_run_id": 50114395733,
+    "workflow_run_number": 262,
+    "workflow_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/50114395733",
+    "conclusion": "success",
+    "completed_steps": 41,
+    "failed_steps": 0,
+    "measurement_head_commit": "e205b23f5a6d925b68e9c8a6cf3268b611ab6f82",
+    "artifact_id": 17142949082,
+    "artifact_name": "em43a-context-aware-scan-sh7058",
+    "artifact_zip_sha256": "388ec2b0637e3ee203440ab34b5de3fe73b23503accf2123cbce5f9eb4332184",
+    "artifact_zip_bytes": 47055554
+  },
+  "comparison": {
+    "baseline_and_incremental_profiles": {
+      "V3": {
+        "expected_anchor_xml_placements": 19,
+        "xml_table_count": 474
+      },
+      "V4A": {
+        "expected_anchor_xml_placements": 23,
+        "xml_table_count": 486
+      },
+      "V4B": {
+        "expected_anchor_xml_placements": 27,
+        "xml_table_count": 610
+      },
+      "V5A": {
+        "expected_anchor_xml_placements": 28,
+        "xml_table_count": 615
+      },
+      "V5B": {
+        "expected_anchor_xml_placements": 29,
+        "xml_table_count": 669
+      }
+    },
+    "V5B_expected_anchor_xml_placements": "29/29",
+    "remaining_unemitted_anchor_addresses": [],
+    "final_claim_scope": "All 29 expected anchor storage addresses are represented by emitted exploratory XML declarations; this is placement coverage only, not proof that each candidate is a complete physical calibration object or semantically verified."
+  },
+  "reader_window_source": {
+    "reader_pc": "0x4AE64",
+    "reader_instruction": "mov.b @(R0,R5),R2",
+    "ram_base": "0xFFFF67A8",
+    "translated_file_offset": "0x0C0768",
+    "translation_basis": "explicit_rom_ea_to_file_offset_delta",
+    "runtime_index_domain_proven": false,
+    "static_selector_code_literals": [
+      0,
+      1,
+      5,
+      7,
+      15,
+      31
+    ],
+    "selector_code_literals_are_runtime_domain": false,
+    "window_hex": "80808080ffff74ff6464636362616160525044383838383c8000800080008000",
+    "window_byte_length": 32,
+    "window_sha256": "051e564be34e08671113e77497417eb32808546ed22ea31e48cc24b5f44f79ce",
+    "exact_window_occurrences": 5,
+    "exact_window_match_offsets": [
+      "0x0C0768",
+      "0x0C0F68",
+      "0x0C1768",
+      "0x0C1F68",
+      "0x0C2768"
+    ],
+    "prefix_hex": "80808080",
+    "prefix_byte_length": 4,
+    "prefix_sha256": "8d65a89d33fc69d31f85fd8ed396d6dd5672cd59f80bd2ced560d4bbaeb43222",
+    "prefix_exact_occurrences": 530,
+    "prefix_overlap_clusters": 78
+  },
+  "profiles": {
+    "V5A_full_window": {
+      "experiment_id": "TC1-EM43A-CFG-ALIAS-READER-INDEX-WINDOW-V5A-001",
+      "configuration": {
+        "enabled": true,
+        "include_full_window": true,
+        "include_prefix_clusters": false,
+        "known_good_anchor_input": false,
+        "uprev_crosswalk_input": false,
+        "donor_input": false,
+        "axes_transferred": false,
+        "semantic_transfer": false,
+        "runtime_index_domain_proven": false,
+        "complete_object_extent_inferred": false,
+        "is_target_proof": false
+      },
+      "formed_candidates": 5,
+      "formed_full_window_candidates": 5,
+      "formed_prefix_cluster_candidates": 0,
+      "exact_window_occurrences": 5,
+      "prefix_exact_occurrences": 0,
+      "prefix_overlap_clusters": 0,
+      "skipped_existing_candidate_or_overlap": 0,
+      "expected_anchor_xml_placements": 28,
+      "missing_expected_anchor_addresses": [
+        "0x00ECF0"
+      ],
+      "recovered_by_reader_index_window_stage": 1,
+      "xml_table_count": 615,
+      "target_sha256": "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca",
+      "output_hashes": {
+        "calibration_probe_summary_sha256": "0c283461530d68e9f5f6c045692630a62a9dc2635004cf22c0e386bb5e882579",
+        "trace_sha256": "af8b2d8a58ca154322ebddca9b876af8396ad9467a92d94d262c1d25b58bc0e2",
+        "hypotheses_sha256": "405f4938c3dd1505a1193d3da3525347b2d862ad2d2a9dc7026a3d29623d91d4",
+        "xml_sha256": "92d8ce52aa89fb7220c0e35abebd5ee355cffe50a902b7f4d2a97f06e761b6ef",
+        "validation_sha256": "cd8c819b88a6808328f2516528f1f2a4c8391cf2565e261f26ef963b03a8912d",
+        "manifest_sha256": "5567fef1bb01cb78947bb03e321b051796ba9e3d88cb5e4817cac8a67f4a890e"
+      },
+      "validation": {
+        "valid": true,
+        "error_count": 0,
+        "overlap_warning_count": 67,
+        "axis_count": 572,
+        "declared_physical_scaling_count": 0,
+        "target_verified_count": 0,
+        "all_axis_scalings_raw": true,
+        "all_table_scalings_raw": true,
+        "donor_scaling_transfer_applied": false,
+        "target_proof_promotion_applied": false
+      }
+    },
+    "V5B_full_window_plus_prefix_clusters": {
+      "experiment_id": "TC1-EM43A-CFG-ALIAS-READER-INDEX-PREFIX-CLUSTER-V5B-001",
+      "configuration": {
+        "enabled": true,
+        "include_full_window": true,
+        "include_prefix_clusters": true,
+        "max_prefix_clusters": 128,
+        "known_good_anchor_input": false,
+        "uprev_crosswalk_input": false,
+        "donor_input": false,
+        "axes_transferred": false,
+        "semantic_transfer": false,
+        "runtime_index_domain_proven": false,
+        "complete_object_extent_inferred": false,
+        "is_target_proof": false
+      },
+      "formed_candidates": 59,
+      "formed_full_window_candidates": 5,
+      "formed_prefix_cluster_candidates": 54,
+      "exact_window_occurrences": 5,
+      "prefix_exact_occurrences": 530,
+      "prefix_overlap_clusters": 78,
+      "skipped_existing_candidate_or_overlap": 24,
+      "truncated_prefix_cluster_count": 0,
+      "expected_anchor_xml_placements": 29,
+      "missing_expected_anchor_addresses": [],
+      "recovered_by_reader_index_window_stage": 2,
+      "newly_recovered_addresses_vs_v4b": [
+        "0x00ECF0",
+        "0x0C0768"
+      ],
+      "xml_table_count": 669,
+      "prefix_cluster_at_oem_residual": {
+        "base": "0x00ECF0",
+        "candidate_kind": "reader_index_prefix_cluster_candidate",
+        "sample_hex": "80808080",
+        "sample_byte_length": 4,
+        "cluster_start_count": 3,
+        "last_match_start": "0x00ECF2",
+        "overlap_region_end_exclusive": "0x00ECF6",
+        "extent_status": "reader_window_prefix_fingerprint_only",
+        "complete_object_extent_proven": false
+      },
+      "full_window_candidate_at_mirror_residual": {
+        "base": "0x0C0768",
+        "candidate_kind": "reader_index_window_occurrence_candidate",
+        "sample_byte_length": 32,
+        "sample_sha256": "051e564be34e08671113e77497417eb32808546ed22ea31e48cc24b5f44f79ce",
+        "extent_status": "code_derived_possible_index_window_only",
+        "complete_object_extent_proven": false
+      },
+      "review_load_delta_vs_v5a": {
+        "additional_candidate_declarations": 54,
+        "additional_xml_tables": 54,
+        "additional_overlap_warnings": 17,
+        "precision_claimed": false,
+        "reason": "The 4-byte prefix is a low-diversity fingerprint. Candidates are retained as raw review hypotheses without claiming independent calibration geometry."
+      },
+      "target_sha256": "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca",
+      "output_hashes": {
+        "calibration_probe_summary_sha256": "1cd6a6467c61a7f4cb13157a168cbffe0a2533b03c074fbe3c25e7a02803f331",
+        "trace_sha256": "c54c247ac31abd862181d07b363562cf5d02377958abc1c54941bb2e1a553d0b",
+        "hypotheses_sha256": "31e379d13b82177eff8b3513f015abb141f607ade2809b48bc4c8b944f97d495",
+        "xml_sha256": "c74ec31a0d4451627bc8dce489a23e2072d2a762cf80a8d54d403717278273ab",
+        "validation_sha256": "c1d1a64d365faae3b070939a89d4baf691e6cab0b94b43a379ffaa9f08c17bae",
+        "manifest_sha256": "bdc99a1d7535025641c59726ce71f62e7ccda48a11603061873a857b0f4adc1f"
+      },
+      "validation": {
+        "valid": true,
+        "error_count": 0,
+        "overlap_warning_count": 84,
+        "axis_count": 626,
+        "declared_physical_scaling_count": 0,
+        "target_verified_count": 0,
+        "all_axis_scalings_raw": true,
+        "all_table_scalings_raw": true,
+        "donor_scaling_transfer_applied": false,
+        "target_proof_promotion_applied": false
+      }
+    }
+  },
+  "trace_accounting": {
+    "anchors_in_trace": 29,
+    "expected_positives_injected": false,
+    "anchors_joined_after_discovery_only": true,
+    "V5A": {
+      "emitted": 28,
+      "missing": [
+        "0x00ECF0"
+      ],
+      "reader_index_route_recoveries": 1
+    },
+    "V5B": {
+      "emitted": 29,
+      "missing": [],
+      "reader_index_route_recoveries": 2
+    },
+    "final_missing_count": 0
+  },
+  "interpretation_limits": {
+    "candidate_kind_full_window": "reader_index_window_occurrence_candidate",
+    "candidate_kind_prefix": "reader_index_prefix_cluster_candidate",
+    "all_candidates_raw_provisional": true,
+    "complete_object_extent_proven": false,
+    "transferred_axes": false,
+    "transferred_physical_units": false,
+    "transferred_semantics": false,
+    "known_good_anchor_seed_or_filter_exception": false,
+    "uprev_crosswalk_input": false,
+    "global_rom_ea_to_file_offset_identity": "UNRESOLVED",
+    "address_note": "All five reader-index window matches are decoded-image file_offset occurrences. The 0x009692 V4 scalar result remains an independent file_offset exact-sample occurrence and does not resolve the numerically coincident rom_ea_candidate hypothesis.",
+    "safe_interpretation": "29/29 means the 29 expected file-offset labels now have emitted XML storage declarations. It does not prove each declaration represents a distinct, complete, semantically identified calibration table. The 4-byte 0x00ECF0 prefix candidate is especially weak and fingerprint-only."
+  },
+  "work_order_disposition": {
+    "WO90348_status": "CLOSED",
+    "reason": "All acceptance checks passed, both V5 profiles completed and were read back from the successful CI artifact, and all 29 expected XML placements are emitted without forced inclusion."
+  }
+}
