@@ -919,14 +919,14 @@ def main() -> int:
         # 1. EL19A controlled runs
         runs["el19a_helper_bounded"] = _run_scantool(
             "el19a_helper_bounded",
-            ["--input", str(EL19A_ROM), "--profile", "SH7058", "--scan-strategy", "helper-first", "--helper-call-flow-mode", "bounded"],
+            ["--rom", str(EL19A_ROM), "--profile", "SH7058", "--scan-strategy", "helper-first", "--helper-call-flow-mode", "bounded"],
             work_dir / "el19a_helper_bounded",
             work_dir,
         )
         runs["el19a_helper_cfg"] = _run_scantool(
             "el19a_helper_cfg",
             [
-                "--input", str(EL19A_ROM), "--profile", "SH7058",
+                "--rom", str(EL19A_ROM), "--profile", "SH7058",
                 "--scan-strategy", "helper-first", "--helper-call-flow-mode", "cfg",
                 "--compare-run-dir", str(work_dir / "el19a_helper_bounded"),
             ],
@@ -936,7 +936,7 @@ def main() -> int:
         runs["el19a_pattern_first"] = _run_scantool(
             "el19a_pattern_first",
             [
-                "--input", str(EL19A_ROM), "--profile", "SH7058",
+                "--rom", str(EL19A_ROM), "--profile", "SH7058",
                 "--scan-strategy", "pattern-first",
                 "--compare-run-dir", str(work_dir / "el19a_helper_bounded"),
             ],
@@ -946,7 +946,7 @@ def main() -> int:
         runs["el19a_hybrid_bounded"] = _run_scantool(
             "el19a_hybrid_bounded",
             [
-                "--input", str(EL19A_ROM), "--profile", "SH7058",
+                "--rom", str(EL19A_ROM), "--profile", "SH7058",
                 "--scan-strategy", "hybrid", "--helper-call-flow-mode", "bounded",
                 "--compare-run-dir", str(work_dir / "el19a_helper_bounded"),
             ],
@@ -956,7 +956,7 @@ def main() -> int:
         runs["el19a_hybrid_cfg"] = _run_scantool(
             "el19a_hybrid_cfg",
             [
-                "--input", str(EL19A_ROM), "--profile", "SH7058",
+                "--rom", str(EL19A_ROM), "--profile", "SH7058",
                 "--scan-strategy", "hybrid", "--helper-call-flow-mode", "cfg",
                 "--compare-run-dir", str(work_dir / "el19a_helper_cfg"),
             ],
@@ -968,7 +968,7 @@ def main() -> int:
         runs["em43a_helper_bounded_alias"] = _run_scantool(
             "em43a_helper_bounded_alias",
             [
-                "--input", str(EM43A_ROM), "--profile", "SH7058",
+                "--rom", str(EM43A_ROM), "--profile", "SH7058",
                 "--scan-strategy", "helper-first", "--helper-call-flow-mode", "bounded",
                 "--address-map", str(EM43A_ALIAS),
             ],
@@ -978,7 +978,7 @@ def main() -> int:
         runs["em43a_helper_cfg_alias"] = _run_scantool(
             "em43a_helper_cfg_alias",
             [
-                "--input", str(EM43A_ROM), "--profile", "SH7058",
+                "--rom", str(EM43A_ROM), "--profile", "SH7058",
                 "--scan-strategy", "helper-first", "--helper-call-flow-mode", "cfg",
                 "--address-map", str(EM43A_ALIAS),
                 "--calibration-anchors", str(EM43A_ANCHORS),
@@ -990,7 +990,7 @@ def main() -> int:
         runs["em43a_pattern_first_no_alias"] = _run_scantool(
             "em43a_pattern_first_no_alias",
             [
-                "--input", str(EM43A_ROM), "--profile", "SH7058",
+                "--rom", str(EM43A_ROM), "--profile", "SH7058",
                 "--scan-strategy", "pattern-first",
             ],
             work_dir / "em43a_pattern_first_no_alias",
@@ -999,7 +999,7 @@ def main() -> int:
         runs["em43a_pattern_first_alias"] = _run_scantool(
             "em43a_pattern_first_alias",
             [
-                "--input", str(EM43A_ROM), "--profile", "SH7058",
+                "--rom", str(EM43A_ROM), "--profile", "SH7058",
                 "--scan-strategy", "pattern-first",
                 "--address-map", str(EM43A_ALIAS),
                 "--calibration-anchors", str(EM43A_ANCHORS),
@@ -1011,7 +1011,7 @@ def main() -> int:
         runs["em43a_hybrid_cfg_alias"] = _run_scantool(
             "em43a_hybrid_cfg_alias",
             [
-                "--input", str(EM43A_ROM), "--profile", "SH7058",
+                "--rom", str(EM43A_ROM), "--profile", "SH7058",
                 "--scan-strategy", "hybrid", "--helper-call-flow-mode", "cfg",
                 "--address-map", str(EM43A_ALIAS),
                 "--calibration-anchors", str(EM43A_ANCHORS),
@@ -1025,7 +1025,7 @@ def main() -> int:
         runs["el19a_vs_em43a_pattern"] = _run_scantool(
             "el19a_vs_em43a_pattern",
             [
-                "--input", str(EL19A_ROM), "--profile", "SH7058",
+                "--rom", str(EL19A_ROM), "--profile", "SH7058",
                 "--scan-strategy", "pattern-first",
                 "--compare-rom", str(EM43A_ROM),
                 "--compare-address-map", str(EM43A_ALIAS),

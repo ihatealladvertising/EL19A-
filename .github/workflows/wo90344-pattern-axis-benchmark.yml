@@ -1,0 +1,70 @@
+name: WO90344 Pattern-First Axis Benchmark
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - fix/wo90344-benchmark-execution
+    paths:
+      - "tools/evaluate_wo90344_pattern_axis.py"
+      - "lib/romtool/pattern_axis_discovery.py"
+      - "lib/romtool/context_scan.py"
+      - "tools/context_aware_scantool.py"
+      - "tests/test_pattern_axis_discovery.py"
+      - "tests/test_sh705x_direct_rom_reads.py"
+      - "VERSA f501.bin"
+      - "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl"
+      - "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+      - "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
+      - "EVIDENCE/EM43A_SCANNER_CALIBRATION_ANCHORS_V1.json"
+      - "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_axis_catalogue_v1.tsv.gz"
+      - ".github/workflows/wo90344-pattern-axis-benchmark.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check out pinned repository state
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Compile benchmark and scanner
+        run: |
+          python -m py_compile \
+            lib/romtool/pattern_axis_discovery.py \
+            lib/romtool/context_scan.py \
+            tools/context_aware_scantool.py \
+            tools/evaluate_wo90344_pattern_axis.py
+
+      - name: Run independent pattern-discovery regressions
+        run: python -m unittest discover -s tests -p "test_pattern_axis_discovery.py"
+
+      - name: Run path-aware direct-reader and alias regressions
+        run: python -m unittest discover -s tests -p "test_sh705x_direct_rom_reads.py"
+
+      - name: Execute controlled EL19A and EM43A benchmark
+        run: |
+          python tools/evaluate_wo90344_pattern_axis.py \
+            --work-dir /tmp/wo90344_bench \
+            --keep-work-dir
+
+      - name: Upload benchmark reports and complete run bundles
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wo90344-pattern-first-axis-benchmark
+          if-no-files-found: warn
+          retention-days: 30
+          path: |
+            EVIDENCE/WO90344_PATTERN_FIRST_AXIS_BENCHMARK_V1.json
+            EVIDENCE/WO90344_PATTERN_FIRST_AXIS_BENCHMARK_V1.md
+            /tmp/wo90344_bench/**
