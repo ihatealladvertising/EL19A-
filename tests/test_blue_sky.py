@@ -500,10 +500,14 @@ class Em43aUpRevXmlDyeTests(unittest.TestCase):
         objects = build_em43a_uprev_known_good_objects(rom, EM43A_BUILTIN_SLOT_SPECS)
 
         self.assertEqual(len(EM43A_BUILTIN_SLOT_SPECS), 15)
-        self.assertEqual(len(objects), 14)
+        self.assertEqual(len(objects), 29)
+        source_rows = [row for row in objects if row["placement_kind"] == "oem_source"]
+        mirror_rows = [row for row in objects if row["placement_kind"] == "mirror_page"]
+        self.assertEqual(len(source_rows), 15)
+        self.assertEqual(len(mirror_rows), 14)
         self.assertEqual(sum(row["source_placement_count"] for row in objects), 15)
 
-        throttle = next(row for row in objects if row["bank_offset"] == 0x260)
+        throttle = next(row for row in mirror_rows if row["bank_offset"] == 0x260)
         self.assertEqual(throttle["source_placement_count"], 2)
         self.assertEqual(
             throttle["source_addresses"],
@@ -513,6 +517,9 @@ class Em43aUpRevXmlDyeTests(unittest.TestCase):
 
         expected_addresses = {
             f"0x{EM43A_UPREV_PAGE_BASE + int(spec['bank_offset']):06X}"
+            for spec in EM43A_BUILTIN_SLOT_SPECS
+        } | {
+            f"0x{int(spec['em43a_stock_addr']):06X}"
             for spec in EM43A_BUILTIN_SLOT_SPECS
         }
         self.assertEqual(
@@ -539,13 +546,14 @@ class Em43aUpRevXmlDyeTests(unittest.TestCase):
             require_inline_scaling=True,
         )
         self.assertTrue(validation["valid"], validation["errors"])
-        self.assertEqual(len(emitted), 14)
+        self.assertEqual(len(emitted), 29)
         self.assertTrue(all(row["candidate_kind"] == "uprev_known_good_backfill" for row in emitted))
         self.assertEqual(sum(row["source_placement_count"] for row in emitted), 15)
+        self.assertEqual(sum(row.get("placement_kind") == "mirror_page" for row in emitted), 14)
 
         root = ET.fromstring(xml_text)
         tables = root.findall("./rom/table")
-        self.assertEqual(len(tables), 14)
+        self.assertEqual(len(tables), 29)
         self.assertEqual({row.attrib["storageaddress"].upper() for row in tables}, {value.upper() for value in expected_addresses})
         self.assertTrue(all(row.attrib["category"] == BLUE_SKY_CATEGORY for row in tables))
         self.assertTrue(all("RAW ONLY" in row.attrib["name"] for row in tables))
@@ -562,7 +570,7 @@ class Em43aUpRevXmlDyeTests(unittest.TestCase):
     def test_known_good_uprev_xml_declaration_takes_precedence_over_scanner_candidate_same_address(self):
         rom = self._synthetic_target()
         objects = build_em43a_uprev_known_good_objects(rom, EM43A_BUILTIN_SLOT_SPECS)
-        forced = next(row for row in objects if row["bank_offset"] == 0x460)
+        forced = next(row for row in objects if row["bank_offset"] == 0x460 and row["placement_kind"] == "mirror_page")
         hypotheses = {
             "target_rom_sha256": sha(rom),
             "candidates": [{
@@ -582,7 +590,7 @@ class Em43aUpRevXmlDyeTests(unittest.TestCase):
             include_scalars=False,
             known_good_objects=objects,
         )
-        self.assertEqual(len(emitted), 14)
+        self.assertEqual(len(emitted), 29)
         declarations = ET.fromstring(xml_text).findall("./rom/table")
         at_address = [
             row for row in declarations
@@ -598,7 +606,7 @@ class Em43aUpRevXmlDyeTests(unittest.TestCase):
         start = EM43A_UPREV_PAGE_BASE + int(neutral["bank_offset"])
         rom[start:start + int(neutral["byte_length"])] = b"\x7F\xFF" * 64
         objects = build_em43a_uprev_known_good_objects(bytes(rom), EM43A_BUILTIN_SLOT_SPECS)
-        row = next(item for item in objects if item["bank_offset"] == int(neutral["bank_offset"]))
+        row = next(item for item in objects if item["bank_offset"] == int(neutral["bank_offset"]) and item["placement_kind"] == "mirror_page")
         self.assertTrue(row["uniform_payload"])
         self.assertEqual(row["payload_comparison_status"], "payload_differs")
         self.assertEqual(row["target_payload_sha256"], sha(bytes(rom[start:start + 128])))
@@ -636,8 +644,9 @@ class Em43aUpRevXmlDyeTests(unittest.TestCase):
             require_inline_scaling=True,
         )
         self.assertTrue(validation["valid"], validation["errors"])
-        self.assertEqual(len(objects), 14)
-        self.assertEqual(len(emitted), 14)
+        self.assertEqual(len(objects), 29)
+        self.assertEqual(len(emitted), 29)
+        self.assertEqual(sum(row["placement_kind"] == "mirror_page" for row in objects), 14)
         self.assertEqual(sum(row["source_placement_count"] for row in objects), 15)
         for row in objects:
             start = int(row["target_file_offset"])
@@ -648,9 +657,11 @@ class Em43aUpRevXmlDyeTests(unittest.TestCase):
                 "exact_payload_match" if row["target_payload_sha256"] == row["expected_source_payload_sha256"]
                 else "payload_differs",
             )
-        throttle = next(row for row in objects if row["bank_offset"] == 0x260)
-        self.assertEqual(throttle["source_placement_count"], 2)
+        throttle = next(row for row in objects if row["bank_offset"] == 0x260 and row["placement_kind"] == "mirror_page")
+        self.assertEqual(throttle["source_origin_count"], 2)
         self.assertEqual(throttle["source_addresses"], ["0x00CA9E", "0x011BC4"])
+        throttle_sources = [row for row in objects if row["bank_offset"] == 0x260 and row["placement_kind"] == "oem_source"]
+        self.assertEqual({row["address_hex"] for row in throttle_sources}, {"0x00CA9E", "0x011BC4"})
 
     def test_uprev_xml_backfill_rejects_out_of_bounds_or_inconsistent_manifest_extents(self):
         rom = self._synthetic_target()
