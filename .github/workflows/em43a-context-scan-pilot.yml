@@ -289,8 +289,8 @@ jobs:
           ) for row in v2_rows.values())
           v1_added = v1["payload_duplicate_summary"]["exact_payload_duplicate_candidate_count"]
           v2_added = v2["payload_duplicate_summary"]["exact_payload_duplicate_candidate_count"]
-          assert v2_added <= v1_added
-          assert v2_recovered >= base_recovered
+          assert v2_added < v1_added
+          assert v2_recovered >= v1_recovered >= base_recovered
           print("Expected UpRev positives emitted; baseline/V1/V2:", base_recovered, v1_recovered, v2_recovered)
           print("Duplicate candidates added; V1/V2:", v1_added, v2_added)
           print("Review-load change; V1/V2 XML tables:",
