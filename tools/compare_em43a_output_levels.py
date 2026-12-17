@@ -162,6 +162,14 @@ def build_comparison(level_results: dict, level_objects: dict, out_dir: Path, ma
 
     union = set.union(*level_sets.values()) if level_sets else set()
     intersection = set.intersection(*level_sets.values()) if level_sets else set()
+    definition_address_union = set.union(*(level_sets[k] for k in ("conservative", "consensus", "full")))
+    exploratory_missing_definition_addresses = definition_address_union - level_sets["exploratory"]
+    exploratory_only_addresses = level_sets["exploratory"] - definition_address_union
+    if exploratory_missing_definition_addresses:
+        raise RuntimeError(
+            "Exploratory XML lost addresses present in the definition outputs: "
+            + ", ".join(sorted(exploratory_missing_definition_addresses))
+        )
     pairwise = {}
     level_names = list(level_sets)
     for i, left in enumerate(level_names):
@@ -232,6 +240,9 @@ def build_comparison(level_results: dict, level_objects: dict, out_dir: Path, ma
             "union_address_count": len(union),
             "intersection_address_count": len(intersection),
             "per_level_unique_address_count": {k: len(v) for k, v in level_sets.items()},
+            "exploratory_covers_all_definition_addresses": not bool(exploratory_missing_definition_addresses),
+            "exploratory_missing_definition_address_count": len(exploratory_missing_definition_addresses),
+            "exploratory_only_address_count": len(exploratory_only_addresses),
             "pairwise": pairwise,
             "four_way_shared_geometry_match_count": shared_shape_match,
             "four_way_shared_axis_match_count": shared_axis_match,
@@ -240,6 +251,7 @@ def build_comparison(level_results: dict, level_objects: dict, out_dir: Path, ma
         "interpretation": {
             "definition_ladder": ["conservative", "consensus", "full"],
             "exploratory_relationship": "parallel raw-only output contract; not a fourth semantic promotion tier and not intended to be tuned.",
+            "exploratory_address_coverage_invariant": "Exploratory XML includes every unique root-table address emitted by conservative, consensus and full, plus any additional research-only addresses.",
             "comparison_unit": "unique root-table storage address; duplicate declarations at one address remain counted separately in per-level counts and LONG table.",
             "alias_map_used": manifest["run_configuration"]["scan_type"] == "alias-aware",
             "alias_map_note": (

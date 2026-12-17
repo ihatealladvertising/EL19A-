@@ -18,6 +18,7 @@ import json
 import re
 import sys
 import time
+import tempfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
 
@@ -43,7 +44,10 @@ from romraider_xml_export import (  # noqa: E402
     write_preview_bundle,
 )
 from research_xml_export import build_exploratory_candidate_corpus_matches  # noqa: E402
-from lib.romtool.blue_sky import write_blue_sky_bundle  # noqa: E402
+from lib.romtool.blue_sky import (  # noqa: E402
+    append_raw_definition_backdrop,
+    write_blue_sky_bundle,
+)
 from auto_define_scan import resolve_scan_alias_map  # noqa: E402
 from sh7058_cross_rom_scanner import (  # noqa: E402
     _address_hex,
@@ -264,10 +268,57 @@ def auto_define_rom(
             exemplar_matches=ext_exemplar_matches, scalar_candidates=scalar_candidates,
             include_scalars=include_scalars, strict=strict,
         )
+
+        # Backfill raw structural single-cell objects present in Full but absent
+        # from Blue-Sky's independent scalar selector. Do not copy donor names,
+        # engineering units or conversions into the research XML.
+        with tempfile.TemporaryDirectory(prefix="nissan_full_raw_backdrop_") as temp_dir:
+            full_reference = write_preview_bundle(
+                Path(temp_dir),
+                effective_stem + "_full_reference",
+                catalogue,
+                resolution,
+                rom_bytes=rom_bytes,
+                allow_provisional_donor_names=True,
+                allow_provisional_donor_scalings=True,
+                allow_sh7058_consensus=True,
+                separate_const_flat=True,
+                protocol_profile=PROTOCOL_DEC5_SHIFT,
+                skip_trivial=skip_trivial,
+                include_scalars=include_scalars,
+                strict=strict,
+            )
+            blue_xml = Path(blue_bundle["xml_path"])
+            merged_xml, merged_validation, backdrop_additions = append_raw_definition_backdrop(
+                blue_xml.read_text(encoding="utf-8"),
+                Path(full_reference["xml_path"]).read_text(encoding="utf-8"),
+                rom_bytes,
+            )
+        blue_xml.write_text(merged_xml, encoding="utf-8")
+        blue_bundle["validation"] = merged_validation
+        blue_bundle.setdefault("summary", {})["xml_table_count"] = merged_validation.get("summary", {}).get("table_count", 0)
+        blue_bundle["summary"]["full_definition_raw_backdrop_object_count"] = len(backdrop_additions)
         hypotheses_path = Path(blue_bundle["hypotheses_path"])
         hypotheses = json.loads(hypotheses_path.read_text(encoding="utf-8"))
         corpus_matches = build_exploratory_candidate_corpus_matches(catalogue, research_kb, rom_bytes)
         hypotheses["candidate_corpus_matches"] = corpus_matches
+        hypotheses["full_definition_raw_backdrop_objects"] = backdrop_additions
+        hypotheses.setdefault("xml_emitted", []).extend({
+            **row,
+            "geometry_id": None,
+            "geometry_signature_id": None,
+            "backdrop_only": True,
+            "evidence_class": "target_structural_baseline",
+            "is_target_proof": False,
+        } for row in backdrop_additions)
+        hypotheses.setdefault("summary", {})["full_definition_raw_backdrop_object_count"] = len(backdrop_additions)
+        hypotheses["summary"]["xml_table_count"] = merged_validation.get("summary", {}).get("table_count", 0)
+        hypotheses.setdefault("validation", {}).update({
+            "valid": merged_validation.get("valid"),
+            "errors": merged_validation.get("errors") or [],
+            "warnings": merged_validation.get("warnings") or [],
+            "summary": merged_validation.get("summary") or {},
+        })
         hypotheses["kb_match_context"] = {
             "summary": kb_matches.get("summary"),
             "exemplar_selection": kb_matches.get("exemplar_selection"),
@@ -284,6 +335,11 @@ def auto_define_rom(
             "stats": alias_stats, "semantic_equivalence_asserted": False, "is_target_proof": False,
         } if address_alias_details is not None else None
         atomic_write_json(hypotheses_path, hypotheses)
+        validation_path = Path(blue_bundle["validation_path"])
+        validation_path.write_text(
+            json.dumps(merged_validation, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
 
         manifest_path = Path(blue_bundle["manifest_path"])
         blue_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -301,10 +357,21 @@ def auto_define_rom(
             } if address_alias_details is not None else None,
             "candidate_corpus_match_summary": corpus_matches.get("summary"),
         })
-        blue_manifest.setdefault("files", {})[hypotheses_path.name] = {
+        blue_manifest.setdefault("files", {})[blue_xml.name] = {
+            "sha256": hashlib.sha256(blue_xml.read_bytes()).hexdigest(),
+            "bytes": blue_xml.stat().st_size,
+        }
+        blue_manifest["files"][hypotheses_path.name] = {
             "sha256": hashlib.sha256(hypotheses_path.read_bytes()).hexdigest(),
             "bytes": hypotheses_path.stat().st_size,
         }
+        blue_manifest["files"][validation_path.name] = {
+            "sha256": hashlib.sha256(validation_path.read_bytes()).hexdigest(),
+            "bytes": validation_path.stat().st_size,
+        }
+        blue_manifest["summary"] = blue_summary
+        blue_manifest["validation_valid"] = bool(merged_validation.get("valid"))
+        blue_manifest["full_definition_raw_backdrop_object_count"] = len(backdrop_additions)
         blue_manifest["files"][scan_path.name] = {
             "sha256": hashlib.sha256(scan_path.read_bytes()).hexdigest(),
             "bytes": scan_path.stat().st_size,
@@ -318,6 +385,7 @@ def auto_define_rom(
 
         blue_summary = dict(blue_bundle.get("summary") or {})
         blue_summary["candidate_corpus_matches"] = corpus_matches.get("summary") or {}
+        blue_summary["full_definition_raw_backdrop_object_count"] = len(backdrop_additions)
         bundle = {
             "xml_path": blue_bundle["xml_path"],
             "provenance_path": str(manifest_path),
@@ -326,12 +394,13 @@ def auto_define_rom(
             "unresolved_path": blue_bundle["hypotheses_path"],
             "hypotheses_path": blue_bundle["hypotheses_path"],
             "feedback_template_path": blue_bundle["feedback_template_path"],
-            "validation": blue_bundle["validation"],
+            "validation": merged_validation,
             "hypotheses_summary": {
                 "candidate_count": blue_summary.get("candidate_count_with_valid_geometry", 0),
                 "source_candidate_count": blue_summary.get("source_candidate_count", 0),
                 "candidate_count_with_valid_geometry": blue_summary.get("candidate_count_with_valid_geometry", 0),
                 "candidate_emitted_raw_count": blue_summary.get("xml_table_count", 0),
+                "full_definition_raw_backdrop_object_count": blue_summary.get("full_definition_raw_backdrop_object_count", 0),
                 "candidate_not_emitted_count": blue_summary.get("rejected_geometry_hypothesis_count", 0),
                 "geometry_hypothesis_count": blue_summary.get("retained_geometry_hypothesis_count", 0),
                 "xml_geometry_definition_count": blue_summary.get("xml_geometry_definition_count", 0),

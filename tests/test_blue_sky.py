@@ -9,6 +9,7 @@ from pathlib import Path
 
 from lib.romtool.blue_sky import (
     BLUE_SKY_CATEGORY,
+    append_raw_definition_backdrop,
     build_blue_sky_hypothesis_report,
     generate_blue_sky_xml,
     write_blue_sky_bundle,
@@ -22,6 +23,59 @@ def sha(data: bytes) -> str:
 
 
 class BlueSkyHypothesisTests(unittest.TestCase):
+    def test_full_definition_raw_backdrop_adds_missing_scalars_without_semantic_transfer(self):
+        rom = bytes([0xFF]) * 0x4000
+        blue_xml = """<?xml version="1.0" encoding="UTF-8"?>
+<roms><rom><romid><ecuid>TEST</ecuid></romid></rom></roms>"""
+        full_xml = """<?xml version="1.0" encoding="UTF-8"?>
+<roms><rom><romid><ecuid>TEST</ecuid></romid>
+<table name="RAW_0x01010_1D_scalar_bitmask_uint16" category="Raw Discovered Scalars"
+ type="1D" scaling="Raw_UWORD" storageaddress="0x01010" storagetype="uint16"
+ endian="big" sizex="1" sizey="1">
+ <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0"
+ fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big"/>
+</table></rom></roms>"""
+        merged, validation, additions = append_raw_definition_backdrop(blue_xml, full_xml, rom)
+        root = ET.fromstring(merged)
+        tables = root.findall("./rom/table")
+        self.assertTrue(validation["valid"], validation["errors"])
+        self.assertEqual(len(additions), 1)
+        self.assertEqual(additions[0]["storageaddress"], "0X01010")
+        self.assertFalse(additions[0]["source_semantics_copied"])
+        self.assertTrue(additions[0]["raw_identity_scaling"])
+        self.assertEqual(len(tables), 1)
+        table = tables[0]
+        self.assertEqual(table.attrib["category"], BLUE_SKY_CATEGORY)
+        self.assertTrue(table.attrib["name"].startswith("BSKY 0X01010 supplemental raw scalar"))
+        self.assertNotIn("scalar_bitmask", table.attrib["name"])
+        self.assertEqual(table.attrib["scaling"], "Raw_UWORD")
+        inline = table.find("./scaling")
+        self.assertEqual(inline.attrib["expression"], "x")
+        self.assertEqual(inline.attrib["units"], "raw")
+
+    def test_full_definition_raw_backdrop_skips_addresses_already_represented(self):
+        rom = bytes([0xFF]) * 0x4000
+        blue_xml = """<?xml version="1.0" encoding="UTF-8"?>
+<roms><rom><romid><ecuid>TEST</ecuid></romid>
+<table name="BSKY_EXISTING" category="BLUE-SKY EXPERIMENTAL // NOT FOR ECU TUNING"
+ type="1D" scaling="Raw_UWORD" storageaddress="0x01010" storagetype="uint16"
+ endian="big" sizex="1" sizey="1">
+ <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0"
+ fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big"/>
+</table></rom></roms>"""
+        full_xml = """<?xml version="1.0" encoding="UTF-8"?>
+<roms><rom><romid><ecuid>TEST</ecuid></romid>
+<table name="RAW_0x01010_1D_scalar_uint16" category="Raw Discovered Scalars"
+ type="1D" scaling="Raw_UWORD" storageaddress="0x01010" storagetype="uint16"
+ endian="big" sizex="1" sizey="1">
+ <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0"
+ fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big"/>
+</table></rom></roms>"""
+        merged, validation, additions = append_raw_definition_backdrop(blue_xml, full_xml, rom)
+        self.assertTrue(validation["valid"], validation["errors"])
+        self.assertEqual(additions, [])
+        self.assertEqual(merged.count('storageaddress="0x01010"'), 1)
+
     def _fixture(self):
         rom = bytearray([0xFF] * 0x4000)
         table = bytes([12, 24, 36, 48, 60, 72, 84, 96, 108, 120, 132, 144])

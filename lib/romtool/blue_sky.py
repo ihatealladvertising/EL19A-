@@ -1067,6 +1067,103 @@ def generate_blue_sky_xml(
     return xml_text, emitted
 
 
+
+
+def append_raw_definition_backdrop(
+    blue_sky_xml: str,
+    baseline_definition_xml: str,
+    rom_bytes: bytes,
+) -> tuple[str, dict, list[dict]]:
+    """Add bounded single-cell raw objects found by Full but absent from Blue-Sky.
+
+    This keeps the research XML from losing structural scalar addresses merely
+    because its independent scalar hypothesis provider uses a different path.
+    The Full XML's semantic names, units and conversions are never copied.
+    """
+    try:
+        root = ET.fromstring(blue_sky_xml)
+        baseline_root = ET.fromstring(baseline_definition_xml)
+    except ET.ParseError as exc:
+        raise ValueError(f"Cannot merge raw definition backdrop: {exc}") from exc
+
+    rom_el = root.find("./rom")
+    baseline_rom = baseline_root.find("./rom")
+    if rom_el is None or baseline_rom is None:
+        raise ValueError("Both research and baseline XML must contain ./rom")
+
+    existing = {
+        str(t.attrib.get("storageaddress") or "").strip().upper()
+        for t in rom_el.findall("./table")
+    }
+    additions: list[dict] = []
+    for source in baseline_rom.findall("./table"):
+        address = str(source.attrib.get("storageaddress") or "").strip().upper()
+        if not address or address in existing:
+            continue
+        if source.attrib.get("type") != "1D" or source.findall("./table"):
+            continue
+        size_x = _int(source.attrib.get("sizex"), 1) or 0
+        size_y = _int(source.attrib.get("sizey"), 1) or 0
+        if size_x != 1 or size_y != 1:
+            continue
+        storage = str(source.attrib.get("storagetype") or "uint16").strip().lower()
+        scale = RAW_SCALINGS.get(storage)
+        width = _STORAGE_FORMATS.get(storage, (None, 0))[1]
+        if scale is None or width <= 0:
+            continue
+        try:
+            offset = int(address, 16)
+        except ValueError:
+            continue
+        end = offset + width
+        if offset < 0 or end > len(rom_bytes):
+            continue
+
+        name = f"BSKY {address} supplemental raw scalar"
+        table = ET.SubElement(rom_el, "table", {
+            "name": name,
+            "category": BLUE_SKY_CATEGORY,
+            "type": "1D",
+            "scaling": scale["name"],
+            "storageaddress": address,
+            "storagetype": storage,
+            "endian": str(source.attrib.get("endian") or "big"),
+            "sizex": "1",
+            "sizey": "1",
+        })
+        _append_inline_scaling(table, scale["name"], RAW_SCALINGS)
+        existing.add(address)
+        additions.append({
+            "storageaddress": address,
+            "xml_name": name,
+            "object_type": "1D",
+            "storagetype": storage,
+            "sizex": 1,
+            "sizey": 1,
+            "byte_length": width,
+            "basis": "bounded single-cell object present in Full definition but absent from Blue-Sky scalar candidates",
+            "source_full_xml_name": source.attrib.get("name"),
+            "source_full_category": source.attrib.get("category"),
+            "source_semantics_copied": False,
+            "raw_identity_scaling": True,
+            "is_target_proof": False,
+        })
+
+    if additions:
+        ET.indent(root, space="  ")
+    merged = ET.tostring(root, encoding="utf-8", xml_declaration=True).decode("utf-8")
+    validation = validate_romraider_xml(
+        merged, rom_size=len(rom_bytes), rom_bytes=rom_bytes,
+        require_complete_axes=True, require_inline_scaling=True,
+    )
+    if not validation.get("valid"):
+        raise ValueError(
+            "Exploratory XML failed validation after Full raw backdrop merge: "
+            + json.dumps(validation.get("errors") or [], sort_keys=True)
+        )
+    return merged, validation, additions
+
+
 def write_blue_sky_bundle(
     out_dir: Path,
     stem: str,

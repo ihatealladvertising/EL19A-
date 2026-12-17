@@ -84,6 +84,9 @@ jobs:
           assert exp_manifest["all_axis_scalings_raw"] is True
           hypotheses = json.loads(Path(research["outputs"]["hypotheses_path"]).read_text(encoding="utf-8"))
           assert hypotheses["candidate_corpus_matches"]["status"] == "AVAILABLE"
+          assert report["set_relationships"]["exploratory_covers_all_definition_addresses"] is True
+          assert report["set_relationships"]["exploratory_missing_definition_address_count"] == 0
+          assert research["hypotheses_summary"]["full_definition_raw_backdrop_object_count"] >= 0
           print(json.dumps({
               "status": "PASS",
               "scan_type": manifest["run_configuration"]["scan_type"],
