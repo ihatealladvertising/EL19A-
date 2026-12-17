@@ -253,7 +253,7 @@ def main(argv: list[str] | None = None) -> int:
         )):
             raise ValueError("--compute-direct-reader-control requires explicit code-start and data-low/high values")
         helpers = discover_helpers(rom)
-        direct_reader_control = discover_direct_rom_reads(
+        raw_control_discovery = discover_direct_rom_reads(
             rom,
             code_start=args.direct_reader_code_start,
             data_low=args.direct_reader_data_low,
@@ -266,6 +266,19 @@ def main(argv: list[str] | None = None) -> int:
                 "[0x{:X},0x{:X}); same target/code window/helper set as alias cohort"
             ).format(args.direct_reader_data_low, args.direct_reader_data_high),
         )
+        direct_reader_control = {
+            "schema": "sh705x-direct-reader-control-catalogue-v1",
+            "target_identity": {"decoded_rom_sha256": decoded_sha},
+            "direct_reader_candidates": list(raw_control_discovery.get("candidates") or []),
+            "direct_reader_observations": list(raw_control_discovery.get("observations") or []),
+            "direct_reader_discovery_summary": dict(raw_control_discovery.get("coverage") or {}),
+            "direct_reader_discovery_configuration": dict(raw_control_discovery.get("configuration") or {}),
+            "direct_reader_discovery_sha256": _sha256(json.dumps(
+                raw_control_discovery, sort_keys=True, separators=(",", ":"), default=str
+            ).encode("utf-8")),
+            "aliases_applied": False,
+            "object_crosswalk_consumed": False,
+        }
         out_dir.mkdir(parents=True, exist_ok=True)
         direct_reader_control_path = out_dir / "direct_reader_unaliased_control.json"
         direct_reader_control_path.write_text(
