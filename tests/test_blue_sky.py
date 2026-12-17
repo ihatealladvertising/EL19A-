@@ -586,7 +586,7 @@ class Em43aUpRevXmlDyeTests(unittest.TestCase):
         declarations = ET.fromstring(xml_text).findall("./rom/table")
         at_address = [
             row for row in declarations
-            if row.attrib.get("storageaddress", "").upper() == forced["address_hex"]
+            if row.attrib.get("storageaddress", "").upper() == forced["address_hex"].upper()
         ]
         self.assertEqual(len(at_address), 1)
         self.assertTrue(at_address[0].attrib["name"].startswith("UPREV KNOWN GOOD"))
