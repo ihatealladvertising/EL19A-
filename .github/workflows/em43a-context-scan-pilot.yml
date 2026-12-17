@@ -365,7 +365,7 @@ jobs:
           assert v3_recovered >= v2_recovered
           print("Expected UpRev positives emitted; baseline/V1/V2/V3:", base_recovered, v1_recovered, v2_recovered, v3_recovered)
           print("Duplicate candidates added; V1/V2:", v1_added, v2_added)
-          print("Reader candidate formation summary:", v3["direct_reader_candidate_summary"]["summary"])
+          print("Reader candidate formation summary:", v3["direct_reader_candidate_summary"])
           print("Review-load change; V1/V2/V3 XML tables:",
                 v1["blue_sky_summary"]["xml_table_count"], v2["blue_sky_summary"]["xml_table_count"],
                 v3["blue_sky_summary"]["xml_table_count"])
