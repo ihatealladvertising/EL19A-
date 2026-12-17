@@ -1418,6 +1418,7 @@ def build_blue_sky_calibration_trace(
                 "backing_end_exclusive": start + length,
                 "backing_space": str(row.get("backing_space") or "unknown"),
                 "rom_ea_to_file_offset_delta": delta,
+                "rom_ea_to_file_offset_delta_explicit": bool(row.get("rom_ea_to_file_offset_delta_explicit")),
             })
 
     results = []
@@ -1494,6 +1495,7 @@ def build_blue_sky_calibration_trace(
                 anchor_address_space == "file_offset"
                 and backing_space.casefold() == "rom_ea"
                 and delta is not None
+                and alias_range["rom_ea_to_file_offset_delta_explicit"]
             ):
                 # The map explicitly declares file_offset = ROM_EA + delta.
                 compare_start += delta
