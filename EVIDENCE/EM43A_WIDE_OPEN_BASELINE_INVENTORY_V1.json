@@ -1,0 +1,125 @@
+{
+  "schema": "sh705x-wide-open-baseline-inventory-v1",
+  "work_order": "WO90349",
+  "measurement_status": "BASELINE_ARTIFACT_READBACK_AND_STRUCTURAL_CENSUS_COMPLETE_ADJUDICATION_PENDING",
+  "target": {
+    "name": "EM43A Osiris ROMData",
+    "fid": "6CMCAZNP2",
+    "cpu": "SH705822N",
+    "decoded_rom_sha256": "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca",
+    "address_space": "file_offset"
+  },
+  "baseline": {
+    "profile": "WIDE-OPEN",
+    "experiment_id": "TC1-EM43A-CFG-ALIAS-READER-INDEX-PREFIX-CLUSTER-V5B-001",
+    "source_work_order": "WO90348",
+    "workflow_run_id": 50114395733,
+    "artifact_id": 17142949082,
+    "artifact_zip_sha256": "388ec2b0637e3ee203440ab34b5de3fe73b23503accf2123cbce5f9eb4332184",
+    "artifact_readback": true,
+    "expected_anchor_placements": 29,
+    "expected_anchor_recall": "29/29",
+    "xml_table_count": 669,
+    "hypothesis_candidate_count": 609,
+    "geometry_hypothesis_count": 669,
+    "noise_rate": "UNKNOWN"
+  },
+  "candidate_strata": [
+    {
+      "discovery_class": "HELPER_CALL",
+      "candidate_kind": "helper_candidate",
+      "count": 371,
+      "extent_evidence": "source helper geometry; per-candidate extent evidence requires adjudication"
+    },
+    {
+      "discovery_class": "DIRECT_READER_SCALAR_OCCURRENCE",
+      "candidate_kind": "reader_sample_occurrence_candidate",
+      "count": 124,
+      "extent_evidence": "observed_scalar_load_width_only"
+    },
+    {
+      "discovery_class": "READER_INDEX_PREFIX_CLUSTER",
+      "candidate_kind": "reader_index_prefix_cluster_candidate",
+      "count": 54,
+      "extent_evidence": "reader_window_prefix_fingerprint_only"
+    },
+    {
+      "discovery_class": "EXACT_PAYLOAD_DUPLICATE",
+      "candidate_kind": "exact_payload_duplicate",
+      "count": 39,
+      "extent_evidence": "exact payload hash plus byte length/storage/geometry; semantic equivalence not asserted"
+    },
+    {
+      "discovery_class": "DIRECT_READER_MINIMUM_SPAN_OCCURRENCE",
+      "candidate_kind": "reader_sample_occurrence_candidate",
+      "count": 12,
+      "extent_evidence": "minimum_observed_access_span_only"
+    },
+    {
+      "discovery_class": "READER_INDEX_WINDOW_OCCURRENCE",
+      "candidate_kind": "reader_index_window_occurrence_candidate",
+      "count": 5,
+      "extent_evidence": "code_derived_possible_index_window_only"
+    },
+    {
+      "discovery_class": "DIRECT_READER_SCALAR",
+      "candidate_kind": "direct_reader_candidate",
+      "count": 4,
+      "extent_evidence": "explicit alias-translated resolved pointer reads; not complete extents"
+    }
+  ],
+  "geometry_inventory": {
+    "geometry_count": 669,
+    "helper_kinds": {
+      "2D_IMPL": 195,
+      "2D_AXIS": 178,
+      "DIRECT_READER_SCALAR_OCCURRENCE": 124,
+      "3D_AXIS": 55,
+      "READER_INDEX_PREFIX_CLUSTER": 54,
+      "EXACT_PAYLOAD_DUPLICATE": 39,
+      "DIRECT_READER_MINIMUM_SPAN_OCCURRENCE": 12,
+      "READER_INDEX_WINDOW_OCCURRENCE": 5,
+      "DIRECT_READER_SCALAR": 4,
+      "3D_IMPL": 3
+    },
+    "byte_length_percentiles_approx": {
+      "p10": 2,
+      "p25": 4,
+      "p50": 16,
+      "p75": 32,
+      "p90": 64,
+      "p95": 256,
+      "p99": 512
+    },
+    "minimum_byte_length": 2,
+    "maximum_byte_length": 512,
+    "axis_links_in_hypothesis_geometry": 0
+  },
+  "important_interpretation": {
+    "candidate_count_is_not_false_positive_count": true,
+    "geometry_count_exceeds_candidate_count_because_some_candidates_have_multiple_geometry_hypotheses": true,
+    "xml_table_count_is_not_candidate_count": true,
+    "raw_or_provisional_status_is_not_false_positive_evidence": true,
+    "overlap_warning_count_is_not_noise_rate": true,
+    "candidates_outside_29_expected_anchors_may_be_valid_discoveries": true,
+    "prefix_cluster_candidates_are_low_diversity_fingerprints_not_proven_tables": true,
+    "adjudication_required": true
+  },
+  "adjudication": {
+    "status": "NOT_STARTED",
+    "sampling_plan": "PENDING",
+    "blinded_labels": "PENDING",
+    "reviewed_candidates": 0,
+    "confirmed_calibration_structure": 0,
+    "useful_partial_structure": 0,
+    "non_calibration_collision": 0,
+    "duplicate_or_redundant": 0,
+    "unresolved": 0,
+    "noise_rate": "UNKNOWN"
+  },
+  "provenance": {
+    "hypotheses_sha256": "31e379d13b82177eff8b3513f015abb141f607ade2809b48bc4c8b944f97d495",
+    "xml_sha256": "c74ec31a0d4451627bc8dce489a23e2072d2a762cf80a8d54d403717278273ab",
+    "manifest_sha256": "bdc99a1d7535025641c59726ce71f62e7ccda48a11603061873a857b0f4adc1f"
+  }
+}
