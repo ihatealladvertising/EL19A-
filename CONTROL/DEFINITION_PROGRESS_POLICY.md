@@ -101,3 +101,21 @@ During `v2`–`v7` iteration, XML cell scalings remained `96.9%` raw (`311/321` 
 3. **Hard stop on reset/interrupt/SCI-protocol deep dives:** Do not authorize multi-round traces of startup RAM fills, ATU interrupt nesting, or SCI/K-line diagnostic command parsers (`WO90092`-style) unless an explicit tuning map's axis or data scaling is directly blocked by it.
 
 
+
+
+## 11. Unified definition outputs and scan strategies — 2026-12-17
+
+The automatic definer exposes independent choices. Do not collapse them into a single "mode":
+
+- **Definition level, `--mode`:** `conservative`, `consensus`, or `full`. These control the normal definition resolver and its promotion/eligibility policy.
+- **Output contract, `--output-type`:** `definition` or `exploratory`. Exploratory is a parallel raw-only research output, not a fourth semantic promotion tier. It combines competing geometry/function-role/near-geometry hypotheses with broad exact-payload, curve-shape, axis-vector and conflicting-name corpus hypotheses. Its XML must keep raw identity scaling, must not transfer donor units or conversions, and must remain explicitly non-tunable/non-flash-eligible. Historical `--mode blue-sky` is retained as a compatibility alias for `--mode full --output-type exploratory`.
+- **Scan strategy, `--scan-type`:** `standard` or `alias-aware`. Standard preserves historic direct decoded-ROM-offset addressing. Alias-aware requires `--address-map`; the map is validated against the exact decoded ROM SHA-256 and size, and the same R4/R5/R6 alias resolver used by `context_aware_scantool.py` is applied before candidate/catalogue grouping. A supplied map with the standard mode is rejected rather than silently ignored.
+- **Call-flow, `--flow-mode`:** `bounded` or `cfg`, orthogonal to scan strategy and output contract.
+
+Alias resolution is structural address-space evidence. It retains raw pointer values, resolved file offsets, map identity, extents and failures, but does not assert physical semantic equivalence or target proof.
+
+The full read-only `tools/context_aware_scantool.py` remains supported as a separate evidence-dossier tool for cross-ROM comparisons, reader-trace joins, optional evidence providers, and complete candidate dossiers. The auto-definer's alias-aware strategy reuses its resolver; it does not replace or remove that utility.
+
+### M4R semantic-reference boundary
+
+The blanket M4R semantic quarantine is lifted for **source-local semantic hypotheses**. EMS3110 M4R A2L names, descriptions, declared physical units/conversions, declared axes, function associations and calibration payload correlations may be used to generate or rank hypotheses. Every such record must remain `processor_profile=EMS3110`, `evidence_class=cross_arch_donor`, `architecture_transfer_allowed=false`, `is_target_proof=false`, and `semantic_equivalence_asserted=false`. Do not transfer EMS3110 RAM addresses, code paths, scheduler or actuator implementation to SH7058. M4R-712/M4R-746 and duplicate encoded states are correlated sources, not independent votes.

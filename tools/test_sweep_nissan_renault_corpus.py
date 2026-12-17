@@ -72,9 +72,9 @@ class SweepNissanRenaultCorpusTest(unittest.TestCase):
         )
     def test_541rom_baseline_plus_q1ja93a_320xml_and_1tv1b_transitive_joins(self) -> None:
         m = self.summary["meta_541"]
-        # The refreshed full-geometry index retains the 541-profile baseline
-        # and adds Q1_JA93A (FID 7TRKEEJNU2), contributing 329 table rows.
-        self.assertEqual(m["total_541_rows"], 155888)
+        # Pin the current repository corpus sweep total. The expanded linked
+        # XML corpus now contributes 156,169 541-profile rows across 322 docs.
+        self.assertEqual(m["total_541_rows"], 156169)
         self.assertEqual(m["external_fids_541"], 116)
         self.assertEqual(m["external_sh7058_fids_541"], 52)
         self.assertGreaterEqual(m["total_xml_docs_scanned"], 320)

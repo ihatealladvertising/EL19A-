@@ -1,0 +1,488 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+from lib.romtool.blue_sky import (
+    BLUE_SKY_CATEGORY,
+    append_raw_definition_backdrop,
+    build_blue_sky_hypothesis_report,
+    generate_blue_sky_xml,
+    write_blue_sky_bundle,
+)
+from lib.romtool.nissan_kb import _normalize_curve_16
+from tools.romraider_xml_export import RAW_SCALINGS, validate_romraider_xml
+
+
+def sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+class BlueSkyHypothesisTests(unittest.TestCase):
+    def test_full_definition_raw_backdrop_adds_missing_scalars_without_semantic_transfer(self):
+        rom = bytes([0xFF]) * 0x4000
+        blue_xml = """<?xml version="1.0" encoding="UTF-8"?>
+<roms><rom><romid><ecuid>TEST</ecuid></romid></rom></roms>"""
+        full_xml = """<?xml version="1.0" encoding="UTF-8"?>
+<roms><rom><romid><ecuid>TEST</ecuid></romid>
+<table name="RAW_0x01010_1D_scalar_bitmask_uint16" category="Raw Discovered Scalars"
+ type="1D" scaling="Raw_UWORD" storageaddress="0x01010" storagetype="uint16"
+ endian="big" sizex="1" sizey="1">
+ <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0"
+ fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big"/>
+</table></rom></roms>"""
+        merged, validation, additions = append_raw_definition_backdrop(blue_xml, full_xml, rom)
+        root = ET.fromstring(merged)
+        tables = root.findall("./rom/table")
+        self.assertTrue(validation["valid"], validation["errors"])
+        self.assertEqual(len(additions), 1)
+        self.assertEqual(additions[0]["storageaddress"], "0X01010")
+        self.assertFalse(additions[0]["source_semantics_copied"])
+        self.assertTrue(additions[0]["raw_identity_scaling"])
+        self.assertEqual(len(tables), 1)
+        table = tables[0]
+        self.assertEqual(table.attrib["category"], BLUE_SKY_CATEGORY)
+        self.assertTrue(table.attrib["name"].startswith("BSKY 0X01010 supplemental raw scalar"))
+        self.assertNotIn("scalar_bitmask", table.attrib["name"])
+        self.assertEqual(table.attrib["scaling"], "Raw_UWORD")
+        inline = table.find("./scaling")
+        self.assertEqual(inline.attrib["expression"], "x")
+        self.assertEqual(inline.attrib["units"], "raw")
+
+    def test_full_definition_raw_backdrop_skips_addresses_already_represented(self):
+        rom = bytes([0xFF]) * 0x4000
+        blue_xml = """<?xml version="1.0" encoding="UTF-8"?>
+<roms><rom><romid><ecuid>TEST</ecuid></romid>
+<table name="BSKY_EXISTING" category="BLUE-SKY EXPERIMENTAL // NOT FOR ECU TUNING"
+ type="1D" scaling="Raw_UWORD" storageaddress="0x01010" storagetype="uint16"
+ endian="big" sizex="1" sizey="1">
+ <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0"
+ fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big"/>
+</table></rom></roms>"""
+        full_xml = """<?xml version="1.0" encoding="UTF-8"?>
+<roms><rom><romid><ecuid>TEST</ecuid></romid>
+<table name="RAW_0x01010_1D_scalar_uint16" category="Raw Discovered Scalars"
+ type="1D" scaling="Raw_UWORD" storageaddress="0x01010" storagetype="uint16"
+ endian="big" sizex="1" sizey="1">
+ <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0"
+ fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big"/>
+</table></rom></roms>"""
+        merged, validation, additions = append_raw_definition_backdrop(blue_xml, full_xml, rom)
+        self.assertTrue(validation["valid"], validation["errors"])
+        self.assertEqual(additions, [])
+        self.assertEqual(merged.count('storageaddress="0x01010"'), 1)
+
+    def _fixture(self):
+        rom = bytearray([0xFF] * 0x4000)
+        table = bytes([12, 24, 36, 48, 60, 72, 84, 96, 108, 120, 132, 144])
+        rom[0x1000:0x100C] = table
+        rom[0x2000:0x2003] = bytes([10, 20, 30])
+        rom[0x2100:0x2104] = bytes([1, 2, 3, 4])
+        rom[0x2200:0x2203] = bytes([10, 20, 31])
+        payload_sha = sha(table)
+        axis_sha = sha(bytes([10, 20, 30]))
+        donor_a = {
+            "source_id": "donor_a",
+            "source_rom_sha256": "a" * 64,
+            "fid": "DONORA",
+            "processor_profile": "SH7058",
+            "authority": "paired_donor",
+            "excluded_juke": False,
+            "aspiration_class": "na",
+            "name": "Fuel Curve Alpha",
+            "category": "Fuel",
+            "element_type": "uint8",
+            "dim1": 3,
+            "dim2": 4,
+            "payload_sha256": payload_sha,
+            "scaling": {"name": "Donor_Physical", "units": "g/s", "expression": "x*2"},
+        }
+        donor_b = dict(donor_a, source_id="donor_b", source_rom_sha256="b" * 64, name="Fuel Curve Beta")
+        low_payload = bytes([0, 0, 0, 0])
+        rom[0x1100:0x1104] = low_payload
+        low_donor = {
+            "source_id": "donor_c",
+            "source_rom_sha256": "c" * 64,
+            "fid": "DONORC",
+            "processor_profile": "SH7058",
+            "authority": "paired_donor",
+            "excluded_juke": False,
+            "aspiration_class": "na",
+            "name": "Flat Low-Variation Map",
+            "category": "Fuel",
+            "element_type": "uint8",
+            "dim1": 4,
+            "dim2": 1,
+            "payload_sha256": sha(low_payload),
+            "scaling": {"name": "Donor_Percent", "units": "%", "expression": "x*0.5"},
+        }
+        kb = {
+            "version": "test",
+            "deterministic_id": "test-kb",
+            "tables": [donor_a, donor_b, low_donor],
+            "exemplar_source_profiles": [
+                {"source_id": "donor_a", "processor_profile": "SH7058"},
+                {"source_id": "donor_b", "processor_profile": "SH7058"},
+                {"source_id": "donor_c", "processor_profile": "SH7058"},
+            ],
+            "axis_vectors": {
+                f"{axis_sha}:uint8:3": {
+                    "key": f"{axis_sha}:uint8:3",
+                    "name": "Candidate Engine Speed Axis",
+                    "scaling": {"name": "Donor_RPM", "units": "RPM", "expression": "x*50"},
+                    "sources": ["donor_a"],
+                    "distinct_rom_count": 1,
+                    "consensus": False,
+                    "conflict": False,
+                    "fi_only": False,
+                }
+            },
+        }
+        candidate = {
+            "candidate_id": "candidate:0x01000",
+            "base": 0x1000,
+            "base_hex": "0x01000",
+            "address_space": "rom_ea",
+            "call_pcs": [0x100, 0x200],
+            "geometry_conflict": True,
+            "axis1_conflict": True,
+            "axis2_conflict": False,
+            "geometry_variants": [
+                {"helper_kind": "3D_U8", "element_type": "uint8", "dim1": 3, "dim2": 4,
+                 "byte_length": 12, "end_exclusive": 0x100C, "in_bounds": True},
+                {"helper_kind": "3D_U8", "element_type": "uint8", "dim1": 2, "dim2": 6,
+                 "byte_length": 12, "end_exclusive": 0x100C, "in_bounds": True},
+            ],
+        }
+        low_candidate = {
+            "candidate_id": "candidate:0x01100",
+            "base": 0x1100,
+            "base_hex": "0x01100",
+            "address_space": "rom_ea",
+            "call_pcs": [0x300],
+            "geometry_conflict": False,
+            "axis1_conflict": False,
+            "axis2_conflict": False,
+            "geometry_variants": [
+                {"helper_kind": "2D_U8", "element_type": "uint8", "dim1": 4, "dim2": 1,
+                 "byte_length": 4, "end_exclusive": 0x1104, "in_bounds": True},
+            ],
+        }
+        invalid_candidate = {
+            "candidate_id": "candidate:0x3FFC",
+            "base": 0x3FFC,
+            "base_hex": "0x03FFC",
+            "address_space": "rom_ea",
+            "call_pcs": [0x400],
+            "geometry_conflict": False,
+            "axis1_conflict": False,
+            "axis2_conflict": False,
+            "geometry_variants": [
+                {"helper_kind": "2D_U16", "element_type": "uint16", "dim1": 4, "dim2": 1,
+                 "byte_length": 8, "end_exclusive": 0x4004, "in_bounds": False},
+            ],
+        }
+        obs = [
+            {
+                "base": 0x1000, "call_pc": 0x100, "call_id": "call-a", "cfg_function_start": 0x500,
+                "helper_kind": "3D_U8", "element_type": "uint8", "dim1": 3, "dim2": 4,
+                "axis1": 0x2000, "axis2": 0x2100, "axis1_type": "uint8", "axis2_type": "uint8",
+                "table_span": {"byte_length": 12, "end_exclusive": 0x100C, "in_bounds": True,
+                               "sha256": payload_sha, "distinct_byte_values": 12},
+                "axis1_span": {"count": 3, "in_bounds": True},
+                "axis2_span": {"count": 4, "in_bounds": True},
+            },
+            {
+                "base": 0x1000, "call_pc": 0x200, "call_id": "call-b", "cfg_function_start": 0x500,
+                "helper_kind": "3D_U8", "element_type": "uint8", "dim1": 2, "dim2": 6,
+                "axis1": 0x2200, "axis2": 0x2100, "axis1_type": "uint8", "axis2_type": "uint8",
+                "table_span": {"byte_length": 12, "end_exclusive": 0x100C, "in_bounds": True,
+                               "sha256": payload_sha, "distinct_byte_values": 12},
+                "axis1_span": {"count": 2, "in_bounds": True},
+                "axis2_span": {"count": 6, "in_bounds": True},
+            },
+            {
+                "base": 0x1100, "call_pc": 0x300, "call_id": "call-low", "cfg_function_start": 0x700,
+                "helper_kind": "2D_U8", "element_type": "uint8", "dim1": 4, "dim2": 1,
+                "table_span": {"byte_length": 4, "end_exclusive": 0x1104, "in_bounds": True,
+                               "sha256": sha(low_payload), "distinct_byte_values": 1},
+            },
+        ]
+        catalogue = {
+            "manifest": {"input": {"decoded_rom_sha256": sha(bytes(rom)), "decoded_rom_size_bytes": len(rom)}},
+            "target_identity": {"fid_cpu": "SH705822N"},
+            "candidates": [candidate, low_candidate, invalid_candidate],
+            "observations": obs,
+        }
+        matches = {
+            "target_aspiration": "na",
+            "target_verified_semantics": {},
+            "sh7058_consensus": {},
+            "provisional_leads": {
+                "0X01000": {
+                    "name": "Full Mode Single-Answer Label",
+                    "basis": "kb_single_donor_exact_payload",
+                    "scaling": {"name": "Donor_Physical", "units": "g/s", "expression": "x*2"},
+                }
+            },
+            "template_library_match_report": {"table_matches": [], "axis_matches": []},
+        }
+        return bytes(rom), kb, catalogue, matches
+
+    def test_preserves_conflicting_geometry_and_donor_name_alternatives(self):
+        rom, kb, catalogue, matches = self._fixture()
+        report = build_blue_sky_hypothesis_report(catalogue, kb, rom, matches)
+        target = next(row for row in report["candidates"] if row["address_hex"] == "0x01000")
+        self.assertEqual(len(target["geometry_hypotheses"]), 2)
+        first = target["geometry_hypotheses"][0]
+        names = {row["name"] for row in first["table_name_hypotheses"]}
+        self.assertIn("Fuel Curve Alpha", names)
+        self.assertIn("Fuel Curve Beta", names)
+        self.assertIn("Full Mode Single-Answer Label", names)
+        self.assertGreaterEqual(len(first["exact_payload_matches"]), 2)
+        self.assertTrue(all(row["scaling_transfer_applied"] is False for row in first["exact_payload_matches"]))
+        self.assertTrue(all(row["semantic_equivalence_asserted"] is False for row in first["exact_payload_matches"]))
+
+    def test_exemplar_lookup_is_case_insensitive_and_ids_are_stable(self):
+        rom, kb, catalogue, matches = self._fixture()
+        exemplar = {
+            "candidates": {
+                "0x01000": {
+                    "name_lead": "Function Role Alternative",
+                    "name_conflict": False,
+                    "basis": "exact_signature",
+                    "function_matches": [{
+                        "match_method": "exact_signature",
+                        "geometry_status": "exact_slot_geometry",
+                        "source_definitions": [{
+                            "name": "Function Role Alternative",
+                            "category": "Control",
+                            "scaling_spec": {"name": "Donor_Physical", "units": "g/s"},
+                            "source": {"source_rom_sha256": "d" * 64},
+                        }],
+                    }],
+                }
+            }
+        }
+        report_a = build_blue_sky_hypothesis_report(
+            catalogue, kb, rom, matches, exemplar_matches=exemplar
+        )
+        report_b = build_blue_sky_hypothesis_report(
+            catalogue, kb, rom, matches, exemplar_matches=exemplar
+        )
+        target_a = next(row for row in report_a["candidates"] if row["address_hex"] == "0x01000")
+        target_b = next(row for row in report_b["candidates"] if row["address_hex"] == "0x01000")
+        names_a = target_a["geometry_hypotheses"][0]["table_name_hypotheses"]
+        names_b = target_b["geometry_hypotheses"][0]["table_name_hypotheses"]
+        self.assertIn("Function Role Alternative", {row["name"] for row in names_a})
+        ids_a = {row["hypothesis_id"] for row in names_a}
+        ids_b = {row["hypothesis_id"] for row in names_b}
+        self.assertEqual(ids_a, ids_b)
+        self.assertTrue(all(row["is_target_proof"] is False for row in names_a))
+        self.assertTrue(all(row["pattern_id"] for row in names_a))
+
+    def test_near_geometry_function_role_is_retained_as_weak_hypothesis(self):
+        rom, kb, catalogue, matches = self._fixture()
+        features = [
+            ["3d_u8", "uint8", "uint8", "uint8"],
+            ["3d_u8", "uint8", "uint8", "uint8"],
+        ]
+        signature = hashlib.sha256(
+            json.dumps(features, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
+        ).hexdigest()
+        kb["exemplar_functions"] = [{
+            "source_id": "donor_function",
+            "rom_sha256": "d" * 64,
+            "processor_profile": "SH7058",
+            "aspiration_class": "na",
+            "function_start": 0x900,
+            "signature_sha256": signature,
+            "slots": [
+                {
+                    "slot": 0,
+                    "feature": features[0],
+                    "base": 0x3100,
+                    "dim1": 5,
+                    "dim2": 4,
+                    "element_type": "uint8",
+                    "axis1_type": "uint8",
+                    "axis2_type": "uint8",
+                    "definition": {
+                        "authority": "paired_donor",
+                        "name": "Near Geometry Function Map",
+                        "symbol": "",
+                        "category": "Fuel",
+                        "aspiration_class": "na",
+                        "scaling": {"name": "Donor_Physical", "units": "g/s", "expression": "x*2"},
+                        "axes": [],
+                    },
+                },
+                {
+                    "slot": 1,
+                    "feature": features[1],
+                    "base": 0x3200,
+                    "dim1": 2,
+                    "dim2": 6,
+                    "element_type": "uint8",
+                    "axis1_type": "uint8",
+                    "axis2_type": "uint8",
+                },
+            ],
+        }]
+        report = build_blue_sky_hypothesis_report(catalogue, kb, rom, matches)
+        target = next(row for row in report["candidates"] if row["address_hex"] == "0x01000")
+        first_geometry = target["geometry_hypotheses"][0]
+        near_hits = [
+            row for row in first_geometry["function_role_hypotheses"]
+            if row["name"] == "Near Geometry Function Map"
+        ]
+        self.assertTrue(near_hits)
+        self.assertTrue(near_hits[0]["geometry_status"].startswith("near_geometry:"))
+        self.assertIn("dimension_mismatch", near_hits[0]["geometry_differences"])
+        self.assertFalse(near_hits[0]["scaling_transfer_applied"])
+        self.assertFalse(near_hits[0]["axis_transfer_applied"])
+        self.assertFalse(near_hits[0]["is_target_proof"])
+        label = next(
+            row for row in first_geometry["table_name_hypotheses"]
+            if row.get("name") == "Near Geometry Function Map"
+        )
+        self.assertEqual(label["evidence_tier"], "function_role_near_geometry")
+        self.assertFalse(label["scaling_transfer_applied"])
+        self.assertFalse(label["is_target_proof"])
+
+    def test_target_verified_source_authority_is_not_promoted_as_blue_sky_proof(self):
+        rom, kb, catalogue, matches = self._fixture()
+        matches["target_verified_semantics"] = {
+            "0X01000": {
+                "name": "Known Target Function",
+                "category": "Control",
+                "basis": "pinned_target_trace",
+            }
+        }
+        report = build_blue_sky_hypothesis_report(catalogue, kb, rom, matches)
+        target = next(row for row in report["candidates"] if row["address_hex"] == "0x01000")
+        rows = target["geometry_hypotheses"][0]["table_name_hypotheses"]
+        target_row = next(row for row in rows if row["name"] == "Known Target Function")
+        self.assertEqual(target_row["source_authority"], "target_pinned")
+        self.assertTrue(target_row["source_claimed_target_verified"])
+        self.assertFalse(target_row["is_target_proof"])
+        self.assertFalse(target_row["semantic_equivalence_asserted"])
+
+    def test_low_variation_exact_payload_is_kept_but_not_promoted_as_xml_name(self):
+        rom, kb, catalogue, matches = self._fixture()
+        report = build_blue_sky_hypothesis_report(catalogue, kb, rom, matches)
+        target = next(row for row in report["candidates"] if row["address_hex"] == "0x01100")
+        geom = target["geometry_hypotheses"][0]
+        self.assertEqual(geom["distinct_byte_values"], 1)
+        self.assertEqual(geom["exact_payload_matches"][0]["evidence_tier"],
+                         "low_variation_exact_payload_requires_independent_corroboration")
+        xml_text, emitted = generate_blue_sky_xml(
+            report, rom_bytes=rom, metadata={"fid": "TEST", "fid_cpu": "SH7058"},
+            include_scalars=False,
+        )
+        low_rows = [row for row in emitted if row["address_hex"] == "0x01100"]
+        self.assertTrue(low_rows)
+        self.assertTrue(all("Flat Low-Variation Map" not in row["proposed_name"] for row in low_rows))
+        self.assertIn("NOT FOR ECU TUNING", xml_text)
+
+    def test_axis_vector_is_retained_without_relaxing_table_family_gate(self):
+        rom, kb, catalogue, matches = self._fixture()
+        report = build_blue_sky_hypothesis_report(catalogue, kb, rom, matches)
+        target = next(row for row in report["candidates"] if row["address_hex"] == "0x01000")
+        axes = target["geometry_hypotheses"][0]["axes"]
+        self.assertTrue(any(row["basis"] == "exact_axis_vector_only_table_family_unproven" for row in axes))
+        candidate = next(row for row in axes if row["basis"] == "exact_axis_vector_only_table_family_unproven")
+        self.assertFalse(candidate["family_gate_satisfied"])
+        self.assertFalse(candidate["scaling_transfer_applied"])
+
+    def test_xml_is_raw_scaled_and_structurally_valid_with_alternative_geometries(self):
+        rom, kb, catalogue, matches = self._fixture()
+        report = build_blue_sky_hypothesis_report(catalogue, kb, rom, matches)
+        xml_text, emitted = generate_blue_sky_xml(
+            report, rom_bytes=rom, metadata={"fid": "TEST", "fid_cpu": "SH7058"},
+            include_scalars=False,
+        )
+        root = ET.fromstring(xml_text)
+        tables = root.findall("./rom/table")
+        target_tables = [row for row in tables if row.attrib.get("storageaddress") == "0x01000"]
+        self.assertGreaterEqual(len(target_tables), 2)
+        for table in tables:
+            self.assertEqual(table.attrib["category"], BLUE_SKY_CATEGORY)
+            self.assertEqual(table.attrib["scaling"], RAW_SCALINGS[table.attrib["storagetype"]]["name"])
+            for axis in table.findall("./table"):
+                self.assertEqual(axis.attrib["scaling"], RAW_SCALINGS[axis.attrib["storagetype"]]["name"])
+        validation = validate_romraider_xml(
+            xml_text, rom_size=len(rom), rom_bytes=rom,
+            require_complete_axes=True, require_inline_scaling=True,
+        )
+        self.assertTrue(validation["valid"], validation["errors"])
+        self.assertFalse(any(row.get("scaling") == "Donor_Physical" for row in emitted))
+
+
+    def test_auto_define_exposes_blue_sky_as_separate_mode(self):
+        import sys
+        tools_dir = Path(__file__).resolve().parents[1] / "tools"
+        if str(tools_dir) not in sys.path:
+            sys.path.insert(0, str(tools_dir))
+        from auto_define_rom import auto_define_rom
+
+        with tempfile.TemporaryDirectory() as tmp:
+            rom_path = Path(tmp) / "empty_ff.bin"
+            rom_path.write_bytes(b"\xFF" * (128 * 1024))
+            kb = {
+                "schema": "nissan-sh705x-kb-v1",
+                "version": "1.5.0",
+                "tables": [],
+                "axis_vectors": {},
+                "exemplar_functions": [],
+                "exemplar_source_profiles": [],
+            }
+            result = auto_define_rom(
+                rom_path,
+                out_dir=Path(tmp) / "blue_sky",
+                kb=kb,
+                include_scalars=False,
+                flow_mode="bounded",
+                mode="blue-sky",
+            )
+            self.assertEqual(result["mode"], "full")
+            self.assertEqual(result["requested_mode"], "blue-sky")
+            self.assertEqual(result["output_type"], "exploratory")
+            self.assertFalse(result["tuning_allowed"])
+            self.assertFalse(result["flash_eligible"])
+            self.assertEqual(result["scan_type"], "standard")
+            self.assertTrue(result["validation"]["valid"])
+            self.assertTrue(Path(result["outputs"]["xml_path"]).is_file())
+            self.assertTrue(Path(result["outputs"]["hypotheses_path"]).is_file())
+            self.assertTrue(Path(result["outputs"]["manifest_path"]).is_file())
+            self.assertTrue(Path(result["outputs"]["feedback_template_path"]).is_file())
+
+    def test_invalid_geometry_is_rejected_and_bundle_is_hash_manifested(self):
+        rom, kb, catalogue, matches = self._fixture()
+        with tempfile.TemporaryDirectory() as tmp:
+            result = write_blue_sky_bundle(
+                Path(tmp), "EL19A_blue_sky", catalogue, kb, rom,
+                {"fid": "TEST", "fid_cpu": "SH7058"}, matches,
+                include_scalars=False,
+            )
+            self.assertTrue(result["validation"]["valid"], result["validation"]["errors"])
+            self.assertTrue(Path(result["xml_path"]).is_file())
+            self.assertTrue(Path(result["hypotheses_path"]).is_file())
+            self.assertTrue(Path(result["feedback_template_path"]).is_file())
+            feedback = json.loads(Path(result["feedback_template_path"]).read_text(encoding="utf-8"))
+            self.assertEqual(feedback["schema"], "nissan-sh705x-blue-sky-feedback-v1")
+            self.assertGreater(len(feedback["hypothesis_results"]), 0)
+            self.assertTrue(all(row["status"] == "not_tested" for row in feedback["hypothesis_results"]))
+
+            report = json.loads(Path(result["hypotheses_path"]).read_text(encoding="utf-8"))
+            self.assertGreaterEqual(report["summary"]["rejected_geometry_hypothesis_count"], 1)
+            self.assertTrue(report["policy"]["all_table_scalings_raw"])
+            self.assertTrue(report["policy"]["all_axis_scalings_raw"])
+
+
+if __name__ == "__main__":
+    unittest.main()

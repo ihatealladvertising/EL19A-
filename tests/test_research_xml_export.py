@@ -1,0 +1,283 @@
+import hashlib
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+from tools.research_xml_export import (
+    build_exploratory_candidate_corpus_matches,
+    prepare_exploratory_resolution,
+    write_exploratory_preview_bundle,
+)
+
+
+def fixture_resolution():
+    g1 = {"helper_kind": "2D_U8", "element_type": "uint8", "dim1": 2, "dim2": 1,
+          "byte_length": 2, "end_exclusive": 0x12, "in_bounds": True, "distinct_byte_values": 2}
+    g2 = {"helper_kind": "2D_U8_ALT", "element_type": "uint8", "dim1": 1, "dim2": 2,
+          "byte_length": 2, "end_exclusive": 0x12, "in_bounds": True, "distinct_byte_values": 2}
+    return {
+        "schema": "sh705x-evidence-resolution-v1",
+        "target_rom_sha256": "a" * 64,
+        "code_twin_matches": [],
+        "resolved_candidates": [
+            {
+                "candidate_id": "c-10", "address": 0x10, "address_hex": "0x00010",
+                "address_space": "rom_ea", "structural_confidence": "conflicting_geometry",
+                "crossref_confidence": "donor_conflict", "runtime_confidence": "helper_call_backed",
+                "semantic_confidence": "provisional_donor_lead", "export_eligibility": "hold_for_conflict",
+                "primary_geometry": g1, "all_geometry_variants": [g1, g2],
+                "axes": [{
+                    "role": "axis1", "axis_origin": "explicit_rom_axis", "axis_id": "ax-30",
+                    "address": 0x30, "address_hex": "0x00030", "axis_type": "uint8",
+                    "count": 2, "shared_consumers": 1, "orientation_proven": False,
+                    "resolved_axis": {
+                        "name": "Engine Speed",
+                        "scaling": {"name": "RPM", "units": "rpm", "expression": "x*50",
+                                    "to_byte": "x/50", "format": "0", "fineincrement": "50",
+                                    "coarseincrement": "250", "storagetype": "uint8", "endian": "big"},
+                        "consensus": True,
+                    },
+                }],
+                "target_verified": {"name": "Verified Fuel", "scaling": {"name": "FuelScale"}},
+                "sh7058_consensus": {"name": "Consensus Fuel", "is_target_proof": False},
+                "provisional_lead": {"name": "Donor Fuel", "is_target_proof": False},
+                "exemplar_match": {"name_lead": "Exemplar Fuel", "is_target_proof": False},
+                "m4r_quarantined": False,
+                "donor_leads": {"conflicts": [{"names": ["Fuel A", "Fuel B"]}],
+                                "payload_hits": [{"name": "Fuel A"}]},
+            },
+            {
+                "candidate_id": "c-40", "address": 0x40, "address_hex": "0x00040",
+                "address_space": "rom_ea", "structural_confidence": "out_of_bounds",
+                "crossref_confidence": "none", "runtime_confidence": "literal_only",
+                "semantic_confidence": "unknown_raw_only", "export_eligibility": "excluded_invalid_span",
+                "primary_geometry": None,
+                "all_geometry_variants": [{
+                    "helper_kind": "2D_U8", "element_type": "uint8", "dim1": 16, "dim2": 1,
+                    "byte_length": 16, "end_exclusive": 0x50, "in_bounds": False,
+                }],
+                "axes": [], "donor_leads": {},
+            },
+        ],
+        "resolved_scalars": [{
+            "address": 0x20, "address_hex": "0x00020", "usage_class": "scalar_compare",
+            "inferred_storage": "uint8",
+            "resolved_scalar": {"name": "Verified Scalar", "authority": "target_verified",
+                                "scaling": {"name": "ScalarScale", "units": "unit"}},
+        }],
+    }
+
+
+def fixture_catalogue():
+    return {
+        "manifest": {"input": {"decoded_rom_sha256": "a" * 64, "decoded_rom_size_bytes": 64}},
+        "target_identity": {"fid": "TEST"},
+        "axes": [], "observations": [],
+        "scalar_candidates": [{
+            "address": 0x20, "address_hex": "0x00020",
+            "usage_class": "scalar_compare", "inferred_storage": "uint8",
+        }],
+    }
+
+
+class ExploratoryXmlExportTests(unittest.TestCase):
+    def test_conflicted_but_bounded_candidate_is_admitted_and_hypotheses_preserved(self):
+        original = fixture_resolution()
+        display, hypotheses = prepare_exploratory_resolution(original, rom_size=64)
+        row = display["resolved_candidates"][0]
+        self.assertEqual(row["export_eligibility"], "eligible_research_raw")
+        self.assertEqual(row["semantic_confidence"], "research_hypothesis_only")
+        self.assertIsNone(row["target_verified"])
+        self.assertIsNone(row["sh7058_consensus"])
+        self.assertIsNone(row["provisional_lead"])
+        self.assertNotIn("resolved_axis", row["axes"][0])
+        geom = hypotheses["candidates"][0]["geometry_hypotheses"]
+        self.assertEqual(len(geom), 2)
+        self.assertEqual(sum(x["selected_for_xml_display"] for x in geom), 1)
+        self.assertEqual(
+            hypotheses["candidates"][0]["semantic_hypotheses"]["target_verified"]["name"],
+            "Verified Fuel",
+        )
+
+    def test_unbounded_candidate_is_not_emitted_but_is_retained(self):
+        display, hypotheses = prepare_exploratory_resolution(fixture_resolution(), rom_size=64)
+        self.assertEqual(display["resolved_candidates"][1]["export_eligibility"], "excluded_no_bounded_geometry")
+        self.assertEqual(hypotheses["candidates"][1]["xml_status"], "not_emitted")
+
+    def test_xml_is_research_only_raw_and_semantic_hypotheses_stay_in_sidecar(self):
+        rom = bytearray(64)
+        rom[0x10:0x12] = b"\x01\x02"
+        rom[0x30:0x32] = b"\x05\x06"
+        with tempfile.TemporaryDirectory() as td:
+            bundle = write_exploratory_preview_bundle(
+                td, "sample", fixture_catalogue(), fixture_resolution(),
+                rom_bytes=bytes(rom), include_scalars=True,
+            )
+            xml_path = Path(bundle["xml_path"])
+            xml_text = xml_path.read_text(encoding="utf-8")
+            self.assertTrue(xml_path.name.endswith(".exploratory.xml"))
+            self.assertIn("RESEARCH ONLY", xml_text)
+            self.assertIn("RESEARCH_ONLY_", xml_text)
+            for semantic in ("Verified Fuel", "Consensus Fuel", "Donor Fuel", "Engine Speed", "Verified Scalar"):
+                self.assertNotIn(semantic, xml_text)
+            root = ET.fromstring(xml_text)
+            table = root.find("./rom/table")
+            self.assertEqual(table.get("category"), "RESEARCH ONLY - NON-TUNABLE - DO NOT USE FOR CALIBRATION")
+            self.assertEqual(table.get("scaling"), "Raw_UBYTE")
+            self.assertTrue(bundle["validation"]["valid"], bundle["validation"].get("errors"))
+            summary = bundle["validation"]["summary"]
+            self.assertEqual(summary["emitted_root_table_count"], 2)
+            self.assertEqual(summary["emitted_candidate_table_count"], 1)
+            self.assertEqual(summary["emitted_raw_scalar_count"], 1)
+            self.assertFalse(bundle["tuning_allowed"])
+            self.assertFalse(bundle["flash_eligible"])
+            self.assertTrue(Path(bundle["hypotheses_path"]).is_file())
+
+    def test_corpus_sidecar_keeps_conflicting_cross_arch_and_fi_donor_hypotheses(self):
+        rom = bytearray(64)
+        rom[0x10:0x12] = b"\x01\x02"
+        rom[0x30:0x32] = b"\x05\x06"
+        payload_sha = hashlib.sha256(bytes(rom[0x10:0x12])).hexdigest()
+        axis_sha = hashlib.sha256(bytes(rom[0x30:0x32])).hexdigest()
+        catalogue = fixture_catalogue()
+        catalogue["target_identity"] = {"processor_profile": "SH7058"}
+        catalogue["candidates"] = [{
+            "base": 0x10,
+            "base_hex": "0x00010",
+            "axis_links": [{"role": "axis1", "axis_id": "ax-30"}],
+            "geometry_variants": [{
+                "in_bounds": True, "dim1": 2, "dim2": 1,
+                "element_type": "uint8", "byte_length": 2,
+            }],
+        }]
+        catalogue["axes"] = [{
+            "axis_id": "ax-30", "address": 0x30, "address_hex": "0x00030",
+            "count": 2, "axis_type": "uint8",
+        }]
+        kb = {
+            "tables": [
+                {
+                    "name": "NA Donor Fuel", "source_id": "EE310",
+                    "source_rom_sha256": "b" * 64, "processor_profile": "SH7058",
+                    "aspiration_class": "na", "dim1": 2, "dim2": 1,
+                    "element_type": "uint8", "payload_sha256": payload_sha,
+                },
+                {
+                    "name": "FI Donor Pump", "source_id": "Juke-FI",
+                    "source_rom_sha256": "c" * 64, "processor_profile": "EMS3110",
+                    "aspiration_class": "fi", "excluded_juke": True,
+                    "dim1": 1, "dim2": 2, "element_type": "uint8",
+                    "payload_sha256": payload_sha,
+                },
+            ],
+            "axis_vectors": {
+                f"{axis_sha}:uint8:2": {
+                    "name": "Conflicted Donor Axis",
+                    "conflict": True,
+                    "fi_only": True,
+                    "sources": ["Juke-FI", "M4R"],
+                },
+            },
+        }
+        result = build_exploratory_candidate_corpus_matches(
+            catalogue, kb, bytes(rom)
+        )
+        exact = result["exact_payload_geometry_matches"]
+        self.assertEqual(len(exact), 1)
+        self.assertTrue(exact[0]["name_conflict"])
+        self.assertEqual(
+            {row["name"] for row in exact[0]["source_occurrences"]},
+            {"NA Donor Fuel", "FI Donor Pump"},
+        )
+        self.assertIn(
+            "FI Donor Pump",
+            {row.get("name") for row in exact[0]["source_occurrences"]},
+        )
+        self.assertFalse(result["processor_and_aspiration_filters_applied"])
+        self.assertEqual(len(result["axis_vector_matches"]), 1)
+        self.assertTrue(result["axis_vector_matches"][0]["conflict_retained"])
+        self.assertTrue(result["axis_vector_matches"][0]["fi_only_retained"])
+
+    def test_low_information_exact_payload_matches_are_retained_and_downranked_only(self):
+        rom = bytearray(128)
+        rom[0x10:0x20] = bytes(16)
+        rom[0x30:0x40] = bytes(range(16))
+        zero_sha = hashlib.sha256(bytes(rom[0x10:0x20])).hexdigest()
+        varied_sha = hashlib.sha256(bytes(rom[0x30:0x40])).hexdigest()
+        catalogue = {
+            "manifest": {"input": {"decoded_rom_sha256": "a" * 64}},
+            "target_identity": {"processor_profile": "SH7058"},
+            "axes": [],
+            "candidates": [
+                {"base": 0x10, "base_hex": "0x00010", "geometry_variants": [{
+                    "in_bounds": True, "dim1": 16, "dim2": 1, "element_type": "uint8",
+                }]},
+                {"base": 0x30, "base_hex": "0x00030", "geometry_variants": [{
+                    "in_bounds": True, "dim1": 16, "dim2": 1, "element_type": "uint8",
+                }]},
+            ],
+        }
+        kb = {"tables": [
+            {"name": "Zero donor", "source_id": "donor_zero", "dim1": 16, "dim2": 1,
+             "element_type": "uint8", "payload_sha256": zero_sha},
+            {"name": "Varied donor", "source_id": "donor_varied", "dim1": 16, "dim2": 1,
+             "element_type": "uint8", "payload_sha256": varied_sha},
+        ], "axis_vectors": {}}
+        result = build_exploratory_candidate_corpus_matches(catalogue, kb, bytes(rom))
+        exact = result["exact_payload_geometry_matches"]
+        self.assertEqual(len(exact), 2, "information ranking must never filter candidate matches")
+        by_address = {item["target_address_hex"]: item for item in exact}
+        zero = by_address["0x00010"]["target_payload_information"]
+        varied = by_address["0x00030"]["target_payload_information"]
+        self.assertEqual(zero["information_class"], "all_zero")
+        self.assertEqual(zero["distinct_byte_values"], 1)
+        self.assertTrue(zero["low_information_payload"])
+        self.assertEqual(zero["ranking_annotation"], "LOW_INFORMATION_DOWNRANK_ONLY")
+        self.assertEqual(zero["candidate_retention_effect"], "NONE")
+        self.assertEqual(varied["information_class"], "varied")
+        self.assertFalse(varied["low_information_payload"])
+        self.assertEqual(result["summary"]["low_information_exact_payload_hypotheses"], 1)
+        self.assertTrue(result["summary"]["information_ranking_is_annotation_only"])
+        self.assertFalse(result["summary"]["candidate_exclusion_by_information_content"])
+
+    def test_m4r_legacy_quarantine_labels_remain_source_local_hypotheses(self):
+        rom = bytearray(16)
+        rom[0:16] = bytes(range(16))
+        payload_sha = hashlib.sha256(bytes(rom)).hexdigest()
+        catalogue = {
+            "manifest": {"input": {"decoded_rom_sha256": "a" * 64}},
+            "target_identity": {"processor_profile": "SH7058"},
+            "axes": [],
+            "candidates": [{"base": 0, "base_hex": "0x00000", "geometry_variants": [{
+                "in_bounds": True, "dim1": 16, "dim2": 1, "element_type": "uint8",
+            }]}],
+        }
+        kb = {"tables": [{
+            "name": "Imported raw M4R lead",
+            "raw_name": "RAW_M4R-QUARANTINED:Ctp_example",
+            "category": "M4R Cross-Arch Quarantined Leads (Raw Only)",
+            "source_id": "el19a_v22_xml",
+            "source_rom_sha256": "a" * 64,
+            "dim1": 16, "dim2": 1, "element_type": "uint8",
+            "payload_sha256": payload_sha,
+        }], "axis_vectors": {}}
+        result = build_exploratory_candidate_corpus_matches(catalogue, kb, bytes(rom))
+        source = result["exact_payload_geometry_matches"][0]["source_occurrences"][0]
+        self.assertFalse(source["quarantined_m4r"])
+        self.assertFalse(source["sh705x_compatible"])
+        self.assertFalse(source["architecture_transfer_allowed"])
+        self.assertTrue(source["semantic_hypotheses_usable"])
+        self.assertFalse(source["is_target_proof"])
+        self.assertFalse(source["semantic_equivalence_asserted"])
+
+    def test_protected_calibrations_directory_remains_blocked(self):
+        with self.assertRaisesRegex(ValueError, "CALIBRATIONS"):
+            write_exploratory_preview_bundle(
+                Path("CALIBRATIONS") / "research", "sample",
+                fixture_catalogue(), fixture_resolution(), rom_bytes=bytes(64),
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

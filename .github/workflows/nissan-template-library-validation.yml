@@ -5,13 +5,25 @@ on:
     branches:
       - main
       - fix/nissan-template-axis-family-gate-20261216
+      - integration/auto-definition-scan-output-unification-20261217b
     paths:
       - "VERSA f501.bin"
       - "lib/romtool/nissan_template_library.py"
       - "lib/romtool/nissan_kb.py"
       - "tools/auto_define_rom.py"
+      - "tools/auto_define_scan.py"
+      - "tools/nissan_sh705x_address_aliases.py"
+      - "lib/romtool/blue_sky.py"
+      - "tests/test_auto_define_scan_types.py"
+      - "tests/test_blue_sky.py"
+      - "tools/research_xml_export.py"
+      - "tools/run_exploratory_rom_cohort.py"
+      - "tests/test_exploratory_rom_cohort.py"
       - "tests/test_nissan_template_library.py"
       - "tests/test_auto_define_rom.py"
+      - "tests/test_research_xml_export.py"
+      - "tests/test_auto_define_scan_types.py"
+      - "tests/test_blue_sky.py"
       - "EVIDENCE/NISSAN_TEMPLATE_LIBRARY_V0_1/**"
       - ".github/workflows/nissan-template-library-validation.yml"
   pull_request:
@@ -20,8 +32,10 @@ on:
       - "lib/romtool/nissan_template_library.py"
       - "lib/romtool/nissan_kb.py"
       - "tools/auto_define_rom.py"
+      - "tools/research_xml_export.py"
       - "tests/test_nissan_template_library.py"
       - "tests/test_auto_define_rom.py"
+      - "tests/test_research_xml_export.py"
       - "EVIDENCE/NISSAN_TEMPLATE_LIBRARY_V0_1/**"
       - ".github/workflows/nissan-template-library-validation.yml"
   workflow_dispatch:
@@ -32,7 +46,7 @@ permissions:
 jobs:
   validate-template-library:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -48,7 +62,16 @@ jobs:
             lib/romtool/nissan_template_library.py \
             lib/romtool/nissan_kb.py \
             tools/auto_define_rom.py \
-            tests/test_nissan_template_library.py
+            tools/auto_define_scan.py \
+            tools/nissan_sh705x_address_aliases.py \
+            tools/research_xml_export.py \
+            lib/romtool/blue_sky.py \
+            tools/run_exploratory_rom_cohort.py \
+            tests/test_exploratory_rom_cohort.py \
+            tests/test_nissan_template_library.py \
+            tests/test_research_xml_export.py \
+            tests/test_auto_define_scan_types.py \
+            tests/test_blue_sky.py
 
       - name: Run Nissan template-library integration regressions
         run: python tests/test_nissan_template_library.py
@@ -58,6 +81,17 @@ jobs:
 
       - name: Run auto-definer CLI regressions
         run: python tests/test_auto_define_rom.py
+
+      - name: Run exploratory XML output regressions
+        run: python -m unittest -v tests.test_research_xml_export
+      - name: Run alias-aware auto-definer scan regressions
+        run: python -m unittest -v tests.test_auto_define_scan_types
+
+      - name: Run unified Blue-Sky exploratory regressions
+        run: python -m unittest -v tests.test_blue_sky
+
+      - name: Run exploratory cohort donor-boundary regressions
+        run: python -m unittest -v tests.test_exploratory_rom_cohort
 
       - name: Regenerate full-mode EL19A preview
         run: |
@@ -130,6 +164,156 @@ jobs:
           }
           print(json.dumps(summary, indent=2, sort_keys=True))
           PY
+
+      - name: Generate EL19A exploratory-only backdrop
+        run: |
+          mkdir -p out/el19a_exploratory_backdrop
+          python tools/auto_define_rom.py "VERSA f501.bin" \
+            --out-dir out/el19a_exploratory_backdrop \
+            --stem EL19A_research \
+            --output-type exploratory \
+            --flow-mode cfg \
+            --json > out/el19a_exploratory_backdrop/EL19A_research.run.json
+
+      - name: Verify exploratory backdrop is raw-only and hypothesis-complete
+        run: |
+          python - <<'PY'
+          import json
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          out = Path("out/el19a_exploratory_backdrop")
+          run = json.loads((out / "EL19A_research.run.json").read_text(encoding="utf-8"))
+          validation = json.loads(Path(run["outputs"]["validation_path"]).read_text(encoding="utf-8"))
+          manifest = json.loads(Path(run["outputs"]["manifest_path"]).read_text(encoding="utf-8"))
+          hypotheses = json.loads(Path(run["outputs"]["hypotheses_path"]).read_text(encoding="utf-8"))
+          root = ET.parse(run["outputs"]["xml_path"]).getroot()
+
+          assert validation.get("valid") is True, validation.get("errors")
+          assert run.get("output_type") == "exploratory"
+          assert run.get("mode") == "full"
+          assert manifest.get("output_type") == "exploratory_non_tunable"
+          assert manifest.get("tuning_allowed") is False
+          assert manifest.get("flash_eligible") is False
+          assert manifest.get("rom_write_eligible") is False
+          assert manifest.get("all_table_scalings_raw") is True
+          assert manifest.get("all_axis_scalings_raw") is True
+          assert manifest.get("donor_scaling_transfer_applied") is False
+          assert manifest.get("target_proof_promotion_applied") is False
+          assert manifest.get("scan_type") == "standard"
+          tables = root.findall("./rom/table")
+          assert tables, "Blue-Sky export produced no raw research objects"
+          assert all(t.get("category") == "BLUE-SKY EXPERIMENTAL // NOT FOR ECU TUNING" for t in tables)
+          assert all(str(t.get("scaling", "")).startswith("Raw_") for t in root.findall(".//table"))
+          corpus = hypotheses.get("candidate_corpus_matches") or {}
+          assert corpus.get("status") == "AVAILABLE"
+          assert corpus.get("processor_and_aspiration_filters_applied") is False
+          assert corpus.get("conflicting_donor_names_retained") is True
+          assert corpus.get("cross_architecture_shape_candidates_retained") is True
+          assert hypotheses.get("semantic_equivalence_asserted") is False
+          assert hypotheses.get("is_target_proof") is False
+          m4r_rows = []
+          for group in ("exact_payload_geometry_matches", "shape_only_matches"):
+              for row in corpus.get(group) or []:
+                  m4r_rows.extend(
+                      source for source in (row.get("source_occurrences") or [])
+                      if source.get("processor_profile") == "EMS3110"
+                  )
+                  for match in row.get("matches") or []:
+                      source = match.get("source") or {}
+                      if source.get("processor_profile") == "EMS3110":
+                          m4r_rows.append(source)
+          assert all(x.get("architecture_transfer_allowed") is False for x in m4r_rows)
+          assert all(x.get("is_target_proof") is False for x in m4r_rows)
+          print(json.dumps({
+              "xml_valid": validation.get("valid"),
+              "root_tables": len(tables),
+              "nested_axes": len(root.findall(".//table")),
+              "candidate_count": hypotheses.get("summary", {}).get("candidate_count"),
+              "function_role_hypothesis_count": hypotheses.get("summary", {}).get("function_role_hypothesis_count"),
+              "near_geometry_function_role_count": hypotheses.get("summary", {}).get("near_geometry_function_role_count"),
+              "candidate_corpus_matches": corpus.get("summary"),
+              "m4r_semantic_hypothesis_rows": len(m4r_rows),
+              "tuning_allowed": manifest.get("tuning_allowed"),
+              "flash_eligible": manifest.get("flash_eligible"),
+          }, indent=2, sort_keys=True))
+          PY
+
+      - name: Generate four EM43A output levels using the alias-aware scan strategy
+        run: |
+          python tools/compare_em43a_output_levels.py \
+            --rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin" \
+            --out-dir "out/em43a_four_output_levels" \
+            --expected-sha "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca" \
+            --flow-mode cfg \
+            --scan-type alias-aware \
+            --address-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
+
+      - name: Run full MR18/MR20 exploratory cohort and M4R native donor ingestion
+        run: |
+          python tools/run_exploratory_rom_cohort.py \
+            --out-dir out/nissan_exploratory_cohort \
+            --kb out/nissan_sh705x_kb.json.gz \
+            --json
+
+      - name: Verify cross-ROM cohort coverage and exploratory-only boundary
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path("out/nissan_exploratory_cohort")
+          report = json.loads((root / "exploratory_cohort_summary.json").read_text())
+          nissan = report["nissan_sh705x"]
+          m4r = report["m4r"]
+          assert report["output_type"] == "exploratory_non_tunable"
+          assert report["tuning_allowed"] is False and report["flash_eligible"] is False
+          assert nissan["source_reference_count"] == 10
+          assert nissan["successful_exploratory_runs"] + nissan["duplicate_image_alias_count"] == 10
+          assert not nissan["failures"], nissan["failures"]
+          assert m4r["source_reference_count"] == 8
+          assert not m4r["decode_or_ingest_failures"], m4r["decode_or_ingest_failures"]
+          assert m4r["unique_additional_decoded_images"] > 0
+          for item in nissan["results"]:
+              assert item["status"] in ("OK", "DUPLICATE_DECODED_IMAGE"), item
+              if item["status"] == "OK":
+                  assert item["output_type"] == "exploratory_non_tunable"
+                  assert item["tuning_allowed"] is False and item["flash_eligible"] is False
+          print(json.dumps({
+              "nissan_source_references": nissan["source_reference_count"],
+              "nissan_unique_decoded_roms": nissan["unique_decoded_rom_count"],
+              "nissan_successful_runs": nissan["successful_exploratory_runs"],
+              "m4r_source_references": m4r["source_reference_count"],
+              "m4r_new_unique_images": m4r["unique_additional_decoded_images"],
+              "m4r_new_characteristics": m4r["new_characteristic_records"],
+              "m4r_new_axis_hypotheses": m4r["new_axis_hypotheses"],
+              "status": "PASS",
+          }, indent=2, sort_keys=True))
+          PY
+
+      - name: Upload EM43A alias-aware four-level comparison
+        uses: actions/upload-artifact@v4
+        with:
+          name: em43a-alias-aware-four-output-level-comparison
+          path: out/em43a_four_output_levels/
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Upload MR18 MR20 M4R exploratory cohort
+        uses: actions/upload-artifact@v4
+        with:
+          name: mr18-mr20-m4r-exploratory-cohort
+          path: out/nissan_exploratory_cohort/
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Upload EL19A exploratory-only backdrop
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-exploratory-non-tunable-backdrop
+          path: out/el19a_exploratory_backdrop/
+          if-no-files-found: error
+          retention-days: 90
 
       - name: Upload EL19A regeneration and validation outputs
         uses: actions/upload-artifact@v4

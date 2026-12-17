@@ -18,6 +18,7 @@ import json
 import re
 import sys
 import time
+import tempfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
 
@@ -42,6 +43,12 @@ from romraider_xml_export import (  # noqa: E402
     resolve_candidate_evidence,
     write_preview_bundle,
 )
+from research_xml_export import build_exploratory_candidate_corpus_matches  # noqa: E402
+from lib.romtool.blue_sky import (  # noqa: E402
+    append_raw_definition_backdrop,
+    write_blue_sky_bundle,
+)
+from auto_define_scan import resolve_scan_alias_map  # noqa: E402
 from sh7058_cross_rom_scanner import (  # noqa: E402
     _address_hex,
     build_scan_export,
@@ -74,6 +81,10 @@ def auto_define_rom(
     repo_root: Path | str = ROOT_DIR,
     mode: str = "consensus",
     flow_mode: str = "cfg",
+    scan_type: str = "standard",
+    address_map_path: Optional[Path | str] = None,
+    output_type: Optional[str] = None,
+    exploratory_kb: Optional[dict] = None,
     include_scalars: bool = True,
     skip_trivial: bool = False,
     exemplar_index_path: Optional[Path | str] = None,
@@ -84,10 +95,28 @@ def auto_define_rom(
     Run full end-to-end auto-definition on a Nissan SH705x ROM image and write a
     validated RomRaider XML + provenance/validation/unresolved bundle.
     """
+    requested_mode = mode
+    # Compatibility alias: the old blue-sky mode is now exploratory output.
+    if mode == "blue-sky":
+        if output_type not in (None, "exploratory"):
+            raise ValueError("mode='blue-sky' conflicts with output_type='definition'")
+        mode = "full"
+        output_type = "exploratory"
+    if output_type is None:
+        output_type = "definition"
     if mode not in ("conservative", "consensus", "full"):
         raise ValueError(f"Unsupported auto-define mode: {mode!r}")
+    if output_type not in ("definition", "exploratory"):
+        raise ValueError(f"Unsupported output_type: {output_type!r}")
     if flow_mode not in ("bounded", "cfg"):
         raise ValueError(f"Unsupported flow_mode: {flow_mode!r}")
+    if scan_type not in ("standard", "alias-aware"):
+        raise ValueError(f"Unsupported scan_type: {scan_type!r}")
+    if scan_type == "alias-aware" and address_map_path is None:
+        raise ValueError("scan_type='alias-aware' requires --address-map")
+    if scan_type == "standard" and address_map_path is not None:
+        raise ValueError("--address-map requires --scan-type alias-aware")
+    match_mode = "full" if output_type == "exploratory" else mode
 
     t0 = time.monotonic()
     root_p = Path(repo_root).resolve()
@@ -104,7 +133,8 @@ def auto_define_rom(
 
     default_stem = _sanitize_stem(f"{fid}_{rom_sha[:8]}" if fid else f"{rom_p.name.split('!')[-1]}_{rom_sha[:8]}")
     effective_stem = _sanitize_stem(stem) if stem else default_stem
-    target_out = Path(out_dir) if out_dir is not None else (root_p / "out" / "auto_def" / effective_stem)
+    output_parent = "exploratory" if output_type == "exploratory" else "auto_def"
+    target_out = Path(out_dir) if out_dir is not None else (root_p / "out" / output_parent / effective_stem)
     _assert_safe_output_dir(target_out)
 
     # Load or compile unified Nissan KB
@@ -127,20 +157,51 @@ def auto_define_rom(
             save_nissan_kb(kb, resolved_kb)
             kb_source_note = f"{resolved_kb} (built)"
 
-    # Scan ROM helpers, call sites, implicit grids, and scalars
+    # Scan helper calls and apply aliases BEFORE catalogue grouping, using the
+    # same resolver used by context_aware_scantool.py.
     helpers = discover_helpers(rom_bytes)
     cfg_cov: List[dict] = []
-    calls = extract_calls(rom_bytes, helpers, flow_mode=flow_mode, cfg_coverage_out=cfg_cov if flow_mode == "cfg" else None)
-    scan_doc = build_scan_export(str(rom_path), rom_bytes, helpers, calls, cfg_coverage=cfg_cov or None)
+    calls = extract_calls(
+        rom_bytes, helpers, flow_mode=flow_mode,
+        cfg_coverage_out=cfg_cov if flow_mode == "cfg" else None,
+    )
+    address_alias_details, alias_stats = resolve_scan_alias_map(
+        calls, rom_bytes, scan_type=scan_type,
+        address_map_path=address_map_path, repo_root=root_p,
+    )
+    scan_doc = build_scan_export(
+        str(rom_path), rom_bytes, helpers, calls, cfg_coverage=cfg_cov or None
+    )
+    scan_doc["scan_type"] = scan_type
+    if address_alias_details is not None:
+        scan_doc["address_alias_resolution"] = {
+            "map": dict(address_alias_details), "stats": dict(alias_stats or {}),
+            "semantic_equivalence_asserted": False, "is_target_proof": False,
+        }
     catalogue = to_per_address_catalogue(scan_doc)
-    catalogue["implicit_grids"] = {f"0x{k:05X}": v for k, v in extract_implicit_grids(rom_bytes, helpers).items()}
+    catalogue["implicit_grids"] = {
+        f"0x{k:05X}": v for k, v in extract_implicit_grids(rom_bytes, helpers).items()
+    }
     catalogue.setdefault("manifest", {}).setdefault("input", {}).setdefault("decoded_rom_sha256", rom_sha)
     catalogue["manifest"]["input"].setdefault("decoded_rom_size_bytes", len(rom_bytes))
     catalogue["manifest"]["input"].setdefault("rom_path", str(rom_path))
+    catalogue["manifest"]["scan_type"] = scan_type
+    if address_alias_details is not None:
+        catalogue["manifest"]["address_alias_map"] = dict(address_alias_details)
+        catalogue["address_alias_resolution"] = dict(scan_doc["address_alias_resolution"])
     target_identity = dict(catalogue.get("target_identity") or {})
     target_identity.setdefault("fid", meta.get("fid"))
     target_identity.setdefault("fid_cpu", meta.get("fid_cpu"))
+    target_identity["scan_type"] = scan_type
+    if address_alias_details is not None:
+        target_identity["address_alias_map"] = dict(address_alias_details)
     catalogue["target_identity"] = target_identity
+    scan_path = target_out / f"{effective_stem}.scan.json"
+    atomic_write_json(scan_path, scan_doc)
+    alias_resolution_path = None
+    if address_alias_details is not None:
+        alias_resolution_path = target_out / f"{effective_stem}.address_alias_resolution.json"
+        atomic_write_json(alias_resolution_path, scan_doc["address_alias_resolution"])
 
     scalar_candidates: List[dict] = []
     if include_scalars and len(rom_bytes) >= 0x8200:
@@ -163,7 +224,7 @@ def auto_define_rom(
         catalogue,
         kb,
         rom_bytes=rom_bytes,
-        mode=mode,
+        mode=match_mode,
         scalar_candidates=scalar_candidates,
         exemplar_matches=ext_exemplar_matches,
         target_aspiration=aspiration,
@@ -200,27 +261,189 @@ def auto_define_rom(
         allow_prov_sc = True
         sep_const = True
 
-    bundle = write_preview_bundle(
-        target_out,
-        effective_stem,
-        catalogue,
-        resolution,
-        rom_bytes=rom_bytes,
-        allow_provisional_donor_names=allow_prov,
-        allow_provisional_donor_scalings=allow_prov_sc,
-        allow_sh7058_consensus=allow_cons,
-        separate_const_flat=sep_const,
-        protocol_profile=proto,
-        skip_trivial=skip_trivial,
-        include_scalars=include_scalars,
-        strict=strict,
-    )
+    if output_type == "exploratory":
+        research_kb = exploratory_kb if exploratory_kb is not None else kb
+        blue_bundle = write_blue_sky_bundle(
+            target_out, effective_stem, catalogue, research_kb, rom_bytes, meta, kb_matches,
+            exemplar_matches=ext_exemplar_matches, scalar_candidates=scalar_candidates,
+            include_scalars=include_scalars, strict=strict,
+        )
+
+        # Backfill raw structural single-cell objects present in Full but absent
+        # from Blue-Sky's independent scalar selector. Do not copy donor names,
+        # engineering units or conversions into the research XML.
+        with tempfile.TemporaryDirectory(prefix="nissan_full_raw_backdrop_") as temp_dir:
+            full_reference = write_preview_bundle(
+                Path(temp_dir),
+                effective_stem + "_full_reference",
+                catalogue,
+                resolution,
+                rom_bytes=rom_bytes,
+                allow_provisional_donor_names=True,
+                allow_provisional_donor_scalings=True,
+                allow_sh7058_consensus=True,
+                separate_const_flat=True,
+                protocol_profile=PROTOCOL_DEC5_SHIFT,
+                skip_trivial=skip_trivial,
+                include_scalars=include_scalars,
+                strict=strict,
+            )
+            blue_xml = Path(blue_bundle["xml_path"])
+            merged_xml, merged_validation, backdrop_additions = append_raw_definition_backdrop(
+                blue_xml.read_text(encoding="utf-8"),
+                Path(full_reference["xml_path"]).read_text(encoding="utf-8"),
+                rom_bytes,
+            )
+        blue_xml.write_text(merged_xml, encoding="utf-8")
+        blue_bundle["validation"] = merged_validation
+        blue_bundle.setdefault("summary", {})["xml_table_count"] = merged_validation.get("summary", {}).get("table_count", 0)
+        blue_bundle["summary"]["full_definition_raw_backdrop_object_count"] = len(backdrop_additions)
+        hypotheses_path = Path(blue_bundle["hypotheses_path"])
+        hypotheses = json.loads(hypotheses_path.read_text(encoding="utf-8"))
+        corpus_matches = build_exploratory_candidate_corpus_matches(catalogue, research_kb, rom_bytes)
+        hypotheses["candidate_corpus_matches"] = corpus_matches
+        hypotheses["full_definition_raw_backdrop_objects"] = backdrop_additions
+        hypotheses.setdefault("xml_emitted", []).extend({
+            **row,
+            "geometry_id": None,
+            "geometry_signature_id": None,
+            "backdrop_only": True,
+            "evidence_class": "target_structural_baseline",
+            "is_target_proof": False,
+        } for row in backdrop_additions)
+        hypotheses.setdefault("summary", {})["full_definition_raw_backdrop_object_count"] = len(backdrop_additions)
+        hypotheses["summary"]["xml_table_count"] = merged_validation.get("summary", {}).get("table_count", 0)
+        hypotheses.setdefault("validation", {}).update({
+            "valid": merged_validation.get("valid"),
+            "errors": merged_validation.get("errors") or [],
+            "warnings": merged_validation.get("warnings") or [],
+            "summary": merged_validation.get("summary") or {},
+        })
+        hypotheses["kb_match_context"] = {
+            "summary": kb_matches.get("summary"),
+            "exemplar_selection": kb_matches.get("exemplar_selection"),
+            "target_verified_semantics": kb_matches.get("target_verified_semantics"),
+            "sh7058_consensus": kb_matches.get("sh7058_consensus"),
+            "provisional_leads": kb_matches.get("provisional_leads"),
+            "axis_resolutions": kb_matches.get("axis_resolutions"),
+            "scalar_resolutions": kb_matches.get("scalar_resolutions"),
+            "template_library_match_report": kb_matches.get("template_library_match_report"),
+        }
+        hypotheses["scan_type"] = scan_type
+        hypotheses["address_alias_map"] = address_alias_details
+        hypotheses["address_alias_resolution"] = {
+            "stats": alias_stats, "semantic_equivalence_asserted": False, "is_target_proof": False,
+        } if address_alias_details is not None else None
+        atomic_write_json(hypotheses_path, hypotheses)
+        validation_path = Path(blue_bundle["validation_path"])
+        validation_path.write_text(
+            json.dumps(merged_validation, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+
+        manifest_path = Path(blue_bundle["manifest_path"])
+        blue_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        blue_manifest.update({
+            "output_type": "exploratory_non_tunable",
+            "requested_mode": requested_mode,
+            "match_mode": match_mode,
+            "scan_type": scan_type,
+            "tuning_allowed": False,
+            "flash_eligible": False,
+            "rom_write_eligible": False,
+            "address_alias_map": address_alias_details,
+            "address_alias_resolution": {
+                "stats": alias_stats, "semantic_equivalence_asserted": False, "is_target_proof": False,
+            } if address_alias_details is not None else None,
+            "candidate_corpus_match_summary": corpus_matches.get("summary"),
+        })
+        blue_manifest.setdefault("files", {})[blue_xml.name] = {
+            "sha256": hashlib.sha256(blue_xml.read_bytes()).hexdigest(),
+            "bytes": blue_xml.stat().st_size,
+        }
+        blue_manifest["files"][hypotheses_path.name] = {
+            "sha256": hashlib.sha256(hypotheses_path.read_bytes()).hexdigest(),
+            "bytes": hypotheses_path.stat().st_size,
+        }
+        blue_manifest["files"][validation_path.name] = {
+            "sha256": hashlib.sha256(validation_path.read_bytes()).hexdigest(),
+            "bytes": validation_path.stat().st_size,
+        }
+        blue_manifest["validation_valid"] = bool(merged_validation.get("valid"))
+        blue_manifest["full_definition_raw_backdrop_object_count"] = len(backdrop_additions)
+        blue_manifest["files"][scan_path.name] = {
+            "sha256": hashlib.sha256(scan_path.read_bytes()).hexdigest(),
+            "bytes": scan_path.stat().st_size,
+        }
+        if alias_resolution_path is not None:
+            blue_manifest["files"][alias_resolution_path.name] = {
+                "sha256": hashlib.sha256(alias_resolution_path.read_bytes()).hexdigest(),
+                "bytes": alias_resolution_path.stat().st_size,
+            }
+        atomic_write_json(manifest_path, blue_manifest)
+
+        blue_summary = dict(blue_bundle.get("summary") or {})
+        blue_summary["candidate_corpus_matches"] = corpus_matches.get("summary") or {}
+        blue_summary["full_definition_raw_backdrop_object_count"] = len(backdrop_additions)
+        blue_manifest["summary"] = blue_summary
+        bundle = {
+            "xml_path": blue_bundle["xml_path"],
+            "provenance_path": str(manifest_path),
+            "manifest_path": str(manifest_path),
+            "validation_path": blue_bundle["validation_path"],
+            "unresolved_path": blue_bundle["hypotheses_path"],
+            "hypotheses_path": blue_bundle["hypotheses_path"],
+            "feedback_template_path": blue_bundle["feedback_template_path"],
+            "validation": merged_validation,
+            "hypotheses_summary": {
+                "candidate_count": blue_summary.get("candidate_count_with_valid_geometry", 0),
+                "source_candidate_count": blue_summary.get("source_candidate_count", 0),
+                "candidate_count_with_valid_geometry": blue_summary.get("candidate_count_with_valid_geometry", 0),
+                "candidate_emitted_raw_count": blue_summary.get("xml_table_count", 0),
+                "full_definition_raw_backdrop_object_count": blue_summary.get("full_definition_raw_backdrop_object_count", 0),
+                "candidate_not_emitted_count": blue_summary.get("rejected_geometry_hypothesis_count", 0),
+                "geometry_hypothesis_count": blue_summary.get("retained_geometry_hypothesis_count", 0),
+                "xml_geometry_definition_count": blue_summary.get("xml_geometry_definition_count", 0),
+                "exact_payload_geometry_candidate_count": blue_summary.get("exact_payload_geometry_candidate_count", 0),
+                "curve_similarity_match_count": blue_summary.get("curve_similarity_match_count", 0),
+                "axis_hypothesis_count": blue_summary.get("axis_hypothesis_count", 0),
+                "candidate_name_conflict_count": blue_summary.get("candidate_name_conflict_count", 0),
+                "function_role_hypothesis_count": blue_summary.get("function_role_hypothesis_count", 0),
+                "near_geometry_function_role_hypothesis_count": blue_summary.get("near_geometry_function_role_count", 0),
+                "candidate_corpus_matches": corpus_matches.get("summary") or {},
+            },
+        }
+    else:
+        bundle = write_preview_bundle(
+            target_out,
+            effective_stem,
+            catalogue,
+            resolution,
+            rom_bytes=rom_bytes,
+            allow_provisional_donor_names=allow_prov,
+            allow_provisional_donor_scalings=allow_prov_sc,
+            allow_sh7058_consensus=allow_cons,
+            separate_const_flat=sep_const,
+            protocol_profile=proto,
+            skip_trivial=skip_trivial,
+            include_scalars=include_scalars,
+            strict=strict,
+        )
 
     val_sum = bundle["validation"].get("summary") or {}
     result = {
         "schema": "nissan-sh705x-auto-define-v1",
         "elapsed_seconds": round(time.monotonic() - t0, 3),
-        "mode": mode,
+        "mode": match_mode,
+        "requested_mode": requested_mode,
+        "output_type": output_type,
+        "tuning_allowed": output_type != "exploratory",
+        "flash_eligible": output_type != "exploratory",
+        "scan_type": scan_type,
+        "address_alias_map": address_alias_details,
+        "address_alias_resolution": {
+            "stats": alias_stats, "semantic_equivalence_asserted": False, "is_target_proof": False,
+        } if address_alias_details is not None else None,
         "flow_mode": flow_mode,
         "rom_input": str(rom_path),
         "decoded_rom_sha256": rom_sha,
@@ -237,12 +460,16 @@ def auto_define_rom(
             "summary": kb.get("summary"),
         },
         "scan_summary": {
+            "scan_type": scan_type,
             "helper_count": len(helpers),
             "call_count": len(calls),
             "table_candidate_count": len(catalogue.get("candidates") or []),
             "explicit_axis_count": len(catalogue.get("axes") or []),
             "implicit_grid_count": len(catalogue.get("implicit_grids") or {}),
             "scalar_candidate_count": len(scalar_candidates),
+            "alias_resolved_arguments": (alias_stats or {}).get("alias_resolved_arguments", 0),
+            "unresolved_ram_pointers": (alias_stats or {}).get("unresolved_ram_pointers", 0),
+            "alias_extent_rejected": (alias_stats or {}).get("extent_rejected", 0),
         },
         "match_summary": kb_matches.get("summary"),
         "exemplar_selection": kb_matches.get("exemplar_selection"),
@@ -254,11 +481,18 @@ def auto_define_rom(
         },
         "outputs": {
             "xml_path": bundle["xml_path"],
-            "provenance_path": bundle["provenance_path"],
+            "provenance_path": bundle.get("provenance_path"),
+            "manifest_path": bundle.get("manifest_path"),
             "validation_path": bundle["validation_path"],
             "unresolved_path": bundle["unresolved_path"],
+            "hypotheses_path": bundle.get("hypotheses_path"),
+            "feedback_template_path": bundle.get("feedback_template_path"),
+            "scan_path": str(scan_path),
+            "address_alias_resolution_path": str(alias_resolution_path) if alias_resolution_path else None,
         },
     }
+    if output_type == "exploratory":
+        result["hypotheses_summary"] = bundle.get("hypotheses_summary") or {}
     library_report = kb_matches.get("template_library_match_report")
     if library_report is not None:
         library_report_path = target_out / f"{effective_stem}.template_library_matches.json"
@@ -282,9 +516,25 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--rebuild-kb", action="store_true", help="Force rebuild of the Nissan KB before scanning")
     ap.add_argument(
         "--mode",
-        choices=["conservative", "consensus", "full"],
+        choices=["conservative", "consensus", "full", "blue-sky"],
         default="consensus",
         help="Semantic promotion tier (default: consensus)",
+    )
+    ap.add_argument(
+        "--output-type",
+        choices=["definition", "exploratory"],
+        default=None,
+        help="Output contract independent of definition mode; blue-sky is a legacy mode alias",
+    )
+    ap.add_argument(
+        "--scan-type",
+        choices=["standard", "alias-aware"],
+        default="standard",
+        help="Address strategy: direct ROM offsets or hash-pinned RAM/ROM alias resolution",
+    )
+    ap.add_argument(
+        "--address-map",
+        help="Required hash-pinned RAM/ROM alias map for --scan-type alias-aware",
     )
     ap.add_argument(
         "--flow-mode",
@@ -312,7 +562,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         kb_path=args.kb,
         rebuild_kb=args.rebuild_kb,
         mode=args.mode,
+        output_type=args.output_type,
         flow_mode=args.flow_mode,
+        scan_type=args.scan_type,
+        address_map_path=args.address_map,
         include_scalars=not args.no_scalars,
         skip_trivial=args.skip_trivial,
         exemplar_index_path=args.exemplar_index,
