@@ -43,9 +43,15 @@ class Em43aFourOutputComparisonTests(unittest.TestCase):
         }
         level_objects = {name: [dict(row)] for name in level_names}
         manifest = {
-            "target": {"sha256": "fixture"},
+            "target": {
+                "path": "fixture.bin",
+                "sha256": "fixture",
+                "bytes": 4,
+                "fid": "TEST",
+                "cpu": "SH7058",
+            },
             "tool_revision": "test",
-            "compiled_kb": {"deterministic_id": "fixture"},
+            "compiled_kb": {"deterministic_id": "fixture", "sha256": "fixture"},
             "run_configuration": {
                 "scan_type": "alias-aware",
                 "exploratory_full_raw_backdrop": True,
