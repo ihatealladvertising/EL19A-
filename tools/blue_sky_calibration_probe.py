@@ -1,0 +1,227 @@
+#!/usr/bin/env python3
+"""Run the Blue-Sky Calibration 1.0 EM43A evaluation probe.
+
+The expected-positive manifest is built from the UpRev source/mirror crosswalk
+and is passed only to the post-discovery trace writer. Candidate expansion starts
+exclusively from the normal scanner catalogue. An optional direct-reader catalogue
+is attached to the trace as a separate address-space inventory and is never
+converted into file-offset candidates.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+TOOLS = ROOT / "tools"
+for item in (str(ROOT), str(TOOLS)):
+    if item not in sys.path:
+        sys.path.insert(0, item)
+
+from lib.romtool.blue_sky import (  # noqa: E402
+    EM43A_UPREV_TARGET_FID,
+    EM43A_UPREV_TARGET_ROM_SHA256,
+    build_em43a_uprev_calibration_anchors,
+    write_blue_sky_bundle,
+)
+from sh705x_rom_loader import load_any_rom, parse_nissan_metadata  # noqa: E402
+from auto_define_scan import resolve_scan_alias_map  # noqa: E402
+
+
+def _sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _read_json(path: Path) -> dict[str, Any]:
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError(f"cannot read JSON input {path}: {exc}") from exc
+    if not isinstance(value, dict):
+        raise ValueError(f"JSON input must be an object: {path}")
+    return value
+
+
+def _empty_kb() -> dict[str, Any]:
+    return {
+        "schema": "nissan-sh705x-kb-v1",
+        "version": "calibration-probe-empty",
+        "tables": [],
+        "axis_vectors": {},
+        "exemplar_functions": [],
+        "exemplar_source_profiles": [],
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--rom", required=True, help="Decoded EM43A ROMData image")
+    parser.add_argument("--catalogue", required=True, help="Normal scanner catalogue JSON")
+    parser.add_argument("--run-manifest", required=True, help="Run manifest for the scanner catalogue")
+    parser.add_argument("--out-dir", required=True, help="New output directory")
+    parser.add_argument("--alias-map", help="Optional target-local alias map used by the scanner run")
+    parser.add_argument(
+        "--direct-reader-catalogue",
+        help="Optional separate direct-reader catalogue; attached only as an unjoined inventory",
+    )
+    parser.add_argument("--min-duplicate-bytes", type=int, default=16)
+    parser.add_argument("--min-distinct-byte-values", type=int, default=2)
+    parser.add_argument("--max-duplicates-per-pattern", type=int, default=128)
+    parser.add_argument("--disable-payload-duplicates", action="store_true")
+    args = parser.parse_args(argv)
+
+    rom_path = Path(args.rom)
+    catalogue_path = Path(args.catalogue)
+    manifest_path = Path(args.run_manifest)
+    out_dir = Path(args.out_dir)
+    rom = load_any_rom(rom_path)
+    decoded_sha = _sha256(rom)
+    if decoded_sha != EM43A_UPREV_TARGET_ROM_SHA256:
+        raise ValueError(
+            "calibration probe requires the pinned EM43A decoded image; "
+            f"got {decoded_sha}"
+        )
+    metadata = parse_nissan_metadata(rom)
+    fid = str(metadata.get("fid") or "")
+    if fid != EM43A_UPREV_TARGET_FID:
+        raise ValueError(f"calibration probe expected FID {EM43A_UPREV_TARGET_FID}; got {fid!r}")
+
+    catalogue = _read_json(catalogue_path)
+    run_manifest = _read_json(manifest_path)
+    target = run_manifest.get("target") or {}
+    if str(target.get("decoded_rom_sha256") or "").lower() != decoded_sha:
+        raise ValueError("scanner run manifest target SHA does not match decoded ROM")
+    if run_manifest.get("run_status") != "success":
+        raise ValueError("scanner run manifest must report run_status=success")
+    if str((catalogue.get("manifest") or {}).get("input", {}).get("decoded_rom_sha256") or "").lower() != decoded_sha:
+        raise ValueError("scanner catalogue target SHA does not match decoded ROM")
+
+    direct_reader_counts = {"candidate_count": 0, "observation_count": 0}
+    if args.direct_reader_catalogue:
+        direct_path = Path(args.direct_reader_catalogue)
+        direct_doc = _read_json(direct_path)
+        direct_candidates = list(direct_doc.get("direct_reader_candidates") or [])
+        direct_observations = list(direct_doc.get("direct_reader_observations") or [])
+        catalogue["direct_reader_candidates"] = direct_candidates
+        catalogue["direct_reader_observations"] = direct_observations
+        direct_reader_counts = {
+            "candidate_count": len(direct_candidates),
+            "observation_count": len(direct_observations),
+            "source_catalogue": str(direct_path),
+            "address_space": "rom_ea_candidate",
+            "joined_to_file_offset": False,
+        }
+
+    alias_details: dict[str, Any] = {}
+    alias_map_details = None
+    alias_stats = None
+    if args.alias_map:
+        alias_path = Path(args.alias_map)
+        alias_map_json = _read_json(alias_path)
+        if str(alias_map_json.get("target_rom_sha256") or "").lower() != decoded_sha:
+            raise ValueError("alias map target SHA does not match decoded ROM")
+        alias_details = {
+            **(target.get("address_alias_map") or {}),
+            "path": str(alias_path),
+            "aliases": list(alias_map_json.get("aliases") or []),
+        }
+        alias_map_details, alias_stats = resolve_scan_alias_map(
+            [], rom, scan_type="alias-aware", address_map_path=alias_path,
+            repo_root=ROOT,
+        )
+        alias_details.update(alias_map_details)
+        alias_details["aliases"] = list(alias_map_json.get("aliases") or [])
+
+    anchors = build_em43a_uprev_calibration_anchors(
+        rom,
+        __import__("uprev_live_sci_port").EM43A_BUILTIN_SLOT_SPECS,
+    )
+    if len(anchors) != 29:
+        raise ValueError(f"expected 29 evaluation anchors, got {len(anchors)}")
+
+    manifest_bytes = manifest_path.read_bytes()
+    catalogue_bytes = catalogue_path.read_bytes()
+    source_command = list(run_manifest.get("command_line") or [])
+    flow_mode = "cfg" if "--helper-call-flow-mode" in source_command and (
+        source_command[source_command.index("--helper-call-flow-mode") + 1:source_command.index("--helper-call-flow-mode") + 2] == ["cfg"]
+    ) else "bounded"
+
+    result = write_blue_sky_bundle(
+        out_dir,
+        "em43a_tool_calibration_1_0",
+        catalogue,
+        _empty_kb(),
+        rom,
+        metadata,
+        calibration_anchors=anchors,
+        calibration_context={
+            "experiment_id": "TC1-EM43A-CFG-ALIAS-BASE-001",
+            "expected_target_rom_sha256": decoded_sha,
+            "scan_type": "alias-aware" if args.alias_map else "standard",
+            "flow_mode": flow_mode,
+            "source_scanner_run_manifest_sha256": _sha256(manifest_bytes),
+            "source_scanner_catalogue_sha256": _sha256(catalogue_bytes),
+            "source_scanner_deterministic_id": catalogue.get("deterministic_id"),
+            "source_scanner_command_line": source_command,
+            "address_alias_map": alias_details,
+            "address_alias_resolution_stats": alias_stats,
+            "direct_reader_inventory": direct_reader_counts,
+            "payload_duplicate_parameters": {
+                "enabled": not args.disable_payload_duplicates,
+                "min_byte_length": args.min_duplicate_bytes,
+                "min_distinct_byte_values": args.min_distinct_byte_values,
+                "max_matches_per_pattern": args.max_duplicates_per_pattern,
+            },
+            "known_good_addresses_are_not_candidate_rules": True,
+            "strict_definition_profiles_unchanged": True,
+        },
+        payload_duplicate_options={
+            "enabled": not args.disable_payload_duplicates,
+            "min_byte_length": args.min_duplicate_bytes,
+            "min_distinct_byte_values": args.min_distinct_byte_values,
+            "max_matches_per_pattern": args.max_duplicates_per_pattern,
+        },
+        include_scalars=False,
+    )
+
+    report = _read_json(Path(result["hypotheses_path"]))
+    trace = _read_json(Path(result["calibration_trace_path"]))
+    summary = {
+        "schema": "sh705x-blue-sky-calibration-probe-summary-v1",
+        "experiment_id": "TC1-EM43A-CFG-ALIAS-BASE-001",
+        "target_rom_sha256": decoded_sha,
+        "fid": fid,
+        "source_catalogue_sha256": _sha256(catalogue_bytes),
+        "source_run_manifest_sha256": _sha256(manifest_bytes),
+        "normal_scanner_candidate_count": len(catalogue.get("candidates") or []),
+        "payload_duplicate_summary": report.get("payload_duplicate_discovery", {}).get("summary", {}),
+        "blue_sky_summary": report.get("summary", {}),
+        "calibration_trace_summary": trace.get("summary", {}),
+        "direct_reader_inventory": direct_reader_counts,
+        "outputs": {
+            "xml": result["xml_path"],
+            "hypotheses": result["hypotheses_path"],
+            "calibration_trace": result["calibration_trace_path"],
+            "validation": result["validation_path"],
+            "manifest": result["manifest_path"],
+        },
+        "interpretation_limits": {
+            "anchors_joined_after_discovery_only": True,
+            "uprev_data_does_not_generate_candidates": True,
+            "direct_reader_and_file_offset_domains_not_coerced": True,
+            "exact_payload_match_is_not_semantic_equivalence": True,
+            "xml_is_raw_only_and_not_for_tuning": True,
+        },
+    }
+    summary_path = out_dir / "calibration_probe_summary.json"
+    summary_path.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(json.dumps(summary, indent=2, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
