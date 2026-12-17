@@ -8,6 +8,7 @@ on:
       - integration/auto-definition-scan-output-unification-20261217b
     paths:
       - "VERSA f501.bin"
+      - "tools/audit_nissan_fingerprint_sources.py"
       - "lib/romtool/nissan_template_library.py"
       - "lib/romtool/nissan_kb.py"
       - "tools/auto_define_rom.py"
@@ -27,6 +28,11 @@ on:
       - "tests/test_auto_define_scan_types.py"
       - "tests/test_blue_sky.py"
       - "EVIDENCE/NISSAN_TEMPLATE_LIBRARY_V0_1/**"
+      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_family_index_manifest.json"
+      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz"
+      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects_calibration_snapshot_2026-12-02.manifest.json"
+      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects_calibration_snapshot_2026-12-02.tsv.gz"
+      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_xml_table_payload_crosswalk.tsv.gz"
       - ".github/workflows/nissan-template-library-validation.yml"
   pull_request:
     paths:
@@ -58,9 +64,31 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Audit Nissan fingerprint source lineage
+        run: |
+          python tools/audit_nissan_fingerprint_sources.py --out out/ncfc_source_audit_v1.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("out/ncfc_source_audit_v1.json").read_text())
+          required = {
+              "strict_labelled_template_library_v0_1",
+              "frozen_full_geometry_calibration_snapshot_2026_12_02",
+              "live_full_geometry_structural_export",
+              "xml_table_payload_crosswalk",
+          }
+          statuses = {row["source_id"]: row["status"] for row in report["sources"]}
+          missing = {key: statuses.get(key) for key in required if statuses.get(key) != "verified"}
+          assert not missing, missing
+          assert report["em43a_mirror_fixture_included"] is False
+          assert report["source_denominators_are_additive"] is False
+          print(json.dumps({"verified_sources": sorted(required), "source_count": report["source_count"], "statuses": statuses}, indent=2))
+          PY
+
       - name: Compile changed Python modules
         run: |
           python -m py_compile \
+            tools/audit_nissan_fingerprint_sources.py \
             lib/romtool/nissan_template_library.py \
             lib/romtool/nissan_kb.py \
             tools/auto_define_rom.py \
