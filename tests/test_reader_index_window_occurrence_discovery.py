@@ -144,6 +144,54 @@ class ReaderIndexWindowOccurrenceDiscoveryTests(unittest.TestCase):
         ]
         self.assertEqual([row["base"] for row in stricter_prefix], [0x800])
 
+    def test_contained_prefix_suppression_preserves_partial_overlaps_and_audits_source_span(self):
+        rom, report = self._fixture()
+        catalogue = {
+            "candidates": [
+                {
+                    "candidate_id": "helper-span-test",
+                    "base": 0x700,
+                    "address_space": "file_offset",
+                    "helper_kinds": ["2D_IMPL"],
+                    "spans": [
+                        {"start": 0x7F0, "byte_length": 0x20},
+                        {"start": 0x9FE, "byte_length": 4},
+                    ],
+                }
+            ]
+        }
+        result = discover_reader_index_window_occurrence_candidates(
+            catalogue, rom, report,
+            enabled=True, include_full_window=True,
+            include_prefix_clusters=True,
+            min_prefix_cluster_starts=3,
+            suppress_prefix_clusters_fully_contained_by_existing_spans=True,
+        )
+        prefix = [
+            row for row in result["candidates"]
+            if row["candidate_kind"] == "reader_index_prefix_cluster_candidate"
+        ]
+        # 0x800 is fully contained by the 0x7F0..0x810 helper span.
+        # 0xA00 only partially overlaps 0x9FE..0xA02 and must remain.
+        self.assertEqual([row["base"] for row in prefix], [0xA00])
+        self.assertEqual(result["summary"]["skipped_fully_contained_prefix_cluster_count"], 1)
+        skipped = result["summary"]["skipped_fully_contained_prefix_clusters"]
+        self.assertEqual(skipped[0]["candidate_offset"], "0x000800")
+        self.assertEqual(
+            skipped[0]["matched_existing_spans"][0]["candidate_id"],
+            "helper-span-test",
+        )
+        self.assertEqual(
+            skipped[0]["matched_existing_spans"][0]["start"],
+            "0x0007F0",
+        )
+        pattern = next(
+            row for row in result["patterns"]
+            if row["sample_kind"].endswith("prefix_fingerprint")
+        )
+        self.assertEqual(len(pattern["skipped_fully_contained_clusters"]), 1)
+        self.assertEqual(pattern["skipped_offsets"], ["0x000800"])
+
     def test_rom_ea_numeric_collision_does_not_suppress_file_offset_match(self):
         rom, report = self._fixture()
         catalogue = {
