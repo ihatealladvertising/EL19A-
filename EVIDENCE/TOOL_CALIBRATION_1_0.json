@@ -2765,7 +2765,7 @@
       "source_workflow_run_id": 50161158540,
       "source_artifact_id": 17167640132,
       "verifier_correction_commit": "4e40df9ef36dc3b5fca8310dfdb4197b3fbcbf91",
-      "verifier_failure_cause": "stale_hard_coded_expected_counts_conflicted_with_actual_profile_summaries",
+      "verifier_failure_cause": "The verifier failure was caused by an over-broad containment scope: prefix candidates were suppressed when contained by payload-duplicate spans as well as helper-call spans. The hard-coded expected counts also did not match the resulting broad-scope outputs; they were not the root cause.",
       "profiles": {
         "prefix_min4": {
           "prefix_candidates": 37,
@@ -2815,7 +2815,15 @@
       "min4_contained": "NOT_PRESENT_IN_RUN_282_ARTIFACT_PENDING_LATER_RUN",
       "noise_rate": "UNKNOWN",
       "precision": "NOT_ESTIMATED",
-      "note": "Counts are structural output metrics only. They do not adjudicate candidates or establish a lower noise rate."
+      "note": "Counts are structural output metrics only. They do not adjudicate candidates or establish a lower noise rate.",
+      "interpretation": "Run 282 containment outputs are diagnostic only and cannot be used as the helper-span-only experiment. The provider control has since been restricted to helper spans; a fresh full CI run is required.",
+      "corrected_control": {
+        "cli_flag": "--reader-index-prefix-suppress-contained-by-helper-spans",
+        "payload_duplicate_spans_suppressed": false,
+        "partial_helper_overlaps_preserved": true,
+        "exact_existing_base_suppression_unchanged": true,
+        "status": "FRESH_CI_PENDING"
+      }
     },
     "containment_diagnostic_run282": {
       "workflow_run_id": 50161126697,
