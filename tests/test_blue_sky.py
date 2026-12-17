@@ -596,7 +596,7 @@ class Em43aUpRevXmlDyeTests(unittest.TestCase):
         rom = bytearray(self._synthetic_target())
         neutral = next(row for row in EM43A_BUILTIN_SLOT_SPECS if row["label"] == "engine_op_map_8x8_u16")
         start = EM43A_UPREV_PAGE_BASE + int(neutral["bank_offset"])
-        rom[start:start + int(neutral["byte_length"])] = b"\x80\x00" * 64
+        rom[start:start + int(neutral["byte_length"])] = b"\x7F\xFF" * 64
         objects = build_em43a_uprev_known_good_objects(bytes(rom), EM43A_BUILTIN_SLOT_SPECS)
         row = next(item for item in objects if item["bank_offset"] == int(neutral["bank_offset"]))
         self.assertTrue(row["uniform_payload"])
