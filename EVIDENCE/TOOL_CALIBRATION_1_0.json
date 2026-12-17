@@ -509,6 +509,51 @@
       ],
       "preservation": "All suppressed candidates retain explicit candidate ID, candidate file-offset range, matched source candidate ID, source span, helper kinds, and rejection reason in trace.",
       "acceptance": "Run complete Blue-Sky XML for each profile; compare exact 29-address set; validate XML; read back artifact. Do not promote until adjudication demonstrates lower noise/useful-yield trade-off."
+    },
+    {
+      "sequence": 10,
+      "id": "TC1-EM43A-DIRECT-READER-MIN-SITES-SWEEP-001",
+      "status": "QUEUED_AFTER_INTERVENTION_9",
+      "control": "direct_reader_min_scalar_sites",
+      "baseline_value": 1,
+      "proposed_values": [
+        2,
+        3,
+        5
+      ],
+      "source_seed_support": [
+        {
+          "seed": "0x0C0760",
+          "reader_sites": 5,
+          "reader_observations": 8,
+          "occurrences": 5
+        },
+        {
+          "seed": "0x0C0762",
+          "reader_sites": 2,
+          "reader_observations": 4,
+          "occurrences": 6
+        },
+        {
+          "seed": "0x0C0764",
+          "reader_sites": 1,
+          "reader_observations": 2,
+          "occurrences": 33
+        },
+        {
+          "seed": "0x0C0766",
+          "reader_sites": 5,
+          "reader_observations": 13,
+          "occurrences": 80
+        }
+      ],
+      "projected_removals": {
+        "threshold_2": 33,
+        "threshold_3": 39
+      },
+      "projection_only": true,
+      "fixed_profile_base": "best 29/29 contained-prefix profile after intervention 9",
+      "acceptance": "One control at a time; run full Blue-Sky XML and exact 29-address comparison for each threshold."
     }
   ],
   "remaining_expected_positive_misses_after_v3": {
