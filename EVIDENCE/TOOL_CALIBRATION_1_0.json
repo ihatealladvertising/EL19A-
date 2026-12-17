@@ -9,7 +9,8 @@
     "scanner_filter_calibration": "WO90340",
     "meta_calibration_record": "WO90341",
     "alias_reader_inventory": "WO90342",
-    "alias_reader_candidate_formation": "WO90343"
+    "alias_reader_candidate_formation": "WO90343",
+    "reader_sample_occurrence": "WO90347"
   },
   "target": {
     "name": "EM43A Osiris ROMData",
@@ -266,6 +267,99 @@
       "candidate_delta_vs_v2": 4,
       "xml_table_delta_vs_v2": 4,
       "review_load_note": "Four scalar candidate declarations added; two sparse roots retained only in sidecar. The 0x0C0440 control was rejected, 0x0C0768 remained unresolved, and 0x0C0260 was deduplicated against helper discovery. No precision estimate is claimed without a broader adjudicated negative set."
+    },
+    {
+      "experiment_id": "TC1-EM43A-CFG-ALIAS-READER-MIN-SPAN-V4A-001",
+      "intervention": "Anchor-free exact decoded-image occurrence search using only explicitly alias-mapped sparse direct-reader roots and their minimum observed access spans",
+      "reader_sample_occurrence_discovery": {
+        "enabled": true,
+        "include_minimum_span_roots": true,
+        "include_scalar_occurrences": false,
+        "max_occurrences_per_pattern": 128,
+        "formed_candidates": 12,
+        "sample_patterns": 2,
+        "exact_occurrence_hits": 12,
+        "skipped_existing_or_overlap": 0,
+        "truncated_patterns": 0,
+        "known_good_anchor_input": false,
+        "uprev_crosswalk_input": false,
+        "axes_transferred": false,
+        "semantic_transfer": false,
+        "complete_extent_inferred": false,
+        "is_target_proof": false
+      },
+      "expected_anchor_xml_placements": 23,
+      "xml_table_count": 486,
+      "recovery_route_counts": {
+        "payload_duplicate_scan": 8,
+        "direct_reader_candidate_formation": 4,
+        "reader_sample_occurrence_discovery": 4
+      },
+      "newly_recovered_placements_vs_v3": 4,
+      "newly_recovered_anchor_addresses": [
+        "0x009568",
+        "0x0096D8",
+        "0x0C0000",
+        "0x0C0010"
+      ],
+      "output_evidence": "EVIDENCE/EM43A_READER_SAMPLE_OCCURRENCE_V4_CALIBRATION.json"
+    },
+    {
+      "experiment_id": "TC1-EM43A-CFG-ALIAS-READER-MIN-SPAN-SCALAR-V4B-001",
+      "intervention": "V4A minimum-span roots plus aligned exact two-byte occurrences from four alias-mapped direct-reader scalar samples; preserve collisions as raw review candidates",
+      "reader_sample_occurrence_discovery": {
+        "enabled": true,
+        "include_minimum_span_roots": true,
+        "include_scalar_occurrences": true,
+        "max_occurrences_per_pattern": 128,
+        "formed_candidates": 136,
+        "sample_patterns": 6,
+        "exact_occurrence_hits": 143,
+        "skipped_existing_or_overlap": 3,
+        "truncated_patterns": 0,
+        "scalar_pattern_hit_counts": {
+          "0x0C0760": 6,
+          "0x0C0762": 7,
+          "0x0C0764": 37,
+          "0x0C0766": 81
+        },
+        "known_good_anchor_input": false,
+        "uprev_crosswalk_input": false,
+        "axes_transferred": false,
+        "semantic_transfer": false,
+        "complete_extent_inferred": false,
+        "is_target_proof": false
+      },
+      "expected_anchor_xml_placements": 27,
+      "xml_table_count": 610,
+      "recovery_route_counts": {
+        "payload_duplicate_scan": 8,
+        "direct_reader_candidate_formation": 4,
+        "reader_sample_occurrence_discovery": 8
+      },
+      "newly_recovered_placements_vs_v3": 8,
+      "newly_recovered_anchor_addresses": [
+        "0x009486",
+        "0x009568",
+        "0x009692",
+        "0x0096D8",
+        "0x009724",
+        "0x009784",
+        "0x0C0000",
+        "0x0C0010"
+      ],
+      "additional_anchor_recoveries_vs_v4a": [
+        "0x009486",
+        "0x009692",
+        "0x009724",
+        "0x009784"
+      ],
+      "review_load_delta_vs_v4a": {
+        "additional_candidate_declarations": 124,
+        "additional_expected_anchor_placements": 4,
+        "precision_claimed": false
+      },
+      "output_evidence": "EVIDENCE/EM43A_READER_SAMPLE_OCCURRENCE_V4_CALIBRATION.json"
     }
   ],
   "remaining_expected_positive_misses_after_v3": {
@@ -979,5 +1073,95 @@
         "is_target_proof": false
       }
     }
-  ]
+  ],
+  "remaining_expected_positive_misses_after_v4b": {
+    "oem_source_placements": [
+      "0x00ECF0"
+    ],
+    "mirror_page_placements": [
+      "0x0C0768"
+    ],
+    "total": 2,
+    "note": "Both remain absent from XML after V4B. V4B's 0x009692 result is a file_offset exact-sample occurrence and does not resolve the numerically coincident rom_ea_candidate hypothesis."
+  },
+  "reader_sample_occurrence_v4_measurement": {
+    "workflow_run_id": 50105428509,
+    "workflow_run_number": 242,
+    "workflow_head_commit": "5c4686671d0444e4164d3f2d421c409cfbc3d3e6",
+    "workflow_conclusion": "success",
+    "artifact_id": 17139293667,
+    "artifact_name": "em43a-context-aware-scan-sh7058",
+    "artifact_zip_sha256": "0959524d557d3c32a6970c70b8964d5912f21a1c53996c9cf24bbe6fda865e55",
+    "artifact_zip_bytes": 46706082,
+    "decoded_target_sha256": "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca",
+    "emitted_anchor_xml_placements": {
+      "V3": 19,
+      "V4A": 23,
+      "V4B": 27
+    },
+    "xml_table_counts": {
+      "V3": 474,
+      "V4A": 486,
+      "V4B": 610
+    },
+    "reader_sample_candidate_counts": {
+      "V3": 0,
+      "V4A": 12,
+      "V4B": 136
+    },
+    "trace_recovery_counts": {
+      "V4A": {
+        "payload_duplicate_scan": 8,
+        "direct_reader_candidate_formation": 4,
+        "reader_sample_occurrence_discovery": 4
+      },
+      "V4B": {
+        "payload_duplicate_scan": 8,
+        "direct_reader_candidate_formation": 4,
+        "reader_sample_occurrence_discovery": 8
+      }
+    },
+    "validation": {
+      "V4A": {
+        "valid": true,
+        "errors": 0,
+        "overlap_warnings": 62,
+        "declared_scalings": 0,
+        "target_verified_definitions": 0
+      },
+      "V4B": {
+        "valid": true,
+        "errors": 0,
+        "overlap_warnings": 62,
+        "declared_scalings": 0,
+        "target_verified_definitions": 0
+      }
+    },
+    "output_hashes": {
+      "V4A": {
+        "summary": "3c02e3a8f8aac958ccd5aded23a16355fec7ed4a1f17c80d544ca169b937cdf4",
+        "trace": "de1550f31e08bce701d9c5b116d4a5709ac06315ac96dd5c0674847004aa61ff",
+        "hypotheses": "957ef08c5eb878f23579a4ad57e9ace93271c32a86a8fffc00dbb9c65e1ab9af",
+        "xml": "0729e8a84c0093d27182cfced878c2b247910bef92e23e879bacdd78f4ebd8c1",
+        "validation": "ec52e1575b16c5c2a90a7fb64ae74d8a84c1fe4ea768fbe1949282744ad5a4c4",
+        "manifest": "430d073364bc152bb542d067e1f581c9aa164c1abaa1f8756783897ea8b314a4"
+      },
+      "V4B": {
+        "summary": "585eadbc75e1838b549b7a65daf2e9a8c6efeed92c992c3a3292f71281ea976e",
+        "trace": "24019e7a2905436134468f98cbd64795f7e2ce3f472589fe206a4db5a820bf2d",
+        "hypotheses": "ab6a9f977e7c4d6f3d5ffe0854b0431bc440d1b0c3656a8ae5501e7c145e0141",
+        "xml": "ca5f122a11c9376c9de56ccd4f71df6ad0a9ce1819400791c35541d8b8635c0f",
+        "validation": "f93c8a3fb3bd7813eb0970c11b10fd58c32c0fa4a1947ec5ca07a112cd980f2c",
+        "manifest": "6a6475eb1bb4a6f634665befc77a9859f98e9c138ecda598f52d198cd74398d0"
+      }
+    },
+    "scope": {
+      "expected_positives_injected": false,
+      "anchors_joined_after_discovery_only": true,
+      "global_rom_ea_file_offset_identity": "UNRESOLVED",
+      "candidate_semantics": "raw provisional occurrence matches only; no full extent or physical meaning inferred",
+      "work_order_status": "OPEN",
+      "close_reason": "Two target anchors remain un-emitted (0x00ECF0 and 0x0C0768)."
+    }
+  }
 }
