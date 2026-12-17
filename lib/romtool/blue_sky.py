@@ -1796,10 +1796,27 @@ def build_blue_sky_calibration_trace(
              and row["outcome"] == "emitted"),
             None,
         )
+        alternative_discovery_routes = []
+        if first_absence:
+            for stage in stages[first_absence_index + 1:]:
+                if stage["stage"] == "direct_reader_candidate_formation":
+                    candidate_count = int(stage.get("details", {}).get("formed_candidate_count") or 0)
+                elif stage["stage"] == "payload_duplicate_scan":
+                    candidate_count = int(stage.get("details", {}).get("duplicate_candidate_count") or 0)
+                else:
+                    candidate_count = 0
+                if candidate_count > 0:
+                    alternative_discovery_routes.append({
+                        "stage": stage["stage"],
+                        "candidate_count": candidate_count,
+                    })
         recovered_after = (
-            xml_emission_stage
-            if first_absence and xml_emission_stage is not None
-            and stages.index(xml_emission_stage) > first_absence_index
+            {
+                "discovery_routes": alternative_discovery_routes,
+                "xml_emitted": True,
+                "xml_stage": xml_emission_stage["stage"],
+            }
+            if alternative_discovery_routes and xml_emission_stage is not None
             else None
         )
         root_only_stage = next(
@@ -1838,6 +1855,7 @@ def build_blue_sky_calibration_trace(
                 "reason_code": later_evidence_after_absence["reason_code"],
                 "outcome": later_evidence_after_absence["outcome"],
             } if later_evidence_after_absence else None,
+            "alternative_discovery_routes_after_first_absence": alternative_discovery_routes,
             "root_only_evidence_after_first_absence": {
                 "stage": root_only_stage["stage"],
                 "root_only_count": int(root_only_stage.get("details", {}).get("root_only_count") or 0),
@@ -1917,6 +1935,19 @@ def build_blue_sky_calibration_trace(
             "recovered_after_initial_absence_count": sum(
                 row.get("recovered_after_first_absence") is not None for row in results
             ),
+            "recovered_by_alternative_discovery_stage_counts": {
+                name: sum(
+                    any(route.get("stage") == name for route in (row.get("recovered_after_first_absence") or {}).get("discovery_routes", []))
+                    for row in results
+                )
+                for name in ("payload_duplicate_scan", "direct_reader_candidate_formation")
+            },
+            "normal_helper_xml_placements_not_counted_as_intervention_recovery": sum(
+                1 for row in results
+                if row.get("first_verified_absence") is not None
+                and any(stage["stage"] == "xml_serialization_emission_validation" and stage["outcome"] == "emitted" for stage in row["stages"])
+                and row.get("recovered_after_first_absence") is None
+            ),
             "normal_xml_placement_count": sum(
                 any(stage["stage"] == "xml_serialization_emission_validation" and stage["outcome"] == "emitted" for stage in row["stages"])
                 for row in results
@@ -1934,7 +1965,8 @@ def build_blue_sky_calibration_trace(
             "direct_reader_address_space_is_not_joined_to_file_offset": True,
             "first_absence_is_not_instruction_level_causality": True,
             "later_observation_or_root_only_evidence_is_not_xml_recovery": True,
-            "recovery_count_requires_normal_xml_emission": True,
+            "recovery_count_requires_alternative_candidate_route_and_normal_xml_emission": True,
+            "normal_helper_xml_emission_is_not_counted_as_intervention_recovery": True,
             "absence_is_not_a_specific_filter_cause_without_stage_evidence": True,
             "precision_not_estimated_without_adjudicated_negatives": True,
             "is_target_proof": False,
