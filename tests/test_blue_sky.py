@@ -565,8 +565,8 @@ class BlueSkyHypothesisTests(unittest.TestCase):
             xml_text = Path(result["xml_path"]).read_text(encoding="utf-8")
             xml_rows = ET.fromstring(xml_text).findall("./rom/table")
             addresses = {row.attrib["storageaddress"].upper() for row in xml_rows}
-            self.assertIn(f"0x{source:06X}", addresses)
-            self.assertIn(f"0x{relocated:06X}", addresses)
+            self.assertIn(f"0X{source:06X}", addresses)
+            self.assertIn(f"0X{relocated:06X}", addresses)
             emitted_duplicate = next(
                 row for row in report["xml_emitted"]
                 if row.get("candidate_kind") == "exact_payload_duplicate"
