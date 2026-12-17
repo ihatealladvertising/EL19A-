@@ -10,6 +10,7 @@ from pathlib import Path
 from lib.romtool.blue_sky import (
     BLUE_SKY_CATEGORY,
     EM43A_UPREV_PAGE_BASE,
+    EM43A_UPREV_TARGET_ROM_SHA256,
     append_raw_definition_backdrop,
     build_em43a_uprev_known_good_objects,
     build_blue_sky_hypothesis_report,
@@ -579,6 +580,44 @@ class Em43aUpRevXmlDyeTests(unittest.TestCase):
         self.assertTrue(any(item["address_hex"] == row["address_hex"] for item in emitted))
         self.assertIn(row["address_hex"], xml_text)
         self.assertIn("uniform_payload", xml_text)
+
+    def test_pinned_em43a_target_rom_uprev_slots_all_validate_in_xml_generation(self):
+        target_path = Path(__file__).resolve().parents[1] / "EVIDENCE" / "osiris" / "EM43A.OsirisROM.romdata.bin"
+        if not target_path.is_file():
+            self.skipTest("Pinned EM43A Osiris ROMData fixture is not present in this checkout")
+        rom = target_path.read_bytes()
+        self.assertEqual(sha(rom), EM43A_UPREV_TARGET_ROM_SHA256)
+        objects = build_em43a_uprev_known_good_objects(rom, EM43A_BUILTIN_SLOT_SPECS)
+        xml_text, emitted = generate_blue_sky_xml(
+            {"target_rom_sha256": sha(rom), "candidates": []},
+            rom_bytes=rom,
+            metadata={"fid": "6CMCAZNP2", "fid_cpu": "SH705822N"},
+            include_scalars=False,
+            known_good_objects=objects,
+        )
+        validation = validate_romraider_xml(
+            xml_text,
+            rom_size=len(rom),
+            rom_bytes=rom,
+            require_complete_axes=True,
+            require_inline_scaling=True,
+        )
+        self.assertTrue(validation["valid"], validation["errors"])
+        self.assertEqual(len(objects), 14)
+        self.assertEqual(len(emitted), 14)
+        self.assertEqual(sum(row["source_placement_count"] for row in objects), 15)
+        for row in objects:
+            start = int(row["target_file_offset"])
+            end = start + int(row["byte_length"])
+            self.assertEqual(sha(rom[start:end]), row["target_payload_sha256"])
+            self.assertEqual(
+                row["payload_comparison_status"],
+                "exact_payload_match" if row["target_payload_sha256"] == row["expected_source_payload_sha256"]
+                else "payload_differs",
+            )
+        throttle = next(row for row in objects if row["bank_offset"] == 0x260)
+        self.assertEqual(throttle["source_placement_count"], 2)
+        self.assertEqual(throttle["source_addresses"], ["0x00CA9E", "0x011BC4"])
 
     def test_uprev_xml_backfill_rejects_out_of_bounds_or_inconsistent_manifest_extents(self):
         rom = self._synthetic_target()
