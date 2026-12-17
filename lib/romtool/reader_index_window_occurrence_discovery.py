@@ -51,12 +51,20 @@ def _existing_extents(catalogue: Mapping[str, Any]) -> tuple[set[int], list[tupl
     return bases, extents
 
 
-def _existing_extent_records(catalogue: Mapping[str, Any]) -> list[dict[str, Any]]:
-    """Return existing file-offset spans with source candidate provenance."""
+def _existing_extent_records(
+    catalogue: Mapping[str, Any],
+    allowed_helper_kinds: set[str],
+    *,
+    require_exact_helper_kinds: bool = False,
+) -> list[dict[str, Any]]:
+    """Return explicitly file-offset spans with provenance for one control class."""
     records: list[dict[str, Any]] = []
     for row in catalogue.get("candidates") or []:
-        helper_kinds = row.get("helper_kinds") or []
-        if not any(kind in {"2D_IMPL", "2D_AXIS", "3D_AXIS", "3D_IMPL"} for kind in helper_kinds):
+        helper_kinds = set(row.get("helper_kinds") or [])
+        if require_exact_helper_kinds:
+            if helper_kinds != allowed_helper_kinds:
+                continue
+        elif not (helper_kinds & allowed_helper_kinds):
             continue
         explicit_file_offset = _number(row.get("file_offset"))
         address_space = str(row.get("address_space") or "").lower()
@@ -119,6 +127,7 @@ def discover_reader_index_window_occurrence_candidates(
     max_prefix_clusters: int = 128,
     min_prefix_cluster_starts: int = 1,
     suppress_prefix_clusters_fully_contained_by_helper_spans: bool = False,
+    suppress_prefix_clusters_fully_contained_by_payload_duplicate_spans: bool = False,
 ) -> dict:
     """Discover raw byte-window occurrences after validating reader-only provenance.
 
@@ -135,6 +144,11 @@ def discover_reader_index_window_occurrence_candidates(
         raise ValueError("max_prefix_clusters must be positive")
     if min_prefix_cluster_starts <= 0:
         raise ValueError("min_prefix_cluster_starts must be positive")
+    if (
+        suppress_prefix_clusters_fully_contained_by_helper_spans
+        and suppress_prefix_clusters_fully_contained_by_payload_duplicate_spans
+    ):
+        raise ValueError("helper-span and payload-duplicate containment controls must be run independently")
 
     target_sha = _sha256(rom_bytes)
     config = {
@@ -144,6 +158,8 @@ def discover_reader_index_window_occurrence_candidates(
         "max_prefix_clusters": max_prefix_clusters,
         "min_prefix_cluster_starts": min_prefix_cluster_starts,
         "suppress_prefix_clusters_fully_contained_by_helper_spans": suppress_prefix_clusters_fully_contained_by_helper_spans,
+        "suppress_prefix_clusters_fully_contained_by_payload_duplicate_spans": suppress_prefix_clusters_fully_contained_by_payload_duplicate_spans,
+        "containment_controls_are_mutually_exclusive": True,
         "search_scope": "entire_decoded_image",
         "sample_source": "reader-derived indexed-read address window",
         "prefix_match_clustering": "merge only exact matches whose byte spans overlap",
@@ -168,6 +184,8 @@ def discover_reader_index_window_occurrence_candidates(
         "filtered_prefix_cluster_below_minimum_count": 0,
         "eligible_prefix_cluster_count": 0,
         "skipped_fully_contained_prefix_cluster_count": 0,
+        "skipped_fully_contained_by_helper_span_count": 0,
+        "skipped_fully_contained_by_payload_duplicate_span_count": 0,
         "skipped_fully_contained_prefix_clusters": [],
         "known_good_anchor_input": False,
     }
@@ -249,7 +267,18 @@ def discover_reader_index_window_occurrence_candidates(
     }
 
     existing_bases, existing_extents = _existing_extents(catalogue)
-    existing_extent_records = _existing_extent_records(catalogue)
+    containment_filter_kind = None
+    existing_extent_records: list[dict[str, Any]] = []
+    if suppress_prefix_clusters_fully_contained_by_helper_spans:
+        containment_filter_kind = "helper_span"
+        existing_extent_records = _existing_extent_records(
+            catalogue, {"2D_IMPL", "2D_AXIS", "3D_AXIS", "3D_IMPL"}
+        )
+    elif suppress_prefix_clusters_fully_contained_by_payload_duplicate_spans:
+        containment_filter_kind = "payload_duplicate_span"
+        existing_extent_records = _existing_extent_records(
+            catalogue, {"EXACT_PAYLOAD_DUPLICATE"}, require_exact_helper_kinds=True
+        )
     skipped_fully_contained_prefix_clusters: list[dict[str, Any]] = []
     formed: dict[tuple[int, int, str, str], dict] = {}
     formed_extents: list[tuple[int, int]] = []
@@ -414,7 +443,12 @@ def discover_reader_index_window_occurrence_candidates(
                         }
                         for row in containing
                     ],
-                    "rejection_reason": "prefix_window_fully_contained_in_existing_helper_file_offset_span",
+                    "containment_filter": containment_filter_kind,
+                    "rejection_reason": (
+                        "prefix_window_fully_contained_in_existing_helper_file_offset_span"
+                        if containment_filter_kind == "helper_span"
+                        else "prefix_window_fully_contained_in_exact_payload_duplicate_file_offset_span"
+                    ),
                 })
                 return False
         # Partial overlap with an existing file-offset span is not enough
@@ -514,7 +548,7 @@ def discover_reader_index_window_occurrence_candidates(
                 "reader_window_prefix_fingerprint_only",
                 "exact_reader_window_prefix_in_overlapping_match_cluster",
                 public_cluster,
-                suppress_if_fully_contained=suppress_prefix_clusters_fully_contained_by_helper_spans,
+                suppress_if_fully_contained=bool(containment_filter_kind),
             ):
                 pattern["candidate_offsets_added"].append(f"0x{cluster['start']:06X}")
             else:
@@ -549,7 +583,14 @@ def discover_reader_index_window_occurrence_candidates(
             for cluster in _overlap_clusters(prefix_matches, 4)
         ) if include_prefix_clusters else 0,
         "min_prefix_cluster_starts": min_prefix_cluster_starts,
+        "containment_filter": containment_filter_kind,
         "skipped_fully_contained_prefix_cluster_count": len(skipped_fully_contained_prefix_clusters),
+        "skipped_fully_contained_by_helper_span_count": (
+            len(skipped_fully_contained_prefix_clusters) if containment_filter_kind == "helper_span" else 0
+        ),
+        "skipped_fully_contained_by_payload_duplicate_span_count": (
+            len(skipped_fully_contained_prefix_clusters) if containment_filter_kind == "payload_duplicate_span" else 0
+        ),
         "skipped_fully_contained_prefix_clusters": skipped_fully_contained_prefix_clusters,
         "known_good_anchor_input": False,
     }
