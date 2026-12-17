@@ -220,6 +220,7 @@ jobs:
           --direct-reader-catalogue "out/em43a/tuned-direct-reader/catalogue.json"
           --alias-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
           --out-dir "out/em43a/calibration-baseline"
+          --experiment-id "TC1-EM43A-CFG-ALIAS-BASE-001"
           --disable-payload-duplicates
       - name: Blue-Sky calibrated probe with generic relocated-payload discovery
         run: >
@@ -230,6 +231,7 @@ jobs:
           --direct-reader-catalogue "out/em43a/tuned-direct-reader/catalogue.json"
           --alias-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
           --out-dir "out/em43a/calibration-payload-duplicate-v1"
+          --experiment-id "TC1-EM43A-CFG-ALIAS-DUPLICATE-V1-001"
       - name: Verify calibration probe separates labels from normal discovery
         run: |
           python - <<'PY'
@@ -238,7 +240,8 @@ jobs:
 
           baseline = json.loads(Path("out/em43a/calibration-baseline/calibration_probe_summary.json").read_text())
           expanded = json.loads(Path("out/em43a/calibration-payload-duplicate-v1/calibration_probe_summary.json").read_text())
-          assert baseline["experiment_id"] == expanded["experiment_id"] == "TC1-EM43A-CFG-ALIAS-BASE-001"
+          assert baseline["experiment_id"] == "TC1-EM43A-CFG-ALIAS-BASE-001"
+          assert expanded["experiment_id"] == "TC1-EM43A-CFG-ALIAS-DUPLICATE-V1-001"
           assert baseline["normal_scanner_candidate_count"] == expanded["normal_scanner_candidate_count"]
           assert baseline["calibration_trace_summary"]["anchor_placement_count"] == 29
           assert expanded["calibration_trace_summary"]["anchor_placement_count"] == 29
