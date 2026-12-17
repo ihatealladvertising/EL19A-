@@ -655,6 +655,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                             data_low=args.direct_reader_data_low,
                             data_high=args.direct_reader_data_high,
                             helper_addresses=helpers.keys(),
+                            ram_aliases=(target_alias_map or {}).get("aliases", []),
                             evidence_ref="ev:context-aware-scantool:direct-reader:" + decoded_sha,
                             data_window_basis=(
                                 "explicit user-supplied decoded-image interval "
