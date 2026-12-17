@@ -1522,6 +1522,16 @@
       },
       "adjudicated_noise_rate": "UNKNOWN",
       "note": "Structural/evidence-strength census only; not a false-positive estimate."
+    },
+    "calibration_set_caveats": {
+      "threshold_sweep_type": "RECALL_GUIDED_CALIBRATION_NOT_INDEPENDENT_BLIND_HOLDOUT",
+      "threshold_selection_informed_by_prior_v5b_recall_and_residual_review": true,
+      "candidate_generation_consumes_anchor_labels": false,
+      "anchors_joined_after_each_discovery_run": true,
+      "independent_external_validation_required": true,
+      "prefix_match_start_counts_are_correlated": true,
+      "prefix_overlap_cluster_count_is_not_independent_corroboration": true,
+      "cluster_threshold_is_admission_sensitivity_not_confidence_score": true
     }
   }
 }
