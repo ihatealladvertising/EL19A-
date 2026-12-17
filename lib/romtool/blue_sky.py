@@ -1131,7 +1131,7 @@ def append_raw_definition_backdrop(
             "sizex": "1",
             "sizey": "1",
         })
-        _append_inline_scaling(table, scale["name"], RAW_SCALINGS)
+        _append_inline_scaling(table, scale["name"], _RAW_SCALINGS_BY_NAME)
         existing.add(address)
         additions.append({
             "storageaddress": address,

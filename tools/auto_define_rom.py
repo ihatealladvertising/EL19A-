@@ -369,7 +369,6 @@ def auto_define_rom(
             "sha256": hashlib.sha256(validation_path.read_bytes()).hexdigest(),
             "bytes": validation_path.stat().st_size,
         }
-        blue_manifest["summary"] = blue_summary
         blue_manifest["validation_valid"] = bool(merged_validation.get("valid"))
         blue_manifest["full_definition_raw_backdrop_object_count"] = len(backdrop_additions)
         blue_manifest["files"][scan_path.name] = {
@@ -386,6 +385,7 @@ def auto_define_rom(
         blue_summary = dict(blue_bundle.get("summary") or {})
         blue_summary["candidate_corpus_matches"] = corpus_matches.get("summary") or {}
         blue_summary["full_definition_raw_backdrop_object_count"] = len(backdrop_additions)
+        blue_manifest["summary"] = blue_summary
         bundle = {
             "xml_path": blue_bundle["xml_path"],
             "provenance_path": str(manifest_path),
