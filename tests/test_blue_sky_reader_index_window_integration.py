@@ -117,7 +117,7 @@ class ReaderIndexWindowBlueSkyIntegrationTests(unittest.TestCase):
                 and not row["discovery_evidence"]["axes_transferred"]
                 for row in full + prefix
             ))
-            trace = hypotheses["calibration_trace"]
+            trace = json.loads(Path(result["calibration_trace_path"]).read_text())
             stage_names = trace["stage_order"]
             self.assertIn("reader_index_window_occurrence_discovery", stage_names)
             self.assertFalse(trace["expected_positives_injected"])
