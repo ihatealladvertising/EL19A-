@@ -207,6 +207,24 @@ def evaluate_labels_after_extraction(report: dict, rom: bytes, anchors: dict) ->
             "is_xml_recovery": False,
         })
     mirror_prefix = window[:4]
+    source_window_comparison = None
+    source_anchor = next(
+        (row for row in labels if row.get("anchor_id") == "UPREV-SRC-00ECF0"),
+        None,
+    )
+    source_address = _num(source_anchor.get("address")) if source_anchor else None
+    if source_address is not None and source_address >= 0 and source_address + len(window) <= len(rom):
+        source_window = rom[source_address:source_address + len(window)]
+        source_window_comparison = {
+            "source_anchor_id": source_anchor.get("anchor_id"),
+            "source_address": f"0x{source_address:06X}",
+            "comparison_length_bytes": len(window),
+            "source_window_hex": source_window.hex(),
+            "source_window_sha256": _sha(source_window),
+            "matches_reader_window_exactly": source_window == window,
+            "comparison_is_post_extraction": True,
+            "comparison_window_is_object_extent": False,
+        }
     return {
         "labels_attached_after_window_extraction": True,
         "anchors_used_as_window_seeds": False,
@@ -223,6 +241,7 @@ def evaluate_labels_after_extraction(report: dict, rom: bytes, anchors: dict) ->
             "does not prove the complete reader-index window is the same object."
         ),
         "reader_window_sha256": window_hash,
+        "source_window_comparison": source_window_comparison,
     }
 
 

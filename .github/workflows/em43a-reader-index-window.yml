@@ -74,6 +74,10 @@ jobs:
           assert report["extracted_window"]["byte_length"] == 32
           assert report["evaluation_after_extraction"]["labels_attached_after_window_extraction"] is True
           assert report["evaluation_after_extraction"]["anchors_used_as_window_seeds"] is False
+          source_window = report["evaluation_after_extraction"]["source_window_comparison"]
+          assert source_window is not None
+          assert source_window["comparison_is_post_extraction"] is True
+          assert source_window["comparison_window_is_object_extent"] is False
           assert report["search_and_output_policy"]["candidate_count_added"] == 0
           assert report["search_and_output_policy"]["xml_declarations_added"] == 0
           print("Reader-derived 32-byte window extracted; UpRev labels attached post-extraction only.")
