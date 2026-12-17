@@ -1411,7 +1411,14 @@ def build_blue_sky_calibration_trace(
         start = _calibration_address(row.get("backing_start"))
         length = _calibration_address(row.get("length"))
         if start is not None and length is not None:
-            alias_ranges.append((start, start + length, str(row.get("id") or "")))
+            delta = _calibration_address(row.get("rom_ea_to_file_offset_delta"))
+            alias_ranges.append({
+                "alias_id": str(row.get("id") or ""),
+                "backing_start": start,
+                "backing_end_exclusive": start + length,
+                "backing_space": str(row.get("backing_space") or "unknown"),
+                "rom_ea_to_file_offset_delta": delta,
+            })
 
     results = []
     for anchor in anchors:
@@ -1454,10 +1461,46 @@ def build_blue_sky_calibration_trace(
         )
         # Direct-reader inventory uses rom_ea_candidate; anchor rows use file_offset.
         # Matching numbers are reported, never joined as equivalent addresses.
-        alias_rows = [
-            {"alias_id": alias_id, "backing_start": f"0x{start:06X}", "backing_end_exclusive": f"0x{stop:06X}"}
-            for start, stop, alias_id in alias_ranges if start <= address < stop
-        ]
+        anchor_address_space = str(anchor.get("address_space") or "file_offset")
+        alias_rows = []
+        incomparable_alias_rows = []
+        for alias_range in alias_ranges:
+            backing_space = alias_range["backing_space"]
+            backing_start = alias_range["backing_start"]
+            backing_end = alias_range["backing_end_exclusive"]
+            delta = alias_range["rom_ea_to_file_offset_delta"]
+            mapping_basis = None
+            compare_start, compare_end = backing_start, backing_end
+            if backing_space.casefold() == anchor_address_space.casefold():
+                mapping_basis = "same_address_space"
+            elif (
+                anchor_address_space == "file_offset"
+                and backing_space.casefold() == "rom_ea"
+                and delta is not None
+            ):
+                # The map explicitly declares file_offset = ROM_EA + delta.
+                compare_start += delta
+                compare_end += delta
+                mapping_basis = "explicit_rom_ea_to_file_offset_delta"
+            else:
+                incomparable_alias_rows.append({
+                    "alias_id": alias_range["alias_id"],
+                    "backing_space": backing_space,
+                    "anchor_address_space": anchor_address_space,
+                    "reason": "no_explicit_address_space_translation",
+                })
+                continue
+            if compare_start <= address < compare_end:
+                alias_rows.append({
+                    "alias_id": alias_range["alias_id"],
+                    "backing_space": backing_space,
+                    "backing_start": f"0x{backing_start:06X}",
+                    "backing_end_exclusive": f"0x{backing_end:06X}",
+                    "anchor_space_start": f"0x{compare_start:06X}",
+                    "anchor_space_end_exclusive": f"0x{compare_end:06X}",
+                    "translation_basis": mapping_basis,
+                    "rom_ea_to_file_offset_delta": delta,
+                })
         axis_count = sum(
             len(row.get("axis_links") or [])
             + len(row.get("axis1_variants") or [])
@@ -1495,8 +1538,10 @@ def build_blue_sky_calibration_trace(
                 "details": {
                     "alias_map_id": alias.get("alias_map_id"),
                     "alias_map_sha256": alias.get("file_sha256"),
+                    "anchor_address_space": anchor_address_space,
                     "matching_backing_ranges": alias_rows,
-                    "interpretation": "range membership only; no global ROM-EA/file-offset identity asserted",
+                    "incomparable_alias_ranges": incomparable_alias_rows,
+                    "interpretation": "only same-space ranges or the alias row's explicit rom_ea_to_file_offset_delta are used; no global ROM-EA/file-offset identity is asserted",
                 },
             },
             {
