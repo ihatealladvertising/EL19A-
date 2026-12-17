@@ -1339,6 +1339,315 @@ def append_raw_definition_backdrop(
     return merged, validation, additions
 
 
+
+def _calibration_address(value: Any) -> Optional[int]:
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str):
+        try:
+            return int(value, 16) if value.lower().startswith("0x") else int(value)
+        except ValueError:
+            return None
+    return None
+
+
+def build_blue_sky_calibration_trace(
+    *,
+    anchors: list[dict],
+    catalogue: dict,
+    hypotheses: dict,
+    emitted: list[dict],
+    xml_text: str,
+    rom_bytes: bytes,
+    metadata: dict,
+    context: Optional[dict] = None,
+) -> dict:
+    """Evaluate known-positive labels against outputs after discovery; never feeds the scanner."""
+    ctx = dict(context or {})
+    target_sha = _sha256(rom_bytes)
+    expected_sha = str(ctx.get("expected_target_rom_sha256") or target_sha).lower()
+    source_sha = _sha256(Path(__file__).read_bytes())
+    catalogue_sha = _sha256(json.dumps(
+        catalogue, sort_keys=True, separators=(",", ":"), default=str
+    ).encode("utf-8"))
+    hypothesis_sha = _sha256(json.dumps(
+        hypotheses, sort_keys=True, separators=(",", ":"), default=str
+    ).encode("utf-8"))
+    xml_sha = _sha256(xml_text.encode("utf-8"))
+
+    def _hits(rows: list[dict], address: int, fields: tuple[str, ...]) -> list[dict]:
+        return [
+            row for row in rows
+            if any(_calibration_address(row.get(field)) == address for field in fields)
+        ]
+
+    helpers = list(catalogue.get("candidates") or [])
+    observations = list(catalogue.get("observations") or [])
+    scalars = list(catalogue.get("scalar_candidates") or [])
+    direct_candidates = list(catalogue.get("direct_reader_candidates") or [])
+    direct_observations = list(catalogue.get("direct_reader_observations") or [])
+    semantic = list(hypotheses.get("candidates") or [])
+    try:
+        xml_root = ET.fromstring(xml_text)
+        xml_addresses = {
+            _calibration_address(row.attrib.get("storageaddress"))
+            for row in xml_root.findall("./rom/table")
+        }
+        xml_addresses.discard(None)
+    except ET.ParseError:
+        xml_addresses = set()
+
+    alias = ctx.get("address_alias_map") or {}
+    alias_ranges = []
+    for row in (alias.get("aliases") or []):
+        start = _calibration_address(row.get("backing_start"))
+        length = _calibration_address(row.get("length"))
+        if start is not None and length is not None:
+            alias_ranges.append((start, start + length, str(row.get("id") or "")))
+
+    results = []
+    for anchor in anchors:
+        address = _calibration_address(anchor.get("target_file_offset"))
+        if address is None:
+            address = _calibration_address(anchor.get("address"))
+        if address is None:
+            continue
+        size = _calibration_address(anchor.get("byte_length"))
+        end = address + size if size is not None else None
+        payload = rom_bytes[address:end] if size and address >= 0 and end <= len(rom_bytes) else b""
+        payload_sha = _sha256(payload) if payload else None
+        expected_payload_sha = str(anchor.get("target_payload_sha256") or "").lower()
+        payload_match = bool(payload_sha and expected_payload_sha and payload_sha == expected_payload_sha)
+
+        helper_hits = _hits(helpers, address, ("base", "file_offset", "address"))
+        observation_hits = _hits(observations, address, ("base", "table", "file_offset", "address"))
+        scalar_hits = _hits(scalars, address, ("address", "base", "file_offset"))
+        semantic_hits = _hits(semantic, address, ("address", "base", "file_offset"))
+        emitted_hits = _hits(emitted, address, ("address_hex", "storageaddress", "address"))
+        direct_hits = _hits(
+            direct_candidates + direct_observations,
+            address,
+            ("object_base", "object_base_hex", "base", "address"),
+        )
+        # Direct-reader inventory uses rom_ea_candidate; anchor rows use file_offset.
+        # Matching numbers are reported, never joined as equivalent addresses.
+        alias_rows = [
+            {"alias_id": alias_id, "backing_start": f"0x{start:06X}", "backing_end_exclusive": f"0x{stop:06X}"}
+            for start, stop, alias_id in alias_ranges if start <= address < stop
+        ]
+        axis_count = sum(
+            len(row.get("axis_links") or [])
+            + len(row.get("axis1_variants") or [])
+            + len(row.get("axis2_variants") or [])
+            for row in helper_hits
+        )
+        geometry_count = sum(len(row.get("geometry_hypotheses") or []) for row in semantic_hits)
+
+        stages = [
+            {
+                "stage": "input_identity_decode",
+                "outcome": "observed" if target_sha == expected_sha else "filtered",
+                "reason_code": "target_sha_matches_fixture" if target_sha == expected_sha else "target_sha_mismatch",
+                "reason_confidence": "proven",
+                "evidence_refs": ["decoded_rom_sha256", "anchor_manifest.target_decoded_rom_sha256"],
+                "details": {
+                    "decoded_rom_sha256": target_sha,
+                    "expected_target_rom_sha256": expected_sha,
+                    "fid": str(metadata.get("fid") or ""),
+                    "fid_cpu": str(metadata.get("fid_cpu") or ""),
+                    "payload_sha256": payload_sha,
+                    "expected_payload_sha256": expected_payload_sha or None,
+                    "payload_match": payload_match if payload_sha and expected_payload_sha else None,
+                    "extent_in_bounds": bool(payload),
+                },
+            },
+            {
+                "stage": "address_space_alias_resolution",
+                "outcome": "observed" if alias_rows else ("not_applicable" if not alias.get("alias_map_id") else "not_observed"),
+                "reason_code": "anchor_within_alias_backing_extent" if alias_rows else ("no_alias_map_configured" if not alias.get("alias_map_id") else "anchor_outside_alias_backing_extent"),
+                "reason_confidence": "proven",
+                "evidence_refs": ["run_manifest.address_alias_map", "address_alias_resolution"],
+                "details": {
+                    "alias_map_id": alias.get("alias_map_id"),
+                    "alias_map_sha256": alias.get("file_sha256"),
+                    "matching_backing_ranges": alias_rows,
+                    "interpretation": "range membership only; no global ROM-EA/file-offset identity asserted",
+                },
+            },
+            {
+                "stage": "helper_cfg_direct_observation",
+                "outcome": "observed" if observation_hits else "missing",
+                "reason_code": "helper_observation_present" if observation_hits else "no_helper_observation_at_anchor",
+                "reason_confidence": "proven",
+                "evidence_refs": ["catalogue.observations", "scan_export.calls"],
+                "details": {
+                    "candidate_root_count": len(helper_hits),
+                    "observation_count": len(observation_hits),
+                    "call_pcs": sorted({
+                        int(row["call_pc"]) for row in observation_hits
+                        if isinstance(row.get("call_pc"), int)
+                    }),
+                },
+            },
+            {
+                "stage": "direct_reader_scalar_data_use",
+                "outcome": "observed" if scalar_hits else "missing",
+                "reason_code": "scalar_candidate_present" if scalar_hits else "no_scalar_candidate_at_anchor",
+                "reason_confidence": "proven",
+                "evidence_refs": ["catalogue.scalar_candidates"],
+                "details": {
+                    "scalar_candidate_count": len(scalar_hits),
+                    "scalar_usage_classes": sorted({str(row.get("usage_class") or "") for row in scalar_hits}),
+                    "direct_reader_inventory": {
+                        "candidate_count": len(direct_candidates),
+                        "observation_count": len(direct_observations),
+                        "numeric_coincidences_unjoined": len(direct_hits),
+                        "source_address_space": "rom_ea_candidate",
+                        "anchor_address_space": "file_offset",
+                        "global_translation_asserted": False,
+                    },
+                },
+            },
+            {
+                "stage": "candidate_root_geometry",
+                "outcome": "observed" if helper_hits else "missing",
+                "reason_code": "helper_candidate_root_present" if helper_hits else "no_helper_candidate_root_at_anchor",
+                "reason_confidence": "proven",
+                "evidence_refs": ["catalogue.candidates", "catalogue.spans", "blue_sky.hypotheses.candidates"],
+                "details": {
+                    "helper_candidate_count": len(helper_hits),
+                    "semantic_candidate_count": len(semantic_hits),
+                    "geometry_hypothesis_count": geometry_count,
+                    "exact_payload_extent_match": any(
+                        str(span.get("sha256") or "").lower() == expected_payload_sha
+                        and _calibration_address(span.get("byte_length")) == size
+                        for row in helper_hits for span in (row.get("spans") or [])
+                    ) if expected_payload_sha and size else None,
+                },
+            },
+            {
+                "stage": "axis_vector_association",
+                "outcome": "observed" if axis_count else "missing",
+                "reason_code": "axis_links_or_variants_present" if axis_count else "no_axis_link_or_variant_attached",
+                "reason_confidence": "proven",
+                "evidence_refs": ["catalogue.candidates.axis_links", "catalogue.axes"],
+                "details": {"axis_link_or_variant_count": axis_count},
+            },
+            {
+                "stage": "semantic_kb_exemplar_donor_context",
+                "outcome": "observed" if semantic_hits else "missing",
+                "reason_code": "semantic_candidate_present" if semantic_hits else "no_semantic_candidate_at_anchor",
+                "reason_confidence": "proven",
+                "evidence_refs": ["blue_sky.hypotheses.candidates", "kb_match_context", "exemplar_match_context"],
+                "details": {"semantic_candidate_count": len(semantic_hits), "geometry_hypothesis_count": geometry_count},
+            },
+            {
+                "stage": "blue_sky_selection",
+                "outcome": "observed" if emitted_hits else "missing",
+                "reason_code": "normal_candidate_selected_for_xml" if emitted_hits else "not_selected_for_blue_sky_xml",
+                "reason_confidence": "proven",
+                "evidence_refs": ["blue_sky.xml_emitted"],
+                "details": {"selected_declaration_count": len(emitted_hits)},
+            },
+            {
+                "stage": "xml_serialization_emission_validation",
+                "outcome": "emitted" if address in xml_addresses else "missing",
+                "reason_code": "storage_address_serialized" if address in xml_addresses else "storage_address_absent_from_xml",
+                "reason_confidence": "proven",
+                "evidence_refs": ["blue_sky.preview.xml", "blue_sky.validation.json"],
+                "details": {"xml_sha256": xml_sha, "xml_address_present": address in xml_addresses},
+            },
+        ]
+        first_absence = next(
+            (row for row in stages if row["outcome"] in ("missing", "filtered")),
+            None,
+        )
+        results.append({
+            "anchor_id": str(anchor.get("label") or anchor.get("anchor_id") or f"0x{address:X}"),
+            "placement_kind": anchor.get("placement_kind"),
+            "source_address_hex": anchor.get("source_address_hex"),
+            "mirror_address_hex": anchor.get("mirror_address_hex"),
+            "address_space": "file_offset",
+            "address": f"0x{address:06X}",
+            "byte_length": size,
+            "storage": anchor.get("storage"),
+            "geometry": [anchor.get("dim1"), anchor.get("dim2")],
+            "expected_payload_sha256": expected_payload_sha or None,
+            "observed_payload_sha256": payload_sha,
+            "payload_match": payload_match if payload_sha and expected_payload_sha else None,
+            "stages": stages,
+            "first_verified_absence": {
+                "stage": first_absence["stage"],
+                "reason_code": first_absence["reason_code"],
+                "reason_confidence": first_absence["reason_confidence"],
+            } if first_absence else None,
+            "evaluation_label_only": True,
+            "is_target_proof": False,
+        })
+
+    stage_names = [
+        "input_identity_decode", "address_space_alias_resolution",
+        "helper_cfg_direct_observation", "direct_reader_scalar_data_use",
+        "candidate_root_geometry", "axis_vector_association",
+        "semantic_kb_exemplar_donor_context", "blue_sky_selection",
+        "xml_serialization_emission_validation",
+    ]
+    trace = {
+        "schema": "sh705x-blue-sky-calibration-trace-v1",
+        "target_identity": {
+            "decoded_rom_sha256": target_sha,
+            "expected_decoded_rom_sha256": expected_sha,
+            "fid": str(metadata.get("fid") or ""),
+            "fid_cpu": str(metadata.get("fid_cpu") or ""),
+        },
+        "calibration_context": {
+            **ctx,
+            "known_good_addresses_are_not_candidate_rules": True,
+            "anchors_joined_after_discovery_only": True,
+            "direct_reader_and_file_offset_domains_are_not_coerced": True,
+            "is_target_proof": False,
+        },
+        "provenance": {
+            "blue_sky_module_sha256": source_sha,
+            "catalogue_sha256": catalogue_sha,
+            "hypotheses_sha256": hypothesis_sha,
+            "xml_sha256": xml_sha,
+        },
+        "stage_order": stage_names,
+        "summary": {
+            "anchor_placement_count": len(results),
+            "exact_payload_match_count": sum(row["payload_match"] is True for row in results),
+            "normal_helper_root_count": sum(
+                any(stage["stage"] == "candidate_root_geometry" and stage["outcome"] == "observed" for stage in row["stages"])
+                for row in results
+            ),
+            "normal_xml_placement_count": sum(
+                any(stage["stage"] == "xml_serialization_emission_validation" and stage["outcome"] == "emitted" for stage in row["stages"])
+                for row in results
+            ),
+            "first_verified_absence_counts": {
+                name: sum(1 for row in results if (row.get("first_verified_absence") or {}).get("stage") == name)
+                for name in stage_names
+            },
+            "expected_positives_injected": False,
+        },
+        "anchors": results,
+        "interpretation_limits": {
+            "anchor_manifest_does_not_change_scan_or_xml": True,
+            "numeric_address_coincidence_is_not_translation": True,
+            "direct_reader_address_space_is_not_joined_to_file_offset": True,
+            "first_absence_is_not_instruction_level_causality": True,
+            "absence_is_not_a_specific_filter_cause_without_stage_evidence": True,
+            "precision_not_estimated_without_adjudicated_negatives": True,
+            "is_target_proof": False,
+        },
+    }
+    trace["deterministic_id"] = _sha256(json.dumps(
+        trace, sort_keys=True, separators=(",", ":"), default=str
+    ).encode("utf-8"))
+    return trace
+
+
 def write_blue_sky_bundle(
     out_dir: Path,
     stem: str,
@@ -1351,66 +1660,22 @@ def write_blue_sky_bundle(
     exemplar_matches: Optional[dict] = None,
     scalar_candidates: Optional[list[dict]] = None,
     include_scalars: bool = True,
-    known_good_objects: Optional[list[dict]] = None,
+    calibration_anchors: Optional[list[dict]] = None,
+    calibration_context: Optional[dict] = None,
     strict: bool = True,
 ) -> dict:
-    """Write experimental XML plus scanner hypotheses and mandatory known-good backfills."""
+    """Write exploratory XML and a diagnostic-only trace of known-positive discovery."""
     out = Path(out_dir)
     _assert_safe_output_dir(out)
     out.mkdir(parents=True, exist_ok=True)
     report = build_blue_sky_hypothesis_report(
         catalogue, kb, rom_bytes, kb_matches, exemplar_matches=exemplar_matches
     )
-    known_good_objects = list(known_good_objects or [])
-    known_good_manifest = []
-    candidate_bases = {
-        _int(row.get("base")) for row in (catalogue.get("candidates") or [])
-        if _int(row.get("base")) is not None
-    }
-    for row in known_good_objects:
-        annotated = dict(row)
-        annotated["scanner_detected_in_helper_catalogue"] = (
-            _int(row.get("target_file_offset")) in candidate_bases
-        )
-        annotated["scanner_filtered_or_missing_reason"] = (
-            None if annotated["scanner_detected_in_helper_catalogue"]
-            else "known_good_backfill_required; not present as a helper-catalogue root"
-        )
-        known_good_manifest.append(annotated)
-    report["uprev_known_good_inclusions"] = known_good_manifest
-    report["summary"]["uprev_known_good_unique_slot_count"] = sum(
-        row.get("placement_kind") == "mirror_page" for row in known_good_manifest
-    )
-    report["summary"]["uprev_known_good_source_placement_count"] = sum(
-        int(row.get("source_placement_count") or 0) for row in known_good_manifest
-    )
-    report["summary"]["uprev_known_good_xml_placement_count"] = len(known_good_manifest)
-    report["summary"]["uprev_known_good_scanner_detected_count"] = sum(
-        bool(row.get("scanner_detected_in_helper_catalogue")) for row in known_good_manifest
-    )
+    calibration_anchors = list(calibration_anchors or [])
     xml_text, emitted = generate_blue_sky_xml(
         report, rom_bytes=rom_bytes, metadata=metadata,
         include_scalars=include_scalars, scalar_candidates=scalar_candidates,
-        known_good_objects=known_good_manifest,
     )
-    mandatory_addresses = {str(row.get("address_hex") or "").upper() for row in known_good_manifest}
-    emitted_known_good = [
-        row for row in emitted if row.get("candidate_kind") == "uprev_known_good_backfill"
-    ]
-    emitted_known_good_addresses = {str(row.get("address_hex") or "").upper() for row in emitted_known_good}
-    if emitted_known_good_addresses != mandatory_addresses or len(emitted_known_good) != len(known_good_manifest):
-        raise ValueError(
-            "Mandatory UpRev XML inclusion mismatch: expected "
-            + json.dumps(sorted(mandatory_addresses)) + "; emitted "
-            + json.dumps(sorted(emitted_known_good_addresses))
-        )
-    expected_source_placements = sum(int(row.get("source_placement_count") or 0) for row in known_good_manifest)
-    emitted_source_placements = sum(int(row.get("source_placement_count") or 0) for row in emitted_known_good)
-    if expected_source_placements != emitted_source_placements:
-        raise ValueError(
-            f"Mandatory UpRev source-placement mismatch: expected {expected_source_placements}, "
-            f"emitted {emitted_source_placements}"
-        )
 
     validation = validate_romraider_xml(
         xml_text, rom_size=len(rom_bytes), rom_bytes=rom_bytes,
@@ -1435,13 +1700,27 @@ def write_blue_sky_bundle(
         "This experimental output is for discovery/falsification only. "
         "It is not an ECU tuning definition. Do not use it to flash or modify a calibration."
     )
+    calibration_trace = build_blue_sky_calibration_trace(
+        anchors=calibration_anchors, catalogue=catalogue, hypotheses=report,
+        emitted=emitted, xml_text=xml_text, rom_bytes=rom_bytes,
+        metadata=metadata, context=calibration_context,
+    )
+    report["calibration_trace"] = {
+        "schema": calibration_trace["schema"],
+        "deterministic_id": calibration_trace["deterministic_id"],
+        "summary": calibration_trace["summary"],
+        "expected_positives_injected": False,
+        "sidecar": f"{stem}.blue_sky.calibration_trace.json",
+    }
 
     xml_path = out / f"{stem}.blue_sky.preview.xml"
     hypotheses_path = out / f"{stem}.blue_sky.hypotheses.json"
     validation_path = out / f"{stem}.blue_sky.validation.json"
     feedback_path = out / f"{stem}.blue_sky.feedback.template.json"
+    calibration_trace_path = out / f"{stem}.blue_sky.calibration_trace.json"
     manifest_path = out / f"{stem}.blue_sky.manifest.json"
     xml_bytes = xml_text.encode("utf-8")
+    calibration_trace_bytes = (json.dumps(calibration_trace, indent=2, sort_keys=True) + "\n").encode("utf-8")
     hypotheses_bytes = (json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8")
     validation_bytes = (json.dumps(report["validation"], indent=2, sort_keys=True) + "\n").encode("utf-8")
 
@@ -1493,6 +1772,7 @@ def write_blue_sky_bundle(
     hypotheses_path.write_bytes(hypotheses_bytes)
     validation_path.write_bytes(validation_bytes)
     feedback_path.write_bytes(feedback_bytes)
+    calibration_trace_path.write_bytes(calibration_trace_bytes)
     manifest = {
         "schema": BLUE_SKY_SCHEMA,
         "mode": "blue-sky",
@@ -1512,6 +1792,7 @@ def write_blue_sky_bundle(
             hypotheses_path.name: {"sha256": _sha256(hypotheses_bytes), "bytes": len(hypotheses_bytes)},
             validation_path.name: {"sha256": _sha256(validation_bytes), "bytes": len(validation_bytes)},
             feedback_path.name: {"sha256": _sha256(feedback_bytes), "bytes": len(feedback_bytes)},
+            calibration_trace_path.name: {"sha256": _sha256(calibration_trace_bytes), "bytes": len(calibration_trace_bytes)},
         },
     }
     manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
@@ -1520,6 +1801,7 @@ def write_blue_sky_bundle(
         "hypotheses_path": str(hypotheses_path),
         "validation_path": str(validation_path),
         "feedback_template_path": str(feedback_path),
+        "calibration_trace_path": str(calibration_trace_path),
         "manifest_path": str(manifest_path),
         "validation": validation,
         "summary": report["summary"],
