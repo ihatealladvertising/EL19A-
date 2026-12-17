@@ -777,6 +777,7 @@ class Em43aUpRevXmlDyeTests(unittest.TestCase):
             trace = json.loads(Path(result["calibration_trace_path"]).read_text(encoding="utf-8"))
             self.assertEqual(trace["schema"], "sh705x-blue-sky-calibration-trace-v1")
             self.assertEqual(trace["summary"]["anchor_placement_count"], 29)
+            self.assertEqual(len({row["anchor_id"] for row in trace["anchors"]}), 29)
             self.assertEqual(trace["summary"]["normal_xml_placement_count"], 0)
             # The synthetic ROM does not contain the independently expected UpRev
             # payloads. The ledger must not compare each anchor against its own
