@@ -1,10 +1,10 @@
 """Evidence-bounded candidate formation from explicit alias-mapped SH705x reads.
 
-This module consumes only direct-reader observations emitted by the scanner.
-Expected-positive manifests, target-specific crosswalks, donor semantics and axes
-are not inputs. Candidate extents are explicitly limited to the bytes justified
-by observed reads; sparse vectors are lower-bound hypotheses, never full-extent
-claims.
+This layer consumes only direct-reader observations emitted by the scanner.
+Expected-positive manifests, object crosswalks, donor semantics and axes are not
+inputs. It distinguishes scalar candidates (which have a directly observed
+element-width extent) from root-only block evidence (where accesses are sparse
+and no complete geometry or extent has been proven).
 """
 from __future__ import annotations
 
@@ -34,28 +34,32 @@ def discover_alias_reader_candidates(
     *,
     enabled: bool = True,
     min_scalar_reader_sites: int = 1,
+    min_scalar_observations: int = 2,
     min_vector_reader_sites: int = 2,
     min_vector_distinct_offsets: int = 4,
     max_vector_span_bytes: int = 256,
 ) -> dict:
-    """Create raw-only scalar/vector hypotheses from translated reader evidence.
+    """Form raw scalar candidates and retain sparse vectors as root-only evidence.
 
-    Only records explicitly in file_offset and carrying a RAM alias ID and the
-    explicit explicit_rom_ea_to_file_offset_delta translation basis are eligible.
-    Direct-reader evidence in rom_ea_candidate is never converted.
+    Eligible evidence must be explicitly in file_offset and carry both a RAM
+    alias ID and the explicit_rom_ea_to_file_offset_delta translation basis.
 
-    Scalar candidates require a resolved non-indexed load at the object base.
-    Vector candidates require multiple reader instructions and distinct,
-    element-aligned offsets beginning at zero. Their length is only the minimum
-    observed span (maximum resolved offset plus load width); it is not a proven
-    complete object extent. Axes and semantic names are never transferred.
+    A scalar candidate requires a resolved DIRECT_POINTER_READ at offset zero,
+    repeated observations and consistent element width/signedness. Its candidate
+    span is exactly the observed load width, not a guessed multi-byte object.
+
+    A vector/root-only record requires multiple distinct, aligned offsets starting
+    at zero and at least two distinct reader PCs. It records only the minimum
+    observed read span and offsets. It has no geometry, payload hash, dimensions,
+    or XML table representation until another independent layer establishes them.
     """
-    if min_scalar_reader_sites <= 0 or min_vector_reader_sites <= 0:
-        raise ValueError("reader-site thresholds must be positive")
-    if min_vector_distinct_offsets < 2 or max_vector_span_bytes <= 0:
-        raise ValueError("vector coverage thresholds are invalid")
+    if min_scalar_reader_sites <= 0 or min_scalar_observations <= 0:
+        raise ValueError("scalar corroboration thresholds must be positive")
+    if min_vector_reader_sites <= 0 or min_vector_distinct_offsets < 2 or max_vector_span_bytes <= 0:
+        raise ValueError("vector corroboration thresholds are invalid")
 
-    target_sha = _sha256(bytes(rom_bytes))
+    rom = bytes(rom_bytes)
+    target_sha = _sha256(rom)
     source_candidates = list(catalogue.get("direct_reader_candidates") or [])
     source_observations = list(catalogue.get("direct_reader_observations") or [])
     observations_by_id = {
@@ -72,6 +76,7 @@ def discover_alias_reader_candidates(
     config = {
         "enabled": enabled,
         "min_scalar_reader_sites": min_scalar_reader_sites,
+        "min_scalar_observations": min_scalar_observations,
         "min_vector_reader_sites": min_vector_reader_sites,
         "min_vector_distinct_offsets": min_vector_distinct_offsets,
         "max_vector_span_bytes": max_vector_span_bytes,
@@ -83,6 +88,7 @@ def discover_alias_reader_candidates(
         "uprev_crosswalk_input": False,
         "axes_transferred": False,
         "donor_scaling_or_semantics_transferred": False,
+        "sparse_vector_geometry_synthesized": False,
     }
     if not enabled:
         return {
@@ -93,22 +99,24 @@ def discover_alias_reader_candidates(
                 "source_reader_candidate_count": len(source_candidates),
                 "source_reader_observation_count": len(source_observations),
                 "formed_scalar_candidate_count": 0,
-                "formed_vector_candidate_count": 0,
+                "formed_vector_root_count": 0,
                 "formed_candidate_count": 0,
                 "rejected_reader_candidate_count": 0,
+                "ignored_non_file_offset_candidate_count": 0,
             },
             "candidates": [],
+            "roots": [],
             "rejected": [],
             "is_target_proof": False,
         }
 
     formed: list[dict] = []
+    roots: list[dict] = []
     rejected: list[dict] = []
     reason_counts: dict[str, int] = defaultdict(int)
     seen_bases: set[tuple[int, int]] = set()
-    scalar_count = 0
-    vector_count = 0
     ignored_non_file_offset = 0
+    scalar_count = 0
 
     for source in sorted(
         source_candidates,
@@ -151,7 +159,7 @@ def discover_alias_reader_candidates(
             reject("duplicate_reader_candidate_key")
             continue
         seen_bases.add((base, width))
-        if base < 0 or base + width > len(rom_bytes):
+        if base < 0 or base + width > len(rom):
             reject("scalar_or_base_access_out_of_bounds")
             continue
         if base in helper_bases:
@@ -185,7 +193,8 @@ def discover_alias_reader_candidates(
                 details={"signedness_values": signedness_values},
             )
             continue
-        storage = ("int8" if width == 1 else "int16") if signedness_values[0] == "signed" else (
+        signedness = signedness_values[0]
+        storage = ("int8" if width == 1 else "int16") if signedness == "signed" else (
             "uint8" if width == 1 else "uint16"
         )
 
@@ -204,177 +213,193 @@ def discover_alias_reader_candidates(
         load_extensions = sorted({str(row.get("load_extension") or "") for row in obs_rows if row.get("load_extension")})
         min_span = max(observed_offsets) + width if observed_offsets else None
 
-        candidate_class = None
         if (
             str(source.get("discovery_class") or "") == "DIRECT_POINTER_READ"
             and observed_offsets == [0]
             and all(_number(row.get("effective_ea")) == base for row in obs_rows)
-            and len(reader_sites) >= min_scalar_reader_sites
         ):
-            candidate_class = "DIRECT_READER_SCALAR"
-            byte_length = width
-            dim1, dim2 = 1, 1
-            extent_status = "observed_single_access_width_only"
-        else:
-            if not observed_offsets:
+            if len(obs_rows) < min_scalar_observations:
                 reject(
-                    "unresolved_effective_index_or_no_resolved_offsets",
+                    "insufficient_scalar_observation_count",
                     details={
-                        "discovery_class": source.get("discovery_class"),
                         "observation_count": len(obs_rows),
+                        "required_observations": min_scalar_observations,
                         "reader_sites": [f"0x{x:05X}" for x in reader_sites],
                     },
                 )
                 continue
-            if observed_offsets[0] != 0 or any(offset % width for offset in observed_offsets):
+            if len(reader_sites) < min_scalar_reader_sites:
                 reject(
-                    "vector_offsets_not_zero_based_and_element_aligned",
-                    details={"observed_offsets": observed_offsets, "element_width_bytes": width},
-                )
-                continue
-            if len(observed_offsets) < min_vector_distinct_offsets:
-                reject(
-                    "insufficient_distinct_vector_offsets",
+                    "insufficient_scalar_reader_sites",
                     details={
-                        "observed_offsets": observed_offsets,
-                        "required_distinct_offsets": min_vector_distinct_offsets,
-                        "reader_sites": [f"0x{x:05X}" for x in reader_sites],
+                        "reader_site_count": len(reader_sites),
+                        "required_reader_sites": min_scalar_reader_sites,
                     },
                 )
                 continue
-            if len(reader_sites) < min_vector_reader_sites:
-                reject(
-                    "insufficient_independent_vector_reader_sites",
-                    details={
-                        "observed_offsets": observed_offsets,
-                        "reader_sites": [f"0x{x:05X}" for x in reader_sites],
-                        "required_reader_sites": min_vector_reader_sites,
-                    },
-                )
-                continue
-            if min_span is None or min_span < width or min_span > max_vector_span_bytes:
-                reject(
-                    "vector_minimum_observed_span_outside_limits",
-                    details={
-                        "minimum_observed_span_bytes": min_span,
-                        "max_vector_span_bytes": max_vector_span_bytes,
-                    },
-                )
-                continue
-            if base + min_span > len(rom_bytes):
-                reject("vector_minimum_observed_span_out_of_bounds")
-                continue
-            candidate_class = "DIRECT_READER_MINIMUM_SPAN_VECTOR"
-            byte_length = min_span
-            dim1, dim2 = 1, min_span // width
-            extent_status = "minimum_observed_access_span_not_complete_extent"
-
-        end = base + byte_length
-        if end > len(rom_bytes):
-            reject("candidate_payload_out_of_bounds")
+            byte_length = width
+            end = base + byte_length
+            payload = rom[base:end]
+            payload_sha = _sha256(payload)
+            evidence = {
+                "basis": "explicit_ram_alias_translated_resolved_direct_pointer_reads",
+                "source_direct_reader_candidate_id": candidate_id,
+                "source_observation_ids": observation_ids,
+                "reader_sites": [f"0x{x:05X}" for x in reader_sites],
+                "reader_site_count": len(reader_sites),
+                "observation_count": len(obs_rows),
+                "observed_offsets": observed_offsets,
+                "element_width_bytes": width,
+                "element_signedness_observed": signedness,
+                "load_extensions_observed": load_extensions,
+                "addressing_modes_observed": access_modes,
+                "ram_alias_ids": alias_ids,
+                "translation_basis": "explicit_rom_ea_to_file_offset_delta",
+                "candidate_byte_length": byte_length,
+                "candidate_extent_status": "observed_scalar_load_width_only",
+                "complete_object_extent_proven": False,
+                "axes_transferred": False,
+                "physical_semantics": "UNRESOLVED",
+                "semantic_equivalence_asserted": False,
+                "is_target_proof": False,
+            }
+            geometry = {
+                "geometry_id": f"0x{base:06X}:DR-SCALAR",
+                "helper_kind": "DIRECT_READER_SCALAR",
+                "element_type": storage,
+                "dim1": 1,
+                "dim2": 1,
+                "byte_length": byte_length,
+                "end_exclusive": end,
+                "in_bounds": True,
+                "payload_sha256": payload_sha,
+                "distinct_byte_values": len(set(payload)),
+                "axes": [],
+                "call_pcs": [],
+                "call_ids": [],
+                "geometry_status": "observed_scalar_load_width_only",
+                "complete_extent_proven": False,
+            }
+            span = {
+                "start": base,
+                "start_hex": f"0x{base:06X}",
+                "end_exclusive": end,
+                "end_exclusive_hex": f"0x{end:06X}",
+                "byte_length": byte_length,
+                "count": 1,
+                "element_width_bytes": width,
+                "element_type": storage,
+                "distinct_byte_values": len(set(payload)),
+                "sha256": payload_sha,
+                "in_bounds": True,
+                "status": "observed_scalar_load_width_only",
+                "complete_extent_proven": False,
+            }
+            stable = f"{target_sha[:12]}:{base:06X}:{width}:DIRECT_READER_SCALAR"
+            formed.append({
+                "candidate_id": f"direct-reader:{stable}",
+                "base": base,
+                "base_hex": f"0x{base:06X}",
+                "address": base,
+                "address_hex": f"0x{base:06X}",
+                "file_offset": base,
+                "address_space": "file_offset",
+                "geometry_variants": [geometry],
+                "spans": [span],
+                "axis_links": [],
+                "axis1_variants": [],
+                "axis2_variants": [],
+                "axis1_conflict": False,
+                "axis2_conflict": False,
+                "geometry_conflict": False,
+                "call_pcs": [],
+                "helper_addresses": [],
+                "helper_kinds": ["DIRECT_READER_SCALAR"],
+                "candidate_kind": "direct_reader_candidate",
+                "discovery_class": "DIRECT_READER_SCALAR",
+                "discovery_evidence": evidence,
+                "evidence_class": "target_mapped_reader_candidate",
+                "reader_sites": reader_sites,
+                "extent_status": "observed_scalar_load_width_only",
+                "complete_object_extent_proven": False,
+                "physical_semantics": "UNRESOLVED",
+                "semantic_equivalence_asserted": False,
+                "is_target_proof": False,
+            })
+            scalar_count += 1
             continue
-        payload = bytes(rom_bytes[base:end])
-        payload_sha = _sha256(payload)
-        distinct_values = len(set(payload))
-        evidence = {
-            "basis": (
-                "explicit_ram_alias_translated_resolved_direct_reads"
-                if candidate_class == "DIRECT_READER_SCALAR"
-                else "explicit_ram_alias_translated_zero_based_aligned_sparse_reads"
-            ),
+
+        if not observed_offsets:
+            reject(
+                "unresolved_effective_index_or_no_resolved_offsets",
+                details={
+                    "discovery_class": source.get("discovery_class"),
+                    "observation_count": len(obs_rows),
+                    "reader_sites": [f"0x{x:05X}" for x in reader_sites],
+                },
+            )
+            continue
+        if observed_offsets[0] != 0 or any(offset % width for offset in observed_offsets):
+            reject(
+                "vector_offsets_not_zero_based_and_element_aligned",
+                details={"observed_offsets": observed_offsets, "element_width_bytes": width},
+            )
+            continue
+        if len(observed_offsets) < min_vector_distinct_offsets:
+            reject(
+                "insufficient_distinct_vector_offsets",
+                details={
+                    "observed_offsets": observed_offsets,
+                    "required_distinct_offsets": min_vector_distinct_offsets,
+                    "reader_sites": [f"0x{x:05X}" for x in reader_sites],
+                },
+            )
+            continue
+        if len(reader_sites) < min_vector_reader_sites:
+            reject(
+                "insufficient_independent_vector_reader_sites",
+                details={
+                    "observed_offsets": observed_offsets,
+                    "reader_sites": [f"0x{x:05X}" for x in reader_sites],
+                    "required_reader_sites": min_vector_reader_sites,
+                },
+            )
+            continue
+        if min_span is None or min_span < width or min_span > max_vector_span_bytes:
+            reject(
+                "vector_minimum_observed_span_outside_limits",
+                details={
+                    "minimum_observed_span_bytes": min_span,
+                    "max_vector_span_bytes": max_vector_span_bytes,
+                },
+            )
+            continue
+        roots.append({
+            "root_id": f"direct-reader-root:{target_sha[:12]}:{base:06X}:{width}",
             "source_direct_reader_candidate_id": candidate_id,
-            "source_observation_ids": observation_ids,
-            "reader_sites": [f"0x{x:05X}" for x in reader_sites],
-            "reader_site_count": len(reader_sites),
-            "observation_count": len(obs_rows),
-            "observed_offsets": observed_offsets,
-            "observed_offset_count": len(observed_offsets),
-            "element_width_bytes": width,
-            "element_signedness_observed": signedness_values[0],
-            "load_extensions_observed": load_extensions,
-            "addressing_modes_observed": access_modes,
-            "ram_alias_ids": alias_ids,
-            "translation_basis": "explicit_rom_ea_to_file_offset_delta",
-            "minimum_observed_span_bytes": min_span,
-            "candidate_byte_length": byte_length,
-            "candidate_extent_status": extent_status,
-            "complete_object_extent_proven": False,
-            "axes_transferred": False,
-            "physical_semantics": "UNRESOLVED",
-            "semantic_equivalence_asserted": False,
-            "is_target_proof": False,
-        }
-        geometry = {
-            "geometry_id": f"0x{base:06X}:GDR{dim2:02d}",
-            "helper_kind": candidate_class,
-            "element_type": storage,
-            "dim1": dim1,
-            "dim2": dim2,
-            "byte_length": byte_length,
-            "end_exclusive": end,
-            "in_bounds": True,
-            "payload_sha256": payload_sha,
-            "distinct_byte_values": distinct_values,
-            "axes": [],
-            "call_pcs": [],
-            "call_ids": [],
-            "geometry_status": extent_status,
-            "complete_extent_proven": False,
-        }
-        span = {
-            "start": base,
-            "start_hex": f"0x{base:06X}",
-            "end_exclusive": end,
-            "end_exclusive_hex": f"0x{end:06X}",
-            "byte_length": byte_length,
-            "count": dim1 * dim2,
-            "element_width_bytes": width,
-            "element_type": storage,
-            "distinct_byte_values": distinct_values,
-            "sha256": payload_sha,
-            "in_bounds": True,
-            "status": extent_status,
-            "complete_extent_proven": False,
-        }
-        stable = f"{target_sha[:12]}:{base:06X}:{width}:{candidate_class}"
-        formed.append({
-            "candidate_id": f"direct-reader:{stable}",
             "base": base,
             "base_hex": f"0x{base:06X}",
             "address": base,
             "address_hex": f"0x{base:06X}",
-            "file_offset": base,
             "address_space": "file_offset",
-            "geometry_variants": [geometry],
-            "spans": [span],
-            "axis_links": [],
-            "axis1_variants": [],
-            "axis2_variants": [],
-            "axis1_conflict": False,
-            "axis2_conflict": False,
-            "geometry_conflict": False,
-            "call_pcs": [],
-            "helper_addresses": [],
-            "helper_kinds": [candidate_class],
-            "candidate_kind": "direct_reader_candidate",
-            "discovery_class": candidate_class,
-            "discovery_evidence": evidence,
-            "evidence_class": "target_mapped_reader_candidate",
-            "reader_sites": reader_sites,
-            "extent_status": extent_status,
+            "element_width_bytes": width,
+            "element_type_hypothesis": storage,
+            "reader_sites": [f"0x{x:05X}" for x in reader_sites],
+            "reader_site_count": len(reader_sites),
+            "observation_ids": observation_ids,
+            "observation_count": len(obs_rows),
+            "observed_offsets": observed_offsets,
+            "minimum_observed_span_bytes": min_span,
+            "root_status": "sparse_reader_root_lower_bound_only",
             "complete_object_extent_proven": False,
-            "physical_semantics": "UNRESOLVED",
+            "geometry_synthesized": False,
+            "axes_transferred": False,
             "semantic_equivalence_asserted": False,
             "is_target_proof": False,
         })
-        if candidate_class == "DIRECT_READER_SCALAR":
-            scalar_count += 1
-        else:
-            vector_count += 1
 
-    formed.sort(key=lambda row: (
-        row["base"], row["discovery_class"], row["candidate_id"]
-    ))
+    formed.sort(key=lambda row: (row["base"], row["candidate_id"]))
+    roots.sort(key=lambda row: (row["base"], row["root_id"]))
     return {
         "schema": "sh705x-alias-reader-candidate-discovery-v1",
         "target_rom_sha256": target_sha,
@@ -387,7 +412,7 @@ def discover_alias_reader_candidates(
                 for row in source_candidates
             ),
             "formed_scalar_candidate_count": scalar_count,
-            "formed_vector_candidate_count": vector_count,
+            "formed_vector_root_count": len(roots),
             "formed_candidate_count": len(formed),
             "rejected_reader_candidate_count": len(rejected),
             "ignored_non_file_offset_candidate_count": ignored_non_file_offset,
@@ -395,6 +420,7 @@ def discover_alias_reader_candidates(
             "known_good_anchor_input": False,
         },
         "candidates": formed,
+        "roots": roots,
         "rejected": rejected,
         "is_target_proof": False,
     }
