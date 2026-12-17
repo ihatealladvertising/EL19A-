@@ -2,7 +2,9 @@ name: EM43A Four Auto-Definition Output Levels
 
 on:
   push:
-    branches: [integration/auto-definition-scan-output-unification-20261217b]
+    branches:
+      - integration/auto-definition-scan-output-unification-20261217b
+      - fix/em43a-exploratory-backdrop-comparison-20261217
   pull_request:
     branches: [main]
     paths:
@@ -43,9 +45,10 @@ jobs:
             tools/nissan_sh705x_address_aliases.py \
             lib/romtool/blue_sky.py \
             tools/research_xml_export.py \
-            tools/research_xml_export.py \
             tools/romraider_xml_export.py \
             tools/compare_em43a_output_levels.py
+      - name: Run four-output comparison contract regressions
+        run: python -m unittest -v tests.test_em43a_output_levels
       - name: Generate all four outputs from one ROM and one KB
         run: |
           python tools/compare_em43a_output_levels.py \
