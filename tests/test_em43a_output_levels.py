@@ -23,6 +23,12 @@ class Em43aFourOutputComparisonTests(unittest.TestCase):
                 "scan_summary": {},
                 "match_summary": {},
                 "export_summary": {},
+                "outputs": {
+                    "xml_path": f"{name}.xml",
+                    "validation_path": f"{name}.validation.json",
+                    "provenance_path": f"{name}.manifest.json",
+                    "unresolved_path": f"{name}.hypotheses.json",
+                },
                 "hypotheses_summary": {
                     "full_definition_raw_backdrop_object_count": 2 if name == "exploratory" else 0,
                 },
