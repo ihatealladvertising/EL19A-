@@ -110,7 +110,13 @@ class ReaderIndexWindowBlueSkyIntegrationTests(unittest.TestCase):
             self.assertEqual(len(full), 2)
             self.assertEqual(len(prefix), 2)
             self.assertTrue(all(not row["complete_object_extent_proven"] for row in full + prefix))
-            self.assertTrue(all(not row["geometry_variants"][0]["axes"] for row in full + prefix))
+            self.assertTrue(all(
+                not row.get("axis_links")
+                and not row.get("axis1_variants")
+                and not row.get("axis2_variants")
+                and not row["discovery_evidence"]["axes_transferred"]
+                for row in full + prefix
+            ))
             trace = hypotheses["calibration_trace"]
             stage_names = trace["stage_order"]
             self.assertIn("reader_index_window_occurrence_discovery", stage_names)
