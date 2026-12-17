@@ -1608,7 +1608,17 @@
         "labels_or_anchor_inputs": false
       },
       "enriched_builder_run_id": 50159289233,
-      "enriched_builder_status": "PENDING_CI"
+      "enriched_builder_status": "PENDING_CI",
+      "review_worksheet": {
+        "file": "EM43A_WIDE_OPEN_ADJUDICATION_REVIEW_V1.csv",
+        "local_sha256": "af4fd6fbbf0b33f977b00cf7155f1587d9509cebcd10cd80fc77df1497b11a5a",
+        "local_bytes": 104983,
+        "rows": 338,
+        "dispositions_assigned": 0,
+        "merge_tool": "tools/apply_wide_open_adjudication_csv.py",
+        "estimator_tool": "tools/analyze_wide_open_adjudication.py",
+        "enriched_json_local_sha256": "767fcc309672bfe8779b651f440f7d48e836a4773b7513cfe3e165b786a65e59"
+      }
     },
     "experiment_records": [
       {
