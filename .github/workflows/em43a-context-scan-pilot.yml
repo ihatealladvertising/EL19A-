@@ -243,8 +243,10 @@ jobs:
           assert baseline["calibration_trace_summary"]["anchor_placement_count"] == 29
           assert expanded["calibration_trace_summary"]["anchor_placement_count"] == 29
           assert baseline["payload_duplicate_summary"].get("exact_payload_duplicate_candidate_count", 0) == 0
-          assert expanded["calibration_trace_summary"]["expected_positives_injected"] is False
-          assert baseline["calibration_trace_summary"]["expected_positives_injected"] is False
+          assert baseline["expected_positives_injected"] is False
+          assert expanded["expected_positives_injected"] is False
+          assert baseline["anchors_joined_after_discovery_only"] is True
+          assert expanded["anchors_joined_after_discovery_only"] is True
           assert baseline["direct_reader_inventory"]["joined_to_file_offset"] is False
           assert expanded["direct_reader_inventory"]["joined_to_file_offset"] is False
 
