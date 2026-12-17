@@ -1388,5 +1388,15 @@
     "expected_anchor_recall": "29/29",
     "frozen": true,
     "noise_rate": "UNKNOWN_PENDING_ADJUDICATION"
+  },
+  "noise_calibration": {
+    "work_order": "WO90349",
+    "baseline_profile": "WIDE-OPEN",
+    "baseline_inventory": "EVIDENCE/EM43A_WIDE_OPEN_BASELINE_INVENTORY_V1.json",
+    "baseline_frozen": true,
+    "candidate_adjudication_status": "PENDING",
+    "measured_noise_rate": "UNKNOWN",
+    "narrowing_experiments": [],
+    "selected_recall_preserving_profile": "WIDE-OPEN_PENDING_MEASUREMENT"
   }
 }
