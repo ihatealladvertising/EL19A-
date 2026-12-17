@@ -1,7 +1,7 @@
 {
   "schema": "nissan-sh705x-tool-calibration-1.0",
   "profile_id": "TOOL-CALIBRATION-1.0",
-  "record_status": "WIDE_OPEN_BASELINE_FROZEN_NOISE_ADJUDICATION_PENDING",
+  "record_status": "WIDE_OPEN_BASELINE_FROZEN_PROFILE_TRIALS_RUNNING_ADJUDICATION_PENDING",
   "created_utc": "2026-12-17",
   "governing_work_order": "WO90338",
   "work_orders": {
@@ -1397,7 +1397,7 @@
     "candidate_adjudication_status": "PENDING",
     "measured_noise_rate": "UNKNOWN",
     "narrowing_experiments": [],
-    "selected_recall_preserving_profile": "WIDE-OPEN_PENDING_MEASUREMENT",
+    "selected_recall_preserving_profile": "NOT_SELECTED_PENDING_ADJUDICATION_AND_RUN_READBACK",
     "operating_envelope": {
       "required_profiles": [
         {
@@ -1458,6 +1458,54 @@
         "artifact_id"
       ],
       "experiment_records": []
-    }
+    },
+    "adjudication_frame": {
+      "status": "BUILDER_COMMITTED_CI_GENERATION_PENDING",
+      "manifest_path": "EVIDENCE/EM43A_WIDE_OPEN_ADJUDICATION_FRAME_V1.json",
+      "builder_path": "tools/build_wide_open_adjudication_frame.py",
+      "source_hypotheses_sha256": "31e379d13b82177eff8b3513f015abb141f607ade2809b48bc4c8b944f97d495",
+      "population_candidates": 609,
+      "review_frame_candidates": 338,
+      "sampling_seed": 90349,
+      "non_helper_full_census": 238,
+      "helper_call_population": 371,
+      "helper_call_sample": 100,
+      "helper_call_inclusion_probability": 0.2695417789757412,
+      "anchor_manifest_consumed": false,
+      "candidate_dispositions_assigned": 0,
+      "noise_rate": "UNKNOWN"
+    },
+    "experiment_records": [
+      {
+        "experiment_id": "TC1-EM43A-PREFIX-CLUSTER-MIN4-PRECISION-SIDE-001",
+        "profile": "PRECISION-SIDE",
+        "status": "RUNNING_IN_CI",
+        "control": "min_prefix_cluster_starts",
+        "value": 4,
+        "all_other_settings": "identical_to_V5B_WIDE_OPEN",
+        "expected_recall_hypothesis": "28/29; 0x00ECF0 expected absent",
+        "measured_recall": null
+      },
+      {
+        "experiment_id": "TC1-EM43A-PREFIX-CLUSTER-MIN3-SWEET-SPOT-001",
+        "profile": "SWEET-SPOT",
+        "status": "RUNNING_IN_CI",
+        "control": "min_prefix_cluster_starts",
+        "value": 3,
+        "all_other_settings": "identical_to_V5B_WIDE_OPEN",
+        "expected_recall_hypothesis": "29/29",
+        "measured_recall": null
+      },
+      {
+        "experiment_id": "TC1-EM43A-PREFIX-CLUSTER-MIN2-RECALL-SIDE-001",
+        "profile": "RECALL-SIDE",
+        "status": "RUNNING_IN_CI",
+        "control": "min_prefix_cluster_starts",
+        "value": 2,
+        "all_other_settings": "identical_to_V5B_WIDE_OPEN",
+        "expected_recall_hypothesis": "29/29 and more permissive than SWEET-SPOT",
+        "measured_recall": null
+      }
+    ]
   }
 }
