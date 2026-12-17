@@ -16,7 +16,7 @@ The exact M4R-746 A2L is also not sufficient to establish the processor: its rel
 | Source | SHA / identity | Current interpretation |
 |---|---|---|
 | M4R-746 A2L `EVIDENCE/renault new/m4r/RD9A0200_INV.A2L` | SHA-256 `bc75cb58146b52508ddad08726b5007975713df193877a338553af391ce3833d` | Primary NA M4R A2L source; A2L processor identity absent |
-| M4R-746 S19 `D9A0201653_DOSMOT.S19` | Decoded SHA-256 `2283cc8efc3d290fdf85eca0f1b2c05ec7d5cd41cb5c4fe8bfc305f59a24fa22` | 3,872 S-record data records; 118,728 unique populated bytes in 1 MiB buffer; raw address span 0xA0020000–0xA003E3FF. Not code-complete on current evidence |
+| M4R-746 S19 `D9A0201653_DOSMOT.S19` | Decoded SHA-256 `2283cc8efc3d290fdf85eca0f1b2c05ec7d5cd41cb5c4fe8bfc305f59a24fa22` | 3,872 S-record data records; 123,904 record-covered bytes in the 1 MiB buffer, of which 118,728 are non-0xFF; raw address span 0xA0020000–0xA003E3FF. Not code-complete on current evidence |
 | M4R-712 A2L `EVIDENCE/renault new/m4r/m4r_2/RD96C000_INV.A2L` | SHA-256 `46d3b72236c23df8b49da74d399d0c75e52abb7f9c4ae57e66d4073262dedb8c` | Correlated M4R variant; not an independent confirmation of M4R-746 semantics |
 | M4R-712 ULP `D96C002553_B_ED_BMS.ULP` | Git blob SHA-1 `2fe577586ef311a16acd420a4f31347d4f90254b`; decoded SHA-256 `c4c8a275f49157de6878ad32dc32ea29d4e6a3f4facb6abc85074026226839f2` | Canonical exporter: 871,758 populated bytes, 27,556 records, raw address span 0x00020000–0x000FFC00, 1 MiB buffer. **Potential code-bearing image; classification unresolved** |
 | M4R-712 ED_2 S19 | Git blob SHA-1 `7ec066fe4670b161f7bc79170386dc4d9543c817` | Separate calibration state, preserve separately |
