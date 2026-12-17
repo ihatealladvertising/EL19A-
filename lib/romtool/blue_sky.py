@@ -1785,11 +1785,29 @@ def build_blue_sky_calibration_trace(
             None,
         )
         first_absence_index = stages.index(first_absence) if first_absence else -1
-        recovered_after = next(
+        later_evidence_after_absence = next(
             (row for row in stages[first_absence_index + 1:]
              if row["outcome"] in ("observed", "emitted")),
             None,
         ) if first_absence else None
+        xml_emission_stage = next(
+            (row for row in stages
+             if row["stage"] == "xml_serialization_emission_validation"
+             and row["outcome"] == "emitted"),
+            None,
+        )
+        recovered_after = (
+            xml_emission_stage
+            if first_absence and xml_emission_stage is not None
+            and stages.index(xml_emission_stage) > first_absence_index
+            else None
+        )
+        root_only_stage = next(
+            (row for row in stages
+             if row["stage"] == "direct_reader_candidate_formation"
+             and int(row.get("details", {}).get("root_only_count") or 0) > 0),
+            None,
+        )
         placement_kind = str(anchor.get("placement_kind") or "expected_positive")
         anchor_label = str(anchor.get("label") or anchor.get("anchor_id") or "anchor")
         results.append({
@@ -1815,6 +1833,15 @@ def build_blue_sky_calibration_trace(
                 "reason_code": first_absence["reason_code"],
                 "reason_confidence": first_absence["reason_confidence"],
             } if first_absence else None,
+            "later_evidence_after_first_absence": {
+                "stage": later_evidence_after_absence["stage"],
+                "reason_code": later_evidence_after_absence["reason_code"],
+                "outcome": later_evidence_after_absence["outcome"],
+            } if later_evidence_after_absence else None,
+            "root_only_evidence_after_first_absence": {
+                "stage": root_only_stage["stage"],
+                "root_only_count": int(root_only_stage.get("details", {}).get("root_only_count") or 0),
+            } if root_only_stage else None,
             "recovered_after_first_absence": {
                 "stage": recovered_after["stage"],
                 "reason_code": recovered_after["reason_code"],
@@ -1881,6 +1908,12 @@ def build_blue_sky_calibration_trace(
                     for stage in row["stages"])
                 for row in results
             ),
+            "later_evidence_after_initial_absence_count": sum(
+                row.get("later_evidence_after_first_absence") is not None for row in results
+            ),
+            "root_only_evidence_after_initial_absence_count": sum(
+                row.get("root_only_evidence_after_first_absence") is not None for row in results
+            ),
             "recovered_after_initial_absence_count": sum(
                 row.get("recovered_after_first_absence") is not None for row in results
             ),
@@ -1900,6 +1933,8 @@ def build_blue_sky_calibration_trace(
             "numeric_address_coincidence_is_not_translation": True,
             "direct_reader_address_space_is_not_joined_to_file_offset": True,
             "first_absence_is_not_instruction_level_causality": True,
+            "later_observation_or_root_only_evidence_is_not_xml_recovery": True,
+            "recovery_count_requires_normal_xml_emission": True,
             "absence_is_not_a_specific_filter_cause_without_stage_evidence": True,
             "precision_not_estimated_without_adjudicated_negatives": True,
             "is_target_proof": False,
