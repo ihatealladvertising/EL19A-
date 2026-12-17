@@ -42,7 +42,14 @@ LEVELS = [
     {"key": "conservative", "mode": "conservative", "output_type": "definition"},
     {"key": "consensus", "mode": "consensus", "output_type": "definition"},
     {"key": "full", "mode": "full", "output_type": "definition"},
-    {"key": "exploratory", "mode": "full", "output_type": "exploratory"},
+    {
+        "key": "exploratory",
+        "mode": "full",
+        "output_type": "exploratory",
+        # Complete the comparison address union without misrepresenting these
+        # supplemental raw cells as native Blue-Sky discoveries.
+        "include_full_raw_backdrop": True,
+    },
 ]
 
 
@@ -251,7 +258,17 @@ def build_comparison(level_results: dict, level_objects: dict, out_dir: Path, ma
         "interpretation": {
             "definition_ladder": ["conservative", "consensus", "full"],
             "exploratory_relationship": "parallel raw-only output contract; not a fourth semantic promotion tier and not intended to be tuned.",
-            "exploratory_address_coverage_invariant": "Exploratory XML includes every unique root-table address emitted by conservative, consensus and full, plus any additional research-only addresses.",
+            "exploratory_address_coverage_invariant": (
+                "The comparison harness requires the exploratory XML to cover the union "
+                "of definition addresses. Any addresses not found by native Blue-Sky "
+                "discovery are supplied only by the separately tagged Full-profile raw "
+                "single-cell backdrop and do not count as Blue-Sky discoveries or semantic promotions."
+            ),
+            "exploratory_full_raw_backdrop_enabled": manifest["run_configuration"]["exploratory_full_raw_backdrop"],
+            "exploratory_full_raw_backdrop_object_count": (
+                (level_results["exploratory"].get("hypotheses_summary") or {})
+                .get("full_definition_raw_backdrop_object_count", 0)
+            ),
             "comparison_unit": "unique root-table storage address; duplicate declarations at one address remain counted separately in per-level counts and LONG table.",
             "alias_map_used": manifest["run_configuration"]["scan_type"] == "alias-aware",
             "alias_map_note": (
@@ -366,6 +383,7 @@ def run(rom_path: Path, out_dir: Path, expected_sha: str, flow_mode: str, scan_t
             scan_type=scan_type, address_map_path=address_map_path,
             include_scalars=True, skip_trivial=False, aspiration="auto",
             strict=True, output_type=spec["output_type"],
+            include_full_raw_backdrop=bool(spec.get("include_full_raw_backdrop", False)),
         )
         if result["decoded_rom_sha256"] != rom_sha:
             raise RuntimeError("A definition run consumed different ROM bytes.")
@@ -412,7 +430,17 @@ def run(rom_path: Path, out_dir: Path, expected_sha: str, flow_mode: str, scan_t
             "address_map": str(address_map_path) if address_map_path else None,
             "address_map_sha256": sha(address_map_path.read_bytes()) if address_map_path else None,
             "include_scalars": True, "skip_trivial": False,
-            "aspiration": "auto", "strict_validation": True, "level_map": LEVELS,
+            "aspiration": "auto",
+            "strict_validation": True,
+            "exploratory_full_raw_backdrop": bool(
+                next((row.get("include_full_raw_backdrop", False)
+                      for row in LEVELS if row["key"] == "exploratory"), False)
+            ),
+            "exploratory_backdrop_policy": (
+                "supplemental_raw_single_cell_objects_from_full_profile;"
+                "hypotheses_sidecar_backdrop_only;not_native_blue_sky_discovery"
+            ),
+            "level_map": LEVELS,
         },
     }
     for relative in [
