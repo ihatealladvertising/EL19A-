@@ -1005,7 +1005,7 @@ def build_em43a_uprev_known_good_objects(
                     "exact_payload_match" if _sha256(target_bytes) == expected_hash
                     else "payload_differs"
                 ),
-                "uniform_payload": len(set(target_bytes)) <= 1,
+                "uniform_payload": len({value[0] for value in struct.iter_unpack(_STORAGE_FORMATS[storage][0], target_bytes)}) <= 1,
                 "source_placements": [],
                 "evidence_class": "uprev_known_good_calibration_entity",
                 "xml_policy": "mandatory_raw_identity_research_only",
@@ -1022,7 +1022,7 @@ def build_em43a_uprev_known_good_objects(
 
         row["source_placements"].append({
             "label": label,
-            "stock_source_address": f"0x{source_addr:05X}",
+            "stock_source_address": f"0x{source_addr:06X}",
             "bank_offset": bank_offset,
             "byte_length": byte_length,
             "source_payload_sha256": expected_hash,
@@ -1083,7 +1083,7 @@ def generate_blue_sky_xml(
     # creation and geometry/axis/uniform-payload filters. Each object uses the
     # actual target mirror bytes and raw identity scaling only.
     for known in known_good_objects:
-        addr_hex = str(known.get("address_hex") or "").upper()
+        addr_hex = str(known.get("address_hex") or "").strip()
         address = _int(known.get("target_file_offset"))
         storage = str(known.get("storage") or "").lower()
         dim1, dim2 = int(known.get("dim1") or 0), int(known.get("dim2") or 0)
@@ -1097,9 +1097,9 @@ def generate_blue_sky_xml(
         observed_hash = _sha256(target_raw)
         if observed_hash != str(known.get("target_payload_sha256") or "").lower():
             raise ValueError(f"Target payload changed after UpRev manifest construction: {addr_hex}")
-        if addr_hex in known_good_addresses:
+        if addr_hex.upper() in known_good_addresses:
             raise ValueError(f"Duplicate mandatory UpRev XML storage slot: {addr_hex}")
-        known_good_addresses.add(addr_hex)
+        known_good_addresses.add(addr_hex.upper())
 
         total = dim1 * dim2
         table_type = "3D" if dim1 > 1 and dim2 > 1 else ("2D" if total > 1 else "1D")
@@ -1181,8 +1181,8 @@ def generate_blue_sky_xml(
         })
 
     for candidate in hypotheses.get("candidates") or []:
-        addr_hex = str(candidate.get("address_hex") or "").upper()
-        if addr_hex in known_good_addresses:
+        addr_hex = str(candidate.get("address_hex") or "")
+        if addr_hex.upper() in known_good_addresses:
             continue
         for geom in candidate.get("geometry_hypotheses") or []:
             st = str(geom.get("element_type") or "").lower()
