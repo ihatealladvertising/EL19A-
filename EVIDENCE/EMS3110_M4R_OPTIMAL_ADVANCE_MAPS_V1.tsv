@@ -1,0 +1,21 @@
+application	symbol	address	type	description	axis_x	axis_x_points	axis_y	axis_y_points	function	evidence_class	note
+M4R712	Cmp_eal_n_vvtc_off_otl_iga	0xA002264C	MAP	Optimal advance for VVT minimum reference angle	Ctb_n	20	Ctb_eal	16	CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	Candidate normal-running VVT reference map; runtime consumer untraced
+M4R712	Cmp_eal_n_vvtc_on_otl_iga	0xA002278C	MAP	Optimal advance for VVT maximum reference angle	Ctb_n	20	Ctb_eal	16	CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	Candidate normal-running VVT reference map; runtime consumer untraced
+M4R712	Cmp_eal_n_vvtc_otl_iga	0xA00228CC	MAP	Optimal advance for warm-engine valve timing	Ctb_n	20	Ctb_eal	16	CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	Warm-engine VVT reference surface
+M4R712	Cmp_eal_n_vvtc_otl_iga_alco	0xA002E44C	MAP	Flex-fuel optimal advance correction	Ctb_n	20	Ctb_eal	16	CbIgnOpt_Alcoxxx	DIRECT_A2L_DECLARATION	Flex-fuel correction
+M4R746	Cmp_eal_n_vvtc_off_otl_iga	0xA0027504	MAP	Optimal advance for VVT minimum reference angle	Ctb_n	20	Ctb_eal	16	CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	Candidate normal-running VVT reference map; runtime consumer untraced
+M4R746	Cmp_eal_n_vvtc_on_otl_iga	0xA0027644	MAP	Optimal advance for VVT maximum reference angle	Ctb_n	20	Ctb_eal	16	CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	Candidate normal-running VVT reference map; runtime consumer untraced
+M4R746	Cmp_eal_n_vvtc_otl_iga	0xA0027784	MAP	Optimal advance for warm-engine valve timing	Ctb_n	20	Ctb_eal	16	CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	Warm-engine VVT reference surface
+M4R746	Cmp_eal_n_vvtc_otl_iga_alco	0xA00273C4	MAP	Flex-fuel optimal advance correction	Ctb_n	20	Ctb_eal	16	CbIgnOpt_Alcoxxx	DIRECT_A2L_DECLARATION	Flex-fuel correction
+M4R712	Vxx_otl_iga	0xD0004C22	MEASUREMENT	Optimal advance	-	-	-	-	CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	A2L-declared RAM output; not final coil event
+M4R712	Vxx_raw_otl_iga	0xD0004C23	MEASUREMENT	Raw optimal advance depending on speed/load/VVT angle	-	-	-	-	CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	Internal RAM output
+M4R712	Vsx_otl_iga_vld	0xD0004C21	MEASUREMENT	Optimal advance validity status	-	-	-	-	CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	Internal RAM validity status
+M4R712	Vxx_iga_appl	0xD0004F93	MEASUREMENT	Applied advance after knock correction	-	-	-	-	CbIgnSpt_Igfinxx	DIRECT_A2L_DECLARATION	Internal RAM output
+M4R712	Vxx_iga_pred	0xD0004F94	MEASUREMENT	Applied advance after knock correction for next TDC (version wording)	-	-	-	-	CbIgnSpt_Igfinxx	DIRECT_A2L_DECLARATION	Internal RAM output
+M4R712	Vxx_nom_iga	0xD0004F95	MEASUREMENT	Nominal ignition advance (older description ambiguous)	-	-	-	-	CbIgnSpt_Igfinxx	DIRECT_A2L_DECLARATION	Internal RAM output; do not infer stage from old descriptor alone
+M4R746	Vxx_otl_iga	0xD0006696	MEASUREMENT	Optimal advance	-	-	-	-	CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	A2L-declared RAM output; not final coil event
+M4R746	Vxx_raw_otl_iga	0xD0006697	MEASUREMENT	Raw optimal advance depending on speed/load/VVT angle	-	-	-	-	CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	Internal RAM output
+M4R746	Vsx_otl_iga_vld	0xD0006695	MEASUREMENT	Optimal advance validity status	-	-	-	-	CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	Internal RAM validity status
+M4R746	Vxx_iga_appl	0xD00066A4	MEASUREMENT	Applied advance after knock correction	-	-	-	-	CbIgnSpt_Igfinxx	DIRECT_A2L_DECLARATION	Internal RAM output
+M4R746	Vxx_iga_pred	0xD00066A5	MEASUREMENT	Applied advance after knock correction for next TDC	-	-	-	-	CbIgnSpt_Igfinxx	DIRECT_A2L_DECLARATION	Internal RAM output
+M4R746	Vxx_nom_iga	0xD00066A9	MEASUREMENT	Applied advance before knock correction	-	-	-	-	CbIgnSpt_Igfinxx	DIRECT_A2L_DECLARATION	Internal RAM output
