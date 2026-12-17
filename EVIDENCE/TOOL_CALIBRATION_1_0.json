@@ -1455,6 +1455,43 @@
       "physical_scaling_transfer": false,
       "target_proof_promotion": false,
       "output_contract": "preview_only_not_for_tuning_raw_scalings"
+    },
+    "candidate_composition": {
+      "total": 609,
+      "families": [
+        {
+          "name": "HELPER_CALL",
+          "count": 371,
+          "share": 0.6091954022988506,
+          "axis_linked": 170,
+          "without_axis_links": 201
+        },
+        {
+          "name": "EXACT_PAYLOAD_DUPLICATE",
+          "count": 39,
+          "share": 0.06403940886699508
+        },
+        {
+          "name": "LOW_INFORMATION_EXACT_OCCURRENCE",
+          "count": 178,
+          "share": 0.2922824302134647,
+          "components": {
+            "two_byte_scalar_occurrences": 124,
+            "four_byte_prefix_clusters": 54
+          }
+        },
+        {
+          "name": "OTHER_READER_DERIVED_PARTIALS",
+          "count": 21,
+          "share": 0.034482758620689655,
+          "components": {
+            "minimum_span_occurrences": 12,
+            "full_window_occurrences": 5,
+            "direct_reader_scalar": 4
+          }
+        }
+      ],
+      "interpretation": "Evidence-tier composition only; not an adjudicated garbage/noise rate. No non-calibration collision dispositions assigned yet."
     }
   },
   "noise_calibration": {
