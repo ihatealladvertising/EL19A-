@@ -1940,6 +1940,7 @@ def write_blue_sky_bundle(
         rom_bytes,
         enabled=direct_enabled,
         min_scalar_reader_sites=int(direct_options.get("min_scalar_reader_sites", 1)),
+        min_scalar_observations=int(direct_options.get("min_scalar_observations", 2)),
         min_vector_reader_sites=int(direct_options.get("min_vector_reader_sites", 2)),
         min_vector_distinct_offsets=int(direct_options.get("min_vector_distinct_offsets", 4)),
         max_vector_span_bytes=int(direct_options.get("max_vector_span_bytes", 256)),
