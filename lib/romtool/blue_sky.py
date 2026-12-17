@@ -2243,6 +2243,7 @@ def write_blue_sky_bundle(
         include_full_window=bool(reader_index_options.get("include_full_window", True)),
         include_prefix_clusters=bool(reader_index_options.get("include_prefix_clusters", False)),
         max_prefix_clusters=int(reader_index_options.get("max_prefix_clusters", 128)),
+        min_prefix_cluster_starts=int(reader_index_options.get("min_prefix_cluster_starts", 1)),
     )
     reader_index_candidates_added = list(reader_index_discovery.get("candidates") or [])
 
