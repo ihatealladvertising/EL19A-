@@ -676,6 +676,7 @@ jobs:
           python tools/build_wide_open_adjudication_frame.py
           --hypotheses "out/em43a/calibration-reader-index-prefix-v5/em43a_tool_calibration_1_0.blue_sky.hypotheses.json"
           --output "out/em43a/calibration-reader-index-prefix-v5/wide_open_adjudication_frame.json"
+          --source-catalogue "out/em43a/tuned-cfg/catalogue.json"
           --seed 90349
           --helper-sample-size 100
       - name: Verify WIDE-OPEN adjudication frame contract
@@ -689,11 +690,19 @@ jobs:
           frame_path = directory / "wide_open_adjudication_frame.json"
           hypotheses_path = directory / "em43a_tool_calibration_1_0.blue_sky.hypotheses.json"
           hypotheses_bytes = hypotheses_path.read_bytes()
+          catalogue_path = Path("out/em43a/tuned-cfg/catalogue.json")
+          catalogue_bytes = catalogue_path.read_bytes()
           frame = json.loads(frame_path.read_text())
           hypotheses = json.loads(hypotheses_bytes)
+          catalogue = json.loads(catalogue_bytes)
           assert frame["schema"] == "em43a-wide-open-blinded-adjudication-frame-v1"
           assert frame["target_rom_sha256"] == hypotheses["target_rom_sha256"]
           assert frame["source_hypotheses_sha256"] == hashlib.sha256(hypotheses_bytes).hexdigest()
+          assert frame["sampling"]["source_catalogue_sha256"] == hashlib.sha256(catalogue_bytes).hexdigest()
+          assert frame["sampling"]["source_catalogue_candidate_count"] == 371
+          assert frame["sampling"]["matched_source_catalogue_candidate_count"] == 371
+          assert frame["sampling"]["helper_candidates_with_axis_links"] == 170
+          assert len(catalogue["axes"]) == 209
           assert frame["sampling"]["candidate_population_count"] == 609
           assert frame["sampling"]["selected_candidate_count"] == 338
           assert all(not row["review_primary_disposition"] for row in frame["candidates"])
