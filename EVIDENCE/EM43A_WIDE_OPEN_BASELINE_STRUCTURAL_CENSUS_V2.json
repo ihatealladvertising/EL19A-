@@ -1,0 +1,136 @@
+{
+  "schema": "em43a-wide-open-baseline-structural-census-v2",
+  "work_order": "WO90349",
+  "baseline_profile": "WIDE-OPEN",
+  "target_rom_sha256": "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca",
+  "source": {
+    "workflow_run_id": 50114395733,
+    "artifact_id": 17142949082,
+    "artifact_zip_sha256": "388ec2b0637e3ee203440ab34b5de3fe73b23503accf2123cbce5f9eb4332184",
+    "hypotheses_sha256": "31e379d13b82177eff8b3513f015abb141f607ade2809b48bc4c8b944f97d495"
+  },
+  "totals": {
+    "candidate_roots": 609,
+    "geometry_hypotheses": 669,
+    "xml_tables": 669,
+    "geometry_hypotheses_with_axis_links": 0,
+    "physical_scalings_declared": 0,
+    "target_verified_definitions": 0
+  },
+  "by_discovery_class": [
+    {
+      "class": "HELPER_CALL",
+      "candidate_roots": 371,
+      "geometry_hypotheses": 431,
+      "geometry_byte_lengths": {
+        "4": 6,
+        "8": 124,
+        "16": 131,
+        "32": 104,
+        "64": 33,
+        "128": 10,
+        "256": 8,
+        "512": 15
+      },
+      "geometries_with_distinct_byte_values_le_4": 171,
+      "candidates_with_multiple_geometries": 8,
+      "call_pc_count_distribution": {
+        "1": 319,
+        "2": 31,
+        "3": 9,
+        "4": 5,
+        "5": 4,
+        "8": 2,
+        "13": 1
+      },
+      "review_note": "One candidate at 0x0FAEC carries 54 geometry hypotheses; preserve as a high-complexity review case, not an automatic false positive."
+    },
+    {
+      "class": "DIRECT_READER_SCALAR_OCCURRENCE",
+      "candidate_roots": 124,
+      "geometry_hypotheses": 124,
+      "geometry_byte_lengths": {
+        "2": 124
+      },
+      "geometries_with_distinct_byte_values_le_4": 124,
+      "extent_status": "observed_scalar_load_width_only",
+      "review_note": "Exact two-byte occurrences; no complete object extent is claimed."
+    },
+    {
+      "class": "READER_INDEX_PREFIX_CLUSTER",
+      "candidate_roots": 54,
+      "geometry_hypotheses": 54,
+      "geometry_byte_lengths": {
+        "4": 54
+      },
+      "geometries_with_distinct_byte_values_le_4": 54,
+      "extent_status": "reader_window_prefix_fingerprint_only",
+      "review_note": "All are four-byte low-diversity fingerprints. The source prefix is 0x80808080. These are weak hypotheses, not proven calibration objects."
+    },
+    {
+      "class": "EXACT_PAYLOAD_DUPLICATE",
+      "candidate_roots": 39,
+      "geometry_hypotheses": 39,
+      "geometry_byte_lengths": {
+        "16": 5,
+        "32": 1,
+        "64": 6,
+        "128": 11,
+        "256": 5,
+        "512": 11
+      },
+      "geometries_with_distinct_byte_values_le_4": 6,
+      "review_note": "Exact payload hash/length/storage/geometry duplicates of other candidate locations; a duplicate may still be a legitimate mirror or repeated calibration instance."
+    },
+    {
+      "class": "DIRECT_READER_MINIMUM_SPAN_OCCURRENCE",
+      "candidate_roots": 12,
+      "geometry_hypotheses": 12,
+      "geometry_byte_lengths": {
+        "14": 6,
+        "16": 6
+      },
+      "geometries_with_distinct_byte_values_le_4": 0,
+      "extent_status": "minimum_observed_access_span_only",
+      "review_note": "Observed sparse reader access spans; complete object extent remains unproven."
+    },
+    {
+      "class": "READER_INDEX_WINDOW_OCCURRENCE",
+      "candidate_roots": 5,
+      "geometry_hypotheses": 5,
+      "geometry_byte_lengths": {
+        "32": 5
+      },
+      "geometries_with_distinct_byte_values_le_4": 0,
+      "extent_status": "code_derived_possible_index_window_only",
+      "review_note": "Exact 32-byte code-derived reader window occurrences; complete object extent and runtime index domain remain unproven."
+    },
+    {
+      "class": "DIRECT_READER_SCALAR",
+      "candidate_roots": 4,
+      "geometry_hypotheses": 4,
+      "geometry_byte_lengths": {
+        "2": 4
+      },
+      "geometries_with_distinct_byte_values_le_4": 4,
+      "extent_status": "observed_scalar_load_width_only",
+      "review_note": "Explicit alias-translated resolved pointer reads; not complete extents."
+    }
+  ],
+  "aggregate_review_flags": {
+    "geometry_hypotheses_with_byte_length_le_4": 188,
+    "geometry_hypotheses_with_distinct_byte_values_le_4": 359,
+    "geometry_hypotheses_with_axis_links": 0,
+    "geometry_hypotheses_with_multiple_axis_links": 0,
+    "helper_candidates_with_multiple_geometry_hypotheses": 8
+  },
+  "interpretation_limits": [
+    "These counts describe evidence strength and structural shape, not a false-positive or garbage rate.",
+    "A short scalar read or low-diversity byte window may be a useful partial structure.",
+    "Exact payload duplication may indicate a repeated calibration instance or mirror, not necessarily redundant garbage.",
+    "Zero axis links means this exploratory output has no explicit axis associations; it does not prove every table candidate is invalid.",
+    "Candidate roots, geometry hypotheses, XML tables, and overlapping match hits are different units and must not be interchanged.",
+    "The 29 known placements remain evaluation-only and are not used to classify or filter this census."
+  ],
+  "adjudication_status": "NOT_STARTED_NO_DISPOSITIONS_ASSIGNED_NOISE_RATE_UNKNOWN"
+}
