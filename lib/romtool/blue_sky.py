@@ -1860,10 +1860,12 @@ def build_blue_sky_calibration_trace(
                 "stage": root_only_stage["stage"],
                 "root_only_count": int(root_only_stage.get("details", {}).get("root_only_count") or 0),
             } if root_only_stage else None,
-            "recovered_after_first_absence": {
-                "stage": recovered_after["stage"],
-                "reason_code": recovered_after["reason_code"],
-            } if recovered_after else None,
+            # Keep the route-specific recovery contract intact: recovery is
+            # established only when an alternative discovery route produces a
+            # candidate that is subsequently emitted to XML. This record uses
+            # discovery_routes/xml_emitted/xml_stage, not the older stage/reason
+            # shape used by generic later-evidence records.
+            "recovered_after_first_absence": dict(recovered_after) if recovered_after else None,
             "evaluation_label_only": True,
             "is_target_proof": False,
         })
