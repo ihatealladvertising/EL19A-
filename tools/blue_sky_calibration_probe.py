@@ -165,6 +165,34 @@ def main(argv: list[str] | None = None) -> int:
         if control_sha != decoded_sha:
             raise ValueError("direct-reader control catalogue target SHA does not match decoded ROM")
 
+    alias_details: dict[str, Any] = {}
+    alias_map_details = None
+    alias_stats = None
+    if args.alias_map:
+        alias_path = Path(args.alias_map)
+        alias_map_json = _read_json(alias_path)
+        if str(alias_map_json.get("target_rom_sha256") or "").lower() != decoded_sha:
+            raise ValueError("alias map target SHA does not match decoded ROM")
+        from tools.nissan_sh705x_address_aliases import validate_address_alias_map
+        alias_valid, alias_errors, normalized_alias_map = validate_address_alias_map(
+            alias_map_json, decoded_sha, len(rom)
+        )
+        if not alias_valid or normalized_alias_map is None:
+            raise ValueError("calibration probe alias map validation failed: " + "; ".join(alias_errors))
+        alias_details = {
+            **(target.get("address_alias_map") or {}),
+            "path": str(alias_path),
+            "aliases": normalized_alias_map["aliases"],
+            "object_crosswalk_consumed": False,
+        }
+        alias_map_details, alias_stats = resolve_scan_alias_map(
+            [], rom, scan_type="alias-aware", address_map_path=alias_path,
+            repo_root=ROOT,
+        )
+        alias_details.update(alias_map_details)
+        alias_details["aliases"] = normalized_alias_map["aliases"]
+        alias_details["object_crosswalk_consumed"] = False
+
     anchors = build_em43a_uprev_calibration_anchors(
         rom,
         __import__("uprev_live_sci_port").EM43A_BUILTIN_SLOT_SPECS,
