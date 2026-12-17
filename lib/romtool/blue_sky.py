@@ -1664,9 +1664,12 @@ def build_blue_sky_calibration_trace(
              if row["outcome"] in ("observed", "emitted")),
             None,
         ) if first_absence else None
+        placement_kind = str(anchor.get("placement_kind") or "expected_positive")
+        anchor_label = str(anchor.get("label") or anchor.get("anchor_id") or "anchor")
         results.append({
-            "anchor_id": str(anchor.get("label") or anchor.get("anchor_id") or f"0x{address:X}"),
-            "placement_kind": anchor.get("placement_kind"),
+            "anchor_id": f"{placement_kind.upper()}-{address:06X}",
+            "anchor_label": anchor_label,
+            "placement_kind": placement_kind,
             "source_address_hex": anchor.get("source_address_hex"),
             "mirror_address_hex": anchor.get("mirror_address_hex"),
             "address_space": "file_offset",
