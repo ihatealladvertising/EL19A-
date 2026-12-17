@@ -10,7 +10,8 @@
     "meta_calibration_record": "WO90341",
     "alias_reader_inventory": "WO90342",
     "alias_reader_candidate_formation": "WO90343",
-    "reader_sample_occurrence": "WO90347"
+    "reader_sample_occurrence": "WO90347",
+    "reader_index_window_occurrence": "WO90348"
   },
   "target": {
     "name": "EM43A Osiris ROMData",
@@ -360,6 +361,106 @@
         "precision_claimed": false
       },
       "output_evidence": "EVIDENCE/EM43A_READER_SAMPLE_OCCURRENCE_V4_CALIBRATION.json"
+    },
+    {
+      "experiment_id": "TC1-EM43A-CFG-ALIAS-READER-INDEX-WINDOW-V5A-001",
+      "intervention": "Anchor-free exact 32-byte occurrence search using the byte-indexed reader at PC 0x4AE64, explicit RAM alias translation to file_offset 0x0C0768, and producer CFG bounded static selector-code envelope.",
+      "reader_index_window_occurrence_discovery": {
+        "enabled": true,
+        "include_full_window": true,
+        "include_prefix_clusters": false,
+        "full_window_byte_length": 32,
+        "full_window_sha256": "051e564be34e08671113e77497417eb32808546ed22ea31e48cc24b5f44f79ce",
+        "exact_occurrence_count": 5,
+        "formed_candidate_count": 5,
+        "runtime_index_domain_proven": false,
+        "complete_object_extent_inferred": false,
+        "known_good_anchor_input": false,
+        "uprev_crosswalk_input": false,
+        "axes_transferred": false,
+        "semantic_transfer": false,
+        "is_target_proof": false
+      },
+      "expected_anchor_xml_placements": 28,
+      "xml_table_count": 615,
+      "recovery_route_counts": {
+        "payload_duplicate_scan": 8,
+        "direct_reader_candidate_formation": 4,
+        "reader_sample_occurrence_discovery": 8,
+        "reader_index_window_occurrence_discovery": 1
+      },
+      "newly_recovered_anchor_addresses_vs_v4b": [
+        "0x0C0768"
+      ],
+      "remaining_expected_positive": [
+        "0x00ECF0"
+      ],
+      "validation": {
+        "valid": true,
+        "errors": 0,
+        "overlap_warnings": 67,
+        "declared_scalings": 0,
+        "target_verified_definitions": 0
+      },
+      "output_evidence": "EVIDENCE/EM43A_READER_INDEX_WINDOW_OCCURRENCE_V5_CALIBRATION.json"
+    },
+    {
+      "experiment_id": "TC1-EM43A-CFG-ALIAS-READER-INDEX-PREFIX-CLUSTER-V5B-001",
+      "intervention": "V5A plus exact 4-byte prefix occurrence clustering; overlapping match starts collapsed to connected clusters and retained as raw low-confidence fingerprint candidates.",
+      "reader_index_window_occurrence_discovery": {
+        "enabled": true,
+        "include_full_window": true,
+        "include_prefix_clusters": true,
+        "max_prefix_clusters": 128,
+        "full_window_occurrence_count": 5,
+        "prefix_exact_occurrence_count": 530,
+        "prefix_overlap_cluster_count": 78,
+        "formed_full_window_candidates": 5,
+        "formed_prefix_cluster_candidates": 54,
+        "formed_candidate_count": 59,
+        "skipped_existing_candidate_or_overlap_count": 24,
+        "truncated_prefix_cluster_count": 0,
+        "runtime_index_domain_proven": false,
+        "complete_object_extent_inferred": false,
+        "known_good_anchor_input": false,
+        "uprev_crosswalk_input": false,
+        "axes_transferred": false,
+        "semantic_transfer": false,
+        "is_target_proof": false
+      },
+      "expected_anchor_xml_placements": 29,
+      "xml_table_count": 669,
+      "recovery_route_counts": {
+        "payload_duplicate_scan": 8,
+        "direct_reader_candidate_formation": 4,
+        "reader_sample_occurrence_discovery": 8,
+        "reader_index_window_occurrence_discovery": 2
+      },
+      "newly_recovered_anchor_addresses_vs_v4b": [
+        "0x00ECF0",
+        "0x0C0768"
+      ],
+      "newly_recovered_oem_prefix_cluster": {
+        "base": "0x00ECF0",
+        "sample": "80808080",
+        "match_start_count": 3,
+        "last_match_start": "0x00ECF2",
+        "extent_status": "reader_window_prefix_fingerprint_only"
+      },
+      "review_load_delta_vs_v5a": {
+        "additional_candidate_declarations": 54,
+        "additional_xml_tables": 54,
+        "overlap_warning_delta": 17,
+        "precision_claimed": false
+      },
+      "validation": {
+        "valid": true,
+        "errors": 0,
+        "overlap_warnings": 84,
+        "declared_scalings": 0,
+        "target_verified_definitions": 0
+      },
+      "output_evidence": "EVIDENCE/EM43A_READER_INDEX_WINDOW_OCCURRENCE_V5_CALIBRATION.json"
     }
   ],
   "remaining_expected_positive_misses_after_v3": {
@@ -1162,6 +1263,110 @@
       "candidate_semantics": "raw provisional occurrence matches only; no full extent or physical meaning inferred",
       "work_order_status": "OPEN",
       "close_reason": "Two target anchors remain un-emitted (0x00ECF0 and 0x0C0768)."
+    }
+  },
+  "remaining_expected_positive_misses_after_v5b": {
+    "oem_source_placements": [],
+    "mirror_page_placements": [],
+    "total": 0,
+    "note": "All 29 expected anchor labels have XML storage declarations in V5B. The 0x00ECF0 declaration is only a four-byte raw prefix fingerprint, not a semantically or geometrically proven calibration object."
+  },
+  "reader_index_window_v5_measurement": {
+    "workflow_run_id": 50114395733,
+    "workflow_run_number": 262,
+    "workflow_head_commit": "e205b23f5a6d925b68e9c8a6cf3268b611ab6f82",
+    "workflow_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/50114395733",
+    "workflow_conclusion": "success",
+    "completed_steps": 41,
+    "failed_steps": 0,
+    "artifact_id": 17142949082,
+    "artifact_name": "em43a-context-aware-scan-sh7058",
+    "artifact_zip_sha256": "388ec2b0637e3ee203440ab34b5de3fe73b23503accf2123cbce5f9eb4332184",
+    "artifact_zip_bytes": 47055554,
+    "decoded_target_sha256": "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca",
+    "expected_anchor_xml_placements": {
+      "V3": 19,
+      "V4A": 23,
+      "V4B": 27,
+      "V5A": 28,
+      "V5B": 29
+    },
+    "xml_table_counts": {
+      "V3": 474,
+      "V4A": 486,
+      "V4B": 610,
+      "V5A": 615,
+      "V5B": 669
+    },
+    "reader_index_candidate_counts": {
+      "V5A": 5,
+      "V5B": 59
+    },
+    "expected_anchor_misses_after_v5b": [],
+    "trace_recovery_counts": {
+      "V5A": {
+        "payload_duplicate_scan": 8,
+        "direct_reader_candidate_formation": 4,
+        "reader_sample_occurrence_discovery": 8,
+        "reader_index_window_occurrence_discovery": 1
+      },
+      "V5B": {
+        "payload_duplicate_scan": 8,
+        "direct_reader_candidate_formation": 4,
+        "reader_sample_occurrence_discovery": 8,
+        "reader_index_window_occurrence_discovery": 2
+      }
+    },
+    "validation": {
+      "V5A": {
+        "valid": true,
+        "errors": 0,
+        "overlap_warnings": 67,
+        "axis_count": 572,
+        "declared_scalings": 0,
+        "target_verified_definitions": 0,
+        "all_axis_scalings_raw": true,
+        "all_table_scalings_raw": true
+      },
+      "V5B": {
+        "valid": true,
+        "errors": 0,
+        "overlap_warnings": 84,
+        "axis_count": 626,
+        "declared_scalings": 0,
+        "target_verified_definitions": 0,
+        "all_axis_scalings_raw": true,
+        "all_table_scalings_raw": true
+      }
+    },
+    "output_hashes": {
+      "V5A": {
+        "summary": "0c283461530d68e9f5f6c045692630a62a9dc2635004cf22c0e386bb5e882579",
+        "trace": "af8b2d8a58ca154322ebddca9b876af8396ad9467a92d94d262c1d25b58bc0e2",
+        "hypotheses": "405f4938c3dd1505a1193d3da3525347b2d862ad2d2a9dc7026a3d29623d91d4",
+        "xml": "92d8ce52aa89fb7220c0e35abebd5ee355cffe50a902b7f4d2a97f06e761b6ef",
+        "validation": "cd8c819b88a6808328f2516528f1f2a4c8391cf2565e261f26ef963b03a8912d",
+        "manifest": "5567fef1bb01cb78947bb03e321b051796ba9e3d88cb5e4817cac8a67f4a890e"
+      },
+      "V5B": {
+        "summary": "1cd6a6467c61a7f4cb13157a168cbffe0a2533b03c074fbe3c25e7a02803f331",
+        "trace": "c54c247ac31abd862181d07b363562cf5d02377958abc1c54941bb2e1a553d0b",
+        "hypotheses": "31e379d13b82177eff8b3513f015abb141f607ade2809b48bc4c8b944f97d495",
+        "xml": "c74ec31a0d4451627bc8dce489a23e2072d2a762cf80a8d54d403717278273ab",
+        "validation": "c1d1a64d365faae3b070939a89d4baf691e6cab0b94b43a379ffaa9f08c17bae",
+        "manifest": "bdc99a1d7535025641cdbb6f???"
+      }
+    },
+    "scope": {
+      "expected_positives_injected": false,
+      "anchors_joined_after_discovery_only": true,
+      "global_rom_ea_file_offset_identity": "UNRESOLVED",
+      "source_rom_bytes_modified": false,
+      "calibration_bytes_modified": false,
+      "ecu_state_modified": false,
+      "raw_only_not_for_tuning": true,
+      "work_order_status": "WO90348_CLOSED",
+      "disposition": "29/29 anchor placement coverage is reached; physical identity and complete extent proof remain separate future analysis."
     }
   }
 }
