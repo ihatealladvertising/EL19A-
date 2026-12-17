@@ -2720,7 +2720,7 @@
         }
       }
     ],
-    "containment_sweep_run_id": "PENDING_AFTER_92550BB",
+    "containment_sweep_run_id": 50163183069,
     "enriched_frame_run": {
       "workflow_run_id": 50159289233,
       "workflow_run_number": 276,
@@ -2741,12 +2741,11 @@
       "dispositions_assigned": 0
     },
     "containment_stage4_integration": {
-      "workflow_run_id": 50161126936,
-      "workflow_run_number": 984,
+      "workflow_run_id": 50163183292,
+      "workflow_run_number": 1017,
       "workflow_conclusion": "success",
       "completed_steps": 10,
-      "failed_steps": 0,
-      "scope": "SH7058 Stage 4 integration tests for contained-prefix provider change"
+      "failed_steps": 0
     },
     "evidence_quality_audit": {
       "path": "EVIDENCE/EM43A_WIDE_OPEN_EVIDENCE_QUALITY_AUDIT_V1.json",
@@ -2852,6 +2851,34 @@
         "overlap_warnings": 69
       },
       "disposition": "DIAGNOSTIC_ONLY_NOT_ACCEPTED_FOR_HELPER_SPAN_CONTROL"
-    }
+    },
+    "containment_sweep_run_number": 292,
+    "containment_sweep_status": "RUNNING_CORRECTED_HELPER_ONLY_SCOPE",
+    "intermediate_ci_diagnostics": [
+      {
+        "workflow_run_id": 50163068203,
+        "workflow_run_number": 288,
+        "conclusion": "failure",
+        "reason": "provider/Blue-Sky adapter option-name mismatch during rename; superseded"
+      },
+      {
+        "workflow_run_id": 50163122451,
+        "workflow_run_number": 290,
+        "conclusion": "failure",
+        "reason": "regression test still used pre-rename keyword; superseded"
+      },
+      {
+        "workflow_run_id": 50161126697,
+        "workflow_run_number": 282,
+        "conclusion": "failure",
+        "reason": "contained filter also included payload-duplicate spans; diagnostic only"
+      },
+      {
+        "workflow_run_id": 50161798811,
+        "workflow_run_number": 285,
+        "conclusion": "failure",
+        "reason": "run started before helper-only scope correction; broad containment diagnostic only"
+      }
+    ]
   }
 }
