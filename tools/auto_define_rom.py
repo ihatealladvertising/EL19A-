@@ -94,6 +94,10 @@ def auto_define_rom(
     aspiration: str = "auto",
     strict: bool = True,
     include_full_raw_backdrop: bool = False,
+    payload_duplicate_expansion: bool = True,
+    payload_duplicate_min_bytes: int = 16,
+    payload_duplicate_min_distinct_values: int = 2,
+    payload_duplicate_max_matches: int = 128,
 ) -> dict:
     """
     Run full end-to-end auto-definition on a Nissan SH705x ROM image and write a
@@ -300,6 +304,12 @@ def auto_define_rom(
                 "address_alias_map": address_alias_details,
                 "address_alias_resolution_stats": alias_stats,
                 "strict_definition_profiles_unchanged": True,
+            },
+            payload_duplicate_options={
+                "enabled": payload_duplicate_expansion,
+                "min_byte_length": payload_duplicate_min_bytes,
+                "min_distinct_byte_values": payload_duplicate_min_distinct_values,
+                "max_matches_per_pattern": payload_duplicate_max_matches,
             },
             strict=strict,
         )
@@ -604,6 +614,17 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         action="store_true",
         help="Compatibility option: append raw single-cell objects selected by the separate Full definition profile; these are not Blue-Sky discoveries.",
     )
+    ap.add_argument(
+        "--no-payload-duplicate-expansion",
+        action="store_true",
+        help="Disable the generic exact-payload duplicate placement scan used by Blue-Sky exploratory output.",
+    )
+    ap.add_argument("--payload-duplicate-min-bytes", type=int, default=16,
+                    help="Minimum exact-payload extent length for Blue-Sky duplicate placement discovery.")
+    ap.add_argument("--payload-duplicate-min-distinct-values", type=int, default=2,
+                    help="Minimum distinct byte values required before exact-payload duplicate placement discovery.")
+    ap.add_argument("--payload-duplicate-max-matches", type=int, default=128,
+                    help="Maximum added duplicate placements per exact payload/geometry pattern.")
     ap.add_argument("--skip-trivial", action="store_true", help="Route <=2-distinct-byte surfaces to unresolved report")
     ap.add_argument("--exemplar-index", help="Optional external exemplar index (.json or .json.gz)")
     ap.add_argument(
@@ -633,6 +654,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         aspiration=args.aspiration,
         strict=not args.no_strict,
         include_full_raw_backdrop=args.include_full_raw_backdrop,
+        payload_duplicate_expansion=not args.no_payload_duplicate_expansion,
+        payload_duplicate_min_bytes=args.payload_duplicate_min_bytes,
+        payload_duplicate_min_distinct_values=args.payload_duplicate_min_distinct_values,
+        payload_duplicate_max_matches=args.payload_duplicate_max_matches,
     )
     if args.json:
         print(json.dumps(res, indent=2, sort_keys=True))
