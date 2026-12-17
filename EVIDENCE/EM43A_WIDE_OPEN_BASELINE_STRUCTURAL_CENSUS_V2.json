@@ -140,5 +140,52 @@
     "geometry_record_set_sha256": "290eb0963e517534c0abd90d7cf9bf7d79ee4ad9f6da90f735faafe4bd0c2620",
     "xml_emitted_geometry_count": 669,
     "xml_emitted_identity_set_sha256": "cb16ec5e135e3181e46d2e583ea28579189f5282602f9201e2c9a3082bc92830"
+  },
+  "reader_seed_support_breakdown": {
+    "direct_reader_scalar_occurrence_candidates": 124,
+    "by_source_seed": [
+      {
+        "seed": "0x0C0760",
+        "reader_sites": 5,
+        "reader_observations": 8,
+        "exact_occurrence_candidates": 5
+      },
+      {
+        "seed": "0x0C0762",
+        "reader_sites": 2,
+        "reader_observations": 4,
+        "exact_occurrence_candidates": 6
+      },
+      {
+        "seed": "0x0C0764",
+        "reader_sites": 1,
+        "reader_observations": 2,
+        "exact_occurrence_candidates": 33
+      },
+      {
+        "seed": "0x0C0766",
+        "reader_sites": 5,
+        "reader_observations": 13,
+        "exact_occurrence_candidates": 80
+      }
+    ],
+    "min_span_candidates": {
+      "total": 12,
+      "by_seed": [
+        {
+          "seed": "0x0C0000",
+          "reader_sites": 4,
+          "reader_observations": 5,
+          "candidates": 6
+        },
+        {
+          "seed": "0x0C0010",
+          "reader_sites": 5,
+          "reader_observations": 12,
+          "candidates": 6
+        }
+      ]
+    },
+    "interpretation": "Reader site/observation counts describe the source seed's evidence and are inherited by exact occurrence candidates; they are not independent per-occurrence reader observations. A possible later control is minimum seed-site support, to be evaluated only after baseline adjudication."
   }
 }
