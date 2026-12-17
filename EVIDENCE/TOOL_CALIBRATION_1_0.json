@@ -2925,7 +2925,7 @@
     },
     "next_payload_duplicate_containment_control": {
       "name": "SUPPRESS_PREFIX_CANDIDATE_FULLY_CONTAINED_IN_EXACT_PAYLOAD_DUPLICATE_SPAN",
-      "status": "READY_FOR_INDEPENDENT_EXPERIMENT_AFTER_HELPER_ONLY_SWEEP",
+      "status": "IMPLEMENTED_OPT_IN_CI_RUNNING",
       "scope": "reader-index four-byte prefix candidates only",
       "address_space": "explicit file_offset spans only",
       "filter_helper_kind": "EXACT_PAYLOAD_DUPLICATE",
@@ -2948,7 +2948,33 @@
       ],
       "projected_marginal_reduction": 15,
       "status_note": "The authoritative helper-kind allowlist sweep has completed and been read back. Run this as a separate control; no payload-duplicate containment is enabled in the accepted helper-only profiles.",
-      "acceptance": "Test independently after helper-only profile sweep; retain candidate/hash/span rejection provenance; measure recall and useful-yield impact."
+      "acceptance": "Test independently after helper-only profile sweep; retain candidate/hash/span rejection provenance; measure recall and useful-yield impact.",
+      "cli_flag": "--reader-index-prefix-suppress-contained-by-payload-duplicate-spans",
+      "provider_parameter": "suppress_prefix_clusters_fully_contained_by_payload_duplicate_spans",
+      "eligible_helper_kinds_exact": [
+        "EXACT_PAYLOAD_DUPLICATE"
+      ],
+      "controls_mutually_exclusive": true,
+      "partial_overlaps_preserved": true,
+      "workflow_run": {
+        "workflow_run_number": 300,
+        "workflow_run_id": 50176318356,
+        "head_sha": "ca9dd92ca3b5a3c2e9cc3eacf66232e26d94ce7d",
+        "status": "IN_PROGRESS",
+        "profiles": [
+          "prefix_min4_payload_duplicate_only",
+          "prefix_min3_payload_duplicate_only",
+          "prefix_min2_payload_duplicate_only"
+        ],
+        "acceptance": "Require CI success, all three measured profile summaries, exact anchor-set comparison against no-containment counterparts, artifact upload and independent readback."
+      },
+      "implementation_commits": {
+        "provider": "37dbefd208fc0dddc5fd3140992feab627314ebf",
+        "blue_sky_integration": "e5cc6ced7b382463ac5236657e6b80d7c1f86026",
+        "cli_and_trace": "8acc1322d27999cb2243878aaf93cb3bf7440cce",
+        "regression_test": "ca9dd92ca3b5a3c2e9cc3eacf66232e26d94ce7d",
+        "workflow": "80b712ffc1743ce2b56de711e9e726adf821032a"
+      }
     },
     "helper_only_final_profile_sweep": {
       "workflow_run_number": 294,
