@@ -28,10 +28,19 @@ def _sha256(data: bytes) -> str:
 
 
 def _existing_extents(catalogue: Mapping[str, Any]) -> tuple[set[int], list[tuple[int, int]]]:
+    """Return only extents explicitly expressed in the decoded file-offset domain.
+
+    Numeric equality between a ROM-EA candidate and a decoded-image offset is
+    not an address translation and must not suppress a file-offset occurrence.
+    """
     bases: set[int] = set()
     extents: list[tuple[int, int]] = []
     for row in catalogue.get("candidates") or []:
-        base = _number(row.get("base"))
+        explicit_file_offset = _number(row.get("file_offset"))
+        address_space = str(row.get("address_space") or "").lower()
+        if explicit_file_offset is None and address_space != "file_offset":
+            continue
+        base = explicit_file_offset if explicit_file_offset is not None else _number(row.get("base"))
         if base is not None:
             bases.add(base)
         for span in row.get("spans") or []:
