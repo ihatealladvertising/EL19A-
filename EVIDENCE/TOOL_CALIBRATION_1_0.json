@@ -2270,6 +2270,140 @@
         "partial_overlaps_preserved": true,
         "exact_existing_base_suppression_unchanged": true,
         "provenance_records_matched_candidate_id_and_span": true
+      },
+      "containing_span_map": [
+        {
+          "candidate": "0x00AEF2",
+          "source_candidate": "0x00AEBA",
+          "helper_kind": "3D_AXIS",
+          "source_span": [
+            "0x00AEBA",
+            "0x00AF5A"
+          ]
+        },
+        {
+          "candidate": "0x00AFEA",
+          "source_candidate": "0x00AF5A",
+          "helper_kind": "3D_AXIS",
+          "source_span": [
+            "0x00AF5A",
+            "0x00B05A"
+          ]
+        },
+        {
+          "candidate": "0x00AFFA",
+          "source_candidate": "0x00AF5A",
+          "helper_kind": "3D_AXIS",
+          "source_span": [
+            "0x00AF5A",
+            "0x00B05A"
+          ]
+        },
+        {
+          "candidate": "0x00B00A",
+          "source_candidate": "0x00AF5A",
+          "helper_kind": "3D_AXIS",
+          "source_span": [
+            "0x00AF5A",
+            "0x00B05A"
+          ]
+        },
+        {
+          "candidate": "0x00B01A",
+          "source_candidate": "0x00AF5A",
+          "helper_kind": "3D_AXIS",
+          "source_span": [
+            "0x00AF5A",
+            "0x00B05A"
+          ]
+        },
+        {
+          "candidate": "0x00B02A",
+          "source_candidate": "0x00AF5A",
+          "helper_kind": "3D_AXIS",
+          "source_span": [
+            "0x00AF5A",
+            "0x00B05A"
+          ]
+        },
+        {
+          "candidate": "0x00B03A",
+          "source_candidate": "0x00AF5A",
+          "helper_kind": "3D_AXIS",
+          "source_span": [
+            "0x00AF5A",
+            "0x00B05A"
+          ]
+        },
+        {
+          "candidate": "0x00B04A",
+          "source_candidate": "0x00AF5A",
+          "helper_kind": "3D_AXIS",
+          "source_span": [
+            "0x00AF5A",
+            "0x00B05A"
+          ]
+        },
+        {
+          "candidate": "0x00E22C",
+          "source_candidate": "0x00E220",
+          "helper_kind": "2D_IMPL",
+          "source_span": [
+            "0x00E220",
+            "0x00E230"
+          ]
+        },
+        {
+          "candidate": "0x0C0228",
+          "source_candidate": "0x0C0220",
+          "helper_kind": "3D_AXIS",
+          "source_span": [
+            "0x0C0220",
+            "0x0C0260"
+          ]
+        },
+        {
+          "candidate": "0x0C0230",
+          "source_candidate": "0x0C0220",
+          "helper_kind": "3D_AXIS",
+          "source_span": [
+            "0x0C0220",
+            "0x0C0260"
+          ]
+        },
+        {
+          "candidate": "0x0C0238",
+          "source_candidate": "0x0C0220",
+          "helper_kind": "3D_AXIS",
+          "source_span": [
+            "0x0C0220",
+            "0x0C0260"
+          ]
+        },
+        {
+          "candidate": "0x0C0750",
+          "source_candidate": "0x0C0660",
+          "helper_kind": "3D_AXIS",
+          "source_span": [
+            "0x0C0660",
+            "0x0C0760"
+          ]
+        }
+      ],
+      "partial_overlap_preserved_case": {
+        "candidate": "0x00F08C",
+        "source_candidate": "0x00F086",
+        "helper_kind": "2D_IMPL",
+        "source_span": [
+          "0x00F086",
+          "0x00F08E"
+        ],
+        "candidate_span": [
+          "0x00F08C",
+          "0x00F090"
+        ],
+        "overlap_bytes": 2,
+        "reason": "Not fully contained; preserve under partial-overlap rule."
       }
     },
     "next_scalar_seed_support_control": {
