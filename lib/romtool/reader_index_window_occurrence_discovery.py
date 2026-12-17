@@ -55,6 +55,9 @@ def _existing_extent_records(catalogue: Mapping[str, Any]) -> list[dict[str, Any
     """Return existing file-offset spans with source candidate provenance."""
     records: list[dict[str, Any]] = []
     for row in catalogue.get("candidates") or []:
+        helper_kinds = row.get("helper_kinds") or []
+        if not helper_kinds:
+            continue
         explicit_file_offset = _number(row.get("file_offset"))
         address_space = str(row.get("address_space") or "").lower()
         if explicit_file_offset is None and address_space != "file_offset":
@@ -115,7 +118,7 @@ def discover_reader_index_window_occurrence_candidates(
     include_prefix_clusters: bool = False,
     max_prefix_clusters: int = 128,
     min_prefix_cluster_starts: int = 1,
-    suppress_prefix_clusters_fully_contained_by_existing_spans: bool = False,
+    suppress_prefix_clusters_fully_contained_by_helper_spans: bool = False,
 ) -> dict:
     """Discover raw byte-window occurrences after validating reader-only provenance.
 
@@ -140,7 +143,7 @@ def discover_reader_index_window_occurrence_candidates(
         "include_prefix_clusters": include_prefix_clusters,
         "max_prefix_clusters": max_prefix_clusters,
         "min_prefix_cluster_starts": min_prefix_cluster_starts,
-        "suppress_prefix_clusters_fully_contained_by_existing_spans": suppress_prefix_clusters_fully_contained_by_existing_spans,
+        "suppress_prefix_clusters_fully_contained_by_helper_spans": suppress_prefix_clusters_fully_contained_by_helper_spans,
         "search_scope": "entire_decoded_image",
         "sample_source": "reader-derived indexed-read address window",
         "prefix_match_clustering": "merge only exact matches whose byte spans overlap",
@@ -411,7 +414,7 @@ def discover_reader_index_window_occurrence_candidates(
                         }
                         for row in containing
                     ],
-                    "rejection_reason": "prefix_window_fully_contained_in_existing_file_offset_span",
+                    "rejection_reason": "prefix_window_fully_contained_in_existing_helper_file_offset_span",
                 })
                 return False
         # Partial overlap with an existing file-offset span is not enough
@@ -511,7 +514,7 @@ def discover_reader_index_window_occurrence_candidates(
                 "reader_window_prefix_fingerprint_only",
                 "exact_reader_window_prefix_in_overlapping_match_cluster",
                 public_cluster,
-                suppress_if_fully_contained=suppress_prefix_clusters_fully_contained_by_existing_spans,
+                suppress_if_fully_contained=suppress_prefix_clusters_fully_contained_by_helper_spans,
             ):
                 pattern["candidate_offsets_added"].append(f"0x{cluster['start']:06X}")
             else:
