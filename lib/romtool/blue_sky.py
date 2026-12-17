@@ -1456,6 +1456,31 @@ def build_blue_sky_calibration_trace(
             row for row in semantic_hits
             if row.get("candidate_kind") == "direct_reader_candidate"
         ]
+        semantic_context_hits = []
+        semantic_context_hypothesis_count = 0
+        for candidate_row in semantic_hits:
+            candidate_hypothesis_count = 0
+            for geometry_row in (candidate_row.get("geometry_hypotheses") or []):
+                candidate_hypothesis_count += sum(
+                    len(geometry_row.get(field) or [])
+                    for field in (
+                        "table_name_hypotheses",
+                        "function_role_hypotheses",
+                        "curve_similarity_matches",
+                        "exact_payload_matches",
+                    )
+                )
+            if candidate_hypothesis_count:
+                semantic_context_hits.append(candidate_row)
+                semantic_context_hypothesis_count += candidate_hypothesis_count
+        semantic_candidate_kinds = sorted({
+            str(row.get("candidate_kind") or "helper_candidate")
+            for row in semantic_hits
+        })
+        emitted_candidate_kinds = sorted({
+            str(row.get("candidate_kind") or "helper_candidate")
+            for row in emitted_hits
+        })
         reader_discovery = hypotheses.get("direct_reader_candidate_discovery") or {}
         reader_root_hits = [
             row for row in (reader_discovery.get("roots") or [])
@@ -1731,14 +1756,19 @@ def build_blue_sky_calibration_trace(
                 "outcome": "observed" if (helper_hits or semantic_hits) else "missing",
                 "reason_code": (
                     "helper_candidate_root_present" if helper_hits else
-                    "blue_sky_candidate_created_by_duplicate_expansion" if semantic_hits else
+                    "blue_sky_candidate_created_by_direct_reader_formation" if reader_candidate_hits else
+                    "blue_sky_candidate_created_by_payload_duplicate_expansion" if duplicate_hits else
+                    "blue_sky_candidate_geometry_present" if semantic_hits else
                     "no_blue_sky_candidate_geometry_at_anchor"
                 ),
                 "reason_confidence": "proven",
-                "evidence_refs": ["catalogue.candidates", "catalogue.spans", "blue_sky.hypotheses.candidates"],
+                "evidence_refs": ["catalogue.candidates", "blue_sky.hypotheses.candidates"],
                 "details": {
                     "helper_candidate_count": len(helper_hits),
                     "blue_sky_candidate_count": len(semantic_hits),
+                    "candidate_kinds": semantic_candidate_kinds,
+                    "direct_reader_candidate_count": len(reader_candidate_hits),
+                    "payload_duplicate_candidate_count": len(duplicate_hits),
                     "geometry_hypothesis_count": geometry_count,
                     "exact_payload_extent_match": any(
                         str(span.get("sha256") or "").lower() == expected_payload_sha
@@ -1757,19 +1787,47 @@ def build_blue_sky_calibration_trace(
             },
             {
                 "stage": "semantic_kb_exemplar_donor_context",
-                "outcome": "observed" if semantic_hits else "missing",
-                "reason_code": "semantic_candidate_present" if semantic_hits else "no_semantic_candidate_at_anchor",
+                "outcome": "observed" if semantic_context_hypothesis_count else "missing",
+                "reason_code": (
+                    "kb_exemplar_or_donor_hypothesis_present"
+                    if semantic_context_hypothesis_count else
+                    "no_kb_exemplar_or_donor_hypothesis_at_candidate"
+                ),
                 "reason_confidence": "proven",
-                "evidence_refs": ["blue_sky.hypotheses.candidates", "kb_match_context", "exemplar_match_context"],
-                "details": {"semantic_candidate_count": len(semantic_hits), "geometry_hypothesis_count": geometry_count},
+                "evidence_refs": [
+                    "blue_sky.hypotheses.candidates.geometry_hypotheses.table_name_hypotheses",
+                    "blue_sky.hypotheses.candidates.geometry_hypotheses.function_role_hypotheses",
+                    "blue_sky.hypotheses.candidates.geometry_hypotheses.curve_similarity_matches",
+                    "blue_sky.hypotheses.candidates.geometry_hypotheses.exact_payload_matches",
+                ],
+                "details": {
+                    "semantic_candidate_count": len(semantic_context_hits),
+                    "semantic_hypothesis_count": semantic_context_hypothesis_count,
+                    "candidate_geometry_count": len(semantic_hits),
+                    "candidate_geometry_is_not_semantic_evidence": True,
+                },
             },
             {
                 "stage": "blue_sky_selection",
                 "outcome": "observed" if emitted_hits else "missing",
-                "reason_code": "normal_candidate_selected_for_xml" if emitted_hits else "not_selected_for_blue_sky_xml",
+                "reason_code": (
+                    "direct_reader_candidate_selected_for_xml" if "direct_reader_candidate" in emitted_candidate_kinds else
+                    "payload_duplicate_candidate_selected_for_xml" if "exact_payload_duplicate" in emitted_candidate_kinds else
+                    "normal_candidate_selected_for_xml" if emitted_hits else
+                    "not_selected_for_blue_sky_xml"
+                ),
                 "reason_confidence": "proven",
                 "evidence_refs": ["blue_sky.xml_emitted"],
-                "details": {"selected_declaration_count": len(emitted_hits)},
+                "details": {
+                    "selected_declaration_count": len(emitted_hits),
+                    "selected_candidate_kinds": emitted_candidate_kinds,
+                    "direct_reader_selected_count": sum(
+                        row.get("candidate_kind") == "direct_reader_candidate" for row in emitted_hits
+                    ),
+                    "payload_duplicate_selected_count": sum(
+                        row.get("candidate_kind") == "exact_payload_duplicate" for row in emitted_hits
+                    ),
+                },
             },
             {
                 "stage": "xml_serialization_emission_validation",
@@ -1777,7 +1835,13 @@ def build_blue_sky_calibration_trace(
                 "reason_code": "storage_address_serialized" if address in xml_addresses else "storage_address_absent_from_xml",
                 "reason_confidence": "proven",
                 "evidence_refs": ["blue_sky.preview.xml", "blue_sky.validation.json"],
-                "details": {"xml_sha256": xml_sha, "xml_address_present": address in xml_addresses},
+                "details": {
+                    "xml_sha256": xml_sha,
+                    "xml_address_present": address in xml_addresses,
+                    "emitted_candidate_kinds": emitted_candidate_kinds,
+                    "direct_reader_candidate_serialized": "direct_reader_candidate" in emitted_candidate_kinds,
+                    "payload_duplicate_candidate_serialized": "exact_payload_duplicate" in emitted_candidate_kinds,
+                },
             },
         ]
         first_absence = next(
@@ -1964,7 +2028,8 @@ def build_blue_sky_calibration_trace(
         "interpretation_limits": {
             "anchor_manifest_does_not_change_scan_or_xml": True,
             "numeric_address_coincidence_is_not_translation": True,
-            "direct_reader_address_space_is_not_joined_to_file_offset": True,
+            "explicit_alias_mapped_file_offset_reader_evidence_can_join_file_offset_anchors": True,
+            "untranslated_rom_ea_candidate_is_not_joined_to_file_offset": True,
             "first_absence_is_not_instruction_level_causality": True,
             "later_observation_or_root_only_evidence_is_not_xml_recovery": True,
             "recovery_count_requires_alternative_candidate_route_and_normal_xml_emission": True,
