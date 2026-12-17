@@ -565,6 +565,17 @@
       "projection_only": true,
       "fixed_profile_base": "best 29/29 contained-prefix profile after intervention 9",
       "acceptance": "One control at a time; run full Blue-Sky XML and exact 29-address comparison for each threshold."
+    },
+    {
+      "sequence": 11,
+      "id": "TC1-EM43A-PREFIX-PAYLOAD-DUPLICATE-CONTAINMENT-001",
+      "status": "QUEUED_AFTER_INTERVENTION_9",
+      "control": "suppress_prefix_clusters_fully_contained_by_payload_duplicate_spans",
+      "baseline_value": false,
+      "proposed_value": true,
+      "candidate_population_seen_in_broad_diagnostic": 15,
+      "fixed_profile_base": "best measured helper-only 29/29 profile from intervention 9",
+      "acceptance": "Independent full XML run; exact anchor set; candidate/geometry counts; overlap and noise adjudication; provenance must identify exact payload-duplicate source/hash/span."
     }
   ],
   "remaining_expected_positive_misses_after_v3": {
