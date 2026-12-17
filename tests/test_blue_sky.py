@@ -488,6 +488,94 @@ class BlueSkyHypothesisTests(unittest.TestCase):
             self.assertTrue(report["policy"]["all_axis_scalings_raw"])
 
 
+    def test_exact_payload_duplicate_scan_expands_blue_sky_candidates_without_anchor_inputs(self):
+        rom = bytearray([0xFF]) * 0x4000
+        payload = bytes((index * 23 + 9) & 0xFF for index in range(64))
+        source, relocated = 0x1000, 0x2800
+        rom[source:source + len(payload)] = payload
+        rom[relocated:relocated + len(payload)] = payload
+        payload_sha = hashlib.sha256(payload).hexdigest()
+        candidate = {
+            "candidate_id": "helper-root-source",
+            "base": source,
+            "base_hex": f"0x{source:06X}",
+            "address": source,
+            "address_hex": f"0x{source:06X}",
+            "address_space": "file_offset",
+            "call_pcs": [0x200],
+            "helper_kinds": ["3D_AXIS"],
+            "geometry_variants": [{
+                "helper_kind": "3D_AXIS",
+                "element_type": "uint8",
+                "dim1": 8,
+                "dim2": 8,
+                "byte_length": 64,
+                "end_exclusive": source + 64,
+                "in_bounds": True,
+                "payload_sha256": payload_sha,
+                "distinct_byte_values": len(set(payload)),
+            }],
+            "spans": [{
+                "start": source,
+                "end_exclusive": source + 64,
+                "byte_length": 64,
+                "count": 64,
+                "element_type": "uint8",
+                "sha256": payload_sha,
+                "in_bounds": True,
+            }],
+            "axis_links": [],
+            "axis1_variants": [],
+            "axis2_variants": [],
+        }
+        catalogue = {
+            "manifest": {"input": {"decoded_rom_sha256": hashlib.sha256(rom).hexdigest()}},
+            "target_identity": {"fid_cpu": "SH705822N"},
+            "candidates": [candidate],
+            "observations": [],
+            "axes": [],
+            "scalar_candidates": [],
+            "direct_reader_candidates": [],
+            "direct_reader_observations": [],
+        }
+        kb = {
+            "schema": "nissan-sh705x-kb-v1",
+            "version": "1.5.0",
+            "tables": [],
+            "axis_vectors": {},
+            "exemplar_functions": [],
+            "exemplar_source_profiles": [],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            result = write_blue_sky_bundle(
+                Path(tmp), "duplicate_scan", catalogue, kb, bytes(rom),
+                {"fid": "TEST", "fid_cpu": "SH705822N"},
+                include_scalars=False,
+            )
+            report = json.loads(Path(result["hypotheses_path"]).read_text(encoding="utf-8"))
+            self.assertEqual(report["payload_duplicate_discovery"]["summary"]["exact_payload_duplicate_candidate_count"], 1)
+            duplicate = next(
+                row for row in report["candidates"]
+                if row["candidate_kind"] == "exact_payload_duplicate"
+            )
+            self.assertEqual(duplicate["address_hex"], f"0x{relocated:06X}")
+            self.assertFalse(duplicate["discovery_evidence"]["semantic_equivalence_asserted"])
+            self.assertFalse(duplicate["discovery_evidence"]["axis_evidence_transferred"])
+
+            xml_text = Path(result["xml_path"]).read_text(encoding="utf-8")
+            xml_rows = ET.fromstring(xml_text).findall("./rom/table")
+            addresses = {row.attrib["storageaddress"].upper() for row in xml_rows}
+            self.assertIn(f"0x{source:06X}", addresses)
+            self.assertIn(f"0x{relocated:06X}", addresses)
+            emitted_duplicate = next(
+                row for row in report["xml_emitted"]
+                if row.get("candidate_kind") == "exact_payload_duplicate"
+            )
+            self.assertEqual(emitted_duplicate["address_hex"], f"0x{relocated:06X}")
+            self.assertTrue(result["validation"]["valid"], result["validation"]["errors"])
+
+
+
 class Em43aUpRevXmlDyeTests(unittest.TestCase):
     def _synthetic_target(self):
         rom = bytearray([0xFF]) * 0x100000
