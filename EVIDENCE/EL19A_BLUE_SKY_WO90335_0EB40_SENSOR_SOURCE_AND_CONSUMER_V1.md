@@ -104,3 +104,34 @@ Repository searches of the existing work-order and evidence records found no ind
 Target instruction/dataflow rows in the accompanying TSV are target evidence (`is_target_proof=true`); the M4R comparisons are donor-only (`is_target_proof=false`, `semantic_equivalence_asserted=false`). No target semantic promotion is made.
 
 **WO90335 remains IN_PROGRESS.** Do not close until the direct readers of `FFFF1308/FFFF1309` are enumerated or bounded from the pinned instruction/xref evidence and the first meaningful consumer boundary is reported.
+
+## Additional writer and partial reader census — 2026-12-16
+
+The pinned annotated LST was searched for the literal GBR displacement `h'2B4` and the `FFFF1054` base references, then the candidate instruction windows were read in context. This adds one confirmed writer and one conditional reader candidate; it does **not** close the full reader/writer census.
+
+### Confirmed second writer: initialization sentinel
+
+`sub_51E48` is an explicit second writer to `FFFF1308`:
+- At `0x51E62`, `r10` is loaded with `FFFF1054`.
+- At `0x51E64`, `r12` is loaded with `0xFFFFFFFF`.
+- At `0x51F86`, the routine loads displacement `0x2B4`.
+- At `0x51F88`, `mov.b r12,@(r0,r10)` stores the low byte `0xFF` at `FFFF1054+0x2B4 = FFFF1308`.
+
+The routine is called at `0x290B8–0x290BA` through a direct call to `sub_51E48`, in a larger setup sequence that subsequently calls `sub_4FBC2` and `sub_748B8`. This supports classifying the write as an initialization/reset-style sentinel in that call sequence; it does not establish how long the sentinel persists, call frequency, or exact runtime state transitions.
+
+The primary lookup path separately writes the table result byte to the same address at `0x4F918`. Therefore `FFFF1308` is shared mutable state: it can contain the `0x0EB40` lookup result or an explicit `0xFF` sentinel depending on execution order/path. The table result is not a persistent invariant of this byte.
+
+### Unresolved GBR-relative candidate
+
+At `0x64410`, the LST contains `mov.l @(h'2B4,gbr),r0`; shortly afterwards, the low byte is copied to `GBR+0x39` at `0x64416`. A preceding path at `0x64018` also writes a longword to `GBR+0x2B4`. However, the active GBR base for this flow is not established by the local instruction window. These accesses are therefore **candidate structure-field accesses only**, not proven reads/writes of `FFFF1308`. Do not link them to `FFFF1054+0x2B4` without a valid GBR reaching-definition trace.
+
+### Same displacement, different base
+
+Other textual `h'2B4` occurrences cannot be treated as aliases of `FFFF1308`:
+- `0x21544` uses a separate base register pointing to `0x13B44`.
+- `0x29A18` uses `r5 = FFFF1F9A`, so its byte destination is `FFFF224E`.
+- `0x213F2` and `0x21472` are within GBR-scoped helper paths that restore GBR on exit; they are retained as separate unresolved structure accesses, not assigned to FFFF1054.
+
+The literal `h'2B5` occurrence found in the pinned LST is the local correction store at `0x4F956–0x4F958` to `FFFF1309`. This is a search result, not proof that no computed/indexed/bulk-copy reader or writer exists.
+
+**Updated disposition:** two direct writers of `FFFF1308` are now established (lookup result at `0x4F918`; sentinel `0xFF` at `0x51F88`). The potential `0x64410` reader remains unassigned because GBR is unknown. `FFFF1308/FFFF1309` downstream semantics and an exhaustive reader/writer census remain open; WO90335 stays IN_PROGRESS.
