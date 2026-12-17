@@ -959,6 +959,7 @@ def build_em43a_uprev_known_good_objects(
     recorded, never silently replaced with the OEM source payload.
     """
     grouped: dict[tuple[int, int], dict] = {}
+    lengths_by_offset: dict[int, int] = {}
     for spec in slot_specs:
         label = str(spec.get("label") or "")
         layout = EM43A_UPREV_KNOWN_GOOD_LAYOUTS.get(label)
@@ -974,6 +975,10 @@ def build_em43a_uprev_known_good_objects(
             raise ValueError(f"UpRev slot {label} has inconsistent declared extent/layout")
         if len(expected_hash) != 64 or any(ch not in "0123456789abcdef" for ch in expected_hash):
             raise ValueError(f"UpRev slot {label} has an invalid source SHA-256")
+        prior_length = lengths_by_offset.get(bank_offset)
+        if prior_length is not None and prior_length != byte_length:
+            raise ValueError(f"Conflicting extents point to UpRev page slot +0x{bank_offset:X}")
+        lengths_by_offset[bank_offset] = byte_length
         key = (bank_offset, byte_length)
         row = grouped.get(key)
         if row is None:
@@ -1436,6 +1441,25 @@ def write_blue_sky_bundle(
         include_scalars=include_scalars, scalar_candidates=scalar_candidates,
         known_good_objects=known_good_manifest,
     )
+    mandatory_addresses = {str(row.get("address_hex") or "").upper() for row in known_good_manifest}
+    emitted_known_good = [
+        row for row in emitted if row.get("candidate_kind") == "uprev_known_good_backfill"
+    ]
+    emitted_known_good_addresses = {str(row.get("address_hex") or "").upper() for row in emitted_known_good}
+    if emitted_known_good_addresses != mandatory_addresses or len(emitted_known_good) != len(known_good_manifest):
+        raise ValueError(
+            "Mandatory UpRev XML inclusion mismatch: expected "
+            + json.dumps(sorted(mandatory_addresses)) + "; emitted "
+            + json.dumps(sorted(emitted_known_good_addresses))
+        )
+    expected_source_placements = sum(int(row.get("source_placement_count") or 0) for row in known_good_manifest)
+    emitted_source_placements = sum(int(row.get("source_placement_count") or 0) for row in emitted_known_good)
+    if expected_source_placements != emitted_source_placements:
+        raise ValueError(
+            f"Mandatory UpRev source-placement mismatch: expected {expected_source_placements}, "
+            f"emitted {emitted_source_placements}"
+        )
+
     validation = validate_romraider_xml(
         xml_text, rom_size=len(rom_bytes), rom_bytes=rom_bytes,
         require_complete_axes=True, require_inline_scaling=True,
