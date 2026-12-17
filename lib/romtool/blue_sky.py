@@ -1477,6 +1477,7 @@ def build_blue_sky_calibration_trace(
             str(row.get("candidate_kind") or "helper_candidate")
             for row in semantic_hits
         })
+        emitted_hits = _hits(emitted, address, ("address_hex", "storageaddress", "address"))
         emitted_candidate_kinds = sorted({
             str(row.get("candidate_kind") or "helper_candidate")
             for row in emitted_hits
@@ -1500,7 +1501,6 @@ def build_blue_sky_calibration_trace(
         duplicate_expansion_enabled = bool(
             (hypotheses.get("summary") or {}).get("payload_duplicate_expansion_enabled")
         )
-        emitted_hits = _hits(emitted, address, ("address_hex", "storageaddress", "address"))
         anchor_address_space = str(anchor.get("address_space") or "file_offset")
         anchor_end = address + size if size is not None and size > 0 else address + 1
         direct_file_offset_base_hits = [
