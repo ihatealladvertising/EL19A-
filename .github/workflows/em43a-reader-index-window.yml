@@ -47,7 +47,7 @@ jobs:
           --producer-cfg "out/em43a/reader_producer_cfg_sub_4CA70.json"
           --alias-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
           --expected-sha256 "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca"
-          --index-values 0,1,5,7,15,31
+          --selector-codes 0,1,5,7,15,31
           --out "out/em43a/reader_index_window_0C0768.json"
       - name: Attach known-positive labels after the byte window is fixed
         run: >
@@ -70,7 +70,7 @@ jobs:
           report = json.loads(p.read_text())
           assert report["target_rom_sha256"] == "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca"
           assert report["alias_translation"]["file_offset"] == 0x0C0768
-          assert report["index_domain_hypothesis"]["values"] == [0, 1, 5, 7, 15, 31]
+          assert report["selector_code_envelope"]["values"] == [0, 1, 5, 7, 15, 31]
           assert report["extracted_window"]["byte_length"] == 32
           assert report["evaluation_after_extraction"]["labels_attached_after_window_extraction"] is True
           assert report["evaluation_after_extraction"]["anchors_used_as_window_seeds"] is False

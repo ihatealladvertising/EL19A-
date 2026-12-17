@@ -623,17 +623,17 @@
             47,
             48
           ],
-          "delay_slot_return_immediates": [
+          "cfg_block_count": 18,
+          "unresolved_T_branch_conditions": 7,
+          "mapping_note": "The six RTS delay-slot immediates are candidate return codes; exact threshold-to-return reachability is not asserted because T-flag branches are unresolved and control-transfer instructions occur in branch-delay positions.",
+          "return_delay_slot_immediates": [
             0,
             1,
             5,
             7,
             15,
             31
-          ],
-          "cfg_block_count": 18,
-          "unresolved_T_branch_conditions": 7,
-          "mapping_note": "Static branch structure implies return codes 0 below 43, 1 at 43, 5 at 44, 7 at 45, 15 at 46 or >=48, and 31 at 47; branch predicates remain unresolved by the bounded CFG."
+          ]
         },
         "sub_4CB18": {
           "reads": [
@@ -658,15 +658,15 @@
           "restore_first_helper_result": "mov.b @R15,R5 at 0x4CA86",
           "combine": "OR R0,R5 at 0x4CA88",
           "final_zero_extend": "EXTU.B R5,R0 in BRA delay slot at 0x4CA8C",
-          "candidate_final_index_values": [
+          "confidence": "STATIC_SELECTOR_CODE_ENVELOPE_ONLY",
+          "candidate_final_selector_codes": [
             0,
             1,
             5,
             7,
             15,
             31
-          ],
-          "confidence": "CODE_DERIVED_RANGE_HYPOTHESIS_ONLY"
+          ]
         }
       },
       "limits": {
@@ -676,7 +676,9 @@
         "reader_object_extent_not_proven": true,
         "candidate_count_added": 0,
         "xml_declarations_added": 0,
-        "is_target_proof": false
+        "is_target_proof": false,
+        "runtime_index_domain_proven": false,
+        "branch_return_reachability_proven": false
       }
     },
     {
@@ -696,21 +698,6 @@
         "file_offset": "0x0C0768",
         "alias_id": "EM43A_RAM_MIRROR_PAGE_FFFF6040",
         "translation_basis": "explicit_rom_ea_to_file_offset_delta"
-      },
-      "index_domain_hypothesis": {
-        "values": [
-          0,
-          1,
-          5,
-          7,
-          15,
-          31
-        ],
-        "maximum_index": 31,
-        "minimum_forward_byte_window": 32,
-        "basis": "static CFG/code-path return-code analysis recorded in WO90345 Phase B3",
-        "observed_runtime_values": false,
-        "complete_object_extent_proven": false
       },
       "extracted_window": {
         "start": "0x0C0768",
@@ -757,6 +744,25 @@
         "complete_object_extent_proven": false,
         "physical_semantics_inferred": false,
         "is_target_proof": false
+      },
+      "selector_code_envelope": {
+        "values": [
+          0,
+          1,
+          5,
+          7,
+          15,
+          31
+        ],
+        "maximum_candidate_code": 31,
+        "minimum_forward_probe_window": 32,
+        "basis": "literal RTS delay-slot return-code immediates; T branch reachability remains unresolved",
+        "is_proven_runtime_index_domain": false,
+        "complete_object_extent_proven": false
+      },
+      "search_configuration": {
+        "input_kind": "selector-code envelope from static CFG, not observed runtime index values",
+        "extracted_window_is_object_extent": false
       }
     }
   ]

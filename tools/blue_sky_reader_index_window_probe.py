@@ -88,14 +88,14 @@ def build_window_report(
     reader_evidence: dict,
     producer_cfg: dict,
     alias_map: dict,
-    index_values: list[int],
+    selector_codes: list[int],
 ) -> dict:
     target_sha = _sha(rom)
     if str((reader_evidence.get("target") or {}).get("decoded_rom_sha256") or "").lower() != target_sha:
         raise ValueError("reader evidence target hash does not match ROM")
-    if not index_values or any(value < 0 or value > 255 for value in index_values):
-        raise ValueError("index values must be a nonempty list of byte indices")
-    unique_values = sorted(set(index_values))
+    if not selector_codes or any(value < 0 or value > 255 for value in selector_codes):
+        raise ValueError("selector codes must be a nonempty list of byte values")
+    unique_codes = sorted(set(selector_codes))
     cfg_validation = _validate_producer_cfg(producer_cfg, target_sha)
     observation = reader_evidence.get("scanner_observation") or {}
     source = observation.get("source_memory_event") or {}
@@ -116,15 +116,15 @@ def build_window_report(
     if translated["alias_id"] != observation.get("ram_alias_id"):
         raise ValueError("direct-reader alias identity mismatch")
 
-    window_length = max(unique_values) + 1
+    window_length = max(unique_codes) + 1
     base = translated["file_offset"]
     end = base + window_length
     if base < 0 or end > len(rom):
         raise ValueError("reader-index window falls outside the decoded ROM")
     raw = rom[base:end]
     bytes_by_index = [
-        {"index": index, "value_hex": f"0x{raw[index]:02X}"}
-        for index in unique_values
+        {"selector_code": code, "value_hex": f"0x{raw[code]:02X}"}
+        for code in unique_codes
     ]
 
     report = {
@@ -147,11 +147,12 @@ def build_window_report(
             "base_ram_ea": f"0x{ram_base:08X}",
             "base_file_offset": f"0x{base:06X}",
         },
-        "index_domain_hypothesis": {
-            "values": unique_values,
-            "basis": "static path/return-code analysis; not observed runtime values",
-            "maximum_index": max(unique_values),
-            "minimum_forward_byte_window": window_length,
+        "selector_code_envelope": {
+            "values": unique_codes,
+            "basis": "literal return-code immediates from bounded static CFG; branch reachability and runtime values are unresolved",
+            "maximum_candidate_code": max(unique_codes),
+            "minimum_forward_probe_window": window_length,
+            "is_proven_runtime_index_domain": False,
             "window_is_complete_object_extent": False,
         },
         "extracted_window": {
@@ -253,7 +254,7 @@ def main() -> None:
     ap.add_argument("--producer-cfg", required=True, type=Path)
     ap.add_argument("--alias-map", required=True, type=Path)
     ap.add_argument("--expected-sha256", required=True)
-    ap.add_argument("--index-values", required=True, help="comma-separated static index-domain hypothesis")
+    ap.add_argument("--selector-codes", required=True, help="comma-separated candidate return-code values from static CFG evidence")
     ap.add_argument("--evaluation-anchors", type=Path)
     ap.add_argument("--out", required=True, type=Path)
     args = ap.parse_args()
@@ -262,13 +263,13 @@ def main() -> None:
     observed = _sha(rom)
     if observed.lower() != args.expected_sha256.lower():
         raise SystemExit(f"ROM SHA-256 mismatch: expected {args.expected_sha256.lower()}, got {observed}")
-    index_values = [int(x.strip(), 0) for x in args.index_values.split(",") if x.strip()]
+    selector_codes = [int(x.strip(), 0) for x in args.selector_codes.split(",") if x.strip()]
     report = build_window_report(
         rom,
         json.loads(args.reader_evidence.read_text(encoding="utf-8")),
         json.loads(args.producer_cfg.read_text(encoding="utf-8")),
         json.loads(args.alias_map.read_text(encoding="utf-8")),
-        index_values,
+        selector_codes,
     )
     if args.evaluation_anchors:
         report["evaluation_after_extraction"] = evaluate_labels_after_extraction(
