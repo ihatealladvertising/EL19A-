@@ -1,1 +1,42 @@
-PLACEHOLDER
+{
+  "schema": "em43a-wide-open-adjudication-frame-manifest-v1",
+  "work_order": "WO90349",
+  "status": "FRAME_SPECIFIED_AND_CI_GENERATION_ADDED_ADJUDICATION_NOT_STARTED",
+  "baseline_profile": "WIDE-OPEN",
+  "target_rom_sha256": "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca",
+  "source_artifact": {
+    "workflow_run_id": 50114395733,
+    "artifact_id": 17142949082,
+    "artifact_zip_sha256": "388ec2b0637e3ee203440ab34b5de3fe73b23503accf2123cbce5f9eb4332184",
+    "hypotheses_path": "calibration-reader-index-prefix-v5/em43a_tool_calibration_1_0.blue_sky.hypotheses.json",
+    "hypotheses_sha256": "31e379d13b82177eff8b3513f015abb141f607ade2809b48bc4c8b944f97d495"
+  },
+  "generator": "tools/build_wide_open_adjudication_frame.py",
+  "ci_output_path": "out/em43a/calibration-reader-index-prefix-v5/wide_open_adjudication_frame.json",
+  "sampling": {
+    "design": "Full census of every non-HELPER_CALL discovery class; simple random sample without replacement of 100 of 371 HELPER_CALL candidates.",
+    "seed": 90349,
+    "helper_population": 371,
+    "helper_sample": 100,
+    "helper_inclusion_probability": 0.2695417789757412,
+    "non_helper_population_and_sample": 238,
+    "total_candidate_population": 609,
+    "total_review_frame": 338,
+    "review_frame_sha256": "161624e272fac4d3b6ef18fd6e1ddd573bff947a45127b9954aef55289c85984",
+    "review_frame_bytes": 702813
+  },
+  "taxonomy": [
+    "CONFIRMED_CALIBRATION_STRUCTURE",
+    "USEFUL_PARTIAL_STRUCTURE",
+    "NON_CALIBRATION_COLLISION",
+    "DUPLICATE_OR_REDUNDANT",
+    "UNRESOLVED"
+  ],
+  "controls": {
+    "anchor_manifest_read_by_builder": false,
+    "anchor_labels_in_review_frame": false,
+    "candidate_generation_modified": false,
+    "all_candidate_address_domains_file_offset": true
+  },
+  "interpretation": "This is a deterministic review frame, not an adjudication result. No candidate dispositions have been assigned. Noise rate remains UNKNOWN until review is recorded."
+}
