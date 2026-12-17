@@ -422,7 +422,7 @@ def discover_reader_index_window_occurrence_candidates(
             "eligible_cluster_count": len(eligible_clusters),
             "filtered_below_minimum_count": filtered_below_minimum,
             "filtered_clusters_below_minimum": [
-                {"start": f"0x{cluster[\"start\"]:06X}", "match_start_count": cluster["match_start_count"]}
+                {"start": "0x%06X" % cluster["start"], "match_start_count": cluster["match_start_count"]}
                 for cluster in all_clusters if cluster["match_start_count"] < min_prefix_cluster_starts
             ],
             "cluster_list_truncated": len(prefix_clusters) < len(eligible_clusters),
