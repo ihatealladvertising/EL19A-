@@ -11,7 +11,7 @@
 Two V4 upstream source-bank fields now have bounded writer paths:
 
 1. `U8[FFFF858A]` is written at PC `0x35A2C` by `sub_35A02`. Its value is the U8-saturated arithmetic result `min(U16[FFFF17BA] >> 2, 0xFF)`. The value is then copied to `U8[FFFF852A]` by the periodic 96-byte `FFFF8534 -> FFFF84D4` snapshot (`+0x56`).
-2. `U16[FFFF8558]` is written at PC `0x396C0` by `sub_3968C`. Under `FFFF99E9.bit3 == 0`, it chooses either the existing `U16[FFFF85DA]` field or the `sub_21AC0` result formed from `U16[FFFF1C30]` and divisor `0xA2C2`, depending on `FFFF1E64.bit0`. When `FFFF99E9.bit3 == 1`, it writes zero. The value is then copied to `U16[FFFF84F8]` by the same 96-byte snapshot (`+0x24`).
+2. `U16[FFFF8558]` is written at PC `0x396C0` by `sub_3968C`. Under `FFFF99E9.bit3 == 0`, it chooses either the existing `U16[FFFF85DA]` field or the `sub_21AC0` result formed from `U16[FFFF1C30]` and divisor `0xA2C2`, depending on `FFFF1E65.bit0`. When `FFFF99E9.bit3 == 1`, it writes zero. The value is then copied to `U16[FFFF84F8]` by the same 96-byte snapshot (`+0x24`).
 
 These results resolve two additional upstream producer boundaries for the V4 query inputs. They do not resolve the writers of `FFFF85D8`, `FFFF85D9`, or `FFFF85DB`, do not prove runtime execution, and do not assign engineering units to `FFFF858A`, `FFFF8558`, or the downstream query bytes.
 
