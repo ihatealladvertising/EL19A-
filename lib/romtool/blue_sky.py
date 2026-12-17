@@ -18,6 +18,7 @@ from typing import Any, Optional
 
 from lib.romtool.nissan_kb import _canon_dims, _normalize_curve_16, _pearson
 from lib.romtool.payload_duplicate_discovery import discover_exact_payload_duplicate_candidates
+from lib.romtool.direct_reader_candidate_discovery import discover_alias_reader_candidates
 from tools.romraider_xml_export import (
     RAW_SCALINGS,
     _append_inline_scaling,
@@ -1857,12 +1858,26 @@ def write_blue_sky_bundle(
     calibration_anchors: Optional[list[dict]] = None,
     calibration_context: Optional[dict] = None,
     payload_duplicate_options: Optional[dict] = None,
+    direct_reader_candidate_options: Optional[dict] = None,
     strict: bool = True,
 ) -> dict:
     """Write exploratory XML and a diagnostic-only trace of known-positive discovery."""
     out = Path(out_dir)
     _assert_safe_output_dir(out)
     out.mkdir(parents=True, exist_ok=True)
+    direct_options = dict(direct_reader_candidate_options or {})
+    direct_enabled = bool(direct_options.pop("enabled", False))
+    direct_reader_discovery = discover_alias_reader_candidates(
+        catalogue,
+        rom_bytes,
+        enabled=direct_enabled,
+        min_scalar_reader_sites=int(direct_options.get("min_scalar_reader_sites", 1)),
+        min_vector_reader_sites=int(direct_options.get("min_vector_reader_sites", 2)),
+        min_vector_distinct_offsets=int(direct_options.get("min_vector_distinct_offsets", 4)),
+        max_vector_span_bytes=int(direct_options.get("max_vector_span_bytes", 256)),
+    )
+    direct_reader_candidates_added = list(direct_reader_discovery.get("candidates") or [])
+
     duplicate_options = dict(payload_duplicate_options or {})
     duplicate_enabled = bool(duplicate_options.pop("enabled", True))
     if duplicate_enabled:
@@ -1874,11 +1889,6 @@ def write_blue_sky_bundle(
             short_extent_min_distinct_byte_values=int(duplicate_options.get("short_extent_min_distinct_byte_values", 4)),
             max_matches_per_pattern=int(duplicate_options.get("max_matches_per_pattern", 128)),
         )
-        blue_sky_catalogue = dict(catalogue)
-        blue_sky_catalogue["candidates"] = (
-            list(catalogue.get("candidates") or [])
-            + list(duplicate_discovery.get("candidates") or [])
-        )
     else:
         duplicate_discovery = {
             "schema": "sh705x-exact-payload-duplicate-discovery-v1",
@@ -1889,14 +1899,25 @@ def write_blue_sky_bundle(
             "candidates": [],
             "is_target_proof": False,
         }
-        blue_sky_catalogue = dict(catalogue)
+    blue_sky_catalogue = dict(catalogue)
+    blue_sky_catalogue["candidates"] = (
+        list(catalogue.get("candidates") or [])
+        + direct_reader_candidates_added
+        + list(duplicate_discovery.get("candidates") or [])
+    )
     report = build_blue_sky_hypothesis_report(
         blue_sky_catalogue, kb, rom_bytes, kb_matches, exemplar_matches=exemplar_matches
     )
     report["payload_duplicate_discovery"] = {
         key: value for key, value in duplicate_discovery.items() if key != "candidates"
     }
+    report["direct_reader_candidate_discovery"] = {
+        **{key: value for key, value in direct_reader_discovery.items() if key != "candidates"},
+        "formed_candidate_ids": [str(row.get("candidate_id") or "") for row in direct_reader_candidates_added],
+    }
     report["summary"]["source_scanner_candidate_count"] = len(catalogue.get("candidates") or [])
+    report["summary"]["direct_reader_candidate_count"] = len(direct_reader_candidates_added)
+    report["summary"]["direct_reader_candidate_discovery_enabled"] = direct_enabled
     report["summary"]["payload_duplicate_candidate_count"] = len(duplicate_discovery.get("candidates") or [])
     report["summary"]["blue_sky_candidate_count_after_expansion"] = len(blue_sky_catalogue.get("candidates") or [])
     report["summary"]["payload_duplicate_expansion_enabled"] = duplicate_enabled
