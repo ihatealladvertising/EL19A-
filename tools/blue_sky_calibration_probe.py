@@ -71,7 +71,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--alias-map", help="Optional target-local alias map used by the scanner run")
     parser.add_argument(
         "--direct-reader-catalogue",
-        help="Optional separate direct-reader catalogue; attached only as an unjoined inventory",
+        help="Optional direct-reader catalogue; records retain their actual address-space domain.",
+    )
+    parser.add_argument(
+        "--direct-reader-control-catalogue",
+        help="Optional same-revision broad direct-reader catalogue without alias mapping, for post-scan comparison only.",
     )
     parser.add_argument("--min-duplicate-bytes", type=int, default=16)
     parser.add_argument("--min-distinct-byte-values", type=int, default=2)
