@@ -214,7 +214,10 @@ def main(argv: list[str] | None = None) -> int:
         "source_catalogue_sha256": _sha256(catalogue_bytes),
         "source_run_manifest_sha256": _sha256(manifest_bytes),
         "normal_scanner_candidate_count": len(catalogue.get("candidates") or []),
-        "payload_duplicate_summary": report.get("payload_duplicate_discovery", {}).get("summary", {}),
+        "payload_duplicate_summary": {
+            **(report.get("payload_duplicate_discovery", {}).get("summary") or {}),
+            "configuration": report.get("payload_duplicate_discovery", {}).get("configuration") or {},
+        },
         "blue_sky_summary": report.get("summary", {}),
         "calibration_trace_summary": trace.get("summary", {}),
         "direct_reader_inventory": direct_reader_counts,
