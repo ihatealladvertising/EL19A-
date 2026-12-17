@@ -1397,6 +1397,67 @@
     "candidate_adjudication_status": "PENDING",
     "measured_noise_rate": "UNKNOWN",
     "narrowing_experiments": [],
-    "selected_recall_preserving_profile": "WIDE-OPEN_PENDING_MEASUREMENT"
+    "selected_recall_preserving_profile": "WIDE-OPEN_PENDING_MEASUREMENT",
+    "operating_envelope": {
+      "required_profiles": [
+        {
+          "name": "WIDE-OPEN",
+          "role": "immutable maximum-recall discovery baseline",
+          "status": "FROZEN",
+          "recall": "29/29",
+          "noise_rate": "UNKNOWN"
+        },
+        {
+          "name": "PRECISION-SIDE",
+          "role": "very low-noise near-boundary reference that misses the smallest defensible number of targets",
+          "status": "NOT_YET_MEASURED",
+          "recall": "BELOW_29/29",
+          "noise_rate": "UNKNOWN",
+          "select_as_deliberate_failed_experiment": false
+        },
+        {
+          "name": "SWEET-SPOT",
+          "role": "default selected profile; best measured quality while retaining all 29 targets",
+          "status": "NOT_YET_MEASURED",
+          "recall": "MUST_BE_29/29",
+          "noise_rate": "UNKNOWN"
+        },
+        {
+          "name": "RECALL-SIDE",
+          "role": "slightly more permissive than SWEET-SPOT; retains 29/29 and useful additional candidate yield",
+          "status": "NOT_YET_MEASURED",
+          "recall": "MUST_BE_29/29",
+          "noise_rate": "UNKNOWN"
+        }
+      ],
+      "ordering_requirements": {
+        "precision_side_recall_less_than_sweet_spot": true,
+        "sweet_spot_recall": "29/29",
+        "recall_side_recall": "29/29",
+        "recall_side_more_permissive_than_sweet_spot": true,
+        "recall_side_extra_useful_yield_must_be_demonstrated": true,
+        "sweet_spot_selected_by_adjudicated_quality_not_raw_candidate_count": true
+      },
+      "comparison_required_fields": [
+        "full_settings_vector",
+        "provider_thresholds",
+        "candidate_count",
+        "geometry_count",
+        "adjudicated_confirmed",
+        "useful_partial",
+        "non_calibration_collision",
+        "duplicate_or_redundant",
+        "unresolved",
+        "sampling_uncertainty",
+        "xml_declaration_count",
+        "review_effort",
+        "exact_emitted_anchor_addresses",
+        "missing_anchor_addresses",
+        "output_hashes",
+        "workflow_run_id",
+        "artifact_id"
+      ],
+      "experiment_records": []
+    }
   }
 }
