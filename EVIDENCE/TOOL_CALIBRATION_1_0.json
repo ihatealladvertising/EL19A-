@@ -1,0 +1,325 @@
+{
+  "schema": "nissan-sh705x-tool-calibration-1.0",
+  "profile_id": "TOOL-CALIBRATION-1.0",
+  "record_status": "ACTIVE_MEASURED_RERUN_PENDING",
+  "created_utc": "2026-12-17",
+  "governing_work_order": "WO90338",
+  "work_orders": {
+    "stage_lineage": "WO90339",
+    "scanner_filter_calibration": "WO90340",
+    "meta_calibration_record": "WO90341",
+    "alias_reader_inventory": "WO90342",
+    "alias_reader_candidate_formation": "WO90343"
+  },
+  "target": {
+    "name": "EM43A Osiris ROMData",
+    "fid": "6CMCAZNP2",
+    "fid_cpu": "SH705822N",
+    "decoded_rom_sha256": "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca",
+    "address_space_for_anchor_labels": "file_offset"
+  },
+  "evaluation_anchors": {
+    "source": "EVIDENCE/EM43A_SCANNER_CALIBRATION_ANCHORS_V1.json plus build_em43a_uprev_calibration_anchors() source/mirror crosswalk",
+    "expected_placements": 29,
+    "oem_source_placements": 15,
+    "unique_mirror_page_placements": 14,
+    "use_policy": "evaluation_labels_only_joined_after_discovery",
+    "candidate_seed_input": false,
+    "filter_exemption_input": false,
+    "geometry_input": false,
+    "xml_backfill_input": false,
+    "target_proof": false
+  },
+  "immutable_scanner_baseline": {
+    "experiment_id": "TC1-EM43A-CFG-ALIAS-BASE-001",
+    "scanner_mode": "cfg",
+    "scan_type": "alias-aware",
+    "alias_map_id": "EM43A_RAM_MIRROR_2026-12-01",
+    "flow_mode": "cfg",
+    "run_manifest_deterministic_id": "ced700a8ee47613736bc5a8c403a211c31e91d662b181d4ad9141105dbe94fcc",
+    "run_manifest_sha256_earlier_run": "819a13491057767911b2f9b3c6bc0ebde68fd8037241688d0aa75f625568b92b",
+    "current_calibration_run_manifest_sha256": "c85319b4310ed2500b7c572e5d94d6037d76ca36152cf6dca3d94dced56664d6",
+    "catalogue_sha256": "051a18c10ada182fb5d163894f1b7cbf3d814dda80508901688e4205b7409617",
+    "scan_export_sha256_earlier_run": "8b7709db4452a7708e3f5091042f9b882ea95002a8ed9b8cf288b71fb4ae02b2",
+    "candidate_roots": 371,
+    "axis_vectors": 209,
+    "helper_observations": 1082,
+    "resolved_calls": 1038,
+    "unresolved_calls": 44,
+    "normal_helper_positive_placements": 7,
+    "normal_xml_positive_placements": 7
+  },
+  "address_alias_reader_control": {
+    "experiment_id": "TC1-EM43A-DIRECT-READER-ALIAS-CONTROL-001",
+    "mapped_catalogue_sha256": "5e1c73efdeb0000cd52628c0cb1c7c867be7ee45c2ff94c86ec04d6e477ed789",
+    "unaliased_control_catalogue_sha256": "d526286a2c85ef66d97b57970a2b66f859651d9e7aca9a27348f0e03abcd96cd",
+    "same_decoded_rom": true,
+    "same_code_start": "0x20000",
+    "same_data_window": ["0x04000", "0x100000"],
+    "alias_map_crosswalk_consumed": false,
+    "alias_map_explicit_rom_ea_to_file_offset_delta": 0,
+    "mapped": {
+      "total_direct_reader_candidate_bases": 2023,
+      "file_offset_candidate_bases": 9,
+      "rom_ea_candidate_bases": 2014,
+      "alias_mapped_read_events": 53,
+      "uprev_exact_base_matches": 8,
+      "uprev_resolved_read_overlap_matches": 7,
+      "numeric_only_rom_ea_coincidences": 14
+    },
+    "unaliased_control": {
+      "total_direct_reader_candidate_bases": 2014,
+      "file_offset_candidate_bases": 0,
+      "rom_ea_candidate_bases": 2014,
+      "uprev_exact_base_matches": 0,
+      "uprev_resolved_read_overlap_matches": 0,
+      "numeric_only_rom_ea_coincidences": 14
+    },
+    "conclusion": "Only explicitly translated RAM-mirror reader evidence is joined to file offsets. Global ROM-EA/file-offset identity remains unresolved. Numeric-only coincidences are not detections."
+  },
+  "ordered_interventions": [
+    {
+      "experiment_id": "TC1-EM43A-CFG-ALIAS-BASE-001",
+      "intervention": "No payload duplicate expansion and no direct-reader candidate formation",
+      "payload_duplicate_expansion": {
+        "enabled": false
+      },
+      "direct_reader_candidate_formation": {
+        "enabled": false
+      },
+      "positive_xml_placements": 7,
+      "xml_table_count": 431,
+      "recovery_route_counts": {
+        "payload_duplicate_scan": 0,
+        "direct_reader_candidate_formation": 0
+      },
+      "candidate_input_from_uprev_anchors": false
+    },
+    {
+      "experiment_id": "TC1-EM43A-CFG-ALIAS-DUPLICATE-V1-001",
+      "intervention": "Generic exact-payload relocated-copy discovery, no short low-diversity gate",
+      "payload_duplicate_expansion": {
+        "enabled": true,
+        "minimum_extent_bytes": 16,
+        "minimum_distinct_byte_values": 2,
+        "short_extent_maximum_bytes": 64,
+        "short_extent_minimum_distinct_byte_values": 0,
+        "maximum_matches_per_pattern": 128,
+        "search_scope": "entire decoded image",
+        "alignment_required": true,
+        "overlap_with_existing_candidate_extent_suppressed": true,
+        "axis_transfer": false,
+        "semantic_transfer": false
+      },
+      "scanner_seed_count": 371,
+      "eligible_payload_patterns": 151,
+      "new_duplicate_candidates": 308,
+      "skipped_short_extents": 130,
+      "skipped_low_diversity": 49,
+      "overlapping_matches_not_added": 1838,
+      "already_discovered_matches_skipped": 207,
+      "positive_xml_placements": 15,
+      "xml_table_count": 739,
+      "recovery_route_counts": {
+        "payload_duplicate_scan": 8,
+        "direct_reader_candidate_formation": 0
+      },
+      "newly_recovered_placements": 8
+    },
+    {
+      "experiment_id": "TC1-EM43A-CFG-ALIAS-DUPLICATE-V2-001",
+      "intervention": "Suppress short low-diversity payload repeats",
+      "payload_duplicate_expansion": {
+        "enabled": true,
+        "minimum_extent_bytes": 16,
+        "minimum_distinct_byte_values": 2,
+        "short_extent_maximum_bytes": 64,
+        "short_extent_minimum_distinct_byte_values": 4,
+        "maximum_matches_per_pattern": 128,
+        "search_scope": "entire decoded image",
+        "alignment_required": true,
+        "overlap_with_existing_candidate_extent_suppressed": true,
+        "axis_transfer": false,
+        "semantic_transfer": false
+      },
+      "eligible_payload_patterns": 131,
+      "new_duplicate_candidates": 39,
+      "skipped_short_low_diversity_geometries": 24,
+      "overlapping_matches_not_added": 384,
+      "already_discovered_matches_skipped": 170,
+      "positive_xml_placements": 15,
+      "xml_table_count": 470,
+      "recovery_route_counts": {
+        "payload_duplicate_scan": 8,
+        "direct_reader_candidate_formation": 0
+      },
+      "newly_recovered_placements": 8,
+      "candidate_count_reduction_vs_v1": 269,
+      "candidate_count_reduction_percent_vs_v1": 87.3,
+      "status": "current_payload_duplicate_operating_point_pending_negative_holdout_review"
+    },
+    {
+      "experiment_id": "TC1-EM43A-CFG-ALIAS-DIRECT-READER-V3-001",
+      "intervention": "Candidate formation from explicit alias-mapped direct-reader evidence, with sparse block roots kept non-XML",
+      "direct_reader_candidate_formation": {
+        "enabled": true,
+        "minimum_scalar_reader_sites": 1,
+        "minimum_scalar_observations": 2,
+        "minimum_vector_reader_sites": 2,
+        "minimum_vector_distinct_offsets": 4,
+        "maximum_vector_lower_bound_span_bytes": 256,
+        "eligible_address_space": "file_offset",
+        "required_translation_basis": "explicit_rom_ea_to_file_offset_delta",
+        "requires_ram_alias_id": true,
+        "axis_transfer": false,
+        "semantic_transfer": false
+      },
+      "payload_duplicate_settings": "same as V2",
+      "source_direct_reader_candidate_bases": 2023,
+      "ignored_unmapped_rom_ea_candidate_bases": 2014,
+      "formed_scalar_xml_candidates": [
+        "0x0C0760",
+        "0x0C0762",
+        "0x0C0764",
+        "0x0C0766"
+      ],
+      "formed_scalar_candidate_count": 4,
+      "root_only_sparse_reader_evidence": [
+        {
+          "address": "0x0C0000",
+          "observed_offsets": [0, 6, 8, 14],
+          "minimum_observed_span_bytes": 16,
+          "reader_site_count": 4,
+          "geometry_synthesized": false,
+          "xml_emitted": false
+        },
+        {
+          "address": "0x0C0010",
+          "observed_offsets": [0, 2, 8, 10, 12],
+          "minimum_observed_span_bytes": 14,
+          "reader_site_count": 5,
+          "geometry_synthesized": false,
+          "xml_emitted": false
+        }
+      ],
+      "rejected_or_deduplicated_reader_inputs": [
+        {
+          "address": "0x0C0260",
+          "reason_code": "already_discovered_by_helper_scan"
+        },
+        {
+          "address": "0x0C0440",
+          "reason_code": "insufficient_distinct_vector_offsets",
+          "observed_offsets": [0, 2, 4],
+          "reader_site_count": 1
+        },
+        {
+          "address": "0x0C0768",
+          "reason_code": "no_resolved_effective_address_in_explicit_alias_domain"
+        }
+      ],
+      "positive_xml_placements": 19,
+      "xml_table_count": 474,
+      "recovery_route_counts": {
+        "payload_duplicate_scan": 8,
+        "direct_reader_candidate_formation": 4
+      },
+      "newly_recovered_placements_vs_v2": 4
+    }
+  ],
+  "remaining_expected_positive_misses_after_v3": {
+    "oem_source_placements": [
+      "0x009486",
+      "0x009568",
+      "0x009692",
+      "0x0096D8",
+      "0x009724",
+      "0x009784",
+      "0x00ECF0"
+    ],
+    "mirror_page_placements": [
+      "0x0C0000",
+      "0x0C0010",
+      "0x0C0768"
+    ],
+    "total": 10
+  },
+  "negative_and_unjoined_controls": {
+    "extra_alias_mapped_reader_base": {
+      "address": "0x0C0440",
+      "excluded_reason": "insufficient_distinct_vector_offsets"
+    },
+    "unresolved_alias_mapped_reader_base": {
+      "address": "0x0C0768",
+      "excluded_reason": "no_resolved_effective_address_in_explicit_alias_domain"
+    },
+    "unjoined_oem_source_numeric_coincidences": {
+      "addresses": ["0x009692", "0x0096D8"],
+      "unaliased_control_numeric_coincidences": 14,
+      "alias_mapped_numeric_coincidences": 14,
+      "candidate_or_anchor_join": false,
+      "global_rom_ea_file_offset_identity": "unresolved"
+    },
+    "alias_map_object_crosswalk_used": false,
+    "known_good_anchor_seed_or_filter_exception_used": false
+  },
+  "run_and_artifact": {
+    "measurement_run_id": "49972963726",
+    "measurement_head_commit": "7d62b68eaa8bdd8c76523ff15a53cb4b42536451",
+    "artifact_id": "17079891230",
+    "artifact_name": "em43a-context-aware-scan-sh7058",
+    "artifact_zip_sha256": "2f06f7f955c687146826029f4e52670e260a53f762b13b9fb3c2c7ff74286e70",
+    "artifact_zip_bytes": 42046671,
+    "baseline_summary_sha256": "c700d4c85265a1f88bc6659122e3f05afcb4f15cde4621cf4a84f29f07f21670",
+    "v1_summary_sha256": "298f41eebc6a2a9313024dd35b1a6c08f56f8e3a7491520484f8f83413738117",
+    "v2_summary_sha256": "6a38e6ef9e3175340f731d10110f00ff382ecc8d2d4168057859a5cf476b640d",
+    "v3_summary_sha256": "0b85f72bcbcc1c8c89234467b02a9c9400400048dab33cba20128365c2317f15",
+    "v3_preview_xml_sha256": "001eccad60bc169769cef8b897628ed5636eebcda8a29723b0b11967c6c90359",
+    "v3_hypotheses_sha256": "5a02e869de96b80e41f6efc8446c9f4e85c55b020d522d33cc76e3ef101ff319",
+    "v3_validation_sha256": "7951cdc455e1b3b57b830d826244960980708d93e3d86f5c711b853e1e52b703",
+    "v3_manifest_sha256": "2f6b7df0d6dd904a946a36ffaa311834dc2f6f2bb48e5e9011487a3b37c544d4",
+    "v3_trace_sha256_pre_recovery-accounting-correction": "7963cb30c48f16c3d1f6fd17768912e31c7e320f5f249697703b0f2d482c6c1b"
+  },
+  "source_fingerprints_current_main": {
+    "lib/romtool/direct_reader_candidate_discovery.py": "874dfdff56bed360b26d43c22445ceb956000a77",
+    "lib/romtool/blue_sky.py": "5993767376f79897c9af7fb541f373d9741d2bb0",
+    "tools/blue_sky_calibration_probe.py": "a7460fd8902e80ad01d2f50d052ea5460207b33d",
+    "tests/test_direct_reader_candidate_discovery.py": "3df8e33ffc282edbf20dadd20df2babee8d988fd",
+    "tests/test_blue_sky.py": "2ae1f7569242402372f79023befdccb81ac7fca8",
+    ".github/workflows/em43a-context-scan-pilot.yml": "f6f8fa4ecc76bd9161ab8324ead6596550a57801"
+  },
+  "trace_accounting_correction": {
+    "reason": "Earlier recovered_after_initial_absence_count counted any later observed evidence, including sparse reader roots and ordinary helper XML emission.",
+    "correction": "Count an intervention recovery only when a payload duplicate candidate or direct-reader scalar candidate is formed after first absence and normally emitted to XML. Report later evidence, root-only evidence and normal helper XML separately.",
+    "corrected_expected_route_counts": {
+      "baseline": 0,
+      "v1": 8,
+      "v2": 8,
+      "v3": 12
+    },
+    "corrected_expected_root_only_count_v3": 2,
+    "corrected_expected_normal_helper_xml_not_counted_as_intervention_recovery": 7,
+    "validation_run_id": "49974152833",
+    "status": "pending_corrected_trace_artifact_and_workflow_conclusion"
+  },
+  "portability": {
+    "generic_exact_payload_relocation_logic": "candidate transfer rule; holdout ROM validation not yet completed",
+    "short_low_diversity_threshold": "measured on EM43A only; portability unverified",
+    "alias_mapped_reader_candidate_logic": "generic logic; depends on a separately verified target-local RAM/ROM alias map",
+    "target_local_nontransferable_fields": [
+      "UpRev source/mirror addresses",
+      "EM43A FID and ROM SHA",
+      "RAM mirror alias entries",
+      "ROM-EA/file-offset translation",
+      "EM43A code/data window boundaries"
+    ]
+  },
+  "safety_and_scope": {
+    "blue_sky_raw_identity_scaling_only": true,
+    "not_for_tuning_or_flashing": true,
+    "strict_definition_profiles_unchanged": true,
+    "rom_bytes_modified": false,
+    "calibration_bytes_modified": false,
+    "ecu_state_modified": false
+  }
+}
