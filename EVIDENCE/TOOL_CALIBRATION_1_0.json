@@ -1,7 +1,7 @@
 {
   "schema": "nissan-sh705x-tool-calibration-1.0",
   "profile_id": "TOOL-CALIBRATION-1.0",
-  "record_status": "WIDE_OPEN_BASELINE_FROZEN_PROFILE_SWEEP_CI_SUCCESS_ADJUDICATION_PENDING",
+  "record_status": "WIDE_OPEN_BASELINE_FROZEN_PROFILE_SWEEP_CI_SUCCESS_CONTAINMENT_HELPER_ONLY_RUN292_PENDING_ADJUDICATION_PENDING",
   "created_utc": "2026-12-17",
   "governing_work_order": "WO90338",
   "work_orders": {
