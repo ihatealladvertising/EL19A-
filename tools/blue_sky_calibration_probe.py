@@ -204,6 +204,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--enable-reader-index-window-candidates", action="store_true")
     parser.add_argument("--enable-reader-index-prefix-cluster-candidates", action="store_true")
     parser.add_argument("--reader-index-prefix-max-clusters", type=int, default=128)
+    parser.add_argument("--reader-index-prefix-min-cluster-starts", type=int, default=1)
     args = parser.parse_args(argv)
 
     rom_path = Path(args.rom)
@@ -410,6 +411,7 @@ def main(argv: list[str] | None = None) -> int:
                 "include_full_window": args.enable_reader_index_window_candidates,
                 "include_prefix_clusters": args.enable_reader_index_prefix_cluster_candidates,
                 "max_prefix_clusters": args.reader_index_prefix_max_clusters,
+                "min_prefix_cluster_starts": args.reader_index_prefix_min_cluster_starts,
                 "source_report_sha256": _sha256(Path(args.reader_index_window_report).read_bytes()) if args.reader_index_window_report else None,
                 "known_good_anchor_input": False,
                 "uprev_crosswalk_input": False,
@@ -446,6 +448,7 @@ def main(argv: list[str] | None = None) -> int:
             "include_full_window": args.enable_reader_index_window_candidates,
             "include_prefix_clusters": args.enable_reader_index_prefix_cluster_candidates,
             "max_prefix_clusters": args.reader_index_prefix_max_clusters,
+            "min_prefix_cluster_starts": args.reader_index_prefix_min_cluster_starts,
         },
         reader_index_window_report=index_window_report,
         include_scalars=False,
