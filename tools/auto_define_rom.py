@@ -278,6 +278,14 @@ def auto_define_rom(
             uprev_known_good_objects = build_em43a_uprev_known_good_objects(
                 rom_bytes, EM43A_BUILTIN_SLOT_SPECS,
             )
+            uprev_source_placement_count = sum(
+                int(row.get("source_placement_count") or 0) for row in uprev_known_good_objects
+            )
+            if len(uprev_known_good_objects) != 14 or uprev_source_placement_count != 15:
+                raise RuntimeError(
+                    "Pinned EM43A UpRev manifest changed: expected 14 page slots / 15 source placements, "
+                    f"got {len(uprev_known_good_objects)} / {uprev_source_placement_count}"
+                )
         blue_bundle = write_blue_sky_bundle(
             target_out, effective_stem, catalogue, research_kb, rom_bytes, meta, kb_matches,
             exemplar_matches=ext_exemplar_matches, scalar_candidates=scalar_candidates,
