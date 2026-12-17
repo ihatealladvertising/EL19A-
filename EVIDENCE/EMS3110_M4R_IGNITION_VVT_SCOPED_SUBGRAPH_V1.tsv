@@ -2,170 +2,114 @@ edge_id	from_node	relation	to_node	evidence_class	is_target_proof	semantic_equiv
 E0001	A2L:M4R712	PAIRED_CALIBRATION_IMAGE	CAL:M4R712	SOURCE_FILE_PAIRING	false	false	Source pairing only; not a runtime execution relation.
 E0002	A2L:M4R746	PAIRED_CALIBRATION_IMAGE	CAL:M4R746	SOURCE_FILE_PAIRING	false	false	Source pairing only; not a runtime execution relation.
 E0003	A2L:M4R712	A2L_DECLARES_CHARACTERISTIC	MAP:M4R712:Cmp_eal_n_vvtc_off_otl_iga	DIRECT_A2L_DECLARATION	false	false	Candidate normal-running VVT reference map; runtime consumer untraced
-E0004	CAL:M4R712	CALIBRATION_IMAGE_CONTAINS_PAYLOAD	MAP:M4R712:Cmp_eal_n_vvtc_off_otl_iga	DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS	false	false	Exact address 0xA002264C; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv.
+E0004	CAL:M4R712	CALIBRATION_IMAGE_CONTAINS_PAYLOAD	MAP:M4R712:Cmp_eal_n_vvtc_off_otl_iga	DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS	false	false	Exact map address 0xA002264C; payload bytes in raw extract ledger.
 E0005	MAP:M4R712:Cmp_eal_n_vvtc_off_otl_iga	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R712:Ctb_n	DIRECT_A2L_DECLARATION	false	false	Declared Ctb_n reference; source-local vector in raw extract.
 E0006	MAP:M4R712:Cmp_eal_n_vvtc_off_otl_iga	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R712:Ctb_eal	DIRECT_A2L_DECLARATION	false	false	Declared Ctb_eal reference; source-local vector in raw extract.
-E0007	MAP:M4R712:Cmp_eal_n_vvtc_off_otl_iga	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R712:CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	false	false	A2L function association; not executed-call proof.
+E0007	MAP:M4R712:Cmp_eal_n_vvtc_off_otl_iga	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R712:CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	false	false	A2L function association; not executable call-flow proof.
 E0008	A2L:M4R712	A2L_DECLARES_CHARACTERISTIC	MAP:M4R712:Cmp_eal_n_vvtc_on_otl_iga	DIRECT_A2L_DECLARATION	false	false	Candidate normal-running VVT reference map; runtime consumer untraced
-E0009	CAL:M4R712	CALIBRATION_IMAGE_CONTAINS_PAYLOAD	MAP:M4R712:Cmp_eal_n_vvtc_on_otl_iga	DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS	false	false	Exact address 0xA002278C; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv.
+E0009	CAL:M4R712	CALIBRATION_IMAGE_CONTAINS_PAYLOAD	MAP:M4R712:Cmp_eal_n_vvtc_on_otl_iga	DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS	false	false	Exact map address 0xA002278C; payload bytes in raw extract ledger.
 E0010	MAP:M4R712:Cmp_eal_n_vvtc_on_otl_iga	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R712:Ctb_n	DIRECT_A2L_DECLARATION	false	false	Declared Ctb_n reference; source-local vector in raw extract.
 E0011	MAP:M4R712:Cmp_eal_n_vvtc_on_otl_iga	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R712:Ctb_eal	DIRECT_A2L_DECLARATION	false	false	Declared Ctb_eal reference; source-local vector in raw extract.
-E0012	MAP:M4R712:Cmp_eal_n_vvtc_on_otl_iga	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R712:CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	false	false	A2L function association; not executed-call proof.
+E0012	MAP:M4R712:Cmp_eal_n_vvtc_on_otl_iga	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R712:CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	false	false	A2L function association; not executable call-flow proof.
 E0013	A2L:M4R712	A2L_DECLARES_CHARACTERISTIC	MAP:M4R712:Cmp_eal_n_vvtc_otl_iga	DIRECT_A2L_DECLARATION	false	false	Warm-engine VVT reference surface
-E0014	CAL:M4R712	CALIBRATION_IMAGE_CONTAINS_PAYLOAD	MAP:M4R712:Cmp_eal_n_vvtc_otl_iga	DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS	false	false	Exact address 0xA00228CC; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv.
+E0014	CAL:M4R712	CALIBRATION_IMAGE_CONTAINS_PAYLOAD	MAP:M4R712:Cmp_eal_n_vvtc_otl_iga	DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS	false	false	Exact map address 0xA00228CC; payload bytes in raw extract ledger.
 E0015	MAP:M4R712:Cmp_eal_n_vvtc_otl_iga	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R712:Ctb_n	DIRECT_A2L_DECLARATION	false	false	Declared Ctb_n reference; source-local vector in raw extract.
 E0016	MAP:M4R712:Cmp_eal_n_vvtc_otl_iga	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R712:Ctb_eal	DIRECT_A2L_DECLARATION	false	false	Declared Ctb_eal reference; source-local vector in raw extract.
-E0017	MAP:M4R712:Cmp_eal_n_vvtc_otl_iga	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R712:CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	false	false	A2L function association; not executed-call proof.
+E0017	MAP:M4R712:Cmp_eal_n_vvtc_otl_iga	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R712:CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	false	false	A2L function association; not executable call-flow proof.
 E0018	A2L:M4R712	A2L_DECLARES_CHARACTERISTIC	MAP:M4R712:Cmp_eal_n_vvtc_otl_iga_alco	DIRECT_A2L_DECLARATION	false	false	Flex-fuel correction
-E0019	CAL:M4R712	CALIBRATION_IMAGE_CONTAINS_PAYLOAD	MAP:M4R712:Cmp_eal_n_vvtc_otl_iga_alco	DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS	false	false	Exact address 0xA002E44C; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv.
+E0019	CAL:M4R712	CALIBRATION_IMAGE_CONTAINS_PAYLOAD	MAP:M4R712:Cmp_eal_n_vvtc_otl_iga_alco	DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS	false	false	Exact map address 0xA002E44C; payload bytes in raw extract ledger.
 E0020	MAP:M4R712:Cmp_eal_n_vvtc_otl_iga_alco	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R712:Ctb_n	DIRECT_A2L_DECLARATION	false	false	Declared Ctb_n reference; source-local vector in raw extract.
 E0021	MAP:M4R712:Cmp_eal_n_vvtc_otl_iga_alco	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R712:Ctb_eal	DIRECT_A2L_DECLARATION	false	false	Declared Ctb_eal reference; source-local vector in raw extract.
-E0022	MAP:M4R712:Cmp_eal_n_vvtc_otl_iga_alco	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R712:CbIgnOpt_Alcoxxx	DIRECT_A2L_DECLARATION	false	false	A2L function association; not executed-call proof.
+E0022	MAP:M4R712:Cmp_eal_n_vvtc_otl_iga_alco	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R712:CbIgnOpt_Alcoxxx	DIRECT_A2L_DECLARATION	false	false	A2L function association; not executable call-flow proof.
 E0023	A2L:M4R746	A2L_DECLARES_CHARACTERISTIC	MAP:M4R746:Cmp_eal_n_vvtc_off_otl_iga	DIRECT_A2L_DECLARATION	false	false	Candidate normal-running VVT reference map; runtime consumer untraced
-E0024	CAL:M4R746	CALIBRATION_IMAGE_CONTAINS_PAYLOAD	MAP:M4R746:Cmp_eal_n_vvtc_off_otl_iga	DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS	false	false	Exact address 0xA0027504; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv.
+E0024	CAL:M4R746	CALIBRATION_IMAGE_CONTAINS_PAYLOAD	MAP:M4R746:Cmp_eal_n_vvtc_off_otl_iga	DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS	false	false	Exact map address 0xA0027504; payload bytes in raw extract ledger.
 E0025	MAP:M4R746:Cmp_eal_n_vvtc_off_otl_iga	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R746:Ctb_n	DIRECT_A2L_DECLARATION	false	false	Declared Ctb_n reference; source-local vector in raw extract.
 E0026	MAP:M4R746:Cmp_eal_n_vvtc_off_otl_iga	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R746:Ctb_eal	DIRECT_A2L_DECLARATION	false	false	Declared Ctb_eal reference; source-local vector in raw extract.
-E0027	MAP:M4R746:Cmp_eal_n_vvtc_off_otl_iga	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R746:CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	false	false	A2L function association; not executed-call proof.
+E0027	MAP:M4R746:Cmp_eal_n_vvtc_off_otl_iga	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R746:CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	false	false	A2L function association; not executable call-flow proof.
 E0028	A2L:M4R746	A2L_DECLARES_CHARACTERISTIC	MAP:M4R746:Cmp_eal_n_vvtc_on_otl_iga	DIRECT_A2L_DECLARATION	false	false	Candidate normal-running VVT reference map; runtime consumer untraced
-E0029	CAL:M4R746	CALIBRATION_IMAGE_CONTAINS_PAYLOAD	MAP:M4R746:Cmp_eal_n_vvtc_on_otl_iga	DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS	false	false	Exact address 0xA0027644; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv.
+E0029	CAL:M4R746	CALIBRATION_IMAGE_CONTAINS_PAYLOAD	MAP:M4R746:Cmp_eal_n_vvtc_on_otl_iga	DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS	false	false	Exact map address 0xA0027644; payload bytes in raw extract ledger.
 E0030	MAP:M4R746:Cmp_eal_n_vvtc_on_otl_iga	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R746:Ctb_n	DIRECT_A2L_DECLARATION	false	false	Declared Ctb_n reference; source-local vector in raw extract.
 E0031	MAP:M4R746:Cmp_eal_n_vvtc_on_otl_iga	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R746:Ctb_eal	DIRECT_A2L_DECLARATION	false	false	Declared Ctb_eal reference; source-local vector in raw extract.
-E0032	MAP:M4R746:Cmp_eal_n_vvtc_on_otl_iga	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R746:CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	false	false	A2L function association; not executed-call proof.
+E0032	MAP:M4R746:Cmp_eal_n_vvtc_on_otl_iga	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R746:CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	false	false	A2L function association; not executable call-flow proof.
 E0033	A2L:M4R746	A2L_DECLARES_CHARACTERISTIC	MAP:M4R746:Cmp_eal_n_vvtc_otl_iga	DIRECT_A2L_DECLARATION	false	false	Warm-engine VVT reference surface
-E0034	CAL:M4R746	CALIBRATION_IMAGE_CONTAINS_PAYLOAD	MAP:M4R746:Cmp_eal_n_vvtc_otl_iga	DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS	false	false	Exact address 0xA0027784; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv.
+E0034	CAL:M4R746	CALIBRATION_IMAGE_CONTAINS_PAYLOAD	MAP:M4R746:Cmp_eal_n_vvtc_otl_iga	DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS	false	false	Exact map address 0xA0027784; payload bytes in raw extract ledger.
 E0035	MAP:M4R746:Cmp_eal_n_vvtc_otl_iga	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R746:Ctb_n	DIRECT_A2L_DECLARATION	false	false	Declared Ctb_n reference; source-local vector in raw extract.
 E0036	MAP:M4R746:Cmp_eal_n_vvtc_otl_iga	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R746:Ctb_eal	DIRECT_A2L_DECLARATION	false	false	Declared Ctb_eal reference; source-local vector in raw extract.
-E0037	MAP:M4R746:Cmp_eal_n_vvtc_otl_iga	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R746:CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	false	false	A2L function association; not executed-call proof.
+E0037	MAP:M4R746:Cmp_eal_n_vvtc_otl_iga	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R746:CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	false	false	A2L function association; not executable call-flow proof.
 E0038	A2L:M4R746	A2L_DECLARES_CHARACTERISTIC	MAP:M4R746:Cmp_eal_n_vvtc_otl_iga_alco	DIRECT_A2L_DECLARATION	false	false	Flex-fuel correction
-E0039	CAL:M4R746	CALIBRATION_IMAGE_CONTAINS_PAYLOAD	MAP:M4R746:Cmp_eal_n_vvtc_otl_iga_alco	DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS	false	false	Exact address 0xA00273C4; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv.
+E0039	CAL:M4R746	CALIBRATION_IMAGE_CONTAINS_PAYLOAD	MAP:M4R746:Cmp_eal_n_vvtc_otl_iga_alco	DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS	false	false	Exact map address 0xA00273C4; payload bytes in raw extract ledger.
 E0040	MAP:M4R746:Cmp_eal_n_vvtc_otl_iga_alco	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R746:Ctb_n	DIRECT_A2L_DECLARATION	false	false	Declared Ctb_n reference; source-local vector in raw extract.
 E0041	MAP:M4R746:Cmp_eal_n_vvtc_otl_iga_alco	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R746:Ctb_eal	DIRECT_A2L_DECLARATION	false	false	Declared Ctb_eal reference; source-local vector in raw extract.
-E0042	MAP:M4R746:Cmp_eal_n_vvtc_otl_iga_alco	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R746:CbIgnOpt_Alcoxxx	DIRECT_A2L_DECLARATION	false	false	A2L function association; not executed-call proof.
-E0043	A2L:M4R712	A2L_DECLARES_CHARACTERISTIC	MAP:M4R712:Vxx_otl_iga	DIRECT_A2L_DECLARATION	false	false	A2L-declared RAM output; not final coil event
-E0044	CAL:M4R712	CALIBRATION_IMAGE_CONTAINS_PAYLOAD	MAP:M4R712:Vxx_otl_iga	DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS	false	false	Exact address 0xD0004C22; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv.
-E0045	MAP:M4R712:Vxx_otl_iga	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R712:-	DIRECT_A2L_DECLARATION	false	false	Declared - reference; source-local vector in raw extract.
-E0046	MAP:M4R712:Vxx_otl_iga	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R712:-	DIRECT_A2L_DECLARATION	false	false	Declared - reference; source-local vector in raw extract.
-E0047	MAP:M4R712:Vxx_otl_iga	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R712:CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	false	false	A2L function association; not executed-call proof.
-E0048	A2L:M4R712	A2L_DECLARES_CHARACTERISTIC	MAP:M4R712:Vxx_raw_otl_iga	DIRECT_A2L_DECLARATION	false	false	Internal RAM output
-E0049	CAL:M4R712	CALIBRATION_IMAGE_CONTAINS_PAYLOAD	MAP:M4R712:Vxx_raw_otl_iga	DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS	false	false	Exact address 0xD0004C23; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv.
-E0050	MAP:M4R712:Vxx_raw_otl_iga	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R712:-	DIRECT_A2L_DECLARATION	false	false	Declared - reference; source-local vector in raw extract.
-E0051	MAP:M4R712:Vxx_raw_otl_iga	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R712:-	DIRECT_A2L_DECLARATION	false	false	Declared - reference; source-local vector in raw extract.
-E0052	MAP:M4R712:Vxx_raw_otl_iga	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R712:CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	false	false	A2L function association; not executed-call proof.
-E0053	A2L:M4R712	A2L_DECLARES_CHARACTERISTIC	MAP:M4R712:Vsx_otl_iga_vld	DIRECT_A2L_DECLARATION	false	false	Internal RAM validity status
-E0054	CAL:M4R712	CALIBRATION_IMAGE_CONTAINS_PAYLOAD	MAP:M4R712:Vsx_otl_iga_vld	DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS	false	false	Exact address 0xD0004C21; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv.
-E0055	MAP:M4R712:Vsx_otl_iga_vld	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R712:-	DIRECT_A2L_DECLARATION	false	false	Declared - reference; source-local vector in raw extract.
-E0056	MAP:M4R712:Vsx_otl_iga_vld	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R712:-	DIRECT_A2L_DECLARATION	false	false	Declared - reference; source-local vector in raw extract.
-E0057	MAP:M4R712:Vsx_otl_iga_vld	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R712:CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	false	false	A2L function association; not executed-call proof.
-E0058	A2L:M4R712	A2L_DECLARES_CHARACTERISTIC	MAP:M4R712:Vxx_iga_appl	DIRECT_A2L_DECLARATION	false	false	Internal RAM output
-E0059	CAL:M4R712	CALIBRATION_IMAGE_CONTAINS_PAYLOAD	MAP:M4R712:Vxx_iga_appl	DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS	false	false	Exact address 0xD0004F93; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv.
-E0060	MAP:M4R712:Vxx_iga_appl	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R712:-	DIRECT_A2L_DECLARATION	false	false	Declared - reference; source-local vector in raw extract.
-E0061	MAP:M4R712:Vxx_iga_appl	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R712:-	DIRECT_A2L_DECLARATION	false	false	Declared - reference; source-local vector in raw extract.
-E0062	MAP:M4R712:Vxx_iga_appl	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R712:CbIgnSpt_Igfinxx	DIRECT_A2L_DECLARATION	false	false	A2L function association; not executed-call proof.
-E0063	A2L:M4R712	A2L_DECLARES_CHARACTERISTIC	MAP:M4R712:Vxx_iga_pred	DIRECT_A2L_DECLARATION	false	false	Internal RAM output
-E0064	CAL:M4R712	CALIBRATION_IMAGE_CONTAINS_PAYLOAD	MAP:M4R712:Vxx_iga_pred	DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS	false	false	Exact address 0xD0004F94; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv.
-E0065	MAP:M4R712:Vxx_iga_pred	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R712:-	DIRECT_A2L_DECLARATION	false	false	Declared - reference; source-local vector in raw extract.
-E0066	MAP:M4R712:Vxx_iga_pred	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R712:-	DIRECT_A2L_DECLARATION	false	false	Declared - reference; source-local vector in raw extract.
-E0067	MAP:M4R712:Vxx_iga_pred	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R712:CbIgnSpt_Igfinxx	DIRECT_A2L_DECLARATION	false	false	A2L function association; not executed-call proof.
-E0068	A2L:M4R712	A2L_DECLARES_CHARACTERISTIC	MAP:M4R712:Vxx_nom_iga	DIRECT_A2L_DECLARATION	false	false	Internal RAM output; do not infer stage from old descriptor alone
-E0069	CAL:M4R712	CALIBRATION_IMAGE_CONTAINS_PAYLOAD	MAP:M4R712:Vxx_nom_iga	DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS	false	false	Exact address 0xD0004F95; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv.
-E0070	MAP:M4R712:Vxx_nom_iga	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R712:-	DIRECT_A2L_DECLARATION	false	false	Declared - reference; source-local vector in raw extract.
-E0071	MAP:M4R712:Vxx_nom_iga	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R712:-	DIRECT_A2L_DECLARATION	false	false	Declared - reference; source-local vector in raw extract.
-E0072	MAP:M4R712:Vxx_nom_iga	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R712:CbIgnSpt_Igfinxx	DIRECT_A2L_DECLARATION	false	false	A2L function association; not executed-call proof.
-E0073	A2L:M4R746	A2L_DECLARES_CHARACTERISTIC	MAP:M4R746:Vxx_otl_iga	DIRECT_A2L_DECLARATION	false	false	A2L-declared RAM output; not final coil event
-E0074	CAL:M4R746	CALIBRATION_IMAGE_CONTAINS_PAYLOAD	MAP:M4R746:Vxx_otl_iga	DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS	false	false	Exact address 0xD0006696; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv.
-E0075	MAP:M4R746:Vxx_otl_iga	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R746:-	DIRECT_A2L_DECLARATION	false	false	Declared - reference; source-local vector in raw extract.
-E0076	MAP:M4R746:Vxx_otl_iga	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R746:-	DIRECT_A2L_DECLARATION	false	false	Declared - reference; source-local vector in raw extract.
-E0077	MAP:M4R746:Vxx_otl_iga	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R746:CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	false	false	A2L function association; not executed-call proof.
-E0078	A2L:M4R746	A2L_DECLARES_CHARACTERISTIC	MAP:M4R746:Vxx_raw_otl_iga	DIRECT_A2L_DECLARATION	false	false	Internal RAM output
-E0079	CAL:M4R746	CALIBRATION_IMAGE_CONTAINS_PAYLOAD	MAP:M4R746:Vxx_raw_otl_iga	DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS	false	false	Exact address 0xD0006697; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv.
-E0080	MAP:M4R746:Vxx_raw_otl_iga	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R746:-	DIRECT_A2L_DECLARATION	false	false	Declared - reference; source-local vector in raw extract.
-E0081	MAP:M4R746:Vxx_raw_otl_iga	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R746:-	DIRECT_A2L_DECLARATION	false	false	Declared - reference; source-local vector in raw extract.
-E0082	MAP:M4R746:Vxx_raw_otl_iga	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R746:CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	false	false	A2L function association; not executed-call proof.
-E0083	A2L:M4R746	A2L_DECLARES_CHARACTERISTIC	MAP:M4R746:Vsx_otl_iga_vld	DIRECT_A2L_DECLARATION	false	false	Internal RAM validity status
-E0084	CAL:M4R746	CALIBRATION_IMAGE_CONTAINS_PAYLOAD	MAP:M4R746:Vsx_otl_iga_vld	DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS	false	false	Exact address 0xD0006695; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv.
-E0085	MAP:M4R746:Vsx_otl_iga_vld	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R746:-	DIRECT_A2L_DECLARATION	false	false	Declared - reference; source-local vector in raw extract.
-E0086	MAP:M4R746:Vsx_otl_iga_vld	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R746:-	DIRECT_A2L_DECLARATION	false	false	Declared - reference; source-local vector in raw extract.
-E0087	MAP:M4R746:Vsx_otl_iga_vld	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R746:CbIgnOpt_Optigxx	DIRECT_A2L_DECLARATION	false	false	A2L function association; not executed-call proof.
-E0088	A2L:M4R746	A2L_DECLARES_CHARACTERISTIC	MAP:M4R746:Vxx_iga_appl	DIRECT_A2L_DECLARATION	false	false	Internal RAM output
-E0089	CAL:M4R746	CALIBRATION_IMAGE_CONTAINS_PAYLOAD	MAP:M4R746:Vxx_iga_appl	DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS	false	false	Exact address 0xD00066A4; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv.
-E0090	MAP:M4R746:Vxx_iga_appl	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R746:-	DIRECT_A2L_DECLARATION	false	false	Declared - reference; source-local vector in raw extract.
-E0091	MAP:M4R746:Vxx_iga_appl	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R746:-	DIRECT_A2L_DECLARATION	false	false	Declared - reference; source-local vector in raw extract.
-E0092	MAP:M4R746:Vxx_iga_appl	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R746:CbIgnSpt_Igfinxx	DIRECT_A2L_DECLARATION	false	false	A2L function association; not executed-call proof.
-E0093	A2L:M4R746	A2L_DECLARES_CHARACTERISTIC	MAP:M4R746:Vxx_iga_pred	DIRECT_A2L_DECLARATION	false	false	Internal RAM output
-E0094	CAL:M4R746	CALIBRATION_IMAGE_CONTAINS_PAYLOAD	MAP:M4R746:Vxx_iga_pred	DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS	false	false	Exact address 0xD00066A5; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv.
-E0095	MAP:M4R746:Vxx_iga_pred	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R746:-	DIRECT_A2L_DECLARATION	false	false	Declared - reference; source-local vector in raw extract.
-E0096	MAP:M4R746:Vxx_iga_pred	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R746:-	DIRECT_A2L_DECLARATION	false	false	Declared - reference; source-local vector in raw extract.
-E0097	MAP:M4R746:Vxx_iga_pred	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R746:CbIgnSpt_Igfinxx	DIRECT_A2L_DECLARATION	false	false	A2L function association; not executed-call proof.
-E0098	A2L:M4R746	A2L_DECLARES_CHARACTERISTIC	MAP:M4R746:Vxx_nom_iga	DIRECT_A2L_DECLARATION	false	false	Internal RAM output
-E0099	CAL:M4R746	CALIBRATION_IMAGE_CONTAINS_PAYLOAD	MAP:M4R746:Vxx_nom_iga	DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS	false	false	Exact address 0xD00066A9; raw bytes stored in EMS3110_M4R_OPTIMAL_ADVANCE_RAW_EXTRACT_V1.tsv.
-E0100	MAP:M4R746:Vxx_nom_iga	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R746:-	DIRECT_A2L_DECLARATION	false	false	Declared - reference; source-local vector in raw extract.
-E0101	MAP:M4R746:Vxx_nom_iga	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R746:-	DIRECT_A2L_DECLARATION	false	false	Declared - reference; source-local vector in raw extract.
-E0102	MAP:M4R746:Vxx_nom_iga	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R746:CbIgnSpt_Igfinxx	DIRECT_A2L_DECLARATION	false	false	A2L function association; not executed-call proof.
-E0103	FUNCTION:M4R712:InAsiAei_Ivvtpsn	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R712:PSN_CAM_IN_1	DIRECT_A2L_DECLARATION	false	false	Position observable; do not equate with phaser feedback
-E0104	FUNCTION:M4R746:InAsiAei_Ivvtpsn	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R746:PSN_CAM_IN_1	DIRECT_A2L_DECLARATION	false	false	Position observable; do not equate with phaser feedback
-E0105	FUNCTION:M4R712:Acq_of_camshaft_signal__200J	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R712:LV_VLD_PSN_CAM_IN_1	DIRECT_A2L_DECLARATION	false	false	Synchronization/validity state
-E0106	FUNCTION:M4R746:Acq_of_camshaft_signal__200J	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R746:LV_VLD_PSN_CAM_IN_1	DIRECT_A2L_DECLARATION	false	false	Synchronization/validity state
-E0107	FUNCTION:M4R712:Acq_of_camshaft_signal__200J	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R712:LV_SYN_CAM_IN_1	DIRECT_A2L_DECLARATION	false	false	Synchronization state
-E0108	FUNCTION:M4R746:Acq_of_camshaft_signal__200J	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R746:LV_SYN_CAM_IN_1	DIRECT_A2L_DECLARATION	false	false	Synchronization state
-E0109	FUNCTION:M4R712:InAsiAei_Ivvtpsn	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R712:Vxx_in_vvtc_angl_mes	DIRECT_A2L_DECLARATION	false	false	Leading ignition-selector input candidate
-E0110	FUNCTION:M4R746:InAsiAei_Ivvtpsn	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R746:Vxx_in_vvtc_angl_mes	DIRECT_A2L_DECLARATION	false	false	Leading ignition-selector input candidate
-E0111	FUNCTION:M4R712:InAsiAei_Ivvtpsn	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R712:Vxx_in_vvtc_angl_fil	DIRECT_A2L_DECLARATION	false	false	Alternative selector input candidate
-E0112	FUNCTION:M4R746:InAsiAei_Ivvtpsn	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R746:Vxx_in_vvtc_angl_fil	DIRECT_A2L_DECLARATION	false	false	Alternative selector input candidate
-E0113	FUNCTION:M4R712:InAsiAei_Ivvtpsn	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R712:Vxx_in_vvtc_angl_raw	DIRECT_A2L_DECLARATION	false	false	Raw/diagnostic candidate
-E0114	FUNCTION:M4R746:InAsiAei_Ivvtpsn	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R746:Vxx_in_vvtc_angl_raw	DIRECT_A2L_DECLARATION	false	false	Raw/diagnostic candidate
-E0115	FUNCTION:M4R712:InAsiAei_Ivvtpsn	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R712:Vsx_in_vvtc_angl_vld	DIRECT_A2L_DECLARATION	false	false	Candidate selector validity gate
-E0116	FUNCTION:M4R746:InAsiAei_Ivvtpsn	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R746:Vsx_in_vvtc_angl_vld	DIRECT_A2L_DECLARATION	false	false	Candidate selector validity gate
-E0117	FUNCTION:M4R712:AsAerVvt_Inspxxx	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R712:Vxx_vvtc_in_angl_sp_nom	DIRECT_A2L_DECLARATION	false	false	Requested angle
-E0118	FUNCTION:M4R746:AsAerVvt_Inspxxx	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R746:Vxx_vvtc_in_angl_sp_nom	DIRECT_A2L_DECLARATION	false	false	Requested angle
-E0119	FUNCTION:M4R712:AsAerVvt_Inspxxx	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R712:Vxx_vvtc_in_angl_sp_tgt	DIRECT_A2L_DECLARATION	false	false	Requested angle
-E0120	FUNCTION:M4R746:AsAerVvt_Inspxxx	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R746:Vxx_vvtc_in_angl_sp_tgt	DIRECT_A2L_DECLARATION	false	false	Requested angle
-E0121	FUNCTION:M4R712:AsAerVvt_Inspxxx	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R712:Vxx_vvtc_in_angl_sp_trs	DIRECT_A2L_DECLARATION	false	false	Transient requested angle
-E0122	FUNCTION:M4R746:AsAerVvt_Inspxxx	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R746:Vxx_vvtc_in_angl_sp_trs	DIRECT_A2L_DECLARATION	false	false	Transient requested angle
-E0123	FUNCTION:M4R712:OuAsoAeo_Ivvtctl	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R712:Vxx_in_vvtc_angl_sp	DIRECT_A2L_DECLARATION	false	false	Controller setpoint
-E0124	FUNCTION:M4R746:OuAsoAeo_Ivvtctl	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R746:Vxx_in_vvtc_angl_sp	DIRECT_A2L_DECLARATION	false	false	Controller setpoint
-E0125	FUNCTION:M4R712:OuAsoAeo_Ivvtctl	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R712:Vxx_in_vvtc_tgt_sp	DIRECT_A2L_DECLARATION	false	false	Controller target
-E0126	FUNCTION:M4R746:OuAsoAeo_Ivvtctl	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R746:Vxx_in_vvtc_tgt_sp	DIRECT_A2L_DECLARATION	false	false	Controller target
-E0127	FUNCTION:M4R712:OuAsoAeo_Ivvtctl	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R712:Vxx_in_vvtc_tgt_sp_cho	DIRECT_A2L_DECLARATION	false	false	Chosen target
-E0128	FUNCTION:M4R746:OuAsoAeo_Ivvtctl	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R746:Vxx_in_vvtc_tgt_sp_cho	DIRECT_A2L_DECLARATION	false	false	Chosen target
-E0129	FUNCTION:M4R712:OuAsoAeo_Ivvtctl	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R712:Vbx_in_vvtc_ena_run	DIRECT_A2L_DECLARATION	false	false	Actuation enable/status
-E0130	FUNCTION:M4R746:OuAsoAeo_Ivvtctl	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R746:Vbx_in_vvtc_ena_run	DIRECT_A2L_DECLARATION	false	false	Actuation enable/status
-E0131	FUNCTION:M4R712:OuAsoAeo_Ivvtctl	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R712:Vxx_in_vvtc_pcmd	DIRECT_A2L_DECLARATION	false	false	Controller output observable
-E0132	FUNCTION:M4R746:OuAsoAeo_Ivvtctl	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R746:Vxx_in_vvtc_pcmd	DIRECT_A2L_DECLARATION	false	false	Controller output observable
-E0133	FUNCTION:M4R712:OuAsoAeo_Ivvtctl	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R712:Vxx_in_vvtc_pwm	DIRECT_A2L_DECLARATION	false	false	RAM observable; pin/register write not proven
-E0134	FUNCTION:M4R746:OuAsoAeo_Ivvtctl	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R746:Vxx_in_vvtc_pwm	DIRECT_A2L_DECLARATION	false	false	RAM observable; pin/register write not proven
-E0135	FUNCTION:M4R712:CbIgnOpt_Optigxx	FUNCTION_DECLARED_OUTPUT_MEASUREMENT	MEAS:M4R712:Vxx_otl_iga	DIRECT_A2L_DECLARATION	false	false	Output from VVT-dependent optimal advance function
-E0136	FUNCTION:M4R746:CbIgnOpt_Optigxx	FUNCTION_DECLARED_OUTPUT_MEASUREMENT	MEAS:M4R746:Vxx_otl_iga	DIRECT_A2L_DECLARATION	false	false	Output from VVT-dependent optimal advance function
-E0137	FUNCTION:M4R712:CbIgnOpt_Optigxx	FUNCTION_DECLARED_OUTPUT_MEASUREMENT	MEAS:M4R712:Vxx_raw_otl_iga	DIRECT_A2L_DECLARATION	false	false	Candidate VVT angle selector consumer
-E0138	FUNCTION:M4R746:CbIgnOpt_Optigxx	FUNCTION_DECLARED_OUTPUT_MEASUREMENT	MEAS:M4R746:Vxx_raw_otl_iga	DIRECT_A2L_DECLARATION	false	false	Candidate VVT angle selector consumer
-E0139	FUNCTION:M4R712:CbIgnOpt_Optigxx	FUNCTION_DECLARED_OUTPUT_MEASUREMENT	MEAS:M4R712:Vsx_otl_iga_vld	DIRECT_A2L_DECLARATION	false	false	Optimal advance validity
-E0140	FUNCTION:M4R746:CbIgnOpt_Optigxx	FUNCTION_DECLARED_OUTPUT_MEASUREMENT	MEAS:M4R746:Vsx_otl_iga_vld	DIRECT_A2L_DECLARATION	false	false	Optimal advance validity
-E0141	FUNCTION:M4R712:CbIgnSpt_Igfinxx	FUNCTION_DECLARED_MEASUREMENT	MEAS:M4R712:Vxx_iga_appl	DIRECT_A2L_DECLARATION	false	false	Internal RAM observable, not physical spark output
-E0142	FUNCTION:M4R712:CbIgnSpt_Igfinxx	FUNCTION_DECLARED_MEASUREMENT	MEAS:M4R712:Vxx_iga_pred	DIRECT_A2L_DECLARATION	false	false	Internal RAM observable, not physical spark output
-E0143	FUNCTION:M4R712:CbIgnSpt_Igfinxx	FUNCTION_DECLARED_MEASUREMENT	MEAS:M4R712:Vxx_nom_iga	DIRECT_A2L_DECLARATION	false	false	Description differs by A2L revision
-E0144	FUNCTION:M4R746:CbIgnSpt_Igfinxx	FUNCTION_DECLARED_MEASUREMENT	MEAS:M4R746:Vxx_iga_appl	DIRECT_A2L_DECLARATION	false	false	Internal RAM observable, not physical spark output
-E0145	FUNCTION:M4R746:CbIgnSpt_Igfinxx	FUNCTION_DECLARED_MEASUREMENT	MEAS:M4R746:Vxx_iga_pred	DIRECT_A2L_DECLARATION	false	false	Internal RAM observable, not physical spark output
-E0146	FUNCTION:M4R746:CbIgnSpt_Igfinxx	FUNCTION_DECLARED_MEASUREMENT	MEAS:M4R746:Vxx_nom_iga	DIRECT_A2L_DECLARATION	false	false	Internal RAM observable, not physical spark output
-E0147	A2L:M4R712	A2L_DECLARES_CHARACTERISTIC	CURVE:M4R712:ip_tia_mes	DIRECT_A2L_DECLARATION	false	false	A2L declaration only; no runtime consumer or ECU hardware endpoint
-E0148	CURVE:M4R712:ip_tia_mes	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R712:ldpm_vp_tia_1_airt	DIRECT_A2L_DECLARATION	false	false	Axis input quantity vp_tia[0].
-E0149	CURVE:M4R712:ip_tia_mes	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R712:BiAsiIat	DIRECT_A2L_DECLARATION	false	false	ldpm_vp_tia_1_airt; ip_tia_mes
-E0150	AXIS:M4R712:ldpm_vp_tia_1_airt	AXIS_INPUT_QUANTITY	MEAS:M4R712:vp_tia[0]	DIRECT_A2L_DECLARATION	false	false	Axis input quantity as declared by A2L; not hardware input pin proof.
-E0151	A2L:M4R746	A2L_DECLARES_CHARACTERISTIC	CURVE:M4R746:ip_tia_mes	DIRECT_A2L_DECLARATION	false	false	A2L declaration only; same payload as RD96 IAT, not independent vote
-E0152	CURVE:M4R746:ip_tia_mes	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R746:ldpm_vp_tia_1_airt	DIRECT_A2L_DECLARATION	false	false	Axis input quantity vp_tia[0].
-E0153	CURVE:M4R746:ip_tia_mes	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R746:BiAsiIat	DIRECT_A2L_DECLARATION	false	false	ldpm_vp_tia_1_airt; ip_tia_mes
-E0154	AXIS:M4R746:ldpm_vp_tia_1_airt	AXIS_INPUT_QUANTITY	MEAS:M4R746:vp_tia[0]	DIRECT_A2L_DECLARATION	false	false	Axis input quantity as declared by A2L; not hardware input pin proof.
-E0155	A2L:M4R712	A2L_DECLARES_CHARACTERISTIC	CURVE:M4R712:ip_tco_mes	DIRECT_A2L_DECLARATION	false	false	A2L declaration only; no runtime consumer or hardware endpoint
-E0156	CURVE:M4R712:ip_tco_mes	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R712:ldp_vp_tco_ip_tco_mes	DIRECT_A2L_DECLARATION	false	false	Axis input quantity vp_tco[0].
-E0157	CURVE:M4R712:ip_tco_mes	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R712:BiCliCoi	DIRECT_A2L_DECLARATION	false	false	ldp_vp_tco_ip_tco_mes; ip_tco_mes
-E0158	AXIS:M4R712:ldp_vp_tco_ip_tco_mes	AXIS_INPUT_QUANTITY	MEAS:M4R712:vp_tco[0]	DIRECT_A2L_DECLARATION	false	false	Axis input quantity as declared by A2L; not hardware input pin proof.
-E0159	A2L:M4R746	A2L_DECLARES_CHARACTERISTIC	CURVE:M4R746:ip_tco_mes	DIRECT_A2L_DECLARATION	false	false	A2L declaration only; RD9A ECT curve differs from RD96
-E0160	CURVE:M4R746:ip_tco_mes	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R746:ldp_vp_tco_ip_tco_mes	DIRECT_A2L_DECLARATION	false	false	Axis input quantity vp_tco[0].
-E0161	CURVE:M4R746:ip_tco_mes	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R746:BiCliCoi	DIRECT_A2L_DECLARATION	false	false	ldp_vp_tco_ip_tco_mes; ip_tco_mes
-E0162	AXIS:M4R746:ldp_vp_tco_ip_tco_mes	AXIS_INPUT_QUANTITY	MEAS:M4R746:vp_tco[0]	DIRECT_A2L_DECLARATION	false	false	Axis input quantity as declared by A2L; not hardware input pin proof.
-E0163	A2L:M4R712	A2L_DECLARES_CHARACTERISTIC	CURVE:M4R712:Ctp_sfty_sens_tco	DIRECT_A2L_DECLARATION	false	false	Secondary shape-only safety curve; NO_INPUT_QUANTITY; not a direct sensor-voltage linearization.
-E0164	CURVE:M4R712:Ctp_sfty_sens_tco	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R712:Ctb_sfty_sens_tco_v	DIRECT_A2L_DECLARATION	false	false	Axis input quantity NO_INPUT_QUANTITY.
-E0165	CURVE:M4R712:Ctp_sfty_sens_tco	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R712:NOT_DECLARED	DIRECT_A2L_DECLARATION	false	false	NOT_DECLARED
-E0166	AXIS:M4R712:Ctb_sfty_sens_tco_v	AXIS_INPUT_QUANTITY	MEAS:M4R712:NO_INPUT_QUANTITY	DIRECT_A2L_DECLARATION	false	false	Axis input quantity as declared by A2L; not hardware input pin proof.
-E0167	A2L:M4R746	A2L_DECLARES_CHARACTERISTIC	CURVE:M4R746:Ctp_sfty_sens_tco	DIRECT_A2L_DECLARATION	false	false	Secondary shape-only safety curve; NO_INPUT_QUANTITY; not a direct sensor-voltage linearization.
-E0168	CURVE:M4R746:Ctp_sfty_sens_tco	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R746:Ctb_sfty_sens_tco_v	DIRECT_A2L_DECLARATION	false	false	Axis input quantity NO_INPUT_QUANTITY.
-E0169	CURVE:M4R746:Ctp_sfty_sens_tco	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R746:NOT_DECLARED	DIRECT_A2L_DECLARATION	false	false	NOT_DECLARED
-E0170	AXIS:M4R746:Ctb_sfty_sens_tco_v	AXIS_INPUT_QUANTITY	MEAS:M4R746:NO_INPUT_QUANTITY	DIRECT_A2L_DECLARATION	false	false	Axis input quantity as declared by A2L; not hardware input pin proof.
+E0042	MAP:M4R746:Cmp_eal_n_vvtc_otl_iga_alco	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R746:CbIgnOpt_Alcoxxx	DIRECT_A2L_DECLARATION	false	false	A2L function association; not executable call-flow proof.
+E0043	FUNCTION:M4R712:InAsiAei_Ivvtpsn	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R712:PSN_CAM_IN_1	DIRECT_A2L_DECLARATION	false	false	Position observable; do not equate with phaser feedback
+E0044	FUNCTION:M4R746:InAsiAei_Ivvtpsn	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R746:PSN_CAM_IN_1	DIRECT_A2L_DECLARATION	false	false	Position observable; do not equate with phaser feedback
+E0045	FUNCTION:M4R712:Acq_of_camshaft_signal__200J	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R712:LV_VLD_PSN_CAM_IN_1	DIRECT_A2L_DECLARATION	false	false	Synchronization/validity state
+E0046	FUNCTION:M4R746:Acq_of_camshaft_signal__200J	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R746:LV_VLD_PSN_CAM_IN_1	DIRECT_A2L_DECLARATION	false	false	Synchronization/validity state
+E0047	FUNCTION:M4R712:Acq_of_camshaft_signal__200J	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R712:LV_SYN_CAM_IN_1	DIRECT_A2L_DECLARATION	false	false	Synchronization state
+E0048	FUNCTION:M4R746:Acq_of_camshaft_signal__200J	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R746:LV_SYN_CAM_IN_1	DIRECT_A2L_DECLARATION	false	false	Synchronization state
+E0049	FUNCTION:M4R712:InAsiAei_Ivvtpsn	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R712:Vxx_in_vvtc_angl_mes	DIRECT_A2L_DECLARATION	false	false	Leading ignition-selector input candidate
+E0050	FUNCTION:M4R746:InAsiAei_Ivvtpsn	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R746:Vxx_in_vvtc_angl_mes	DIRECT_A2L_DECLARATION	false	false	Leading ignition-selector input candidate
+E0051	FUNCTION:M4R712:InAsiAei_Ivvtpsn	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R712:Vxx_in_vvtc_angl_fil	DIRECT_A2L_DECLARATION	false	false	Alternative selector input candidate
+E0052	FUNCTION:M4R746:InAsiAei_Ivvtpsn	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R746:Vxx_in_vvtc_angl_fil	DIRECT_A2L_DECLARATION	false	false	Alternative selector input candidate
+E0053	FUNCTION:M4R712:InAsiAei_Ivvtpsn	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R712:Vxx_in_vvtc_angl_raw	DIRECT_A2L_DECLARATION	false	false	Raw/diagnostic candidate
+E0054	FUNCTION:M4R746:InAsiAei_Ivvtpsn	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R746:Vxx_in_vvtc_angl_raw	DIRECT_A2L_DECLARATION	false	false	Raw/diagnostic candidate
+E0055	FUNCTION:M4R712:InAsiAei_Ivvtpsn	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R712:Vsx_in_vvtc_angl_vld	DIRECT_A2L_DECLARATION	false	false	Candidate selector validity gate
+E0056	FUNCTION:M4R746:InAsiAei_Ivvtpsn	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R746:Vsx_in_vvtc_angl_vld	DIRECT_A2L_DECLARATION	false	false	Candidate selector validity gate
+E0057	FUNCTION:M4R712:AsAerVvt_Inspxxx	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R712:Vxx_vvtc_in_angl_sp_nom	DIRECT_A2L_DECLARATION	false	false	Requested angle
+E0058	FUNCTION:M4R746:AsAerVvt_Inspxxx	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R746:Vxx_vvtc_in_angl_sp_nom	DIRECT_A2L_DECLARATION	false	false	Requested angle
+E0059	FUNCTION:M4R712:AsAerVvt_Inspxxx	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R712:Vxx_vvtc_in_angl_sp_tgt	DIRECT_A2L_DECLARATION	false	false	Requested angle
+E0060	FUNCTION:M4R746:AsAerVvt_Inspxxx	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R746:Vxx_vvtc_in_angl_sp_tgt	DIRECT_A2L_DECLARATION	false	false	Requested angle
+E0061	FUNCTION:M4R712:AsAerVvt_Inspxxx	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R712:Vxx_vvtc_in_angl_sp_trs	DIRECT_A2L_DECLARATION	false	false	Transient requested angle
+E0062	FUNCTION:M4R746:AsAerVvt_Inspxxx	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R746:Vxx_vvtc_in_angl_sp_trs	DIRECT_A2L_DECLARATION	false	false	Transient requested angle
+E0063	FUNCTION:M4R712:OuAsoAeo_Ivvtctl	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R712:Vxx_in_vvtc_angl_sp	DIRECT_A2L_DECLARATION	false	false	Controller setpoint
+E0064	FUNCTION:M4R746:OuAsoAeo_Ivvtctl	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R746:Vxx_in_vvtc_angl_sp	DIRECT_A2L_DECLARATION	false	false	Controller setpoint
+E0065	FUNCTION:M4R712:OuAsoAeo_Ivvtctl	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R712:Vxx_in_vvtc_tgt_sp	DIRECT_A2L_DECLARATION	false	false	Controller target
+E0066	FUNCTION:M4R746:OuAsoAeo_Ivvtctl	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R746:Vxx_in_vvtc_tgt_sp	DIRECT_A2L_DECLARATION	false	false	Controller target
+E0067	FUNCTION:M4R712:OuAsoAeo_Ivvtctl	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R712:Vxx_in_vvtc_tgt_sp_cho	DIRECT_A2L_DECLARATION	false	false	Chosen target
+E0068	FUNCTION:M4R746:OuAsoAeo_Ivvtctl	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R746:Vxx_in_vvtc_tgt_sp_cho	DIRECT_A2L_DECLARATION	false	false	Chosen target
+E0069	FUNCTION:M4R712:OuAsoAeo_Ivvtctl	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R712:Vbx_in_vvtc_ena_run	DIRECT_A2L_DECLARATION	false	false	Actuation enable/status
+E0070	FUNCTION:M4R746:OuAsoAeo_Ivvtctl	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R746:Vbx_in_vvtc_ena_run	DIRECT_A2L_DECLARATION	false	false	Actuation enable/status
+E0071	FUNCTION:M4R712:OuAsoAeo_Ivvtctl	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R712:Vxx_in_vvtc_pcmd	DIRECT_A2L_DECLARATION	false	false	Controller output observable
+E0072	FUNCTION:M4R746:OuAsoAeo_Ivvtctl	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R746:Vxx_in_vvtc_pcmd	DIRECT_A2L_DECLARATION	false	false	Controller output observable
+E0073	FUNCTION:M4R712:OuAsoAeo_Ivvtctl	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R712:Vxx_in_vvtc_pwm	DIRECT_A2L_DECLARATION	false	false	RAM observable; pin/register write not proven
+E0074	FUNCTION:M4R746:OuAsoAeo_Ivvtctl	MEASUREMENT_DECLARED_FUNCTION_CONTEXT	MEAS:M4R746:Vxx_in_vvtc_pwm	DIRECT_A2L_DECLARATION	false	false	RAM observable; pin/register write not proven
+E0075	FUNCTION:M4R712:CbIgnOpt_Optigxx	FUNCTION_DECLARED_OUTPUT_MEASUREMENT	MEAS:M4R712:Vxx_otl_iga	DIRECT_A2L_DECLARATION	false	false	Output from VVT-dependent optimal advance function
+E0076	FUNCTION:M4R746:CbIgnOpt_Optigxx	FUNCTION_DECLARED_OUTPUT_MEASUREMENT	MEAS:M4R746:Vxx_otl_iga	DIRECT_A2L_DECLARATION	false	false	Output from VVT-dependent optimal advance function
+E0077	FUNCTION:M4R712:CbIgnOpt_Optigxx	FUNCTION_DECLARED_OUTPUT_MEASUREMENT	MEAS:M4R712:Vxx_raw_otl_iga	DIRECT_A2L_DECLARATION	false	false	Candidate VVT angle selector consumer
+E0078	FUNCTION:M4R746:CbIgnOpt_Optigxx	FUNCTION_DECLARED_OUTPUT_MEASUREMENT	MEAS:M4R746:Vxx_raw_otl_iga	DIRECT_A2L_DECLARATION	false	false	Candidate VVT angle selector consumer
+E0079	FUNCTION:M4R712:CbIgnOpt_Optigxx	FUNCTION_DECLARED_OUTPUT_MEASUREMENT	MEAS:M4R712:Vsx_otl_iga_vld	DIRECT_A2L_DECLARATION	false	false	Optimal advance validity
+E0080	FUNCTION:M4R746:CbIgnOpt_Optigxx	FUNCTION_DECLARED_OUTPUT_MEASUREMENT	MEAS:M4R746:Vsx_otl_iga_vld	DIRECT_A2L_DECLARATION	false	false	Optimal advance validity
+E0081	FUNCTION:M4R712:CbIgnSpt_Igfinxx	FUNCTION_DECLARED_MEASUREMENT	MEAS:M4R712:Vxx_iga_appl	DIRECT_A2L_DECLARATION	false	false	Internal RAM observable, not physical spark output
+E0082	FUNCTION:M4R712:CbIgnSpt_Igfinxx	FUNCTION_DECLARED_MEASUREMENT	MEAS:M4R712:Vxx_iga_pred	DIRECT_A2L_DECLARATION	false	false	Internal RAM observable, not physical spark output
+E0083	FUNCTION:M4R712:CbIgnSpt_Igfinxx	FUNCTION_DECLARED_MEASUREMENT	MEAS:M4R712:Vxx_nom_iga	DIRECT_A2L_DECLARATION	false	false	Description differs by A2L revision
+E0084	FUNCTION:M4R746:CbIgnSpt_Igfinxx	FUNCTION_DECLARED_MEASUREMENT	MEAS:M4R746:Vxx_iga_appl	DIRECT_A2L_DECLARATION	false	false	Internal RAM observable, not physical spark output
+E0085	FUNCTION:M4R746:CbIgnSpt_Igfinxx	FUNCTION_DECLARED_MEASUREMENT	MEAS:M4R746:Vxx_iga_pred	DIRECT_A2L_DECLARATION	false	false	Internal RAM observable, not physical spark output
+E0086	FUNCTION:M4R746:CbIgnSpt_Igfinxx	FUNCTION_DECLARED_MEASUREMENT	MEAS:M4R746:Vxx_nom_iga	DIRECT_A2L_DECLARATION	false	false	Internal RAM observable, not physical spark output
+E0087	A2L:M4R712	A2L_DECLARES_CHARACTERISTIC	CURVE:M4R712:ip_tia_mes	DIRECT_A2L_DECLARATION	false	false	A2L declaration only; no runtime consumer or ECU hardware endpoint
+E0088	CURVE:M4R712:ip_tia_mes	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R712:ldpm_vp_tia_1_airt	DIRECT_A2L_DECLARATION	false	false	Axis input quantity vp_tia[0].
+E0089	CURVE:M4R712:ip_tia_mes	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R712:BiAsiIat	DIRECT_A2L_DECLARATION	false	false	ldpm_vp_tia_1_airt; ip_tia_mes
+E0090	AXIS:M4R712:ldpm_vp_tia_1_airt	AXIS_INPUT_QUANTITY	MEAS:M4R712:vp_tia[0]	DIRECT_A2L_DECLARATION	false	false	Declared axis input quantity; not physical pin proof.
+E0091	CAL:M4R712	CALIBRATION_IMAGE_CONTAINS_PAYLOAD	CURVE:M4R712:ip_tia_mes	DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS	false	false	Payload SHA-256 633f2250ba5c70aaae1c3afcb4ef9345f9bf4f6dd0276391d7b2bdba6e563f79; source address 0xA002D10C.
+E0092	A2L:M4R746	A2L_DECLARES_CHARACTERISTIC	CURVE:M4R746:ip_tia_mes	DIRECT_A2L_DECLARATION	false	false	A2L declaration only; same payload as RD96 IAT, not independent vote
+E0093	CURVE:M4R746:ip_tia_mes	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R746:ldpm_vp_tia_1_airt	DIRECT_A2L_DECLARATION	false	false	Axis input quantity vp_tia[0].
+E0094	CURVE:M4R746:ip_tia_mes	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R746:BiAsiIat	DIRECT_A2L_DECLARATION	false	false	ldpm_vp_tia_1_airt; ip_tia_mes
+E0095	AXIS:M4R746:ldpm_vp_tia_1_airt	AXIS_INPUT_QUANTITY	MEAS:M4R746:vp_tia[0]	DIRECT_A2L_DECLARATION	false	false	Declared axis input quantity; not physical pin proof.
+E0096	CAL:M4R746	CALIBRATION_IMAGE_CONTAINS_PAYLOAD	CURVE:M4R746:ip_tia_mes	DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS	false	false	Payload SHA-256 633f2250ba5c70aaae1c3afcb4ef9345f9bf4f6dd0276391d7b2bdba6e563f79; source address 0xA0024588.
+E0097	A2L:M4R712	A2L_DECLARES_CHARACTERISTIC	CURVE:M4R712:ip_tco_mes	DIRECT_A2L_DECLARATION	false	false	A2L declaration only; no runtime consumer or hardware endpoint
+E0098	CURVE:M4R712:ip_tco_mes	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R712:ldp_vp_tco_ip_tco_mes	DIRECT_A2L_DECLARATION	false	false	Axis input quantity vp_tco[0].
+E0099	CURVE:M4R712:ip_tco_mes	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R712:BiCliCoi	DIRECT_A2L_DECLARATION	false	false	ldp_vp_tco_ip_tco_mes; ip_tco_mes
+E0100	AXIS:M4R712:ldp_vp_tco_ip_tco_mes	AXIS_INPUT_QUANTITY	MEAS:M4R712:vp_tco[0]	DIRECT_A2L_DECLARATION	false	false	Declared axis input quantity; not physical pin proof.
+E0101	CAL:M4R712	CALIBRATION_IMAGE_CONTAINS_PAYLOAD	CURVE:M4R712:ip_tco_mes	DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS	false	false	Payload SHA-256 adcbcbf0e315a5fdba35ec897b7cab7c60fb36f3d1eadd7ff8a2da0bfb25eb43; source address 0xA002D0DC.
+E0102	A2L:M4R746	A2L_DECLARES_CHARACTERISTIC	CURVE:M4R746:ip_tco_mes	DIRECT_A2L_DECLARATION	false	false	A2L declaration only; RD9A ECT curve differs from RD96
+E0103	CURVE:M4R746:ip_tco_mes	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R746:ldp_vp_tco_ip_tco_mes	DIRECT_A2L_DECLARATION	false	false	Axis input quantity vp_tco[0].
+E0104	CURVE:M4R746:ip_tco_mes	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R746:BiCliCoi	DIRECT_A2L_DECLARATION	false	false	ldp_vp_tco_ip_tco_mes; ip_tco_mes
+E0105	AXIS:M4R746:ldp_vp_tco_ip_tco_mes	AXIS_INPUT_QUANTITY	MEAS:M4R746:vp_tco[0]	DIRECT_A2L_DECLARATION	false	false	Declared axis input quantity; not physical pin proof.
+E0106	CAL:M4R746	CALIBRATION_IMAGE_CONTAINS_PAYLOAD	CURVE:M4R746:ip_tco_mes	DIRECT_S19_RAW_DATA_PLUS_A2L_ADDRESS	false	false	Payload SHA-256 ba6763251f2475c5e6978587ac5541199f8fab892dfd103c5708b3de75537a21; source address 0xA0024578.
+E0107	A2L:M4R712	A2L_DECLARES_CHARACTERISTIC	CURVE:M4R712:Ctp_sfty_sens_tco	DIRECT_A2L_DECLARATION	false	false	Secondary shape-only safety curve; NO_INPUT_QUANTITY; not a direct sensor-voltage linearization.
+E0108	CURVE:M4R712:Ctp_sfty_sens_tco	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R712:Ctb_sfty_sens_tco_v	DIRECT_A2L_DECLARATION	false	false	Axis input quantity NO_INPUT_QUANTITY.
+E0109	CURVE:M4R712:Ctp_sfty_sens_tco	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R712:NOT_DECLARED	DIRECT_A2L_DECLARATION	false	false	NOT_DECLARED
+E0110	AXIS:M4R712:Ctb_sfty_sens_tco_v	AXIS_INPUT_QUANTITY	MEAS:M4R712:NO_INPUT_QUANTITY	DIRECT_A2L_DECLARATION	false	false	Declared axis input quantity; not physical pin proof.
+E0111	A2L:M4R746	A2L_DECLARES_CHARACTERISTIC	CURVE:M4R746:Ctp_sfty_sens_tco	DIRECT_A2L_DECLARATION	false	false	Secondary shape-only safety curve; NO_INPUT_QUANTITY; not a direct sensor-voltage linearization.
+E0112	CURVE:M4R746:Ctp_sfty_sens_tco	CHARACTERISTIC_AXIS_PTS_REF	AXIS:M4R746:Ctb_sfty_sens_tco_v	DIRECT_A2L_DECLARATION	false	false	Axis input quantity NO_INPUT_QUANTITY.
+E0113	CURVE:M4R746:Ctp_sfty_sens_tco	CHARACTERISTIC_FUNCTION_ASSOCIATION	FUNCTION:M4R746:NOT_DECLARED	DIRECT_A2L_DECLARATION	false	false	NOT_DECLARED
+E0114	AXIS:M4R746:Ctb_sfty_sens_tco_v	AXIS_INPUT_QUANTITY	MEAS:M4R746:NO_INPUT_QUANTITY	DIRECT_A2L_DECLARATION	false	false	Declared axis input quantity; not physical pin proof.
