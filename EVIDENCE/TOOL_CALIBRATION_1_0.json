@@ -1392,6 +1392,25 @@
       "candidate_id_set_sha256": "544431f351c53a17bbb318f71c51ff2a4ede4e077ac8086e5612a923942b3192",
       "geometry_record_set_sha256": "290eb0963e517534c0abd90d7cf9bf7d79ee4ad9f6da90f735faafe4bd0c2620",
       "xml_emitted_identity_set_sha256": "cb16ec5e135e3181e46d2e583ea28579189f5282602f9201e2c9a3082bc92830"
+    },
+    "prefix_cluster_population": {
+      "all_overlapping_clusters": 78,
+      "cluster_size_histogram": {
+        "1": 17,
+        "2": 4,
+        "3": 3,
+        "4": 20,
+        "5": 18,
+        "6": 7,
+        "7": 2,
+        "13": 1,
+        "14": 1,
+        "15": 1,
+        "45": 1,
+        "61": 3
+      },
+      "emitted_candidate_clusters": 54,
+      "skipped_existing_or_overlap": 24
     }
   },
   "noise_calibration": {
@@ -1534,7 +1553,13 @@
           "target_proof_promotion": false,
           "output_contract": "preview_only_not_for_tuning_raw_scalings"
         },
-        "changed_control_only": "reader_index_window.min_prefix_cluster_starts"
+        "changed_control_only": "reader_index_window.min_prefix_cluster_starts",
+        "frozen_v5b_projection": {
+          "eligible_raw_clusters": 54,
+          "emitted_prefix_candidates_after_existing_suppression": 37,
+          "added_addresses_vs_stricter_profile": [],
+          "expected_anchor_placements_hypothesis": 28
+        }
       },
       {
         "experiment_id": "TC1-EM43A-PREFIX-CLUSTER-MIN3-SWEET-SPOT-001",
@@ -1589,7 +1614,16 @@
           "target_proof_promotion": false,
           "output_contract": "preview_only_not_for_tuning_raw_scalings"
         },
-        "changed_control_only": "reader_index_window.min_prefix_cluster_starts"
+        "changed_control_only": "reader_index_window.min_prefix_cluster_starts",
+        "frozen_v5b_projection": {
+          "eligible_raw_clusters": 57,
+          "emitted_prefix_candidates_after_existing_suppression": 39,
+          "added_addresses_vs_stricter_profile": [
+            "0x00B00A",
+            "0x00ECF0"
+          ],
+          "expected_anchor_placements_hypothesis": 29
+        }
       },
       {
         "experiment_id": "TC1-EM43A-PREFIX-CLUSTER-MIN2-RECALL-SIDE-001",
@@ -1644,7 +1678,18 @@
           "target_proof_promotion": false,
           "output_contract": "preview_only_not_for_tuning_raw_scalings"
         },
-        "changed_control_only": "reader_index_window.min_prefix_cluster_starts"
+        "changed_control_only": "reader_index_window.min_prefix_cluster_starts",
+        "frozen_v5b_projection": {
+          "eligible_raw_clusters": 61,
+          "emitted_prefix_candidates_after_existing_suppression": 43,
+          "added_addresses_vs_stricter_profile": [
+            "0x00AB8A",
+            "0x00AB92",
+            "0x00AFFA",
+            "0x00E00D"
+          ],
+          "expected_anchor_placements_hypothesis": 29
+        }
       }
     ],
     "structural_census_v2": {
