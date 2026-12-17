@@ -31,9 +31,10 @@ jobs:
           python tools/ems3110_srec_to_segments.py "EVIDENCE/renault new/m4r/m4r_2/D96C002553_B_ED_BMS.ULP" --out-dir "$RUNNER_TEMP/ems3110-segments" > "$RUNNER_TEMP/ems3110-manifest.stdout.json"
           python - <<'PY'
           import json
+          import os
           from pathlib import Path
 
-          manifest = json.loads(Path("$RUNNER_TEMP/ems3110-segments/image_manifest.json").read_text())
+          manifest = json.loads((Path(os.environ["RUNNER_TEMP"]) / "ems3110-segments" / "image_manifest.json").read_text())
           regions = manifest["regions"]
           assert manifest["record_type_counts"] == {"0": 4, "2": 27556, "8": 1}, manifest["record_type_counts"]
           assert manifest["data_record_count"] == 27556
