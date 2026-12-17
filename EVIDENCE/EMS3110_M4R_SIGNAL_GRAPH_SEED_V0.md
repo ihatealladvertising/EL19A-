@@ -33,7 +33,7 @@ Axis and conversion coverage:
 
 ## 2. Existing same-family EMS3110 symbol bridge
 
-Source matrix: EVIDENCE/RENAULT_RD89C000_KANGOO_EMS3110_EL19A_LEADS_V1.tsv (Git blob SHA-1 4a4880d77bf2b4ce375cab16c80107d937). It contains 63 target-lead rows / 20 unique RD89 symbols. 59 rows state that the symbol is also present in M4R-712 RD96C000_INV.A2L. De-duplicating by RD89 symbol/type/address yields 18 unique symbols also present in M4R-712.
+Source matrix: EVIDENCE/RENAULT_RD89C000_KANGOO_EMS3110_EL19A_LEADS_V1.tsv (Git blob SHA-1 4a4880d77bf2b4ce375cab16cb1c16c80107d937). It contains 63 target-lead rows / 20 unique RD89 symbols. 59 rows state that the symbol is also present in M4R-712 RD96C000_INV.A2L. De-duplicating by RD89 symbol/type/address yields 18 unique symbols also present in M4R-712.
 
 This is the useful comparative architecture signal: M4R-712 and Kangoo RD89C000 are both registered EMS3110 applications, and a broad subset of named calibration/axis symbols is shared. It is stronger than a purely cross-processor shape match as a search lead, but still not proof that the code, function assignment, calibration values, or output scheduling are identical. The function associations and units below come from the Kangoo RD89C000 A2L, while the M4R flag only records same-symbol presence in RD96C000. Do not rewrite the RD89 functions as M4R-712 function membership.
 
