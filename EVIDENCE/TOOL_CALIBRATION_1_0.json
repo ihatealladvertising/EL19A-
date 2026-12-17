@@ -462,6 +462,53 @@
         "target_verified_definitions": 0
       },
       "output_evidence": "EVIDENCE/EM43A_READER_INDEX_WINDOW_OCCURRENCE_V5_CALIBRATION.json"
+    },
+    {
+      "sequence": 9,
+      "id": "TC1-EM43A-PREFIX-CONTAINMENT-SWEEP-001",
+      "status": "RUNNING_CI_PENDING_ARTIFACT_READBACK",
+      "control": "suppress_prefix_clusters_fully_contained_by_existing_spans",
+      "control_default": false,
+      "scope": "four-byte reader-index prefix candidates only",
+      "address_space": "explicit file_offset spans only",
+      "hypothesis": "A prefix fingerprint wholly inside an already discovered helper candidate extent is likely a redundant partial declaration; partial overlaps must remain.",
+      "settings_fixed": {
+        "direct_reader_min_scalar_sites": 1,
+        "direct_reader_min_scalar_observations": 2,
+        "reader_minimum_span_candidates": true,
+        "reader_scalar_occurrence_candidates": true,
+        "reader_index_full_window": true,
+        "alias_map": "EM43A_RAM_ROM_ALIAS_MAP_2026-12-01",
+        "scan_type": "alias-aware"
+      },
+      "sweep_values": [
+        {
+          "min_prefix_cluster_starts": 4,
+          "profile": "PRECISION-SIDE-CONTAINED",
+          "projected_roots": 584,
+          "projected_xml_tables": 644,
+          "projected_recall": "28/29",
+          "projected_contained_suppressed": 8
+        },
+        {
+          "min_prefix_cluster_starts": 3,
+          "profile": "SWEET-SPOT-CONTAINED",
+          "projected_roots": 585,
+          "projected_xml_tables": 645,
+          "projected_recall": "29/29",
+          "projected_contained_suppressed": 9
+        },
+        {
+          "min_prefix_cluster_starts": 2,
+          "profile": "RECALL-SIDE-CONTAINED",
+          "projected_roots": 588,
+          "projected_xml_tables": 648,
+          "projected_recall": "29/29",
+          "projected_contained_suppressed": 10
+        }
+      ],
+      "preservation": "All suppressed candidates retain explicit candidate ID, candidate file-offset range, matched source candidate ID, source span, helper kinds, and rejection reason in trace.",
+      "acceptance": "Run complete Blue-Sky XML for each profile; compare exact 29-address set; validate XML; read back artifact. Do not promote until adjudication demonstrates lower noise/useful-yield trade-off."
     }
   ],
   "remaining_expected_positive_misses_after_v3": {
