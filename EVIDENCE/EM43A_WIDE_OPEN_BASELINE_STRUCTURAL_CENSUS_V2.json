@@ -234,31 +234,35 @@
       "53": 1
     },
     "all_axes_have_consumer_tables": true,
-    "max_shared_axis_candidate": {
-      "address": "0x0FAEC",
-      "axis_link_count": 53,
-      "blue_sky_geometry_hypotheses": 54,
-      "helper_kind": "2D_AXIS",
-      "interpretation": "A shared axis with 53 scanner-catalogue consumer links is a high-value reuse pattern, not evidence of 54 independent bad table geometries."
-    },
     "interpretation": "Scanner-catalogue axis links provide additional structural corroboration for 170 helper candidates. This is a second scanner-derived evidence layer, not external OEM validation and not physical semantic proof. Candidates without axis links remain unresolved rather than false positives.",
     "conflict_candidates": [
       {
         "address": "0x0FAEC",
         "helper_kind": "2D_AXIS",
-        "axis1_conflict": true,
-        "axis2_conflict": false,
-        "axis_link_count": 53,
-        "interpretation": "Shared-axis candidate with 53 axis1 consumer links; multiple variants require review, not an automatic rejection."
+        "axis1_conflict_flag": true,
+        "axis1_variant_count": 53,
+        "axis1_variant_payloads_differ": true,
+        "interpretation": "High-context fan-out across 53 axis1 variants; inspect consumer/call-context families. The conflict flag does not itself establish invalid geometry."
       },
       {
         "address": "0x0C0260",
         "helper_kind": "3D_AXIS",
-        "axis1_conflict": true,
-        "axis2_conflict": true,
-        "axis_link_count": 4,
-        "interpretation": "3D-axis candidate has two axis1 and two axis2 variants across consumers; inspect call-context compatibility."
+        "axis1_conflict_flag": true,
+        "axis2_conflict_flag": true,
+        "axis1_variant_count": 2,
+        "axis2_variant_count": 2,
+        "axis1_variant_payloads_identical": true,
+        "axis2_variant_payloads_identical": true,
+        "interpretation": "Two address variants per axis role, but paired payload SHA-256 values are identical across addresses. Treat as repeated storage instances, not value conflicts."
       }
-    ]
+    ],
+    "max_variant_context_candidate": {
+      "address": "0x0FAEC",
+      "axis1_variant_count": 53,
+      "helper_kind": "2D_AXIS",
+      "blue_sky_geometry_hypotheses": 54,
+      "interpretation": "One helper candidate root observed across 53 axis1 pointer variants/call contexts. The 54 Blue-Sky geometry hypotheses are context variants attached to one root, not 54 independent candidate roots or evidence of noise. Variant payloads differ and require call-context grouping."
+    },
+    "conflict_flag_semantics_note": "axis1_conflict/axis2_conflict can reflect multiple pointer addresses/variants across calls. They must be inspected at payload-hash and call-context level; do not equate the boolean with contradictory values or a false candidate."
   }
 }
