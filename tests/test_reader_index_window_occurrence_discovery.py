@@ -102,6 +102,40 @@ class ReaderIndexWindowOccurrenceDiscoveryTests(unittest.TestCase):
         self.assertEqual([row["start"] for row in prefix_pattern["clusters"]], ["0x000100", "0x000500", "0x000800", "0x000A00"])
         self.assertEqual(len(prefix_pattern["skipped_offsets"]), 2)
 
+    def test_rom_ea_numeric_collision_does_not_suppress_file_offset_match(self):
+        rom, report = self._fixture()
+        catalogue = {
+            "candidates": [{
+                "base": 0x500,
+                "address_space": "rom_ea_candidate",
+                "spans": [{"start": 0x500, "byte_length": 8}],
+            }]
+        }
+        result = discover_reader_index_window_occurrence_candidates(
+            catalogue, rom, report,
+            enabled=True, include_full_window=True,
+            include_prefix_clusters=False,
+        )
+        self.assertEqual([row["base"] for row in result["candidates"]], [0x100, 0x500])
+
+    def test_explicit_file_offset_overlap_is_suppressed(self):
+        rom, report = self._fixture()
+        catalogue = {
+            "candidates": [{
+                "base": 0x500,
+                "file_offset": 0x500,
+                "address_space": "file_offset",
+                "spans": [{"start": 0x500, "byte_length": 8}],
+            }]
+        }
+        result = discover_reader_index_window_occurrence_candidates(
+            catalogue, rom, report,
+            enabled=True, include_full_window=True,
+            include_prefix_clusters=False,
+        )
+        self.assertEqual([row["base"] for row in result["candidates"]], [0x100])
+        self.assertEqual(result["summary"]["skipped_existing_candidate_or_overlap_count"], 1)
+
     def test_prefix_cluster_cap_is_reported(self):
         rom, report = self._fixture()
         rom2 = bytearray(rom)
