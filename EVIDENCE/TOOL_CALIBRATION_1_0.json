@@ -764,6 +764,47 @@
         "input_kind": "selector-code envelope from static CFG, not observed runtime index values",
         "extracted_window_is_object_extent": false
       }
+    },
+    {
+      "experiment_id": "TC1-EM43A-0C0768-OEM-FULL-WINDOW-COMPARISON-001",
+      "status": "MEASURED_POST_EXTRACTION_FULL_WINDOW_MISMATCH",
+      "target_decoded_rom_sha256": "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca",
+      "workflow_run_id": 49989336942,
+      "workflow_head_commit": "27676a48726c113edec2e4952ae449931047e3e7",
+      "artifact_id": 17086467598,
+      "artifact_zip_sha256": "24201cb8460ad07d49725e263bd4661dac7d4070de822fde72f785b4c03066ff",
+      "source_tool": "tools/blue_sky_reader_index_window_probe.py",
+      "extraction_preceded_label_comparison": true,
+      "mirror_window": {
+        "address": "0x0C0768",
+        "length": 32,
+        "sha256": "051e564be34e08671113e77497417eb32808546ed22ea31e48cc24b5f44f79ce",
+        "bytes_hex": "80808080ffff74ff6464636362616160525044383838383c8000800080008000"
+      },
+      "oem_source_window": {
+        "anchor_id": "UPREV-SRC-00ECF0",
+        "address": "0x00ECF0",
+        "length": 32,
+        "sha256": "b1cc71c6733fbb782bd33c28436e42c355042f68bbede13f4ffe32fe40e23ec5",
+        "bytes_hex": "8080808080801a1a100880808080808080800000464b525a61686f767d858d8d"
+      },
+      "comparison": {
+        "first_four_bytes_match": true,
+        "first_four_bytes_hex": "80808080",
+        "first_four_payload_sha256": "8d65a89d33fc69d31f85fd8ed396d6dd5672cd59f80bd2ced560d4bbaeb43222",
+        "entire_32_byte_window_match": false,
+        "source_vs_mirror_32byte_relocation_claim": "REJECTED_BY_EXACT_HASH_COMPARISON",
+        "interpretation": "Four-byte OEM/mirror payload is an exact prefix at the reader base. The subsequent 28 bytes differ; do not infer a relocated 32-byte object."
+      },
+      "limits": {
+        "reader_selector_code_envelope_is_not_proven_runtime_index_domain": true,
+        "32_byte_window_is_not_object_extent": true,
+        "candidate_count_added": 0,
+        "xml_declarations_added": 0,
+        "scanner_detection": false,
+        "xml_recovery": false,
+        "is_target_proof": false
+      }
     }
   ]
 }
