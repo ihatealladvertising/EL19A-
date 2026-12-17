@@ -1,0 +1,64 @@
+name: EM43A sub_4CA70 byte-producer CFG follow-up
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/em43a-reader-producer-cfg.yml"
+      - "tools/blue_sky_reader_producer_cfg_probe.py"
+      - "tests/test_blue_sky_reader_producer_cfg_probe.py"
+      - "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+      - "EVIDENCE/osiris/EM43A_SUB4B3E8_DOWNSTREAM_R14_2026-12-11.md"
+      - "lib/romtool/processors/sh705x.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  producer-cfg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run producer CFG probe regressions
+        run: python -m unittest discover -s tests -p "test_blue_sky_reader_producer_cfg_probe.py"
+      - name: Rebuild bounded CFG for sub_4CA70
+        run: >
+          python tools/blue_sky_reader_producer_cfg_probe.py
+          --rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+          --expected-sha256 "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca"
+          --entry-pc 0x4CA70
+          --max-blocks 128
+          --max-instructions-per-block 64
+          --out "out/em43a/reader_producer_cfg_sub_4CA70.json"
+      - name: Verify producer CFG retains uncertainty and does not promote
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("out/em43a/reader_producer_cfg_sub_4CA70.json").read_text())
+          assert report["target_rom_sha256"] == "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca"
+          assert report["producer"]["entry_pc"] == 0x4CA70
+          assert report["summary"]["cfg_block_count"] > 0
+          assert report["summary"]["candidate_count_added"] == 0
+          assert report["summary"]["xml_declarations_added"] == 0
+          assert report["interpretation_limits"]["producer_return_r0_value_proven"] is False
+          print("sub_4CA70 bounded CFG captured; return value remains unproven.")
+          print("Blocks:", report["summary"]["cfg_block_count"],
+                "memory events:", report["summary"]["memory_access_event_count"],
+                "boundaries:", report["summary"]["boundary_count"])
+          PY
+      - name: Upload producer CFG evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: em43a-sub-4ca70-producer-cfg
+          path: out/em43a/reader_producer_cfg_sub_4CA70.json
+          if-no-files-found: error
+          retention-days: 30
