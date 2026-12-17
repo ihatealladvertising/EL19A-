@@ -437,9 +437,10 @@ def main(argv: list[str] | None = None) -> int:
         "blue_sky_summary": report.get("summary", {}),
         "calibration_trace_summary": trace.get("summary", {}),
         "calibration_trace_recovery_contract": {
-            "recovered_after_initial_absence_requires_xml_emission": True,
+            "recovered_after_initial_absence_requires_alternative_discovery_route_and_xml_emission": True,
             "later_reader_evidence_is_reported_separately": True,
             "root_only_sparse_evidence_is_not_recovery": True,
+            "ordinary_helper_xml_is_not_intervention_recovery": True,
         },
         "direct_reader_inventory": direct_reader_counts,
         "direct_reader_alias_comparison": {
