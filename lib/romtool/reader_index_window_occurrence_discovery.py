@@ -342,7 +342,11 @@ def discover_reader_index_window_occurrence_candidates(
                       basis: str, cluster: dict | None = None) -> bool:
         nonlocal skipped
         end = offset + len(sample)
-        if offset in existing_bases or _overlap(offset, end, existing_extents + formed_extents):
+        # Existing file-offset geometry may partially overlap a reader
+        # fingerprint without being the same hypothesis. Preserve those
+        # independent exploratory candidates; only suppress an exact existing
+        # base and collisions with candidates emitted by this provider.
+        if offset in existing_bases or _overlap(offset, end, formed_extents):
             skipped += 1
             return False
         sample_sha = _sha256(sample)
