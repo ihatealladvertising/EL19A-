@@ -1,6 +1,29 @@
 name: EM43A Context-Aware Scan Pilot
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/em43a-context-scan-pilot.yml"
+      - "tools/context_aware_scantool.py"
+      - "tools/nissan_sh705x_address_aliases.py"
+      - "tools/sh7058_cross_rom_scanner.py"
+      - "tools/osiris_rom_inspector.py"
+      - "tools/sh705x_discovery_v2.py"
+      - "tools/sh705x_rom_loader.py"
+      - "tools/romraider_ref_index.py"
+      - "lib/romtool/**"
+      - "tests/**"
+      - "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
+      - "EVIDENCE/EM43A.bin"
+      - "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+      - "EVIDENCE/osiris/EM43A Back To Stock.OsirisROM.romdata.bin"
+      - "EVIDENCE/64811000p2_m.a2l"
+      - "EVIDENCE/64810223F121200000.hex"
+      - "EVIDENCE/RFCC_2XHK19BDF1.a2l"
+      - "EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM06.s19"
+      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_masterrom_application_context.json.gz"
+      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_masterrom_application_context_manifest.json"
   pull_request:
     branches: [main]
     paths:
@@ -39,6 +62,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Run Blue Sky and UpRev XML-generation dye tests
+        run: python -m unittest discover -s tests -p "test_blue_sky.py"
       - name: Run alias resolver regressions
         run: |
           python -m unittest discover -s tests -p "test_nissan_sh705x_workbench_aliases.py"
