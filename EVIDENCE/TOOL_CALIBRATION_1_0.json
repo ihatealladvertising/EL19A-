@@ -1506,6 +1506,22 @@
         "expected_recall_hypothesis": "29/29 and more permissive than SWEET-SPOT",
         "measured_recall": null
       }
-    ]
+    ],
+    "structural_census_v2": {
+      "path": "EVIDENCE/EM43A_WIDE_OPEN_BASELINE_STRUCTURAL_CENSUS_V2.json",
+      "candidate_roots": 609,
+      "geometry_hypotheses": 669,
+      "xml_tables": 669,
+      "geometries_with_axis_links": 0,
+      "geometries_le_4_bytes": 188,
+      "geometries_with_distinct_byte_values_le_4": 359,
+      "helper_candidates_with_multiple_geometries": 8,
+      "largest_geometry_hypothesis_fanout": {
+        "candidate_address": "0x0FAEC",
+        "geometry_hypothesis_count": 54
+      },
+      "adjudicated_noise_rate": "UNKNOWN",
+      "note": "Structural/evidence-strength census only; not a false-positive estimate."
+    }
   }
 }
