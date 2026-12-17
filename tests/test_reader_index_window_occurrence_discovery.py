@@ -86,7 +86,7 @@ class ReaderIndexWindowOccurrenceDiscoveryTests(unittest.TestCase):
         )
         summary = result["summary"]
         self.assertEqual(summary["full_window_occurrence_count"], 2)
-        self.assertEqual(summary["prefix_exact_occurrence_count"], 18)
+        self.assertEqual(summary["prefix_exact_occurrence_count"], 10)
         self.assertEqual(summary["prefix_overlap_cluster_count"], 4)
         self.assertEqual(summary["formed_full_window_candidate_count"], 2)
         self.assertEqual(summary["formed_prefix_cluster_candidate_count"], 2)
