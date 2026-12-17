@@ -919,6 +919,65 @@
       "full_32_byte_oem_source_match": false,
       "candidate_count_added": 0,
       "xml_declarations_added": 0
+    },
+    {
+      "experiment_id": "TC1-EM43A-ROM-EA-09680-CFG-REPLAY-001",
+      "status": "MEASURED_CFG_REPRODUCTION_WITH_PARTIAL_ENTRY_COVERAGE",
+      "target_decoded_rom_sha256": "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca",
+      "workflow_run_id": 49990672068,
+      "workflow_head_commit": "486ae30261bd20ddd86d954104230445c2f46115",
+      "artifact_id": 17087196112,
+      "artifact_zip_sha256": "8f59f1446d9f61ba68725544ea768f26613b9cebd152cac3f6e3d3ea3f75b531",
+      "source_evidence_id": "EM43A-ROM-EA-CANDIDATE-09680-READERS-001",
+      "candidate_domain": "rom_ea_candidate",
+      "candidate_base": "0x09680",
+      "effective_ea_values": [
+        "0x09692",
+        "0x09694",
+        "0x09696",
+        "0x09698"
+      ],
+      "cfg_results": [
+        {
+          "function_entry": "0x6DD06",
+          "blocks": 30,
+          "memory_access_events": 69,
+          "matched_reader_events": 7,
+          "boundaries": 18,
+          "reader_0x9692_reproduced": true
+        },
+        {
+          "function_entry": "0x6E0C0",
+          "blocks": 6,
+          "memory_access_events": 14,
+          "matched_reader_events": 0,
+          "boundaries": 5,
+          "reader_0x9692_reproduced": false
+        },
+        {
+          "function_entry": "0x6EBE8",
+          "blocks": 2,
+          "memory_access_events": 0,
+          "matched_reader_events": 0,
+          "boundaries": 1,
+          "reader_0x9692_reproduced": false
+        }
+      ],
+      "summary": {
+        "function_count": 3,
+        "total_cfg_blocks": 38,
+        "total_memory_access_events": 83,
+        "matched_reader_events": 7
+      },
+      "limits": {
+        "only_first_entry_reproduced_reader_use": true,
+        "file_offset_translation_applied": false,
+        "numeric_effective_ea_is_file_offset": false,
+        "complete_object_extent_proven": false,
+        "candidate_count_added": 0,
+        "xml_declarations_added": 0,
+        "is_target_proof": false
+      }
     }
   ]
 }
