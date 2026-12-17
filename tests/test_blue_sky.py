@@ -852,7 +852,7 @@ class BlueSkyHypothesisTests(unittest.TestCase):
                 row.attrib["storageaddress"].upper()
                 for row in xml_root.findall("./rom/table")
             }
-            self.assertTrue(set(formed).issubset(xml_addresses))
+            self.assertTrue({address.upper() for address in formed}.issubset(xml_addresses))
             self.assertNotIn("0X0C0000", xml_addresses)
             self.assertNotIn("0X0C0010", xml_addresses)
             self.assertNotIn("0X0C0440", xml_addresses)
