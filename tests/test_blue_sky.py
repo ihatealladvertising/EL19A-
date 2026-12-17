@@ -546,7 +546,7 @@ class Em43aUpRevXmlDyeTests(unittest.TestCase):
         root = ET.fromstring(xml_text)
         tables = root.findall("./rom/table")
         self.assertEqual(len(tables), 14)
-        self.assertEqual({row.attrib["storageaddress"].upper() for row in tables}, expected_addresses)
+        self.assertEqual({row.attrib["storageaddress"].upper() for row in tables}, {value.upper() for value in expected_addresses})
         self.assertTrue(all(row.attrib["category"] == BLUE_SKY_CATEGORY for row in tables))
         self.assertTrue(all("RAW ONLY" in row.attrib["name"] for row in tables))
         self.assertTrue(all(row.find("./scaling") is not None for row in tables))
