@@ -162,7 +162,7 @@ class ReaderIndexWindowOccurrenceDiscoveryTests(unittest.TestCase):
                     "candidate_id": "payload-duplicate-span-test",
                     "base": 0x900,
                     "address_space": "file_offset",
-                    "helper_kinds": [],
+                    "helper_kinds": ["EXACT_PAYLOAD_DUPLICATE"],
                     "spans": [{"start": 0x9F0, "byte_length": 0x20}],
                 }
             ]
