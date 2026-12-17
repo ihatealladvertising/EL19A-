@@ -1,7 +1,7 @@
 {
   "schema": "em43a-wide-open-adjudication-frame-manifest-v1",
   "work_order": "WO90349",
-  "status": "INITIAL_FRAME_GENERATED_RUN272; SCANNER_CATALOGUE_ENRICHMENT_QUEUED_RUN276",
+  "status": "BASELINE_FRAME_CI_VERIFIED; SOURCE_CATALOGUE_ENRICHMENT_PENDING_RUN276",
   "baseline_profile": "WIDE-OPEN",
   "target_rom_sha256": "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca",
   "source_artifact": {
@@ -59,5 +59,14 @@
   },
   "builder_path": "tools/build_wide_open_adjudication_frame.py",
   "ci_enrichment_run_id": 50159289233,
-  "ci_enrichment_run_number": 276
+  "ci_enrichment_run_number": 276,
+  "clean_ci_generation": {
+    "workflow_run_id": 50158361606,
+    "workflow_run_number": 274,
+    "artifact_id": 17164422600,
+    "artifact_zip_sha256": "852710ea0664d652f17ff97ebed629dbc2f6020b79040538ed740a16c2e78abf",
+    "frame_sha256": "2114cb47f2ed4893f87fd05ef5f46cc22bd3aa561eaef3e77fc1890beb62aa09",
+    "frame_bytes": 702761,
+    "verifier": "PASS"
+  }
 }
