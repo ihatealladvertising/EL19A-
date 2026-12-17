@@ -1424,8 +1424,16 @@ def build_blue_sky_calibration_trace(
         end = address + size if size is not None else None
         payload = rom_bytes[address:end] if size and address >= 0 and end <= len(rom_bytes) else b""
         payload_sha = _sha256(payload) if payload else None
-        expected_payload_sha = str(anchor.get("target_payload_sha256") or "").lower()
+        expected_payload_sha = str(
+            anchor.get("expected_source_payload_sha256")
+            or (anchor.get("source_placements") or [{}])[0].get("source_payload_sha256")
+            or ""
+        ).lower()
+        recorded_target_payload_sha = str(anchor.get("target_payload_sha256") or "").lower()
         payload_match = bool(payload_sha and expected_payload_sha and payload_sha == expected_payload_sha)
+        recorded_target_hash_match = bool(
+            payload_sha and recorded_target_payload_sha and payload_sha == recorded_target_payload_sha
+        )
 
         helper_hits = _hits(helpers, address, ("base", "file_offset", "address"))
         observation_hits = _hits(observations, address, ("base", "table", "file_offset", "address"))
@@ -1470,9 +1478,11 @@ def build_blue_sky_calibration_trace(
                     "expected_target_rom_sha256": expected_sha,
                     "fid": str(metadata.get("fid") or ""),
                     "fid_cpu": str(metadata.get("fid_cpu") or ""),
-                    "payload_sha256": payload_sha,
-                    "expected_payload_sha256": expected_payload_sha or None,
-                    "payload_match": payload_match if payload_sha and expected_payload_sha else None,
+                    "observed_target_payload_sha256": payload_sha,
+                    "expected_uprev_payload_sha256": expected_payload_sha or None,
+                    "recorded_target_payload_sha256": recorded_target_payload_sha or None,
+                    "payload_match_to_uprev_expected": payload_match if payload_sha and expected_payload_sha else None,
+                    "recorded_target_hash_match": recorded_target_hash_match if payload_sha and recorded_target_payload_sha else None,
                     "extent_in_bounds": bool(payload),
                 },
             },
@@ -1619,9 +1629,12 @@ def build_blue_sky_calibration_trace(
             "byte_length": size,
             "storage": anchor.get("storage"),
             "geometry": [anchor.get("dim1"), anchor.get("dim2")],
-            "expected_payload_sha256": expected_payload_sha or None,
-            "observed_payload_sha256": payload_sha,
+            "expected_uprev_payload_sha256": expected_payload_sha or None,
+            "observed_target_payload_sha256": payload_sha,
+            "recorded_target_payload_sha256": recorded_target_payload_sha or None,
             "payload_match": payload_match if payload_sha and expected_payload_sha else None,
+            "recorded_target_hash_match": recorded_target_hash_match if payload_sha and recorded_target_payload_sha else None,
+            "payload_comparison_status": anchor.get("payload_comparison_status"),
             "stages": stages,
             "first_verified_absence": {
                 "stage": first_absence["stage"],
