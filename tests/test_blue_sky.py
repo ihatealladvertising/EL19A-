@@ -13,6 +13,7 @@ from lib.romtool.blue_sky import (
     EM43A_UPREV_TARGET_ROM_SHA256,
     append_raw_definition_backdrop,
     build_em43a_uprev_calibration_anchors,
+    build_blue_sky_calibration_trace,
     build_blue_sky_hypothesis_report,
     generate_blue_sky_xml,
     write_blue_sky_bundle,
@@ -573,6 +574,48 @@ class BlueSkyHypothesisTests(unittest.TestCase):
             )
             self.assertEqual(emitted_duplicate["address_hex"], f"0x{relocated:06X}")
             self.assertTrue(result["validation"]["valid"], result["validation"]["errors"])
+
+
+
+    def test_calibration_alias_trace_uses_only_explicit_rom_ea_to_file_offset_delta(self):
+        rom = bytes([0xA5]) * 0x4000
+        xml_text = """<?xml version="1.0" encoding="UTF-8"?>
+<roms><rom><romid><ecuid>TEST</ecuid></romid></rom></roms>"""
+        trace = build_blue_sky_calibration_trace(
+            anchors=[{
+                "anchor_id": "alias-delta-test",
+                "address_space": "file_offset",
+                "address": "0x02100",
+                "byte_length": 16,
+                "expected_source_payload_sha256": sha(rom[0x2100:0x2110]),
+            }],
+            catalogue={"candidates": [], "observations": [], "axes": []},
+            hypotheses={"candidates": []},
+            emitted=[],
+            xml_text=xml_text,
+            rom_bytes=rom,
+            metadata={"fid": "TEST", "fid_cpu": "SH705822N"},
+            context={
+                "expected_target_rom_sha256": sha(rom),
+                "address_alias_map": {
+                    "alias_map_id": "test-map",
+                    "aliases": [{
+                        "id": "test-rom-ea-window",
+                        "backing_space": "ROM_EA",
+                        "backing_start": "0x02000",
+                        "length": "0x100",
+                        "rom_ea_to_file_offset_delta": 0x100,
+                    }],
+                },
+            },
+        )
+        alias_stage = trace["anchors"][0]["stages"][1]
+        self.assertEqual(alias_stage["outcome"], "observed")
+        match = alias_stage["details"]["matching_backing_ranges"][0]
+        self.assertEqual(match["translation_basis"], "explicit_rom_ea_to_file_offset_delta")
+        self.assertEqual(match["anchor_space_start"], "0x002100")
+        self.assertEqual(match["backing_start"], "0x002000")
+        self.assertEqual(alias_stage["details"]["incomparable_alias_ranges"], [])
 
 
 
