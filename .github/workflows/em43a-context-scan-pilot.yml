@@ -260,7 +260,8 @@ jobs:
               assert run["calibration_trace_summary"]["anchor_placement_count"] == 29
               assert run["expected_positives_injected"] is False
               assert run["anchors_joined_after_discovery_only"] is True
-              assert run["direct_reader_inventory"]["joined_to_file_offset"] is False
+              assert run["direct_reader_inventory"]["file_offset_join_basis"] == "explicit_ram_alias_translation_only"
+              assert run["direct_reader_inventory"]["object_crosswalk_consumed"] is False
           assert baseline["payload_duplicate_summary"].get("exact_payload_duplicate_candidate_count", 0) == 0
           assert v1["payload_duplicate_summary"]["configuration"]["short_extent_min_distinct_byte_values"] == 0
           assert v2["payload_duplicate_summary"]["configuration"]["short_extent_min_distinct_byte_values"] == 4
