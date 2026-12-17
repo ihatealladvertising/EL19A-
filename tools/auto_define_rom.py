@@ -278,13 +278,15 @@ def auto_define_rom(
             uprev_known_good_objects = build_em43a_uprev_known_good_objects(
                 rom_bytes, EM43A_BUILTIN_SLOT_SPECS,
             )
+            uprev_page_slot_count = sum(row.get("placement_kind") == "mirror_page" for row in uprev_known_good_objects)
             uprev_source_placement_count = sum(
                 int(row.get("source_placement_count") or 0) for row in uprev_known_good_objects
             )
-            if len(uprev_known_good_objects) != 14 or uprev_source_placement_count != 15:
+            if len(uprev_known_good_objects) != 29 or uprev_page_slot_count != 14 or uprev_source_placement_count != 15:
                 raise RuntimeError(
-                    "Pinned EM43A UpRev manifest changed: expected 14 page slots / 15 source placements, "
-                    f"got {len(uprev_known_good_objects)} / {uprev_source_placement_count}"
+                    "Pinned EM43A UpRev manifest changed: expected 15 OEM source placements + "
+                    "14 mirror slots = 29 XML placements, got "
+                    f"{uprev_source_placement_count} + {uprev_page_slot_count} = {len(uprev_known_good_objects)}"
                 )
         blue_bundle = write_blue_sky_bundle(
             target_out, effective_stem, catalogue, research_kb, rom_bytes, meta, kb_matches,
@@ -383,10 +385,11 @@ def auto_define_rom(
             "uprev_known_good_xml_inclusion": {
                 "target_sha256": rom_sha,
                 "status": "complete" if uprev_known_good_objects else "not_applicable",
-                "unique_page_slots": len(uprev_known_good_objects),
+                "unique_page_slots": sum(row.get("placement_kind") == "mirror_page" for row in uprev_known_good_objects),
                 "source_placements": sum(
                     int(row.get("source_placement_count") or 0) for row in uprev_known_good_objects
                 ),
+                "xml_storage_placements": len(uprev_known_good_objects),
                 "evidence_class": "known_good_target_manifest_backfill",
                 "tuning_allowed": False,
             },
