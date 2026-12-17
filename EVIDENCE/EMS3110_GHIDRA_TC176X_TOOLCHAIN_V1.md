@@ -111,3 +111,16 @@ Once Ghidra 12.2 is installed and the MCU derivative is confirmed:
 - ASAP2 byte-order definition: https://guide.intrepidcs.com/docs/asap2/main-toolbar/asap2-tools/project-settings/
 - Infineon TriCore byte ordering: https://www.infineon.com/row/public/documents/10/44/infineon-aurix-architecture-vol1-usermanual-en.pdf
 
+
+
+## 2026-12-17 compatible-release selection
+
+Ghidra 12.2 remains a verified newer official release, but its JDK 25 requirement is not needed for this project. The official NSA **Ghidra 11.4.3** release tag `Ghidra_11.4.3_build` contains the required TC176x language variant for TC1762/TC1766 and is compatible with the installed JDK 21 runtime.
+
+Pinned official source files:
+- Release: https://github.com/NationalSecurityAgency/ghidra/releases/tag/Ghidra_11.4.3_build
+- TC176x language: https://github.com/NationalSecurityAgency/ghidra/blob/Ghidra_11.4.3_build/Ghidra/Processors/tricore/data/languages/tricore.ldefs
+- TC176x specification: https://github.com/NationalSecurityAgency/ghidra/blob/Ghidra_11.4.3_build/Ghidra/Processors/tricore/data/languages/tc176x.pspec
+- Runtime/build requirements: https://github.com/NationalSecurityAgency/ghidra/blob/Ghidra_11.4.3_build/README.md
+
+Preferred deployment is the official 11.4.3 binary release, not a community processor add-on. The archive has not been obtained in this execution runtime: outbound download attempts did not produce a local archive. Therefore archive checksum verification, installation, headless launch and actual disassembly remain pending. Do not state that Ghidra is installed. This is an acquisition/runtime availability blocker, not a JDK incompatibility.
