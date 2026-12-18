@@ -92,6 +92,7 @@ def _row_fid(row: Mapping[str, Any]) -> str:
 
 def _profile_partition(rows: Iterable[dict[str, str]], partition: str) -> dict:
     by_key: dict[tuple, dict] = {}
+    payload_entries: dict[tuple, dict] = {}
     partition_roms: set[str] = set()
     observation_count = 0
     for row in rows:
@@ -119,6 +120,19 @@ def _profile_partition(rows: Iterable[dict[str, str]], partition: str) -> dict:
         payload = _norm(row.get("payload_sha256"))
         if payload:
             item["payload_shas"].add(payload)
+            byte_length = _int(row.get("byte_length") or row.get("extent_bytes"))
+            if byte_length is not None and byte_length > 0:
+                payload_key = (payload, byte_length, key)
+                payload_item = payload_entries.setdefault(payload_key, {
+                    "observation_count": 0,
+                    "rom_shas": set(),
+                    "roms_by_fid": defaultdict(set),
+                })
+                payload_item["observation_count"] += 1
+                if sha:
+                    payload_item["rom_shas"].add(sha)
+                    if fid:
+                        payload_item["roms_by_fid"][fid].add(sha)
     profiles = []
     partition_rom_count = len(partition_roms)
     for key, item in sorted(by_key.items(), key=lambda pair: repr(pair[0])):
@@ -141,11 +155,31 @@ def _profile_partition(rows: Iterable[dict[str, str]], partition: str) -> dict:
             "semantic_equivalence_asserted": False,
             "is_target_proof": False,
         })
+    payload_index: dict[str, list[dict]] = defaultdict(list)
+    for (payload_sha, byte_length, geometry_key), item in sorted(
+        payload_entries.items(), key=lambda entry: (entry[0][0], entry[0][1], repr(entry[0][2]))
+    ):
+        payload_index[f"{payload_sha}:{byte_length}"].append({
+            "geometry_key": list(geometry_key),
+            "observation_count": item["observation_count"],
+            "distinct_decoded_rom_count": len(item["rom_shas"]),
+            "rom_sha256_values": sorted(item["rom_shas"]),
+            "fid_rom_counts": {
+                fid: len(roms) for fid, roms in sorted(item["roms_by_fid"].items())
+            },
+            "fid_rom_sha256_values": {
+                fid: sorted(roms) for fid, roms in sorted(item["roms_by_fid"].items())
+            },
+            "is_target_proof": False,
+            "semantic_equivalence_asserted": False,
+        })
     return {
         "partition": partition,
         "observation_count": observation_count,
         "distinct_decoded_rom_count": len(partition_roms),
         "profile_count": len(profiles),
+        "payload_fingerprint_key_count": len(payload_index),
+        "payload_index": dict(payload_index),
         "profiles": profiles,
     }
 
@@ -199,6 +233,10 @@ def _crosswalk_summary(rows: Iterable[dict[str, str]]) -> dict:
             "is_target_proof": False,
             "semantic_equivalence_asserted": False,
         })
+    label_lookup = {
+        f"{row['payload_sha256']}:{row['byte_length']}": row
+        for row in label_index
+    }
     return {
         "row_count": row_count,
         "classification_counts": dict(sorted(classes.items())),
@@ -206,6 +244,7 @@ def _crosswalk_summary(rows: Iterable[dict[str, str]]) -> dict:
         "distinct_xml_source_sha256_count": len(xml_hashes),
         "payload_label_key_count": len(label_index),
         "payload_label_index": label_index,
+        "payload_label_lookup": label_lookup,
         "row_count_is_not_unique_placement_count": True,
     }
 
@@ -305,6 +344,68 @@ def query_geometry(
         "target_proof_created": False,
         "semantic_equivalence_asserted": False,
         "address_join_performed": False,
+    }
+
+
+def query_payload_fingerprint(
+    index: Mapping[str, Any],
+    payload_sha256: str,
+    byte_length: int,
+    target_geometry: Mapping[str, Any],
+    *,
+    target_rom_sha256: str = "",
+) -> dict:
+    """Query exact payload bytes while retaining geometry conflicts per partition."""
+    payload_key = f"{_norm(payload_sha256)}:{int(byte_length)}"
+    target_key = list(_geometry_key(target_geometry))
+    known_positions = [i for i, value in enumerate(target_key) if value is not None]
+    sufficient_geometry = len(known_positions) >= 3
+    target_sha = _norm(target_rom_sha256)
+    crosswalk_label = (index.get("xml_crosswalk") or {}).get("payload_label_lookup", {}).get(payload_key)
+    partition_matches = {}
+    for name, partition in (index.get("partitions") or {}).items():
+        matches = []
+        for donor in (partition.get("payload_index") or {}).get(payload_key, []):
+            donor_key = donor.get("geometry_key") or []
+            compatible = (
+                sufficient_geometry
+                and all(i < len(donor_key) and donor_key[i] == target_key[i] for i in known_positions)
+            )
+            geometry_exact = compatible and len(known_positions) == len(target_key)
+            donor_shas = donor.get("rom_sha256_values") or []
+            donor_count = len(donor_shas)
+            target_excluded = bool(target_sha and target_sha in donor_shas)
+            matches.append({
+                "geometry_key": donor_key,
+                "geometry_class": (
+                    "EXACT_PAYLOAD_AND_COMPLETE_GEOMETRY"
+                    if geometry_exact else
+                    "EXACT_PAYLOAD_WITH_PARTIAL_GEOMETRY"
+                    if compatible else
+                    "EXACT_PAYLOAD_GEOMETRY_CONFLICT"
+                    if sufficient_geometry else
+                    "EXACT_PAYLOAD_GEOMETRY_UNRESOLVED"
+                ),
+                "observation_count": donor.get("observation_count"),
+                "distinct_donor_rom_count": max(0, donor_count - int(target_excluded)),
+                "target_sha_excluded": target_excluded,
+                "fid_rom_counts": donor.get("fid_rom_counts") or {},
+                "is_target_proof": False,
+                "semantic_equivalence_asserted": False,
+            })
+        partition_matches[name] = matches
+    return {
+        "schema": "nissan-fingerprint-exact-payload-query-v1",
+        "payload_sha256": _norm(payload_sha256),
+        "byte_length": int(byte_length),
+        "partition_matches": partition_matches,
+        "xml_label_hypothesis": crosswalk_label,
+        "candidate_name_conflict": bool(
+            crosswalk_label and len(crosswalk_label.get("candidate_names") or []) > 1
+        ),
+        "target_proof_created": False,
+        "semantic_equivalence_asserted": False,
+        "donor_address_join_performed": False,
     }
 
 
