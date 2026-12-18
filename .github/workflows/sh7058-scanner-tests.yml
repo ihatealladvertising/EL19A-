@@ -83,6 +83,7 @@ on:
       - "tests/test_evidence_graph.py"
       - "tests/test_context_scan.py"
       - "tests/test_context_aware_scantool.py"
+      - "tests/test_axis_isolation.py"
       - "tests/test_whole_rom_holdout.py"
       - "tests/test_sh705x_cfg_call_enumeration.py"
       - "tests/test_sh705x_memory_access_events.py"
@@ -211,6 +212,7 @@ on:
       - "tests/test_evidence_graph.py"
       - "tests/test_context_scan.py"
       - "tests/test_context_aware_scantool.py"
+      - "tests/test_axis_isolation.py"
       - "tests/test_whole_rom_holdout.py"
       - "tests/test_sh705x_cfg_call_enumeration.py"
       - "tests/test_sh705x_memory_access_events.py"
@@ -388,7 +390,7 @@ jobs:
         run: python3 -m unittest -v tests/test_el19a_release_v16.py
       - name: Run corpus-lead scanner integration focused tests
         run: |
-          python3 -m unittest -v tests/test_evidence_providers.py tests/test_context_scan.py tests/test_context_aware_scantool.py
+          python3 -m unittest -v tests/test_evidence_providers.py tests/test_context_scan.py tests/test_context_aware_scantool.py tests/test_axis_isolation.py
           python3 -m unittest -v tools/test_sweep_nissan_renault_corpus.py
       - name: Compile and run SH-2 helper, memory-access and direct-reader regressions
         run: |
