@@ -1,0 +1,289 @@
+#!/usr/bin/env python3
+"""Federated, provenance-preserving query layer over existing Nissan fingerprint corpora.
+
+This module deliberately does not copy source corpora into a new data lake. It
+loads the verified partitions on demand, keeps their denominators separate,
+and exposes shape/fingerprint queries with ROM-SHA-deduplicated prevalence.
+Donor evidence is never target proof or semantic equivalence.
+"""
+from __future__ import annotations
+
+import csv
+import gzip
+import hashlib
+import json
+from collections import defaultdict
+from pathlib import Path
+from typing import Any, Iterable, Mapping
+
+SCHEMA = "nissan-federated-calibration-fingerprint-index-v1"
+FAMILY_DIR = Path("EVIDENCE/NISSAN_ROM_FAMILY_INDEX")
+BASE_DIR = Path("EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27")
+
+PARTITIONS = {
+    "frozen_full_geometry": (
+        FAMILY_DIR / "nissan_rom_full_geometry_table_objects_calibration_snapshot_2026-12-02.tsv.gz",
+        "rom_sha256",
+    ),
+    "live_full_geometry": (
+        FAMILY_DIR / "nissan_rom_full_geometry_table_objects.tsv.gz",
+        "rom_sha256",
+    ),
+    "independent_layout": (
+        BASE_DIR / "NISSAN_BASE_TABLE_OBJECTS_2026-11-27.tsv.gz",
+        "rom_sha256",
+    ),
+}
+
+CROSSWALK_PATH = FAMILY_DIR / "nissan_xml_table_payload_crosswalk.tsv.gz"
+
+
+def _read_tsv(path: Path) -> list[dict[str, str]]:
+    opener = gzip.open if path.suffix.lower() == ".gz" else open
+    with opener(path, "rt", encoding="utf-8-sig", newline="") as stream:
+        return list(csv.DictReader(stream, delimiter="\t"))
+
+
+def _int(value: Any) -> int | None:
+    if value is None or str(value).strip() == "":
+        return None
+    try:
+        return int(str(value).strip(), 0)
+    except ValueError:
+        try:
+            return int(str(value).strip())
+        except ValueError:
+            return None
+
+
+def _norm(value: Any) -> str:
+    return str(value or "").strip().lower()
+
+
+def _geometry_key(row: Mapping[str, Any]) -> tuple:
+    """Conservative structural key; absent fields stay absent, never defaulted."""
+    width = _int(row.get("element_width_bytes"))
+    if width is None:
+        width = _int(row.get("extent_bytes"))
+        d1, d2 = _int(row.get("dim1")), _int(row.get("dim2"))
+        if width is not None and d1 and d2 and width % (d1 * d2) == 0:
+            width = width // (d1 * d2)
+        else:
+            width = None
+    return (
+        _norm(row.get("table_kind") or row.get("table_type")),
+        _norm(row.get("element_type")),
+        width,
+        _norm(row.get("byte_order")),
+        _int(row.get("dim1")),
+        _int(row.get("dim2")),
+        _norm(row.get("axis1_storage_type")),
+        _norm(row.get("axis2_storage_type")),
+    )
+
+
+def _row_rom_sha(row: Mapping[str, Any]) -> str:
+    return _norm(row.get("rom_sha256") or row.get("decoded_rom_sha256"))
+
+
+def _row_fid(row: Mapping[str, Any]) -> str:
+    return str(row.get("primary_fid") or row.get("fid") or "").strip().upper()
+
+
+def _profile_partition(rows: list[dict[str, str]], partition: str) -> dict:
+    by_key: dict[tuple, dict] = {}
+    for row in rows:
+        key = _geometry_key(row)
+        item = by_key.setdefault(key, {
+            "geometry_key": list(key),
+            "observation_count": 0,
+            "rom_shas": set(),
+            "fids": set(),
+            "payload_shas": set(),
+            "addresses_are_donor_local_only": True,
+        })
+        item["observation_count"] += 1
+        sha = _row_rom_sha(row)
+        if sha:
+            item["rom_shas"].add(sha)
+        fid = _row_fid(row)
+        if fid:
+            item["fids"].add(fid)
+        payload = _norm(row.get("payload_sha256"))
+        if payload:
+            item["payload_shas"].add(payload)
+    profiles = []
+    for key, item in sorted(by_key.items(), key=lambda pair: repr(pair[0])):
+        rom_count = len(item["rom_shas"])
+        profiles.append({
+            "geometry_key": item["geometry_key"],
+            "observation_count": item["observation_count"],
+            "distinct_decoded_rom_count": rom_count,
+            "distinct_fid_count": len(item["fids"]),
+            "payload_variant_count": len(item["payload_shas"]),
+            "prevalence_fraction": round(rom_count / max(1, len({_row_rom_sha(r) for r in rows if _row_rom_sha(r)})), 8),
+            "prevalence_basis": "distinct_decoded_rom_sha256_within_partition",
+            "semantic_equivalence_asserted": False,
+            "is_target_proof": False,
+        })
+    return {
+        "partition": partition,
+        "observation_count": len(rows),
+        "distinct_decoded_rom_count": len({_row_rom_sha(r) for r in rows if _row_rom_sha(r)}),
+        "profile_count": len(profiles),
+        "profiles": profiles,
+    }
+
+
+def _crosswalk_summary(rows: list[dict[str, str]]) -> dict:
+    classes: dict[str, int] = defaultdict(int)
+    labels: dict[tuple[str, int], dict] = {}
+    docs: set[str] = set()
+    xml_hashes: set[str] = set()
+    for row in rows:
+        classes[str(row.get("classification") or "UNCLASSIFIED")] += 1
+        doc = str(row.get("xml_doc_id") or "")
+        if doc:
+            docs.add(doc)
+        source_sha = _norm(row.get("xml_source_sha256"))
+        if source_sha:
+            xml_hashes.add(source_sha)
+        payload = _norm(row.get("payload_sha256"))
+        length = _int(row.get("byte_length"))
+        name = str(row.get("table_name") or "").strip()
+        if payload and length is not None and name:
+            key = (payload, length)
+            item = labels.setdefault(key, {"names": set(), "xml_doc_ids": set(), "source_hashes": set()})
+            item["names"].add(name)
+            if doc:
+                item["xml_doc_ids"].add(doc)
+            if source_sha:
+                item["source_hashes"].add(source_sha)
+    label_index = []
+    for (payload, length), item in sorted(labels.items()):
+        label_index.append({
+            "payload_sha256": payload,
+            "byte_length": length,
+            "candidate_names": sorted(item["names"]),
+            "xml_document_count": len(item["xml_doc_ids"]),
+            "xml_source_hash_count": len(item["source_hashes"]),
+            "authority": "donor_xml_declaration_hypothesis",
+            "is_target_proof": False,
+            "semantic_equivalence_asserted": False,
+        })
+    return {
+        "row_count": len(rows),
+        "classification_counts": dict(sorted(classes.items())),
+        "xml_document_count": len(docs),
+        "distinct_xml_source_sha256_count": len(xml_hashes),
+        "payload_label_key_count": len(label_index),
+        "payload_label_index": label_index,
+        "row_count_is_not_unique_placement_count": True,
+    }
+
+
+def build_fingerprint_corpus_index(
+    repo_root: Path | str = ".",
+    *,
+    require_verified_sources: bool = True,
+) -> dict:
+    """Load existing verified partitions as a logical index; never merge denominators."""
+    root = Path(repo_root).resolve()
+    from tools.audit_nissan_fingerprint_sources import build_source_audit
+
+    audit = build_source_audit(root)
+    if require_verified_sources and audit.get("unresolved_source_count") != 0:
+        unresolved = [s for s in audit.get("sources", []) if s.get("status") != "verified"]
+        raise ValueError(f"Fingerprint source audit has unresolved partitions: {unresolved}")
+
+    partitions = {}
+    for name, (relative, _sha_field) in PARTITIONS.items():
+        path = root / relative
+        rows = _read_tsv(path)
+        if not rows:
+            raise ValueError(f"Fingerprint partition is empty: {relative}")
+        partitions[name] = _profile_partition(rows, name)
+
+    crosswalk_rows = _read_tsv(root / CROSSWALK_PATH)
+    crosswalk = _crosswalk_summary(crosswalk_rows)
+    return {
+        "schema": SCHEMA,
+        "read_only": True,
+        "source_audit": {
+            "schema": audit.get("schema"),
+            "verified_source_count": audit.get("verified_source_count"),
+            "unresolved_source_count": audit.get("unresolved_source_count"),
+        },
+        "partitions": partitions,
+        "xml_crosswalk": crosswalk,
+        "denominator_policy": {
+            "partitions_are_additive": False,
+            "prevalence_is_deduplicated_by": "decoded_rom_sha256",
+            "crosswalk_rows_are_not_independent_votes": True,
+            "summary_only_images_are_not_full_geometry_votes": True,
+            "donor_addresses_are_not_target_offsets": True,
+            "donor_values_never_populate_target_xml": True,
+            "em43a_mirror_fixture_included": False,
+        },
+    }
+
+
+def query_geometry(
+    index: Mapping[str, Any],
+    target_geometry: Mapping[str, Any],
+    *,
+    max_results: int = 25,
+) -> dict:
+    """Query exact structural-key support independently in each corpus partition."""
+    key = list(_geometry_key(target_geometry))
+    matches = {}
+    for name, partition in (index.get("partitions") or {}).items():
+        found = [row for row in partition.get("profiles", []) if row.get("geometry_key") == key]
+        found.sort(key=lambda row: (
+            -int(row.get("distinct_decoded_rom_count") or 0),
+            -int(row.get("observation_count") or 0),
+        ))
+        matches[name] = found[:max_results]
+    return {
+        "schema": "nissan-fingerprint-geometry-query-v1",
+        "target_geometry_key": key,
+        "partition_matches": matches,
+        "target_proof_created": False,
+        "semantic_equivalence_asserted": False,
+        "address_join_performed": False,
+    }
+
+
+def reconcile_target_candidates(
+    index: Mapping[str, Any],
+    candidates: Iterable[Mapping[str, Any]],
+    *,
+    max_results: int = 25,
+) -> dict:
+    """Expected/found structural reconciliation for scanner-supplied target candidates.
+
+    This reports only exact geometry-key support. It does not claim that the
+    corpus enumerates every target object; absent matches are NOT_FOUND_IN_CORPUS,
+    not proof that a target object is missing from the ROM.
+    """
+    rows = []
+    for candidate in candidates:
+        result = query_geometry(index, candidate, max_results=max_results)
+        total = sum(len(v) for v in result["partition_matches"].values())
+        rows.append({
+            "candidate_id": candidate.get("candidate_id") or candidate.get("id") or candidate.get("address"),
+            "geometry_key": result["target_geometry_key"],
+            "status": "CORPUS_MATCH" if total else "NOT_FOUND_IN_CORPUS",
+            "partition_matches": result["partition_matches"],
+            "is_target_proof": False,
+            "semantic_equivalence_asserted": False,
+            "address_join_performed": False,
+        })
+    return {
+        "schema": "nissan-fingerprint-target-reconciliation-v1",
+        "candidate_count": len(rows),
+        "corpus_match_count": sum(r["status"] == "CORPUS_MATCH" for r in rows),
+        "not_found_in_corpus_count": sum(r["status"] == "NOT_FOUND_IN_CORPUS" for r in rows),
+        "not_found_interpretation": "no exact structural-key observation in the selected corpus partitions; not proof of target absence",
+        "rows": rows,
+    }
