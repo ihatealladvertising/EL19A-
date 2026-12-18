@@ -1967,6 +1967,9 @@ def xml_audit_main(argv: Optional[List[str]] = None) -> int:
         iso_sum = load_axis_isolation_summary(args.axis_isolation_jsonl)
         iso_out = Path(args.out_dir) / f"{args.stem}_axis_isolation_provenance.json"
         iso_out.write_text(json.dumps(iso_sum, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        doc["axis_isolation_summary"] = iso_sum
+        if args.json_out:
+            atomic_write_text(Path(args.json_out), json.dumps(doc, indent=2, sort_keys=True) + "\n")
     return 0 if doc["valid"] else 1
 
 
@@ -2114,6 +2117,12 @@ def main(argv: Optional[List[str]] = None) -> int:
         iso_sum = load_axis_isolation_summary(args.axis_isolation_jsonl)
         iso_out = Path(args.out_dir) / f"{args.stem}_axis_isolation_provenance.json"
         iso_out.write_text(json.dumps(iso_sum, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        # record non-promoting provenance sidecar only; XML semantics unchanged
+        prov_path = Path(args.out_dir) / f"{args.stem}.provenance.json"
+        if prov_path.exists():
+            prov = json.loads(prov_path.read_text(encoding="utf-8"))
+            prov["axis_isolation_summary"] = iso_sum
+            atomic_write_json(prov_path, prov)
     return 0
 
 

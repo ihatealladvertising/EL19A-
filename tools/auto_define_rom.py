@@ -100,6 +100,7 @@ def auto_define_rom(
     payload_duplicate_short_extent_max_bytes: int = 64,
     payload_duplicate_short_extent_min_distinct_values: int = 4,
     payload_duplicate_max_matches: int = 128,
+    axis_isolation_jsonl: Optional[Path | str] = None,
 ) -> dict:
     """
     Run full end-to-end auto-definition on a Nissan SH705x ROM image and write a
@@ -563,10 +564,10 @@ def auto_define_rom(
         "axis_isolation_summary": (
             __import__("lib.romtool.axis_isolation", fromlist=["load_axis_isolation_summary"])
             .load_axis_isolation_summary(
-                args.axis_isolation_jsonl,
+                axis_isolation_jsonl,
                 static_axis_templates=(kb.get("static_axis_templates") or ()) if isinstance(kb, dict) else (),
             )
-            if getattr(args, "axis_isolation_jsonl", None)
+            if axis_isolation_jsonl
             else None
         ),
     }
@@ -681,6 +682,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         payload_duplicate_short_extent_max_bytes=args.payload_duplicate_short_extent_max_bytes,
         payload_duplicate_short_extent_min_distinct_values=args.payload_duplicate_short_extent_min_distinct_values,
         payload_duplicate_max_matches=args.payload_duplicate_max_matches,
+        axis_isolation_jsonl=args.axis_isolation_jsonl,
     )
     if args.json:
         print(json.dumps(res, indent=2, sort_keys=True))
