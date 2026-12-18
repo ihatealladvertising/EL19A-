@@ -52,6 +52,14 @@ class AxisIsolationRecordTests(unittest.TestCase):
         self.assertEqual(selected[0]["address_or_extent_link"], "exact_linked_axis_address_and_extent")
         self.assertEqual(selected[0]["type_compatibility"], "exact_storage_type_match")
         self.assertEqual(selected[0]["count_dimension_compatibility"], "exact_axis_count_match")
+        # The producer sets its combined link flag for this declared axis link,
+        # but no independent shared callsite was observed. Do not double-count it
+        # as reader/context evidence.
+        self.assertTrue(selected[0]["reader_or_consumer_context_linked"])
+        self.assertEqual(selected[0]["shared_call_pcs"], [])
+        self.assertAlmostEqual(selected[0]["binding_score"], 0.75)
+        self.assertEqual(record["discovery_provenance"]["providers"], ["pattern"])
+        self.assertEqual(record["reader_evidence"]["reader_or_consumer_linked_edge_count"], 0)
         self.assertEqual(record["confidence"]["score_calibration"], "heuristic_not_probability")
 
     def test_preserves_shared_axis_reuse_across_tables(self):
