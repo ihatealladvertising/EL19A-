@@ -298,10 +298,23 @@ class DiagnosticProvider(Provider):
                 "reason": "optional dtc_198_crosswalk.tsv is absent",
                 "rows": [],
             }
+        rom_bytes = Path(self.rom_path).read_bytes()
+        repo_root = Path(__file__).resolve().parents[3]
+        extractor_path = repo_root / "tools" / "extract_diagnostic_rosetta.py"
+        provider_path = Path(__file__).resolve()
+        fid = None
+        if len(rom_bytes) >= 0x13AA0:
+            fid = rom_bytes[0x13A98:0x13AA0].split(b"\\x00", 1)[0].decode(
+                "ascii", errors="replace"
+            )
         payload["provenance"] = {
-            "rom_md5": hashlib.md5(Path(self.rom_path).read_bytes()).hexdigest(),
+            "rom_md5": hashlib.md5(rom_bytes).hexdigest(),
+            "rom_fid_at_0x13A98": fid,
             "listing_sha256": sha256_file(self.listing_path),
             "index_sha256": self._source_hashes(),
+            "expected_index_hashes": dict(sorted(self.expected_index_hashes.items())),
+            "provider_source_sha256": sha256_file(provider_path),
+            "extractor_source_sha256": sha256_file(extractor_path) if extractor_path.exists() else None,
             "dtc_crosswalk_path": str(crosswalk_path) if crosswalk_path.exists() else None,
         }
         reference = "INDEX/{}".format(", ".join(self._index_files))
