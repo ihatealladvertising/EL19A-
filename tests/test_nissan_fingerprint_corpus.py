@@ -176,7 +176,8 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
             "partitions": {
                 "frozen": {"payload_index": {f"{payload}:4": [
                     {"geometry_key": matching_key, "rom_sha256_values": ["target-sha", "donor-sha"],
-                     "observation_count": 2, "fid_rom_counts": {"8CMCKRN5": 2}},
+                     "observation_count": 2, "fid_rom_counts": {"8CMCKRN5": 2},
+                     "fid_rom_sha256_values": {"8CMCKRN5": ["target-sha", "donor-sha"]}},
                     {"geometry_key": conflict_key, "rom_sha256_values": ["other-donor"],
                      "observation_count": 1, "fid_rom_counts": {"8CMCKRN5": 1}},
                 ]}},
@@ -195,6 +196,7 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
         self.assertEqual(len(matches), 2)
         self.assertEqual(matches[0]["geometry_class"], "EXACT_PAYLOAD_WITH_PARTIAL_GEOMETRY")
         self.assertEqual(matches[0]["distinct_donor_rom_count"], 1)
+        self.assertEqual(matches[0]["fid_donor_rom_counts"]["8CMCKRN5"], 1)
         self.assertTrue(matches[1]["geometry_class"] == "EXACT_PAYLOAD_GEOMETRY_CONFLICT")
         self.assertTrue(result["candidate_name_conflict"])
         self.assertFalse(result["semantic_equivalence_asserted"])
