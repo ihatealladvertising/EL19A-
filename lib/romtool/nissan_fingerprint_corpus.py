@@ -458,6 +458,219 @@ def query_payload_fingerprint(
     }
 
 
+def discover_corpus_first_exact_payload_occurrences(
+    index: Mapping[str, Any],
+    rom_bytes: bytes,
+    *,
+    target_rom_sha256: str = "",
+    target_fid: str = "",
+    min_byte_length: int = 16,
+    max_occurrences_per_pattern: int = 32,
+    max_candidate_rows: int = 10000,
+    max_geometry_variants_per_partition: int = 25,
+) -> dict:
+    """Find donor-indexed exact payloads anywhere in target bytes, without donor addresses.
+
+    This is intentionally a raw candidate-discovery pass. A byte-exact occurrence
+    verifies the target byte window, not the target object's semantic identity or
+    geometry. Donor geometry and XML names remain separate hypotheses.
+    """
+    target_sha = _norm(target_rom_sha256)
+    fid = str(target_fid or "").strip().upper()
+    patterns: dict[int, dict[str, list[dict]]] = defaultdict(lambda: defaultdict(list))
+    partition_pattern_keys: dict[str, set[tuple[str, int]]] = defaultdict(set)
+
+    for partition_name, partition in (index.get("partitions") or {}).items():
+        for payload_key, donor_rows in (partition.get("payload_index") or {}).items():
+            try:
+                payload_sha, length_text = str(payload_key).rsplit(":", 1)
+                byte_length = int(length_text)
+            except (TypeError, ValueError):
+                continue
+            payload_sha = _norm(payload_sha)
+            if len(payload_sha) != 64 or byte_length < min_byte_length or byte_length <= 0:
+                continue
+            for donor in donor_rows:
+                donor_shas = {
+                    _norm(value) for value in (donor.get("rom_sha256_values") or [])
+                    if _norm(value)
+                }
+                target_sha_excluded = bool(target_sha and target_sha in donor_shas)
+                donor_shas.discard(target_sha)
+                if not donor_shas:
+                    continue
+
+                fid_donor_counts = {}
+                for donor_fid, raw_count in (donor.get("fid_rom_counts") or {}).items():
+                    fid_shas = {
+                        _norm(value) for value in
+                        ((donor.get("fid_rom_sha256_values") or {}).get(donor_fid) or [])
+                        if _norm(value)
+                    }
+                    if fid_shas:
+                        adjusted = len(fid_shas - ({target_sha} if target_sha else set()))
+                    else:
+                        adjusted = max(0, int(raw_count or 0) - int(bool(target_sha and target_sha_excluded)))
+                    if adjusted:
+                        fid_donor_counts[str(donor_fid).strip().upper()] = adjusted
+
+                patterns[byte_length][payload_sha].append({
+                    "source_partition": partition_name,
+                    "geometry_key": donor.get("geometry_key") or [],
+                    "observation_count": int(donor.get("observation_count") or 0),
+                    "distinct_donor_rom_count": len(donor_shas),
+                    "fid_donor_rom_counts": fid_donor_counts,
+                    "target_sha_excluded": target_sha_excluded,
+                })
+                partition_pattern_keys[partition_name].add((payload_sha, byte_length))
+
+    view = memoryview(rom_bytes)
+    rows = []
+    row_indices_by_pattern: dict[tuple[int, str], list[int]] = defaultdict(list)
+    occurrence_counts: dict[tuple[int, str], int] = defaultdict(int)
+    pattern_info: dict[tuple[int, str], dict] = {}
+    matched_patterns = set()
+    scanned_window_count = 0
+    candidate_rows_truncated = False
+    low_information_occurrence_count = 0
+    same_fid_candidate_count = 0
+
+    for byte_length, lookup in sorted(patterns.items()):
+        window_count = max(0, len(rom_bytes) - byte_length + 1)
+        scanned_window_count += window_count
+        for offset in range(window_count):
+            payload_sha = hashlib.sha256(view[offset:offset + byte_length]).hexdigest()
+            donor_rows = lookup.get(payload_sha)
+            if not donor_rows:
+                continue
+
+            pattern_key = (byte_length, payload_sha)
+            occurrence_counts[pattern_key] += 1
+            matched_patterns.add(pattern_key)
+            if pattern_key not in pattern_info:
+                target_window = bytes(view[offset:offset + byte_length])
+                distinct_values = len(set(target_window))
+                by_partition: dict[str, list[dict]] = defaultdict(list)
+                for donor in donor_rows:
+                    by_partition[donor["source_partition"]].append({
+                        "geometry_key": donor["geometry_key"],
+                        "observation_count": donor["observation_count"],
+                        "distinct_donor_rom_count": donor["distinct_donor_rom_count"],
+                        "fid_donor_rom_counts": donor["fid_donor_rom_counts"],
+                        "target_sha_excluded": donor["target_sha_excluded"],
+                    })
+                partition_matches = {}
+                partition_match_counts = {}
+                for partition_name, matches in by_partition.items():
+                    matches.sort(key=lambda row: (
+                        -int(row.get("distinct_donor_rom_count") or 0),
+                        repr(row.get("geometry_key") or []),
+                    ))
+                    partition_matches[partition_name] = matches[:max_geometry_variants_per_partition]
+                    partition_match_counts[partition_name] = {
+                        "geometry_variant_count": len(matches),
+                        "geometry_variants_returned": len(partition_matches[partition_name]),
+                        "geometry_variants_truncated": len(matches) > len(partition_matches[partition_name]),
+                    }
+                xml_labels = (
+                    (index.get("xml_crosswalk") or {}).get("payload_label_lookup") or {}
+                ).get(f"{payload_sha}:{byte_length}")
+                same_fid = any(
+                    int((match.get("fid_donor_rom_counts") or {}).get(fid, 0)) > 0
+                    for matches in partition_matches.values() for match in matches
+                ) if fid else False
+                pattern_info[pattern_key] = {
+                    "distinct_target_byte_values": distinct_values,
+                    "low_information_pattern": byte_length <= 64 and distinct_values < 4,
+                    "source_partition_matches": partition_matches,
+                    "source_partition_match_counts": partition_match_counts,
+                    "xml_label_hypothesis": xml_labels,
+                    "same_fid_donor_present": same_fid,
+                }
+                if pattern_info[pattern_key]["low_information_pattern"]:
+                    # Count occurrences below as they are observed.
+                    pass
+
+            info = pattern_info[pattern_key]
+            if info["low_information_pattern"]:
+                low_information_occurrence_count += 1
+            if len(row_indices_by_pattern[pattern_key]) >= max_occurrences_per_pattern:
+                candidate_rows_truncated = True
+                continue
+            if len(rows) >= max_candidate_rows:
+                candidate_rows_truncated = True
+                continue
+
+            row = {
+                "candidate_id": f"corpus-exact:{payload_sha[:16]}:{offset:08X}:{byte_length}",
+                "target_file_offset": offset,
+                "target_file_offset_hex": f"0x{offset:06X}",
+                "address_space": "file_offset",
+                "byte_length": byte_length,
+                "payload_sha256": payload_sha,
+                "target_bytes_verified": True,
+                "target_object_boundary_proven": False,
+                "target_geometry_verified": False,
+                "distinct_target_byte_values": info["distinct_target_byte_values"],
+                "low_information_pattern": info["low_information_pattern"],
+                "source_partition_matches": info["source_partition_matches"],
+                "source_partition_match_counts": info["source_partition_match_counts"],
+                "xml_label_hypothesis": info["xml_label_hypothesis"],
+                "same_fid_donor_present": info["same_fid_donor_present"],
+                "source_addresses_used": False,
+                "donor_payload_values_copied": False,
+                "semantic_equivalence_asserted": False,
+            }
+            row_indices_by_pattern[pattern_key].append(len(rows))
+            rows.append(row)
+
+    for pattern_key, indices in row_indices_by_pattern.items():
+        total = occurrence_counts[pattern_key]
+        truncated = total > len(indices)
+        for index_in_rows in indices:
+            rows[index_in_rows]["target_occurrence_count_for_payload"] = total
+            rows[index_in_rows]["payload_occurrences_truncated"] = truncated
+
+    same_fid_candidate_count = sum(bool(row["same_fid_donor_present"]) for row in rows)
+    return {
+        "schema": "nissan-fingerprint-corpus-first-exact-payload-discovery-v1",
+        "status": "AVAILABLE",
+        "target_rom_sha256": target_sha or None,
+        "target_fid": fid or None,
+        "minimum_payload_byte_length": min_byte_length,
+        "payload_pattern_count": sum(len(values) for values in patterns.values()),
+        "payload_pattern_count_by_length": {
+            str(length): len(values) for length, values in sorted(patterns.items())
+        },
+        "source_partition_pattern_counts": {
+            name: len(keys) for name, keys in sorted(partition_pattern_keys.items())
+        },
+        "scanned_window_count": scanned_window_count,
+        "matched_payload_pattern_count": len(matched_patterns),
+        "target_payload_occurrence_count": sum(occurrence_counts.values()),
+        "candidate_row_count": len(rows),
+        "candidate_row_limit": max_candidate_rows,
+        "candidate_rows_truncated": candidate_rows_truncated,
+        "patterns_with_truncated_target_occurrences": sum(
+            occurrence_counts[key] > len(indices) for key, indices in row_indices_by_pattern.items()
+        ),
+        "low_information_occurrence_count": low_information_occurrence_count,
+        "same_fid_candidate_count": same_fid_candidate_count,
+        "target_offsets_are_file_offsets": True,
+        "donor_addresses_used": False,
+        "target_bytes_verified": True,
+        "target_object_boundary_proven": False,
+        "target_proof_created": False,
+        "semantic_equivalence_asserted": False,
+        "interpretation": (
+            "Exact donor payload bytes found at target file offsets. This creates raw "
+            "candidate-boundary hypotheses only; geometry, axis links, functional role, "
+            "and semantic identity require independent target evidence."
+        ),
+        "rows": rows,
+    }
+
+
 def reconcile_catalogue_candidates(
     index: Mapping[str, Any],
     catalogue: Mapping[str, Any],
