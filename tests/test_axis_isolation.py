@@ -9,7 +9,7 @@ def _vector(address, vector_id="v1", payload="a" * 64):
         "vector_id": vector_id, "target_rom_sha256": "romsha",
         "address_space": "file_offset", "address": address,
         "address_hex": hex(address), "end_exclusive": address + 16,
-        "byte_length": 16, "element_type": "UWORD",
+        "byte_length": 16, "element_type": "uint16",
         "element_width_bytes": 2, "signedness": "unsigned",
         "byte_order": "big", "count": 8,
         "raw_bytes_hex": "00010002000300040005000600070008",
