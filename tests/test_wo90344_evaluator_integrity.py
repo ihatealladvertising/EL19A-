@@ -12,6 +12,7 @@ if str(ROOT) not in sys.path:
 
 from tools.evaluate_wo90344_pattern_axis import (
     _cache_slice_is_reusable,
+    _manifest_tool_sources_match_files,
     _slice_integrity_matches,
     _summarize_binding_decisions,
 )
@@ -29,12 +30,39 @@ class Wo90344EvaluatorIntegrityTests(unittest.TestCase):
                 "evidence_dossier_sha256": "3" * 64,
                 "scan_export_sha256": "4" * 64,
             },
-            "manifest": {"stages": {"scan": {"scan_strategy": "helper-first"}}},
+            "manifest": {
+                "stages": {"scan": {"scan_strategy": "helper-first"}},
+                "tool_sources": [{
+                    "path": str(ROOT / "tools" / "context_aware_scantool.py"),
+                    "availability_state": "available",
+                    "required": True,
+                    "observed_sha256": hashlib.sha256(
+                        (ROOT / "tools" / "context_aware_scantool.py").read_bytes()
+                    ).hexdigest(),
+                }],
+            },
             "scan_time_tool_pins": {
                 "context_scan": "context-hash",
                 "context_aware_scantool": "scantool-hash",
             },
         }
+
+    def test_all_required_manifest_tool_sources_are_rechecked_on_reuse(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "scanner_helper.py"
+            source.write_text("VALUE = 1\n", encoding="utf-8")
+            digest = hashlib.sha256(source.read_bytes()).hexdigest()
+            manifest = {
+                "tool_sources": [{
+                    "path": str(source),
+                    "availability_state": "available",
+                    "required": True,
+                    "observed_sha256": digest,
+                }]
+            }
+            self.assertTrue(_manifest_tool_sources_match_files(manifest))
+            source.write_text("VALUE = 2\n", encoding="utf-8")
+            self.assertFalse(_manifest_tool_sources_match_files(manifest))
 
     def test_cached_slice_requires_matching_identity_and_scan_time_tool_pins(self):
         expected_pins = {
