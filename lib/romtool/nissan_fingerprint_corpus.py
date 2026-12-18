@@ -361,10 +361,18 @@ def query_payload_fingerprint(
     partition_match_counts = {}
     for name, partition in (index.get("partitions") or {}).items():
         donors = list((partition.get("payload_index") or {}).get(payload_key, []))
-        donors.sort(key=lambda donor: (
-            -int(donor.get("distinct_decoded_rom_count") or 0),
-            repr(donor.get("geometry_key") or []),
-        ))
+        def donor_rank(donor: Mapping[str, Any]) -> tuple:
+            donor_key = donor.get("geometry_key") or []
+            compatible = (
+                sufficient_geometry
+                and all(i < len(donor_key) and donor_key[i] == target_key[i] for i in known_positions)
+            )
+            return (
+                0 if compatible else 1,
+                -int(donor.get("distinct_decoded_rom_count") or 0),
+                repr(donor_key),
+            )
+        donors.sort(key=donor_rank)
         matches = []
         for donor in donors[:max_results]:
             donor_key = donor.get("geometry_key") or []
