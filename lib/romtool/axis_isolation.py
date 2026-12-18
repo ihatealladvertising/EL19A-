@@ -580,11 +580,27 @@ def adjudicate_table_dimensions(
             str(d["vector_candidate"].get("element_type") or ""),
         ),
     )
-    by_table_role: Dict[Tuple[str, str], List[dict[str, Any]]] = defaultdict(list)
-    by_vector: Dict[str, List[dict[str, Any]]] = defaultdict(list)
+    from bisect import bisect_left
+
+    non_rejected_by_table_role: Dict[Tuple[str, str], List[dict[str, Any]]] = defaultdict(list)
+    non_rejected_by_table_role_addr: Dict[Tuple[str, str, str], List[dict[str, Any]]] = defaultdict(list)
+    non_rejected_by_vector: Dict[str, List[dict[str, Any]]] = defaultdict(list)
+    scores_by_vector_role: Dict[Tuple[str, str], List[float]] = defaultdict(list)
     for d in decisions:
-        by_table_role[(str(d["table_candidate"].get("candidate_id")), str(d.get("proposed_dimension_role")))].append(d)
-        by_vector[str(d["vector_candidate"].get("vector_id"))].append(d)
+        if d.get("disposition") == "rejected":
+            continue
+        tid = str(d["table_candidate"].get("candidate_id"))
+        role = str(d.get("proposed_dimension_role"))
+        vid = str(d["vector_candidate"].get("vector_id"))
+        addr = str(d["vector_candidate"].get("address_hex") or "")
+        non_rejected_by_table_role[(tid, role)].append(d)
+        if addr:
+            non_rejected_by_table_role_addr[(tid, role, addr)].append(d)
+        non_rejected_by_vector[vid].append(d)
+        scores_by_vector_role[(vid, role)].append(float(d.get("score") or 0.0))
+
+    for key in scores_by_vector_role:
+        scores_by_vector_role[key].sort()
 
     for d in decisions:
         tid = str(d["table_candidate"].get("candidate_id"))
@@ -593,24 +609,42 @@ def adjudicate_table_dimensions(
         competing: List[dict[str, Any]] = []
         alternatives: List[dict[str, Any]] = []
         my_addr = str(d["vector_candidate"].get("address_hex") or "")
-        for other in by_table_role.get((tid, role), []):
-            if other["decision_id"] == d["decision_id"] or other.get("disposition") == "rejected":
+        my_id = d["decision_id"]
+
+        if my_addr:
+            for other in non_rejected_by_table_role_addr.get((tid, role, my_addr), ()):
+                if other["decision_id"] == my_id:
+                    continue
+                alternatives.append({
+                    "decision_id": other["decision_id"],
+                    "address_hex": other["vector_candidate"].get("address_hex"),
+                    "score": other.get("score"),
+                    "disposition": other.get("disposition"),
+                    "kind": "alternate_interpretation_same_location",
+                })
+                if len(alternatives) >= 3:
+                    break
+
+        for other in non_rejected_by_table_role.get((tid, role), ()):
+            if other["decision_id"] == my_id:
                 continue
             other_addr = str(other["vector_candidate"].get("address_hex") or "")
-            entry = {
+            if other_addr and my_addr and other_addr == my_addr:
+                continue
+            competing.append({
                 "decision_id": other["decision_id"],
                 "address_hex": other["vector_candidate"].get("address_hex"),
                 "score": other.get("score"),
                 "disposition": other.get("disposition"),
-            }
-            if other_addr and my_addr and other_addr == my_addr:
-                entry["kind"] = "alternate_interpretation_same_location"
-                alternatives.append(entry)
-            else:
-                entry["kind"] = "competing_vector_for_same_table_dimension"
-                competing.append(entry)
-        for other in by_vector.get(vid, []):
-            if other["decision_id"] != d["decision_id"] and other.get("disposition") != "rejected":
+                "kind": "competing_vector_for_same_table_dimension",
+            })
+            if len(competing) >= 5:
+                break
+
+        if len(competing) < 5:
+            for other in non_rejected_by_vector.get(vid, ()):
+                if other["decision_id"] == my_id:
+                    continue
                 competing.append({
                     "decision_id": other["decision_id"],
                     "kind": "competing_table_or_role_for_same_vector",
@@ -620,20 +654,24 @@ def adjudicate_table_dimensions(
                     "score": other.get("score"),
                     "disposition": other.get("disposition"),
                 })
+                if len(competing) >= 5:
+                    break
+
         d["competing_associations"] = competing[:5]
         d["alternative_interpretations"] = alternatives[:3]
         if d.get("disposition") != "rejected":
-            for other in competing:
-                if (
-                    other.get("kind") == "competing_table_or_role_for_same_vector"
-                    and other.get("proposed_dimension_role") == role
-                ):
-                    other_score = float(other.get("score") or 0.0)
-                    if abs(float(d.get("score") or 0.0) - other_score) <= ambiguity_margin:
-                        d["disposition"] = "ambiguous"
-                        if "competing_association_tied" not in d["reason_codes"]:
-                            d["reason_codes"].append("competing_association_tied")
-                        break
+            vec_role_scores = scores_by_vector_role.get((vid, role))
+            if vec_role_scores and len(vec_role_scores) >= 2:
+                my_score = float(d.get("score") or 0.0)
+                pos = bisect_left(vec_role_scores, my_score)
+                has_tie = (
+                    (pos > 0 and abs(my_score - vec_role_scores[pos - 1]) <= ambiguity_margin)
+                    or (pos + 1 < len(vec_role_scores) and abs(vec_role_scores[pos + 1] - my_score) <= ambiguity_margin)
+                )
+                if has_tie:
+                    d["disposition"] = "ambiguous"
+                    if "competing_association_tied" not in d["reason_codes"]:
+                        d["reason_codes"].append("competing_association_tied")
 
     disposition_counts: Dict[str, int] = {k: 0 for k in ("accepted", "provisional", "ambiguous", "rejected", "abstained")}
     for d in decisions:
@@ -701,6 +739,258 @@ def selected_table_bindings_by_vector(decisions_doc: Mapping[str, Any]) -> Dict[
             if vid:
                 out[vid].append(dict(d))
     return dict(out)
+
+
+def _norm_hex_key(value: Any) -> str:
+    if value is None or isinstance(value, bool):
+        return ""
+    if isinstance(value, int):
+        return f"0X{value:05X}"
+    s = str(value).strip()
+    if not s:
+        return ""
+    try:
+        return f"0X{int(s, 16 if s.lower().startswith('0x') else 10):05X}"
+    except ValueError:
+        return s.upper()
+
+
+def index_table_binding_decisions(decisions_doc: Optional[Mapping[str, Any]]) -> dict[str, Any]:
+    """Index sh705x-table-binding-decisions-v1 by candidate_id, base_hex and role."""
+    if not isinstance(decisions_doc, Mapping):
+        return {
+            "present": False,
+            "by_cid_role": {},
+            "by_base_role": {},
+            "resolutions_by_cid_role": {},
+            "resolutions_by_base_role": {},
+            "table_bases": {},
+            "summary": {},
+        }
+    by_cid_role: Dict[Tuple[str, str], List[dict[str, Any]]] = defaultdict(list)
+    by_base_role: Dict[Tuple[str, str], List[dict[str, Any]]] = defaultdict(list)
+    cid_to_base: Dict[str, str] = {}
+    table_bases: Dict[str, List[dict[str, Any]]] = defaultdict(list)
+
+    for raw in decisions_doc.get("decisions") or ():
+        if not isinstance(raw, Mapping):
+            continue
+        tc = raw.get("table_candidate") or {}
+        cid = str(tc.get("candidate_id") or "")
+        base_key = _norm_hex_key(tc.get("base_hex"))
+        role = str(raw.get("proposed_dimension_role") or "")
+        if not role:
+            continue
+        dec = dict(raw)
+        if cid:
+            by_cid_role[(cid, role)].append(dec)
+            if base_key:
+                cid_to_base[cid] = base_key
+        if base_key:
+            by_base_role[(base_key, role)].append(dec)
+            table_bases[base_key].append(dec)
+
+    res_by_cid_role: Dict[Tuple[str, str], dict[str, Any]] = {}
+    res_by_base_role: Dict[Tuple[str, str], List[dict[str, Any]]] = defaultdict(list)
+    raw_res = decisions_doc.get("dimension_resolutions") or {}
+    if isinstance(raw_res, Mapping):
+        for td_key, res in raw_res.items():
+            if not isinstance(res, Mapping) or ":" not in str(td_key):
+                continue
+            tid, role = str(td_key).rsplit(":", 1)
+            r_dict = dict(res)
+            res_by_cid_role[(tid, role)] = r_dict
+            base_key = cid_to_base.get(tid)
+            if not base_key and "0x" in tid.lower():
+                for part in tid.split(":"):
+                    if part.lower().startswith("0x"):
+                        base_key = _norm_hex_key(part)
+                        break
+            if base_key:
+                res_by_base_role[(base_key, role)].append(r_dict)
+
+    return {
+        "present": True,
+        "schema": decisions_doc.get("schema"),
+        "by_cid_role": dict(by_cid_role),
+        "by_base_role": dict(by_base_role),
+        "resolutions_by_cid_role": res_by_cid_role,
+        "resolutions_by_base_role": dict(res_by_base_role),
+        "table_bases": dict(table_bases),
+        "summary": dict(decisions_doc.get("summary") or {}),
+    }
+
+
+def resolve_binding_for_candidate_dim(
+    indexed: Optional[Mapping[str, Any]],
+    *,
+    candidate_id: Optional[str] = None,
+    base_hex: Optional[str] = None,
+    role: str = "axis1",
+    ambiguity_margin: float = 0.10,
+) -> dict[str, Any]:
+    """Resolve durable binding decision state for one (table candidate, dimension role).
+
+    Preserves alternatives and abstentions and never fabricates a winner when
+    the binding decision is ambiguous, rejected or abstained.
+    """
+    if not indexed or not indexed.get("present"):
+        return {
+            "evaluated": False,
+            "status": "not_evaluated",
+            "disposition": "not_evaluated",
+            "selected_decision": None,
+            "decision_ids": [],
+            "competing": [],
+            "alternatives": [],
+            "reason_codes": [],
+            "contradictions": [],
+        }
+
+    cid = str(candidate_id or "")
+    base_key = _norm_hex_key(base_hex)
+    seen_ids: set[str] = set()
+    matching: List[dict[str, Any]] = []
+    for source_list in (
+        (indexed.get("by_cid_role") or {}).get((cid, role), ()) if cid else (),
+        (indexed.get("by_base_role") or {}).get((base_key, role), ()) if base_key else (),
+    ):
+        for dec in source_list:
+            did = str(dec.get("decision_id") or "")
+            if did and did in seen_ids:
+                continue
+            if did:
+                seen_ids.add(did)
+            matching.append(dec)
+
+    dim_res = (indexed.get("resolutions_by_cid_role") or {}).get((cid, role)) if cid else None
+    if dim_res is None and base_key:
+        res_list = (indexed.get("resolutions_by_base_role") or {}).get((base_key, role), ())
+        if len(res_list) == 1:
+            dim_res = res_list[0]
+        elif len(res_list) > 1:
+            # Prefer ambiguous if any conflict, else selected if unique
+            amb = [r for r in res_list if r.get("status") == "ambiguous"]
+            sel = [r for r in res_list if r.get("status") == "selected"]
+            dim_res = amb[0] if amb else (sel[0] if sel else res_list[0])
+
+    if not matching and dim_res is None:
+        return {
+            "evaluated": False,
+            "status": "not_evaluated",
+            "disposition": "not_evaluated",
+            "selected_decision": None,
+            "decision_ids": [],
+            "competing": [],
+            "alternatives": [],
+            "reason_codes": [],
+            "contradictions": [],
+        }
+
+    viable = sorted(
+        [d for d in matching if d.get("disposition") in ("accepted", "provisional")],
+        key=lambda d: (float(d.get("score") or 0.0), d.get("disposition") == "accepted", str(d.get("decision_id") or "")),
+        reverse=True,
+    )
+    ambiguous_decs = [d for d in matching if d.get("disposition") == "ambiguous"]
+    reason_codes: List[str] = []
+    contradictions: List[str] = []
+    for d in matching:
+        for rc in d.get("reason_codes") or ():
+            if rc not in reason_codes:
+                reason_codes.append(rc)
+        for ct in d.get("contradictions") or ():
+            if ct not in contradictions:
+                contradictions.append(ct)
+
+    dim_status = str((dim_res or {}).get("status") or "")
+    selected_decision: Optional[dict[str, Any]] = None
+    status = "abstained"
+    disposition = "abstained"
+
+    if dim_status == "ambiguous" or (ambiguous_decs and not viable):
+        status = "ambiguous"
+        disposition = "ambiguous"
+    elif dim_status == "selected":
+        sel_meta = (dim_res or {}).get("selected") or {}
+        sel_addr = _norm_hex_key(sel_meta.get("address_hex"))
+        sel_vid = str(sel_meta.get("vector_id") or "")
+        # Verify the underlying decision wasn't downgraded to ambiguous by vector-level competition
+        matched_sel = [
+            d for d in viable
+            if (sel_vid and str((d.get("vector_candidate") or {}).get("vector_id") or "") == sel_vid)
+            or (sel_addr and _norm_hex_key((d.get("vector_candidate") or {}).get("address_hex")) == sel_addr)
+        ]
+        if matched_sel:
+            selected_decision = matched_sel[0]
+            status = "selected"
+            disposition = str(selected_decision.get("disposition") or "accepted")
+        elif any(
+            (sel_vid and str((d.get("vector_candidate") or {}).get("vector_id") or "") == sel_vid)
+            or (sel_addr and _norm_hex_key((d.get("vector_candidate") or {}).get("address_hex")) == sel_addr)
+            for d in ambiguous_decs
+        ):
+            status = "ambiguous"
+            disposition = "ambiguous"
+        else:
+            status = "abstained"
+            disposition = "abstained"
+    elif not dim_res and viable:
+        by_addr: Dict[str, dict[str, Any]] = {}
+        for d in viable:
+            ak = _norm_hex_key((d.get("vector_candidate") or {}).get("address_hex")) or str(d.get("decision_id"))
+            if ak not in by_addr or float(d.get("score") or 0.0) > float(by_addr[ak].get("score") or 0.0):
+                by_addr[ak] = d
+        ranked = sorted(by_addr.values(), key=lambda d: float(d.get("score") or 0.0), reverse=True)
+        if len(ranked) > 1 and (float(ranked[0].get("score") or 0.0) - float(ranked[1].get("score") or 0.0)) <= ambiguity_margin:
+            status = "ambiguous"
+            disposition = "ambiguous"
+        else:
+            selected_decision = ranked[0]
+            status = "selected"
+            disposition = str(selected_decision.get("disposition") or "accepted")
+    elif matching and all(d.get("disposition") == "rejected" for d in matching):
+        status = "rejected"
+        disposition = "rejected"
+    else:
+        status = "abstained"
+        disposition = "abstained"
+
+    sel_id = str(selected_decision.get("decision_id") or "") if selected_decision else ""
+    sel_addr_key = _norm_hex_key((selected_decision.get("vector_candidate") or {}).get("address_hex")) if selected_decision else ""
+    competing_out: List[dict[str, Any]] = []
+    alternatives_out: List[dict[str, Any]] = []
+    for d in matching:
+        did = str(d.get("decision_id") or "")
+        if did == sel_id:
+            continue
+        vc = d.get("vector_candidate") or {}
+        d_addr_key = _norm_hex_key(vc.get("address_hex"))
+        summary_entry = {
+            "decision_id": did,
+            "address_hex": vc.get("address_hex"),
+            "element_type": vc.get("element_type"),
+            "count": vc.get("count"),
+            "disposition": d.get("disposition"),
+            "score": d.get("score"),
+            "reason_codes": list(d.get("reason_codes") or []),
+        }
+        if sel_addr_key and d_addr_key == sel_addr_key:
+            alternatives_out.append(summary_entry)
+        else:
+            competing_out.append(summary_entry)
+
+    return {
+        "evaluated": True,
+        "status": status,
+        "disposition": disposition,
+        "selected_decision": selected_decision,
+        "decision_ids": [str(d.get("decision_id") or "") for d in matching if d.get("decision_id")],
+        "competing": competing_out[:10],
+        "alternatives": alternatives_out[:5],
+        "reason_codes": reason_codes,
+        "contradictions": contradictions,
+    }
 
 
 def load_axis_isolation_summary(
