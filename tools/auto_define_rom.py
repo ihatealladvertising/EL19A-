@@ -636,6 +636,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--skip-trivial", action="store_true", help="Route <=2-distinct-byte surfaces to unresolved report")
     ap.add_argument("--exemplar-index", help="Optional external exemplar index (.json or .json.gz)")
     ap.add_argument(
+        "--axis-isolation-jsonl",
+        help="Optional axis_isolation.jsonl from context_aware_scantool for structural binding provenance (non-promoting).",
+    )
+    ap.add_argument(
         "--aspiration",
         choices=["auto", "na", "fi"],
         default="auto",

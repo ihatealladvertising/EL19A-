@@ -61,28 +61,54 @@ def _score_breakpoint_likelihood(vec: Mapping[str, Any]) -> float:
 
 
 def _score_binding_edge(edge: Mapping[str, Any]) -> Tuple[float, List[str]]:
-    """Score a single vector-to-table-dimension association edge."""
+    """Score a single vector-to-table-dimension association edge.
+
+    Supports both the real `pattern_axis_discovery.associate_vectors_to_tables`
+    edge schema (`address_or_extent_link`, `type_compatibility`,
+    `count_dimension_compatibility`, `reader_or_consumer_context_linked`,
+    `contradictions`) and simplified synthetic test edges.
+    """
     score = 0.0
     reasons: List[str] = []
 
-    if edge.get("exact_address_match"):
+    addr_link = str(edge.get("address_or_extent_link") or "").lower()
+    if edge.get("exact_address_match") or addr_link in ("exact_address", "same_address", "exact"):
         score += 0.45
         reasons.append("exact_address_match")
-    if edge.get("exact_payload_match"):
+    elif "overlap" in addr_link or "extent" in addr_link:
+        score += 0.25
+        reasons.append("extent_overlap_match")
+
+    if edge.get("exact_payload_match") or addr_link in ("exact_payload", "payload_hash"):
         score += 0.25
         reasons.append("exact_payload_match")
-    if edge.get("type_compatible"):
+
+    type_compat = str(edge.get("type_compatibility") or "").lower()
+    if edge.get("type_compatible") or type_compat in ("exact", "compatible", "match"):
         score += 0.15
         reasons.append("type_compatible")
-    if edge.get("count_compatible"):
+
+    count_compat = str(edge.get("count_dimension_compatibility") or "").lower()
+    if edge.get("count_compatible") or count_compat in ("exact", "compatible", "match"):
         score += 0.15
         reasons.append("count_compatible")
-    if edge.get("reader_confirmed") or edge.get("helper_confirmed"):
+
+    if (
+        edge.get("reader_confirmed")
+        or edge.get("helper_confirmed")
+        or edge.get("reader_or_consumer_context_linked")
+    ):
         score += 0.30
         reasons.append("reader_confirmed")
+
     if edge.get("shared_axis_reuse"):
         score += 0.05
         reasons.append("shared_axis_reuse")
+
+    if edge.get("contradictions"):
+        score -= 0.20
+        reasons.append("contradictions_present")
+
     if edge.get("proximity_weak_only"):
         score = min(score, 0.25)
         reasons.append("proximity_weak_only")
@@ -140,8 +166,8 @@ def build_axis_isolation_records(
         for edge in vec_edges:
             escore, ereasons = _score_binding_edge(edge)
             scored_edges.append({
-                "table_id": edge.get("table_id"),
-                "dimension": edge.get("dimension") or edge.get("role"),
+                "table_id": edge.get("table_candidate_id") or edge.get("table_id"),
+                "dimension": edge.get("dimension_role") or edge.get("dimension") or edge.get("role"),
                 "score": escore,
                 "reasons": ereasons,
                 "proximity_weak_only": bool(edge.get("proximity_weak_only")),

@@ -136,6 +136,54 @@ class AxisIsolationRecordTests(unittest.TestCase):
         self.assertIn("insufficient_binding_evidence", r2["unresolved_reasons"])
         self.assertLessEqual(r2["confidence"]["table_binding"], 0.25)
 
+    def test_real_pattern_axis_discovery_edge_schema(self):
+        vectors = [
+            {
+                "vector_id": "patvec:real:file_offset:0x10000:16:UWORD:big:aaaa",
+                "target_rom_sha256": "real123",
+                "address_space": "file_offset",
+                "address": 0x10000,
+                "address_hex": "0x10000",
+                "end_exclusive": 0x10010,
+                "byte_length": 16,
+                "element_type": "UWORD",
+                "element_width_bytes": 2,
+                "signedness": "unsigned",
+                "byte_order": "big",
+                "count": 8,
+                "raw_bytes_hex": "00010002000300040005000600070008",
+                "raw_values": [1, 2, 3, 4, 5, 6, 7, 8],
+                "payload_sha256": "aaaa",
+                "monotonicity": "strictly_increasing",
+                "is_standard_length": True,
+                "plausibility_tier": "high",
+                "retention_reason": "monotonic_run",
+            }
+        ]
+        associations = {
+            "edges": [
+                {
+                    "edge_id": "edge:cand_1:axis1:patvec:real",
+                    "table_candidate_id": "cand_1",
+                    "dimension_role": "axis1",
+                    "vector_id": vectors[0]["vector_id"],
+                    "type_compatibility": "exact",
+                    "count_dimension_compatibility": "exact",
+                    "address_or_extent_link": "exact_address",
+                    "reader_or_consumer_context_linked": True,
+                    "proximity_weak_only": False,
+                    "contradictions": [],
+                }
+            ]
+        }
+        records = build_axis_isolation_records(vectors, associations=associations)
+        self.assertEqual(len(records), 1)
+        r = records[0]
+        self.assertEqual(r["adjudication"]["status"], "selected")
+        self.assertEqual(r["adjudication"]["selected_bindings"][0]["table_id"], "cand_1")
+        self.assertEqual(r["adjudication"]["selected_bindings"][0]["dimension"], "axis1")
+        self.assertGreater(r["confidence"]["table_binding"], 0.90)
+
 
 if __name__ == "__main__":
     unittest.main()

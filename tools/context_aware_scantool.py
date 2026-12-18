@@ -803,6 +803,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     "axis_isolation_records": axis_isolation_records,
                 }
                 pat_artifact = atomic_write_json(out_dir / "pattern_axis_discovery.json", target_pattern_doc)
+                (out_dir / "axis_isolation.jsonl").write_text(
+                    "\n".join(json.dumps(r, sort_keys=True) for r in axis_isolation_records)
+                    + ("\n" if axis_isolation_records else ""),
+                    encoding="utf-8",
+                )
                 artifacts.append(pat_artifact)
                 cat["pattern_axis_discovery"] = {
                     "schema": pattern_res["schema"],
