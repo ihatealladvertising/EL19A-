@@ -348,6 +348,7 @@ def query_payload_fingerprint(
     target_geometry: Mapping[str, Any],
     *,
     target_rom_sha256: str = "",
+    max_results: int = 50,
 ) -> dict:
     """Query exact payload bytes while retaining geometry conflicts per partition."""
     payload_key = f"{_norm(payload_sha256)}:{int(byte_length)}"
@@ -357,9 +358,15 @@ def query_payload_fingerprint(
     target_sha = _norm(target_rom_sha256)
     crosswalk_label = (index.get("xml_crosswalk") or {}).get("payload_label_lookup", {}).get(payload_key)
     partition_matches = {}
+    partition_match_counts = {}
     for name, partition in (index.get("partitions") or {}).items():
+        donors = list((partition.get("payload_index") or {}).get(payload_key, []))
+        donors.sort(key=lambda donor: (
+            -int(donor.get("distinct_decoded_rom_count") or 0),
+            repr(donor.get("geometry_key") or []),
+        ))
         matches = []
-        for donor in (partition.get("payload_index") or {}).get(payload_key, []):
+        for donor in donors[:max_results]:
             donor_key = donor.get("geometry_key") or []
             compatible = (
                 sufficient_geometry
@@ -388,11 +395,18 @@ def query_payload_fingerprint(
                 "semantic_equivalence_asserted": False,
             })
         partition_matches[name] = matches
+        partition_match_counts[name] = {
+            "match_count_before_cap": len(donors),
+            "matches_returned": len(matches),
+            "matches_truncated": len(donors) > len(matches),
+        }
     return {
         "schema": "nissan-fingerprint-exact-payload-query-v1",
         "payload_sha256": _norm(payload_sha256),
         "byte_length": int(byte_length),
         "partition_matches": partition_matches,
+        "partition_match_counts": partition_match_counts,
+        "max_results_per_partition": max_results,
         "xml_label_hypothesis": crosswalk_label,
         "candidate_name_conflict": bool(
             crosswalk_label and len(crosswalk_label.get("candidate_names") or []) > 1
@@ -450,7 +464,8 @@ def reconcile_catalogue_candidates(
                     ),
                 )
             payload_match_count = sum(
-                len(matches) for matches in (payload_query or {}).get("partition_matches", {}).values()
+                int(counts.get("match_count_before_cap") or 0)
+                for counts in (payload_query or {}).get("partition_match_counts", {}).values()
             )
             rows.append({
                 "candidate_id": candidate_id,
