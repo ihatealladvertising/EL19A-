@@ -75,7 +75,9 @@ try:
         classify_rom_regions,
         discover_pattern_vectors,
     )
-    from lib.romtool.axis_isolation import build_axis_isolation_records  # noqa: E402
+    from lib.romtool.axis_isolation import build_axis_isolation_records, resolve_table_dimensions  # noqa: E402
+    from lib.romtool.axis_clusters import build_axis_cluster_registry  # noqa: E402
+    from lib.romtool.query_site import normalize_query_sites  # noqa: E402
 except Exception as exc:
     # Keep the CLI importable so main() can write a failure manifest if a
     # required module or one of its transitive imports is missing.
@@ -765,11 +767,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     observations=cat.get("observations") or [],
                     helper_axes=cat.get("axes") or [],
                 )
+                context_by_addr = normalize_query_sites(cat.get("observations") or [])
                 axis_isolation_records = build_axis_isolation_records(
                     pattern_res["vectors"],
                     associations=assoc_res,
                     helper_axes=cat.get("axes") or [],
                     observations=cat.get("observations") or [],
+                    context_by_address=context_by_addr,
                 )
                 axis_isolation_summary = {
                     "total": len(axis_isolation_records),
@@ -800,9 +804,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     "provider_comparison": provider_comparison,
                     "associations": assoc_res,
                     "axis_isolation_summary": axis_isolation_summary,
+                    "dimension_resolutions": resolve_table_dimensions(axis_isolation_records),
+                    "context_summary": {"address_count": len(context_by_addr)},
                     "axis_isolation_records": axis_isolation_records,
                 }
                 pat_artifact = atomic_write_json(out_dir / "pattern_axis_discovery.json", target_pattern_doc)
+                (out_dir / "axis_isolation.jsonl").write_text(
+                    "\n".join(json.dumps(r, sort_keys=True) for r in axis_isolation_records)
+                    + ("\n" if axis_isolation_records else ""),
+                    encoding="utf-8",
+                )
                 artifacts.append(pat_artifact)
                 cat["pattern_axis_discovery"] = {
                     "schema": pattern_res["schema"],
@@ -1403,6 +1414,45 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     "comparison_count": len(corr_results),
                     "summaries": [row["summary"] for row in corr_results],
                 }
+                if target_pattern_doc is not None and target_pattern_doc.get("vectors"):
+                    vectors_by_rom = {decoded_sha: target_pattern_doc["vectors"]}
+                    cluster_reg = build_axis_cluster_registry(vectors_by_rom)
+                    atomic_write_json(out_dir / "axis_cluster_registry.json", cluster_reg)
+                    cluster_by_sha = {
+                        c["payload_sha256"]: c["cluster_id"]
+                        for c in cluster_reg.get("clusters") or ()
+                    }
+                    xrom_by_vec: Dict[str, List[dict[str, Any]]] = {}
+                    for row in corr_results:
+                        for m in row.get("matches") or ():
+                            vid = m.get("vector_a_id") or m.get("target_vector_id")
+                            if vid and m.get("correspondence_class") not in (None, "no_match", "unavailable_raw_donor_vector"):
+                                m_copy = dict(m)
+                                sha_a = str(m.get("vector_a_payload_sha256") or "").lower()
+                                if sha_a in cluster_by_sha:
+                                    m_copy["cluster_id"] = cluster_by_sha[sha_a]
+                                xrom_by_vec.setdefault(str(vid), []).append(m_copy)
+                    if xrom_by_vec:
+                        enriched_records = build_axis_isolation_records(
+                            target_pattern_doc["vectors"],
+                            associations=target_pattern_doc.get("associations"),
+                            helper_axes=cat.get("axes") or [],
+                            observations=cat.get("observations") or [],
+                            cross_rom_matches=xrom_by_vec,
+                            context_by_address=normalize_query_sites(cat.get("observations") or []),
+                        )
+                        target_pattern_doc["axis_isolation_records"] = enriched_records
+                        target_pattern_doc["axis_isolation_summary"] = {
+                            "total": len(enriched_records),
+                            "selected": sum(1 for r in enriched_records if r["adjudication"]["status"] == "selected"),
+                            "ambiguous": sum(1 for r in enriched_records if r["adjudication"]["status"] == "ambiguous"),
+                            "abstained": sum(1 for r in enriched_records if r["adjudication"]["status"] == "abstained"),
+                        }
+                        (out_dir / "axis_isolation.jsonl").write_text(
+                            "\n".join(json.dumps(r, sort_keys=True) for r in enriched_records)
+                            + ("\n" if enriched_records else ""),
+                            encoding="utf-8",
+                        )
             return {"profiles": profiles, "comparison": comparison, "sources": compare_sources}
 
         comparison_bundle = _stage(

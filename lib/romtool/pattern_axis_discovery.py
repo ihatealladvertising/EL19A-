@@ -851,6 +851,12 @@ def _extract_table_descriptors(
                 if se is not None:
                     end_positions.append(se)
 
+            # Support direct dim1/dim2 on row
+            for d_key, d_set in (("dim1", dim1_values), ("dim2", dim2_values)):
+                dv = _int_or_none(row.get(d_key))
+                if dv is not None and dv > 0:
+                    d_set.add(dv)
+
             # Axis1 / Axis2 link metadata declared by helper calls (if present)
             linked_axes: Dict[str, List[dict[str, Any]]] = {"axis1": [], "axis2": []}
             for var_key, role_key in (("axis1_variants", "axis1"), ("axis2_variants", "axis2")):
@@ -863,10 +869,33 @@ def _extract_table_descriptors(
                             "address": a_addr,
                             "count": a_cnt,
                             "element_type": a_type,
-                            "payload_sha256": av.get("payload_sha256") or av.get("sha256"),
+                            "payload_sha256": av.get("payload_sha256"),
                         })
-                        if a_cnt:
-                            (dim1_values if role_key == "axis1" else dim2_values).add(a_cnt)
+            for av in (row.get("axes") or []):
+                role_raw = str(av.get("role") or "axis1").lower()
+                role_key = "axis2" if role_raw in ("axis2", "y") else "axis1"
+                a_addr = _int_or_none(av.get("address") if av.get("address") is not None else av.get("axis_address"))
+                a_cnt = _int_or_none(av.get("count"))
+                a_type = normalize_storage_type(av.get("type") or av.get("axis_type"))
+                if a_addr is not None or a_cnt is not None:
+                    linked_axes[role_key].append({
+                        "address": a_addr,
+                        "count": a_cnt,
+                        "element_type": a_type,
+                        "payload_sha256": av.get("payload_sha256"),
+                    })
+            for addr_key, type_key, role_key in (
+                ("axis1_address", "axis1_type", "axis1"),
+                ("axis2_address", "axis2_type", "axis2"),
+            ):
+                a_addr = _int_or_none(row.get(addr_key))
+                if a_addr is not None:
+                    linked_axes[role_key].append({
+                        "address": a_addr,
+                        "count": _int_or_none(row.get("dim1" if role_key == "axis1" else "dim2")),
+                        "element_type": normalize_storage_type(row.get(type_key)),
+                        "payload_sha256": None,
+                    })
 
             for link in (row.get("axis_links") or []):
                 role_raw = str(link.get("role") or "axis1").lower()

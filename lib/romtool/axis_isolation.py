@@ -61,28 +61,77 @@ def _score_breakpoint_likelihood(vec: Mapping[str, Any]) -> float:
 
 
 def _score_binding_edge(edge: Mapping[str, Any]) -> Tuple[float, List[str]]:
-    """Score a single vector-to-table-dimension association edge."""
+    """Score a single vector-to-table-dimension association edge.
+
+    Supports both the real `pattern_axis_discovery.associate_vectors_to_tables`
+    edge schema (`address_or_extent_link`, `type_compatibility`,
+    `count_dimension_compatibility`, `reader_or_consumer_context_linked`,
+    `contradictions`) and simplified synthetic test edges.
+    """
     score = 0.0
     reasons: List[str] = []
 
-    if edge.get("exact_address_match"):
+    addr_link = str(edge.get("address_or_extent_link") or "").lower()
+    if (
+        edge.get("exact_address_match")
+        or "exact_linked_axis_address" in addr_link
+        or addr_link in ("exact_address", "same_address", "exact")
+    ):
         score += 0.45
         reasons.append("exact_address_match")
-    if edge.get("exact_payload_match"):
+    elif "overlap" in addr_link or "extent" in addr_link:
+        score += 0.25
+        reasons.append("extent_overlap_match")
+
+    if edge.get("exact_payload_match") or addr_link in ("exact_payload", "payload_hash"):
         score += 0.25
         reasons.append("exact_payload_match")
-    if edge.get("type_compatible"):
+
+    type_compat = str(edge.get("type_compatibility") or "").lower()
+    if (
+        edge.get("type_compatible")
+        or "exact_storage_type_match" in type_compat
+        or "compatible" in type_compat
+        or type_compat in ("exact", "match")
+    ):
         score += 0.15
         reasons.append("type_compatible")
-    if edge.get("count_compatible"):
+
+    count_compat = str(edge.get("count_dimension_compatibility") or "").lower()
+    if (
+        edge.get("count_compatible")
+        or "exact_axis_count_match" in count_compat
+        or "matches_table_dim" in count_compat
+        or "compatible" in count_compat
+        or count_compat in ("exact", "match")
+    ):
         score += 0.15
         reasons.append("count_compatible")
-    if edge.get("reader_confirmed") or edge.get("helper_confirmed"):
+
+    if (
+        edge.get("reader_confirmed")
+        or edge.get("helper_confirmed")
+        or edge.get("reader_or_consumer_context_linked")
+    ):
         score += 0.30
         reasons.append("reader_confirmed")
-    if edge.get("shared_axis_reuse"):
+
+    if edge.get("shared_axis_reuse") or edge.get("duplicate_payload_reuse"):
         score += 0.05
         reasons.append("shared_axis_reuse")
+
+    strength = str(edge.get("edge_strength") or "").lower()
+    if strength == "strong":
+        score += 0.05
+        reasons.append("edge_strength_strong")
+    elif strength == "weak":
+        score -= 0.05
+        reasons.append("edge_strength_weak")
+
+    if edge.get("contradictions"):
+        score -= 0.20
+        reasons.append("contradictions_present")
+
     if edge.get("proximity_weak_only"):
         score = min(score, 0.25)
         reasons.append("proximity_weak_only")
@@ -140,8 +189,8 @@ def build_axis_isolation_records(
         for edge in vec_edges:
             escore, ereasons = _score_binding_edge(edge)
             scored_edges.append({
-                "table_id": edge.get("table_id"),
-                "dimension": edge.get("dimension") or edge.get("role"),
+                "table_id": edge.get("table_candidate_id") or edge.get("table_id"),
+                "dimension": edge.get("dimension_role") or edge.get("dimension") or edge.get("role"),
                 "score": escore,
                 "reasons": ereasons,
                 "proximity_weak_only": bool(edge.get("proximity_weak_only")),
@@ -249,3 +298,116 @@ def build_axis_isolation_records(
         })
 
     return records
+
+
+def resolve_table_dimensions(
+    records: Sequence[Mapping[str, Any]],
+    *,
+    ambiguity_margin: float = 0.10,
+    min_select_score: float = 0.55,
+) -> Dict[str, dict[str, Any]]:
+    """Resolve per-(table_id, dimension_role) axis candidates with ranked outcomes."""
+    by_td: Dict[str, List[dict[str, Any]]] = defaultdict(list)
+    for rec in records:
+        vid = (rec.get("discovery_provenance") or {}).get("vector_id")
+        addr_hex = (rec.get("raw_vector") or {}).get("address_hex")
+        for edge in rec.get("table_associations") or ():
+            tid = edge.get("table_id")
+            dim = edge.get("dimension")
+            if tid and dim:
+                by_td[f"{tid}:{dim}"].append({
+                    "vector_id": vid,
+                    "address_hex": addr_hex,
+                    "score": float(edge.get("score") or 0.0),
+                    "reasons": list(edge.get("reasons") or []),
+                    "proximity_weak_only": bool(edge.get("proximity_weak_only")),
+                })
+
+    resolutions: Dict[str, dict[str, Any]] = {}
+    for key, cands in sorted(by_td.items()):
+        cands.sort(key=lambda c: c["score"], reverse=True)
+        top = cands[0]["score"]
+        competing = [c for c in cands[1:] if (top - c["score"]) <= ambiguity_margin]
+        if top < min_select_score or cands[0]["proximity_weak_only"]:
+            status = "abstained"
+            selected = None
+        elif competing:
+            status = "ambiguous"
+            selected = None
+        else:
+            status = "selected"
+            selected = cands[0]
+        resolutions[key] = {
+            "status": status,
+            "selected": selected,
+            "candidates": cands,
+        }
+    return resolutions
+
+
+def load_axis_isolation_summary(
+    jsonl_path: Any,
+    *,
+    static_axis_templates: Sequence[Mapping[str, Any]] = (),
+) -> dict[str, Any]:
+    """Load an axis_isolation.jsonl file into a non-promoting structural summary."""
+    import json
+    from pathlib import Path
+    from lib.romtool.ncfc_corpus import match_axis_isolation_to_ncfc
+
+    path = Path(jsonl_path)
+    if not path.is_file():
+        return {
+            "present": False,
+            "path": str(path),
+            "total": 0,
+            "selected": 0,
+            "ambiguous": 0,
+            "abstained": 0,
+            "ncfc_matched_count": 0,
+        }
+
+    records: List[dict[str, Any]] = []
+    with path.open("r", encoding="utf-8") as fh:
+        for line in fh:
+            line = line.strip()
+            if line:
+                records.append(json.loads(line))
+
+    if static_axis_templates:
+        records = match_axis_isolation_to_ncfc(records, static_axis_templates=static_axis_templates)
+
+    total = len(records)
+    selected = ambiguous = abstained = ncfc_matched = 0
+    selected_by_table: Dict[str, List[dict[str, Any]]] = defaultdict(list)
+    for rec in records:
+        if (rec.get("cross_rom_identity") or {}).get("ncfc_matches"):
+            ncfc_matched += 1
+        adj = rec.get("adjudication") or {}
+        status = adj.get("status")
+        if status == "selected":
+            selected += 1
+            for b in adj.get("selected_bindings") or ():
+                tid = str(b.get("table_id") or "")
+                if tid:
+                    selected_by_table[tid].append({
+                        "dimension": b.get("dimension"),
+                        "score": b.get("score"),
+                        "address_hex": (rec.get("raw_vector") or {}).get("address_hex"),
+                        "is_target_proof": False,
+                    })
+        elif status == "ambiguous":
+            ambiguous += 1
+        else:
+            abstained += 1
+
+    return {
+        "present": True,
+        "path": str(path),
+        "total": total,
+        "selected": selected,
+        "ambiguous": ambiguous,
+        "abstained": abstained,
+        "ncfc_matched_count": ncfc_matched,
+        "selected_bindings_by_table": dict(selected_by_table),
+    }

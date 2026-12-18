@@ -1962,6 +1962,14 @@ def xml_audit_main(argv: Optional[List[str]] = None) -> int:
             summary["warning_count"], summary["unavailable_count"], doc["valid"],
         )
     )
+    if getattr(args, "axis_isolation_jsonl", None):
+        from lib.romtool.axis_isolation import load_axis_isolation_summary
+        iso_sum = load_axis_isolation_summary(args.axis_isolation_jsonl)
+        iso_out = Path(args.out_dir) / f"{args.stem}_axis_isolation_provenance.json"
+        iso_out.write_text(json.dumps(iso_sum, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        doc["axis_isolation_summary"] = iso_sum
+        if args.json_out:
+            atomic_write_text(Path(args.json_out), json.dumps(doc, indent=2, sort_keys=True) + "\n")
     return 0 if doc["valid"] else 1
 
 
@@ -1991,6 +1999,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--skip-trivial", action="store_true", help="Move <=2-distinct-byte constant blobs to unresolved report")
     ap.add_argument("--include-scalars", action="store_true", help="Emit classified 1D scalar <table/> entries from sh705x_semantic_context")
     ap.add_argument("--no-strict", action="store_true", help="Write preview bundle even if validation reports errors")
+    ap.add_argument(
+        "--axis-isolation-jsonl",
+        help="Optional axis_isolation.jsonl for structural binding provenance (non-promoting).",
+    )
     args = ap.parse_args(argv)
 
     if not args.catalogue and not args.rom:
@@ -2100,6 +2112,17 @@ def main(argv: Optional[List[str]] = None) -> int:
             ET.indent(tree, space="  ")
             tree.write(xml_path, encoding="utf-8", xml_declaration=True)
             print(f"Appended {added} classified 1D scalar tables -> {xml_path}")
+    if getattr(args, "axis_isolation_jsonl", None):
+        from lib.romtool.axis_isolation import load_axis_isolation_summary
+        iso_sum = load_axis_isolation_summary(args.axis_isolation_jsonl)
+        iso_out = Path(args.out_dir) / f"{args.stem}_axis_isolation_provenance.json"
+        iso_out.write_text(json.dumps(iso_sum, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        # record non-promoting provenance sidecar only; XML semantics unchanged
+        prov_path = Path(args.out_dir) / f"{args.stem}.provenance.json"
+        if prov_path.exists():
+            prov = json.loads(prov_path.read_text(encoding="utf-8"))
+            prov["axis_isolation_summary"] = iso_sum
+            atomic_write_json(prov_path, prov)
     return 0
 
 

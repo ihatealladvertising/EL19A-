@@ -100,6 +100,7 @@ def auto_define_rom(
     payload_duplicate_short_extent_max_bytes: int = 64,
     payload_duplicate_short_extent_min_distinct_values: int = 4,
     payload_duplicate_max_matches: int = 128,
+    axis_isolation_jsonl: Optional[Path | str] = None,
 ) -> dict:
     """
     Run full end-to-end auto-definition on a Nissan SH705x ROM image and write a
@@ -560,6 +561,15 @@ def auto_define_rom(
             "scan_path": str(scan_path),
             "address_alias_resolution_path": str(alias_resolution_path) if alias_resolution_path else None,
         },
+        "axis_isolation_summary": (
+            __import__("lib.romtool.axis_isolation", fromlist=["load_axis_isolation_summary"])
+            .load_axis_isolation_summary(
+                axis_isolation_jsonl,
+                static_axis_templates=(kb.get("static_axis_templates") or ()) if isinstance(kb, dict) else (),
+            )
+            if axis_isolation_jsonl
+            else None
+        ),
     }
     if output_type == "exploratory":
         result["hypotheses_summary"] = bundle.get("hypotheses_summary") or {}
@@ -636,6 +646,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--skip-trivial", action="store_true", help="Route <=2-distinct-byte surfaces to unresolved report")
     ap.add_argument("--exemplar-index", help="Optional external exemplar index (.json or .json.gz)")
     ap.add_argument(
+        "--axis-isolation-jsonl",
+        help="Optional axis_isolation.jsonl from context_aware_scantool for structural binding provenance (non-promoting).",
+    )
+    ap.add_argument(
         "--aspiration",
         choices=["auto", "na", "fi"],
         default="auto",
@@ -668,6 +682,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         payload_duplicate_short_extent_max_bytes=args.payload_duplicate_short_extent_max_bytes,
         payload_duplicate_short_extent_min_distinct_values=args.payload_duplicate_short_extent_min_distinct_values,
         payload_duplicate_max_matches=args.payload_duplicate_max_matches,
+        axis_isolation_jsonl=args.axis_isolation_jsonl,
     )
     if args.json:
         print(json.dumps(res, indent=2, sort_keys=True))
