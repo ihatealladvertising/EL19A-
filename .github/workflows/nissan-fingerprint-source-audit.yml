@@ -5,6 +5,7 @@ on:
     branches:
       - main
     paths:
+      - ".github/workflows/nissan-fingerprint-source-audit.yml"
       - "tools/audit_nissan_fingerprint_sources.py"
       - "lib/romtool/nissan_fingerprint_corpus.py"
       - "tools/build_nissan_fingerprint_corpus.py"
@@ -27,6 +28,7 @@ on:
       - "EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_BASE_FID_FAMILY_PROFILE_2026-11-27.tsv.gz"
   pull_request:
     paths:
+      - ".github/workflows/nissan-fingerprint-source-audit.yml"
       - "tools/audit_nissan_fingerprint_sources.py"
       - "tools/research_xml_export.py"
       - "tools/auto_define_rom.py"
