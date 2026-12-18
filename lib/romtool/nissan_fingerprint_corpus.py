@@ -113,6 +113,7 @@ def _profile_partition(rows: list[dict[str, str]], partition: str) -> dict:
         if payload:
             item["payload_shas"].add(payload)
     profiles = []
+    partition_rom_count = len({_row_rom_sha(r) for r in rows if _row_rom_sha(r)})
     for key, item in sorted(by_key.items(), key=lambda pair: repr(pair[0])):
         rom_count = len(item["rom_shas"])
         profiles.append({
@@ -121,7 +122,7 @@ def _profile_partition(rows: list[dict[str, str]], partition: str) -> dict:
             "distinct_decoded_rom_count": rom_count,
             "distinct_fid_count": len(item["fids"]),
             "payload_variant_count": len(item["payload_shas"]),
-            "prevalence_fraction": round(rom_count / max(1, len({_row_rom_sha(r) for r in rows if _row_rom_sha(r)})), 8),
+            "prevalence_fraction": round(rom_count / max(1, partition_rom_count), 8),
             "prevalence_basis": "distinct_decoded_rom_sha256_within_partition",
             "semantic_equivalence_asserted": False,
             "is_target_proof": False,
