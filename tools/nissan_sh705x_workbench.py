@@ -867,6 +867,93 @@ def _elem_width_local(etype):
     return None
 
 
+def _build_diagnostic_scan_context(rom_path: Path, args) -> dict:
+    """Load optional hash-pinned diagnostic context outside calibration candidates."""
+    from lib.romtool.evidence import DiagnosticProvider
+
+    listing = getattr(args, "diagnostic_listing", None)
+    if not listing:
+        raise ValueError("--diagnostic-listing is required with --diagnostic-index-dir")
+    provider = DiagnosticProvider(
+        rom_path=rom_path,
+        listing_path=listing,
+        index_dir=getattr(args, "diagnostic_index_dir"),
+    )
+    result = provider.fetch()
+    metadata = {
+        "provider_id": result.provider_id,
+        "schema_version": result.schema_version,
+        "availability_state": result.availability_state,
+        "reason": result.reason,
+        "evidence_class": result.evidence_class,
+        "source_paths": result.source_paths,
+        "source_hashes": result.source_hashes,
+        "payload_reference": result.payload_reference,
+    }
+    if not result.is_available():
+        return {
+            "schema": "sh705x-diagnostic-scan-context-v1",
+            "provider": metadata,
+            "dtc_records": {"availability_state": "unavailable", "rows": []},
+            "writer_accesses": {"availability_state": "unavailable", "rows": []},
+            "monitor_numeric_consumers": {
+                "availability_state": "not_yet_integrated",
+                "rows": [],
+            },
+        }
+
+    payload = result.payload
+    dtc_bundle = payload.get("dtc_records", {})
+    dtc_rows = list(dtc_bundle.get("rows", []))
+    code_filter = (getattr(args, "diagnostic_code", None) or "").strip().upper()
+    slot_filter = getattr(args, "diagnostic_slot", None)
+    if code_filter:
+        dtc_rows = [
+            row for row in dtc_rows
+            if row.get("pcode", "").upper() == code_filter
+            or "0x{:04X}".format(int(row.get("code_u16", -1))) == code_filter
+        ]
+    if slot_filter is not None:
+        dtc_rows = [row for row in dtc_rows if row.get("slot") == slot_filter]
+
+    all_writer_rows = payload.get("dtc_198_and_writers.tsv", {}).get("rows", [])
+    selected_slots = {row.get("slot") for row in dtc_rows}
+    writer_rows = []
+    for row in all_writer_rows:
+        row_slot = int(row.get("slot_idx", "-1"), 0)
+        if slot_filter is not None and row_slot != slot_filter:
+            continue
+        if code_filter and row.get("pcode", "").upper() != code_filter:
+            continue
+        if selected_slots and row_slot not in selected_slots:
+            continue
+        writer_rows.append(row)
+
+    return {
+        "schema": "sh705x-diagnostic-scan-context-v1",
+        "provider": metadata,
+        "provenance": payload.get("provenance", {}),
+        "filters": {"code": code_filter or None, "slot": slot_filter},
+        "dtc_records": {
+            "availability_state": dtc_bundle.get("availability_state", "available"),
+            "reason": dtc_bundle.get("reason"),
+            "total_rows": dtc_bundle.get("row_count", 0),
+            "rows": dtc_rows,
+            "ordinal_pointer_semantics": dtc_bundle.get("ordinal_pointer_semantics", "unproven"),
+        },
+        "writer_accesses": {
+            "availability_state": "available",
+            "total_rows": len(all_writer_rows),
+            "rows": writer_rows,
+        },
+        "monitor_numeric_consumers": {
+            "availability_state": "not_yet_integrated",
+            "rows": [],
+            "note": "Writer/helper rows are indexed; monitor-root and numeric-consumer tracing is a later WO90353 slice.",
+        },
+    }
+
+
 def cmd_scan(args):
     p = Path(args.rom)
     rom = load_any_rom(p)
@@ -888,6 +975,19 @@ def cmd_scan(args):
         print(f"Alias map applied: {alias_path} (alias_id={alias_map['alias_id']}) -> {alias_stats}")
 
     tables = summarize_tables(rom, calls)
+
+    diagnostic_context = None
+    if getattr(args, "diagnostic_index_dir", None):
+        diagnostic_context = _build_diagnostic_scan_context(p, args)
+        dstate = diagnostic_context["dtc_records"]["availability_state"]
+        print(
+            "Diagnostic context: provider={} DTC={} rows={} writer-accesses={}".format(
+                diagnostic_context["provider"]["availability_state"],
+                dstate,
+                len(diagnostic_context["dtc_records"]["rows"]),
+                len(diagnostic_context["writer_accesses"]["rows"]),
+            )
+        )
 
     print(f"=== SCAN: {p} ===")
     print(f"Size: {fp['size']:,} B (active end 0x{fp['active_end']:X}) | MD5: {fp['md5']} | SHA256: {fp['sha256'][:16]}...")
@@ -956,6 +1056,8 @@ def cmd_scan(args):
                 for a, t in sorted(tables.items())
             },
         }
+        if diagnostic_context is not None:
+            payload["diagnostic_context"] = diagnostic_context
         out_j.write_text(json.dumps(payload, indent=2), encoding="utf-8")
         print(f"Wrote JSON summary -> {out_j}")
 
@@ -966,6 +1068,8 @@ def cmd_scan(args):
     if cat_out or man_out:
         scan_doc = build_scan_export(str(p), rom, helpers, calls)
         cat = to_per_address_catalogue(scan_doc)
+        if diagnostic_context is not None:
+            cat["diagnostic_context"] = diagnostic_context
         cat["implicit_grids"] = {f"0x{k:05X}": v for k, v in extract_implicit_grids(rom, helpers).items()}
         if enh_win > 0:
             enh_calls = extract_calls_enhanced(rom, helpers, window_bytes=enh_win)
@@ -990,6 +1094,11 @@ def cmd_scan(args):
             )
             atomic_write_json(man_p, man)
             print(f"Wrote run manifest -> {man_p}")
+
+    diagnostic_json_out = getattr(args, "diagnostic_json_out", None)
+    if diagnostic_context is not None and diagnostic_json_out:
+        atomic_write_json(Path(diagnostic_json_out), diagnostic_context)
+        print(f"Wrote separate diagnostic context -> {diagnostic_json_out}")
 
 
 def cmd_audit(args):
@@ -1872,6 +1981,11 @@ def main():
     p_scan.add_argument("--enhanced-window", type=int, default=0, help="Opt-in enhanced call extraction window (bytes)")
     p_scan.add_argument("--include-scalars", action="store_true", help="Include separate scalar calibration candidate discovery")
     p_scan.add_argument("--address-map", help="Optional JSON address-alias map (RAM mirror -> ROM backing)")
+    p_scan.add_argument("--diagnostic-index-dir", help="Opt-in hash-validated diagnostic INDEX directory (EL19A target only)")
+    p_scan.add_argument("--diagnostic-listing", help="Pinned LST required with --diagnostic-index-dir")
+    p_scan.add_argument("--diagnostic-code", help="Optional DTC code filter (e.g. P0456)")
+    p_scan.add_argument("--diagnostic-slot", type=lambda value: int(value, 0), help="Optional zero-based DTC slot filter")
+    p_scan.add_argument("--diagnostic-json-out", help="Optional separate diagnostic-context JSON output path")
     p_scan.set_defaults(func=cmd_scan)
 
     for name in ("audit", "inspect"):
