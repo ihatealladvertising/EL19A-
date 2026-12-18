@@ -1451,7 +1451,7 @@ def _render_markdown(report: Mapping[str, Any]) -> str:
     runs_meta = report["run_summaries"]
 
     lines: List[str] = [
-        "# WO90344 — Pattern-First Calibration Axis Discovery & Binding Benchmark (V1)",
+        "# WO90344 — Pattern-First Calibration Axis Discovery & Binding Benchmark (V2)",
         "",
         "**Work Order:** `WO90344` (Parent: `WO90338`; Calibration ledger: `WO90341` / `EVIDENCE/TOOL_CALIBRATION_1_0.json`)  ",
         "**Generated UTC:** `{}`  ".format(report["generated_utc"]),
