@@ -257,6 +257,7 @@ class DiagnosticProvider(Provider):
             {
                 "slot": record["slot"],
                 "pcode": record["pcode"],
+                "code_u16": record["code_u16"],
                 **record["runtime_status"],
                 "evidence_level": record["evidence_level"],
                 "is_target_proof": record["is_target_proof"],
@@ -267,6 +268,7 @@ class DiagnosticProvider(Provider):
             {
                 "slot": record["slot"],
                 "pcode": record["pcode"],
+                "code_u16": record["code_u16"],
                 **record["descriptor_pointer_entry"],
                 "evidence_level": record["evidence_level"],
                 "is_target_proof": record["is_target_proof"],
