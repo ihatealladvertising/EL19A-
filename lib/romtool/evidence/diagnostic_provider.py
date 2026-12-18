@@ -62,12 +62,17 @@ class DiagnosticProvider(Provider):
         index_dir: str | os.PathLike[str] = "INDEX",
         expected_rom_md5: str = "46991697c502052752a2cabcb84c9e27",
         expected_listing_sha256: str = "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+        expected_index_hashes: dict[str, str] | None = None,
     ) -> None:
         self.rom_path = str(rom_path)
         self.listing_path = str(listing_path)
         self.index_dir = str(index_dir)
         self.expected_rom_md5 = expected_rom_md5
         self.expected_listing_sha256 = expected_listing_sha256
+        self.expected_index_hashes = {
+            str(name): str(digest).lower()
+            for name, digest in (expected_index_hashes or {}).items()
+        }
         self._index_files = [
             "obd_mode01_pid_map.tsv",
             "consult_mode22_pid_map.tsv",
@@ -121,6 +126,16 @@ class DiagnosticProvider(Provider):
             path = Path(self.index_dir) / name
             if not path.exists():
                 missing.append(str(path))
+        for name, expected_hash in self.expected_index_hashes.items():
+            path = Path(self.index_dir) / name
+            if not path.exists():
+                if str(path) not in missing:
+                    missing.append(str(path))
+                continue
+            actual_hash = sha256_file(path).lower()
+            if actual_hash != expected_hash:
+                mismatched.append(str(path))
+                reason += "index SHA-256 mismatch; "
         if missing or mismatched:
             return missing, mismatched, reason.rstrip("; ") or "source input validation failed"
         return [], [], ""
