@@ -1548,7 +1548,7 @@ def _render_markdown(report: Mapping[str, Any]) -> str:
         "",
         "Candidate dispositions come from final `table_binding_decisions.json` rows. Per-vector disposition-presence counts may overlap when a vector has multiple table/role decisions; accepted decisions are not physical-semantic proof.",
         "",
-        "| Run | Decisions | Accepted | Provisional | Ambiguous | Rejected | Abstained | Verified Axes with Any Decision: Accepted/Prov/Amb/Rej/No-Decision |",
+        "| Run | Decisions | Accepted | Provisional | Ambiguous | Rejected | Abstained | Verified Axes with Any Decision: Accepted/Prov/Amb/Rej/Abstain/No-Decision |",
         "|---|---:|---:|---:|---:|---:|---:|---:|",
     ])
     for rname in (
@@ -1567,7 +1567,7 @@ def _render_markdown(report: Mapping[str, Any]) -> str:
             f"| `{rname}` | {total_dec} | {disp.get('accepted', 0)} | {disp.get('provisional', 0)} | "
             f"{disp.get('ambiguous', 0)} | {disp.get('rejected', 0)} | {disp.get('abstained', 0)} | "
             f"{axes_disp.get('accepted', 0)}/{axes_disp.get('provisional', 0)}/{axes_disp.get('ambiguous', 0)}/"
-            f"{axes_disp.get('rejected', 0)}/{axes_disp.get('no_decision', 0)} |"
+            f"{axes_disp.get('rejected', 0)}/{axes_disp.get('abstained', 0)}/{axes_disp.get('no_decision', 0)} |"
         )
 
     el_pf = el_eval["per_run"]["el19a_pattern_first"]
