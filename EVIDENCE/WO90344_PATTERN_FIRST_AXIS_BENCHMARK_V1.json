@@ -1,0 +1,109 @@
+{
+  "runs": {
+    "el19a_helper_bounded": {
+      "candidate_count": null,
+      "scan_strategy": null,
+      "target_sha256": null
+    },
+    "el19a_helper_cfg": {
+      "candidate_count": null,
+      "scan_strategy": null,
+      "target_sha256": null
+    },
+    "el19a_hybrid_bounded": {
+      "association_edge_count": 17428,
+      "candidate_count": null,
+      "provider_comparison": {
+        "exact_tuple_overlap_count": 126,
+        "helper_axis_vector_count": 147,
+        "helper_only_tuple_count": 21,
+        "pattern_only_tuple_count": 16521,
+        "pattern_vector_count": 16647,
+        "scan_strategy": "hybrid"
+      },
+      "scan_strategy": null,
+      "target_sha256": null
+    },
+    "el19a_hybrid_cfg": {
+      "association_edge_count": 22624,
+      "candidate_count": null,
+      "provider_comparison": {
+        "exact_tuple_overlap_count": 160,
+        "helper_axis_vector_count": 207,
+        "helper_only_tuple_count": 47,
+        "pattern_only_tuple_count": 16487,
+        "pattern_vector_count": 16647,
+        "scan_strategy": "hybrid"
+      },
+      "scan_strategy": null,
+      "target_sha256": null
+    },
+    "el19a_pattern_first": {
+      "association_edge_count": 0,
+      "candidate_count": null,
+      "provider_comparison": {
+        "exact_tuple_overlap_count": 0,
+        "helper_axis_vector_count": 0,
+        "helper_only_tuple_count": 0,
+        "pattern_only_tuple_count": 16647,
+        "pattern_vector_count": 16647,
+        "scan_strategy": "pattern-first"
+      },
+      "scan_strategy": null,
+      "target_sha256": null
+    },
+    "em43a_helper_bounded_alias": {
+      "candidate_count": null,
+      "scan_strategy": null,
+      "target_sha256": null
+    },
+    "em43a_helper_cfg_alias": {
+      "candidate_count": null,
+      "scan_strategy": null,
+      "target_sha256": null
+    },
+    "em43a_hybrid_cfg_alias": {
+      "association_edge_count": 22386,
+      "candidate_count": null,
+      "provider_comparison": {
+        "exact_tuple_overlap_count": 161,
+        "helper_axis_vector_count": 209,
+        "helper_only_tuple_count": 48,
+        "pattern_only_tuple_count": 19094,
+        "pattern_vector_count": 19255,
+        "scan_strategy": "hybrid"
+      },
+      "scan_strategy": null,
+      "target_sha256": null
+    },
+    "em43a_pattern_first_alias": {
+      "association_edge_count": 0,
+      "candidate_count": null,
+      "provider_comparison": {
+        "exact_tuple_overlap_count": 0,
+        "helper_axis_vector_count": 0,
+        "helper_only_tuple_count": 0,
+        "pattern_only_tuple_count": 19255,
+        "pattern_vector_count": 19255,
+        "scan_strategy": "pattern-first"
+      },
+      "scan_strategy": null,
+      "target_sha256": null
+    },
+    "em43a_pattern_first_no_alias": {
+      "association_edge_count": 0,
+      "candidate_count": null,
+      "provider_comparison": {
+        "exact_tuple_overlap_count": 0,
+        "helper_axis_vector_count": 0,
+        "helper_only_tuple_count": 0,
+        "pattern_only_tuple_count": 19255,
+        "pattern_vector_count": 19255,
+        "scan_strategy": "pattern-first"
+      },
+      "scan_strategy": null,
+      "target_sha256": null
+    }
+  },
+  "schema_version": "wo90344_benchmark/v1"
+}
