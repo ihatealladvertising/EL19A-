@@ -7,7 +7,11 @@ on:
     paths:
       - "tools/audit_nissan_fingerprint_sources.py"
       - "tools/research_xml_export.py"
+      - "tools/auto_define_rom.py"
+      - "tests/test_auto_define_rom.py"
       - "tests/test_research_xml_export.py"
+      - "tools/auto_define_rom.py"
+      - "tests/test_auto_define_rom.py"
       - "EVIDENCE/NISSAN_TEMPLATE_LIBRARY_V0_1/**"
       - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_family_index_manifest.json"
       - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz"
@@ -41,9 +45,11 @@ jobs:
         with:
           python-version: "3.11"
       - name: Compile source audit and matcher
-        run: python -m py_compile tools/audit_nissan_fingerprint_sources.py tools/research_xml_export.py
+        run: python -m py_compile tools/audit_nissan_fingerprint_sources.py tools/research_xml_export.py tools/auto_define_rom.py
       - name: Run exploratory fingerprint regression tests
         run: python -m unittest tests.test_research_xml_export
+      - name: Run standard-mode fingerprint sidecar integration test
+        run: python -m unittest tests.test_auto_define_rom.NissanAutoDefinerTests.test_refuses_calibrations_dir_and_handles_negative_control_rom
       - name: Build and verify source audit
         run: |
           python tools/audit_nissan_fingerprint_sources.py --out out/ncfc_source_audit_v1.json
