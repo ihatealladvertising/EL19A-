@@ -38,10 +38,11 @@ PARTITIONS = {
 CROSSWALK_PATH = FAMILY_DIR / "nissan_xml_table_payload_crosswalk.tsv.gz"
 
 
-def _read_tsv(path: Path) -> list[dict[str, str]]:
+def _read_tsv(path: Path) -> Iterator[dict[str, str]]:
+    """Yield TSV rows lazily so large corpus partitions are not materialized."""
     opener = gzip.open if path.suffix.lower() == ".gz" else open
     with opener(path, "rt", encoding="utf-8-sig", newline="") as stream:
-        return list(csv.DictReader(stream, delimiter="\t"))
+        yield from csv.DictReader(stream, delimiter="\t")
 
 
 def _int(value: Any) -> int | None:
