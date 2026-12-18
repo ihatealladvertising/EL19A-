@@ -1,0 +1,472 @@
+{
+  "schema": "wo90344-reconciliation-v1",
+  "output_schema_version": "1",
+  "work_order": "WO90344",
+  "governing_calibration": "WO90341",
+  "generated_utc": "2026-12-18T12:15:10Z",
+  "supersedes": null,
+  "references": {
+    "v1_benchmark_json": {
+      "path": "EVIDENCE/WO90344_PATTERN_FIRST_AXIS_BENCHMARK_V1.json",
+      "sha256": "91d5ccfdfee76dc0be011f4ea4c8dd63f45dfa36e14780db7dca44ad9ea88d63"
+    },
+    "v1_benchmark_md": {
+      "path": "EVIDENCE/WO90344_PATTERN_FIRST_AXIS_BENCHMARK_V1.md",
+      "sha256": "3bcfac0851c843fe586b93cd59f205c4a5ecf8049dda273f53cea34eb660ca6a"
+    }
+  },
+  "scope": "Reconciliation and acceptance evidence for WO90344 pattern-first axis benchmark V1. Does not alter benchmark semantics; documents null legitimacy, aggregate reproducibility, metric separation, EM43A combined-vs-per-class adjudication, manifest, and remaining gaps.",
+  "population": {
+    "el19a_vectors": 59,
+    "em43a_anchors": 42,
+    "el19a_denominator": 59,
+    "em43a_denominator": 42
+  },
+  "null_taxonomy": {
+    "total_nulls": 189,
+    "all_legitimate": true,
+    "note": "Every null is mode-appropriate: map-only fields on non-map vectors, or artifacts/summaries a run mode did not produce. No genuine data gaps.",
+    "by_class": {
+      "alias_resolution_not_applicable": 11,
+      "artifact_not_produced_by_run_mode": 19,
+      "summary_not_produced_by_run_mode": 8,
+      "scan_diff_subfield_not_produced_by_run_mode": 22,
+      "map_only_field_not_applicable": 116,
+      "expected_byte_length_not_assigned": 13
+    },
+    "classes": {
+      "map_only_field_not_applicable": "axis_view/parent_map_address are null when the vector is not map-backed (EL19A: 58/59 are scalar/compare candidates; only AX-0CD56-2-16 is a 16x16 UWORD map).",
+      "alias_resolution_not_applicable": "address_alias_status is null for EL19A runs (no EM43A alias map) and for helper-only runs with no scan_diff.",
+      "artifact_not_produced_by_run_mode": "artifact_hashes.*_sha256 is null when that run mode did not emit the artifact (e.g. helper_bounded emits neither scan_diff nor pattern_axis_discovery).",
+      "scan_diff_subfield_not_produced_by_run_mode": "alias_resolved_arguments_*/cfg_function_count_* subfields exist only when scan_diff/alias resolution ran.",
+      "expected_byte_length_not_assigned": "expected_byte_length is null for EM43A anchors whose calibration definition does not pin a byte length (11 helper_axis_positive EM43A-AXIS-* anchors, 1 helper_map_positive EM43A-09D36, and the 2 scalar_data_use_target EM43A-09964/0996C). This is a calibration-data property, not a benchmark defect.",
+      "summary_not_produced_by_run_mode": "pattern_discovery_summary/scan_diff_summary root is null when the mode produced neither."
+    }
+  },
+  "aggregate_reproduction": {
+    "el19a": {
+      "method": "per-vector states[*].detected_exact/bound_to_table summed vs per_run vector_discovery_recall/table_binding_recall",
+      "proofs": [
+        {
+          "run": "el19a_helper_bounded",
+          "per_vector_detected": 55,
+          "per_run_combined_exact_tuple_count": 55,
+          "match": true,
+          "per_vector_bound": 55,
+          "per_run_combined_bound_count": 55,
+          "match_bound": true,
+          "provider_sum_ok": true
+        },
+        {
+          "run": "el19a_helper_cfg",
+          "per_vector_detected": 59,
+          "per_run_combined_exact_tuple_count": 59,
+          "match": true,
+          "per_vector_bound": 59,
+          "per_run_combined_bound_count": 59,
+          "match_bound": true,
+          "provider_sum_ok": true
+        },
+        {
+          "run": "el19a_pattern_first",
+          "per_vector_detected": 59,
+          "per_run_combined_exact_tuple_count": 59,
+          "match": true,
+          "per_vector_bound": 0,
+          "per_run_combined_bound_count": 0,
+          "match_bound": true,
+          "provider_sum_ok": true
+        },
+        {
+          "run": "el19a_hybrid_bounded",
+          "per_vector_detected": 59,
+          "per_run_combined_exact_tuple_count": 59,
+          "match": true,
+          "per_vector_bound": 59,
+          "per_run_combined_bound_count": 59,
+          "match_bound": true,
+          "provider_sum_ok": true
+        },
+        {
+          "run": "el19a_hybrid_cfg",
+          "per_vector_detected": 59,
+          "per_run_combined_exact_tuple_count": 59,
+          "match": true,
+          "per_vector_bound": 59,
+          "per_run_combined_bound_count": 59,
+          "match_bound": true,
+          "provider_sum_ok": true
+        }
+      ],
+      "all_reproduce": true
+    },
+    "em43a": {
+      "method": "per-anchor any-hit OR'd vs sum(by_anchor_class.combined_any_hit) and per_run.combined_any_address_hits",
+      "proofs": [
+        {
+          "run": "em43a_helper_bounded_alias",
+          "per_anchor_detected": 17,
+          "sum_by_anchor_class_combined_any_hit": 17,
+          "per_run_combined_any_address_hits": 17,
+          "match": true
+        },
+        {
+          "run": "em43a_helper_cfg_alias",
+          "per_anchor_detected": 18,
+          "sum_by_anchor_class_combined_any_hit": 18,
+          "per_run_combined_any_address_hits": 18,
+          "match": true
+        },
+        {
+          "run": "em43a_pattern_first_no_alias",
+          "per_anchor_detected": 23,
+          "sum_by_anchor_class_combined_any_hit": 23,
+          "per_run_combined_any_address_hits": 23,
+          "match": true
+        },
+        {
+          "run": "em43a_pattern_first_alias",
+          "per_anchor_detected": 23,
+          "sum_by_anchor_class_combined_any_hit": 23,
+          "per_run_combined_any_address_hits": 23,
+          "match": true
+        },
+        {
+          "run": "em43a_hybrid_cfg_alias",
+          "per_anchor_detected": 26,
+          "sum_by_anchor_class_combined_any_hit": 26,
+          "per_run_combined_any_address_hits": 26,
+          "match": true
+        }
+      ],
+      "all_reproduce": true
+    }
+  },
+  "em43a_combined_vs_per_class": {
+    "question": "Reconcile EM43A combined-hit totals against per-class totals; counting-definition distinction or genuine defect?",
+    "method": "For each run, compare combined_any_address_hits to sum(by_anchor_class[*].combined_any_hit) and to per-anchor records.",
+    "result": "reconciles_exactly_for_all_runs",
+    "per_run": {
+      "em43a_helper_bounded_alias": {
+        "combined": 17,
+        "sum_class": 17,
+        "per_anchor": 17,
+        "match": true
+      },
+      "em43a_helper_cfg_alias": {
+        "combined": 18,
+        "sum_class": 18,
+        "per_anchor": 18,
+        "match": true
+      },
+      "em43a_pattern_first_no_alias": {
+        "combined": 23,
+        "sum_class": 23,
+        "per_anchor": 23,
+        "match": true
+      },
+      "em43a_pattern_first_alias": {
+        "combined": 23,
+        "sum_class": 23,
+        "per_anchor": 23,
+        "match": true
+      },
+      "em43a_hybrid_cfg_alias": {
+        "combined": 26,
+        "sum_class": 26,
+        "per_anchor": 26,
+        "match": true
+      }
+    },
+    "conclusion": "COUNTING-DEFINITION DISTINCTION, NOT A DEFECT. combined_any_address_hits is the total across anchor classes; by_anchor_class[*].combined_any_hit sums to it exactly; per-anchor detection records reproduce both. Anchor classes are mutually exclusive (each anchor has one class), so there is no cross-class double-counting and no dropped addresses.",
+    "correction_to_prior_note": "An earlier informal note claimed helper_cfg_alias showed 18 vs 20 (miscount: 9+10+1). Verified data: helper_cfg_alias per-class is uprev_mirror_page=7, helper_axis_positive=10, helper_map_positive=1, sum=18=combined. No discrepancy exists."
+  },
+  "metric_separation": {
+    "el19a": {
+      "vector_discovery_recall": {
+        "definition": "exact tuple/start-address detected by a stage (helper_exact / pattern_exact / combined)",
+        "note": "pattern_first discovers 59/59 but binds 0/59: discovery does not imply table association."
+      },
+      "table_association_recall": {
+        "definition": "combined_bound_count = vectors bound to a table via helper consumer_tables OR pattern association edges",
+        "values": {
+          "helper_bounded": 55,
+          "helper_cfg": 59,
+          "pattern_first": 0,
+          "hybrid_bounded": 59,
+          "hybrid_cfg": 59
+        }
+      },
+      "binding_accuracy": {
+        "definition": "bound / detected (of vectors a stage found, how many are table-bound)",
+        "note": "helper_bounded: 55/55=1.0 among detected; pattern_first: 0/59=0.0 (no edges emitted)."
+      },
+      "candidate_population": {
+        "definition": "pattern_discovery_summary.total_vectors_emitted / unique_raw_payload_count per run",
+        "note": "Pattern runs emit 16,647 vectors; helper/hybrid runs emit catalogue-level helpers. Candidate population is a review-load proxy, not false positives."
+      },
+      "negative_controls": {
+        "definition": "known non-axis addresses checked against helper axes",
+        "el19a": "not separately enumerated in V1 (ground-truth vectors are positives)",
+        "em43a": "0x0C0440 and 0x0C0768"
+      }
+    },
+    "em43a": {
+      "vector_discovery_recall": {
+        "definition": "anchors detected as helper_candidate/helper_axis/pattern_start/pattern_exact_extent per run",
+        "values": {
+          "em43a_helper_bounded_alias": 17,
+          "em43a_helper_cfg_alias": 18,
+          "em43a_pattern_first_no_alias": 23,
+          "em43a_pattern_first_alias": 23,
+          "em43a_hybrid_cfg_alias": 26
+        }
+      },
+      "table_association_recall": {
+        "definition": "anchors with pattern_association_edges > 0 (pattern) or helper_axis (helper/CFG)",
+        "note": "Per-anchor records carry pattern_association_edges; combined_any_address_hits is the detection total."
+      },
+      "binding_accuracy": {
+        "definition": "bound / detected",
+        "note": "Helper/CFG bind via helper_axis; pattern-first binds via association edges."
+      },
+      "candidate_population": {
+        "definition": "pattern_discovery_summary totals per EM43A run",
+        "note": "Same review-load proxy semantics as EL19A."
+      },
+      "negative_controls": {
+        "0x0C0440": {
+          "helper_bounded_alias_in_helper_axes": false,
+          "helper_cfg_alias_in_helper_axes": true,
+          "meaning": "clean negative in helper_bounded; becomes a legitimate helper axis under CFG resolution"
+        },
+        "0x0C0768": {
+          "helper_bounded_alias_in_helper_axes": false,
+          "helper_cfg_alias_in_helper_axes": false,
+          "meaning": "clean negative across helper runs"
+        }
+      }
+    }
+  },
+  "manifest": {
+    "source_revision": {
+      "commit": "ce7b0f4833a977aac34cc710a07c06834dcd1f34",
+      "branch": "main",
+      "remote": "https://github.com/ihatealladvertising/EL19A-",
+      "benchmark_tooling_commit": "2708fea9",
+      "note": "Benchmark executed against tooling as committed in 2708fea9 (JSON) and d630d812 (summary JSON); reconciled at ce7b0f48."
+    },
+    "environment": {
+      "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr 8 2025) [MSC v.1943 64 bit (AMD64)]",
+      "platform": "Windows-10-10.0.19045-SP0",
+      "executable": "C:\\Users\\Vivian\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "note": "python3 not on PATH; invoked as 'python'. PowerShell 5.1 (no &&/||/head; /dev/null unavailable)."
+    },
+    "commands": {
+      "benchmark_driver": "python tools/evaluate_wo90344_pattern_axis.py --keep-work-dir  (long post-processing; >10 min for 77-124MB pattern_axis_discovery.json; use 3600000ms timeout)",
+      "per_run_template": "python tools/context_aware_scantool.py --rom <rom> --profile <profile> --scan-strategy <strategy> --compare-run-dir <work_dir>/<prior> --out-dir <work_dir>/<run>",
+      "el19a_reproduction_command_example": "python3 tools/context_aware_scantool.py --rom \"VERSA f501.bin\" --profile SH7058 --scan-strategy pattern-first --compare-run-dir <work_dir>/el19a_helper_bounded --out-dir <out_dir>/el19a_pattern_first",
+      "work_dir": "C:\\tmp\\wo90344_bench",
+      "note": "All 11 run directories retained; reproduction_command templates use <work_dir>/<out_dir> placeholders resolved to C:\\tmp\\wo90344_bench."
+    },
+    "output_hashes": {
+      "v1_benchmark_json_sha256": "91d5ccfdfee76dc0be011f4ea4c8dd63f45dfa36e14780db7dca44ad9ea88d63",
+      "v1_benchmark_md_sha256": "3bcfac0851c843fe586b93cd59f205c4a5ecf8049dda273f53cea34eb660ca6a",
+      "per_run_artifact_hashes": {
+        "el19a_helper_bounded": {
+          "run_manifest_sha256": "a22703f3968a243b91655db3256f474ff835551c573eeda158537449658c848a",
+          "catalogue_sha256": "63b952c485f2ef587dca934f5b4c6e01ab941677061f98f32c8d6854a7e81991",
+          "evidence_dossier_sha256": "e1c7f284146302820660ee20d54484aee09e707d7f476a56f095720faa67af0e",
+          "scan_export_sha256": "a6a429c12db9360384507043ef2199726908b49150a0b753dcdd953591f73497",
+          "pattern_axis_discovery_sha256": null,
+          "scan_diff_sha256": null,
+          "cross_rom_vector_correspondence_sha256": null
+        },
+        "el19a_helper_cfg": {
+          "run_manifest_sha256": "4123a26af403d9ad33da76c3da779ee412a68a7149c687a588980df2f7f47deb",
+          "catalogue_sha256": "08f39ee16dfacae164262883a7e9ac5e42e3802dd9d268b3ab0d6e376072dafe",
+          "evidence_dossier_sha256": "ee575f7d759fc540abba5c81df9fad50747ca952fa2f579aabac72f58f6788ad",
+          "scan_export_sha256": "a9bd95e99b9132754a7e13f16b83afe4f40830d7d59ad00caab5f24a97296ff5",
+          "pattern_axis_discovery_sha256": null,
+          "scan_diff_sha256": "8e20992e0b0865827537f1fed74fe22f3f6d3c27b1fa1a37e272bf5c20abd598",
+          "cross_rom_vector_correspondence_sha256": null
+        },
+        "el19a_pattern_first": {
+          "run_manifest_sha256": "c35bf4f23fa9b077380b75478c61e2571b5d69f0b3056fe69de1e9d7fb8f3ab4",
+          "catalogue_sha256": "cd7dee1b536756708430bc6045e5d4f05f8a287a488c50af94757ee931f4881c",
+          "evidence_dossier_sha256": "159d46c3eced4eef55664ed924bfb1d2bbe55bdf1a739003e37d1b58e7fd5134",
+          "scan_export_sha256": "f2dae282a4feb57371577cde4f662c6bd60531f532544d293190e7b567f09d76",
+          "pattern_axis_discovery_sha256": "c15d531bb7b5809d34d5ac04c2cdd5fc939da9f14a279d37e85a7e27e90bf94c",
+          "scan_diff_sha256": "206fb3ea25c084f68bb883b1e638c3ecf94b294a9d4253bbdf551670a39240c3",
+          "cross_rom_vector_correspondence_sha256": null
+        },
+        "el19a_hybrid_bounded": {
+          "run_manifest_sha256": "3d580b71d28c0bd61b8104758f3805c64d4372a427bc880d08f82c5d704d3165",
+          "catalogue_sha256": "65aff26bc99f64870bbe2c580e6eccbb0c80d19d27aac3a2f31acc9b3e13dbb8",
+          "evidence_dossier_sha256": "0b71b1ce87918ae4069fb3f88aee610f23a5596bc78691ad2c9c9ba25d3fc794",
+          "scan_export_sha256": "e5f84b64d5b0bcb127a07d2ad803b4f1744276f3d3b3e93caf7b7d83239ee8f7",
+          "pattern_axis_discovery_sha256": "16961721f74b344f5afea7117ff1b982d839b0b4543ab975d3a951c7eb0b8fb7",
+          "scan_diff_sha256": "36fe58f326bf4c13a47ed0d759ebd9c62e23fffe14a45314c6f17c205e83623b",
+          "cross_rom_vector_correspondence_sha256": null
+        },
+        "el19a_hybrid_cfg": {
+          "run_manifest_sha256": "9fd4598ffc1e096279e347877be8f268c93d01624424f0ba839494f19a75919a",
+          "catalogue_sha256": "a5552ff4a4df89b10a0128e5b2c253c8697f1550dabc5a62f6450951933e647b",
+          "evidence_dossier_sha256": "aa1267016b0b6ec450d0138362f74ad6ca81d7f76394e22f995edd3f164f27cb",
+          "scan_export_sha256": "696e589d90cc1d73a77cbdc043c1a31a2e00d61c0762c731d73dc9c7cefa7441",
+          "pattern_axis_discovery_sha256": "3d065bcddb438afad5ddc4734b78f13cd8b835da9ae2db9abb3162d07c0999b6",
+          "scan_diff_sha256": "b333059bc245dd15ca3cc753a60ec10fe839712daf803fee53ac1ea8420d0a17",
+          "cross_rom_vector_correspondence_sha256": null
+        },
+        "em43a_helper_bounded_alias": {
+          "run_manifest_sha256": "fb1b382d68c699096105326eb9c19d827194a76c60060a8fbcfc12fa03903ab2",
+          "catalogue_sha256": "f583454c679146ff6dcf809a0dce7d17b1a92e791df305c9fe8a04e2db96bb7a",
+          "evidence_dossier_sha256": "bb9ef04dc452a17555f5aa509bd4ae20b42658b3939e53a282965a1d44152fc3",
+          "scan_export_sha256": "af0e2334556abefd32f69f7eda37e2b9d61aa23cf6176cf0a5f4873f34bfb971",
+          "pattern_axis_discovery_sha256": null,
+          "scan_diff_sha256": null,
+          "cross_rom_vector_correspondence_sha256": null
+        },
+        "em43a_helper_cfg_alias": {
+          "run_manifest_sha256": "928c4ad65fd0a083edf995653c44c17af1c6c75046b116dc463f5e8325a54906",
+          "catalogue_sha256": "b9699bdc2adbd3718bd95ceb9e00c73ad1588a79d6b39078e9f6e2fffd053a79",
+          "evidence_dossier_sha256": "d1f0c41ed1bb2f3c277a0609e84aebcabff5622b72cf6504bbaee035330f541f",
+          "scan_export_sha256": "180ccbf305a4c818eca5d53aebb3578d18d5180fb08605c7e3437afbc797c4ac",
+          "pattern_axis_discovery_sha256": null,
+          "scan_diff_sha256": "214da37d2053dcb332a846aa81de2e9a410b1dd7f635abffa49c3dae8fc7c077",
+          "cross_rom_vector_correspondence_sha256": null
+        },
+        "em43a_pattern_first_no_alias": {
+          "run_manifest_sha256": "bac292a73887e7974469660b10c9136b5c48f9d05617d7f2387792eae0a6b47f",
+          "catalogue_sha256": "97b05c3eb5560154570108bc016af418380c0010bd282b7738e72746d9100190",
+          "evidence_dossier_sha256": "488f179908a26b8356f1776bc8ff769cf41718f5a3b5dd0be7eb2328c041ce5c",
+          "scan_export_sha256": "f07d01b0ef27fe571cd6c673c2cac7561f29730cf93638af167c1bb4aa64bad8",
+          "pattern_axis_discovery_sha256": "8571802526ceba506ac4b8ac5ec425241c36d645fe27868107bc8c6f1f1a55db",
+          "scan_diff_sha256": null,
+          "cross_rom_vector_correspondence_sha256": null
+        },
+        "em43a_pattern_first_alias": {
+          "run_manifest_sha256": "9c9d75ac916ff7d1c244a8de32f48c011f6135c1e4ca87c0cf88086a593b9af1",
+          "catalogue_sha256": "71f83efb504dce65bfe73a36264be46a4a12781b083a93cae0b3fc8dec80ea3f",
+          "evidence_dossier_sha256": "be64400fed24e21165ee7188af1251b0f96584545e43c03ecb12d2857afdeac3",
+          "scan_export_sha256": "26c07e6aa22659978336a7faff86207c60b56f2e9f963d357e6f7367ec0d22a9",
+          "pattern_axis_discovery_sha256": "f97731bb138a3921701aa2f1d5a175dc474e478b218e146ddb20b8f21d36f4cd",
+          "scan_diff_sha256": "072f76caa3e8c876973bb7d9775f08ba2160878dfc7c860151221828862816eb",
+          "cross_rom_vector_correspondence_sha256": null
+        },
+        "em43a_hybrid_cfg_alias": {
+          "run_manifest_sha256": "941ffbc385bfcf42f1acef19dd3991b7c3a445c252ead8b1543a96a692fc600f",
+          "catalogue_sha256": "d37b857711c7a31bc94ee294f2c2edd06af76aa02f4d9e0c82e1c4d47afca689",
+          "evidence_dossier_sha256": "97915dfcd2083062feb843653de6579870c4180dc2dc9be00106f6e03c28d310",
+          "scan_export_sha256": "ebb7c3ab931a6294ab7eaef35b750711032d36eb5c519d8e3754e3db595624eb",
+          "pattern_axis_discovery_sha256": "723b1bd049ec23349f86ba06f6f6e57075466ae97227bd340dc1bdde6fa569fb",
+          "scan_diff_sha256": "d53f0a9fec8ae50cdc57c5a33d376aa6ba931ae9ab6345be42f8e446317c2ec8",
+          "cross_rom_vector_correspondence_sha256": null
+        },
+        "el19a_vs_em43a_pattern": {
+          "run_manifest_sha256": "ef0c0cee3c3e213ef9bc973f8b11eb0e3df95474238c78149443311881b2cd2a",
+          "catalogue_sha256": "1135ef189a70e8814fca26bf00efecaf6745d92f376114a5ab4c24afa76cea00",
+          "evidence_dossier_sha256": "69dd4ed86a1513a74231baf8afd0fd19b6a0c5414370874692ea19d2f5fa0003",
+          "scan_export_sha256": "c6e79d1d70beb94d407e76a9aecb9704376b1a2fea894b78fb437de0d2bcbfe1",
+          "pattern_axis_discovery_sha256": "c15d531bb7b5809d34d5ac04c2cdd5fc939da9f14a279d37e85a7e27e90bf94c",
+          "scan_diff_sha256": null,
+          "cross_rom_vector_correspondence_sha256": "780b2e645795a0d9dff3e4a6d414a869100d8d984d9a8fd1686916696aa9ecd9"
+        }
+      },
+      "note": "Retained run artifacts re-hashed and matched to run_summaries[].artifact_hashes (verified OK for el19a_pattern_first and em43a_helper_bounded_alias; null artifacts are mode-appropriate)."
+    },
+    "input_pins": {
+      "el19a_rom": {
+        "path": "VERSA f501.bin",
+        "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "el19a_verified_axes": {
+        "path": "EVIDENCE\\EL19A_AXIS_COMPLETION\\curve_axis_vectors_v1.jsonl",
+        "sha256": "101867af12c4cd06ad8f879b7f8d6e215a9b14aa8797137dea5d7793f3ff93cf"
+      },
+      "em43a_rom": {
+        "path": "EVIDENCE\\osiris\\EM43A.OsirisROM.romdata.bin",
+        "sha256": "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca"
+      },
+      "em43a_alias_map": {
+        "path": "EVIDENCE\\osiris\\EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json",
+        "sha256": "5334ac84c9600c69d71ba7bdbe123c7b6be5513607b7ceb777ea75bd1c22c485"
+      },
+      "em43a_calibration_anchors": {
+        "path": "EVIDENCE\\EM43A_SCANNER_CALIBRATION_ANCHORS_V1.json",
+        "sha256": "6e1e7aa10d1efec3373058b0dccd9bf4fa7621ae740749a10972fa84fb8e70f7"
+      },
+      "m4r_donor_axis_catalogue": {
+        "path": "EVIDENCE\\M4R_MR18_FAMILY_FOLLOWUP\\m4r_axis_catalogue_v1.tsv.gz",
+        "sha256": "c89c8f4be9b21cf18c54f450ff26527eadf26bbcf4294bf5f73a4f46b57956e4"
+      }
+    },
+    "tool_pins": {
+      "pattern_axis_discovery": {
+        "path": "lib\\romtool\\pattern_axis_discovery.py",
+        "sha256": "d5b002e3dbacbeb17cc4e75c48a5b55378d3ff2f3408915534195da69dbc7a6c"
+      },
+      "context_scan": {
+        "path": "lib\\romtool\\context_scan.py",
+        "sha256": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b"
+      },
+      "context_aware_scantool": {
+        "path": "tools\\context_aware_scantool.py",
+        "sha256": "f499029052143540dd0e638548281651398b369f464bb8810c08bb543aaa629a"
+      },
+      "evaluate_wo90344_pattern_axis": {
+        "path": "tools\\evaluate_wo90344_pattern_axis.py",
+        "sha256": "babd5e6f3cd134b05d01446404a37e6a3dd988a6451cfff41218f50dd50635e7"
+      }
+    }
+  },
+  "remaining_gaps": [
+    {
+      "id": "neg_set",
+      "status": "OPEN",
+      "detail": "No independently adjudicated negative set; precision/specificity not claimed (portability.precision_claimed=false)."
+    },
+    {
+      "id": "heldout_sh705x",
+      "status": "OPEN",
+      "detail": "No separately held-out SH705x ROM with independent paired axis ground truth; portability.held_out_sh705x_portability=UNVERIFIED."
+    },
+    {
+      "id": "pattern_first_binding",
+      "status": "KNOWN_GAP",
+      "detail": "pattern_first discovers 59/59 EL19A vectors but binds 0/59 (no association edges). Hybrid_cfg binds 59/59. Do not infer binding from discovery."
+    },
+    {
+      "id": "em43a_scalar",
+      "status": "KNOWN_GAP",
+      "detail": "scalar_data_use_target 0/2 detected in every run (EM43A-09964, EM43A-0996C)."
+    },
+    {
+      "id": "em43a_uprev_oem",
+      "status": "KNOWN_GAP",
+      "detail": "uprev_oem_source 6/15 detected best (pattern_first/hybrid_cfg_alias); 9/15 undetected."
+    },
+    {
+      "id": "em43a_uprev_mirror",
+      "status": "PARTIAL",
+      "detail": "uprev_mirror_page 7/14 (helper_bounded/cfg) to 9/14 (hybrid_cfg_alias)."
+    }
+  ],
+  "disposition": "PARTIAL / OPEN",
+  "safety_and_scope": {
+    "labels_joined_after_discovery_only": true,
+    "expected_positives_used_as_seeds": false,
+    "target_rom_or_xml_modified": false,
+    "helper_first_preserved_unchanged": true,
+    "unmapped_addresses_coerced": false,
+    "is_target_proof": false,
+    "semantic_equivalence_asserted": false
+  },
+  "portability": {
+    "held_out_sh705x_portability": "UNVERIFIED",
+    "reason": "No separately held-out SH705x ROM with independent paired axis ground truth is available in this workspace execution.",
+    "related_m4r_variants_independent": false,
+    "precision_claimed": false,
+    "precision_note": "Candidate additions without an independently adjudicated negative set represent review-load proxies, not false-positive rates."
+  }
+}
