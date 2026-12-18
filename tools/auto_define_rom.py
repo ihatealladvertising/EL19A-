@@ -560,6 +560,12 @@ def auto_define_rom(
             "scan_path": str(scan_path),
             "address_alias_resolution_path": str(alias_resolution_path) if alias_resolution_path else None,
         },
+        "axis_isolation_summary": (
+            __import__("lib.romtool.axis_isolation", fromlist=["load_axis_isolation_summary"])
+            .load_axis_isolation_summary(args.axis_isolation_jsonl)
+            if getattr(args, "axis_isolation_jsonl", None)
+            else None
+        ),
     }
     if output_type == "exploratory":
         result["hypotheses_summary"] = bundle.get("hypotheses_summary") or {}

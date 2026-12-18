@@ -1408,6 +1408,33 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     "comparison_count": len(corr_results),
                     "summaries": [row["summary"] for row in corr_results],
                 }
+                if target_pattern_doc is not None and target_pattern_doc.get("vectors"):
+                    xrom_by_vec: Dict[str, List[dict[str, Any]]] = {}
+                    for row in corr_results:
+                        for m in row.get("matches") or ():
+                            vid = m.get("vector_a_id") or m.get("target_vector_id")
+                            if vid and m.get("correspondence_class") not in (None, "no_match", "unavailable_raw_donor_vector"):
+                                xrom_by_vec.setdefault(str(vid), []).append(m)
+                    if xrom_by_vec:
+                        enriched_records = build_axis_isolation_records(
+                            target_pattern_doc["vectors"],
+                            associations=target_pattern_doc.get("associations"),
+                            helper_axes=cat.get("axes") or [],
+                            observations=cat.get("observations") or [],
+                            cross_rom_matches=xrom_by_vec,
+                        )
+                        target_pattern_doc["axis_isolation_records"] = enriched_records
+                        target_pattern_doc["axis_isolation_summary"] = {
+                            "total": len(enriched_records),
+                            "selected": sum(1 for r in enriched_records if r["adjudication"]["status"] == "selected"),
+                            "ambiguous": sum(1 for r in enriched_records if r["adjudication"]["status"] == "ambiguous"),
+                            "abstained": sum(1 for r in enriched_records if r["adjudication"]["status"] == "abstained"),
+                        }
+                        (out_dir / "axis_isolation.jsonl").write_text(
+                            "\n".join(json.dumps(r, sort_keys=True) for r in enriched_records)
+                            + ("\n" if enriched_records else ""),
+                            encoding="utf-8",
+                        )
             return {"profiles": profiles, "comparison": comparison, "sources": compare_sources}
 
         comparison_bundle = _stage(
