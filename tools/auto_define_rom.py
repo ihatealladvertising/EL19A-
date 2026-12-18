@@ -281,7 +281,7 @@ def auto_define_rom(
             },
             "xml_crosswalk_summary": {
                 key: value for key, value in corpus_index.get("xml_crosswalk", {}).items()
-                if key != "payload_label_index"
+                if key not in ("payload_label_index", "payload_label_lookup")
             },
         }
     else:
@@ -629,6 +629,7 @@ def auto_define_rom(
             "status": (cross_rom_fingerprints.get("federated_structural_corpus") or {}).get("status", "AVAILABLE"),
             "candidate_geometry_count": (cross_rom_fingerprints.get("federated_structural_corpus") or {}).get("candidate_geometry_count", 0),
             "corpus_match_count": (cross_rom_fingerprints.get("federated_structural_corpus") or {}).get("corpus_match_count", 0),
+            "exact_payload_candidate_count": (cross_rom_fingerprints.get("federated_structural_corpus") or {}).get("exact_payload_candidate_count", 0),
             "index_cache_action": (cross_rom_fingerprints.get("federated_structural_corpus") or {}).get("index_cache_action"),
             "fid_expected_geometry_by_partition": {
                 name: {
