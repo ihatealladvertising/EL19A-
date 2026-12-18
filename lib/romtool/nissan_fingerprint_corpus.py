@@ -100,6 +100,7 @@ def _profile_partition(rows: list[dict[str, str]], partition: str) -> dict:
             "rom_shas": set(),
             "fids": set(),
             "payload_shas": set(),
+            "roms_by_fid": defaultdict(set),
             "addresses_are_donor_local_only": True,
         })
         item["observation_count"] += 1
@@ -109,6 +110,8 @@ def _profile_partition(rows: list[dict[str, str]], partition: str) -> dict:
         fid = _row_fid(row)
         if fid:
             item["fids"].add(fid)
+            if sha:
+                item["roms_by_fid"][fid].add(sha)
         payload = _norm(row.get("payload_sha256"))
         if payload:
             item["payload_shas"].add(payload)
@@ -121,6 +124,9 @@ def _profile_partition(rows: list[dict[str, str]], partition: str) -> dict:
             "observation_count": item["observation_count"],
             "distinct_decoded_rom_count": rom_count,
             "distinct_fid_count": len(item["fids"]),
+            "fid_rom_counts": {
+                fid: len(roms) for fid, roms in sorted(item["roms_by_fid"].items())
+            },
             "payload_variant_count": len(item["payload_shas"]),
             "prevalence_fraction": round(rom_count / max(1, partition_rom_count), 8),
             "prevalence_basis": "distinct_decoded_rom_sha256_within_partition",
@@ -335,14 +341,92 @@ def reconcile_catalogue_candidates(
                 "is_target_proof": False,
                 "semantic_equivalence_asserted": False,
             })
+    target_identity = catalogue.get("target_identity") or {}
+    target_fid = str(target_identity.get("fid") or "").strip().upper()
+    target_sha = _norm(
+        (((catalogue.get("manifest") or {}).get("input") or {}).get("decoded_rom_sha256"))
+    )
+    expected_by_partition = {}
+    for partition_name, partition in (index.get("partitions") or {}).items():
+        expected = []
+        for profile in partition.get("profiles", []):
+            donor_count = int((profile.get("fid_rom_counts") or {}).get(target_fid, 0))
+            if target_fid and donor_count:
+                # The target image itself is not allowed to create its own expected prior.
+                # Profile counts are SHA-deduplicated, so subtract only if target SHA is
+                # represented in this exact FID/geometry bucket.
+                target_is_in_bucket = bool(
+                    target_sha
+                    and target_fid
+                    and target_sha in profile.get("rom_sha256_values", [])
+                )
+                adjusted = donor_count - int(target_is_in_bucket)
+                if adjusted > 0:
+                    expected.append({
+                        "geometry_key": profile.get("geometry_key"),
+                        "distinct_donor_rom_count": adjusted,
+                        "prevalence_basis": "exact_target_fid_distinct_rom_sha256_excluding_target_sha",
+                        "semantic_equivalence_asserted": False,
+                        "is_target_proof": False,
+                    })
+        expected.sort(key=lambda row: (repr(row["geometry_key"]), -row["distinct_donor_rom_count"]))
+        partition_candidate_rows = [
+            row for row in rows
+            if any(
+                match.get("partition_name") == partition_name
+                for matches in (row.get("partition_matches") or {}).values()
+                for match in matches
+            )
+        ]
+        expected_rows = []
+        for item in expected:
+            expected_key = item["geometry_key"] or []
+            candidate_hits = []
+            candidate_geometry_available = False
+            for row in rows:
+                candidate_key = row.get("target_geometry_key") or []
+                known = [i for i, value in enumerate(candidate_key) if value is not None]
+                if len(known) < 3:
+                    continue
+                candidate_geometry_available = True
+                if all(i < len(expected_key) and expected_key[i] == candidate_key[i] for i in known):
+                    candidate_hits.append({
+                        "candidate_id": row.get("candidate_id"),
+                        "geometry_variant_index": row.get("geometry_variant_index"),
+                        "target_address_label": row.get("target_address_label"),
+                    })
+            status = (
+                "UNRESOLVED_TARGET_GEOMETRY" if not candidate_geometry_available
+                else "NOT_OBSERVED_BY_SCANNER" if not candidate_hits
+                else "FOUND_BY_SCANNER_GEOMETRY" if len(candidate_hits) == 1
+                else "AMBIGUOUS_MULTIPLE_SCANNER_CANDIDATES"
+            )
+            expected_rows.append({
+                **item,
+                "status": status,
+                "scanner_candidate_matches": candidate_hits,
+            })
+        expected_by_partition[partition_name] = {
+            "target_fid": target_fid or None,
+            "target_sha_excluded": target_sha or None,
+            "expected_geometry_count": len(expected_rows),
+            "found_by_scanner_count": sum(r["status"] == "FOUND_BY_SCANNER_GEOMETRY" for r in expected_rows),
+            "not_observed_by_scanner_count": sum(r["status"] == "NOT_OBSERVED_BY_SCANNER" for r in expected_rows),
+            "ambiguous_count": sum(r["status"] == "AMBIGUOUS_MULTIPLE_SCANNER_CANDIDATES" for r in expected_rows),
+            "unresolved_target_geometry_count": sum(r["status"] == "UNRESOLVED_TARGET_GEOMETRY" for r in expected_rows),
+            "rows": expected_rows,
+            "interpretation": "FID-cohort expected structural geometries compared to scanner candidates; NOT_OBSERVED_BY_SCANNER is not proof of target ROM absence",
+        }
     return {
         "schema": "nissan-fingerprint-catalogue-reconciliation-v1",
+        "target_fid": target_fid or None,
         "candidate_geometry_count": len(rows),
         "corpus_match_count": sum(row["status"] == "CORPUS_MATCH" for row in rows),
         "not_found_in_corpus_count": sum(row["status"] == "NOT_FOUND_IN_CORPUS" for row in rows),
         "insufficient_geometry_count": sum(row["status"] == "INSUFFICIENT_TARGET_GEOMETRY" for row in rows),
         "not_found_interpretation": "no structural-key match in the selected partitions; not proof of target absence",
         "rows": rows,
+        "fid_expected_geometry_by_partition": expected_by_partition,
     }
 
 
