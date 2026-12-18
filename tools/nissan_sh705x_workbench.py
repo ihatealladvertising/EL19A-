@@ -867,6 +867,149 @@ def _elem_width_local(etype):
     return None
 
 
+def _build_diagnostic_scan_context(rom_path: Path, args) -> dict:
+    """Load optional hash-pinned diagnostic context outside calibration candidates."""
+    repo_root = TOOLS_DIR.parent
+    if str(repo_root) not in sys.path:
+        sys.path.insert(0, str(repo_root))
+    from lib.romtool.evidence import DiagnosticProvider
+
+    listing = getattr(args, "diagnostic_listing", None)
+    if not listing:
+        raise ValueError("--diagnostic-listing is required with --diagnostic-index-dir")
+    provider = DiagnosticProvider(
+        rom_path=rom_path,
+        listing_path=listing,
+        index_dir=getattr(args, "diagnostic_index_dir"),
+        expected_index_hashes=(
+            json.loads(Path(args.diagnostic_index_hashes).read_text(encoding="utf-8"))
+            if getattr(args, "diagnostic_index_hashes", None) else None
+        ),
+    )
+    result = provider.fetch()
+    metadata = {
+        "provider_id": result.provider_id,
+        "schema_version": result.schema_version,
+        "availability_state": result.availability_state,
+        "reason": result.reason,
+        "evidence_class": result.evidence_class,
+        "source_paths": result.source_paths,
+        "source_hashes": result.source_hashes,
+        "payload_reference": result.payload_reference,
+    }
+    if not result.is_available():
+        return {
+            "schema": "sh705x-diagnostic-scan-context-v1",
+            "provider": metadata,
+            "dtc_records": {"availability_state": "unavailable", "rows": []},
+            "runtime_status_slots": {"availability_state": "unavailable", "rows": []},
+            "descriptor_pointer_entries": {"availability_state": "unavailable", "rows": []},
+            "status_accesses": {"availability_state": "unavailable", "rows": []},
+            "writer_accesses": {"availability_state": "unavailable", "rows": []},
+            "reader_accesses": {"availability_state": "unavailable", "rows": []},
+            "monitor_numeric_consumers": {
+                "availability_state": "not_yet_integrated",
+                "rows": [],
+            },
+        }
+
+    payload = result.payload
+    dtc_bundle = payload.get("dtc_records", {})
+    dtc_rows = list(dtc_bundle.get("rows", []))
+    code_filter = (getattr(args, "diagnostic_code", None) or "").strip().upper()
+    slot_filter = getattr(args, "diagnostic_slot", None)
+    if code_filter:
+        dtc_rows = [
+            row for row in dtc_rows
+            if row.get("pcode", "").upper() == code_filter
+            or "0x{:04X}".format(int(row.get("code_u16", -1))) == code_filter
+        ]
+    if slot_filter is not None:
+        dtc_rows = [row for row in dtc_rows if row.get("slot") == slot_filter]
+
+    all_access_rows = payload.get("dtc_198_and_writers.tsv", {}).get("rows", [])
+    selected_slots = {row.get("slot") for row in dtc_rows}
+    crosswalk_available = bool(dtc_bundle.get("row_count"))
+    selected_access_rows = []
+    for row in all_access_rows:
+        row_slot = int(row.get("slot_idx", "-1"), 0)
+        if slot_filter is not None and row_slot != slot_filter:
+            continue
+        if code_filter and not crosswalk_available and row.get("pcode", "").upper() != code_filter:
+            continue
+        if crosswalk_available and row_slot not in selected_slots:
+            continue
+        selected_access_rows.append(row)
+
+    writer_rows = [
+        row for row in selected_access_rows
+        if "write" in (row.get("access_kind") or "").lower()
+    ]
+    reader_rows = [
+        row for row in selected_access_rows
+        if "read" in (row.get("access_kind") or "").lower()
+    ]
+
+    return {
+        "schema": "sh705x-diagnostic-scan-context-v1",
+        "provider": metadata,
+        "provenance": payload.get("provenance", {}),
+        "filters": {"code": code_filter or None, "slot": slot_filter},
+        "dtc_records": {
+            "availability_state": dtc_bundle.get("availability_state", "available"),
+            "reason": dtc_bundle.get("reason"),
+            "total_rows": dtc_bundle.get("row_count", 0),
+            "rows": dtc_rows,
+            "ordinal_pointer_semantics": dtc_bundle.get("ordinal_pointer_semantics", "unproven"),
+        },
+        "runtime_status_slots": {
+            "availability_state": dtc_bundle.get("availability_state", "available"),
+            "rows": [
+                row for row in dtc_bundle.get("runtime_status_slots", [])
+                if (slot_filter is None or row.get("slot") == slot_filter)
+                and (
+                    not code_filter
+                    or row.get("pcode", "").upper() == code_filter
+                    or "0x{:04X}".format(int(row.get("code_u16", -1))) == code_filter
+                )
+            ],
+        },
+        "descriptor_pointer_entries": {
+            "availability_state": dtc_bundle.get("availability_state", "available"),
+            "rows": [
+                row for row in dtc_bundle.get("descriptor_pointer_entries", [])
+                if (slot_filter is None or row.get("slot") == slot_filter)
+                and (
+                    not code_filter
+                    or row.get("pcode", "").upper() == code_filter
+                    or "0x{:04X}".format(int(row.get("code_u16", -1))) == code_filter
+                )
+            ],
+            "ordinal_association": "navigation_only_semantics_unproven",
+        },
+        "status_accesses": {
+            "availability_state": "available",
+            "total_rows": len(all_access_rows),
+            "rows": selected_access_rows,
+        },
+        "writer_accesses": {
+            "availability_state": "available",
+            "total_rows": len(all_access_rows),
+            "rows": writer_rows,
+        },
+        "reader_accesses": {
+            "availability_state": "available",
+            "total_rows": len(all_access_rows),
+            "rows": reader_rows,
+        },
+        "monitor_numeric_consumers": {
+            "availability_state": "not_yet_integrated",
+            "rows": [],
+            "note": "Writer/helper rows are indexed; monitor-root and numeric-consumer tracing is a later WO90353 slice.",
+        },
+    }
+
+
 def cmd_scan(args):
     p = Path(args.rom)
     rom = load_any_rom(p)
@@ -888,6 +1031,21 @@ def cmd_scan(args):
         print(f"Alias map applied: {alias_path} (alias_id={alias_map['alias_id']}) -> {alias_stats}")
 
     tables = summarize_tables(rom, calls)
+
+    diagnostic_context = None
+    if getattr(args, "diagnostic_index_dir", None):
+        diagnostic_context = _build_diagnostic_scan_context(p, args)
+        dstate = diagnostic_context["dtc_records"]["availability_state"]
+        print(
+            "Diagnostic context: provider={} DTC={} rows={} status-accesses={} writers={} readers={}".format(
+                diagnostic_context["provider"]["availability_state"],
+                dstate,
+                len(diagnostic_context["dtc_records"]["rows"]),
+                len(diagnostic_context["status_accesses"]["rows"]),
+                len(diagnostic_context["writer_accesses"]["rows"]),
+                len(diagnostic_context["reader_accesses"]["rows"]),
+            )
+        )
 
     print(f"=== SCAN: {p} ===")
     print(f"Size: {fp['size']:,} B (active end 0x{fp['active_end']:X}) | MD5: {fp['md5']} | SHA256: {fp['sha256'][:16]}...")
@@ -956,6 +1114,8 @@ def cmd_scan(args):
                 for a, t in sorted(tables.items())
             },
         }
+        if diagnostic_context is not None:
+            payload["diagnostic_context"] = diagnostic_context
         out_j.write_text(json.dumps(payload, indent=2), encoding="utf-8")
         print(f"Wrote JSON summary -> {out_j}")
 
@@ -966,6 +1126,8 @@ def cmd_scan(args):
     if cat_out or man_out:
         scan_doc = build_scan_export(str(p), rom, helpers, calls)
         cat = to_per_address_catalogue(scan_doc)
+        if diagnostic_context is not None:
+            cat["diagnostic_context"] = diagnostic_context
         cat["implicit_grids"] = {f"0x{k:05X}": v for k, v in extract_implicit_grids(rom, helpers).items()}
         if enh_win > 0:
             enh_calls = extract_calls_enhanced(rom, helpers, window_bytes=enh_win)
@@ -990,6 +1152,11 @@ def cmd_scan(args):
             )
             atomic_write_json(man_p, man)
             print(f"Wrote run manifest -> {man_p}")
+
+    diagnostic_json_out = getattr(args, "diagnostic_json_out", None)
+    if diagnostic_context is not None and diagnostic_json_out:
+        atomic_write_json(Path(diagnostic_json_out), diagnostic_context)
+        print(f"Wrote separate diagnostic context -> {diagnostic_json_out}")
 
 
 def cmd_audit(args):
@@ -1872,6 +2039,12 @@ def main():
     p_scan.add_argument("--enhanced-window", type=int, default=0, help="Opt-in enhanced call extraction window (bytes)")
     p_scan.add_argument("--include-scalars", action="store_true", help="Include separate scalar calibration candidate discovery")
     p_scan.add_argument("--address-map", help="Optional JSON address-alias map (RAM mirror -> ROM backing)")
+    p_scan.add_argument("--diagnostic-index-dir", help="Opt-in hash-validated diagnostic INDEX directory (EL19A target only)")
+    p_scan.add_argument("--diagnostic-listing", help="Pinned LST required with --diagnostic-index-dir")
+    p_scan.add_argument("--diagnostic-index-hashes", help="Optional JSON object mapping diagnostic index filenames to expected SHA-256 hashes")
+    p_scan.add_argument("--diagnostic-code", help="Optional DTC code filter (e.g. P0456)")
+    p_scan.add_argument("--diagnostic-slot", type=lambda value: int(value, 0), help="Optional zero-based DTC slot filter")
+    p_scan.add_argument("--diagnostic-json-out", help="Optional separate diagnostic-context JSON output path")
     p_scan.set_defaults(func=cmd_scan)
 
     for name in ("audit", "inspect"):

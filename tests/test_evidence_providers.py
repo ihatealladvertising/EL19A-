@@ -144,6 +144,112 @@ class Wo70076EvidenceProviderTests(unittest.TestCase):
         self.assertEqual(result.provider_id, "sh705x.diagnostic_index")
         self.assertEqual(result.evidence_class, EVIDENCE_CLASS_HEURISTIC)
         self.assertTrue(result.is_available())
+        for name in (
+            "obd_mode01_pid_map.tsv",
+            "consult_mode22_pid_map.tsv",
+            "dtc_198_and_writers.tsv",
+            "sh7058_mmio_census.tsv",
+        ):
+            self.assertIn("rows", result.payload[name])
+            self.assertEqual(result.payload[name]["row_count"], len(result.payload[name]["rows"]))
+            self.assertFalse(result.payload[name]["truncated"])
+        self.assertEqual(result.payload["dtc_records"]["availability_state"], "unavailable")
+
+    def _synthetic_dtc_crosswalk(self, path: Path, corrupt_slot=None):
+        columns = (
+            "slot_idx", "pcode", "dtc_u16_hex", "ram_slot_base",
+            "ram_slot_end", "rec_rom_addr", "dword_13780_ptr",
+            "flag_byte_at_ptr",
+        )
+        lines = ["\t".join(columns)]
+        for slot in range(198):
+            record_ea = 0x12E38 + slot * 12
+            if corrupt_slot == slot:
+                record_ea += 4
+            pcode = "P0500" if slot in (0, 1) else "P{:04d}".format(slot)
+            lines.append("\t".join((
+                str(slot), pcode, "0x0500",
+                "{:08X}".format(0xFFFFA074 + slot * 3),
+                "{:08X}".format(0xFFFFA076 + slot * 3),
+                "0x{:X}".format(record_ea), "0x116D4", "0x02",
+            )))
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    def test_diagnostic_typed_dtc_rows_preserve_duplicate_codes_and_namespaces(self):
+        import tempfile
+        from lib.romtool.evidence.diagnostic_provider import DiagnosticProvider
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "dtc_198_crosswalk.tsv"
+            self._synthetic_dtc_crosswalk(path)
+            provider = DiagnosticProvider(self.rom, self.listing, str(FIX))
+            payload = provider._load_dtc_crosswalk(path, Path(self.rom).read_bytes())
+            self.assertEqual(payload["row_count"], 198)
+            self.assertEqual(len(payload["runtime_status_slots"]), 198)
+            self.assertEqual(len(payload["descriptor_pointer_entries"]), 198)
+            self.assertEqual(payload["runtime_status_slots"][0]["kind"], "runtime_status_slot")
+            self.assertEqual(
+                payload["descriptor_pointer_entries"][0]["kind"],
+                "descriptor_pointer_entry",
+            )
+            self.assertEqual(payload["rows"][0]["slot"], 0)
+            self.assertEqual(payload["rows"][0]["record_rom_ea"], 0x12E38)
+            self.assertEqual(payload["rows"][1]["pcode"], "P0500")
+            self.assertEqual(payload["rows"][197]["record_rom_ea"], 0x13774)
+            self.assertEqual(payload["record_extent"]["end_exclusive"], 0x13780)
+            self.assertEqual(payload["pointer_extent"]["start"], 0x13780)
+            self.assertEqual(payload["runtime_status_extent"]["start"], 0xFFFFA074)
+            self.assertEqual(
+                payload["rows"][0]["descriptor_pointer_entry"]["association"],
+                "ordinal_navigation_only_semantics_unproven",
+            )
+            self.assertEqual(
+                payload["rows"][0]["descriptor_pointer_entry"]["candidate_target_rom_ea"],
+                0x116D4,
+            )
+            self.assertIsNone(
+                payload["rows"][0]["descriptor_pointer_entry"]["resolved_target_rom_ea"]
+            )
+            self.assertFalse(payload["rows"][0]["is_target_proof"])
+
+    def test_diagnostic_typed_dtc_rejects_bad_record_address_formula(self):
+        import tempfile
+        from lib.romtool.evidence.diagnostic_provider import DiagnosticProvider
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "dtc_198_crosswalk.tsv"
+            self._synthetic_dtc_crosswalk(path, corrupt_slot=161)
+            provider = DiagnosticProvider(self.rom, self.listing, str(FIX))
+            with self.assertRaisesRegex(ProviderError, "record address mismatch"):
+                provider._load_dtc_crosswalk(path, Path(self.rom).read_bytes())
+
+    def test_diagnostic_typed_dtc_verifies_record_pointer_and_descriptor_bytes(self):
+        import tempfile
+        from lib.romtool.evidence.diagnostic_provider import DiagnosticProvider
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "dtc_198_crosswalk.tsv"
+            self._synthetic_dtc_crosswalk(path)
+            rom = bytearray(0x13B00)
+            for slot in range(198):
+                record_ea = 0x12E38 + slot * 12
+                rom[record_ea + 6:record_ea + 8] = b"\x05\x00"
+                pointer_ea = 0x13780 + slot * 4
+                rom[pointer_ea:pointer_ea + 4] = (0x116D4).to_bytes(4, "big")
+            rom[0x116D4:0x116D8] = b"\x02\x11\x22\x33"
+            provider = DiagnosticProvider(self.rom, self.listing, str(FIX))
+            payload = provider._load_dtc_crosswalk(path, bytes(rom))
+            self.assertEqual(payload["rom_byte_verification"], "verified")
+            self.assertTrue(payload["rows"][0]["is_target_proof"])
+            self.assertEqual(payload["rows"][0]["record_bytes_hex"], "000000000000050000000000")
+            pointer = payload["rows"][0]["descriptor_pointer_entry"]
+            self.assertEqual(pointer["pointer_bytes_hex"], "000116D4")
+            self.assertEqual(pointer["resolved_target_rom_ea"], 0x116D4)
+            self.assertEqual(pointer["target_first_word_hex"], "02112233")
+
+            rom[0x116D4] = 0x03
+            with self.assertRaisesRegex(ProviderError, "descriptor target/flag mismatch"):
+                provider._load_dtc_crosswalk(path, bytes(rom))
 
     def test_diagnostic_unavailable_missing_rom(self):
         provider = DiagnosticProvider(
@@ -154,6 +260,35 @@ class Wo70076EvidenceProviderTests(unittest.TestCase):
         result = provider.fetch()
         self.assertEqual(result.availability_state, UNAVAILABLE)
         self.assertFalse(result.is_available())
+
+    def test_diagnostic_index_hash_pin_rejects_stale_index(self):
+        provider = DiagnosticProvider(
+            rom_path=self.rom,
+            listing_path=self.listing,
+            index_dir=str(FIX),
+            expected_rom_md5=self.rom_md5,
+            expected_listing_sha256=self.listing_sha256,
+            expected_index_hashes={"dtc_198_and_writers.tsv": "0" * 64},
+        )
+        result = provider.fetch()
+        self.assertEqual(result.availability_state, UNAVAILABLE)
+        self.assertIn("hash mismatch", result.reason)
+
+    def test_diagnostic_index_hash_pin_accepts_matching_index(self):
+        provider = DiagnosticProvider(
+            rom_path=self.rom,
+            listing_path=self.listing,
+            index_dir=str(FIX),
+            expected_rom_md5=self.rom_md5,
+            expected_listing_sha256=self.listing_sha256,
+            expected_index_hashes={
+                "dtc_198_and_writers.tsv": file_sha256(
+                    fixture_path("dtc_198_and_writers.tsv")
+                )
+            },
+        )
+        result = provider.fetch()
+        self.assertEqual(result.availability_state, AVAILABLE, result.reason)
 
     # --- VariantProvider ---
 
