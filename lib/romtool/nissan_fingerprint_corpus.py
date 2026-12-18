@@ -408,7 +408,7 @@ def query_payload_fingerprint(
                     "EXACT_PAYLOAD_WITH_PARTIAL_GEOMETRY"
                     if compatible else
                     "EXACT_PAYLOAD_GEOMETRY_CONFLICT"
-                    if sufficient_geometry else
+                    if sufficient_geometry and comparable_geometry else
                     "EXACT_PAYLOAD_GEOMETRY_UNRESOLVED"
                 ),
                 "observation_count": donor.get("observation_count"),
