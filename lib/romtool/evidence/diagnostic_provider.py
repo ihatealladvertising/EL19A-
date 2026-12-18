@@ -304,7 +304,7 @@ class DiagnosticProvider(Provider):
         provider_path = Path(__file__).resolve()
         fid = None
         if len(rom_bytes) >= 0x13AA0:
-            fid = rom_bytes[0x13A98:0x13AA0].split(b"\\x00", 1)[0].decode(
+            fid = rom_bytes[0x13A98:0x13AA0].split(b"\x00", 1)[0].decode(
                 "ascii", errors="replace"
             )
         payload["provenance"] = {
