@@ -29,6 +29,9 @@ on:
   pull_request:
     paths:
       - ".github/workflows/nissan-fingerprint-source-audit.yml"
+      - "lib/romtool/nissan_fingerprint_corpus.py"
+      - "tools/build_nissan_fingerprint_corpus.py"
+      - "tests/test_nissan_fingerprint_corpus.py"
       - "tools/audit_nissan_fingerprint_sources.py"
       - "tools/research_xml_export.py"
       - "tools/auto_define_rom.py"
