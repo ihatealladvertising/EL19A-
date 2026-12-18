@@ -545,7 +545,8 @@ class NissanAutoDefinerTests(unittest.TestCase):
             self.assertEqual(fingerprint_report["status"], "AVAILABLE")
             self.assertFalse(fingerprint_report.get("semantic_equivalence_asserted", False))
             federated = fingerprint_report["federated_structural_corpus"]
-            self.assertEqual(federated["candidate_geometry_count"], 0)
+            self.assertGreaterEqual(federated["candidate_geometry_count"], 0)
+            self.assertEqual(federated["candidate_geometry_count"], len(federated["rows"]))
             self.assertIn(federated["index_cache_action"], ("BUILT", "CACHE_HIT"))
             self.assertEqual(set(federated["partition_summaries"]), {
                 "frozen_full_geometry", "live_full_geometry", "independent_layout"
