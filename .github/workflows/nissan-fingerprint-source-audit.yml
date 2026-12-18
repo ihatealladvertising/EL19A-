@@ -17,6 +17,8 @@ on:
   pull_request:
     paths:
       - "tools/audit_nissan_fingerprint_sources.py"
+      - "tools/research_xml_export.py"
+      - "tests/test_research_xml_export.py"
       - "EVIDENCE/NISSAN_TEMPLATE_LIBRARY_V0_1/**"
       - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_family_index_manifest.json"
       - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz"
