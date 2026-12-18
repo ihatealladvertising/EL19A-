@@ -4,6 +4,7 @@ from lib.romtool.nissan_fingerprint_corpus import (
     _crosswalk_summary,
     _profile_partition,
     query_geometry,
+    query_payload_fingerprint,
     reconcile_catalogue_candidates,
     reconcile_target_candidates,
 )
@@ -157,6 +158,37 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
         result = reconcile_catalogue_candidates(index, catalogue)
         row = result["fid_expected_geometry_by_partition"]["frozen"]["rows"][0]
         self.assertEqual(row["status"], "AMBIGUOUS_MULTIPLE_SCANNER_CANDIDATES")
+
+    def test_exact_payload_query_retains_geometry_conflicts_and_xml_name_conflicts(self):
+        payload = "a" * 64
+        matching_key = ["map", "uint8", 1, "big_endian", 4, 1, None, None]
+        conflict_key = ["map", "uint16", 2, "big_endian", 2, 1, None, None]
+        index = {
+            "partitions": {
+                "frozen": {"payload_index": {f"{payload}:4": [
+                    {"geometry_key": matching_key, "rom_sha256_values": ["target-sha", "donor-sha"],
+                     "observation_count": 2, "fid_rom_counts": {"8CMCKRN5": 2}},
+                    {"geometry_key": conflict_key, "rom_sha256_values": ["other-donor"],
+                     "observation_count": 1, "fid_rom_counts": {"8CMCKRN5": 1}},
+                ]}},
+                "live": {"payload_index": {}},
+            },
+            "xml_crosswalk": {"payload_label_lookup": {f"{payload}:4": {
+                "candidate_names": ["Fuel Base", "Spark Base"],
+                "classification_evidence": ["EXACT_PAYLOAD_AND_GEOMETRY_MATCH"],
+                "is_target_proof": False,
+            }}},
+        }
+        target = {"table_kind": "map", "element_type": "uint8", "element_width_bytes": 1,
+                  "byte_order": "big_endian", "dim1": 4, "dim2": 1, "byte_length": 4}
+        result = query_payload_fingerprint(index, payload, 4, target, target_rom_sha256="target-sha")
+        matches = result["partition_matches"]["frozen"]
+        self.assertEqual(len(matches), 2)
+        self.assertEqual(matches[0]["geometry_class"], "EXACT_PAYLOAD_WITH_PARTIAL_GEOMETRY")
+        self.assertEqual(matches[0]["distinct_donor_rom_count"], 1)
+        self.assertTrue(matches[1]["geometry_class"] == "EXACT_PAYLOAD_GEOMETRY_CONFLICT")
+        self.assertTrue(result["candidate_name_conflict"])
+        self.assertFalse(result["semantic_equivalence_asserted"])
 
     def test_reconciliation_absence_is_not_target_absence(self):
         index = {"partitions": {"frozen": {"profiles": []}}}
