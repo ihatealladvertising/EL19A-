@@ -36,12 +36,19 @@ _DTC_RAM_STRIDE = 3
 
 
 def _number(value: str, field: str, row_number: int) -> int:
+    text_value = str(value).strip()
     try:
-        return int(str(value).strip(), 0)
-    except (TypeError, ValueError) as exc:
+        return int(text_value, 0)
+    except (TypeError, ValueError):
+        try:
+            # The established crosswalk uses bare uppercase hex for RAM EAs.
+            if text_value and all(ch in "0123456789abcdefABCDEF" for ch in text_value):
+                return int(text_value, 16)
+        except ValueError:
+            pass
         raise ProviderError(
             "DTC crosswalk row {} has invalid {}: {!r}".format(row_number, field, value)
-        ) from exc
+        )
 
 
 class DiagnosticProvider(Provider):
