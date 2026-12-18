@@ -253,10 +253,32 @@ class DiagnosticProvider(Provider):
         if seen_slots != set(range(_DTC_RECORD_COUNT)):
             raise ProviderError("DTC crosswalk slots are not the complete contiguous range 0..197")
         records.sort(key=lambda item: item["slot"])
+        runtime_status_slots = [
+            {
+                "slot": record["slot"],
+                "pcode": record["pcode"],
+                **record["runtime_status"],
+                "evidence_level": record["evidence_level"],
+                "is_target_proof": record["is_target_proof"],
+            }
+            for record in records
+        ]
+        descriptor_pointer_entries = [
+            {
+                "slot": record["slot"],
+                "pcode": record["pcode"],
+                **record["descriptor_pointer_entry"],
+                "evidence_level": record["evidence_level"],
+                "is_target_proof": record["is_target_proof"],
+            }
+            for record in records
+        ]
         return {
             "row_count": len(records),
             "columns": columns,
             "rows": records,
+            "runtime_status_slots": runtime_status_slots,
+            "descriptor_pointer_entries": descriptor_pointer_entries,
             "record_extent": {
                 "start": _DTC_RECORD_BASE,
                 "end_exclusive": _DTC_RECORD_BASE + _DTC_RECORD_COUNT * _DTC_RECORD_STRIDE,
