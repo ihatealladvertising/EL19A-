@@ -247,6 +247,35 @@ class Wo70076EvidenceProviderTests(unittest.TestCase):
         self.assertEqual(result.availability_state, UNAVAILABLE)
         self.assertFalse(result.is_available())
 
+    def test_diagnostic_index_hash_pin_rejects_stale_index(self):
+        provider = DiagnosticProvider(
+            rom_path=self.rom,
+            listing_path=self.listing,
+            index_dir=str(FIX),
+            expected_rom_md5=self.rom_md5,
+            expected_listing_sha256=self.listing_sha256,
+            expected_index_hashes={"dtc_198_and_writers.tsv": "0" * 64},
+        )
+        result = provider.fetch()
+        self.assertEqual(result.availability_state, UNAVAILABLE)
+        self.assertIn("hash mismatch", result.reason)
+
+    def test_diagnostic_index_hash_pin_accepts_matching_index(self):
+        provider = DiagnosticProvider(
+            rom_path=self.rom,
+            listing_path=self.listing,
+            index_dir=str(FIX),
+            expected_rom_md5=self.rom_md5,
+            expected_listing_sha256=self.listing_sha256,
+            expected_index_hashes={
+                "dtc_198_and_writers.tsv": file_sha256(
+                    fixture_path("dtc_198_and_writers.tsv")
+                )
+            },
+        )
+        result = provider.fetch()
+        self.assertEqual(result.availability_state, AVAILABLE, result.reason)
+
     # --- VariantProvider ---
 
     def test_variant_available_with_valid_sources(self):
