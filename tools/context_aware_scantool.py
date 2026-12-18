@@ -76,6 +76,7 @@ try:
         discover_pattern_vectors,
     )
     from lib.romtool.axis_isolation import build_axis_isolation_records  # noqa: E402
+    from lib.romtool.query_site import normalize_query_sites  # noqa: E402
 except Exception as exc:
     # Keep the CLI importable so main() can write a failure manifest if a
     # required module or one of its transitive imports is missing.
@@ -765,11 +766,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     observations=cat.get("observations") or [],
                     helper_axes=cat.get("axes") or [],
                 )
+                context_by_addr = normalize_query_sites(cat.get("observations") or [])
                 axis_isolation_records = build_axis_isolation_records(
                     pattern_res["vectors"],
                     associations=assoc_res,
                     helper_axes=cat.get("axes") or [],
                     observations=cat.get("observations") or [],
+                    context_by_address=context_by_addr,
                 )
                 axis_isolation_summary = {
                     "total": len(axis_isolation_records),
@@ -1422,6 +1425,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                             helper_axes=cat.get("axes") or [],
                             observations=cat.get("observations") or [],
                             cross_rom_matches=xrom_by_vec,
+                            context_by_address=normalize_query_sites(cat.get("observations") or []),
                         )
                         target_pattern_doc["axis_isolation_records"] = enriched_records
                         target_pattern_doc["axis_isolation_summary"] = {

@@ -72,7 +72,11 @@ def _score_binding_edge(edge: Mapping[str, Any]) -> Tuple[float, List[str]]:
     reasons: List[str] = []
 
     addr_link = str(edge.get("address_or_extent_link") or "").lower()
-    if edge.get("exact_address_match") or addr_link in ("exact_address", "same_address", "exact"):
+    if (
+        edge.get("exact_address_match")
+        or "exact_linked_axis_address" in addr_link
+        or addr_link in ("exact_address", "same_address", "exact")
+    ):
         score += 0.45
         reasons.append("exact_address_match")
     elif "overlap" in addr_link or "extent" in addr_link:
@@ -84,12 +88,23 @@ def _score_binding_edge(edge: Mapping[str, Any]) -> Tuple[float, List[str]]:
         reasons.append("exact_payload_match")
 
     type_compat = str(edge.get("type_compatibility") or "").lower()
-    if edge.get("type_compatible") or type_compat in ("exact", "compatible", "match"):
+    if (
+        edge.get("type_compatible")
+        or "exact_storage_type_match" in type_compat
+        or "compatible" in type_compat
+        or type_compat in ("exact", "match")
+    ):
         score += 0.15
         reasons.append("type_compatible")
 
     count_compat = str(edge.get("count_dimension_compatibility") or "").lower()
-    if edge.get("count_compatible") or count_compat in ("exact", "compatible", "match"):
+    if (
+        edge.get("count_compatible")
+        or "exact_axis_count_match" in count_compat
+        or "matches_table_dim" in count_compat
+        or "compatible" in count_compat
+        or count_compat in ("exact", "match")
+    ):
         score += 0.15
         reasons.append("count_compatible")
 
