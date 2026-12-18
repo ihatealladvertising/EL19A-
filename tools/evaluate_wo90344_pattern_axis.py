@@ -99,6 +99,17 @@ def _required_scan_tool_keys(args: Sequence[str]) -> Set[str]:
     return required
 
 
+def _slice_integrity_matches(slice_path: Path) -> bool:
+    sidecar = Path(str(slice_path) + ".sha256")
+    if not slice_path.is_file() or not sidecar.is_file():
+        return False
+    try:
+        expected = sidecar.read_text(encoding="utf-8").strip().lower()
+        return bool(expected) and _sha256_file(slice_path).lower() == expected
+    except OSError:
+        return False
+
+
 def _compare_run_dependency_identity(args: Sequence[str], work_dir: Path) -> Optional[dict[str, Any]]:
     raw = _arg_value(args, "--compare-run-dir")
     if not raw:
@@ -115,7 +126,7 @@ def _compare_run_dependency_identity(args: Sequence[str], work_dir: Path) -> Opt
     # Cohort runs can prune scan directories after extracting compact slices.
     # A validated dependency slice preserves the three inputs used by the scanner diff.
     dependency_slice = work_dir / f"{compare_dir.name}.slice.json"
-    if dependency_slice.is_file():
+    if dependency_slice.is_file() and _slice_integrity_matches(dependency_slice):
         try:
             payload = _load_json(dependency_slice)
             hashes = payload.get("artifact_hashes") or {}
@@ -147,11 +158,22 @@ def _build_run_cache_identity_sha256(
         EL19A_ROM, EL19A_AXES_JSONL, EM43A_ROM,
         EM43A_ALIAS, EM43A_ANCHORS, M4R_CATALOGUE,
     )
+    argument_file_inputs: Dict[str, str] = {}
+    path_flags = {"--rom", "--address-map", "--calibration-anchors", "--compare-rom", "--compare-address-map"}
+    for index, value in enumerate(args):
+        if str(value) not in path_flags or index + 1 >= len(args):
+            continue
+        raw_path = Path(str(args[index + 1]))
+        resolved_path = raw_path if raw_path.is_absolute() else ROOT / raw_path
+        argument_file_inputs[str(value) + ":" + str(raw_path)] = (
+            _sha256_file(resolved_path) if resolved_path.is_file() else "MISSING"
+        )
     identity = {
         "schema": "wo90344-run-cache-identity-v2",
         "run_name": name,
         "arguments": [str(value) for value in args],
         "inputs": {str(path): _sha256_file(ROOT / path) for path in input_paths},
+        "argument_file_inputs": argument_file_inputs,
         "tool_sources": {str(path): _sha256_file(ROOT / path) for path in TOOL_FILES},
         "compare_run_dependency": _compare_run_dependency_identity(args, work_dir),
         "keep_addrs": sorted(keep_addrs) if keep_addrs is not None else None,
@@ -534,7 +556,7 @@ def _run_scantool(
 
     if reuse_existing and slice_path.is_file():
         try:
-            cached_slice = _load_json(slice_path)
+            cached_slice = _load_json(slice_path) if _slice_integrity_matches(slice_path) else {}
         except (OSError, ValueError, TypeError):
             cached_slice = {}
         if _cache_slice_is_reusable(
@@ -548,6 +570,7 @@ def _run_scantool(
             flush=True,
         )
         slice_path.unlink(missing_ok=True)
+        Path(str(slice_path) + ".sha256").unlink(missing_ok=True)
 
     out_dir.parent.mkdir(parents=True, exist_ok=True)
     required_existing = (
@@ -640,7 +663,7 @@ def _run_scantool(
         spec_path.unlink(missing_ok=True)
 
     result = _load_json(slice_path)
-    if not _cache_slice_is_reusable(
+    if not _slice_integrity_matches(slice_path) or not _cache_slice_is_reusable(
         result, cache_identity_sha256, expected_tool_pins, required_tool_keys
     ):
         raise RuntimeError(f"Run {name!r} produced a slice that failed its post-extraction identity check.")
@@ -1487,9 +1510,9 @@ def _render_markdown(report: Mapping[str, Any]) -> str:
         "",
         "### EL19A Table-Binding Decision Outcomes (Separate From Vector Discovery)",
         "",
-        "Candidate dispositions come from the durable `table_binding_decisions.json` adjudication stage. They are not semantic proof.",
+        "Candidate dispositions come from final `table_binding_decisions.json` rows. Per-vector disposition-presence counts may overlap when a vector has multiple table/role decisions; accepted decisions are not physical-semantic proof.",
         "",
-        "| Run | Decisions | Accepted | Provisional | Ambiguous | Rejected | Abstained | Verified Axes: Accepted/Prov/Amb/Rej/No-Edge |",
+        "| Run | Decisions | Accepted | Provisional | Ambiguous | Rejected | Abstained | Verified Axes with Any Decision: Accepted/Prov/Amb/Rej/No-Decision |",
         "|---|---:|---:|---:|---:|---:|---:|---:|",
     ])
     for rname in (
@@ -1502,13 +1525,13 @@ def _render_markdown(report: Mapping[str, Any]) -> str:
         ev = el_eval["per_run"][rname]
         dsum = ev.get("table_binding_decision_outcomes") or {}
         disp = dsum.get("decision_dispositions_all_vectors") or {}
-        axes_disp = dsum.get("verified_axes_by_strongest_disposition") or {}
+        axes_disp = dsum.get("verified_axes_with_any_decision_disposition") or {}
         total_dec = sum(int(v) for v in disp.values())
         lines.append(
             f"| `{rname}` | {total_dec} | {disp.get('accepted', 0)} | {disp.get('provisional', 0)} | "
             f"{disp.get('ambiguous', 0)} | {disp.get('rejected', 0)} | {disp.get('abstained', 0)} | "
             f"{axes_disp.get('accepted', 0)}/{axes_disp.get('provisional', 0)}/{axes_disp.get('ambiguous', 0)}/"
-            f"{axes_disp.get('rejected_only', 0)}/{axes_disp.get('no_binding_edge', 0)} |"
+            f"{axes_disp.get('rejected', 0)}/{axes_disp.get('no_decision', 0)} |"
         )
 
     el_pf = el_eval["per_run"]["el19a_pattern_first"]
@@ -1516,15 +1539,30 @@ def _render_markdown(report: Mapping[str, Any]) -> str:
         "",
         "### EL19A `pattern-first` Recall Breakdown (Helper Disabled, 59 Verified `ROM_AXIS`)",
         "",
-        "| Axis Slice | Total | Pattern Exact Recall | Bound to Table Edge |",
-        "|---|---:|---:|---:|",
+        "| Axis Slice | Total | Pattern Exact Recall | Helper Consumer-Bound | Pattern Edge Proposal | Accepted Decision | Provisional Decision | Ambiguous Decision |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|",
     ])
     for k, v in el_pf["breakdown_by_storage_type"].items():
-        lines.append(f"| storage `{k}` | {v['total']} | {v['pattern_exact']}/{v['total']} | {v['bound_any']}/{v['total']} |")
+        lines.append(
+            f"| storage `{k}` | {v['total']} | {v['pattern_exact']}/{v['total']} | "
+            f"{v['helper_consumer_bound']}/{v['total']} | {v['pattern_edge_present']}/{v['total']} | "
+            f"{v['pattern_accepted_decision']}/{v['total']} | {v['pattern_provisional_decision']}/{v['total']} | "
+            f"{v['pattern_ambiguous_decision']}/{v['total']} |"
+        )
     for k, v in el_pf["breakdown_by_point_count"].items():
-        lines.append(f"| count `{k}` | {v['total']} | {v['pattern_exact']}/{v['total']} | {v['bound_any']}/{v['total']} |")
+        lines.append(
+            f"| count `{k}` | {v['total']} | {v['pattern_exact']}/{v['total']} | "
+            f"{v['helper_consumer_bound']}/{v['total']} | {v['pattern_edge_present']}/{v['total']} | "
+            f"{v['pattern_accepted_decision']}/{v['total']} | {v['pattern_provisional_decision']}/{v['total']} | "
+            f"{v['pattern_ambiguous_decision']}/{v['total']} |"
+        )
     for k, v in el_pf["breakdown_by_truth_shape"].items():
-        lines.append(f"| shape `{k}` | {v['total']} | {v['pattern_exact']}/{v['total']} | {v['bound_any']}/{v['total']} |")
+        lines.append(
+            f"| shape `{k}` | {v['total']} | {v['pattern_exact']}/{v['total']} | "
+            f"{v['helper_consumer_bound']}/{v['total']} | {v['pattern_edge_present']}/{v['total']} | "
+            f"{v['pattern_accepted_decision']}/{v['total']} | {v['pattern_provisional_decision']}/{v['total']} | "
+            f"{v['pattern_ambiguous_decision']}/{v['total']} |"
+        )
 
     hy_cfg_prov = el_eval["per_run"]["el19a_hybrid_cfg"]["vector_discovery_recall"]["provider_attribution"]
     lines.extend([
@@ -1643,10 +1681,13 @@ def main() -> int:
             keep_cross_corr=bool(spec.get("keep_cross_corr")),
             cache_identity_sha256=str(spec.get("cache_identity_sha256") or ""),
         )
-        Path(spec["slice_path"]).write_text(
+        slice_path = Path(spec["slice_path"])
+        slice_path.write_text(
             json.dumps(payload, separators=(",", ":")),
             encoding="utf-8",
         )
+        slice_digest = _sha256_file(slice_path)
+        Path(str(slice_path) + ".sha256").write_text(slice_digest + "\n", encoding="utf-8")
         return 0
 
     work_dir = Path(args.work_dir).resolve()
