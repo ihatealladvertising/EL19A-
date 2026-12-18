@@ -1,0 +1,88 @@
+{
+  "wo_id": "WO90356",
+  "target_rom": "VERSA f501.bin",
+  "rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+  "listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+  "channels": [
+    {
+      "channel_index": 0,
+      "cylinder_assignment": null,
+      "cylinder_assignment_note": "Channel 0..3 firing order not established by target evidence. Cylinder mapping unknown.",
+      "ffff119c_offset": 0,
+      "ffff126e_offset": 0,
+      "ffff1276_offset": 0,
+      "atu_dcnt8a_register": "0xFFFFF640",
+      "pkior_bit": 0,
+      "scheduler_path": "loc_4AD00 loop iteration 0 -> sub_5425C -> sub_4A784 -> sub_543CC -> sub_28794",
+      "evidence_state": "ENDPOINT_VERIFIED"
+    },
+    {
+      "channel_index": 1,
+      "cylinder_assignment": null,
+      "cylinder_assignment_note": "Channel 0..3 firing order not established by target evidence. Cylinder mapping unknown.",
+      "ffff119c_offset": 2,
+      "ffff126e_offset": 2,
+      "ffff1276_offset": 2,
+      "atu_dcnt8a_register": "0xFFFFF642",
+      "pkior_bit": 1,
+      "scheduler_path": "loc_4AD00 loop iteration 1 -> sub_5425C -> sub_4A784 -> sub_543CC -> sub_28794",
+      "evidence_state": "ENDPOINT_VERIFIED"
+    },
+    {
+      "channel_index": 2,
+      "cylinder_assignment": null,
+      "cylinder_assignment_note": "Channel 0..3 firing order not established by target evidence. Cylinder mapping unknown.",
+      "ffff119c_offset": 4,
+      "ffff126e_offset": 4,
+      "ffff1276_offset": 4,
+      "atu_dcnt8a_register": "0xFFFFF644",
+      "pkior_bit": 2,
+      "scheduler_path": "loc_4AD00 loop iteration 2 -> sub_5425C -> sub_4A784 -> sub_543CC -> sub_28794",
+      "evidence_state": "ENDPOINT_VERIFIED"
+    },
+    {
+      "channel_index": 3,
+      "cylinder_assignment": null,
+      "cylinder_assignment_note": "Channel 0..3 firing order not established by target evidence. Cylinder mapping unknown.",
+      "ffff119c_offset": 6,
+      "ffff126e_offset": 6,
+      "ffff1276_offset": 6,
+      "atu_dcnt8a_register": "0xFFFFF646",
+      "pkior_bit": 3,
+      "scheduler_path": "loc_4AD00 loop iteration 3 -> sub_5425C -> sub_4A784 -> sub_543CC -> sub_28794",
+      "evidence_state": "ENDPOINT_VERIFIED"
+    }
+  ],
+  "scheduler": {
+    "loop_function": "loc_4AD00",
+    "loop_range": "0x4AD00-0x4AD3E",
+    "iteration_register": "R13 (channel 0..3)",
+    "iteration_evidence": "extu.b r13,r13 at 0x4AD00 and 0x4AD30; add #1,r13 at 0x4AD2E; cmp/ge r8,r13 at 0x4AD36 (r8=4)",
+    "channels_per_cycle": 4,
+    "evidence_state": "CALLER_PATH_VERIFIED"
+  },
+  "output_hardware": {
+    "atu_dcnt8a": {
+      "base_address": "0xFFFFF640",
+      "register_count": 4,
+      "register_width": 16,
+      "description": "ATU-II 4-channel down-counter compare registers for injector pulse timing",
+      "evidence_state": "ENDPOINT_VERIFIED",
+      "cross_rom_verification": "All 9 SH7058 images share DCNT8A=0xFFFFF640"
+    },
+    "pkior": {
+      "base_address": "0xFFFFF770",
+      "register_width": 16,
+      "description": "Port K I/O & injector driver gating",
+      "evidence_state": "ENDPOINT_VERIFIED",
+      "cross_rom_verification": "All 9 SH7058 images share PKIOR=0xFFFFF770"
+    }
+  },
+  "unresolved_mappings": {
+    "cylinder_firing_order": null,
+    "injector_pin_mapping": null,
+    "pulsewidth_timebase": null,
+    "pulsewidth_units": null,
+    "notes": "Final hardware-facing operation evidenced (ATUII DCNT8A compare write + PKIOR gating). Physical injector pin connection, firing order, timer tick duration, and engineering units (ms/µs/ticks) not established by target evidence."
+  }
+}
