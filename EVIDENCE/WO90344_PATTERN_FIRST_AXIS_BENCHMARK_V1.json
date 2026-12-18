@@ -3,7 +3,7 @@
   "output_schema_version": "1.0.0",
   "work_order": "WO90344",
   "governing_calibration": "WO90341",
-  "generated_utc": "2026-12-18T04:37:02Z",
+  "generated_utc": "2026-12-18T16:44:54Z",
   "input_pins": {
     "el19a_rom": {
       "path": "VERSA f501.bin",
@@ -33,7 +33,7 @@
   "tool_pins": {
     "pattern_axis_discovery": {
       "path": "lib\\romtool\\pattern_axis_discovery.py",
-      "sha256": "d5b002e3dbacbeb17cc4e75c48a5b55378d3ff2f3408915534195da69dbc7a6c"
+      "sha256": "50494054086dfe64653d7937de12e10129b74b46d2521a3b8c193a2afebb9c09"
     },
     "context_scan": {
       "path": "lib\\romtool\\context_scan.py",
@@ -41,11 +41,11 @@
     },
     "context_aware_scantool": {
       "path": "tools\\context_aware_scantool.py",
-      "sha256": "f499029052143540dd0e638548281651398b369f464bb8810c08bb543aaa629a"
+      "sha256": "b8c9e58dd654e6c0afc001e20b5ca9d61bc1650660224b7c181c2b72d815b444"
     },
     "evaluate_wo90344_pattern_axis": {
       "path": "tools\\evaluate_wo90344_pattern_axis.py",
-      "sha256": "babd5e6f3cd134b05d01446404a37e6a3dd988a6451cfff41218f50dd50635e7"
+      "sha256": "7cd34883082ddd48eac54f0902aa203d916b75039f1d0aafa78c28e5c8b909b0"
     }
   },
   "run_summaries": {
@@ -53,6 +53,7 @@
       "run_name": "el19a_helper_bounded",
       "reproduction_command": "python3 tools/context_aware_scantool.py --rom \"VERSA f501.bin\" --profile SH7058 --scan-strategy helper-first --helper-call-flow-mode bounded --out-dir <out_dir>/el19a_helper_bounded",
       "elapsed_seconds": 3.219,
+      "reused_existing_artifacts": true,
       "scan_strategy": "helper-first",
       "helper_call_flow_mode": "bounded",
       "address_alias_status": null,
@@ -64,10 +65,10 @@
       "implicit_grid_count": 11,
       "direct_reader_candidate_count": 0,
       "artifact_hashes": {
-        "run_manifest_sha256": "a22703f3968a243b91655db3256f474ff835551c573eeda158537449658c848a",
-        "catalogue_sha256": "63b952c485f2ef587dca934f5b4c6e01ab941677061f98f32c8d6854a7e81991",
-        "evidence_dossier_sha256": "e1c7f284146302820660ee20d54484aee09e707d7f476a56f095720faa67af0e",
-        "scan_export_sha256": "a6a429c12db9360384507043ef2199726908b49150a0b753dcdd953591f73497",
+        "run_manifest_sha256": "43dd74bb4840c12a1f403aec6889b1ca3efa84fc57c937cce7475de0bb9e3784",
+        "catalogue_sha256": "fc05e4ea555da10bc6d0f7c51148aac1eeaa5a881854fe6715ed8139326e304a",
+        "evidence_dossier_sha256": "7546d83106a22fcdc41611556506bfc57635ef34af6ffcdf1e97536be275a327",
+        "scan_export_sha256": "3700f38b7f033005b8f95336b8b828e9dd767f2175e578058964680f2cbd58ec",
         "pattern_axis_discovery_sha256": null,
         "scan_diff_sha256": null,
         "cross_rom_vector_correspondence_sha256": null
@@ -79,6 +80,7 @@
       "run_name": "el19a_helper_cfg",
       "reproduction_command": "python3 tools/context_aware_scantool.py --rom \"VERSA f501.bin\" --profile SH7058 --scan-strategy helper-first --helper-call-flow-mode cfg --compare-run-dir <work_dir>/el19a_helper_bounded --out-dir <out_dir>/el19a_helper_cfg",
       "elapsed_seconds": 15.906,
+      "reused_existing_artifacts": true,
       "scan_strategy": "helper-first",
       "helper_call_flow_mode": "cfg",
       "address_alias_status": null,
@@ -90,12 +92,12 @@
       "implicit_grid_count": 11,
       "direct_reader_candidate_count": 0,
       "artifact_hashes": {
-        "run_manifest_sha256": "4123a26af403d9ad33da76c3da779ee412a68a7149c687a588980df2f7f47deb",
-        "catalogue_sha256": "08f39ee16dfacae164262883a7e9ac5e42e3802dd9d268b3ab0d6e376072dafe",
-        "evidence_dossier_sha256": "ee575f7d759fc540abba5c81df9fad50747ca952fa2f579aabac72f58f6788ad",
-        "scan_export_sha256": "a9bd95e99b9132754a7e13f16b83afe4f40830d7d59ad00caab5f24a97296ff5",
+        "run_manifest_sha256": "2fc1a79745e63ec108c80ae03d8b48f5f173210281002a031437168185d66f0f",
+        "catalogue_sha256": "5d509acbf96158ded447561d46db1b2518c2690c58d56126c24eb174047d719a",
+        "evidence_dossier_sha256": "edf12c849ad267aef5700eb2a294122cfa4b56f86e694eabd81dd3592c3babaf",
+        "scan_export_sha256": "17b4703442c5ad8489c3c766b7dc59b0756773455b78178bfd09294c63f644c0",
         "pattern_axis_discovery_sha256": null,
-        "scan_diff_sha256": "8e20992e0b0865827537f1fed74fe22f3f6d3c27b1fa1a37e272bf5c20abd598",
+        "scan_diff_sha256": "24783e51eec1023b3f469694f7876c8487bd4e016a3e3a19acbd8edc904008ee",
         "cross_rom_vector_correspondence_sha256": null
       },
       "pattern_discovery_summary": null,
@@ -134,6 +136,7 @@
       "run_name": "el19a_pattern_first",
       "reproduction_command": "python3 tools/context_aware_scantool.py --rom \"VERSA f501.bin\" --profile SH7058 --scan-strategy pattern-first --compare-run-dir <work_dir>/el19a_helper_bounded --out-dir <out_dir>/el19a_pattern_first",
       "elapsed_seconds": 10.328,
+      "reused_existing_artifacts": true,
       "scan_strategy": "pattern-first",
       "helper_call_flow_mode": "bounded",
       "address_alias_status": null,
@@ -145,12 +148,12 @@
       "implicit_grid_count": 0,
       "direct_reader_candidate_count": 0,
       "artifact_hashes": {
-        "run_manifest_sha256": "c35bf4f23fa9b077380b75478c61e2571b5d69f0b3056fe69de1e9d7fb8f3ab4",
-        "catalogue_sha256": "cd7dee1b536756708430bc6045e5d4f05f8a287a488c50af94757ee931f4881c",
-        "evidence_dossier_sha256": "159d46c3eced4eef55664ed924bfb1d2bbe55bdf1a739003e37d1b58e7fd5134",
-        "scan_export_sha256": "f2dae282a4feb57371577cde4f662c6bd60531f532544d293190e7b567f09d76",
-        "pattern_axis_discovery_sha256": "c15d531bb7b5809d34d5ac04c2cdd5fc939da9f14a279d37e85a7e27e90bf94c",
-        "scan_diff_sha256": "206fb3ea25c084f68bb883b1e638c3ecf94b294a9d4253bbdf551670a39240c3",
+        "run_manifest_sha256": "6a0abc74c01eb3686296e4b4891d021fd6aaf1f057de5474a311554464abab18",
+        "catalogue_sha256": "ad8598efd084b7b135b5e735e9cfa565adcd834979cdcc5b6fa4c359bdb32f43",
+        "evidence_dossier_sha256": "97b633d33f3daaf20a427ed53e445dfc2c9161deeb6f209c94f2e64d2f92c842",
+        "scan_export_sha256": "9654552fdf9f5b85651f4b9e593bb34e324b802f44586eda30716589d901a9f8",
+        "pattern_axis_discovery_sha256": "bfb1513d3e0c114a9ef3cbf604fb9c72b0f5dfe425e880622254a18920787acc",
+        "scan_diff_sha256": "b5762a1d6066960a3a6fcb59daf397c5510a56c9016d48caea7865ec156b6940",
         "cross_rom_vector_correspondence_sha256": null
       },
       "pattern_discovery_summary": {
@@ -191,16 +194,24 @@
           }
         },
         "association_summary": {
-          "bound_vector_count": 0,
-          "dimension_ambiguity_count": 0,
-          "edge_conflict_count": 0,
-          "edge_count": 0,
-          "edges_weak_proximity_only": 0,
-          "edges_with_reverse_order": 0,
-          "shared_vector_count": 0,
-          "table_candidate_count": 0,
+          "bound_vector_count": 3642,
+          "dimension_ambiguity_count": 619,
+          "edge_conflict_count": 2169,
+          "edge_count": 45289,
+          "edges_by_table_provider": {
+            "target_local_literal_descriptor": 45289
+          },
+          "edges_independent_shared_callsite": 0,
+          "edges_same_declaration_callsite_only": 0,
+          "edges_weak_proximity_only": 7300,
+          "edges_with_reverse_order": 3699,
+          "shared_vector_count": 2545,
+          "table_candidate_count": 512,
+          "table_candidates_by_provider": {
+            "target_local_literal_descriptor": 512
+          },
           "total_pattern_vectors": 16647,
-          "unbound_vector_count": 16647
+          "unbound_vector_count": 13005
         },
         "provider_comparison": {
           "exact_tuple_overlap_count": 0,
@@ -209,6 +220,79 @@
           "pattern_only_tuple_count": 16647,
           "pattern_vector_count": 16647,
           "scan_strategy": "pattern-first"
+        },
+        "table_binding_decisions_summary": {
+          "decisions_by_disposition": {
+            "abstained": 1769,
+            "accepted": 0,
+            "ambiguous": 41076,
+            "provisional": 275,
+            "rejected": 2169
+          },
+          "dimension_resolution_count": 625,
+          "dimension_resolutions_by_status": {
+            "abstained": 0,
+            "ambiguous": 95,
+            "selected": 530
+          },
+          "table_candidates_with_decisions": 512,
+          "table_provider_counts": {
+            "target_local_literal_descriptor": 45289
+          },
+          "total_decisions": 45289,
+          "vector_candidates_with_decisions": 3642
+        },
+        "target_local_table_candidate_summary": {
+          "axis_literal_position_count": 990,
+          "eligible_vector_address_count": 10626,
+          "rejection_counts": {
+            "candidate_base_outside_scanned_region": 43,
+            "candidate_base_payload_out_of_bounds": 928,
+            "candidate_base_zero_or_unaligned": 649,
+            "candidate_payload_low_information": 79,
+            "neighbor_literal_is_axis_vector_address": 892
+          },
+          "skipped_vector_counts": {
+            "control_or_low_information_vector": 128
+          },
+          "total_candidates_detected": 580,
+          "total_candidates_emitted": 512,
+          "truncated_at_cap": 68
+        },
+        "extraction_diagnostics": {
+          "descriptors_after_merge": 512,
+          "descriptors_by_provider": {
+            "target_local_literal_descriptor": 512
+          },
+          "providers": {
+            "direct_reader_candidate": {
+              "descriptors_emitted": 0,
+              "records_seen": 0,
+              "skipped_counts": {},
+              "skipped_total": 0
+            },
+            "helper_candidate": {
+              "descriptors_emitted": 0,
+              "records_seen": 0,
+              "skipped_counts": {},
+              "skipped_total": 0
+            },
+            "implicit_grid_candidate": {
+              "descriptors_emitted": 0,
+              "records_seen": 0,
+              "skipped_counts": {},
+              "skipped_total": 0
+            },
+            "target_local_literal_descriptor": {
+              "descriptors_emitted": 512,
+              "records_seen": 512,
+              "skipped_counts": {},
+              "skipped_total": 0
+            }
+          },
+          "raw_descriptors_emitted": 512,
+          "same_base_descriptors_merged": 0,
+          "total_records_seen": 512
         },
         "review_load_note": "Unreviewed pattern vectors and association edges are candidate review-load proxies, not false-positive rates."
       },
@@ -247,6 +331,7 @@
       "run_name": "el19a_hybrid_bounded",
       "reproduction_command": "python3 tools/context_aware_scantool.py --rom \"VERSA f501.bin\" --profile SH7058 --scan-strategy hybrid --helper-call-flow-mode bounded --compare-run-dir <work_dir>/el19a_helper_bounded --out-dir <out_dir>/el19a_hybrid_bounded",
       "elapsed_seconds": 15.235,
+      "reused_existing_artifacts": true,
       "scan_strategy": "hybrid",
       "helper_call_flow_mode": "bounded",
       "address_alias_status": null,
@@ -258,12 +343,12 @@
       "implicit_grid_count": 11,
       "direct_reader_candidate_count": 0,
       "artifact_hashes": {
-        "run_manifest_sha256": "3d580b71d28c0bd61b8104758f3805c64d4372a427bc880d08f82c5d704d3165",
-        "catalogue_sha256": "65aff26bc99f64870bbe2c580e6eccbb0c80d19d27aac3a2f31acc9b3e13dbb8",
-        "evidence_dossier_sha256": "0b71b1ce87918ae4069fb3f88aee610f23a5596bc78691ad2c9c9ba25d3fc794",
-        "scan_export_sha256": "e5f84b64d5b0bcb127a07d2ad803b4f1744276f3d3b3e93caf7b7d83239ee8f7",
-        "pattern_axis_discovery_sha256": "16961721f74b344f5afea7117ff1b982d839b0b4543ab975d3a951c7eb0b8fb7",
-        "scan_diff_sha256": "36fe58f326bf4c13a47ed0d759ebd9c62e23fffe14a45314c6f17c205e83623b",
+        "run_manifest_sha256": "07252aaaf6a6d6458d889975d3da0fbd76bcac502e2d9bed9a9f19e8b0343e40",
+        "catalogue_sha256": "2d56b09030111d3d3b50558afb10cb06558c18f0aed12f0c7652ff55398d8fc8",
+        "evidence_dossier_sha256": "9107ed187578a6a9a9e4df92f429a254c67dc77edfd3deceb3169547ebfd3552",
+        "scan_export_sha256": "f94a7abc2f7b5b09548d16a30a80e7c9ed7ee8d494f224352543ae65ea41a870",
+        "pattern_axis_discovery_sha256": "dd2aa5010d75ba3af1681324ca8f1e054a4a216fda97a97534def149399885d3",
+        "scan_diff_sha256": "41ac2237df6ee6076a02752b9ef30195d24292f7684b953ea2dca7ba7c2014b4",
         "cross_rom_vector_correspondence_sha256": null
       },
       "pattern_discovery_summary": {
@@ -304,16 +389,26 @@
           }
         },
         "association_summary": {
-          "bound_vector_count": 3376,
-          "dimension_ambiguity_count": 308,
-          "edge_conflict_count": 233,
-          "edge_count": 17428,
-          "edges_weak_proximity_only": 16837,
-          "edges_with_reverse_order": 5370,
-          "shared_vector_count": 2277,
-          "table_candidate_count": 293,
+          "bound_vector_count": 5047,
+          "dimension_ambiguity_count": 904,
+          "edge_conflict_count": 2395,
+          "edge_count": 61028,
+          "edges_by_table_provider": {
+            "helper_candidate": 18082,
+            "target_local_literal_descriptor": 45422
+          },
+          "edges_independent_shared_callsite": 0,
+          "edges_same_declaration_callsite_only": 468,
+          "edges_weak_proximity_only": 22486,
+          "edges_with_reverse_order": 8440,
+          "shared_vector_count": 3600,
+          "table_candidate_count": 781,
+          "table_candidates_by_provider": {
+            "helper_candidate": 293,
+            "target_local_literal_descriptor": 512
+          },
           "total_pattern_vectors": 16647,
-          "unbound_vector_count": 13271
+          "unbound_vector_count": 11600
         },
         "provider_comparison": {
           "exact_tuple_overlap_count": 126,
@@ -322,6 +417,83 @@
           "pattern_only_tuple_count": 16521,
           "pattern_vector_count": 16647,
           "scan_strategy": "hybrid"
+        },
+        "table_binding_decisions_summary": {
+          "decisions_by_disposition": {
+            "abstained": 2663,
+            "accepted": 0,
+            "ambiguous": 55593,
+            "provisional": 377,
+            "rejected": 2395
+          },
+          "dimension_resolution_count": 912,
+          "dimension_resolutions_by_status": {
+            "abstained": 158,
+            "ambiguous": 95,
+            "selected": 659
+          },
+          "table_candidates_with_decisions": 767,
+          "table_provider_counts": {
+            "helper_candidate": 18082,
+            "target_local_literal_descriptor": 45422
+          },
+          "total_decisions": 61028,
+          "vector_candidates_with_decisions": 5047
+        },
+        "target_local_table_candidate_summary": {
+          "axis_literal_position_count": 990,
+          "eligible_vector_address_count": 10626,
+          "rejection_counts": {
+            "candidate_base_outside_scanned_region": 43,
+            "candidate_base_payload_out_of_bounds": 928,
+            "candidate_base_zero_or_unaligned": 649,
+            "candidate_payload_low_information": 79,
+            "neighbor_literal_is_axis_vector_address": 892
+          },
+          "skipped_vector_counts": {
+            "control_or_low_information_vector": 128
+          },
+          "total_candidates_detected": 580,
+          "total_candidates_emitted": 512,
+          "truncated_at_cap": 68
+        },
+        "extraction_diagnostics": {
+          "descriptors_after_merge": 781,
+          "descriptors_by_provider": {
+            "helper_candidate": 293,
+            "target_local_literal_descriptor": 512
+          },
+          "providers": {
+            "direct_reader_candidate": {
+              "descriptors_emitted": 0,
+              "records_seen": 0,
+              "skipped_counts": {},
+              "skipped_total": 0
+            },
+            "helper_candidate": {
+              "descriptors_emitted": 293,
+              "records_seen": 293,
+              "skipped_counts": {},
+              "skipped_total": 0
+            },
+            "implicit_grid_candidate": {
+              "descriptors_emitted": 0,
+              "records_seen": 11,
+              "skipped_counts": {
+                "implicit_grid_has_no_table_base": 11
+              },
+              "skipped_total": 11
+            },
+            "target_local_literal_descriptor": {
+              "descriptors_emitted": 512,
+              "records_seen": 512,
+              "skipped_counts": {},
+              "skipped_total": 0
+            }
+          },
+          "raw_descriptors_emitted": 805,
+          "same_base_descriptors_merged": 24,
+          "total_records_seen": 816
         },
         "review_load_note": "Unreviewed pattern vectors and association edges are candidate review-load proxies, not false-positive rates."
       },
@@ -360,6 +532,7 @@
       "run_name": "el19a_hybrid_cfg",
       "reproduction_command": "python3 tools/context_aware_scantool.py --rom \"VERSA f501.bin\" --profile SH7058 --scan-strategy hybrid --helper-call-flow-mode cfg --compare-run-dir <work_dir>/el19a_helper_cfg --out-dir <out_dir>/el19a_hybrid_cfg",
       "elapsed_seconds": 25.953,
+      "reused_existing_artifacts": true,
       "scan_strategy": "hybrid",
       "helper_call_flow_mode": "cfg",
       "address_alias_status": null,
@@ -371,12 +544,12 @@
       "implicit_grid_count": 11,
       "direct_reader_candidate_count": 0,
       "artifact_hashes": {
-        "run_manifest_sha256": "9fd4598ffc1e096279e347877be8f268c93d01624424f0ba839494f19a75919a",
-        "catalogue_sha256": "a5552ff4a4df89b10a0128e5b2c253c8697f1550dabc5a62f6450951933e647b",
-        "evidence_dossier_sha256": "aa1267016b0b6ec450d0138362f74ad6ca81d7f76394e22f995edd3f164f27cb",
-        "scan_export_sha256": "696e589d90cc1d73a77cbdc043c1a31a2e00d61c0762c731d73dc9c7cefa7441",
-        "pattern_axis_discovery_sha256": "3d065bcddb438afad5ddc4734b78f13cd8b835da9ae2db9abb3162d07c0999b6",
-        "scan_diff_sha256": "b333059bc245dd15ca3cc753a60ec10fe839712daf803fee53ac1ea8420d0a17",
+        "run_manifest_sha256": "ef4695f1c46ff637038ceeb27f19fa4ee9b2eeeda4bbaf519bddfa7e55b0f34f",
+        "catalogue_sha256": "3fdbc183edfb503a1133daf165e76ddde1cd956c2940ebb3b437b1111f04fcbf",
+        "evidence_dossier_sha256": "b6632bc0d47094d5ac2f306f6d63bf6cef14ef6ebdf09fae450c5c08a9e51f2f",
+        "scan_export_sha256": "7fb410cbfadf3e65f3608b2370f5a8127828edb667ff489b12e91f8a7b5a4a70",
+        "pattern_axis_discovery_sha256": "099344693fa783836ea9debeeb0a898e1fcddd4de9b5a1055475f222fce992a8",
+        "scan_diff_sha256": "8bcb3cefa8edfd100fa8bf4434fe840140f524aed7ca818842b497c7d1a0e461",
         "cross_rom_vector_correspondence_sha256": null
       },
       "pattern_discovery_summary": {
@@ -417,16 +590,26 @@
           }
         },
         "association_summary": {
-          "bound_vector_count": 3566,
-          "dimension_ambiguity_count": 399,
-          "edge_conflict_count": 405,
-          "edge_count": 22624,
-          "edges_weak_proximity_only": 21685,
-          "edges_with_reverse_order": 7166,
-          "shared_vector_count": 2495,
-          "table_candidate_count": 376,
+          "bound_vector_count": 5229,
+          "dimension_ambiguity_count": 991,
+          "edge_conflict_count": 2566,
+          "edge_count": 65765,
+          "edges_by_table_provider": {
+            "helper_candidate": 23610,
+            "target_local_literal_descriptor": 45422
+          },
+          "edges_independent_shared_callsite": 3,
+          "edges_same_declaration_callsite_only": 745,
+          "edges_weak_proximity_only": 26879,
+          "edges_with_reverse_order": 10080,
+          "shared_vector_count": 3766,
+          "table_candidate_count": 860,
+          "table_candidates_by_provider": {
+            "helper_candidate": 376,
+            "target_local_literal_descriptor": 512
+          },
           "total_pattern_vectors": 16647,
-          "unbound_vector_count": 13081
+          "unbound_vector_count": 11418
         },
         "provider_comparison": {
           "exact_tuple_overlap_count": 160,
@@ -435,6 +618,83 @@
           "pattern_only_tuple_count": 16487,
           "pattern_vector_count": 16647,
           "scan_strategy": "hybrid"
+        },
+        "table_binding_decisions_summary": {
+          "decisions_by_disposition": {
+            "abstained": 2616,
+            "accepted": 3,
+            "ambiguous": 60220,
+            "provisional": 360,
+            "rejected": 2566
+          },
+          "dimension_resolution_count": 999,
+          "dimension_resolutions_by_status": {
+            "abstained": 202,
+            "ambiguous": 96,
+            "selected": 701
+          },
+          "table_candidates_with_decisions": 845,
+          "table_provider_counts": {
+            "helper_candidate": 23610,
+            "target_local_literal_descriptor": 45422
+          },
+          "total_decisions": 65765,
+          "vector_candidates_with_decisions": 5229
+        },
+        "target_local_table_candidate_summary": {
+          "axis_literal_position_count": 990,
+          "eligible_vector_address_count": 10626,
+          "rejection_counts": {
+            "candidate_base_outside_scanned_region": 43,
+            "candidate_base_payload_out_of_bounds": 928,
+            "candidate_base_zero_or_unaligned": 649,
+            "candidate_payload_low_information": 79,
+            "neighbor_literal_is_axis_vector_address": 892
+          },
+          "skipped_vector_counts": {
+            "control_or_low_information_vector": 128
+          },
+          "total_candidates_detected": 580,
+          "total_candidates_emitted": 512,
+          "truncated_at_cap": 68
+        },
+        "extraction_diagnostics": {
+          "descriptors_after_merge": 860,
+          "descriptors_by_provider": {
+            "helper_candidate": 376,
+            "target_local_literal_descriptor": 512
+          },
+          "providers": {
+            "direct_reader_candidate": {
+              "descriptors_emitted": 0,
+              "records_seen": 0,
+              "skipped_counts": {},
+              "skipped_total": 0
+            },
+            "helper_candidate": {
+              "descriptors_emitted": 376,
+              "records_seen": 376,
+              "skipped_counts": {},
+              "skipped_total": 0
+            },
+            "implicit_grid_candidate": {
+              "descriptors_emitted": 0,
+              "records_seen": 11,
+              "skipped_counts": {
+                "implicit_grid_has_no_table_base": 11
+              },
+              "skipped_total": 11
+            },
+            "target_local_literal_descriptor": {
+              "descriptors_emitted": 512,
+              "records_seen": 512,
+              "skipped_counts": {},
+              "skipped_total": 0
+            }
+          },
+          "raw_descriptors_emitted": 888,
+          "same_base_descriptors_merged": 28,
+          "total_records_seen": 899
         },
         "review_load_note": "Unreviewed pattern vectors and association edges are candidate review-load proxies, not false-positive rates."
       },
@@ -473,6 +733,7 @@
       "run_name": "em43a_helper_bounded_alias",
       "reproduction_command": "python3 tools/context_aware_scantool.py --rom EVIDENCE\\osiris\\EM43A.OsirisROM.romdata.bin --profile SH7058 --scan-strategy helper-first --helper-call-flow-mode bounded --address-map EVIDENCE\\osiris\\EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json --out-dir <out_dir>/em43a_helper_bounded_alias",
       "elapsed_seconds": 3.578,
+      "reused_existing_artifacts": true,
       "scan_strategy": "helper-first",
       "helper_call_flow_mode": "bounded",
       "address_alias_status": null,
@@ -484,10 +745,10 @@
       "implicit_grid_count": 12,
       "direct_reader_candidate_count": 0,
       "artifact_hashes": {
-        "run_manifest_sha256": "fb1b382d68c699096105326eb9c19d827194a76c60060a8fbcfc12fa03903ab2",
-        "catalogue_sha256": "f583454c679146ff6dcf809a0dce7d17b1a92e791df305c9fe8a04e2db96bb7a",
-        "evidence_dossier_sha256": "bb9ef04dc452a17555f5aa509bd4ae20b42658b3939e53a282965a1d44152fc3",
-        "scan_export_sha256": "af0e2334556abefd32f69f7eda37e2b9d61aa23cf6176cf0a5f4873f34bfb971",
+        "run_manifest_sha256": "8afe1dd06ad570e55e8ee6ba510d0d96c49228ab0da0cdacb648fc662e6020a1",
+        "catalogue_sha256": "3026b16a63f83c193e3e08a0b9f1af9372fad303ddca4ffa20ca1bbc98393486",
+        "evidence_dossier_sha256": "7e5a51e4721ca28338825c47fa06cdda79445fea2a1574fdf6c4d52fa0179c4c",
+        "scan_export_sha256": "52cd3acca2bed3b183065f576f89fad8f5b73b94576314b19c0a7476c90f84e8",
         "pattern_axis_discovery_sha256": null,
         "scan_diff_sha256": null,
         "cross_rom_vector_correspondence_sha256": null
@@ -499,6 +760,7 @@
       "run_name": "em43a_helper_cfg_alias",
       "reproduction_command": "python3 tools/context_aware_scantool.py --rom EVIDENCE\\osiris\\EM43A.OsirisROM.romdata.bin --profile SH7058 --scan-strategy helper-first --helper-call-flow-mode cfg --address-map EVIDENCE\\osiris\\EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json --calibration-anchors EVIDENCE\\EM43A_SCANNER_CALIBRATION_ANCHORS_V1.json --compare-run-dir <work_dir>/em43a_helper_bounded_alias --out-dir <out_dir>/em43a_helper_cfg_alias",
       "elapsed_seconds": 19.015,
+      "reused_existing_artifacts": true,
       "scan_strategy": "helper-first",
       "helper_call_flow_mode": "cfg",
       "address_alias_status": null,
@@ -510,12 +772,12 @@
       "implicit_grid_count": 12,
       "direct_reader_candidate_count": 0,
       "artifact_hashes": {
-        "run_manifest_sha256": "928c4ad65fd0a083edf995653c44c17af1c6c75046b116dc463f5e8325a54906",
-        "catalogue_sha256": "b9699bdc2adbd3718bd95ceb9e00c73ad1588a79d6b39078e9f6e2fffd053a79",
-        "evidence_dossier_sha256": "d1f0c41ed1bb2f3c277a0609e84aebcabff5622b72cf6504bbaee035330f541f",
-        "scan_export_sha256": "180ccbf305a4c818eca5d53aebb3578d18d5180fb08605c7e3437afbc797c4ac",
+        "run_manifest_sha256": "159b0d3003a855ba96ca5c746cbeadc9bb289c2dd68a438a0409466747b983d0",
+        "catalogue_sha256": "fcab227e6fb07868a24eb4a487094488eb658f55986144e56a4fe667364f8583",
+        "evidence_dossier_sha256": "30e1f77b11fbf8fbdc7fa2cedca40f6b6ddd9cc27460f72e44448cdf594e7fa8",
+        "scan_export_sha256": "a7da20f57d5b35dda6e3a0f494ea5644929f151c3007db9b22524cff032b299a",
         "pattern_axis_discovery_sha256": null,
-        "scan_diff_sha256": "214da37d2053dcb332a846aa81de2e9a410b1dd7f635abffa49c3dae8fc7c077",
+        "scan_diff_sha256": "220ca60ffdb303dead03a78246ec5e8193d6428fdbfab183d559c9f2cc04b452",
         "cross_rom_vector_correspondence_sha256": null
       },
       "pattern_discovery_summary": null,
@@ -554,6 +816,7 @@
       "run_name": "em43a_pattern_first_no_alias",
       "reproduction_command": "python3 tools/context_aware_scantool.py --rom EVIDENCE\\osiris\\EM43A.OsirisROM.romdata.bin --profile SH7058 --scan-strategy pattern-first --out-dir <out_dir>/em43a_pattern_first_no_alias",
       "elapsed_seconds": 9.953,
+      "reused_existing_artifacts": true,
       "scan_strategy": "pattern-first",
       "helper_call_flow_mode": "bounded",
       "address_alias_status": null,
@@ -565,11 +828,11 @@
       "implicit_grid_count": 0,
       "direct_reader_candidate_count": 0,
       "artifact_hashes": {
-        "run_manifest_sha256": "bac292a73887e7974469660b10c9136b5c48f9d05617d7f2387792eae0a6b47f",
-        "catalogue_sha256": "97b05c3eb5560154570108bc016af418380c0010bd282b7738e72746d9100190",
-        "evidence_dossier_sha256": "488f179908a26b8356f1776bc8ff769cf41718f5a3b5dd0be7eb2328c041ce5c",
-        "scan_export_sha256": "f07d01b0ef27fe571cd6c673c2cac7561f29730cf93638af167c1bb4aa64bad8",
-        "pattern_axis_discovery_sha256": "8571802526ceba506ac4b8ac5ec425241c36d645fe27868107bc8c6f1f1a55db",
+        "run_manifest_sha256": "da77c8e9d116f8c1f06b900a695ecd96b567db15cc14d337484b17784d552f4f",
+        "catalogue_sha256": "a99dc5e143851ccaf440fb1e453d7dee3be1b7105ff01d439d42587fd2f32bf5",
+        "evidence_dossier_sha256": "998f3d9e94ef189954a820238bbba04805f5482a2492c6416400344e5811a979",
+        "scan_export_sha256": "5d016af365d1b9a0fa287c6c81faaf3217381362c2d337b1721503ddfe120cb0",
+        "pattern_axis_discovery_sha256": "1668ab6a1d0179c94d40783490958122087aab15a45035d55c0f4e7dcbecafef",
         "scan_diff_sha256": null,
         "cross_rom_vector_correspondence_sha256": null
       },
@@ -611,16 +874,24 @@
           }
         },
         "association_summary": {
-          "bound_vector_count": 0,
-          "dimension_ambiguity_count": 0,
-          "edge_conflict_count": 0,
-          "edge_count": 0,
-          "edges_weak_proximity_only": 0,
-          "edges_with_reverse_order": 0,
-          "shared_vector_count": 0,
-          "table_candidate_count": 0,
+          "bound_vector_count": 3817,
+          "dimension_ambiguity_count": 603,
+          "edge_conflict_count": 1521,
+          "edge_count": 40317,
+          "edges_by_table_provider": {
+            "target_local_literal_descriptor": 40317
+          },
+          "edges_independent_shared_callsite": 0,
+          "edges_same_declaration_callsite_only": 0,
+          "edges_weak_proximity_only": 7309,
+          "edges_with_reverse_order": 3563,
+          "shared_vector_count": 2423,
+          "table_candidate_count": 512,
+          "table_candidates_by_provider": {
+            "target_local_literal_descriptor": 512
+          },
           "total_pattern_vectors": 19255,
-          "unbound_vector_count": 19255
+          "unbound_vector_count": 15438
         },
         "provider_comparison": {
           "exact_tuple_overlap_count": 0,
@@ -630,6 +901,80 @@
           "pattern_vector_count": 19255,
           "scan_strategy": "pattern-first"
         },
+        "table_binding_decisions_summary": {
+          "decisions_by_disposition": {
+            "abstained": 1962,
+            "accepted": 0,
+            "ambiguous": 36555,
+            "provisional": 279,
+            "rejected": 1521
+          },
+          "dimension_resolution_count": 613,
+          "dimension_resolutions_by_status": {
+            "abstained": 0,
+            "ambiguous": 89,
+            "selected": 524
+          },
+          "table_candidates_with_decisions": 512,
+          "table_provider_counts": {
+            "target_local_literal_descriptor": 40317
+          },
+          "total_decisions": 40317,
+          "vector_candidates_with_decisions": 3817
+        },
+        "target_local_table_candidate_summary": {
+          "axis_literal_position_count": 1073,
+          "eligible_vector_address_count": 11525,
+          "rejection_counts": {
+            "candidate_base_outside_scanned_region": 55,
+            "candidate_base_payload_out_of_bounds": 1014,
+            "candidate_base_zero_or_unaligned": 879,
+            "candidate_payload_low_information": 89,
+            "neighbor_literal_is_axis_vector_address": 912,
+            "neighbor_literal_outside_scanned_region": 1
+          },
+          "skipped_vector_counts": {
+            "control_or_low_information_vector": 128
+          },
+          "total_candidates_detected": 599,
+          "total_candidates_emitted": 512,
+          "truncated_at_cap": 87
+        },
+        "extraction_diagnostics": {
+          "descriptors_after_merge": 512,
+          "descriptors_by_provider": {
+            "target_local_literal_descriptor": 512
+          },
+          "providers": {
+            "direct_reader_candidate": {
+              "descriptors_emitted": 0,
+              "records_seen": 0,
+              "skipped_counts": {},
+              "skipped_total": 0
+            },
+            "helper_candidate": {
+              "descriptors_emitted": 0,
+              "records_seen": 0,
+              "skipped_counts": {},
+              "skipped_total": 0
+            },
+            "implicit_grid_candidate": {
+              "descriptors_emitted": 0,
+              "records_seen": 0,
+              "skipped_counts": {},
+              "skipped_total": 0
+            },
+            "target_local_literal_descriptor": {
+              "descriptors_emitted": 512,
+              "records_seen": 512,
+              "skipped_counts": {},
+              "skipped_total": 0
+            }
+          },
+          "raw_descriptors_emitted": 512,
+          "same_base_descriptors_merged": 0,
+          "total_records_seen": 512
+        },
         "review_load_note": "Unreviewed pattern vectors and association edges are candidate review-load proxies, not false-positive rates."
       },
       "scan_diff_summary": null
@@ -638,6 +983,7 @@
       "run_name": "em43a_pattern_first_alias",
       "reproduction_command": "python3 tools/context_aware_scantool.py --rom EVIDENCE\\osiris\\EM43A.OsirisROM.romdata.bin --profile SH7058 --scan-strategy pattern-first --address-map EVIDENCE\\osiris\\EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json --calibration-anchors EVIDENCE\\EM43A_SCANNER_CALIBRATION_ANCHORS_V1.json --compare-run-dir <work_dir>/em43a_pattern_first_no_alias --out-dir <out_dir>/em43a_pattern_first_alias",
       "elapsed_seconds": 10.047,
+      "reused_existing_artifacts": true,
       "scan_strategy": "pattern-first",
       "helper_call_flow_mode": "bounded",
       "address_alias_status": null,
@@ -649,12 +995,12 @@
       "implicit_grid_count": 0,
       "direct_reader_candidate_count": 0,
       "artifact_hashes": {
-        "run_manifest_sha256": "9c9d75ac916ff7d1c244a8de32f48c011f6135c1e4ca87c0cf88086a593b9af1",
-        "catalogue_sha256": "71f83efb504dce65bfe73a36264be46a4a12781b083a93cae0b3fc8dec80ea3f",
-        "evidence_dossier_sha256": "be64400fed24e21165ee7188af1251b0f96584545e43c03ecb12d2857afdeac3",
-        "scan_export_sha256": "26c07e6aa22659978336a7faff86207c60b56f2e9f963d357e6f7367ec0d22a9",
-        "pattern_axis_discovery_sha256": "f97731bb138a3921701aa2f1d5a175dc474e478b218e146ddb20b8f21d36f4cd",
-        "scan_diff_sha256": "072f76caa3e8c876973bb7d9775f08ba2160878dfc7c860151221828862816eb",
+        "run_manifest_sha256": "ee7b7b0338759f5241c0478b4c210c2c2b070cfbca9d36d7db47030b6f693cec",
+        "catalogue_sha256": "a28e14bdb0f7eacfd1942bd3b0cf9c119ba26b2f1a74ab5c9b980e072209a01d",
+        "evidence_dossier_sha256": "26b859ddeb63c0c637611305c2f92264e31dc770e8a6ef9f57e9a39456f8224c",
+        "scan_export_sha256": "c9fe30b4916b97daf50530f4123db4f8850b5976a30cfdf065b859820d14e235",
+        "pattern_axis_discovery_sha256": "5c91fa78702bb762282089864b9325be11b38b15ca8494717b9441e65e2c32a3",
+        "scan_diff_sha256": "dd1d73162689b9e4fea0d10749ab1b616c92f4e5349c7270f4a3a1af13e91da6",
         "cross_rom_vector_correspondence_sha256": null
       },
       "pattern_discovery_summary": {
@@ -695,16 +1041,24 @@
           }
         },
         "association_summary": {
-          "bound_vector_count": 0,
-          "dimension_ambiguity_count": 0,
-          "edge_conflict_count": 0,
-          "edge_count": 0,
-          "edges_weak_proximity_only": 0,
-          "edges_with_reverse_order": 0,
-          "shared_vector_count": 0,
-          "table_candidate_count": 0,
+          "bound_vector_count": 3817,
+          "dimension_ambiguity_count": 603,
+          "edge_conflict_count": 1521,
+          "edge_count": 40317,
+          "edges_by_table_provider": {
+            "target_local_literal_descriptor": 40317
+          },
+          "edges_independent_shared_callsite": 0,
+          "edges_same_declaration_callsite_only": 0,
+          "edges_weak_proximity_only": 7309,
+          "edges_with_reverse_order": 3563,
+          "shared_vector_count": 2423,
+          "table_candidate_count": 512,
+          "table_candidates_by_provider": {
+            "target_local_literal_descriptor": 512
+          },
           "total_pattern_vectors": 19255,
-          "unbound_vector_count": 19255
+          "unbound_vector_count": 15438
         },
         "provider_comparison": {
           "exact_tuple_overlap_count": 0,
@@ -713,6 +1067,80 @@
           "pattern_only_tuple_count": 19255,
           "pattern_vector_count": 19255,
           "scan_strategy": "pattern-first"
+        },
+        "table_binding_decisions_summary": {
+          "decisions_by_disposition": {
+            "abstained": 1962,
+            "accepted": 0,
+            "ambiguous": 36555,
+            "provisional": 279,
+            "rejected": 1521
+          },
+          "dimension_resolution_count": 613,
+          "dimension_resolutions_by_status": {
+            "abstained": 0,
+            "ambiguous": 89,
+            "selected": 524
+          },
+          "table_candidates_with_decisions": 512,
+          "table_provider_counts": {
+            "target_local_literal_descriptor": 40317
+          },
+          "total_decisions": 40317,
+          "vector_candidates_with_decisions": 3817
+        },
+        "target_local_table_candidate_summary": {
+          "axis_literal_position_count": 1073,
+          "eligible_vector_address_count": 11525,
+          "rejection_counts": {
+            "candidate_base_outside_scanned_region": 55,
+            "candidate_base_payload_out_of_bounds": 1014,
+            "candidate_base_zero_or_unaligned": 879,
+            "candidate_payload_low_information": 89,
+            "neighbor_literal_is_axis_vector_address": 912,
+            "neighbor_literal_outside_scanned_region": 1
+          },
+          "skipped_vector_counts": {
+            "control_or_low_information_vector": 128
+          },
+          "total_candidates_detected": 599,
+          "total_candidates_emitted": 512,
+          "truncated_at_cap": 87
+        },
+        "extraction_diagnostics": {
+          "descriptors_after_merge": 512,
+          "descriptors_by_provider": {
+            "target_local_literal_descriptor": 512
+          },
+          "providers": {
+            "direct_reader_candidate": {
+              "descriptors_emitted": 0,
+              "records_seen": 0,
+              "skipped_counts": {},
+              "skipped_total": 0
+            },
+            "helper_candidate": {
+              "descriptors_emitted": 0,
+              "records_seen": 0,
+              "skipped_counts": {},
+              "skipped_total": 0
+            },
+            "implicit_grid_candidate": {
+              "descriptors_emitted": 0,
+              "records_seen": 0,
+              "skipped_counts": {},
+              "skipped_total": 0
+            },
+            "target_local_literal_descriptor": {
+              "descriptors_emitted": 512,
+              "records_seen": 512,
+              "skipped_counts": {},
+              "skipped_total": 0
+            }
+          },
+          "raw_descriptors_emitted": 512,
+          "same_base_descriptors_merged": 0,
+          "total_records_seen": 512
         },
         "review_load_note": "Unreviewed pattern vectors and association edges are candidate review-load proxies, not false-positive rates."
       },
@@ -751,6 +1179,7 @@
       "run_name": "em43a_hybrid_cfg_alias",
       "reproduction_command": "python3 tools/context_aware_scantool.py --rom EVIDENCE\\osiris\\EM43A.OsirisROM.romdata.bin --profile SH7058 --scan-strategy hybrid --helper-call-flow-mode cfg --address-map EVIDENCE\\osiris\\EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json --calibration-anchors EVIDENCE\\EM43A_SCANNER_CALIBRATION_ANCHORS_V1.json --compare-run-dir <work_dir>/em43a_helper_cfg_alias --out-dir <out_dir>/em43a_hybrid_cfg_alias",
       "elapsed_seconds": 30.734,
+      "reused_existing_artifacts": true,
       "scan_strategy": "hybrid",
       "helper_call_flow_mode": "cfg",
       "address_alias_status": null,
@@ -762,12 +1191,12 @@
       "implicit_grid_count": 12,
       "direct_reader_candidate_count": 0,
       "artifact_hashes": {
-        "run_manifest_sha256": "941ffbc385bfcf42f1acef19dd3991b7c3a445c252ead8b1543a96a692fc600f",
-        "catalogue_sha256": "d37b857711c7a31bc94ee294f2c2edd06af76aa02f4d9e0c82e1c4d47afca689",
-        "evidence_dossier_sha256": "97915dfcd2083062feb843653de6579870c4180dc2dc9be00106f6e03c28d310",
-        "scan_export_sha256": "ebb7c3ab931a6294ab7eaef35b750711032d36eb5c519d8e3754e3db595624eb",
-        "pattern_axis_discovery_sha256": "723b1bd049ec23349f86ba06f6f6e57075466ae97227bd340dc1bdde6fa569fb",
-        "scan_diff_sha256": "d53f0a9fec8ae50cdc57c5a33d376aa6ba931ae9ab6345be42f8e446317c2ec8",
+        "run_manifest_sha256": "9c501736ffa1e243f0a05991aebf00dfaad6389a5e0a58175b6a84742b42a072",
+        "catalogue_sha256": "550462c607c6d4772af743b9f37525e28557a775b12e2cae7dbb89e20dce80a6",
+        "evidence_dossier_sha256": "a103a1424ef446836ae4f7603e928b63f095f3f9dbae484f485fef4eb7d7514a",
+        "scan_export_sha256": "68581f8bd19e9c80d765a9125d61ed2bed73ca3baef7cfd68cfd59e58e8b213e",
+        "pattern_axis_discovery_sha256": "c7fad533e70dc81366d7ef737a3ad544126c9be59e1e0aa417f5feed1f006951",
+        "scan_diff_sha256": "aa8a579fd2def1007efcfd497c16780f30d5ac4e2949c8b1c9949b547bd3c9ca",
         "cross_rom_vector_correspondence_sha256": null
       },
       "pattern_discovery_summary": {
@@ -808,16 +1237,26 @@
           }
         },
         "association_summary": {
-          "bound_vector_count": 3737,
-          "dimension_ambiguity_count": 394,
-          "edge_conflict_count": 405,
-          "edge_count": 22386,
-          "edges_weak_proximity_only": 21267,
-          "edges_with_reverse_order": 6793,
-          "shared_vector_count": 2493,
-          "table_candidate_count": 371,
+          "bound_vector_count": 5617,
+          "dimension_ambiguity_count": 974,
+          "edge_conflict_count": 1918,
+          "edge_count": 60729,
+          "edges_by_table_provider": {
+            "helper_candidate": 23345,
+            "target_local_literal_descriptor": 40456
+          },
+          "edges_independent_shared_callsite": 3,
+          "edges_same_declaration_callsite_only": 742,
+          "edges_weak_proximity_only": 26639,
+          "edges_with_reverse_order": 9610,
+          "shared_vector_count": 3763,
+          "table_candidate_count": 858,
+          "table_candidates_by_provider": {
+            "helper_candidate": 371,
+            "target_local_literal_descriptor": 512
+          },
           "total_pattern_vectors": 19255,
-          "unbound_vector_count": 15518
+          "unbound_vector_count": 13638
         },
         "provider_comparison": {
           "exact_tuple_overlap_count": 161,
@@ -826,6 +1265,84 @@
           "pattern_only_tuple_count": 19094,
           "pattern_vector_count": 19255,
           "scan_strategy": "hybrid"
+        },
+        "table_binding_decisions_summary": {
+          "decisions_by_disposition": {
+            "abstained": 3117,
+            "accepted": 3,
+            "ambiguous": 55329,
+            "provisional": 362,
+            "rejected": 1918
+          },
+          "dimension_resolution_count": 985,
+          "dimension_resolutions_by_status": {
+            "abstained": 197,
+            "ambiguous": 93,
+            "selected": 695
+          },
+          "table_candidates_with_decisions": 842,
+          "table_provider_counts": {
+            "helper_candidate": 23345,
+            "target_local_literal_descriptor": 40456
+          },
+          "total_decisions": 60729,
+          "vector_candidates_with_decisions": 5617
+        },
+        "target_local_table_candidate_summary": {
+          "axis_literal_position_count": 1073,
+          "eligible_vector_address_count": 11525,
+          "rejection_counts": {
+            "candidate_base_outside_scanned_region": 55,
+            "candidate_base_payload_out_of_bounds": 1014,
+            "candidate_base_zero_or_unaligned": 879,
+            "candidate_payload_low_information": 89,
+            "neighbor_literal_is_axis_vector_address": 912,
+            "neighbor_literal_outside_scanned_region": 1
+          },
+          "skipped_vector_counts": {
+            "control_or_low_information_vector": 128
+          },
+          "total_candidates_detected": 599,
+          "total_candidates_emitted": 512,
+          "truncated_at_cap": 87
+        },
+        "extraction_diagnostics": {
+          "descriptors_after_merge": 858,
+          "descriptors_by_provider": {
+            "helper_candidate": 371,
+            "target_local_literal_descriptor": 512
+          },
+          "providers": {
+            "direct_reader_candidate": {
+              "descriptors_emitted": 0,
+              "records_seen": 0,
+              "skipped_counts": {},
+              "skipped_total": 0
+            },
+            "helper_candidate": {
+              "descriptors_emitted": 371,
+              "records_seen": 371,
+              "skipped_counts": {},
+              "skipped_total": 0
+            },
+            "implicit_grid_candidate": {
+              "descriptors_emitted": 0,
+              "records_seen": 12,
+              "skipped_counts": {
+                "implicit_grid_has_no_table_base": 12
+              },
+              "skipped_total": 12
+            },
+            "target_local_literal_descriptor": {
+              "descriptors_emitted": 512,
+              "records_seen": 512,
+              "skipped_counts": {},
+              "skipped_total": 0
+            }
+          },
+          "raw_descriptors_emitted": 883,
+          "same_base_descriptors_merged": 25,
+          "total_records_seen": 895
         },
         "review_load_note": "Unreviewed pattern vectors and association edges are candidate review-load proxies, not false-positive rates."
       },
@@ -864,6 +1381,7 @@
       "run_name": "el19a_vs_em43a_pattern",
       "reproduction_command": "python3 tools/context_aware_scantool.py --rom \"VERSA f501.bin\" --profile SH7058 --scan-strategy pattern-first --compare-rom EVIDENCE\\osiris\\EM43A.OsirisROM.romdata.bin --compare-address-map EVIDENCE\\osiris\\EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json --out-dir <out_dir>/el19a_vs_em43a_pattern",
       "elapsed_seconds": 1866.844,
+      "reused_existing_artifacts": true,
       "scan_strategy": "pattern-first",
       "helper_call_flow_mode": "bounded",
       "address_alias_status": null,
@@ -875,11 +1393,11 @@
       "implicit_grid_count": 0,
       "direct_reader_candidate_count": 0,
       "artifact_hashes": {
-        "run_manifest_sha256": "ef0c0cee3c3e213ef9bc973f8b11eb0e3df95474238c78149443311881b2cd2a",
-        "catalogue_sha256": "1135ef189a70e8814fca26bf00efecaf6745d92f376114a5ab4c24afa76cea00",
-        "evidence_dossier_sha256": "69dd4ed86a1513a74231baf8afd0fd19b6a0c5414370874692ea19d2f5fa0003",
-        "scan_export_sha256": "c6e79d1d70beb94d407e76a9aecb9704376b1a2fea894b78fb437de0d2bcbfe1",
-        "pattern_axis_discovery_sha256": "c15d531bb7b5809d34d5ac04c2cdd5fc939da9f14a279d37e85a7e27e90bf94c",
+        "run_manifest_sha256": "7b7d3acf7fabd6dfa81d8289c8c2606df2fe8d155b42348217127b0b61c022bc",
+        "catalogue_sha256": "75a073a8b8f4aa5eb0a0203e0482761a6a7cd3e8cbdcc8bac7243d3c33795e07",
+        "evidence_dossier_sha256": "ae393ab6d78ec2b92f52d4b2d2f43a3c42acbf32e95db2120bf692e0202ad808",
+        "scan_export_sha256": "84a947a0ec5278d939fd68310edd7a56d55dbf6cab8d8c23fdad9752e819ca16",
+        "pattern_axis_discovery_sha256": "bfb1513d3e0c114a9ef3cbf604fb9c72b0f5dfe425e880622254a18920787acc",
         "scan_diff_sha256": null,
         "cross_rom_vector_correspondence_sha256": "780b2e645795a0d9dff3e4a6d414a869100d8d984d9a8fd1686916696aa9ecd9"
       },
@@ -921,16 +1439,24 @@
           }
         },
         "association_summary": {
-          "bound_vector_count": 0,
-          "dimension_ambiguity_count": 0,
-          "edge_conflict_count": 0,
-          "edge_count": 0,
-          "edges_weak_proximity_only": 0,
-          "edges_with_reverse_order": 0,
-          "shared_vector_count": 0,
-          "table_candidate_count": 0,
+          "bound_vector_count": 3642,
+          "dimension_ambiguity_count": 619,
+          "edge_conflict_count": 2169,
+          "edge_count": 45289,
+          "edges_by_table_provider": {
+            "target_local_literal_descriptor": 45289
+          },
+          "edges_independent_shared_callsite": 0,
+          "edges_same_declaration_callsite_only": 0,
+          "edges_weak_proximity_only": 7300,
+          "edges_with_reverse_order": 3699,
+          "shared_vector_count": 2545,
+          "table_candidate_count": 512,
+          "table_candidates_by_provider": {
+            "target_local_literal_descriptor": 512
+          },
           "total_pattern_vectors": 16647,
-          "unbound_vector_count": 16647
+          "unbound_vector_count": 13005
         },
         "provider_comparison": {
           "exact_tuple_overlap_count": 0,
@@ -939,6 +1465,79 @@
           "pattern_only_tuple_count": 16647,
           "pattern_vector_count": 16647,
           "scan_strategy": "pattern-first"
+        },
+        "table_binding_decisions_summary": {
+          "decisions_by_disposition": {
+            "abstained": 1769,
+            "accepted": 0,
+            "ambiguous": 41076,
+            "provisional": 275,
+            "rejected": 2169
+          },
+          "dimension_resolution_count": 625,
+          "dimension_resolutions_by_status": {
+            "abstained": 0,
+            "ambiguous": 95,
+            "selected": 530
+          },
+          "table_candidates_with_decisions": 512,
+          "table_provider_counts": {
+            "target_local_literal_descriptor": 45289
+          },
+          "total_decisions": 45289,
+          "vector_candidates_with_decisions": 3642
+        },
+        "target_local_table_candidate_summary": {
+          "axis_literal_position_count": 990,
+          "eligible_vector_address_count": 10626,
+          "rejection_counts": {
+            "candidate_base_outside_scanned_region": 43,
+            "candidate_base_payload_out_of_bounds": 928,
+            "candidate_base_zero_or_unaligned": 649,
+            "candidate_payload_low_information": 79,
+            "neighbor_literal_is_axis_vector_address": 892
+          },
+          "skipped_vector_counts": {
+            "control_or_low_information_vector": 128
+          },
+          "total_candidates_detected": 580,
+          "total_candidates_emitted": 512,
+          "truncated_at_cap": 68
+        },
+        "extraction_diagnostics": {
+          "descriptors_after_merge": 512,
+          "descriptors_by_provider": {
+            "target_local_literal_descriptor": 512
+          },
+          "providers": {
+            "direct_reader_candidate": {
+              "descriptors_emitted": 0,
+              "records_seen": 0,
+              "skipped_counts": {},
+              "skipped_total": 0
+            },
+            "helper_candidate": {
+              "descriptors_emitted": 0,
+              "records_seen": 0,
+              "skipped_counts": {},
+              "skipped_total": 0
+            },
+            "implicit_grid_candidate": {
+              "descriptors_emitted": 0,
+              "records_seen": 0,
+              "skipped_counts": {},
+              "skipped_total": 0
+            },
+            "target_local_literal_descriptor": {
+              "descriptors_emitted": 512,
+              "records_seen": 512,
+              "skipped_counts": {},
+              "skipped_total": 0
+            }
+          },
+          "raw_descriptors_emitted": 512,
+          "same_base_descriptors_merged": 0,
+          "total_records_seen": 512
         },
         "review_load_note": "Unreviewed pattern vectors and association edges are candidate review-load proxies, not false-positive rates."
       },
@@ -985,6 +1584,22 @@
           "pattern_exact_structural_link_count": 0,
           "combined_bound_count": 55,
           "combined_bound_rate": 0.9322
+        },
+        "table_binding_decision_outcomes": {
+          "note": "Dispositions from durable table_binding_decisions step, separate from vector discovery.",
+          "verified_axes_by_strongest_disposition": {
+            "accepted": 0,
+            "provisional": 0,
+            "ambiguous": 0,
+            "rejected_only": 0,
+            "abstained": 0,
+            "no_binding_edge": 59
+          },
+          "all_vector_decisions_summary": {},
+          "decision_dispositions_all_vectors": {},
+          "association_summary": {},
+          "extraction_diagnostics": {},
+          "target_local_table_candidate_summary": {}
         },
         "breakdown_by_storage_type": {
           "uint16": {
@@ -1065,6 +1680,22 @@
           "combined_bound_count": 59,
           "combined_bound_rate": 1.0
         },
+        "table_binding_decision_outcomes": {
+          "note": "Dispositions from durable table_binding_decisions step, separate from vector discovery.",
+          "verified_axes_by_strongest_disposition": {
+            "accepted": 0,
+            "provisional": 0,
+            "ambiguous": 0,
+            "rejected_only": 0,
+            "abstained": 0,
+            "no_binding_edge": 59
+          },
+          "all_vector_decisions_summary": {},
+          "decision_dispositions_all_vectors": {},
+          "association_summary": {},
+          "extraction_diagnostics": {},
+          "target_local_table_candidate_summary": {}
+        },
         "breakdown_by_storage_type": {
           "uint16": {
             "total": 44,
@@ -1139,10 +1770,145 @@
         "table_binding_recall": {
           "note": "Reported separately from vector discovery recall. Helper binding requires consumer_tables; pattern binding reflects association graph edges.",
           "helper_consumer_bound_count": 0,
-          "pattern_association_edge_bound_count": 0,
-          "pattern_exact_structural_link_count": 0,
-          "combined_bound_count": 0,
-          "combined_bound_rate": 0.0
+          "pattern_association_edge_bound_count": 59,
+          "pattern_exact_structural_link_count": 59,
+          "combined_bound_count": 59,
+          "combined_bound_rate": 1.0
+        },
+        "table_binding_decision_outcomes": {
+          "note": "Dispositions from durable table_binding_decisions step, separate from vector discovery.",
+          "verified_axes_by_strongest_disposition": {
+            "accepted": 0,
+            "provisional": 59,
+            "ambiguous": 0,
+            "rejected_only": 0,
+            "abstained": 0,
+            "no_binding_edge": 0
+          },
+          "all_vector_decisions_summary": {
+            "decisions_by_disposition": {
+              "abstained": 1769,
+              "accepted": 0,
+              "ambiguous": 41076,
+              "provisional": 275,
+              "rejected": 2169
+            },
+            "dimension_resolution_count": 625,
+            "dimension_resolutions_by_status": {
+              "abstained": 0,
+              "ambiguous": 95,
+              "selected": 530
+            },
+            "table_candidates_with_decisions": 512,
+            "table_provider_counts": {
+              "target_local_literal_descriptor": 45289
+            },
+            "total_decisions": 45289,
+            "vector_candidates_with_decisions": 3642
+          },
+          "decision_dispositions_all_vectors": {
+            "abstained": 1769,
+            "accepted": 0,
+            "ambiguous": 41076,
+            "provisional": 275,
+            "rejected": 2169
+          },
+          "association_summary": {
+            "bound_vector_count": 3642,
+            "dimension_ambiguity_count": 619,
+            "edge_conflict_count": 2169,
+            "edge_count": 45289,
+            "edges_by_table_provider": {
+              "target_local_literal_descriptor": 45289
+            },
+            "edges_independent_shared_callsite": 0,
+            "edges_same_declaration_callsite_only": 0,
+            "edges_weak_proximity_only": 7300,
+            "edges_with_reverse_order": 3699,
+            "shared_vector_count": 2545,
+            "table_candidate_count": 512,
+            "table_candidates_by_provider": {
+              "target_local_literal_descriptor": 512
+            },
+            "total_pattern_vectors": 16647,
+            "unbound_vector_count": 13005
+          },
+          "extraction_diagnostics": {
+            "descriptors_after_merge": 512,
+            "descriptors_by_provider": {
+              "target_local_literal_descriptor": 512
+            },
+            "providers": {
+              "direct_reader_candidate": {
+                "descriptors_emitted": 0,
+                "records_seen": 0,
+                "skipped_counts": {},
+                "skipped_total": 0
+              },
+              "helper_candidate": {
+                "descriptors_emitted": 0,
+                "records_seen": 0,
+                "skipped_counts": {},
+                "skipped_total": 0
+              },
+              "implicit_grid_candidate": {
+                "descriptors_emitted": 0,
+                "records_seen": 0,
+                "skipped_counts": {},
+                "skipped_total": 0
+              },
+              "target_local_literal_descriptor": {
+                "descriptors_emitted": 512,
+                "records_seen": 512,
+                "skipped_counts": {},
+                "skipped_total": 0
+              }
+            },
+            "raw_descriptors_emitted": 512,
+            "same_base_descriptors_merged": 0,
+            "total_records_seen": 512
+          },
+          "target_local_table_candidate_summary": {
+            "configuration": {
+              "max_candidates": 512,
+              "min_payload_distinct_bytes": 4,
+              "min_payload_peek_bytes": 16,
+              "min_vector_points": 4,
+              "neighbor_word_offsets": [
+                -8,
+                -4,
+                4,
+                8
+              ]
+            },
+            "evidence_policy": {
+              "a2l_xml_or_donor_used_as_seeds": false,
+              "expected_positive_addresses_used_as_seeds": false,
+              "helper_calls_used_as_seeds": false,
+              "helper_table_bases_used_as_seeds": false,
+              "is_target_proof": false,
+              "role_order_confirmed": false,
+              "semantic_equivalence_asserted": false,
+              "unmapped_addresses_coerced": false
+            },
+            "summary": {
+              "axis_literal_position_count": 990,
+              "eligible_vector_address_count": 10626,
+              "rejection_counts": {
+                "candidate_base_outside_scanned_region": 43,
+                "candidate_base_payload_out_of_bounds": 928,
+                "candidate_base_zero_or_unaligned": 649,
+                "candidate_payload_low_information": 79,
+                "neighbor_literal_is_axis_vector_address": 892
+              },
+              "skipped_vector_counts": {
+                "control_or_low_information_vector": 128
+              },
+              "total_candidates_detected": 580,
+              "total_candidates_emitted": 512,
+              "truncated_at_cap": 68
+            }
+          }
         },
         "breakdown_by_storage_type": {
           "uint16": {
@@ -1150,14 +1916,14 @@
             "exact_vector_recall": 44,
             "helper_exact": 0,
             "pattern_exact": 44,
-            "bound_any": 0
+            "bound_any": 44
           },
           "uint8": {
             "total": 15,
             "exact_vector_recall": 15,
             "helper_exact": 0,
             "pattern_exact": 15,
-            "bound_any": 0
+            "bound_any": 15
           }
         },
         "breakdown_by_point_count": {
@@ -1166,21 +1932,21 @@
             "exact_vector_recall": 29,
             "helper_exact": 0,
             "pattern_exact": 29,
-            "bound_any": 0
+            "bound_any": 29
           },
           "16": {
             "total": 18,
             "exact_vector_recall": 18,
             "helper_exact": 0,
             "pattern_exact": 18,
-            "bound_any": 0
+            "bound_any": 18
           },
           "32": {
             "total": 12,
             "exact_vector_recall": 12,
             "helper_exact": 0,
             "pattern_exact": 12,
-            "bound_any": 0
+            "bound_any": 12
           }
         },
         "breakdown_by_truth_shape": {
@@ -1189,14 +1955,14 @@
             "exact_vector_recall": 57,
             "helper_exact": 0,
             "pattern_exact": 57,
-            "bound_any": 0
+            "bound_any": 57
           },
           "non_strict_increasing": {
             "total": 2,
             "exact_vector_recall": 2,
             "helper_exact": 0,
             "pattern_exact": 2,
-            "bound_any": 0
+            "bound_any": 2
           }
         }
       },
@@ -1219,9 +1985,150 @@
           "note": "Reported separately from vector discovery recall. Helper binding requires consumer_tables; pattern binding reflects association graph edges.",
           "helper_consumer_bound_count": 55,
           "pattern_association_edge_bound_count": 59,
-          "pattern_exact_structural_link_count": 55,
+          "pattern_exact_structural_link_count": 59,
           "combined_bound_count": 59,
           "combined_bound_rate": 1.0
+        },
+        "table_binding_decision_outcomes": {
+          "note": "Dispositions from durable table_binding_decisions step, separate from vector discovery.",
+          "verified_axes_by_strongest_disposition": {
+            "accepted": 0,
+            "provisional": 59,
+            "ambiguous": 0,
+            "rejected_only": 0,
+            "abstained": 0,
+            "no_binding_edge": 0
+          },
+          "all_vector_decisions_summary": {
+            "decisions_by_disposition": {
+              "abstained": 2663,
+              "accepted": 0,
+              "ambiguous": 55593,
+              "provisional": 377,
+              "rejected": 2395
+            },
+            "dimension_resolution_count": 912,
+            "dimension_resolutions_by_status": {
+              "abstained": 158,
+              "ambiguous": 95,
+              "selected": 659
+            },
+            "table_candidates_with_decisions": 767,
+            "table_provider_counts": {
+              "helper_candidate": 18082,
+              "target_local_literal_descriptor": 45422
+            },
+            "total_decisions": 61028,
+            "vector_candidates_with_decisions": 5047
+          },
+          "decision_dispositions_all_vectors": {
+            "abstained": 2663,
+            "accepted": 0,
+            "ambiguous": 55593,
+            "provisional": 377,
+            "rejected": 2395
+          },
+          "association_summary": {
+            "bound_vector_count": 5047,
+            "dimension_ambiguity_count": 904,
+            "edge_conflict_count": 2395,
+            "edge_count": 61028,
+            "edges_by_table_provider": {
+              "helper_candidate": 18082,
+              "target_local_literal_descriptor": 45422
+            },
+            "edges_independent_shared_callsite": 0,
+            "edges_same_declaration_callsite_only": 468,
+            "edges_weak_proximity_only": 22486,
+            "edges_with_reverse_order": 8440,
+            "shared_vector_count": 3600,
+            "table_candidate_count": 781,
+            "table_candidates_by_provider": {
+              "helper_candidate": 293,
+              "target_local_literal_descriptor": 512
+            },
+            "total_pattern_vectors": 16647,
+            "unbound_vector_count": 11600
+          },
+          "extraction_diagnostics": {
+            "descriptors_after_merge": 781,
+            "descriptors_by_provider": {
+              "helper_candidate": 293,
+              "target_local_literal_descriptor": 512
+            },
+            "providers": {
+              "direct_reader_candidate": {
+                "descriptors_emitted": 0,
+                "records_seen": 0,
+                "skipped_counts": {},
+                "skipped_total": 0
+              },
+              "helper_candidate": {
+                "descriptors_emitted": 293,
+                "records_seen": 293,
+                "skipped_counts": {},
+                "skipped_total": 0
+              },
+              "implicit_grid_candidate": {
+                "descriptors_emitted": 0,
+                "records_seen": 11,
+                "skipped_counts": {
+                  "implicit_grid_has_no_table_base": 11
+                },
+                "skipped_total": 11
+              },
+              "target_local_literal_descriptor": {
+                "descriptors_emitted": 512,
+                "records_seen": 512,
+                "skipped_counts": {},
+                "skipped_total": 0
+              }
+            },
+            "raw_descriptors_emitted": 805,
+            "same_base_descriptors_merged": 24,
+            "total_records_seen": 816
+          },
+          "target_local_table_candidate_summary": {
+            "configuration": {
+              "max_candidates": 512,
+              "min_payload_distinct_bytes": 4,
+              "min_payload_peek_bytes": 16,
+              "min_vector_points": 4,
+              "neighbor_word_offsets": [
+                -8,
+                -4,
+                4,
+                8
+              ]
+            },
+            "evidence_policy": {
+              "a2l_xml_or_donor_used_as_seeds": false,
+              "expected_positive_addresses_used_as_seeds": false,
+              "helper_calls_used_as_seeds": false,
+              "helper_table_bases_used_as_seeds": false,
+              "is_target_proof": false,
+              "role_order_confirmed": false,
+              "semantic_equivalence_asserted": false,
+              "unmapped_addresses_coerced": false
+            },
+            "summary": {
+              "axis_literal_position_count": 990,
+              "eligible_vector_address_count": 10626,
+              "rejection_counts": {
+                "candidate_base_outside_scanned_region": 43,
+                "candidate_base_payload_out_of_bounds": 928,
+                "candidate_base_zero_or_unaligned": 649,
+                "candidate_payload_low_information": 79,
+                "neighbor_literal_is_axis_vector_address": 892
+              },
+              "skipped_vector_counts": {
+                "control_or_low_information_vector": 128
+              },
+              "total_candidates_detected": 580,
+              "total_candidates_emitted": 512,
+              "truncated_at_cap": 68
+            }
+          }
         },
         "breakdown_by_storage_type": {
           "uint16": {
@@ -1301,6 +2208,147 @@
           "pattern_exact_structural_link_count": 59,
           "combined_bound_count": 59,
           "combined_bound_rate": 1.0
+        },
+        "table_binding_decision_outcomes": {
+          "note": "Dispositions from durable table_binding_decisions step, separate from vector discovery.",
+          "verified_axes_by_strongest_disposition": {
+            "accepted": 3,
+            "provisional": 56,
+            "ambiguous": 0,
+            "rejected_only": 0,
+            "abstained": 0,
+            "no_binding_edge": 0
+          },
+          "all_vector_decisions_summary": {
+            "decisions_by_disposition": {
+              "abstained": 2616,
+              "accepted": 3,
+              "ambiguous": 60220,
+              "provisional": 360,
+              "rejected": 2566
+            },
+            "dimension_resolution_count": 999,
+            "dimension_resolutions_by_status": {
+              "abstained": 202,
+              "ambiguous": 96,
+              "selected": 701
+            },
+            "table_candidates_with_decisions": 845,
+            "table_provider_counts": {
+              "helper_candidate": 23610,
+              "target_local_literal_descriptor": 45422
+            },
+            "total_decisions": 65765,
+            "vector_candidates_with_decisions": 5229
+          },
+          "decision_dispositions_all_vectors": {
+            "abstained": 2616,
+            "accepted": 3,
+            "ambiguous": 60220,
+            "provisional": 360,
+            "rejected": 2566
+          },
+          "association_summary": {
+            "bound_vector_count": 5229,
+            "dimension_ambiguity_count": 991,
+            "edge_conflict_count": 2566,
+            "edge_count": 65765,
+            "edges_by_table_provider": {
+              "helper_candidate": 23610,
+              "target_local_literal_descriptor": 45422
+            },
+            "edges_independent_shared_callsite": 3,
+            "edges_same_declaration_callsite_only": 745,
+            "edges_weak_proximity_only": 26879,
+            "edges_with_reverse_order": 10080,
+            "shared_vector_count": 3766,
+            "table_candidate_count": 860,
+            "table_candidates_by_provider": {
+              "helper_candidate": 376,
+              "target_local_literal_descriptor": 512
+            },
+            "total_pattern_vectors": 16647,
+            "unbound_vector_count": 11418
+          },
+          "extraction_diagnostics": {
+            "descriptors_after_merge": 860,
+            "descriptors_by_provider": {
+              "helper_candidate": 376,
+              "target_local_literal_descriptor": 512
+            },
+            "providers": {
+              "direct_reader_candidate": {
+                "descriptors_emitted": 0,
+                "records_seen": 0,
+                "skipped_counts": {},
+                "skipped_total": 0
+              },
+              "helper_candidate": {
+                "descriptors_emitted": 376,
+                "records_seen": 376,
+                "skipped_counts": {},
+                "skipped_total": 0
+              },
+              "implicit_grid_candidate": {
+                "descriptors_emitted": 0,
+                "records_seen": 11,
+                "skipped_counts": {
+                  "implicit_grid_has_no_table_base": 11
+                },
+                "skipped_total": 11
+              },
+              "target_local_literal_descriptor": {
+                "descriptors_emitted": 512,
+                "records_seen": 512,
+                "skipped_counts": {},
+                "skipped_total": 0
+              }
+            },
+            "raw_descriptors_emitted": 888,
+            "same_base_descriptors_merged": 28,
+            "total_records_seen": 899
+          },
+          "target_local_table_candidate_summary": {
+            "configuration": {
+              "max_candidates": 512,
+              "min_payload_distinct_bytes": 4,
+              "min_payload_peek_bytes": 16,
+              "min_vector_points": 4,
+              "neighbor_word_offsets": [
+                -8,
+                -4,
+                4,
+                8
+              ]
+            },
+            "evidence_policy": {
+              "a2l_xml_or_donor_used_as_seeds": false,
+              "expected_positive_addresses_used_as_seeds": false,
+              "helper_calls_used_as_seeds": false,
+              "helper_table_bases_used_as_seeds": false,
+              "is_target_proof": false,
+              "role_order_confirmed": false,
+              "semantic_equivalence_asserted": false,
+              "unmapped_addresses_coerced": false
+            },
+            "summary": {
+              "axis_literal_position_count": 990,
+              "eligible_vector_address_count": 10626,
+              "rejection_counts": {
+                "candidate_base_outside_scanned_region": 43,
+                "candidate_base_payload_out_of_bounds": 928,
+                "candidate_base_zero_or_unaligned": 649,
+                "candidate_payload_low_information": 79,
+                "neighbor_literal_is_axis_vector_address": 892
+              },
+              "skipped_vector_counts": {
+                "control_or_low_information_vector": 128
+              },
+              "total_candidates_detected": 580,
+              "total_candidates_emitted": 512,
+              "truncated_at_cap": 68
+            }
+          }
         },
         "breakdown_by_storage_type": {
           "uint16": {
@@ -1394,7 +2442,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -1450,7 +2498,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -1506,7 +2554,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -1562,7 +2610,7 @@
             "pattern_classes": [
               "non_strict_monotonic_with_repeats"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -1618,7 +2666,7 @@
             "pattern_classes": [
               "strictly_increasing"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -1674,7 +2722,7 @@
             "pattern_classes": [
               "strictly_increasing"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -1730,7 +2778,7 @@
             "pattern_classes": [
               "non_strict_monotonic_with_repeats"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -1786,7 +2834,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -1842,7 +2890,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -1898,7 +2946,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -1954,7 +3002,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -2010,7 +3058,7 @@
             "pattern_classes": [
               "strictly_increasing"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -2067,7 +3115,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -2123,7 +3171,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -2179,7 +3227,7 @@
             "pattern_classes": [
               "strictly_increasing"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -2235,7 +3283,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -2291,7 +3339,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -2347,7 +3395,7 @@
             "pattern_classes": [
               "strictly_increasing"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -2403,7 +3451,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -2459,7 +3507,7 @@
             "pattern_classes": [
               "strictly_increasing"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -2515,7 +3563,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -2571,7 +3619,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -2627,7 +3675,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -2683,7 +3731,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -2740,7 +3788,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -2796,7 +3844,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -2852,7 +3900,7 @@
             "pattern_classes": [
               "strictly_increasing"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -2908,7 +3956,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -2965,7 +4013,7 @@
             "pattern_classes": [
               "strictly_increasing"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -3022,7 +4070,7 @@
             "pattern_classes": [
               "strictly_increasing"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -3078,7 +4126,7 @@
             "pattern_classes": [
               "strictly_increasing"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -3134,7 +4182,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -3191,7 +4239,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -3247,7 +4295,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -3305,7 +4353,7 @@
             "pattern_classes": [
               "strictly_increasing"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -3361,7 +4409,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -3417,7 +4465,7 @@
             "pattern_classes": [
               "strictly_increasing"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -3473,7 +4521,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -3529,7 +4577,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -3585,7 +4633,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -3641,7 +4689,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -3697,7 +4745,7 @@
             "pattern_classes": [
               "strictly_increasing"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -3753,7 +4801,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -3811,7 +4859,7 @@
             "pattern_classes": [
               "strictly_increasing"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -3867,7 +4915,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -3923,7 +4971,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -3980,7 +5028,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -4036,7 +5084,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -4092,7 +5140,7 @@
             "pattern_classes": [
               "strictly_increasing"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -4149,7 +5197,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -4205,7 +5253,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -4261,7 +5309,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -4318,7 +5366,7 @@
             "pattern_classes": [
               "strictly_increasing"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -4374,7 +5422,7 @@
             "pattern_classes": [
               "strictly_increasing"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -4430,7 +5478,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -4486,7 +5534,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -4542,7 +5590,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -4598,7 +5646,7 @@
             "pattern_classes": [
               "strictly_increasing"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -4654,7 +5702,7 @@
             "pattern_classes": [
               "strictly_increasing"
             ],
-            "bound_to_table": false
+            "bound_to_table": true
           },
           "hybrid_bounded": {
             "detected_exact": true,
@@ -5419,7 +6467,7 @@
             "pattern_classes": [
               "non_strict_monotonic_with_repeats"
             ],
-            "pattern_association_edges": 0
+            "pattern_association_edges": 10
           },
           "pattern_first_alias": {
             "helper_candidate": false,
@@ -5429,7 +6477,7 @@
             "pattern_classes": [
               "non_strict_monotonic_with_repeats"
             ],
-            "pattern_association_edges": 0
+            "pattern_association_edges": 10
           },
           "hybrid_cfg_alias": {
             "helper_candidate": false,
@@ -5439,7 +6487,7 @@
             "pattern_classes": [
               "non_strict_monotonic_with_repeats"
             ],
-            "pattern_association_edges": 0
+            "pattern_association_edges": 10
           }
         }
       },
@@ -5676,7 +6724,7 @@
               "non_strict_monotonic_with_repeats",
               "piecewise_irregular_monotonic"
             ],
-            "pattern_association_edges": 0
+            "pattern_association_edges": 2
           },
           "pattern_first_alias": {
             "helper_candidate": false,
@@ -5687,7 +6735,7 @@
               "non_strict_monotonic_with_repeats",
               "piecewise_irregular_monotonic"
             ],
-            "pattern_association_edges": 0
+            "pattern_association_edges": 2
           },
           "hybrid_cfg_alias": {
             "helper_candidate": false,
@@ -5698,7 +6746,7 @@
               "non_strict_monotonic_with_repeats",
               "piecewise_irregular_monotonic"
             ],
-            "pattern_association_edges": 14
+            "pattern_association_edges": 16
           }
         }
       },
@@ -6526,7 +7574,7 @@
             "pattern_classes": [
               "strictly_increasing"
             ],
-            "pattern_association_edges": 0
+            "pattern_association_edges": 21
           },
           "pattern_first_alias": {
             "helper_candidate": false,
@@ -6536,7 +7584,7 @@
             "pattern_classes": [
               "strictly_increasing"
             ],
-            "pattern_association_edges": 0
+            "pattern_association_edges": 21
           },
           "hybrid_cfg_alias": {
             "helper_candidate": false,
@@ -6546,7 +7594,7 @@
             "pattern_classes": [
               "strictly_increasing"
             ],
-            "pattern_association_edges": 65
+            "pattern_association_edges": 82
           }
         }
       },
@@ -6584,7 +7632,7 @@
               "piecewise_irregular_monotonic",
               "strictly_increasing"
             ],
-            "pattern_association_edges": 0
+            "pattern_association_edges": 12
           },
           "pattern_first_alias": {
             "helper_candidate": false,
@@ -6596,7 +7644,7 @@
               "piecewise_irregular_monotonic",
               "strictly_increasing"
             ],
-            "pattern_association_edges": 0
+            "pattern_association_edges": 12
           },
           "hybrid_cfg_alias": {
             "helper_candidate": false,
@@ -6608,7 +7656,7 @@
               "piecewise_irregular_monotonic",
               "strictly_increasing"
             ],
-            "pattern_association_edges": 62
+            "pattern_association_edges": 71
           }
         }
       },
@@ -6644,7 +7692,7 @@
             "pattern_classes": [
               "strictly_increasing"
             ],
-            "pattern_association_edges": 0
+            "pattern_association_edges": 4
           },
           "pattern_first_alias": {
             "helper_candidate": false,
@@ -6654,7 +7702,7 @@
             "pattern_classes": [
               "strictly_increasing"
             ],
-            "pattern_association_edges": 0
+            "pattern_association_edges": 4
           },
           "hybrid_cfg_alias": {
             "helper_candidate": false,
@@ -6664,7 +7712,7 @@
             "pattern_classes": [
               "strictly_increasing"
             ],
-            "pattern_association_edges": 1
+            "pattern_association_edges": 5
           }
         }
       },
@@ -6700,7 +7748,7 @@
             "pattern_classes": [
               "strictly_increasing"
             ],
-            "pattern_association_edges": 0
+            "pattern_association_edges": 2
           },
           "pattern_first_alias": {
             "helper_candidate": false,
@@ -6710,7 +7758,7 @@
             "pattern_classes": [
               "strictly_increasing"
             ],
-            "pattern_association_edges": 0
+            "pattern_association_edges": 2
           },
           "hybrid_cfg_alias": {
             "helper_candidate": false,
@@ -6720,7 +7768,7 @@
             "pattern_classes": [
               "strictly_increasing"
             ],
-            "pattern_association_edges": 4
+            "pattern_association_edges": 6
           }
         }
       },
@@ -6757,7 +7805,7 @@
               "piecewise_irregular_monotonic",
               "strictly_increasing"
             ],
-            "pattern_association_edges": 0
+            "pattern_association_edges": 4
           },
           "pattern_first_alias": {
             "helper_candidate": false,
@@ -6768,7 +7816,7 @@
               "piecewise_irregular_monotonic",
               "strictly_increasing"
             ],
-            "pattern_association_edges": 0
+            "pattern_association_edges": 4
           },
           "hybrid_cfg_alias": {
             "helper_candidate": false,
@@ -6779,7 +7827,7 @@
               "piecewise_irregular_monotonic",
               "strictly_increasing"
             ],
-            "pattern_association_edges": 4
+            "pattern_association_edges": 8
           }
         }
       },
@@ -6816,7 +7864,7 @@
               "piecewise_irregular_monotonic",
               "strictly_increasing"
             ],
-            "pattern_association_edges": 0
+            "pattern_association_edges": 5
           },
           "pattern_first_alias": {
             "helper_candidate": false,
@@ -6827,7 +7875,7 @@
               "piecewise_irregular_monotonic",
               "strictly_increasing"
             ],
-            "pattern_association_edges": 0
+            "pattern_association_edges": 5
           },
           "hybrid_cfg_alias": {
             "helper_candidate": false,
@@ -6838,7 +7886,7 @@
               "piecewise_irregular_monotonic",
               "strictly_increasing"
             ],
-            "pattern_association_edges": 6
+            "pattern_association_edges": 10
           }
         }
       },
@@ -6874,7 +7922,7 @@
             "pattern_classes": [
               "strictly_increasing"
             ],
-            "pattern_association_edges": 0
+            "pattern_association_edges": 26
           },
           "pattern_first_alias": {
             "helper_candidate": false,
@@ -6884,7 +7932,7 @@
             "pattern_classes": [
               "strictly_increasing"
             ],
-            "pattern_association_edges": 0
+            "pattern_association_edges": 26
           },
           "hybrid_cfg_alias": {
             "helper_candidate": false,
@@ -6894,7 +7942,7 @@
             "pattern_classes": [
               "strictly_increasing"
             ],
-            "pattern_association_edges": 7
+            "pattern_association_edges": 33
           }
         }
       },
@@ -6930,7 +7978,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "pattern_association_edges": 0
+            "pattern_association_edges": 12
           },
           "pattern_first_alias": {
             "helper_candidate": false,
@@ -6940,7 +7988,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "pattern_association_edges": 0
+            "pattern_association_edges": 12
           },
           "hybrid_cfg_alias": {
             "helper_candidate": true,
@@ -6950,7 +7998,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "pattern_association_edges": 6
+            "pattern_association_edges": 18
           }
         }
       },
@@ -6987,7 +8035,7 @@
               "non_strict_monotonic_with_repeats",
               "piecewise_irregular_monotonic"
             ],
-            "pattern_association_edges": 0
+            "pattern_association_edges": 5
           },
           "pattern_first_alias": {
             "helper_candidate": false,
@@ -6998,7 +8046,7 @@
               "non_strict_monotonic_with_repeats",
               "piecewise_irregular_monotonic"
             ],
-            "pattern_association_edges": 0
+            "pattern_association_edges": 5
           },
           "hybrid_cfg_alias": {
             "helper_candidate": false,
@@ -7009,7 +8057,7 @@
               "non_strict_monotonic_with_repeats",
               "piecewise_irregular_monotonic"
             ],
-            "pattern_association_edges": 10
+            "pattern_association_edges": 15
           }
         }
       },
@@ -7045,7 +8093,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "pattern_association_edges": 0
+            "pattern_association_edges": 8
           },
           "pattern_first_alias": {
             "helper_candidate": false,
@@ -7055,7 +8103,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "pattern_association_edges": 0
+            "pattern_association_edges": 8
           },
           "hybrid_cfg_alias": {
             "helper_candidate": false,
@@ -7065,7 +8113,7 @@
             "pattern_classes": [
               "piecewise_irregular_monotonic"
             ],
-            "pattern_association_edges": 10
+            "pattern_association_edges": 18
           }
         }
       },
@@ -7101,7 +8149,7 @@
             "pattern_classes": [
               "non_strict_monotonic_with_repeats"
             ],
-            "pattern_association_edges": 0
+            "pattern_association_edges": 6
           },
           "pattern_first_alias": {
             "helper_candidate": false,
@@ -7111,7 +8159,7 @@
             "pattern_classes": [
               "non_strict_monotonic_with_repeats"
             ],
-            "pattern_association_edges": 0
+            "pattern_association_edges": 6
           },
           "hybrid_cfg_alias": {
             "helper_candidate": true,
@@ -7121,7 +8169,7 @@
             "pattern_classes": [
               "non_strict_monotonic_with_repeats"
             ],
-            "pattern_association_edges": 0
+            "pattern_association_edges": 6
           }
         }
       },
@@ -7232,11 +8280,11 @@
       "run_name": "el19a_vs_em43a_pattern",
       "reproduction_command": "python3 tools/context_aware_scantool.py --rom \"VERSA f501.bin\" --profile SH7058 --scan-strategy pattern-first --compare-rom EVIDENCE\\osiris\\EM43A.OsirisROM.romdata.bin --compare-address-map EVIDENCE\\osiris\\EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json --out-dir <out_dir>/el19a_vs_em43a_pattern",
       "artifact_hashes": {
-        "run_manifest_sha256": "ef0c0cee3c3e213ef9bc973f8b11eb0e3df95474238c78149443311881b2cd2a",
-        "catalogue_sha256": "1135ef189a70e8814fca26bf00efecaf6745d92f376114a5ab4c24afa76cea00",
-        "evidence_dossier_sha256": "69dd4ed86a1513a74231baf8afd0fd19b6a0c5414370874692ea19d2f5fa0003",
-        "scan_export_sha256": "c6e79d1d70beb94d407e76a9aecb9704376b1a2fea894b78fb437de0d2bcbfe1",
-        "pattern_axis_discovery_sha256": "c15d531bb7b5809d34d5ac04c2cdd5fc939da9f14a279d37e85a7e27e90bf94c",
+        "run_manifest_sha256": "7b7d3acf7fabd6dfa81d8289c8c2606df2fe8d155b42348217127b0b61c022bc",
+        "catalogue_sha256": "75a073a8b8f4aa5eb0a0203e0482761a6a7cd3e8cbdcc8bac7243d3c33795e07",
+        "evidence_dossier_sha256": "ae393ab6d78ec2b92f52d4b2d2f43a3c42acbf32e95db2120bf692e0202ad808",
+        "scan_export_sha256": "84a947a0ec5278d939fd68310edd7a56d55dbf6cab8d8c23fdad9752e819ca16",
+        "pattern_axis_discovery_sha256": "bfb1513d3e0c114a9ef3cbf604fb9c72b0f5dfe425e880622254a18920787acc",
         "scan_diff_sha256": null,
         "cross_rom_vector_correspondence_sha256": "780b2e645795a0d9dff3e4a6d414a869100d8d984d9a8fd1686916696aa9ecd9"
       },

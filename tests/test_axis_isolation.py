@@ -182,7 +182,14 @@ class AxisIsolationRecordTests(unittest.TestCase):
         self.assertEqual(r["adjudication"]["status"], "selected")
         self.assertEqual(r["adjudication"]["selected_bindings"][0]["table_id"], "cand_1")
         self.assertEqual(r["adjudication"]["selected_bindings"][0]["dimension"], "axis1")
-        self.assertGreater(r["confidence"]["table_binding"], 0.90)
+        # Corrected scoring: reader_or_consumer_context_linked alone grants no
+        # reader bonus, so exact address + type + count = 0.45 + 0.15 + 0.15.
+        self.assertAlmostEqual(r["confidence"]["table_binding"], 0.75, places=4)
+        self.assertNotIn("reader_confirmed", r["adjudication"]["selected_bindings"][0]["reasons"])
+        self.assertIn(
+            "context_linked_without_independent_callsite",
+            r["adjudication"]["selected_bindings"][0]["reasons"],
+        )
 
 
 if __name__ == "__main__":

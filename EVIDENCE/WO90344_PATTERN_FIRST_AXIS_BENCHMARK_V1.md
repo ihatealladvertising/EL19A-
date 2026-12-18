@@ -1,7 +1,7 @@
 # WO90344 — Pattern-First Calibration Axis Discovery & Binding Benchmark (V1)
 
 **Work Order:** `WO90344` (Parent: `WO90338`; Calibration ledger: `WO90341` / `EVIDENCE/TOOL_CALIBRATION_1_0.json`)  
-**Generated UTC:** `2026-12-18T04:37:02Z`  
+**Generated UTC:** `2026-12-18T16:44:54Z`  
 **Held-out SH705x Portability:** **UNVERIFIED** — no separately held-out SH705x ROM with paired independent axis truth is available in this workspace.  
 **Semantic & Target Proof Boundary:** Pattern discovery, table-edge scoring, and cross-ROM/M4R correspondence set `is_target_proof=false` and `semantic_equivalence_asserted=false`; no physical domain, unit, conversion, or XML/ROM mutation is performed.
 
@@ -15,10 +15,10 @@
 | em43a_alias_map | `EVIDENCE\osiris\EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json` | `5334ac84c9600c69d71ba7bdbe123c7b6be5513607b7ceb777ea75bd1c22c485` |
 | em43a_calibration_anchors | `EVIDENCE\EM43A_SCANNER_CALIBRATION_ANCHORS_V1.json` | `6e1e7aa10d1efec3373058b0dccd9bf4fa7621ae740749a10972fa84fb8e70f7` |
 | m4r_donor_axis_catalogue | `EVIDENCE\M4R_MR18_FAMILY_FOLLOWUP\m4r_axis_catalogue_v1.tsv.gz` | `c89c8f4be9b21cf18c54f450ff26527eadf26bbcf4294bf5f73a4f46b57956e4` |
-| tool:pattern_axis_discovery | `lib\romtool\pattern_axis_discovery.py` | `d5b002e3dbacbeb17cc4e75c48a5b55378d3ff2f3408915534195da69dbc7a6c` |
+| tool:pattern_axis_discovery | `lib\romtool\pattern_axis_discovery.py` | `50494054086dfe64653d7937de12e10129b74b46d2521a3b8c193a2afebb9c09` |
 | tool:context_scan | `lib\romtool\context_scan.py` | `40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b` |
-| tool:context_aware_scantool | `tools\context_aware_scantool.py` | `f499029052143540dd0e638548281651398b369f464bb8810c08bb543aaa629a` |
-| tool:evaluate_wo90344_pattern_axis | `tools\evaluate_wo90344_pattern_axis.py` | `babd5e6f3cd134b05d01446404a37e6a3dd988a6451cfff41218f50dd50635e7` |
+| tool:context_aware_scantool | `tools\context_aware_scantool.py` | `b8c9e58dd654e6c0afc001e20b5ca9d61bc1650660224b7c181c2b72d815b444` |
+| tool:evaluate_wo90344_pattern_axis | `tools\evaluate_wo90344_pattern_axis.py` | `7cd34883082ddd48eac54f0902aa203d916b75039f1d0aafa78c28e5c8b909b0` |
 
 ## 2. EL19A Controlled Comparison (`VERSA f501.bin`, 59 Verified `ROM_AXIS` Vectors)
 
@@ -28,21 +28,33 @@ Notice vector-discovery recall and table-binding recall are reported separately.
 |---|---|---|---:|---:|---:|---:|---:|---:|
 | `el19a_helper_bounded` | `helper-first` | `bounded` | 147 | — | **55/59** (93.2%) | 0/59 | 55/59 (93.2%) | — |
 | `el19a_helper_cfg` | `helper-first` | `cfg` | 207 | — | **59/59** (100.0%) | 0/59 | 59/59 (100.0%) | — |
-| `el19a_pattern_first` | `pattern-first` | `bounded` | 0 | 16647 (10022) | **59/59** (100.0%) | 59/59 | 0/59 (0.0%) | 0 (16647) |
-| `el19a_hybrid_bounded` | `hybrid` | `bounded` | 147 | 16647 (10022) | **59/59** (100.0%) | 59/59 | 59/59 (100.0%) | 17428 (13271) |
-| `el19a_hybrid_cfg` | `hybrid` | `cfg` | 207 | 16647 (10022) | **59/59** (100.0%) | 59/59 | 59/59 (100.0%) | 22624 (13081) |
+| `el19a_pattern_first` | `pattern-first` | `bounded` | 0 | 16647 (10022) | **59/59** (100.0%) | 59/59 | 59/59 (100.0%) | 45289 (13005) |
+| `el19a_hybrid_bounded` | `hybrid` | `bounded` | 147 | 16647 (10022) | **59/59** (100.0%) | 59/59 | 59/59 (100.0%) | 61028 (11600) |
+| `el19a_hybrid_cfg` | `hybrid` | `cfg` | 207 | 16647 (10022) | **59/59** (100.0%) | 59/59 | 59/59 (100.0%) | 65765 (11418) |
+
+### EL19A Table-Binding Decision Outcomes (Separate From Vector Discovery)
+
+Candidate dispositions come from the durable `table_binding_decisions.json` adjudication stage. They are not semantic proof.
+
+| Run | Decisions | Accepted | Provisional | Ambiguous | Rejected | Abstained | Verified Axes: Accepted/Prov/Amb/Rej/No-Edge |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `el19a_helper_bounded` | 0 | 0 | 0 | 0 | 0 | 0 | 0/0/0/0/59 |
+| `el19a_helper_cfg` | 0 | 0 | 0 | 0 | 0 | 0 | 0/0/0/0/59 |
+| `el19a_pattern_first` | 45289 | 0 | 275 | 41076 | 2169 | 1769 | 0/59/0/0/0 |
+| `el19a_hybrid_bounded` | 61028 | 0 | 377 | 55593 | 2395 | 2663 | 0/59/0/0/0 |
+| `el19a_hybrid_cfg` | 65765 | 3 | 360 | 60220 | 2566 | 2616 | 3/56/0/0/0 |
 
 ### EL19A `pattern-first` Recall Breakdown (Helper Disabled, 59 Verified `ROM_AXIS`)
 
 | Axis Slice | Total | Pattern Exact Recall | Bound to Table Edge |
 |---|---:|---:|---:|
-| storage `uint16` | 44 | 44/44 | 0/44 |
-| storage `uint8` | 15 | 15/15 | 0/15 |
-| count `8` | 29 | 29/29 | 0/29 |
-| count `16` | 18 | 18/18 | 0/18 |
-| count `32` | 12 | 12/12 | 0/12 |
-| shape `strictly_increasing` | 57 | 57/57 | 0/57 |
-| shape `non_strict_increasing` | 2 | 2/2 | 0/2 |
+| storage `uint16` | 44 | 44/44 | 44/44 |
+| storage `uint8` | 15 | 15/15 | 15/15 |
+| count `8` | 29 | 29/29 | 29/29 |
+| count `16` | 18 | 18/18 | 18/18 |
+| count `32` | 12 | 12/12 | 12/12 |
+| shape `strictly_increasing` | 57 | 57/57 | 57/57 |
+| shape `non_strict_increasing` | 2 | 2/2 | 2/2 |
 
 ### EL19A `hybrid` (`cfg`) Provider Attribution (59 `ROM_AXIS`): `both=59`, `helper_only=0`, `pattern_only=0`, `neither=0`.
 

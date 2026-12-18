@@ -476,6 +476,11 @@ class PatternAxisCliIntegrationTests(unittest.TestCase):
             self.assertTrue(diff_doc["pattern_axis_discovery_comparison"]["after_enabled"])
             self.assertFalse(diff_doc["pattern_axis_discovery_comparison"]["before_enabled"])
             self.assertEqual(diff_doc["scanner_configuration"]["after"]["scan_strategy"], "pattern-first")
+            self.assertTrue((pattern_dir / "table_binding_decisions.json").is_file())
+            self.assertIn("table_binding_decisions_summary", pat_doc)
+            decisions_doc = json.loads((pattern_dir / "table_binding_decisions.json").read_text(encoding="utf-8"))
+            self.assertEqual(decisions_doc["schema"], "sh705x-table-binding-decisions-v1")
+            self.assertFalse(decisions_doc["evidence_policy"]["is_target_proof"])
 
             # 3) Hybrid combines both helper + pattern and records provider overlap
             helper_axes = [{

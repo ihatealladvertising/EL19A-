@@ -49,6 +49,8 @@ SCANTOOL = Path("tools/context_aware_scantool.py")
 OUT_JSON = Path("EVIDENCE/WO90344_PATTERN_FIRST_AXIS_BENCHMARK_V1.json")
 OUT_MD = Path("EVIDENCE/WO90344_PATTERN_FIRST_AXIS_BENCHMARK_V1.md")
 
+_PREVIOUS_RUN_ELAPSED: Dict[str, float] = {}
+
 TOOL_FILES = (
     Path("lib/romtool/pattern_axis_discovery.py"),
     Path("lib/romtool/context_scan.py"),
@@ -100,23 +102,41 @@ def _shape_hint_from_values(values: Sequence[float]) -> str:
     return "non_monotonic_control"
 
 
-def _run_scantool(name: str, args: Sequence[str], out_dir: Path, work_dir: Path) -> dict[str, Any]:
+def _run_scantool(
+    name: str,
+    args: Sequence[str],
+    out_dir: Path,
+    work_dir: Path,
+    reuse_existing: bool = False,
+) -> dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
     cmd = [sys.executable, str(SCANTOOL), *args, "--out-dir", str(out_dir)]
-    t0 = time.monotonic()
-    proc = subprocess.run(
-        cmd,
-        cwd=str(ROOT),
-        capture_output=True,
-        text=True,
-        check=False,
+    reused = False
+    elapsed = 0.0
+    cli_summary: Optional[dict[str, Any]] = None
+    required_existing = (
+        out_dir / "run_manifest.json",
+        out_dir / "catalogue.json",
+        out_dir / "evidence_dossier.json",
+        out_dir / "scan_export.json",
     )
-    elapsed = round(time.monotonic() - t0, 3)
-    if proc.returncode != 0:
-        raise RuntimeError(
-            f"Run {name!r} failed (rc={proc.returncode}):\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
+    if reuse_existing and all(p.exists() for p in required_existing):
+        reused = True
+    else:
+        t0 = time.monotonic()
+        proc = subprocess.run(
+            cmd,
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+            check=False,
         )
-    cli_summary = json.loads(proc.stdout)
+        elapsed = round(time.monotonic() - t0, 3)
+        if proc.returncode != 0:
+            raise RuntimeError(
+                f"Run {name!r} failed (rc={proc.returncode}):\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
+            )
+        cli_summary = json.loads(proc.stdout)
     rel_args = []
     for a in args:
         try:
@@ -138,6 +158,13 @@ def _run_scantool(name: str, args: Sequence[str], out_dir: Path, work_dir: Path)
     cross_corr_path = out_dir / "cross_rom_vector_correspondence.json"
 
     manifest = _load_json(manifest_path)
+    if cli_summary is None:
+        cli_summary = {
+            "run_status": manifest.get("run_status"),
+            "exit_status": manifest.get("exit_status"),
+        }
+    if reused:
+        elapsed = round(float(_PREVIOUS_RUN_ELAPSED.get(name, 0.0)), 3)
     catalogue = _load_json(catalogue_path)
     pattern_doc = _load_json(pattern_path) if pattern_path.exists() else None
     diff_doc = _load_json(diff_path) if diff_path.exists() else None
@@ -156,6 +183,7 @@ def _run_scantool(name: str, args: Sequence[str], out_dir: Path, work_dir: Path)
         "run_name": name,
         "reproduction_command": repro_cmd,
         "elapsed_seconds": elapsed,
+        "reused_existing_artifacts": reused,
         "run_status": cli_summary.get("run_status"),
         "exit_status": cli_summary.get("exit_status"),
         "artifact_hashes": hashes,
@@ -183,6 +211,7 @@ def _extract_run_metrics(run: Mapping[str, Any]) -> dict[str, Any]:
         "run_name": run["run_name"],
         "reproduction_command": run["reproduction_command"],
         "elapsed_seconds": run["elapsed_seconds"],
+        "reused_existing_artifacts": bool(run.get("reused_existing_artifacts")),
         "scan_strategy": cfg_cov.get("scan_strategy") or "helper-first",
         "helper_call_flow_mode": cfg_cov.get("helper_call_flow_mode"),
         "address_alias_status": alias_stage.get("status"),
@@ -219,6 +248,9 @@ def _extract_run_metrics(run: Mapping[str, Any]) -> dict[str, Any]:
             },
             "association_summary": dict(assoc_s),
             "provider_comparison": dict(pcmp),
+            "table_binding_decisions_summary": dict(pdoc.get("table_binding_decisions_summary") or {}),
+            "target_local_table_candidate_summary": dict((pdoc.get("target_local_table_candidate_summary") or {}).get("summary") or {}),
+            "extraction_diagnostics": dict((pdoc.get("associations") or {}).get("extraction_diagnostics") or {}),
             "review_load_note": "Unreviewed pattern vectors and association edges are candidate review-load proxies, not false-positive rates.",
         }
     else:
@@ -286,12 +318,23 @@ def _evaluate_el19a(
             if va is not None and vt and vc is not None:
                 edges_by_vec_tuple.setdefault((va, vt, vc), []).append(edge)
 
+        # Records carry candidate-level dispositions from the durable adjudication step.
+        rec_by_tuple: Dict[Tuple[int, str, int], Mapping[str, Any]] = {}
+        for rec in (pdoc or {}).get("axis_isolation_records") or []:
+            rv = rec.get("raw_vector") or {}
+            ra = _int_addr(rv.get("address"))
+            rt = normalize_storage_type(rv.get("element_type"))
+            rc = _int_addr(rv.get("count"))
+            if ra is not None and rt and rc is not None:
+                rec_by_tuple[(ra, rt, rc)] = rec
+
         run_indexes[rname] = {
             "h_exact": h_exact,
             "h_by_addr": h_by_addr,
             "p_exact": p_exact,
             "p_by_addr": p_by_addr,
             "edges_by_vec_tuple": edges_by_vec_tuple,
+            "rec_by_tuple": rec_by_tuple,
         }
 
         vec_exact_hits = 0
@@ -307,6 +350,7 @@ def _evaluate_el19a(
         by_count: Dict[str, Dict[str, int]] = {}
         by_shape: Dict[str, Dict[str, int]] = {}
         provider_split = Counter()
+        decision_axes = Counter()
 
         for row in rom_axes:
             addr = _int_addr(row["address"])
@@ -343,7 +387,12 @@ def _evaluate_el19a(
             p_edges_row = edges_by_vec_tuple.get(key, [])
             p_bound_any = bool(p_edges_row)
             p_bound_exact = any(
-                e.get("edge_strength") == "exact_structural_and_reader_link" for e in p_edges_row
+                e.get("edge_strength") in (
+                    "exact_structural_and_reader_link",
+                    "exact_structural_and_independent_reader_link",
+                    "exact_structural_link",
+                )
+                for e in p_edges_row
             )
             if h_bound:
                 helper_bound_hits += 1
@@ -353,6 +402,25 @@ def _evaluate_el19a(
                 pattern_bound_exact_struct_hits += 1
             if h_bound or p_bound_any:
                 combined_bound_any_hits += 1
+
+            rec = rec_by_tuple.get(key) if in_p else None
+            if rec is None:
+                decision_axes["no_binding_edge"] += 1
+            else:
+                assoc_disp = {
+                    str(e.get("disposition") or "abstained")
+                    for e in (rec.get("table_associations") or [])
+                }
+                if "accepted" in assoc_disp:
+                    decision_axes["accepted"] += 1
+                elif "provisional" in assoc_disp:
+                    decision_axes["provisional"] += 1
+                elif "ambiguous" in assoc_disp:
+                    decision_axes["ambiguous"] += 1
+                elif "rejected" in assoc_disp:
+                    decision_axes["rejected_only"] += 1
+                else:
+                    decision_axes["abstained"] += 1
 
             for bucket, bkey in ((by_storage, str(stype)), (by_count, str(cnt)), (by_shape, shape)):
                 entry = bucket.setdefault(bkey, {"total": 0, "exact_vector_recall": 0, "helper_exact": 0, "pattern_exact": 0, "bound_any": 0})
@@ -385,6 +453,26 @@ def _evaluate_el19a(
                 "pattern_exact_structural_link_count": pattern_bound_exact_struct_hits,
                 "combined_bound_count": combined_bound_any_hits,
                 "combined_bound_rate": round(combined_bound_any_hits / total, 4),
+            },
+            "table_binding_decision_outcomes": {
+                "note": "Dispositions from durable table_binding_decisions step, separate from vector discovery.",
+                "verified_axes_by_strongest_disposition": {
+                    "accepted": int(decision_axes["accepted"]),
+                    "provisional": int(decision_axes["provisional"]),
+                    "ambiguous": int(decision_axes["ambiguous"]),
+                    "rejected_only": int(decision_axes["rejected_only"]),
+                    "abstained": int(decision_axes["abstained"]),
+                    "no_binding_edge": int(decision_axes["no_binding_edge"]),
+                },
+                "all_vector_decisions_summary": dict(
+                    (pdoc or {}).get("table_binding_decisions_summary") or {}
+                ),
+                "decision_dispositions_all_vectors": dict(
+                    ((pdoc or {}).get("table_binding_decisions_summary") or {}).get("decisions_by_disposition") or {}
+                ),
+                "association_summary": dict(((pdoc or {}).get("associations") or {}).get("summary") or {}),
+                "extraction_diagnostics": dict(((pdoc or {}).get("associations") or {}).get("extraction_diagnostics") or {}),
+                "target_local_table_candidate_summary": dict((pdoc or {}).get("target_local_table_candidate_summary") or {}),
             },
             "breakdown_by_storage_type": by_storage,
             "breakdown_by_point_count": dict(sorted(by_count.items(), key=lambda kv: int(kv[0]))),
@@ -789,6 +877,34 @@ def _render_markdown(report: Mapping[str, Any]) -> str:
             f"{tb['combined_bound_count']}/59 ({tb['combined_bound_rate']*100:.1f}%) | {e_str} |"
         )
 
+    lines.extend([
+        "",
+        "### EL19A Table-Binding Decision Outcomes (Separate From Vector Discovery)",
+        "",
+        "Candidate dispositions come from the durable `table_binding_decisions.json` adjudication stage. They are not semantic proof.",
+        "",
+        "| Run | Decisions | Accepted | Provisional | Ambiguous | Rejected | Abstained | Verified Axes: Accepted/Prov/Amb/Rej/No-Edge |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|",
+    ])
+    for rname in (
+        "el19a_helper_bounded",
+        "el19a_helper_cfg",
+        "el19a_pattern_first",
+        "el19a_hybrid_bounded",
+        "el19a_hybrid_cfg",
+    ):
+        ev = el_eval["per_run"][rname]
+        dsum = ev.get("table_binding_decision_outcomes") or {}
+        disp = dsum.get("decision_dispositions_all_vectors") or {}
+        axes_disp = dsum.get("verified_axes_by_strongest_disposition") or {}
+        total_dec = sum(int(v) for v in disp.values())
+        lines.append(
+            f"| `{rname}` | {total_dec} | {disp.get('accepted', 0)} | {disp.get('provisional', 0)} | "
+            f"{disp.get('ambiguous', 0)} | {disp.get('rejected', 0)} | {disp.get('abstained', 0)} | "
+            f"{axes_disp.get('accepted', 0)}/{axes_disp.get('provisional', 0)}/{axes_disp.get('ambiguous', 0)}/"
+            f"{axes_disp.get('rejected_only', 0)}/{axes_disp.get('no_binding_edge', 0)} |"
+        )
+
     el_pf = el_eval["per_run"]["el19a_pattern_first"]
     lines.extend([
         "",
@@ -893,14 +1009,25 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Execute WO90344 pattern-first axis discovery benchmark.")
     parser.add_argument("--work-dir", default="/tmp/wo90344_bench", help="Scratch directory for scantool run bundles.")
     parser.add_argument("--keep-work-dir", action="store_true", help="Retain temporary scantool run bundles after generating reports.")
+    parser.add_argument("--reuse-work-dir", action="store_true", help="Reuse completed scantool run bundles in --work-dir and only rerun missing runs.")
     args = parser.parse_args()
 
     work_dir = Path(args.work_dir).resolve()
-    if work_dir.exists():
+    if work_dir.exists() and not args.reuse_work_dir:
         shutil.rmtree(work_dir)
     work_dir.mkdir(parents=True, exist_ok=True)
 
     try:
+        previous_report_path = ROOT / OUT_JSON
+        if args.reuse_work_dir and previous_report_path.exists():
+            try:
+                previous_report = _load_json(previous_report_path)
+                for prev_name, prev_summary in (previous_report.get("run_summaries") or {}).items():
+                    prev_elapsed = prev_summary.get("elapsed_seconds")
+                    if prev_elapsed is not None:
+                        _PREVIOUS_RUN_ELAPSED[prev_name] = float(prev_elapsed)
+            except Exception:
+                _PREVIOUS_RUN_ELAPSED.clear()
         input_pins = {
             "el19a_rom": {"path": str(EL19A_ROM), "sha256": _sha256_file(ROOT / EL19A_ROM)},
             "el19a_verified_axes": {"path": str(EL19A_AXES_JSONL), "sha256": _sha256_file(ROOT / EL19A_AXES_JSONL)},
@@ -922,6 +1049,7 @@ def main() -> int:
             ["--rom", str(EL19A_ROM), "--profile", "SH7058", "--scan-strategy", "helper-first", "--helper-call-flow-mode", "bounded"],
             work_dir / "el19a_helper_bounded",
             work_dir,
+            reuse_existing=args.reuse_work_dir,
         )
         runs["el19a_helper_cfg"] = _run_scantool(
             "el19a_helper_cfg",
@@ -932,6 +1060,7 @@ def main() -> int:
             ],
             work_dir / "el19a_helper_cfg",
             work_dir,
+            reuse_existing=args.reuse_work_dir,
         )
         runs["el19a_pattern_first"] = _run_scantool(
             "el19a_pattern_first",
@@ -942,6 +1071,7 @@ def main() -> int:
             ],
             work_dir / "el19a_pattern_first",
             work_dir,
+            reuse_existing=args.reuse_work_dir,
         )
         runs["el19a_hybrid_bounded"] = _run_scantool(
             "el19a_hybrid_bounded",
@@ -952,6 +1082,7 @@ def main() -> int:
             ],
             work_dir / "el19a_hybrid_bounded",
             work_dir,
+            reuse_existing=args.reuse_work_dir,
         )
         runs["el19a_hybrid_cfg"] = _run_scantool(
             "el19a_hybrid_cfg",
@@ -962,6 +1093,7 @@ def main() -> int:
             ],
             work_dir / "el19a_hybrid_cfg",
             work_dir,
+            reuse_existing=args.reuse_work_dir,
         )
 
         # 2. EM43A controlled runs
@@ -974,6 +1106,7 @@ def main() -> int:
             ],
             work_dir / "em43a_helper_bounded_alias",
             work_dir,
+            reuse_existing=args.reuse_work_dir,
         )
         runs["em43a_helper_cfg_alias"] = _run_scantool(
             "em43a_helper_cfg_alias",
@@ -986,6 +1119,7 @@ def main() -> int:
             ],
             work_dir / "em43a_helper_cfg_alias",
             work_dir,
+            reuse_existing=args.reuse_work_dir,
         )
         runs["em43a_pattern_first_no_alias"] = _run_scantool(
             "em43a_pattern_first_no_alias",
@@ -995,6 +1129,7 @@ def main() -> int:
             ],
             work_dir / "em43a_pattern_first_no_alias",
             work_dir,
+            reuse_existing=args.reuse_work_dir,
         )
         runs["em43a_pattern_first_alias"] = _run_scantool(
             "em43a_pattern_first_alias",
@@ -1007,6 +1142,7 @@ def main() -> int:
             ],
             work_dir / "em43a_pattern_first_alias",
             work_dir,
+            reuse_existing=args.reuse_work_dir,
         )
         runs["em43a_hybrid_cfg_alias"] = _run_scantool(
             "em43a_hybrid_cfg_alias",
@@ -1019,6 +1155,7 @@ def main() -> int:
             ],
             work_dir / "em43a_hybrid_cfg_alias",
             work_dir,
+            reuse_existing=args.reuse_work_dir,
         )
 
         # 3. Cross-ROM CLI run: EL19A vs EM43A pattern-first
@@ -1032,6 +1169,7 @@ def main() -> int:
             ],
             work_dir / "el19a_vs_em43a_pattern",
             work_dir,
+            reuse_existing=args.reuse_work_dir,
         )
 
         # Post-discovery truth loading

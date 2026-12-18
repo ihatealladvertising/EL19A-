@@ -74,8 +74,13 @@ try:
         classify_cross_rom_vector_correspondence,
         classify_rom_regions,
         discover_pattern_vectors,
+        discover_target_local_table_candidates,
     )
-    from lib.romtool.axis_isolation import build_axis_isolation_records, resolve_table_dimensions  # noqa: E402
+    from lib.romtool.axis_isolation import (  # noqa: E402
+        adjudicate_table_dimensions,
+        build_axis_isolation_records,
+        resolve_table_dimensions,
+    )
     from lib.romtool.axis_clusters import (  # noqa: E402
         build_axis_cluster_registry,
         build_unavailable_axis_cluster_registry,
@@ -146,6 +151,27 @@ def _atomic_write_json_local(path: str | Path, value: Any) -> dict[str, Any]:
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
     payload = (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")
+    fd, temp_name = tempfile.mkstemp(prefix=target.name + ".", suffix=".tmp", dir=str(target.parent))
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(payload)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temp_name, target)
+    except Exception:
+        try:
+            os.unlink(temp_name)
+        except OSError:
+            pass
+        raise
+    return {"path": str(target), "sha256": hashlib.sha256(payload).hexdigest(), "size_bytes": len(payload)}
+
+
+def _atomic_write_compact_json_local(path: str | Path, value: Any) -> dict[str, Any]:
+    """Write deterministic compact JSON for large machine-readable decision files."""
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    payload = (json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
     fd, temp_name = tempfile.mkstemp(prefix=target.name + ".", suffix=".tmp", dir=str(target.parent))
     try:
         with os.fdopen(fd, "wb") as stream:
@@ -765,12 +791,23 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     include_32bit=bool(args.pattern_include_32bit),
                     max_controls=max(0, int(args.pattern_max_controls)),
                 )
+                target_local_table_provider = None
+                if args.scan_strategy in ("pattern-first", "hybrid"):
+                    target_local_table_provider = discover_target_local_table_candidates(
+                        target_rom,
+                        pattern_res["vectors"],
+                        region_coverage=region_cov,
+                        address_space=args.address_space,
+                        target_rom_sha256=decoded_sha,
+                    )
                 assoc_res = associate_vectors_to_tables(
                     pattern_res["vectors"],
                     candidates=cat.get("candidates") or [],
                     direct_reader_candidates=cat.get("direct_reader_candidates") or [],
                     observations=cat.get("observations") or [],
                     helper_axes=cat.get("axes") or [],
+                    table_candidates=(target_local_table_provider or {}).get("candidates") or (),
+                    implicit_grids=cat.get("implicit_grids") or {},
                 )
                 context_by_addr = build_portable_query_context(
                     cat,
@@ -784,11 +821,17 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     observations=cat.get("observations") or [],
                     context_by_address=context_by_addr,
                 )
+                decisions_doc = adjudicate_table_dimensions(axis_isolation_records)
+                decisions_artifact = _atomic_write_compact_json_local(
+                    out_dir / "table_binding_decisions.json", decisions_doc
+                )
+                artifacts.append(decisions_artifact)
                 axis_isolation_summary = {
                     "total": len(axis_isolation_records),
                     "selected": sum(1 for r in axis_isolation_records if r["adjudication"]["status"] == "selected"),
                     "ambiguous": sum(1 for r in axis_isolation_records if r["adjudication"]["status"] == "ambiguous"),
                     "abstained": sum(1 for r in axis_isolation_records if r["adjudication"]["status"] == "abstained"),
+                    "binding_dispositions": dict((decisions_doc.get("summary") or {}).get("decisions_by_disposition") or {}),
                 }
                 helper_addrs = {
                     (int(a["address"]), str(a.get("axis_type") or a.get("type") or "").lower(), int(a["count"]))
@@ -813,7 +856,19 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     "provider_comparison": provider_comparison,
                     "associations": assoc_res,
                     "axis_isolation_summary": axis_isolation_summary,
-                    "dimension_resolutions": resolve_table_dimensions(axis_isolation_records),
+                    "dimension_resolutions": decisions_doc["dimension_resolutions"],
+                    "table_binding_decisions_summary": decisions_doc["summary"],
+                    "table_binding_decisions_artifact": "table_binding_decisions.json",
+                    "table_binding_decisions_sha256": decisions_artifact["sha256"],
+                    "target_local_table_candidate_summary": (
+                        {
+                            "summary": (target_local_table_provider or {}).get("summary"),
+                            "configuration": (target_local_table_provider or {}).get("configuration"),
+                            "evidence_policy": (target_local_table_provider or {}).get("evidence_policy"),
+                        }
+                        if target_local_table_provider is not None
+                        else {"enabled": False, "reason": "scan_strategy_does_not_request_pattern_table_provider"}
+                    ),
                     "context_summary": {"address_count": len(context_by_addr)},
                     "axis_isolation_records": axis_isolation_records,
                 }
@@ -841,6 +896,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     "summary": pattern_res["summary"],
                     "association_summary": assoc_res["summary"],
                     "provider_comparison": provider_comparison,
+                    "binding_decisions_summary": decisions_doc["summary"],
+                    "binding_decisions_artifact": "table_binding_decisions.json",
                     "evidence_policy": pattern_res["evidence_policy"],
                 }
                 stages["pattern_axis_discovery"] = {
@@ -849,6 +906,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     "vector_count": pattern_res["summary"]["total_vectors_emitted"],
                     "unique_raw_payload_count": pattern_res["summary"]["unique_raw_payload_count"],
                     "association_edge_count": assoc_res["summary"]["edge_count"],
+                    "binding_decision_count": decisions_doc["summary"]["total_decisions"],
                     "unbound_vector_count": assoc_res["summary"]["unbound_vector_count"],
                     "scanned_bytes": region_cov["scanned_bytes"],
                     "excluded_bytes": region_cov["excluded_bytes"],
@@ -1531,12 +1589,20 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                         cross_rom_matches=xrom_by_vec,
                         context_by_address=portable_context["context_by_address"],
                     )
+                    enriched_decisions = adjudicate_table_dimensions(enriched_records)
+                    enriched_decisions_artifact = _atomic_write_compact_json_local(
+                        out_dir / "table_binding_decisions.json", enriched_decisions
+                    )
                     target_pattern_doc["axis_isolation_records"] = enriched_records
+                    target_pattern_doc["dimension_resolutions"] = enriched_decisions["dimension_resolutions"]
+                    target_pattern_doc["table_binding_decisions_summary"] = enriched_decisions["summary"]
+                    target_pattern_doc["table_binding_decisions_sha256"] = enriched_decisions_artifact["sha256"]
                     target_pattern_doc["axis_isolation_summary"] = {
                         "total": len(enriched_records),
                         "selected": sum(1 for r in enriched_records if r["adjudication"]["status"] == "selected"),
                         "ambiguous": sum(1 for r in enriched_records if r["adjudication"]["status"] == "ambiguous"),
                         "abstained": sum(1 for r in enriched_records if r["adjudication"]["status"] == "abstained"),
+                        "binding_dispositions": dict((enriched_decisions.get("summary") or {}).get("decisions_by_disposition") or {}),
                     }
                     (out_dir / "axis_isolation.jsonl").write_text(
                         "\n".join(json.dumps(r, sort_keys=True) for r in enriched_records)
