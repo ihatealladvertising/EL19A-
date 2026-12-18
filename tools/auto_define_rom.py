@@ -240,6 +240,20 @@ def auto_define_rom(
         target_aspiration=aspiration,
     )
 
+    # Keep broad cross-ROM value/axis fingerprints available in every output
+    # mode. This is a donor-hypothesis sidecar only; it does not alter the
+    # candidate set, conservative promotion, or target XML semantics.
+    fingerprint_kb = (
+        exploratory_kb
+        if output_type == "exploratory" and exploratory_kb is not None
+        else kb
+    )
+    cross_rom_fingerprints = build_exploratory_candidate_corpus_matches(
+        catalogue, fingerprint_kb, rom_bytes
+    )
+    cross_rom_fingerprints_path = target_out / f"{effective_stem}.cross_rom_fingerprints.json"
+    atomic_write_json(cross_rom_fingerprints_path, cross_rom_fingerprints)
+
     resolution = resolve_candidate_evidence(
         catalogue,
         implicit_grids=catalogue.get("implicit_grids"),
@@ -352,7 +366,7 @@ def auto_define_rom(
         blue_bundle["summary"]["full_definition_raw_backdrop_object_count"] = len(backdrop_additions)
         hypotheses_path = Path(blue_bundle["hypotheses_path"])
         hypotheses = json.loads(hypotheses_path.read_text(encoding="utf-8"))
-        corpus_matches = build_exploratory_candidate_corpus_matches(catalogue, research_kb, rom_bytes)
+        corpus_matches = cross_rom_fingerprints
         hypotheses["candidate_corpus_matches"] = corpus_matches
         hypotheses["full_definition_raw_backdrop_objects"] = backdrop_additions
         hypotheses.setdefault("xml_emitted", []).extend({
@@ -564,6 +578,11 @@ def auto_define_rom(
     if output_type == "exploratory":
         result["hypotheses_summary"] = bundle.get("hypotheses_summary") or {}
     library_report = kb_matches.get("template_library_match_report")
+    result["outputs"]["cross_rom_fingerprints_path"] = str(cross_rom_fingerprints_path)
+    result["cross_rom_fingerprints"] = {
+        "summary": cross_rom_fingerprints.get("summary"),
+        "status": cross_rom_fingerprints.get("status"),
+    }
     if library_report is not None:
         library_report_path = target_out / f"{effective_stem}.template_library_matches.json"
         atomic_write_json(library_report_path, library_report)
