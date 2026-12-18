@@ -949,6 +949,27 @@ def _build_diagnostic_scan_context(rom_path: Path, args) -> dict:
             "rows": dtc_rows,
             "ordinal_pointer_semantics": dtc_bundle.get("ordinal_pointer_semantics", "unproven"),
         },
+        "runtime_status_slots": {
+            "availability_state": dtc_bundle.get("availability_state", "available"),
+            "rows": [
+                row for row in dtc_bundle.get("runtime_status_slots", [])
+                if (slot_filter is None or row.get("slot") == slot_filter)
+                and (
+                    not code_filter
+                    or row.get("pcode", "").upper() == code_filter
+                    or "0x{:04X}".format(int(row.get("source_row", {}).get("dtc_u16_hex", "-1"), 0)) == code_filter
+                )
+            ],
+        },
+        "descriptor_pointer_entries": {
+            "availability_state": dtc_bundle.get("availability_state", "available"),
+            "rows": [
+                row for row in dtc_bundle.get("descriptor_pointer_entries", [])
+                if (slot_filter is None or row.get("slot") == slot_filter)
+                and (not code_filter or row.get("pcode", "").upper() == code_filter)
+            ],
+            "ordinal_association": "navigation_only_semantics_unproven",
+        },
         "writer_accesses": {
             "availability_state": "available",
             "total_rows": len(all_writer_rows),
