@@ -878,6 +878,10 @@ def _build_diagnostic_scan_context(rom_path: Path, args) -> dict:
         rom_path=rom_path,
         listing_path=listing,
         index_dir=getattr(args, "diagnostic_index_dir"),
+        expected_index_hashes=(
+            json.loads(Path(args.diagnostic_index_hashes).read_text(encoding="utf-8"))
+            if getattr(args, "diagnostic_index_hashes", None) else None
+        ),
     )
     result = provider.fetch()
     metadata = {
@@ -1983,6 +1987,7 @@ def main():
     p_scan.add_argument("--address-map", help="Optional JSON address-alias map (RAM mirror -> ROM backing)")
     p_scan.add_argument("--diagnostic-index-dir", help="Opt-in hash-validated diagnostic INDEX directory (EL19A target only)")
     p_scan.add_argument("--diagnostic-listing", help="Pinned LST required with --diagnostic-index-dir")
+    p_scan.add_argument("--diagnostic-index-hashes", help="Optional JSON object mapping diagnostic index filenames to expected SHA-256 hashes")
     p_scan.add_argument("--diagnostic-code", help="Optional DTC code filter (e.g. P0456)")
     p_scan.add_argument("--diagnostic-slot", type=lambda value: int(value, 0), help="Optional zero-based DTC slot filter")
     p_scan.add_argument("--diagnostic-json-out", help="Optional separate diagnostic-context JSON output path")
