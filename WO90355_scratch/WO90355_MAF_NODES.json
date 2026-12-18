@@ -1,0 +1,209 @@
+{
+  "work_order": "WO90355",
+  "mode": "READ_ONLY_SCRATCH_RECONNAISSANCE",
+  "target": {
+    "rom_path": "EL19A-/VERSA f501.bin",
+    "fid": "8CMCKRN5",
+    "cpu": "SH7058 big-endian",
+    "size_bytes": 1048576,
+    "rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "rom_md5": "46991697c502052752a2cabcb84c9e27",
+    "listing_path": "EL19A-/out/wo90063/el19a.lst",
+    "listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549"
+  },
+  "nodes": [
+    {
+      "id": "ADC_MUX_SELECTOR_04",
+      "kind": "input_read",
+      "label": "sub_2AA64 selector 0x04 (ADC0 mux, ADDR4)",
+      "addresses": {
+        "peripheral_result": "FFFFF808",
+        "adcsr": "FFFFF818",
+        "adcr": "FFFFF819",
+        "selector_literal_pc": "0x252A6"
+      },
+      "evidence_state": "INSTRUCTION_VERIFIED",
+      "notes": "sub_2AA64 branch1 selector<=0x0B reads U16[FFFFF800+selector*2]. Selector 0x04 returns ADDR4. Existing WO104 selector map used for same helper contract; physical pin/board net is UNRESOLVED."
+    },
+    {
+      "id": "FFFF17B6",
+      "kind": "RAM_signal",
+      "label": "ADC4 staged raw word",
+      "addresses": {
+        "ram": "FFFF17B6",
+        "base": "FFFF1798",
+        "offset": "0x1E"
+      },
+      "evidence_state": "DATAFLOW_VERIFIED",
+      "notes": "Written at 0x252B4 after >>3; read by loc_37E18 at 0x37E2E. This is the earliest defensible acquired RAM signal for the reported-MAF calculation path."
+    },
+    {
+      "id": "FFFF848E",
+      "kind": "RAM_signal",
+      "label": "AN4/ADC4 staged value copy",
+      "addresses": {
+        "ram": "FFFF848E",
+        "base": "FFFF8488",
+        "offset": "0x06"
+      },
+      "evidence_state": "DATAFLOW_VERIFIED",
+      "notes": "Copied from FFFF17B6 at 0x37E32; used as query source by sub_36D80."
+    },
+    {
+      "id": "FFFF184C",
+      "kind": "RAM_signal",
+      "label": "0x0FEE0 lookup query source",
+      "addresses": {
+        "ram": "FFFF184C",
+        "base": "FFFF182C",
+        "offset": "0x20"
+      },
+      "evidence_state": "DATAFLOW_VERIFIED",
+      "notes": "Copied from FFFF848E when U8[FFFF35C6].bit7 clear at 0x36D96-0x36D98; alternate quotient branch 0x36DA2-0x36DF6 is UNRESOLVED."
+    },
+    {
+      "id": "LOOKUP_0FEE0",
+      "kind": "conversion_filter",
+      "label": "32-point UWORD lookup 0x0FEE0 via sub_22E98",
+      "addresses": {
+        "rom_table_base": "0000FEE0",
+        "query_rule": "U16[FFFF184C]<<4",
+        "pc": "0x369EA"
+      },
+      "evidence_state": "DATAFLOW_VERIFIED",
+      "notes": "Output is a computed value; WO90275 identified this branch in ETC throttle-target conditioning; WO90233 V3 also places it in the PID 0x10 MAF calculation. Physical curve identity/unit NOT established."
+    },
+    {
+      "id": "FFFF84A6",
+      "kind": "RAM_signal",
+      "label": "0x0FEE0 lookup result",
+      "addresses": {
+        "ram": "FFFF84A6",
+        "base": "FFFF84A4",
+        "offset": "0x02"
+      },
+      "evidence_state": "DATAFLOW_VERIFIED",
+      "notes": "Stored at 0x369F2 in bsr delay slot; intermediate, not MAF output."
+    },
+    {
+      "id": "FFFF1840",
+      "kind": "RAM_signal",
+      "label": "Clamped lookup result",
+      "addresses": {
+        "ram": "FFFF1840",
+        "base": "FFFF182C",
+        "offset": "0x14"
+      },
+      "evidence_state": "DATAFLOW_VERIFIED",
+      "notes": "Clamped copy of FFFF84A6 written at 0x36A24 by sub_36A08."
+    },
+    {
+      "id": "FFFF1810",
+      "kind": "conversion_filter",
+      "label": "Low-pass filtered lookup value",
+      "addresses": {
+        "ram": "FFFF1810",
+        "base": "FFFF180C",
+        "offset": "0x04",
+        "weight_rom_byte": "0x87C6=0x1A"
+      },
+      "evidence_state": "DATAFLOW_VERIFIED",
+      "notes": "sub_36A26 first-order lag: (new*26+old*230)>>8 with +/-1 change preservation; gate U8[FFFF861A+2].bit0. Consumer sub_36E02 compares it with FFFF1820."
+    },
+    {
+      "id": "FFFF84A8",
+      "kind": "RAM_signal",
+      "label": "PID 0x10 reported-MAF source word",
+      "addresses": {
+        "ram": "FFFF84A8",
+        "base": "FFFF84A4",
+        "offset": "0x04"
+      },
+      "evidence_state": "DATAFLOW_VERIFIED",
+      "notes": "Written by loc_3709C at 0x3716C from FFFF1840 + FFFF1CD4 adjustment path. Feed to PID 0x10 reported value; not proven raw sensor word."
+    },
+    {
+      "id": "FFFF1406_FFFF1407",
+      "kind": "RAM_signal",
+      "label": "P0101 monitor lookup result bytes",
+      "addresses": {
+        "FFFF1406": "FFFF1054+0x3B2",
+        "FFFF1407": "FFFF1054+0x3B3"
+      },
+      "evidence_state": "DATAFLOW_VERIFIED",
+      "notes": "Written by sub_76736 after sub_22E7C lookups 0x10A84/0x10AA4. Monitor snapshot/flag data, not established as normal airflow signal."
+    },
+    {
+      "id": "FFFF857A_FFFF8548",
+      "kind": "airflow_load_calculation",
+      "label": "Normal-control sub_3723C outputs",
+      "addresses": {
+        "FFFF857A": "FFFF8534+0x46",
+        "FFFF8548": "FFFF8534+0x14"
+      },
+      "evidence_state": "DATAFLOW_VERIFIED",
+      "notes": "sub_3723C uses U16[FFFF1860], U16[FFFF855A], U16[FFFF10BC], helper sub_22E7C and tables 0x10A84/0x10AA4. Downstream sink not traced in this pass."
+    },
+    {
+      "id": "FFFF1838_FFFF183C",
+      "kind": "airflow_load_calculation",
+      "label": "sub_36E02/sub_37074 derived state",
+      "addresses": {
+        "FFFF1838": "FFFF180C+0x2C",
+        "FFFF183C": "FFFF180C+0x30"
+      },
+      "evidence_state": "UNRESOLVED",
+      "notes": "FFFF1838 written at 0x3701C; FFFF183C written at 0x37096 from FFFF1830+FFFF1814+FFFF1CD4. Complete consumers and link to FFFF84A4 load byte are only partly resolved."
+    },
+    {
+      "id": "FFFF84A4",
+      "kind": "downstream_consumer",
+      "label": "Absolute load byte (PID 0x43 source)",
+      "addresses": {
+        "ram": "FFFF84A4"
+      },
+      "evidence_state": "INSTRUCTION_VERIFIED",
+      "notes": "Written at 0x3798E inside loc_37424; read by CAN PID 0x43 serializer at 0xB9AEE and 0xA0F2 query path. Exact input chain from FFFF183C is UNRESOLVED."
+    },
+    {
+      "id": "PID10_MAF_REPORT",
+      "kind": "downstream_consumer",
+      "label": "OBD Mode 01 PID 0x10 serializer",
+      "addresses": {
+        "can_pc": "0xB9194",
+        "kline_pc": "0x32308",
+        "scale_rom_byte": "0x8438=0x5C"
+      },
+      "evidence_state": "DATAFLOW_VERIFIED",
+      "notes": "Reporting/diagnostic serializer of U16[FFFF84A8]; not a fuel or ignition command."
+    },
+    {
+      "id": "FUEL_IGNITION_BOUNDARY",
+      "kind": "airflow_load_calculation",
+      "label": "Fuel/ignition downstream linkage",
+      "addresses": {
+        "fuel_state": "FFFF8496/FFFF8494 via sub_28C36 and sub_5425C",
+        "ignition_state": "FFFF85C4+7 (PID 0x0E timing byte)"
+      },
+      "evidence_state": "UNRESOLVED",
+      "notes": "No instruction edge found from FFFF84A8 or P0101 outputs to the known fuel-duration or ignition-timing families. Bounded negative only."
+    }
+  ],
+  "monitor_vs_normal_shared": {
+    "shared_helper": "sub_22E7C",
+    "shared_tables": ["0x10A84", "0x10AA4"],
+    "shared_ram_input": "U16[FFFF1054+0x68]=FFFF10BC",
+    "monitor_specific_inputs": ["U16[FFFF9888]", "U16[FFFF84FA]"],
+    "normal_specific_inputs": ["U16[FFFF1860]", "U16[FFFF855A]"],
+    "divergent_second_table_family_monitor": ["0x0F712", "0x10F8A"],
+    "divergent_second_table_family_normal": ["0x10EEA", "0x1100A", "0x10F2A", "0x1104A"]
+  },
+  "negative_leads": [
+    "0x0FEE0 is not a proven physical MAF sensor transfer; it participates in both ETC target conditioning and PID 0x10 reported-MAF calculation.",
+    "0x0F712/0x10F8A bidirectional transfer pair physical identity is unresolved (FND-000014/REC-000016); monitor call uses constant query 0x0B5C.",
+    "0x0F406/AN27 is NTC temperature path, not MAF.",
+    "ADC0/FFFF17BA->FFFF858A->FFFF1D04 is a timer-schedule offset path, not MAF.",
+    "RAM FFFF84A8 must not be confused with ROM byte 0x84A8 or with FFFF84A4 load byte.",
+    "P0101 prior false leads 0x92CA and raw 0x0FA0 were not re-promoted."
+  ]
+}
