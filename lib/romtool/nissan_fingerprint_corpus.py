@@ -310,23 +310,30 @@ def query_geometry(
     known_positions = [i for i, value in enumerate(key) if value is not None]
     sufficient_geometry = len(known_positions) >= 3
     for name, partition in (index.get("partitions") or {}).items():
-        found = [
-            row for row in partition.get("profiles", [])
-            if sufficient_geometry
-            and all(row.get("geometry_key", [None] * len(key))[i] == key[i] for i in known_positions)
-        ]
-        found.sort(key=lambda row: (
-            -int(row.get("distinct_decoded_rom_count") or 0),
-            -int(row.get("observation_count") or 0),
+        found = []
+        if sufficient_geometry:
+            for row in partition.get("profiles", []):
+                donor_key = row.get("geometry_key") or []
+                common = [
+                    i for i in known_positions
+                    if i < len(donor_key) and donor_key[i] is not None
+                ]
+                if len(common) < 3 or not all(donor_key[i] == key[i] for i in common):
+                    continue
+                found.append((row, common))
+        found.sort(key=lambda pair: (
+            -int(pair[0].get("distinct_decoded_rom_count") or 0),
+            -int(pair[0].get("observation_count") or 0),
+            repr(pair[0].get("geometry_key") or []),
         ))
         matches[name] = [
             {
                 **row,
-                "match_specificity": "complete" if len(known_positions) == len(key) else "partial",
-                "matched_geometry_fields": len(known_positions),
+                "match_specificity": "complete" if len(common) == len(key) else "partial",
+                "matched_geometry_fields": len(common),
                 "available_geometry_fields": len(key),
             }
-            for row in found[:max_results]
+            for row, common in found[:max_results]
         ]
     return {
         "schema": "nissan-fingerprint-geometry-query-v1",
@@ -363,9 +370,13 @@ def query_payload_fingerprint(
         donors = list((partition.get("payload_index") or {}).get(payload_key, []))
         def donor_rank(donor: Mapping[str, Any]) -> tuple:
             donor_key = donor.get("geometry_key") or []
+            common = [
+                i for i in known_positions
+                if i < len(donor_key) and donor_key[i] is not None
+            ]
             compatible = (
-                sufficient_geometry
-                and all(i < len(donor_key) and donor_key[i] == target_key[i] for i in known_positions)
+                sufficient_geometry and len(common) >= 3
+                and all(donor_key[i] == target_key[i] for i in common)
             )
             return (
                 0 if compatible else 1,
@@ -376,11 +387,16 @@ def query_payload_fingerprint(
         matches = []
         for donor in donors[:max_results]:
             donor_key = donor.get("geometry_key") or []
+            common_positions = [
+                i for i in known_positions
+                if i < len(donor_key) and donor_key[i] is not None
+            ]
+            comparable_geometry = len(common_positions) >= 3
             compatible = (
-                sufficient_geometry
-                and all(i < len(donor_key) and donor_key[i] == target_key[i] for i in known_positions)
+                sufficient_geometry and comparable_geometry
+                and all(donor_key[i] == target_key[i] for i in common_positions)
             )
-            geometry_exact = compatible and len(known_positions) == len(target_key)
+            geometry_exact = compatible and len(common_positions) == len(target_key)
             donor_shas = donor.get("rom_sha256_values") or []
             donor_count = len(donor_shas)
             target_excluded = bool(target_sha and target_sha in donor_shas)
@@ -524,19 +540,21 @@ def reconcile_catalogue_candidates(
         expected_rows = []
         provisional_rows = []
         candidate_expected_counts: dict[tuple, int] = defaultdict(int)
-        candidate_geometry_available = any(
-            sum(value is not None for value in (row.get("target_geometry_key") or [])) >= 3
-            for row in rows
-        )
         for item in expected:
             expected_key = item["geometry_key"] or []
             candidate_hits = []
+            candidate_geometry_available = False
             for row in rows:
                 candidate_key = row.get("target_geometry_key") or []
                 known = [i for i, value in enumerate(candidate_key) if value is not None]
-                if len(known) < 3:
+                common = [
+                    i for i in known
+                    if i < len(expected_key) and expected_key[i] is not None
+                ]
+                if len(common) < 3:
                     continue
-                if all(i < len(expected_key) and expected_key[i] == candidate_key[i] for i in known):
+                candidate_geometry_available = True
+                if all(expected_key[i] == candidate_key[i] for i in common):
                     candidate_key_id = (row.get("candidate_id"), row.get("geometry_variant_index"))
                     candidate_expected_counts[candidate_key_id] += 1
                     candidate_hits.append({
