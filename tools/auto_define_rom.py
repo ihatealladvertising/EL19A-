@@ -44,6 +44,12 @@ from romraider_xml_export import (  # noqa: E402
     write_preview_bundle,
 )
 from research_xml_export import build_exploratory_candidate_corpus_matches  # noqa: E402
+from lib.romtool.nissan_fingerprint_corpus import (  # noqa: E402
+    PARTITIONS as FINGERPRINT_PARTITIONS,
+    CROSSWALK_PATH as FINGERPRINT_CROSSWALK_PATH,
+    load_or_build_fingerprint_corpus_index,
+    reconcile_catalogue_candidates,
+)
 from lib.romtool.blue_sky import (  # noqa: E402
     EM43A_UPREV_TARGET_FID,
     EM43A_UPREV_TARGET_ROM_SHA256,
@@ -251,6 +257,43 @@ def auto_define_rom(
     cross_rom_fingerprints = build_exploratory_candidate_corpus_matches(
         catalogue, fingerprint_kb, rom_bytes
     )
+    # The federated structural corpus is the first broad corpus check. It
+    # reports exact/partial geometry support per source population and never
+    # uses donor addresses as target offsets or promotes donor semantics.
+    corpus_source_paths = [root_p / relative for relative, _sha_field in FINGERPRINT_PARTITIONS.values()]
+    corpus_source_paths.append(root_p / FINGERPRINT_CROSSWALK_PATH)
+    corpus_index_cache_path = None
+    corpus_index_action = "SOURCE_PARTITIONS_NOT_FOUND"
+    if all(path.is_file() for path in corpus_source_paths):
+        corpus_index, corpus_index_cache_path, corpus_index_action = load_or_build_fingerprint_corpus_index(root_p)
+        corpus_reconciliation = reconcile_catalogue_candidates(corpus_index, catalogue)
+        cross_rom_fingerprints["federated_structural_corpus"] = {
+            **corpus_reconciliation,
+            "index_cache_path": str(corpus_index_cache_path),
+            "index_cache_action": corpus_index_action,
+            "partition_summaries": {
+                name: {
+                    "observation_count": part.get("observation_count"),
+                    "distinct_decoded_rom_count": part.get("distinct_decoded_rom_count"),
+                    "geometry_profile_count": part.get("profile_count"),
+                }
+                for name, part in corpus_index.get("partitions", {}).items()
+            },
+            "xml_crosswalk_summary": {
+                key: value for key, value in corpus_index.get("xml_crosswalk", {}).items()
+                if key != "payload_label_index"
+            },
+        }
+    else:
+        cross_rom_fingerprints["federated_structural_corpus"] = {
+            "schema": "nissan-fingerprint-catalogue-reconciliation-v1",
+            "status": "SOURCE_PARTITIONS_NOT_FOUND",
+            "missing_paths": [str(path) for path in corpus_source_paths if not path.is_file()],
+            "candidate_geometry_count": 0,
+            "corpus_match_count": 0,
+            "not_found_in_corpus_count": 0,
+            "target_proof_created": False,
+        }
     cross_rom_fingerprints_path = target_out / f"{effective_stem}.cross_rom_fingerprints.json"
     atomic_write_json(cross_rom_fingerprints_path, cross_rom_fingerprints)
 
@@ -582,7 +625,15 @@ def auto_define_rom(
     result["cross_rom_fingerprints"] = {
         "summary": cross_rom_fingerprints.get("summary"),
         "status": cross_rom_fingerprints.get("status"),
+        "federated_structural_corpus": {
+            "status": (cross_rom_fingerprints.get("federated_structural_corpus") or {}).get("status", "AVAILABLE"),
+            "candidate_geometry_count": (cross_rom_fingerprints.get("federated_structural_corpus") or {}).get("candidate_geometry_count", 0),
+            "corpus_match_count": (cross_rom_fingerprints.get("federated_structural_corpus") or {}).get("corpus_match_count", 0),
+            "index_cache_action": (cross_rom_fingerprints.get("federated_structural_corpus") or {}).get("index_cache_action"),
+        },
     }
+    if corpus_index_cache_path is not None:
+        result["outputs"]["fingerprint_corpus_index_path"] = str(corpus_index_cache_path)
     if library_report is not None:
         library_report_path = target_out / f"{effective_stem}.template_library_matches.json"
         atomic_write_json(library_report_path, library_report)
