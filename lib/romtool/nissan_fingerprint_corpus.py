@@ -71,14 +71,14 @@ def _geometry_key(row: Mapping[str, Any]) -> tuple:
         else:
             width = None
     return (
-        _norm(row.get("table_kind") or row.get("table_type")),
-        _norm(row.get("element_type")),
+        _norm(row.get("table_kind") or row.get("table_type")) or None,
+        _norm(row.get("element_type")) or None,
         width,
-        _norm(row.get("byte_order")),
+        _norm(row.get("byte_order")) or None,
         _int(row.get("dim1")),
         _int(row.get("dim2")),
-        _norm(row.get("axis1_storage_type")),
-        _norm(row.get("axis2_storage_type")),
+        _norm(row.get("axis1_storage_type")) or None,
+        _norm(row.get("axis2_storage_type")) or None,
     )
 
 
@@ -238,13 +238,27 @@ def query_geometry(
     """Query exact structural-key support independently in each corpus partition."""
     key = list(_geometry_key(target_geometry))
     matches = {}
+    known_positions = [i for i, value in enumerate(key) if value is not None]
     for name, partition in (index.get("partitions") or {}).items():
-        found = [row for row in partition.get("profiles", []) if row.get("geometry_key") == key]
+        found = [
+            row for row in partition.get("profiles", [])
+            if all(row.get("geometry_key", [None] * len(key))[i] == key[i] for i in known_positions)
+        ]
+        for row in found:
+            row = row
         found.sort(key=lambda row: (
             -int(row.get("distinct_decoded_rom_count") or 0),
             -int(row.get("observation_count") or 0),
         ))
-        matches[name] = found[:max_results]
+        matches[name] = [
+            {
+                **row,
+                "match_specificity": "complete" if len(known_positions) == len(key) else "partial",
+                "matched_geometry_fields": len(known_positions),
+                "available_geometry_fields": len(key),
+            }
+            for row in found[:max_results]
+        ]
     return {
         "schema": "nissan-fingerprint-geometry-query-v1",
         "target_geometry_key": key,
