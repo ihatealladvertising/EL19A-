@@ -307,10 +307,12 @@ def query_geometry(
     """Query exact structural-key support independently in each corpus partition."""
     key = list(_geometry_key(target_geometry))
     matches = {}
+    partition_match_counts = {}
     known_positions = [i for i, value in enumerate(key) if value is not None]
     sufficient_geometry = len(known_positions) >= 3
     for name, partition in (index.get("partitions") or {}).items():
         found = []
+        unresolved_profiles = 0
         if sufficient_geometry:
             for row in partition.get("profiles", []):
                 donor_key = row.get("geometry_key") or []
@@ -318,7 +320,10 @@ def query_geometry(
                     i for i in known_positions
                     if i < len(donor_key) and donor_key[i] is not None
                 ]
-                if len(common) < 3 or not all(donor_key[i] == key[i] for i in common):
+                if len(common) < 3:
+                    unresolved_profiles += 1
+                    continue
+                if not all(donor_key[i] == key[i] for i in common):
                     continue
                 found.append((row, common))
         found.sort(key=lambda pair: (
@@ -335,6 +340,12 @@ def query_geometry(
             }
             for row, common in found[:max_results]
         ]
+        partition_match_counts[name] = {
+            "match_count_before_cap": len(found),
+            "matches_returned": len(matches[name]),
+            "matches_truncated": len(found) > len(matches[name]),
+            "unresolved_profile_count": unresolved_profiles,
+        }
     return {
         "schema": "nissan-fingerprint-geometry-query-v1",
         "target_geometry_key": key,
@@ -342,6 +353,7 @@ def query_geometry(
         "known_geometry_field_count": len(known_positions),
         "minimum_geometry_field_count": 3,
         "partition_matches": matches,
+        "partition_match_counts": partition_match_counts,
         "target_proof_created": False,
         "semantic_equivalence_asserted": False,
         "address_join_performed": False,
@@ -499,7 +511,11 @@ def reconcile_catalogue_candidates(
                 "status": (
                     "INSUFFICIENT_TARGET_GEOMETRY"
                     if result["status"] == "INSUFFICIENT_TARGET_GEOMETRY"
-                    else "CORPUS_MATCH" if matched_profiles else "NOT_FOUND_IN_CORPUS"
+                    else "CORPUS_MATCH" if matched_profiles
+                    else "INSUFFICIENT_CORPUS_GEOMETRY"
+                    if sum(int(c.get("unresolved_profile_count") or 0)
+                           for c in result.get("partition_match_counts", {}).values())
+                    else "NOT_FOUND_IN_CORPUS"
                 ),
                 "partition_matches": partition_matches,
                 "exact_payload_query": payload_query,
