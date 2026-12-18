@@ -17,7 +17,7 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
     def test_tsv_reader_is_lazy_and_yields_rows_incrementally(self):
         with TemporaryDirectory() as tmp:
             path = Path(tmp) / "fixture.tsv"
-            path.write_text("name\\tvalue\\nfirst\\t1\\nsecond\\t2\\n", encoding="utf-8")
+            path.write_text("name\tvalue\nfirst\t1\nsecond\t2\n", encoding="utf-8")
             rows = _read_tsv(path)
             self.assertIs(iter(rows), rows)
             self.assertEqual(next(rows), {"name": "first", "value": "1"})
