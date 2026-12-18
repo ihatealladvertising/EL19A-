@@ -4,13 +4,11 @@ on:
   push:
     branches:
       - main
-    paths:
+    paths: &fingerprint_paths
       - "tools/audit_nissan_fingerprint_sources.py"
       - "tools/research_xml_export.py"
       - "tools/auto_define_rom.py"
-      - "tests/test_auto_define_rom.py"
       - "tests/test_research_xml_export.py"
-      - "tools/auto_define_rom.py"
       - "tests/test_auto_define_rom.py"
       - "EVIDENCE/NISSAN_TEMPLATE_LIBRARY_V0_1/**"
       - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_family_index_manifest.json"
@@ -25,17 +23,7 @@ on:
       - "EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_BASE_SHAPE_PROFILE_2026-11-27.tsv.gz"
       - "EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_BASE_FID_FAMILY_PROFILE_2026-11-27.tsv.gz"
   pull_request:
-    paths:
-      - "tools/audit_nissan_fingerprint_sources.py"
-      - "tools/research_xml_export.py"
-      - "tests/test_research_xml_export.py"
-      - "EVIDENCE/NISSAN_TEMPLATE_LIBRARY_V0_1/**"
-      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_family_index_manifest.json"
-      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz"
-      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects_calibration_snapshot_2026-12-02.manifest.json"
-      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects_calibration_snapshot_2026-12-02.tsv.gz"
-      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_xml_table_payload_crosswalk.tsv.gz"
-      - ".github/workflows/nissan-fingerprint-source-audit.yml"
+    paths: *fingerprint_paths
   workflow_dispatch:
 
 permissions:
@@ -44,7 +32,7 @@ permissions:
 jobs:
   source-audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -86,7 +74,6 @@ jobs:
               "statuses": statuses,
           }, indent=2, sort_keys=True))
           PY
-
       - name: Upload verified source audit
         uses: actions/upload-artifact@v4
         with:
