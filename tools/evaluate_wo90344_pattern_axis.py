@@ -239,7 +239,12 @@ def _cache_slice_is_reusable(
     ):
         return False
     scan_pins = payload.get("scan_time_tool_pins") or {}
-    return all(scan_pins.get(key) == expected_tool_pins.get(key) for key in required_tool_keys)
+    manifest_scan_pins = _manifest_scan_tool_pins(manifest)
+    return all(
+        scan_pins.get(key) == expected_tool_pins.get(key)
+        and manifest_scan_pins.get(key) == expected_tool_pins.get(key)
+        for key in required_tool_keys
+    )
 
 
 def _scan_bundle_is_reusable(
