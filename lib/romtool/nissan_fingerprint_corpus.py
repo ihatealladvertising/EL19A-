@@ -128,6 +128,9 @@ def _profile_partition(rows: list[dict[str, str]], partition: str) -> dict:
             "fid_rom_counts": {
                 fid: len(roms) for fid, roms in sorted(item["roms_by_fid"].items())
             },
+            "fid_rom_sha256_values": {
+                fid: sorted(roms) for fid, roms in sorted(item["roms_by_fid"].items())
+            },
             "payload_variant_count": len(item["payload_shas"]),
             "prevalence_fraction": round(rom_count / max(1, partition_rom_count), 8),
             "prevalence_basis": "distinct_decoded_rom_sha256_within_partition",
@@ -359,7 +362,7 @@ def reconcile_catalogue_candidates(
                 target_is_in_bucket = bool(
                     target_sha
                     and target_fid
-                    and target_sha in profile.get("rom_sha256_values", [])
+                    and target_sha in (profile.get("fid_rom_sha256_values") or {}).get(target_fid, [])
                 )
                 adjusted = donor_count - int(target_is_in_bucket)
                 if adjusted > 0:
