@@ -6,6 +6,8 @@ on:
       - main
     paths:
       - "tools/audit_nissan_fingerprint_sources.py"
+      - "lib/romtool/nissan_fingerprint_corpus.py"
+      - "tests/test_nissan_fingerprint_corpus.py"
       - "tools/research_xml_export.py"
       - "tools/auto_define_rom.py"
       - "tests/test_research_xml_export.py"
@@ -55,8 +57,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Compile source audit and matcher
-        run: python -m py_compile tools/audit_nissan_fingerprint_sources.py tools/research_xml_export.py tools/auto_define_rom.py
+      - name: Compile source audit, federated index and matcher
+        run: python -m py_compile tools/audit_nissan_fingerprint_sources.py lib/romtool/nissan_fingerprint_corpus.py tools/research_xml_export.py tools/auto_define_rom.py
+      - name: Run federated fingerprint index tests
+        run: python -m unittest tests.test_nissan_fingerprint_corpus
       - name: Run exploratory fingerprint regression tests
         run: python -m unittest tests.test_research_xml_export
       - name: Run standard-mode fingerprint sidecar integration test
