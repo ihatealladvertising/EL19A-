@@ -276,6 +276,7 @@ def auto_define_rom(
                     "observation_count": part.get("observation_count"),
                     "distinct_decoded_rom_count": part.get("distinct_decoded_rom_count"),
                     "geometry_profile_count": part.get("profile_count"),
+                    "payload_fingerprint_key_count": part.get("payload_fingerprint_key_count"),
                 }
                 for name, part in corpus_index.get("partitions", {}).items()
             },
