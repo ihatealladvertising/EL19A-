@@ -18,6 +18,7 @@ import hashlib
 import math
 import struct
 from collections import Counter, defaultdict
+from operator import mul
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 PATTERN_DISCOVERY_SCHEMA = "sh705x-pattern-axis-discovery-v1"
@@ -2045,6 +2046,100 @@ def _vector_source_summary(vec: Mapping[str, Any], default_image_sha: str = "") 
     }
 
 
+class _ShapeBallNode:
+    """Dual-bound unit-sphere ball tree node for exact Pearson/norm-RMSE counting."""
+
+    __slots__ = ("center", "radius", "mult_sum", "min_c_rmse", "left", "right", "items")
+
+    def __init__(self, items: Sequence[Tuple[Tuple[float, ...], Tuple[float, ...], int, float]], n: int, leaf_size: int = 24) -> None:
+        self.mult_sum = sum(it[2] for it in items)
+        self.min_c_rmse = min(it[3] for it in items)
+        c = [0.0] * n
+        for z, _, _, _ in items:
+            for i in range(n):
+                c[i] += z[i]
+        cn = math.sqrt(sum(x * x for x in c))
+        c_tup = tuple(x / cn for x in c) if cn > 0.0 else items[0][0]
+        self.center = c_tup
+        self.radius = max(
+            math.sqrt(max(0.0, 2.0 - 2.0 * sum(map(mul, it[0], c_tup))))
+            for it in items
+        )
+        if len(items) <= leaf_size:
+            self.items: Optional[List[Tuple[Tuple[float, ...], Tuple[float, ...], int, float]]] = list(items)
+            self.left: Optional[_ShapeBallNode] = None
+            self.right: Optional[_ShapeBallNode] = None
+        else:
+            best_d = max(range(n), key=lambda d: max(it[0][d] for it in items) - min(it[0][d] for it in items))
+            items_sorted = sorted(items, key=lambda it: it[0][best_d])
+            mid = len(items_sorted) // 2
+            self.items = None
+            self.left = _ShapeBallNode(items_sorted[:mid], n, leaf_size)
+            self.right = _ShapeBallNode(items_sorted[mid:], n, leaf_size)
+
+
+_R_DIST_090 = math.sqrt(2.0 * (1.0 - 0.90))
+_R_DIST_0985 = math.sqrt(2.0 * (1.0 - 0.985))
+_R_DIST_099999 = math.sqrt(2.0 * (1.0 - 0.99999))
+
+
+def _unit_z_and_crmse(fvals: Tuple[float, ...]) -> Optional[Tuple[Tuple[float, ...], float]]:
+    n = len(fvals)
+    if n < 3 or len(set(fvals)) < 3:
+        return None
+    m = sum(fvals) / n
+    d = [x - m for x in fvals]
+    saa = sum(x * x for x in d)
+    if saa <= 0.0:
+        return None
+    s = math.sqrt(saa)
+    rng = max(fvals) - min(fvals)
+    c_rmse = (math.sqrt(saa / n) / rng) if rng > 0.0 else 0.0
+    return tuple(x / s for x in d), c_rmse
+
+
+def _count_shape_matches_in_tree(
+    node: _ShapeBallNode,
+    q: Tuple[float, ...],
+    allow_aff: bool,
+    out: List[int],
+) -> None:
+    dot = sum(map(mul, q, node.center))
+    dist = math.sqrt(max(0.0, 2.0 - 2.0 * dot))
+    r_nl_node = 0.0 if node.min_c_rmse <= 0.06 else math.sqrt(max(0.0, 1.0 - (0.06 / node.min_c_rmse) ** 2))
+    r_any = min(0.90, r_nl_node)
+    r_any_dist = math.sqrt(max(0.0, 2.0 - 2.0 * r_any))
+    if dist - node.radius > r_any_dist + 1e-9:
+        return
+    r_nl_upper = min(0.985, r_nl_node)
+    r_nl_upper_dist = math.sqrt(max(0.0, 2.0 - 2.0 * r_nl_upper))
+    if dist + node.radius <= _R_DIST_090 - 1e-9 and dist - node.radius >= r_nl_upper_dist + 1e-9:
+        out[2] += node.mult_sum
+        return
+    if (not allow_aff) and dist + node.radius <= _R_DIST_0985 - 1e-9:
+        out[1] += node.mult_sum
+        return
+    if allow_aff and dist + node.radius <= _R_DIST_0985 - 1e-9 and dist - node.radius >= _R_DIST_099999 + 1e-9:
+        out[1] += node.mult_sum
+        return
+    if node.items is not None:
+        for zb, _, mult, c_rmse in node.items:
+            r = sum(map(mul, q, zb))
+            if (r < 0.0) if allow_aff else (r <= 0.0):
+                continue
+            norm_rmse = c_rmse * math.sqrt(max(0.0, 1.0 - min(1.0, r * r)))
+            if allow_aff and r >= 0.99999 and norm_rmse <= 1e-3:
+                out[0] += mult
+            elif r >= 0.985 or norm_rmse <= 0.06:
+                out[1] += mult
+            elif r >= 0.90:
+                out[2] += mult
+    else:
+        assert node.left is not None and node.right is not None
+        _count_shape_matches_in_tree(node.left, q, allow_aff, out)
+        _count_shape_matches_in_tree(node.right, q, allow_aff, out)
+
+
 def classify_cross_rom_vector_correspondence(
     vectors_a: Sequence[Mapping[str, Any]],
     vectors_b: Sequence[Mapping[str, Any]],
@@ -2082,8 +2177,115 @@ def classify_cross_rom_vector_correspondence(
     # When both sets are modest (<= 400 each), evaluate all pairs so subsequence + no_match checks cover every pair.
     exhaustive = (len(vectors_a) * len(vectors_b)) <= 160_000
 
+    # Lazy fast batch structures for post-max_pairs counting when not exhaustive.
+    fast_ready = False
+    b_exact_by_count: Dict[int, Dict[Tuple[float, ...], List[int]]] = {}
+    b_tree_by_count: Dict[int, _ShapeBallNode] = {}
+    shape_count_cache: Dict[Tuple[int, Tuple[float, ...]], Tuple[int, int, int]] = {}
+
     for idx_a, va in enumerate(vectors_a):
         vals_a = va.get("raw_values")
+        if (not exhaustive) and len(pairs) >= max_pairs:
+            truncated = True
+            if not vals_a:
+                if include_non_matches:
+                    class_counts["NO_MATCH_OR_UNAVAILABLE"] += len(vectors_b)
+                continue
+            if not fast_ready:
+                raw_groups: Dict[int, Dict[Tuple[float, ...], List[int]]] = defaultdict(lambda: defaultdict(list))
+                for cnt_b, idxs_b in b_by_count.items():
+                    cmap = raw_groups[cnt_b]
+                    for ib in idxs_b:
+                        fvb = tuple(float(x) for x in vectors_b[ib]["raw_values"])
+                        cmap[fvb].append(ib)
+                for cnt_b, rmap in raw_groups.items():
+                    b_exact_by_count[cnt_b] = dict(rmap)
+                    bt_items: List[Tuple[Tuple[float, ...], Tuple[float, ...], int, float]] = []
+                    for fvb, idxs_b in rmap.items():
+                        uz = _unit_z_and_crmse(fvb)
+                        if uz is not None:
+                            bt_items.append((uz[0], fvb, len(idxs_b), uz[1]))
+                    if bt_items:
+                        b_tree_by_count[cnt_b] = _ShapeBallNode(bt_items, cnt_b)
+                fast_ready = True
+
+            cnt_a = len(vals_a)
+            sha_a = str(va.get("payload_sha256") or "").lower()
+            sha_hits = b_by_sha.get(sha_a, ())
+            sha_set = set(sha_hits)
+            sha_same_cnt = 0
+            for idx_b in sha_hits:
+                vb = vectors_b[idx_b]
+                if len(vb.get("raw_values") or ()) == cnt_a:
+                    sha_same_cnt += 1
+                cls_name, _ = _compare_vector_pair(va, vb)
+                class_counts[cls_name] += 1
+            if include_non_matches:
+                class_counts["NO_MATCH_OR_UNAVAILABLE"] += len(b_unavailable_indices)
+
+            b_cnt_list = b_by_count.get(cnt_a)
+            if not b_cnt_list:
+                continue
+            fvals_a = tuple(float(x) for x in vals_a)
+            exact_idxs = b_exact_by_count.get(cnt_a, {}).get(fvals_a)
+            exact_non_sha = (
+                len(exact_idxs) - sum(1 for ib in exact_idxs if ib in sha_set)
+                if exact_idxs
+                else 0
+            )
+            if exact_non_sha:
+                class_counts["EXACT_RAW_COMPATIBLE_ALTERNATE_DECL"] += exact_non_sha
+
+            uz_a = _unit_z_and_crmse(fvals_a)
+            tree = b_tree_by_count.get(cnt_a)
+            if uz_a is None or tree is None:
+                rem_no = len(b_cnt_list) - sha_same_cnt - exact_non_sha
+                if rem_no:
+                    class_counts["NO_MATCH_OR_UNAVAILABLE"] += rem_no
+                continue
+
+            za, _ = uz_a
+            cache_key = (cnt_a, fvals_a)
+            cached = shape_count_cache.get(cache_key)
+            if cached is None:
+                out = [0, 0, 0]
+                _count_shape_matches_in_tree(tree, za, True, out)
+                nza = tuple(-x for x in za)
+                _count_shape_matches_in_tree(tree, nza, False, out)
+                if exact_idxs:
+                    out[0] -= len(exact_idxs)
+                cached = (out[0], out[1], out[2])
+                shape_count_cache[cache_key] = cached
+
+            aff_cnt, nl_cnt, morph_cnt = cached
+            for ib in sha_hits:
+                vb = vectors_b[ib]
+                vals_b = vb.get("raw_values")
+                if not vals_b or len(vals_b) != cnt_a:
+                    continue
+                fvb = tuple(float(x) for x in vals_b)
+                if fvb != fvals_a:
+                    uz_b = _unit_z_and_crmse(fvb)
+                    if uz_b is not None:
+                        zb, c_rmse_b = uz_b
+                        r = sum(map(mul, za, zb))
+                        nrmse = c_rmse_b * math.sqrt(max(0.0, 1.0 - min(1.0, r * r)))
+                        if r >= 0.99999 and nrmse <= 1e-3:
+                            aff_cnt -= 1
+                        elif abs(r) >= 0.985 or nrmse <= 0.06:
+                            nl_cnt -= 1
+                        elif abs(r) >= 0.90:
+                            morph_cnt -= 1
+
+            class_counts["AFFINE_NORMALIZED_MATCH"] += aff_cnt
+            class_counts["NORMALIZED_SHAPE_OR_NONLINEAR_ONLY"] += nl_cnt
+            class_counts["MORPHOLOGY_ONLY_CANDIDATE"] += morph_cnt
+            matched_cnt = sha_same_cnt + exact_non_sha + aff_cnt + nl_cnt + morph_cnt
+            rem_no = len(b_cnt_list) - matched_cnt
+            if rem_no:
+                class_counts["NO_MATCH_OR_UNAVAILABLE"] += rem_no
+            continue
+
         if exhaustive:
             cand_indices = list(range(len(vectors_b)))
         elif not vals_a:

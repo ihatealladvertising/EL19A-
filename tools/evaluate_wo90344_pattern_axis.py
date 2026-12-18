@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import gc
 import gzip
 import hashlib
 import json
@@ -26,7 +27,7 @@ import sys
 import time
 from collections import Counter
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Set, Tuple
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -214,12 +215,65 @@ def _shape_hint_from_values(values: Sequence[float]) -> str:
     return "non_monotonic_control"
 
 
+def _compact_pattern_doc(
+    pdoc: Optional[Mapping[str, Any]],
+    *,
+    keep_addrs: Optional[Set[int]] = None,
+    keep_vec_ids: bool = False,
+) -> Optional[dict[str, Any]]:
+    if not isinstance(pdoc, Mapping):
+        return None
+    vecs = pdoc.get("vectors") or []
+    vec_id_sha_set = (
+        {(v["vector_id"], v["payload_sha256"]) for v in vecs}
+        if keep_vec_ids
+        else None
+    )
+    if keep_addrs is not None:
+        filtered_vecs = [v for v in vecs if _int_addr(v.get("address")) in keep_addrs]
+        assoc = pdoc.get("associations") or {}
+        filtered_edges = [
+            e for e in (assoc.get("edges") or [])
+            if _int_addr(e.get("vector_address")) in keep_addrs
+        ]
+        filtered_recs = [
+            r for r in (pdoc.get("axis_isolation_records") or [])
+            if _int_addr((r.get("raw_vector") or {}).get("address")) in keep_addrs
+        ]
+    else:
+        filtered_vecs = []
+        assoc = pdoc.get("associations") or {}
+        filtered_edges = []
+        filtered_recs = []
+
+    compact = {
+        "summary": pdoc.get("summary") or {},
+        "region_coverage": pdoc.get("region_coverage") or {},
+        "provider_comparison": pdoc.get("provider_comparison") or {},
+        "table_binding_decisions_summary": pdoc.get("table_binding_decisions_summary") or {},
+        "target_local_table_candidate_summary": pdoc.get("target_local_table_candidate_summary") or {},
+        "associations": {
+            "summary": assoc.get("summary") or {},
+            "extraction_diagnostics": assoc.get("extraction_diagnostics") or {},
+            "edges": filtered_edges,
+        },
+        "vectors": filtered_vecs,
+        "axis_isolation_records": filtered_recs,
+    }
+    if vec_id_sha_set is not None:
+        compact["_vector_id_sha_set"] = vec_id_sha_set
+    return compact
+
+
 def _run_scantool(
     name: str,
     args: Sequence[str],
     out_dir: Path,
     work_dir: Path,
     reuse_existing: bool = False,
+    keep_addrs: Optional[Set[int]] = None,
+    keep_vec_ids: bool = False,
+    keep_cross_corr: bool = False,
 ) -> dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
     cmd = [sys.executable, str(SCANTOOL), *args, "--out-dir", str(out_dir)]
@@ -242,6 +296,7 @@ def _run_scantool(
             capture_output=True,
             text=True,
             check=False,
+            timeout=600,
         )
         elapsed = round(time.monotonic() - t0, 3)
         if proc.returncode != 0:
@@ -278,9 +333,19 @@ def _run_scantool(
     if reused:
         elapsed = round(float(_PREVIOUS_RUN_ELAPSED.get(name, 0.0)), 3)
     catalogue = _load_json(catalogue_path)
-    pattern_doc = _load_json(pattern_path) if pattern_path.exists() else None
+    raw_pattern_doc = _load_json(pattern_path) if pattern_path.exists() else None
+    pattern_doc = _compact_pattern_doc(
+        raw_pattern_doc,
+        keep_addrs=keep_addrs,
+        keep_vec_ids=keep_vec_ids,
+    )
+    del raw_pattern_doc
     diff_doc = _load_json(diff_path) if diff_path.exists() else None
-    cross_corr_doc = _load_json(cross_corr_path) if cross_corr_path.exists() else None
+    cross_corr_doc = (
+        _load_json(cross_corr_path)
+        if (keep_cross_corr and cross_corr_path.exists())
+        else None
+    )
 
     hashes = {
         "run_manifest_sha256": _sha256_file(manifest_path),
@@ -291,6 +356,7 @@ def _run_scantool(
         "scan_diff_sha256": _sha256_file(diff_path) if diff_path.exists() else None,
         "cross_rom_vector_correspondence_sha256": _sha256_file(cross_corr_path) if cross_corr_path.exists() else None,
     }
+    gc.collect()
     return {
         "run_name": name,
         "reproduction_command": repro_cmd,
@@ -807,8 +873,14 @@ def _evaluate_em43a(
         })
 
     # Verify pattern-first no-alias vs alias identity on decoded ROM vectors
-    p_no_alias = {(v["vector_id"], v["payload_sha256"]) for v in (runs["em43a_pattern_first_no_alias"]["pattern_doc"] or {}).get("vectors") or []}
-    p_alias = {(v["vector_id"], v["payload_sha256"]) for v in (runs["em43a_pattern_first_alias"]["pattern_doc"] or {}).get("vectors") or []}
+    p_no_alias_doc = runs["em43a_pattern_first_no_alias"]["pattern_doc"] or {}
+    p_alias_doc = runs["em43a_pattern_first_alias"]["pattern_doc"] or {}
+    p_no_alias = p_no_alias_doc.get("_vector_id_sha_set")
+    if p_no_alias is None:
+        p_no_alias = {(v["vector_id"], v["payload_sha256"]) for v in p_no_alias_doc.get("vectors") or []}
+    p_alias = p_alias_doc.get("_vector_id_sha_set")
+    if p_alias is None:
+        p_alias = {(v["vector_id"], v["payload_sha256"]) for v in p_alias_doc.get("vectors") or []}
 
     return {
         "anchor_denominator": len(anchors),
@@ -1195,6 +1267,21 @@ def main() -> int:
             for p in TOOL_FILES
         }
 
+        # Load target evaluation address filters (truth is ONLY joined post-discovery below, never passed to scantool)
+        with (ROOT / EL19A_AXES_JSONL).open("r", encoding="utf-8") as fh:
+            el19a_rows = [json.loads(line) for line in fh if line.strip()]
+        el19a_rom_axes = [
+            r for r in el19a_rows
+            if r.get("vector_role") == "ROM_AXIS" and r.get("validation") == "DIRECT_TARGET_ROM_BYTES_VERIFIED"
+        ]
+        em43a_anchor_doc = _load_json(ROOT / EM43A_ANCHORS)
+        el19a_keep_addrs = {a for r in el19a_rom_axes if (a := _int_addr(r.get("address"))) is not None}
+        em43a_keep_addrs = {
+            a for anc in (em43a_anchor_doc.get("anchors") or [])
+            if isinstance(anc, Mapping) and (a := _int_addr(anc.get("address"))) is not None
+        } | {0x0C0440, 0x0C0768}
+
+        prune_tmp = not (args.keep_work_dir or args.reuse_work_dir)
         runs: Dict[str, dict[str, Any]] = {}
 
         # 1. EL19A controlled runs
@@ -1204,6 +1291,7 @@ def main() -> int:
             work_dir / "el19a_helper_bounded",
             work_dir,
             reuse_existing=args.reuse_work_dir,
+            keep_addrs=el19a_keep_addrs,
         )
         runs["el19a_helper_cfg"] = _run_scantool(
             "el19a_helper_cfg",
@@ -1215,6 +1303,7 @@ def main() -> int:
             work_dir / "el19a_helper_cfg",
             work_dir,
             reuse_existing=args.reuse_work_dir,
+            keep_addrs=el19a_keep_addrs,
         )
         runs["el19a_pattern_first"] = _run_scantool(
             "el19a_pattern_first",
@@ -1226,7 +1315,10 @@ def main() -> int:
             work_dir / "el19a_pattern_first",
             work_dir,
             reuse_existing=args.reuse_work_dir,
+            keep_addrs=el19a_keep_addrs,
         )
+        if prune_tmp:
+            shutil.rmtree(work_dir / "el19a_pattern_first", ignore_errors=True)
         runs["el19a_hybrid_bounded"] = _run_scantool(
             "el19a_hybrid_bounded",
             [
@@ -1237,7 +1329,11 @@ def main() -> int:
             work_dir / "el19a_hybrid_bounded",
             work_dir,
             reuse_existing=args.reuse_work_dir,
+            keep_addrs=el19a_keep_addrs,
         )
+        if prune_tmp:
+            shutil.rmtree(work_dir / "el19a_helper_bounded", ignore_errors=True)
+            shutil.rmtree(work_dir / "el19a_hybrid_bounded", ignore_errors=True)
         runs["el19a_hybrid_cfg"] = _run_scantool(
             "el19a_hybrid_cfg",
             [
@@ -1248,7 +1344,11 @@ def main() -> int:
             work_dir / "el19a_hybrid_cfg",
             work_dir,
             reuse_existing=args.reuse_work_dir,
+            keep_addrs=el19a_keep_addrs,
         )
+        if prune_tmp:
+            shutil.rmtree(work_dir / "el19a_helper_cfg", ignore_errors=True)
+            shutil.rmtree(work_dir / "el19a_hybrid_cfg", ignore_errors=True)
 
         # 2. EM43A controlled runs
         runs["em43a_helper_bounded_alias"] = _run_scantool(
@@ -1261,6 +1361,7 @@ def main() -> int:
             work_dir / "em43a_helper_bounded_alias",
             work_dir,
             reuse_existing=args.reuse_work_dir,
+            keep_addrs=em43a_keep_addrs,
         )
         runs["em43a_helper_cfg_alias"] = _run_scantool(
             "em43a_helper_cfg_alias",
@@ -1274,7 +1375,10 @@ def main() -> int:
             work_dir / "em43a_helper_cfg_alias",
             work_dir,
             reuse_existing=args.reuse_work_dir,
+            keep_addrs=em43a_keep_addrs,
         )
+        if prune_tmp:
+            shutil.rmtree(work_dir / "em43a_helper_bounded_alias", ignore_errors=True)
         runs["em43a_pattern_first_no_alias"] = _run_scantool(
             "em43a_pattern_first_no_alias",
             [
@@ -1284,6 +1388,8 @@ def main() -> int:
             work_dir / "em43a_pattern_first_no_alias",
             work_dir,
             reuse_existing=args.reuse_work_dir,
+            keep_addrs=em43a_keep_addrs,
+            keep_vec_ids=True,
         )
         runs["em43a_pattern_first_alias"] = _run_scantool(
             "em43a_pattern_first_alias",
@@ -1297,7 +1403,12 @@ def main() -> int:
             work_dir / "em43a_pattern_first_alias",
             work_dir,
             reuse_existing=args.reuse_work_dir,
+            keep_addrs=em43a_keep_addrs,
+            keep_vec_ids=True,
         )
+        if prune_tmp:
+            shutil.rmtree(work_dir / "em43a_pattern_first_no_alias", ignore_errors=True)
+            shutil.rmtree(work_dir / "em43a_pattern_first_alias", ignore_errors=True)
         runs["em43a_hybrid_cfg_alias"] = _run_scantool(
             "em43a_hybrid_cfg_alias",
             [
@@ -1310,7 +1421,11 @@ def main() -> int:
             work_dir / "em43a_hybrid_cfg_alias",
             work_dir,
             reuse_existing=args.reuse_work_dir,
+            keep_addrs=em43a_keep_addrs,
         )
+        if prune_tmp:
+            shutil.rmtree(work_dir / "em43a_helper_cfg_alias", ignore_errors=True)
+            shutil.rmtree(work_dir / "em43a_hybrid_cfg_alias", ignore_errors=True)
 
         # 3. Cross-ROM CLI run: EL19A vs EM43A pattern-first
         runs["el19a_vs_em43a_pattern"] = _run_scantool(
@@ -1324,16 +1439,11 @@ def main() -> int:
             work_dir / "el19a_vs_em43a_pattern",
             work_dir,
             reuse_existing=args.reuse_work_dir,
+            keep_addrs=None,
+            keep_cross_corr=True,
         )
-
-        # Post-discovery truth loading
-        with (ROOT / EL19A_AXES_JSONL).open("r", encoding="utf-8") as fh:
-            el19a_rows = [json.loads(line) for line in fh if line.strip()]
-        el19a_rom_axes = [
-            r for r in el19a_rows
-            if r.get("vector_role") == "ROM_AXIS" and r.get("validation") == "DIRECT_TARGET_ROM_BYTES_VERIFIED"
-        ]
-        em43a_anchor_doc = _load_json(ROOT / EM43A_ANCHORS)
+        if prune_tmp:
+            shutil.rmtree(work_dir / "el19a_vs_em43a_pattern", ignore_errors=True)
 
         el19a_eval = _evaluate_el19a(runs, el19a_rom_axes)
         em43a_eval = _evaluate_em43a(runs, em43a_anchor_doc)

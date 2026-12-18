@@ -168,14 +168,14 @@ def _atomic_write_json_local(path: str | Path, value: Any) -> dict[str, Any]:
 
 
 def _atomic_write_compact_json_local(path: str | Path, value: Any) -> dict[str, Any]:
-    """Write deterministic compact JSON for large machine-readable decision files."""
+    """Write deterministic compact JSON by streaming to disk for large decision files."""
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
-    payload = (json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
     fd, temp_name = tempfile.mkstemp(prefix=target.name + ".", suffix=".tmp", dir=str(target.parent))
     try:
-        with os.fdopen(fd, "wb") as stream:
-            stream.write(payload)
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            json.dump(value, stream, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+            stream.write("\n")
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(temp_name, target)
@@ -185,7 +185,7 @@ def _atomic_write_compact_json_local(path: str | Path, value: Any) -> dict[str, 
         except OSError:
             pass
         raise
-    return {"path": str(target), "sha256": hashlib.sha256(payload).hexdigest(), "size_bytes": len(payload)}
+    return {"path": str(target), "sha256": _sha256_file_local(target), "size_bytes": target.stat().st_size}
 
 
 def _portable_artifact_rows(
@@ -856,7 +856,6 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     "provider_comparison": provider_comparison,
                     "associations": assoc_res,
                     "axis_isolation_summary": axis_isolation_summary,
-                    "dimension_resolutions": decisions_doc["dimension_resolutions"],
                     "table_binding_decisions_summary": decisions_doc["summary"],
                     "table_binding_decisions_artifact": "table_binding_decisions.json",
                     "table_binding_decisions_sha256": decisions_artifact["sha256"],
@@ -872,12 +871,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     "context_summary": {"address_count": len(context_by_addr)},
                     "axis_isolation_records": axis_isolation_records,
                 }
-                pat_artifact = atomic_write_json(out_dir / "pattern_axis_discovery.json", target_pattern_doc)
-                (out_dir / "axis_isolation.jsonl").write_text(
-                    "\n".join(json.dumps(r, sort_keys=True) for r in axis_isolation_records)
-                    + ("\n" if axis_isolation_records else ""),
-                    encoding="utf-8",
-                )
+                pat_artifact = _atomic_write_compact_json_local(out_dir / "pattern_axis_discovery.json", target_pattern_doc)
+                with (out_dir / "axis_isolation.jsonl").open("w", encoding="utf-8") as fh:
+                    for rec in axis_isolation_records:
+                        fh.write(json.dumps(rec, sort_keys=True, separators=(",", ":")) + "\n")
                 artifacts.append(pat_artifact)
                 cat["pattern_axis_discovery"] = {
                     "schema": pattern_res["schema"],
@@ -1594,7 +1591,6 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                         out_dir / "table_binding_decisions.json", enriched_decisions
                     )
                     target_pattern_doc["axis_isolation_records"] = enriched_records
-                    target_pattern_doc["dimension_resolutions"] = enriched_decisions["dimension_resolutions"]
                     target_pattern_doc["table_binding_decisions_summary"] = enriched_decisions["summary"]
                     target_pattern_doc["table_binding_decisions_sha256"] = enriched_decisions_artifact["sha256"]
                     target_pattern_doc["axis_isolation_summary"] = {
@@ -1604,11 +1600,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                         "abstained": sum(1 for r in enriched_records if r["adjudication"]["status"] == "abstained"),
                         "binding_dispositions": dict((enriched_decisions.get("summary") or {}).get("decisions_by_disposition") or {}),
                     }
-                    (out_dir / "axis_isolation.jsonl").write_text(
-                        "\n".join(json.dumps(r, sort_keys=True) for r in enriched_records)
-                        + ("\n" if enriched_records else ""),
-                        encoding="utf-8",
-                    )
+                    with (out_dir / "axis_isolation.jsonl").open("w", encoding="utf-8") as fh:
+                        for rec in enriched_records:
+                            fh.write(json.dumps(rec, sort_keys=True, separators=(",", ":")) + "\n")
                     target_pattern_doc["axis_cluster_registry"] = {
                         "artifact": "axis_cluster_registry.json",
                         "artifact_sha256": cluster_art["sha256"],
@@ -1616,7 +1610,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                         "cluster_count": cluster_reg["cluster_count"],
                         "is_target_proof": False,
                     }
-                pat_artifact = atomic_write_json(out_dir / "pattern_axis_discovery.json", target_pattern_doc)
+                pat_artifact = _atomic_write_compact_json_local(out_dir / "pattern_axis_discovery.json", target_pattern_doc)
                 for i, art in enumerate(artifacts):
                     if art.get("path") == str(out_dir / "pattern_axis_discovery.json") or art.get("name") == "pattern_axis_discovery.json":
                         artifacts[i] = pat_artifact

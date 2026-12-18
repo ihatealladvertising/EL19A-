@@ -290,6 +290,44 @@ class PatternAxisDiscoveryUnitTests(unittest.TestCase):
             self.assertFalse(pair["semantic_equivalence_asserted"])
         self.assertEqual(len(CORRESPONDENCE_CLASSES), 7)
 
+    def test_cross_rom_correspondence_fast_batch_matches_phase1_exact(self):
+        def _mk(vid, etype, vals):
+            fmt = {"uint8": ">B", "int8": ">b", "uint16": ">H", "int16": ">h"}[etype]
+            raw = b"".join(struct.pack(fmt, v) for v in vals)
+            return {
+                "vector_id": vid,
+                "address_hex": "0x01000",
+                "element_type": etype,
+                "byte_order": "big_endian",
+                "count": len(vals),
+                "raw_values": list(vals),
+                "payload_sha256": hashlib.sha256(raw).hexdigest(),
+            }
+
+        patterns = [
+            ("uint16", [100, 200, 300, 400, 500, 600, 700, 800]),
+            ("int16", [100, 200, 300, 400, 500, 600, 700, 800]),
+            ("uint16", [800, 700, 600, 500, 400, 300, 200, 100]),
+            ("uint16", [100, 140, 200, 270, 350, 440, 540, 650]),
+            ("uint16", [0, 2, 4, 6, 8, 10, 12, 22]),
+            ("uint16", [10, 10, 10, 10, 10, 10, 10, 10]),
+            ("int16", [10, 20, 30, 40, 50, 60, -5, -10]),
+            ("uint16", [10, 20, 30, 40, 50, 60, 65531, 65526]),  # shares raw SHA with previous int16
+        ]
+        vecs_a = [_mk(f"a_{i}", *patterns[i % len(patterns)]) for i in range(420)]
+        vecs_a.append({"vector_id": "a_unavail", "address_hex": "0x02000", "element_type": "uint16", "raw_values": None})
+        vecs_b = [_mk(f"b_{i}", *patterns[(i * 3) % len(patterns)]) for i in range(420)]
+        vecs_b.append({"vector_id": "b_unavail", "address_hex": "0x82000", "element_type": "uint16", "raw_values": None})
+
+        exact = classify_cross_rom_vector_correspondence(
+            vecs_a, vecs_b, include_non_matches=True, max_pairs=500_000,
+        )
+        fast = classify_cross_rom_vector_correspondence(
+            vecs_a, vecs_b, include_non_matches=True, max_pairs=5,
+        )
+        self.assertTrue(fast["summary"]["truncated_at_max_pairs"])
+        self.assertEqual(fast["summary"]["counts_by_class"], exact["summary"]["counts_by_class"])
+
 
 class PatternAxisCliIntegrationTests(unittest.TestCase):
     def _synthetic_rom(self):
