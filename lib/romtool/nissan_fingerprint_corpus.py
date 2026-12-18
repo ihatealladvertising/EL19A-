@@ -154,8 +154,17 @@ def _crosswalk_summary(rows: list[dict[str, str]]) -> dict:
         name = str(row.get("table_name") or "").strip()
         if payload and length is not None and name:
             key = (payload, length)
-            item = labels.setdefault(key, {"names": set(), "xml_doc_ids": set(), "source_hashes": set()})
+            item = labels.setdefault(key, {
+                "names": set(), "xml_doc_ids": set(), "source_hashes": set(),
+                "classifications": set(), "identity_statuses": set(),
+            })
             item["names"].add(name)
+            classification = str(row.get("classification") or "")
+            identity_status = str(row.get("identity_link_status") or "")
+            if classification:
+                item["classifications"].add(classification)
+            if identity_status:
+                item["identity_statuses"].add(identity_status)
             if doc:
                 item["xml_doc_ids"].add(doc)
             if source_sha:
@@ -166,6 +175,8 @@ def _crosswalk_summary(rows: list[dict[str, str]]) -> dict:
             "payload_sha256": payload,
             "byte_length": length,
             "candidate_names": sorted(item["names"]),
+            "classification_evidence": sorted(item["classifications"]),
+            "identity_link_statuses": sorted(item["identity_statuses"]),
             "xml_document_count": len(item["xml_doc_ids"]),
             "xml_source_hash_count": len(item["source_hashes"]),
             "authority": "donor_xml_declaration_hypothesis",
@@ -264,6 +275,54 @@ def query_geometry(
         "target_proof_created": False,
         "semantic_equivalence_asserted": False,
         "address_join_performed": False,
+    }
+
+
+def reconcile_catalogue_candidates(
+    index: Mapping[str, Any],
+    catalogue: Mapping[str, Any],
+    *,
+    max_results: int = 25,
+) -> dict:
+    """Reconcile every in-bounds scanner geometry variant without address joins."""
+    rows = []
+    for candidate in catalogue.get("candidates") or []:
+        candidate_id = candidate.get("candidate_id") or candidate.get("id") or candidate.get("base_hex")
+        for variant_index, variant in enumerate(candidate.get("geometry_variants") or [], start=1):
+            if not variant.get("in_bounds"):
+                continue
+            target_geometry = {
+                "table_kind": variant.get("table_kind"),
+                "element_type": variant.get("element_type"),
+                "element_width_bytes": variant.get("element_width_bytes"),
+                "byte_order": variant.get("byte_order"),
+                "dim1": variant.get("dim1"),
+                "dim2": variant.get("dim2"),
+                "axis1_storage_type": variant.get("axis1_storage_type"),
+                "axis2_storage_type": variant.get("axis2_storage_type"),
+                "byte_length": variant.get("byte_length"),
+            }
+            result = query_geometry(index, target_geometry, max_results=max_results)
+            partition_matches = result["partition_matches"]
+            matched_profiles = sum(len(matches) for matches in partition_matches.values())
+            rows.append({
+                "candidate_id": candidate_id,
+                "geometry_variant_index": variant_index,
+                "target_address_label": candidate.get("base_hex"),
+                "target_geometry_key": result["target_geometry_key"],
+                "status": "CORPUS_MATCH" if matched_profiles else "NOT_FOUND_IN_CORPUS",
+                "partition_matches": partition_matches,
+                "address_join_performed": False,
+                "is_target_proof": False,
+                "semantic_equivalence_asserted": False,
+            })
+    return {
+        "schema": "nissan-fingerprint-catalogue-reconciliation-v1",
+        "candidate_geometry_count": len(rows),
+        "corpus_match_count": sum(row["status"] == "CORPUS_MATCH" for row in rows),
+        "not_found_in_corpus_count": sum(row["status"] == "NOT_FOUND_IN_CORPUS" for row in rows),
+        "not_found_interpretation": "no structural-key match in the selected partitions; not proof of target absence",
+        "rows": rows,
     }
 
 
