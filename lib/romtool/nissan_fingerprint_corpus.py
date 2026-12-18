@@ -141,7 +141,6 @@ def _profile_partition(rows: Iterable[dict[str, str]], partition: str) -> dict:
             "geometry_key": item["geometry_key"],
             "observation_count": item["observation_count"],
             "distinct_decoded_rom_count": rom_count,
-            "rom_sha256_values": sorted(item["rom_shas"]),
             "distinct_fid_count": len(item["fids"]),
             "fid_rom_counts": {
                 fid: len(roms) for fid, roms in sorted(item["roms_by_fid"].items())
@@ -219,9 +218,9 @@ def _crosswalk_summary(rows: Iterable[dict[str, str]]) -> dict:
                 item["xml_doc_ids"].add(doc)
             if source_sha:
                 item["source_hashes"].add(source_sha)
-    label_index = []
+    label_lookup = {}
     for (payload, length), item in sorted(labels.items()):
-        label_index.append({
+        label_lookup[f"{payload}:{length}"] = {
             "payload_sha256": payload,
             "byte_length": length,
             "candidate_names": sorted(item["names"]),
@@ -232,18 +231,13 @@ def _crosswalk_summary(rows: Iterable[dict[str, str]]) -> dict:
             "authority": "donor_xml_declaration_hypothesis",
             "is_target_proof": False,
             "semantic_equivalence_asserted": False,
-        })
-    label_lookup = {
-        f"{row['payload_sha256']}:{row['byte_length']}": row
-        for row in label_index
-    }
+        }
     return {
         "row_count": row_count,
         "classification_counts": dict(sorted(classes.items())),
         "xml_document_count": len(docs),
         "distinct_xml_source_sha256_count": len(xml_hashes),
-        "payload_label_key_count": len(label_index),
-        "payload_label_index": label_index,
+        "payload_label_key_count": len(label_lookup),
         "payload_label_lookup": label_lookup,
         "row_count_is_not_unique_placement_count": True,
     }
