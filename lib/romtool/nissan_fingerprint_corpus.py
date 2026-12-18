@@ -413,6 +413,7 @@ def reconcile_catalogue_candidates(
     index: Mapping[str, Any],
     catalogue: Mapping[str, Any],
     *,
+    rom_bytes: bytes | None = None,
     max_results: int = 25,
 ) -> dict:
     """Reconcile every in-bounds scanner geometry variant without address joins."""
@@ -436,6 +437,27 @@ def reconcile_catalogue_candidates(
             result = query_geometry(index, target_geometry, max_results=max_results)
             partition_matches = result["partition_matches"]
             matched_profiles = sum(len(matches) for matches in partition_matches.values())
+            payload_query = None
+            base = _int(candidate.get("base"))
+            byte_length = _int(variant.get("byte_length") or variant.get("extent_bytes"))
+            address_space = candidate.get("address_space")
+            if (
+                rom_bytes is not None
+                and address_space in (None, "rom_ea", "rom_offset")
+                and base is not None and byte_length is not None and byte_length > 0
+                and base >= 0 and base + byte_length <= len(rom_bytes)
+            ):
+                target_payload = rom_bytes[base:base + byte_length]
+                target_payload_sha = hashlib.sha256(target_payload).hexdigest()
+                payload_query = query_payload_fingerprint(
+                    index, target_payload_sha, byte_length, target_geometry,
+                    target_rom_sha256=str(
+                        (((catalogue.get("manifest") or {}).get("input") or {}).get("decoded_rom_sha256")) or ""
+                    ),
+                )
+            payload_match_count = sum(
+                len(matches) for matches in (payload_query or {}).get("partition_matches", {}).values()
+            )
             rows.append({
                 "candidate_id": candidate_id,
                 "geometry_variant_index": variant_index,
@@ -447,6 +469,8 @@ def reconcile_catalogue_candidates(
                     else "CORPUS_MATCH" if matched_profiles else "NOT_FOUND_IN_CORPUS"
                 ),
                 "partition_matches": partition_matches,
+                "exact_payload_query": payload_query,
+                "exact_payload_match_count": payload_match_count,
                 "address_join_performed": False,
                 "is_target_proof": False,
                 "semantic_equivalence_asserted": False,
@@ -538,6 +562,7 @@ def reconcile_catalogue_candidates(
         "candidate_geometry_count": len(rows),
         "corpus_match_count": sum(row["status"] == "CORPUS_MATCH" for row in rows),
         "not_found_in_corpus_count": sum(row["status"] == "NOT_FOUND_IN_CORPUS" for row in rows),
+        "exact_payload_candidate_count": sum(row.get("exact_payload_match_count", 0) > 0 for row in rows),
         "insufficient_geometry_count": sum(row["status"] == "INSUFFICIENT_TARGET_GEOMETRY" for row in rows),
         "not_found_interpretation": "no structural-key match in the selected partitions; not proof of target absence",
         "rows": rows,
