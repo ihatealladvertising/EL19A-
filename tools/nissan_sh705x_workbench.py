@@ -1037,11 +1037,13 @@ def cmd_scan(args):
         diagnostic_context = _build_diagnostic_scan_context(p, args)
         dstate = diagnostic_context["dtc_records"]["availability_state"]
         print(
-            "Diagnostic context: provider={} DTC={} rows={} writer-accesses={}".format(
+            "Diagnostic context: provider={} DTC={} rows={} status-accesses={} writers={} readers={}".format(
                 diagnostic_context["provider"]["availability_state"],
                 dstate,
                 len(diagnostic_context["dtc_records"]["rows"]),
+                len(diagnostic_context["status_accesses"]["rows"]),
                 len(diagnostic_context["writer_accesses"]["rows"]),
+                len(diagnostic_context["reader_accesses"]["rows"]),
             )
         )
 
