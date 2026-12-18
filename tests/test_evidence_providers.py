@@ -185,6 +185,13 @@ class Wo70076EvidenceProviderTests(unittest.TestCase):
             provider = DiagnosticProvider(self.rom, self.listing, str(FIX))
             payload = provider._load_dtc_crosswalk(path, Path(self.rom).read_bytes())
             self.assertEqual(payload["row_count"], 198)
+            self.assertEqual(len(payload["runtime_status_slots"]), 198)
+            self.assertEqual(len(payload["descriptor_pointer_entries"]), 198)
+            self.assertEqual(payload["runtime_status_slots"][0]["kind"], "runtime_status_slot")
+            self.assertEqual(
+                payload["descriptor_pointer_entries"][0]["kind"],
+                "descriptor_pointer_entry",
+            )
             self.assertEqual(payload["rows"][0]["slot"], 0)
             self.assertEqual(payload["rows"][0]["record_rom_ea"], 0x12E38)
             self.assertEqual(payload["rows"][1]["pcode"], "P0500")
