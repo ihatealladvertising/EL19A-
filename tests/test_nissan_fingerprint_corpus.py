@@ -50,9 +50,9 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
         self.assertEqual(result["xml_document_count"], 2)
         self.assertEqual(result["distinct_xml_source_sha256_count"], 2)
         self.assertEqual(result["payload_label_key_count"], 1)
-        self.assertEqual(result["payload_label_index"][0]["candidate_names"],
-                         ["Ignition Base", "Spark Map"])
-        self.assertFalse(result["payload_label_index"][0]["is_target_proof"])
+        label = result["payload_label_lookup"]["" + ("2" * 64) + ":64"]
+        self.assertEqual(label["candidate_names"], ["Ignition Base", "Spark Map"])
+        self.assertFalse(label["is_target_proof"])
 
     def test_query_keeps_partitions_separate_and_does_not_join_addresses(self):
         key = ["map", "uint16", 2, "big_endian", 8, 4, "uint8", "uint8"]
