@@ -1,0 +1,12 @@
+metric	value
+input_benchmark_json_sha256	1457b975f4c16f0cb9d9c9fdec41f392c28d64f5de815354cd3007ac74fea5f9
+run_count	11
+all_runs_success	True
+run_source_state_all_match	True
+vector_discovery_combined_exact	59
+decision_abstained	1769
+decision_accepted	0
+decision_ambiguous	41076
+decision_provisional	275
+decision_rejected	2169
+table_candidates_total	512

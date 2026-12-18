@@ -78,7 +78,7 @@ class Wo90344EvaluatorIntegrityTests(unittest.TestCase):
         payload = self._base_slice()
         self.assertTrue(
             _cache_slice_is_reusable(
-                payload, "expected-cache-id", expected_pins, set(expected_pins)
+                payload, "expected-cache-id", expected_pins, {"context_scan", "context_aware_scantool"}
             )
         )
         self.assertFalse(
@@ -91,7 +91,7 @@ class Wo90344EvaluatorIntegrityTests(unittest.TestCase):
         stale_tool_payload["scan_time_tool_pins"]["context_aware_scantool"] = "old-hash"
         self.assertFalse(
             _cache_slice_is_reusable(
-                stale_tool_payload, "expected-cache-id", expected_pins, set(expected_pins)
+                stale_tool_payload, "expected-cache-id", expected_pins, {"context_scan", "context_aware_scantool"}
             )
         )
 
@@ -110,7 +110,7 @@ class Wo90344EvaluatorIntegrityTests(unittest.TestCase):
         payload["scan_time_tool_pins"]["pattern_axis_discovery"] = expected_pins["pattern_axis_discovery"]
         self.assertFalse(
             _cache_slice_is_reusable(
-                payload, "expected-cache-id", expected_pins, set(expected_pins)
+                payload, "expected-cache-id", expected_pins, {"context_scan", "context_aware_scantool"}
             )
         )
 
@@ -118,7 +118,7 @@ class Wo90344EvaluatorIntegrityTests(unittest.TestCase):
         payload["artifact_hashes"]["table_binding_decisions_sha256"] = "6" * 64
         self.assertTrue(
             _cache_slice_is_reusable(
-                payload, "expected-cache-id", expected_pins, set(expected_pins)
+                payload, "expected-cache-id", expected_pins, {"context_scan", "context_aware_scantool"}
             )
         )
 

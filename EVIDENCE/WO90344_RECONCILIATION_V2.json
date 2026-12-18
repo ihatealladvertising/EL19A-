@@ -1,0 +1,184 @@
+{
+  "schema": "wo90344-reconciliation-v2",
+  "work_order": "WO90344",
+  "input_benchmark_json": "C:/Users/Vivian/.config/freebuff-desktop/local-projects/929ab334-1870-4c22-8820-70001e724e35/EL19A-/EVIDENCE/WO90344_PATTERN_FIRST_AXIS_BENCHMARK_V2.json",
+  "input_benchmark_json_sha256": "1457b975f4c16f0cb9d9c9fdec41f392c28d64f5de815354cd3007ac74fea5f9",
+  "input_benchmark_md_sha256": "02a89152335d384afe5b1fd7e6bb962578e4204f7ec5c7e22cfc17b4120dcfdf",
+  "generated_utc": "2026-12-18T22:55:22.191977+00:00",
+  "run_count": 11,
+  "all_runs_success": true,
+  "run_statuses": {
+    "el19a_helper_bounded": {
+      "run_status": "success",
+      "exit_status": 0,
+      "scan_strategy": "helper-first"
+    },
+    "el19a_helper_cfg": {
+      "run_status": "success",
+      "exit_status": 0,
+      "scan_strategy": "helper-first"
+    },
+    "el19a_hybrid_bounded": {
+      "run_status": "success",
+      "exit_status": 0,
+      "scan_strategy": "hybrid"
+    },
+    "el19a_hybrid_cfg": {
+      "run_status": "success",
+      "exit_status": 0,
+      "scan_strategy": "hybrid"
+    },
+    "el19a_pattern_first": {
+      "run_status": "success",
+      "exit_status": 0,
+      "scan_strategy": "pattern-first"
+    },
+    "el19a_vs_em43a_pattern": {
+      "run_status": "success",
+      "exit_status": 0,
+      "scan_strategy": "pattern-first"
+    },
+    "em43a_helper_bounded_alias": {
+      "run_status": "success",
+      "exit_status": 0,
+      "scan_strategy": "helper-first"
+    },
+    "em43a_helper_cfg_alias": {
+      "run_status": "success",
+      "exit_status": 0,
+      "scan_strategy": "helper-first"
+    },
+    "em43a_hybrid_cfg_alias": {
+      "run_status": "success",
+      "exit_status": 0,
+      "scan_strategy": "hybrid"
+    },
+    "em43a_pattern_first_alias": {
+      "run_status": "success",
+      "exit_status": 0,
+      "scan_strategy": "pattern-first"
+    },
+    "em43a_pattern_first_no_alias": {
+      "run_status": "success",
+      "exit_status": 0,
+      "scan_strategy": "pattern-first"
+    }
+  },
+  "run_source_state_all_match": true,
+  "el19a_pattern_first": {
+    "vector_discovery_combined_exact": 59,
+    "vector_discovery_total_verified_axes": 59,
+    "table_binding_recall": {
+      "note": "Association edges are proposals, not completed bindings. Pattern decisions are read from table_binding_decisions.json; final dispositions are separate from edge presence. Helper consumer evidence remains a separate measurement.",
+      "helper_consumer_bound_count": 0,
+      "pattern_association_edge_vector_count": 59,
+      "pattern_exact_structural_edge_vector_count": 59,
+      "pattern_accepted_decision_vector_count": 0,
+      "pattern_provisional_decision_vector_count": 10,
+      "pattern_ambiguous_decision_vector_count": 59,
+      "pattern_rejected_decision_vector_count": 21,
+      "pattern_abstained_decision_vector_count": 18,
+      "pattern_no_decision_vector_count": 0,
+      "pattern_decision_row_count": 221,
+      "combined_helper_or_pattern_edge_count": 59,
+      "combined_helper_or_accepted_decision_count": 0,
+      "combined_helper_or_accepted_decision_rate": 0.0
+    },
+    "decision_dispositions_all_vectors": {
+      "abstained": 1769,
+      "accepted": 0,
+      "ambiguous": 41076,
+      "provisional": 275,
+      "rejected": 2169
+    },
+    "target_local_table_candidates": {
+      "axis_literal_position_count": 990,
+      "eligible_vector_address_count": 10626,
+      "rejection_counts": {
+        "candidate_base_outside_scanned_region": 43,
+        "candidate_base_payload_out_of_bounds": 928,
+        "candidate_base_zero_or_unaligned": 649,
+        "candidate_payload_low_information": 79,
+        "neighbor_literal_is_axis_vector_address": 892
+      },
+      "skipped_vector_counts": {
+        "control_or_low_information_vector": 128
+      },
+      "total_candidates_detected": 580,
+      "total_candidates_emitted": 512,
+      "truncated_at_cap": 68
+    },
+    "extraction_diagnostics": {
+      "descriptors_after_merge": 512,
+      "descriptors_by_provider": {
+        "target_local_literal_descriptor": 512
+      },
+      "providers": {
+        "direct_reader_candidate": {
+          "descriptors_emitted": 0,
+          "records_seen": 0,
+          "skipped_counts": {},
+          "skipped_total": 0
+        },
+        "helper_candidate": {
+          "descriptors_emitted": 0,
+          "records_seen": 0,
+          "skipped_counts": {},
+          "skipped_total": 0
+        },
+        "implicit_grid_candidate": {
+          "descriptors_emitted": 0,
+          "records_seen": 0,
+          "skipped_counts": {},
+          "skipped_total": 0
+        },
+        "target_local_literal_descriptor": {
+          "descriptors_emitted": 512,
+          "records_seen": 512,
+          "skipped_counts": {},
+          "skipped_total": 0
+        }
+      },
+      "raw_descriptors_emitted": 512,
+      "same_base_descriptors_merged": 0,
+      "total_records_seen": 512
+    },
+    "association_summary": {
+      "bound_vector_count": 3642,
+      "dimension_ambiguity_count": 619,
+      "edge_conflict_count": 2169,
+      "edge_count": 45289,
+      "edges_by_table_provider": {
+        "target_local_literal_descriptor": 45289
+      },
+      "edges_independent_shared_callsite": 0,
+      "edges_same_declaration_callsite_only": 0,
+      "edges_weak_proximity_only": 7300,
+      "edges_with_reverse_order": 3699,
+      "shared_vector_count": 2545,
+      "table_candidate_count": 512,
+      "table_candidates_by_provider": {
+        "target_local_literal_descriptor": 512
+      },
+      "total_pattern_vectors": 16647,
+      "unbound_vector_count": 13005
+    }
+  },
+  "binding_metric_definitions": {
+    "vector_discovery_recall": "Exact (address, storage type, count) tuples matched to 59 verified ROM_AXIS vectors.",
+    "association_edge_proposals": "Edges in pattern_axis_discovery associations; proposals only.",
+    "exact_structural_edge_evidence": "Edges with exact_structural link strength.",
+    "accepted_final_binding_decisions": "Dispositions accepted in table_binding_decisions.json.",
+    "provisional_decisions": "Dispositions provisional.",
+    "ambiguous_decisions": "Dispositions ambiguous.",
+    "rejected_decisions": "Dispositions rejected.",
+    "abstained_decisions": "Dispositions abstained.",
+    "no_decision_cases": "Verified axes with no binding edge."
+  },
+  "held_out_sh705x_portability": "UNVERIFIED",
+  "notes": [
+    "V1 report retained as historical evidence; V2 is the corrected fresh benchmark.",
+    "No precision claim without independently adjudicated negative set.",
+    "Donor/corpus/context hints are not target proof."
+  ]
+}

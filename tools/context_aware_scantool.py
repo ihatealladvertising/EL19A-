@@ -758,8 +758,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 "cfg_function_counts_by_status": (scan_doc.get("cfg_coverage") or {}).get("function_counts_by_status"),
                 "cfg_termination_counts": (scan_doc.get("cfg_coverage") or {}).get("termination_counts"),
             }
-            if args.scan_strategy != "helper-first":
-                stages["scan"]["scan_strategy"] = args.scan_strategy
+            stages["scan"]["scan_strategy"] = args.scan_strategy
             cat = to_per_address_catalogue(
                 scan_doc,
                 address_space=args.address_space,
