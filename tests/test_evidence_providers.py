@@ -196,6 +196,13 @@ class Wo70076EvidenceProviderTests(unittest.TestCase):
                 payload["rows"][0]["descriptor_pointer_entry"]["association"],
                 "ordinal_navigation_only_semantics_unproven",
             )
+            self.assertEqual(
+                payload["rows"][0]["descriptor_pointer_entry"]["candidate_target_rom_ea"],
+                0x116D4,
+            )
+            self.assertIsNone(
+                payload["rows"][0]["descriptor_pointer_entry"]["resolved_target_rom_ea"]
+            )
             self.assertFalse(payload["rows"][0]["is_target_proof"])
 
     def test_diagnostic_typed_dtc_rejects_bad_record_address_formula(self):
