@@ -578,8 +578,8 @@ def reconcile_catalogue_candidates(
                         "geometry_variant_index": row.get("geometry_variant_index"),
                         "target_address_label": row.get("target_address_label"),
                     })
-            provisional_rows.append((item, candidate_hits))
-        for item, candidate_hits in provisional_rows:
+            provisional_rows.append((item, candidate_hits, candidate_geometry_available))
+        for item, candidate_hits, candidate_geometry_available in provisional_rows:
             ambiguous_candidate = any(
                 candidate_expected_counts.get((hit.get("candidate_id"), hit.get("geometry_variant_index")), 0) > 1
                 for hit in candidate_hits
