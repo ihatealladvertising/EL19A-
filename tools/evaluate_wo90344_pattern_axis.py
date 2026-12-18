@@ -47,8 +47,9 @@ EM43A_ANCHORS = Path("EVIDENCE/EM43A_SCANNER_CALIBRATION_ANCHORS_V1.json")
 M4R_CATALOGUE = Path("EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_axis_catalogue_v1.tsv.gz")
 SCANTOOL = Path("tools/context_aware_scantool.py")
 
-OUT_JSON = Path("EVIDENCE/WO90344_PATTERN_FIRST_AXIS_BENCHMARK_V1.json")
-OUT_MD = Path("EVIDENCE/WO90344_PATTERN_FIRST_AXIS_BENCHMARK_V1.md")
+# V1 is retained as historical evidence; this evaluator writes the corrected V2 contract.
+OUT_JSON = Path("EVIDENCE/WO90344_PATTERN_FIRST_AXIS_BENCHMARK_V2.json")
+OUT_MD = Path("EVIDENCE/WO90344_PATTERN_FIRST_AXIS_BENCHMARK_V2.md")
 
 _PREVIOUS_RUN_ELAPSED: Dict[str, float] = {}
 
@@ -1948,8 +1949,8 @@ def main() -> int:
         run_source_state = _build_run_source_state(runs, tool_pins)
 
         report = {
-            "schema": "wo90344-pattern-first-axis-benchmark-v1",
-            "output_schema_version": "1.0.0",
+            "schema": "wo90344-pattern-first-axis-benchmark-v2",
+            "output_schema_version": "2.0.0",
             "work_order": "WO90344",
             "governing_calibration": "WO90341",
             "generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
