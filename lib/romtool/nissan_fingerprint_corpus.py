@@ -64,10 +64,10 @@ def _geometry_key(row: Mapping[str, Any]) -> tuple:
     """Conservative structural key; absent fields stay absent, never defaulted."""
     width = _int(row.get("element_width_bytes"))
     if width is None:
-        width = _int(row.get("extent_bytes"))
+        byte_length = _int(row.get("byte_length") or row.get("extent_bytes"))
         d1, d2 = _int(row.get("dim1")), _int(row.get("dim2"))
-        if width is not None and d1 and d2 and width % (d1 * d2) == 0:
-            width = width // (d1 * d2)
+        if byte_length is not None and d1 and d2 and byte_length % (d1 * d2) == 0:
+            width = byte_length // (d1 * d2)
         else:
             width = None
     return (
@@ -244,8 +244,6 @@ def query_geometry(
             row for row in partition.get("profiles", [])
             if all(row.get("geometry_key", [None] * len(key))[i] == key[i] for i in known_positions)
         ]
-        for row in found:
-            row = row
         found.sort(key=lambda row: (
             -int(row.get("distinct_decoded_rom_count") or 0),
             -int(row.get("observation_count") or 0),
