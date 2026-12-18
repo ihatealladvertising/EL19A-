@@ -266,7 +266,7 @@ def auto_define_rom(
     corpus_index_action = "SOURCE_PARTITIONS_NOT_FOUND"
     if all(path.is_file() for path in corpus_source_paths):
         corpus_index, corpus_index_cache_path, corpus_index_action = load_or_build_fingerprint_corpus_index(root_p)
-        corpus_reconciliation = reconcile_catalogue_candidates(corpus_index, catalogue)
+        corpus_reconciliation = reconcile_catalogue_candidates(corpus_index, catalogue, rom_bytes=rom_bytes)
         cross_rom_fingerprints["federated_structural_corpus"] = {
             **corpus_reconciliation,
             "index_cache_path": str(corpus_index_cache_path),
