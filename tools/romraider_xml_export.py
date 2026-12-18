@@ -1991,6 +1991,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--skip-trivial", action="store_true", help="Move <=2-distinct-byte constant blobs to unresolved report")
     ap.add_argument("--include-scalars", action="store_true", help="Emit classified 1D scalar <table/> entries from sh705x_semantic_context")
     ap.add_argument("--no-strict", action="store_true", help="Write preview bundle even if validation reports errors")
+    ap.add_argument(
+        "--axis-isolation-jsonl",
+        help="Optional axis_isolation.jsonl for structural binding provenance (non-promoting).",
+    )
     args = ap.parse_args(argv)
 
     if not args.catalogue and not args.rom:
