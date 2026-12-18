@@ -198,12 +198,13 @@ def build_fingerprint_corpus_index(
     repo_root: Path | str = ".",
     *,
     require_verified_sources: bool = True,
+    _source_audit: dict | None = None,
 ) -> dict:
     """Load existing verified partitions as a logical index; never merge denominators."""
     root = Path(repo_root).resolve()
     from tools.audit_nissan_fingerprint_sources import build_source_audit
 
-    audit = build_source_audit(root)
+    audit = _source_audit or build_source_audit(root)
     if require_verified_sources and audit.get("unresolved_source_count") != 0:
         unresolved = [s for s in audit.get("sources", []) if s.get("status") != "verified"]
         raise ValueError(f"Fingerprint source audit has unresolved partitions: {unresolved}")
@@ -226,6 +227,15 @@ def build_fingerprint_corpus_index(
             "verified_source_count": audit.get("verified_source_count"),
             "unresolved_source_count": audit.get("unresolved_source_count"),
         },
+        "source_pins": [
+            {
+                key: source.get(key)
+                for key in ("source_id", "path", "sha256", "bytes", "row_count",
+                            "unique_image_count", "manifest_sha256", "expected_sha256")
+                if source.get(key) is not None
+            }
+            for source in audit.get("sources", [])
+        ],
         "partitions": partitions,
         "xml_crosswalk": crosswalk,
         "denominator_policy": {
@@ -359,3 +369,42 @@ def reconcile_target_candidates(
         "not_found_interpretation": "no exact structural-key observation in the selected corpus partitions; not proof of target absence",
         "rows": rows,
     }
+
+def load_or_build_fingerprint_corpus_index(
+    repo_root: Path | str = ".",
+    *,
+    cache_path: Path | str | None = None,
+) -> tuple[dict, Path, str]:
+    """Load a source-pin-current cache or build it once; return index, path, action."""
+    root = Path(repo_root).resolve()
+    cache = Path(cache_path) if cache_path is not None else root / "out" / "nissan_fingerprint_corpus_index_v1.json.gz"
+    if not cache.is_absolute():
+        cache = root / cache
+    from tools.audit_nissan_fingerprint_sources import build_source_audit
+    audit = build_source_audit(root)
+    if audit.get("unresolved_source_count") != 0:
+        raise ValueError("Cannot use fingerprint corpus while source audit has unresolved partitions")
+    current_pins = [
+        {
+            key: source.get(key)
+            for key in ("source_id", "path", "sha256", "bytes", "row_count",
+                        "unique_image_count", "manifest_sha256", "expected_sha256")
+            if source.get(key) is not None
+        }
+        for source in audit.get("sources", [])
+    ]
+    if cache.is_file():
+        try:
+            with gzip.open(cache, "rt", encoding="utf-8") as stream:
+                cached = json.load(stream)
+            if cached.get("schema") == SCHEMA and cached.get("source_pins") == current_pins:
+                return cached, cache, "CACHE_HIT"
+        except (OSError, ValueError, json.JSONDecodeError):
+            pass
+    index = build_fingerprint_corpus_index(root, _source_audit=audit)
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    payload = (json.dumps(index, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\\n").encode("utf-8")
+    with cache.open("wb") as stream:
+        with gzip.GzipFile(filename="", mode="wb", fileobj=stream, compresslevel=6, mtime=0) as gz:
+            gz.write(payload)
+    return index, cache, "BUILT"
