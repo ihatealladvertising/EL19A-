@@ -253,6 +253,44 @@ class ExploratoryXmlExportTests(unittest.TestCase):
         self.assertFalse(best["axis_support"]["semantic_equivalence_asserted"])
         self.assertFalse(best["source"]["is_target_proof"])
 
+    def test_axis_fingerprint_refuses_implicit_storage_defaults(self):
+        from lib.romtool.nissan_kb import _normalize_curve_16
+
+        rom = bytearray(64)
+        rom[0x10:0x20] = bytes(range(16))
+        rom[0x30:0x34] = bytes([0, 10, 20, 30])
+        catalogue = {
+            "manifest": {"input": {"decoded_rom_sha256": "a" * 64}},
+            "axes": [{
+                "axis_id": "axis-unknown", "address": 0x30,
+                "count": 4, "axis_type": "not-a-storage-type",
+            }],
+            "candidates": [{
+                "base": 0x10, "base_hex": "0x00010",
+                "axis_links": [{"role": "axis1", "axis_id": "axis-unknown"}],
+                "geometry_variants": [{
+                    "in_bounds": True, "dim1": 4, "dim2": 4,
+                    "element_type": "uint8", "byte_length": 16,
+                }],
+            }],
+        }
+        donor = {
+            "name": "Unknown-axis donor", "source_rom_sha256": "b" * 64,
+            "dim1": 4, "dim2": 4, "element_type": "uint8",
+            "curve_norm16": _normalize_curve_16(list(range(16))),
+            "axes": [{
+                "role": "axis1", "count": 4,
+                "raw_values": [0, 10, 20, 30],
+            }],
+        }
+        result = build_exploratory_candidate_corpus_matches(
+            catalogue, {"tables": [donor], "axis_vectors": {}}, bytes(rom)
+        )
+        self.assertEqual(len(result["shape_only_matches"]), 1)
+        axis_support = result["shape_only_matches"][0]["matches"][0]["axis_support"]
+        self.assertEqual(axis_support["target_linked_axis_count"], 0)
+        self.assertEqual(axis_support["matched_axis_count"], 0)
+
     def test_low_information_exact_payload_matches_are_retained_and_downranked_only(self):
         rom = bytearray(128)
         rom[0x10:0x20] = bytes(16)
