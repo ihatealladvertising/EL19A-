@@ -262,6 +262,131 @@ def _payload_information(raw: bytes, values: list) -> dict:
     }
 
 
+def _pattern_signature(values: List[int]) -> Optional[dict]:
+    """Return scale-invariant shape and first-difference signatures."""
+    normalized = _normalize_curve_16(values) if len(values or []) >= 4 else None
+    if normalized is None:
+        return None
+    deltas = [b - a for a, b in zip(normalized, normalized[1:])]
+    signs = [1 if value > 0 else -1 if value < 0 else 0 for value in deltas]
+    nonzero = [value for value in signs if value]
+    return {
+        "normalized_16": normalized,
+        "slope_signs": signs,
+        "nonzero_slope_signs": nonzero,
+        "monotonicity": (
+            "constant" if not nonzero else
+            "increasing" if all(value > 0 for value in nonzero) else
+            "decreasing" if all(value < 0 for value in nonzero) else
+            "non_monotonic"
+        ),
+    }
+
+
+def _slope_sign_agreement(left: List[int], right: List[int]) -> Optional[float]:
+    if len(left) != len(right) or not left:
+        return None
+    compared = [(a, b) for a, b in zip(left, right) if a and b]
+    if not compared:
+        return None
+    return round(sum(1 for a, b in compared if a == b) / len(compared), 6)
+
+
+def _target_axis_fingerprints(catalogue: dict, rom_bytes: bytes) -> Dict[str, dict]:
+    """Decode only axes explicitly linked by the target scanner catalogue."""
+    out: Dict[str, dict] = {}
+    for axis in catalogue.get("axes") or []:
+        axis_id = axis.get("axis_id")
+        if not axis_id:
+            continue
+        try:
+            address = int(axis.get("address"))
+            count = int(axis.get("count") or 0)
+        except (TypeError, ValueError):
+            continue
+        storage = _norm_storage(axis.get("axis_type") or axis.get("storagetype"))
+        decoded = _decode_bytes(rom_bytes, address, count, storage)
+        if decoded is None:
+            continue
+        raw, values = decoded
+        out[str(axis_id)] = {
+            "sha256": hashlib.sha256(raw).hexdigest(),
+            "storage": storage,
+            "count": count,
+            "pattern": _pattern_signature(values),
+            "values": values,
+            "address": address,
+        }
+    return out
+
+
+def _donor_axis_support(
+    candidate: dict,
+    donor: dict,
+    target_axes: Dict[str, dict],
+) -> dict:
+    """Compare linked axis fingerprints without assigning axis names or units."""
+    target_links = [
+        (link.get("role"), target_axes.get(str(link.get("axis_id"))))
+        for link in candidate.get("axis_links") or []
+    ]
+    target_links = [(role, axis) for role, axis in target_links if axis]
+    donor_axes = donor.get("axes") or []
+    matches = []
+    for role, target in target_links:
+        role_donors = [
+            axis for axis in donor_axes
+            if not axis.get("role") or axis.get("role") == role
+        ]
+        best = None
+        for source in role_donors:
+            source_storage = _norm_storage(source.get("storagetype") or source.get("storage_type"))
+            source_count = int(source.get("count") or len(source.get("raw_values") or []))
+            if source_storage != target["storage"] or source_count != target["count"]:
+                continue
+            source_sha = str(source.get("axis_sha256") or "").lower()
+            if source_sha and source_sha == target["sha256"]:
+                score = 1.0
+                basis = "exact_axis_payload_storage_and_count"
+                slope = 1.0
+            else:
+                source_pattern = _pattern_signature(source.get("raw_values") or [])
+                if not source_pattern or not target.get("pattern"):
+                    continue
+                score = _pearson(
+                    target["pattern"]["normalized_16"],
+                    source_pattern["normalized_16"],
+                )
+                slope = _slope_sign_agreement(
+                    target["pattern"]["slope_signs"],
+                    source_pattern["slope_signs"],
+                )
+                if score is None or slope is None or score < 0.90 or slope < 0.75:
+                    continue
+                basis = "near_axis_shape_and_slope_storage_and_count"
+            row = {
+                "role": role,
+                "match_basis": basis,
+                "shape_correlation": round(float(score), 6),
+                "slope_sign_agreement": round(float(slope), 6),
+                "target_axis_address": target["address"],
+                "target_axis_sha256": target["sha256"],
+                "donor_axis_name_hypothesis": source.get("name"),
+                "donor_axis_sha256": source_sha or None,
+                "semantic_equivalence_asserted": False,
+            }
+            if best is None or row["shape_correlation"] > best["shape_correlation"]:
+                best = row
+        if best:
+            matches.append(best)
+    return {
+        "target_linked_axis_count": len(target_links),
+        "matched_axis_count": len(matches),
+        "matches": matches,
+        "semantic_equivalence_asserted": False,
+    }
+
+
 def build_exploratory_candidate_corpus_matches(
     catalogue: dict,
     kb: Optional[dict],
@@ -353,6 +478,7 @@ def build_exploratory_candidate_corpus_matches(
             row["processor_profile_matches_target_label"] = None
         return row
 
+    target_axes = _target_axis_fingerprints(catalogue, rom_bytes)
     exact_matches: List[dict] = []
     shape_matches: List[dict] = []
     for candidate in catalogue.get("candidates") or []:
@@ -409,28 +535,69 @@ def build_exploratory_candidate_corpus_matches(
             normalized = _normalize_curve_16(values) if count >= 16 else None
             if normalized is not None:
                 pool = curve_index.get((dims, stype), [])
+                target_pattern = _pattern_signature(values)
                 scored = []
                 for donor in pool:
-                    score = _pearson(normalized, donor.get("curve_norm16") or [])
-                    if score is not None and score >= curve_correlation_floor:
-                        scored.append((float(score), donor))
-                scored.sort(key=lambda pair: (-pair[0], str(pair[1].get("name") or "")))
+                    donor_curve = donor.get("curve_norm16") or []
+                    score = _pearson(normalized, donor_curve)
+                    if score is None or score < curve_correlation_floor:
+                        continue
+                    donor_pattern = _pattern_signature(donor_curve)
+                    slope_agreement = (
+                        _slope_sign_agreement(
+                            target_pattern["slope_signs"],
+                            donor_pattern["slope_signs"],
+                        )
+                        if target_pattern and donor_pattern else None
+                    )
+                    axis_support = _donor_axis_support(candidate, donor, target_axes)
+                    scored.append((float(score), float(slope_agreement or 0.0), axis_support, donor))
+                scored.sort(key=lambda pair: (
+                    -pair[0], -pair[1], -pair[2]["matched_axis_count"],
+                    str(pair[3].get("name") or ""),
+                ))
                 if scored:
+                    source_hashes = {
+                        str(row[3].get("source_rom_sha256") or "").lower()
+                        for row in scored if row[3].get("source_rom_sha256")
+                    }
+                    near_pattern_count = sum(
+                        1 for score, slope, _axes, _donor in scored
+                        if score >= 0.95 and slope >= 0.80
+                    )
+                    axis_supported_count = sum(
+                        1 for _score, _slope, axes, _donor in scored
+                        if axes["matched_axis_count"] > 0
+                    )
                     shape_matches.append({
                         **common,
-                        "match_basis": "normalized_curve_shape_only",
+                        "match_basis": "normalized_value_shape_plus_derivative_and_axis_fingerprints",
                         "correlation_floor": curve_correlation_floor,
                         "matches": [
                             {
                                 "pearson_r": round(score, 6),
+                                "slope_sign_agreement": round(slope, 6),
+                                "pattern_classification": (
+                                    "near_shape_with_axis_support"
+                                    if score >= 0.95 and slope >= 0.80 and axes["matched_axis_count"]
+                                    else "near_shape_pattern"
+                                    if score >= 0.95 and slope >= 0.80
+                                    else "shape_only_hypothesis"
+                                ),
+                                "axis_support": axes,
                                 "source": source_record(donor),
                             }
-                            for score, donor in scored[:max_curve_matches_per_geometry]
+                            for score, slope, axes, donor in scored[:max_curve_matches_per_geometry]
                         ],
                         "match_count_before_cap": len(scored),
+                        "distinct_source_rom_count": len(source_hashes),
+                        "near_shape_pattern_occurrence_count": near_pattern_count,
+                        "axis_supported_occurrence_count": axis_supported_count,
+                        "prevalence_basis": "distinct_source_rom_sha256_within_matched_occurrences",
+                        "prevalence_is_independent_cohort_proof": False,
                         "semantic_equivalence_asserted": False,
                         "is_target_proof": False,
-                        "warning": "Shape-only donor hypothesis; processor, aspiration and symbol conflicts are intentionally retained.",
+                        "warning": "Normalized shape, derivative and linked-axis matches are donor hypotheses only; processor, aspiration and symbol conflicts are retained.",
                     })
 
     axis_matches: List[dict] = []
@@ -492,6 +659,14 @@ def build_exploratory_candidate_corpus_matches(
                 if (item.get("target_payload_information") or {}).get("low_information_payload")
             ),
             "shape_only_match_hypotheses": len(shape_matches),
+            "near_shape_pattern_hypotheses": sum(
+                1 for item in shape_matches
+                if item.get("near_shape_pattern_occurrence_count", 0) > 0
+            ),
+            "axis_supported_shape_hypotheses": sum(
+                1 for item in shape_matches
+                if item.get("axis_supported_occurrence_count", 0) > 0
+            ),
             "low_information_shape_hypotheses": sum(
                 1 for item in shape_matches
                 if (item.get("target_payload_information") or {}).get("low_information_payload")
