@@ -1962,6 +1962,11 @@ def xml_audit_main(argv: Optional[List[str]] = None) -> int:
             summary["warning_count"], summary["unavailable_count"], doc["valid"],
         )
     )
+    if getattr(args, "axis_isolation_jsonl", None):
+        from lib.romtool.axis_isolation import load_axis_isolation_summary
+        iso_sum = load_axis_isolation_summary(args.axis_isolation_jsonl)
+        iso_out = Path(args.out_dir) / f"{args.stem}_axis_isolation_provenance.json"
+        iso_out.write_text(json.dumps(iso_sum, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return 0 if doc["valid"] else 1
 
 
@@ -2104,6 +2109,11 @@ def main(argv: Optional[List[str]] = None) -> int:
             ET.indent(tree, space="  ")
             tree.write(xml_path, encoding="utf-8", xml_declaration=True)
             print(f"Appended {added} classified 1D scalar tables -> {xml_path}")
+    if getattr(args, "axis_isolation_jsonl", None):
+        from lib.romtool.axis_isolation import load_axis_isolation_summary
+        iso_sum = load_axis_isolation_summary(args.axis_isolation_jsonl)
+        iso_out = Path(args.out_dir) / f"{args.stem}_axis_isolation_provenance.json"
+        iso_out.write_text(json.dumps(iso_sum, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return 0
 
 

@@ -116,9 +116,17 @@ def _score_binding_edge(edge: Mapping[str, Any]) -> Tuple[float, List[str]]:
         score += 0.30
         reasons.append("reader_confirmed")
 
-    if edge.get("shared_axis_reuse"):
+    if edge.get("shared_axis_reuse") or edge.get("duplicate_payload_reuse"):
         score += 0.05
         reasons.append("shared_axis_reuse")
+
+    strength = str(edge.get("edge_strength") or "").lower()
+    if strength == "strong":
+        score += 0.05
+        reasons.append("edge_strength_strong")
+    elif strength == "weak":
+        score -= 0.05
+        reasons.append("edge_strength_weak")
 
     if edge.get("contradictions"):
         score -= 0.20
@@ -290,6 +298,51 @@ def build_axis_isolation_records(
         })
 
     return records
+
+
+def resolve_table_dimensions(
+    records: Sequence[Mapping[str, Any]],
+    *,
+    ambiguity_margin: float = 0.10,
+    min_select_score: float = 0.55,
+) -> Dict[str, dict[str, Any]]:
+    """Resolve per-(table_id, dimension_role) axis candidates with ranked outcomes."""
+    by_td: Dict[str, List[dict[str, Any]]] = defaultdict(list)
+    for rec in records:
+        vid = (rec.get("discovery_provenance") or {}).get("vector_id")
+        addr_hex = (rec.get("raw_vector") or {}).get("address_hex")
+        for edge in rec.get("table_associations") or ():
+            tid = edge.get("table_id")
+            dim = edge.get("dimension")
+            if tid and dim:
+                by_td[f"{tid}:{dim}"].append({
+                    "vector_id": vid,
+                    "address_hex": addr_hex,
+                    "score": float(edge.get("score") or 0.0),
+                    "reasons": list(edge.get("reasons") or []),
+                    "proximity_weak_only": bool(edge.get("proximity_weak_only")),
+                })
+
+    resolutions: Dict[str, dict[str, Any]] = {}
+    for key, cands in sorted(by_td.items()):
+        cands.sort(key=lambda c: c["score"], reverse=True)
+        top = cands[0]["score"]
+        competing = [c for c in cands[1:] if (top - c["score"]) <= ambiguity_margin]
+        if top < min_select_score or cands[0]["proximity_weak_only"]:
+            status = "abstained"
+            selected = None
+        elif competing:
+            status = "ambiguous"
+            selected = None
+        else:
+            status = "selected"
+            selected = cands[0]
+        resolutions[key] = {
+            "status": status,
+            "selected": selected,
+            "candidates": cands,
+        }
+    return resolutions
 
 
 def load_axis_isolation_summary(

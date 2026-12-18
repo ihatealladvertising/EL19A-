@@ -73,3 +73,17 @@ def match_axis_isolation_to_ncfc(
         enriched.append(out)
 
     return enriched
+
+
+def load_ncfc_index(index_path: Any) -> List[dict[str, Any]]:
+    """Load a pinned NCFC static-axis JSON index if present."""
+    import json
+    from pathlib import Path
+
+    path = Path(index_path)
+    if not path.is_file():
+        return []
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if isinstance(data, list):
+        return data
+    return list(data.get("static_axis_templates") or data.get("templates") or [])

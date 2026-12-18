@@ -48,6 +48,9 @@ def normalize_query_sites(
             entry["ram_signals"].append(ram_sig)
         entry["query_sites"].append({
             "source_kind": obs.get("source_kind") or ("ram_reg" if ram_sig else "unresolved"),
+            "helper_kind": obs.get("helper_kind"),
+            "axis_role": obs.get("axis_role"),
+            "index_expr": obs.get("index_expr"),
             "width": obs.get("width"),
             "confidence": float(obs.get("confidence") or 0.5),
             "evidence_ref": obs.get("callsite") or obs.get("pc"),
