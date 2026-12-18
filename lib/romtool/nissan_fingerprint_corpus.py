@@ -260,10 +260,12 @@ def query_geometry(
     key = list(_geometry_key(target_geometry))
     matches = {}
     known_positions = [i for i, value in enumerate(key) if value is not None]
+    sufficient_geometry = len(known_positions) >= 3
     for name, partition in (index.get("partitions") or {}).items():
         found = [
             row for row in partition.get("profiles", [])
-            if all(row.get("geometry_key", [None] * len(key))[i] == key[i] for i in known_positions)
+            if sufficient_geometry
+            and all(row.get("geometry_key", [None] * len(key))[i] == key[i] for i in known_positions)
         ]
         found.sort(key=lambda row: (
             -int(row.get("distinct_decoded_rom_count") or 0),
@@ -281,6 +283,9 @@ def query_geometry(
     return {
         "schema": "nissan-fingerprint-geometry-query-v1",
         "target_geometry_key": key,
+        "status": "AVAILABLE" if sufficient_geometry else "INSUFFICIENT_TARGET_GEOMETRY",
+        "known_geometry_field_count": len(known_positions),
+        "minimum_geometry_field_count": 3,
         "partition_matches": matches,
         "target_proof_created": False,
         "semantic_equivalence_asserted": False,
@@ -320,7 +325,11 @@ def reconcile_catalogue_candidates(
                 "geometry_variant_index": variant_index,
                 "target_address_label": candidate.get("base_hex"),
                 "target_geometry_key": result["target_geometry_key"],
-                "status": "CORPUS_MATCH" if matched_profiles else "NOT_FOUND_IN_CORPUS",
+                "status": (
+                    "INSUFFICIENT_TARGET_GEOMETRY"
+                    if result["status"] == "INSUFFICIENT_TARGET_GEOMETRY"
+                    else "CORPUS_MATCH" if matched_profiles else "NOT_FOUND_IN_CORPUS"
+                ),
                 "partition_matches": partition_matches,
                 "address_join_performed": False,
                 "is_target_proof": False,
@@ -331,6 +340,7 @@ def reconcile_catalogue_candidates(
         "candidate_geometry_count": len(rows),
         "corpus_match_count": sum(row["status"] == "CORPUS_MATCH" for row in rows),
         "not_found_in_corpus_count": sum(row["status"] == "NOT_FOUND_IN_CORPUS" for row in rows),
+        "insufficient_geometry_count": sum(row["status"] == "INSUFFICIENT_TARGET_GEOMETRY" for row in rows),
         "not_found_interpretation": "no structural-key match in the selected partitions; not proof of target absence",
         "rows": rows,
     }
