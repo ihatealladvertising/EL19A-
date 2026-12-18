@@ -464,6 +464,10 @@ def build_exploratory_candidate_corpus_matches(
             "is_target_proof", "quarantined_m4r", "semantic_equivalence_asserted",
         )
         row = {key: copy.deepcopy(donor.get(key)) for key in keys if donor.get(key) is not None}
+        # This function serializes donor evidence, never target-local proof.
+        # Do not let sparse/legacy KB records omit the negative authority boundary.
+        row["is_target_proof"] = False
+        row["semantic_equivalence_asserted"] = False
         source_sha = str(donor.get("source_rom_sha256") or "").lower()
         row["source_is_target_rom"] = bool(target_sha and source_sha == target_sha)
         raw_label = str(row.get("raw_name") or row.get("name") or "")
