@@ -101,6 +101,14 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
         self.assertFalse(row["address_join_performed"])
         self.assertFalse(row["is_target_proof"])
 
+    def test_under_specified_geometry_abstains_instead_of_matching_everything(self):
+        index = {"partitions": {"frozen": {"profiles": [
+            {"geometry_key": ["map", "uint8", 1, "big_endian", 8, 1, None, None]}
+        ]}}}
+        result = query_geometry(index, {"dim1": 8})
+        self.assertEqual(result["status"], "INSUFFICIENT_TARGET_GEOMETRY")
+        self.assertEqual(result["partition_matches"]["frozen"], [])
+
     def test_reconciliation_absence_is_not_target_absence(self):
         index = {"partitions": {"frozen": {"profiles": []}}}
         result = reconcile_target_candidates(index, [{"candidate_id": "c1",
