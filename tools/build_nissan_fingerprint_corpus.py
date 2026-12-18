@@ -18,7 +18,7 @@ from lib.romtool.nissan_fingerprint_corpus import build_fingerprint_corpus_index
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", default=str(ROOT))
-    parser.add_argument("--out", default="out/nissan_fingerprint_corpus_index_v2.json.gz")
+    parser.add_argument("--out", default="out/nissan_fingerprint_corpus_index_v3.json.gz")
     args = parser.parse_args()
     root = Path(args.root).resolve()
     output = Path(args.out)
