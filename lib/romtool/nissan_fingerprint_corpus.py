@@ -576,8 +576,8 @@ def discover_corpus_first_exact_payload_occurrences(
                     (index.get("xml_crosswalk") or {}).get("payload_label_lookup") or {}
                 ).get(f"{payload_sha}:{byte_length}")
                 same_fid = any(
-                    int((match.get("fid_donor_rom_counts") or {}).get(fid, 0)) > 0
-                    for matches in partition_matches.values() for match in matches
+                    int(((donor.get("fid_donor_rom_counts") or {}).get(fid, 0))) > 0
+                    for donor in donor_rows
                 ) if fid else False
                 pattern_info[pattern_key] = {
                     "distinct_target_byte_values": distinct_values,
@@ -652,7 +652,8 @@ def discover_corpus_first_exact_payload_occurrences(
         "candidate_row_limit": max_candidate_rows,
         "candidate_rows_truncated": candidate_rows_truncated,
         "patterns_with_truncated_target_occurrences": sum(
-            occurrence_counts[key] > len(indices) for key, indices in row_indices_by_pattern.items()
+            occurrence_counts[key] > len(row_indices_by_pattern.get(key, []))
+            for key in occurrence_counts
         ),
         "low_information_occurrence_count": low_information_occurrence_count,
         "same_fid_candidate_count": same_fid_candidate_count,
