@@ -197,34 +197,81 @@ def build_source_audit(repo_root: Path | str = ROOT) -> dict[str, Any]:
             "path": str(family_manifest_path.relative_to(root)),
         })
 
-    # The independent-layout base-table corpus has a different inclusion policy.
-    # Record it only when its own manifest is present and verifiable.
+    # The independent-layout base-table corpus has its own package manifest.
+    # Its compressed deliverables are pinned by the package manifest, while the
+    # companion source manifest records the uncompressed builder outputs.
     base_dir = evidence / "NISSAN_BASE_TABLE_SET_2026-11-27"
-    base_manifest_path = base_dir / "NISSAN_BASE_TABLE_SET_MANIFEST.json"
-    base_objects_path = base_dir / "NISSAN_BASE_TABLE_OBJECTS_2026-11-27.tsv.gz"
-    if base_manifest_path.is_file() and base_objects_path.is_file():
+    base_manifest_path = base_dir / "NISSAN_BASE_TABLE_SET_manifest.json"
+    base_package_path = base_dir / "NISSAN_BASE_TABLE_SET_package_manifest.json"
+    if base_manifest_path.is_file() and base_package_path.is_file():
         base_manifest = json.loads(base_manifest_path.read_text(encoding="utf-8"))
-        expected_sha = str(base_manifest.get("objects_sha256") or base_manifest.get("table_objects_sha256") or "")
-        observed_sha = sha256_file(base_objects_path)
-        stats = read_tsv_stats(base_objects_path)
+        package = json.loads(base_package_path.read_text(encoding="utf-8"))
+        package_files = package.get("files") or {}
+        manifest_entry = package_files.get(base_manifest_path.name) or {}
+        manifest_sha = sha256_file(base_manifest_path)
+        manifest_valid = (
+            manifest_sha.lower() == str(manifest_entry.get("sha256") or "").lower()
+            and base_manifest_path.stat().st_size == manifest_entry.get("bytes")
+        )
         sources.append({
-            "source_id": "independent_layout_base_table_set_2026_11_27",
-            "status": "verified" if expected_sha and expected_sha.lower() == observed_sha.lower() else "manifest_schema_or_hash_unresolved",
-            "path": str(base_objects_path.relative_to(root)),
-            "sha256": observed_sha,
-            "row_count": stats["row_count"],
-            "expected_sha256": expected_sha or None,
-            "manifest_fields": sorted(base_manifest),
-            "authority": "independent_layout_structural_observations",
-            "denominator_is_independent": False,
-            "semantic_equivalence_asserted": False,
+            "source_id": "independent_layout_base_table_manifest_2026_11_27",
+            "status": "verified" if manifest_valid else "manifest_hash_or_size_mismatch",
+            "path": str(base_manifest_path.relative_to(root)),
+            "sha256": manifest_sha,
+            "expected_sha256": manifest_entry.get("sha256"),
+            "bytes": base_manifest_path.stat().st_size,
+            "authority": "base_table_set_build_manifest",
         })
+        base_specs = (
+            ("independent_layout_base_table_objects_2026_11_27",
+             "NISSAN_BASE_TABLE_OBJECTS_2026-11-27.tsv.gz", 129481),
+            ("independent_layout_base_axis_links_2026_11_27",
+             "NISSAN_BASE_AXIS_LINKS_2026-11-27.tsv.gz", 75110),
+            ("independent_layout_base_shape_profiles_2026_11_27",
+             "NISSAN_BASE_SHAPE_PROFILE_2026-11-27.tsv.gz", 48),
+            ("independent_layout_base_fid_profiles_2026_11_27",
+             "NISSAN_BASE_FID_FAMILY_PROFILE_2026-11-27.tsv.gz", 39),
+        )
+        for source_id, filename, expected_rows in base_specs:
+            path = base_dir / filename
+            expected = package_files.get(filename) or {}
+            if not path.is_file():
+                sources.append({
+                    "source_id": source_id,
+                    "status": "file_missing",
+                    "path": str(path.relative_to(root)),
+                })
+                continue
+            observed_sha = sha256_file(path)
+            observed_bytes = path.stat().st_size
+            stats = read_tsv_stats(path)
+            valid = (
+                manifest_valid
+                and observed_sha.lower() == str(expected.get("sha256") or "").lower()
+                and observed_bytes == expected.get("bytes")
+                and stats["row_count"] == expected.get("data_rows", expected_rows)
+                and stats["row_count"] == expected_rows
+            )
+            sources.append({
+                "source_id": source_id,
+                "status": "verified" if valid else "package_manifest_or_row_count_mismatch",
+                "path": str(path.relative_to(root)),
+                "sha256": observed_sha,
+                "bytes": observed_bytes,
+                "row_count": stats["row_count"],
+                "expected_sha256": expected.get("sha256"),
+                "expected_bytes": expected.get("bytes"),
+                "expected_rows": expected_rows,
+                "authority": "independent_layout_structural_observations",
+                "denominator_is_independent": False,
+                "semantic_equivalence_asserted": False,
+            })
     else:
         sources.append({
             "source_id": "independent_layout_base_table_set_2026_11_27",
-            "status": "manifest_or_objects_missing",
+            "status": "package_or_manifest_missing",
             "manifest_path": str(base_manifest_path.relative_to(root)),
-            "objects_path": str(base_objects_path.relative_to(root)),
+            "package_path": str(base_package_path.relative_to(root)),
         })
 
     statuses = [str(row.get("status") or "") for row in sources]
