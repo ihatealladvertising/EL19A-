@@ -209,6 +209,34 @@ class Wo70076EvidenceProviderTests(unittest.TestCase):
             with self.assertRaisesRegex(ProviderError, "record address mismatch"):
                 provider._load_dtc_crosswalk(path, Path(self.rom).read_bytes())
 
+    def test_diagnostic_typed_dtc_verifies_record_pointer_and_descriptor_bytes(self):
+        import tempfile
+        from lib.romtool.evidence.diagnostic_provider import DiagnosticProvider
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "dtc_198_crosswalk.tsv"
+            self._synthetic_dtc_crosswalk(path)
+            rom = bytearray(0x13B00)
+            for slot in range(198):
+                record_ea = 0x12E38 + slot * 12
+                rom[record_ea + 6:record_ea + 8] = b"\\x05\\x00"
+                pointer_ea = 0x13780 + slot * 4
+                rom[pointer_ea:pointer_ea + 4] = (0x116D4).to_bytes(4, "big")
+            rom[0x116D4:0x116D8] = b"\\x02\\x11\\x22\\x33"
+            provider = DiagnosticProvider(self.rom, self.listing, str(FIX))
+            payload = provider._load_dtc_crosswalk(path, bytes(rom))
+            self.assertEqual(payload["rom_byte_verification"], "verified")
+            self.assertTrue(payload["rows"][0]["is_target_proof"])
+            self.assertEqual(payload["rows"][0]["record_bytes_hex"], "000000000000050000000000")
+            pointer = payload["rows"][0]["descriptor_pointer_entry"]
+            self.assertEqual(pointer["pointer_bytes_hex"], "000116D4")
+            self.assertEqual(pointer["resolved_target_rom_ea"], 0x116D4)
+            self.assertEqual(pointer["target_first_word_hex"], "02112233")
+
+            rom[0x116D4] = 0x03
+            with self.assertRaisesRegex(ProviderError, "descriptor target/flag mismatch"):
+                provider._load_dtc_crosswalk(path, bytes(rom))
+
     def test_diagnostic_unavailable_missing_rom(self):
         provider = DiagnosticProvider(
             rom_path=str(FIX / "does_not_exist.bin"),
