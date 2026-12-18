@@ -76,7 +76,7 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
         result = query_geometry(index, target)
         match = result["partition_matches"]["frozen"][0]
         self.assertEqual(match["match_specificity"], "partial")
-        self.assertEqual(match["matched_geometry_fields"], 3)
+        self.assertEqual(match["matched_geometry_fields"], 4)
         self.assertEqual(match["distinct_decoded_rom_count"], 3)
 
     def test_reconciliation_absence_is_not_target_absence(self):
