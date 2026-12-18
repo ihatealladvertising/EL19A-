@@ -896,10 +896,6 @@ def _extract_table_descriptors(
                         "element_type": normalize_storage_type(row.get(type_key)),
                         "payload_sha256": None,
                     })
-                            "payload_sha256": av.get("payload_sha256") or av.get("sha256"),
-                        })
-                        if a_cnt:
-                            (dim1_values if role_key == "axis1" else dim2_values).add(a_cnt)
 
             for link in (row.get("axis_links") or []):
                 role_raw = str(link.get("role") or "axis1").lower()
