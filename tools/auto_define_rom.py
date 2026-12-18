@@ -630,6 +630,16 @@ def auto_define_rom(
             "candidate_geometry_count": (cross_rom_fingerprints.get("federated_structural_corpus") or {}).get("candidate_geometry_count", 0),
             "corpus_match_count": (cross_rom_fingerprints.get("federated_structural_corpus") or {}).get("corpus_match_count", 0),
             "index_cache_action": (cross_rom_fingerprints.get("federated_structural_corpus") or {}).get("index_cache_action"),
+            "fid_expected_geometry_by_partition": {
+                name: {
+                    "expected_geometry_count": part.get("expected_geometry_count", 0),
+                    "found_by_scanner_count": part.get("found_by_scanner_count", 0),
+                    "not_observed_by_scanner_count": part.get("not_observed_by_scanner_count", 0),
+                    "ambiguous_count": part.get("ambiguous_count", 0),
+                    "unresolved_target_geometry_count": part.get("unresolved_target_geometry_count", 0),
+                }
+                for name, part in ((cross_rom_fingerprints.get("federated_structural_corpus") or {}).get("fid_expected_geometry_by_partition") or {}).items()
+            },
         },
     }
     if corpus_index_cache_path is not None:
