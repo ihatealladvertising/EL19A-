@@ -7,6 +7,7 @@ on:
     paths:
       - "tools/audit_nissan_fingerprint_sources.py"
       - "lib/romtool/nissan_fingerprint_corpus.py"
+      - "tools/build_nissan_fingerprint_corpus.py"
       - "tests/test_nissan_fingerprint_corpus.py"
       - "tools/research_xml_export.py"
       - "tools/auto_define_rom.py"
@@ -58,7 +59,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Compile source audit, federated index and matcher
-        run: python -m py_compile tools/audit_nissan_fingerprint_sources.py lib/romtool/nissan_fingerprint_corpus.py tools/research_xml_export.py tools/auto_define_rom.py
+        run: python -m py_compile tools/audit_nissan_fingerprint_sources.py lib/romtool/nissan_fingerprint_corpus.py tools/build_nissan_fingerprint_corpus.py tools/research_xml_export.py tools/auto_define_rom.py
       - name: Run federated fingerprint index tests
         run: python -m unittest tests.test_nissan_fingerprint_corpus
       - name: Run exploratory fingerprint regression tests
@@ -95,9 +96,15 @@ jobs:
               "statuses": statuses,
           }, indent=2, sort_keys=True))
           PY
-      - name: Upload verified source audit
+      - name: Build federated Nissan fingerprint query index
+        run: |
+          python tools/build_nissan_fingerprint_corpus.py --out out/nissan_fingerprint_corpus_index_v1.json.gz
+          test -s out/nissan_fingerprint_corpus_index_v1.json.gz
+      - name: Upload verified source audit and federated query index
         uses: actions/upload-artifact@v4
         with:
           name: nissan-fingerprint-source-audit-v1
-          path: out/ncfc_source_audit_v1.json
+          path: |
+            out/ncfc_source_audit_v1.json
+            out/nissan_fingerprint_corpus_index_v1.json.gz
           if-no-files-found: error
