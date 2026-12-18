@@ -869,6 +869,9 @@ def _elem_width_local(etype):
 
 def _build_diagnostic_scan_context(rom_path: Path, args) -> dict:
     """Load optional hash-pinned diagnostic context outside calibration candidates."""
+    repo_root = TOOLS_DIR.parent
+    if str(repo_root) not in sys.path:
+        sys.path.insert(0, str(repo_root))
     from lib.romtool.evidence import DiagnosticProvider
 
     listing = getattr(args, "diagnostic_listing", None)
@@ -922,6 +925,7 @@ def _build_diagnostic_scan_context(rom_path: Path, args) -> dict:
 
     all_writer_rows = payload.get("dtc_198_and_writers.tsv", {}).get("rows", [])
     selected_slots = {row.get("slot") for row in dtc_rows}
+    crosswalk_available = bool(dtc_bundle.get("row_count"))
     writer_rows = []
     for row in all_writer_rows:
         row_slot = int(row.get("slot_idx", "-1"), 0)
@@ -929,7 +933,7 @@ def _build_diagnostic_scan_context(rom_path: Path, args) -> dict:
             continue
         if code_filter and row.get("pcode", "").upper() != code_filter:
             continue
-        if selected_slots and row_slot not in selected_slots:
+        if crosswalk_available and row_slot not in selected_slots:
             continue
         writer_rows.append(row)
 
