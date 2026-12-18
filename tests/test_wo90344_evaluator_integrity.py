@@ -12,6 +12,7 @@ if str(ROOT) not in sys.path:
 
 from tools.evaluate_wo90344_pattern_axis import (
     _cache_slice_is_reusable,
+    _expected_scan_tool_pins,
     _manifest_tool_sources_match_files,
     _slice_integrity_matches,
     _summarize_binding_decisions,
@@ -20,6 +21,21 @@ from tools.evaluate_wo90344_pattern_axis import (
 
 class Wo90344EvaluatorIntegrityTests(unittest.TestCase):
     def _base_slice(self):
+        expected_pins = _expected_scan_tool_pins()
+        source_paths = {
+            "context_scan": ROOT / "lib" / "romtool" / "context_scan.py",
+            "context_aware_scantool": ROOT / "tools" / "context_aware_scantool.py",
+        }
+        tool_sources = [
+            {
+                "source_id": "tool:" + path.name,
+                "path": str(path),
+                "availability_state": "available",
+                "required": True,
+                "observed_sha256": expected_pins[name],
+            }
+            for name, path in source_paths.items()
+        ]
         return {
             "cache_identity_sha256": "expected-cache-id",
             "run_status": "success",
@@ -32,18 +48,11 @@ class Wo90344EvaluatorIntegrityTests(unittest.TestCase):
             },
             "manifest": {
                 "stages": {"scan": {"scan_strategy": "helper-first"}},
-                "tool_sources": [{
-                    "path": str(ROOT / "tools" / "context_aware_scantool.py"),
-                    "availability_state": "available",
-                    "required": True,
-                    "observed_sha256": hashlib.sha256(
-                        (ROOT / "tools" / "context_aware_scantool.py").read_bytes()
-                    ).hexdigest(),
-                }],
+                "tool_sources": tool_sources,
             },
             "scan_time_tool_pins": {
-                "context_scan": "context-hash",
-                "context_aware_scantool": "scantool-hash",
+                "context_scan": expected_pins["context_scan"],
+                "context_aware_scantool": expected_pins["context_aware_scantool"],
             },
         }
 
@@ -65,10 +74,7 @@ class Wo90344EvaluatorIntegrityTests(unittest.TestCase):
             self.assertFalse(_manifest_tool_sources_match_files(manifest))
 
     def test_cached_slice_requires_matching_identity_and_scan_time_tool_pins(self):
-        expected_pins = {
-            "context_scan": "context-hash",
-            "context_aware_scantool": "scantool-hash",
-        }
+        expected_pins = _expected_scan_tool_pins()
         payload = self._base_slice()
         self.assertTrue(
             _cache_slice_is_reusable(
@@ -90,14 +96,18 @@ class Wo90344EvaluatorIntegrityTests(unittest.TestCase):
         )
 
     def test_pattern_first_slice_requires_pattern_and_decision_artifact_hashes(self):
-        expected_pins = {
-            "context_scan": "context-hash",
-            "context_aware_scantool": "scantool-hash",
-            "pattern_axis_discovery": "pattern-hash",
-        }
+        expected_pins = _expected_scan_tool_pins()
         payload = self._base_slice()
+        pattern_path = ROOT / "lib" / "romtool" / "pattern_axis_discovery.py"
+        payload["manifest"]["tool_sources"].append({
+            "source_id": "tool:" + pattern_path.name,
+            "path": str(pattern_path),
+            "availability_state": "available",
+            "required": True,
+            "observed_sha256": expected_pins["pattern_axis_discovery"],
+        })
         payload["manifest"]["stages"]["scan"]["scan_strategy"] = "pattern-first"
-        payload["scan_time_tool_pins"]["pattern_axis_discovery"] = "pattern-hash"
+        payload["scan_time_tool_pins"]["pattern_axis_discovery"] = expected_pins["pattern_axis_discovery"]
         self.assertFalse(
             _cache_slice_is_reusable(
                 payload, "expected-cache-id", expected_pins, set(expected_pins)
