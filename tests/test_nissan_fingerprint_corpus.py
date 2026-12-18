@@ -115,6 +115,7 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
             "geometry_key": key,
             "fid_rom_counts": {"8CMCKRN5": 2},
             "rom_sha256_values": ["target-sha", "donor-sha"],
+            "fid_rom_sha256_values": {"8CMCKRN5": ["target-sha", "donor-sha"]},
         }]}}}
         catalogue = {
             "target_identity": {"fid": "8CMCKRN5"},
@@ -141,6 +142,7 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
             "geometry_key": key,
             "fid_rom_counts": {"8CMCKRN5": 1},
             "rom_sha256_values": ["donor-sha"],
+            "fid_rom_sha256_values": {"8CMCKRN5": ["donor-sha"]},
         }]}}}
         variant = {"in_bounds": True, "dim1": 2, "dim2": 1,
                    "element_type": "uint8", "byte_length": 2}
