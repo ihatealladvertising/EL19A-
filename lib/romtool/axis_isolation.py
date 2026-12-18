@@ -3,6 +3,7 @@
 The resolver consumes the evidence vocabulary emitted by
 pattern_axis_discovery.associate_vectors_to_tables(). Scores are provisional
 rule-based evidence weights, not calibrated probabilities.
+This module does not assign physical units, calibration conversions, or semantic names.
 """
 from __future__ import annotations
 
