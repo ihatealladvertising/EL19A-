@@ -14,7 +14,7 @@ import hashlib
 import json
 from collections import defaultdict
 from pathlib import Path
-from typing import Any, Iterable, Mapping
+from typing import Any, Iterable, Iterator, Mapping
 
 SCHEMA = "nissan-federated-calibration-fingerprint-index-v2"
 FAMILY_DIR = Path("EVIDENCE/NISSAN_ROM_FAMILY_INDEX")
@@ -90,9 +90,12 @@ def _row_fid(row: Mapping[str, Any]) -> str:
     return str(row.get("primary_fid") or row.get("fid") or "").strip().upper()
 
 
-def _profile_partition(rows: list[dict[str, str]], partition: str) -> dict:
+def _profile_partition(rows: Iterable[dict[str, str]], partition: str) -> dict:
     by_key: dict[tuple, dict] = {}
+    partition_roms: set[str] = set()
+    observation_count = 0
     for row in rows:
+        observation_count += 1
         key = _geometry_key(row)
         item = by_key.setdefault(key, {
             "geometry_key": list(key),
@@ -107,6 +110,7 @@ def _profile_partition(rows: list[dict[str, str]], partition: str) -> dict:
         sha = _row_rom_sha(row)
         if sha:
             item["rom_shas"].add(sha)
+            partition_roms.add(sha)
         fid = _row_fid(row)
         if fid:
             item["fids"].add(fid)
@@ -116,7 +120,7 @@ def _profile_partition(rows: list[dict[str, str]], partition: str) -> dict:
         if payload:
             item["payload_shas"].add(payload)
     profiles = []
-    partition_rom_count = len({_row_rom_sha(r) for r in rows if _row_rom_sha(r)})
+    partition_rom_count = len(partition_roms)
     for key, item in sorted(by_key.items(), key=lambda pair: repr(pair[0])):
         rom_count = len(item["rom_shas"])
         profiles.append({
@@ -139,19 +143,21 @@ def _profile_partition(rows: list[dict[str, str]], partition: str) -> dict:
         })
     return {
         "partition": partition,
-        "observation_count": len(rows),
-        "distinct_decoded_rom_count": len({_row_rom_sha(r) for r in rows if _row_rom_sha(r)}),
+        "observation_count": observation_count,
+        "distinct_decoded_rom_count": len(partition_roms),
         "profile_count": len(profiles),
         "profiles": profiles,
     }
 
 
-def _crosswalk_summary(rows: list[dict[str, str]]) -> dict:
+def _crosswalk_summary(rows: Iterable[dict[str, str]]) -> dict:
+    row_count = 0
     classes: dict[str, int] = defaultdict(int)
     labels: dict[tuple[str, int], dict] = {}
     docs: set[str] = set()
     xml_hashes: set[str] = set()
     for row in rows:
+        row_count += 1
         classes[str(row.get("classification") or "UNCLASSIFIED")] += 1
         doc = str(row.get("xml_doc_id") or "")
         if doc:
@@ -194,7 +200,7 @@ def _crosswalk_summary(rows: list[dict[str, str]]) -> dict:
             "semantic_equivalence_asserted": False,
         })
     return {
-        "row_count": len(rows),
+        "row_count": row_count,
         "classification_counts": dict(sorted(classes.items())),
         "xml_document_count": len(docs),
         "distinct_xml_source_sha256_count": len(xml_hashes),
@@ -222,13 +228,12 @@ def build_fingerprint_corpus_index(
     partitions = {}
     for name, (relative, _sha_field) in PARTITIONS.items():
         path = root / relative
-        rows = _read_tsv(path)
-        if not rows:
+        partition = _profile_partition(_read_tsv(path), name)
+        if not partition["observation_count"]:
             raise ValueError(f"Fingerprint partition is empty: {relative}")
-        partitions[name] = _profile_partition(rows, name)
+        partitions[name] = partition
 
-    crosswalk_rows = _read_tsv(root / CROSSWALK_PATH)
-    crosswalk = _crosswalk_summary(crosswalk_rows)
+    crosswalk = _crosswalk_summary(_read_tsv(root / CROSSWALK_PATH))
     return {
         "schema": SCHEMA,
         "read_only": True,
