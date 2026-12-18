@@ -412,6 +412,10 @@ def query_payload_fingerprint(
             donor_shas = donor.get("rom_sha256_values") or []
             donor_count = len(donor_shas)
             target_excluded = bool(target_sha and target_sha in donor_shas)
+            fid_donor_counts = {}
+            for fid, count in (donor.get("fid_rom_counts") or {}).items():
+                fid_shas = (donor.get("fid_rom_sha256_values") or {}).get(fid, [])
+                fid_donor_counts[fid] = max(0, int(count) - int(bool(target_sha and target_sha in fid_shas)))
             matches.append({
                 "geometry_key": donor_key,
                 "geometry_class": (
@@ -426,7 +430,7 @@ def query_payload_fingerprint(
                 "observation_count": donor.get("observation_count"),
                 "distinct_donor_rom_count": max(0, donor_count - int(target_excluded)),
                 "target_sha_excluded": target_excluded,
-                "fid_rom_counts": donor.get("fid_rom_counts") or {},
+                "fid_donor_rom_counts": fid_donor_counts,
                 "is_target_proof": False,
                 "semantic_equivalence_asserted": False,
             })
