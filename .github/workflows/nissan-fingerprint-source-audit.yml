@@ -100,7 +100,7 @@ jobs:
           PY
       - name: Build federated Nissan fingerprint query index
         run: |
-          python tools/build_nissan_fingerprint_corpus.py --out out/nissan_fingerprint_corpus_index_v1.json.gz
+          python tools/build_nissan_fingerprint_corpus.py --out out/nissan_fingerprint_corpus_index_v2.json.gz
           test -s out/nissan_fingerprint_corpus_index_v1.json.gz
       - name: Upload verified source audit and federated query index
         uses: actions/upload-artifact@v4
