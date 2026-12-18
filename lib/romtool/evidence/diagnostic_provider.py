@@ -181,10 +181,12 @@ class DiagnosticProvider(Provider):
             if ram_base != expected_ram or ram_end != expected_ram + 2:
                 raise ProviderError("DTC slot {} RAM status extent mismatch".format(slot))
 
-            record_bytes = pointer_bytes = None
+            record_bytes = pointer_bytes = descriptor_word = None
+            flag_value = _number(row["flag_byte_at_ptr"], "flag_byte_at_ptr", row_number)
             if byte_verified:
                 record_bytes = rom_bytes[record_ea:record_ea + _DTC_RECORD_STRIDE]
                 pointer_bytes = rom_bytes[pointer_ea:pointer_ea + _DTC_POINTER_STRIDE]
+                descriptor_word = rom_bytes[pointer_value:pointer_value + 4]
                 if len(record_bytes) != _DTC_RECORD_STRIDE or int.from_bytes(
                     record_bytes[6:8], "big"
                 ) != code_value:
@@ -194,6 +196,12 @@ class DiagnosticProvider(Provider):
                 if len(pointer_bytes) != 4 or int.from_bytes(pointer_bytes, "big") != pointer_value:
                     raise ProviderError(
                         "DTC slot {} ROM pointer mismatch at 0x{:X}".format(slot, pointer_ea)
+                    )
+                if len(descriptor_word) != 4 or descriptor_word[0] != flag_value:
+                    raise ProviderError(
+                        "DTC slot {} descriptor target/flag mismatch at 0x{:X}".format(
+                            slot, pointer_value
+                        )
                     )
 
             records.append({
@@ -215,7 +223,9 @@ class DiagnosticProvider(Provider):
                     "table_entry_rom_ea": pointer_ea,
                     "raw_pointer_value": pointer_value,
                     "pointer_bytes_hex": pointer_bytes.hex().upper() if pointer_bytes is not None else None,
-                    "flag_byte_at_target": _number(row["flag_byte_at_ptr"], "flag_byte_at_ptr", row_number),
+                    "resolved_target_rom_ea": pointer_value,
+                    "target_first_word_hex": descriptor_word.hex().upper() if descriptor_word is not None else None,
+                    "flag_byte_at_target": flag_value,
                     "association": "ordinal_navigation_only_semantics_unproven",
                 },
                 "source_row": row,
