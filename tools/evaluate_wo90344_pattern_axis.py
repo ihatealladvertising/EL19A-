@@ -185,6 +185,32 @@ def _build_run_cache_identity_sha256(
     return hashlib.sha256(encoded).hexdigest()
 
 
+def _manifest_tool_sources_match_files(manifest: Mapping[str, Any]) -> bool:
+    rows = manifest.get("tool_sources")
+    if not isinstance(rows, list) or not rows:
+        return False
+    for row in rows:
+        if not isinstance(row, Mapping):
+            return False
+        required = bool(row.get("required"))
+        availability = row.get("availability_state")
+        raw_path = str(row.get("path") or "")
+        expected = str(row.get("observed_sha256") or "").lower()
+        if availability != "available" or not raw_path or not expected:
+            if required:
+                return False
+            continue
+        source_path = Path(raw_path)
+        if not source_path.is_absolute():
+            source_path = ROOT / source_path
+        try:
+            if not source_path.is_file() or _sha256_file(source_path).lower() != expected:
+                return False
+        except OSError:
+            return False
+    return True
+
+
 def _cache_slice_is_reusable(
     payload: Mapping[str, Any],
     expected_cache_identity_sha256: str,
@@ -203,6 +229,8 @@ def _cache_slice_is_reusable(
     if not all(hashes.get(key) for key in required_hashes):
         return False
     manifest = payload.get("manifest") or {}
+    if not _manifest_tool_sources_match_files(manifest):
+        return False
     strategy = ((manifest.get("stages") or {}).get("scan") or {}).get("scan_strategy")
     if strategy in ("pattern-first", "hybrid") and not (
         hashes.get("pattern_axis_discovery_sha256")
@@ -230,6 +258,8 @@ def _scan_bundle_is_reusable(
     try:
         manifest = _load_json(manifest_path)
         if manifest.get("run_status") != "success" or manifest.get("exit_status") != 0:
+            return False
+        if not _manifest_tool_sources_match_files(manifest):
             return False
         expected_command = [str(value) for value in (*args, "--out-dir", str(out_dir))]
         actual_command = manifest.get("command_line") or []
