@@ -1,20 +1,13 @@
 """Unified Axis Isolation Record and explainable binding/adjudication resolver.
 
-Implements the intermediate evidence contract separating:
-1. Vector existence confidence
-2. Breakpoint likelihood confidence
-3. Table-dimension binding confidence
-4. Semantic meaning confidence
-
-And resolves X/Y dimensions, competing candidates, shared axes, and abstention
-without collapsing distinct confidence dimensions into a single score.
+The resolver consumes the evidence vocabulary emitted by
+pattern_axis_discovery.associate_vectors_to_tables(). Scores are provisional
+rule-based evidence weights, not calibrated probabilities.
 """
-
 from __future__ import annotations
 
 from collections import defaultdict
-from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
-
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 SCHEMA_VERSION = "axis_isolation_record/v1"
 
@@ -24,7 +17,6 @@ def _clamp01(val: float) -> float:
 
 
 def _score_vector_existence(vec: Mapping[str, Any]) -> float:
-    """Confidence that a typed vector physically exists at this ROM location."""
     raw_bytes = vec.get("raw_bytes_hex")
     payload_sha = vec.get("payload_sha256")
     count = int(vec.get("count") or 0)
@@ -36,57 +28,68 @@ def _score_vector_existence(vec: Mapping[str, Any]) -> float:
 
 
 def _score_breakpoint_likelihood(vec: Mapping[str, Any]) -> float:
-    """Confidence that the vector is a calibration breakpoint/axis vector."""
     tier = str(vec.get("plausibility_tier") or "").lower()
     is_std = bool(vec.get("is_standard_length"))
     mono = str(vec.get("monotonicity") or vec.get("orientation") or "").lower()
     count = int(vec.get("count") or 0)
-
-    base = 0.35
-    if tier in ("high", "strong"):
-        base = 0.82
-    elif tier in ("medium", "moderate"):
-        base = 0.62
-    elif tier in ("low", "weak"):
-        base = 0.38
-
+    base = {"high": 0.82, "strong": 0.82, "medium": 0.62,
+            "moderate": 0.62, "low": 0.38, "weak": 0.38}.get(tier, 0.35)
     if "strict" in mono or "increasing" in mono or "decreasing" in mono:
         base += 0.08
     elif "constant" in mono or "flat" in mono:
         base -= 0.25
-
     if is_std and count >= 4:
         base += 0.06
     return _clamp01(base)
 
 
 def _score_binding_edge(edge: Mapping[str, Any]) -> Tuple[float, List[str]]:
-    """Score a single vector-to-table-dimension association edge."""
+    """Score the producer's actual association-edge schema."""
     score = 0.0
     reasons: List[str] = []
+    address_link = str(edge.get("address_or_extent_link") or "")
+    type_compat = str(edge.get("type_compatibility") or "")
+    count_compat = str(edge.get("count_dimension_compatibility") or "")
 
-    if edge.get("exact_address_match"):
+    if address_link == "exact_linked_axis_address_and_extent":
         score += 0.45
-        reasons.append("exact_address_match")
-    if edge.get("exact_payload_match"):
+        reasons.append("exact_linked_axis_address_and_extent")
+    elif address_link == "duplicate_payload_relocation":
         score += 0.25
-        reasons.append("exact_payload_match")
-    if edge.get("type_compatible"):
+        reasons.append("duplicate_payload_relocation")
+    elif address_link == "exact_linked_axis_address_extent_mismatch":
+        reasons.append("exact_address_extent_mismatch")
+
+    if type_compat == "exact_storage_type_match":
         score += 0.15
-        reasons.append("type_compatible")
-    if edge.get("count_compatible"):
+        reasons.append("exact_storage_type_match")
+    elif type_compat in ("compatible_with_table_payload_width",
+                         "same_width_signedness_alternative"):
+        score += 0.08
+        reasons.append(type_compat)
+    elif type_compat in ("type_width_conflict", "differs_from_table_payload_width"):
+        reasons.append("type_width_conflict")
+
+    if count_compat in ("exact_axis_count_match", "matches_table_dim1", "matches_table_dim2"):
         score += 0.15
-        reasons.append("count_compatible")
-    if edge.get("reader_confirmed") or edge.get("helper_confirmed"):
+        reasons.append(count_compat)
+    elif count_compat == "count_conflict":
+        reasons.append("count_conflict")
+
+    if edge.get("reader_or_consumer_context_linked"):
         score += 0.30
-        reasons.append("reader_confirmed")
-    if edge.get("shared_axis_reuse"):
+        reasons.append("reader_or_consumer_context_linked")
+    if int(edge.get("vector_reuse_count") or 0) > 1:
         score += 0.05
         reasons.append("shared_axis_reuse")
+
+    contradictions = list(edge.get("contradictions") or [])
+    if contradictions:
+        reasons.extend("contradiction:" + str(item) for item in contradictions)
+        score = min(score, 0.25)
     if edge.get("proximity_weak_only"):
         score = min(score, 0.25)
         reasons.append("proximity_weak_only")
-
     return _clamp01(score), reasons
 
 
@@ -101,93 +104,116 @@ def build_axis_isolation_records(
     ambiguity_margin: float = 0.10,
     min_select_score: float = 0.55,
 ) -> List[dict[str, Any]]:
-    """Build Axis Isolation Records and adjudicate table-dimension bindings."""
-    edges = list((associations or {}).get("edges") or [])
+    """Build records while preserving shared-axis reuse and per-dimension conflicts."""
+    associations = associations or {}
+    edges = list(associations.get("edges") or [])
+    ambiguities = list(associations.get("dimension_ambiguities") or [])
+    ambiguity_by_vector: Dict[str, List[Mapping[str, Any]]] = defaultdict(list)
+    for ambiguity in ambiguities:
+        for vid in ambiguity.get("competing_vector_ids") or []:
+            ambiguity_by_vector[str(vid)].append(ambiguity)
+
+    helper_by_addr: Dict[int, List[Mapping[str, Any]]] = defaultdict(list)
+    for helper in helper_axes or ():
+        addr = helper.get("address")
+        if addr is not None:
+            helper_by_addr[int(addr)].append(helper)
+
+    obs_by_base: Dict[int, List[Mapping[str, Any]]] = defaultdict(list)
+    for obs in observations or ():
+        base = obs.get("base")
+        if base is not None:
+            obs_by_base[int(base)].append(obs)
+
     edges_by_vec: Dict[str, List[Mapping[str, Any]]] = defaultdict(list)
     for edge in edges:
         vid = str(edge.get("vector_id") or "")
         if vid:
             edges_by_vec[vid].append(edge)
 
-    helper_by_addr: Dict[int, List[Mapping[str, Any]]] = defaultdict(list)
-    for h in helper_axes or ():
-        addr = h.get("address")
-        if addr is not None:
-            helper_by_addr[int(addr)].append(h)
-
-    obs_by_addr: Dict[int, List[Mapping[str, Any]]] = defaultdict(list)
-    for obs in observations or ():
-        base = obs.get("base")
-        if base is not None:
-            obs_by_addr[int(base)].append(obs)
-
     records: List[dict[str, Any]] = []
     for vec in pattern_vectors:
         vid = str(vec.get("vector_id") or "")
         addr = vec.get("address")
         addr_int = int(addr) if addr is not None else None
-
-        # Provenance
-        providers: List[str] = ["pattern"]
-        if addr_int is not None and addr_int in helper_by_addr:
-            providers.append("helper")
-        if addr_int is not None and addr_int in obs_by_addr:
-            providers.append("reader")
-
-        # Table associations & binding adjudication
+        helper_hits = helper_by_addr.get(addr_int, []) if addr_int is not None else []
         vec_edges = edges_by_vec.get(vid, [])
+
+        providers = ["pattern"]
+        if helper_hits:
+            providers.append("helper")
+        reader_edges = [e for e in vec_edges if e.get("reader_or_consumer_context_linked")]
+        if reader_edges:
+            providers.append("reader_context")
+
         scored_edges: List[dict[str, Any]] = []
         for edge in vec_edges:
-            escore, ereasons = _score_binding_edge(edge)
-            scored_edges.append({
-                "table_id": edge.get("table_id"),
-                "dimension": edge.get("dimension") or edge.get("role"),
-                "score": escore,
-                "reasons": ereasons,
-                "proximity_weak_only": bool(edge.get("proximity_weak_only")),
-            })
-        scored_edges.sort(key=lambda x: x["score"], reverse=True)
+            score, reasons = _score_binding_edge(edge)
+            # Preserve the complete producer edge; add adjudication fields rather
+            # than translating it into a lossy, incompatible mini-schema.
+            scored = dict(edge)
+            scored.update({"binding_score": score, "binding_score_reasons": reasons})
+            scored_edges.append(scored)
+        scored_edges.sort(key=lambda row: (
+            -float(row["binding_score"]),
+            str(row.get("table_candidate_id") or ""),
+            str(row.get("dimension_role") or ""),
+        ))
 
-        top_score = scored_edges[0]["score"] if scored_edges else 0.0
-        competing = [
-            e for e in scored_edges[1:]
-            if (top_score - e["score"]) <= ambiguity_margin
+        tied_dimensions = ambiguity_by_vector.get(vid, [])
+        ambiguous_keys = {
+            (str(row.get("table_candidate_id") or ""), str(row.get("dimension_role") or ""))
+            for row in tied_dimensions
+        }
+        selected_bindings = [
+            edge for edge in scored_edges
+            if float(edge["binding_score"]) >= min_select_score
+            and (str(edge.get("table_candidate_id") or ""),
+                 str(edge.get("dimension_role") or "")) not in ambiguous_keys
         ]
+        ambiguous_edges = [
+            edge for edge in scored_edges
+            if (str(edge.get("table_candidate_id") or ""),
+                str(edge.get("dimension_role") or "")) in ambiguous_keys
+        ]
+        top_score = max((float(edge["binding_score"]) for edge in scored_edges), default=0.0)
 
-        if not scored_edges or top_score < min_select_score:
-            adj_status = "abstained"
-            selected_bindings: List[dict[str, Any]] = []
-        elif competing:
+        if ambiguous_edges:
             adj_status = "ambiguous"
-            selected_bindings = []
-        else:
+        elif selected_bindings:
             adj_status = "selected"
-            selected_bindings = [scored_edges[0]]
+        else:
+            adj_status = "abstained"
 
-        # Reader & context evidence
-        reader_ev = obs_by_addr.get(addr_int, []) if addr_int is not None else []
+        reader_evidence = []
+        for edge in reader_edges:
+            reader_evidence.append({
+                "table_candidate_id": edge.get("table_candidate_id"),
+                "dimension_role": edge.get("dimension_role"),
+                "shared_call_pcs": list(edge.get("shared_call_pcs") or []),
+                "edge_id": edge.get("edge_id"),
+            })
         ctx = (context_by_address or {}).get(addr_int, {}) if addr_int is not None else {}
         xrom = list((cross_rom_matches or {}).get(vid) or [])
 
-        # Semantic confidence (kept separate from existence/breakpoint/binding)
         sem_score = 0.15
         if ctx.get("ram_signals") or ctx.get("functions"):
             sem_score += 0.35
         if xrom:
             sem_score += 0.25
-        if adj_status == "selected":
+        if selected_bindings:
             sem_score += 0.10
 
         unresolved: List[str] = []
-        if not reader_ev and "helper" not in providers:
+        if not reader_edges and not helper_hits:
             unresolved.append("no_reader_evidence")
         if not xrom:
             unresolved.append("no_cross_rom_correspondence")
         if not ctx:
             unresolved.append("no_semantic_context")
-        if adj_status == "ambiguous":
-            unresolved.append("tied_table_candidates")
-        elif adj_status == "abstained":
+        if ambiguous_edges:
+            unresolved.append("competing_vectors_for_table_dimension")
+        if not selected_bindings:
             unresolved.append("insufficient_binding_evidence")
 
         records.append({
@@ -200,31 +226,28 @@ def build_axis_isolation_records(
                 "alias_map_provenance": vec.get("alias_map_provenance"),
             },
             "raw_vector": {
-                "address": addr,
-                "address_hex": vec.get("address_hex"),
+                "address": addr, "address_hex": vec.get("address_hex"),
                 "end_exclusive": vec.get("end_exclusive"),
                 "byte_length": vec.get("byte_length"),
                 "element_type": vec.get("element_type"),
                 "element_width_bytes": vec.get("element_width_bytes"),
-                "signedness": vec.get("signedness"),
-                "byte_order": vec.get("byte_order"),
-                "count": vec.get("count"),
-                "raw_bytes_hex": vec.get("raw_bytes_hex"),
+                "signedness": vec.get("signedness"), "byte_order": vec.get("byte_order"),
+                "count": vec.get("count"), "raw_bytes_hex": vec.get("raw_bytes_hex"),
                 "raw_values": vec.get("raw_values"),
                 "payload_sha256": vec.get("payload_sha256"),
                 "orientation": vec.get("monotonicity") or vec.get("orientation"),
             },
             "discovery_provenance": {
-                "vector_id": vid,
-                "providers": providers,
+                "vector_id": vid, "providers": providers,
                 "plausibility_tier": vec.get("plausibility_tier"),
                 "retention_reason": vec.get("retention_reason"),
             },
             "table_associations": scored_edges,
             "reader_evidence": {
-                "helper_hits": len(helper_by_addr.get(addr_int, [])) if addr_int is not None else 0,
-                "direct_reader_hits": len(reader_ev),
-                "consumers": [r.get("function") or r.get("callsite") for r in reader_ev[:10]],
+                "helper_hits": len(helper_hits),
+                "direct_reader_hits": len(reader_edges),
+                "consumers": reader_evidence,
+                "observations_at_vector_address": len(obs_by_base.get(addr_int, [])) if addr_int is not None else 0,
             },
             "cross_rom_identity": {
                 "cluster_id": xrom[0].get("cluster_id") if xrom else None,
@@ -236,16 +259,19 @@ def build_axis_isolation_records(
                 "breakpoint_likelihood": _score_breakpoint_likelihood(vec),
                 "table_binding": _clamp01(top_score),
                 "semantic_meaning": _clamp01(sem_score),
+                "score_calibration": "heuristic_not_probability",
             },
             "adjudication": {
                 "status": adj_status,
                 "selected_bindings": selected_bindings,
-                "competing_candidates": competing,
-                "shared_axis_tables": [
-                    e["table_id"] for e in scored_edges if e["score"] >= min_select_score
-                ],
+                "competing_candidates": ambiguous_edges,
+                "shared_axis_tables": sorted({
+                    str(edge.get("table_candidate_id"))
+                    for edge in selected_bindings
+                    if edge.get("table_candidate_id") is not None
+                }),
+                "ambiguous_dimensions": tied_dimensions,
             },
             "unresolved_reasons": unresolved,
         })
-
     return records
