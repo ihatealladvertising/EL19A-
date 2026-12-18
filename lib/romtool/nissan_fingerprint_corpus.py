@@ -16,7 +16,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any, Iterable, Iterator, Mapping
 
-SCHEMA = "nissan-federated-calibration-fingerprint-index-v2"
+SCHEMA = "nissan-federated-calibration-fingerprint-index-v3"
 FAMILY_DIR = Path("EVIDENCE/NISSAN_ROM_FAMILY_INDEX")
 BASE_DIR = Path("EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27")
 
