@@ -562,7 +562,10 @@ def auto_define_rom(
         },
         "axis_isolation_summary": (
             __import__("lib.romtool.axis_isolation", fromlist=["load_axis_isolation_summary"])
-            .load_axis_isolation_summary(args.axis_isolation_jsonl)
+            .load_axis_isolation_summary(
+                args.axis_isolation_jsonl,
+                static_axis_templates=(kb.get("static_axis_templates") or ()) if isinstance(kb, dict) else (),
+            )
             if getattr(args, "axis_isolation_jsonl", None)
             else None
         ),

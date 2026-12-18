@@ -277,41 +277,61 @@ def build_axis_isolation_records(
     return records
 
 
-def load_axis_isolation_summary(jsonl_path: Any) -> dict[str, Any]:
+def load_axis_isolation_summary(
+    jsonl_path: Any,
+    *,
+    static_axis_templates: Sequence[Mapping[str, Any]] = (),
+) -> dict[str, Any]:
     """Load an axis_isolation.jsonl file into a non-promoting structural summary."""
     import json
     from pathlib import Path
+    from lib.romtool.ncfc_corpus import match_axis_isolation_to_ncfc
 
     path = Path(jsonl_path)
     if not path.is_file():
-        return {"present": False, "path": str(path), "total": 0, "selected": 0, "ambiguous": 0, "abstained": 0}
+        return {
+            "present": False,
+            "path": str(path),
+            "total": 0,
+            "selected": 0,
+            "ambiguous": 0,
+            "abstained": 0,
+            "ncfc_matched_count": 0,
+        }
 
-    total = selected = ambiguous = abstained = 0
-    selected_by_table: Dict[str, List[dict[str, Any]]] = defaultdict(list)
+    records: List[dict[str, Any]] = []
     with path.open("r", encoding="utf-8") as fh:
         for line in fh:
             line = line.strip()
-            if not line:
-                continue
-            rec = json.loads(line)
-            total += 1
-            adj = rec.get("adjudication") or {}
-            status = adj.get("status")
-            if status == "selected":
-                selected += 1
-                for b in adj.get("selected_bindings") or ():
-                    tid = str(b.get("table_id") or "")
-                    if tid:
-                        selected_by_table[tid].append({
-                            "dimension": b.get("dimension"),
-                            "score": b.get("score"),
-                            "address_hex": (rec.get("raw_vector") or {}).get("address_hex"),
-                            "is_target_proof": False,
-                        })
-            elif status == "ambiguous":
-                ambiguous += 1
-            else:
-                abstained += 1
+            if line:
+                records.append(json.loads(line))
+
+    if static_axis_templates:
+        records = match_axis_isolation_to_ncfc(records, static_axis_templates=static_axis_templates)
+
+    total = len(records)
+    selected = ambiguous = abstained = ncfc_matched = 0
+    selected_by_table: Dict[str, List[dict[str, Any]]] = defaultdict(list)
+    for rec in records:
+        if (rec.get("cross_rom_identity") or {}).get("ncfc_matches"):
+            ncfc_matched += 1
+        adj = rec.get("adjudication") or {}
+        status = adj.get("status")
+        if status == "selected":
+            selected += 1
+            for b in adj.get("selected_bindings") or ():
+                tid = str(b.get("table_id") or "")
+                if tid:
+                    selected_by_table[tid].append({
+                        "dimension": b.get("dimension"),
+                        "score": b.get("score"),
+                        "address_hex": (rec.get("raw_vector") or {}).get("address_hex"),
+                        "is_target_proof": False,
+                    })
+        elif status == "ambiguous":
+            ambiguous += 1
+        else:
+            abstained += 1
 
     return {
         "present": True,
@@ -320,5 +340,6 @@ def load_axis_isolation_summary(jsonl_path: Any) -> dict[str, Any]:
         "selected": selected,
         "ambiguous": ambiguous,
         "abstained": abstained,
+        "ncfc_matched_count": ncfc_matched,
         "selected_bindings_by_table": dict(selected_by_table),
     }
