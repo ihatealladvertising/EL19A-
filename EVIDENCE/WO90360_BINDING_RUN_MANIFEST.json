@@ -1,0 +1,303 @@
+{
+  "schema": "wo90360-binding-run-manifest-v1",
+  "work_order": "WO90360",
+  "title": "Demonstrate real EL19A pattern-first table-axis binding",
+  "starting_commit": null,
+  "rom": {
+    "path": "VERSA f501.bin",
+    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "size_bytes": 1048576,
+    "fid_note": "VERSA f501.bin, FID 8CMCKRN5 (per WO90359)"
+  },
+  "work_dir": "C:/Users/Vivian/AppData/Local/Temp/wo90360_bench",
+  "run_bundle": {
+    "helper_bounded": {
+      "out_dir": "C:/Users/Vivian/AppData/Local/Temp/wo90360_bench/el19a_helper_bounded",
+      "run_manifest_sha256": "4fd5ac8fbcb3e666375cf4f339780252d282be020246feba01431ba547918c05",
+      "pattern_axis_discovery_sha256": null
+    },
+    "pattern_first": {
+      "out_dir": "C:/Users/Vivian/AppData/Local/Temp/wo90360_bench/el19a_pattern_first",
+      "run_manifest_sha256": "fa5c8fd22edd8c3548ecf05766a67d924364a1ee288600568368049db3f71125",
+      "catalogue_sha256": "09e13a25361b1d6a271d673e33ed169b85dd5cdd0fd1026275a0be543a8e08ea",
+      "evidence_dossier_sha256": "182cf1d170376ef37e7079a9b10526b95b00fc50ad9f92ccad0c3bd22b635445",
+      "scan_export_sha256": "3b7d1cf709fc1090d49b5e0a79ea86a041ab2f79998d8d94f60df75671aa1dd0",
+      "pattern_axis_discovery_sha256": "02c84aa934714d748a5ae78bff801202c73f7fe576bddc0ffc8740abb434d5ba",
+      "scan_diff_sha256": "fae1a7f600792c4831453cfb9c666153c39ab28e15b51c7aeabd97970d24ba72",
+      "table_binding_decisions_sha256": "20722f0ea48926ea688eb20aef6d73447d128cde25361b9a15a3826fcf656ffa"
+    }
+  },
+  "scan_time_tool_pins": {
+    "tool:application_context.py": "bcd6b397bbf30dbc3e18dc91f29f5f8a5c118d1946beddf814b38886160332b7",
+    "tool:context_scan.py": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+    "tool:cross_rom_axis_reader.py": "3538210c870ad9bd5f84806d413729a084a602dbd41b555c72bba1d246b500ef",
+    "tool:access_index_provider.py": "46ef8ac75cb3a2b88343fade67bc8f5387aad7231baf00dc815f60059a20e4ac",
+    "tool:diagnostic_provider.py": "e8c9c251ca505dd1c7ef6ca937294514f306ad7cd1e43572faaaf17c85598977",
+    "tool:direct_reader_audit_provider.py": "adacd6f201d8549319be82176741a75bf9dea8bfef2efa131eb12d3cb15e57de",
+    "tool:provider.py": "4bae93853974d1911e61d0e611444b0ee303b7b2886ccc7f04ead91a30b53299",
+    "tool:reader_trace_provider.py": "d78917be572d2d434d30e69d83eb71705ebfe1515c82682ef77b814075e98ef3",
+    "tool:variant_provider.py": "0e61f0aae971b9c42097df5a417d2b841cfd83f0755eb147e7374931b9a5eb11",
+    "tool:exemplar_templates.py": "eed79f5551734ea6c97d9c697366fc2b6c4c9538f45a9168cb5706f1d7a6da19",
+    "tool:pattern_axis_discovery.py": "4b90190b742aff48e107a003108f577767dd35e3673f4f348b3e408a9f0d58a4",
+    "tool:__init__.py": "517476660455743dafbfa638393d52ef3e0d2e00314295bced7ecee973d2463e",
+    "tool:sh705x.py": "fa9a07e683bb0f2f2640879a458363c11a4b7e7de9bc5993fcd0aa8128a63e66",
+    "tool:sh705x_cfg.py": "8b25d7725ab5e557be34465d76d59029cce2138a42672d41db05326477f88934",
+    "tool:sh705x_direct.py": "b8ef180c753d082b1d9d51b28c52e1e53a69eac1a56b432c43a184f5dbebc0e9",
+    "tool:nissan_sh705x.py": "a9d10a4b0fca1a7ffd1322b5b7d7fecb0af0e44121d0486b36941140ef1c1952",
+    "tool:context_aware_scantool.py": "f41a639342d0c0ca97d866d8d15d1b44f1d33d8d778badc1b8416d0b4a83025b",
+    "tool:osiris_rom_inspector.py": "07fff1a00ce9129f28dcfb228a68b912ebee2e0154140e06468e3293882b9b11",
+    "tool:romraider_ref_index.py": "229bacaf37f2868f5a341f4b9b8745c00f501382bd8d82b6c1f33b34ddaacf03",
+    "tool:sh7058_cross_rom_scanner.py": "cc2ce501c900ed5ebd2ae6eaf888a7ac6126f9c1822b5aff99b369810c7dc4cf",
+    "tool:sh705x_discovery_v2.py": "1779c1324e54e8f6d483b5650fd18aed5c9a3127223b3ab83a357e47576ecc0c",
+    "tool:sh705x_rom_loader.py": "398e9182a72e6b80d92d488991cc4f74408b1e7e84b8c3ecda4ebc8e183fb5d0"
+  },
+  "report_tool_pins_current": {
+    "pattern_axis_discovery": {
+      "path": "lib/romtool/pattern_axis_discovery.py",
+      "sha256": "4b90190b742aff48e107a003108f577767dd35e3673f4f348b3e408a9f0d58a4",
+      "size_bytes": 113422
+    },
+    "context_scan": {
+      "path": "lib/romtool/context_scan.py",
+      "sha256": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+      "size_bytes": 90860
+    },
+    "context_aware_scantool": {
+      "path": "tools/context_aware_scantool.py",
+      "sha256": "f41a639342d0c0ca97d866d8d15d1b44f1d33d8d778badc1b8416d0b4a83025b",
+      "size_bytes": 99403
+    }
+  },
+  "run_status": "success",
+  "exit_status": 0,
+  "reproduction_commands": [
+    "py tools/context_aware_scantool.py --rom \"VERSA f501.bin\" --profile SH7058 --scan-strategy helper-first --helper-call-flow-mode bounded --out-dir <work_dir>/el19a_helper_bounded",
+    "py tools/context_aware_scantool.py --rom \"VERSA f501.bin\" --profile SH7058 --scan-strategy pattern-first --compare-run-dir <work_dir>/el19a_helper_bounded --out-dir <work_dir>/el19a_pattern_first"
+  ],
+  "pattern_discovery": {
+    "total_vectors_emitted": 16647,
+    "unique_raw_payload_count": 10022,
+    "unique_start_address_count": 10748,
+    "counts_by_pattern_class": {
+      "constant_flat": 64,
+      "non_monotonic_control": 64,
+      "non_strict_monotonic_with_repeats": 5989,
+      "piecewise_irregular_monotonic": 8932,
+      "strictly_decreasing": 242,
+      "strictly_increasing": 1356
+    },
+    "counts_by_plausibility_tier": {
+      "high": 5656,
+      "low_control": 128,
+      "medium": 10863
+    }
+  },
+  "association_summary": {
+    "bound_vector_count": 3642,
+    "dimension_ambiguity_count": 619,
+    "edge_conflict_count": 2169,
+    "edge_count": 45289,
+    "edges_by_table_provider": {
+      "target_local_literal_descriptor": 45289
+    },
+    "edges_independent_shared_callsite": 0,
+    "edges_same_declaration_callsite_only": 0,
+    "edges_weak_proximity_only": 7300,
+    "edges_with_reverse_order": 3699,
+    "shared_vector_count": 2545,
+    "table_candidate_count": 512,
+    "table_candidates_by_provider": {
+      "target_local_literal_descriptor": 512
+    },
+    "total_pattern_vectors": 16647,
+    "unbound_vector_count": 13005
+  },
+  "table_binding_decisions_summary": {
+    "decisions_by_disposition": {
+      "abstained": 1769,
+      "accepted": 0,
+      "ambiguous": 41076,
+      "provisional": 275,
+      "rejected": 2169
+    },
+    "dimension_resolution_count": 625,
+    "dimension_resolutions_by_status": {
+      "abstained": 0,
+      "ambiguous": 95,
+      "selected": 530
+    },
+    "table_candidates_with_decisions": 512,
+    "table_provider_counts": {
+      "target_local_literal_descriptor": 45289
+    },
+    "total_decisions": 45289,
+    "vector_candidates_with_decisions": 3642
+  },
+  "target_local_table_candidate_summary": {
+    "axis_literal_position_count": 990,
+    "eligible_vector_address_count": 10626,
+    "rejection_counts": {
+      "candidate_base_outside_scanned_region": 43,
+      "candidate_base_payload_out_of_bounds": 928,
+      "candidate_base_zero_or_unaligned": 649,
+      "candidate_payload_low_information": 79,
+      "neighbor_literal_is_axis_vector_address": 892
+    },
+    "skipped_vector_counts": {
+      "control_or_low_information_vector": 128
+    },
+    "total_candidates_detected": 580,
+    "total_candidates_emitted": 512,
+    "truncated_at_cap": 68
+  },
+  "stage_counts_pattern_first": {
+    "vector_count": 16647,
+    "association_edge_count": 45289,
+    "binding_decision_count": 45289,
+    "unbound_vector_count": 13005,
+    "table_candidate_count": 512,
+    "bound_vector_count": 3642,
+    "shared_vector_count": 2545,
+    "dimension_ambiguity_count": 619,
+    "edge_conflict_count": 2169,
+    "edges_independent_shared_callsite": 0,
+    "edges_weak_proximity_only": 7300
+  },
+  "decision_outcomes": {
+    "abstained": 1769,
+    "accepted": 0,
+    "ambiguous": 41076,
+    "provisional": 275,
+    "rejected": 2169
+  },
+  "dimension_resolutions": {
+    "count": 625,
+    "by_status": {
+      "abstained": 0,
+      "ambiguous": 95,
+      "selected": 530
+    }
+  },
+  "sample_decision": {
+    "alternative_interpretations": [],
+    "competing_associations": [
+      {
+        "decision_id": "binding:pattern-table:bfe037e8e6c3:file_offset:0x00B64:literal_descriptor:axis1:0x40000:uint8:6",
+        "disposition": "provisional",
+        "kind": "competing_table_or_role_for_same_vector",
+        "proposed_dimension_role": "axis1",
+        "score": 0.75,
+        "table_base_hex": "0x00B64",
+        "table_candidate_id": "pattern-table:bfe037e8e6c3:file_offset:0x00B64:literal_descriptor"
+      },
+      {
+        "decision_id": "binding:pattern-table:bfe037e8e6c3:file_offset:0x01E00:literal_descriptor:axis1:0x40000:uint8:6",
+        "disposition": "provisional",
+        "kind": "competing_table_or_role_for_same_vector",
+        "proposed_dimension_role": "axis1",
+        "score": 0.75,
+        "table_base_hex": "0x01E00",
+        "table_candidate_id": "pattern-table:bfe037e8e6c3:file_offset:0x01E00:literal_descriptor"
+      },
+      {
+        "decision_id": "binding:pattern-table:bfe037e8e6c3:file_offset:0x20000:literal_descriptor:axis1:0x40000:uint8:6",
+        "disposition": "provisional",
+        "kind": "competing_table_or_role_for_same_vector",
+        "proposed_dimension_role": "axis1",
+        "score": 0.75,
+        "table_base_hex": "0x20000",
+        "table_candidate_id": "pattern-table:bfe037e8e6c3:file_offset:0x20000:literal_descriptor"
+      },
+      {
+        "decision_id": "binding:pattern-table:bfe037e8e6c3:file_offset:0x80000:literal_descriptor:axis1:0x40000:uint8:6",
+        "disposition": "provisional",
+        "kind": "competing_table_or_role_for_same_vector",
+        "proposed_dimension_role": "axis1",
+        "score": 0.75,
+        "table_base_hex": "0x80000",
+        "table_candidate_id": "pattern-table:bfe037e8e6c3:file_offset:0x80000:literal_descriptor"
+      }
+    ],
+    "contradictions": [],
+    "decision_id": "binding:pattern-table:bfe037e8e6c3:file_offset:0x00500:literal_descriptor:axis1:0x40000:uint8:6",
+    "disposition": "ambiguous",
+    "evidence": [
+      "exact_address_match",
+      "type_compatible",
+      "count_compatible"
+    ],
+    "evidence_independence": {
+      "address_and_consumer_not_double_counted": true,
+      "address_or_extent_channel": true,
+      "duplicate_provider_edges_collapsed": true,
+      "independent_shared_callsite_channel": false,
+      "provider_count": 1,
+      "same_declaration_callsite_channel": false
+    },
+    "evidence_provenance": {
+      "address_or_extent_link": "exact_linked_axis_address_and_extent",
+      "count_dimension_compatibility": "exact_axis_count_match",
+      "geometry_provisional": true,
+      "role_order_confirmed": false,
+      "shared_call_pcs": [],
+      "shared_call_pcs_evidence_class": "none",
+      "table_generation_methods": [
+        "be32_pointer_literal_cluster_adjacent_to_pattern_vector_address"
+      ],
+      "table_providers": [
+        "target_local_literal_descriptor"
+      ],
+      "type_compatibility": "exact_storage_type_match"
+    },
+    "is_target_proof": false,
+    "proposed_dimension_label": "X",
+    "proposed_dimension_role": "axis1",
+    "reason_codes": [
+      "provisional_structural_evidence",
+      "dimension_role_order_unconfirmed",
+      "geometry_provisional",
+      "competing_association_tied"
+    ],
+    "record_adjudication_status": "ambiguous",
+    "score": 0.75,
+    "semantic_equivalence_asserted": false,
+    "table_candidate": {
+      "base_hex": "0x00500",
+      "candidate_id": "pattern-table:bfe037e8e6c3:file_offset:0x00500:literal_descriptor",
+      "generation_methods": [
+        "be32_pointer_literal_cluster_adjacent_to_pattern_vector_address"
+      ],
+      "provider_provenance": [
+        {
+          "generation_methods": [
+            "be32_pointer_literal_cluster_adjacent_to_pattern_vector_address"
+          ],
+          "provider": "target_local_literal_descriptor"
+        }
+      ],
+      "providers": [
+        "target_local_literal_descriptor"
+      ]
+    },
+    "vector_candidate": {
+      "address": 262144,
+      "address_hex": "0x40000",
+      "count": 6,
+      "element_type": "uint8",
+      "payload_sha256": "6cae715666d5ce637dd693636c9f14cd1cbd3f3a4ff1bccf3857671940401ab8",
+      "vector_id": "patvec:bfe037e8e6c3:file_offset:0x40000:6:uint8:single_byte:6cae715666d5"
+    }
+  },
+  "diagnosis": {
+    "first_failing_stage_for_accepted_binding": "dimension_adjudication",
+    "observed_causes": [
+      "role_order_confirmed is False for all target-local candidates (literal_position_heuristic is provisional).",
+      "geometry_provisional is True and extent_complete is False for all candidates.",
+      "edges_independent_shared_callsite is 0 (table candidates carry no call_pcs; no reader/index-expression evidence).",
+      "All 45289 decisions are ambiguous (41076) or rejected (2169) or provisional (275) or abstained (1769); accepted=0.",
+      "competing_association_tied fires due to multiple provisional candidates for the same vector/table/role."
+    ],
+    "minimal_code_defect_demonstrated": false,
+    "rationale": "Target-local provider intentionally uses no helper calls, expected positives, or donor seeds. Role order and geometry are unconfirmed by design. No scoring or schema defect is demonstrated; abstention is preserved."
+  }
+}
