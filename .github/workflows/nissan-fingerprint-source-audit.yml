@@ -6,6 +6,8 @@ on:
       - main
     paths:
       - "tools/audit_nissan_fingerprint_sources.py"
+      - "tools/research_xml_export.py"
+      - "tests/test_research_xml_export.py"
       - "EVIDENCE/NISSAN_TEMPLATE_LIBRARY_V0_1/**"
       - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_family_index_manifest.json"
       - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz"
@@ -36,8 +38,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Compile source audit
-        run: python -m py_compile tools/audit_nissan_fingerprint_sources.py
+      - name: Compile source audit and matcher
+        run: python -m py_compile tools/audit_nissan_fingerprint_sources.py tools/research_xml_export.py
+      - name: Run exploratory fingerprint regression tests
+        run: python -m unittest tests.test_research_xml_export
       - name: Build and verify source audit
         run: |
           python tools/audit_nissan_fingerprint_sources.py --out out/ncfc_source_audit_v1.json
@@ -63,3 +67,10 @@ jobs:
               "statuses": statuses,
           }, indent=2, sort_keys=True))
           PY
+
+      - name: Upload verified source audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: nissan-fingerprint-source-audit-v1
+          path: out/ncfc_source_audit_v1.json
+          if-no-files-found: error
