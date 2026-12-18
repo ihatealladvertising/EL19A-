@@ -292,6 +292,19 @@ def _slope_sign_agreement(left: List[int], right: List[int]) -> Optional[float]:
     return round(sum(1 for a, b in compared if a == b) / len(compared), 6)
 
 
+def _axis_storage_or_none(value: Any) -> Optional[str]:
+    """Normalize only explicitly supported axis storage declarations."""
+    aliases = {
+        "uint8": "uint8", "ubyte": "uint8",
+        "int8": "int8", "sbyte": "int8",
+        "uint16": "uint16", "uword": "uint16",
+        "int16": "int16", "sword": "int16",
+        "uint32": "uint32", "ulong": "uint32",
+        "int32": "int32", "slong": "int32",
+    }
+    return aliases.get(str(value or "").strip().lower())
+
+
 def _target_axis_fingerprints(catalogue: dict, rom_bytes: bytes) -> Dict[str, dict]:
     """Decode only axes explicitly linked by the target scanner catalogue."""
     out: Dict[str, dict] = {}
@@ -304,7 +317,9 @@ def _target_axis_fingerprints(catalogue: dict, rom_bytes: bytes) -> Dict[str, di
             count = int(axis.get("count") or 0)
         except (TypeError, ValueError):
             continue
-        storage = _norm_storage(axis.get("axis_type") or axis.get("storagetype"))
+        storage = _axis_storage_or_none(axis.get("axis_type") or axis.get("storagetype"))
+        if storage is None:
+            continue
         decoded = _decode_bytes(rom_bytes, address, count, storage)
         if decoded is None:
             continue
@@ -340,9 +355,9 @@ def _donor_axis_support(
         ]
         best = None
         for source in role_donors:
-            source_storage = _norm_storage(source.get("storagetype") or source.get("storage_type"))
+            source_storage = _axis_storage_or_none(source.get("storagetype") or source.get("storage_type"))
             source_count = int(source.get("count") or len(source.get("raw_values") or []))
-            if source_storage != target["storage"] or source_count != target["count"]:
+            if source_storage is None or source_storage != target["storage"] or source_count != target["count"]:
                 continue
             source_sha = str(source.get("axis_sha256") or "").lower()
             if source_sha and source_sha == target["sha256"]:
