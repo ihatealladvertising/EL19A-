@@ -611,7 +611,7 @@ def load_or_build_fingerprint_corpus_index(
 ) -> tuple[dict, Path, str]:
     """Load a source-pin-current cache or build it once; return index, path, action."""
     root = Path(repo_root).resolve()
-    cache = Path(cache_path) if cache_path is not None else root / "out" / "nissan_fingerprint_corpus_index_v2.json.gz"
+    cache = Path(cache_path) if cache_path is not None else root / "out" / "nissan_fingerprint_corpus_index_v3.json.gz"
     if not cache.is_absolute():
         cache = root / cache
     from tools.audit_nissan_fingerprint_sources import build_source_audit
