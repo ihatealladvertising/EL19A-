@@ -58,6 +58,13 @@ TOOL_FILES = (
     Path("tools/evaluate_wo90344_pattern_axis.py"),
 )
 
+# These tools run inside the scan process and are recorded in run manifests.
+SCAN_TOOL_KEYS = (
+    "pattern_axis_discovery",
+    "context_scan",
+    "context_aware_scantool",
+)
+
 
 def _sha256_file(path: Path) -> str:
     h = hashlib.sha256()
@@ -69,6 +76,111 @@ def _sha256_file(path: Path) -> str:
 
 def _load_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _normalize_path_text(value: Any) -> str:
+    return str(value or "").replace("\\", "/")
+
+
+def _report_safe_tool_path(value: Any) -> str:
+    norm = _normalize_path_text(value)
+    marker = "/EL19A-/"
+    if marker in norm:
+        return norm.split(marker, 1)[1]
+    marker_ci = norm.lower().rfind("/el19a-/")
+    if marker_ci >= 0:
+        return norm[marker_ci + len("/EL19A-/"):]
+    return norm.rsplit("/", 1)[-1]
+
+
+def _manifest_tool_source_rows(manifest: Mapping[str, Any]) -> List[dict[str, Any]]:
+    rows: List[dict[str, Any]] = []
+    for row in manifest.get("tool_sources") or ():
+        rows.append({
+            "source_id": row.get("source_id"),
+            "path": _report_safe_tool_path(row.get("path")),
+            "sha256": row.get("observed_sha256"),
+            "size_bytes": row.get("size_bytes"),
+        })
+    return sorted(rows, key=lambda r: (str(r.get("path") or ""), str(r.get("source_id") or "")))
+
+
+def _manifest_scan_tool_pins(manifest: Mapping[str, Any]) -> Dict[str, Optional[str]]:
+    wanted = {
+        p.stem: _normalize_path_text(str(p))
+        for p in TOOL_FILES
+        if p.stem in SCAN_TOOL_KEYS
+    }
+    rows = manifest.get("tool_sources") or ()
+    pins: Dict[str, Optional[str]] = {}
+    for key, rel in wanted.items():
+        found: Optional[Mapping[str, Any]] = None
+        for row in rows:
+            row_path = _normalize_path_text(row.get("path"))
+            if row_path == rel or row_path.endswith("/" + rel):
+                found = row
+                break
+        pins[key] = (str(found.get("observed_sha256")) if found and found.get("observed_sha256") else None)
+    return pins
+
+
+def _build_run_source_state(
+    runs: Mapping[str, Mapping[str, Any]],
+    tool_pins: Mapping[str, Mapping[str, Any]],
+) -> dict[str, Any]:
+    per_run: Dict[str, Any] = {}
+    mismatched_tools: Dict[str, dict[str, Any]] = {}
+    affected_runs: List[str] = []
+    for name, run in runs.items():
+        manifest = run.get("manifest") or {}
+        scan_pins = _manifest_scan_tool_pins(manifest)
+        mismatches = [
+            key for key in SCAN_TOOL_KEYS
+            if scan_pins.get(key) is not None
+            and scan_pins.get(key) != ((tool_pins.get(key) or {}).get("sha256"))
+        ]
+        if scan_pins.get("context_aware_scantool") is None:
+            mismatches.append("context_aware_scantool")
+        if mismatches:
+            affected_runs.append(name)
+            for key in mismatches:
+                entry = mismatched_tools.setdefault(key, {
+                    "path": (tool_pins.get(key) or {}).get("path"),
+                    "report_tool_pin_sha256": (tool_pins.get(key) or {}).get("sha256"),
+                    "scan_time_sha256s": [],
+                    "affected_runs": [],
+                })
+                scan_sha = scan_pins.get(key)
+                if scan_sha is None:
+                    scan_sha = "MISSING_FROM_RUN_MANIFEST"
+                if scan_sha not in entry["scan_time_sha256s"]:
+                    entry["scan_time_sha256s"].append(scan_sha)
+                entry["affected_runs"].append(name)
+        per_run[name] = {
+            "scan_time_tool_pins": scan_pins,
+            "matches_report_tool_pins": not mismatches,
+            "mismatched_report_tools": mismatches,
+            "manifest_tool_sources": _manifest_tool_source_rows(manifest),
+        }
+    all_match = not affected_runs
+    note = (
+        "Every saved run manifest records the same scan-time hashes as the current report tool pins."
+        if all_match
+        else (
+            "Saved run manifests record scan-time tool hashes that differ from the current report tool pins. "
+            "Saved scan artifacts were not regenerated with the current tools. "
+            "The report tool pins identify the current evaluation source, while scan_time_tool_pins and "
+            "manifest_tool_sources record the true source state of the saved runs."
+        )
+    )
+    return {
+        "schema": "wo90344-run-source-state-v1",
+        "all_runs_match_report_tool_pins": all_match,
+        "runs_with_mismatch": affected_runs,
+        "mismatched_tools": mismatched_tools,
+        "reconciliation_note": note,
+        "per_run": per_run,
+    }
 
 
 def _int_addr(value: Any) -> Optional[int]:
@@ -188,6 +300,7 @@ def _run_scantool(
         "exit_status": cli_summary.get("exit_status"),
         "artifact_hashes": hashes,
         "manifest": manifest,
+        "scan_time_tool_pins": _manifest_scan_tool_pins(manifest),
         "catalogue": catalogue,
         "pattern_doc": pattern_doc,
         "diff_doc": diff_doc,
@@ -195,11 +308,19 @@ def _run_scantool(
     }
 
 
-def _extract_run_metrics(run: Mapping[str, Any]) -> dict[str, Any]:
+def _extract_run_metrics(run: Mapping[str, Any], tool_pins: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
     cat = run["catalogue"]
     manifest = run["manifest"]
     pdoc = run["pattern_doc"]
     diff = run["diff_doc"]
+    scan_pins = _manifest_scan_tool_pins(manifest)
+    tool_mismatches = [
+        key for key in SCAN_TOOL_KEYS
+        if scan_pins.get(key) is not None
+        and scan_pins.get(key) != ((tool_pins.get(key) or {}).get("sha256"))
+    ]
+    if scan_pins.get("context_aware_scantool") is None:
+        tool_mismatches.append("context_aware_scantool")
 
     helper_axes = cat.get("axes") or []
     candidates = cat.get("candidates") or []
@@ -223,6 +344,9 @@ def _extract_run_metrics(run: Mapping[str, Any]) -> dict[str, Any]:
         "implicit_grid_count": len(cat.get("implicit_grids") or {}),
         "direct_reader_candidate_count": len(cat.get("direct_reader_candidates") or []),
         "artifact_hashes": run["artifact_hashes"],
+        "scan_time_tool_pins": scan_pins,
+        "scan_time_tool_pins_match_report": not tool_mismatches,
+        "scan_time_tool_pin_mismatches": tool_mismatches,
     }
 
     if isinstance(pdoc, Mapping):
@@ -842,6 +966,36 @@ def _render_markdown(report: Mapping[str, Any]) -> str:
     for label, info in report["tool_pins"].items():
         lines.append(f"| tool:{label} | `{info['path']}` | `{info['sha256']}` |")
 
+    source_state = report.get("run_source_state") or {}
+    lines.extend(["", "### Saved Run Source State", ""])
+    if source_state.get("all_runs_match_report_tool_pins"):
+        lines.append("All saved run manifests match the report tool pins.")
+    else:
+        lines.append(
+            "The report tool pins identify the current evaluation source. "
+            "Saved run manifests record the scan-time source. "
+            "Mismatched scan artifacts were not regenerated; full per-run manifest hashes are in `run_source_state` in the JSON report."
+        )
+        lines.append("")
+        lines.append("| Run | Reused Existing Artifacts | Scan-Time `context_aware_scantool` SHA-256 | Matches Report Tool Pins | Mismatched Tools |")
+        lines.append("|---|---:|---|---:|---|")
+        for rname, info in (source_state.get("per_run") or {}).items():
+            reused = runs_meta.get(rname, {}).get("reused_existing_artifacts")
+            scan_pin = (info.get("scan_time_tool_pins") or {}).get("context_aware_scantool") or "—"
+            match_text = "Yes" if info.get("matches_report_tool_pins") else "No"
+            mism = ",".join(info.get("mismatched_report_tools") or []) or "—"
+            lines.append(f"| `{rname}` | {reused} | `{scan_pin}` | {match_text} | `{mism}` |")
+        lines.append("")
+        mismatched = source_state.get("mismatched_tools") or {}
+        if mismatched:
+            lines.append("Mismatched tool files:")
+            lines.append("")
+            for label, info in mismatched.items():
+                report_sha = info.get("report_tool_pin_sha256") or "—"
+                scan_shas = ",".join(f"`{x}`" for x in info.get("scan_time_sha256s") or []) or "—"
+                lines.append(f"- `{label}`: report pin `{report_sha}`; scan-time pin(s) {scan_shas}; affected runs: {len(info.get('affected_runs') or [])}.")
+            lines.append("")
+
     lines.extend([
         "",
         "## 2. EL19A Controlled Comparison (`VERSA f501.bin`, 59 Verified `ROM_AXIS` Vectors)",
@@ -1185,7 +1339,8 @@ def main() -> int:
         em43a_eval = _evaluate_em43a(runs, em43a_anchor_doc)
         cross_eval = _evaluate_cross_rom(runs["el19a_vs_em43a_pattern"], el19a_rom_axes)
 
-        run_summaries = {name: _extract_run_metrics(run) for name, run in runs.items()}
+        run_summaries = {name: _extract_run_metrics(run, tool_pins) for name, run in runs.items()}
+        run_source_state = _build_run_source_state(runs, tool_pins)
 
         report = {
             "schema": "wo90344-pattern-first-axis-benchmark-v1",
@@ -1195,6 +1350,7 @@ def main() -> int:
             "generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "input_pins": input_pins,
             "tool_pins": tool_pins,
+            "run_source_state": run_source_state,
             "run_summaries": run_summaries,
             "el19a_evaluation": el19a_eval,
             "em43a_evaluation": em43a_eval,

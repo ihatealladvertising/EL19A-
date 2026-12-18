@@ -1,7 +1,7 @@
 # WO90344 — Pattern-First Calibration Axis Discovery & Binding Benchmark (V1)
 
 **Work Order:** `WO90344` (Parent: `WO90338`; Calibration ledger: `WO90341` / `EVIDENCE/TOOL_CALIBRATION_1_0.json`)  
-**Generated UTC:** `2026-12-18T16:44:54Z`  
+**Generated UTC:** `2026-12-18T17:48:19Z`  
 **Held-out SH705x Portability:** **UNVERIFIED** — no separately held-out SH705x ROM with paired independent axis truth is available in this workspace.  
 **Semantic & Target Proof Boundary:** Pattern discovery, table-edge scoring, and cross-ROM/M4R correspondence set `is_target_proof=false` and `semantic_equivalence_asserted=false`; no physical domain, unit, conversion, or XML/ROM mutation is performed.
 
@@ -18,7 +18,30 @@
 | tool:pattern_axis_discovery | `lib\romtool\pattern_axis_discovery.py` | `50494054086dfe64653d7937de12e10129b74b46d2521a3b8c193a2afebb9c09` |
 | tool:context_scan | `lib\romtool\context_scan.py` | `40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b` |
 | tool:context_aware_scantool | `tools\context_aware_scantool.py` | `b8c9e58dd654e6c0afc001e20b5ca9d61bc1650660224b7c181c2b72d815b444` |
-| tool:evaluate_wo90344_pattern_axis | `tools\evaluate_wo90344_pattern_axis.py` | `7cd34883082ddd48eac54f0902aa203d916b75039f1d0aafa78c28e5c8b909b0` |
+| tool:evaluate_wo90344_pattern_axis | `tools\evaluate_wo90344_pattern_axis.py` | `6964fd06b09bfb40737b325350a0b334bcac3007af720c5b7ef6aabb45b3723c` |
+
+### Saved Run Source State
+
+The report tool pins identify the current evaluation source. Saved run manifests record the scan-time source. Mismatched scan artifacts were not regenerated; full per-run manifest hashes are in `run_source_state` in the JSON report.
+
+| Run | Reused Existing Artifacts | Scan-Time `context_aware_scantool` SHA-256 | Matches Report Tool Pins | Mismatched Tools |
+|---|---:|---|---:|---|
+| `el19a_helper_bounded` | True | `8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428` | No | `context_aware_scantool` |
+| `el19a_helper_cfg` | True | `8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428` | No | `context_aware_scantool` |
+| `el19a_pattern_first` | True | `8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428` | No | `context_aware_scantool` |
+| `el19a_hybrid_bounded` | True | `8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428` | No | `context_aware_scantool` |
+| `el19a_hybrid_cfg` | True | `8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428` | No | `context_aware_scantool` |
+| `em43a_helper_bounded_alias` | True | `8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428` | No | `context_aware_scantool` |
+| `em43a_helper_cfg_alias` | True | `8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428` | No | `context_aware_scantool` |
+| `em43a_pattern_first_no_alias` | True | `8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428` | No | `context_aware_scantool` |
+| `em43a_pattern_first_alias` | True | `8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428` | No | `context_aware_scantool` |
+| `em43a_hybrid_cfg_alias` | True | `8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428` | No | `context_aware_scantool` |
+| `el19a_vs_em43a_pattern` | True | `8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428` | No | `context_aware_scantool` |
+
+Mismatched tool files:
+
+- `context_aware_scantool`: report pin `b8c9e58dd654e6c0afc001e20b5ca9d61bc1650660224b7c181c2b72d815b444`; scan-time pin(s) `8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428`; affected runs: 11.
+
 
 ## 2. EL19A Controlled Comparison (`VERSA f501.bin`, 59 Verified `ROM_AXIS` Vectors)
 

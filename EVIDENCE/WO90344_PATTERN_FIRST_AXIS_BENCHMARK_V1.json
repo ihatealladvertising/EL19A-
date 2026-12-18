@@ -3,7 +3,7 @@
   "output_schema_version": "1.0.0",
   "work_order": "WO90344",
   "governing_calibration": "WO90341",
-  "generated_utc": "2026-12-18T16:44:54Z",
+  "generated_utc": "2026-12-18T17:48:19Z",
   "input_pins": {
     "el19a_rom": {
       "path": "VERSA f501.bin",
@@ -45,7 +45,1716 @@
     },
     "evaluate_wo90344_pattern_axis": {
       "path": "tools\\evaluate_wo90344_pattern_axis.py",
-      "sha256": "7cd34883082ddd48eac54f0902aa203d916b75039f1d0aafa78c28e5c8b909b0"
+      "sha256": "6964fd06b09bfb40737b325350a0b334bcac3007af720c5b7ef6aabb45b3723c"
+    }
+  },
+  "run_source_state": {
+    "schema": "wo90344-run-source-state-v1",
+    "all_runs_match_report_tool_pins": false,
+    "runs_with_mismatch": [
+      "el19a_helper_bounded",
+      "el19a_helper_cfg",
+      "el19a_pattern_first",
+      "el19a_hybrid_bounded",
+      "el19a_hybrid_cfg",
+      "em43a_helper_bounded_alias",
+      "em43a_helper_cfg_alias",
+      "em43a_pattern_first_no_alias",
+      "em43a_pattern_first_alias",
+      "em43a_hybrid_cfg_alias",
+      "el19a_vs_em43a_pattern"
+    ],
+    "mismatched_tools": {
+      "context_aware_scantool": {
+        "path": "tools\\context_aware_scantool.py",
+        "report_tool_pin_sha256": "b8c9e58dd654e6c0afc001e20b5ca9d61bc1650660224b7c181c2b72d815b444",
+        "scan_time_sha256s": [
+          "8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428"
+        ],
+        "affected_runs": [
+          "el19a_helper_bounded",
+          "el19a_helper_cfg",
+          "el19a_pattern_first",
+          "el19a_hybrid_bounded",
+          "el19a_hybrid_cfg",
+          "em43a_helper_bounded_alias",
+          "em43a_helper_cfg_alias",
+          "em43a_pattern_first_no_alias",
+          "em43a_pattern_first_alias",
+          "em43a_hybrid_cfg_alias",
+          "el19a_vs_em43a_pattern"
+        ]
+      }
+    },
+    "reconciliation_note": "Saved run manifests record scan-time tool hashes that differ from the current report tool pins. Saved scan artifacts were not regenerated with the current tools. The report tool pins identify the current evaluation source, while scan_time_tool_pins and manifest_tool_sources record the true source state of the saved runs.",
+    "per_run": {
+      "el19a_helper_bounded": {
+        "scan_time_tool_pins": {
+          "pattern_axis_discovery": null,
+          "context_scan": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+          "context_aware_scantool": "8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428"
+        },
+        "matches_report_tool_pins": false,
+        "mismatched_report_tools": [
+          "context_aware_scantool"
+        ],
+        "manifest_tool_sources": [
+          {
+            "source_id": "tool:application_context.py",
+            "path": "lib/romtool/application_context.py",
+            "sha256": "bcd6b397bbf30dbc3e18dc91f29f5f8a5c118d1946beddf814b38886160332b7",
+            "size_bytes": 53342
+          },
+          {
+            "source_id": "tool:context_scan.py",
+            "path": "lib/romtool/context_scan.py",
+            "sha256": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+            "size_bytes": 90860
+          },
+          {
+            "source_id": "tool:cross_rom_axis_reader.py",
+            "path": "lib/romtool/cross_rom_axis_reader.py",
+            "sha256": "3538210c870ad9bd5f84806d413729a084a602dbd41b555c72bba1d246b500ef",
+            "size_bytes": 65663
+          },
+          {
+            "source_id": "tool:access_index_provider.py",
+            "path": "lib/romtool/evidence/access_index_provider.py",
+            "sha256": "46ef8ac75cb3a2b88343fade67bc8f5387aad7231baf00dc815f60059a20e4ac",
+            "size_bytes": 4317
+          },
+          {
+            "source_id": "tool:diagnostic_provider.py",
+            "path": "lib/romtool/evidence/diagnostic_provider.py",
+            "sha256": "e8c9c251ca505dd1c7ef6ca937294514f306ad7cd1e43572faaaf17c85598977",
+            "size_bytes": 4256
+          },
+          {
+            "source_id": "tool:direct_reader_audit_provider.py",
+            "path": "lib/romtool/evidence/direct_reader_audit_provider.py",
+            "sha256": "adacd6f201d8549319be82176741a75bf9dea8bfef2efa131eb12d3cb15e57de",
+            "size_bytes": 9789
+          },
+          {
+            "source_id": "tool:provider.py",
+            "path": "lib/romtool/evidence/provider.py",
+            "sha256": "4bae93853974d1911e61d0e611444b0ee303b7b2886ccc7f04ead91a30b53299",
+            "size_bytes": 8568
+          },
+          {
+            "source_id": "tool:reader_trace_provider.py",
+            "path": "lib/romtool/evidence/reader_trace_provider.py",
+            "sha256": "d78917be572d2d434d30e69d83eb71705ebfe1515c82682ef77b814075e98ef3",
+            "size_bytes": 3629
+          },
+          {
+            "source_id": "tool:variant_provider.py",
+            "path": "lib/romtool/evidence/variant_provider.py",
+            "sha256": "0e61f0aae971b9c42097df5a417d2b841cfd83f0755eb147e7374931b9a5eb11",
+            "size_bytes": 6533
+          },
+          {
+            "source_id": "tool:exemplar_templates.py",
+            "path": "lib/romtool/exemplar_templates.py",
+            "sha256": "eed79f5551734ea6c97d9c697366fc2b6c4c9538f45a9168cb5706f1d7a6da19",
+            "size_bytes": 30626
+          },
+          {
+            "source_id": "tool:__init__.py",
+            "path": "lib/romtool/processors/__init__.py",
+            "sha256": "ddf099680cc6c50324593514d293a46a730b00ac19af4bee1e662d0c116b4387",
+            "size_bytes": 843
+          },
+          {
+            "source_id": "tool:sh705x.py",
+            "path": "lib/romtool/processors/sh705x.py",
+            "sha256": "fa9a07e683bb0f2f2640879a458363c11a4b7e7de9bc5993fcd0aa8128a63e66",
+            "size_bytes": 117756
+          },
+          {
+            "source_id": "tool:sh705x_cfg.py",
+            "path": "lib/romtool/processors/sh705x_cfg.py",
+            "sha256": "8b25d7725ab5e557be34465d76d59029cce2138a42672d41db05326477f88934",
+            "size_bytes": 19895
+          },
+          {
+            "source_id": "tool:sh705x_direct.py",
+            "path": "lib/romtool/processors/sh705x_direct.py",
+            "sha256": "b8ef180c753d082b1d9d51b28c52e1e53a69eac1a56b432c43a184f5dbebc0e9",
+            "size_bytes": 30372
+          },
+          {
+            "source_id": "tool:__init__.py",
+            "path": "lib/romtool/profiles/__init__.py",
+            "sha256": "517476660455743dafbfa638393d52ef3e0d2e00314295bced7ecee973d2463e",
+            "size_bytes": 962
+          },
+          {
+            "source_id": "tool:nissan_sh705x.py",
+            "path": "lib/romtool/profiles/nissan_sh705x.py",
+            "sha256": "a9d10a4b0fca1a7ffd1322b5b7d7fecb0af0e44121d0486b36941140ef1c1952",
+            "size_bytes": 16480
+          },
+          {
+            "source_id": "tool:context_aware_scantool.py",
+            "path": "tools/context_aware_scantool.py",
+            "sha256": "8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428",
+            "size_bytes": 93499
+          },
+          {
+            "source_id": "tool:osiris_rom_inspector.py",
+            "path": "tools/osiris_rom_inspector.py",
+            "sha256": "07fff1a00ce9129f28dcfb228a68b912ebee2e0154140e06468e3293882b9b11",
+            "size_bytes": 27748
+          },
+          {
+            "source_id": "tool:romraider_ref_index.py",
+            "path": "tools/romraider_ref_index.py",
+            "sha256": "229bacaf37f2868f5a341f4b9b8745c00f501382bd8d82b6c1f33b34ddaacf03",
+            "size_bytes": 92263
+          },
+          {
+            "source_id": "tool:sh7058_cross_rom_scanner.py",
+            "path": "tools/sh7058_cross_rom_scanner.py",
+            "sha256": "cc2ce501c900ed5ebd2ae6eaf888a7ac6126f9c1822b5aff99b369810c7dc4cf",
+            "size_bytes": 36047
+          },
+          {
+            "source_id": "tool:sh705x_discovery_v2.py",
+            "path": "tools/sh705x_discovery_v2.py",
+            "sha256": "1779c1324e54e8f6d483b5650fd18aed5c9a3127223b3ab83a357e47576ecc0c",
+            "size_bytes": 53095
+          },
+          {
+            "source_id": "tool:sh705x_rom_loader.py",
+            "path": "tools/sh705x_rom_loader.py",
+            "sha256": "398e9182a72e6b80d92d488991cc4f74408b1e7e84b8c3ecda4ebc8e183fb5d0",
+            "size_bytes": 32023
+          }
+        ]
+      },
+      "el19a_helper_cfg": {
+        "scan_time_tool_pins": {
+          "pattern_axis_discovery": null,
+          "context_scan": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+          "context_aware_scantool": "8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428"
+        },
+        "matches_report_tool_pins": false,
+        "mismatched_report_tools": [
+          "context_aware_scantool"
+        ],
+        "manifest_tool_sources": [
+          {
+            "source_id": "tool:application_context.py",
+            "path": "lib/romtool/application_context.py",
+            "sha256": "bcd6b397bbf30dbc3e18dc91f29f5f8a5c118d1946beddf814b38886160332b7",
+            "size_bytes": 53342
+          },
+          {
+            "source_id": "tool:context_scan.py",
+            "path": "lib/romtool/context_scan.py",
+            "sha256": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+            "size_bytes": 90860
+          },
+          {
+            "source_id": "tool:cross_rom_axis_reader.py",
+            "path": "lib/romtool/cross_rom_axis_reader.py",
+            "sha256": "3538210c870ad9bd5f84806d413729a084a602dbd41b555c72bba1d246b500ef",
+            "size_bytes": 65663
+          },
+          {
+            "source_id": "tool:access_index_provider.py",
+            "path": "lib/romtool/evidence/access_index_provider.py",
+            "sha256": "46ef8ac75cb3a2b88343fade67bc8f5387aad7231baf00dc815f60059a20e4ac",
+            "size_bytes": 4317
+          },
+          {
+            "source_id": "tool:diagnostic_provider.py",
+            "path": "lib/romtool/evidence/diagnostic_provider.py",
+            "sha256": "e8c9c251ca505dd1c7ef6ca937294514f306ad7cd1e43572faaaf17c85598977",
+            "size_bytes": 4256
+          },
+          {
+            "source_id": "tool:direct_reader_audit_provider.py",
+            "path": "lib/romtool/evidence/direct_reader_audit_provider.py",
+            "sha256": "adacd6f201d8549319be82176741a75bf9dea8bfef2efa131eb12d3cb15e57de",
+            "size_bytes": 9789
+          },
+          {
+            "source_id": "tool:provider.py",
+            "path": "lib/romtool/evidence/provider.py",
+            "sha256": "4bae93853974d1911e61d0e611444b0ee303b7b2886ccc7f04ead91a30b53299",
+            "size_bytes": 8568
+          },
+          {
+            "source_id": "tool:reader_trace_provider.py",
+            "path": "lib/romtool/evidence/reader_trace_provider.py",
+            "sha256": "d78917be572d2d434d30e69d83eb71705ebfe1515c82682ef77b814075e98ef3",
+            "size_bytes": 3629
+          },
+          {
+            "source_id": "tool:variant_provider.py",
+            "path": "lib/romtool/evidence/variant_provider.py",
+            "sha256": "0e61f0aae971b9c42097df5a417d2b841cfd83f0755eb147e7374931b9a5eb11",
+            "size_bytes": 6533
+          },
+          {
+            "source_id": "tool:exemplar_templates.py",
+            "path": "lib/romtool/exemplar_templates.py",
+            "sha256": "eed79f5551734ea6c97d9c697366fc2b6c4c9538f45a9168cb5706f1d7a6da19",
+            "size_bytes": 30626
+          },
+          {
+            "source_id": "tool:__init__.py",
+            "path": "lib/romtool/processors/__init__.py",
+            "sha256": "ddf099680cc6c50324593514d293a46a730b00ac19af4bee1e662d0c116b4387",
+            "size_bytes": 843
+          },
+          {
+            "source_id": "tool:sh705x.py",
+            "path": "lib/romtool/processors/sh705x.py",
+            "sha256": "fa9a07e683bb0f2f2640879a458363c11a4b7e7de9bc5993fcd0aa8128a63e66",
+            "size_bytes": 117756
+          },
+          {
+            "source_id": "tool:sh705x_cfg.py",
+            "path": "lib/romtool/processors/sh705x_cfg.py",
+            "sha256": "8b25d7725ab5e557be34465d76d59029cce2138a42672d41db05326477f88934",
+            "size_bytes": 19895
+          },
+          {
+            "source_id": "tool:sh705x_direct.py",
+            "path": "lib/romtool/processors/sh705x_direct.py",
+            "sha256": "b8ef180c753d082b1d9d51b28c52e1e53a69eac1a56b432c43a184f5dbebc0e9",
+            "size_bytes": 30372
+          },
+          {
+            "source_id": "tool:__init__.py",
+            "path": "lib/romtool/profiles/__init__.py",
+            "sha256": "517476660455743dafbfa638393d52ef3e0d2e00314295bced7ecee973d2463e",
+            "size_bytes": 962
+          },
+          {
+            "source_id": "tool:nissan_sh705x.py",
+            "path": "lib/romtool/profiles/nissan_sh705x.py",
+            "sha256": "a9d10a4b0fca1a7ffd1322b5b7d7fecb0af0e44121d0486b36941140ef1c1952",
+            "size_bytes": 16480
+          },
+          {
+            "source_id": "tool:context_aware_scantool.py",
+            "path": "tools/context_aware_scantool.py",
+            "sha256": "8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428",
+            "size_bytes": 93499
+          },
+          {
+            "source_id": "tool:osiris_rom_inspector.py",
+            "path": "tools/osiris_rom_inspector.py",
+            "sha256": "07fff1a00ce9129f28dcfb228a68b912ebee2e0154140e06468e3293882b9b11",
+            "size_bytes": 27748
+          },
+          {
+            "source_id": "tool:romraider_ref_index.py",
+            "path": "tools/romraider_ref_index.py",
+            "sha256": "229bacaf37f2868f5a341f4b9b8745c00f501382bd8d82b6c1f33b34ddaacf03",
+            "size_bytes": 92263
+          },
+          {
+            "source_id": "tool:sh7058_cross_rom_scanner.py",
+            "path": "tools/sh7058_cross_rom_scanner.py",
+            "sha256": "cc2ce501c900ed5ebd2ae6eaf888a7ac6126f9c1822b5aff99b369810c7dc4cf",
+            "size_bytes": 36047
+          },
+          {
+            "source_id": "tool:sh705x_discovery_v2.py",
+            "path": "tools/sh705x_discovery_v2.py",
+            "sha256": "1779c1324e54e8f6d483b5650fd18aed5c9a3127223b3ab83a357e47576ecc0c",
+            "size_bytes": 53095
+          },
+          {
+            "source_id": "tool:sh705x_rom_loader.py",
+            "path": "tools/sh705x_rom_loader.py",
+            "sha256": "398e9182a72e6b80d92d488991cc4f74408b1e7e84b8c3ecda4ebc8e183fb5d0",
+            "size_bytes": 32023
+          }
+        ]
+      },
+      "el19a_pattern_first": {
+        "scan_time_tool_pins": {
+          "pattern_axis_discovery": "50494054086dfe64653d7937de12e10129b74b46d2521a3b8c193a2afebb9c09",
+          "context_scan": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+          "context_aware_scantool": "8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428"
+        },
+        "matches_report_tool_pins": false,
+        "mismatched_report_tools": [
+          "context_aware_scantool"
+        ],
+        "manifest_tool_sources": [
+          {
+            "source_id": "tool:application_context.py",
+            "path": "lib/romtool/application_context.py",
+            "sha256": "bcd6b397bbf30dbc3e18dc91f29f5f8a5c118d1946beddf814b38886160332b7",
+            "size_bytes": 53342
+          },
+          {
+            "source_id": "tool:context_scan.py",
+            "path": "lib/romtool/context_scan.py",
+            "sha256": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+            "size_bytes": 90860
+          },
+          {
+            "source_id": "tool:cross_rom_axis_reader.py",
+            "path": "lib/romtool/cross_rom_axis_reader.py",
+            "sha256": "3538210c870ad9bd5f84806d413729a084a602dbd41b555c72bba1d246b500ef",
+            "size_bytes": 65663
+          },
+          {
+            "source_id": "tool:access_index_provider.py",
+            "path": "lib/romtool/evidence/access_index_provider.py",
+            "sha256": "46ef8ac75cb3a2b88343fade67bc8f5387aad7231baf00dc815f60059a20e4ac",
+            "size_bytes": 4317
+          },
+          {
+            "source_id": "tool:diagnostic_provider.py",
+            "path": "lib/romtool/evidence/diagnostic_provider.py",
+            "sha256": "e8c9c251ca505dd1c7ef6ca937294514f306ad7cd1e43572faaaf17c85598977",
+            "size_bytes": 4256
+          },
+          {
+            "source_id": "tool:direct_reader_audit_provider.py",
+            "path": "lib/romtool/evidence/direct_reader_audit_provider.py",
+            "sha256": "adacd6f201d8549319be82176741a75bf9dea8bfef2efa131eb12d3cb15e57de",
+            "size_bytes": 9789
+          },
+          {
+            "source_id": "tool:provider.py",
+            "path": "lib/romtool/evidence/provider.py",
+            "sha256": "4bae93853974d1911e61d0e611444b0ee303b7b2886ccc7f04ead91a30b53299",
+            "size_bytes": 8568
+          },
+          {
+            "source_id": "tool:reader_trace_provider.py",
+            "path": "lib/romtool/evidence/reader_trace_provider.py",
+            "sha256": "d78917be572d2d434d30e69d83eb71705ebfe1515c82682ef77b814075e98ef3",
+            "size_bytes": 3629
+          },
+          {
+            "source_id": "tool:variant_provider.py",
+            "path": "lib/romtool/evidence/variant_provider.py",
+            "sha256": "0e61f0aae971b9c42097df5a417d2b841cfd83f0755eb147e7374931b9a5eb11",
+            "size_bytes": 6533
+          },
+          {
+            "source_id": "tool:exemplar_templates.py",
+            "path": "lib/romtool/exemplar_templates.py",
+            "sha256": "eed79f5551734ea6c97d9c697366fc2b6c4c9538f45a9168cb5706f1d7a6da19",
+            "size_bytes": 30626
+          },
+          {
+            "source_id": "tool:pattern_axis_discovery.py",
+            "path": "lib/romtool/pattern_axis_discovery.py",
+            "sha256": "50494054086dfe64653d7937de12e10129b74b46d2521a3b8c193a2afebb9c09",
+            "size_bytes": 104436
+          },
+          {
+            "source_id": "tool:__init__.py",
+            "path": "lib/romtool/processors/__init__.py",
+            "sha256": "ddf099680cc6c50324593514d293a46a730b00ac19af4bee1e662d0c116b4387",
+            "size_bytes": 843
+          },
+          {
+            "source_id": "tool:sh705x.py",
+            "path": "lib/romtool/processors/sh705x.py",
+            "sha256": "fa9a07e683bb0f2f2640879a458363c11a4b7e7de9bc5993fcd0aa8128a63e66",
+            "size_bytes": 117756
+          },
+          {
+            "source_id": "tool:sh705x_cfg.py",
+            "path": "lib/romtool/processors/sh705x_cfg.py",
+            "sha256": "8b25d7725ab5e557be34465d76d59029cce2138a42672d41db05326477f88934",
+            "size_bytes": 19895
+          },
+          {
+            "source_id": "tool:sh705x_direct.py",
+            "path": "lib/romtool/processors/sh705x_direct.py",
+            "sha256": "b8ef180c753d082b1d9d51b28c52e1e53a69eac1a56b432c43a184f5dbebc0e9",
+            "size_bytes": 30372
+          },
+          {
+            "source_id": "tool:__init__.py",
+            "path": "lib/romtool/profiles/__init__.py",
+            "sha256": "517476660455743dafbfa638393d52ef3e0d2e00314295bced7ecee973d2463e",
+            "size_bytes": 962
+          },
+          {
+            "source_id": "tool:nissan_sh705x.py",
+            "path": "lib/romtool/profiles/nissan_sh705x.py",
+            "sha256": "a9d10a4b0fca1a7ffd1322b5b7d7fecb0af0e44121d0486b36941140ef1c1952",
+            "size_bytes": 16480
+          },
+          {
+            "source_id": "tool:context_aware_scantool.py",
+            "path": "tools/context_aware_scantool.py",
+            "sha256": "8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428",
+            "size_bytes": 93499
+          },
+          {
+            "source_id": "tool:osiris_rom_inspector.py",
+            "path": "tools/osiris_rom_inspector.py",
+            "sha256": "07fff1a00ce9129f28dcfb228a68b912ebee2e0154140e06468e3293882b9b11",
+            "size_bytes": 27748
+          },
+          {
+            "source_id": "tool:romraider_ref_index.py",
+            "path": "tools/romraider_ref_index.py",
+            "sha256": "229bacaf37f2868f5a341f4b9b8745c00f501382bd8d82b6c1f33b34ddaacf03",
+            "size_bytes": 92263
+          },
+          {
+            "source_id": "tool:sh7058_cross_rom_scanner.py",
+            "path": "tools/sh7058_cross_rom_scanner.py",
+            "sha256": "cc2ce501c900ed5ebd2ae6eaf888a7ac6126f9c1822b5aff99b369810c7dc4cf",
+            "size_bytes": 36047
+          },
+          {
+            "source_id": "tool:sh705x_discovery_v2.py",
+            "path": "tools/sh705x_discovery_v2.py",
+            "sha256": "1779c1324e54e8f6d483b5650fd18aed5c9a3127223b3ab83a357e47576ecc0c",
+            "size_bytes": 53095
+          },
+          {
+            "source_id": "tool:sh705x_rom_loader.py",
+            "path": "tools/sh705x_rom_loader.py",
+            "sha256": "398e9182a72e6b80d92d488991cc4f74408b1e7e84b8c3ecda4ebc8e183fb5d0",
+            "size_bytes": 32023
+          }
+        ]
+      },
+      "el19a_hybrid_bounded": {
+        "scan_time_tool_pins": {
+          "pattern_axis_discovery": "50494054086dfe64653d7937de12e10129b74b46d2521a3b8c193a2afebb9c09",
+          "context_scan": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+          "context_aware_scantool": "8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428"
+        },
+        "matches_report_tool_pins": false,
+        "mismatched_report_tools": [
+          "context_aware_scantool"
+        ],
+        "manifest_tool_sources": [
+          {
+            "source_id": "tool:application_context.py",
+            "path": "lib/romtool/application_context.py",
+            "sha256": "bcd6b397bbf30dbc3e18dc91f29f5f8a5c118d1946beddf814b38886160332b7",
+            "size_bytes": 53342
+          },
+          {
+            "source_id": "tool:context_scan.py",
+            "path": "lib/romtool/context_scan.py",
+            "sha256": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+            "size_bytes": 90860
+          },
+          {
+            "source_id": "tool:cross_rom_axis_reader.py",
+            "path": "lib/romtool/cross_rom_axis_reader.py",
+            "sha256": "3538210c870ad9bd5f84806d413729a084a602dbd41b555c72bba1d246b500ef",
+            "size_bytes": 65663
+          },
+          {
+            "source_id": "tool:access_index_provider.py",
+            "path": "lib/romtool/evidence/access_index_provider.py",
+            "sha256": "46ef8ac75cb3a2b88343fade67bc8f5387aad7231baf00dc815f60059a20e4ac",
+            "size_bytes": 4317
+          },
+          {
+            "source_id": "tool:diagnostic_provider.py",
+            "path": "lib/romtool/evidence/diagnostic_provider.py",
+            "sha256": "e8c9c251ca505dd1c7ef6ca937294514f306ad7cd1e43572faaaf17c85598977",
+            "size_bytes": 4256
+          },
+          {
+            "source_id": "tool:direct_reader_audit_provider.py",
+            "path": "lib/romtool/evidence/direct_reader_audit_provider.py",
+            "sha256": "adacd6f201d8549319be82176741a75bf9dea8bfef2efa131eb12d3cb15e57de",
+            "size_bytes": 9789
+          },
+          {
+            "source_id": "tool:provider.py",
+            "path": "lib/romtool/evidence/provider.py",
+            "sha256": "4bae93853974d1911e61d0e611444b0ee303b7b2886ccc7f04ead91a30b53299",
+            "size_bytes": 8568
+          },
+          {
+            "source_id": "tool:reader_trace_provider.py",
+            "path": "lib/romtool/evidence/reader_trace_provider.py",
+            "sha256": "d78917be572d2d434d30e69d83eb71705ebfe1515c82682ef77b814075e98ef3",
+            "size_bytes": 3629
+          },
+          {
+            "source_id": "tool:variant_provider.py",
+            "path": "lib/romtool/evidence/variant_provider.py",
+            "sha256": "0e61f0aae971b9c42097df5a417d2b841cfd83f0755eb147e7374931b9a5eb11",
+            "size_bytes": 6533
+          },
+          {
+            "source_id": "tool:exemplar_templates.py",
+            "path": "lib/romtool/exemplar_templates.py",
+            "sha256": "eed79f5551734ea6c97d9c697366fc2b6c4c9538f45a9168cb5706f1d7a6da19",
+            "size_bytes": 30626
+          },
+          {
+            "source_id": "tool:pattern_axis_discovery.py",
+            "path": "lib/romtool/pattern_axis_discovery.py",
+            "sha256": "50494054086dfe64653d7937de12e10129b74b46d2521a3b8c193a2afebb9c09",
+            "size_bytes": 104436
+          },
+          {
+            "source_id": "tool:__init__.py",
+            "path": "lib/romtool/processors/__init__.py",
+            "sha256": "ddf099680cc6c50324593514d293a46a730b00ac19af4bee1e662d0c116b4387",
+            "size_bytes": 843
+          },
+          {
+            "source_id": "tool:sh705x.py",
+            "path": "lib/romtool/processors/sh705x.py",
+            "sha256": "fa9a07e683bb0f2f2640879a458363c11a4b7e7de9bc5993fcd0aa8128a63e66",
+            "size_bytes": 117756
+          },
+          {
+            "source_id": "tool:sh705x_cfg.py",
+            "path": "lib/romtool/processors/sh705x_cfg.py",
+            "sha256": "8b25d7725ab5e557be34465d76d59029cce2138a42672d41db05326477f88934",
+            "size_bytes": 19895
+          },
+          {
+            "source_id": "tool:sh705x_direct.py",
+            "path": "lib/romtool/processors/sh705x_direct.py",
+            "sha256": "b8ef180c753d082b1d9d51b28c52e1e53a69eac1a56b432c43a184f5dbebc0e9",
+            "size_bytes": 30372
+          },
+          {
+            "source_id": "tool:__init__.py",
+            "path": "lib/romtool/profiles/__init__.py",
+            "sha256": "517476660455743dafbfa638393d52ef3e0d2e00314295bced7ecee973d2463e",
+            "size_bytes": 962
+          },
+          {
+            "source_id": "tool:nissan_sh705x.py",
+            "path": "lib/romtool/profiles/nissan_sh705x.py",
+            "sha256": "a9d10a4b0fca1a7ffd1322b5b7d7fecb0af0e44121d0486b36941140ef1c1952",
+            "size_bytes": 16480
+          },
+          {
+            "source_id": "tool:context_aware_scantool.py",
+            "path": "tools/context_aware_scantool.py",
+            "sha256": "8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428",
+            "size_bytes": 93499
+          },
+          {
+            "source_id": "tool:osiris_rom_inspector.py",
+            "path": "tools/osiris_rom_inspector.py",
+            "sha256": "07fff1a00ce9129f28dcfb228a68b912ebee2e0154140e06468e3293882b9b11",
+            "size_bytes": 27748
+          },
+          {
+            "source_id": "tool:romraider_ref_index.py",
+            "path": "tools/romraider_ref_index.py",
+            "sha256": "229bacaf37f2868f5a341f4b9b8745c00f501382bd8d82b6c1f33b34ddaacf03",
+            "size_bytes": 92263
+          },
+          {
+            "source_id": "tool:sh7058_cross_rom_scanner.py",
+            "path": "tools/sh7058_cross_rom_scanner.py",
+            "sha256": "cc2ce501c900ed5ebd2ae6eaf888a7ac6126f9c1822b5aff99b369810c7dc4cf",
+            "size_bytes": 36047
+          },
+          {
+            "source_id": "tool:sh705x_discovery_v2.py",
+            "path": "tools/sh705x_discovery_v2.py",
+            "sha256": "1779c1324e54e8f6d483b5650fd18aed5c9a3127223b3ab83a357e47576ecc0c",
+            "size_bytes": 53095
+          },
+          {
+            "source_id": "tool:sh705x_rom_loader.py",
+            "path": "tools/sh705x_rom_loader.py",
+            "sha256": "398e9182a72e6b80d92d488991cc4f74408b1e7e84b8c3ecda4ebc8e183fb5d0",
+            "size_bytes": 32023
+          }
+        ]
+      },
+      "el19a_hybrid_cfg": {
+        "scan_time_tool_pins": {
+          "pattern_axis_discovery": "50494054086dfe64653d7937de12e10129b74b46d2521a3b8c193a2afebb9c09",
+          "context_scan": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+          "context_aware_scantool": "8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428"
+        },
+        "matches_report_tool_pins": false,
+        "mismatched_report_tools": [
+          "context_aware_scantool"
+        ],
+        "manifest_tool_sources": [
+          {
+            "source_id": "tool:application_context.py",
+            "path": "lib/romtool/application_context.py",
+            "sha256": "bcd6b397bbf30dbc3e18dc91f29f5f8a5c118d1946beddf814b38886160332b7",
+            "size_bytes": 53342
+          },
+          {
+            "source_id": "tool:context_scan.py",
+            "path": "lib/romtool/context_scan.py",
+            "sha256": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+            "size_bytes": 90860
+          },
+          {
+            "source_id": "tool:cross_rom_axis_reader.py",
+            "path": "lib/romtool/cross_rom_axis_reader.py",
+            "sha256": "3538210c870ad9bd5f84806d413729a084a602dbd41b555c72bba1d246b500ef",
+            "size_bytes": 65663
+          },
+          {
+            "source_id": "tool:access_index_provider.py",
+            "path": "lib/romtool/evidence/access_index_provider.py",
+            "sha256": "46ef8ac75cb3a2b88343fade67bc8f5387aad7231baf00dc815f60059a20e4ac",
+            "size_bytes": 4317
+          },
+          {
+            "source_id": "tool:diagnostic_provider.py",
+            "path": "lib/romtool/evidence/diagnostic_provider.py",
+            "sha256": "e8c9c251ca505dd1c7ef6ca937294514f306ad7cd1e43572faaaf17c85598977",
+            "size_bytes": 4256
+          },
+          {
+            "source_id": "tool:direct_reader_audit_provider.py",
+            "path": "lib/romtool/evidence/direct_reader_audit_provider.py",
+            "sha256": "adacd6f201d8549319be82176741a75bf9dea8bfef2efa131eb12d3cb15e57de",
+            "size_bytes": 9789
+          },
+          {
+            "source_id": "tool:provider.py",
+            "path": "lib/romtool/evidence/provider.py",
+            "sha256": "4bae93853974d1911e61d0e611444b0ee303b7b2886ccc7f04ead91a30b53299",
+            "size_bytes": 8568
+          },
+          {
+            "source_id": "tool:reader_trace_provider.py",
+            "path": "lib/romtool/evidence/reader_trace_provider.py",
+            "sha256": "d78917be572d2d434d30e69d83eb71705ebfe1515c82682ef77b814075e98ef3",
+            "size_bytes": 3629
+          },
+          {
+            "source_id": "tool:variant_provider.py",
+            "path": "lib/romtool/evidence/variant_provider.py",
+            "sha256": "0e61f0aae971b9c42097df5a417d2b841cfd83f0755eb147e7374931b9a5eb11",
+            "size_bytes": 6533
+          },
+          {
+            "source_id": "tool:exemplar_templates.py",
+            "path": "lib/romtool/exemplar_templates.py",
+            "sha256": "eed79f5551734ea6c97d9c697366fc2b6c4c9538f45a9168cb5706f1d7a6da19",
+            "size_bytes": 30626
+          },
+          {
+            "source_id": "tool:pattern_axis_discovery.py",
+            "path": "lib/romtool/pattern_axis_discovery.py",
+            "sha256": "50494054086dfe64653d7937de12e10129b74b46d2521a3b8c193a2afebb9c09",
+            "size_bytes": 104436
+          },
+          {
+            "source_id": "tool:__init__.py",
+            "path": "lib/romtool/processors/__init__.py",
+            "sha256": "ddf099680cc6c50324593514d293a46a730b00ac19af4bee1e662d0c116b4387",
+            "size_bytes": 843
+          },
+          {
+            "source_id": "tool:sh705x.py",
+            "path": "lib/romtool/processors/sh705x.py",
+            "sha256": "fa9a07e683bb0f2f2640879a458363c11a4b7e7de9bc5993fcd0aa8128a63e66",
+            "size_bytes": 117756
+          },
+          {
+            "source_id": "tool:sh705x_cfg.py",
+            "path": "lib/romtool/processors/sh705x_cfg.py",
+            "sha256": "8b25d7725ab5e557be34465d76d59029cce2138a42672d41db05326477f88934",
+            "size_bytes": 19895
+          },
+          {
+            "source_id": "tool:sh705x_direct.py",
+            "path": "lib/romtool/processors/sh705x_direct.py",
+            "sha256": "b8ef180c753d082b1d9d51b28c52e1e53a69eac1a56b432c43a184f5dbebc0e9",
+            "size_bytes": 30372
+          },
+          {
+            "source_id": "tool:__init__.py",
+            "path": "lib/romtool/profiles/__init__.py",
+            "sha256": "517476660455743dafbfa638393d52ef3e0d2e00314295bced7ecee973d2463e",
+            "size_bytes": 962
+          },
+          {
+            "source_id": "tool:nissan_sh705x.py",
+            "path": "lib/romtool/profiles/nissan_sh705x.py",
+            "sha256": "a9d10a4b0fca1a7ffd1322b5b7d7fecb0af0e44121d0486b36941140ef1c1952",
+            "size_bytes": 16480
+          },
+          {
+            "source_id": "tool:context_aware_scantool.py",
+            "path": "tools/context_aware_scantool.py",
+            "sha256": "8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428",
+            "size_bytes": 93499
+          },
+          {
+            "source_id": "tool:osiris_rom_inspector.py",
+            "path": "tools/osiris_rom_inspector.py",
+            "sha256": "07fff1a00ce9129f28dcfb228a68b912ebee2e0154140e06468e3293882b9b11",
+            "size_bytes": 27748
+          },
+          {
+            "source_id": "tool:romraider_ref_index.py",
+            "path": "tools/romraider_ref_index.py",
+            "sha256": "229bacaf37f2868f5a341f4b9b8745c00f501382bd8d82b6c1f33b34ddaacf03",
+            "size_bytes": 92263
+          },
+          {
+            "source_id": "tool:sh7058_cross_rom_scanner.py",
+            "path": "tools/sh7058_cross_rom_scanner.py",
+            "sha256": "cc2ce501c900ed5ebd2ae6eaf888a7ac6126f9c1822b5aff99b369810c7dc4cf",
+            "size_bytes": 36047
+          },
+          {
+            "source_id": "tool:sh705x_discovery_v2.py",
+            "path": "tools/sh705x_discovery_v2.py",
+            "sha256": "1779c1324e54e8f6d483b5650fd18aed5c9a3127223b3ab83a357e47576ecc0c",
+            "size_bytes": 53095
+          },
+          {
+            "source_id": "tool:sh705x_rom_loader.py",
+            "path": "tools/sh705x_rom_loader.py",
+            "sha256": "398e9182a72e6b80d92d488991cc4f74408b1e7e84b8c3ecda4ebc8e183fb5d0",
+            "size_bytes": 32023
+          }
+        ]
+      },
+      "em43a_helper_bounded_alias": {
+        "scan_time_tool_pins": {
+          "pattern_axis_discovery": null,
+          "context_scan": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+          "context_aware_scantool": "8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428"
+        },
+        "matches_report_tool_pins": false,
+        "mismatched_report_tools": [
+          "context_aware_scantool"
+        ],
+        "manifest_tool_sources": [
+          {
+            "source_id": "tool:application_context.py",
+            "path": "lib/romtool/application_context.py",
+            "sha256": "bcd6b397bbf30dbc3e18dc91f29f5f8a5c118d1946beddf814b38886160332b7",
+            "size_bytes": 53342
+          },
+          {
+            "source_id": "tool:context_scan.py",
+            "path": "lib/romtool/context_scan.py",
+            "sha256": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+            "size_bytes": 90860
+          },
+          {
+            "source_id": "tool:cross_rom_axis_reader.py",
+            "path": "lib/romtool/cross_rom_axis_reader.py",
+            "sha256": "3538210c870ad9bd5f84806d413729a084a602dbd41b555c72bba1d246b500ef",
+            "size_bytes": 65663
+          },
+          {
+            "source_id": "tool:access_index_provider.py",
+            "path": "lib/romtool/evidence/access_index_provider.py",
+            "sha256": "46ef8ac75cb3a2b88343fade67bc8f5387aad7231baf00dc815f60059a20e4ac",
+            "size_bytes": 4317
+          },
+          {
+            "source_id": "tool:diagnostic_provider.py",
+            "path": "lib/romtool/evidence/diagnostic_provider.py",
+            "sha256": "e8c9c251ca505dd1c7ef6ca937294514f306ad7cd1e43572faaaf17c85598977",
+            "size_bytes": 4256
+          },
+          {
+            "source_id": "tool:direct_reader_audit_provider.py",
+            "path": "lib/romtool/evidence/direct_reader_audit_provider.py",
+            "sha256": "adacd6f201d8549319be82176741a75bf9dea8bfef2efa131eb12d3cb15e57de",
+            "size_bytes": 9789
+          },
+          {
+            "source_id": "tool:provider.py",
+            "path": "lib/romtool/evidence/provider.py",
+            "sha256": "4bae93853974d1911e61d0e611444b0ee303b7b2886ccc7f04ead91a30b53299",
+            "size_bytes": 8568
+          },
+          {
+            "source_id": "tool:reader_trace_provider.py",
+            "path": "lib/romtool/evidence/reader_trace_provider.py",
+            "sha256": "d78917be572d2d434d30e69d83eb71705ebfe1515c82682ef77b814075e98ef3",
+            "size_bytes": 3629
+          },
+          {
+            "source_id": "tool:variant_provider.py",
+            "path": "lib/romtool/evidence/variant_provider.py",
+            "sha256": "0e61f0aae971b9c42097df5a417d2b841cfd83f0755eb147e7374931b9a5eb11",
+            "size_bytes": 6533
+          },
+          {
+            "source_id": "tool:exemplar_templates.py",
+            "path": "lib/romtool/exemplar_templates.py",
+            "sha256": "eed79f5551734ea6c97d9c697366fc2b6c4c9538f45a9168cb5706f1d7a6da19",
+            "size_bytes": 30626
+          },
+          {
+            "source_id": "tool:__init__.py",
+            "path": "lib/romtool/processors/__init__.py",
+            "sha256": "ddf099680cc6c50324593514d293a46a730b00ac19af4bee1e662d0c116b4387",
+            "size_bytes": 843
+          },
+          {
+            "source_id": "tool:sh705x.py",
+            "path": "lib/romtool/processors/sh705x.py",
+            "sha256": "fa9a07e683bb0f2f2640879a458363c11a4b7e7de9bc5993fcd0aa8128a63e66",
+            "size_bytes": 117756
+          },
+          {
+            "source_id": "tool:sh705x_cfg.py",
+            "path": "lib/romtool/processors/sh705x_cfg.py",
+            "sha256": "8b25d7725ab5e557be34465d76d59029cce2138a42672d41db05326477f88934",
+            "size_bytes": 19895
+          },
+          {
+            "source_id": "tool:sh705x_direct.py",
+            "path": "lib/romtool/processors/sh705x_direct.py",
+            "sha256": "b8ef180c753d082b1d9d51b28c52e1e53a69eac1a56b432c43a184f5dbebc0e9",
+            "size_bytes": 30372
+          },
+          {
+            "source_id": "tool:__init__.py",
+            "path": "lib/romtool/profiles/__init__.py",
+            "sha256": "517476660455743dafbfa638393d52ef3e0d2e00314295bced7ecee973d2463e",
+            "size_bytes": 962
+          },
+          {
+            "source_id": "tool:nissan_sh705x.py",
+            "path": "lib/romtool/profiles/nissan_sh705x.py",
+            "sha256": "a9d10a4b0fca1a7ffd1322b5b7d7fecb0af0e44121d0486b36941140ef1c1952",
+            "size_bytes": 16480
+          },
+          {
+            "source_id": "tool:context_aware_scantool.py",
+            "path": "tools/context_aware_scantool.py",
+            "sha256": "8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428",
+            "size_bytes": 93499
+          },
+          {
+            "source_id": "tool:nissan_sh705x_address_aliases.py",
+            "path": "tools/nissan_sh705x_address_aliases.py",
+            "sha256": "55156f7c539d550656be4ecd0c831854954f723766dbe262173ade312e67eb9f",
+            "size_bytes": 17525
+          },
+          {
+            "source_id": "tool:osiris_rom_inspector.py",
+            "path": "tools/osiris_rom_inspector.py",
+            "sha256": "07fff1a00ce9129f28dcfb228a68b912ebee2e0154140e06468e3293882b9b11",
+            "size_bytes": 27748
+          },
+          {
+            "source_id": "tool:romraider_ref_index.py",
+            "path": "tools/romraider_ref_index.py",
+            "sha256": "229bacaf37f2868f5a341f4b9b8745c00f501382bd8d82b6c1f33b34ddaacf03",
+            "size_bytes": 92263
+          },
+          {
+            "source_id": "tool:sh7058_cross_rom_scanner.py",
+            "path": "tools/sh7058_cross_rom_scanner.py",
+            "sha256": "cc2ce501c900ed5ebd2ae6eaf888a7ac6126f9c1822b5aff99b369810c7dc4cf",
+            "size_bytes": 36047
+          },
+          {
+            "source_id": "tool:sh705x_discovery_v2.py",
+            "path": "tools/sh705x_discovery_v2.py",
+            "sha256": "1779c1324e54e8f6d483b5650fd18aed5c9a3127223b3ab83a357e47576ecc0c",
+            "size_bytes": 53095
+          },
+          {
+            "source_id": "tool:sh705x_rom_loader.py",
+            "path": "tools/sh705x_rom_loader.py",
+            "sha256": "398e9182a72e6b80d92d488991cc4f74408b1e7e84b8c3ecda4ebc8e183fb5d0",
+            "size_bytes": 32023
+          }
+        ]
+      },
+      "em43a_helper_cfg_alias": {
+        "scan_time_tool_pins": {
+          "pattern_axis_discovery": null,
+          "context_scan": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+          "context_aware_scantool": "8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428"
+        },
+        "matches_report_tool_pins": false,
+        "mismatched_report_tools": [
+          "context_aware_scantool"
+        ],
+        "manifest_tool_sources": [
+          {
+            "source_id": "tool:application_context.py",
+            "path": "lib/romtool/application_context.py",
+            "sha256": "bcd6b397bbf30dbc3e18dc91f29f5f8a5c118d1946beddf814b38886160332b7",
+            "size_bytes": 53342
+          },
+          {
+            "source_id": "tool:context_scan.py",
+            "path": "lib/romtool/context_scan.py",
+            "sha256": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+            "size_bytes": 90860
+          },
+          {
+            "source_id": "tool:cross_rom_axis_reader.py",
+            "path": "lib/romtool/cross_rom_axis_reader.py",
+            "sha256": "3538210c870ad9bd5f84806d413729a084a602dbd41b555c72bba1d246b500ef",
+            "size_bytes": 65663
+          },
+          {
+            "source_id": "tool:access_index_provider.py",
+            "path": "lib/romtool/evidence/access_index_provider.py",
+            "sha256": "46ef8ac75cb3a2b88343fade67bc8f5387aad7231baf00dc815f60059a20e4ac",
+            "size_bytes": 4317
+          },
+          {
+            "source_id": "tool:diagnostic_provider.py",
+            "path": "lib/romtool/evidence/diagnostic_provider.py",
+            "sha256": "e8c9c251ca505dd1c7ef6ca937294514f306ad7cd1e43572faaaf17c85598977",
+            "size_bytes": 4256
+          },
+          {
+            "source_id": "tool:direct_reader_audit_provider.py",
+            "path": "lib/romtool/evidence/direct_reader_audit_provider.py",
+            "sha256": "adacd6f201d8549319be82176741a75bf9dea8bfef2efa131eb12d3cb15e57de",
+            "size_bytes": 9789
+          },
+          {
+            "source_id": "tool:provider.py",
+            "path": "lib/romtool/evidence/provider.py",
+            "sha256": "4bae93853974d1911e61d0e611444b0ee303b7b2886ccc7f04ead91a30b53299",
+            "size_bytes": 8568
+          },
+          {
+            "source_id": "tool:reader_trace_provider.py",
+            "path": "lib/romtool/evidence/reader_trace_provider.py",
+            "sha256": "d78917be572d2d434d30e69d83eb71705ebfe1515c82682ef77b814075e98ef3",
+            "size_bytes": 3629
+          },
+          {
+            "source_id": "tool:variant_provider.py",
+            "path": "lib/romtool/evidence/variant_provider.py",
+            "sha256": "0e61f0aae971b9c42097df5a417d2b841cfd83f0755eb147e7374931b9a5eb11",
+            "size_bytes": 6533
+          },
+          {
+            "source_id": "tool:exemplar_templates.py",
+            "path": "lib/romtool/exemplar_templates.py",
+            "sha256": "eed79f5551734ea6c97d9c697366fc2b6c4c9538f45a9168cb5706f1d7a6da19",
+            "size_bytes": 30626
+          },
+          {
+            "source_id": "tool:__init__.py",
+            "path": "lib/romtool/processors/__init__.py",
+            "sha256": "ddf099680cc6c50324593514d293a46a730b00ac19af4bee1e662d0c116b4387",
+            "size_bytes": 843
+          },
+          {
+            "source_id": "tool:sh705x.py",
+            "path": "lib/romtool/processors/sh705x.py",
+            "sha256": "fa9a07e683bb0f2f2640879a458363c11a4b7e7de9bc5993fcd0aa8128a63e66",
+            "size_bytes": 117756
+          },
+          {
+            "source_id": "tool:sh705x_cfg.py",
+            "path": "lib/romtool/processors/sh705x_cfg.py",
+            "sha256": "8b25d7725ab5e557be34465d76d59029cce2138a42672d41db05326477f88934",
+            "size_bytes": 19895
+          },
+          {
+            "source_id": "tool:sh705x_direct.py",
+            "path": "lib/romtool/processors/sh705x_direct.py",
+            "sha256": "b8ef180c753d082b1d9d51b28c52e1e53a69eac1a56b432c43a184f5dbebc0e9",
+            "size_bytes": 30372
+          },
+          {
+            "source_id": "tool:__init__.py",
+            "path": "lib/romtool/profiles/__init__.py",
+            "sha256": "517476660455743dafbfa638393d52ef3e0d2e00314295bced7ecee973d2463e",
+            "size_bytes": 962
+          },
+          {
+            "source_id": "tool:nissan_sh705x.py",
+            "path": "lib/romtool/profiles/nissan_sh705x.py",
+            "sha256": "a9d10a4b0fca1a7ffd1322b5b7d7fecb0af0e44121d0486b36941140ef1c1952",
+            "size_bytes": 16480
+          },
+          {
+            "source_id": "tool:context_aware_scantool.py",
+            "path": "tools/context_aware_scantool.py",
+            "sha256": "8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428",
+            "size_bytes": 93499
+          },
+          {
+            "source_id": "tool:nissan_sh705x_address_aliases.py",
+            "path": "tools/nissan_sh705x_address_aliases.py",
+            "sha256": "55156f7c539d550656be4ecd0c831854954f723766dbe262173ade312e67eb9f",
+            "size_bytes": 17525
+          },
+          {
+            "source_id": "tool:osiris_rom_inspector.py",
+            "path": "tools/osiris_rom_inspector.py",
+            "sha256": "07fff1a00ce9129f28dcfb228a68b912ebee2e0154140e06468e3293882b9b11",
+            "size_bytes": 27748
+          },
+          {
+            "source_id": "tool:romraider_ref_index.py",
+            "path": "tools/romraider_ref_index.py",
+            "sha256": "229bacaf37f2868f5a341f4b9b8745c00f501382bd8d82b6c1f33b34ddaacf03",
+            "size_bytes": 92263
+          },
+          {
+            "source_id": "tool:sh7058_cross_rom_scanner.py",
+            "path": "tools/sh7058_cross_rom_scanner.py",
+            "sha256": "cc2ce501c900ed5ebd2ae6eaf888a7ac6126f9c1822b5aff99b369810c7dc4cf",
+            "size_bytes": 36047
+          },
+          {
+            "source_id": "tool:sh705x_discovery_v2.py",
+            "path": "tools/sh705x_discovery_v2.py",
+            "sha256": "1779c1324e54e8f6d483b5650fd18aed5c9a3127223b3ab83a357e47576ecc0c",
+            "size_bytes": 53095
+          },
+          {
+            "source_id": "tool:sh705x_rom_loader.py",
+            "path": "tools/sh705x_rom_loader.py",
+            "sha256": "398e9182a72e6b80d92d488991cc4f74408b1e7e84b8c3ecda4ebc8e183fb5d0",
+            "size_bytes": 32023
+          }
+        ]
+      },
+      "em43a_pattern_first_no_alias": {
+        "scan_time_tool_pins": {
+          "pattern_axis_discovery": "50494054086dfe64653d7937de12e10129b74b46d2521a3b8c193a2afebb9c09",
+          "context_scan": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+          "context_aware_scantool": "8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428"
+        },
+        "matches_report_tool_pins": false,
+        "mismatched_report_tools": [
+          "context_aware_scantool"
+        ],
+        "manifest_tool_sources": [
+          {
+            "source_id": "tool:application_context.py",
+            "path": "lib/romtool/application_context.py",
+            "sha256": "bcd6b397bbf30dbc3e18dc91f29f5f8a5c118d1946beddf814b38886160332b7",
+            "size_bytes": 53342
+          },
+          {
+            "source_id": "tool:context_scan.py",
+            "path": "lib/romtool/context_scan.py",
+            "sha256": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+            "size_bytes": 90860
+          },
+          {
+            "source_id": "tool:cross_rom_axis_reader.py",
+            "path": "lib/romtool/cross_rom_axis_reader.py",
+            "sha256": "3538210c870ad9bd5f84806d413729a084a602dbd41b555c72bba1d246b500ef",
+            "size_bytes": 65663
+          },
+          {
+            "source_id": "tool:access_index_provider.py",
+            "path": "lib/romtool/evidence/access_index_provider.py",
+            "sha256": "46ef8ac75cb3a2b88343fade67bc8f5387aad7231baf00dc815f60059a20e4ac",
+            "size_bytes": 4317
+          },
+          {
+            "source_id": "tool:diagnostic_provider.py",
+            "path": "lib/romtool/evidence/diagnostic_provider.py",
+            "sha256": "e8c9c251ca505dd1c7ef6ca937294514f306ad7cd1e43572faaaf17c85598977",
+            "size_bytes": 4256
+          },
+          {
+            "source_id": "tool:direct_reader_audit_provider.py",
+            "path": "lib/romtool/evidence/direct_reader_audit_provider.py",
+            "sha256": "adacd6f201d8549319be82176741a75bf9dea8bfef2efa131eb12d3cb15e57de",
+            "size_bytes": 9789
+          },
+          {
+            "source_id": "tool:provider.py",
+            "path": "lib/romtool/evidence/provider.py",
+            "sha256": "4bae93853974d1911e61d0e611444b0ee303b7b2886ccc7f04ead91a30b53299",
+            "size_bytes": 8568
+          },
+          {
+            "source_id": "tool:reader_trace_provider.py",
+            "path": "lib/romtool/evidence/reader_trace_provider.py",
+            "sha256": "d78917be572d2d434d30e69d83eb71705ebfe1515c82682ef77b814075e98ef3",
+            "size_bytes": 3629
+          },
+          {
+            "source_id": "tool:variant_provider.py",
+            "path": "lib/romtool/evidence/variant_provider.py",
+            "sha256": "0e61f0aae971b9c42097df5a417d2b841cfd83f0755eb147e7374931b9a5eb11",
+            "size_bytes": 6533
+          },
+          {
+            "source_id": "tool:exemplar_templates.py",
+            "path": "lib/romtool/exemplar_templates.py",
+            "sha256": "eed79f5551734ea6c97d9c697366fc2b6c4c9538f45a9168cb5706f1d7a6da19",
+            "size_bytes": 30626
+          },
+          {
+            "source_id": "tool:pattern_axis_discovery.py",
+            "path": "lib/romtool/pattern_axis_discovery.py",
+            "sha256": "50494054086dfe64653d7937de12e10129b74b46d2521a3b8c193a2afebb9c09",
+            "size_bytes": 104436
+          },
+          {
+            "source_id": "tool:__init__.py",
+            "path": "lib/romtool/processors/__init__.py",
+            "sha256": "ddf099680cc6c50324593514d293a46a730b00ac19af4bee1e662d0c116b4387",
+            "size_bytes": 843
+          },
+          {
+            "source_id": "tool:sh705x.py",
+            "path": "lib/romtool/processors/sh705x.py",
+            "sha256": "fa9a07e683bb0f2f2640879a458363c11a4b7e7de9bc5993fcd0aa8128a63e66",
+            "size_bytes": 117756
+          },
+          {
+            "source_id": "tool:sh705x_cfg.py",
+            "path": "lib/romtool/processors/sh705x_cfg.py",
+            "sha256": "8b25d7725ab5e557be34465d76d59029cce2138a42672d41db05326477f88934",
+            "size_bytes": 19895
+          },
+          {
+            "source_id": "tool:sh705x_direct.py",
+            "path": "lib/romtool/processors/sh705x_direct.py",
+            "sha256": "b8ef180c753d082b1d9d51b28c52e1e53a69eac1a56b432c43a184f5dbebc0e9",
+            "size_bytes": 30372
+          },
+          {
+            "source_id": "tool:__init__.py",
+            "path": "lib/romtool/profiles/__init__.py",
+            "sha256": "517476660455743dafbfa638393d52ef3e0d2e00314295bced7ecee973d2463e",
+            "size_bytes": 962
+          },
+          {
+            "source_id": "tool:nissan_sh705x.py",
+            "path": "lib/romtool/profiles/nissan_sh705x.py",
+            "sha256": "a9d10a4b0fca1a7ffd1322b5b7d7fecb0af0e44121d0486b36941140ef1c1952",
+            "size_bytes": 16480
+          },
+          {
+            "source_id": "tool:context_aware_scantool.py",
+            "path": "tools/context_aware_scantool.py",
+            "sha256": "8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428",
+            "size_bytes": 93499
+          },
+          {
+            "source_id": "tool:osiris_rom_inspector.py",
+            "path": "tools/osiris_rom_inspector.py",
+            "sha256": "07fff1a00ce9129f28dcfb228a68b912ebee2e0154140e06468e3293882b9b11",
+            "size_bytes": 27748
+          },
+          {
+            "source_id": "tool:romraider_ref_index.py",
+            "path": "tools/romraider_ref_index.py",
+            "sha256": "229bacaf37f2868f5a341f4b9b8745c00f501382bd8d82b6c1f33b34ddaacf03",
+            "size_bytes": 92263
+          },
+          {
+            "source_id": "tool:sh7058_cross_rom_scanner.py",
+            "path": "tools/sh7058_cross_rom_scanner.py",
+            "sha256": "cc2ce501c900ed5ebd2ae6eaf888a7ac6126f9c1822b5aff99b369810c7dc4cf",
+            "size_bytes": 36047
+          },
+          {
+            "source_id": "tool:sh705x_discovery_v2.py",
+            "path": "tools/sh705x_discovery_v2.py",
+            "sha256": "1779c1324e54e8f6d483b5650fd18aed5c9a3127223b3ab83a357e47576ecc0c",
+            "size_bytes": 53095
+          },
+          {
+            "source_id": "tool:sh705x_rom_loader.py",
+            "path": "tools/sh705x_rom_loader.py",
+            "sha256": "398e9182a72e6b80d92d488991cc4f74408b1e7e84b8c3ecda4ebc8e183fb5d0",
+            "size_bytes": 32023
+          }
+        ]
+      },
+      "em43a_pattern_first_alias": {
+        "scan_time_tool_pins": {
+          "pattern_axis_discovery": "50494054086dfe64653d7937de12e10129b74b46d2521a3b8c193a2afebb9c09",
+          "context_scan": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+          "context_aware_scantool": "8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428"
+        },
+        "matches_report_tool_pins": false,
+        "mismatched_report_tools": [
+          "context_aware_scantool"
+        ],
+        "manifest_tool_sources": [
+          {
+            "source_id": "tool:application_context.py",
+            "path": "lib/romtool/application_context.py",
+            "sha256": "bcd6b397bbf30dbc3e18dc91f29f5f8a5c118d1946beddf814b38886160332b7",
+            "size_bytes": 53342
+          },
+          {
+            "source_id": "tool:context_scan.py",
+            "path": "lib/romtool/context_scan.py",
+            "sha256": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+            "size_bytes": 90860
+          },
+          {
+            "source_id": "tool:cross_rom_axis_reader.py",
+            "path": "lib/romtool/cross_rom_axis_reader.py",
+            "sha256": "3538210c870ad9bd5f84806d413729a084a602dbd41b555c72bba1d246b500ef",
+            "size_bytes": 65663
+          },
+          {
+            "source_id": "tool:access_index_provider.py",
+            "path": "lib/romtool/evidence/access_index_provider.py",
+            "sha256": "46ef8ac75cb3a2b88343fade67bc8f5387aad7231baf00dc815f60059a20e4ac",
+            "size_bytes": 4317
+          },
+          {
+            "source_id": "tool:diagnostic_provider.py",
+            "path": "lib/romtool/evidence/diagnostic_provider.py",
+            "sha256": "e8c9c251ca505dd1c7ef6ca937294514f306ad7cd1e43572faaaf17c85598977",
+            "size_bytes": 4256
+          },
+          {
+            "source_id": "tool:direct_reader_audit_provider.py",
+            "path": "lib/romtool/evidence/direct_reader_audit_provider.py",
+            "sha256": "adacd6f201d8549319be82176741a75bf9dea8bfef2efa131eb12d3cb15e57de",
+            "size_bytes": 9789
+          },
+          {
+            "source_id": "tool:provider.py",
+            "path": "lib/romtool/evidence/provider.py",
+            "sha256": "4bae93853974d1911e61d0e611444b0ee303b7b2886ccc7f04ead91a30b53299",
+            "size_bytes": 8568
+          },
+          {
+            "source_id": "tool:reader_trace_provider.py",
+            "path": "lib/romtool/evidence/reader_trace_provider.py",
+            "sha256": "d78917be572d2d434d30e69d83eb71705ebfe1515c82682ef77b814075e98ef3",
+            "size_bytes": 3629
+          },
+          {
+            "source_id": "tool:variant_provider.py",
+            "path": "lib/romtool/evidence/variant_provider.py",
+            "sha256": "0e61f0aae971b9c42097df5a417d2b841cfd83f0755eb147e7374931b9a5eb11",
+            "size_bytes": 6533
+          },
+          {
+            "source_id": "tool:exemplar_templates.py",
+            "path": "lib/romtool/exemplar_templates.py",
+            "sha256": "eed79f5551734ea6c97d9c697366fc2b6c4c9538f45a9168cb5706f1d7a6da19",
+            "size_bytes": 30626
+          },
+          {
+            "source_id": "tool:pattern_axis_discovery.py",
+            "path": "lib/romtool/pattern_axis_discovery.py",
+            "sha256": "50494054086dfe64653d7937de12e10129b74b46d2521a3b8c193a2afebb9c09",
+            "size_bytes": 104436
+          },
+          {
+            "source_id": "tool:__init__.py",
+            "path": "lib/romtool/processors/__init__.py",
+            "sha256": "ddf099680cc6c50324593514d293a46a730b00ac19af4bee1e662d0c116b4387",
+            "size_bytes": 843
+          },
+          {
+            "source_id": "tool:sh705x.py",
+            "path": "lib/romtool/processors/sh705x.py",
+            "sha256": "fa9a07e683bb0f2f2640879a458363c11a4b7e7de9bc5993fcd0aa8128a63e66",
+            "size_bytes": 117756
+          },
+          {
+            "source_id": "tool:sh705x_cfg.py",
+            "path": "lib/romtool/processors/sh705x_cfg.py",
+            "sha256": "8b25d7725ab5e557be34465d76d59029cce2138a42672d41db05326477f88934",
+            "size_bytes": 19895
+          },
+          {
+            "source_id": "tool:sh705x_direct.py",
+            "path": "lib/romtool/processors/sh705x_direct.py",
+            "sha256": "b8ef180c753d082b1d9d51b28c52e1e53a69eac1a56b432c43a184f5dbebc0e9",
+            "size_bytes": 30372
+          },
+          {
+            "source_id": "tool:__init__.py",
+            "path": "lib/romtool/profiles/__init__.py",
+            "sha256": "517476660455743dafbfa638393d52ef3e0d2e00314295bced7ecee973d2463e",
+            "size_bytes": 962
+          },
+          {
+            "source_id": "tool:nissan_sh705x.py",
+            "path": "lib/romtool/profiles/nissan_sh705x.py",
+            "sha256": "a9d10a4b0fca1a7ffd1322b5b7d7fecb0af0e44121d0486b36941140ef1c1952",
+            "size_bytes": 16480
+          },
+          {
+            "source_id": "tool:context_aware_scantool.py",
+            "path": "tools/context_aware_scantool.py",
+            "sha256": "8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428",
+            "size_bytes": 93499
+          },
+          {
+            "source_id": "tool:nissan_sh705x_address_aliases.py",
+            "path": "tools/nissan_sh705x_address_aliases.py",
+            "sha256": "55156f7c539d550656be4ecd0c831854954f723766dbe262173ade312e67eb9f",
+            "size_bytes": 17525
+          },
+          {
+            "source_id": "tool:osiris_rom_inspector.py",
+            "path": "tools/osiris_rom_inspector.py",
+            "sha256": "07fff1a00ce9129f28dcfb228a68b912ebee2e0154140e06468e3293882b9b11",
+            "size_bytes": 27748
+          },
+          {
+            "source_id": "tool:romraider_ref_index.py",
+            "path": "tools/romraider_ref_index.py",
+            "sha256": "229bacaf37f2868f5a341f4b9b8745c00f501382bd8d82b6c1f33b34ddaacf03",
+            "size_bytes": 92263
+          },
+          {
+            "source_id": "tool:sh7058_cross_rom_scanner.py",
+            "path": "tools/sh7058_cross_rom_scanner.py",
+            "sha256": "cc2ce501c900ed5ebd2ae6eaf888a7ac6126f9c1822b5aff99b369810c7dc4cf",
+            "size_bytes": 36047
+          },
+          {
+            "source_id": "tool:sh705x_discovery_v2.py",
+            "path": "tools/sh705x_discovery_v2.py",
+            "sha256": "1779c1324e54e8f6d483b5650fd18aed5c9a3127223b3ab83a357e47576ecc0c",
+            "size_bytes": 53095
+          },
+          {
+            "source_id": "tool:sh705x_rom_loader.py",
+            "path": "tools/sh705x_rom_loader.py",
+            "sha256": "398e9182a72e6b80d92d488991cc4f74408b1e7e84b8c3ecda4ebc8e183fb5d0",
+            "size_bytes": 32023
+          }
+        ]
+      },
+      "em43a_hybrid_cfg_alias": {
+        "scan_time_tool_pins": {
+          "pattern_axis_discovery": "50494054086dfe64653d7937de12e10129b74b46d2521a3b8c193a2afebb9c09",
+          "context_scan": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+          "context_aware_scantool": "8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428"
+        },
+        "matches_report_tool_pins": false,
+        "mismatched_report_tools": [
+          "context_aware_scantool"
+        ],
+        "manifest_tool_sources": [
+          {
+            "source_id": "tool:application_context.py",
+            "path": "lib/romtool/application_context.py",
+            "sha256": "bcd6b397bbf30dbc3e18dc91f29f5f8a5c118d1946beddf814b38886160332b7",
+            "size_bytes": 53342
+          },
+          {
+            "source_id": "tool:context_scan.py",
+            "path": "lib/romtool/context_scan.py",
+            "sha256": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+            "size_bytes": 90860
+          },
+          {
+            "source_id": "tool:cross_rom_axis_reader.py",
+            "path": "lib/romtool/cross_rom_axis_reader.py",
+            "sha256": "3538210c870ad9bd5f84806d413729a084a602dbd41b555c72bba1d246b500ef",
+            "size_bytes": 65663
+          },
+          {
+            "source_id": "tool:access_index_provider.py",
+            "path": "lib/romtool/evidence/access_index_provider.py",
+            "sha256": "46ef8ac75cb3a2b88343fade67bc8f5387aad7231baf00dc815f60059a20e4ac",
+            "size_bytes": 4317
+          },
+          {
+            "source_id": "tool:diagnostic_provider.py",
+            "path": "lib/romtool/evidence/diagnostic_provider.py",
+            "sha256": "e8c9c251ca505dd1c7ef6ca937294514f306ad7cd1e43572faaaf17c85598977",
+            "size_bytes": 4256
+          },
+          {
+            "source_id": "tool:direct_reader_audit_provider.py",
+            "path": "lib/romtool/evidence/direct_reader_audit_provider.py",
+            "sha256": "adacd6f201d8549319be82176741a75bf9dea8bfef2efa131eb12d3cb15e57de",
+            "size_bytes": 9789
+          },
+          {
+            "source_id": "tool:provider.py",
+            "path": "lib/romtool/evidence/provider.py",
+            "sha256": "4bae93853974d1911e61d0e611444b0ee303b7b2886ccc7f04ead91a30b53299",
+            "size_bytes": 8568
+          },
+          {
+            "source_id": "tool:reader_trace_provider.py",
+            "path": "lib/romtool/evidence/reader_trace_provider.py",
+            "sha256": "d78917be572d2d434d30e69d83eb71705ebfe1515c82682ef77b814075e98ef3",
+            "size_bytes": 3629
+          },
+          {
+            "source_id": "tool:variant_provider.py",
+            "path": "lib/romtool/evidence/variant_provider.py",
+            "sha256": "0e61f0aae971b9c42097df5a417d2b841cfd83f0755eb147e7374931b9a5eb11",
+            "size_bytes": 6533
+          },
+          {
+            "source_id": "tool:exemplar_templates.py",
+            "path": "lib/romtool/exemplar_templates.py",
+            "sha256": "eed79f5551734ea6c97d9c697366fc2b6c4c9538f45a9168cb5706f1d7a6da19",
+            "size_bytes": 30626
+          },
+          {
+            "source_id": "tool:pattern_axis_discovery.py",
+            "path": "lib/romtool/pattern_axis_discovery.py",
+            "sha256": "50494054086dfe64653d7937de12e10129b74b46d2521a3b8c193a2afebb9c09",
+            "size_bytes": 104436
+          },
+          {
+            "source_id": "tool:__init__.py",
+            "path": "lib/romtool/processors/__init__.py",
+            "sha256": "ddf099680cc6c50324593514d293a46a730b00ac19af4bee1e662d0c116b4387",
+            "size_bytes": 843
+          },
+          {
+            "source_id": "tool:sh705x.py",
+            "path": "lib/romtool/processors/sh705x.py",
+            "sha256": "fa9a07e683bb0f2f2640879a458363c11a4b7e7de9bc5993fcd0aa8128a63e66",
+            "size_bytes": 117756
+          },
+          {
+            "source_id": "tool:sh705x_cfg.py",
+            "path": "lib/romtool/processors/sh705x_cfg.py",
+            "sha256": "8b25d7725ab5e557be34465d76d59029cce2138a42672d41db05326477f88934",
+            "size_bytes": 19895
+          },
+          {
+            "source_id": "tool:sh705x_direct.py",
+            "path": "lib/romtool/processors/sh705x_direct.py",
+            "sha256": "b8ef180c753d082b1d9d51b28c52e1e53a69eac1a56b432c43a184f5dbebc0e9",
+            "size_bytes": 30372
+          },
+          {
+            "source_id": "tool:__init__.py",
+            "path": "lib/romtool/profiles/__init__.py",
+            "sha256": "517476660455743dafbfa638393d52ef3e0d2e00314295bced7ecee973d2463e",
+            "size_bytes": 962
+          },
+          {
+            "source_id": "tool:nissan_sh705x.py",
+            "path": "lib/romtool/profiles/nissan_sh705x.py",
+            "sha256": "a9d10a4b0fca1a7ffd1322b5b7d7fecb0af0e44121d0486b36941140ef1c1952",
+            "size_bytes": 16480
+          },
+          {
+            "source_id": "tool:context_aware_scantool.py",
+            "path": "tools/context_aware_scantool.py",
+            "sha256": "8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428",
+            "size_bytes": 93499
+          },
+          {
+            "source_id": "tool:nissan_sh705x_address_aliases.py",
+            "path": "tools/nissan_sh705x_address_aliases.py",
+            "sha256": "55156f7c539d550656be4ecd0c831854954f723766dbe262173ade312e67eb9f",
+            "size_bytes": 17525
+          },
+          {
+            "source_id": "tool:osiris_rom_inspector.py",
+            "path": "tools/osiris_rom_inspector.py",
+            "sha256": "07fff1a00ce9129f28dcfb228a68b912ebee2e0154140e06468e3293882b9b11",
+            "size_bytes": 27748
+          },
+          {
+            "source_id": "tool:romraider_ref_index.py",
+            "path": "tools/romraider_ref_index.py",
+            "sha256": "229bacaf37f2868f5a341f4b9b8745c00f501382bd8d82b6c1f33b34ddaacf03",
+            "size_bytes": 92263
+          },
+          {
+            "source_id": "tool:sh7058_cross_rom_scanner.py",
+            "path": "tools/sh7058_cross_rom_scanner.py",
+            "sha256": "cc2ce501c900ed5ebd2ae6eaf888a7ac6126f9c1822b5aff99b369810c7dc4cf",
+            "size_bytes": 36047
+          },
+          {
+            "source_id": "tool:sh705x_discovery_v2.py",
+            "path": "tools/sh705x_discovery_v2.py",
+            "sha256": "1779c1324e54e8f6d483b5650fd18aed5c9a3127223b3ab83a357e47576ecc0c",
+            "size_bytes": 53095
+          },
+          {
+            "source_id": "tool:sh705x_rom_loader.py",
+            "path": "tools/sh705x_rom_loader.py",
+            "sha256": "398e9182a72e6b80d92d488991cc4f74408b1e7e84b8c3ecda4ebc8e183fb5d0",
+            "size_bytes": 32023
+          }
+        ]
+      },
+      "el19a_vs_em43a_pattern": {
+        "scan_time_tool_pins": {
+          "pattern_axis_discovery": "50494054086dfe64653d7937de12e10129b74b46d2521a3b8c193a2afebb9c09",
+          "context_scan": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+          "context_aware_scantool": "8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428"
+        },
+        "matches_report_tool_pins": false,
+        "mismatched_report_tools": [
+          "context_aware_scantool"
+        ],
+        "manifest_tool_sources": [
+          {
+            "source_id": "tool:application_context.py",
+            "path": "lib/romtool/application_context.py",
+            "sha256": "bcd6b397bbf30dbc3e18dc91f29f5f8a5c118d1946beddf814b38886160332b7",
+            "size_bytes": 53342
+          },
+          {
+            "source_id": "tool:context_scan.py",
+            "path": "lib/romtool/context_scan.py",
+            "sha256": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+            "size_bytes": 90860
+          },
+          {
+            "source_id": "tool:cross_rom_axis_reader.py",
+            "path": "lib/romtool/cross_rom_axis_reader.py",
+            "sha256": "3538210c870ad9bd5f84806d413729a084a602dbd41b555c72bba1d246b500ef",
+            "size_bytes": 65663
+          },
+          {
+            "source_id": "tool:access_index_provider.py",
+            "path": "lib/romtool/evidence/access_index_provider.py",
+            "sha256": "46ef8ac75cb3a2b88343fade67bc8f5387aad7231baf00dc815f60059a20e4ac",
+            "size_bytes": 4317
+          },
+          {
+            "source_id": "tool:diagnostic_provider.py",
+            "path": "lib/romtool/evidence/diagnostic_provider.py",
+            "sha256": "e8c9c251ca505dd1c7ef6ca937294514f306ad7cd1e43572faaaf17c85598977",
+            "size_bytes": 4256
+          },
+          {
+            "source_id": "tool:direct_reader_audit_provider.py",
+            "path": "lib/romtool/evidence/direct_reader_audit_provider.py",
+            "sha256": "adacd6f201d8549319be82176741a75bf9dea8bfef2efa131eb12d3cb15e57de",
+            "size_bytes": 9789
+          },
+          {
+            "source_id": "tool:provider.py",
+            "path": "lib/romtool/evidence/provider.py",
+            "sha256": "4bae93853974d1911e61d0e611444b0ee303b7b2886ccc7f04ead91a30b53299",
+            "size_bytes": 8568
+          },
+          {
+            "source_id": "tool:reader_trace_provider.py",
+            "path": "lib/romtool/evidence/reader_trace_provider.py",
+            "sha256": "d78917be572d2d434d30e69d83eb71705ebfe1515c82682ef77b814075e98ef3",
+            "size_bytes": 3629
+          },
+          {
+            "source_id": "tool:variant_provider.py",
+            "path": "lib/romtool/evidence/variant_provider.py",
+            "sha256": "0e61f0aae971b9c42097df5a417d2b841cfd83f0755eb147e7374931b9a5eb11",
+            "size_bytes": 6533
+          },
+          {
+            "source_id": "tool:exemplar_templates.py",
+            "path": "lib/romtool/exemplar_templates.py",
+            "sha256": "eed79f5551734ea6c97d9c697366fc2b6c4c9538f45a9168cb5706f1d7a6da19",
+            "size_bytes": 30626
+          },
+          {
+            "source_id": "tool:pattern_axis_discovery.py",
+            "path": "lib/romtool/pattern_axis_discovery.py",
+            "sha256": "50494054086dfe64653d7937de12e10129b74b46d2521a3b8c193a2afebb9c09",
+            "size_bytes": 104436
+          },
+          {
+            "source_id": "tool:__init__.py",
+            "path": "lib/romtool/processors/__init__.py",
+            "sha256": "ddf099680cc6c50324593514d293a46a730b00ac19af4bee1e662d0c116b4387",
+            "size_bytes": 843
+          },
+          {
+            "source_id": "tool:sh705x.py",
+            "path": "lib/romtool/processors/sh705x.py",
+            "sha256": "fa9a07e683bb0f2f2640879a458363c11a4b7e7de9bc5993fcd0aa8128a63e66",
+            "size_bytes": 117756
+          },
+          {
+            "source_id": "tool:sh705x_cfg.py",
+            "path": "lib/romtool/processors/sh705x_cfg.py",
+            "sha256": "8b25d7725ab5e557be34465d76d59029cce2138a42672d41db05326477f88934",
+            "size_bytes": 19895
+          },
+          {
+            "source_id": "tool:sh705x_direct.py",
+            "path": "lib/romtool/processors/sh705x_direct.py",
+            "sha256": "b8ef180c753d082b1d9d51b28c52e1e53a69eac1a56b432c43a184f5dbebc0e9",
+            "size_bytes": 30372
+          },
+          {
+            "source_id": "tool:__init__.py",
+            "path": "lib/romtool/profiles/__init__.py",
+            "sha256": "517476660455743dafbfa638393d52ef3e0d2e00314295bced7ecee973d2463e",
+            "size_bytes": 962
+          },
+          {
+            "source_id": "tool:nissan_sh705x.py",
+            "path": "lib/romtool/profiles/nissan_sh705x.py",
+            "sha256": "a9d10a4b0fca1a7ffd1322b5b7d7fecb0af0e44121d0486b36941140ef1c1952",
+            "size_bytes": 16480
+          },
+          {
+            "source_id": "tool:context_aware_scantool.py",
+            "path": "tools/context_aware_scantool.py",
+            "sha256": "8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428",
+            "size_bytes": 93499
+          },
+          {
+            "source_id": "tool:nissan_sh705x_address_aliases.py",
+            "path": "tools/nissan_sh705x_address_aliases.py",
+            "sha256": "55156f7c539d550656be4ecd0c831854954f723766dbe262173ade312e67eb9f",
+            "size_bytes": 17525
+          },
+          {
+            "source_id": "tool:osiris_rom_inspector.py",
+            "path": "tools/osiris_rom_inspector.py",
+            "sha256": "07fff1a00ce9129f28dcfb228a68b912ebee2e0154140e06468e3293882b9b11",
+            "size_bytes": 27748
+          },
+          {
+            "source_id": "tool:romraider_ref_index.py",
+            "path": "tools/romraider_ref_index.py",
+            "sha256": "229bacaf37f2868f5a341f4b9b8745c00f501382bd8d82b6c1f33b34ddaacf03",
+            "size_bytes": 92263
+          },
+          {
+            "source_id": "tool:sh7058_cross_rom_scanner.py",
+            "path": "tools/sh7058_cross_rom_scanner.py",
+            "sha256": "cc2ce501c900ed5ebd2ae6eaf888a7ac6126f9c1822b5aff99b369810c7dc4cf",
+            "size_bytes": 36047
+          },
+          {
+            "source_id": "tool:sh705x_discovery_v2.py",
+            "path": "tools/sh705x_discovery_v2.py",
+            "sha256": "1779c1324e54e8f6d483b5650fd18aed5c9a3127223b3ab83a357e47576ecc0c",
+            "size_bytes": 53095
+          },
+          {
+            "source_id": "tool:sh705x_rom_loader.py",
+            "path": "tools/sh705x_rom_loader.py",
+            "sha256": "398e9182a72e6b80d92d488991cc4f74408b1e7e84b8c3ecda4ebc8e183fb5d0",
+            "size_bytes": 32023
+          }
+        ]
+      }
     }
   },
   "run_summaries": {
@@ -73,6 +1782,15 @@
         "scan_diff_sha256": null,
         "cross_rom_vector_correspondence_sha256": null
       },
+      "scan_time_tool_pins": {
+        "pattern_axis_discovery": null,
+        "context_scan": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+        "context_aware_scantool": "8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428"
+      },
+      "scan_time_tool_pins_match_report": false,
+      "scan_time_tool_pin_mismatches": [
+        "context_aware_scantool"
+      ],
       "pattern_discovery_summary": null,
       "scan_diff_summary": null
     },
@@ -100,6 +1818,15 @@
         "scan_diff_sha256": "24783e51eec1023b3f469694f7876c8487bd4e016a3e3a19acbd8edc904008ee",
         "cross_rom_vector_correspondence_sha256": null
       },
+      "scan_time_tool_pins": {
+        "pattern_axis_discovery": null,
+        "context_scan": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+        "context_aware_scantool": "8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428"
+      },
+      "scan_time_tool_pins_match_report": false,
+      "scan_time_tool_pin_mismatches": [
+        "context_aware_scantool"
+      ],
       "pattern_discovery_summary": null,
       "scan_diff_summary": {
         "alias_resolved_arguments_after": null,
@@ -156,6 +1883,15 @@
         "scan_diff_sha256": "b5762a1d6066960a3a6fcb59daf397c5510a56c9016d48caea7865ec156b6940",
         "cross_rom_vector_correspondence_sha256": null
       },
+      "scan_time_tool_pins": {
+        "pattern_axis_discovery": "50494054086dfe64653d7937de12e10129b74b46d2521a3b8c193a2afebb9c09",
+        "context_scan": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+        "context_aware_scantool": "8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428"
+      },
+      "scan_time_tool_pins_match_report": false,
+      "scan_time_tool_pin_mismatches": [
+        "context_aware_scantool"
+      ],
       "pattern_discovery_summary": {
         "total_vectors_emitted": 16647,
         "unique_raw_payload_count": 10022,
@@ -351,6 +2087,15 @@
         "scan_diff_sha256": "41ac2237df6ee6076a02752b9ef30195d24292f7684b953ea2dca7ba7c2014b4",
         "cross_rom_vector_correspondence_sha256": null
       },
+      "scan_time_tool_pins": {
+        "pattern_axis_discovery": "50494054086dfe64653d7937de12e10129b74b46d2521a3b8c193a2afebb9c09",
+        "context_scan": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+        "context_aware_scantool": "8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428"
+      },
+      "scan_time_tool_pins_match_report": false,
+      "scan_time_tool_pin_mismatches": [
+        "context_aware_scantool"
+      ],
       "pattern_discovery_summary": {
         "total_vectors_emitted": 16647,
         "unique_raw_payload_count": 10022,
@@ -552,6 +2297,15 @@
         "scan_diff_sha256": "8bcb3cefa8edfd100fa8bf4434fe840140f524aed7ca818842b497c7d1a0e461",
         "cross_rom_vector_correspondence_sha256": null
       },
+      "scan_time_tool_pins": {
+        "pattern_axis_discovery": "50494054086dfe64653d7937de12e10129b74b46d2521a3b8c193a2afebb9c09",
+        "context_scan": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+        "context_aware_scantool": "8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428"
+      },
+      "scan_time_tool_pins_match_report": false,
+      "scan_time_tool_pin_mismatches": [
+        "context_aware_scantool"
+      ],
       "pattern_discovery_summary": {
         "total_vectors_emitted": 16647,
         "unique_raw_payload_count": 10022,
@@ -753,6 +2507,15 @@
         "scan_diff_sha256": null,
         "cross_rom_vector_correspondence_sha256": null
       },
+      "scan_time_tool_pins": {
+        "pattern_axis_discovery": null,
+        "context_scan": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+        "context_aware_scantool": "8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428"
+      },
+      "scan_time_tool_pins_match_report": false,
+      "scan_time_tool_pin_mismatches": [
+        "context_aware_scantool"
+      ],
       "pattern_discovery_summary": null,
       "scan_diff_summary": null
     },
@@ -780,6 +2543,15 @@
         "scan_diff_sha256": "220ca60ffdb303dead03a78246ec5e8193d6428fdbfab183d559c9f2cc04b452",
         "cross_rom_vector_correspondence_sha256": null
       },
+      "scan_time_tool_pins": {
+        "pattern_axis_discovery": null,
+        "context_scan": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+        "context_aware_scantool": "8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428"
+      },
+      "scan_time_tool_pins_match_report": false,
+      "scan_time_tool_pin_mismatches": [
+        "context_aware_scantool"
+      ],
       "pattern_discovery_summary": null,
       "scan_diff_summary": {
         "alias_resolved_arguments_after": 187,
@@ -836,6 +2608,15 @@
         "scan_diff_sha256": null,
         "cross_rom_vector_correspondence_sha256": null
       },
+      "scan_time_tool_pins": {
+        "pattern_axis_discovery": "50494054086dfe64653d7937de12e10129b74b46d2521a3b8c193a2afebb9c09",
+        "context_scan": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+        "context_aware_scantool": "8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428"
+      },
+      "scan_time_tool_pins_match_report": false,
+      "scan_time_tool_pin_mismatches": [
+        "context_aware_scantool"
+      ],
       "pattern_discovery_summary": {
         "total_vectors_emitted": 19255,
         "unique_raw_payload_count": 9976,
@@ -1003,6 +2784,15 @@
         "scan_diff_sha256": "dd1d73162689b9e4fea0d10749ab1b616c92f4e5349c7270f4a3a1af13e91da6",
         "cross_rom_vector_correspondence_sha256": null
       },
+      "scan_time_tool_pins": {
+        "pattern_axis_discovery": "50494054086dfe64653d7937de12e10129b74b46d2521a3b8c193a2afebb9c09",
+        "context_scan": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+        "context_aware_scantool": "8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428"
+      },
+      "scan_time_tool_pins_match_report": false,
+      "scan_time_tool_pin_mismatches": [
+        "context_aware_scantool"
+      ],
       "pattern_discovery_summary": {
         "total_vectors_emitted": 19255,
         "unique_raw_payload_count": 9976,
@@ -1199,6 +2989,15 @@
         "scan_diff_sha256": "aa8a579fd2def1007efcfd497c16780f30d5ac4e2949c8b1c9949b547bd3c9ca",
         "cross_rom_vector_correspondence_sha256": null
       },
+      "scan_time_tool_pins": {
+        "pattern_axis_discovery": "50494054086dfe64653d7937de12e10129b74b46d2521a3b8c193a2afebb9c09",
+        "context_scan": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+        "context_aware_scantool": "8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428"
+      },
+      "scan_time_tool_pins_match_report": false,
+      "scan_time_tool_pin_mismatches": [
+        "context_aware_scantool"
+      ],
       "pattern_discovery_summary": {
         "total_vectors_emitted": 19255,
         "unique_raw_payload_count": 9976,
@@ -1401,6 +3200,15 @@
         "scan_diff_sha256": null,
         "cross_rom_vector_correspondence_sha256": "780b2e645795a0d9dff3e4a6d414a869100d8d984d9a8fd1686916696aa9ecd9"
       },
+      "scan_time_tool_pins": {
+        "pattern_axis_discovery": "50494054086dfe64653d7937de12e10129b74b46d2521a3b8c193a2afebb9c09",
+        "context_scan": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b",
+        "context_aware_scantool": "8e174f6fbd35693a4417b235aa4df3cf5bb1b05605ced9b45ae047929af74428"
+      },
+      "scan_time_tool_pins_match_report": false,
+      "scan_time_tool_pin_mismatches": [
+        "context_aware_scantool"
+      ],
       "pattern_discovery_summary": {
         "total_vectors_emitted": 16647,
         "unique_raw_payload_count": 10022,
