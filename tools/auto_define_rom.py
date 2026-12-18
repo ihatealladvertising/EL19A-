@@ -48,6 +48,7 @@ from lib.romtool.nissan_fingerprint_corpus import (  # noqa: E402
     PARTITIONS as FINGERPRINT_PARTITIONS,
     CROSSWALK_PATH as FINGERPRINT_CROSSWALK_PATH,
     load_or_build_fingerprint_corpus_index,
+    discover_corpus_first_exact_payload_occurrences,
     reconcile_catalogue_candidates,
 )
 from lib.romtool.blue_sky import (  # noqa: E402
@@ -153,6 +154,30 @@ def auto_define_rom(
     target_out = Path(out_dir) if out_dir is not None else (root_p / "out" / output_parent / effective_stem)
     _assert_safe_output_dir(target_out)
 
+    # The first corpus check is a byte-exact scan of the target image itself.
+    # It uses donor payload fingerprints only, excludes the target ROM SHA from
+    # donor support, and reports target-local file offsets without donor addresses.
+    corpus_source_paths = [root_p / relative for relative, _sha_field in FINGERPRINT_PARTITIONS.values()]
+    corpus_source_paths.append(root_p / FINGERPRINT_CROSSWALK_PATH)
+    corpus_index = None
+    corpus_index_cache_path = None
+    corpus_index_action = "SOURCE_PARTITIONS_NOT_FOUND"
+    corpus_first_exact_payload_discovery = {
+        "schema": "nissan-fingerprint-corpus-first-exact-payload-discovery-v1",
+        "status": "SOURCE_PARTITIONS_NOT_FOUND",
+        "candidate_row_count": 0,
+        "target_proof_created": False,
+        "semantic_equivalence_asserted": False,
+    }
+    if all(path.is_file() for path in corpus_source_paths):
+        corpus_index, corpus_index_cache_path, corpus_index_action = load_or_build_fingerprint_corpus_index(root_p)
+        corpus_first_exact_payload_discovery = discover_corpus_first_exact_payload_occurrences(
+            corpus_index,
+            rom_bytes,
+            target_rom_sha256=rom_sha,
+            target_fid=fid,
+        )
+
     # Load or compile unified Nissan KB
     kb_source_note = "in_memory"
     if kb is None:
@@ -257,15 +282,11 @@ def auto_define_rom(
     cross_rom_fingerprints = build_exploratory_candidate_corpus_matches(
         catalogue, fingerprint_kb, rom_bytes
     )
-    # The federated structural corpus is the first broad corpus check. It
-    # reports exact/partial geometry support per source population and never
-    # uses donor addresses as target offsets or promotes donor semantics.
-    corpus_source_paths = [root_p / relative for relative, _sha_field in FINGERPRINT_PARTITIONS.values()]
-    corpus_source_paths.append(root_p / FINGERPRINT_CROSSWALK_PATH)
-    corpus_index_cache_path = None
-    corpus_index_action = "SOURCE_PARTITIONS_NOT_FOUND"
-    if all(path.is_file() for path in corpus_source_paths):
-        corpus_index, corpus_index_cache_path, corpus_index_action = load_or_build_fingerprint_corpus_index(root_p)
+    # The corpus-first byte scan above is independent of scanner candidate
+    # generation. Reconcile the scanner catalogue separately, then retain both
+    # evidence streams in the same sidecar without equating their address spaces.
+    cross_rom_fingerprints["corpus_first_exact_payload_discovery"] = corpus_first_exact_payload_discovery
+    if corpus_index is not None:
         corpus_reconciliation = reconcile_catalogue_candidates(corpus_index, catalogue, rom_bytes=rom_bytes)
         cross_rom_fingerprints["federated_structural_corpus"] = {
             **corpus_reconciliation,
@@ -626,6 +647,14 @@ def auto_define_rom(
     result["cross_rom_fingerprints"] = {
         "summary": cross_rom_fingerprints.get("summary"),
         "status": cross_rom_fingerprints.get("status"),
+        "corpus_first_exact_payload_discovery": {
+            "status": (cross_rom_fingerprints.get("corpus_first_exact_payload_discovery") or {}).get("status", "UNAVAILABLE"),
+            "candidate_row_count": (cross_rom_fingerprints.get("corpus_first_exact_payload_discovery") or {}).get("candidate_row_count", 0),
+            "matched_payload_pattern_count": (cross_rom_fingerprints.get("corpus_first_exact_payload_discovery") or {}).get("matched_payload_pattern_count", 0),
+            "target_payload_occurrence_count": (cross_rom_fingerprints.get("corpus_first_exact_payload_discovery") or {}).get("target_payload_occurrence_count", 0),
+            "same_fid_candidate_count": (cross_rom_fingerprints.get("corpus_first_exact_payload_discovery") or {}).get("same_fid_candidate_count", 0),
+            "candidate_rows_truncated": (cross_rom_fingerprints.get("corpus_first_exact_payload_discovery") or {}).get("candidate_rows_truncated", False),
+        },
         "federated_structural_corpus": {
             "status": (cross_rom_fingerprints.get("federated_structural_corpus") or {}).get("status", "AVAILABLE"),
             "candidate_geometry_count": (cross_rom_fingerprints.get("federated_structural_corpus") or {}).get("candidate_geometry_count", 0),
