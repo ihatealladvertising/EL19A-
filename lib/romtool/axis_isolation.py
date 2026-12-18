@@ -77,9 +77,12 @@ def _score_binding_edge(edge: Mapping[str, Any]) -> Tuple[float, List[str]]:
     elif count_compat == "count_conflict":
         reasons.append("count_conflict")
 
-    if edge.get("reader_or_consumer_context_linked"):
+    # The producer's boolean is true for either an exact declared axis link
+    # OR an independently observed shared callsite. Only the latter earns an
+    # additional context weight; otherwise the exact link would be counted twice.
+    if edge.get("shared_call_pcs"):
         score += 0.30
-        reasons.append("reader_or_consumer_context_linked")
+        reasons.append("shared_callsite_context_link")
     if int(edge.get("vector_reuse_count") or 0) > 1:
         score += 0.05
         reasons.append("shared_axis_reuse")
@@ -142,7 +145,7 @@ def build_axis_isolation_records(
         providers = ["pattern"]
         if helper_hits:
             providers.append("helper")
-        reader_edges = [e for e in vec_edges if e.get("reader_or_consumer_context_linked")]
+        reader_edges = [e for e in vec_edges if e.get("shared_call_pcs")]
         if reader_edges:
             providers.append("reader_or_consumer_link")
 
@@ -252,7 +255,7 @@ def build_axis_isolation_records(
                 "helper_hits": len(helper_hits),
                 "reader_or_consumer_linked_edge_count": len(reader_edges),
                 "table_consumer_observations": table_observations,
-                "note": "Producer link flag may arise from an exact declared axis link or shared callsite; it is not by itself proof of a direct ROM reader.",
+                "note": "Independent shared callsite links are contextual observations, not by themselves proof of a direct ROM reader. Exact declared axis links are retained as structural evidence and are not double-counted as reader context.",
             },
             "cross_rom_identity": {
                 "cluster_id": xrom[0].get("cluster_id") if xrom else None,
