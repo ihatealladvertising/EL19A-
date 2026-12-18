@@ -161,19 +161,19 @@ class Wo70076EvidenceProviderTests(unittest.TestCase):
             "ram_slot_end", "rec_rom_addr", "dword_13780_ptr",
             "flag_byte_at_ptr",
         )
-        lines = ["\\t".join(columns)]
+        lines = ["\t".join(columns)]
         for slot in range(198):
             record_ea = 0x12E38 + slot * 12
             if corrupt_slot == slot:
                 record_ea += 4
             pcode = "P0500" if slot in (0, 1) else "P{:04d}".format(slot)
-            lines.append("\\t".join((
+            lines.append("\t".join((
                 str(slot), pcode, "0x0500",
                 "{:08X}".format(0xFFFFA074 + slot * 3),
                 "{:08X}".format(0xFFFFA076 + slot * 3),
                 "0x{:X}".format(record_ea), "0x116D4", "0x02",
             )))
-        path.write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     def test_diagnostic_typed_dtc_rows_preserve_duplicate_codes_and_namespaces(self):
         import tempfile
@@ -219,10 +219,10 @@ class Wo70076EvidenceProviderTests(unittest.TestCase):
             rom = bytearray(0x13B00)
             for slot in range(198):
                 record_ea = 0x12E38 + slot * 12
-                rom[record_ea + 6:record_ea + 8] = b"\\x05\\x00"
+                rom[record_ea + 6:record_ea + 8] = b"\x05\x00"
                 pointer_ea = 0x13780 + slot * 4
                 rom[pointer_ea:pointer_ea + 4] = (0x116D4).to_bytes(4, "big")
-            rom[0x116D4:0x116D8] = b"\\x02\\x11\\x22\\x33"
+            rom[0x116D4:0x116D8] = b"\x02\x11\x22\x33"
             provider = DiagnosticProvider(self.rom, self.listing, str(FIX))
             payload = provider._load_dtc_crosswalk(path, bytes(rom))
             self.assertEqual(payload["rom_byte_verification"], "verified")
