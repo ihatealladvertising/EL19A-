@@ -902,7 +902,11 @@ def _build_diagnostic_scan_context(rom_path: Path, args) -> dict:
             "schema": "sh705x-diagnostic-scan-context-v1",
             "provider": metadata,
             "dtc_records": {"availability_state": "unavailable", "rows": []},
+            "runtime_status_slots": {"availability_state": "unavailable", "rows": []},
+            "descriptor_pointer_entries": {"availability_state": "unavailable", "rows": []},
+            "status_accesses": {"availability_state": "unavailable", "rows": []},
             "writer_accesses": {"availability_state": "unavailable", "rows": []},
+            "reader_accesses": {"availability_state": "unavailable", "rows": []},
             "monitor_numeric_consumers": {
                 "availability_state": "not_yet_integrated",
                 "rows": [],
@@ -923,11 +927,11 @@ def _build_diagnostic_scan_context(rom_path: Path, args) -> dict:
     if slot_filter is not None:
         dtc_rows = [row for row in dtc_rows if row.get("slot") == slot_filter]
 
-    all_writer_rows = payload.get("dtc_198_and_writers.tsv", {}).get("rows", [])
+    all_access_rows = payload.get("dtc_198_and_writers.tsv", {}).get("rows", [])
     selected_slots = {row.get("slot") for row in dtc_rows}
     crosswalk_available = bool(dtc_bundle.get("row_count"))
-    writer_rows = []
-    for row in all_writer_rows:
+    selected_access_rows = []
+    for row in all_access_rows:
         row_slot = int(row.get("slot_idx", "-1"), 0)
         if slot_filter is not None and row_slot != slot_filter:
             continue
@@ -935,7 +939,16 @@ def _build_diagnostic_scan_context(rom_path: Path, args) -> dict:
             continue
         if crosswalk_available and row_slot not in selected_slots:
             continue
-        writer_rows.append(row)
+        selected_access_rows.append(row)
+
+    writer_rows = [
+        row for row in selected_access_rows
+        if "write" in (row.get("access_kind") or "").lower()
+    ]
+    reader_rows = [
+        row for row in selected_access_rows
+        if "read" in (row.get("access_kind") or "").lower()
+    ]
 
     return {
         "schema": "sh705x-diagnostic-scan-context-v1",
@@ -974,10 +987,20 @@ def _build_diagnostic_scan_context(rom_path: Path, args) -> dict:
             ],
             "ordinal_association": "navigation_only_semantics_unproven",
         },
+        "status_accesses": {
+            "availability_state": "available",
+            "total_rows": len(all_access_rows),
+            "rows": selected_access_rows,
+        },
         "writer_accesses": {
             "availability_state": "available",
-            "total_rows": len(all_writer_rows),
+            "total_rows": len(all_access_rows),
             "rows": writer_rows,
+        },
+        "reader_accesses": {
+            "availability_state": "available",
+            "total_rows": len(all_access_rows),
+            "rows": reader_rows,
         },
         "monitor_numeric_consumers": {
             "availability_state": "not_yet_integrated",
