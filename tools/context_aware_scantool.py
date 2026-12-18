@@ -75,6 +75,7 @@ try:
         classify_rom_regions,
         discover_pattern_vectors,
     )
+    from lib.romtool.axis_isolation import build_axis_isolation_records  # noqa: E402
 except Exception as exc:
     # Keep the CLI importable so main() can write a failure manifest if a
     # required module or one of its transitive imports is missing.
@@ -764,6 +765,18 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     observations=cat.get("observations") or [],
                     helper_axes=cat.get("axes") or [],
                 )
+                axis_isolation_records = build_axis_isolation_records(
+                    pattern_res["vectors"],
+                    associations=assoc_res,
+                    helper_axes=cat.get("axes") or [],
+                    observations=cat.get("observations") or [],
+                )
+                axis_isolation_summary = {
+                    "total": len(axis_isolation_records),
+                    "selected": sum(1 for r in axis_isolation_records if r["adjudication"]["status"] == "selected"),
+                    "ambiguous": sum(1 for r in axis_isolation_records if r["adjudication"]["status"] == "ambiguous"),
+                    "abstained": sum(1 for r in axis_isolation_records if r["adjudication"]["status"] == "abstained"),
+                }
                 helper_addrs = {
                     (int(a["address"]), str(a.get("axis_type") or a.get("type") or "").lower(), int(a["count"]))
                     for a in (cat.get("axes") or [])
@@ -786,6 +799,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     "scan_strategy": args.scan_strategy,
                     "provider_comparison": provider_comparison,
                     "associations": assoc_res,
+                    "axis_isolation_summary": axis_isolation_summary,
+                    "axis_isolation_records": axis_isolation_records,
                 }
                 pat_artifact = atomic_write_json(out_dir / "pattern_axis_discovery.json", target_pattern_doc)
                 artifacts.append(pat_artifact)
