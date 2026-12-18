@@ -4,6 +4,7 @@ from lib.romtool.nissan_fingerprint_corpus import (
     _crosswalk_summary,
     _profile_partition,
     query_geometry,
+    reconcile_catalogue_candidates,
     reconcile_target_candidates,
 )
 
@@ -78,6 +79,27 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
         self.assertEqual(match["match_specificity"], "partial")
         self.assertEqual(match["matched_geometry_fields"], 4)
         self.assertEqual(match["distinct_decoded_rom_count"], 3)
+
+    def test_catalogue_reconciliation_uses_variants_without_address_join(self):
+        key = [None, "uint8", 1, None, 2, 1, None, None]
+        index = {"partitions": {
+            "frozen": {"profiles": [{"geometry_key": key, "distinct_decoded_rom_count": 4}]},
+            "live": {"profiles": []},
+        }}
+        catalogue = {"candidates": [{
+            "candidate_id": "candidate-1", "base_hex": "0x1234",
+            "geometry_variants": [{
+                "in_bounds": True, "dim1": 2, "dim2": 1,
+                "element_type": "uint8", "byte_length": 2,
+            }],
+        }]}
+        result = reconcile_catalogue_candidates(index, catalogue)
+        self.assertEqual(result["candidate_geometry_count"], 1)
+        self.assertEqual(result["corpus_match_count"], 1)
+        row = result["rows"][0]
+        self.assertEqual(row["status"], "CORPUS_MATCH")
+        self.assertFalse(row["address_join_performed"])
+        self.assertFalse(row["is_target_proof"])
 
     def test_reconciliation_absence_is_not_target_absence(self):
         index = {"partitions": {"frozen": {"profiles": []}}}
