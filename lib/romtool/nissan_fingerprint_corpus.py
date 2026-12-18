@@ -123,6 +123,7 @@ def _profile_partition(rows: list[dict[str, str]], partition: str) -> dict:
             "geometry_key": item["geometry_key"],
             "observation_count": item["observation_count"],
             "distinct_decoded_rom_count": rom_count,
+            "rom_sha256_values": sorted(item["rom_shas"]),
             "distinct_fid_count": len(item["fids"]),
             "fid_rom_counts": {
                 fid: len(roms) for fid, roms in sorted(item["roms_by_fid"].items())
@@ -370,35 +371,40 @@ def reconcile_catalogue_candidates(
                         "is_target_proof": False,
                     })
         expected.sort(key=lambda row: (repr(row["geometry_key"]), -row["distinct_donor_rom_count"]))
-        partition_candidate_rows = [
-            row for row in rows
-            if any(
-                match.get("partition_name") == partition_name
-                for matches in (row.get("partition_matches") or {}).values()
-                for match in matches
-            )
-        ]
         expected_rows = []
+        provisional_rows = []
+        candidate_expected_counts: dict[tuple, int] = defaultdict(int)
+        candidate_geometry_available = any(
+            sum(value is not None for value in (row.get("target_geometry_key") or [])) >= 3
+            for row in rows
+        )
         for item in expected:
             expected_key = item["geometry_key"] or []
             candidate_hits = []
-            candidate_geometry_available = False
             for row in rows:
                 candidate_key = row.get("target_geometry_key") or []
                 known = [i for i, value in enumerate(candidate_key) if value is not None]
                 if len(known) < 3:
                     continue
-                candidate_geometry_available = True
                 if all(i < len(expected_key) and expected_key[i] == candidate_key[i] for i in known):
+                    candidate_key_id = (row.get("candidate_id"), row.get("geometry_variant_index"))
+                    candidate_expected_counts[candidate_key_id] += 1
                     candidate_hits.append({
                         "candidate_id": row.get("candidate_id"),
                         "geometry_variant_index": row.get("geometry_variant_index"),
                         "target_address_label": row.get("target_address_label"),
                     })
+            provisional_rows.append((item, candidate_hits))
+        for item, candidate_hits in provisional_rows:
+            ambiguous_candidate = any(
+                candidate_expected_counts.get((hit.get("candidate_id"), hit.get("geometry_variant_index")), 0) > 1
+                for hit in candidate_hits
+            )
             status = (
                 "UNRESOLVED_TARGET_GEOMETRY" if not candidate_geometry_available
                 else "NOT_OBSERVED_BY_SCANNER" if not candidate_hits
-                else "FOUND_BY_SCANNER_GEOMETRY" if len(candidate_hits) == 1
+                else "FOUND_BY_SCANNER_GEOMETRY"
+                if len(candidate_hits) == 1 and not ambiguous_candidate
                 else "AMBIGUOUS_MULTIPLE_SCANNER_CANDIDATES"
             )
             expected_rows.append({
