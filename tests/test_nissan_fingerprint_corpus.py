@@ -109,6 +109,53 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
         self.assertEqual(result["status"], "INSUFFICIENT_TARGET_GEOMETRY")
         self.assertEqual(result["partition_matches"]["frozen"], [])
 
+    def test_fid_expected_set_excludes_target_and_reports_found_geometry(self):
+        key = [None, "uint8", 1, None, 2, 1, None, None]
+        index = {"partitions": {"frozen": {"profiles": [{
+            "geometry_key": key,
+            "fid_rom_counts": {"8CMCKRN5": 2},
+            "rom_sha256_values": ["target-sha", "donor-sha"],
+        }]}}}
+        catalogue = {
+            "target_identity": {"fid": "8CMCKRN5"},
+            "manifest": {"input": {"decoded_rom_sha256": "target-sha"}},
+            "candidates": [{
+                "candidate_id": "c1", "base_hex": "0x1000",
+                "geometry_variants": [{
+                    "in_bounds": True, "dim1": 2, "dim2": 1,
+                    "element_type": "uint8", "byte_length": 2,
+                }],
+            }],
+        }
+        result = reconcile_catalogue_candidates(index, catalogue)
+        expected = result["fid_expected_geometry_by_partition"]["frozen"]
+        self.assertEqual(expected["expected_geometry_count"], 1)
+        row = expected["rows"][0]
+        self.assertEqual(row["distinct_donor_rom_count"], 1)
+        self.assertEqual(row["status"], "FOUND_BY_SCANNER_GEOMETRY")
+        self.assertEqual(expected["target_sha_excluded"], "target-sha")
+
+    def test_fid_expected_set_marks_multiple_candidate_hits_ambiguous(self):
+        key = [None, "uint8", 1, None, 2, 1, None, None]
+        index = {"partitions": {"frozen": {"profiles": [{
+            "geometry_key": key,
+            "fid_rom_counts": {"8CMCKRN5": 1},
+            "rom_sha256_values": ["donor-sha"],
+        }]}}}
+        variant = {"in_bounds": True, "dim1": 2, "dim2": 1,
+                   "element_type": "uint8", "byte_length": 2}
+        catalogue = {
+            "target_identity": {"fid": "8CMCKRN5"},
+            "manifest": {"input": {"decoded_rom_sha256": "target-sha"}},
+            "candidates": [
+                {"candidate_id": "c1", "geometry_variants": [variant]},
+                {"candidate_id": "c2", "geometry_variants": [variant]},
+            ],
+        }
+        result = reconcile_catalogue_candidates(index, catalogue)
+        row = result["fid_expected_geometry_by_partition"]["frozen"]["rows"][0]
+        self.assertEqual(row["status"], "AMBIGUOUS_MULTIPLE_SCANNER_CANDIDATES")
+
     def test_reconciliation_absence_is_not_target_absence(self):
         index = {"partitions": {"frozen": {"profiles": []}}}
         result = reconcile_target_candidates(index, [{"candidate_id": "c1",
