@@ -1,3 +1,4 @@
+import hashlib
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -5,6 +6,7 @@ from tempfile import TemporaryDirectory
 from lib.romtool.nissan_fingerprint_corpus import (
     _crosswalk_summary,
     _read_tsv,
+    discover_corpus_first_exact_payload_occurrences,
     _profile_partition,
     query_geometry,
     query_payload_fingerprint,
@@ -22,6 +24,83 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
             self.assertIs(iter(rows), rows)
             self.assertEqual(next(rows), {"name": "first", "value": "1"})
             self.assertEqual(next(rows), {"name": "second", "value": "2"})
+
+    def test_corpus_first_payload_scan_finds_target_offsets_without_donor_addresses(self):
+        payload = b"ABCDEF0123456789"
+        payload_sha = hashlib.sha256(payload).hexdigest()
+        key = f"{payload_sha}:{len(payload)}"
+        target_sha = "t" * 64
+        donor_sha = "d" * 64
+        index = {
+            "partitions": {
+                "frozen": {"payload_index": {key: [{
+                    "geometry_key": ["2d_axis", "uint8", 1, "byte", 16, 1, "uint8", None],
+                    "observation_count": 3,
+                    "rom_sha256_values": [target_sha, donor_sha],
+                    "fid_rom_counts": {"8CMCKRN5": 2},
+                    "fid_rom_sha256_values": {"8CMCKRN5": [target_sha, donor_sha]},
+                }]}},
+                "live": {"payload_index": {key: [{
+                    "geometry_key": ["2d_impl", "uint8", 1, "byte", 16, 1, None, None],
+                    "observation_count": 1,
+                    "rom_sha256_values": [donor_sha],
+                    "fid_rom_counts": {"8CMCKRN5": 1},
+                    "fid_rom_sha256_values": {"8CMCKRN5": [donor_sha]},
+                }]}},
+                "independent": {"payload_index": {}},
+            },
+            "xml_crosswalk": {"payload_label_lookup": {key: {
+                "candidate_names": ["Candidate A", "Candidate B"],
+                "authority": "donor_xml_declaration_hypothesis",
+                "is_target_proof": False,
+            }}},
+        }
+        rom = b"\x00" * 5 + payload + b"\xFF" * 7 + payload
+        result = discover_corpus_first_exact_payload_occurrences(
+            index, rom, target_rom_sha256=target_sha, target_fid="8CMCKRN5"
+        )
+        self.assertEqual(result["candidate_row_count"], 2)
+        self.assertEqual(result["matched_payload_pattern_count"], 1)
+        self.assertEqual(result["target_payload_occurrence_count"], 2)
+        self.assertEqual(result["same_fid_candidate_count"], 2)
+        self.assertEqual(
+            [row["target_file_offset"] for row in result["rows"]], [5, 28]
+        )
+        row = result["rows"][0]
+        self.assertEqual(row["address_space"], "file_offset")
+        self.assertTrue(row["target_bytes_verified"])
+        self.assertFalse(row["target_object_boundary_proven"])
+        self.assertFalse(row["target_geometry_verified"])
+        self.assertFalse(row["source_addresses_used"])
+        self.assertFalse(row["semantic_equivalence_asserted"])
+        self.assertEqual(set(row["source_partition_matches"]), {"frozen", "live"})
+        frozen = row["source_partition_matches"]["frozen"][0]
+        self.assertEqual(frozen["distinct_donor_rom_count"], 1)
+        self.assertEqual(frozen["fid_donor_rom_counts"]["8CMCKRN5"], 1)
+        self.assertTrue(frozen["target_sha_excluded"])
+        self.assertEqual(
+            row["xml_label_hypothesis"]["candidate_names"], ["Candidate A", "Candidate B"]
+        )
+
+    def test_corpus_first_payload_scan_does_not_seed_from_target_only_payloads(self):
+        payload = b"target-only-payload"
+        payload_sha = hashlib.sha256(payload).hexdigest()
+        key = f"{payload_sha}:{len(payload)}"
+        target_sha = "t" * 64
+        index = {"partitions": {"frozen": {"payload_index": {key: [{
+            "geometry_key": ["2d_impl", "uint8", 1, "byte", len(payload), 1, None, None],
+            "observation_count": 1,
+            "rom_sha256_values": [target_sha],
+            "fid_rom_counts": {"8CMCKRN5": 1},
+            "fid_rom_sha256_values": {"8CMCKRN5": [target_sha]},
+        }]}}}}
+        result = discover_corpus_first_exact_payload_occurrences(
+            index, b"prefix" + payload + b"suffix", target_rom_sha256=target_sha,
+            target_fid="8CMCKRN5"
+        )
+        self.assertEqual(result["payload_pattern_count"], 0)
+        self.assertEqual(result["candidate_row_count"], 0)
+        self.assertEqual(result["target_payload_occurrence_count"], 0)
 
     def test_partition_prevalence_deduplicates_by_decoded_rom_sha(self):
         rows = [
