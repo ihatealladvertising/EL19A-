@@ -539,6 +539,11 @@ class NissanAutoDefinerTests(unittest.TestCase):
             self.assertTrue(res["validation"]["valid"])
             self.assertEqual(res["metadata"]["aspiration"], "na")
             self.assertEqual(res["export_summary"]["table_count"], 0)
+            fingerprint_path = Path(res["outputs"]["cross_rom_fingerprints_path"])
+            self.assertTrue(fingerprint_path.is_file())
+            fingerprint_report = json.loads(fingerprint_path.read_text(encoding="utf-8"))
+            self.assertEqual(fingerprint_report["status"], "AVAILABLE")
+            self.assertFalse(fingerprint_report.get("semantic_equivalence_asserted", False))
 
 
 if __name__ == "__main__":
