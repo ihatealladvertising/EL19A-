@@ -957,7 +957,7 @@ def _build_diagnostic_scan_context(rom_path: Path, args) -> dict:
                 and (
                     not code_filter
                     or row.get("pcode", "").upper() == code_filter
-                    or "0x{:04X}".format(int(row.get("source_row", {}).get("dtc_u16_hex", "-1"), 0)) == code_filter
+                    or "0x{:04X}".format(int(row.get("code_u16", -1))) == code_filter
                 )
             ],
         },
@@ -966,7 +966,11 @@ def _build_diagnostic_scan_context(rom_path: Path, args) -> dict:
             "rows": [
                 row for row in dtc_bundle.get("descriptor_pointer_entries", [])
                 if (slot_filter is None or row.get("slot") == slot_filter)
-                and (not code_filter or row.get("pcode", "").upper() == code_filter)
+                and (
+                    not code_filter
+                    or row.get("pcode", "").upper() == code_filter
+                    or "0x{:04X}".format(int(row.get("code_u16", -1))) == code_filter
+                )
             ],
             "ordinal_association": "navigation_only_semantics_unproven",
         },
