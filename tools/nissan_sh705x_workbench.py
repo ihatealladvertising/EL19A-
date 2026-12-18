@@ -935,7 +935,7 @@ def _build_diagnostic_scan_context(rom_path: Path, args) -> dict:
         row_slot = int(row.get("slot_idx", "-1"), 0)
         if slot_filter is not None and row_slot != slot_filter:
             continue
-        if code_filter and row.get("pcode", "").upper() != code_filter:
+        if code_filter and not crosswalk_available and row.get("pcode", "").upper() != code_filter:
             continue
         if crosswalk_available and row_slot not in selected_slots:
             continue
