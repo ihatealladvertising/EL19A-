@@ -19,7 +19,7 @@ import sys
 import tempfile
 import traceback
 from pathlib import Path
-from typing import Any, Mapping, Optional, Sequence
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / "tools"
@@ -76,8 +76,11 @@ try:
         discover_pattern_vectors,
     )
     from lib.romtool.axis_isolation import build_axis_isolation_records, resolve_table_dimensions  # noqa: E402
-    from lib.romtool.axis_clusters import build_axis_cluster_registry  # noqa: E402
-    from lib.romtool.query_site import normalize_query_sites  # noqa: E402
+    from lib.romtool.axis_clusters import (  # noqa: E402
+        build_axis_cluster_registry,
+        build_unavailable_axis_cluster_registry,
+    )
+    from lib.romtool.semantic_context_portability import build_portable_query_context  # noqa: E402
 except Exception as exc:
     # Keep the CLI importable so main() can write a failure manifest if a
     # required module or one of its transitive imports is missing.
@@ -546,6 +549,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "address_space": args.address_space,
     }
     catalogue: dict[str, Any] = {"schema": "sh705x-per-address-catalogue-v1", "candidates": [], "observations": [], "axes": []}
+    decoded_sha = ""
+    cluster_registry_written = False
     reference_matches = None
     masterrom_resolution = None
     cross_comparison = None
@@ -767,7 +772,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     observations=cat.get("observations") or [],
                     helper_axes=cat.get("axes") or [],
                 )
-                context_by_addr = normalize_query_sites(cat.get("observations") or [])
+                context_by_addr = build_portable_query_context(
+                    cat,
+                    target_rom_sha256=decoded_sha,
+                    processor_profile=args.profile,
+                )["context_by_address"]
                 axis_isolation_records = build_axis_isolation_records(
                     pattern_res["vectors"],
                     associations=assoc_res,
@@ -876,6 +885,28 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         stages["scan"] = {"status": "skipped", "required": True, "reason": "target_decode_failed"}
         stages["catalogue"] = {"status": "skipped", "reason": "target_decode_failed"}
         stages["direct_reader_scan"] = {"status": "skipped", "reason": "target_decode_failed"}
+
+    portable_context = build_portable_query_context(
+        catalogue,
+        target_rom_sha256=decoded_sha,
+        processor_profile=args.profile,
+    )
+    query_ctx_art = atomic_write_json(out_dir / "query_site_context.json", portable_context)
+    artifacts.append(query_ctx_art)
+    stages["query_site_context"] = {
+        "status": portable_context["status"],
+        "artifact": "query_site_context.json",
+        "artifact_sha256": query_ctx_art["sha256"],
+        **portable_context["summary"],
+    }
+    catalogue["query_site_context"] = {
+        "artifact": "query_site_context.json",
+        "artifact_sha256": query_ctx_art["sha256"],
+        "status": portable_context["status"],
+        "summary": portable_context["summary"],
+        "rom_specific_context_features": portable_context["rom_specific_context_features"],
+        "is_target_proof": False,
+    }
 
     # Optional relational reference index: load a pinned index or build only from
     # explicitly supplied reference inputs. Missing sources never become empty success.
@@ -1376,8 +1407,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             )
             artifacts.append(atomic_write_json(out_dir / "cross_rom_profiles.json", profiles))
             artifacts.append(atomic_write_json(out_dir / "cross_rom_comparison.json", comparison))
+            cluster_reg = build_unavailable_axis_cluster_registry(
+                status="unavailable",
+                reason="pattern_axis_discovery_not_available_for_cross_rom_identity",
+                target_rom_sha256=decoded_sha,
+            )
+            compare_pattern_docs: List[dict[str, Any]] = []
+            corr_results: List[dict[str, Any]] = []
             if args.scan_strategy != "helper-first" and target_pattern_doc is not None:
-                corr_results = []
                 for idx_c, src_info in enumerate(compare_sources):
                     cmp_rom = load_any_rom(_resolve(root, args.compare_rom[idx_c]))
                     cmp_sha = src_info["decoded_sha256"]
@@ -1394,6 +1431,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                         include_32bit=bool(args.pattern_include_32bit),
                         max_controls=max(0, int(args.pattern_max_controls)),
                     )
+                    compare_pattern_docs.append(cmp_pat)
                     corr_results.append(classify_cross_rom_vector_correspondence(
                         target_pattern_doc["vectors"],
                         cmp_pat["vectors"],
@@ -1414,45 +1452,109 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     "comparison_count": len(corr_results),
                     "summaries": [row["summary"] for row in corr_results],
                 }
-                if target_pattern_doc is not None and target_pattern_doc.get("vectors"):
-                    vectors_by_rom = {decoded_sha: target_pattern_doc["vectors"]}
-                    cluster_reg = build_axis_cluster_registry(vectors_by_rom)
-                    atomic_write_json(out_dir / "axis_cluster_registry.json", cluster_reg)
-                    cluster_by_sha = {
-                        c["payload_sha256"]: c["cluster_id"]
-                        for c in cluster_reg.get("clusters") or ()
-                    }
-                    xrom_by_vec: Dict[str, List[dict[str, Any]]] = {}
-                    for row in corr_results:
-                        for m in row.get("matches") or ():
-                            vid = m.get("vector_a_id") or m.get("target_vector_id")
-                            if vid and m.get("correspondence_class") not in (None, "no_match", "unavailable_raw_donor_vector"):
-                                m_copy = dict(m)
-                                sha_a = str(m.get("vector_a_payload_sha256") or "").lower()
-                                if sha_a in cluster_by_sha:
-                                    m_copy["cluster_id"] = cluster_by_sha[sha_a]
-                                xrom_by_vec.setdefault(str(vid), []).append(m_copy)
-                    if xrom_by_vec:
-                        enriched_records = build_axis_isolation_records(
-                            target_pattern_doc["vectors"],
-                            associations=target_pattern_doc.get("associations"),
-                            helper_axes=cat.get("axes") or [],
-                            observations=cat.get("observations") or [],
-                            cross_rom_matches=xrom_by_vec,
-                            context_by_address=normalize_query_sites(cat.get("observations") or []),
+
+            vectors_by_rom = {decoded_sha: list(target_pattern_doc.get("vectors") or [])} if target_pattern_doc is not None else {}
+            compare_labels = {src["decoded_sha256"]: src["path"] for src in compare_sources}
+            for cmp_pat in compare_pattern_docs:
+                cmp_sha = str(cmp_pat.get("target_rom_sha256") or "").strip().lower()
+                if cmp_sha:
+                    vectors_by_rom[cmp_sha] = list(cmp_pat.get("vectors") or [])
+            if target_pattern_doc is not None and compare_sources:
+                cluster_reg = build_axis_cluster_registry(
+                    vectors_by_rom,
+                    correspondence_results=corr_results,
+                    status="available",
+                    target_rom_sha256=decoded_sha,
+                    rom_labels=compare_labels,
+                )
+            cluster_art = atomic_write_json(out_dir / "axis_cluster_registry.json", cluster_reg)
+            artifacts.append(cluster_art)
+            cluster_registry_written = True
+            stages["axis_cluster_registry"] = {
+                "status": cluster_reg["status"],
+                "artifact": "axis_cluster_registry.json",
+                "artifact_sha256": cluster_art["sha256"],
+                "cluster_count": cluster_reg["cluster_count"],
+                "is_target_proof": False,
+            }
+            comparison["axis_cluster_registry"] = {
+                "artifact": "axis_cluster_registry.json",
+                "artifact_sha256": cluster_art["sha256"],
+                "status": cluster_reg["status"],
+                "cluster_count": cluster_reg["cluster_count"],
+                "is_target_proof": False,
+            }
+
+            if target_pattern_doc is not None and target_pattern_doc.get("vectors") and cluster_reg.get("clusters"):
+                cluster_by_pair: Dict[Tuple[str, str], dict[str, Any]] = {}
+                for cluster in cluster_reg["clusters"]:
+                    for member in cluster.get("members") or ():
+                        key = (
+                            str(member.get("rom_sha256") or "").lower(),
+                            str(member.get("vector_id") or member.get("address_hex") or member.get("address") or ""),
                         )
-                        target_pattern_doc["axis_isolation_records"] = enriched_records
-                        target_pattern_doc["axis_isolation_summary"] = {
-                            "total": len(enriched_records),
-                            "selected": sum(1 for r in enriched_records if r["adjudication"]["status"] == "selected"),
-                            "ambiguous": sum(1 for r in enriched_records if r["adjudication"]["status"] == "ambiguous"),
-                            "abstained": sum(1 for r in enriched_records if r["adjudication"]["status"] == "abstained"),
+                        cluster_by_pair[key] = cluster
+                xrom_by_vec: Dict[str, List[dict[str, Any]]] = {}
+                for row in corr_results:
+                    for pair in row.get("pairs") or ():
+                        src_a = pair.get("source_a") or {}
+                        src_b = pair.get("source_b") or {}
+                        vid = src_a.get("vector_id") or src_a.get("address_hex")
+                        if not vid or pair.get("correspondence_class") in (None, "NO_MATCH_OR_UNAVAILABLE"):
+                            continue
+                        m_copy = {
+                            "correspondence_class": pair.get("correspondence_class"),
+                            "transform": pair.get("transform") or {},
+                            "source_a": src_a,
+                            "source_b": src_b,
+                            "is_target_proof": False,
+                            "semantic_equivalence_asserted": False,
                         }
-                        (out_dir / "axis_isolation.jsonl").write_text(
-                            "\n".join(json.dumps(r, sort_keys=True) for r in enriched_records)
-                            + ("\n" if enriched_records else ""),
-                            encoding="utf-8",
-                        )
+                        for src in (src_a, src_b):
+                            key = (
+                                str(src.get("image_sha256") or "").lower(),
+                                str(src.get("vector_id") or src.get("address_hex") or src.get("address") or ""),
+                            )
+                            cluster = cluster_by_pair.get(key)
+                            if cluster:
+                                m_copy["cluster_id"] = cluster["cluster_id"]
+                                m_copy["cluster_identity_class"] = cluster.get("identity_class")
+                                m_copy["cluster_conflicts"] = list(cluster.get("conflicts") or [])
+                                break
+                        xrom_by_vec.setdefault(str(vid), []).append(m_copy)
+                if xrom_by_vec:
+                    enriched_records = build_axis_isolation_records(
+                        target_pattern_doc["vectors"],
+                        associations=target_pattern_doc.get("associations"),
+                        helper_axes=catalogue.get("axes") or [],
+                        observations=catalogue.get("observations") or [],
+                        cross_rom_matches=xrom_by_vec,
+                        context_by_address=portable_context["context_by_address"],
+                    )
+                    target_pattern_doc["axis_isolation_records"] = enriched_records
+                    target_pattern_doc["axis_isolation_summary"] = {
+                        "total": len(enriched_records),
+                        "selected": sum(1 for r in enriched_records if r["adjudication"]["status"] == "selected"),
+                        "ambiguous": sum(1 for r in enriched_records if r["adjudication"]["status"] == "ambiguous"),
+                        "abstained": sum(1 for r in enriched_records if r["adjudication"]["status"] == "abstained"),
+                    }
+                    (out_dir / "axis_isolation.jsonl").write_text(
+                        "\n".join(json.dumps(r, sort_keys=True) for r in enriched_records)
+                        + ("\n" if enriched_records else ""),
+                        encoding="utf-8",
+                    )
+                    target_pattern_doc["axis_cluster_registry"] = {
+                        "artifact": "axis_cluster_registry.json",
+                        "artifact_sha256": cluster_art["sha256"],
+                        "status": cluster_reg["status"],
+                        "cluster_count": cluster_reg["cluster_count"],
+                        "is_target_proof": False,
+                    }
+                pat_artifact = atomic_write_json(out_dir / "pattern_axis_discovery.json", target_pattern_doc)
+                for i, art in enumerate(artifacts):
+                    if art.get("path") == str(out_dir / "pattern_axis_discovery.json") or art.get("name") == "pattern_axis_discovery.json":
+                        artifacts[i] = pat_artifact
+                        break
             return {"profiles": profiles, "comparison": comparison, "sources": compare_sources}
 
         comparison_bundle = _stage(
@@ -1493,6 +1595,29 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "status": "not_requested",
             "reason": "No explicit --compare-rom inputs supplied",
             "semantic_equivalence_asserted": False,
+            "is_target_proof": False,
+        }
+
+    if not cluster_registry_written:
+        fallback_registry = build_unavailable_axis_cluster_registry(
+            status=str(cross_comparison.get("status") or "not_requested"),
+            reason=str(cross_comparison.get("reason") or ""),
+            target_rom_sha256=decoded_sha,
+        )
+        fallback_art = atomic_write_json(out_dir / "axis_cluster_registry.json", fallback_registry)
+        artifacts.append(fallback_art)
+        stages["axis_cluster_registry"] = {
+            "status": fallback_registry["status"],
+            "artifact": "axis_cluster_registry.json",
+            "artifact_sha256": fallback_art["sha256"],
+            "cluster_count": 0,
+            "is_target_proof": False,
+        }
+        catalogue["axis_cluster_registry"] = {
+            "artifact": "axis_cluster_registry.json",
+            "artifact_sha256": fallback_art["sha256"],
+            "status": fallback_registry["status"],
+            "cluster_count": 0,
             "is_target_proof": False,
         }
 
