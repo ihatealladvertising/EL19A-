@@ -101,12 +101,12 @@ jobs:
       - name: Build federated Nissan fingerprint query index
         run: |
           python tools/build_nissan_fingerprint_corpus.py --out out/nissan_fingerprint_corpus_index_v4.json.gz
-          test -s out/nissan_fingerprint_corpus_index_v1.json.gz
+          test -s out/nissan_fingerprint_corpus_index_v4.json.gz
       - name: Upload verified source audit and federated query index
         uses: actions/upload-artifact@v4
         with:
-          name: nissan-fingerprint-source-audit-v1
+          name: nissan-fingerprint-source-audit-v4
           path: |
             out/ncfc_source_audit_v1.json
-            out/nissan_fingerprint_corpus_index_v1.json.gz
+            out/nissan_fingerprint_corpus_index_v4.json.gz
           if-no-files-found: error
