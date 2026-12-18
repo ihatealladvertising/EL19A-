@@ -224,11 +224,12 @@ def _compact_pattern_doc(
     if not isinstance(pdoc, Mapping):
         return None
     vecs = pdoc.get("vectors") or []
-    vec_id_sha_set = (
-        {(v["vector_id"], v["payload_sha256"]) for v in vecs}
-        if keep_vec_ids
-        else None
-    )
+    vec_id_sha_digest = None
+    if keep_vec_ids:
+        h = hashlib.sha256()
+        for vid, psha in sorted((str(v["vector_id"]), str(v["payload_sha256"])) for v in vecs):
+            h.update(f"{vid}\t{psha}\n".encode("utf-8"))
+        vec_id_sha_digest = h.hexdigest()
     if keep_addrs is not None:
         filtered_vecs = [v for v in vecs if _int_addr(v.get("address")) in keep_addrs]
         assoc = pdoc.get("associations") or {}
@@ -260,9 +261,74 @@ def _compact_pattern_doc(
         "vectors": filtered_vecs,
         "axis_isolation_records": filtered_recs,
     }
-    if vec_id_sha_set is not None:
-        compact["_vector_id_sha_set"] = vec_id_sha_set
+    if vec_id_sha_digest is not None:
+        compact["_vector_id_sha_digest"] = vec_id_sha_digest
     return compact
+
+
+def _extract_run_slice_payload(
+    *,
+    name: str,
+    repro_cmd: str,
+    elapsed: float,
+    reused: bool,
+    cli_summary: Optional[Mapping[str, Any]],
+    out_dir: Path,
+    keep_addrs: Optional[Set[int]],
+    keep_vec_ids: bool,
+    keep_cross_corr: bool,
+) -> dict[str, Any]:
+    manifest_path = out_dir / "run_manifest.json"
+    catalogue_path = out_dir / "catalogue.json"
+    dossier_path = out_dir / "evidence_dossier.json"
+    pattern_path = out_dir / "pattern_axis_discovery.json"
+    diff_path = out_dir / "scan_diff.json"
+    cross_corr_path = out_dir / "cross_rom_vector_correspondence.json"
+
+    manifest = _load_json(manifest_path)
+    summary_src = dict(cli_summary) if isinstance(cli_summary, Mapping) else {
+        "run_status": manifest.get("run_status"),
+        "exit_status": manifest.get("exit_status"),
+    }
+    catalogue = _load_json(catalogue_path)
+    raw_pattern_doc = _load_json(pattern_path) if pattern_path.exists() else None
+    pattern_doc = _compact_pattern_doc(
+        raw_pattern_doc,
+        keep_addrs=keep_addrs,
+        keep_vec_ids=keep_vec_ids,
+    )
+    del raw_pattern_doc
+    diff_doc = _load_json(diff_path) if diff_path.exists() else None
+    cross_corr_doc = (
+        _load_json(cross_corr_path)
+        if (keep_cross_corr and cross_corr_path.exists())
+        else None
+    )
+
+    hashes = {
+        "run_manifest_sha256": _sha256_file(manifest_path),
+        "catalogue_sha256": _sha256_file(catalogue_path),
+        "evidence_dossier_sha256": _sha256_file(dossier_path),
+        "scan_export_sha256": _sha256_file(out_dir / "scan_export.json"),
+        "pattern_axis_discovery_sha256": _sha256_file(pattern_path) if pattern_path.exists() else None,
+        "scan_diff_sha256": _sha256_file(diff_path) if diff_path.exists() else None,
+        "cross_rom_vector_correspondence_sha256": _sha256_file(cross_corr_path) if cross_corr_path.exists() else None,
+    }
+    return {
+        "run_name": name,
+        "reproduction_command": repro_cmd,
+        "elapsed_seconds": elapsed,
+        "reused_existing_artifacts": reused,
+        "run_status": summary_src.get("run_status"),
+        "exit_status": summary_src.get("exit_status"),
+        "artifact_hashes": hashes,
+        "manifest": manifest,
+        "scan_time_tool_pins": _manifest_scan_tool_pins(manifest),
+        "catalogue": catalogue,
+        "pattern_doc": pattern_doc,
+        "diff_doc": diff_doc,
+        "cross_corr_doc": cross_corr_doc,
+    }
 
 
 def _run_scantool(
@@ -275,6 +341,11 @@ def _run_scantool(
     keep_vec_ids: bool = False,
     keep_cross_corr: bool = False,
 ) -> dict[str, Any]:
+    slice_path = work_dir / f"{name}.slice.json"
+    if reuse_existing and slice_path.exists():
+        print(f"[wo90344] loaded cached slice {slice_path.name}", file=sys.stderr, flush=True)
+        return _load_json(slice_path)
+
     out_dir.mkdir(parents=True, exist_ok=True)
     cmd = [sys.executable, str(SCANTOOL), *args, "--out-dir", str(out_dir)]
     reused = False
@@ -317,61 +388,41 @@ def _run_scantool(
     repro_cmd = "python3 tools/context_aware_scantool.py " + " ".join(
         f'"{x}"' if " " in x else x for x in (*rel_args, "--out-dir", f"<out_dir>/{name}")
     )
-    manifest_path = out_dir / "run_manifest.json"
-    catalogue_path = out_dir / "catalogue.json"
-    dossier_path = out_dir / "evidence_dossier.json"
-    pattern_path = out_dir / "pattern_axis_discovery.json"
-    diff_path = out_dir / "scan_diff.json"
-    cross_corr_path = out_dir / "cross_rom_vector_correspondence.json"
-
-    manifest = _load_json(manifest_path)
-    if cli_summary is None:
-        cli_summary = {
-            "run_status": manifest.get("run_status"),
-            "exit_status": manifest.get("exit_status"),
-        }
     if reused:
         elapsed = round(float(_PREVIOUS_RUN_ELAPSED.get(name, 0.0)), 3)
-    catalogue = _load_json(catalogue_path)
-    raw_pattern_doc = _load_json(pattern_path) if pattern_path.exists() else None
-    pattern_doc = _compact_pattern_doc(
-        raw_pattern_doc,
-        keep_addrs=keep_addrs,
-        keep_vec_ids=keep_vec_ids,
-    )
-    del raw_pattern_doc
-    diff_doc = _load_json(diff_path) if diff_path.exists() else None
-    cross_corr_doc = (
-        _load_json(cross_corr_path)
-        if (keep_cross_corr and cross_corr_path.exists())
-        else None
-    )
 
-    hashes = {
-        "run_manifest_sha256": _sha256_file(manifest_path),
-        "catalogue_sha256": _sha256_file(catalogue_path),
-        "evidence_dossier_sha256": _sha256_file(dossier_path),
-        "scan_export_sha256": _sha256_file(out_dir / "scan_export.json"),
-        "pattern_axis_discovery_sha256": _sha256_file(pattern_path) if pattern_path.exists() else None,
-        "scan_diff_sha256": _sha256_file(diff_path) if diff_path.exists() else None,
-        "cross_rom_vector_correspondence_sha256": _sha256_file(cross_corr_path) if cross_corr_path.exists() else None,
+    # Extract heavy pattern_axis_discovery.json in an isolated subprocess so parent never accumulates heap arenas.
+    spec = {
+        "name": name,
+        "repro_cmd": repro_cmd,
+        "elapsed": elapsed,
+        "reused": reused,
+        "cli_summary": cli_summary,
+        "out_dir": str(out_dir),
+        "slice_path": str(slice_path),
+        "keep_addrs": sorted(keep_addrs) if keep_addrs is not None else None,
+        "keep_vec_ids": bool(keep_vec_ids),
+        "keep_cross_corr": bool(keep_cross_corr),
     }
-    gc.collect()
-    return {
-        "run_name": name,
-        "reproduction_command": repro_cmd,
-        "elapsed_seconds": elapsed,
-        "reused_existing_artifacts": reused,
-        "run_status": cli_summary.get("run_status"),
-        "exit_status": cli_summary.get("exit_status"),
-        "artifact_hashes": hashes,
-        "manifest": manifest,
-        "scan_time_tool_pins": _manifest_scan_tool_pins(manifest),
-        "catalogue": catalogue,
-        "pattern_doc": pattern_doc,
-        "diff_doc": diff_doc,
-        "cross_corr_doc": cross_corr_doc,
-    }
+    spec_path = work_dir / f"{name}.extract_spec.json"
+    spec_path.write_text(json.dumps(spec), encoding="utf-8")
+    try:
+        ext_proc = subprocess.run(
+            [sys.executable, str(Path(__file__).resolve()), "--internal-extract-slice", str(spec_path)],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=180,
+        )
+        if ext_proc.returncode != 0:
+            raise RuntimeError(
+                f"Slice extraction for {name!r} failed (rc={ext_proc.returncode}):\n{ext_proc.stderr}"
+            )
+    finally:
+        spec_path.unlink(missing_ok=True)
+    print(f"[wo90344] {name} done in {elapsed}s (reused={reused})", file=sys.stderr, flush=True)
+    return _load_json(slice_path)
 
 
 def _extract_run_metrics(run: Mapping[str, Any], tool_pins: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
@@ -875,18 +926,20 @@ def _evaluate_em43a(
     # Verify pattern-first no-alias vs alias identity on decoded ROM vectors
     p_no_alias_doc = runs["em43a_pattern_first_no_alias"]["pattern_doc"] or {}
     p_alias_doc = runs["em43a_pattern_first_alias"]["pattern_doc"] or {}
-    p_no_alias = p_no_alias_doc.get("_vector_id_sha_set")
-    if p_no_alias is None:
+    if "_vector_id_sha_digest" in p_no_alias_doc and "_vector_id_sha_digest" in p_alias_doc:
+        alias_vec_identical = (
+            p_no_alias_doc["_vector_id_sha_digest"] == p_alias_doc["_vector_id_sha_digest"]
+        )
+    else:
         p_no_alias = {(v["vector_id"], v["payload_sha256"]) for v in p_no_alias_doc.get("vectors") or []}
-    p_alias = p_alias_doc.get("_vector_id_sha_set")
-    if p_alias is None:
         p_alias = {(v["vector_id"], v["payload_sha256"]) for v in p_alias_doc.get("vectors") or []}
+        alias_vec_identical = (p_no_alias == p_alias)
 
     return {
         "anchor_denominator": len(anchors),
         "anchor_class_counts": dict(Counter(str(a.get("anchor_class")) for a in anchors)),
         "per_run": per_run_eval,
-        "pattern_no_alias_vs_alias_vector_set_identical": p_no_alias == p_alias,
+        "pattern_no_alias_vs_alias_vector_set_identical": alias_vec_identical,
         "per_anchor_reconciliation": anchor_rows,
     }
 
@@ -1235,17 +1288,46 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Execute WO90344 pattern-first axis discovery benchmark.")
     parser.add_argument("--work-dir", default="/tmp/wo90344_bench", help="Scratch directory for scantool run bundles.")
     parser.add_argument("--keep-work-dir", action="store_true", help="Retain temporary scantool run bundles after generating reports.")
-    parser.add_argument("--reuse-work-dir", action="store_true", help="Reuse completed scantool run bundles in --work-dir and only rerun missing runs.")
+    parser.add_argument("--reuse-work-dir", action="store_true", help="Reuse completed scantool run bundles or cached slices in --work-dir.")
+    parser.add_argument(
+        "--cohort",
+        choices=("all", "el19a", "em43a", "cross_rom", "assemble"),
+        default="all",
+        help="Run a subset cohort (caching compact .slice.json files in --work-dir) or assemble the final report.",
+    )
+    parser.add_argument("--internal-extract-slice", help=argparse.SUPPRESS)
     args = parser.parse_args()
 
+    if args.internal_extract_slice:
+        spec = _load_json(Path(args.internal_extract_slice))
+        keep_addrs = set(spec["keep_addrs"]) if spec.get("keep_addrs") is not None else None
+        payload = _extract_run_slice_payload(
+            name=spec["name"],
+            repro_cmd=spec["repro_cmd"],
+            elapsed=float(spec["elapsed"]),
+            reused=bool(spec["reused"]),
+            cli_summary=spec.get("cli_summary"),
+            out_dir=Path(spec["out_dir"]),
+            keep_addrs=keep_addrs,
+            keep_vec_ids=bool(spec.get("keep_vec_ids")),
+            keep_cross_corr=bool(spec.get("keep_cross_corr")),
+        )
+        Path(spec["slice_path"]).write_text(
+            json.dumps(payload, separators=(",", ":")),
+            encoding="utf-8",
+        )
+        return 0
+
     work_dir = Path(args.work_dir).resolve()
-    if work_dir.exists() and not args.reuse_work_dir:
+    is_assemble_only = args.cohort == "assemble"
+    effective_reuse = bool(args.reuse_work_dir or is_assemble_only)
+    if work_dir.exists() and not (effective_reuse or args.cohort in ("em43a", "cross_rom")):
         shutil.rmtree(work_dir)
     work_dir.mkdir(parents=True, exist_ok=True)
 
     try:
         previous_report_path = ROOT / OUT_JSON
-        if args.reuse_work_dir and previous_report_path.exists():
+        if effective_reuse and previous_report_path.exists():
             try:
                 previous_report = _load_json(previous_report_path)
                 for prev_name, prev_summary in (previous_report.get("run_summaries") or {}).items():
@@ -1285,165 +1367,176 @@ def main() -> int:
         runs: Dict[str, dict[str, Any]] = {}
 
         # 1. EL19A controlled runs
-        runs["el19a_helper_bounded"] = _run_scantool(
-            "el19a_helper_bounded",
-            ["--rom", str(EL19A_ROM), "--profile", "SH7058", "--scan-strategy", "helper-first", "--helper-call-flow-mode", "bounded"],
-            work_dir / "el19a_helper_bounded",
-            work_dir,
-            reuse_existing=args.reuse_work_dir,
-            keep_addrs=el19a_keep_addrs,
-        )
-        runs["el19a_helper_cfg"] = _run_scantool(
-            "el19a_helper_cfg",
-            [
-                "--rom", str(EL19A_ROM), "--profile", "SH7058",
-                "--scan-strategy", "helper-first", "--helper-call-flow-mode", "cfg",
-                "--compare-run-dir", str(work_dir / "el19a_helper_bounded"),
-            ],
-            work_dir / "el19a_helper_cfg",
-            work_dir,
-            reuse_existing=args.reuse_work_dir,
-            keep_addrs=el19a_keep_addrs,
-        )
-        runs["el19a_pattern_first"] = _run_scantool(
-            "el19a_pattern_first",
-            [
-                "--rom", str(EL19A_ROM), "--profile", "SH7058",
-                "--scan-strategy", "pattern-first",
-                "--compare-run-dir", str(work_dir / "el19a_helper_bounded"),
-            ],
-            work_dir / "el19a_pattern_first",
-            work_dir,
-            reuse_existing=args.reuse_work_dir,
-            keep_addrs=el19a_keep_addrs,
-        )
-        if prune_tmp:
-            shutil.rmtree(work_dir / "el19a_pattern_first", ignore_errors=True)
-        runs["el19a_hybrid_bounded"] = _run_scantool(
-            "el19a_hybrid_bounded",
-            [
-                "--rom", str(EL19A_ROM), "--profile", "SH7058",
-                "--scan-strategy", "hybrid", "--helper-call-flow-mode", "bounded",
-                "--compare-run-dir", str(work_dir / "el19a_helper_bounded"),
-            ],
-            work_dir / "el19a_hybrid_bounded",
-            work_dir,
-            reuse_existing=args.reuse_work_dir,
-            keep_addrs=el19a_keep_addrs,
-        )
-        if prune_tmp:
-            shutil.rmtree(work_dir / "el19a_helper_bounded", ignore_errors=True)
-            shutil.rmtree(work_dir / "el19a_hybrid_bounded", ignore_errors=True)
-        runs["el19a_hybrid_cfg"] = _run_scantool(
-            "el19a_hybrid_cfg",
-            [
-                "--rom", str(EL19A_ROM), "--profile", "SH7058",
-                "--scan-strategy", "hybrid", "--helper-call-flow-mode", "cfg",
-                "--compare-run-dir", str(work_dir / "el19a_helper_cfg"),
-            ],
-            work_dir / "el19a_hybrid_cfg",
-            work_dir,
-            reuse_existing=args.reuse_work_dir,
-            keep_addrs=el19a_keep_addrs,
-        )
-        if prune_tmp:
-            shutil.rmtree(work_dir / "el19a_helper_cfg", ignore_errors=True)
-            shutil.rmtree(work_dir / "el19a_hybrid_cfg", ignore_errors=True)
+        if args.cohort in ("all", "el19a", "assemble"):
+            runs["el19a_helper_bounded"] = _run_scantool(
+                "el19a_helper_bounded",
+                ["--rom", str(EL19A_ROM), "--profile", "SH7058", "--scan-strategy", "helper-first", "--helper-call-flow-mode", "bounded"],
+                work_dir / "el19a_helper_bounded",
+                work_dir,
+                reuse_existing=effective_reuse,
+                keep_addrs=el19a_keep_addrs,
+            )
+            runs["el19a_helper_cfg"] = _run_scantool(
+                "el19a_helper_cfg",
+                [
+                    "--rom", str(EL19A_ROM), "--profile", "SH7058",
+                    "--scan-strategy", "helper-first", "--helper-call-flow-mode", "cfg",
+                    "--compare-run-dir", str(work_dir / "el19a_helper_bounded"),
+                ],
+                work_dir / "el19a_helper_cfg",
+                work_dir,
+                reuse_existing=effective_reuse,
+                keep_addrs=el19a_keep_addrs,
+            )
+            runs["el19a_pattern_first"] = _run_scantool(
+                "el19a_pattern_first",
+                [
+                    "--rom", str(EL19A_ROM), "--profile", "SH7058",
+                    "--scan-strategy", "pattern-first",
+                    "--compare-run-dir", str(work_dir / "el19a_helper_bounded"),
+                ],
+                work_dir / "el19a_pattern_first",
+                work_dir,
+                reuse_existing=effective_reuse,
+                keep_addrs=el19a_keep_addrs,
+            )
+            if prune_tmp:
+                shutil.rmtree(work_dir / "el19a_pattern_first", ignore_errors=True)
+            runs["el19a_hybrid_bounded"] = _run_scantool(
+                "el19a_hybrid_bounded",
+                [
+                    "--rom", str(EL19A_ROM), "--profile", "SH7058",
+                    "--scan-strategy", "hybrid", "--helper-call-flow-mode", "bounded",
+                    "--compare-run-dir", str(work_dir / "el19a_helper_bounded"),
+                ],
+                work_dir / "el19a_hybrid_bounded",
+                work_dir,
+                reuse_existing=effective_reuse,
+                keep_addrs=el19a_keep_addrs,
+            )
+            if prune_tmp:
+                shutil.rmtree(work_dir / "el19a_helper_bounded", ignore_errors=True)
+                shutil.rmtree(work_dir / "el19a_hybrid_bounded", ignore_errors=True)
+            runs["el19a_hybrid_cfg"] = _run_scantool(
+                "el19a_hybrid_cfg",
+                [
+                    "--rom", str(EL19A_ROM), "--profile", "SH7058",
+                    "--scan-strategy", "hybrid", "--helper-call-flow-mode", "cfg",
+                    "--compare-run-dir", str(work_dir / "el19a_helper_cfg"),
+                ],
+                work_dir / "el19a_hybrid_cfg",
+                work_dir,
+                reuse_existing=effective_reuse,
+                keep_addrs=el19a_keep_addrs,
+            )
+            if prune_tmp:
+                shutil.rmtree(work_dir / "el19a_helper_cfg", ignore_errors=True)
+                shutil.rmtree(work_dir / "el19a_hybrid_cfg", ignore_errors=True)
 
         # 2. EM43A controlled runs
-        runs["em43a_helper_bounded_alias"] = _run_scantool(
-            "em43a_helper_bounded_alias",
-            [
-                "--rom", str(EM43A_ROM), "--profile", "SH7058",
-                "--scan-strategy", "helper-first", "--helper-call-flow-mode", "bounded",
-                "--address-map", str(EM43A_ALIAS),
-            ],
-            work_dir / "em43a_helper_bounded_alias",
-            work_dir,
-            reuse_existing=args.reuse_work_dir,
-            keep_addrs=em43a_keep_addrs,
-        )
-        runs["em43a_helper_cfg_alias"] = _run_scantool(
-            "em43a_helper_cfg_alias",
-            [
-                "--rom", str(EM43A_ROM), "--profile", "SH7058",
-                "--scan-strategy", "helper-first", "--helper-call-flow-mode", "cfg",
-                "--address-map", str(EM43A_ALIAS),
-                "--calibration-anchors", str(EM43A_ANCHORS),
-                "--compare-run-dir", str(work_dir / "em43a_helper_bounded_alias"),
-            ],
-            work_dir / "em43a_helper_cfg_alias",
-            work_dir,
-            reuse_existing=args.reuse_work_dir,
-            keep_addrs=em43a_keep_addrs,
-        )
-        if prune_tmp:
-            shutil.rmtree(work_dir / "em43a_helper_bounded_alias", ignore_errors=True)
-        runs["em43a_pattern_first_no_alias"] = _run_scantool(
-            "em43a_pattern_first_no_alias",
-            [
-                "--rom", str(EM43A_ROM), "--profile", "SH7058",
-                "--scan-strategy", "pattern-first",
-            ],
-            work_dir / "em43a_pattern_first_no_alias",
-            work_dir,
-            reuse_existing=args.reuse_work_dir,
-            keep_addrs=em43a_keep_addrs,
-            keep_vec_ids=True,
-        )
-        runs["em43a_pattern_first_alias"] = _run_scantool(
-            "em43a_pattern_first_alias",
-            [
-                "--rom", str(EM43A_ROM), "--profile", "SH7058",
-                "--scan-strategy", "pattern-first",
-                "--address-map", str(EM43A_ALIAS),
-                "--calibration-anchors", str(EM43A_ANCHORS),
-                "--compare-run-dir", str(work_dir / "em43a_pattern_first_no_alias"),
-            ],
-            work_dir / "em43a_pattern_first_alias",
-            work_dir,
-            reuse_existing=args.reuse_work_dir,
-            keep_addrs=em43a_keep_addrs,
-            keep_vec_ids=True,
-        )
-        if prune_tmp:
-            shutil.rmtree(work_dir / "em43a_pattern_first_no_alias", ignore_errors=True)
-            shutil.rmtree(work_dir / "em43a_pattern_first_alias", ignore_errors=True)
-        runs["em43a_hybrid_cfg_alias"] = _run_scantool(
-            "em43a_hybrid_cfg_alias",
-            [
-                "--rom", str(EM43A_ROM), "--profile", "SH7058",
-                "--scan-strategy", "hybrid", "--helper-call-flow-mode", "cfg",
-                "--address-map", str(EM43A_ALIAS),
-                "--calibration-anchors", str(EM43A_ANCHORS),
-                "--compare-run-dir", str(work_dir / "em43a_helper_cfg_alias"),
-            ],
-            work_dir / "em43a_hybrid_cfg_alias",
-            work_dir,
-            reuse_existing=args.reuse_work_dir,
-            keep_addrs=em43a_keep_addrs,
-        )
-        if prune_tmp:
-            shutil.rmtree(work_dir / "em43a_helper_cfg_alias", ignore_errors=True)
-            shutil.rmtree(work_dir / "em43a_hybrid_cfg_alias", ignore_errors=True)
+        if args.cohort in ("all", "em43a", "assemble"):
+            runs["em43a_helper_bounded_alias"] = _run_scantool(
+                "em43a_helper_bounded_alias",
+                [
+                    "--rom", str(EM43A_ROM), "--profile", "SH7058",
+                    "--scan-strategy", "helper-first", "--helper-call-flow-mode", "bounded",
+                    "--address-map", str(EM43A_ALIAS),
+                ],
+                work_dir / "em43a_helper_bounded_alias",
+                work_dir,
+                reuse_existing=effective_reuse,
+                keep_addrs=em43a_keep_addrs,
+            )
+            runs["em43a_helper_cfg_alias"] = _run_scantool(
+                "em43a_helper_cfg_alias",
+                [
+                    "--rom", str(EM43A_ROM), "--profile", "SH7058",
+                    "--scan-strategy", "helper-first", "--helper-call-flow-mode", "cfg",
+                    "--address-map", str(EM43A_ALIAS),
+                    "--calibration-anchors", str(EM43A_ANCHORS),
+                    "--compare-run-dir", str(work_dir / "em43a_helper_bounded_alias"),
+                ],
+                work_dir / "em43a_helper_cfg_alias",
+                work_dir,
+                reuse_existing=effective_reuse,
+                keep_addrs=em43a_keep_addrs,
+            )
+            if prune_tmp:
+                shutil.rmtree(work_dir / "em43a_helper_bounded_alias", ignore_errors=True)
+            runs["em43a_pattern_first_no_alias"] = _run_scantool(
+                "em43a_pattern_first_no_alias",
+                [
+                    "--rom", str(EM43A_ROM), "--profile", "SH7058",
+                    "--scan-strategy", "pattern-first",
+                ],
+                work_dir / "em43a_pattern_first_no_alias",
+                work_dir,
+                reuse_existing=effective_reuse,
+                keep_addrs=em43a_keep_addrs,
+                keep_vec_ids=True,
+            )
+            runs["em43a_pattern_first_alias"] = _run_scantool(
+                "em43a_pattern_first_alias",
+                [
+                    "--rom", str(EM43A_ROM), "--profile", "SH7058",
+                    "--scan-strategy", "pattern-first",
+                    "--address-map", str(EM43A_ALIAS),
+                    "--calibration-anchors", str(EM43A_ANCHORS),
+                    "--compare-run-dir", str(work_dir / "em43a_pattern_first_no_alias"),
+                ],
+                work_dir / "em43a_pattern_first_alias",
+                work_dir,
+                reuse_existing=effective_reuse,
+                keep_addrs=em43a_keep_addrs,
+                keep_vec_ids=True,
+            )
+            if prune_tmp:
+                shutil.rmtree(work_dir / "em43a_pattern_first_no_alias", ignore_errors=True)
+                shutil.rmtree(work_dir / "em43a_pattern_first_alias", ignore_errors=True)
+            runs["em43a_hybrid_cfg_alias"] = _run_scantool(
+                "em43a_hybrid_cfg_alias",
+                [
+                    "--rom", str(EM43A_ROM), "--profile", "SH7058",
+                    "--scan-strategy", "hybrid", "--helper-call-flow-mode", "cfg",
+                    "--address-map", str(EM43A_ALIAS),
+                    "--calibration-anchors", str(EM43A_ANCHORS),
+                    "--compare-run-dir", str(work_dir / "em43a_helper_cfg_alias"),
+                ],
+                work_dir / "em43a_hybrid_cfg_alias",
+                work_dir,
+                reuse_existing=effective_reuse,
+                keep_addrs=em43a_keep_addrs,
+            )
+            if prune_tmp:
+                shutil.rmtree(work_dir / "em43a_helper_cfg_alias", ignore_errors=True)
+                shutil.rmtree(work_dir / "em43a_hybrid_cfg_alias", ignore_errors=True)
 
         # 3. Cross-ROM CLI run: EL19A vs EM43A pattern-first
-        runs["el19a_vs_em43a_pattern"] = _run_scantool(
-            "el19a_vs_em43a_pattern",
-            [
-                "--rom", str(EL19A_ROM), "--profile", "SH7058",
-                "--scan-strategy", "pattern-first",
-                "--compare-rom", str(EM43A_ROM),
-                "--compare-address-map", str(EM43A_ALIAS),
-            ],
-            work_dir / "el19a_vs_em43a_pattern",
-            work_dir,
-            reuse_existing=args.reuse_work_dir,
-            keep_addrs=None,
-            keep_cross_corr=True,
-        )
-        if prune_tmp:
-            shutil.rmtree(work_dir / "el19a_vs_em43a_pattern", ignore_errors=True)
+        if args.cohort in ("all", "cross_rom", "assemble"):
+            runs["el19a_vs_em43a_pattern"] = _run_scantool(
+                "el19a_vs_em43a_pattern",
+                [
+                    "--rom", str(EL19A_ROM), "--profile", "SH7058",
+                    "--scan-strategy", "pattern-first",
+                    "--compare-rom", str(EM43A_ROM),
+                    "--compare-address-map", str(EM43A_ALIAS),
+                ],
+                work_dir / "el19a_vs_em43a_pattern",
+                work_dir,
+                reuse_existing=effective_reuse,
+                keep_addrs=None,
+                keep_cross_corr=True,
+            )
+            if prune_tmp:
+                shutil.rmtree(work_dir / "el19a_vs_em43a_pattern", ignore_errors=True)
+
+        if args.cohort in ("el19a", "em43a", "cross_rom"):
+            print(json.dumps({
+                "cohort": args.cohort,
+                "completed_runs": list(runs.keys()),
+                "work_dir": str(work_dir),
+            }, indent=2))
+            return 0
 
         el19a_eval = _evaluate_el19a(runs, el19a_rom_axes)
         em43a_eval = _evaluate_em43a(runs, em43a_anchor_doc)
@@ -1502,7 +1595,7 @@ def main() -> int:
         print(json.dumps(summary_print, indent=2))
         return 0
     finally:
-        if not args.keep_work_dir and work_dir.exists():
+        if args.cohort in ("all", "assemble") and not args.keep_work_dir and work_dir.exists():
             shutil.rmtree(work_dir, ignore_errors=True)
 
 
