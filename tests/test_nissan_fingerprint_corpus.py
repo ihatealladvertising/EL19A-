@@ -1,0 +1,81 @@
+import unittest
+
+from lib.romtool.nissan_fingerprint_corpus import (
+    _crosswalk_summary,
+    _profile_partition,
+    query_geometry,
+    reconcile_target_candidates,
+)
+
+
+class NissanFingerprintCorpusTests(unittest.TestCase):
+    def test_partition_prevalence_deduplicates_by_decoded_rom_sha(self):
+        rows = [
+            {"rom_sha256": "a" * 64, "primary_fid": "8CMCKRN5", "table_kind": "map",
+             "element_type": "uint16", "element_width_bytes": "2", "byte_order": "big_endian",
+             "dim1": "8", "dim2": "4", "axis1_storage_type": "uint8", "axis2_storage_type": "uint8"},
+            {"rom_sha256": "a" * 64, "primary_fid": "8CMCKRN5", "table_kind": "map",
+             "element_type": "uint16", "element_width_bytes": "2", "byte_order": "big_endian",
+             "dim1": "8", "dim2": "4", "axis1_storage_type": "uint8", "axis2_storage_type": "uint8"},
+            {"rom_sha256": "b" * 64, "primary_fid": "2TRKHB4N6", "table_kind": "map",
+             "element_type": "uint16", "element_width_bytes": "2", "byte_order": "big_endian",
+             "dim1": "8", "dim2": "4", "axis1_storage_type": "uint8", "axis2_storage_type": "uint8"},
+        ]
+        result = _profile_partition(rows, "fixture")
+        self.assertEqual(result["observation_count"], 3)
+        self.assertEqual(result["distinct_decoded_rom_count"], 2)
+        profile = result["profiles"][0]
+        self.assertEqual(profile["observation_count"], 3)
+        self.assertEqual(profile["distinct_decoded_rom_count"], 2)
+        self.assertEqual(profile["prevalence_fraction"], 1.0)
+        self.assertFalse(profile["semantic_equivalence_asserted"])
+        self.assertFalse(profile["is_target_proof"])
+
+    def test_crosswalk_declarations_are_not_counted_as_independent_votes(self):
+        rows = [
+            {"classification": "EXACT_PAYLOAD_AND_GEOMETRY_MATCH", "xml_doc_id": "doc-a",
+             "xml_source_sha256": "1" * 64, "payload_sha256": "2" * 64,
+             "byte_length": "64", "table_name": "Ignition Base"},
+            {"classification": "EXACT_PAYLOAD_AND_GEOMETRY_MATCH", "xml_doc_id": "doc-a",
+             "xml_source_sha256": "1" * 64, "payload_sha256": "2" * 64,
+             "byte_length": "64", "table_name": "Ignition Base"},
+            {"classification": "EXACT_PAYLOAD_GEOMETRY_OR_REPRESENTATION_CONFLICT",
+             "xml_doc_id": "doc-b", "xml_source_sha256": "3" * 64,
+             "payload_sha256": "2" * 64, "byte_length": "64", "table_name": "Spark Map"},
+        ]
+        result = _crosswalk_summary(rows)
+        self.assertEqual(result["row_count"], 3)
+        self.assertEqual(result["xml_document_count"], 2)
+        self.assertEqual(result["distinct_xml_source_sha256_count"], 2)
+        self.assertEqual(result["payload_label_key_count"], 1)
+        self.assertEqual(result["payload_label_index"][0]["candidate_names"],
+                         ["Ignition Base", "Spark Map"])
+        self.assertFalse(result["payload_label_index"][0]["is_target_proof"])
+
+    def test_query_keeps_partitions_separate_and_does_not_join_addresses(self):
+        key = ["map", "uint16", 2, "big_endian", 8, 4, "uint8", "uint8"]
+        index = {"partitions": {
+            "frozen": {"profiles": [{"geometry_key": key, "distinct_decoded_rom_count": 2}]},
+            "live": {"profiles": []},
+        }}
+        target = {"table_kind": "map", "element_type": "uint16",
+                  "element_width_bytes": 2, "byte_order": "big_endian",
+                  "dim1": 8, "dim2": 4, "axis1_storage_type": "uint8",
+                  "axis2_storage_type": "uint8", "address": "0x1234"}
+        result = query_geometry(index, target)
+        self.assertEqual(len(result["partition_matches"]["frozen"]), 1)
+        self.assertEqual(result["partition_matches"]["live"], [])
+        self.assertFalse(result["address_join_performed"])
+
+    def test_reconciliation_absence_is_not_target_absence(self):
+        index = {"partitions": {"frozen": {"profiles": []}}}
+        result = reconcile_target_candidates(index, [{"candidate_id": "c1",
+            "table_kind": "map", "element_type": "uint16", "element_width_bytes": 2,
+            "byte_order": "big_endian", "dim1": 8, "dim2": 4}])
+        self.assertEqual(result["rows"][0]["status"], "NOT_FOUND_IN_CORPUS")
+        self.assertIn("not proof", result["not_found_interpretation"])
+        self.assertFalse(result["rows"][0]["is_target_proof"])
+
+
+if __name__ == "__main__":
+    unittest.main()
