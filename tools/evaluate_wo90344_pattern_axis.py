@@ -79,6 +79,175 @@ def _load_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def _expected_scan_tool_pins() -> Dict[str, str]:
+    return {p.stem: _sha256_file(ROOT / p) for p in TOOL_FILES if p.stem in SCAN_TOOL_KEYS}
+
+
+def _arg_value(args: Sequence[str], flag: str, default: Optional[str] = None) -> Optional[str]:
+    try:
+        index = list(args).index(flag)
+    except ValueError:
+        return default
+    return str(args[index + 1]) if index + 1 < len(args) else default
+
+
+def _required_scan_tool_keys(args: Sequence[str]) -> Set[str]:
+    strategy = _arg_value(args, "--scan-strategy", "helper-first")
+    required = {"context_scan", "context_aware_scantool"}
+    if strategy in ("pattern-first", "hybrid"):
+        required.add("pattern_axis_discovery")
+    return required
+
+
+def _compare_run_dependency_identity(args: Sequence[str], work_dir: Path) -> Optional[dict[str, Any]]:
+    raw = _arg_value(args, "--compare-run-dir")
+    if not raw:
+        return None
+    compare_dir = Path(raw)
+    if not compare_dir.is_absolute():
+        compare_dir = (ROOT / compare_dir).resolve()
+    required = ("run_manifest.json", "catalogue.json", "scan_export.json")
+    if compare_dir.is_dir() and all((compare_dir / name).is_file() for name in required):
+        return {
+            "source": "run_bundle",
+            "files": {name: _sha256_file(compare_dir / name) for name in required},
+        }
+    # Cohort runs can prune scan directories after extracting compact slices.
+    # A validated dependency slice preserves the three inputs used by the scanner diff.
+    dependency_slice = work_dir / f"{compare_dir.name}.slice.json"
+    if dependency_slice.is_file():
+        try:
+            payload = _load_json(dependency_slice)
+            hashes = payload.get("artifact_hashes") or {}
+            required_keys = {
+                "run_manifest.json": "run_manifest_sha256",
+                "catalogue.json": "catalogue_sha256",
+                "scan_export.json": "scan_export_sha256",
+            }
+            if payload.get("cache_identity_sha256") and all(hashes.get(k) for k in required_keys.values()):
+                return {
+                    "source": "validated_dependency_slice",
+                    "cache_identity_sha256": payload["cache_identity_sha256"],
+                    "files": {name: hashes[key] for name, key in required_keys.items()},
+                }
+        except (OSError, ValueError, TypeError):
+            pass
+    return {"source": "unavailable", "path": str(compare_dir)}
+
+
+def _build_run_cache_identity_sha256(
+    name: str,
+    args: Sequence[str],
+    work_dir: Path,
+    keep_addrs: Optional[Set[int]],
+    keep_vec_ids: bool,
+    keep_cross_corr: bool,
+) -> str:
+    input_paths = (
+        EL19A_ROM, EL19A_AXES_JSONL, EM43A_ROM,
+        EM43A_ALIAS, EM43A_ANCHORS, M4R_CATALOGUE,
+    )
+    identity = {
+        "schema": "wo90344-run-cache-identity-v2",
+        "run_name": name,
+        "arguments": [str(value) for value in args],
+        "inputs": {str(path): _sha256_file(ROOT / path) for path in input_paths},
+        "tool_sources": {str(path): _sha256_file(ROOT / path) for path in TOOL_FILES},
+        "compare_run_dependency": _compare_run_dependency_identity(args, work_dir),
+        "keep_addrs": sorted(keep_addrs) if keep_addrs is not None else None,
+        "keep_vec_ids": bool(keep_vec_ids),
+        "keep_cross_corr": bool(keep_cross_corr),
+        "environment": {"python_version": sys.version, "platform": sys.platform},
+    }
+    encoded = json.dumps(identity, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def _cache_slice_is_reusable(
+    payload: Mapping[str, Any],
+    expected_cache_identity_sha256: str,
+    expected_tool_pins: Mapping[str, str],
+    required_tool_keys: Set[str],
+) -> bool:
+    if payload.get("cache_identity_sha256") != expected_cache_identity_sha256:
+        return False
+    if payload.get("run_status") != "success" or payload.get("exit_status") != 0:
+        return False
+    hashes = payload.get("artifact_hashes") or {}
+    required_hashes = (
+        "run_manifest_sha256", "catalogue_sha256",
+        "evidence_dossier_sha256", "scan_export_sha256",
+    )
+    if not all(hashes.get(key) for key in required_hashes):
+        return False
+    manifest = payload.get("manifest") or {}
+    strategy = ((manifest.get("stages") or {}).get("scan") or {}).get("scan_strategy")
+    if strategy in ("pattern-first", "hybrid") and not (
+        hashes.get("pattern_axis_discovery_sha256")
+        and hashes.get("table_binding_decisions_sha256")
+    ):
+        return False
+    scan_pins = payload.get("scan_time_tool_pins") or {}
+    return all(scan_pins.get(key) == expected_tool_pins.get(key) for key in required_tool_keys)
+
+
+def _scan_bundle_is_reusable(
+    args: Sequence[str],
+    out_dir: Path,
+    expected_tool_pins: Mapping[str, str],
+) -> bool:
+    manifest_path = out_dir / "run_manifest.json"
+    required_names = {"catalogue.json", "evidence_dossier.json", "scan_export.json"}
+    strategy = _arg_value(args, "--scan-strategy", "helper-first")
+    if strategy in ("pattern-first", "hybrid"):
+        required_names.update({"pattern_axis_discovery.json", "table_binding_decisions.json"})
+    if _arg_value(args, "--compare-rom"):
+        required_names.add("cross_rom_vector_correspondence.json")
+    if not manifest_path.is_file() or any(not (out_dir / name).is_file() for name in required_names):
+        return False
+    try:
+        manifest = _load_json(manifest_path)
+        if manifest.get("run_status") != "success" or manifest.get("exit_status") != 0:
+            return False
+        expected_command = [str(value) for value in (*args, "--out-dir", str(out_dir))]
+        actual_command = manifest.get("command_line") or []
+        if actual_command[1:] != expected_command:
+            return False
+        rom_raw = _arg_value(args, "--rom")
+        if not rom_raw:
+            return False
+        rom_path = Path(rom_raw)
+        if not rom_path.is_absolute():
+            rom_path = ROOT / rom_path
+        target = manifest.get("target") or {}
+        if str(target.get("container_sha256") or "").lower() != _sha256_file(rom_path).lower():
+            return False
+        scan_pins = _manifest_scan_tool_pins(manifest)
+        if any(scan_pins.get(key) != expected_tool_pins.get(key) for key in _required_scan_tool_keys(args)):
+            return False
+        scan_stage = (manifest.get("stages") or {}).get("scan") or {}
+        if scan_stage.get("scan_strategy") != strategy:
+            return False
+        flow_mode = _arg_value(args, "--helper-call-flow-mode")
+        if flow_mode is not None and scan_stage.get("helper_call_flow_mode") != flow_mode:
+            return False
+        artifact_rows = manifest.get("artifacts") or []
+        artifact_pins = {
+            Path(str(row.get("path") or row.get("name") or "")).name: str(row.get("sha256") or "").lower()
+            for row in artifact_rows if isinstance(row, Mapping)
+        }
+        for name in required_names:
+            expected_sha = artifact_pins.get(name)
+            artifact_path = out_dir / name
+            if not expected_sha or not artifact_path.is_file():
+                return False
+            if _sha256_file(artifact_path).lower() != expected_sha:
+                return False
+    except (OSError, ValueError, TypeError, KeyError):
+        return False
+    return True
+
+
 def _normalize_path_text(value: Any) -> str:
     return str(value or "").replace("\\", "/")
 
@@ -277,6 +446,7 @@ def _extract_run_slice_payload(
     keep_addrs: Optional[Set[int]],
     keep_vec_ids: bool,
     keep_cross_corr: bool,
+    cache_identity_sha256: str,
 ) -> dict[str, Any]:
     manifest_path = out_dir / "run_manifest.json"
     catalogue_path = out_dir / "catalogue.json"
@@ -284,6 +454,7 @@ def _extract_run_slice_payload(
     pattern_path = out_dir / "pattern_axis_discovery.json"
     diff_path = out_dir / "scan_diff.json"
     cross_corr_path = out_dir / "cross_rom_vector_correspondence.json"
+    decisions_path = out_dir / "table_binding_decisions.json"
 
     manifest = _load_json(manifest_path)
     summary_src = dict(cli_summary) if isinstance(cli_summary, Mapping) else {
@@ -304,6 +475,15 @@ def _extract_run_slice_payload(
         if (keep_cross_corr and cross_corr_path.exists())
         else None
     )
+    decisions_doc = _load_json(decisions_path) if decisions_path.exists() else {}
+    decision_rows = list(decisions_doc.get("decisions") or ())
+    if keep_addrs is not None:
+        decision_rows = [
+            row for row in decision_rows
+            if _int_addr((row.get("vector_candidate") or {}).get("address")) in keep_addrs
+        ]
+    else:
+        decision_rows = []
 
     hashes = {
         "run_manifest_sha256": _sha256_file(manifest_path),
@@ -313,6 +493,7 @@ def _extract_run_slice_payload(
         "pattern_axis_discovery_sha256": _sha256_file(pattern_path) if pattern_path.exists() else None,
         "scan_diff_sha256": _sha256_file(diff_path) if diff_path.exists() else None,
         "cross_rom_vector_correspondence_sha256": _sha256_file(cross_corr_path) if cross_corr_path.exists() else None,
+        "table_binding_decisions_sha256": _sha256_file(decisions_path) if decisions_path.exists() else None,
     }
     return {
         "run_name": name,
@@ -322,10 +503,13 @@ def _extract_run_slice_payload(
         "run_status": summary_src.get("run_status"),
         "exit_status": summary_src.get("exit_status"),
         "artifact_hashes": hashes,
+        "cache_identity_sha256": cache_identity_sha256,
         "manifest": manifest,
         "scan_time_tool_pins": _manifest_scan_tool_pins(manifest),
         "catalogue": catalogue,
         "pattern_doc": pattern_doc,
+        "table_binding_decisions": decision_rows,
+        "table_binding_decisions_summary": dict(decisions_doc.get("summary") or {}),
         "diff_doc": diff_doc,
         "cross_corr_doc": cross_corr_doc,
     }
@@ -342,39 +526,74 @@ def _run_scantool(
     keep_cross_corr: bool = False,
 ) -> dict[str, Any]:
     slice_path = work_dir / f"{name}.slice.json"
-    if reuse_existing and slice_path.exists():
-        print(f"[wo90344] loaded cached slice {slice_path.name}", file=sys.stderr, flush=True)
-        return _load_json(slice_path)
+    expected_tool_pins = _expected_scan_tool_pins()
+    required_tool_keys = _required_scan_tool_keys(args)
+    cache_identity_sha256 = _build_run_cache_identity_sha256(
+        name, args, work_dir, keep_addrs, keep_vec_ids, keep_cross_corr
+    )
 
-    out_dir.mkdir(parents=True, exist_ok=True)
-    cmd = [sys.executable, str(SCANTOOL), *args, "--out-dir", str(out_dir)]
-    reused = False
-    elapsed = 0.0
-    cli_summary: Optional[dict[str, Any]] = None
+    if reuse_existing and slice_path.is_file():
+        try:
+            cached_slice = _load_json(slice_path)
+        except (OSError, ValueError, TypeError):
+            cached_slice = {}
+        if _cache_slice_is_reusable(
+            cached_slice, cache_identity_sha256, expected_tool_pins, required_tool_keys
+        ):
+            print(f"[wo90344] validated cached slice {slice_path.name}", file=sys.stderr, flush=True)
+            return cached_slice
+        print(
+            f"[wo90344] rejected stale/unpinned cached slice {slice_path.name}; regenerating",
+            file=sys.stderr,
+            flush=True,
+        )
+        slice_path.unlink(missing_ok=True)
+
+    out_dir.parent.mkdir(parents=True, exist_ok=True)
     required_existing = (
         out_dir / "run_manifest.json",
         out_dir / "catalogue.json",
         out_dir / "evidence_dossier.json",
         out_dir / "scan_export.json",
     )
-    if reuse_existing and all(p.exists() for p in required_existing):
+    reused = False
+    elapsed = 0.0
+    cli_summary: Optional[dict[str, Any]] = None
+
+    if reuse_existing and all(p.is_file() for p in required_existing) and _scan_bundle_is_reusable(
+        args, out_dir, expected_tool_pins
+    ):
         reused = True
     else:
+        # A pre-existing directory without a matching identity-pinned manifest is untrusted.
+        # Remove it before scanning so stale and partial artifacts cannot be mixed.
+        if out_dir.exists():
+            shutil.rmtree(out_dir)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        cmd = [sys.executable, str(SCANTOOL), *args, "--out-dir", str(out_dir)]
         t0 = time.monotonic()
         proc = subprocess.run(
-            cmd,
-            cwd=str(ROOT),
-            capture_output=True,
-            text=True,
-            check=False,
-            timeout=600,
+            cmd, cwd=str(ROOT), capture_output=True, text=True, check=False, timeout=600
         )
         elapsed = round(time.monotonic() - t0, 3)
         if proc.returncode != 0:
             raise RuntimeError(
-                f"Run {name!r} failed (rc={proc.returncode}):\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
+                f"Run {name!r} failed (rc={proc.returncode}):"
+                f"\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
             )
-        cli_summary = json.loads(proc.stdout)
+        try:
+            cli_summary = json.loads(proc.stdout)
+        except json.JSONDecodeError as exc:
+            raise RuntimeError(
+                f"Run {name!r} returned success without valid JSON summary: {exc}\n"
+                f"STDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
+            ) from exc
+        if not _scan_bundle_is_reusable(args, out_dir, expected_tool_pins):
+            raise RuntimeError(
+                f"Run {name!r} exited 0 but its emitted bundle failed identity/artifact validation; "
+                "no cache slice or benchmark result was accepted."
+            )
+
     rel_args = []
     for a in args:
         try:
@@ -391,7 +610,8 @@ def _run_scantool(
     if reused:
         elapsed = round(float(_PREVIOUS_RUN_ELAPSED.get(name, 0.0)), 3)
 
-    # Extract heavy pattern_axis_discovery.json in an isolated subprocess so parent never accumulates heap arenas.
+    # Parse the large pattern artifact in a short-lived child; the compact slice is
+    # tied to exact source/input/configuration identity, not merely to its filename.
     spec = {
         "name": name,
         "repro_cmd": repro_cmd,
@@ -403,17 +623,14 @@ def _run_scantool(
         "keep_addrs": sorted(keep_addrs) if keep_addrs is not None else None,
         "keep_vec_ids": bool(keep_vec_ids),
         "keep_cross_corr": bool(keep_cross_corr),
+        "cache_identity_sha256": cache_identity_sha256,
     }
     spec_path = work_dir / f"{name}.extract_spec.json"
     spec_path.write_text(json.dumps(spec), encoding="utf-8")
     try:
         ext_proc = subprocess.run(
             [sys.executable, str(Path(__file__).resolve()), "--internal-extract-slice", str(spec_path)],
-            cwd=str(ROOT),
-            capture_output=True,
-            text=True,
-            check=False,
-            timeout=180,
+            cwd=str(ROOT), capture_output=True, text=True, check=False, timeout=180
         )
         if ext_proc.returncode != 0:
             raise RuntimeError(
@@ -421,8 +638,14 @@ def _run_scantool(
             )
     finally:
         spec_path.unlink(missing_ok=True)
+
+    result = _load_json(slice_path)
+    if not _cache_slice_is_reusable(
+        result, cache_identity_sha256, expected_tool_pins, required_tool_keys
+    ):
+        raise RuntimeError(f"Run {name!r} produced a slice that failed its post-extraction identity check.")
     print(f"[wo90344] {name} done in {elapsed}s (reused={reused})", file=sys.stderr, flush=True)
-    return _load_json(slice_path)
+    return result
 
 
 def _extract_run_metrics(run: Mapping[str, Any], tool_pins: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
@@ -505,6 +728,20 @@ def _extract_run_metrics(run: Mapping[str, Any], tool_pins: Mapping[str, Mapping
     return base_summary
 
 
+def _summarize_binding_decisions(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    counts = Counter(str(row.get("disposition") or "abstained") for row in rows)
+    dispositions = ("accepted", "provisional", "ambiguous", "rejected", "abstained")
+    return {
+        "decision_row_count": len(rows),
+        "disposition_row_counts": {key: int(counts[key]) for key in dispositions},
+        "has_accepted_decision": counts["accepted"] > 0,
+        "has_provisional_decision": counts["provisional"] > 0,
+        "has_ambiguous_decision": counts["ambiguous"] > 0,
+        "has_rejected_decision": counts["rejected"] > 0,
+        "has_abstained_decision": counts["abstained"] > 0,
+    }
+
+
 def _evaluate_el19a(
     runs: Mapping[str, Mapping[str, Any]],
     rom_axes: Sequence[Mapping[str, Any]],
@@ -569,6 +806,15 @@ def _evaluate_el19a(
             if ra is not None and rt and rc is not None:
                 rec_by_tuple[(ra, rt, rc)] = rec
 
+        decisions_by_tuple: Dict[Tuple[int, str, int], List[Mapping[str, Any]]] = {}
+        for decision in runs[rname].get("table_binding_decisions") or []:
+            vc = decision.get("vector_candidate") or {}
+            da = _int_addr(vc.get("address"))
+            dt = normalize_storage_type(vc.get("element_type"))
+            dc = _int_addr(vc.get("count"))
+            if da is not None and dt and dc is not None:
+                decisions_by_tuple.setdefault((da, dt, dc), []).append(decision)
+
         run_indexes[rname] = {
             "h_exact": h_exact,
             "h_by_addr": h_by_addr,
@@ -576,6 +822,7 @@ def _evaluate_el19a(
             "p_by_addr": p_by_addr,
             "edges_by_vec_tuple": edges_by_vec_tuple,
             "rec_by_tuple": rec_by_tuple,
+            "decisions_by_tuple": decisions_by_tuple,
         }
 
         vec_exact_hits = 0
@@ -583,9 +830,17 @@ def _evaluate_el19a(
         helper_vec_exact_hits = 0
         pattern_vec_exact_hits = 0
         helper_bound_hits = 0
-        pattern_bound_any_hits = 0
-        pattern_bound_exact_struct_hits = 0
-        combined_bound_any_hits = 0
+        pattern_edge_vector_hits = 0
+        pattern_exact_structural_edge_vector_hits = 0
+        pattern_accepted_decision_hits = 0
+        pattern_provisional_decision_hits = 0
+        pattern_ambiguous_decision_hits = 0
+        pattern_rejected_decision_hits = 0
+        pattern_abstained_decision_hits = 0
+        pattern_no_decision_hits = 0
+        pattern_decision_row_count = 0
+        combined_associated_hits = 0
+        combined_helper_or_accepted_hits = 0
 
         by_storage: Dict[str, Dict[str, int]] = {}
         by_count: Dict[str, Dict[str, int]] = {}
@@ -626,8 +881,8 @@ def _evaluate_el19a(
 
             h_bound = any(bool(ax.get("consumer_tables")) for ax in h_exact.get(key, []))
             p_edges_row = edges_by_vec_tuple.get(key, [])
-            p_bound_any = bool(p_edges_row)
-            p_bound_exact = any(
+            has_pattern_edge = bool(p_edges_row)
+            exact_structural_edge = any(
                 e.get("edge_strength") in (
                     "exact_structural_and_reader_link",
                     "exact_structural_and_independent_reader_link",
@@ -635,41 +890,61 @@ def _evaluate_el19a(
                 )
                 for e in p_edges_row
             )
+            decision_rows = decisions_by_tuple.get(key, []) if in_p else []
+            decision_summary = _summarize_binding_decisions(decision_rows)
+            pattern_accepted = decision_summary["has_accepted_decision"]
+            pattern_provisional = decision_summary["has_provisional_decision"]
+            pattern_ambiguous = decision_summary["has_ambiguous_decision"]
+            pattern_rejected = decision_summary["has_rejected_decision"]
+            pattern_abstained = decision_summary["has_abstained_decision"]
+
             if h_bound:
                 helper_bound_hits += 1
-            if p_bound_any:
-                pattern_bound_any_hits += 1
-            if p_bound_exact:
-                pattern_bound_exact_struct_hits += 1
-            if h_bound or p_bound_any:
-                combined_bound_any_hits += 1
+            if has_pattern_edge:
+                pattern_edge_vector_hits += 1
+            if exact_structural_edge:
+                pattern_exact_structural_edge_vector_hits += 1
+            if pattern_accepted:
+                pattern_accepted_decision_hits += 1
+            if pattern_provisional:
+                pattern_provisional_decision_hits += 1
+            if pattern_ambiguous:
+                pattern_ambiguous_decision_hits += 1
+            if pattern_rejected:
+                pattern_rejected_decision_hits += 1
+            if pattern_abstained:
+                pattern_abstained_decision_hits += 1
+            if in_p and not decision_rows:
+                pattern_no_decision_hits += 1
+            pattern_decision_row_count += decision_summary["decision_row_count"]
+            if h_bound or has_pattern_edge:
+                combined_associated_hits += 1
+            if h_bound or pattern_accepted:
+                combined_helper_or_accepted_hits += 1
 
-            rec = rec_by_tuple.get(key) if in_p else None
-            if rec is None:
+            if not decision_rows:
                 decision_axes["no_binding_edge"] += 1
             else:
-                assoc_disp = {
-                    str(e.get("disposition") or "abstained")
-                    for e in (rec.get("table_associations") or [])
-                }
-                if "accepted" in assoc_disp:
-                    decision_axes["accepted"] += 1
-                elif "provisional" in assoc_disp:
-                    decision_axes["provisional"] += 1
-                elif "ambiguous" in assoc_disp:
-                    decision_axes["ambiguous"] += 1
-                elif "rejected" in assoc_disp:
-                    decision_axes["rejected_only"] += 1
-                else:
-                    decision_axes["abstained"] += 1
+                for disposition, count in decision_summary["disposition_row_counts"].items():
+                    decision_axes[disposition] += int(count > 0)
 
             for bucket, bkey in ((by_storage, str(stype)), (by_count, str(cnt)), (by_shape, shape)):
-                entry = bucket.setdefault(bkey, {"total": 0, "exact_vector_recall": 0, "helper_exact": 0, "pattern_exact": 0, "bound_any": 0})
+                entry = bucket.setdefault(bkey, {
+                    "total": 0, "exact_vector_recall": 0,
+                    "helper_exact": 0, "pattern_exact": 0,
+                    "helper_consumer_bound": 0, "pattern_edge_present": 0,
+                    "pattern_accepted_decision": 0, "pattern_provisional_decision": 0,
+                    "pattern_ambiguous_decision": 0,
+                })
                 entry["total"] += 1
                 entry["exact_vector_recall"] += int(in_any)
                 entry["helper_exact"] += int(in_h)
                 entry["pattern_exact"] += int(in_p)
-                entry["bound_any"] += int(h_bound or p_bound_any)
+                entry["helper_consumer_bound"] += int(h_bound)
+                entry["pattern_edge_present"] += int(has_pattern_edge)
+                entry["pattern_accepted_decision"] += int(pattern_accepted)
+                entry["pattern_provisional_decision"] += int(pattern_provisional)
+                entry["pattern_ambiguous_decision"] += int(pattern_ambiguous)
 
         total = len(rom_axes)
         per_run_eval[rname] = {
@@ -688,25 +963,38 @@ def _evaluate_el19a(
                 },
             },
             "table_binding_recall": {
-                "note": "Reported separately from vector discovery recall. Helper binding requires consumer_tables; pattern binding reflects association graph edges.",
+                "note": (
+                    "Association edges are proposals, not completed bindings. Pattern decisions are read "
+                    "from table_binding_decisions.json; final dispositions are separate from edge presence. "
+                    "Helper consumer evidence remains a separate measurement."
+                ),
                 "helper_consumer_bound_count": helper_bound_hits,
-                "pattern_association_edge_bound_count": pattern_bound_any_hits,
-                "pattern_exact_structural_link_count": pattern_bound_exact_struct_hits,
-                "combined_bound_count": combined_bound_any_hits,
-                "combined_bound_rate": round(combined_bound_any_hits / total, 4),
+                "pattern_association_edge_vector_count": pattern_edge_vector_hits,
+                "pattern_exact_structural_edge_vector_count": pattern_exact_structural_edge_vector_hits,
+                "pattern_accepted_decision_vector_count": pattern_accepted_decision_hits,
+                "pattern_provisional_decision_vector_count": pattern_provisional_decision_hits,
+                "pattern_ambiguous_decision_vector_count": pattern_ambiguous_decision_hits,
+                "pattern_rejected_decision_vector_count": pattern_rejected_decision_hits,
+                "pattern_abstained_decision_vector_count": pattern_abstained_decision_hits,
+                "pattern_no_decision_vector_count": pattern_no_decision_hits,
+                "pattern_decision_row_count": pattern_decision_row_count,
+                "combined_helper_or_pattern_edge_count": combined_associated_hits,
+                "combined_helper_or_accepted_decision_count": combined_helper_or_accepted_hits,
+                "combined_helper_or_accepted_decision_rate": round(combined_helper_or_accepted_hits / total, 4),
             },
             "table_binding_decision_outcomes": {
-                "note": "Dispositions from durable table_binding_decisions step, separate from vector discovery.",
-                "verified_axes_by_strongest_disposition": {
+                "note": "Final per-table decision rows from table_binding_decisions.json; presence counts can overlap when a vector has multiple table/role decisions.",
+                "verified_axes_with_any_decision_disposition": {
                     "accepted": int(decision_axes["accepted"]),
                     "provisional": int(decision_axes["provisional"]),
                     "ambiguous": int(decision_axes["ambiguous"]),
-                    "rejected_only": int(decision_axes["rejected_only"]),
+                    "rejected": int(decision_axes["rejected"]),
                     "abstained": int(decision_axes["abstained"]),
-                    "no_binding_edge": int(decision_axes["no_binding_edge"]),
+                    "no_decision": int(decision_axes["no_binding_edge"]),
                 },
                 "all_vector_decisions_summary": dict(
-                    (pdoc or {}).get("table_binding_decisions_summary") or {}
+                    runs[rname].get("table_binding_decisions_summary")
+                    or (pdoc or {}).get("table_binding_decisions_summary") or {}
                 ),
                 "decision_dispositions_all_vectors": dict(
                     ((pdoc or {}).get("table_binding_decisions_summary") or {}).get("decisions_by_disposition") or {}
@@ -748,12 +1036,21 @@ def _evaluate_el19a(
             detected = in_h or in_p
             if first_stage is None and detected:
                 first_stage = label
+            decision_rows = idx["decisions_by_tuple"].get(key, []) if in_p else []
+            decision_summary = _summarize_binding_decisions(decision_rows)
             states[label] = {
                 "detected_exact": detected,
                 "helper_exact": in_h,
                 "pattern_exact": in_p,
                 "pattern_classes": p_classes,
-                "bound_to_table": h_bound or bool(p_edges),
+                "helper_consumer_bound": h_bound,
+                "pattern_has_association_edge": bool(p_edges),
+                "pattern_decision_rows": decision_summary["decision_row_count"],
+                "pattern_accepted_decision": decision_summary["has_accepted_decision"],
+                "pattern_provisional_decision": decision_summary["has_provisional_decision"],
+                "pattern_ambiguous_decision": decision_summary["has_ambiguous_decision"],
+                "pattern_rejected_decision": decision_summary["has_rejected_decision"],
+                "pattern_abstained_decision": decision_summary["has_abstained_decision"],
             }
         reconciliation_rows.append({
             "record_id": row.get("record_id"),
@@ -816,12 +1113,18 @@ def _evaluate_em43a(
             va = _int_addr(edge.get("vector_address"))
             if va is not None:
                 p_edges_by_addr.setdefault(va, []).append(edge)
+        decisions_by_addr: Dict[int, List[Mapping[str, Any]]] = {}
+        for decision in runs[rname].get("table_binding_decisions") or []:
+            va = _int_addr((decision.get("vector_candidate") or {}).get("address"))
+            if va is not None:
+                decisions_by_addr.setdefault(va, []).append(decision)
 
         run_indexes[rname] = {
             "cand_addrs": cand_addrs,
             "h_axes_by_addr": h_axes_by_addr,
             "p_by_addr": p_by_addr,
             "p_edges_by_addr": p_edges_by_addr,
+            "decisions_by_addr": decisions_by_addr,
         }
 
         by_class: Dict[str, Dict[str, int]] = {}
@@ -856,6 +1159,11 @@ def _evaluate_em43a(
                     "pattern_start_hit": 0,
                     "pattern_exact_extent_hit": 0,
                     "combined_any_hit": 0,
+                    "pattern_accepted_decision_hit": 0,
+                    "pattern_provisional_decision_hit": 0,
+                    "pattern_ambiguous_decision_hit": 0,
+                    "pattern_rejected_decision_hit": 0,
+                    "pattern_abstained_decision_hit": 0,
                 },
             )
             entry["total"] += 1
@@ -864,6 +1172,13 @@ def _evaluate_em43a(
             entry["pattern_start_hit"] += int(in_p_start)
             entry["pattern_exact_extent_hit"] += int(in_p_exact_extent)
             entry["combined_any_hit"] += int(in_any)
+            decision_rows = run_indexes[rname]["decisions_by_addr"].get(addr, [])
+            decision_summary = _summarize_binding_decisions(decision_rows)
+            entry["pattern_accepted_decision_hit"] += int(decision_summary["has_accepted_decision"])
+            entry["pattern_provisional_decision_hit"] += int(decision_summary["has_provisional_decision"])
+            entry["pattern_ambiguous_decision_hit"] += int(decision_summary["has_ambiguous_decision"])
+            entry["pattern_rejected_decision_hit"] += int(decision_summary["has_rejected_decision"])
+            entry["pattern_abstained_decision_hit"] += int(decision_summary["has_abstained_decision"])
 
         # Negative / unjoined controls check at 0x0C0440 and 0x0C0768
         c0440_p = [str(v.get("pattern_class")) for v in p_by_addr.get(0x0C0440, [])]
@@ -905,13 +1220,21 @@ def _evaluate_em43a(
             hit = in_cand or in_h_ax or in_p
             if first_stage is None and hit:
                 first_stage = label
+            decision_rows = idx["decisions_by_addr"].get(addr, [])
+            decision_summary = _summarize_binding_decisions(decision_rows)
             states[label] = {
                 "helper_candidate": in_cand,
                 "helper_axis": in_h_ax,
                 "pattern_start": in_p,
                 "pattern_exact_extent": in_p_exact,
                 "pattern_classes": sorted({str(m.get("pattern_class")) for m in p_matches}),
-                "pattern_association_edges": len(idx["p_edges_by_addr"].get(addr, [])),
+                "pattern_association_edge_count": len(idx["p_edges_by_addr"].get(addr, [])),
+                "pattern_decision_row_count": decision_summary["decision_row_count"],
+                "pattern_accepted_decision": decision_summary["has_accepted_decision"],
+                "pattern_provisional_decision": decision_summary["has_provisional_decision"],
+                "pattern_ambiguous_decision": decision_summary["has_ambiguous_decision"],
+                "pattern_rejected_decision": decision_summary["has_rejected_decision"],
+                "pattern_abstained_decision": decision_summary["has_abstained_decision"],
             }
         anchor_rows.append({
             "anchor_id": anc.get("anchor_id"),
@@ -1127,8 +1450,8 @@ def _render_markdown(report: Mapping[str, Any]) -> str:
         "",
         "Notice vector-discovery recall and table-binding recall are reported separately. Candidate counts added by `pattern-first` are reported as **review-load proxies**, not precision or false-positive rates.",
         "",
-        "| Run | Strategy | Flow | Helper Axes | Pattern Vectors (Unique Payloads) | Vector Exact Recall (Combined) | Pattern Exact Recall | Combined Table-Bound | Assoc Edges (Unbound Vectors) |",
-        "|---|---|---|---:|---:|---:|---:|---:|---:|",
+        "| Run | Strategy | Flow | Helper Axes | Pattern Vectors (Unique Payloads) | Vector Exact Recall (Combined) | Pattern Exact Recall | Helper Consumer-Bound | Pattern Edge | Accepted Decision | Provisional Decision | Ambiguous Decision | Assoc Edges (Unbound Vectors) |",
+        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ])
     for rname in (
         "el19a_helper_bounded",
@@ -1153,7 +1476,11 @@ def _render_markdown(report: Mapping[str, Any]) -> str:
             f"{rm['helper_axis_count']} | {p_str} | "
             f"**{vr['combined_exact_tuple_count']}/59** ({vr['combined_exact_tuple_rate']*100:.1f}%) | "
             f"{vr['pattern_exact_tuple_count']}/59 | "
-            f"{tb['combined_bound_count']}/59 ({tb['combined_bound_rate']*100:.1f}%) | {e_str} |"
+            f"{tb['helper_consumer_bound_count']}/59 | "
+            f"{tb['pattern_association_edge_vector_count']}/59 | "
+            f"{tb['pattern_accepted_decision_vector_count']}/59 | "
+            f"{tb['pattern_provisional_decision_vector_count']}/59 | "
+            f"{tb['pattern_ambiguous_decision_vector_count']}/59 | {e_str} |"
         )
 
     lines.extend([
@@ -1208,8 +1535,8 @@ def _render_markdown(report: Mapping[str, Any]) -> str:
         "",
         f"Explicit RAM/ROM alias map preservation in `pattern-first`: decoded vector identity set identical across no-alias vs `--address-map` = **{em_eval['pattern_no_alias_vs_alias_vector_set_identical']}** (alias provenance preserved when supplied; unmapped addresses never coerced).",
         "",
-        "| Run | Strategy | Flow / Alias | Helper Axes | Pattern Vectors (Unique Payloads) | `helper_axis_positive` (10) | `uprev_oem_source` (15) Pattern Starts | `uprev_mirror_page` (14) Pattern Starts | `helper_map_positive` (1) | `scalar` (2) |",
-        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|",
+        "| Run | Strategy | Flow / Alias | Helper Axes | Pattern Vectors (Unique Payloads) | `helper_axis_positive` Starts (10) | Accepted / Provisional / Ambiguous Decisions (10) | `uprev_oem_source` (15) Pattern Starts | `uprev_mirror_page` (14) Pattern Starts | `helper_map_positive` (1) | `scalar` (2) |",
+        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ])
     for rname in (
         "em43a_helper_bounded_alias",
@@ -1232,6 +1559,9 @@ def _render_markdown(report: Mapping[str, Any]) -> str:
             f"| `{rname}` | `{rm['scan_strategy']}` | `{rm['helper_call_flow_mode']}` / `{rm['address_alias_status']}` | "
             f"{rm['helper_axis_count']} | {p_str} | "
             f"**{ha_hits}/{ha['total']}** | "
+            f"{ha['pattern_accepted_decision_hit']}/{ha['total']} / "
+            f"{ha['pattern_provisional_decision_hit']}/{ha['total']} / "
+            f"{ha['pattern_ambiguous_decision_hit']}/{ha['total']} | "
             f"{ev['uprev_oem_source']['pattern_start_hit']}/{ev['uprev_oem_source']['total']} | "
             f"{ev['uprev_mirror_page']['pattern_start_hit']}/{ev['uprev_mirror_page']['total']} | "
             f"{ev['helper_map_positive']['combined_any_hit']}/{ev['helper_map_positive']['total']} | "
@@ -1311,6 +1641,7 @@ def main() -> int:
             keep_addrs=keep_addrs,
             keep_vec_ids=bool(spec.get("keep_vec_ids")),
             keep_cross_corr=bool(spec.get("keep_cross_corr")),
+            cache_identity_sha256=str(spec.get("cache_identity_sha256") or ""),
         )
         Path(spec["slice_path"]).write_text(
             json.dumps(payload, separators=(",", ":")),
