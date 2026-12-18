@@ -18,6 +18,12 @@ on:
       - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects_calibration_snapshot_2026-12-02.manifest.json"
       - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects_calibration_snapshot_2026-12-02.tsv.gz"
       - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_xml_table_payload_crosswalk.tsv.gz"
+      - "EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_BASE_TABLE_SET_manifest.json"
+      - "EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_BASE_TABLE_SET_package_manifest.json"
+      - "EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_BASE_TABLE_OBJECTS_2026-11-27.tsv.gz"
+      - "EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_BASE_AXIS_LINKS_2026-11-27.tsv.gz"
+      - "EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_BASE_SHAPE_PROFILE_2026-11-27.tsv.gz"
+      - "EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_BASE_FID_FAMILY_PROFILE_2026-11-27.tsv.gz"
   pull_request:
     paths:
       - "tools/audit_nissan_fingerprint_sources.py"
@@ -62,6 +68,11 @@ jobs:
               "frozen_full_geometry_calibration_snapshot_2026_12_02",
               "live_full_geometry_structural_export",
               "xml_table_payload_crosswalk",
+              "independent_layout_base_table_manifest_2026_11_27",
+              "independent_layout_base_table_objects_2026_11_27",
+              "independent_layout_base_axis_links_2026_11_27",
+              "independent_layout_base_shape_profiles_2026_11_27",
+              "independent_layout_base_fid_profiles_2026_11_27",
           }
           statuses = {row["source_id"]: row["status"] for row in report["sources"]}
           unresolved = {key: statuses.get(key) for key in required if statuses.get(key) != "verified"}
