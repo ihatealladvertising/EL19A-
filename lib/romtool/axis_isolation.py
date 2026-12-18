@@ -102,7 +102,6 @@ def build_axis_isolation_records(
     observations: Sequence[Mapping[str, Any]] = (),
     cross_rom_matches: Optional[Mapping[str, Sequence[Mapping[str, Any]]]] = None,
     context_by_address: Optional[Mapping[int, Mapping[str, Any]]] = None,
-    ambiguity_margin: float = 0.10,
     min_select_score: float = 0.55,
 ) -> List[dict[str, Any]]:
     """Build records while preserving shared-axis reuse and per-dimension conflicts."""
@@ -145,7 +144,7 @@ def build_axis_isolation_records(
             providers.append("helper")
         reader_edges = [e for e in vec_edges if e.get("reader_or_consumer_context_linked")]
         if reader_edges:
-            providers.append("reader_context")
+            providers.append("reader_or_consumer_link")
 
         scored_edges: List[dict[str, Any]] = []
         for edge in vec_edges:
@@ -186,14 +185,19 @@ def build_axis_isolation_records(
         else:
             adj_status = "abstained"
 
-        reader_evidence = []
-        for edge in reader_edges:
-            reader_evidence.append({
-                "table_candidate_id": edge.get("table_candidate_id"),
-                "dimension_role": edge.get("dimension_role"),
-                "shared_call_pcs": list(edge.get("shared_call_pcs") or []),
-                "edge_id": edge.get("edge_id"),
-            })
+        table_observations = []
+        for edge in vec_edges:
+            base = edge.get("table_base")
+            if base is None:
+                continue
+            for obs in obs_by_base.get(int(base), []):
+                table_observations.append({
+                    "table_candidate_id": edge.get("table_candidate_id"),
+                    "table_base": base,
+                    "call_pc": obs.get("call_pc"),
+                    "function_ea": obs.get("function_ea"),
+                    "edge_id": edge.get("edge_id"),
+                })
         ctx = (context_by_address or {}).get(addr_int, {}) if addr_int is not None else {}
         xrom = list((cross_rom_matches or {}).get(vid) or [])
 
@@ -246,9 +250,9 @@ def build_axis_isolation_records(
             "table_associations": scored_edges,
             "reader_evidence": {
                 "helper_hits": len(helper_hits),
-                "direct_reader_hits": len(reader_edges),
-                "consumers": reader_evidence,
-                "observations_at_vector_address": len(obs_by_base.get(addr_int, [])) if addr_int is not None else 0,
+                "reader_or_consumer_linked_edge_count": len(reader_edges),
+                "table_consumer_observations": table_observations,
+                "note": "Producer link flag may arise from an exact declared axis link or shared callsite; it is not by itself proof of a direct ROM reader.",
             },
             "cross_rom_identity": {
                 "cluster_id": xrom[0].get("cluster_id") if xrom else None,
