@@ -15,7 +15,7 @@
 - Added regression test `test_ignition_raw_quarantine_and_10aa4_geometry` (checks all 3 ignition roots + 0x10AA4 geometry and unavailable-quarantine marker).
 
 ## 1) Working tree / diff review
-- Intended changed tracked files only: `CONTROL/WO90358.md`, `tools/reconcile_wo90358_v23.py`, `tools/v23_preview_audit.py`, `tools/v23_staging_preview.py`.
+- Intended changed tracked files across the review commits: `CONTROL/WO90358.md`, `tools/reconcile_wo90358_v23.py`, `tools/v23_preview_audit.py`, `tools/v23_staging_preview.py`, and `tests/test_v23_staging_preview.py`.
 - Staging artifacts added under `out/v23_staging/wo90358_2026-12-19/` (review branch deliverable).
 - Unrelated untracked path left untouched and not committed: `EVIDENCE/EXTERNAL_NISSANECU_MIRAHEZE_WIKI/`.
 - `CALIBRATIONS/EL19A_SH7058_tunable_v22.xml` unchanged and byte-identical to staging copy (`SHA256=82a279cafe45fe5313ae3c14b7bdf275e36f34debb62a1d1d36de4b241f9b553`, size 373537).
@@ -56,7 +56,7 @@ No missing-axis/geometry/scaling/bounds defects were evidenced by these warnings
 ## 6) Tests / regression
 Commands run (exact):
 - `python -m py_compile tools/reconcile_wo90358_v23.py tools/v23_staging_preview.py tools/v23_preview_audit.py` ? PASS
-- `python -m pytest -q tests/test_v23_staging_preview.py tests/test_v23_candidate_normalizer.py` ? **12 passed, 1 skipped**
+- `python -m pytest -q tests/test_v23_staging_preview.py tests/test_v23_candidate_normalizer.py` ? **13 passed, 1 skipped** (includes `test_ignition_raw_quarantine_and_10aa4_geometry`, covering the three raw ignition scalings, 0x10AA4 geometry, and unavailable-ledger marker).
 - `python tools/reconcile_wo90358_v23.py --out out/v23_staging/wo90358_2026-12-19/wo90358_v23_reconciliation.json` ? PASS (`total_records=759`, `added_missing_candidates=["0x10AA4"]`, `scalar_operand_ledger_count=7`, `wo90366_input_rows=8`)
 - `python tools/v23_staging_preview.py --out-dir out/v23_staging/wo90358_2026-12-19 --normalizer-dir out/v23_staging/el19a_repro_v1` ? PASS (`preview_roots=375`, `preview_axes=385`, `added_root_tables=1`, V22 baseline hash-verified unchanged)
 - `python tools/nissan_sh705x_workbench.py xml-audit --xml out/v23_staging/wo90358_2026-12-19/EL19A_SH7058_tunable_v23.preview.xml --rom "VERSA f501.bin" --reader-source CALIBRATIONS/EL19A_SH7058_tunable_v22_reader_source.json --json-out out/v23_staging/wo90358_2026-12-19/preview_xml_audit_workbench.json` ? PASS (`valid=True`, errors=0, warnings=170)
