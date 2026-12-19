@@ -580,6 +580,47 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
         self.assertFalse(row["semantic_equivalence_asserted"])
         self.assertFalse(row["xml_promotion_performed"])
 
+    def test_target_inventory_rechecks_corpus_row_bytes_before_extent_matching(self):
+        payload = b"\xAA\xBB\xCC\xDD"
+        rom = payload
+        target_sha = hashlib.sha256(b"target image byte recheck").hexdigest()
+        actual_sha = hashlib.sha256(payload).hexdigest()
+        discovery = {
+            "rows": [{
+                "candidate_id": "stale-corpus-claim",
+                "address_space": "file_offset",
+                "target_file_offset": 0,
+                "target_file_offset_hex": "0x000000",
+                "byte_length": 4,
+                "payload_sha256": "0" * 64,
+                "target_bytes_verified": True,
+            }],
+        }
+        map_axis_rows = [{
+            "target_rom_sha256": target_sha,
+            "map_id": "MAP-AT-0",
+            "map_address": "0x1000",
+            "map_address_space": "rom_ea",
+            "map_file_offset": "0",
+            "map_byte_length": "4",
+            "map_extent_start": "0x1000",
+            "map_extent_end_exclusive": "0x1004",
+            "map_payload_sha256_actual": actual_sha,
+            "map_target_bytes_readback_verified": "true",
+        }]
+
+        result = reconcile_corpus_first_target_inventory(
+            discovery, rom, target_rom_sha256=target_sha,
+            map_axis_rows=map_axis_rows,
+        )
+
+        self.assertEqual(result["invalid_corpus_candidate_row_count"], 1)
+        self.assertEqual(result["verified_target_map_count"], 1)
+        self.assertEqual(result["rows"][0]["classification"], "INVALID_OR_UNVERIFIED_CORPUS_WINDOW")
+        self.assertFalse(result["rows"][0]["target_bytes_verified"])
+        self.assertTrue(result["rows"][0]["source_reported_target_bytes_verified"])
+        self.assertEqual(result["rows"][0]["known_map_matches"], [])
+
     def test_target_inventory_reconciliation_preserves_ambiguous_duplicate_payload_offsets(self):
         payload = b"\x10\x20\x30\x40"
         rom = payload + b"\x99\x99" + payload
