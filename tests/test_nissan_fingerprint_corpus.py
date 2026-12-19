@@ -12,6 +12,7 @@ from lib.romtool.nissan_fingerprint_corpus import (
     query_payload_fingerprint,
     reconcile_catalogue_candidates,
     reconcile_target_candidates,
+    reconcile_corpus_first_target_inventory,
 )
 
 
@@ -372,6 +373,185 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
         self.assertIn("not proof", result["not_found_interpretation"])
         self.assertFalse(result["rows"][0]["is_target_proof"])
 
+
+
+    def test_target_inventory_reconciliation_uses_explicit_offsets_and_reader_crosswalk(self):
+        payload = b"\xAA\xBB\xCC\xDD"
+        axis = b"\x00\x01"
+        rom = axis + payload + b"\x99"
+        target_sha = hashlib.sha256(b"target image").hexdigest()
+        payload_sha = hashlib.sha256(payload).hexdigest()
+        axis_sha = hashlib.sha256(axis).hexdigest()
+        discovery = {
+            "target_fid": "8CMCKRN5",
+            "rows": [{
+                "candidate_id": "corpus-row-1",
+                "address_space": "file_offset",
+                "target_file_offset": 2,
+                "target_file_offset_hex": "0x000002",
+                "byte_length": 4,
+                "payload_sha256": payload_sha,
+                "target_bytes_verified": True,
+                "same_fid_donor_present": True,
+            }],
+        }
+        catalogue = {
+            "target_identity": {"decoded_rom_sha256": target_sha},
+            "manifest": {"address_space": "rom_ea"},
+            "candidates": [{
+                "candidate_id": "scanner-rom-ea-1",
+                "address_space": "rom_ea",
+                "base": 0x1000,
+                "call_pcs": [0x0200],
+                "helper_addresses": [0x1234],
+                "geometry_variants": [{"byte_length": 4}],
+            }],
+        }
+        map_axis_rows = [{
+            "target_rom_sha256": target_sha,
+            "map_id": "MAP-1",
+            "map_address": "0x1000",
+            "map_address_space": "rom_ea",
+            "map_file_offset": "2",
+            "map_byte_length": "4",
+            "map_extent_start": "0x1000",
+            "map_extent_end_exclusive": "0x1004",
+            "map_payload_sha256_actual": payload_sha,
+            "map_target_bytes_readback_verified": "true",
+            "map_call_sites": "0x0200",
+            "map_helper": "sub_1234",
+            "axis": "X",
+            "axis_file_offset": "0",
+            "axis_storage_width_bytes": "1",
+            "axis_element_count": "2",
+            "axis_payload_sha256": axis_sha,
+            "axis_address_space": "rom_ea",
+        }]
+        reader_rows = [{
+            "row_id": "C001",
+            "target_rom_sha256": target_sha,
+            "target_payload_status": "TARGET_ROM_BYTES_READBACK_SHA256_VERIFIED",
+            "target_payload_sha256": payload_sha,
+            "curve_width": "1",
+            "point_count": "4",
+            "curve_address": "0x1000",
+            "reader_call_pc": "0x0200",
+            "helper_entry": "sub_1234",
+        }]
+
+        result = reconcile_corpus_first_target_inventory(
+            discovery, rom, target_rom_sha256=target_sha, catalogue=catalogue,
+            map_axis_rows=map_axis_rows, reader_query_rows=reader_rows,
+        )
+
+        self.assertEqual(result["verified_target_map_count"], 1)
+        self.assertEqual(result["verified_target_axis_count"], 1)
+        self.assertEqual(result["reader_object_local_crosswalk_count"], 1)
+        self.assertEqual(result["scanner_candidates_not_joined_due_to_address_space"], 1)
+        row = result["rows"][0]
+        self.assertEqual(row["classification"], "KNOWN_MAP_EXACT_PAYLOAD")
+        self.assertEqual(row["known_map_matches"][0]["known_extent_relation"], "EXACT_EXTENT_AND_PAYLOAD")
+        self.assertEqual(row["reader_crosswalk_matches"][0]["crosswalk_status"], "OBJECT_LOCAL_VERIFIED")
+        self.assertEqual(row["reader_crosswalk_matches"][0]["candidate_file_offset"], 2)
+        self.assertFalse(row["semantic_equivalence_asserted"])
+        self.assertFalse(row["xml_promotion_performed"])
+
+    def test_target_inventory_reconciliation_preserves_ambiguous_duplicate_payload_offsets(self):
+        payload = b"\x10\x20\x30\x40"
+        rom = payload + b"\x99\x99" + payload
+        target_sha = hashlib.sha256(b"target image with duplicate payload").hexdigest()
+        payload_sha = hashlib.sha256(payload).hexdigest()
+        discovery = {
+            "rows": [
+                {
+                    "candidate_id": "corpus-a", "address_space": "file_offset",
+                    "target_file_offset": 0, "target_file_offset_hex": "0x000000",
+                    "byte_length": 4, "payload_sha256": payload_sha,
+                    "target_bytes_verified": True,
+                },
+                {
+                    "candidate_id": "corpus-b", "address_space": "file_offset",
+                    "target_file_offset": 6, "target_file_offset_hex": "0x000006",
+                    "byte_length": 4, "payload_sha256": payload_sha,
+                    "target_bytes_verified": True,
+                },
+            ],
+        }
+        catalogue = {
+            "target_identity": {"decoded_rom_sha256": target_sha},
+            "manifest": {"address_space": "rom_ea"},
+            "candidates": [{
+                "candidate_id": "scanner-rom-ea-1", "address_space": "rom_ea",
+                "base": 0x1200, "call_pcs": [0x0400],
+                "helper_addresses": [0x23170],
+                "geometry_variants": [{"byte_length": 4}],
+            }],
+        }
+        reader_rows = [{
+            "row_id": "C002",
+            "target_rom_sha256": target_sha,
+            "target_payload_status": "TARGET_ROM_BYTES_READBACK_SHA256_VERIFIED",
+            "target_payload_sha256": payload_sha,
+            "curve_width": "1", "point_count": "4",
+            "curve_address": "0x1200", "reader_call_pc": "0x0400",
+            "helper_entry": "sub_23170",
+        }]
+
+        result = reconcile_corpus_first_target_inventory(
+            discovery, rom, target_rom_sha256=target_sha, catalogue=catalogue,
+            reader_query_rows=reader_rows,
+        )
+
+        self.assertEqual(result["reader_object_local_crosswalk_count"], 0)
+        self.assertEqual(result["reader_ambiguous_target_offset_count"], 1)
+        self.assertEqual(result["reader_crosswalks"][0]["crosswalk_status"], "AMBIGUOUS_MULTIPLE_TARGET_FILE_OFFSETS")
+        self.assertEqual(result["reader_crosswalks"][0]["target_file_offsets"], [0, 6])
+        self.assertTrue(all(
+            row["classification"] == "AMBIGUOUS_READER_OBJECT_LOCAL_CROSSWALK"
+            for row in result["rows"]
+        ))
+
+    def test_target_inventory_reader_crosswalk_does_not_join_rom_ea_to_file_offset_by_number(self):
+        payload = b"\x01\x03\x05\x07"
+        rom = b"\xFF" * 3 + payload + b"\xEE"
+        target_sha = hashlib.sha256(b"target image with mismatched catalogue space").hexdigest()
+        payload_sha = hashlib.sha256(payload).hexdigest()
+        discovery = {
+            "rows": [{
+                "candidate_id": "corpus-row", "address_space": "file_offset",
+                "target_file_offset": 3, "target_file_offset_hex": "0x000003",
+                "byte_length": 4, "payload_sha256": payload_sha,
+                "target_bytes_verified": True,
+            }],
+        }
+        catalogue = {
+            "target_identity": {"decoded_rom_sha256": target_sha},
+            "manifest": {"address_space": "file_offset"},
+            "candidates": [{
+                "candidate_id": "same-number-but-file-offset", "address_space": "file_offset",
+                "base": 0x1000, "call_pcs": [0x0500],
+                "helper_addresses": [0x23170],
+                "geometry_variants": [{"byte_length": 4}],
+            }],
+        }
+        reader_rows = [{
+            "row_id": "C003",
+            "target_rom_sha256": target_sha,
+            "target_payload_status": "TARGET_ROM_BYTES_READBACK_SHA256_VERIFIED",
+            "target_payload_sha256": payload_sha,
+            "curve_width": "1", "point_count": "4",
+            "curve_address": "0x1000", "reader_call_pc": "0x0500",
+            "helper_entry": "sub_23170",
+        }]
+
+        result = reconcile_corpus_first_target_inventory(
+            discovery, rom, target_rom_sha256=target_sha, catalogue=catalogue,
+            reader_query_rows=reader_rows,
+        )
+
+        self.assertEqual(result["reader_object_local_crosswalk_count"], 0)
+        self.assertEqual(result["reader_crosswalks"][0]["crosswalk_status"], "READER_CALLSITE_NOT_MATCHED_IN_SCANNER_CATALOGUE")
+        self.assertEqual(result["rows"][0]["classification"], "NO_MATCH_IN_AVAILABLE_FILE_OFFSET_INVENTORIES")
 
 if __name__ == "__main__":
     unittest.main()
