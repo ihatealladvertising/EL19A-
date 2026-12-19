@@ -265,6 +265,56 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
         self.assertFalse(row["address_join_performed"])
         self.assertFalse(row["is_target_proof"])
 
+    def test_catalogue_reconciliation_does_not_slice_rom_ea_as_file_offset(self):
+        payload = b"ABCD"
+        payload_sha = hashlib.sha256(payload).hexdigest()
+        key = ["2d_impl", "uint8", 1, "byte", 4, 1, None, None]
+        index = {
+            "partitions": {
+                "frozen": {
+                    "profiles": [{
+                        "geometry_key": key,
+                        "distinct_decoded_rom_count": 1,
+                    }],
+                    "payload_index": {
+                        f"{payload_sha}:4": [{
+                            "geometry_key": key,
+                            "rom_sha256_values": ["donor-sha"],
+                            "observation_count": 1,
+                        }],
+                    },
+                },
+            },
+        }
+        catalogue = {
+            "target_identity": {"fid": "8CMCKRN5"},
+            "manifest": {"input": {"decoded_rom_sha256": "target-sha"}},
+            "candidates": [{
+                "candidate_id": "rom-ea-candidate",
+                "base": 0,
+                "base_hex": "0x00000",
+                "address_space": "rom_ea",
+                "geometry_variants": [{
+                    "in_bounds": True,
+                    "table_kind": "2d_impl",
+                    "element_type": "uint8",
+                    "element_width_bytes": 1,
+                    "byte_order": "byte",
+                    "dim1": 4,
+                    "dim2": 1,
+                    "byte_length": 4,
+                }],
+            }],
+        }
+        result = reconcile_catalogue_candidates(
+            index, catalogue, rom_bytes=payload
+        )
+        row = result["rows"][0]
+        self.assertIsNone(row["exact_payload_query"])
+        self.assertEqual(row["exact_payload_match_count"], 0)
+        self.assertEqual(row["status"], "CORPUS_MATCH")
+        self.assertEqual(result["exact_payload_candidate_count"], 0)
+
     def test_incomplete_corpus_geometry_is_not_reported_as_a_clean_no_match(self):
         index = {"partitions": {"frozen": {"profiles": [
             {"geometry_key": [None, "uint8", None, None, 2, None, None, None]}
