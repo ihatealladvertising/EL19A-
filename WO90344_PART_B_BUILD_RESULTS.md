@@ -159,3 +159,18 @@ These executions were performed by the worker; this review did not re-run the Wi
 **PATCH REVIEWED — REPAIR COMMIT PRESENT ON MAIN.** The repository now contains the lockfile-only repair. No further push is required for this change.
 
 One high-severity audit finding and the esbuild@0.28.2 `allowScripts` warning remain separate. Linux portability remains untested and is not a blocker for the Windows clean-install repair.
+
+
+### Scratch-branch publication confirmation — 2026-12-18 follow-up
+
+A later remote check confirmed that the worker's scratch branch has now been published. This corrects the earlier observation in this addendum that no remote scratch branch was visible at the time of the prior query.
+
+- Remote branch: `scratch/wo90344b-npm-ci-fix`
+- Branch target: `d65e601f236061bb7bc7f9a97b7073454478534f`
+- Repair commit: same full SHA as above.
+- Current remote `main`: `efe7531a02ff419bf55ffd187c1a74a770978d91`
+- Comparison of repair commit to current `main`: `main` is 2 commits ahead, 0 behind; the merge base is the repair commit itself. Thus the repair commit is already an ancestor of current `main`; no additional merge or push is required.
+- Current `package-lock.json` blob SHA on `main`: `05e1d1c630471899c7ed963c60c66dfb0f9eeadb` (matches the reviewed repair blob `05e1d1c630471899c7ed963c60c66dfb0f9eeadb`).
+- Current `package.json` blob SHA on `main`: `2e60ba0673f118d23d6e2d8eab6f9ceb76e0000d` (unchanged from the pre-repair blob `2e60ba0673f118d23d6e2d8eab6f9ceb76e0000d`).
+
+The original patch review remains valid. The scratch branch now provides a convenient named reference to the same reviewed commit, while `main` already contains that commit in its history.
