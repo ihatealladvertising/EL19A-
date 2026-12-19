@@ -1,3 +1,5 @@
+> **Historical snapshot — superseded.** This V1 reconciliation was generated before the current V1 benchmark JSON included the pattern-association results. Its `pattern_first` statement of 0/59 association edges is stale. Use [WO90344_RECONCILIATION_V2.md](WO90344_RECONCILIATION_V2.md) and the corresponding JSON/TSV for current reconciled values.
+
 # WO90344 Pattern-First Axis Benchmark — Reconciliation & Acceptance Evidence (V1)
 
 - **Work order:** WO90344 (governing calibration WO90341)
