@@ -33,7 +33,7 @@
   "source_artifacts": [
     {
       "path": "WO90355_scratch/WO90355_MAF_TRACE.md",
-      "git_blob_sha1": "e7b2b275b5f8167d6f785d1bbcf9c7f87174c9d4"
+      "git_blob_sha1": "bef563a51f25cdae64eea6166cada8d219c3458e"
     },
     {
       "path": "WO90355_scratch/WO90355_MAF_EDGES.tsv",
@@ -45,7 +45,7 @@
     },
     {
       "path": "WO90356_INJECTOR_TRACE.md",
-      "git_blob_sha1": "9e2a81c7ee9c9307e49e52de6052134c9b680880"
+      "git_blob_sha1": "302f1f8e6b4269a7caa6d89dff3c5175ac5632a0"
     },
     {
       "path": "WO90356_INJECTOR_EDGES.tsv",
@@ -165,5 +165,17 @@
     "rom_untouched": true,
     "v22_untouched": true,
     "no_tests_claimed": true
-  }
+  },
+  "outputs": [
+    {
+      "path": "EVIDENCE/WO90366_FINAL_CONSUMER_BACKSLICE_REPORT.md",
+      "git_blob_sha1": "7fc7ad1c83c66bae99d2df989940b231d23dfe24",
+      "readback": true
+    },
+    {
+      "path": "EVIDENCE/WO90366_NEW_CALIBRATION_INPUTS.tsv",
+      "git_blob_sha1": "9de9342497093a286809098f3a41d7f381c9d758",
+      "readback": true
+    }
+  ]
 }
