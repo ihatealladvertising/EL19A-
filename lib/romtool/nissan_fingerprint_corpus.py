@@ -1152,13 +1152,16 @@ def reconcile_corpus_first_target_inventory(
             for row in payload_rows
             if _int(row.get("target_file_offset")) is not None
         })
-        target_offsets_verified = [
+        observed_target_offsets_verified = [
             offset for offset in payload_offsets
             if _verified_file_span(
                 rom_bytes, offset=offset, byte_length=byte_length,
                 expected_sha256=payload_sha,
             )
-        ] if byte_length and payload_occurrence_set_complete else []
+        ] if byte_length else []
+        target_offsets_verified = (
+            observed_target_offsets_verified if payload_occurrence_set_complete else []
+        )
 
         scanner_matches = []
         if catalogue_identity_matches and catalogue_space == "rom_ea":
@@ -1218,6 +1221,7 @@ def reconcile_corpus_first_target_inventory(
             "payload_sha256": payload_sha,
             "target_rom_sha256": target_sha,
             "target_file_offsets": target_offsets_verified,
+            "observed_target_file_offsets": observed_target_offsets_verified,
             "target_payload_occurrence_set_complete": payload_occurrence_set_complete,
             "candidate_file_offset": (
                 target_offsets_verified[0]
@@ -1270,12 +1274,16 @@ def reconcile_corpus_first_target_inventory(
 
     reader_verified_by_offset: dict[int, list[dict]] = defaultdict(list)
     reader_ambiguous_by_offset: dict[int, list[dict]] = defaultdict(list)
+    reader_incomplete_by_offset: dict[int, list[dict]] = defaultdict(list)
     for crosswalk in reader_crosswalks:
         if crosswalk["crosswalk_status"] == "OBJECT_LOCAL_VERIFIED":
             reader_verified_by_offset[crosswalk["candidate_file_offset"]].append(crosswalk)
         elif crosswalk["crosswalk_status"] == "AMBIGUOUS_MULTIPLE_TARGET_FILE_OFFSETS":
             for offset in crosswalk["target_file_offsets"]:
                 reader_ambiguous_by_offset[offset].append(crosswalk)
+        elif crosswalk["crosswalk_status"] == "TARGET_PAYLOAD_OCCURRENCES_TRUNCATED_OR_INCOMPLETE":
+            for offset in crosswalk["observed_target_file_offsets"]:
+                reader_incomplete_by_offset[offset].append(crosswalk)
 
     reconciled_rows = []
     status_counts: dict[str, int] = defaultdict(int)
@@ -1294,6 +1302,7 @@ def reconcile_corpus_first_target_inventory(
         ]
         reader_matches = reader_verified_by_offset.get(start, [])
         reader_ambiguous = reader_ambiguous_by_offset.get(start, [])
+        reader_incomplete = reader_incomplete_by_offset.get(start, [])
 
         map_relations = [item["known_extent_relation"] for item in map_matches]
         axis_relations = [item["known_extent_relation"] for item in axis_matches]
@@ -1311,6 +1320,8 @@ def reconcile_corpus_first_target_inventory(
             classification = "READER_ANCHORED_OBJECT_LOCAL"
         elif reader_ambiguous:
             classification = "AMBIGUOUS_READER_OBJECT_LOCAL_CROSSWALK"
+        elif reader_incomplete:
+            classification = "INCOMPLETE_READER_PAYLOAD_OCCURRENCE_SET"
         elif scanner_matches:
             classification = "MATCHED_SCANNER_FILE_OFFSET_EXTENT"
         elif "PARTIAL_EXTENT_OVERLAP" in map_relations + axis_relations:
@@ -1339,6 +1350,7 @@ def reconcile_corpus_first_target_inventory(
             "scanner_file_offset_matches": scanner_matches,
             "reader_crosswalk_matches": reader_matches,
             "ambiguous_reader_crosswalks": reader_ambiguous,
+            "incomplete_reader_crosswalks": reader_incomplete,
             "classification": classification,
             "semantic_equivalence_asserted": False,
             "xml_promotion_performed": False,
@@ -1367,6 +1379,10 @@ def reconcile_corpus_first_target_inventory(
         ),
         "reader_ambiguous_target_offset_count": sum(
             item["crosswalk_status"] == "AMBIGUOUS_MULTIPLE_TARGET_FILE_OFFSETS"
+            for item in reader_crosswalks
+        ),
+        "reader_incomplete_occurrence_set_count": sum(
+            item["crosswalk_status"] == "TARGET_PAYLOAD_OCCURRENCES_TRUNCATED_OR_INCOMPLETE"
             for item in reader_crosswalks
         ),
         "reader_crosswalks": reader_crosswalks,
