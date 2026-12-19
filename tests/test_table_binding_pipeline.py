@@ -106,6 +106,43 @@ class BindingEdgeScoringRegressionTests(unittest.TestCase):
         self.assertAlmostEqual(exact_score, 0.75, places=4)
         self.assertIn("independent_shared_callsite_not_added_address_already_counted", exact_reasons)
 
+    def test_shared_callsite_without_address_or_extent_linkage_cannot_be_accepted(self):
+        vec = _vector(
+            vector_id="patvec:el19a:0x10F2A:32:uint16:f13c",
+            address=0x10F2A,
+            count=32,
+            element_type="uint16",
+            payload_sha256="f13c",
+        )
+        associations = {
+            "edges": [
+                {
+                    "table_candidate_id": "helper:0x1100A",
+                    "dimension_role": "axis1",
+                    "vector_id": vec["vector_id"],
+                    "address_or_extent_link": "none",
+                    "type_compatibility": "compatible_with_table_payload_width",
+                    "count_dimension_compatibility": "matches_table_dim1",
+                    "reader_or_consumer_context_linked": True,
+                    "shared_call_pcs": ["0x69674"],
+                    "shared_call_pcs_evidence_class": "independent_shared_callsite",
+                    "reader_consumer_evidence_independent": True,
+                    "table_provider": "helper_candidate",
+                    "role_order_confirmed": True,
+                    "geometry_provisional": False,
+                    "contradictions": [],
+                }
+            ]
+        }
+        records = build_axis_isolation_records([vec], associations=associations)
+        dec = adjudicate_table_dimensions(records)
+        self.assertEqual(len(dec["decisions"]), 1)
+        decision = dec["decisions"][0]
+        self.assertAlmostEqual(decision["score"], 0.60, places=4)
+        self.assertEqual(decision["disposition"], "provisional")
+        self.assertNotEqual(decision["disposition"], "accepted")
+        self.assertIn("no_address_or_extent_linkage", decision["reason_codes"])
+
     def test_duplicate_provider_evidence_is_collapsed_and_not_double_counted(self):
         vectors = [_vector()]
         shared_row = {
