@@ -211,8 +211,8 @@
     },
     "QA_REVIEW_REPORT.md": {
       "path": "out\\v23_staging\\wo90358_2026-12-19\\QA_REVIEW_REPORT.md",
-      "sha256": "6c4c7370f514765755d96150df54145206031585bca8e1dac79de6b4fc48d548",
-      "size_bytes": 8225
+      "sha256": "b8f98489744485b1ec07bbcbb3dc97cadafc5e29b66cf4cff2947b06fda13fa9",
+      "size_bytes": 9171
     },
     "rejection_quarantine_ledger.tsv": {
       "path": "out\\v23_staging\\wo90358_2026-12-19\\rejection_quarantine_ledger.tsv",
@@ -231,8 +231,8 @@
     },
     "validation_report.json": {
       "path": "out\\v23_staging\\wo90358_2026-12-19\\validation_report.json",
-      "sha256": "d272a3bcc7a3f36966479f4ee259276cb3904eecd4e69fc1b6b9b680634e1653",
-      "size_bytes": 8332
+      "sha256": "49dbdaf065b407173fd082d328ab6f89c81ea3c972822aa2118df2b025f7868c",
+      "size_bytes": 51933
     },
     "WO90358_COMPLETION_REPORT.md": {
       "path": "out\\v23_staging\\wo90358_2026-12-19\\WO90358_COMPLETION_REPORT.md",
@@ -292,5 +292,25 @@
       "field": "scaling",
       "storageaddress": "0X09DAE"
     }
-  ]
+  ],
+  "validation_report_sync": {
+    "corrective_commit": "5d847265fbfeabedc057e6a56ae265dcfc61e1c9",
+    "validation_report_preview_sha256": "8d8e469b72fc468b8169fb84ad909e0fbd44a66f043903cb809277b02d905d4d",
+    "allowed_structural_diffs": [
+      {
+        "field": "scaling",
+        "storageaddress": "0X09B2E"
+      },
+      {
+        "field": "scaling",
+        "storageaddress": "0X09C2E"
+      },
+      {
+        "field": "scaling",
+        "storageaddress": "0X09DAE"
+      }
+    ],
+    "targeted_test_result": "13 passed, 1 skipped",
+    "qa_report_and_validation_report_hashes_refreshed": true
+  }
 }
