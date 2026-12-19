@@ -658,9 +658,11 @@ def discover_corpus_first_exact_payload_occurrences(
         "candidate_row_limit": max_candidate_rows,
         "candidate_rows_truncated": candidate_rows_truncated,
         "patterns_with_truncated_target_occurrences": sum(
-            occurrence_counts[key] > len(row_indices_by_pattern.get(key, []))
+            not pattern_info[key]["low_information_pattern"]
+            and occurrence_counts[key] > len(row_indices_by_pattern.get(key, []))
             for key in occurrence_counts
         ),
+        "low_information_patterns_suppressed": low_information_pattern_count,
         "low_information_pattern_count": low_information_pattern_count,
         "low_information_occurrence_count": low_information_occurrence_count,
         "candidate_occurrence_count": candidate_occurrence_count,
