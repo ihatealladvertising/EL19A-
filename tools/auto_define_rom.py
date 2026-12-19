@@ -690,8 +690,12 @@ def auto_define_rom(
             "classification_counts": target_inventory_reconciliation.get("classification_counts", {}),
             "verified_target_map_count": target_inventory_reconciliation.get("verified_target_map_count", 0),
             "verified_target_axis_count": target_inventory_reconciliation.get("verified_target_axis_count", 0),
+            "reader_rows_with_target_byte_readback_hash": target_inventory_reconciliation.get("reader_rows_with_target_byte_readback_hash", 0),
+            "reader_verified_rows_with_scanner_callsite_match": target_inventory_reconciliation.get("reader_verified_rows_with_scanner_callsite_match", 0),
+            "reader_verified_rows_without_scanner_callsite_match": target_inventory_reconciliation.get("reader_verified_rows_without_scanner_callsite_match", 0),
             "reader_object_local_crosswalk_count": target_inventory_reconciliation.get("reader_object_local_crosswalk_count", 0),
             "reader_ambiguous_target_offset_count": target_inventory_reconciliation.get("reader_ambiguous_target_offset_count", 0),
+            "reader_incomplete_occurrence_set_count": target_inventory_reconciliation.get("reader_incomplete_occurrence_set_count", 0),
         },
         "corpus_first_exact_payload_discovery": {
             "status": (cross_rom_fingerprints.get("corpus_first_exact_payload_discovery") or {}).get("status", "UNAVAILABLE"),
