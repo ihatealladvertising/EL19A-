@@ -103,3 +103,59 @@ Consequently, the lockfile diff has **not** yet been independently reviewed, pus
 ### Next action
 
 Publish the worker's exact branch or patch to the remote repository. Review the lockfile diff against the pinned baseline, confirming that only the intended optional-package lock metadata changed and that resolved versions/integrity values were not unintentionally altered. Then merge the reviewed change and update this record with the full published commit and merged `main` SHA.
+
+
+---
+
+## Publication and independent diff review — 2026-12-18 (supersedes prior local-only status)
+
+The earlier note that the worker commit was not published was accurate at the time of that check, but is now superseded by the current remote history.
+
+### Remote commit
+
+- Repair commit: `d65e601f236061bb7bc7f9a97b7073454478534f`
+- Message: `Repair npm ci lockfile by including optional platform dependencies`
+- Parent: `6dd5b3dc7a8ac472bdd2e03d769fa7f4b6825d8b`
+- The commit is present in the repository's `main` history (direct commit; no scratch branch or PR was found).
+- Current remote `main` at review: `253767ee04b360e22c2bd5ca8825f31e8a076abd`
+- Repair commit changed exactly one file: `package-lock.json`.
+
+### Diff review
+
+Compared the parent lockfile to the repair commit:
+
+- Lockfile Git blob SHA before: `3b9456a241bff6b3aebfe7f82097978a24f9cbc0`
+- Lockfile Git blob SHA after: `05e1d1c630471899c7ed963c60c66dfb0f9eeadb`
+- 86 package entries added; zero removed.
+- No changes detected in any pre-existing package entry's version, resolved URL, integrity, dependencies, optionalDependencies, peer metadata, OS/CPU constraints, engines, binaries or license fields.
+- All 86 added entries have resolved URLs, SHA-512 integrity values and `optional: true`.
+- 80 of the 86 added entries carry explicit OS and/or CPU constraints.
+- The baseline lockfile had 81 unresolved optional-dependency references; the repaired lockfile has zero.
+- Root lockfile metadata and root dependency declarations are unchanged.
+- `package.json` is byte-identical before and after the repair (Git blob SHA `2e60ba0673f118d23d6e2d8eab6f9ceb76e0000d`).
+
+The lockfile review supports the stated minimal repair: restoration of omitted optional package records, without changing existing resolved package versions or integrity values.
+
+### Hash and test evidence
+
+Worker-reported SHA-256:
+- `package.json`: `770c5717bae3e334729cf22507e244369e4a375ad88b79939915f5693c5e68eb` (unchanged)
+- `package-lock.json` before: `bfa7b3e602b827409df0e43b44bb5744bdfd83dafbaf593d95a7d0f750bb95cc`
+- `package-lock.json` after: `1eedf6f041417cf9cc6ef1f7cb6418c9f6575832ace60a08e919c148d8cfde63`
+
+The SHA-256 values above are recorded from the worker's report; this review independently verified the Git blob identities and structural lockfile diff, not a fresh local SHA-256 calculation.
+
+Worker-reported Windows verification (Node.js v26.15.1, npm 11.21.3):
+- Pre-repair `npm ci`: exit 1 (EUSAGE; 86 missing optional package entries reported).
+- `npm install --package-lock-only --include=optional --ignore-scripts`: exit 0.
+- Post-repair clean `npm ci`: exit 0; 129 packages added, 136 audited.
+- `npm run lint`: exit 0.
+- `npm run build`: exit 0; 2,135 modules transformed in 13.04 seconds.
+
+These executions were performed by the worker; this review did not re-run the Windows commands.
+
+### Verdict
+
+**PATCH REVIEWED — REPAIR COMMIT PRESENT ON MAIN.** The repository now contains the lockfile-only repair. No further push is required for this change.
+
+One high-severity audit finding and the esbuild@0.28.2 `allowScripts` warning remain separate. Linux portability remains untested and is not a blocker for the Windows clean-install repair.
