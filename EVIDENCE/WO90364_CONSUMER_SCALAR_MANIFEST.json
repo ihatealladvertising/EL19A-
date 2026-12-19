@@ -1,0 +1,89 @@
+{
+  "schema": "wo90364_consumer_scalar_manifest/v1",
+  "wo_id": "WO90364",
+  "title": "Census ROM-resident scalar and literal operands around confirmed consumers",
+  "status": "COMPLETE",
+  "target_rom": {
+    "name": "VERSA f501.bin",
+    "fid": "8CMCKRN5",
+    "processor": "SH7058/SH705822N",
+    "size_bytes": 1048576,
+    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "md5": "46991697c502052752a2cabcb84c9e27"
+  },
+  "pinned_listing": {
+    "available": false,
+    "note": "Pinned LST at C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A_NEXT6_16.lst not present on disk; using direct SH-2 decoding via lib/romtool/processors/sh705x.py"
+  },
+  "tool": {
+    "script": "tools/wo90364_consumer_scalar_census.py",
+    "decoder": "lib/romtool/processors/sh705x.py",
+    "python_version": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]"
+  },
+  "inputs": {
+    "rom": "VERSA f501.bin",
+    "rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "consumer_traces": [
+      "WO90355_scratch/WO90355_MAF_TRACE.md",
+      "WO90356_INJECTOR_TRACE.md",
+      "WO90357_IGNITION_TRACE.md"
+    ],
+    "existing_inventories": [
+      "EVIDENCE/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv",
+      "EVIDENCE/EL19A_WO90222_97_SCALAR_DISPOSITION_V1.tsv",
+      "EVIDENCE/WO90366_FINAL_CONSUMER_BACKSLICE_REPORT.md",
+      "EVIDENCE/WO90366_NEW_CALIBRATION_INPUTS.tsv",
+      "EVIDENCE/WO90366_BACKSLICE_MANIFEST.json"
+    ]
+  },
+  "commands": [
+    "python tools/wo90364_consumer_scalar_census.py"
+  ],
+  "wall_clock_runtime_seconds": 0.0092,
+  "start_utc": "2026-12-19T22:53:45.218885+00:00",
+  "end_utc": "2026-12-19T22:53:45.228636+00:00",
+  "outputs": {
+    "census_md": "EVIDENCE\\WO90364_CONSUMER_SCALAR_CENSUS.md",
+    "candidates_tsv": "EVIDENCE\\WO90364_CONSUMER_SCALAR_CANDIDATES.tsv",
+    "manifest_json": "EVIDENCE\\WO90364_CONSUMER_SCALAR_MANIFEST.json"
+  },
+  "output_hashes": {
+    "census_md": "d6e68eda5770ee00448b8f41755e22c6ccfa2b5504156511710cf6be2202f35b",
+    "candidates_tsv": "35adadce1700b32a4f8b153e96ef581af41ecc5a040727dcc79ac17017e56e63"
+  },
+  "unavailable_inputs": [
+    "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A_NEXT6_16.lst (pinned listing; not present on disk)",
+    "EVIDENCE/disasm_temp/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS(1).lst (referenced by WO90356; not present)"
+  ],
+  "wo90366_discoveries": {
+    "34758": {
+      "class": "raw_scalar_U8",
+      "role": "MAF first-order low-pass filter coefficient",
+      "value": 26,
+      "disposition": "PROVISIONAL_SCALAR",
+      "evidence": "WO90366 D1"
+    },
+    "34833": {
+      "class": "raw_scalar_U8",
+      "role": "ADC selector / mux channel depth operand",
+      "value": 4,
+      "disposition": "PROVISIONAL_SCALAR",
+      "evidence": "WO90366 D2"
+    },
+    "35022": {
+      "class": "raw_scalar_U8",
+      "role": "Fuel cut threshold operand",
+      "value": null,
+      "disposition": "PROVISIONAL_SCALAR",
+      "evidence": "WO90366 D3"
+    },
+    "68260": {
+      "class": "lookup_curve_16x1_UWORD_BE",
+      "role": "Missing-from-V22 16x1 UWORD BE lookup curve",
+      "value": null,
+      "disposition": "MISSING_FROM_V22",
+      "evidence": "WO90366 D4"
+    }
+  },
+  "candidate_count": 202
+}
