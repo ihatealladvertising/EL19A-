@@ -315,6 +315,75 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
         self.assertEqual(row["status"], "CORPUS_MATCH")
         self.assertEqual(result["exact_payload_candidate_count"], 0)
 
+    def test_target_inventory_reader_crosswalk_abstains_on_truncated_occurrences(self):
+        payload = b"\x11\x22\x33\x44"
+        rom = b"\x99\x99" + payload + b"\x88"
+        target_sha = hashlib.sha256(b"target image with truncated occurrences").hexdigest()
+        payload_sha = hashlib.sha256(payload).hexdigest()
+        discovery = {
+            "candidate_rows_truncated": False,
+            "rows": [{
+                "candidate_id": "corpus-truncated",
+                "address_space": "file_offset",
+                "target_file_offset": 2,
+                "target_file_offset_hex": "0x000002",
+                "byte_length": 4,
+                "payload_sha256": payload_sha,
+                "target_bytes_verified": True,
+                "payload_occurrences_truncated": True,
+            }],
+        }
+        catalogue = {
+            "target_identity": {"decoded_rom_sha256": target_sha},
+            "manifest": {
+                "input": {"decoded_rom_sha256": target_sha},
+                "address_space": "rom_ea",
+            },
+            "candidates": [{
+                "candidate_id": "reader-candidate",
+                "address_space": "rom_ea",
+                "base": 0x1234,
+                "call_pcs": [0x0200],
+                "helper_addresses": [0x23170],
+                "geometry_variants": [{"byte_length": 4}],
+            }],
+        }
+        reader_rows = [{
+            "row_id": "C004",
+            "target_rom_sha256": target_sha,
+            "target_payload_status": "TARGET_ROM_BYTES_READBACK_SHA256_VERIFIED",
+            "target_payload_sha256": payload_sha,
+            "curve_width": "1",
+            "point_count": "4",
+            "curve_address": "0x1234",
+            "reader_call_pc": "0x0200",
+            "helper_entry": "sub_23170",
+        }]
+
+        result = reconcile_corpus_first_target_inventory(
+            discovery,
+            rom,
+            target_rom_sha256=target_sha,
+            catalogue=catalogue,
+            reader_query_rows=reader_rows,
+        )
+
+        self.assertEqual(result["reader_object_local_crosswalk_count"], 0)
+        self.assertEqual(result["reader_incomplete_occurrence_set_count"], 1)
+        crosswalk = result["reader_crosswalks"][0]
+        self.assertEqual(
+            crosswalk["crosswalk_status"],
+            "TARGET_PAYLOAD_OCCURRENCES_TRUNCATED_OR_INCOMPLETE",
+        )
+        self.assertEqual(crosswalk["observed_target_file_offsets"], [2])
+        self.assertEqual(crosswalk["target_file_offsets"], [])
+        self.assertIsNone(crosswalk["candidate_file_offset"])
+        self.assertEqual(
+            result["rows"][0]["classification"],
+            "INCOMPLETE_READER_PAYLOAD_OCCURRENCE_SET",
+        )
+        self.assertFalse(result["rows"][0]["semantic_equivalence_asserted"])
+
     def test_incomplete_corpus_geometry_is_not_reported_as_a_clean_no_match(self):
         index = {"partitions": {"frozen": {"profiles": [
             {"geometry_key": [None, "uint8", None, None, 2, None, None, None]}
