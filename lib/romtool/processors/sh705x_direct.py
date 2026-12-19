@@ -353,8 +353,10 @@ def discover_direct_rom_reads(
             )
             if ram_alias_used and base_is_rom and (effective_ea is None or effective_is_rom):
                 ram_alias_mapped_read_path_observations += 1
+                # A seed may rediscover the same machine instruction from
+                # multiple literal-load roots. Count the static read site once
+                # per mapping tuple; retain each CFG path observation separately.
                 ram_alias_mapped_read_event_keys.add((
-                    entry_pc,
                     event.get("instruction_pc"),
                     base_alias.get("alias_id"),
                     source_base_value,
