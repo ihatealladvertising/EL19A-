@@ -112,14 +112,14 @@
   "el19a": {
     "per_run": {
       "el19a_helper_bounded": {
-        "exact_discovery_count": 0,
+        "exact_discovery_count": 55,
         "exact_discovery_rate": 0.9322,
-        "helper_exact_count": 0,
+        "helper_exact_count": 55,
         "pattern_exact_count": 0,
         "helper_consumer_bound_count": 55,
         "pattern_association_edge_bound_count": 0,
         "pattern_exact_structural_link_count": 0,
-        "combined_bound_count": 0,
+        "combined_bound_count": 55,
         "verified_axis_dispositions": {
           "accepted": 0,
           "provisional": 0,
@@ -132,14 +132,14 @@
         "association_summary": {}
       },
       "el19a_helper_cfg": {
-        "exact_discovery_count": 0,
+        "exact_discovery_count": 59,
         "exact_discovery_rate": 1,
-        "helper_exact_count": 0,
+        "helper_exact_count": 59,
         "pattern_exact_count": 0,
         "helper_consumer_bound_count": 59,
         "pattern_association_edge_bound_count": 0,
         "pattern_exact_structural_link_count": 0,
-        "combined_bound_count": 0,
+        "combined_bound_count": 59,
         "verified_axis_dispositions": {
           "accepted": 0,
           "provisional": 0,
@@ -152,14 +152,14 @@
         "association_summary": {}
       },
       "el19a_pattern_first": {
-        "exact_discovery_count": 0,
+        "exact_discovery_count": 59,
         "exact_discovery_rate": 1,
         "helper_exact_count": 0,
-        "pattern_exact_count": 0,
+        "pattern_exact_count": 59,
         "helper_consumer_bound_count": 0,
         "pattern_association_edge_bound_count": 59,
         "pattern_exact_structural_link_count": 59,
-        "combined_bound_count": 0,
+        "combined_bound_count": 59,
         "verified_axis_dispositions": {
           "accepted": 0,
           "provisional": 59,
@@ -211,14 +211,14 @@
         }
       },
       "el19a_hybrid_bounded": {
-        "exact_discovery_count": 0,
+        "exact_discovery_count": 59,
         "exact_discovery_rate": 1,
-        "helper_exact_count": 0,
-        "pattern_exact_count": 0,
+        "helper_exact_count": 55,
+        "pattern_exact_count": 59,
         "helper_consumer_bound_count": 55,
         "pattern_association_edge_bound_count": 59,
         "pattern_exact_structural_link_count": 59,
-        "combined_bound_count": 0,
+        "combined_bound_count": 59,
         "verified_axis_dispositions": {
           "accepted": 0,
           "provisional": 59,
@@ -273,14 +273,14 @@
         }
       },
       "el19a_hybrid_cfg": {
-        "exact_discovery_count": 0,
+        "exact_discovery_count": 59,
         "exact_discovery_rate": 1,
-        "helper_exact_count": 0,
-        "pattern_exact_count": 0,
+        "helper_exact_count": 59,
+        "pattern_exact_count": 59,
         "helper_consumer_bound_count": 59,
         "pattern_association_edge_bound_count": 59,
         "pattern_exact_structural_link_count": 59,
-        "combined_bound_count": 0,
+        "combined_bound_count": 59,
         "verified_axis_dispositions": {
           "accepted": 3,
           "provisional": 56,
@@ -3665,9 +3665,9 @@
   "em43a": {
     "per_run": {
       "em43a_helper_bounded_alias": {
-        "anchor_detection_count": 0,
-        "anchor_detection_rate": 0,
-        "helper_axis_hits": 0,
+        "anchor_detection_count": 17,
+        "anchor_detection_rate": 0.40476190476190477,
+        "helper_axis_hits": 10,
         "pattern_start_hits": 0,
         "pattern_exact_extent_hits": 0,
         "anchors_with_pattern_association_edges": 0,
@@ -3716,9 +3716,9 @@
         }
       },
       "em43a_helper_cfg_alias": {
-        "anchor_detection_count": 0,
-        "anchor_detection_rate": 0,
-        "helper_axis_hits": 0,
+        "anchor_detection_count": 18,
+        "anchor_detection_rate": 0.42857142857142855,
+        "helper_axis_hits": 12,
         "pattern_start_hits": 0,
         "pattern_exact_extent_hits": 0,
         "anchors_with_pattern_association_edges": 0,
@@ -3767,12 +3767,12 @@
         }
       },
       "em43a_pattern_first_no_alias": {
-        "anchor_detection_count": 0,
-        "anchor_detection_rate": 0,
+        "anchor_detection_count": 23,
+        "anchor_detection_rate": 0.5476190476190477,
         "helper_axis_hits": 0,
-        "pattern_start_hits": 0,
-        "pattern_exact_extent_hits": 0,
-        "anchors_with_pattern_association_edges": 0,
+        "pattern_start_hits": 23,
+        "pattern_exact_extent_hits": 1,
+        "anchors_with_pattern_association_edges": 13,
         "combined_any_address_hits": 23,
         "by_anchor_class": {
           "uprev_oem_source": {
@@ -3818,12 +3818,12 @@
         }
       },
       "em43a_pattern_first_alias": {
-        "anchor_detection_count": 0,
-        "anchor_detection_rate": 0,
+        "anchor_detection_count": 23,
+        "anchor_detection_rate": 0.5476190476190477,
         "helper_axis_hits": 0,
-        "pattern_start_hits": 0,
-        "pattern_exact_extent_hits": 0,
-        "anchors_with_pattern_association_edges": 0,
+        "pattern_start_hits": 23,
+        "pattern_exact_extent_hits": 1,
+        "anchors_with_pattern_association_edges": 13,
         "combined_any_address_hits": 23,
         "by_anchor_class": {
           "uprev_oem_source": {
@@ -3869,12 +3869,12 @@
         }
       },
       "em43a_hybrid_cfg_alias": {
-        "anchor_detection_count": 0,
-        "anchor_detection_rate": 0,
-        "helper_axis_hits": 0,
-        "pattern_start_hits": 0,
-        "pattern_exact_extent_hits": 0,
-        "anchors_with_pattern_association_edges": 0,
+        "anchor_detection_count": 26,
+        "anchor_detection_rate": 0.6190476190476191,
+        "helper_axis_hits": 12,
+        "pattern_start_hits": 23,
+        "pattern_exact_extent_hits": 1,
+        "anchors_with_pattern_association_edges": 21,
         "combined_any_address_hits": 26,
         "by_anchor_class": {
           "uprev_oem_source": {
@@ -6195,41 +6195,46 @@
       "per_run": [
         {
           "run": "em43a_helper_bounded_alias",
-          "per_anchor_detected": 0,
+          "state_key": "helper_bounded_alias",
+          "per_anchor_detected": 17,
           "summary_detected": 17,
           "class_sum": 17,
-          "match": false
+          "match": true
         },
         {
           "run": "em43a_helper_cfg_alias",
-          "per_anchor_detected": 0,
+          "state_key": "helper_cfg_alias",
+          "per_anchor_detected": 18,
           "summary_detected": 18,
           "class_sum": 18,
-          "match": false
+          "match": true
         },
         {
           "run": "em43a_pattern_first_no_alias",
-          "per_anchor_detected": 0,
+          "state_key": "pattern_first_no_alias",
+          "per_anchor_detected": 23,
           "summary_detected": 23,
           "class_sum": 23,
-          "match": false
+          "match": true
         },
         {
           "run": "em43a_pattern_first_alias",
-          "per_anchor_detected": 0,
+          "state_key": "pattern_first_alias",
+          "per_anchor_detected": 23,
           "summary_detected": 23,
           "class_sum": 23,
-          "match": false
+          "match": true
         },
         {
           "run": "em43a_hybrid_cfg_alias",
-          "per_anchor_detected": 0,
+          "state_key": "hybrid_cfg_alias",
+          "per_anchor_detected": 26,
           "summary_detected": 26,
           "class_sum": 26,
-          "match": false
+          "match": true
         }
       ],
-      "all_reconcile": false
+      "all_reconcile": true
     },
     "interpretation": {
       "best_uprev_oem_source_pattern_recall": "6/15",
@@ -6240,85 +6245,95 @@
     }
   },
   "aggregate_checks": {
-    "el19a_per_vector_counts_match_all_five_runs": false,
+    "el19a_per_vector_counts_match_all_five_runs": true,
     "el19a_per_vector_counts": [
       {
         "run": "el19a_helper_bounded",
-        "discovery_records": 0,
+        "state_key": "helper_bounded",
+        "discovery_records": 55,
         "discovery_expected": 55,
-        "bound_records": 0,
+        "bound_records": 55,
         "bound_expected": 55,
-        "match": false
+        "match": true
       },
       {
         "run": "el19a_helper_cfg",
-        "discovery_records": 0,
+        "state_key": "helper_cfg",
+        "discovery_records": 59,
         "discovery_expected": 59,
-        "bound_records": 0,
+        "bound_records": 59,
         "bound_expected": 59,
-        "match": false
+        "match": true
       },
       {
         "run": "el19a_pattern_first",
-        "discovery_records": 0,
+        "state_key": "pattern_first",
+        "discovery_records": 59,
         "discovery_expected": 59,
-        "bound_records": 0,
+        "bound_records": 59,
         "bound_expected": 59,
-        "match": false
+        "match": true
       },
       {
         "run": "el19a_hybrid_bounded",
-        "discovery_records": 0,
+        "state_key": "hybrid_bounded",
+        "discovery_records": 59,
         "discovery_expected": 59,
-        "bound_records": 0,
+        "bound_records": 59,
         "bound_expected": 59,
-        "match": false
+        "match": true
       },
       {
         "run": "el19a_hybrid_cfg",
-        "discovery_records": 0,
+        "state_key": "hybrid_cfg",
+        "discovery_records": 59,
         "discovery_expected": 59,
-        "bound_records": 0,
+        "bound_records": 59,
         "bound_expected": 59,
-        "match": false
+        "match": true
       }
     ],
-    "em43a_per_anchor_counts_match_all_five_runs": false,
+    "em43a_per_anchor_counts_match_all_five_runs": true,
     "em43a_per_anchor_counts": [
       {
         "run": "em43a_helper_bounded_alias",
-        "per_anchor_detected": 0,
+        "state_key": "helper_bounded_alias",
+        "per_anchor_detected": 17,
         "summary_detected": 17,
         "class_sum": 17,
-        "match": false
+        "match": true
       },
       {
         "run": "em43a_helper_cfg_alias",
-        "per_anchor_detected": 0,
+        "state_key": "helper_cfg_alias",
+        "per_anchor_detected": 18,
         "summary_detected": 18,
         "class_sum": 18,
-        "match": false
+        "match": true
       },
       {
         "run": "em43a_pattern_first_no_alias",
-        "per_anchor_detected": 0,
+        "state_key": "pattern_first_no_alias",
+        "per_anchor_detected": 23,
         "summary_detected": 23,
         "class_sum": 23,
-        "match": false
+        "match": true
       },
       {
         "run": "em43a_pattern_first_alias",
-        "per_anchor_detected": 0,
+        "state_key": "pattern_first_alias",
+        "per_anchor_detected": 23,
         "summary_detected": 23,
         "class_sum": 23,
-        "match": false
+        "match": true
       },
       {
         "run": "em43a_hybrid_cfg_alias",
-        "per_anchor_detected": 0,
+        "state_key": "hybrid_cfg_alias",
+        "per_anchor_detected": 26,
         "summary_detected": 26,
         "class_sum": 26,
-        "match": false
+        "match": true
       }
     ],
     "source_pin_match_all_runs": false
@@ -6377,5 +6392,26 @@
     "donor_semantics_promoted": false,
     "scan_strategy_preserved_as_additive": true,
     "provisional_association_is_not_semantic_acceptance": true
+  },
+  "generation_validation": {
+    "explicit_state_key_mapping_used": true,
+    "state_key_mappings": {
+      "el19a": {
+        "el19a_helper_bounded": "helper_bounded",
+        "el19a_helper_cfg": "helper_cfg",
+        "el19a_pattern_first": "pattern_first",
+        "el19a_hybrid_bounded": "hybrid_bounded",
+        "el19a_hybrid_cfg": "hybrid_cfg"
+      },
+      "em43a": {
+        "em43a_helper_bounded_alias": "helper_bounded_alias",
+        "em43a_helper_cfg_alias": "helper_cfg_alias",
+        "em43a_pattern_first_no_alias": "pattern_first_no_alias",
+        "em43a_pattern_first_alias": "pattern_first_alias",
+        "em43a_hybrid_cfg_alias": "hybrid_cfg_alias"
+      }
+    },
+    "all_10_aggregate_checks_pass": true,
+    "note": "The strategy names in the per-run summaries are prefixed by corpus; per-record state maps use the unprefixed strategy key. This explicit mapping is required for correct reconciliation."
   }
 }
