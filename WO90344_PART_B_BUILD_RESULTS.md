@@ -39,3 +39,67 @@
 - npm run build: SUCCESS
 
 The project builds and lints cleanly under Node.js 26.15.1. The `npm ci` failure is due to lock file/platform mismatch, not a code issue.
+
+
+---
+
+## Lockfile remediation follow-up — locally verified, not yet published
+
+**Disposition:** `LOCAL_FIX_VERIFIED_NOT_PUBLISHED`
+
+This follow-up supersedes the original root-cause attribution above. The original report attributed the `npm ci` failure to a platform/configuration difference. The subsequent controlled repair found that the lockfile omitted 86 optional platform-specific package entries required to keep the lockfile consistent with the manifest. The failure was not established as a Windows platform incompatibility.
+
+### Repair
+
+The local worker regenerated only `package-lock.json` using:
+
+```powershell
+npm install --package-lock-only --include=optional --ignore-scripts
+```
+
+Exit code: 0. `package.json` was unchanged.
+
+### Baseline and dependency-file hashes
+
+- Baseline HEAD: `6dd5b3dc7a8ac472bdd2e03d769fa7f4b6825d8b`
+- `package.json` SHA-256 before/after: `770c5717bae3e334729cf22507e244369e4a375ad88b79939915f5693c5e68eb` (unchanged)
+- `package-lock.json` SHA-256 before: `bfa7b3e602b827409df0e43b44bb5744bdfd83dafbaf593d95a7d0f750bb95cc`
+- `package-lock.json` SHA-256 after: `1eedf6f041417cf9cc6ef1f7cb6418c9f6575832ace60a08e919c148d8cfde63`
+
+### Verification reported by the local worker
+
+Environment: Windows 10, Node.js v26.15.1, npm 11.21.3.
+
+| Command | Result |
+|---|---|
+| `npm ci` before repair | Exit 1 — EUSAGE; 86 missing optional entries |
+| `npm install --package-lock-only --include=optional --ignore-scripts` | Exit 0 |
+| `npm ci` after repair, clean `node_modules` | Exit 0 — 129 packages added, 136 audited |
+| `npm run lint` | Exit 0 |
+| `npm run build` | Exit 0 — 2,135 modules transformed; 13.04 seconds |
+
+These test results are reported from the isolated local worktree; they have not been independently rerun in this environment.
+
+### Review and publication status
+
+The worker reports a 1,750-line patch at:
+
+`C:/Users/Vivian/AppData/Local/Temp/wo90344b_lockfile.patch`
+
+Local branch: `scratch/wo90344b-npm-ci-fix`
+
+Local commit: `d65e601f` (short SHA as supplied by worker).
+
+At the time of this update, the branch and commit were not present on GitHub: branch search returned no matching remote branch, and GitHub could not resolve commit `d65e601f`. Repository `main` remained at `6dd5b3dc7a8ac472bdd2e03d769fa7f4b6825d8b`; its `package-lock.json` was therefore not yet changed by this repair.
+
+Consequently, the lockfile diff has **not** yet been independently reviewed, pushed, or merged. Do not describe the repository fix as published until the branch or patch is made available remotely and the diff is reviewed.
+
+### Separate warnings
+
+- One high-severity npm audit finding remains for separate review.
+- The esbuild@0.28.2 install-script `allowScripts` warning remains separate.
+- Linux portability was not tested and is not required to establish the reported Windows clean-install fix.
+
+### Next action
+
+Publish the worker's exact branch or patch to the remote repository. Review the lockfile diff against the pinned baseline, confirming that only the intended optional-package lock metadata changed and that resolved versions/integrity values were not unintentionally altered. Then merge the reviewed change and update this record with the full published commit and merged `main` SHA.
