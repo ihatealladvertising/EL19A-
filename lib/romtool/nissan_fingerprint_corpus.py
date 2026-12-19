@@ -583,7 +583,8 @@ def discover_corpus_first_exact_payload_occurrences(
                 ) if fid else False
                 pattern_info[pattern_key] = {
                     "distinct_target_byte_values": distinct_values,
-                    "low_information_pattern": byte_length <= 64 and distinct_values < 4,
+                    # Constant and near-constant windows are low-information at every size.
+                    "low_information_pattern": distinct_values < 4,
                     "source_partition_matches": partition_matches,
                     "source_partition_match_counts": partition_match_counts,
                     "xml_label_hypothesis": xml_labels,
