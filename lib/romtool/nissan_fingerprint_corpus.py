@@ -1001,18 +1001,32 @@ def reconcile_corpus_first_target_inventory(
             key = (map_offset, map_offset + map_length, map_sha)
             item = verified_maps.setdefault(key, {
                 "object_id": str(record.get("map_id") or ""),
+                "object_ids": [],
                 "target_file_offset": map_offset,
                 "end_exclusive_file_offset": map_offset + map_length,
                 "byte_length": map_length,
                 "payload_sha256": map_sha,
                 "source_address": record.get("map_address"),
+                "source_addresses": [],
                 "source_address_space": _norm(record.get("map_address_space")) or None,
+                "source_address_spaces": [],
                 "source_register": "map_axis_register_v2",
                 "reader_or_helper": record.get("map_helper"),
+                "reader_or_helpers": [],
                 "call_sites": [],
                 "findings": [],
                 "map_register_disposition": record.get("map_register_disposition"),
+                "map_register_dispositions": [],
             })
+            for field, value in (
+                ("object_ids", record.get("map_id")),
+                ("source_addresses", record.get("map_address")),
+                ("source_address_spaces", _norm(record.get("map_address_space")) or None),
+                ("reader_or_helpers", record.get("map_helper")),
+                ("map_register_dispositions", record.get("map_register_disposition")),
+            ):
+                if value not in (None, "") and value not in item[field]:
+                    item[field].append(value)
             for value in str(record.get("map_call_sites") or "").split(";"):
                 if value.strip() and value.strip() not in item["call_sites"]:
                     item["call_sites"].append(value.strip())
@@ -1038,20 +1052,38 @@ def reconcile_corpus_first_target_inventory(
             )
         ):
             key = (axis_offset, axis_offset + axis_length, axis_sha)
-            verified_axes.setdefault(key, {
+            item = verified_axes.setdefault(key, {
                 "axis_id": str(record.get("axis_vector_id") or record.get("axis_static_record_id") or ""),
+                "axis_ids": [],
                 "target_file_offset": axis_offset,
                 "end_exclusive_file_offset": axis_offset + axis_length,
                 "byte_length": axis_length,
                 "payload_sha256": axis_sha,
                 "source_address": axis_address,
+                "source_addresses": [],
                 "source_address_space": _norm(record.get("axis_address_space")) or None,
+                "source_address_spaces": [],
                 "source_register": "map_axis_register_v2",
                 "axis_role": record.get("axis"),
+                "axis_roles": [],
                 "storage_type": record.get("axis_storage_type"),
+                "storage_types": [],
                 "reader_orientation": record.get("axis_reader_orientation"),
+                "reader_orientations": [],
                 "evidence_confidence": record.get("axis_evidence_confidence"),
+                "evidence_confidences": [],
             })
+            for field, value in (
+                ("axis_ids", record.get("axis_vector_id") or record.get("axis_static_record_id")),
+                ("source_addresses", axis_address),
+                ("source_address_spaces", _norm(record.get("axis_address_space")) or None),
+                ("axis_roles", record.get("axis")),
+                ("storage_types", record.get("axis_storage_type")),
+                ("reader_orientations", record.get("axis_reader_orientation")),
+                ("evidence_confidences", record.get("axis_evidence_confidence")),
+            ):
+                if value not in (None, "") and value not in item[field]:
+                    item[field].append(value)
         elif axis_offset is not None or axis_sha:
             invalid_axis_rows += 1
 
@@ -1080,18 +1112,36 @@ def reconcile_corpus_first_target_inventory(
                 )
             ):
                 key = (axis_offset, axis_offset + axis_length, axis_sha)
-                verified_axes.setdefault(key, {
+                item = verified_axes.setdefault(key, {
                     "axis_id": axis.get("axis_id"),
+                    "axis_ids": [],
                     "target_file_offset": axis_offset,
                     "end_exclusive_file_offset": axis_offset + axis_length,
                     "byte_length": axis_length,
                     "payload_sha256": axis_sha,
                     "source_address": axis.get("address"),
+                    "source_addresses": [],
                     "source_address_space": "file_offset",
+                    "source_address_spaces": [],
                     "source_register": "scanner_catalogue_file_offset",
                     "axis_role": "scanner_axis",
+                    "axis_roles": [],
                     "storage_type": axis.get("axis_type"),
+                    "storage_types": [],
+                    "reader_orientation": None,
+                    "reader_orientations": [],
+                    "evidence_confidence": None,
+                    "evidence_confidences": [],
                 })
+                for field, value in (
+                    ("axis_ids", axis.get("axis_id")),
+                    ("source_addresses", axis.get("address")),
+                    ("source_address_spaces", "file_offset"),
+                    ("axis_roles", "scanner_axis"),
+                    ("storage_types", axis.get("axis_type")),
+                ):
+                    if value not in (None, "") and value not in item[field]:
+                        item[field].append(value)
         for candidate in catalogue_candidates:
             space = _norm(candidate.get("address_space"))
             if space != "file_offset":
