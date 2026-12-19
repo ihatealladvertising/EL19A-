@@ -717,7 +717,7 @@ def reconcile_catalogue_candidates(
             address_space = candidate.get("address_space")
             if (
                 rom_bytes is not None
-                and address_space in (None, "rom_ea", "rom_offset")
+                and address_space == "file_offset"
                 and base is not None and byte_length is not None and byte_length > 0
                 and base >= 0 and base + byte_length <= len(rom_bytes)
             ):
@@ -1023,6 +1023,8 @@ def reconcile_corpus_first_target_inventory(
             invalid_map_rows += 1
 
         axis_offset = _int(record.get("axis_file_offset"))
+        if axis_offset is not None:
+            axis_source_rows += 1
         axis_width = _int(record.get("axis_storage_width_bytes"))
         axis_count = _int(record.get("axis_element_count"))
         axis_length = axis_width * axis_count if axis_width and axis_count else None
@@ -1053,14 +1055,43 @@ def reconcile_corpus_first_target_inventory(
         elif axis_offset is not None or axis_sha:
             invalid_axis_rows += 1
 
-    # Candidate extents from a scanner catalogue are usable as file-offset
-    # evidence only when the catalogue explicitly declares file_offset and its
+    # Candidate extents and axes from a scanner catalogue are usable as
+    # file-offset evidence only when it explicitly declares file_offset and its
     # target SHA is the same image. The normal auto-definer catalogue is rom_ea;
     # those candidates are retained as unmapped context, not force-joined.
     scanner_file_extents: list[dict] = []
     scanner_unmapped_count = 0
     catalogue_identity_matches = bool(catalogue_sha and catalogue_sha == target_sha)
     if catalogue_identity_matches:
+        for axis in catalogue_axes:
+            if _norm(axis.get("address_space")) != "file_offset":
+                continue
+            axis_offset = _int(axis.get("address"))
+            axis_count = _int(axis.get("count"))
+            axis_type = _norm(axis.get("axis_type"))
+            axis_width = 2 if "16" in axis_type else 1
+            axis_length = axis_count * axis_width if axis_count else None
+            axis_sha = _norm(axis.get("sha256"))
+            if (
+                axis_offset is not None and axis_length is not None
+                and _verified_file_span(
+                    rom_bytes, offset=axis_offset, byte_length=axis_length,
+                    expected_sha256=axis_sha,
+                )
+            ):
+                key = (axis_offset, axis_offset + axis_length, axis_sha)
+                verified_axes.setdefault(key, {
+                    "axis_id": axis.get("axis_id"),
+                    "target_file_offset": axis_offset,
+                    "end_exclusive_file_offset": axis_offset + axis_length,
+                    "byte_length": axis_length,
+                    "payload_sha256": axis_sha,
+                    "source_address": axis.get("address"),
+                    "source_address_space": "file_offset",
+                    "source_register": "scanner_catalogue_file_offset",
+                    "axis_role": "scanner_axis",
+                    "storage_type": axis.get("axis_type"),
+                })
         for candidate in catalogue_candidates:
             space = _norm(candidate.get("address_space"))
             if space != "file_offset":
