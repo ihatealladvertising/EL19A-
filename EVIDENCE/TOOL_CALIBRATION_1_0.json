@@ -12,7 +12,8 @@
     "alias_reader_candidate_formation": "WO90343",
     "reader_sample_occurrence": "WO90347",
     "reader_index_window_occurrence": "WO90348",
-    "noise_adjudication": "WO90349"
+    "noise_adjudication": "WO90349",
+    "pattern_first_axis_discovery": "WO90344"
   },
   "target": {
     "name": "EM43A Osiris ROMData",
