@@ -1181,6 +1181,9 @@ def reconcile_corpus_first_target_inventory(
     reader_rows_for_target = 0
     reader_rows_with_scanner_match = 0
     reader_rows_unmatched = 0
+    reader_rows_with_target_byte_readback_hash = 0
+    reader_verified_rows_with_scanner_match = 0
+    reader_verified_rows_without_scanner_match = 0
     reader_crosswalks: list[dict] = []
     for source in reader_query_rows:
         record = dict(source)
@@ -1199,6 +1202,8 @@ def reconcile_corpus_first_target_inventory(
         payload_verified_by_source = (
             "TARGET_ROM_BYTES_READBACK_SHA256_VERIFIED" in target_status
         )
+        if payload_verified_by_source:
+            reader_rows_with_target_byte_readback_hash += 1
         payload_rows = row_offsets_by_payload.get((payload_sha, byte_length or 0), [])
         payload_occurrence_set_complete = bool(payload_rows) and not _truthy(
             discovery.get("candidate_rows_truncated")
@@ -1248,8 +1253,12 @@ def reconcile_corpus_first_target_inventory(
 
         if scanner_matches:
             reader_rows_with_scanner_match += 1
+            if payload_verified_by_source:
+                reader_verified_rows_with_scanner_match += 1
         else:
             reader_rows_unmatched += 1
+            if payload_verified_by_source:
+                reader_verified_rows_without_scanner_match += 1
 
         if not payload_occurrence_set_complete:
             crosswalk_status = "TARGET_PAYLOAD_OCCURRENCES_TRUNCATED_OR_INCOMPLETE"
@@ -1457,6 +1466,9 @@ def reconcile_corpus_first_target_inventory(
         "target_reader_register_row_count": reader_rows_for_target,
         "reader_rows_with_scanner_callsite_match": reader_rows_with_scanner_match,
         "reader_rows_without_scanner_callsite_match": reader_rows_unmatched,
+        "reader_rows_with_target_byte_readback_hash": reader_rows_with_target_byte_readback_hash,
+        "reader_verified_rows_with_scanner_callsite_match": reader_verified_rows_with_scanner_match,
+        "reader_verified_rows_without_scanner_callsite_match": reader_verified_rows_without_scanner_match,
         "reader_object_local_crosswalk_count": sum(
             item["crosswalk_status"] == "OBJECT_LOCAL_VERIFIED"
             for item in reader_crosswalks
