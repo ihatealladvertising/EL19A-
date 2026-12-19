@@ -1144,6 +1144,9 @@ def reconcile_corpus_first_target_inventory(
             "TARGET_ROM_BYTES_READBACK_SHA256_VERIFIED" in target_status
         )
         payload_rows = row_offsets_by_payload.get((payload_sha, byte_length or 0), [])
+        payload_occurrence_set_complete = bool(payload_rows) and not _truthy(
+            discovery.get("candidate_rows_truncated")
+        ) and not any(_truthy(row.get("payload_occurrences_truncated")) for row in payload_rows)
         payload_offsets = sorted({
             _int(row.get("target_file_offset"))
             for row in payload_rows
@@ -1155,7 +1158,7 @@ def reconcile_corpus_first_target_inventory(
                 rom_bytes, offset=offset, byte_length=byte_length,
                 expected_sha256=payload_sha,
             )
-        ] if byte_length else []
+        ] if byte_length and payload_occurrence_set_complete else []
 
         scanner_matches = []
         if catalogue_identity_matches and catalogue_space == "rom_ea":
@@ -1189,7 +1192,9 @@ def reconcile_corpus_first_target_inventory(
         else:
             reader_rows_unmatched += 1
 
-        if not payload_verified_by_source or not target_offsets_verified:
+        if not payload_occurrence_set_complete:
+            crosswalk_status = "TARGET_PAYLOAD_OCCURRENCES_TRUNCATED_OR_INCOMPLETE"
+        elif not payload_verified_by_source or not target_offsets_verified:
             crosswalk_status = "TARGET_PAYLOAD_NOT_VERIFIED_OR_NOT_IN_CORPUS_LEDGER"
         elif not scanner_matches:
             crosswalk_status = "READER_CALLSITE_NOT_MATCHED_IN_SCANNER_CATALOGUE"
@@ -1213,6 +1218,7 @@ def reconcile_corpus_first_target_inventory(
             "payload_sha256": payload_sha,
             "target_rom_sha256": target_sha,
             "target_file_offsets": target_offsets_verified,
+            "target_payload_occurrence_set_complete": payload_occurrence_set_complete,
             "candidate_file_offset": (
                 target_offsets_verified[0]
                 if crosswalk_status == "OBJECT_LOCAL_VERIFIED" else None
