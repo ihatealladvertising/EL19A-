@@ -1,0 +1,169 @@
+{
+  "schema_version": "wo90366_backslice_manifest/v1",
+  "date": "2026-12-19",
+  "status": "BOUNDED_COMPLETE",
+  "target": {
+    "path": "VERSA f501.bin",
+    "git_blob_sha1": "3c0b1a261a13801ecd703ba05f8f4e88d8bb4267",
+    "byte_length": 1048576,
+    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "fid": "8CMCKRN5",
+    "ecu": "EL19A",
+    "processor": "SH7058/SH705822N",
+    "endian": "big"
+  },
+  "pinned_listing": {
+    "description": "EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS.lst",
+    "sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549"
+  },
+  "baseline": {
+    "v22_xml": {
+      "path": "CALIBRATIONS/EL19A_SH7058_tunable_v22.xml",
+      "sha256": "82a279cafe45fe5313ae3c14b7bdf275e36f34debb62a1d1d36de4b241f9b553",
+      "git_blob_sha1": "d7c58fb9d93cca479a307d8d269cdb73afec94c0"
+    },
+    "v22_inventory": {
+      "path": "EVIDENCE/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv",
+      "git_blob_sha1": "b70a7e25e2a01f890288080f50299e8727597adb",
+      "row_count_including_header": 759,
+      "roots": 374,
+      "axes": 384
+    }
+  },
+  "source_artifacts": [
+    {
+      "path": "WO90355_scratch/WO90355_MAF_TRACE.md",
+      "git_blob_sha1": "e7b2b275b5f8167d6f785d1bbcf9c7f87174c9d4"
+    },
+    {
+      "path": "WO90355_scratch/WO90355_MAF_EDGES.tsv",
+      "git_blob_sha1": "b37b6a141adeafd7f8d3fc5622b5c690d54c3c0a"
+    },
+    {
+      "path": "WO90355_scratch/WO90355_MAF_NODES.json",
+      "git_blob_sha1": "99980045613544890e519331104826e848cbf6d0"
+    },
+    {
+      "path": "WO90356_INJECTOR_TRACE.md",
+      "git_blob_sha1": "9e2a81c7ee9c9307e49e52de6052134c9b680880"
+    },
+    {
+      "path": "WO90356_INJECTOR_EDGES.tsv",
+      "git_blob_sha1": "435e92330d421dc26bc076951d035fb5a5913480"
+    },
+    {
+      "path": "WO90356_INJECTOR_CHANNELS.json",
+      "git_blob_sha1": "f044adb599d742daf9cefe193904ddf49852a7fb"
+    },
+    {
+      "path": "WO90357_IGNITION_TRACE.md",
+      "git_blob_sha1": "3424e1f92e34b48697f1170c357a0df94a45f229"
+    },
+    {
+      "path": "WO90357_IGNITION_EDGES.tsv",
+      "git_blob_sha1": "bc0d9ec454c6cfcf7fbb356f2e2c6297b4a30854"
+    },
+    {
+      "path": "WO90357_IGNITION_CHANNELS.json",
+      "git_blob_sha1": "e73a3f556b37a0489bd57f0c890352145789c319"
+    },
+    {
+      "path": "EVIDENCE/EL19A_WO90258_CONSUMER_INPUT_DEPENDENCY_MATRIX_V1.tsv",
+      "git_blob_sha1": "57802d11d0041108e71b97809ca6a412b126a410"
+    },
+    {
+      "path": "EVIDENCE/EL19A_WO90233_FUEL_MAF_INJECTOR_DEPENDENCY_V8.md",
+      "git_blob_sha1": "d87adeb9e21a85d61d919f9b247cc5624f75733c"
+    },
+    {
+      "path": "EVIDENCE/EL19A_WO90232_FFFF857A_PRODUCER_TRACE_V3.md",
+      "git_blob_sha1": "0873d9c863e3303612eb49defe6252cecdd6e0d9"
+    },
+    {
+      "path": "EVIDENCE/EL19A_WO90232_FFFF857A_PRODUCER_CLOSURE_V3.md",
+      "git_blob_sha1": "b28d78498ea8c3e3013bdf214a2082bcfef9306e"
+    },
+    {
+      "path": "EVIDENCE/EL19A_WO90259_FFFF857A_SOURCE_SCALE_V1.md",
+      "git_blob_sha1": "6c1db98355b2f0594a4719c0b2171dc6c53ed1c1"
+    },
+    {
+      "path": "EVIDENCE/EL19A_scalar_alignment_v2.tsv",
+      "note": "donor-aligned nomenclature only; not target proof"
+    }
+  ],
+  "findings": [
+    "FINDINGS/records/FND-000031.md",
+    "FINDINGS/records/FND-000032.md",
+    "FINDINGS/reconciliations/REC-000034.md",
+    "FINDINGS/records/FND-000021.md",
+    "FINDINGS/reconciliations/REC-000024.md",
+    "FINDINGS/reconciliations/REC-000039.md",
+    "CONTROL/WO65313.md",
+    "CONTROL/WO65493.md",
+    "EVIDENCE/ARCHIVE/2026-12-13/EL19A_WO90252_ADC0_FFFF1D04_SOURCE_V1.md"
+  ],
+  "verified_target_bytes": {
+    "0x8307": "B3",
+    "0x830B": "2D",
+    "0x87C6": "1A",
+    "0x8811": "04",
+    "0x88CE": "08",
+    "0x8578": "5C",
+    "0x8E64": "4B",
+    "0x8B60": "01",
+    "0x96A0": "0000",
+    "0x8438": "5C",
+    "0x10AA4": "04 FF 3F FF 6C FF 8D FF A1 FF AE FF B6 FF BC FF C1 FF C5 FF C7 FF C9 FF CA FF CB FF CC FF CC FF",
+    "0x93DA-0x93E1": "36 14 2B 8E 0F 7A 1D 46"
+  },
+  "v22_crosscheck": {
+    "present": [
+      "0x0FEE0",
+      "0x10A84",
+      "0x10AC4",
+      "0x09B2E",
+      "0x09C2E",
+      "0x09DAE",
+      "0x08438",
+      "0x093DA"
+    ],
+    "absent": [
+      "0x10AA4",
+      "0x8307",
+      "0x830B",
+      "0x87C6",
+      "0x8811",
+      "0x88CE",
+      "0x8578",
+      "0x8E64"
+    ]
+  },
+  "results": [
+    "0x10AA4: new 16x1 UWORD BE object, 32-byte range; two callpaths and exact target bytes established; use raw display and static grid copied from 0x10A84.",
+    "0x87C6: one-pole filter coefficient, target byte 26.",
+    "0x8811: four-way weighted-update selector/depth, target byte 4; tunability unproven.",
+    "0x88CE: per-channel comparison threshold operand, target byte 8 shifted left 7; compared against FFFF119C+2*channel.",
+    "0x8307/0x830B: AFM-labelled operands, target values 179/45, semantic downstream unresolved.",
+    "0x8578/0x8E64: injector-compensation arithmetic operands 92/75, physical meaning and tunability unresolved.",
+    "Corrected false WO90356 sub_5425C -> FFFF119C edge: actual destination FFFF15C8+2*channel; producer of FFFF119C remains unresolved.",
+    "Ignition 0x09B2E/0x09C2E/0x09DAE data-value units are not proven degrees; reader/axis and bit7 behavior are described in current Findings.",
+    "0x0FEE0 geometry is 64x1 UWORD BE; existing root, no new placement; physical MAF transfer semantics remain unproven."
+  ],
+  "boundaries": [
+    "No direct target proof of ADC4 sensor identity or engineering units for 0x0FEE0.",
+    "Producer of FFFF119C+2*channel remains unresolved.",
+    "FFFF1820 lacks a mapped writer; 0x8307/0x830B downstream significance is not fully closed.",
+    "Physical units/tunability for 0x88CE, 0x8578 and 0x8E64 remain unresolved.",
+    "Ignition map cell values/bit7 do not have a proven degree scaling.",
+    "EL91A ROM and expected-positive manifest are not present; this prevents calibrated precision/recall reporting in WO90358, not the target-side candidate findings here."
+  ],
+  "verification": {
+    "method": "GitHub file read of the committed 1 MiB target ROM as base64; in-isolate decode to 1,048,576 bytes; independent SHA-256 implementation recomputed exact expected hash; byte reads then performed at the listed offsets.",
+    "target_hash_match": true,
+    "xml_untouched": true,
+    "rom_untouched": true,
+    "v22_untouched": true,
+    "no_tests_claimed": true
+  }
+}
