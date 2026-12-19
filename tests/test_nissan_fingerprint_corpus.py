@@ -119,6 +119,40 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
         self.assertNotEqual(result["rows"][0]["payload_sha256"], fill_sha)
         self.assertFalse(result["rows"][0]["low_information_pattern"])
 
+    def test_corpus_first_scan_suppresses_long_constant_windows(self):
+        useful = bytes(range(128))
+        fill = bytes([0xA5]) * 128
+        donor_sha = "d" * 64
+
+        def donor(payload):
+            key = "{}:{}".format(hashlib.sha256(payload).hexdigest(), len(payload))
+            return key, [{
+                "geometry_key": ["2d_impl", "uint8", 1, "byte", len(payload), 1, None, None],
+                "observation_count": 1,
+                "rom_sha256_values": [donor_sha],
+                "fid_rom_counts": {"8CMCKRN5": 1},
+                "fid_rom_sha256_values": {"8CMCKRN5": [donor_sha]},
+            }]
+
+        useful_key, useful_rows = donor(useful)
+        fill_key, fill_rows = donor(fill)
+        index = {"partitions": {"frozen": {"payload_index": {
+            useful_key: useful_rows, fill_key: fill_rows,
+        }}}}
+        rom = useful + bytes([0]) + fill + bytes([0]) + fill
+        result = discover_corpus_first_exact_payload_occurrences(
+            index, rom, target_rom_sha256="t" * 64, target_fid="8CMCKRN5"
+        )
+
+        self.assertEqual(result["matched_payload_pattern_count"], 2)
+        self.assertEqual(result["target_payload_occurrence_count"], 3)
+        self.assertEqual(result["low_information_pattern_count"], 1)
+        self.assertEqual(result["low_information_occurrence_count"], 2)
+        self.assertEqual(result["candidate_occurrence_count"], 1)
+        self.assertEqual(result["candidate_row_count"], 1)
+        self.assertEqual(result["rows"][0]["payload_sha256"], hashlib.sha256(useful).hexdigest())
+        self.assertFalse(result["rows"][0]["low_information_pattern"])
+
     def test_corpus_first_payload_scan_does_not_seed_from_target_only_payloads(self):
         payload = b"target-only-payload"
         payload_sha = hashlib.sha256(payload).hexdigest()
