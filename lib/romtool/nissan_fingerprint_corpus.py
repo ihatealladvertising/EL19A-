@@ -533,6 +533,8 @@ def discover_corpus_first_exact_payload_occurrences(
     scanned_window_count = 0
     candidate_rows_truncated = False
     low_information_occurrence_count = 0
+    low_information_pattern_count = 0
+    candidate_occurrence_count = 0
     same_fid_candidate_count = 0
 
     for byte_length, lookup in sorted(patterns.items()):
@@ -588,12 +590,16 @@ def discover_corpus_first_exact_payload_occurrences(
                     "same_fid_donor_present": same_fid,
                 }
                 if pattern_info[pattern_key]["low_information_pattern"]:
-                    # Count occurrences below as they are observed.
-                    pass
+                    low_information_pattern_count += 1
 
             info = pattern_info[pattern_key]
             if info["low_information_pattern"]:
+                # Retain aggregate counts, but do not let repeated fill/sentinel
+                # windows consume the bounded candidate ledger or starve useful
+                # payloads later in the ROM.
                 low_information_occurrence_count += 1
+                continue
+            candidate_occurrence_count += 1
             if len(row_indices_by_pattern[pattern_key]) >= max_occurrences_per_pattern:
                 candidate_rows_truncated = True
                 continue
@@ -655,7 +661,9 @@ def discover_corpus_first_exact_payload_occurrences(
             occurrence_counts[key] > len(row_indices_by_pattern.get(key, []))
             for key in occurrence_counts
         ),
+        "low_information_pattern_count": low_information_pattern_count,
         "low_information_occurrence_count": low_information_occurrence_count,
+        "candidate_occurrence_count": candidate_occurrence_count,
         "same_fid_candidate_count": same_fid_candidate_count,
         "target_offsets_are_file_offsets": True,
         "donor_addresses_used": False,
