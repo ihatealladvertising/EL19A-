@@ -61,3 +61,23 @@ No commit in the local repository contains `tools/context_aware_scantool.py` wit
 
 ## Part B Status
 Pending: Node 20.19+ runtime setup, disposable worktree at `68882b34`, npm ci/lint/build.
+
+---
+
+## Source-commit and line-ending resolution — 2026-12-19
+
+The earlier conclusion that no exact commit could be identified for `db6bef11...` is superseded.
+
+- Exact branch: `fix/wo90344-cache-and-binding-metrics-20261218`
+- Exact commit: `68882b34340f3c78843c9c44712c07a7b035140e`
+- Commit message: `Add fresh WO90344 V2 benchmark and reconciliation; fix helper-first scan_strategy recording`
+- Git/LF form of `tools/context_aware_scantool.py`: SHA-256 `408dae8710056492f708e38468737ff791caf5fd5edf468c372659f3939ca249`
+- Windows CRLF working-tree form: SHA-256 `db6bef11e66918fe85c0e626ba5de9497ccb7226ef27971cdf187bb828a2bbea`
+
+The V2 manifests hash the Windows working-tree bytes. The run worker compared all 24 tool-source hashes across all 11 manifests against the CRLF forms of files at commit `68882b34`: 24 matched, 0 mismatched. The official V2 evaluator independently records all 11 run manifests as matching report tool pins. This resolves the source-provenance gap for V2; no rerun is required. The V1 `8e174f...` versus `b8c9e5...` mismatch remains a distinct historical V1 qualification.
+
+The exact Windows CRLF report hashes are:
+- `WO90344_PATTERN_FIRST_AXIS_BENCHMARK_V2.json`: `1457b975f4c16f0cb9d9c9fdec41f392c28d64f5de815354cd3007ac74fea5f9`
+- `WO90344_PATTERN_FIRST_AXIS_BENCHMARK_V2.md`: `02a89152335d384afe5b1fd7e6bb962578e4204f7ec5c7e22cfc17b4120dcfdf`
+
+The current run-bundle index in `main` has SHA-256 `11c85791af84b9e3de0536f0b6e2b12eb75bb8061da7cbb367e15a6a696d3f02`.
