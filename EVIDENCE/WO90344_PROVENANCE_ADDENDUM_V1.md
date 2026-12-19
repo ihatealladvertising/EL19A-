@@ -47,12 +47,12 @@ All 11 runs record `scan_time_tool_pins.context_aware_scantool` = `db6bef11e6691
 | Commit | context_aware_scantool.py SHA-256 | Matches Pin? |
 |---|---|---|
 | `b3937ab4` (Main) | `bf54c6ff...` | NO |
-| `68882b34` (V2 feature) | `336f8d54...` | NO |
+| `68882b34` (V2 feature, Git/LF) | `408dae8710056492f708e38468737ff791caf5fd5edf468c372659f3939ca249` | YES after CRLF normalization (`db6bef11...`) |
 | `151014f0` (WO90344 patch validation) | `BF54C6FF...` | NO |
 | `dd9b7692` | `BF54C6FF...` | NO |
 
-### Unresolved Gap
-No commit in the local repository contains `tools/context_aware_scantool.py` with SHA-256 `db6bef11e66918fe85c0e626ba5de9497ccb7226ef27971cdf187bb828a2bbea`. The evaluator ran from the fetched GitHub remote; the exact source commit for this hash could not be identified from locally available refs. This is an evidence gap: the source identity recorded by the evaluator cannot be independently reproduced from the local clone.
+### Resolved Gap — Windows CRLF and Git/LF source identity
+The prior “unresolved” conclusion is superseded. Commit `68882b34340f3c78843c9c44712c07a7b035140e` contains the exact scanner source used by V2. The Git/LF file SHA-256 is `408dae8710056492f708e38468737ff791caf5fd5edf468c372659f3939ca249`; converting the text to Windows CRLF yields `db6bef11e66918fe85c0e626ba5de9497ccb7226ef27971cdf187bb828a2bbea`, the hash recorded in manifests. The local worker verified all 24 tool-source hashes across 11 manifests against the CRLF forms at that commit (24 matched, 0 mismatched). No V2 rerun is required.
 
 ## Artifact Locations
 - Hybrid run manifest: `C:\Users\Vivian\AppData\Local\Temp\wo90344_verify_work\el19a_hybrid_bounded\run_manifest.json` (SHA `476c9413...` verified)
