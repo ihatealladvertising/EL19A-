@@ -378,5 +378,177 @@ class IndependentTableProviderTests(unittest.TestCase):
             )
 
 
+class AxisBindingDecisionContractTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.repo = Path(__file__).resolve().parents[1]
+        cls.schema = json.loads(
+            (cls.repo / "EVIDENCE" / "AXIS_BINDING_DECISION_SCHEMA_V1.json").read_text(encoding="utf-8")
+        )
+        cls.fixture_dir = cls.repo / "EVIDENCE" / "AXIS_BINDING_DECISION_FIXTURES_V1"
+        cls.fixtures = {
+            p.name: json.loads(p.read_text(encoding="utf-8"))
+            for p in sorted(cls.fixture_dir.glob("*.json"))
+        }
+
+    @staticmethod
+    def _is_type(value, expected):
+        if expected == "object":
+            return isinstance(value, dict)
+        if expected == "array":
+            return isinstance(value, list)
+        if expected == "string":
+            return isinstance(value, str)
+        if expected == "integer":
+            return isinstance(value, int) and not isinstance(value, bool)
+        if expected == "number":
+            return isinstance(value, (int, float)) and not isinstance(value, bool)
+        if expected == "boolean":
+            return isinstance(value, bool)
+        if expected == "null":
+            return value is None
+        return True
+
+    @classmethod
+    def _validate(cls, instance, schema, root=None, path="$"):
+        root = root or schema
+        errors = []
+        if not isinstance(schema, dict):
+            return errors
+        if "$ref" in schema:
+            ref = schema["$ref"]
+            if ref.startswith("#/"):
+                target = root
+                for part in ref[2:].split("/"):
+                    target = target[part]
+                return cls._validate(instance, target, root, path)
+            return errors
+        if "type" in schema:
+            allowed = schema["type"] if isinstance(schema["type"], list) else [schema["type"]]
+            if not any(cls._is_type(instance, t) for t in allowed):
+                return [f"{path}: expected type {allowed}, got {type(instance).__name__}"]
+        if "const" in schema and instance != schema["const"]:
+            errors.append(f"{path}: expected const {schema['const']!r}")
+        if "enum" in schema and instance not in schema["enum"]:
+            errors.append(f"{path}: {instance!r} not in enum")
+        if isinstance(instance, str):
+            if "minLength" in schema and len(instance) < schema["minLength"]:
+                errors.append(f"{path}: shorter than minLength")
+            if "pattern" in schema:
+                import re
+                if re.search(schema["pattern"], instance) is None:
+                    errors.append(f"{path}: does not match pattern {schema['pattern']!r}")
+        if isinstance(instance, (int, float)) and not isinstance(instance, bool):
+            if "minimum" in schema and instance < schema["minimum"]:
+                errors.append(f"{path}: below minimum")
+            if "maximum" in schema and instance > schema["maximum"]:
+                errors.append(f"{path}: above maximum")
+        if isinstance(instance, list):
+            if "minItems" in schema and len(instance) < schema["minItems"]:
+                errors.append(f"{path}: fewer than minItems")
+            if "items" in schema:
+                for idx, item in enumerate(instance):
+                    errors.extend(cls._validate(item, schema["items"], root, f"{path}[{idx}]"))
+        if isinstance(instance, dict):
+            props = schema.get("properties") or {}
+            for req in schema.get("required") or []:
+                if req not in instance:
+                    errors.append(f"{path}: missing required property {req!r}")
+            if schema.get("additionalProperties") is False:
+                for key in instance:
+                    if key not in props:
+                        errors.append(f"{path}: unexpected property {key!r}")
+            for key, subschema in props.items():
+                if key in instance:
+                    errors.extend(cls._validate(instance[key], subschema, root, f"{path}.{key}"))
+        for subschema in schema.get("allOf") or []:
+            if "if" in subschema:
+                if not cls._validate(instance, subschema["if"], root, path):
+                    if "then" in subschema:
+                        errors.extend(cls._validate(instance, subschema["then"], root, path))
+            else:
+                errors.extend(cls._validate(instance, subschema, root, path))
+        return errors
+
+    def test_fixtures_validate_and_cover_required_cases(self):
+        self.assertGreaterEqual(len(self.fixtures), 6)
+        for name, record in self.fixtures.items():
+            with self.subTest(fixture=name):
+                self.assertEqual(self._validate(record, self.schema), [])
+                self.assertFalse(record["flags"]["is_target_proof"])
+                self.assertFalse(record["flags"]["semantic_equivalence_asserted"])
+                self.assertIsNone(record["flags"]["target_proof_basis"])
+                for attr in ("physical_domain", "units_scaling", "tunability"):
+                    self.assertEqual(record["attributes"][attr]["status"], "unresolved")
+                if record["fixture_origin"] == "observed_el19a":
+                    self.assertRegex(record["fixture_source"]["source_artifact_sha256"], r"^[0-9a-f]{64}$")
+                    self.assertNotIn("Synthetic", record["fixture_source"]["description"])
+                else:
+                    self.assertTrue(record["fixture_source"]["description"].startswith("Synthetic"))
+                    self.assertIsNone(record["fixture_source"]["source_artifact_sha256"])
+        by_name = self.fixtures
+        self.assertEqual(by_name["selected_observed_pattern_first_0x50A00.json"]["outcome"]["disposition"], "selected")
+        self.assertEqual(by_name["ambiguous_observed_pattern_first_0x20202.json"]["outcome"]["disposition"], "ambiguous")
+        self.assertEqual(by_name["abstained_observed_hybrid_cfg_0x0F406.json"]["outcome"]["disposition"], "abstained")
+        self.assertEqual(by_name["rejected_observed_hybrid_cfg_0x0AFF2.json"]["outcome"]["disposition"], "rejected")
+        shared = by_name["shared_axis_observed_pattern_first_0x09610.json"]
+        self.assertTrue(any(
+            a["shared_axis"]["shared"] and len(a["shared_axis"]["linked_table_candidate_ids"]) > 1
+            for a in shared["axis_candidates"]
+        ))
+        synthetic = by_name["conflicting_synthetic_xy_claim_v1.json"]
+        self.assertEqual(synthetic["fixture_origin"], "synthetic")
+        self.assertEqual(synthetic["outcome"]["disposition"], "conflict")
+        self.assertEqual(synthetic["outcome"]["selected_bindings"], [])
+        self.assertTrue(synthetic["conflicts"])
+        self.assertTrue(all(c["resolved"] is False for c in synthetic["conflicts"]))
+
+    def test_validator_rejects_contract_violations(self):
+        base = self.fixtures["selected_observed_pattern_first_0x50A00.json"]
+
+        def copy():
+            return json.loads(json.dumps(base))
+
+        bad_disp = copy()
+        bad_disp["outcome"]["disposition"] = "winner"
+        self.assertTrue(self._validate(bad_disp, self.schema))
+
+        missing_rom = copy()
+        del missing_rom["target_rom"]
+        self.assertTrue(self._validate(missing_rom, self.schema))
+
+        bad_reason = copy()
+        bad_reason["outcome"]["reason_codes"] = ["invented_probability_reason"]
+        self.assertTrue(self._validate(bad_reason, self.schema))
+
+        resolved_conflict = copy()
+        resolved_conflict["conflicts"] = [{
+            "conflict_id": "conflict:bad",
+            "kind": "other",
+            "description": "bad resolved conflict",
+            "involved_candidate_axis_ids": [],
+            "involved_claim_ids": [],
+            "evidence_refs": [],
+            "resolved": True,
+        }]
+        self.assertTrue(self._validate(resolved_conflict, self.schema))
+
+        proof_no_basis = copy()
+        proof_no_basis["flags"]["is_target_proof"] = True
+        self.assertTrue(self._validate(proof_no_basis, self.schema))
+
+        proof_valid = copy()
+        proof_valid["flags"]["is_target_proof"] = True
+        proof_valid["flags"]["target_proof_basis"] = {
+            "rule_id": "target_local_exact_address_and_extent_rule",
+            "target_local_evidence_refs": [proof_valid["axis_candidates"][0]["evidence_refs"][0]],
+        }
+        self.assertEqual(self._validate(proof_valid, self.schema), [])
+
+        synthetic = json.loads(json.dumps(self.fixtures["conflicting_synthetic_xy_claim_v1.json"]))
+        synthetic["fixture_source"]["description"] = "real observed fixture mislabeled"
+        self.assertTrue(self._validate(synthetic, self.schema))
+
+
 if __name__ == "__main__":
     unittest.main()

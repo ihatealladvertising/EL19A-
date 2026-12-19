@@ -1,0 +1,1202 @@
+{
+  "attributes": {
+    "physical_domain": {
+      "evidence_refs": [],
+      "status": "unresolved",
+      "value": null
+    },
+    "tunability": {
+      "evidence_refs": [],
+      "status": "unresolved",
+      "value": null
+    },
+    "units_scaling": {
+      "evidence_refs": [],
+      "status": "unresolved",
+      "value": null
+    }
+  },
+  "axis_candidates": [
+    {
+      "address": 33483,
+      "address_hex": "0x082CB",
+      "address_space": "file_offset",
+      "candidate_axis_id": "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x082CB:int8:6",
+      "claimed_dimensions": [
+        "X"
+      ],
+      "decision_ids": [
+        "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x082CB:int8:6"
+      ],
+      "evidence_dimensions": {
+        "context": {
+          "basis": "not emitted in sh705x-table-binding-decisions-v1 decision rows",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "corpus_match": {
+          "basis": "corpus enrichment was not supplied to this observed run",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "cross_rom_correspondence": {
+          "basis": "cross-ROM matches were not supplied to this observed run",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "geometry_count_compatibility": {
+          "basis": "type_compatibility='exact_storage_type_match'; count_dimension_compatibility='exact_axis_count_match'",
+          "evidence_refs": [
+            "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x082CB:int8:6"
+          ],
+          "state": "exact_match"
+        },
+        "reader_index_expression": {
+          "basis": "shared_call_pcs=[]; evidence_class=none; independent_channel=False",
+          "evidence_refs": [
+            "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x082CB:int8:6"
+          ],
+          "state": "none"
+        },
+        "target_local_address_extent_relation": {
+          "basis": "address_or_extent_link='exact_linked_axis_address_and_extent'",
+          "evidence_refs": [
+            "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x082CB:int8:6"
+          ],
+          "state": "exact_link"
+        }
+      },
+      "evidence_refs": [
+        "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x082CB:int8:6"
+      ],
+      "extent": {
+        "byte_length": 6,
+        "end_exclusive": 33489
+      },
+      "outcome": {
+        "competing_candidate_axis_ids": [
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:int16:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:uint16:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B1:int8:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B2:uint8:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0965C:int16:6"
+        ],
+        "contradictions": [],
+        "disposition": "selected",
+        "reason_codes": [
+          "provisional_structural_evidence",
+          "dimension_role_order_unconfirmed",
+          "geometry_provisional"
+        ],
+        "selection_strength": "provisional",
+        "source_disposition": "provisional"
+      },
+      "representation": {
+        "byte_order": "big",
+        "count": 6,
+        "element_type": "int8",
+        "element_width_bytes": 1,
+        "payload_sha256": "8b51779be56959efaf27bcc877ffbb7cad403d89dbd355a8d2b10aa95266d906",
+        "signedness": "signed"
+      },
+      "resolver_score": 0.75,
+      "shared_axis": {
+        "linked_table_candidate_ids": [
+          "pattern-table:bfe037e8e6c3:file_offset:0x08204:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x08316:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor"
+        ],
+        "shared": true
+      },
+      "vector_id": "patvec:bfe037e8e6c3:file_offset:0x082CB:6:int8:single_byte:8b51779be569"
+    },
+    {
+      "address": 38148,
+      "address_hex": "0x09504",
+      "address_space": "file_offset",
+      "candidate_axis_id": "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:int16:6",
+      "claimed_dimensions": [
+        "X"
+      ],
+      "decision_ids": [
+        "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:int16:6"
+      ],
+      "evidence_dimensions": {
+        "context": {
+          "basis": "not emitted in sh705x-table-binding-decisions-v1 decision rows",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "corpus_match": {
+          "basis": "corpus enrichment was not supplied to this observed run",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "cross_rom_correspondence": {
+          "basis": "cross-ROM matches were not supplied to this observed run",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "geometry_count_compatibility": {
+          "basis": "type_compatibility='no_table_axis_type_declared'; count_dimension_compatibility='matches_table_dim1'",
+          "evidence_refs": [
+            "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:int16:6"
+          ],
+          "state": "partial"
+        },
+        "reader_index_expression": {
+          "basis": "shared_call_pcs=[]; evidence_class=none; independent_channel=False",
+          "evidence_refs": [
+            "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:int16:6"
+          ],
+          "state": "none"
+        },
+        "target_local_address_extent_relation": {
+          "basis": "address_or_extent_link='none'",
+          "evidence_refs": [
+            "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:int16:6"
+          ],
+          "state": "none"
+        }
+      },
+      "evidence_refs": [
+        "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:int16:6"
+      ],
+      "extent": {
+        "byte_length": 12,
+        "end_exclusive": 38160
+      },
+      "outcome": {
+        "competing_candidate_axis_ids": [
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x082CB:int8:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B1:int8:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B2:uint8:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0965C:int16:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0967A:int16:6"
+        ],
+        "contradictions": [],
+        "disposition": "ambiguous",
+        "reason_codes": [
+          "proximity_not_sufficient",
+          "competing_association_tied"
+        ],
+        "selection_strength": null,
+        "source_disposition": "ambiguous"
+      },
+      "representation": {
+        "byte_order": "big",
+        "count": 6,
+        "element_type": "int16",
+        "element_width_bytes": 2,
+        "payload_sha256": "af5094f76ac44c48cef8e24f4ce332d8e49b974a57fbbf13b1f07a364125b82f",
+        "signedness": "signed"
+      },
+      "resolver_score": 0.15,
+      "shared_axis": {
+        "linked_table_candidate_ids": [
+          "pattern-table:bfe037e8e6c3:file_offset:0x09560:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x09564:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x0957A:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x095A2:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x095A6:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor"
+        ],
+        "shared": true
+      },
+      "vector_id": "patvec:bfe037e8e6c3:file_offset:0x09504:12:int16:big_endian:af5094f76ac4"
+    },
+    {
+      "address": 38148,
+      "address_hex": "0x09504",
+      "address_space": "file_offset",
+      "candidate_axis_id": "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:uint16:6",
+      "claimed_dimensions": [
+        "X"
+      ],
+      "decision_ids": [
+        "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:uint16:6"
+      ],
+      "evidence_dimensions": {
+        "context": {
+          "basis": "not emitted in sh705x-table-binding-decisions-v1 decision rows",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "corpus_match": {
+          "basis": "corpus enrichment was not supplied to this observed run",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "cross_rom_correspondence": {
+          "basis": "cross-ROM matches were not supplied to this observed run",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "geometry_count_compatibility": {
+          "basis": "type_compatibility='no_table_axis_type_declared'; count_dimension_compatibility='matches_table_dim1'",
+          "evidence_refs": [
+            "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:uint16:6"
+          ],
+          "state": "partial"
+        },
+        "reader_index_expression": {
+          "basis": "shared_call_pcs=[]; evidence_class=none; independent_channel=False",
+          "evidence_refs": [
+            "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:uint16:6"
+          ],
+          "state": "none"
+        },
+        "target_local_address_extent_relation": {
+          "basis": "address_or_extent_link='none'",
+          "evidence_refs": [
+            "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:uint16:6"
+          ],
+          "state": "none"
+        }
+      },
+      "evidence_refs": [
+        "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:uint16:6"
+      ],
+      "extent": {
+        "byte_length": 12,
+        "end_exclusive": 38160
+      },
+      "outcome": {
+        "competing_candidate_axis_ids": [
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x082CB:int8:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B1:int8:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B2:uint8:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0965C:int16:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0967A:int16:6"
+        ],
+        "contradictions": [],
+        "disposition": "ambiguous",
+        "reason_codes": [
+          "proximity_not_sufficient",
+          "competing_association_tied"
+        ],
+        "selection_strength": null,
+        "source_disposition": "ambiguous"
+      },
+      "representation": {
+        "byte_order": "big",
+        "count": 6,
+        "element_type": "uint16",
+        "element_width_bytes": 2,
+        "payload_sha256": "af5094f76ac44c48cef8e24f4ce332d8e49b974a57fbbf13b1f07a364125b82f",
+        "signedness": "unsigned"
+      },
+      "resolver_score": 0.15,
+      "shared_axis": {
+        "linked_table_candidate_ids": [
+          "pattern-table:bfe037e8e6c3:file_offset:0x09560:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x09564:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x0957A:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x095A2:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x095A6:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor"
+        ],
+        "shared": true
+      },
+      "vector_id": "patvec:bfe037e8e6c3:file_offset:0x09504:12:uint16:big_endian:af5094f76ac4"
+    },
+    {
+      "address": 38321,
+      "address_hex": "0x095B1",
+      "address_space": "file_offset",
+      "candidate_axis_id": "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B1:int8:6",
+      "claimed_dimensions": [
+        "X"
+      ],
+      "decision_ids": [
+        "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B1:int8:6"
+      ],
+      "evidence_dimensions": {
+        "context": {
+          "basis": "not emitted in sh705x-table-binding-decisions-v1 decision rows",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "corpus_match": {
+          "basis": "corpus enrichment was not supplied to this observed run",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "cross_rom_correspondence": {
+          "basis": "cross-ROM matches were not supplied to this observed run",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "geometry_count_compatibility": {
+          "basis": "type_compatibility='no_table_axis_type_declared'; count_dimension_compatibility='matches_table_dim1'",
+          "evidence_refs": [
+            "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B1:int8:6"
+          ],
+          "state": "partial"
+        },
+        "reader_index_expression": {
+          "basis": "shared_call_pcs=[]; evidence_class=none; independent_channel=False",
+          "evidence_refs": [
+            "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B1:int8:6"
+          ],
+          "state": "none"
+        },
+        "target_local_address_extent_relation": {
+          "basis": "address_or_extent_link='none'",
+          "evidence_refs": [
+            "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B1:int8:6"
+          ],
+          "state": "none"
+        }
+      },
+      "evidence_refs": [
+        "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B1:int8:6"
+      ],
+      "extent": {
+        "byte_length": 6,
+        "end_exclusive": 38327
+      },
+      "outcome": {
+        "competing_candidate_axis_ids": [
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x082CB:int8:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:int16:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:uint16:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B2:uint8:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0965C:int16:6"
+        ],
+        "contradictions": [],
+        "disposition": "ambiguous",
+        "reason_codes": [
+          "proximity_not_sufficient",
+          "competing_association_tied"
+        ],
+        "selection_strength": null,
+        "source_disposition": "ambiguous"
+      },
+      "representation": {
+        "byte_order": "big",
+        "count": 6,
+        "element_type": "int8",
+        "element_width_bytes": 1,
+        "payload_sha256": "493cbd875fa2cdc65ef6812b711206b7aa0ab535a5c996f03ca4828d09066745",
+        "signedness": "signed"
+      },
+      "resolver_score": 0.15,
+      "shared_axis": {
+        "linked_table_candidate_ids": [
+          "pattern-table:bfe037e8e6c3:file_offset:0x09560:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x09564:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x0957A:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x095A2:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x095A6:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x09662:literal_descriptor"
+        ],
+        "shared": true
+      },
+      "vector_id": "patvec:bfe037e8e6c3:file_offset:0x095B1:6:int8:single_byte:493cbd875fa2"
+    },
+    {
+      "address": 38322,
+      "address_hex": "0x095B2",
+      "address_space": "file_offset",
+      "candidate_axis_id": "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B2:uint8:6",
+      "claimed_dimensions": [
+        "X"
+      ],
+      "decision_ids": [
+        "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B2:uint8:6"
+      ],
+      "evidence_dimensions": {
+        "context": {
+          "basis": "not emitted in sh705x-table-binding-decisions-v1 decision rows",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "corpus_match": {
+          "basis": "corpus enrichment was not supplied to this observed run",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "cross_rom_correspondence": {
+          "basis": "cross-ROM matches were not supplied to this observed run",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "geometry_count_compatibility": {
+          "basis": "type_compatibility='no_table_axis_type_declared'; count_dimension_compatibility='matches_table_dim1'",
+          "evidence_refs": [
+            "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B2:uint8:6"
+          ],
+          "state": "partial"
+        },
+        "reader_index_expression": {
+          "basis": "shared_call_pcs=[]; evidence_class=none; independent_channel=False",
+          "evidence_refs": [
+            "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B2:uint8:6"
+          ],
+          "state": "none"
+        },
+        "target_local_address_extent_relation": {
+          "basis": "address_or_extent_link='none'",
+          "evidence_refs": [
+            "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B2:uint8:6"
+          ],
+          "state": "none"
+        }
+      },
+      "evidence_refs": [
+        "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B2:uint8:6"
+      ],
+      "extent": {
+        "byte_length": 6,
+        "end_exclusive": 38328
+      },
+      "outcome": {
+        "competing_candidate_axis_ids": [
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x082CB:int8:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:int16:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:uint16:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B1:int8:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0965C:int16:6"
+        ],
+        "contradictions": [],
+        "disposition": "ambiguous",
+        "reason_codes": [
+          "proximity_not_sufficient",
+          "competing_association_tied"
+        ],
+        "selection_strength": null,
+        "source_disposition": "ambiguous"
+      },
+      "representation": {
+        "byte_order": "big",
+        "count": 6,
+        "element_type": "uint8",
+        "element_width_bytes": 1,
+        "payload_sha256": "05a5dc8096aa11dce56ef465aab2b76940cc7f0a45bd638087bbc9ef855d9b02",
+        "signedness": "unsigned"
+      },
+      "resolver_score": 0.15,
+      "shared_axis": {
+        "linked_table_candidate_ids": [
+          "pattern-table:bfe037e8e6c3:file_offset:0x09560:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x09564:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x0957A:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x095A2:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x095A6:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x09662:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x096B8:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x21AC0:literal_descriptor"
+        ],
+        "shared": true
+      },
+      "vector_id": "patvec:bfe037e8e6c3:file_offset:0x095B2:6:uint8:single_byte:05a5dc8096aa"
+    },
+    {
+      "address": 38492,
+      "address_hex": "0x0965C",
+      "address_space": "file_offset",
+      "candidate_axis_id": "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0965C:int16:6",
+      "claimed_dimensions": [
+        "X"
+      ],
+      "decision_ids": [
+        "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0965C:int16:6"
+      ],
+      "evidence_dimensions": {
+        "context": {
+          "basis": "not emitted in sh705x-table-binding-decisions-v1 decision rows",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "corpus_match": {
+          "basis": "corpus enrichment was not supplied to this observed run",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "cross_rom_correspondence": {
+          "basis": "cross-ROM matches were not supplied to this observed run",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "geometry_count_compatibility": {
+          "basis": "type_compatibility='no_table_axis_type_declared'; count_dimension_compatibility='matches_table_dim1'",
+          "evidence_refs": [
+            "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0965C:int16:6"
+          ],
+          "state": "partial"
+        },
+        "reader_index_expression": {
+          "basis": "shared_call_pcs=[]; evidence_class=none; independent_channel=False",
+          "evidence_refs": [
+            "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0965C:int16:6"
+          ],
+          "state": "none"
+        },
+        "target_local_address_extent_relation": {
+          "basis": "address_or_extent_link='none'",
+          "evidence_refs": [
+            "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0965C:int16:6"
+          ],
+          "state": "none"
+        }
+      },
+      "evidence_refs": [
+        "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0965C:int16:6"
+      ],
+      "extent": {
+        "byte_length": 12,
+        "end_exclusive": 38504
+      },
+      "outcome": {
+        "competing_candidate_axis_ids": [
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x082CB:int8:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:int16:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:uint16:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B1:int8:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B2:uint8:6"
+        ],
+        "contradictions": [],
+        "disposition": "ambiguous",
+        "reason_codes": [
+          "proximity_not_sufficient",
+          "competing_association_tied"
+        ],
+        "selection_strength": null,
+        "source_disposition": "ambiguous"
+      },
+      "representation": {
+        "byte_order": "big",
+        "count": 6,
+        "element_type": "int16",
+        "element_width_bytes": 2,
+        "payload_sha256": "cb60f92c05af05faeeca4780bd84a4f84131199aac76da10fb5d216de8a9d0c0",
+        "signedness": "signed"
+      },
+      "resolver_score": 0.15,
+      "shared_axis": {
+        "linked_table_candidate_ids": [
+          "pattern-table:bfe037e8e6c3:file_offset:0x09560:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x09564:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x0957A:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x095A2:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x095A6:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x09662:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x096B8:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x096E8:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x09700:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x09718:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x0972A:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x0974E:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x22F80:literal_descriptor"
+        ],
+        "shared": true
+      },
+      "vector_id": "patvec:bfe037e8e6c3:file_offset:0x0965C:12:int16:big_endian:cb60f92c05af"
+    },
+    {
+      "address": 38522,
+      "address_hex": "0x0967A",
+      "address_space": "file_offset",
+      "candidate_axis_id": "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0967A:int16:6",
+      "claimed_dimensions": [
+        "X"
+      ],
+      "decision_ids": [
+        "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0967A:int16:6"
+      ],
+      "evidence_dimensions": {
+        "context": {
+          "basis": "not emitted in sh705x-table-binding-decisions-v1 decision rows",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "corpus_match": {
+          "basis": "corpus enrichment was not supplied to this observed run",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "cross_rom_correspondence": {
+          "basis": "cross-ROM matches were not supplied to this observed run",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "geometry_count_compatibility": {
+          "basis": "type_compatibility='no_table_axis_type_declared'; count_dimension_compatibility='matches_table_dim1'",
+          "evidence_refs": [
+            "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0967A:int16:6"
+          ],
+          "state": "partial"
+        },
+        "reader_index_expression": {
+          "basis": "shared_call_pcs=[]; evidence_class=none; independent_channel=False",
+          "evidence_refs": [
+            "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0967A:int16:6"
+          ],
+          "state": "none"
+        },
+        "target_local_address_extent_relation": {
+          "basis": "address_or_extent_link='none'",
+          "evidence_refs": [
+            "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0967A:int16:6"
+          ],
+          "state": "none"
+        }
+      },
+      "evidence_refs": [
+        "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0967A:int16:6"
+      ],
+      "extent": {
+        "byte_length": 12,
+        "end_exclusive": 38534
+      },
+      "outcome": {
+        "competing_candidate_axis_ids": [
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x082CB:int8:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:int16:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:uint16:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B1:int8:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B2:uint8:6"
+        ],
+        "contradictions": [],
+        "disposition": "ambiguous",
+        "reason_codes": [
+          "proximity_not_sufficient",
+          "competing_association_tied"
+        ],
+        "selection_strength": null,
+        "source_disposition": "ambiguous"
+      },
+      "representation": {
+        "byte_order": "big",
+        "count": 6,
+        "element_type": "int16",
+        "element_width_bytes": 2,
+        "payload_sha256": "182a4a9b0a60ea3ca7d7f593886c2bd2942ec85a2866523a55571f338567f648",
+        "signedness": "signed"
+      },
+      "resolver_score": 0.15,
+      "shared_axis": {
+        "linked_table_candidate_ids": [
+          "pattern-table:bfe037e8e6c3:file_offset:0x0957A:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x095A2:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x095A6:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x09662:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x096B8:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x096E8:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x09700:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x09718:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x0972A:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x0974E:literal_descriptor"
+        ],
+        "shared": true
+      },
+      "vector_id": "patvec:bfe037e8e6c3:file_offset:0x0967A:12:int16:big_endian:182a4a9b0a60"
+    },
+    {
+      "address": 38522,
+      "address_hex": "0x0967A",
+      "address_space": "file_offset",
+      "candidate_axis_id": "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0967A:uint16:6",
+      "claimed_dimensions": [
+        "X"
+      ],
+      "decision_ids": [
+        "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0967A:uint16:6"
+      ],
+      "evidence_dimensions": {
+        "context": {
+          "basis": "not emitted in sh705x-table-binding-decisions-v1 decision rows",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "corpus_match": {
+          "basis": "corpus enrichment was not supplied to this observed run",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "cross_rom_correspondence": {
+          "basis": "cross-ROM matches were not supplied to this observed run",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "geometry_count_compatibility": {
+          "basis": "type_compatibility='no_table_axis_type_declared'; count_dimension_compatibility='matches_table_dim1'",
+          "evidence_refs": [
+            "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0967A:uint16:6"
+          ],
+          "state": "partial"
+        },
+        "reader_index_expression": {
+          "basis": "shared_call_pcs=[]; evidence_class=none; independent_channel=False",
+          "evidence_refs": [
+            "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0967A:uint16:6"
+          ],
+          "state": "none"
+        },
+        "target_local_address_extent_relation": {
+          "basis": "address_or_extent_link='none'",
+          "evidence_refs": [
+            "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0967A:uint16:6"
+          ],
+          "state": "none"
+        }
+      },
+      "evidence_refs": [
+        "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0967A:uint16:6"
+      ],
+      "extent": {
+        "byte_length": 12,
+        "end_exclusive": 38534
+      },
+      "outcome": {
+        "competing_candidate_axis_ids": [
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x082CB:int8:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:int16:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:uint16:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B1:int8:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B2:uint8:6"
+        ],
+        "contradictions": [],
+        "disposition": "ambiguous",
+        "reason_codes": [
+          "proximity_not_sufficient",
+          "competing_association_tied"
+        ],
+        "selection_strength": null,
+        "source_disposition": "ambiguous"
+      },
+      "representation": {
+        "byte_order": "big",
+        "count": 6,
+        "element_type": "uint16",
+        "element_width_bytes": 2,
+        "payload_sha256": "182a4a9b0a60ea3ca7d7f593886c2bd2942ec85a2866523a55571f338567f648",
+        "signedness": "unsigned"
+      },
+      "resolver_score": 0.15,
+      "shared_axis": {
+        "linked_table_candidate_ids": [
+          "pattern-table:bfe037e8e6c3:file_offset:0x0957A:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x095A2:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x095A6:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x09662:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x096B8:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x096E8:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x09700:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x09718:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x0972A:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x0974E:literal_descriptor"
+        ],
+        "shared": true
+      },
+      "vector_id": "patvec:bfe037e8e6c3:file_offset:0x0967A:12:uint16:big_endian:182a4a9b0a60"
+    },
+    {
+      "address": 38636,
+      "address_hex": "0x096EC",
+      "address_space": "file_offset",
+      "candidate_axis_id": "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x096EC:int16:6",
+      "claimed_dimensions": [
+        "X"
+      ],
+      "decision_ids": [
+        "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x096EC:int16:6"
+      ],
+      "evidence_dimensions": {
+        "context": {
+          "basis": "not emitted in sh705x-table-binding-decisions-v1 decision rows",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "corpus_match": {
+          "basis": "corpus enrichment was not supplied to this observed run",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "cross_rom_correspondence": {
+          "basis": "cross-ROM matches were not supplied to this observed run",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "geometry_count_compatibility": {
+          "basis": "type_compatibility='no_table_axis_type_declared'; count_dimension_compatibility='matches_table_dim1'",
+          "evidence_refs": [
+            "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x096EC:int16:6"
+          ],
+          "state": "partial"
+        },
+        "reader_index_expression": {
+          "basis": "shared_call_pcs=[]; evidence_class=none; independent_channel=False",
+          "evidence_refs": [
+            "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x096EC:int16:6"
+          ],
+          "state": "none"
+        },
+        "target_local_address_extent_relation": {
+          "basis": "address_or_extent_link='none'",
+          "evidence_refs": [
+            "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x096EC:int16:6"
+          ],
+          "state": "none"
+        }
+      },
+      "evidence_refs": [
+        "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x096EC:int16:6"
+      ],
+      "extent": {
+        "byte_length": 12,
+        "end_exclusive": 38648
+      },
+      "outcome": {
+        "competing_candidate_axis_ids": [
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x082CB:int8:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:int16:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:uint16:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B1:int8:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B2:uint8:6"
+        ],
+        "contradictions": [],
+        "disposition": "ambiguous",
+        "reason_codes": [
+          "proximity_not_sufficient",
+          "competing_association_tied"
+        ],
+        "selection_strength": null,
+        "source_disposition": "ambiguous"
+      },
+      "representation": {
+        "byte_order": "big",
+        "count": 6,
+        "element_type": "int16",
+        "element_width_bytes": 2,
+        "payload_sha256": "f3625c8d0c059e8c96944ae15313b6274557dbf28e4a096c184848a40e647361",
+        "signedness": "signed"
+      },
+      "resolver_score": 0.15,
+      "shared_axis": {
+        "linked_table_candidate_ids": [
+          "pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x09662:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x096B8:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x096E8:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x09700:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x09718:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x0972A:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x0974E:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x0979C:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x2240C:literal_descriptor"
+        ],
+        "shared": true
+      },
+      "vector_id": "patvec:bfe037e8e6c3:file_offset:0x096EC:12:int16:big_endian:f3625c8d0c05"
+    },
+    {
+      "address": 38636,
+      "address_hex": "0x096EC",
+      "address_space": "file_offset",
+      "candidate_axis_id": "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x096EC:uint16:6",
+      "claimed_dimensions": [
+        "X"
+      ],
+      "decision_ids": [
+        "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x096EC:uint16:6"
+      ],
+      "evidence_dimensions": {
+        "context": {
+          "basis": "not emitted in sh705x-table-binding-decisions-v1 decision rows",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "corpus_match": {
+          "basis": "corpus enrichment was not supplied to this observed run",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "cross_rom_correspondence": {
+          "basis": "cross-ROM matches were not supplied to this observed run",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "geometry_count_compatibility": {
+          "basis": "type_compatibility='no_table_axis_type_declared'; count_dimension_compatibility='matches_table_dim1'",
+          "evidence_refs": [
+            "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x096EC:uint16:6"
+          ],
+          "state": "partial"
+        },
+        "reader_index_expression": {
+          "basis": "shared_call_pcs=[]; evidence_class=none; independent_channel=False",
+          "evidence_refs": [
+            "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x096EC:uint16:6"
+          ],
+          "state": "none"
+        },
+        "target_local_address_extent_relation": {
+          "basis": "address_or_extent_link='none'",
+          "evidence_refs": [
+            "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x096EC:uint16:6"
+          ],
+          "state": "none"
+        }
+      },
+      "evidence_refs": [
+        "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x096EC:uint16:6"
+      ],
+      "extent": {
+        "byte_length": 12,
+        "end_exclusive": 38648
+      },
+      "outcome": {
+        "competing_candidate_axis_ids": [
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x082CB:int8:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:int16:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:uint16:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B1:int8:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B2:uint8:6"
+        ],
+        "contradictions": [],
+        "disposition": "ambiguous",
+        "reason_codes": [
+          "proximity_not_sufficient",
+          "competing_association_tied"
+        ],
+        "selection_strength": null,
+        "source_disposition": "ambiguous"
+      },
+      "representation": {
+        "byte_order": "big",
+        "count": 6,
+        "element_type": "uint16",
+        "element_width_bytes": 2,
+        "payload_sha256": "f3625c8d0c059e8c96944ae15313b6274557dbf28e4a096c184848a40e647361",
+        "signedness": "unsigned"
+      },
+      "resolver_score": 0.15,
+      "shared_axis": {
+        "linked_table_candidate_ids": [
+          "pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x09662:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x096B8:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x096E8:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x09700:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x09718:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x0972A:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x0974E:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x0979C:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x2240C:literal_descriptor"
+        ],
+        "shared": true
+      },
+      "vector_id": "patvec:bfe037e8e6c3:file_offset:0x096EC:12:uint16:big_endian:f3625c8d0c05"
+    }
+  ],
+  "conflicts": [],
+  "dimension_claims": [
+    {
+      "candidate_axis_ids": [
+        "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x082CB:int8:6",
+        "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:int16:6",
+        "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:uint16:6",
+        "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B1:int8:6",
+        "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B2:uint8:6",
+        "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0965C:int16:6",
+        "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0967A:int16:6",
+        "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0967A:uint16:6",
+        "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x096EC:int16:6",
+        "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x096EC:uint16:6"
+      ],
+      "claim_id": "claim:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1",
+      "conflict_ids": [],
+      "dimension": "X",
+      "evidence_refs": [
+        "ev:el19a_pattern_first:table_binding_decisions",
+        "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x082CB:int8:6",
+        "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:int16:6",
+        "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:uint16:6",
+        "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B1:int8:6",
+        "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B2:uint8:6",
+        "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0965C:int16:6",
+        "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0967A:int16:6",
+        "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0967A:uint16:6",
+        "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x096EC:int16:6",
+        "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x096EC:uint16:6"
+      ],
+      "reason_codes": [
+        "provisional_structural_evidence",
+        "dimension_role_order_unconfirmed",
+        "geometry_provisional"
+      ],
+      "role": "axis1",
+      "selected_candidate_axis_id": "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x082CB:int8:6",
+      "state": "selected"
+    }
+  ],
+  "fixture_origin": "observed_el19a",
+  "fixture_source": {
+    "description": "Observed EL19A shared-axis record: one vector/axis candidate links to multiple table candidates.",
+    "record_refs": [
+      "table_binding_decisions.json#binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x082CB:int8:6",
+      "table_binding_decisions.json#binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:int16:6",
+      "table_binding_decisions.json#binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:uint16:6",
+      "table_binding_decisions.json#binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B1:int8:6",
+      "table_binding_decisions.json#binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B2:uint8:6",
+      "table_binding_decisions.json#binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0965C:int16:6",
+      "table_binding_decisions.json#binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0967A:int16:6",
+      "table_binding_decisions.json#binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0967A:uint16:6",
+      "table_binding_decisions.json#binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x096EC:int16:6",
+      "table_binding_decisions.json#binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x096EC:uint16:6"
+    ],
+    "source_artifact": "table_binding_decisions.json",
+    "source_artifact_sha256": "20722f0ea48926ea688eb20aef6d73447d128cde25361b9a15a3826fcf656ffa",
+    "source_run_bundle": "C:/Users/Vivian/AppData/Local/Temp/wo90344_fresh/el19a_pattern_first"
+  },
+  "flags": {
+    "is_target_proof": false,
+    "semantic_equivalence_asserted": false,
+    "target_proof_basis": null
+  },
+  "missing_evidence": [
+    {
+      "detail": "sh705x-table-binding-decisions-v1 table_candidate omits extent; recorded NOT_PROVEN rather than inferred.",
+      "evidence_id": "missing:el19a_pattern_first:table_extent",
+      "reason_code": "not_emitted_in_decision_artifact"
+    },
+    {
+      "detail": "sh705x-table-binding-decisions-v1 table_candidate omits dim1/dim2 geometry; recorded UNKNOWN rather than inferred.",
+      "evidence_id": "missing:el19a_pattern_first:table_geometry",
+      "reason_code": "not_emitted_in_decision_artifact"
+    },
+    {
+      "detail": "Decision rows do not carry portable query context.",
+      "evidence_id": "missing:el19a_pattern_first:context",
+      "reason_code": "not_emitted_in_decision_artifact"
+    },
+    {
+      "detail": "Cross-ROM correspondence is not part of the decision row schema.",
+      "evidence_id": "missing:el19a_pattern_first:cross_rom_correspondence",
+      "reason_code": "not_emitted_in_decision_artifact"
+    },
+    {
+      "detail": "Corpus enrichment is not part of the decision row schema.",
+      "evidence_id": "missing:el19a_pattern_first:corpus_match",
+      "reason_code": "not_emitted_in_decision_artifact"
+    }
+  ],
+  "outcome": {
+    "disposition": "selected",
+    "reason_codes": [
+      "provisional_structural_evidence",
+      "dimension_role_order_unconfirmed",
+      "geometry_provisional"
+    ],
+    "selected_bindings": [
+      {
+        "candidate_axis_id": "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x082CB:int8:6",
+        "decision_id": "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x082CB:int8:6",
+        "dimension": "X",
+        "selection_strength": "provisional"
+      }
+    ],
+    "selection_strength": "provisional",
+    "summary": "Observed EL19A el19a_pattern_first table 0x09610 record with 10 candidate axes; outcome derived from resolver decisions and dimension_resolutions without dropping rejected/ambiguous/abstained candidates."
+  },
+  "provenance": {
+    "decision_ids": [
+      "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x082CB:int8:6",
+      "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:int16:6",
+      "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:uint16:6",
+      "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B1:int8:6",
+      "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B2:uint8:6",
+      "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0965C:int16:6",
+      "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0967A:int16:6",
+      "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0967A:uint16:6",
+      "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x096EC:int16:6",
+      "binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x096EC:uint16:6"
+    ],
+    "evidence_ids": [
+      "ev:el19a_pattern_first:table_binding_decisions",
+      "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x082CB:int8:6",
+      "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:int16:6",
+      "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:uint16:6",
+      "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B1:int8:6",
+      "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B2:uint8:6",
+      "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0965C:int16:6",
+      "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0967A:int16:6",
+      "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0967A:uint16:6",
+      "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x096EC:int16:6",
+      "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x096EC:uint16:6"
+    ],
+    "source_artifact_refs": [
+      {
+        "artifact": "table_binding_decisions.json",
+        "evidence_id": "ev:el19a_pattern_first:table_binding_decisions",
+        "path": "C:/Users/Vivian/AppData/Local/Temp/wo90344_fresh/el19a_pattern_first/table_binding_decisions.json",
+        "record_ref": "table_candidate=pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor",
+        "sha256": "20722f0ea48926ea688eb20aef6d73447d128cde25361b9a15a3826fcf656ffa"
+      }
+    ],
+    "source_record_refs": [
+      "table_binding_decisions.json#binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x082CB:int8:6",
+      "table_binding_decisions.json#binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:int16:6",
+      "table_binding_decisions.json#binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x09504:uint16:6",
+      "table_binding_decisions.json#binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B1:int8:6",
+      "table_binding_decisions.json#binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x095B2:uint8:6",
+      "table_binding_decisions.json#binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0965C:int16:6",
+      "table_binding_decisions.json#binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0967A:int16:6",
+      "table_binding_decisions.json#binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x0967A:uint16:6",
+      "table_binding_decisions.json#binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x096EC:int16:6",
+      "table_binding_decisions.json#binding:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:axis1:0x096EC:uint16:6"
+    ]
+  },
+  "record_id": "axis-binding:el19a_pattern_first:pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor:shared_axis",
+  "schema_version": "el19a-axis-binding-decision-v1",
+  "table": {
+    "address_space": "file_offset",
+    "base": 38416,
+    "base_hex": "0x09610",
+    "extent": {
+      "byte_length": null,
+      "end_exclusive": null,
+      "extent_status": "NOT_PROVEN",
+      "payload_sha256": null
+    },
+    "geometry": {
+      "dim1": null,
+      "dim2": null,
+      "geometry_status": "UNKNOWN",
+      "helper_kind": null
+    },
+    "provider_provenance": [
+      {
+        "generation_methods": [
+          "be32_pointer_literal_cluster_adjacent_to_pattern_vector_address"
+        ],
+        "provider": "target_local_literal_descriptor"
+      }
+    ],
+    "providers": [
+      "target_local_literal_descriptor"
+    ],
+    "source_artifact_refs": [
+      "ev:el19a_pattern_first:table_binding_decisions"
+    ],
+    "table_candidate_id": "pattern-table:bfe037e8e6c3:file_offset:0x09610:literal_descriptor"
+  },
+  "target_rom": {
+    "address_space": "file_offset",
+    "endian": "big",
+    "fid": "8CMCKRN5",
+    "processor": "SH7058/SH705822N",
+    "rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "size_bytes": 1048576,
+    "source_artifact_refs": [
+      "VERSA f501.bin"
+    ]
+  }
+}

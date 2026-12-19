@@ -1,0 +1,402 @@
+{
+  "attributes": {
+    "physical_domain": {
+      "evidence_refs": [],
+      "status": "unresolved",
+      "value": null
+    },
+    "tunability": {
+      "evidence_refs": [],
+      "status": "unresolved",
+      "value": null
+    },
+    "units_scaling": {
+      "evidence_refs": [],
+      "status": "unresolved",
+      "value": null
+    }
+  },
+  "axis_candidates": [
+    {
+      "address": 58824,
+      "address_hex": "0x0E5C8",
+      "address_space": "file_offset",
+      "candidate_axis_id": "binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2:0x0E5C8:int8:7",
+      "claimed_dimensions": [
+        "Y"
+      ],
+      "decision_ids": [
+        "binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2:0x0E5C8:int8:7"
+      ],
+      "evidence_dimensions": {
+        "context": {
+          "basis": "not emitted in sh705x-table-binding-decisions-v1 decision rows",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "corpus_match": {
+          "basis": "corpus enrichment was not supplied to this observed run",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "cross_rom_correspondence": {
+          "basis": "cross-ROM matches were not supplied to this observed run",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "geometry_count_compatibility": {
+          "basis": "type_compatibility='same_width_signedness_alternative'; count_dimension_compatibility='count_conflict'",
+          "evidence_refs": [
+            "ev:binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2:0x0E5C8:int8:7"
+          ],
+          "state": "conflict"
+        },
+        "reader_index_expression": {
+          "basis": "shared_call_pcs=[\"0x5B3C0\"]; evidence_class=same_declaration_callsite_only; independent_channel=False",
+          "evidence_refs": [
+            "ev:binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2:0x0E5C8:int8:7"
+          ],
+          "state": "same_declaration_callsite_only"
+        },
+        "target_local_address_extent_relation": {
+          "basis": "address_or_extent_link='exact_linked_axis_address_extent_mismatch'",
+          "evidence_refs": [
+            "ev:binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2:0x0E5C8:int8:7"
+          ],
+          "state": "exact_link"
+        }
+      },
+      "evidence_refs": [
+        "ev:binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2:0x0E5C8:int8:7"
+      ],
+      "extent": {
+        "byte_length": 7,
+        "end_exclusive": 58831
+      },
+      "outcome": {
+        "competing_candidate_axis_ids": [
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x0E5CC:literal_descriptor:axis1:0x0E5C8:int8:7",
+          "binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0E668:axis1:0x0E5C8:int8:7"
+        ],
+        "contradictions": [
+          "point_count_dimension_conflict"
+        ],
+        "disposition": "rejected",
+        "reason_codes": [
+          "contradictory_or_unsupported_geometry",
+          "point_count_dimension_conflict",
+          "point_count_dimension_conflict"
+        ],
+        "selection_strength": null,
+        "source_disposition": "rejected"
+      },
+      "representation": {
+        "byte_order": "big",
+        "count": 7,
+        "element_type": "int8",
+        "element_width_bytes": 1,
+        "payload_sha256": "870ac63c581159e79f338d36dd4300a5a6b526736164c83fd330a8dc78a76ba4",
+        "signedness": "signed"
+      },
+      "resolver_score": 0.25,
+      "shared_axis": {
+        "linked_table_candidate_ids": [
+          "cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2",
+          "cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0E668",
+          "pattern-table:bfe037e8e6c3:file_offset:0x0E5CC:literal_descriptor"
+        ],
+        "shared": true
+      },
+      "vector_id": "patvec:bfe037e8e6c3:file_offset:0x0E5C8:7:int8:single_byte:870ac63c5811"
+    },
+    {
+      "address": 58824,
+      "address_hex": "0x0E5C8",
+      "address_space": "file_offset",
+      "candidate_axis_id": "binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2:0x0E5C8:uint8:8",
+      "claimed_dimensions": [
+        "Y"
+      ],
+      "decision_ids": [
+        "binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2:0x0E5C8:uint8:8"
+      ],
+      "evidence_dimensions": {
+        "context": {
+          "basis": "not emitted in sh705x-table-binding-decisions-v1 decision rows",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "corpus_match": {
+          "basis": "corpus enrichment was not supplied to this observed run",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "cross_rom_correspondence": {
+          "basis": "cross-ROM matches were not supplied to this observed run",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "geometry_count_compatibility": {
+          "basis": "type_compatibility='exact_storage_type_match'; count_dimension_compatibility='count_conflict'",
+          "evidence_refs": [
+            "ev:binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2:0x0E5C8:uint8:8"
+          ],
+          "state": "conflict"
+        },
+        "reader_index_expression": {
+          "basis": "shared_call_pcs=[\"0x5B3C0\"]; evidence_class=same_declaration_callsite_only; independent_channel=False",
+          "evidence_refs": [
+            "ev:binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2:0x0E5C8:uint8:8"
+          ],
+          "state": "same_declaration_callsite_only"
+        },
+        "target_local_address_extent_relation": {
+          "basis": "address_or_extent_link='exact_linked_axis_address_extent_mismatch'",
+          "evidence_refs": [
+            "ev:binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2:0x0E5C8:uint8:8"
+          ],
+          "state": "exact_link"
+        }
+      },
+      "evidence_refs": [
+        "ev:binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2:0x0E5C8:uint8:8"
+      ],
+      "extent": {
+        "byte_length": 8,
+        "end_exclusive": 58832
+      },
+      "outcome": {
+        "competing_candidate_axis_ids": [
+          "binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0E4CC:axis1:0x0E5C8:uint8:8",
+          "binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0E4E4:axis1:0x0E5C8:uint8:8",
+          "binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0E4EC:axis1:0x0E5C8:uint8:8",
+          "binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0E4F4:axis1:0x0E5C8:uint8:8",
+          "binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0E504:axis1:0x0E5C8:uint8:8"
+        ],
+        "contradictions": [
+          "point_count_dimension_conflict"
+        ],
+        "disposition": "rejected",
+        "reason_codes": [
+          "contradictory_or_unsupported_geometry",
+          "point_count_dimension_conflict",
+          "point_count_dimension_conflict"
+        ],
+        "selection_strength": null,
+        "source_disposition": "rejected"
+      },
+      "representation": {
+        "byte_order": "big",
+        "count": 8,
+        "element_type": "uint8",
+        "element_width_bytes": 1,
+        "payload_sha256": "1c2ff88636dee3300e3dbf10427ab4b04171ed52333fce955e7fda6728800a3e",
+        "signedness": "unsigned"
+      },
+      "resolver_score": 0.4,
+      "shared_axis": {
+        "linked_table_candidate_ids": [
+          "cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2",
+          "cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0E4CC",
+          "cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0E4E4",
+          "cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0E4EC",
+          "cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0E4F4",
+          "cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0E504",
+          "cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0E520",
+          "cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0E580",
+          "cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0E590",
+          "cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0E5C0",
+          "cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0E5D0",
+          "cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0E5D8",
+          "cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0E5E0",
+          "cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0E5E8",
+          "cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0E634",
+          "cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0E64C",
+          "cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0E658",
+          "cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0E668",
+          "pattern-table:bfe037e8e6c3:file_offset:0x0E5CC:literal_descriptor"
+        ],
+        "shared": true
+      },
+      "vector_id": "patvec:bfe037e8e6c3:file_offset:0x0E5C8:8:uint8:single_byte:1c2ff88636de"
+    }
+  ],
+  "conflicts": [
+    {
+      "conflict_id": "conflict:binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2:0x0E5C8:int8:7",
+      "description": "Resolver rejected this candidate axis: point_count_dimension_conflict",
+      "evidence_refs": [
+        "ev:binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2:0x0E5C8:int8:7"
+      ],
+      "involved_candidate_axis_ids": [
+        "binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2:0x0E5C8:int8:7"
+      ],
+      "involved_claim_ids": [
+        "claim:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2"
+      ],
+      "kind": "type_or_count_conflict",
+      "resolved": false
+    },
+    {
+      "conflict_id": "conflict:binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2:0x0E5C8:uint8:8",
+      "description": "Resolver rejected this candidate axis: point_count_dimension_conflict",
+      "evidence_refs": [
+        "ev:binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2:0x0E5C8:uint8:8"
+      ],
+      "involved_candidate_axis_ids": [
+        "binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2:0x0E5C8:uint8:8"
+      ],
+      "involved_claim_ids": [
+        "claim:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2"
+      ],
+      "kind": "type_or_count_conflict",
+      "resolved": false
+    }
+  ],
+  "dimension_claims": [
+    {
+      "candidate_axis_ids": [
+        "binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2:0x0E5C8:int8:7",
+        "binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2:0x0E5C8:uint8:8"
+      ],
+      "claim_id": "claim:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2",
+      "conflict_ids": [
+        "conflict:binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2:0x0E5C8:int8:7",
+        "conflict:binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2:0x0E5C8:uint8:8"
+      ],
+      "dimension": "Y",
+      "evidence_refs": [
+        "ev:el19a_hybrid_cfg:table_binding_decisions",
+        "ev:binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2:0x0E5C8:int8:7",
+        "ev:binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2:0x0E5C8:uint8:8"
+      ],
+      "reason_codes": [
+        "contradictory_or_unsupported_geometry",
+        "point_count_dimension_conflict"
+      ],
+      "role": "axis2",
+      "selected_candidate_axis_id": null,
+      "state": "rejected"
+    }
+  ],
+  "fixture_origin": "observed_el19a",
+  "fixture_source": {
+    "description": "Observed EL19A hybrid-CFG rejected table-dimension record preserving contradiction and rejection reasons.",
+    "record_refs": [
+      "table_binding_decisions.json#binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2:0x0E5C8:int8:7",
+      "table_binding_decisions.json#binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2:0x0E5C8:uint8:8"
+    ],
+    "source_artifact": "table_binding_decisions.json",
+    "source_artifact_sha256": "aedefc7ddbd7458f1e160ee023530329361ac44c0ba74bdb3b329ae57dae2679",
+    "source_run_bundle": "C:/Users/Vivian/AppData/Local/Temp/wo90344_fresh/el19a_hybrid_cfg"
+  },
+  "flags": {
+    "is_target_proof": false,
+    "semantic_equivalence_asserted": false,
+    "target_proof_basis": null
+  },
+  "missing_evidence": [
+    {
+      "detail": "sh705x-table-binding-decisions-v1 table_candidate omits extent; recorded NOT_PROVEN rather than inferred.",
+      "evidence_id": "missing:el19a_hybrid_cfg:table_extent",
+      "reason_code": "not_emitted_in_decision_artifact"
+    },
+    {
+      "detail": "sh705x-table-binding-decisions-v1 table_candidate omits dim1/dim2 geometry; recorded UNKNOWN rather than inferred.",
+      "evidence_id": "missing:el19a_hybrid_cfg:table_geometry",
+      "reason_code": "not_emitted_in_decision_artifact"
+    },
+    {
+      "detail": "Decision rows do not carry portable query context.",
+      "evidence_id": "missing:el19a_hybrid_cfg:context",
+      "reason_code": "not_emitted_in_decision_artifact"
+    },
+    {
+      "detail": "Cross-ROM correspondence is not part of the decision row schema.",
+      "evidence_id": "missing:el19a_hybrid_cfg:cross_rom_correspondence",
+      "reason_code": "not_emitted_in_decision_artifact"
+    },
+    {
+      "detail": "Corpus enrichment is not part of the decision row schema.",
+      "evidence_id": "missing:el19a_hybrid_cfg:corpus_match",
+      "reason_code": "not_emitted_in_decision_artifact"
+    }
+  ],
+  "outcome": {
+    "disposition": "rejected",
+    "reason_codes": [
+      "contradictory_or_unsupported_geometry",
+      "point_count_dimension_conflict"
+    ],
+    "selected_bindings": [],
+    "selection_strength": null,
+    "summary": "Observed EL19A el19a_hybrid_cfg table 0x0AFF2 record with 2 candidate axes; outcome derived from resolver decisions and dimension_resolutions without dropping rejected/ambiguous/abstained candidates."
+  },
+  "provenance": {
+    "decision_ids": [
+      "binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2:0x0E5C8:int8:7",
+      "binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2:0x0E5C8:uint8:8"
+    ],
+    "evidence_ids": [
+      "ev:el19a_hybrid_cfg:table_binding_decisions",
+      "ev:binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2:0x0E5C8:int8:7",
+      "ev:binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2:0x0E5C8:uint8:8"
+    ],
+    "source_artifact_refs": [
+      {
+        "artifact": "table_binding_decisions.json",
+        "evidence_id": "ev:el19a_hybrid_cfg:table_binding_decisions",
+        "path": "C:/Users/Vivian/AppData/Local/Temp/wo90344_fresh/el19a_hybrid_cfg/table_binding_decisions.json",
+        "record_ref": "table_candidate=cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2",
+        "sha256": "aedefc7ddbd7458f1e160ee023530329361ac44c0ba74bdb3b329ae57dae2679"
+      }
+    ],
+    "source_record_refs": [
+      "table_binding_decisions.json#binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2:0x0E5C8:int8:7",
+      "table_binding_decisions.json#binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:axis2:0x0E5C8:uint8:8"
+    ]
+  },
+  "record_id": "axis-binding:el19a_hybrid_cfg:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2:rejected",
+  "schema_version": "el19a-axis-binding-decision-v1",
+  "table": {
+    "address_space": "file_offset",
+    "base": 45042,
+    "base_hex": "0x0AFF2",
+    "extent": {
+      "byte_length": null,
+      "end_exclusive": null,
+      "extent_status": "NOT_PROVEN",
+      "payload_sha256": null
+    },
+    "geometry": {
+      "dim1": null,
+      "dim2": null,
+      "geometry_status": "UNKNOWN",
+      "helper_kind": null
+    },
+    "provider_provenance": [
+      {
+        "generation_methods": [],
+        "provider": "helper_candidate"
+      }
+    ],
+    "providers": [
+      "helper_candidate"
+    ],
+    "source_artifact_refs": [
+      "ev:el19a_hybrid_cfg:table_binding_decisions"
+    ],
+    "table_candidate_id": "cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2"
+  },
+  "target_rom": {
+    "address_space": "file_offset",
+    "endian": "big",
+    "fid": "8CMCKRN5",
+    "processor": "SH7058/SH705822N",
+    "rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "size_bytes": 1048576,
+    "source_artifact_refs": [
+      "VERSA f501.bin"
+    ]
+  }
+}

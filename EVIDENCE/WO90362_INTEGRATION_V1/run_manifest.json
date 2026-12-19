@@ -1,0 +1,169 @@
+{
+  "is_target_proof": false,
+  "runs": {
+    "hybrid_cfg": {
+      "command": "python tools/romraider_xml_export.py --rom \"VERSA f501.bin\" --table-binding-decisions \"C:/Users/Vivian/AppData/Local/Temp/wo90344_fresh/el19a_hybrid_cfg/table_binding_decisions.json\" --out-dir \"C:/Users/Vivian/AppData/Local/Temp/wo90362_run_hybrid\" --stem EL19A_binding_consumption_hybrid --protocol-profile pre-dec5-conservative",
+      "decisions_artifact": {
+        "bytes": 241641957,
+        "path": "C:/Users/Vivian/AppData/Local/Temp/wo90344_fresh/el19a_hybrid_cfg/table_binding_decisions.json",
+        "sha256": "aedefc7ddbd7458f1e160ee023530329361ac44c0ba74bdb3b329ae57dae2679"
+      },
+      "is_target_proof": false,
+      "label": "el19a_hybrid_cfg",
+      "protocol_profile": "pre-dec5-conservative",
+      "provenance": {
+        "bytes": 9074055,
+        "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\wo90362_run_hybrid\\EL19A_binding_consumption_hybrid.provenance.json",
+        "sha256": "18d6763d0f80808b3281efe0af10347b43071e9cc85b7856f793a96895130b4b"
+      },
+      "selected_binding_axis_table_count": 49,
+      "semantic_equivalence_asserted": false,
+      "table_binding_decisions": {
+        "index_summary": {
+          "decisions_by_disposition": {
+            "abstained": 2616,
+            "accepted": 3,
+            "ambiguous": 60220,
+            "provisional": 360,
+            "rejected": 2566
+          },
+          "dimension_resolution_count": 999,
+          "dimension_resolutions_by_status": {
+            "abstained": 202,
+            "ambiguous": 96,
+            "selected": 701
+          },
+          "table_candidates_with_decisions": 845,
+          "table_provider_counts": {
+            "helper_candidate": 23610,
+            "target_local_literal_descriptor": 45422
+          },
+          "total_decisions": 65765,
+          "vector_candidates_with_decisions": 5229
+        },
+        "indexed_base_role_count": 999,
+        "indexed_cid_role_count": 999,
+        "is_target_proof": false,
+        "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\wo90344_fresh\\el19a_hybrid_cfg\\table_binding_decisions.json",
+        "present": true,
+        "schema": "sh705x-table-binding-decisions-v1",
+        "semantic_equivalence_asserted": false
+      },
+      "table_binding_status_counts": {
+        "abstained": 3,
+        "ambiguous": 226,
+        "not_evaluated": 13,
+        "rejected": 2,
+        "selected": 49
+      },
+      "table_count": 293,
+      "validation": {
+        "bytes": 905,
+        "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\wo90362_run_hybrid\\EL19A_binding_consumption_hybrid.validation.json",
+        "sha256": "25342724be8d5f21e17ee42fb47b9baf108eb85f15e86757b543f93cecedc997"
+      },
+      "validation_errors": [],
+      "validation_valid": true,
+      "xml": {
+        "bytes": 799457,
+        "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\wo90362_run_hybrid\\EL19A_binding_consumption_hybrid.preview.xml",
+        "sha256": "5e42cedee01281d2a6d0175faea3401573b0f1368ca916eb9bbc649dfb3b05a5"
+      }
+    },
+    "pattern_first": {
+      "command": "python tools/romraider_xml_export.py --rom \"VERSA f501.bin\" --table-binding-decisions \"C:/Users/Vivian/AppData/Local/Temp/wo90344_fresh/el19a_pattern_first/table_binding_decisions.json\" --out-dir \"C:/Users/Vivian/AppData/Local/Temp/wo90362_run\" --stem EL19A_binding_consumption --protocol-profile pre-dec5-conservative",
+      "decisions_artifact": {
+        "bytes": 164599575,
+        "path": "C:/Users/Vivian/AppData/Local/Temp/wo90344_fresh/el19a_pattern_first/table_binding_decisions.json",
+        "sha256": "20722f0ea48926ea688eb20aef6d73447d128cde25361b9a15a3826fcf656ffa"
+      },
+      "is_target_proof": false,
+      "label": "el19a_pattern_first",
+      "protocol_profile": "pre-dec5-conservative",
+      "provenance": {
+        "bytes": 1624777,
+        "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\wo90362_run\\EL19A_binding_consumption.provenance.json",
+        "sha256": "926fd8488a5b40726b1e76eae8e009a9d105b9b6b12bfacf420cb37fe7c5a0f9"
+      },
+      "selected_binding_axis_table_count": 3,
+      "semantic_equivalence_asserted": false,
+      "table_binding_decisions": {
+        "index_summary": {
+          "decisions_by_disposition": {
+            "abstained": 1769,
+            "accepted": 0,
+            "ambiguous": 41076,
+            "provisional": 275,
+            "rejected": 2169
+          },
+          "dimension_resolution_count": 625,
+          "dimension_resolutions_by_status": {
+            "abstained": 0,
+            "ambiguous": 95,
+            "selected": 530
+          },
+          "table_candidates_with_decisions": 512,
+          "table_provider_counts": {
+            "target_local_literal_descriptor": 45289
+          },
+          "total_decisions": 45289,
+          "vector_candidates_with_decisions": 3642
+        },
+        "indexed_base_role_count": 625,
+        "indexed_cid_role_count": 625,
+        "is_target_proof": false,
+        "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\wo90344_fresh\\el19a_pattern_first\\table_binding_decisions.json",
+        "present": true,
+        "schema": "sh705x-table-binding-decisions-v1",
+        "semantic_equivalence_asserted": false
+      },
+      "table_binding_status_counts": {
+        "ambiguous": 21,
+        "not_evaluated": 269,
+        "selected": 3
+      },
+      "table_count": 293,
+      "validation": {
+        "bytes": 905,
+        "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\wo90362_run\\EL19A_binding_consumption.validation.json",
+        "sha256": "25342724be8d5f21e17ee42fb47b9baf108eb85f15e86757b543f93cecedc997"
+      },
+      "validation_errors": [],
+      "validation_valid": true,
+      "xml": {
+        "bytes": 406328,
+        "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\wo90362_run\\EL19A_binding_consumption.preview.xml",
+        "sha256": "a6d69d52301ee1aa3d1da56eb1dbf7a5eb156ab7d187ae4529c195e3c3ed19f4"
+      }
+    }
+  },
+  "schema": "wo90362-axis-binding-consumption-manifest-v1",
+  "schema_contract": "EVIDENCE/AXIS_BINDING_DECISION_SCHEMA_V1.json",
+  "schema_contract_sha256": "002a1183ba5e3f1325640f1815c6003234e491fd83d82c8a605d1a5a33921d4d",
+  "semantic_equivalence_asserted": false,
+  "source_files": {
+    "auto_define_rom.py": {
+      "bytes": 38729,
+      "path": "tools/auto_define_rom.py",
+      "sha256": "30a198096211cfba8fc99d71cb1489be942c05935e5d69208b0f5a81abde697f"
+    },
+    "axis_isolation.py": {
+      "bytes": 47749,
+      "path": "lib/romtool/axis_isolation.py",
+      "sha256": "3955c67ed8dd346a6a0f6763e7c1c56b40a3a58896b42776fd5858709ac6ec00"
+    },
+    "romraider_xml_export.py": {
+      "bytes": 111698,
+      "path": "tools/romraider_xml_export.py",
+      "sha256": "2570084badb877ffacba57bd7c454665f1346c82d25d7063dedc4c0e49e47c71"
+    }
+  },
+  "target_rom": {
+    "endian": "big",
+    "fid": "8CMCKRN5",
+    "path": "VERSA f501.bin",
+    "processor": "SH7058/SH705822N",
+    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "size_bytes": 1048576
+  }
+}

@@ -1,0 +1,341 @@
+{
+  "attributes": {
+    "physical_domain": {
+      "evidence_refs": [],
+      "status": "unresolved",
+      "value": null
+    },
+    "tunability": {
+      "evidence_refs": [],
+      "status": "unresolved",
+      "value": null
+    },
+    "units_scaling": {
+      "evidence_refs": [],
+      "status": "unresolved",
+      "value": null
+    }
+  },
+  "axis_candidates": [
+    {
+      "address": 8192,
+      "address_hex": "0x02000",
+      "address_space": "file_offset",
+      "candidate_axis_id": "axis:synth:0x002000:uint16:8",
+      "claimed_dimensions": [
+        "X"
+      ],
+      "decision_ids": [
+        "synthetic-decision:a"
+      ],
+      "evidence_dimensions": {
+        "context": {
+          "basis": "synthetic context not supplied",
+          "evidence_refs": [
+            "ev:synthetic:conflict_demo"
+          ],
+          "state": "unknown"
+        },
+        "corpus_match": {
+          "basis": "synthetic corpus match absent",
+          "evidence_refs": [
+            "ev:synthetic:conflict_demo"
+          ],
+          "state": "none"
+        },
+        "cross_rom_correspondence": {
+          "basis": "synthetic cross-ROM not supplied",
+          "evidence_refs": [
+            "ev:synthetic:conflict_demo"
+          ],
+          "state": "unknown"
+        },
+        "geometry_count_compatibility": {
+          "basis": "synthetic compatible count/type",
+          "evidence_refs": [
+            "ev:synthetic:conflict_demo"
+          ],
+          "state": "compatible"
+        },
+        "reader_index_expression": {
+          "basis": "synthetic no reader evidence",
+          "evidence_refs": [
+            "ev:synthetic:conflict_demo"
+          ],
+          "state": "none"
+        },
+        "target_local_address_extent_relation": {
+          "basis": "synthetic exact-link candidate A",
+          "evidence_refs": [
+            "ev:synthetic:conflict_demo"
+          ],
+          "state": "exact_link"
+        }
+      },
+      "evidence_refs": [
+        "ev:synthetic:conflict_demo"
+      ],
+      "extent": {
+        "byte_length": 8,
+        "end_exclusive": 8200
+      },
+      "outcome": {
+        "competing_candidate_axis_ids": [
+          "axis:synth:0x002200:uint16:8"
+        ],
+        "contradictions": [],
+        "disposition": "conflict",
+        "reason_codes": [
+          "conflicting_dimension_claim"
+        ],
+        "selection_strength": null,
+        "source_disposition": "ambiguous"
+      },
+      "representation": {
+        "byte_order": "big",
+        "count": 4,
+        "element_type": "uint16",
+        "element_width_bytes": 2,
+        "payload_sha256": null,
+        "signedness": "unsigned"
+      },
+      "resolver_score": 0.75,
+      "shared_axis": {
+        "linked_table_candidate_ids": [
+          "synthetic-table:0x01000"
+        ],
+        "shared": false
+      },
+      "vector_id": "synthetic-vector:0x002000"
+    },
+    {
+      "address": 8704,
+      "address_hex": "0x02200",
+      "address_space": "file_offset",
+      "candidate_axis_id": "axis:synth:0x002200:uint16:8",
+      "claimed_dimensions": [
+        "X",
+        "Y"
+      ],
+      "decision_ids": [
+        "synthetic-decision:b"
+      ],
+      "evidence_dimensions": {
+        "context": {
+          "basis": "synthetic context not supplied",
+          "evidence_refs": [
+            "ev:synthetic:conflict_demo"
+          ],
+          "state": "unknown"
+        },
+        "corpus_match": {
+          "basis": "synthetic corpus match absent",
+          "evidence_refs": [
+            "ev:synthetic:conflict_demo"
+          ],
+          "state": "none"
+        },
+        "cross_rom_correspondence": {
+          "basis": "synthetic cross-ROM not supplied",
+          "evidence_refs": [
+            "ev:synthetic:conflict_demo"
+          ],
+          "state": "unknown"
+        },
+        "geometry_count_compatibility": {
+          "basis": "synthetic compatible count/type",
+          "evidence_refs": [
+            "ev:synthetic:conflict_demo"
+          ],
+          "state": "compatible"
+        },
+        "reader_index_expression": {
+          "basis": "synthetic no reader evidence",
+          "evidence_refs": [
+            "ev:synthetic:conflict_demo"
+          ],
+          "state": "none"
+        },
+        "target_local_address_extent_relation": {
+          "basis": "synthetic extent-overlap candidate B",
+          "evidence_refs": [
+            "ev:synthetic:conflict_demo"
+          ],
+          "state": "extent_overlap"
+        }
+      },
+      "evidence_refs": [
+        "ev:synthetic:conflict_demo"
+      ],
+      "extent": {
+        "byte_length": 8,
+        "end_exclusive": 8712
+      },
+      "outcome": {
+        "competing_candidate_axis_ids": [
+          "axis:synth:0x002000:uint16:8"
+        ],
+        "contradictions": [],
+        "disposition": "conflict",
+        "reason_codes": [
+          "conflicting_dimension_claim"
+        ],
+        "selection_strength": null,
+        "source_disposition": "ambiguous"
+      },
+      "representation": {
+        "byte_order": "big",
+        "count": 4,
+        "element_type": "uint16",
+        "element_width_bytes": 2,
+        "payload_sha256": null,
+        "signedness": "unsigned"
+      },
+      "resolver_score": 0.6,
+      "shared_axis": {
+        "linked_table_candidate_ids": [
+          "synthetic-table:0x01000"
+        ],
+        "shared": false
+      },
+      "vector_id": "synthetic-vector:0x002200"
+    }
+  ],
+  "conflicts": [
+    {
+      "conflict_id": "conflict:synth:xy-claim",
+      "description": "Two candidate axes claim X for the same table dimension, and candidate B also claims Y; incompatible X/Y claims are preserved unresolved.",
+      "evidence_refs": [
+        "ev:synthetic:conflict_demo"
+      ],
+      "involved_candidate_axis_ids": [
+        "axis:synth:0x002000:uint16:8",
+        "axis:synth:0x002200:uint16:8"
+      ],
+      "involved_claim_ids": [
+        "claim:synth:0x01000:conflicting"
+      ],
+      "kind": "incompatible_dimension_role",
+      "resolved": false
+    }
+  ],
+  "dimension_claims": [
+    {
+      "candidate_axis_ids": [
+        "axis:synth:0x002000:uint16:8",
+        "axis:synth:0x002200:uint16:8"
+      ],
+      "claim_id": "claim:synth:0x01000:conflicting",
+      "conflict_ids": [
+        "conflict:synth:xy-claim"
+      ],
+      "dimension": "conflicting",
+      "evidence_refs": [
+        "ev:synthetic:conflict_demo"
+      ],
+      "reason_codes": [
+        "conflicting_dimension_claim"
+      ],
+      "role": null,
+      "selected_candidate_axis_id": null,
+      "state": "conflict"
+    }
+  ],
+  "fixture_origin": "synthetic",
+  "fixture_source": {
+    "description": "Synthetic conflicting X/Y dimension-claim record for WO90361 contract validation; NOT observed EL19A data.",
+    "record_refs": [
+      "synthetic:conflict-demo:v1"
+    ],
+    "source_artifact": null,
+    "source_artifact_sha256": null,
+    "source_run_bundle": null
+  },
+  "flags": {
+    "is_target_proof": false,
+    "semantic_equivalence_asserted": false,
+    "target_proof_basis": null
+  },
+  "missing_evidence": [
+    {
+      "detail": "Synthetic ROM pin placeholder; not an observed ROM.",
+      "evidence_id": "missing:synthetic:target_rom",
+      "reason_code": "synthetic_fixture"
+    }
+  ],
+  "outcome": {
+    "disposition": "conflict",
+    "reason_codes": [
+      "conflicting_dimension_claim"
+    ],
+    "selected_bindings": [],
+    "selection_strength": null,
+    "summary": "Synthetic conflicting X/Y claims remain unresolved; no winner is selected."
+  },
+  "provenance": {
+    "decision_ids": [
+      "synthetic-decision:a",
+      "synthetic-decision:b"
+    ],
+    "evidence_ids": [
+      "ev:synthetic:conflict_demo"
+    ],
+    "source_artifact_refs": [
+      {
+        "artifact": "synthetic-conflict-demo",
+        "evidence_id": "ev:synthetic:conflict_demo",
+        "path": null,
+        "record_ref": "synthetic:conflict-demo:v1",
+        "sha256": null
+      }
+    ],
+    "source_record_refs": [
+      "synthetic:conflict-demo:v1"
+    ]
+  },
+  "record_id": "axis-binding:synthetic:xy-conflict:0x01000",
+  "schema_version": "el19a-axis-binding-decision-v1",
+  "table": {
+    "address_space": "file_offset",
+    "base": 4096,
+    "base_hex": "0x01000",
+    "extent": {
+      "byte_length": 32,
+      "end_exclusive": 4128,
+      "extent_status": "PROVISIONAL",
+      "payload_sha256": null
+    },
+    "geometry": {
+      "dim1": 4,
+      "dim2": 4,
+      "geometry_status": "PROVISIONAL",
+      "helper_kind": "2D_AXIS"
+    },
+    "provider_provenance": [
+      {
+        "generation_methods": [
+          "synthetic_conflict_demo"
+        ],
+        "provider": "synthetic-fixture"
+      }
+    ],
+    "providers": [
+      "synthetic-fixture"
+    ],
+    "source_artifact_refs": [
+      "ev:synthetic:conflict_demo"
+    ],
+    "table_candidate_id": "synthetic-table:0x01000"
+  },
+  "target_rom": {
+    "address_space": "file_offset",
+    "endian": "big",
+    "fid": "SYNTH",
+    "processor": "SH7058",
+    "rom_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "size_bytes": 1048576,
+    "source_artifact_refs": [
+      "synthetic-conflict-rom"
+    ]
+  }
+}

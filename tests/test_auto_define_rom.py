@@ -528,6 +528,52 @@ class NissanAutoDefinerTests(unittest.TestCase):
         self.assertIn("mMWGDUTY", m_fi["provisional_leads"]["0X01900"]["name"])
         self.assertNotIn("0X01800", m_fi["provisional_leads"])
 
+    def test_auto_define_consumes_table_binding_decisions_artifact_and_sibling(self):
+        kb = {"schema": NISSAN_KB_SCHEMA, "axis_vectors": {}, "exemplar_functions": [], "tables": []}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            fake_rom = root / "empty_ff.bin"
+            fake_rom.write_bytes(b"\xFF" * (128 * 1024))
+            decisions = {
+                "schema": "sh705x-table-binding-decisions-v1",
+                "summary": {"total_decisions": 0, "decisions_by_disposition": {}},
+                "decisions": [],
+                "dimension_resolutions": {},
+            }
+            dec_path = root / "table_binding_decisions.json"
+            dec_path.write_text(json.dumps(decisions), encoding="utf-8")
+            res = auto_define_rom(
+                fake_rom,
+                out_dir=root / "out-explicit",
+                kb=kb,
+                include_scalars=False,
+                flow_mode="bounded",
+                table_binding_decisions=dec_path,
+            )
+            self.assertTrue(res["validation"]["valid"])
+            self.assertTrue(res["table_binding_decisions"]["present"])
+            self.assertEqual(res["table_binding_decisions"]["schema"], "sh705x-table-binding-decisions-v1")
+            self.assertEqual(res["table_binding_decisions"]["path"], str(dec_path))
+            self.assertFalse(res["table_binding_decisions"]["is_target_proof"])
+            self.assertFalse(res["table_binding_decisions"]["semantic_equivalence_asserted"])
+
+            run_dir = root / "context-run"
+            run_dir.mkdir()
+            (run_dir / "axis_isolation.jsonl").write_text("", encoding="utf-8")
+            sibling_dec = run_dir / "table_binding_decisions.json"
+            sibling_dec.write_text(json.dumps(decisions), encoding="utf-8")
+            res_sib = auto_define_rom(
+                fake_rom,
+                out_dir=root / "out-sibling",
+                kb=kb,
+                include_scalars=False,
+                flow_mode="bounded",
+                axis_isolation_jsonl=run_dir / "axis_isolation.jsonl",
+            )
+            self.assertTrue(res_sib["validation"]["valid"])
+            self.assertTrue(res_sib["table_binding_decisions"]["present"])
+            self.assertEqual(res_sib["table_binding_decisions"]["path"], str(sibling_dec))
+
     def test_refuses_calibrations_dir_and_handles_negative_control_rom(self):
         kb = {"schema": NISSAN_KB_SCHEMA, "axis_vectors": {}, "exemplar_functions": [], "tables": []}
         with tempfile.TemporaryDirectory() as tmp:
