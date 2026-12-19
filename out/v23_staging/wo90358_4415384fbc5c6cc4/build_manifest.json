@@ -1,0 +1,181 @@
+{
+  "calibrations_modified": false,
+  "counts": {
+    "audited_description_updates": 18,
+    "new_tables_added": 4,
+    "normalizer_candidates_total": 115,
+    "normalizer_quarantined_or_held": 111,
+    "preview_axes": 385,
+    "preview_roots": 378,
+    "silent_drops": 0,
+    "v22_axes": 384,
+    "v22_roots": 374
+  },
+  "deterministic_run_id": "c7e4c4a5ec670174",
+  "el91a_status": "DEFERRED_MISSING_EL91A_PACKAGE",
+  "inputs": {
+    "normalizer_manifest": {
+      "git_blob_sha1": "d00fe95f234468f26de7505b03c366496c0258f5",
+      "path": "out\\v23_staging\\wo90358_4415384fbc5c6cc4\\normalizer_build_manifest.json",
+      "sha256": "01f17e46542fcaab10e0f201573aa025b32a1957894c0d3a53d0f18eb2df67b6",
+      "size_bytes": 4179
+    },
+    "target_rom": {
+      "git_blob_sha1": "3c0b1a261a13801ecd703ba05f8f4e88d8bb4267",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\wo90361_62_worktree\\VERSA f501.bin",
+      "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+      "size_bytes": 1048576
+    },
+    "v22_reader_source": {
+      "git_blob_sha1": "ecfc9b7087fa32e960e316689b440b63a6b3a075",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\wo90361_62_worktree\\CALIBRATIONS\\EL19A_SH7058_tunable_v22_reader_source.json",
+      "sha256": "e307fa1e9b1d9997243ce1d86255099ec4e01ce88baf497a7211eebe0a572728",
+      "size_bytes": 114613
+    },
+    "v22_xml": {
+      "git_blob_sha1": "d7c58fb9d93cca479a307d8d269cdb73afec94c0",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\wo90361_62_worktree\\CALIBRATIONS\\EL19A_SH7058_tunable_v22.xml",
+      "sha256": "82a279cafe45fe5313ae3c14b7bdf275e36f34debb62a1d1d36de4b241f9b553",
+      "size_bytes": 373537
+    },
+    "wo90366_manifest": {
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\wo90361_62_worktree\\EVIDENCE\\WO90366_BACKSLICE_MANIFEST.json",
+      "sha256": "28aa1de4a731e2b91000e140acdb8ce6151f04964a16f98f3bdb6c235e7c8291"
+    },
+    "wo90366_tsv": {
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\wo90361_62_worktree\\EVIDENCE\\WO90366_NEW_CALIBRATION_INPUTS.tsv",
+      "sha256": "6199844701cb4c9fb21fe81849730d2db97bf60de19c2fcb36dd270724b32963"
+    }
+  },
+  "outputs": {
+    "EL91A_tool_calibration_report_json": {
+      "git_blob_sha1": "4b1f4f89868e2698f1495970788a68f767edcda6",
+      "path": "out\\v23_staging\\wo90358_4415384fbc5c6cc4\\EL91A_tool_calibration_report.json",
+      "sha256": "da28018e1ed687a3fcefd4b39aef2ddb7058c11f6f68abb14cc15b7cebe1e712",
+      "size_bytes": 890
+    },
+    "WO90358_COMPLETION_REPORT_md": {
+      "git_blob_sha1": "ae9331e325aa42b63084999fd2ac21efa0f5ce16",
+      "path": "out\\v23_staging\\wo90358_4415384fbc5c6cc4\\WO90358_COMPLETION_REPORT.md",
+      "sha256": "e10a85240f9778b3dfe105eeb67ffce115b8c44ef43b37f97cda2717a52a9e77",
+      "size_bytes": 2382
+    },
+    "baseline_xml_copy": {
+      "git_blob_sha1": "d7c58fb9d93cca479a307d8d269cdb73afec94c0",
+      "path": "out\\v23_staging\\wo90358_4415384fbc5c6cc4\\EL19A_SH7058_tunable_v22.baseline.xml",
+      "sha256": "82a279cafe45fe5313ae3c14b7bdf275e36f34debb62a1d1d36de4b241f9b553",
+      "size_bytes": 373537
+    },
+    "change_summary_md": {
+      "git_blob_sha1": "208fc1582d8060f81a24adc7e2e8e6aeabd934f4",
+      "path": "out\\v23_staging\\wo90358_4415384fbc5c6cc4\\change_summary.md",
+      "sha256": "99e905a56ef29c4faeb7248020480cb4846be8b5c5383c6ff85fd5730065a08f",
+      "size_bytes": 3853
+    },
+    "consumer_object_crosswalk_tsv": {
+      "git_blob_sha1": "31edee2728c475f47d71ab5d967b367756ba259d",
+      "path": "out\\v23_staging\\wo90358_4415384fbc5c6cc4\\consumer_object_crosswalk.tsv",
+      "sha256": "e51e3acdf62fdbeec2044176904c04bdb2a51d7b50914237e7d8412984b301f6",
+      "size_bytes": 3153
+    },
+    "fingerprint_match_report_tsv": {
+      "git_blob_sha1": "94ba33e4bd15bfba0e733a3f4b3b10cea400e667",
+      "path": "out\\v23_staging\\wo90358_4415384fbc5c6cc4\\fingerprint_match_report.tsv",
+      "sha256": "7b55e82a7a86f0bc94066f41f99b36019a17da99235cabdb292d6137f4c9de6c",
+      "size_bytes": 1288
+    },
+    "preview_xml": {
+      "git_blob_sha1": "8f658ad900ae3a583ab126fa5af28e9dc78fcf82",
+      "path": "out\\v23_staging\\wo90358_4415384fbc5c6cc4\\EL19A_SH7058_tunable_v23.preview.xml",
+      "sha256": "1594a6c9a43180f8c96acdce9eee7a41e6ef1b98ed9079bd6e3a910476145e8a",
+      "size_bytes": 383675
+    },
+    "preview_xml_audit_json": {
+      "git_blob_sha1": "fda29c416b3a3ffd6a283d4f2d2df2e9cbbdeb14",
+      "path": "out\\v23_staging\\wo90358_4415384fbc5c6cc4\\preview_xml_audit.json",
+      "sha256": "39060c53c593dff59782f41459bf055552d3986ab5319cd486f8bf9bbe302a63",
+      "size_bytes": 627514
+    },
+    "promotion_delta_tsv": {
+      "git_blob_sha1": "e9a4602baeee923b9331a8b7c48596e5ee556691",
+      "path": "out\\v23_staging\\wo90358_4415384fbc5c6cc4\\promotion_delta.tsv",
+      "sha256": "d138d5fd2684822dea25f7f7ce74fbd8fd2af3dfe5e3caf9667c7fc41cb64c1b",
+      "size_bytes": 7828
+    },
+    "promotion_ledger_tsv": {
+      "git_blob_sha1": "d1d134f63a29f49443eccc2f5c95e8ed07d9074d",
+      "path": "out\\v23_staging\\wo90358_4415384fbc5c6cc4\\promotion_ledger.tsv",
+      "sha256": "d3912d1b54606f1133c26c7d070f5094c30c68efeaa8747d74c163ea3a958af1",
+      "size_bytes": 6349
+    },
+    "rejection_quarantine_ledger_tsv": {
+      "git_blob_sha1": "332e4fc5b39fa9ec434347921379c0869684ed92",
+      "path": "out\\v23_staging\\wo90358_4415384fbc5c6cc4\\rejection_quarantine_ledger.tsv",
+      "sha256": "b06539bcbbdf1e145e0ba257895cba78199c49d282e7621583aef7ab351eaf28",
+      "size_bytes": 38887
+    },
+    "validation_report_json": {
+      "git_blob_sha1": "bdcf702babd7cc53296bc2879caa0746361a64f3",
+      "path": "out\\v23_staging\\wo90358_4415384fbc5c6cc4\\validation_report.json",
+      "sha256": "8f185a679208ecc218bdd31cc2ac7872e33ee5c159f524422a11f1436186b429",
+      "size_bytes": 1386
+    },
+    "wo90366_reconciliation_json": {
+      "git_blob_sha1": "6c7f20701fcfd91966f83bb802d68f23f848b144",
+      "path": "out\\v23_staging\\wo90358_4415384fbc5c6cc4\\wo90366_reconciliation.json",
+      "sha256": "56a9f80432fb1021118f95ea81fe248c2127733402930b3fdd5765ee120a4a64",
+      "size_bytes": 411503
+    }
+  },
+  "schema": "el19a-v23-staging-preview-manifest-v1",
+  "staging_identifier": "EL19A_V23_STAGING_PREVIEW_DO_NOT_RELEASE",
+  "v22_baseline_byte_identical": true,
+  "wo90358_mode": true,
+  "wo90366_findings": {
+    "ignition_x64_flag_addresses": [
+      "0x09B2E",
+      "0x09C2E",
+      "0x09DAE"
+    ],
+    "new_placement_addresses": [
+      "0x10AA4"
+    ],
+    "new_scalar_addresses": [
+      "0x87C6",
+      "0x8811",
+      "0x88CE"
+    ],
+    "provisional_operand_addresses": [
+      "0x8307",
+      "0x830B",
+      "0x8578",
+      "0x8E64"
+    ],
+    "trace_corrections": [
+      "WO90366-SUB5425C-DESTINATION"
+    ]
+  },
+  "xml_audit_summary": {
+    "axis_count": 385,
+    "axis_monotonic_count": 203,
+    "axis_non_monotonic_count": 0,
+    "axis_payload_status_counts": {
+      "decoded": 203,
+      "static_grid_no_storage": 182
+    },
+    "error_count": 0,
+    "flat_table_count": 151,
+    "known_bad_hit_count": 0,
+    "orientation_counts": {
+      "consistent": 140,
+      "unverified": 238
+    },
+    "pointer_like_table_count": 21,
+    "table_count": 378,
+    "table_payload_status_counts": {
+      "decoded": 378
+    },
+    "unavailable_count": 0,
+    "warning_count": 173
+  }
+}

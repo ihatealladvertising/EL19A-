@@ -1,0 +1,93 @@
+{
+  "calibrations_modified": false,
+  "counts": {
+    "by_disposition": {
+      "HOLD_GEOMETRY_CONFLICT": 2,
+      "PROMOTION_PENDING_GATE": 4,
+      "QUARANTINED_DONOR_ONLY": 109
+    },
+    "by_evidence_class": {
+      "constant_payload_candidate": 51,
+      "structural_raw_discovery": 60,
+      "target_verified": 4
+    },
+    "promoted_pending_gate": 4,
+    "rejected_or_quarantined": 111,
+    "silent_drops": 0,
+    "total_candidates": 115
+  },
+  "deterministic_run_id": "4415384fbc5c6cc4",
+  "inputs": [
+    {
+      "git_blob_sha1": "d7c58fb9d93cca479a307d8d269cdb73afec94c0",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\wo90361_62_worktree\\CALIBRATIONS\\EL19A_SH7058_tunable_v22.xml",
+      "sha256": "82a279cafe45fe5313ae3c14b7bdf275e36f34debb62a1d1d36de4b241f9b553",
+      "size_bytes": 373537
+    },
+    {
+      "git_blob_sha1": "b70a7e25e2a01f890288080f50299e8727597adb",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\wo90361_62_worktree\\EVIDENCE\\EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv",
+      "sha256": "33c5cd1a27dace7e1013024801c396ca353b66c6e4e7c33725031fef7eb5852d",
+      "size_bytes": 163505
+    },
+    {
+      "git_blob_sha1": "39b2361c0cd0e27368dbbd3fc6e4846267bc5276",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\wo90361_62_worktree\\EVIDENCE\\WO90366_BACKSLICE_MANIFEST.json",
+      "sha256": "28aa1de4a731e2b91000e140acdb8ce6151f04964a16f98f3bdb6c235e7c8291",
+      "size_bytes": 6765
+    },
+    {
+      "git_blob_sha1": "3c0b1a261a13801ecd703ba05f8f4e88d8bb4267",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\wo90361_62_worktree\\VERSA f501.bin",
+      "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+      "size_bytes": 1048576
+    },
+    {
+      "git_blob_sha1": "166d1716d639e3f972f849ac55931c7cb7afa0ea",
+      "path": "EVIDENCE\\EL19A_CFG_CANDIDATE_SCREENING_V2.tsv",
+      "sha256": "8787c6afccafa748b9ea4f14c59bfa2d85de17eb61ed5401dd90649e71a74ceb",
+      "size_bytes": 1007
+    },
+    {
+      "git_blob_sha1": "e236ab7f4cb4b2328b2a27923fce4a62c70bd0bc",
+      "path": "EVIDENCE\\EL19A_M4R_V22_ABSENT_QUARANTINE_V1.tsv",
+      "sha256": "377c9c8c39b9018c0853bfcd222499b7838317cb4c3215a0d5cef6f043ad918c",
+      "size_bytes": 25201
+    },
+    {
+      "git_blob_sha1": "9de9342497093a286809098f3a41d7f381c9d758",
+      "path": "EVIDENCE\\WO90366_NEW_CALIBRATION_INPUTS.tsv",
+      "sha256": "6199844701cb4c9fb21fe81849730d2db97bf60de19c2fcb36dd270724b32963",
+      "size_bytes": 6755
+    }
+  ],
+  "outputs": {
+    "candidate_records_jsonl": {
+      "git_blob_sha1": "4ef47553630c4b8b68dbe3c0fc033e60b9fd62b2",
+      "path": "out\\v23_staging\\_wo90358_tmp\\candidate_records.jsonl",
+      "sha256": "f657959dce200f177da46fb87e3ec0ef5b0dc76beae6758dad7c876276ad8e64",
+      "size_bytes": 200269
+    },
+    "promotion_ledger_tsv": {
+      "git_blob_sha1": "f8036cedc5de55c76068c58ac0e351e88b4627e8",
+      "path": "out\\v23_staging\\_wo90358_tmp\\promotion_ledger.tsv",
+      "sha256": "9531d13795e52e1896083c46f4ae98f6fba9a056aaffbda747a6f32ee4418394",
+      "size_bytes": 1376
+    },
+    "rejection_quarantine_ledger_tsv": {
+      "git_blob_sha1": "332e4fc5b39fa9ec434347921379c0869684ed92",
+      "path": "out\\v23_staging\\_wo90358_tmp\\rejection_quarantine_ledger.tsv",
+      "sha256": "b06539bcbbdf1e145e0ba257895cba78199c49d282e7621583aef7ab351eaf28",
+      "size_bytes": 38887
+    }
+  },
+  "schema": "el19a-v23-normalizer-manifest-v1",
+  "target_rom": {
+    "git_blob_sha1": "3c0b1a261a13801ecd703ba05f8f4e88d8bb4267",
+    "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\wo90361_62_worktree\\VERSA f501.bin",
+    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "size_bytes": 1048576
+  },
+  "v22_inventory_rows": 758,
+  "xml_generated": false
+}

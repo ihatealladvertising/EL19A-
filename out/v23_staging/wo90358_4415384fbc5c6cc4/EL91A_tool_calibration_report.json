@@ -1,0 +1,23 @@
+{
+  "el19a_rom_identity_substituted": false,
+  "em43a_substituted": false,
+  "expected_positive_manifest_present": false,
+  "false_negative_examples": [],
+  "false_positive_examples": [],
+  "historical_reference_only": "EM43A run #294 profiles remain historical comparison material only.",
+  "notes": [
+    "EL91A ROM and expected-positive datapoint manifest are not present in the repository.",
+    "WO90358 section 3C forbids EM43A substitution or manufactured expected positives.",
+    "Target-side EL19A structural/consumer reconciliation completed; benchmark calibration remains open."
+  ],
+  "precision": null,
+  "primary_benchmark": "EL91A",
+  "profiles": [
+    "precision_noise_minimizing",
+    "sweet_spot",
+    "recall_permissive"
+  ],
+  "recall": null,
+  "schema": "wo90358_el91a_tool_calibration_report/v1",
+  "status": "DEFERRED_MISSING_EL91A_PACKAGE"
+}
