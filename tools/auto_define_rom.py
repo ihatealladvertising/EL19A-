@@ -50,6 +50,8 @@ from lib.romtool.nissan_fingerprint_corpus import (  # noqa: E402
     load_or_build_fingerprint_corpus_index,
     discover_corpus_first_exact_payload_occurrences,
     reconcile_catalogue_candidates,
+    reconcile_corpus_first_target_inventory,
+    _read_tsv,
 )
 from lib.romtool.blue_sky import (  # noqa: E402
     EM43A_UPREV_TARGET_FID,
@@ -286,6 +288,40 @@ def auto_define_rom(
     # generation. Reconcile the scanner catalogue separately, then retain both
     # evidence streams in the same sidecar without equating their address spaces.
     cross_rom_fingerprints["corpus_first_exact_payload_discovery"] = corpus_first_exact_payload_discovery
+
+    # Reconcile target-local corpus windows against existing file-offset map/axis
+    # and reader/query inventories. The helper scanner catalogue is usually rom_ea;
+    # numeric equality to file_offset is never used as a cross-space join.
+    map_axis_register_path = root_p / "EVIDENCE" / "EL19A_AXIS_COMPLETION" / "map_axis_register_v2.tsv"
+    reader_query_register_path = root_p / "EVIDENCE" / "EL19A_AXIS_COMPLETION" / "curve_reader_query_register_v1.tsv"
+    map_axis_rows = list(_read_tsv(map_axis_register_path)) if map_axis_register_path.is_file() else []
+    reader_query_rows = list(_read_tsv(reader_query_register_path)) if reader_query_register_path.is_file() else []
+    target_inventory_reconciliation = reconcile_corpus_first_target_inventory(
+        corpus_first_exact_payload_discovery,
+        rom_bytes,
+        target_rom_sha256=rom_sha,
+        catalogue=catalogue,
+        map_axis_rows=map_axis_rows,
+        reader_query_rows=reader_query_rows,
+    )
+    target_inventory_reconciliation["source_inventories"] = {
+        "map_axis_register": {
+            "path": str(map_axis_register_path.relative_to(root_p)) if map_axis_register_path.is_file() else None,
+            "sha256": hashlib.sha256(map_axis_register_path.read_bytes()).hexdigest() if map_axis_register_path.is_file() else None,
+            "row_count": len(map_axis_rows),
+            "address_fields": "explicit map_file_offset and axis_file_offset; target bytes hash-verified",
+        },
+        "reader_query_register": {
+            "path": str(reader_query_register_path.relative_to(root_p)) if reader_query_register_path.is_file() else None,
+            "sha256": hashlib.sha256(reader_query_register_path.read_bytes()).hexdigest() if reader_query_register_path.is_file() else None,
+            "row_count": len(reader_query_rows),
+            "address_fields": "curve_address is rom_ea; object-local crosswalk only, no global offset map",
+        },
+    }
+    target_inventory_reconciliation_path = target_out / f"{effective_stem}.target_inventory_reconciliation.json"
+    atomic_write_json(target_inventory_reconciliation_path, target_inventory_reconciliation)
+    cross_rom_fingerprints["target_inventory_reconciliation"] = target_inventory_reconciliation
+
     if corpus_index is not None:
         corpus_reconciliation = reconcile_catalogue_candidates(corpus_index, catalogue, rom_bytes=rom_bytes)
         cross_rom_fingerprints["federated_structural_corpus"] = {
@@ -644,9 +680,19 @@ def auto_define_rom(
         result["hypotheses_summary"] = bundle.get("hypotheses_summary") or {}
     library_report = kb_matches.get("template_library_match_report")
     result["outputs"]["cross_rom_fingerprints_path"] = str(cross_rom_fingerprints_path)
+    result["outputs"]["target_inventory_reconciliation_path"] = str(target_inventory_reconciliation_path)
     result["cross_rom_fingerprints"] = {
         "summary": cross_rom_fingerprints.get("summary"),
         "status": cross_rom_fingerprints.get("status"),
+        "target_inventory_reconciliation": {
+            "status": target_inventory_reconciliation.get("status"),
+            "corpus_candidate_count": target_inventory_reconciliation.get("corpus_candidate_count", 0),
+            "classification_counts": target_inventory_reconciliation.get("classification_counts", {}),
+            "verified_target_map_count": target_inventory_reconciliation.get("verified_target_map_count", 0),
+            "verified_target_axis_count": target_inventory_reconciliation.get("verified_target_axis_count", 0),
+            "reader_object_local_crosswalk_count": target_inventory_reconciliation.get("reader_object_local_crosswalk_count", 0),
+            "reader_ambiguous_target_offset_count": target_inventory_reconciliation.get("reader_ambiguous_target_offset_count", 0),
+        },
         "corpus_first_exact_payload_discovery": {
             "status": (cross_rom_fingerprints.get("corpus_first_exact_payload_discovery") or {}).get("status", "UNAVAILABLE"),
             "candidate_row_count": (cross_rom_fingerprints.get("corpus_first_exact_payload_discovery") or {}).get("candidate_row_count", 0),
