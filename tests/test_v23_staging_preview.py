@@ -2,6 +2,7 @@
 """Determinism, quarantine-isolation, and audit parity tests for V23 staging preview (WO90309/WO90310)."""
 from __future__ import annotations
 
+import json
 import sys
 import tempfile
 import unittest
@@ -23,6 +24,54 @@ class TestV23StagingPreview(unittest.TestCase):
                 out_dir=ROOT / "CALIBRATIONS" / "should_fail",
                 normalizer_dir=ROOT / "out/v23_staging/el19a_repro_v1",
             )
+
+    def test_wo90358_wo90366_staging_outputs_and_validation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            norm_dir = tmp_path / "norm"
+            out_dir = tmp_path / "wo90358_run"
+            norm.run_normalizer(
+                out_dir=norm_dir,
+                cfg_screen_tsvs=[ROOT / "EVIDENCE/EL19A_CFG_CANDIDATE_SCREENING_V2.tsv"],
+                m4r_quarantine_tsvs=[ROOT / "EVIDENCE/EL19A_M4R_V22_ABSENT_QUARANTINE_V1.tsv"],
+                wo90366_inputs_tsv=ROOT / "EVIDENCE/WO90366_NEW_CALIBRATION_INPUTS.tsv",
+            )
+            manifest = preview.build_v23_staging_preview(
+                out_dir=out_dir,
+                normalizer_dir=norm_dir,
+                wo90358_mode=True,
+            )
+            self.assertTrue(manifest["wo90358_mode"])
+            self.assertEqual(manifest["el91a_status"], "DEFERRED_MISSING_EL91A_PACKAGE")
+            self.assertEqual(manifest["counts"]["new_tables_added"], 4)
+            self.assertEqual(manifest["counts"]["preview_roots"], 378)
+            self.assertEqual(manifest["counts"]["preview_axes"], 385)
+            validation = json.loads((out_dir / "validation_report.json").read_text(encoding="utf-8"))
+            self.assertTrue(validation["passed"], validation["failures"])
+            self.assertEqual(validation["checks"]["el91a_benchmark"], "DEFERRED_MISSING_EL91A_PACKAGE")
+            self.assertEqual(validation["checks"]["xml_audit_error_count"], 0)
+            for name in (
+                "EL19A_SH7058_tunable_v23.preview.xml", "promotion_delta.tsv",
+                "promotion_ledger.tsv", "rejection_quarantine_ledger.tsv",
+                "fingerprint_match_report.tsv", "consumer_object_crosswalk.tsv",
+                "EL91A_tool_calibration_report.json", "build_manifest.json",
+                "validation_report.json", "WO90358_COMPLETION_REPORT.md",
+            ):
+                self.assertTrue((out_dir / name).is_file(), name)
+            xml = (out_dir / "EL19A_SH7058_tunable_v23.preview.xml").read_text(encoding="utf-8")
+            self.assertIn('storageaddress="0x10AA4"', xml)
+            for addr in ("0x87C6", "0x8811", "0x88CE"):
+                self.assertIn(f'storageaddress="{addr}"', xml)
+            for addr in ("0x09B2E", "0x09C2E", "0x09DAE"):
+                self.assertIn(f'scaling="Raw_UBYTE" storageaddress="{addr}"', xml)
+            self.assertIn("x-64 IGNITION DEGREE SCALING FLAG", xml)
+            self.assertIn("FFFF15C8+2*ch", xml)
+            delta = (out_dir / "promotion_delta.tsv").read_text(encoding="utf-8")
+            self.assertIn("0x10AA4", delta)
+            self.assertIn("FFFF15C8+2*ch", delta)
+            el91a = json.loads((out_dir / "EL91A_tool_calibration_report.json").read_text(encoding="utf-8"))
+            self.assertEqual(el91a["status"], "DEFERRED_MISSING_EL91A_PACKAGE")
+            self.assertFalse(el91a["em43a_substituted"])
 
     def test_deterministic_rebuild_and_independent_audit_pass(self) -> None:
         norm_dir = ROOT / "out/v23_staging/el19a_repro_v1"
