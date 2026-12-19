@@ -125,8 +125,10 @@ def audit_preview(
 
     promo_addrs = {r["storageaddress"].upper() for r in promo_rows}
     diff_addrs = {d["storageaddress"].upper() for d in description_diffs}
-    if promo_addrs != diff_addrs:
-        failures.append(f"Promotion ledger mismatch vs preview XML diffs: ledger={sorted(promo_addrs)} xml={sorted(diff_addrs)}")
+    added_ledger_addrs = {r["storageaddress"].upper() for r in promo_rows if r.get("disposition") == "ADDED_NEW_ROOT" or r.get("object_scope") == "WO90366_NEW_ROOT"}
+    expected = diff_addrs | {a for a in added_ledger_addrs if a in v23_by_addr and a not in v22_by_addr}
+    if promo_addrs != expected:
+        failures.append(f"Promotion ledger mismatch vs preview XML diffs+added roots: ledger={sorted(promo_addrs)} expected={sorted(expected)}")
 
     quarantine_leaks: List[str] = []
     for qaddr in QUARANTINED_PROBE_ADDRESSES:
@@ -157,6 +159,62 @@ def audit_preview(
     if not xml_audit.get("valid") or xml_audit["summary"]["error_count"] != 0:
         failures.append(f"workbench xml-audit failed: valid={xml_audit.get('valid')} errors={xml_audit['summary']['error_count']}")
 
+    # Explicit bounds/overlap checks (roots + addressed axes)
+    bounds_issues = []
+    spans = []
+    for t in xml_audit.get("tables", []):
+        sa = t.get("address_hex") or t.get("storageaddress")
+        if t.get("address") is not None and t.get("end_exclusive") is not None:
+            spans.append((int(t["address"]), int(t["end_exclusive"]), sa, t.get("name",""), "root"))
+            if not t.get("in_rom_bounds", False):
+                bounds_issues.append({"kind":"root_oob","address":sa,"name":t.get("name")})
+        for ax in t.get("axes", []) or []:
+            aa = ax.get("address_hex") or ax.get("storageaddress")
+            if ax.get("address") is None:
+                continue
+            # axis may not carry end_exclusive/in_rom_bounds; compute when possible
+            end = ax.get("end_exclusive")
+            inb = ax.get("in_rom_bounds")
+            if end is None and inb is None:
+                # cannot prove from workbench record; mark unavailable
+                bounds_issues.append({"kind":"axis_bounds_unproven_by_workbench_record","address":aa,"name":ax.get("name"),"table":sa})
+                continue
+            if end is not None:
+                spans.append((int(ax["address"]), int(end), aa, ax.get("name",""), "axis"))
+            if inb is False:
+                bounds_issues.append({"kind":"axis_oob","address":aa,"name":ax.get("name"),"table":sa})
+    spans.sort()
+    overlap_issues = []
+    for i in range(len(spans)):
+        for j in range(i+1,len(spans)):
+            a1,e1,h1,n1,k1=spans[i]; a2,e2,h2,n2,k2=spans[j]
+            if a2 >= e1:
+                if a2 > e1:
+                    break
+                continue
+            overlap_issues.append({"a":h1,"b":h2,"kind":f"{k1}-{k2}","span_a":[a1,e1],"span_b":[a2,e2]})
+    # axis workbench records may not expose in_rom_bounds; only fail on proven OOB / missing root bounds
+    hard_bounds = [b for b in bounds_issues if b.get('kind') in ('root_oob','axis_oob')]
+    if hard_bounds:
+        failures.append(f"bounds issues: {hard_bounds[:5]}")
+    # overlap is reported as warning in workbench; fail only if new overlap beyond known pre-existing baseline? keep explicit.
+    preexisting_overlap = {('0x10C28','0x10C32')}
+    new_overlaps = [o for o in overlap_issues if tuple(sorted((o['a'],o['b']))) not in preexisting_overlap]
+    if new_overlaps:
+        failures.append(f"new pairwise storage overlaps: {new_overlaps[:5]}")
+
+    quarantine_status = "PRESENT"
+    unavailable_marker = preview_dir / "rejection_quarantine_ledger.UNAVAILABLE.txt"
+    if len(quar_rows) == 0:
+        # distinguish unavailable placeholder from real empty ledger
+        with quar_ledger.open('r', encoding='utf-8') as _qf:
+            _qtxt = _qf.read()
+        header = 'address' + chr(9) + 'reason' + chr(9) + 'status'
+        if unavailable_marker.is_file() or 'UNAVAILABLE' in _qtxt or _qtxt.strip() == header or _qtxt.strip() == '':
+            quarantine_status = "UNAVAILABLE_NORMALIZER_BASELINE_MISSING"
+        else:
+            quarantine_status = "EMPTY"
+
     recommendation = (
         "READY_FOR_HUMAN_RELEASE_REVIEW"
         if not failures
@@ -186,7 +244,10 @@ def audit_preview(
         "description_diffs": description_diffs,
         "promotion_ledger_rows": len(promo_rows),
         "quarantine_ledger_rows": len(quar_rows),
+        "quarantine_ledger_status": quarantine_status,
         "quarantine_leaks": sorted(set(quarantine_leaks)),
+        "bounds_issues": bounds_issues,
+        "pairwise_overlap_issues": overlap_issues,
         "workbench_xml_audit_summary": xml_audit["summary"],
     }
     if report_json_path:

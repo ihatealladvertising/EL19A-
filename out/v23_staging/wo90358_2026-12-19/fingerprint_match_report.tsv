@@ -1,0 +1,5 @@
+object	fingerprint_source	match_class	confidence	target_proof	notes
+0x10AA4	WO90366 target-local structural/dataflow + 0x10A84 sibling grid	TARGET_LOCAL_STRUCTURAL_MATCH	HIGH	true (address/bytes/callpath/extent); false (physical semantics)	No donor symbol/units imported.
+0x09B2E/0x09C2E/0x09DAE	FND-000031/000032/REC-000034 + WO90357 consumer path	TARGET_READER_CONFIRMED_FAMILY	HIGH	true (geometry/axes/reader path); false (degree unit)	Bit7 corner carry preserved; x-64 degree claim quarantined.
+0x0FEE0	FND-000021/REC-000024/REC-000039 + WO90355 consumer path	TARGET_READER_CONFIRMED	HIGH	true (geometry/path); false (physical MAF transfer/unit)	Internal level/target-shaping only.
+0x87C6/0x8811/0x88CE/0x8307/0x830B/0x8578/0x8E64	WO90366 backslice + prior WO evidence	TARGET_BYTES_AND_OR_PATH_CONFIRMED	MEDIUM-HIGH	mixed (bytes/path where stated); false (units/tunability unless proven)	Raw/provisional ledger; no A2L scaling imported.

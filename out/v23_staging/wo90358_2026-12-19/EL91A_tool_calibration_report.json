@@ -1,0 +1,11 @@
+{
+  "status": "BLOCKED",
+  "reason": "EL91A ROM/expected-positive manifest unavailable in repository/context for this run",
+  "benchmark_run": false,
+  "precision": null,
+  "recall": null,
+  "notes": [
+    "Per WO90358/WO90366 instructions: report blocked; do not fabricate benchmark claims.",
+    "Repository-side EL19A target definition work completed despite EL91A benchmark block."
+  ]
+}

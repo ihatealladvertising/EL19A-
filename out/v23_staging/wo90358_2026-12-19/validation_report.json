@@ -1,0 +1,210 @@
+{
+  "schema": "wo90358_validation_report/v1",
+  "xml_structural": {
+    "axis_count": 385,
+    "axis_monotonic_count": 203,
+    "axis_non_monotonic_count": 0,
+    "axis_payload_status_counts": {
+      "decoded": 203,
+      "static_grid_no_storage": 182
+    },
+    "error_count": 0,
+    "flat_table_count": 148,
+    "known_bad_hit_count": 0,
+    "orientation_counts": {
+      "consistent": 140,
+      "unverified": 235
+    },
+    "pointer_like_table_count": 21,
+    "table_count": 375,
+    "table_payload_status_counts": {
+      "decoded": 375
+    },
+    "unavailable_count": 0,
+    "warning_count": 170
+  },
+  "preview_audit": {
+    "added_root_addresses": [
+      "0X10AA4"
+    ],
+    "description_diffs": [
+      {
+        "new_len": 610,
+        "old_len": 453,
+        "storageaddress": "0X09B2E",
+        "table_name": "[P] Ignition Degrees Candidate Family (9B2E; bit7 unresolved)"
+      },
+      {
+        "new_len": 610,
+        "old_len": 453,
+        "storageaddress": "0X09C2E",
+        "table_name": "[P] Ignition Degrees Candidate Family (9C2E; bit7 unresolved)"
+      },
+      {
+        "new_len": 610,
+        "old_len": 453,
+        "storageaddress": "0X09DAE",
+        "table_name": "[P] Ignition Degrees Candidate Family (9DAE; bit7 unresolved)"
+      },
+      {
+        "new_len": 326,
+        "old_len": 0,
+        "storageaddress": "0X0C0D6",
+        "table_name": "RAW_0x0C0D6_3D_AXIS_uint16_16x16 [EL13A-DIFF]"
+      },
+      {
+        "new_len": 459,
+        "old_len": 217,
+        "storageaddress": "0X0E800",
+        "table_name": "Warm-Up Decay Curve [SH7058-CONSENSUS] (0x0E800)"
+      },
+      {
+        "new_len": 287,
+        "old_len": 0,
+        "storageaddress": "0X0E904",
+        "table_name": "Barometric Pressure Correction Curve [SH7058-CONSENSUS] (0x0E904)"
+      },
+      {
+        "new_len": 239,
+        "old_len": 0,
+        "storageaddress": "0X0E914",
+        "table_name": "Pressure-Dependent Operating Correction Curve [SH7058-CONSENSUS] (0x0E914)"
+      },
+      {
+        "new_len": 483,
+        "old_len": 0,
+        "storageaddress": "0X0F062",
+        "table_name": "Ambient Pressure Reference Curve mTRPAMB [SH7058-CONSENSUS] (0x0F062)"
+      },
+      {
+        "new_len": 532,
+        "old_len": 0,
+        "storageaddress": "0X0FEE0",
+        "table_name": "RAW_0x0FEE0_2D_IMPL_uint16_64x1 [RAW]"
+      },
+      {
+        "new_len": 297,
+        "old_len": 0,
+        "storageaddress": "0X10206",
+        "table_name": "RAW_0x10206_2D_AXIS_uint16_16x1 [EL13A-DIFF]"
+      },
+      {
+        "new_len": 295,
+        "old_len": 0,
+        "storageaddress": "0X10CC2",
+        "table_name": "RAW_0x10CC2_2D_AXIS_uint16_16x1 [EL13A-DIFF]"
+      },
+      {
+        "new_len": 296,
+        "old_len": 0,
+        "storageaddress": "0X12A4E",
+        "table_name": "RAW_0x12A4E_2D_AXIS_uint16_16x1 [EL13A-DIFF]"
+      },
+      {
+        "new_len": 294,
+        "old_len": 0,
+        "storageaddress": "0X12D18",
+        "table_name": "RAW_0x12D18_2D_AXIS_uint16_16x1 [EL13A-DIFF]"
+      }
+    ],
+    "failures": [],
+    "promotion_ledger_rows": 14,
+    "quarantine_leaks": [],
+    "quarantine_ledger_rows": 0,
+    "recommendation": "READY_FOR_HUMAN_RELEASE_REVIEW",
+    "removed_root_addresses": [],
+    "schema": "el19a-v23-preview-audit-v1",
+    "structural_diffs": [],
+    "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "v22_baseline": {
+      "axis_count": 384,
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-repo\\CALIBRATIONS\\EL19A_SH7058_tunable_v22.xml",
+      "root_count": 374,
+      "sha256": "82a279cafe45fe5313ae3c14b7bdf275e36f34debb62a1d1d36de4b241f9b553"
+    },
+    "v23_preview": {
+      "axis_count": 385,
+      "path": "out\\v23_staging\\wo90358_2026-12-19\\EL19A_SH7058_tunable_v23.preview.xml",
+      "root_count": 375,
+      "sha256": "be62c0e57b357adb1219a05a28f6c47f37b803586f2ce9bb7441e779fea7ef58"
+    },
+    "workbench_xml_audit_summary": {
+      "axis_count": 385,
+      "axis_monotonic_count": 203,
+      "axis_non_monotonic_count": 0,
+      "axis_payload_status_counts": {
+        "decoded": 203,
+        "static_grid_no_storage": 182
+      },
+      "error_count": 0,
+      "flat_table_count": 148,
+      "known_bad_hit_count": 0,
+      "orientation_counts": {
+        "consistent": 140,
+        "unverified": 235
+      },
+      "pointer_like_table_count": 21,
+      "table_count": 375,
+      "table_payload_status_counts": {
+        "decoded": 375
+      },
+      "unavailable_count": 0,
+      "warning_count": 170
+    }
+  },
+  "notes": [
+    "V22 baseline unchanged (byte-identical copy hash-verified in build manifest).",
+    "No EL91A benchmark run (EL91A ROM/expected-positive manifest unavailable).",
+    "No ECU/ROM/calibration bytes modified.",
+    "V22 baseline unchanged (byte-identical copy hash-verified in build manifest).",
+    "No EL91A benchmark run (EL91A ROM/expected-positive manifest unavailable).",
+    "Golden corpus runner attempted but blocked in this worktree: missing EVIDENCE/VERSA f501.bin (runner expects corpus ROMs under EVIDENCE/).",
+    "No ECU/ROM/calibration bytes modified."
+  ],
+  "bounds_overlap_explicit_check": {
+    "method": "independent XML+ROM span check (roots + addressed axes)",
+    "root_oob": 0,
+    "addressed_axis_oob": 0,
+    "unknown_width_issues": 0,
+    "pairwise_overlaps_total": 106,
+    "pairwise_overlaps_new_vs_v22": 0,
+    "preexisting_overlap": [
+      "0x10C28/0x10C32 (root-root, pre-existing in V22 baseline)"
+    ],
+    "notes": [
+      "Workbench xml-audit reports in_rom_bounds for all 375 roots (all true). Workbench axis records do not expose end_exclusive/in_rom_bounds fields; explicit check computed axis spans from XML+ROM width and found 0 OOB among 203 addressed axes.",
+      "103 same-address/same-extent overlaps are shared-axis reuse (axis object reused by multiple tables) or axis/root same-address cases present in V22; no new overlaps introduced.",
+      "1 same-address/different-extent case is pre-existing 0x0CD56 axis(16x1 u16) vs root(16x16 u16) in V22.",
+      "1 partial overlap is pre-existing 0x10BAE root / 0x10BB8 axis host relation in V22; not introduced by V23."
+    ]
+  },
+  "rejection_quarantine_ledger_status": "UNAVAILABLE_NORMALIZER_BASELINE_MISSING (normalizer baseline out/v23_staging/el19a_repro_v1 not present in this workspace; placeholder emitted, not a complete deliverable)",
+  "targeted_tests": [
+    {
+      "cmd": "python -m pytest -q tests/test_v23_staging_preview.py tests/test_v23_candidate_normalizer.py",
+      "result": "12 passed, 1 skipped",
+      "notes": "Existing targeted tests covering v23 staging preview + candidate normalizer; no dedicated pytest file exists for reconcile_wo90358_v23.py or v23_preview_audit.py."
+    },
+    {
+      "cmd": "python -m py_compile tools/reconcile_wo90358_v23.py tools/v23_staging_preview.py tools/v23_preview_audit.py",
+      "result": "PASS"
+    },
+    {
+      "cmd": "python tools/reconcile_wo90358_v23.py --out out/v23_staging/wo90358_2026-12-19/wo90358_v23_reconciliation.json",
+      "result": "PASS (759 records; added_missing_candidates=[\"0x10AA4\"]; scalar_operand_ledger_count=7; wo90366_input_rows=8)"
+    },
+    {
+      "cmd": "python tools/v23_staging_preview.py --out-dir out/v23_staging/wo90358_2026-12-19 --normalizer-dir out/v23_staging/el19a_repro_v1",
+      "result": "PASS (375 roots/385 axes; added_root_tables=1; v22 baseline hash-verified unchanged)"
+    },
+    {
+      "cmd": "python tools/v23_preview_audit.py --preview-dir out/v23_staging/wo90358_2026-12-19 --report-json out/v23_staging/wo90358_2026-12-19/preview_audit_report.json",
+      "result": "PASS (READY_FOR_HUMAN_RELEASE_REVIEW, failures=0, quarantine_ledger_status=UNAVAILABLE_NORMALIZER_BASELINE_MISSING)"
+    }
+  ],
+  "golden_corpus_regression": {
+    "cmd": "python tools/run_golden_corpus_validation.py --out-dir out/golden_validation_wo90358_2026-12-19",
+    "result": "BLOCKED/NOT RUN",
+    "failure": "FileNotFoundError: Missing golden ROM: EVIDENCE\\VERSA f501.bin (runner expects corpus ROMs under EVIDENCE/)"
+  }
+}

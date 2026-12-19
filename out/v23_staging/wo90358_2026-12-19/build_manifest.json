@@ -1,0 +1,190 @@
+{
+  "added_tables": [
+    {
+      "change_kind": "WO90366_ADD_MISSING_TARGET_LOCAL_CANDIDATE",
+      "disposition": "ADDED_NEW_ROOT",
+      "evidence_ref": "EVIDENCE/WO90366_NEW_CALIBRATION_INPUTS.tsv; EVIDENCE/WO90366_FINAL_CONSUMER_BACKSLICE_REPORT.md",
+      "is_target_proof": "false",
+      "name": "RAW_0x10AA4_2D_IMPL_uint16_16x1 [RAW]",
+      "storageaddress": "0X10AA4",
+      "wo_ref": "WO90355/WO90366"
+    }
+  ],
+  "bounds_overlap_note": "Workbench xml-audit reports per-table in_rom_bounds for all roots; top-level warning includes pre-existing overlapping_table_extents only (0x10C28/0x10C32). Axis address records may omit end_exclusive in workbench output; root/axis pairwise overlap rechecked in v23_preview_audit and explicit QA check.",
+  "calibrations_modified": false,
+  "counts": {
+    "added_root_tables": 1,
+    "applied_change_rows": 13,
+    "new_tables_added": 1,
+    "normalizer_candidates_total": 0,
+    "normalizer_quarantined_or_held": 0,
+    "preview_axes": 385,
+    "preview_roots": 375,
+    "silent_drops": 0,
+    "v22_axes": 384,
+    "v22_roots": 374
+  },
+  "deterministic_run_id": "a615c4216a6c17e0",
+  "inputs": {
+    "normalizer_manifest": {
+      "git_blob_sha1": null,
+      "path": "out\\v23_staging\\el19a_repro_v1\\build_manifest.json",
+      "sha256": null,
+      "size_bytes": null
+    },
+    "preview_audit_script": {
+      "git_blob_sha1": "45989a3da9bb8f48a3a40f0d54491361a79c4c1d",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-repo\\tools\\v23_preview_audit.py",
+      "sha256": "f22477fba7ad3c8c20ee6a47fbf753a482ade164dac26070deacdb717aae8ee1",
+      "size_bytes": 12933
+    },
+    "reconcile_script": {
+      "git_blob_sha1": "d5f17d53c4455b51eac9e1bac5c4062412f2c36b",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-repo\\tools\\reconcile_wo90358_v23.py",
+      "sha256": "527692e813aa4af69f5b5cf27e5d9c7d3961a34a12bba47c247da4720c53c602",
+      "size_bytes": 13351
+    },
+    "staging_script": {
+      "git_blob_sha1": "86e0da708113ab3865d52f7c00e59b5aeda73c5f",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-repo\\tools\\v23_staging_preview.py",
+      "sha256": "3eb2f161b56f0b9d42956f147361890a7c44b37b0f82e3d1d0e3209fd1561ef8",
+      "size_bytes": 34918
+    },
+    "target_rom": {
+      "git_blob_sha1": "3c0b1a261a13801ecd703ba05f8f4e88d8bb4267",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-repo\\VERSA f501.bin",
+      "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+      "size_bytes": 1048576
+    },
+    "v22_reader_source": {
+      "git_blob_sha1": "02096edc0038b1b9392ee0b9aa280ad1f0ea465b",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-repo\\CALIBRATIONS\\EL19A_SH7058_tunable_v22_reader_source.json",
+      "sha256": "3ec573104ee793c0a622af29ed9df29d0ee9ba6d1a183bb1f5747e9bb08fd0a9",
+      "size_bytes": 117536
+    },
+    "v22_xml": {
+      "git_blob_sha1": "d7c58fb9d93cca479a307d8d269cdb73afec94c0",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-repo\\CALIBRATIONS\\EL19A_SH7058_tunable_v22.xml",
+      "sha256": "82a279cafe45fe5313ae3c14b7bdf275e36f34debb62a1d1d36de4b241f9b553",
+      "size_bytes": 373537
+    },
+    "v23_normalizer_script": {
+      "git_blob_sha1": "345a61a0d74b4340d728dc99efab153f34ee8c47",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-repo\\tools\\v23_candidate_normalizer.py",
+      "sha256": "095e66ae9aa81c9a5fe8bb6d1731d89c207cc6b2a645510ec896774381b05ff4",
+      "size_bytes": 56900
+    },
+    "wo90355_maf_edges": {
+      "git_blob_sha1": "0708fbd21bc59657285cab17d22c119e9b395bc7",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-repo\\WO90355_scratch\\WO90355_MAF_EDGES.tsv",
+      "sha256": "cb6d1f565034be98e69a03cf216dd4b8753d34b644971c60564f84e9d1b3ca07",
+      "size_bytes": 8006
+    },
+    "wo90355_maf_nodes": {
+      "git_blob_sha1": "5835741743094ca0e8bc5cdce770b242ac0f0eff",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-repo\\WO90355_scratch\\WO90355_MAF_NODES.json",
+      "sha256": "ef84bb1c9e4fea2dd99819743a804c9a0aa22154a9d591ec6f788b6f69e4b1a7",
+      "size_bytes": 8323
+    },
+    "wo90356_trace": {
+      "git_blob_sha1": "33078b86ae7bdfcf36d99b8e0bf8e8dbcbf69b4d",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-repo\\WO90356_INJECTOR_CHANNELS.json",
+      "sha256": "f1fcd713cc902f8fee56d534f1c085f6584f90c3bbab076854fc42d6dbf6f5e6",
+      "size_bytes": 3709
+    },
+    "wo90357_trace": {
+      "git_blob_sha1": "758c2a92abc1beb413e7e052934df36371221dd2",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-repo\\WO90357_IGNITION_CHANNELS.json",
+      "sha256": "88d38746a8f00d4c172d03a21164c9a745e6d17d85b92989997b3d2f46ae3e23",
+      "size_bytes": 7352
+    },
+    "wo90366_manifest": {
+      "git_blob_sha1": "04b272e6779564fff4b0c84d6626b23e79f44f5a",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-repo\\EVIDENCE\\WO90366_BACKSLICE_MANIFEST.json",
+      "sha256": "b6f517b2cb68f6088dd1e4f0caceda6cd269831f2c6215663c67618630d82235",
+      "size_bytes": 6946
+    },
+    "wo90366_new_calibration_inputs": {
+      "git_blob_sha1": "aa57c1c6869d60c836c10d3334de6faad702070b",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-repo\\EVIDENCE\\WO90366_NEW_CALIBRATION_INPUTS.tsv",
+      "sha256": "33f33a71e0629288655e6ab84c2337a59c7173cb551c988bee2bdb68c6979c30",
+      "size_bytes": 6764
+    },
+    "wo90366_report": {
+      "git_blob_sha1": "7fc7ad1c83c66bae99d2df989940b231d23dfe24",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-repo\\EVIDENCE\\WO90366_FINAL_CONSUMER_BACKSLICE_REPORT.md",
+      "sha256": "10c318aea9c7c63d2eab2dff5a3f81611ca2933c470e339413d43f632f5eabda",
+      "size_bytes": 15301
+    }
+  },
+  "outputs": {
+    "baseline_xml_copy": {
+      "git_blob_sha1": "d7c58fb9d93cca479a307d8d269cdb73afec94c0",
+      "path": "out\\v23_staging\\wo90358_2026-12-19\\EL19A_SH7058_tunable_v22.baseline.xml",
+      "sha256": "82a279cafe45fe5313ae3c14b7bdf275e36f34debb62a1d1d36de4b241f9b553",
+      "size_bytes": 373537
+    },
+    "change_summary_md": {
+      "git_blob_sha1": "7ed418c0b3a502ad344fdbb592e7c406d12fea55",
+      "path": "out\\v23_staging\\wo90358_2026-12-19\\change_summary.md",
+      "sha256": "d30f7620071e231a198a0982d6646a34bd0476a00cdb9a4f146f0f2f331e4377",
+      "size_bytes": 2741
+    },
+    "preview_xml": {
+      "git_blob_sha1": "7fdf09c91974da40b13ebb0138b9f8b772274da1",
+      "path": "out\\v23_staging\\wo90358_2026-12-19\\EL19A_SH7058_tunable_v23.preview.xml",
+      "sha256": "be62c0e57b357adb1219a05a28f6c47f37b803586f2ce9bb7441e779fea7ef58",
+      "size_bytes": 379827
+    },
+    "preview_xml_audit_json": {
+      "git_blob_sha1": "58e8c52301d01289403495b91f9a8fd1a3b20568",
+      "path": "out\\v23_staging\\wo90358_2026-12-19\\preview_xml_audit.json",
+      "sha256": "c6e1e5ea9800ad81c3768b519bab30c2ca8c66dfbb9ead11d5bae4ebf3cdaf3c",
+      "size_bytes": 624196
+    },
+    "promotion_ledger_tsv": {
+      "git_blob_sha1": "748a0a1a0302149040d61adc404dd3efe4e442d4",
+      "path": "out\\v23_staging\\wo90358_2026-12-19\\promotion_ledger.tsv",
+      "sha256": "b4b22249e0b69dcf45a8cc2c26f934eab7b0366c855a2cf40e621fc11351e87a",
+      "size_bytes": 5243
+    },
+    "rejection_quarantine_ledger_tsv": {
+      "git_blob_sha1": "5df74f9f81570a3d5dd6126d6f75a07943a4a50d",
+      "path": "out\\v23_staging\\wo90358_2026-12-19\\rejection_quarantine_ledger.tsv",
+      "sha256": "f9ef150a529da926ee688614ac184fd87bc5636aa8d6713b65d340c535c0a916",
+      "size_bytes": 23
+    }
+  },
+  "quarantine_ledger_status": "UNAVAILABLE_NORMALIZER_BASELINE_MISSING",
+  "schema": "el19a-v23-staging-preview-manifest-v1",
+  "staging_identifier": "EL19A_V23_STAGING_PREVIEW_DO_NOT_RELEASE",
+  "v22_baseline_byte_identical": true,
+  "xml_audit_summary": {
+    "axis_count": 385,
+    "axis_monotonic_count": 203,
+    "axis_non_monotonic_count": 0,
+    "axis_payload_status_counts": {
+      "decoded": 203,
+      "static_grid_no_storage": 182
+    },
+    "error_count": 0,
+    "flat_table_count": 148,
+    "known_bad_hit_count": 0,
+    "orientation_counts": {
+      "consistent": 140,
+      "unverified": 235
+    },
+    "pointer_like_table_count": 21,
+    "table_count": 375,
+    "table_payload_status_counts": {
+      "decoded": 375
+    },
+    "unavailable_count": 0,
+    "warning_count": 170
+  },
+  "xml_warning_codes": [
+    "flat_table_payload",
+    "overlapping_table_extents",
+    "pointer_like_payload"
+  ]
+}
