@@ -1,0 +1,506 @@
+population	record_id	address	class	storage_type	point_count	truth_shape_or_role	run	detected	helper_exact	pattern_exact	bound_to_table	helper_candidate	helper_axis	pattern_start	pattern_exact_extent	pattern_association_edges	pattern_classes
+EL19A	AX-0CD56-2-16	0x0CD56	ROM_AXIS	uint16	16	strictly_increasing	el19a_helper_bounded	false	false	false	false						
+EL19A	AX-0CD56-2-16	0x0CD56	ROM_AXIS	uint16	16	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-0CD56-2-16	0x0CD56	ROM_AXIS	uint16	16	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-0CD56-2-16	0x0CD56	ROM_AXIS	uint16	16	strictly_increasing	el19a_hybrid_bounded	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-0CD56-2-16	0x0CD56	ROM_AXIS	uint16	16	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0E032-1-8	0x0E032	ROM_AXIS	uint8	8	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-0E032-1-8	0x0E032	ROM_AXIS	uint8	8	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-0E032-1-8	0x0E032	ROM_AXIS	uint8	8	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-0E032-1-8	0x0E032	ROM_AXIS	uint8	8	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0E032-1-8	0x0E032	ROM_AXIS	uint8	8	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0E04A-1-8	0x0E04A	ROM_AXIS	uint8	8	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-0E04A-1-8	0x0E04A	ROM_AXIS	uint8	8	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-0E04A-1-8	0x0E04A	ROM_AXIS	uint8	8	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-0E04A-1-8	0x0E04A	ROM_AXIS	uint8	8	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0E04A-1-8	0x0E04A	ROM_AXIS	uint8	8	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0E082-1-16	0x0E082	ROM_AXIS	uint8	16	non_strict_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-0E082-1-16	0x0E082	ROM_AXIS	uint8	16	non_strict_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-0E082-1-16	0x0E082	ROM_AXIS	uint8	16	non_strict_increasing	el19a_pattern_first	true	false	true	true						non_strict_monotonic_with_repeats
+EL19A	AX-0E082-1-16	0x0E082	ROM_AXIS	uint8	16	non_strict_increasing	el19a_hybrid_bounded	true	true	true	true						non_strict_monotonic_with_repeats
+EL19A	AX-0E082-1-16	0x0E082	ROM_AXIS	uint8	16	non_strict_increasing	el19a_hybrid_cfg	true	true	true	true						non_strict_monotonic_with_repeats
+EL19A	AX-0E092-1-8	0x0E092	ROM_AXIS	uint8	8	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-0E092-1-8	0x0E092	ROM_AXIS	uint8	8	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-0E092-1-8	0x0E092	ROM_AXIS	uint8	8	strictly_increasing	el19a_pattern_first	true	false	true	true						strictly_increasing
+EL19A	AX-0E092-1-8	0x0E092	ROM_AXIS	uint8	8	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						strictly_increasing
+EL19A	AX-0E092-1-8	0x0E092	ROM_AXIS	uint8	8	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						strictly_increasing
+EL19A	AX-0E09A-1-8	0x0E09A	ROM_AXIS	uint8	8	strictly_increasing	el19a_helper_bounded	false	false	false	false						
+EL19A	AX-0E09A-1-8	0x0E09A	ROM_AXIS	uint8	8	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-0E09A-1-8	0x0E09A	ROM_AXIS	uint8	8	strictly_increasing	el19a_pattern_first	true	false	true	true						strictly_increasing
+EL19A	AX-0E09A-1-8	0x0E09A	ROM_AXIS	uint8	8	strictly_increasing	el19a_hybrid_bounded	true	false	true	true						strictly_increasing
+EL19A	AX-0E09A-1-8	0x0E09A	ROM_AXIS	uint8	8	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						strictly_increasing
+EL19A	AX-0E0CE-1-16	0x0E0CE	ROM_AXIS	uint8	16	non_strict_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-0E0CE-1-16	0x0E0CE	ROM_AXIS	uint8	16	non_strict_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-0E0CE-1-16	0x0E0CE	ROM_AXIS	uint8	16	non_strict_increasing	el19a_pattern_first	true	false	true	true						non_strict_monotonic_with_repeats
+EL19A	AX-0E0CE-1-16	0x0E0CE	ROM_AXIS	uint8	16	non_strict_increasing	el19a_hybrid_bounded	true	true	true	true						non_strict_monotonic_with_repeats
+EL19A	AX-0E0CE-1-16	0x0E0CE	ROM_AXIS	uint8	16	non_strict_increasing	el19a_hybrid_cfg	true	true	true	true						non_strict_monotonic_with_repeats
+EL19A	AX-0E108-1-8	0x0E108	ROM_AXIS	uint8	8	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-0E108-1-8	0x0E108	ROM_AXIS	uint8	8	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-0E108-1-8	0x0E108	ROM_AXIS	uint8	8	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-0E108-1-8	0x0E108	ROM_AXIS	uint8	8	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0E108-1-8	0x0E108	ROM_AXIS	uint8	8	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0E11C-1-8	0x0E11C	ROM_AXIS	uint8	8	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-0E11C-1-8	0x0E11C	ROM_AXIS	uint8	8	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-0E11C-1-8	0x0E11C	ROM_AXIS	uint8	8	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-0E11C-1-8	0x0E11C	ROM_AXIS	uint8	8	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0E11C-1-8	0x0E11C	ROM_AXIS	uint8	8	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0E124-1-8	0x0E124	ROM_AXIS	uint8	8	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-0E124-1-8	0x0E124	ROM_AXIS	uint8	8	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-0E124-1-8	0x0E124	ROM_AXIS	uint8	8	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-0E124-1-8	0x0E124	ROM_AXIS	uint8	8	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0E124-1-8	0x0E124	ROM_AXIS	uint8	8	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0E8DC-1-8	0x0E8DC	ROM_AXIS	uint8	8	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-0E8DC-1-8	0x0E8DC	ROM_AXIS	uint8	8	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-0E8DC-1-8	0x0E8DC	ROM_AXIS	uint8	8	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-0E8DC-1-8	0x0E8DC	ROM_AXIS	uint8	8	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0E8DC-1-8	0x0E8DC	ROM_AXIS	uint8	8	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0EBB8-1-8	0x0EBB8	ROM_AXIS	uint8	8	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-0EBB8-1-8	0x0EBB8	ROM_AXIS	uint8	8	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-0EBB8-1-8	0x0EBB8	ROM_AXIS	uint8	8	strictly_increasing	el19a_pattern_first	true	false	true	true						strictly_increasing
+EL19A	AX-0EBB8-1-8	0x0EBB8	ROM_AXIS	uint8	8	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						strictly_increasing
+EL19A	AX-0EBB8-1-8	0x0EBB8	ROM_AXIS	uint8	8	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						strictly_increasing
+EL19A	AX-0F0CE-1-8	0x0F0CE	ROM_AXIS	uint8	8	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-0F0CE-1-8	0x0F0CE	ROM_AXIS	uint8	8	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-0F0CE-1-8	0x0F0CE	ROM_AXIS	uint8	8	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-0F0CE-1-8	0x0F0CE	ROM_AXIS	uint8	8	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0F0CE-1-8	0x0F0CE	ROM_AXIS	uint8	8	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0F49E-1-8	0x0F49E	ROM_AXIS	uint8	8	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-0F49E-1-8	0x0F49E	ROM_AXIS	uint8	8	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-0F49E-1-8	0x0F49E	ROM_AXIS	uint8	8	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-0F49E-1-8	0x0F49E	ROM_AXIS	uint8	8	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0F49E-1-8	0x0F49E	ROM_AXIS	uint8	8	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0F51E-1-16	0x0F51E	ROM_AXIS	uint8	16	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-0F51E-1-16	0x0F51E	ROM_AXIS	uint8	16	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-0F51E-1-16	0x0F51E	ROM_AXIS	uint8	16	strictly_increasing	el19a_pattern_first	true	false	true	true						strictly_increasing
+EL19A	AX-0F51E-1-16	0x0F51E	ROM_AXIS	uint8	16	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						strictly_increasing
+EL19A	AX-0F51E-1-16	0x0F51E	ROM_AXIS	uint8	16	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						strictly_increasing
+EL19A	AX-0F712-2-32	0x0F712	ROM_AXIS	uint16	32	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-0F712-2-32	0x0F712	ROM_AXIS	uint16	32	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-0F712-2-32	0x0F712	ROM_AXIS	uint16	32	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-0F712-2-32	0x0F712	ROM_AXIS	uint16	32	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0F712-2-32	0x0F712	ROM_AXIS	uint16	32	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0F912-2-16	0x0F912	ROM_AXIS	uint16	16	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-0F912-2-16	0x0F912	ROM_AXIS	uint16	16	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-0F912-2-16	0x0F912	ROM_AXIS	uint16	16	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-0F912-2-16	0x0F912	ROM_AXIS	uint16	16	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0F912-2-16	0x0F912	ROM_AXIS	uint16	16	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0F932-2-8	0x0F932	ROM_AXIS	uint16	8	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-0F932-2-8	0x0F932	ROM_AXIS	uint16	8	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-0F932-2-8	0x0F932	ROM_AXIS	uint16	8	strictly_increasing	el19a_pattern_first	true	false	true	true						strictly_increasing
+EL19A	AX-0F932-2-8	0x0F932	ROM_AXIS	uint16	8	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						strictly_increasing
+EL19A	AX-0F932-2-8	0x0F932	ROM_AXIS	uint16	8	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						strictly_increasing
+EL19A	AX-0F962-2-16	0x0F962	ROM_AXIS	uint16	16	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-0F962-2-16	0x0F962	ROM_AXIS	uint16	16	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-0F962-2-16	0x0F962	ROM_AXIS	uint16	16	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-0F962-2-16	0x0F962	ROM_AXIS	uint16	16	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0F962-2-16	0x0F962	ROM_AXIS	uint16	16	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0F982-2-16	0x0F982	ROM_AXIS	uint16	16	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-0F982-2-16	0x0F982	ROM_AXIS	uint16	16	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-0F982-2-16	0x0F982	ROM_AXIS	uint16	16	strictly_increasing	el19a_pattern_first	true	false	true	true						strictly_increasing
+EL19A	AX-0F982-2-16	0x0F982	ROM_AXIS	uint16	16	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						strictly_increasing
+EL19A	AX-0F982-2-16	0x0F982	ROM_AXIS	uint16	16	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						strictly_increasing
+EL19A	AX-0F9C2-2-8	0x0F9C2	ROM_AXIS	uint16	8	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-0F9C2-2-8	0x0F9C2	ROM_AXIS	uint16	8	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-0F9C2-2-8	0x0F9C2	ROM_AXIS	uint16	8	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-0F9C2-2-8	0x0F9C2	ROM_AXIS	uint16	8	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0F9C2-2-8	0x0F9C2	ROM_AXIS	uint16	8	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0FA42-2-16	0x0FA42	ROM_AXIS	uint16	16	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-0FA42-2-16	0x0FA42	ROM_AXIS	uint16	16	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-0FA42-2-16	0x0FA42	ROM_AXIS	uint16	16	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-0FA42-2-16	0x0FA42	ROM_AXIS	uint16	16	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0FA42-2-16	0x0FA42	ROM_AXIS	uint16	16	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0FA62-2-16	0x0FA62	ROM_AXIS	uint16	16	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-0FA62-2-16	0x0FA62	ROM_AXIS	uint16	16	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-0FA62-2-16	0x0FA62	ROM_AXIS	uint16	16	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-0FA62-2-16	0x0FA62	ROM_AXIS	uint16	16	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0FA62-2-16	0x0FA62	ROM_AXIS	uint16	16	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0FA82-2-16	0x0FA82	ROM_AXIS	uint16	16	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-0FA82-2-16	0x0FA82	ROM_AXIS	uint16	16	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-0FA82-2-16	0x0FA82	ROM_AXIS	uint16	16	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-0FA82-2-16	0x0FA82	ROM_AXIS	uint16	16	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0FA82-2-16	0x0FA82	ROM_AXIS	uint16	16	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0FB22-2-8	0x0FB22	ROM_AXIS	uint16	8	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-0FB22-2-8	0x0FB22	ROM_AXIS	uint16	8	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-0FB22-2-8	0x0FB22	ROM_AXIS	uint16	8	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-0FB22-2-8	0x0FB22	ROM_AXIS	uint16	8	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0FB22-2-8	0x0FB22	ROM_AXIS	uint16	8	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0FB68-2-16	0x0FB68	ROM_AXIS	uint16	16	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-0FB68-2-16	0x0FB68	ROM_AXIS	uint16	16	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-0FB68-2-16	0x0FB68	ROM_AXIS	uint16	16	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-0FB68-2-16	0x0FB68	ROM_AXIS	uint16	16	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0FB68-2-16	0x0FB68	ROM_AXIS	uint16	16	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0FBA8-2-8	0x0FBA8	ROM_AXIS	uint16	8	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-0FBA8-2-8	0x0FBA8	ROM_AXIS	uint16	8	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-0FBA8-2-8	0x0FBA8	ROM_AXIS	uint16	8	strictly_increasing	el19a_pattern_first	true	false	true	true						strictly_increasing
+EL19A	AX-0FBA8-2-8	0x0FBA8	ROM_AXIS	uint16	8	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						strictly_increasing
+EL19A	AX-0FBA8-2-8	0x0FBA8	ROM_AXIS	uint16	8	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						strictly_increasing
+EL19A	AX-0FBC8-2-8	0x0FBC8	ROM_AXIS	uint16	8	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-0FBC8-2-8	0x0FBC8	ROM_AXIS	uint16	8	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-0FBC8-2-8	0x0FBC8	ROM_AXIS	uint16	8	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-0FBC8-2-8	0x0FBC8	ROM_AXIS	uint16	8	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0FBC8-2-8	0x0FBC8	ROM_AXIS	uint16	8	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-0FC10-2-16	0x0FC10	ROM_AXIS	uint16	16	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-0FC10-2-16	0x0FC10	ROM_AXIS	uint16	16	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-0FC10-2-16	0x0FC10	ROM_AXIS	uint16	16	strictly_increasing	el19a_pattern_first	true	false	true	true						strictly_increasing
+EL19A	AX-0FC10-2-16	0x0FC10	ROM_AXIS	uint16	16	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						strictly_increasing
+EL19A	AX-0FC10-2-16	0x0FC10	ROM_AXIS	uint16	16	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						strictly_increasing
+EL19A	AX-0FC30-2-8	0x0FC30	ROM_AXIS	uint16	8	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-0FC30-2-8	0x0FC30	ROM_AXIS	uint16	8	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-0FC30-2-8	0x0FC30	ROM_AXIS	uint16	8	strictly_increasing	el19a_pattern_first	true	false	true	true						strictly_increasing
+EL19A	AX-0FC30-2-8	0x0FC30	ROM_AXIS	uint16	8	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						strictly_increasing
+EL19A	AX-0FC30-2-8	0x0FC30	ROM_AXIS	uint16	8	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						strictly_increasing
+EL19A	AX-0FC40-2-8	0x0FC40	ROM_AXIS	uint16	8	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-0FC40-2-8	0x0FC40	ROM_AXIS	uint16	8	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-0FC40-2-8	0x0FC40	ROM_AXIS	uint16	8	strictly_increasing	el19a_pattern_first	true	false	true	true						strictly_increasing
+EL19A	AX-0FC40-2-8	0x0FC40	ROM_AXIS	uint16	8	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						strictly_increasing
+EL19A	AX-0FC40-2-8	0x0FC40	ROM_AXIS	uint16	8	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						strictly_increasing
+EL19A	AX-1046C-2-8	0x1046C	ROM_AXIS	uint16	8	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-1046C-2-8	0x1046C	ROM_AXIS	uint16	8	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-1046C-2-8	0x1046C	ROM_AXIS	uint16	8	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-1046C-2-8	0x1046C	ROM_AXIS	uint16	8	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-1046C-2-8	0x1046C	ROM_AXIS	uint16	8	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-105DC-2-16	0x105DC	ROM_AXIS	uint16	16	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-105DC-2-16	0x105DC	ROM_AXIS	uint16	16	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-105DC-2-16	0x105DC	ROM_AXIS	uint16	16	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-105DC-2-16	0x105DC	ROM_AXIS	uint16	16	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-105DC-2-16	0x105DC	ROM_AXIS	uint16	16	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-1072C-2-16	0x1072C	ROM_AXIS	uint16	16	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-1072C-2-16	0x1072C	ROM_AXIS	uint16	16	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-1072C-2-16	0x1072C	ROM_AXIS	uint16	16	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-1072C-2-16	0x1072C	ROM_AXIS	uint16	16	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-1072C-2-16	0x1072C	ROM_AXIS	uint16	16	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-109B4-2-16	0x109B4	ROM_AXIS	uint16	16	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-109B4-2-16	0x109B4	ROM_AXIS	uint16	16	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-109B4-2-16	0x109B4	ROM_AXIS	uint16	16	strictly_increasing	el19a_pattern_first	true	false	true	true						strictly_increasing
+EL19A	AX-109B4-2-16	0x109B4	ROM_AXIS	uint16	16	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						strictly_increasing
+EL19A	AX-109B4-2-16	0x109B4	ROM_AXIS	uint16	16	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						strictly_increasing
+EL19A	AX-10BB8-2-8	0x10BB8	ROM_AXIS	uint16	8	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-10BB8-2-8	0x10BB8	ROM_AXIS	uint16	8	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-10BB8-2-8	0x10BB8	ROM_AXIS	uint16	8	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-10BB8-2-8	0x10BB8	ROM_AXIS	uint16	8	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-10BB8-2-8	0x10BB8	ROM_AXIS	uint16	8	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-10BD8-2-8	0x10BD8	ROM_AXIS	uint16	8	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-10BD8-2-8	0x10BD8	ROM_AXIS	uint16	8	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-10BD8-2-8	0x10BD8	ROM_AXIS	uint16	8	strictly_increasing	el19a_pattern_first	true	false	true	true						strictly_increasing
+EL19A	AX-10BD8-2-8	0x10BD8	ROM_AXIS	uint16	8	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						strictly_increasing
+EL19A	AX-10BD8-2-8	0x10BD8	ROM_AXIS	uint16	8	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						strictly_increasing
+EL19A	AX-10EEA-2-32	0x10EEA	ROM_AXIS	uint16	32	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-10EEA-2-32	0x10EEA	ROM_AXIS	uint16	32	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-10EEA-2-32	0x10EEA	ROM_AXIS	uint16	32	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-10EEA-2-32	0x10EEA	ROM_AXIS	uint16	32	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-10EEA-2-32	0x10EEA	ROM_AXIS	uint16	32	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-10F2A-2-32	0x10F2A	ROM_AXIS	uint16	32	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-10F2A-2-32	0x10F2A	ROM_AXIS	uint16	32	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-10F2A-2-32	0x10F2A	ROM_AXIS	uint16	32	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-10F2A-2-32	0x10F2A	ROM_AXIS	uint16	32	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-10F2A-2-32	0x10F2A	ROM_AXIS	uint16	32	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-10F8A-2-32	0x10F8A	ROM_AXIS	uint16	32	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-10F8A-2-32	0x10F8A	ROM_AXIS	uint16	32	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-10F8A-2-32	0x10F8A	ROM_AXIS	uint16	32	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-10F8A-2-32	0x10F8A	ROM_AXIS	uint16	32	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-10F8A-2-32	0x10F8A	ROM_AXIS	uint16	32	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-1100A-2-32	0x1100A	ROM_AXIS	uint16	32	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-1100A-2-32	0x1100A	ROM_AXIS	uint16	32	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-1100A-2-32	0x1100A	ROM_AXIS	uint16	32	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-1100A-2-32	0x1100A	ROM_AXIS	uint16	32	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-1100A-2-32	0x1100A	ROM_AXIS	uint16	32	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-1104A-2-32	0x1104A	ROM_AXIS	uint16	32	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-1104A-2-32	0x1104A	ROM_AXIS	uint16	32	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-1104A-2-32	0x1104A	ROM_AXIS	uint16	32	strictly_increasing	el19a_pattern_first	true	false	true	true						strictly_increasing
+EL19A	AX-1104A-2-32	0x1104A	ROM_AXIS	uint16	32	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						strictly_increasing
+EL19A	AX-1104A-2-32	0x1104A	ROM_AXIS	uint16	32	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						strictly_increasing
+EL19A	AX-111EA-2-8	0x111EA	ROM_AXIS	uint16	8	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-111EA-2-8	0x111EA	ROM_AXIS	uint16	8	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-111EA-2-8	0x111EA	ROM_AXIS	uint16	8	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-111EA-2-8	0x111EA	ROM_AXIS	uint16	8	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-111EA-2-8	0x111EA	ROM_AXIS	uint16	8	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-1128A-2-16	0x1128A	ROM_AXIS	uint16	16	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-1128A-2-16	0x1128A	ROM_AXIS	uint16	16	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-1128A-2-16	0x1128A	ROM_AXIS	uint16	16	strictly_increasing	el19a_pattern_first	true	false	true	true						strictly_increasing
+EL19A	AX-1128A-2-16	0x1128A	ROM_AXIS	uint16	16	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						strictly_increasing
+EL19A	AX-1128A-2-16	0x1128A	ROM_AXIS	uint16	16	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						strictly_increasing
+EL19A	AX-112AA-2-8	0x112AA	ROM_AXIS	uint16	8	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-112AA-2-8	0x112AA	ROM_AXIS	uint16	8	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-112AA-2-8	0x112AA	ROM_AXIS	uint16	8	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-112AA-2-8	0x112AA	ROM_AXIS	uint16	8	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-112AA-2-8	0x112AA	ROM_AXIS	uint16	8	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-112BA-2-8	0x112BA	ROM_AXIS	uint16	8	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-112BA-2-8	0x112BA	ROM_AXIS	uint16	8	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-112BA-2-8	0x112BA	ROM_AXIS	uint16	8	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-112BA-2-8	0x112BA	ROM_AXIS	uint16	8	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-112BA-2-8	0x112BA	ROM_AXIS	uint16	8	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-112EA-2-8	0x112EA	ROM_AXIS	uint16	8	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-112EA-2-8	0x112EA	ROM_AXIS	uint16	8	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-112EA-2-8	0x112EA	ROM_AXIS	uint16	8	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-112EA-2-8	0x112EA	ROM_AXIS	uint16	8	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-112EA-2-8	0x112EA	ROM_AXIS	uint16	8	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-128FE-2-32	0x128FE	ROM_AXIS	uint16	32	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-128FE-2-32	0x128FE	ROM_AXIS	uint16	32	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-128FE-2-32	0x128FE	ROM_AXIS	uint16	32	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-128FE-2-32	0x128FE	ROM_AXIS	uint16	32	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-128FE-2-32	0x128FE	ROM_AXIS	uint16	32	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-1297E-2-8	0x1297E	ROM_AXIS	uint16	8	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-1297E-2-8	0x1297E	ROM_AXIS	uint16	8	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-1297E-2-8	0x1297E	ROM_AXIS	uint16	8	strictly_increasing	el19a_pattern_first	true	false	true	true						strictly_increasing
+EL19A	AX-1297E-2-8	0x1297E	ROM_AXIS	uint16	8	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						strictly_increasing
+EL19A	AX-1297E-2-8	0x1297E	ROM_AXIS	uint16	8	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						strictly_increasing
+EL19A	AX-12B7E-2-16	0x12B7E	ROM_AXIS	uint16	16	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-12B7E-2-16	0x12B7E	ROM_AXIS	uint16	16	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-12B7E-2-16	0x12B7E	ROM_AXIS	uint16	16	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-12B7E-2-16	0x12B7E	ROM_AXIS	uint16	16	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-12B7E-2-16	0x12B7E	ROM_AXIS	uint16	16	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-12B9E-2-32	0x12B9E	ROM_AXIS	uint16	32	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-12B9E-2-32	0x12B9E	ROM_AXIS	uint16	32	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-12B9E-2-32	0x12B9E	ROM_AXIS	uint16	32	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-12B9E-2-32	0x12B9E	ROM_AXIS	uint16	32	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-12B9E-2-32	0x12B9E	ROM_AXIS	uint16	32	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-12BDE-2-32	0x12BDE	ROM_AXIS	uint16	32	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-12BDE-2-32	0x12BDE	ROM_AXIS	uint16	32	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-12BDE-2-32	0x12BDE	ROM_AXIS	uint16	32	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-12BDE-2-32	0x12BDE	ROM_AXIS	uint16	32	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-12BDE-2-32	0x12BDE	ROM_AXIS	uint16	32	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-12C3E-2-16	0x12C3E	ROM_AXIS	uint16	16	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-12C3E-2-16	0x12C3E	ROM_AXIS	uint16	16	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-12C3E-2-16	0x12C3E	ROM_AXIS	uint16	16	strictly_increasing	el19a_pattern_first	true	false	true	true						strictly_increasing
+EL19A	AX-12C3E-2-16	0x12C3E	ROM_AXIS	uint16	16	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						strictly_increasing
+EL19A	AX-12C3E-2-16	0x12C3E	ROM_AXIS	uint16	16	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						strictly_increasing
+EL19A	AX-12C7E-2-32	0x12C7E	ROM_AXIS	uint16	32	strictly_increasing	el19a_helper_bounded	false	false	false	false						
+EL19A	AX-12C7E-2-32	0x12C7E	ROM_AXIS	uint16	32	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-12C7E-2-32	0x12C7E	ROM_AXIS	uint16	32	strictly_increasing	el19a_pattern_first	true	false	true	true						strictly_increasing
+EL19A	AX-12C7E-2-32	0x12C7E	ROM_AXIS	uint16	32	strictly_increasing	el19a_hybrid_bounded	true	false	true	true						strictly_increasing
+EL19A	AX-12C7E-2-32	0x12C7E	ROM_AXIS	uint16	32	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						strictly_increasing
+EL19A	AX-12CBE-2-32	0x12CBE	ROM_AXIS	uint16	32	strictly_increasing	el19a_helper_bounded	false	false	false	false						
+EL19A	AX-12CBE-2-32	0x12CBE	ROM_AXIS	uint16	32	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-12CBE-2-32	0x12CBE	ROM_AXIS	uint16	32	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-12CBE-2-32	0x12CBE	ROM_AXIS	uint16	32	strictly_increasing	el19a_hybrid_bounded	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-12CBE-2-32	0x12CBE	ROM_AXIS	uint16	32	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-12D58-2-32	0x12D58	ROM_AXIS	uint16	32	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-12D58-2-32	0x12D58	ROM_AXIS	uint16	32	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-12D58-2-32	0x12D58	ROM_AXIS	uint16	32	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-12D58-2-32	0x12D58	ROM_AXIS	uint16	32	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-12D58-2-32	0x12D58	ROM_AXIS	uint16	32	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-14EDA-1-8	0x14EDA	ROM_AXIS	uint8	8	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-14EDA-1-8	0x14EDA	ROM_AXIS	uint8	8	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-14EDA-1-8	0x14EDA	ROM_AXIS	uint8	8	strictly_increasing	el19a_pattern_first	true	false	true	true						piecewise_irregular_monotonic
+EL19A	AX-14EDA-1-8	0x14EDA	ROM_AXIS	uint8	8	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-14EDA-1-8	0x14EDA	ROM_AXIS	uint8	8	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						piecewise_irregular_monotonic
+EL19A	AX-14FCC-2-8	0x14FCC	ROM_AXIS	uint16	8	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-14FCC-2-8	0x14FCC	ROM_AXIS	uint16	8	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-14FCC-2-8	0x14FCC	ROM_AXIS	uint16	8	strictly_increasing	el19a_pattern_first	true	false	true	true						strictly_increasing
+EL19A	AX-14FCC-2-8	0x14FCC	ROM_AXIS	uint16	8	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						strictly_increasing
+EL19A	AX-14FCC-2-8	0x14FCC	ROM_AXIS	uint16	8	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						strictly_increasing
+EL19A	AX-14FEC-2-8	0x14FEC	ROM_AXIS	uint16	8	strictly_increasing	el19a_helper_bounded	true	true	false	true						
+EL19A	AX-14FEC-2-8	0x14FEC	ROM_AXIS	uint16	8	strictly_increasing	el19a_helper_cfg	true	true	false	true						
+EL19A	AX-14FEC-2-8	0x14FEC	ROM_AXIS	uint16	8	strictly_increasing	el19a_pattern_first	true	false	true	true						strictly_increasing
+EL19A	AX-14FEC-2-8	0x14FEC	ROM_AXIS	uint16	8	strictly_increasing	el19a_hybrid_bounded	true	true	true	true						strictly_increasing
+EL19A	AX-14FEC-2-8	0x14FEC	ROM_AXIS	uint16	8	strictly_increasing	el19a_hybrid_cfg	true	true	true	true						strictly_increasing
+EM43A	UPREV-SRC-009568	0x009568	uprev_oem_source			16-byte OEM support block	em43a_helper_bounded_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-009568	0x009568	uprev_oem_source			16-byte OEM support block	em43a_helper_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-009568	0x009568	uprev_oem_source			16-byte OEM support block	em43a_pattern_first_no_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-009568	0x009568	uprev_oem_source			16-byte OEM support block	em43a_pattern_first_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-009568	0x009568	uprev_oem_source			16-byte OEM support block	em43a_hybrid_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-0096D8	0x0096D8	uprev_oem_source			14-byte OEM support block	em43a_helper_bounded_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-0096D8	0x0096D8	uprev_oem_source			14-byte OEM support block	em43a_helper_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-0096D8	0x0096D8	uprev_oem_source			14-byte OEM support block	em43a_pattern_first_no_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-0096D8	0x0096D8	uprev_oem_source			14-byte OEM support block	em43a_pattern_first_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-0096D8	0x0096D8	uprev_oem_source			14-byte OEM support block	em43a_hybrid_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-00FB0C	0x00FB0C	uprev_oem_source			64-point UWORD curve	em43a_helper_bounded_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-00FB0C	0x00FB0C	uprev_oem_source			64-point UWORD curve	em43a_helper_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-00FB0C	0x00FB0C	uprev_oem_source			64-point UWORD curve	em43a_pattern_first_no_alias	true			false	false	false	true	true	0	non_strict_monotonic_with_repeats
+EM43A	UPREV-SRC-00FB0C	0x00FB0C	uprev_oem_source			64-point UWORD curve	em43a_pattern_first_alias	true			false	false	false	true	true	0	non_strict_monotonic_with_repeats
+EM43A	UPREV-SRC-00FB0C	0x00FB0C	uprev_oem_source			64-point UWORD curve	em43a_hybrid_cfg_alias	true			true	false	false	true	true	1	non_strict_monotonic_with_repeats
+EM43A	UPREV-SRC-00AA6A	0x00AA6A	uprev_oem_source			8x8 UBYTE surface	em43a_helper_bounded_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-00AA6A	0x00AA6A	uprev_oem_source			8x8 UBYTE surface	em43a_helper_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-00AA6A	0x00AA6A	uprev_oem_source			8x8 UBYTE surface	em43a_pattern_first_no_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-00AA6A	0x00AA6A	uprev_oem_source			8x8 UBYTE surface	em43a_pattern_first_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-00AA6A	0x00AA6A	uprev_oem_source			8x8 UBYTE surface	em43a_hybrid_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-00CA9E	0x00CA9E	uprev_oem_source			16x16 UWORD surface duplicate origin A	em43a_helper_bounded_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-00CA9E	0x00CA9E	uprev_oem_source			16x16 UWORD surface duplicate origin A	em43a_helper_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-00CA9E	0x00CA9E	uprev_oem_source			16x16 UWORD surface duplicate origin A	em43a_pattern_first_no_alias	true			false	false	false	true	false	0	piecewise_irregular_monotonic
+EM43A	UPREV-SRC-00CA9E	0x00CA9E	uprev_oem_source			16x16 UWORD surface duplicate origin A	em43a_pattern_first_alias	true			false	false	false	true	false	0	piecewise_irregular_monotonic
+EM43A	UPREV-SRC-00CA9E	0x00CA9E	uprev_oem_source			16x16 UWORD surface duplicate origin A	em43a_hybrid_cfg_alias	true			true	false	false	true	false	2	piecewise_irregular_monotonic
+EM43A	UPREV-SRC-011BC4	0x011BC4	uprev_oem_source			16x16 UWORD surface duplicate origin B	em43a_helper_bounded_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-011BC4	0x011BC4	uprev_oem_source			16x16 UWORD surface duplicate origin B	em43a_helper_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-011BC4	0x011BC4	uprev_oem_source			16x16 UWORD surface duplicate origin B	em43a_pattern_first_no_alias	true			false	false	false	true	false	0	piecewise_irregular_monotonic
+EM43A	UPREV-SRC-011BC4	0x011BC4	uprev_oem_source			16x16 UWORD surface duplicate origin B	em43a_pattern_first_alias	true			false	false	false	true	false	0	piecewise_irregular_monotonic
+EM43A	UPREV-SRC-011BC4	0x011BC4	uprev_oem_source			16x16 UWORD surface duplicate origin B	em43a_hybrid_cfg_alias	true			true	false	false	true	false	2	piecewise_irregular_monotonic
+EM43A	UPREV-SRC-00D61E	0x00D61E	uprev_oem_source			16x16 UWORD surface	em43a_helper_bounded_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-00D61E	0x00D61E	uprev_oem_source			16x16 UWORD surface	em43a_helper_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-00D61E	0x00D61E	uprev_oem_source			16x16 UWORD surface	em43a_pattern_first_no_alias	true			false	false	false	true	false	0	non_strict_monotonic_with_repeats;piecewise_irregular_monotonic;strictly_increasing
+EM43A	UPREV-SRC-00D61E	0x00D61E	uprev_oem_source			16x16 UWORD surface	em43a_pattern_first_alias	true			false	false	false	true	false	0	non_strict_monotonic_with_repeats;piecewise_irregular_monotonic;strictly_increasing
+EM43A	UPREV-SRC-00D61E	0x00D61E	uprev_oem_source			16x16 UWORD surface	em43a_hybrid_cfg_alias	true			true	false	false	true	false	3	non_strict_monotonic_with_repeats;piecewise_irregular_monotonic;strictly_increasing
+EM43A	UPREV-SRC-00A49A	0x00A49A	uprev_oem_source			16x16 UBYTE surface	em43a_helper_bounded_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-00A49A	0x00A49A	uprev_oem_source			16x16 UBYTE surface	em43a_helper_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-00A49A	0x00A49A	uprev_oem_source			16x16 UBYTE surface	em43a_pattern_first_no_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-00A49A	0x00A49A	uprev_oem_source			16x16 UBYTE surface	em43a_pattern_first_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-00A49A	0x00A49A	uprev_oem_source			16x16 UBYTE surface	em43a_hybrid_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-009784	0x009784	uprev_oem_source			UWORD scalar storage	em43a_helper_bounded_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-009784	0x009784	uprev_oem_source			UWORD scalar storage	em43a_helper_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-009784	0x009784	uprev_oem_source			UWORD scalar storage	em43a_pattern_first_no_alias	true			true	false	false	true	false	10	non_strict_monotonic_with_repeats
+EM43A	UPREV-SRC-009784	0x009784	uprev_oem_source			UWORD scalar storage	em43a_pattern_first_alias	true			true	false	false	true	false	10	non_strict_monotonic_with_repeats
+EM43A	UPREV-SRC-009784	0x009784	uprev_oem_source			UWORD scalar storage	em43a_hybrid_cfg_alias	true			true	false	false	true	false	10	non_strict_monotonic_with_repeats
+EM43A	UPREV-SRC-009486	0x009486	uprev_oem_source			UWORD scalar storage	em43a_helper_bounded_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-009486	0x009486	uprev_oem_source			UWORD scalar storage	em43a_helper_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-009486	0x009486	uprev_oem_source			UWORD scalar storage	em43a_pattern_first_no_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-009486	0x009486	uprev_oem_source			UWORD scalar storage	em43a_pattern_first_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-009486	0x009486	uprev_oem_source			UWORD scalar storage	em43a_hybrid_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-009692	0x009692	uprev_oem_source			UWORD scalar storage	em43a_helper_bounded_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-009692	0x009692	uprev_oem_source			UWORD scalar storage	em43a_helper_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-009692	0x009692	uprev_oem_source			UWORD scalar storage	em43a_pattern_first_no_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-009692	0x009692	uprev_oem_source			UWORD scalar storage	em43a_pattern_first_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-009692	0x009692	uprev_oem_source			UWORD scalar storage	em43a_hybrid_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-009724	0x009724	uprev_oem_source			UWORD scalar storage	em43a_helper_bounded_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-009724	0x009724	uprev_oem_source			UWORD scalar storage	em43a_helper_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-009724	0x009724	uprev_oem_source			UWORD scalar storage	em43a_pattern_first_no_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-009724	0x009724	uprev_oem_source			UWORD scalar storage	em43a_pattern_first_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-009724	0x009724	uprev_oem_source			UWORD scalar storage	em43a_hybrid_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-00ECF0	0x00ECF0	uprev_oem_source			four-byte OEM block	em43a_helper_bounded_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-00ECF0	0x00ECF0	uprev_oem_source			four-byte OEM block	em43a_helper_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-00ECF0	0x00ECF0	uprev_oem_source			four-byte OEM block	em43a_pattern_first_no_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-00ECF0	0x00ECF0	uprev_oem_source			four-byte OEM block	em43a_pattern_first_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-00ECF0	0x00ECF0	uprev_oem_source			four-byte OEM block	em43a_hybrid_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-00EAA0	0x00EAA0	uprev_oem_source			16-point UBYTE curve	em43a_helper_bounded_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-00EAA0	0x00EAA0	uprev_oem_source			16-point UBYTE curve	em43a_helper_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-00EAA0	0x00EAA0	uprev_oem_source			16-point UBYTE curve	em43a_pattern_first_no_alias	true			true	false	false	true	false	2	non_strict_monotonic_with_repeats;piecewise_irregular_monotonic
+EM43A	UPREV-SRC-00EAA0	0x00EAA0	uprev_oem_source			16-point UBYTE curve	em43a_pattern_first_alias	true			true	false	false	true	false	2	non_strict_monotonic_with_repeats;piecewise_irregular_monotonic
+EM43A	UPREV-SRC-00EAA0	0x00EAA0	uprev_oem_source			16-point UBYTE curve	em43a_hybrid_cfg_alias	true			true	false	false	true	false	16	non_strict_monotonic_with_repeats;piecewise_irregular_monotonic
+EM43A	UPREV-SRC-00D59E	0x00D59E	uprev_oem_source			8x8 UWORD surface	em43a_helper_bounded_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-00D59E	0x00D59E	uprev_oem_source			8x8 UWORD surface	em43a_helper_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-00D59E	0x00D59E	uprev_oem_source			8x8 UWORD surface	em43a_pattern_first_no_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-00D59E	0x00D59E	uprev_oem_source			8x8 UWORD surface	em43a_pattern_first_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-SRC-00D59E	0x00D59E	uprev_oem_source			8x8 UWORD surface	em43a_hybrid_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0000	0x0C0000	uprev_mirror_page			16-byte OEM support block mirror	em43a_helper_bounded_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0000	0x0C0000	uprev_mirror_page			16-byte OEM support block mirror	em43a_helper_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0000	0x0C0000	uprev_mirror_page			16-byte OEM support block mirror	em43a_pattern_first_no_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0000	0x0C0000	uprev_mirror_page			16-byte OEM support block mirror	em43a_pattern_first_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0000	0x0C0000	uprev_mirror_page			16-byte OEM support block mirror	em43a_hybrid_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0010	0x0C0010	uprev_mirror_page			14-byte OEM support block mirror	em43a_helper_bounded_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0010	0x0C0010	uprev_mirror_page			14-byte OEM support block mirror	em43a_helper_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0010	0x0C0010	uprev_mirror_page			14-byte OEM support block mirror	em43a_pattern_first_no_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0010	0x0C0010	uprev_mirror_page			14-byte OEM support block mirror	em43a_pattern_first_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0010	0x0C0010	uprev_mirror_page			14-byte OEM support block mirror	em43a_hybrid_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0120	0x0C0120	uprev_mirror_page			64-point UWORD curve mirror	em43a_helper_bounded_alias	true			false	true	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0120	0x0C0120	uprev_mirror_page			64-point UWORD curve mirror	em43a_helper_cfg_alias	true			false	true	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0120	0x0C0120	uprev_mirror_page			64-point UWORD curve mirror	em43a_pattern_first_no_alias	true			false	false	false	true	false	0	non_strict_monotonic_with_repeats
+EM43A	UPREV-MIRROR-0C0120	0x0C0120	uprev_mirror_page			64-point UWORD curve mirror	em43a_pattern_first_alias	true			false	false	false	true	false	0	non_strict_monotonic_with_repeats
+EM43A	UPREV-MIRROR-0C0120	0x0C0120	uprev_mirror_page			64-point UWORD curve mirror	em43a_hybrid_cfg_alias	true			false	true	false	true	false	0	non_strict_monotonic_with_repeats
+EM43A	UPREV-MIRROR-0C0220	0x0C0220	uprev_mirror_page			8x8 UBYTE surface mirror	em43a_helper_bounded_alias	true			false	true	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0220	0x0C0220	uprev_mirror_page			8x8 UBYTE surface mirror	em43a_helper_cfg_alias	true			false	true	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0220	0x0C0220	uprev_mirror_page			8x8 UBYTE surface mirror	em43a_pattern_first_no_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0220	0x0C0220	uprev_mirror_page			8x8 UBYTE surface mirror	em43a_pattern_first_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0220	0x0C0220	uprev_mirror_page			8x8 UBYTE surface mirror	em43a_hybrid_cfg_alias	true			false	true	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0260	0x0C0260	uprev_mirror_page			16x16 UWORD surface mirror with two OEM origins	em43a_helper_bounded_alias	true			false	true	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0260	0x0C0260	uprev_mirror_page			16x16 UWORD surface mirror with two OEM origins	em43a_helper_cfg_alias	true			true	true	true	false	false	0	
+EM43A	UPREV-MIRROR-0C0260	0x0C0260	uprev_mirror_page			16x16 UWORD surface mirror with two OEM origins	em43a_pattern_first_no_alias	true			false	false	false	true	false	0	piecewise_irregular_monotonic
+EM43A	UPREV-MIRROR-0C0260	0x0C0260	uprev_mirror_page			16x16 UWORD surface mirror with two OEM origins	em43a_pattern_first_alias	true			false	false	false	true	false	0	piecewise_irregular_monotonic
+EM43A	UPREV-MIRROR-0C0260	0x0C0260	uprev_mirror_page			16x16 UWORD surface mirror with two OEM origins	em43a_hybrid_cfg_alias	true			true	true	true	true	false	12	piecewise_irregular_monotonic
+EM43A	UPREV-MIRROR-0C0460	0x0C0460	uprev_mirror_page			16x16 UWORD surface mirror	em43a_helper_bounded_alias	true			false	true	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0460	0x0C0460	uprev_mirror_page			16x16 UWORD surface mirror	em43a_helper_cfg_alias	true			true	true	true	false	false	0	
+EM43A	UPREV-MIRROR-0C0460	0x0C0460	uprev_mirror_page			16x16 UWORD surface mirror	em43a_pattern_first_no_alias	true			false	false	false	true	false	0	non_strict_monotonic_with_repeats;piecewise_irregular_monotonic;strictly_increasing
+EM43A	UPREV-MIRROR-0C0460	0x0C0460	uprev_mirror_page			16x16 UWORD surface mirror	em43a_pattern_first_alias	true			false	false	false	true	false	0	non_strict_monotonic_with_repeats;piecewise_irregular_monotonic;strictly_increasing
+EM43A	UPREV-MIRROR-0C0460	0x0C0460	uprev_mirror_page			16x16 UWORD surface mirror	em43a_hybrid_cfg_alias	true			true	true	true	true	false	7	non_strict_monotonic_with_repeats;piecewise_irregular_monotonic;strictly_increasing
+EM43A	UPREV-MIRROR-0C0660	0x0C0660	uprev_mirror_page			16x16 UBYTE surface mirror	em43a_helper_bounded_alias	true			false	true	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0660	0x0C0660	uprev_mirror_page			16x16 UBYTE surface mirror	em43a_helper_cfg_alias	true			false	true	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0660	0x0C0660	uprev_mirror_page			16x16 UBYTE surface mirror	em43a_pattern_first_no_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0660	0x0C0660	uprev_mirror_page			16x16 UBYTE surface mirror	em43a_pattern_first_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0660	0x0C0660	uprev_mirror_page			16x16 UBYTE surface mirror	em43a_hybrid_cfg_alias	true			false	true	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0760	0x0C0760	uprev_mirror_page			UWORD scalar mirror	em43a_helper_bounded_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0760	0x0C0760	uprev_mirror_page			UWORD scalar mirror	em43a_helper_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0760	0x0C0760	uprev_mirror_page			UWORD scalar mirror	em43a_pattern_first_no_alias	true			false	false	false	true	false	0	non_strict_monotonic_with_repeats
+EM43A	UPREV-MIRROR-0C0760	0x0C0760	uprev_mirror_page			UWORD scalar mirror	em43a_pattern_first_alias	true			false	false	false	true	false	0	non_strict_monotonic_with_repeats
+EM43A	UPREV-MIRROR-0C0760	0x0C0760	uprev_mirror_page			UWORD scalar mirror	em43a_hybrid_cfg_alias	true			false	false	false	true	false	0	non_strict_monotonic_with_repeats
+EM43A	UPREV-MIRROR-0C0762	0x0C0762	uprev_mirror_page			UWORD scalar mirror	em43a_helper_bounded_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0762	0x0C0762	uprev_mirror_page			UWORD scalar mirror	em43a_helper_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0762	0x0C0762	uprev_mirror_page			UWORD scalar mirror	em43a_pattern_first_no_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0762	0x0C0762	uprev_mirror_page			UWORD scalar mirror	em43a_pattern_first_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0762	0x0C0762	uprev_mirror_page			UWORD scalar mirror	em43a_hybrid_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0764	0x0C0764	uprev_mirror_page			UWORD scalar mirror	em43a_helper_bounded_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0764	0x0C0764	uprev_mirror_page			UWORD scalar mirror	em43a_helper_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0764	0x0C0764	uprev_mirror_page			UWORD scalar mirror	em43a_pattern_first_no_alias	true			false	false	false	true	false	0	non_strict_monotonic_with_repeats
+EM43A	UPREV-MIRROR-0C0764	0x0C0764	uprev_mirror_page			UWORD scalar mirror	em43a_pattern_first_alias	true			false	false	false	true	false	0	non_strict_monotonic_with_repeats
+EM43A	UPREV-MIRROR-0C0764	0x0C0764	uprev_mirror_page			UWORD scalar mirror	em43a_hybrid_cfg_alias	true			true	false	false	true	false	2	non_strict_monotonic_with_repeats
+EM43A	UPREV-MIRROR-0C0766	0x0C0766	uprev_mirror_page			UWORD scalar mirror	em43a_helper_bounded_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0766	0x0C0766	uprev_mirror_page			UWORD scalar mirror	em43a_helper_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0766	0x0C0766	uprev_mirror_page			UWORD scalar mirror	em43a_pattern_first_no_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0766	0x0C0766	uprev_mirror_page			UWORD scalar mirror	em43a_pattern_first_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0766	0x0C0766	uprev_mirror_page			UWORD scalar mirror	em43a_hybrid_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0768	0x0C0768	uprev_mirror_page			four-byte OEM block mirror	em43a_helper_bounded_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0768	0x0C0768	uprev_mirror_page			four-byte OEM block mirror	em43a_helper_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0768	0x0C0768	uprev_mirror_page			four-byte OEM block mirror	em43a_pattern_first_no_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0768	0x0C0768	uprev_mirror_page			four-byte OEM block mirror	em43a_pattern_first_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0768	0x0C0768	uprev_mirror_page			four-byte OEM block mirror	em43a_hybrid_cfg_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0770	0x0C0770	uprev_mirror_page			16-point UBYTE curve mirror	em43a_helper_bounded_alias	true			false	true	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0770	0x0C0770	uprev_mirror_page			16-point UBYTE curve mirror	em43a_helper_cfg_alias	true			false	true	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0770	0x0C0770	uprev_mirror_page			16-point UBYTE curve mirror	em43a_pattern_first_no_alias	true			false	false	false	true	false	0	non_strict_monotonic_with_repeats
+EM43A	UPREV-MIRROR-0C0770	0x0C0770	uprev_mirror_page			16-point UBYTE curve mirror	em43a_pattern_first_alias	true			false	false	false	true	false	0	non_strict_monotonic_with_repeats
+EM43A	UPREV-MIRROR-0C0770	0x0C0770	uprev_mirror_page			16-point UBYTE curve mirror	em43a_hybrid_cfg_alias	true			true	true	false	true	false	2	non_strict_monotonic_with_repeats
+EM43A	UPREV-MIRROR-0C0780	0x0C0780	uprev_mirror_page			8x8 UWORD surface mirror	em43a_helper_bounded_alias	true			false	true	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0780	0x0C0780	uprev_mirror_page			8x8 UWORD surface mirror	em43a_helper_cfg_alias	true			false	true	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0780	0x0C0780	uprev_mirror_page			8x8 UWORD surface mirror	em43a_pattern_first_no_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0780	0x0C0780	uprev_mirror_page			8x8 UWORD surface mirror	em43a_pattern_first_alias	false			false	false	false	false	false	0	
+EM43A	UPREV-MIRROR-0C0780	0x0C0780	uprev_mirror_page			8x8 UWORD surface mirror	em43a_hybrid_cfg_alias	true			false	true	false	false	false	0	
+EM43A	EM43A-AXIS-0E1BC	0x0E1BC	helper_axis_positive			16-point operating axis	em43a_helper_bounded_alias	true			true	false	true	false	false	0	
+EM43A	EM43A-AXIS-0E1BC	0x0E1BC	helper_axis_positive			16-point operating axis	em43a_helper_cfg_alias	true			true	false	true	false	false	0	
+EM43A	EM43A-AXIS-0E1BC	0x0E1BC	helper_axis_positive			16-point operating axis	em43a_pattern_first_no_alias	true			true	false	false	true	false	21	strictly_increasing
+EM43A	EM43A-AXIS-0E1BC	0x0E1BC	helper_axis_positive			16-point operating axis	em43a_pattern_first_alias	true			true	false	false	true	false	21	strictly_increasing
+EM43A	EM43A-AXIS-0E1BC	0x0E1BC	helper_axis_positive			16-point operating axis	em43a_hybrid_cfg_alias	true			true	false	true	true	false	82	strictly_increasing
+EM43A	EM43A-AXIS-0E1CC	0x0E1CC	helper_axis_positive			16-point operating axis	em43a_helper_bounded_alias	true			true	false	true	false	false	0	
+EM43A	EM43A-AXIS-0E1CC	0x0E1CC	helper_axis_positive			16-point operating axis	em43a_helper_cfg_alias	true			true	false	true	false	false	0	
+EM43A	EM43A-AXIS-0E1CC	0x0E1CC	helper_axis_positive			16-point operating axis	em43a_pattern_first_no_alias	true			true	false	false	true	false	12	non_strict_monotonic_with_repeats;piecewise_irregular_monotonic;strictly_increasing
+EM43A	EM43A-AXIS-0E1CC	0x0E1CC	helper_axis_positive			16-point operating axis	em43a_pattern_first_alias	true			true	false	false	true	false	12	non_strict_monotonic_with_repeats;piecewise_irregular_monotonic;strictly_increasing
+EM43A	EM43A-AXIS-0E1CC	0x0E1CC	helper_axis_positive			16-point operating axis	em43a_hybrid_cfg_alias	true			true	false	true	true	false	71	non_strict_monotonic_with_repeats;piecewise_irregular_monotonic;strictly_increasing
+EM43A	EM43A-AXIS-0DD52	0x0DD52	helper_axis_positive			8-point axis	em43a_helper_bounded_alias	true			true	false	true	false	false	0	
+EM43A	EM43A-AXIS-0DD52	0x0DD52	helper_axis_positive			8-point axis	em43a_helper_cfg_alias	true			true	false	true	false	false	0	
+EM43A	EM43A-AXIS-0DD52	0x0DD52	helper_axis_positive			8-point axis	em43a_pattern_first_no_alias	true			true	false	false	true	false	4	strictly_increasing
+EM43A	EM43A-AXIS-0DD52	0x0DD52	helper_axis_positive			8-point axis	em43a_pattern_first_alias	true			true	false	false	true	false	4	strictly_increasing
+EM43A	EM43A-AXIS-0DD52	0x0DD52	helper_axis_positive			8-point axis	em43a_hybrid_cfg_alias	true			true	false	true	true	false	5	strictly_increasing
+EM43A	EM43A-AXIS-0DF5D	0x0DF5D	helper_axis_positive			8-point axis	em43a_helper_bounded_alias	true			true	false	true	false	false	0	
+EM43A	EM43A-AXIS-0DF5D	0x0DF5D	helper_axis_positive			8-point axis	em43a_helper_cfg_alias	true			true	false	true	false	false	0	
+EM43A	EM43A-AXIS-0DF5D	0x0DF5D	helper_axis_positive			8-point axis	em43a_pattern_first_no_alias	true			true	false	false	true	false	2	strictly_increasing
+EM43A	EM43A-AXIS-0DF5D	0x0DF5D	helper_axis_positive			8-point axis	em43a_pattern_first_alias	true			true	false	false	true	false	2	strictly_increasing
+EM43A	EM43A-AXIS-0DF5D	0x0DF5D	helper_axis_positive			8-point axis	em43a_hybrid_cfg_alias	true			true	false	true	true	false	6	strictly_increasing
+EM43A	EM43A-AXIS-0DFA1	0x0DFA1	helper_axis_positive			16-point axis	em43a_helper_bounded_alias	true			true	false	true	false	false	0	
+EM43A	EM43A-AXIS-0DFA1	0x0DFA1	helper_axis_positive			16-point axis	em43a_helper_cfg_alias	true			true	false	true	false	false	0	
+EM43A	EM43A-AXIS-0DFA1	0x0DFA1	helper_axis_positive			16-point axis	em43a_pattern_first_no_alias	true			true	false	false	true	false	4	piecewise_irregular_monotonic;strictly_increasing
+EM43A	EM43A-AXIS-0DFA1	0x0DFA1	helper_axis_positive			16-point axis	em43a_pattern_first_alias	true			true	false	false	true	false	4	piecewise_irregular_monotonic;strictly_increasing
+EM43A	EM43A-AXIS-0DFA1	0x0DFA1	helper_axis_positive			16-point axis	em43a_hybrid_cfg_alias	true			true	false	true	true	false	8	piecewise_irregular_monotonic;strictly_increasing
+EM43A	EM43A-AXIS-0E049	0x0E049	helper_axis_positive			16-point axis	em43a_helper_bounded_alias	true			true	false	true	false	false	0	
+EM43A	EM43A-AXIS-0E049	0x0E049	helper_axis_positive			16-point axis	em43a_helper_cfg_alias	true			true	false	true	false	false	0	
+EM43A	EM43A-AXIS-0E049	0x0E049	helper_axis_positive			16-point axis	em43a_pattern_first_no_alias	true			true	false	false	true	false	5	piecewise_irregular_monotonic;strictly_increasing
+EM43A	EM43A-AXIS-0E049	0x0E049	helper_axis_positive			16-point axis	em43a_pattern_first_alias	true			true	false	false	true	false	5	piecewise_irregular_monotonic;strictly_increasing
+EM43A	EM43A-AXIS-0E049	0x0E049	helper_axis_positive			16-point axis	em43a_hybrid_cfg_alias	true			true	false	true	true	false	10	piecewise_irregular_monotonic;strictly_increasing
+EM43A	EM43A-AXIS-0DFD9	0x0DFD9	helper_axis_positive			16-point axis context variant	em43a_helper_bounded_alias	true			true	false	true	false	false	0	
+EM43A	EM43A-AXIS-0DFD9	0x0DFD9	helper_axis_positive			16-point axis context variant	em43a_helper_cfg_alias	true			true	false	true	false	false	0	
+EM43A	EM43A-AXIS-0DFD9	0x0DFD9	helper_axis_positive			16-point axis context variant	em43a_pattern_first_no_alias	true			true	false	false	true	false	26	strictly_increasing
+EM43A	EM43A-AXIS-0DFD9	0x0DFD9	helper_axis_positive			16-point axis context variant	em43a_pattern_first_alias	true			true	false	false	true	false	26	strictly_increasing
+EM43A	EM43A-AXIS-0DFD9	0x0DFD9	helper_axis_positive			16-point axis context variant	em43a_hybrid_cfg_alias	true			true	false	true	true	false	33	strictly_increasing
+EM43A	EM43A-AXIS-0FAEC	0x0FAEC	helper_axis_positive			16-point UWORD axis/correction vector	em43a_helper_bounded_alias	true			true	true	true	false	false	0	
+EM43A	EM43A-AXIS-0FAEC	0x0FAEC	helper_axis_positive			16-point UWORD axis/correction vector	em43a_helper_cfg_alias	true			true	true	true	false	false	0	
+EM43A	EM43A-AXIS-0FAEC	0x0FAEC	helper_axis_positive			16-point UWORD axis/correction vector	em43a_pattern_first_no_alias	true			true	false	false	true	false	12	piecewise_irregular_monotonic
+EM43A	EM43A-AXIS-0FAEC	0x0FAEC	helper_axis_positive			16-point UWORD axis/correction vector	em43a_pattern_first_alias	true			true	false	false	true	false	12	piecewise_irregular_monotonic
+EM43A	EM43A-AXIS-0FAEC	0x0FAEC	helper_axis_positive			16-point UWORD axis/correction vector	em43a_hybrid_cfg_alias	true			true	true	true	true	false	18	piecewise_irregular_monotonic
+EM43A	EM43A-AXIS-0100D8	0x0100D8	helper_axis_positive			8-point axis	em43a_helper_bounded_alias	true			true	false	true	false	false	0	
+EM43A	EM43A-AXIS-0100D8	0x0100D8	helper_axis_positive			8-point axis	em43a_helper_cfg_alias	true			true	false	true	false	false	0	
+EM43A	EM43A-AXIS-0100D8	0x0100D8	helper_axis_positive			8-point axis	em43a_pattern_first_no_alias	true			true	false	false	true	false	5	non_strict_monotonic_with_repeats;piecewise_irregular_monotonic
+EM43A	EM43A-AXIS-0100D8	0x0100D8	helper_axis_positive			8-point axis	em43a_pattern_first_alias	true			true	false	false	true	false	5	non_strict_monotonic_with_repeats;piecewise_irregular_monotonic
+EM43A	EM43A-AXIS-0100D8	0x0100D8	helper_axis_positive			8-point axis	em43a_hybrid_cfg_alias	true			true	false	true	true	false	15	non_strict_monotonic_with_repeats;piecewise_irregular_monotonic
+EM43A	EM43A-AXIS-0100C8	0x0100C8	helper_axis_positive			8-point axis	em43a_helper_bounded_alias	true			true	false	true	false	false	0	
+EM43A	EM43A-AXIS-0100C8	0x0100C8	helper_axis_positive			8-point axis	em43a_helper_cfg_alias	true			true	false	true	false	false	0	
+EM43A	EM43A-AXIS-0100C8	0x0100C8	helper_axis_positive			8-point axis	em43a_pattern_first_no_alias	true			true	false	false	true	false	8	piecewise_irregular_monotonic
+EM43A	EM43A-AXIS-0100C8	0x0100C8	helper_axis_positive			8-point axis	em43a_pattern_first_alias	true			true	false	false	true	false	8	piecewise_irregular_monotonic
+EM43A	EM43A-AXIS-0100C8	0x0100C8	helper_axis_positive			8-point axis	em43a_hybrid_cfg_alias	true			true	false	true	true	false	18	piecewise_irregular_monotonic
+EM43A	EM43A-09D36	0x09D36	helper_map_positive			16x16 UBYTE map recovered by CFG	em43a_helper_bounded_alias	false			false	false	false	false	false	0	
+EM43A	EM43A-09D36	0x09D36	helper_map_positive			16x16 UBYTE map recovered by CFG	em43a_helper_cfg_alias	true			false	true	false	false	false	0	
+EM43A	EM43A-09D36	0x09D36	helper_map_positive			16x16 UBYTE map recovered by CFG	em43a_pattern_first_no_alias	true			true	false	false	true	false	6	non_strict_monotonic_with_repeats
+EM43A	EM43A-09D36	0x09D36	helper_map_positive			16x16 UBYTE map recovered by CFG	em43a_pattern_first_alias	true			true	false	false	true	false	6	non_strict_monotonic_with_repeats
+EM43A	EM43A-09D36	0x09D36	helper_map_positive			16x16 UBYTE map recovered by CFG	em43a_hybrid_cfg_alias	true			true	true	false	true	false	6	non_strict_monotonic_with_repeats
+EM43A	EM43A-09964	0x09964	scalar_data_use_target			UWORD scalar/compare candidate; no physical meaning assigned	em43a_helper_bounded_alias	false			false	false	false	false	false	0	
+EM43A	EM43A-09964	0x09964	scalar_data_use_target			UWORD scalar/compare candidate; no physical meaning assigned	em43a_helper_cfg_alias	false			false	false	false	false	false	0	
+EM43A	EM43A-09964	0x09964	scalar_data_use_target			UWORD scalar/compare candidate; no physical meaning assigned	em43a_pattern_first_no_alias	false			false	false	false	false	false	0	
+EM43A	EM43A-09964	0x09964	scalar_data_use_target			UWORD scalar/compare candidate; no physical meaning assigned	em43a_pattern_first_alias	false			false	false	false	false	false	0	
+EM43A	EM43A-09964	0x09964	scalar_data_use_target			UWORD scalar/compare candidate; no physical meaning assigned	em43a_hybrid_cfg_alias	false			false	false	false	false	false	0	
+EM43A	EM43A-0996C	0x0996C	scalar_data_use_target			UWORD scalar/compare candidate; no physical meaning assigned	em43a_helper_bounded_alias	false			false	false	false	false	false	0	
+EM43A	EM43A-0996C	0x0996C	scalar_data_use_target			UWORD scalar/compare candidate; no physical meaning assigned	em43a_helper_cfg_alias	false			false	false	false	false	false	0	
+EM43A	EM43A-0996C	0x0996C	scalar_data_use_target			UWORD scalar/compare candidate; no physical meaning assigned	em43a_pattern_first_no_alias	false			false	false	false	false	false	0	
+EM43A	EM43A-0996C	0x0996C	scalar_data_use_target			UWORD scalar/compare candidate; no physical meaning assigned	em43a_pattern_first_alias	false			false	false	false	false	false	0	
+EM43A	EM43A-0996C	0x0996C	scalar_data_use_target			UWORD scalar/compare candidate; no physical meaning assigned	em43a_hybrid_cfg_alias	false			false	false	false	false	false	0	
