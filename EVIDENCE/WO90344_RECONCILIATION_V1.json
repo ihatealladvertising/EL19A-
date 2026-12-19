@@ -468,5 +468,12 @@
     "related_m4r_variants_independent": false,
     "precision_claimed": false,
     "precision_note": "Candidate additions without an independently adjudicated negative set represent review-load proxies, not false-positive rates."
-  }
+  },
+  "superseded_by": {
+    "markdown": "EVIDENCE/WO90344_RECONCILIATION_V2.md",
+    "machine_readable": "EVIDENCE/WO90344_RECONCILIATION_V2.json",
+    "per_record": "EVIDENCE/WO90344_RECONCILIATION_V2.tsv",
+    "reason": "V1 reconciliation was generated before current V1 benchmark JSON pattern-association results and incorrectly stated 0/59 EL19A pattern-first association edges."
+  },
+  "interpretation_status": "HISTORICAL_SNAPSHOT_SUPERSEDED_BY_RECONCILIATION_V2"
 }
