@@ -13,8 +13,8 @@
       <endian>Big</endian>
       <filesize>1024kb</filesize>
     <notes>STAGING PREVIEW ONLY (WO90309) — NOT FOR RELEASE OR TUNING USE. Baseline V22 untouched; includes audited WO90301/WO90302/WO90303 description updates only; 6,015 discovery candidates quarantined under WO90306/WO90307.</notes></romid>
-    <table name="[P] Ignition Degrees Candidate Family (9B2E; bit7 unresolved)" category="Ignition Timing//Ignition Degrees Candidate (SH7058 Consensus; Provisional)" type="3D" scaling="P_Ign_Degrees_RawMinus64_Bit7Preserving" storageaddress="0x09B2E" storagetype="uint8" endian="big" sizex="16" sizey="16">
-      <scaling name="P_Ign_Degrees_RawMinus64_Bit7Preserving" units="deg (P; bit7 retained)" expression="x-64" to_byte="x+64" format="0.0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+    <table name="[P] Ignition Degrees Candidate Family (9B2E; bit7 unresolved)" category="Ignition Timing//Ignition Degrees Candidate (SH7058 Consensus; Provisional)" type="3D" scaling="Raw_UBYTE" storageaddress="0x09B2E" storagetype="uint8" endian="big" sizex="16" sizey="16">
+      <scaling name="Raw_UBYTE" units="raw (bit7 carried from P00 corner; data-value unit unresolved)" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="1" storagetype="uint8" endian="big" />
       <table name="Absolute Load (%)" type="X Axis" scaling="Axis_Abs_Load_x200_255" storageaddress="0x0E4AC" storagetype="uint8" endian="big" sizex="16">
         <scaling name="Axis_Abs_Load_x200_255" units="% (PID 0x43)" expression="x*200/255" to_byte="x*255/200" format="0.00" fineincrement="0.7843137254901961" coarseincrement="7.843137254901961" storagetype="uint8" endian="big" />
       </table>
@@ -23,8 +23,8 @@
       </table>
       <description>[WO90357/WO90366 CONSUMER-CONFIRMED STRUCTURE/AXES; DATA-VALUE UNIT UNRESOLVED (is_target_proof=false for spark degrees)] sub_472DC selects 0x09B2E/0x09C2E/0x09DAE and reads via sub_22CB8 (row U16 FFFF85B2 vs 0x0E4BC RPM axis, col U8 FFFF849A or 0xFF vs raw 0x0E4AC axis); result staged through sub_4410E/sub_470CC into ignition timing scheduling (sub_27720 ATU). Bit 7 is carried from sampled P00 corner (not interpolated as numeric component) per FND-000031/FND-000032/REC-000034. Do NOT interpret map cell values as proven spark-advance degrees; retain raw UBYTE values and raw scaling pending target proof.</description>
     </table>
-<table name="[P] Ignition Degrees Candidate Family (9C2E; bit7 unresolved)" category="Ignition Timing//Ignition Degrees Candidate (SH7058 Consensus; Provisional)" type="3D" scaling="P_Ign_Degrees_RawMinus64_Bit7Preserving" storageaddress="0x09C2E" storagetype="uint8" endian="big" sizex="16" sizey="16">
-      <scaling name="P_Ign_Degrees_RawMinus64_Bit7Preserving" units="deg (P; bit7 retained)" expression="x-64" to_byte="x+64" format="0.0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+<table name="[P] Ignition Degrees Candidate Family (9C2E; bit7 unresolved)" category="Ignition Timing//Ignition Degrees Candidate (SH7058 Consensus; Provisional)" type="3D" scaling="Raw_UBYTE" storageaddress="0x09C2E" storagetype="uint8" endian="big" sizex="16" sizey="16">
+      <scaling name="Raw_UBYTE" units="raw (bit7 carried from P00 corner; data-value unit unresolved)" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="1" storagetype="uint8" endian="big" />
       <table name="Absolute Load (%)" type="X Axis" scaling="Axis_Abs_Load_x200_255" storageaddress="0x0E4AC" storagetype="uint8" endian="big" sizex="16">
         <scaling name="Axis_Abs_Load_x200_255" units="% (PID 0x43)" expression="x*200/255" to_byte="x*255/200" format="0.00" fineincrement="0.7843137254901961" coarseincrement="7.843137254901961" storagetype="uint8" endian="big" />
       </table>
@@ -33,8 +33,8 @@
       </table>
       <description>[WO90357/WO90366 CONSUMER-CONFIRMED STRUCTURE/AXES; DATA-VALUE UNIT UNRESOLVED (is_target_proof=false for spark degrees)] sub_472DC selects 0x09B2E/0x09C2E/0x09DAE and reads via sub_22CB8 (row U16 FFFF85B2 vs 0x0E4BC RPM axis, col U8 FFFF849A or 0xFF vs raw 0x0E4AC axis); result staged through sub_4410E/sub_470CC into ignition timing scheduling (sub_27720 ATU). Bit 7 is carried from sampled P00 corner (not interpolated as numeric component) per FND-000031/FND-000032/REC-000034. Do NOT interpret map cell values as proven spark-advance degrees; retain raw UBYTE values and raw scaling pending target proof.</description>
     </table>
-<table name="[P] Ignition Degrees Candidate Family (9DAE; bit7 unresolved)" category="Ignition Timing//Ignition Degrees Candidate (SH7058 Consensus; Provisional)" type="3D" scaling="P_Ign_Degrees_RawMinus64_Bit7Preserving" storageaddress="0x09DAE" storagetype="uint8" endian="big" sizex="16" sizey="16">
-      <scaling name="P_Ign_Degrees_RawMinus64_Bit7Preserving" units="deg (P; bit7 retained)" expression="x-64" to_byte="x+64" format="0.0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+<table name="[P] Ignition Degrees Candidate Family (9DAE; bit7 unresolved)" category="Ignition Timing//Ignition Degrees Candidate (SH7058 Consensus; Provisional)" type="3D" scaling="Raw_UBYTE" storageaddress="0x09DAE" storagetype="uint8" endian="big" sizex="16" sizey="16">
+      <scaling name="Raw_UBYTE" units="raw (bit7 carried from P00 corner; data-value unit unresolved)" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="1" storagetype="uint8" endian="big" />
       <table name="Absolute Load (%)" type="X Axis" scaling="Axis_Abs_Load_x200_255" storageaddress="0x0E4AC" storagetype="uint8" endian="big" sizex="16">
         <scaling name="Axis_Abs_Load_x200_255" units="% (PID 0x43)" expression="x*200/255" to_byte="x*255/200" format="0.00" fineincrement="0.7843137254901961" coarseincrement="7.843137254901961" storagetype="uint8" endian="big" />
       </table>

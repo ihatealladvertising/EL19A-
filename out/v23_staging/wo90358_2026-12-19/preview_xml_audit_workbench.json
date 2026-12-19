@@ -4173,7 +4173,7 @@
     "rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
     "rom_size_bytes": 1048576,
     "swapxy": "auto",
-    "xml_sha256": "be62c0e57b357adb1219a05a28f6c47f37b803586f2ce9bb7441e779fea7ef58"
+    "xml_sha256": "8d8e469b72fc468b8169fb84ad909e0fbd44a66f043903cb809277b02d905d4d"
   },
   "known_bad_config": {
     "addresses": [],
@@ -4264,7 +4264,7 @@
       "orientation_basis": "reader_axis_argument_order_matches_xml_order",
       "payload_status": "decoded",
       "pointer_like": null,
-      "scaling": "P_Ign_Degrees_RawMinus64_Bit7Preserving",
+      "scaling": "Raw_UBYTE",
       "sizex": 16,
       "sizey": 16,
       "storage_width": 1,
@@ -4317,7 +4317,7 @@
       "orientation_basis": "reader_axis_argument_order_matches_xml_order",
       "payload_status": "decoded",
       "pointer_like": null,
-      "scaling": "P_Ign_Degrees_RawMinus64_Bit7Preserving",
+      "scaling": "Raw_UBYTE",
       "sizex": 16,
       "sizey": 16,
       "storage_width": 1,
@@ -4370,7 +4370,7 @@
       "orientation_basis": "reader_axis_argument_order_matches_xml_order",
       "payload_status": "decoded",
       "pointer_like": null,
-      "scaling": "P_Ign_Degrees_RawMinus64_Bit7Preserving",
+      "scaling": "Raw_UBYTE",
       "sizex": 16,
       "sizey": 16,
       "storage_width": 1,

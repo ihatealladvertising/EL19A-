@@ -322,14 +322,15 @@ def build_v23_staging_preview(
     applied_changes: List[dict] = []
 
     # WO90366: quarantine unsupported ignition degree presentation (keep raw bytes/geometry/axes).
-    WO90366_IGNITION_RAW_FIX = {"0x09B2E", "0x09C2E", "0x09DAE"}
+    WO90366_IGNITION_RAW_FIX = {"0X09B2E", "0X09C2E", "0X09DAE"}
     for tbl in rom_el.findall("./table"):
         sa = (tbl.attrib.get("storageaddress") or "").strip().upper()
         if sa in WO90366_IGNITION_RAW_FIX:
+            old_scaling = tbl.attrib.get("scaling", "")
             tbl.attrib["scaling"] = "Raw_UBYTE"
-            # replace first scaling child only (root scaling)
+            replaced = False
             for sc in list(tbl.findall("./scaling")):
-                if sc.attrib.get("name") == tbl.attrib.get("scaling") or sc.attrib.get("name") == "P_Ign_Degrees_RawMinus64_Bit7Preserving":
+                if sc.attrib.get("name") == old_scaling or sc.attrib.get("name") == "P_Ign_Degrees_RawMinus64_Bit7Preserving" or sc.attrib.get("name") == "Raw_UBYTE":
                     sc.attrib["name"] = "Raw_UBYTE"
                     sc.attrib["units"] = "raw (bit7 carried from P00 corner; data-value unit unresolved)"
                     sc.attrib["expression"] = "x"
@@ -337,7 +338,10 @@ def build_v23_staging_preview(
                     sc.attrib["format"] = "0"
                     sc.attrib["fineincrement"] = "1"
                     sc.attrib["coarseincrement"] = "1"
+                    replaced = True
                     break
+            if not replaced:
+                raise ValueError(f"Could not quarantine ignition scaling for {sa}")
             applied_changes.append({
                 "storageaddress": sa,
                 "table_name": tbl.attrib.get("name", ""),

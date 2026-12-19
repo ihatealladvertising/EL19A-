@@ -2,6 +2,20 @@
   "added_root_addresses": [
     "0X10AA4"
   ],
+  "allowed_structural_diffs": [
+    {
+      "field": "scaling",
+      "storageaddress": "0X09B2E"
+    },
+    {
+      "field": "scaling",
+      "storageaddress": "0X09C2E"
+    },
+    {
+      "field": "scaling",
+      "storageaddress": "0X09DAE"
+    }
+  ],
   "bounds_issues": [
     {
       "address": "0x0E4AC",
@@ -1318,14 +1332,27 @@
       ]
     }
   ],
-  "promotion_ledger_rows": 14,
+  "promotion_ledger_rows": 17,
   "quarantine_leaks": [],
   "quarantine_ledger_rows": 0,
   "quarantine_ledger_status": "UNAVAILABLE_NORMALIZER_BASELINE_MISSING",
   "recommendation": "READY_FOR_HUMAN_RELEASE_REVIEW",
   "removed_root_addresses": [],
   "schema": "el19a-v23-preview-audit-v1",
-  "structural_diffs": [],
+  "structural_diffs": [
+    {
+      "field": "scaling",
+      "storageaddress": "0X09B2E"
+    },
+    {
+      "field": "scaling",
+      "storageaddress": "0X09C2E"
+    },
+    {
+      "field": "scaling",
+      "storageaddress": "0X09DAE"
+    }
+  ],
   "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
   "v22_baseline": {
     "axis_count": 384,
@@ -1337,7 +1364,7 @@
     "axis_count": 385,
     "path": "out\\v23_staging\\wo90358_2026-12-19\\EL19A_SH7058_tunable_v23.preview.xml",
     "root_count": 375,
-    "sha256": "be62c0e57b357adb1219a05a28f6c47f37b803586f2ce9bb7441e779fea7ef58"
+    "sha256": "8d8e469b72fc468b8169fb84ad909e0fbd44a66f043903cb809277b02d905d4d"
   },
   "workbench_xml_audit_summary": {
     "axis_count": 385,

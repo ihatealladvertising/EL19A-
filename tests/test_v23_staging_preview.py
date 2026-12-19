@@ -43,11 +43,41 @@ class TestV23StagingPreview(unittest.TestCase):
             rep = audit.audit_preview(preview_dir=out_a)
             self.assertEqual(rep["recommendation"], "READY_FOR_HUMAN_RELEASE_REVIEW")
             self.assertEqual(rep["failures"], [])
-            self.assertEqual(rep["added_root_addresses"], [])
+            # WO90366 adds missing target-local root 0x10AA4 only.
+            self.assertEqual(rep["added_root_addresses"], ["0X10AA4"])
             self.assertEqual(rep["removed_root_addresses"], [])
-            self.assertEqual(len(rep["description_diffs"]), 9)
+            self.assertEqual(len(rep["description_diffs"]), 13)
             self.assertEqual(rep["quarantine_leaks"], [])
             self.assertEqual(rep["v22_baseline"]["sha256"], preview.PINNED_V22_XML_SHA256)
+
+    def test_ignition_raw_quarantine_and_10aa4_geometry(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "run"
+            # normalizer dir intentionally absent: builder must emit explicit unavailable marker
+            man = preview.build_v23_staging_preview(out_dir=out, normalizer_dir=Path(tmp) / "missing_norm")
+            self.assertEqual(man["added_tables"][0]["storageaddress"], "0X10AA4")
+            self.assertEqual(man["quarantine_ledger_status"], "UNAVAILABLE_NORMALIZER_BASELINE_MISSING")
+            xml = (out / "EL19A_SH7058_tunable_v23.preview.xml").read_text(encoding="utf-8")
+            import xml.etree.ElementTree as ET
+            root = ET.fromstring(xml)
+            rom_el = root.find("./rom")
+            for addr in ("0x09B2E", "0x09C2E", "0x09DAE"):
+                tbl = [t for t in rom_el.findall('./table') if (t.attrib.get('storageaddress') or '').upper() == addr.upper()][0]
+                self.assertEqual(tbl.attrib.get("scaling"), "Raw_UBYTE")
+                sc = tbl.find("./scaling")
+                self.assertEqual(sc.attrib.get("name"), "Raw_UBYTE")
+                self.assertEqual(sc.attrib.get("expression"), "x")
+                self.assertEqual(sc.attrib.get("to_byte"), "x")
+                self.assertIn("raw", (sc.attrib.get("units") or "").lower())
+                self.assertNotIn("x-64", (sc.attrib.get("expression") or ""))
+            t10 = [t for t in rom_el.findall('./table') if (t.attrib.get('storageaddress') or '').upper() == '0X10AA4'][0]
+            self.assertEqual(t10.attrib.get("storagetype"), "uint16")
+            self.assertEqual(t10.attrib.get("endian"), "big")
+            self.assertEqual(t10.attrib.get("sizey"), "16")
+            self.assertIsNone(t10.attrib.get("sizex"))
+            rep = audit.audit_preview(preview_dir=out)
+            self.assertEqual(rep["failures"], [])
+            self.assertEqual(rep["quarantine_ledger_status"], "UNAVAILABLE_NORMALIZER_BASELINE_MISSING")
 
 
 if __name__ == "__main__":

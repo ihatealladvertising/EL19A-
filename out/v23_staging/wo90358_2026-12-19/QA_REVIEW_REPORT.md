@@ -8,6 +8,12 @@
 ## Verdict
 **STAGING_QA_PASS_WITH_DOCUMENTED_LIMITATIONS**
 
+### Corrective follow-up (this review branch)
+- Normalized `WO90366_IGNITION_RAW_FIX` addresses to consistent uppercase (`0X09B2E/0X09C2E/0X09DAE`) in `tools/v23_staging_preview.py`.
+- Fixed generator so ignition quarantine actually rewrites root scaling + scaling child to `Raw_UBYTE` (`expression=x`, `to_byte=x`, raw unresolved-unit label); regenerated preview confirms all three maps are raw (no `x-64` degree scaling).
+- Updated `tools/v23_preview_audit.py` to allow/record only those 3 intended structural scaling diffs; any other structural diff still fails.
+- Added regression test `test_ignition_raw_quarantine_and_10aa4_geometry` (checks all 3 ignition roots + 0x10AA4 geometry and unavailable-quarantine marker).
+
 ## 1) Working tree / diff review
 - Intended changed tracked files only: `CONTROL/WO90358.md`, `tools/reconcile_wo90358_v23.py`, `tools/v23_preview_audit.py`, `tools/v23_staging_preview.py`.
 - Staging artifacts added under `out/v23_staging/wo90358_2026-12-19/` (review branch deliverable).

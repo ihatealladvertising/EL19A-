@@ -14,8 +14,11 @@
 
 | Address | Table Name | Kind | WO Ref | `is_target_proof` |
 |---|---|---|---|---|
+| `0X09B2E` | [P] Ignition Degrees Candidate Family (9B2E; bit7 unresolved) | `WO90366_SCALING_QUARANTINE_UNSUPPORTED_DEGREE_UNIT` | `WO90357/WO90366` | `false` |
 | `0x09B2E` | [P] Ignition Degrees Candidate Family (9B2E; bit7 unresolved) | `WO90366_CONSUMER_CONFIRMED_DESCRIPTION_CORRECTION` | `WO90357/WO90366` | `false` |
+| `0X09C2E` | [P] Ignition Degrees Candidate Family (9C2E; bit7 unresolved) | `WO90366_SCALING_QUARANTINE_UNSUPPORTED_DEGREE_UNIT` | `WO90357/WO90366` | `false` |
 | `0x09C2E` | [P] Ignition Degrees Candidate Family (9C2E; bit7 unresolved) | `WO90366_CONSUMER_CONFIRMED_DESCRIPTION_CORRECTION` | `WO90357/WO90366` | `false` |
+| `0X09DAE` | [P] Ignition Degrees Candidate Family (9DAE; bit7 unresolved) | `WO90366_SCALING_QUARANTINE_UNSUPPORTED_DEGREE_UNIT` | `WO90357/WO90366` | `false` |
 | `0x09DAE` | [P] Ignition Degrees Candidate Family (9DAE; bit7 unresolved) | `WO90366_CONSUMER_CONFIRMED_DESCRIPTION_CORRECTION` | `WO90357/WO90366` | `false` |
 | `0x0C0D6` | RAW_0x0C0D6_3D_AXIS_uint16_16x16 [EL13A-DIFF] | `ANNOTATION_PROVISIONAL_RETAIN_RAW` | `WO90301` | `false` |
 | `0x0E800` | Warm-Up Decay Curve [SH7058-CONSENSUS] (0x0E800) | `TARGET_QUERY_DESCRIPTION_CORRECTION` | `WO90302` | `true` |

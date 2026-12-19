@@ -115,8 +115,18 @@ def audit_preview(
                 "new_len": len(b["description"]),
             })
 
-    if structural_diffs:
-        failures.append(f"Undocumented structural diffs on V22 roots: {structural_diffs}")
+    # WO90366 allows explicit ignition scaling quarantine (unsupported degree claim -> raw) for these 3 maps only.
+    allowed_scaling_quarantine = {"0X09B2E", "0X09C2E", "0X09DAE"}
+    unexpected_structural = []
+    allowed_structural = []
+    for d in structural_diffs:
+        addr = (d.get("storageaddress") or "").upper()
+        if d.get("field") == "scaling" and addr in allowed_scaling_quarantine:
+            allowed_structural.append(d)
+        else:
+            unexpected_structural.append(d)
+    if unexpected_structural:
+        failures.append(f"Undocumented structural diffs on V22 roots: {unexpected_structural}")
 
     with promo_ledger.open("r", encoding="utf-8", newline="") as f:
         promo_rows = list(csv.DictReader(f, delimiter="\t"))
@@ -223,6 +233,7 @@ def audit_preview(
 
     report = {
         "schema": "el19a-v23-preview-audit-v1",
+        "allowed_structural_diffs": allowed_structural,
         "recommendation": recommendation,
         "failures": failures,
         "v22_baseline": {

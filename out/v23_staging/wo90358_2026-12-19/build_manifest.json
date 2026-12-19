@@ -14,7 +14,7 @@
   "calibrations_modified": false,
   "counts": {
     "added_root_tables": 1,
-    "applied_change_rows": 13,
+    "applied_change_rows": 16,
     "new_tables_added": 1,
     "normalizer_candidates_total": 0,
     "normalizer_quarantined_or_held": 0,
@@ -24,7 +24,7 @@
     "v22_axes": 384,
     "v22_roots": 374
   },
-  "deterministic_run_id": "a615c4216a6c17e0",
+  "deterministic_run_id": "a8d95602ea460110",
   "inputs": {
     "normalizer_manifest": {
       "git_blob_sha1": null,
@@ -33,10 +33,10 @@
       "size_bytes": null
     },
     "preview_audit_script": {
-      "git_blob_sha1": "45989a3da9bb8f48a3a40f0d54491361a79c4c1d",
+      "git_blob_sha1": "adfeaed4cc946a3a3231c4af0329514eb15c98ca",
       "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-repo\\tools\\v23_preview_audit.py",
-      "sha256": "f22477fba7ad3c8c20ee6a47fbf753a482ade164dac26070deacdb717aae8ee1",
-      "size_bytes": 12933
+      "sha256": "a9a095a134974a19fca380dbf5c2510a4c82f4e26de2540d36f6c0b68a74e899",
+      "size_bytes": 13515
     },
     "reconcile_script": {
       "git_blob_sha1": "d5f17d53c4455b51eac9e1bac5c4062412f2c36b",
@@ -45,10 +45,10 @@
       "size_bytes": 13351
     },
     "staging_script": {
-      "git_blob_sha1": "86e0da708113ab3865d52f7c00e59b5aeda73c5f",
+      "git_blob_sha1": "399e7db28bc0c7f6288574ff0d56e13c76372813",
       "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-repo\\tools\\v23_staging_preview.py",
-      "sha256": "3eb2f161b56f0b9d42956f147361890a7c44b37b0f82e3d1d0e3209fd1561ef8",
-      "size_bytes": 34918
+      "sha256": "cfc0f322f1667482d97e374cbfdba03392b0a6b2f33157ae3d17961a9bc77ff5",
+      "size_bytes": 35120
     },
     "target_rom": {
       "git_blob_sha1": "3c0b1a261a13801ecd703ba05f8f4e88d8bb4267",
@@ -125,34 +125,124 @@
       "size_bytes": 373537
     },
     "change_summary_md": {
-      "git_blob_sha1": "7ed418c0b3a502ad344fdbb592e7c406d12fea55",
+      "git_blob_sha1": "b0663ac10d8a2abb29c7a3cef2b9fec64f2f6c34",
       "path": "out\\v23_staging\\wo90358_2026-12-19\\change_summary.md",
-      "sha256": "d30f7620071e231a198a0982d6646a34bd0476a00cdb9a4f146f0f2f331e4377",
-      "size_bytes": 2741
+      "sha256": "a981cecf72b727d73c7347e4e2648c844d162d9821c79482052af39bf0f28a1f",
+      "size_bytes": 3233
     },
     "preview_xml": {
-      "git_blob_sha1": "7fdf09c91974da40b13ebb0138b9f8b772274da1",
+      "git_blob_sha1": "b1b6799e30814ba5ff543d565904e0d2daa61609",
       "path": "out\\v23_staging\\wo90358_2026-12-19\\EL19A_SH7058_tunable_v23.preview.xml",
-      "sha256": "be62c0e57b357adb1219a05a28f6c47f37b803586f2ce9bb7441e779fea7ef58",
-      "size_bytes": 379827
+      "sha256": "8d8e469b72fc468b8169fb84ad909e0fbd44a66f043903cb809277b02d905d4d",
+      "size_bytes": 379743
     },
     "preview_xml_audit_json": {
-      "git_blob_sha1": "58e8c52301d01289403495b91f9a8fd1a3b20568",
+      "git_blob_sha1": "d752ea6216fe2b8afcc15fdf5798663c45a47458",
       "path": "out\\v23_staging\\wo90358_2026-12-19\\preview_xml_audit.json",
-      "sha256": "c6e1e5ea9800ad81c3768b519bab30c2ca8c66dfbb9ead11d5bae4ebf3cdaf3c",
-      "size_bytes": 624196
+      "sha256": "b5e8d2c540df572c8c15892d55cedf2c01c46e1173316938be3b60d02d66792c",
+      "size_bytes": 624106
     },
     "promotion_ledger_tsv": {
-      "git_blob_sha1": "748a0a1a0302149040d61adc404dd3efe4e442d4",
+      "git_blob_sha1": "915f953b5b53e6c608dcd2a33ad8509e9a48967e",
       "path": "out\\v23_staging\\wo90358_2026-12-19\\promotion_ledger.tsv",
-      "sha256": "b4b22249e0b69dcf45a8cc2c26f934eab7b0366c855a2cf40e621fc11351e87a",
-      "size_bytes": 5243
+      "sha256": "0e6feccbd7f2b0996e8923900d39d12e09443590602ec8739d523dc480fe63a5",
+      "size_bytes": 6002
     },
     "rejection_quarantine_ledger_tsv": {
       "git_blob_sha1": "5df74f9f81570a3d5dd6126d6f75a07943a4a50d",
       "path": "out\\v23_staging\\wo90358_2026-12-19\\rejection_quarantine_ledger.tsv",
       "sha256": "f9ef150a529da926ee688614ac184fd87bc5636aa8d6713b65d340c535c0a916",
       "size_bytes": 23
+    },
+    "change_summary.md": {
+      "path": "out\\v23_staging\\wo90358_2026-12-19\\change_summary.md",
+      "sha256": "a981cecf72b727d73c7347e4e2648c844d162d9821c79482052af39bf0f28a1f",
+      "size_bytes": 3233
+    },
+    "consumer_object_crosswalk.tsv": {
+      "path": "out\\v23_staging\\wo90358_2026-12-19\\consumer_object_crosswalk.tsv",
+      "sha256": "dcb8f2e5eb6ecbe6b73a8b41b2c0674e59d158fd246356fc6b95bc519ebf4090",
+      "size_bytes": 1244
+    },
+    "EL19A_SH7058_tunable_v22.baseline.xml": {
+      "path": "out\\v23_staging\\wo90358_2026-12-19\\EL19A_SH7058_tunable_v22.baseline.xml",
+      "sha256": "82a279cafe45fe5313ae3c14b7bdf275e36f34debb62a1d1d36de4b241f9b553",
+      "size_bytes": 373537
+    },
+    "EL19A_SH7058_tunable_v23.preview.xml": {
+      "path": "out\\v23_staging\\wo90358_2026-12-19\\EL19A_SH7058_tunable_v23.preview.xml",
+      "sha256": "8d8e469b72fc468b8169fb84ad909e0fbd44a66f043903cb809277b02d905d4d",
+      "size_bytes": 379743
+    },
+    "EL91A_tool_calibration_report.json": {
+      "path": "out\\v23_staging\\wo90358_2026-12-19\\EL91A_tool_calibration_report.json",
+      "sha256": "231fb89eb65df980c3638fd7cc13d72289b66b8b7026c5c88b50d3bdaf02cffc",
+      "size_bytes": 403
+    },
+    "fingerprint_match_report.tsv": {
+      "path": "out\\v23_staging\\wo90358_2026-12-19\\fingerprint_match_report.tsv",
+      "sha256": "f077e3373df6c3a4d3e3b62e93c6334dfcb80dc0440660504c34c2a42bf9a0bd",
+      "size_bytes": 946
+    },
+    "preview_audit_report.json": {
+      "path": "out\\v23_staging\\wo90358_2026-12-19\\preview_audit_report.json",
+      "sha256": "79d4b4eaf467080b9dafc750d627aa9202fd70781a7e3686261429d3c840ce5d",
+      "size_bytes": 43363
+    },
+    "preview_xml_audit.json": {
+      "path": "out\\v23_staging\\wo90358_2026-12-19\\preview_xml_audit.json",
+      "sha256": "b5e8d2c540df572c8c15892d55cedf2c01c46e1173316938be3b60d02d66792c",
+      "size_bytes": 624106
+    },
+    "preview_xml_audit_workbench.json": {
+      "path": "out\\v23_staging\\wo90358_2026-12-19\\preview_xml_audit_workbench.json",
+      "sha256": "027420656b4edd50463f13cb05dbf95a9126e03ea9f8fe0dd7204fc842a546c7",
+      "size_bytes": 603465
+    },
+    "promotion_delta.tsv": {
+      "path": "out\\v23_staging\\wo90358_2026-12-19\\promotion_delta.tsv",
+      "sha256": "4b87a08dec937d6bfaa35f90a3ef1062b0e5560b907ed3b37f53d0de974caeba",
+      "size_bytes": 3464
+    },
+    "promotion_ledger.tsv": {
+      "path": "out\\v23_staging\\wo90358_2026-12-19\\promotion_ledger.tsv",
+      "sha256": "0e6feccbd7f2b0996e8923900d39d12e09443590602ec8739d523dc480fe63a5",
+      "size_bytes": 6002
+    },
+    "QA_REVIEW_REPORT.md": {
+      "path": "out\\v23_staging\\wo90358_2026-12-19\\QA_REVIEW_REPORT.md",
+      "sha256": "6c4c7370f514765755d96150df54145206031585bca8e1dac79de6b4fc48d548",
+      "size_bytes": 8225
+    },
+    "rejection_quarantine_ledger.tsv": {
+      "path": "out\\v23_staging\\wo90358_2026-12-19\\rejection_quarantine_ledger.tsv",
+      "sha256": "f9ef150a529da926ee688614ac184fd87bc5636aa8d6713b65d340c535c0a916",
+      "size_bytes": 23
+    },
+    "rejection_quarantine_ledger.UNAVAILABLE.txt": {
+      "path": "out\\v23_staging\\wo90358_2026-12-19\\rejection_quarantine_ledger.UNAVAILABLE.txt",
+      "sha256": "d04a95fd3cc22db40c05ebfa5a19fe1389dbee29782e7fddbc7add5a2d07f369",
+      "size_bytes": 190
+    },
+    "v22_baseline_xml_audit.json": {
+      "path": "out\\v23_staging\\wo90358_2026-12-19\\v22_baseline_xml_audit.json",
+      "sha256": "88df5937beb0bfc4db6f25ee313b3f66aa062f79a43815f10d8ee0f9b676c9fa",
+      "size_bytes": 602003
+    },
+    "validation_report.json": {
+      "path": "out\\v23_staging\\wo90358_2026-12-19\\validation_report.json",
+      "sha256": "d272a3bcc7a3f36966479f4ee259276cb3904eecd4e69fc1b6b9b680634e1653",
+      "size_bytes": 8332
+    },
+    "WO90358_COMPLETION_REPORT.md": {
+      "path": "out\\v23_staging\\wo90358_2026-12-19\\WO90358_COMPLETION_REPORT.md",
+      "sha256": "5796fab5895e333b8a8ecdca12bc8d7ae3a22ed08c2fcbf98be27402dc121248",
+      "size_bytes": 6513
+    },
+    "wo90358_v23_reconciliation.json": {
+      "path": "out\\v23_staging\\wo90358_2026-12-19\\wo90358_v23_reconciliation.json",
+      "sha256": "ffd194d9479c28b23c7550aff1b31ef5460c3ffdd783932bb74c409d429a61fd",
+      "size_bytes": 368597
     }
   },
   "quarantine_ledger_status": "UNAVAILABLE_NORMALIZER_BASELINE_MISSING",
@@ -186,5 +276,21 @@
     "flat_table_payload",
     "overlapping_table_extents",
     "pointer_like_payload"
+  ],
+  "preview_audit_recommendation": "READY_FOR_HUMAN_RELEASE_REVIEW",
+  "preview_audit_failures": [],
+  "allowed_structural_diffs": [
+    {
+      "field": "scaling",
+      "storageaddress": "0X09B2E"
+    },
+    {
+      "field": "scaling",
+      "storageaddress": "0X09C2E"
+    },
+    {
+      "field": "scaling",
+      "storageaddress": "0X09DAE"
+    }
   ]
 }
