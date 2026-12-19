@@ -954,18 +954,24 @@ def reconcile_corpus_first_target_inventory(
         if _norm(row.get("address_space")) == "file_offset"
     ]
     row_offsets_by_payload: dict[tuple[str, int], list[dict]] = defaultdict(list)
+    corpus_row_byte_verification: list[bool] = []
+    invalid_corpus_candidate_rows = 0
     for row in rows:
         offset = _int(row.get("target_file_offset"))
         length = _int(row.get("byte_length"))
         payload_sha = _norm(row.get("payload_sha256"))
-        if (
+        verified = (
             offset is not None and length is not None and length > 0
             and _verified_file_span(
                 rom_bytes, offset=offset, byte_length=length,
                 expected_sha256=payload_sha,
             )
-        ):
+        )
+        corpus_row_byte_verification.append(bool(verified))
+        if verified:
             row_offsets_by_payload[(payload_sha, length)].append(row)
+        else:
+            invalid_corpus_candidate_rows += 1
 
     # The map/axis register has explicit file-offset columns. The associated
     # ROM-EA fields are retained as provenance, never used as target file offsets.
@@ -1292,13 +1298,22 @@ def reconcile_corpus_first_target_inventory(
             "is_target_proof": False,
         })
 
-    def _intersections(start: int, end: int, inventory: Mapping[tuple[int, int, str], dict]) -> list[dict]:
+    def _intersections(
+        start: int,
+        end: int,
+        corpus_payload_sha: str,
+        inventory: Mapping[tuple[int, int, str], dict],
+    ) -> list[dict]:
         matches = []
         for (known_start, known_end, known_sha), item in inventory.items():
             overlap = max(0, min(end, known_end) - max(start, known_start))
             if overlap:
-                if start == known_start and end == known_end and known_sha == item.get("payload_sha256"):
-                    relation = "EXACT_EXTENT_AND_PAYLOAD"
+                if start == known_start and end == known_end:
+                    relation = (
+                        "EXACT_EXTENT_AND_PAYLOAD"
+                        if corpus_payload_sha == known_sha
+                        else "EXACT_EXTENT_DIFFERENT_PAYLOAD"
+                    )
                 elif start == known_start:
                     relation = "SAME_START_DIFFERENT_EXTENT"
                 elif start >= known_start and end <= known_end:
@@ -1337,33 +1352,49 @@ def reconcile_corpus_first_target_inventory(
 
     reconciled_rows = []
     status_counts: dict[str, int] = defaultdict(int)
-    for row in rows:
+    for row_index, row in enumerate(rows):
         start = _int(row.get("target_file_offset"))
         length = _int(row.get("byte_length"))
         if start is None or length is None or length <= 0:
             continue
         end = start + length
-        map_matches = _intersections(start, end, verified_maps)
-        axis_matches = _intersections(start, end, verified_axes)
-        scanner_matches = [
-            item for item in scanner_file_extents
-            if max(0, min(end, item["end_exclusive_file_offset"])
-                   - max(start, item["target_file_offset"])) > 0
-        ]
-        reader_matches = reader_verified_by_offset.get(start, [])
-        reader_ambiguous = reader_ambiguous_by_offset.get(start, [])
-        reader_incomplete = reader_incomplete_by_offset.get(start, [])
+        payload_sha = _norm(row.get("payload_sha256"))
+        target_bytes_verified = corpus_row_byte_verification[row_index]
+        if target_bytes_verified:
+            map_matches = _intersections(start, end, payload_sha, verified_maps)
+            axis_matches = _intersections(start, end, payload_sha, verified_axes)
+            scanner_matches = [
+                item for item in scanner_file_extents
+                if max(0, min(end, item["end_exclusive_file_offset"])
+                       - max(start, item["target_file_offset"])) > 0
+            ]
+            reader_matches = reader_verified_by_offset.get(start, [])
+            reader_ambiguous = reader_ambiguous_by_offset.get(start, [])
+            reader_incomplete = reader_incomplete_by_offset.get(start, [])
+        else:
+            map_matches = []
+            axis_matches = []
+            scanner_matches = []
+            reader_matches = []
+            reader_ambiguous = []
+            reader_incomplete = []
 
         map_relations = [item["known_extent_relation"] for item in map_matches]
         axis_relations = [item["known_extent_relation"] for item in axis_matches]
-        if "EXACT_EXTENT_AND_PAYLOAD" in map_relations:
+        if not target_bytes_verified:
+            classification = "INVALID_OR_UNVERIFIED_CORPUS_WINDOW"
+        elif "EXACT_EXTENT_AND_PAYLOAD" in map_relations:
             classification = "KNOWN_MAP_EXACT_PAYLOAD"
+        elif "EXACT_EXTENT_DIFFERENT_PAYLOAD" in map_relations:
+            classification = "KNOWN_MAP_SAME_EXTENT_DIFFERENT_PAYLOAD"
         elif "SAME_START_DIFFERENT_EXTENT" in map_relations:
             classification = "KNOWN_MAP_SAME_START_DIFFERENT_EXTENT"
         elif "CORPUS_WINDOW_CONTAINED_WITHIN_KNOWN_EXTENT" in map_relations:
             classification = "NESTED_WITHIN_KNOWN_MAP_EXTENT"
         elif "EXACT_EXTENT_AND_PAYLOAD" in axis_relations:
             classification = "KNOWN_AXIS_EXACT_PAYLOAD"
+        elif "EXACT_EXTENT_DIFFERENT_PAYLOAD" in axis_relations:
+            classification = "KNOWN_AXIS_SAME_EXTENT_DIFFERENT_PAYLOAD"
         elif "CORPUS_WINDOW_CONTAINED_WITHIN_KNOWN_EXTENT" in axis_relations:
             classification = "WITHIN_KNOWN_AXIS_EXTENT"
         elif reader_matches:
@@ -1390,9 +1421,10 @@ def reconcile_corpus_first_target_inventory(
             "target_file_offset_hex": row.get("target_file_offset_hex"),
             "byte_length": length,
             "end_exclusive_file_offset": end,
-            "payload_sha256": _norm(row.get("payload_sha256")),
+            "payload_sha256": payload_sha,
             "same_fid_donor_present": bool(row.get("same_fid_donor_present")),
-            "target_bytes_verified": bool(row.get("target_bytes_verified")),
+            "target_bytes_verified": target_bytes_verified,
+            "source_reported_target_bytes_verified": bool(row.get("target_bytes_verified")),
             "target_object_boundary_proven": False,
             "target_geometry_verified": False,
             "known_map_matches": map_matches,
@@ -1413,6 +1445,8 @@ def reconcile_corpus_first_target_inventory(
         "target_fid": discovery.get("target_fid"),
         "corpus_candidate_count": len(rows),
         "reconciled_row_count": len(reconciled_rows),
+        "verified_corpus_candidate_row_count": len(rows) - invalid_corpus_candidate_rows,
+        "invalid_corpus_candidate_row_count": invalid_corpus_candidate_rows,
         "classification_counts": dict(sorted(status_counts.items())),
         "verified_target_map_count": len(verified_maps),
         "invalid_target_map_source_row_count": invalid_map_rows,
