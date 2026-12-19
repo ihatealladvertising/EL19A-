@@ -1,0 +1,671 @@
+{
+  "schema": "wo90363-el19a-binding-metrics-v1",
+  "work_order": "WO90363",
+  "rom": {
+    "path": "VERSA f501.bin",
+    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "size_bytes": 1048576,
+    "fid": "8CMCKRN5"
+  },
+  "run": {
+    "pattern_run_dir": "out/wo90363_el19a_binding",
+    "pattern_axis_discovery_sha256": "9e4e1a262855662ac479f37f7d87001286dffb421a69b4360f3845bf6f5aa8c9",
+    "table_binding_decisions_sha256": "20722f0ea48926ea688eb20aef6d73447d128cde25361b9a15a3826fcf656ffa"
+  },
+  "vector_discovery": {
+    "labelled_positive_set": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl (DIRECT_TARGET_ROM_BYTES_VERIFIED & TARGET_CANDIDATE)",
+    "positives_total": 139,
+    "positives_found_exact_tuple": 91,
+    "positives_found_address_only_count_or_type_mismatch": 24,
+    "positives_missed_no_address_hit": 24,
+    "address_only_mismatches": [
+      {
+        "record_id": "CD-C001",
+        "address": "0x0ED64",
+        "expected": [
+          16,
+          "uint8"
+        ],
+        "observed": [
+          [
+            8,
+            "int16"
+          ],
+          [
+            8,
+            "int8"
+          ],
+          [
+            8,
+            "uint16"
+          ]
+        ]
+      },
+      {
+        "record_id": "CD-C003",
+        "address": "0x0EE68",
+        "expected": [
+          16,
+          "uint8"
+        ],
+        "observed": [
+          [
+            7,
+            "int16"
+          ],
+          [
+            7,
+            "uint16"
+          ],
+          [
+            8,
+            "int8"
+          ],
+          [
+            8,
+            "uint8"
+          ]
+        ]
+      },
+      {
+        "record_id": "CD-C007",
+        "address": "0x0E424",
+        "expected": [
+          16,
+          "uint8"
+        ],
+        "observed": [
+          [
+            8,
+            "uint8"
+          ]
+        ]
+      },
+      {
+        "record_id": "CD-C008",
+        "address": "0x0F10E",
+        "expected": [
+          16,
+          "uint8"
+        ],
+        "observed": [
+          [
+            8,
+            "uint16"
+          ],
+          [
+            8,
+            "uint8"
+          ]
+        ]
+      },
+      {
+        "record_id": "CD-C012",
+        "address": "0x0EE08",
+        "expected": [
+          16,
+          "uint8"
+        ],
+        "observed": [
+          [
+            8,
+            "int16"
+          ],
+          [
+            8,
+            "uint16"
+          ]
+        ]
+      },
+      {
+        "record_id": "CD-C014",
+        "address": "0x0F33E",
+        "expected": [
+          16,
+          "uint8"
+        ],
+        "observed": [
+          [
+            8,
+            "int8"
+          ],
+          [
+            8,
+            "uint8"
+          ]
+        ]
+      },
+      {
+        "record_id": "CD-C025",
+        "address": "0x0ECEE",
+        "expected": [
+          16,
+          "uint8"
+        ],
+        "observed": [
+          [
+            8,
+            "uint16"
+          ],
+          [
+            8,
+            "uint8"
+          ],
+          [
+            14,
+            "uint8"
+          ]
+        ]
+      },
+      {
+        "record_id": "CD-C034",
+        "address": "0x0E9AC",
+        "expected": [
+          16,
+          "uint8"
+        ],
+        "observed": [
+          [
+            8,
+            "int16"
+          ],
+          [
+            8,
+            "int8"
+          ],
+          [
+            8,
+            "uint16"
+          ],
+          [
+            8,
+            "uint8"
+          ]
+        ]
+      },
+      {
+        "record_id": "CD-C049",
+        "address": "0x10954",
+        "expected": [
+          16,
+          "uint16"
+        ],
+        "observed": [
+          [
+            8,
+            "int16"
+          ],
+          [
+            9,
+            "int16"
+          ]
+        ]
+      },
+      {
+        "record_id": "CD-C053",
+        "address": "0x0E4CC",
+        "expected": [
+          8,
+          "uint8"
+        ],
+        "observed": [
+          [
+            6,
+            "uint8"
+          ]
+        ]
+      },
+      {
+        "record_id": "CD-C056",
+        "address": "0x0E520",
+        "expected": [
+          8,
+          "uint8"
+        ],
+        "observed": [
+          [
+            6,
+            "uint8"
+          ]
+        ]
+      },
+      {
+        "record_id": "CD-C063",
+        "address": "0x0E788",
+        "expected": [
+          16,
+          "uint8"
+        ],
+        "observed": [
+          [
+            16,
+            "int16"
+          ],
+          [
+            16,
+            "uint16"
+          ]
+        ]
+      },
+      {
+        "record_id": "CD-C066",
+        "address": "0x0E7E0",
+        "expected": [
+          8,
+          "uint8"
+        ],
+        "observed": [
+          [
+            8,
+            "int16"
+          ]
+        ]
+      },
+      {
+        "record_id": "CD-C073",
+        "address": "0x0E924",
+        "expected": [
+          16,
+          "uint8"
+        ],
+        "observed": [
+          [
+            13,
+            "int16"
+          ]
+        ]
+      },
+      {
+        "record_id": "CD-C075",
+        "address": "0x0E984",
+        "expected": [
+          8,
+          "uint8"
+        ],
+        "observed": [
+          [
+            7,
+            "uint8"
+          ]
+        ]
+      },
+      {
+        "record_id": "CD-C077",
+        "address": "0x0E9C4",
+        "expected": [
+          8,
+          "uint8"
+        ],
+        "observed": [
+          [
+            8,
+            "int8"
+          ],
+          [
+            8,
+            "uint16"
+          ]
+        ]
+      },
+      {
+        "record_id": "CD-C085",
+        "address": "0x0EB30",
+        "expected": [
+          16,
+          "uint8"
+        ],
+        "observed": [
+          [
+            8,
+            "int16"
+          ],
+          [
+            8,
+            "int8"
+          ],
+          [
+            8,
+            "uint16"
+          ],
+          [
+            8,
+            "uint8"
+          ],
+          [
+            9,
+            "int16"
+          ],
+          [
+            9,
+            "uint16"
+          ]
+        ]
+      },
+      {
+        "record_id": "CD-C095",
+        "address": "0x0EDF0",
+        "expected": [
+          16,
+          "uint8"
+        ],
+        "observed": [
+          [
+            7,
+            "int16"
+          ],
+          [
+            7,
+            "uint16"
+          ],
+          [
+            8,
+            "int8"
+          ],
+          [
+            8,
+            "uint8"
+          ],
+          [
+            15,
+            "int8"
+          ],
+          [
+            15,
+            "uint8"
+          ]
+        ]
+      },
+      {
+        "record_id": "CD-C133",
+        "address": "0x100BE",
+        "expected": [
+          16,
+          "uint16"
+        ],
+        "observed": [
+          [
+            7,
+            "int16"
+          ],
+          [
+            7,
+            "uint16"
+          ],
+          [
+            8,
+            "int16"
+          ],
+          [
+            8,
+            "uint16"
+          ]
+        ]
+      },
+      {
+        "record_id": "CD-C148",
+        "address": "0x10AF4",
+        "expected": [
+          16,
+          "uint16"
+        ],
+        "observed": [
+          [
+            8,
+            "int16"
+          ]
+        ]
+      },
+      {
+        "record_id": "CD-C149",
+        "address": "0x10B14",
+        "expected": [
+          16,
+          "uint16"
+        ],
+        "observed": [
+          [
+            8,
+            "int16"
+          ],
+          [
+            8,
+            "uint16"
+          ]
+        ]
+      },
+      {
+        "record_id": "CD-C158",
+        "address": "0x10ECA",
+        "expected": [
+          16,
+          "uint16"
+        ],
+        "observed": [
+          [
+            6,
+            "uint16"
+          ],
+          [
+            8,
+            "uint16"
+          ]
+        ]
+      },
+      {
+        "record_id": "CD-C168",
+        "address": "0x12A0E",
+        "expected": [
+          16,
+          "uint16"
+        ],
+        "observed": [
+          [
+            7,
+            "int16"
+          ],
+          [
+            8,
+            "int16"
+          ]
+        ]
+      },
+      {
+        "record_id": "CD-C173",
+        "address": "0x12B5E",
+        "expected": [
+          16,
+          "uint16"
+        ],
+        "observed": [
+          [
+            6,
+            "uint16"
+          ],
+          [
+            8,
+            "uint16"
+          ]
+        ]
+      }
+    ],
+    "missed_record_ids": [
+      "CD-C037",
+      "CD-C038",
+      "CD-C042",
+      "CD-C062",
+      "CD-C067",
+      "CD-C074",
+      "CD-C078",
+      "CD-C080",
+      "CD-C081",
+      "CD-C082",
+      "CD-C083",
+      "CD-C094",
+      "CD-C103",
+      "CD-C113",
+      "CD-C120",
+      "CD-C123",
+      "CD-C126",
+      "CD-C127",
+      "CD-C134",
+      "CD-C138",
+      "CD-C143",
+      "CD-C145",
+      "CD-C146",
+      "CD-C169"
+    ],
+    "labelled_negative_set": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl (DEFINITION_XML_ONLY_NOT_IN_TARGET_EXPORT)",
+    "negatives_total": 46,
+    "negatives_inspected": 46,
+    "negatives_incorrectly_promoted_as_target_confirmed_payload": 0,
+    "full_pattern_vector_population": 16647,
+    "full_negative_denominator_for_all_pattern_vectors": "UNAVAILABLE_NO_INDEPENDENTLY_ADJUDICATED_FULL_NEGATIVE_SET"
+  },
+  "table_binding": {
+    "total_decisions": 45289,
+    "vector_candidates_with_decisions": 3642,
+    "table_candidates_with_decisions": 512,
+    "accepted": 0,
+    "provisional": 275,
+    "ambiguous": 41076,
+    "rejected": 2169,
+    "abstained": 1769,
+    "correct_binding_rate_against_adjudicated_positive_binding_set": "UNAVAILABLE_NO_ADJUDICATED_POSITIVE_BINDING_SET",
+    "incorrect_binding_rate_against_adjudicated_negative_binding_set": "UNAVAILABLE_NO_ADJUDICATED_NEGATIVE_BINDING_SET",
+    "notes": "Decisions are real pipeline outputs; no accepted target-proof binding was produced."
+  },
+  "dimension_role": {
+    "dimension_resolution_count": 625,
+    "selected": 530,
+    "ambiguous": 95,
+    "abstained": 0,
+    "role_order_confirmed_available": "NO (per WO90360/decision provenance)"
+  },
+  "abstention": {
+    "abstained_decisions": 1769,
+    "ambiguous_decisions": 41076,
+    "abstention_or_ambiguity_rate": 0.9460354611495065
+  },
+  "false_positive_controls": {
+    "rejected_contradiction_count": 2169,
+    "abstained_count": 1769,
+    "ambiguous_count": 41076,
+    "accepted_count": 0,
+    "provisional_count": 275,
+    "control_cases": [
+      {
+        "id": "NEG_BINDING_CONTRADICTION_POINT_COUNT",
+        "expected": "reject_binding",
+        "observed": "rejected"
+      },
+      {
+        "id": "ABSTAIN_BINDING_PROXIMITY_ONLY",
+        "expected": "abstain",
+        "observed": "abstained"
+      },
+      {
+        "id": "AMBIG_BINDING_COMPETING_TIED",
+        "expected": "ambiguous_no_winner",
+        "observed": "ambiguous"
+      },
+      {
+        "id": "AMBIG_SHARED_AXIS_MULTI_CANDIDATE",
+        "expected": "no_forced_single_owner",
+        "observed": "ambiguous/multi-candidate"
+      },
+      {
+        "id": "CTRL_SHAPE_ONLY_NO_TARGET_BINDING_PROOF",
+        "expected": "no_target_proof_claim",
+        "observed": "accepted=0"
+      }
+    ],
+    "false_positive_accepts_on_controls": 0
+  },
+  "end_to_end_xml_integration": {
+    "context_aware_scantool_pattern_first": {
+      "command": "python tools/context_aware_scantool.py --rom \"VERSA f501.bin\" --profile SH7058 --scan-strategy pattern-first --out-dir out/wo90363_el19a_binding",
+      "status": "PASS",
+      "exit_status": 0,
+      "artifacts": [
+        "out/wo90363_el19a_binding/pattern_axis_discovery.json",
+        "out/wo90363_el19a_binding/table_binding_decisions.json",
+        "out/wo90363_el19a_binding/axis_isolation.jsonl",
+        "out/wo90363_el19a_binding/run_manifest.json"
+      ]
+    },
+    "romraider_xml_export": {
+      "command": "python tools/romraider_xml_export.py --rom \"VERSA f501.bin\" --catalogue out/wo90363_el19a_binding/catalogue.json --axis-isolation-jsonl out/wo90363_el19a_binding/axis_isolation.jsonl --out-dir out/wo90363_el19a_export --stem EL19A_WO90363 --no-strict",
+      "status": "PASS_WITH_EMPTY_CATALOGUE",
+      "exit_status": 0,
+      "tables_emitted": 0,
+      "notes": "Catalogue from pattern-first scan contained 0 helper-style candidates; export completed and validation passed but emitted 0 tables. Binding decisions remain the authoritative adjudication artifact."
+    },
+    "auto_define_rom": {
+      "command": "python tools/auto_define_rom.py \"VERSA f501.bin\" --out-dir out/wo90363_el19a_autodef --stem EL19A_WO90363 --axis-isolation-jsonl out/wo90363_el19a_binding/axis_isolation.jsonl --json",
+      "status": "BLOCKED_ENVIRONMENT_PIN_MISMATCH",
+      "error": "ValueError: Template-library manifest pin mismatch: C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-repo\\EVIDENCE\\NISSAN_TEMPLATE_LIBRARY_V0_1\\output\\nissan_template_library_manifest_v0_1.json",
+      "notes": "Pre-existing template-library manifest pin mismatch prevented auto_define_rom end-to-end run; no ROM/calibration/template files modified."
+    }
+  },
+  "cross_rom_ncfc_context_signals": {
+    "separated": true,
+    "used_for_target_proof": false,
+    "notes": "No cross-ROM/NCFC/context signal used to inflate is_target_proof; EL19A pattern-first local evidence only."
+  },
+  "historical_claims": {
+    "wo90344_59_of_59": "UNVERIFIED_HISTORICAL_NOT_REPRODUCED_FROM_EXACT_PINNED_INPUTS_IN_THIS_RUN",
+    "wo90360_hybrid_cfg_accepted_0_fix": "NOT_OBSERVED_ON_CURRENT_CODE_IN_THIS_WORKTREE (rerun produced accepted=3)"
+  },
+  "hybrid_cfg_rerun_current_code": {
+    "command": "python tools/context_aware_scantool.py --rom \"VERSA f501.bin\" --profile SH7058 --scan-strategy hybrid --helper-call-flow-mode cfg --out-dir out/wo90363_el19a_hybrid_cfg",
+    "status": "PASS",
+    "exit_status": 0,
+    "artifact": "out/wo90363_el19a_hybrid_cfg/table_binding_decisions.json",
+    "summary": {
+      "decisions_by_disposition": {
+        "abstained": 2616,
+        "accepted": 3,
+        "ambiguous": 60220,
+        "provisional": 360,
+        "rejected": 2566
+      },
+      "dimension_resolution_count": 999,
+      "dimension_resolutions_by_status": {
+        "abstained": 202,
+        "ambiguous": 96,
+        "selected": 701
+      },
+      "table_candidates_with_decisions": 845,
+      "table_provider_counts": {
+        "helper_candidate": 23610,
+        "target_local_literal_descriptor": 45422
+      },
+      "total_decisions": 65765,
+      "vector_candidates_with_decisions": 5229
+    },
+    "accepted_decisions": [
+      {
+        "table_base": "0x1100A",
+        "role": "axis1",
+        "vector": "0x10F2A",
+        "score": 0.6,
+        "is_target_proof": false
+      },
+      {
+        "table_base": "0x12C7E",
+        "role": "axis1",
+        "vector": "0x12BDE",
+        "score": 0.6,
+        "is_target_proof": false
+      },
+      {
+        "table_base": "0x12CBE",
+        "role": "axis1",
+        "vector": "0x12B9E",
+        "score": 0.6,
+        "is_target_proof": false
+      }
+    ],
+    "note": "Rerun on current main code (2026-12-19). Accepted=3 (same 0x10F2A->0x1100A,0x12BDE->0x12C7E,0x12B9E->0x12CBE) with is_target_proof=false; this does NOT reflect an accepted=0 result. Referenced EVIDENCE/WO90362_INTEGRATION_V1/ and EVIDENCE/WO90344_PATTERN_FIRST_AXIS_BENCHMARK_V2_RUNS/ were not present in this worktree; EVIDENCE/WO90360_* files are present."
+  }
+}

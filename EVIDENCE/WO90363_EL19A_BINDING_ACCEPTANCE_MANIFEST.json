@@ -1,0 +1,3789 @@
+{
+  "schema": "wo90363-el19a-binding-acceptance-manifest-v1",
+  "work_order": "WO90363",
+  "status": "COMPLETE",
+  "rom": {
+    "path": "VERSA f501.bin",
+    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "size_bytes": 1048576,
+    "fid": "8CMCKRN5"
+  },
+  "inputs": {
+    "work_order": "CONTROL/WO90363.md",
+    "context_recovery": "CONTROL/CHATGPT_CONTEXT_RECOVERY.md",
+    "workpath_control": "CONTROL/CHATGPT_WORKPATH_CONTROL.md",
+    "wo90360_audit": "EVIDENCE/WO90360_HYBRID_CFG_ACCEPTED_BINDING_AUDIT_V1.md",
+    "wo90360_trace": "EVIDENCE/WO90360_BINDING_TRACE.md",
+    "curve_vectors": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+    "curve_query_register": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_reader_query_register_v1.tsv",
+    "wo90344_reconciliation_v1": "EVIDENCE/WO90344_RECONCILIATION_V1.json",
+    "wo90344_provenance_addendum": "EVIDENCE/WO90344_PROVENANCE_ADDENDUM_V1.md",
+    "pattern_run": "out/wo90363_el19a_binding/"
+  },
+  "label_classes": [
+    "abstained_binding_control",
+    "ambiguous_binding_competing",
+    "extent_address_space_mismatch_control",
+    "negative_binding_contradiction",
+    "negative_target_payload_absent",
+    "positive_vector_existence",
+    "shape_only_control",
+    "shared_axis_ambiguous_control"
+  ],
+  "labels": [
+    {
+      "label_id": "POS_VECTOR_CD-C001",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0ED64",
+        "count": 16,
+        "storage_type": "uint8",
+        "byte_length": 16,
+        "payload_sha256": "5f10be93be97bcf72194ca716d16d04d9a4730738c15d94ea2c149409aedbe6c"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C001",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C003",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0EE68",
+        "count": 16,
+        "storage_type": "uint8",
+        "byte_length": 16,
+        "payload_sha256": "d33f6d13ec686f8892f4942363d86cf67511529cac0b4f6e94ffdf9d806b0e0b"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C003",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C004",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0F01C",
+        "count": 16,
+        "storage_type": "uint8",
+        "byte_length": 16,
+        "payload_sha256": "2a827a41c8c4b3b51766df9e478efe8ebef8ac1f24572650b9cb4fd86bbac940"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C004",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C005",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0EFA4",
+        "count": 16,
+        "storage_type": "uint8",
+        "byte_length": 16,
+        "payload_sha256": "bdfb8e3082372c3db84ccd54331f48fa6a7bd5358c9ef1fc4bae1434ea37d767"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C005",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C006",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0F062",
+        "count": 16,
+        "storage_type": "uint8",
+        "byte_length": 16,
+        "payload_sha256": "2c4d68e607fa410f57641aa9b956b487981eef0588bdc175c3ba5bbe41eb9c4e"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C006",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C007",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0E424",
+        "count": 16,
+        "storage_type": "uint8",
+        "byte_length": 16,
+        "payload_sha256": "8d5d496082f25d1c2b0d3b22aa0e59998b2243a4c4e1653c690c3be067c0c73f"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C007",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C008",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0F10E",
+        "count": 16,
+        "storage_type": "uint8",
+        "byte_length": 16,
+        "payload_sha256": "366fa16acec8b8645e5fa4c3462601f7060e369b2a0bc7cc030f74b113003605"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C008",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C010",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0F426",
+        "count": 16,
+        "storage_type": "uint8",
+        "byte_length": 16,
+        "payload_sha256": "d863774e68cd06fa8ac311cad6b0f6b2bf3931b149023dcd66a5016628d7d148"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C010",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C011",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0E974",
+        "count": 16,
+        "storage_type": "uint8",
+        "byte_length": 16,
+        "payload_sha256": "cdcf434648a814ec22862f6c2d61e150b6781871df4f187ab079e588ad9d42a7"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C011",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C012",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0EE08",
+        "count": 16,
+        "storage_type": "uint8",
+        "byte_length": 16,
+        "payload_sha256": "e97e055d096dc1d169d55693ef52d6d680c0bb923a9ede9048a72fdc6d6eab25"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C012",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C013",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0EE28",
+        "count": 16,
+        "storage_type": "uint8",
+        "byte_length": 16,
+        "payload_sha256": "2250a6fbc30b4571c537c3fd2ea09d7dfef352871132eac378bd5b377bb9cab5"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C013",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C014",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0F33E",
+        "count": 16,
+        "storage_type": "uint8",
+        "byte_length": 16,
+        "payload_sha256": "a3478c21bc6b4c501b198db3bb3fae32934a16aa472f8d166dae3833b003be8a"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C014",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C020",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0E800",
+        "count": 16,
+        "storage_type": "uint8",
+        "byte_length": 16,
+        "payload_sha256": "501d31087a688fbcfc106b6c85949c02ee339e05308c486951c303557e5b59ca"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C020",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C021",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0EA2C",
+        "count": 16,
+        "storage_type": "uint8",
+        "byte_length": 16,
+        "payload_sha256": "ed7e1ce14aa048928672c0683ba3aef46e3d1af36289c39c35bd5f87096d6dd7"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C021",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C025",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0ECEE",
+        "count": 16,
+        "storage_type": "uint8",
+        "byte_length": 16,
+        "payload_sha256": "0be66277f9014602996f999e704db106be0450bab27da75c46d61d83b8f9bd18"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C025",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C031",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0E904",
+        "count": 16,
+        "storage_type": "uint8",
+        "byte_length": 16,
+        "payload_sha256": "f1d6e972ba2865e2a2234b8c48698b329a1a0461842dfa501a4321e5ca4482e6"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C031",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C032",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0E914",
+        "count": 16,
+        "storage_type": "uint8",
+        "byte_length": 16,
+        "payload_sha256": "1259ca03d9a91e410141d2775407da18d55738aa0599c63a4c7897aa4a8e3d4d"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C032",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C033",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0E934",
+        "count": 16,
+        "storage_type": "uint8",
+        "byte_length": 16,
+        "payload_sha256": "2b8ce69a3861dd60d2b1671d6d282a6d4592994ca350b30aa717184556abcdc9"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C033",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C034",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0E9AC",
+        "count": 16,
+        "storage_type": "uint8",
+        "byte_length": 16,
+        "payload_sha256": "3379f711c213e3532b7d59c9680f6e3d2b12ea2c4b70a707d1e172cd61320232"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C034",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C035",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0F406",
+        "count": 32,
+        "storage_type": "uint8",
+        "byte_length": 32,
+        "payload_sha256": "971c3575dc85be43f1fce98e9abcc86c3b5968f14291e80510df834f0d9c5047"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C035",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C037",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0E4D4",
+        "count": 4,
+        "storage_type": "uint8",
+        "byte_length": 4,
+        "payload_sha256": "d37affb1fcd4cbd07160d2d2606587593ff7dcbbec100acd39e1da322405dfca"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C037",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C038",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0F4BE",
+        "count": 4,
+        "storage_type": "uint8",
+        "byte_length": 4,
+        "payload_sha256": "5da28f6e5563306ceeb601f173e18691438519491cf055e3872d4a8293d12a98"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C038",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C042",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x10D12",
+        "count": 4,
+        "storage_type": "uint16",
+        "byte_length": 8,
+        "payload_sha256": "3f7df3861bad52f99fdc68bc8bd30531894fcad0a4e29c76ba05a54397eebb2b"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C042",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C044",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x10974",
+        "count": 8,
+        "storage_type": "uint16",
+        "byte_length": 16,
+        "payload_sha256": "2ad1556e241a6fa61bf9f2947a651701d99b395525a4790dfa79dfd3474fe751"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C044",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C045",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x10E6A",
+        "count": 8,
+        "storage_type": "uint16",
+        "byte_length": 16,
+        "payload_sha256": "11aeefffcbaf59e54f24a9d1b25e92c4d9b290254b56c7e9b0b1e26a0decbaad"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C045",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C046",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x10FEA",
+        "count": 8,
+        "storage_type": "uint16",
+        "byte_length": 16,
+        "payload_sha256": "1f3e010f15c5ef8af209bf8f4838d045091792eb8762ffa6d5d78732255aeb43"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C046",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C047",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x1501C",
+        "count": 8,
+        "storage_type": "uint16",
+        "byte_length": 16,
+        "payload_sha256": "db9c8059d1ca4a19f2ad9e283b82e18e00481d3550e45b6f4084aa22ebf377aa"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C047",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C048",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x10206",
+        "count": 16,
+        "storage_type": "uint16",
+        "byte_length": 32,
+        "payload_sha256": "98ee09bf98ce887b3639ae1a308baa28bcf5548cb73357408bfd5d537cab66db"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C048",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C049",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x10954",
+        "count": 16,
+        "storage_type": "uint16",
+        "byte_length": 32,
+        "payload_sha256": "ce1fb255f5947e3dd5abb3309710ae7a535157e98bd4ff83cc36391d19b8528a"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C049",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C050",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x1100A",
+        "count": 32,
+        "storage_type": "uint16",
+        "byte_length": 64,
+        "payload_sha256": "52a1842db29a8c540df754c3a793c3a714ba343c762c95dac1aa0118c8c1595e"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C050",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C053",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0E4CC",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "8ecebbbb8eef6bf91e6094c9a311128fbe4f9bd99ac1bc44dfa110ec7e34e27f"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C053",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C056",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0E520",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "d6d12051ba288bd216abc0a817c2ef0115742e297bc1883be665e79d45c236b6"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C056",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C057",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0E634",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "a46863c1ae2a72fcfce11debca106c6919b7e95da4686338a3932a81e58b422a"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C057",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C059",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0E6F8",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "876257563e2b235dfd230a8227113ff7ff86a0e3e88bb3f0518c0b2719cbe056"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C059",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C060",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0E700",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "e2ebc1056cf8b524d8bd5b1c6a58ec45bb7076fa518d0a35f80b24df514b9caf"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C060",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C061",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0E708",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "0ac56c05a1a3f86ae9a7033cd71e17e5e69a72785810edb85527f1aaeae9f8db"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C061",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C062",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0E748",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "b94c0450d1c4b5b821dbdf695ebfa4a754d434eb5d179f5ef8ae71d017e3d19c"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C062",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C063",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0E788",
+        "count": 16,
+        "storage_type": "uint8",
+        "byte_length": 16,
+        "payload_sha256": "61f7c4d8291e9e2dc6b6c87fd20867d687afbb5d9ab30e776692920558ee9463"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C063",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C064",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0E7D0",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "a6f12f405cc3dab754664147cb8562b1ca2c6e3ede35c3f0ca81d7a583287725"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C064",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C065",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0E7D8",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "c59aa6250a12a45f11336f2ef8cb217b118ba947792cef67e6113a756fdf06bf"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C065",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C066",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0E7E0",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "8661fd84d0c40767c72da4e49eb10e2b803b3b9d95ac5c8d37df9880b48c42f7"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C066",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C067",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0E828",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "b27bdf286c2e032598caeed21f5ac3dc443f2e186389905909ab7d901f08830b"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C067",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C068",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0E840",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "1e05e1e43dcaff02a771edda46d439ac91dcf2cd03dc01eda9e36ce88f9f8a32"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C068",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C072",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0E898",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "19c2687dee8e8109b65d6d322e4639a73d2893bf79d69952c40a6b4aadfdef1f"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C072",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C073",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0E924",
+        "count": 16,
+        "storage_type": "uint8",
+        "byte_length": 16,
+        "payload_sha256": "007ba28079a9a3816e583e4c0bc314e1288cecd737d140ce0d44462ead8573af"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C073",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C074",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0E954",
+        "count": 16,
+        "storage_type": "uint8",
+        "byte_length": 16,
+        "payload_sha256": "40c3b586ae466c80913cc28f6d0d01e2ab60cfc469c053ac1305c7c04ce7f315"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C074",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C075",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0E984",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "2e01c7447a2a9e28b9beafeda1f4713c5dc323ea598f7fe6d43f878eb5577f3d"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C075",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C076",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0E9BC",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "0f85ff19bd1fb590188cc73f934e7ff16f6c862c04b50573c9cf2346ed71fa87"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C076",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C077",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0E9C4",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "95398a2f7b799e61c7d7f91c068d0c60756980357644d325b43b0e19219e85fe"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C077",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C078",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0E9DC",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "afdcab30660ada7a3214a1a9d3a14de89b525ee0f3276c633ddee8fc88d280a9"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C078",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C079",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0E9EC",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "aa1c8e51466d826092a4a49f5b17643fb60dd93e59725ec3fb63e69ed33e9910"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C079",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C080",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0E9FC",
+        "count": 16,
+        "storage_type": "uint8",
+        "byte_length": 16,
+        "payload_sha256": "5d66b0a250faa22158209d718939e6b566e70b600edeb9f35a6b61dd623e1f95"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C080",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C081",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0EA14",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "56408197186e22aeaa68df56943b523a6d282c4840d1bf34b7a5783ba12e877a"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C081",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C082",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0EA4C",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "0e31e1500baf5bf6b8ee1ff4888f3538438b832d786e726f676937d5cbfcc02a"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C082",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C083",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0EA54",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "2ae742270ebda814cd5a8ff0997a790639a919a5a50cb48e43de3354cd502cd4"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C083",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C084",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0EA90",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "1eebab6ec867fb8249af117138237d089449d14741cb8e3d4164bfc2b373069c"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C084",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C085",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0EB30",
+        "count": 16,
+        "storage_type": "uint8",
+        "byte_length": 16,
+        "payload_sha256": "de6fdc11d6b885c7e2a300e50c560e805553fbcc1c07f422c7a48e6e27e5b62e"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C085",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C086",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0EBC0",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "39143aff33328da42f184bff2d520f6ad6be2f0a8d70d6f83366f701176db879"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C086",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C087",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0EBC8",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "c7e871d36c403119421159f7c56296560eb56e20ef04fb760e96e4d90ac2903b"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C087",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C088",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0EBD8",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "22abbea5f1b969e9a456abeb668196be632149ea0430e90447eee248a2e29231"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C088",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C090",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0EC08",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "2d6c3cc9b5194c4d513269ef99dbf06a16b3c0f53b797c5797ba9c12d4b7c751"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C090",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C091",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0EC30",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "57dbf4c7d69a258e78557a3a443c60cc143e2933a215b1890bc759d6a7127163"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C091",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C094",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0EDE8",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "b8ca51b5f598cac2f8a30234915f36ebb73ae834b61268597a56bddb4c498ade"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C094",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C095",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0EDF0",
+        "count": 16,
+        "storage_type": "uint8",
+        "byte_length": 16,
+        "payload_sha256": "bc3639490d63763582a9719de4a311cc9642293cc9db052f420ef11555b612a6"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C095",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C096",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0EE96",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "baf951a0129728604117accaa32d25c866970e5bed3fc0695af4c4ca74d8257d"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C096",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C097",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0EEDE",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "7d9819d93c17bcc367f910b62e448c7e717546cf8684476b27a57898642e55e3"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C097",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C098",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0EF94",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "92770283f4d3f09106c06719c26b4b021de33b981a153959cbb5f8624729ddf1"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C098",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C099",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0EF9C",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "b8a0da21838500a503662fb1f95514831bdc4f48a372253713485f847d58dd09"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C099",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C100",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0EFDC",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "399353ce66c7d4553b1c5728a48ae49c5f4c71304e4ce11d905194773f13c132"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C100",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C101",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0EFFC",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "0afb0a50d1e3201de84ae36ae372fe3034ae54652bc66cfd26943c38646d07c4"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C101",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C102",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0F072",
+        "count": 16,
+        "storage_type": "uint8",
+        "byte_length": 16,
+        "payload_sha256": "9744f2238aa79071f3667ca4903707c785bc693757311cba6917dc01c19f3700"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C102",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C103",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0F082",
+        "count": 16,
+        "storage_type": "uint8",
+        "byte_length": 16,
+        "payload_sha256": "8728c1c66d71921b86feaa4de63efa246def517420e03fb5316faf2bbb608498"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C103",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C105",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0F0B2",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "ed54517089396067b28be3c281cde8549d4cd419119b617d45ea4ff9c971b951"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C105",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C106",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0F0DE",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "56e9724128b4cba5f0d592abb75b2446315889cd2987b4db97e6ec78c712f793"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C106",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C107",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0F0E6",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "9e3ccd1903efdc1f3c55eee1c8289a83c4d9337df0c0d30f63936fb714be78a9"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C107",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C108",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0F0FE",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "bc65895cf26633c3573363505774491b81b16558c09f7b4feed5f3171ff9a743"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C108",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C109",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0F12E",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "a8d9185e1d7dde8117a660968b9d4f8979ff0e13100a4a5a537cc9b7757a0255"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C109",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C110",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0F21E",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "91ed475c03580262d815c67480250a40eee2702f317062f802d4bd04d0dfecfe"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C110",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C111",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0F256",
+        "count": 16,
+        "storage_type": "uint8",
+        "byte_length": 16,
+        "payload_sha256": "a8a80ecb21b55b8d5d55dffdd51ade54a29622183248c934867faa07badfcef1"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C111",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C112",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0F2A6",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "1a3014198d4b1b24c628b94f062bb44071ad308ca13f2086ec2caa589ce1ee0d"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C112",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C113",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0F2DA",
+        "count": 16,
+        "storage_type": "uint8",
+        "byte_length": 16,
+        "payload_sha256": "3c0cf24c944221241f1860dd3bd103dea0dc25f0d68174135a9e348c57e6bb9f"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C113",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C115",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0F38E",
+        "count": 16,
+        "storage_type": "uint8",
+        "byte_length": 16,
+        "payload_sha256": "6e064c9a84faa91d170bc52ce25698f946b9d5cd3fcb835ebe83327d1bffed0b"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C115",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C116",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0F39E",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "560463d6bc83b50b1b5bad16db435807b77bed1704c1b28a925e3a5f24e9d243"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C116",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C119",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0F48E",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "da66687eae247d0a1b95c837199a7e18458ac912682b16d51c74bfdce80040fe"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C119",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C120",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0F4C2",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "a42accca3fc1ac14943544644d38df74b3022b7ea246a1e1f94273b9b6273ffb"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C120",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C123",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0F6D2",
+        "count": 16,
+        "storage_type": "uint16",
+        "byte_length": 32,
+        "payload_sha256": "f23bc2fbd9a93ad85400d48f7e0f3adb41516e6f62df1f96b0e9b0e0f5dea946"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C123",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C124",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0F712",
+        "count": 32,
+        "storage_type": "uint16",
+        "byte_length": 64,
+        "payload_sha256": "d53d16bd0e469fac74fec47a01600f6cae5d44d522f8761626a250a513d62b2f"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C124",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C126",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0F8BE",
+        "count": 8,
+        "storage_type": "uint16",
+        "byte_length": 16,
+        "payload_sha256": "9bd2e6f36dd5796911ee00743be4dd0b66d2c83daa7828b0286e2536a573d200"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C126",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C127",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0FC90",
+        "count": 8,
+        "storage_type": "uint16",
+        "byte_length": 16,
+        "payload_sha256": "4b577ee8f63e4290fbe0528faa779ae4afa2be9ea30f51add8587629a0257e83"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C127",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C128",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0FEC0",
+        "count": 16,
+        "storage_type": "uint16",
+        "byte_length": 32,
+        "payload_sha256": "47619a7e4ac9d0f60b6d1261524d2bd03e85e51088f9333270e1421478668950"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C128",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C129",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x0FEE0",
+        "count": 64,
+        "storage_type": "uint16",
+        "byte_length": 128,
+        "payload_sha256": "71cf0268e20b79013e347f52ee20ee2c15839c0ffbb8f045e30327ad7fe87be7"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C129",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C130",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x1003E",
+        "count": 8,
+        "storage_type": "uint16",
+        "byte_length": 16,
+        "payload_sha256": "85b6021cb84c750aaaac8e01d299069acbcb6dba6ecbf8e9650f2c0ad42d92d4"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C130",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C131",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x1007E",
+        "count": 8,
+        "storage_type": "uint16",
+        "byte_length": 16,
+        "payload_sha256": "b00ee97aa156d0d0b2708c104d6fd0dec0f648b45bf2c3b6188b2aaa80d74da8"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C131",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C132",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x1008E",
+        "count": 8,
+        "storage_type": "uint16",
+        "byte_length": 16,
+        "payload_sha256": "b088483d35a5594847785b0453b2e0897217afebcd0949a14ad1f72494c89ca6"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C132",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C133",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x100BE",
+        "count": 16,
+        "storage_type": "uint16",
+        "byte_length": 32,
+        "payload_sha256": "70593a6435f190b1a568bc2e3a30633c8f14c39621886bda4142090e42e682cd"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C133",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C134",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x100DE",
+        "count": 16,
+        "storage_type": "uint16",
+        "byte_length": 32,
+        "payload_sha256": "b91cff18d212eb509e077ee80a334a0a08215f462652399a24cbf967ba0a010f"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C134",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C136",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x10286",
+        "count": 16,
+        "storage_type": "uint16",
+        "byte_length": 32,
+        "payload_sha256": "b849976642f1262e19512f41464dbeb3e77435c6dd5b272215f8f995a7ee6989"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C136",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C137",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x1031C",
+        "count": 16,
+        "storage_type": "uint16",
+        "byte_length": 32,
+        "payload_sha256": "7506b32f42a940f3e00ca7098f1cca97ff0aabd8f664a3ed9ebf019da4d421a2"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C137",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C138",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x1033C",
+        "count": 16,
+        "storage_type": "uint16",
+        "byte_length": 32,
+        "payload_sha256": "0f287045c7c29143642345bd4e0f7dc4e9e6e92e94a099bf990c07a70e3df3dc"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C138",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C139",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x1040C",
+        "count": 8,
+        "storage_type": "uint16",
+        "byte_length": 16,
+        "payload_sha256": "2ef7cf0c1a4b486d760d387806cfa536f578e3871c98de7327f8fa4d019efd08"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C139",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C140",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x104EC",
+        "count": 8,
+        "storage_type": "uint16",
+        "byte_length": 16,
+        "payload_sha256": "b32126b436d13de6e03883171dac419c8906e856bd9aa1c8ca97bcdfd366d1f2"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C140",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C141",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x105FC",
+        "count": 16,
+        "storage_type": "uint16",
+        "byte_length": 32,
+        "payload_sha256": "4224c562b55f66bd321428a73ac31c0b04829a30d16f868692ba064e619631fa"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C141",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C142",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x1061C",
+        "count": 16,
+        "storage_type": "uint16",
+        "byte_length": 32,
+        "payload_sha256": "806599f5bd1d73a27a7c7bdb8c8e9053b0ccf930b0c15453c4a96782e060de96"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C142",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C143",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x108B4",
+        "count": 16,
+        "storage_type": "uint16",
+        "byte_length": 32,
+        "payload_sha256": "b8b53b31f1bde481f28ad768a54bc8d88008c98f2738156dc2717a4bec26472d"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C143",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C144",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x10984",
+        "count": 8,
+        "storage_type": "uint16",
+        "byte_length": 16,
+        "payload_sha256": "72a262191b9da27f1d44127497ea2c8d3241da3ba30686b501e27d7348764c32"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C144",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C145",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x10A54",
+        "count": 8,
+        "storage_type": "uint16",
+        "byte_length": 16,
+        "payload_sha256": "a37783ba80494b59bebb767c898596b9adceada1d71dd25cff6ad87a95becab7"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C145",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C146",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x10A64",
+        "count": 8,
+        "storage_type": "uint16",
+        "byte_length": 16,
+        "payload_sha256": "a37783ba80494b59bebb767c898596b9adceada1d71dd25cff6ad87a95becab7"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C146",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C147",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x10A84",
+        "count": 16,
+        "storage_type": "uint16",
+        "byte_length": 32,
+        "payload_sha256": "78326bb60b2ada831e861b1c8648e09d1974b22a785f0d61d1d8ad8332d336fa"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C147",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C148",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x10AF4",
+        "count": 16,
+        "storage_type": "uint16",
+        "byte_length": 32,
+        "payload_sha256": "dddfad0f443b41d0b1005920ae29e1d365992d1de6b882b570e509358f98d414"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C148",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C149",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x10B14",
+        "count": 16,
+        "storage_type": "uint16",
+        "byte_length": 32,
+        "payload_sha256": "dddfad0f443b41d0b1005920ae29e1d365992d1de6b882b570e509358f98d414"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C149",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C150",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x10B34",
+        "count": 8,
+        "storage_type": "uint16",
+        "byte_length": 16,
+        "payload_sha256": "446c6ecde73a0d70146e5f8dd27088cf4729db22e1e4493842f95311d2eb5e63"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C150",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C151",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x10B44",
+        "count": 8,
+        "storage_type": "uint16",
+        "byte_length": 16,
+        "payload_sha256": "446c6ecde73a0d70146e5f8dd27088cf4729db22e1e4493842f95311d2eb5e63"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C151",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C152",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x10BC8",
+        "count": 8,
+        "storage_type": "uint16",
+        "byte_length": 16,
+        "payload_sha256": "ab9a711d1915e39580c0ef8bdc8887e3cfc40d986225912fce548d112d183f3f"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C152",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C153",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x10BE8",
+        "count": 16,
+        "storage_type": "uint16",
+        "byte_length": 32,
+        "payload_sha256": "f1e31e3abb6b27f3c4d4a4d3007da89ef06d8fb674ad9adda0e0b27ca4a32044"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C153",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C155",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x10D42",
+        "count": 16,
+        "storage_type": "uint16",
+        "byte_length": 32,
+        "payload_sha256": "6007ed017cdf30d4c51a1adf3bf60d532e8455403d673ead8fd43b5a0ef019e5"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C155",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C156",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x10D6A",
+        "count": 8,
+        "storage_type": "uint16",
+        "byte_length": 16,
+        "payload_sha256": "44b092f8b79914e96d0c0d8eb853f07a3723394d4f98d46e1fcece7712985032"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C156",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C157",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x10EAA",
+        "count": 16,
+        "storage_type": "uint16",
+        "byte_length": 32,
+        "payload_sha256": "6398bfe1acd27013dd0013d4456851e9444c49f5e387770e1230c1332186856f"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C157",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C158",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x10ECA",
+        "count": 16,
+        "storage_type": "uint16",
+        "byte_length": 32,
+        "payload_sha256": "7450686693bcfae5765e0de777825c80909528ad5980c5b18052fa885898d021"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C158",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C159",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x10EEA",
+        "count": 32,
+        "storage_type": "uint16",
+        "byte_length": 64,
+        "payload_sha256": "1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C159",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C160",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x10F2A",
+        "count": 32,
+        "storage_type": "uint16",
+        "byte_length": 64,
+        "payload_sha256": "f13ca487bdc730b9ffc52b792f59d32b56441f8608cd7074562d70c7b6c7cbe2"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C160",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C161",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x10F6A",
+        "count": 8,
+        "storage_type": "uint16",
+        "byte_length": 16,
+        "payload_sha256": "dd17ce295e206afa727b50aa12046c70bdcfbc9bb023d2f5f7a88d3d497fd74f"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C161",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C163",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x10F8A",
+        "count": 32,
+        "storage_type": "uint16",
+        "byte_length": 64,
+        "payload_sha256": "55319d90b8e00136a477ced1c9d40b5d9a46ca983c941f38178cea4761dfed1b"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C163",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C164",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x1104A",
+        "count": 32,
+        "storage_type": "uint16",
+        "byte_length": 64,
+        "payload_sha256": "0d27489a9b3e7c3a1f809778d2b1ac914751dbbe2005e9d09a2a7dc818e15563"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C164",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C165",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x1109A",
+        "count": 16,
+        "storage_type": "uint16",
+        "byte_length": 32,
+        "payload_sha256": "87b75047ceb970b7fd4f07b695eda3e483804ee8454e6b0bd183134da20e1520"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C165",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C166",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x110DA",
+        "count": 8,
+        "storage_type": "uint16",
+        "byte_length": 16,
+        "payload_sha256": "8b3d321053eefdba63c843cf80a97a172c0555bc805283b437ee762db6405898"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C166",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C167",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x128FE",
+        "count": 32,
+        "storage_type": "uint16",
+        "byte_length": 64,
+        "payload_sha256": "d53d16bd0e469fac74fec47a01600f6cae5d44d522f8761626a250a513d62b2f"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C167",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C168",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x12A0E",
+        "count": 16,
+        "storage_type": "uint16",
+        "byte_length": 32,
+        "payload_sha256": "70593a6435f190b1a568bc2e3a30633c8f14c39621886bda4142090e42e682cd"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C168",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C169",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x12A2E",
+        "count": 16,
+        "storage_type": "uint16",
+        "byte_length": 32,
+        "payload_sha256": "b91cff18d212eb509e077ee80a334a0a08215f462652399a24cbf967ba0a010f"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C169",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C171",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x12B0E",
+        "count": 8,
+        "storage_type": "uint16",
+        "byte_length": 16,
+        "payload_sha256": "b32126b436d13de6e03883171dac419c8906e856bd9aa1c8ca97bcdfd366d1f2"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C171",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C173",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x12B5E",
+        "count": 16,
+        "storage_type": "uint16",
+        "byte_length": 32,
+        "payload_sha256": "7450686693bcfae5765e0de777825c80909528ad5980c5b18052fa885898d021"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C173",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C176",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x12C7E",
+        "count": 32,
+        "storage_type": "uint16",
+        "byte_length": 64,
+        "payload_sha256": "0d27489a9b3e7c3a1f809778d2b1ac914751dbbe2005e9d09a2a7dc818e15563"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C176",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C177",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x12CBE",
+        "count": 32,
+        "storage_type": "uint16",
+        "byte_length": 64,
+        "payload_sha256": "52a1842db29a8c540df754c3a793c3a714ba343c762c95dac1aa0118c8c1595e"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C177",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C179",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x12D58",
+        "count": 32,
+        "storage_type": "uint16",
+        "byte_length": 64,
+        "payload_sha256": "55319d90b8e00136a477ced1c9d40b5d9a46ca983c941f38178cea4761dfed1b"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C179",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C180",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x12D98",
+        "count": 16,
+        "storage_type": "uint16",
+        "byte_length": 32,
+        "payload_sha256": "87b75047ceb970b7fd4f07b695eda3e483804ee8454e6b0bd183134da20e1520"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C180",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C181",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x14EE2",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "fe6195eee9eaeb0ef786dd57be1f03bbb3abf8cc69eb2262be33e08a2d2806b3"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C181",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C182",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x14FDC",
+        "count": 8,
+        "storage_type": "uint16",
+        "byte_length": 16,
+        "payload_sha256": "cab49a5651df0cc7437555d3d09a3e55f57791e6c09e60d110b55cc73ebf21c0"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C182",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C183",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x14FFC",
+        "count": 8,
+        "storage_type": "uint16",
+        "byte_length": 16,
+        "payload_sha256": "cab49a5651df0cc7437555d3d09a3e55f57791e6c09e60d110b55cc73ebf21c0"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C183",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C184",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x154D0",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "f5ed7276e6e9710785bd4a7a227b112490df7c634eedd9f28e76f64787910ac2"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C184",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "POS_VECTOR_CD-C185",
+      "label_class": "positive_vector_existence",
+      "expected": "vector_present_in_target_rom",
+      "target": {
+        "address": "0x154D8",
+        "count": 8,
+        "storage_type": "uint8",
+        "byte_length": 8,
+        "payload_sha256": "9040fbb24ede864705ae69ddefcb056acae96590152dcdc09d2a6221444650f3"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C185",
+        "validation": "DIRECT_TARGET_ROM_BYTES_VERIFIED",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "notes": "Target ROM bytes/hash verified; semantic/physical-domain claims remain per source record."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C002",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0EDA0",
+        "count": 16,
+        "storage_type": "uint8"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C002",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C009",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0F2B2",
+        "count": 16,
+        "storage_type": "uint8"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C009",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C015",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0F34E",
+        "count": 16,
+        "storage_type": "uint8"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C015",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C016",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0F35E",
+        "count": 16,
+        "storage_type": "uint8"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C016",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C017",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0F36E",
+        "count": 16,
+        "storage_type": "uint8"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C017",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C018",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0E510",
+        "count": 16,
+        "storage_type": "uint8"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C018",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C019",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0EB40",
+        "count": 16,
+        "storage_type": "uint8"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C019",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C022",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0EA3C",
+        "count": 16,
+        "storage_type": "uint8"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C022",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C023",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0ECCE",
+        "count": 16,
+        "storage_type": "uint8"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C023",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C024",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0ECDE",
+        "count": 16,
+        "storage_type": "uint8"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C024",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C026",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0ECFE",
+        "count": 16,
+        "storage_type": "uint8"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C026",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C027",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0ED0E",
+        "count": 16,
+        "storage_type": "uint8"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C027",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C028",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0ED1E",
+        "count": 16,
+        "storage_type": "uint8"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C028",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C029",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0EDC8",
+        "count": 16,
+        "storage_type": "uint8"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C029",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C030",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0EDD8",
+        "count": 16,
+        "storage_type": "uint8"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C030",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C036",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0DE5E",
+        "count": 16,
+        "storage_type": "int8"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C036",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C039",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0ED9C",
+        "count": 4,
+        "storage_type": "uint8"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C039",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C040",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0F2AE",
+        "count": 4,
+        "storage_type": "uint8"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C040",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C041",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x107CC",
+        "count": 4,
+        "storage_type": "uint16"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C041",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C043",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x10D1A",
+        "count": 4,
+        "storage_type": "uint16"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C043",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C051",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x08EA0",
+        "count": 8,
+        "storage_type": "uint8"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C051",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C052",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0DAD6",
+        "count": 16,
+        "storage_type": "uint16"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C052",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C054",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0E4E4",
+        "count": 8,
+        "storage_type": "uint8"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C054",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C055",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0E4EC",
+        "count": 8,
+        "storage_type": "uint8"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C055",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C058",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0E63C",
+        "count": 16,
+        "storage_type": "uint8"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C058",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C069",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0E878",
+        "count": 8,
+        "storage_type": "uint8"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C069",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C070",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0E880",
+        "count": 8,
+        "storage_type": "uint8"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C070",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C071",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0E888",
+        "count": 8,
+        "storage_type": "uint8"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C071",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C089",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0EBE8",
+        "count": 8,
+        "storage_type": "uint8"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C089",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C092",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0ED44",
+        "count": 8,
+        "storage_type": "uint8"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C092",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C093",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0ED4C",
+        "count": 8,
+        "storage_type": "uint8"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C093",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C104",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0F092",
+        "count": 16,
+        "storage_type": "uint8"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C104",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C114",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0F2F2",
+        "count": 16,
+        "storage_type": "uint8"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C114",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C117",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0F3E6",
+        "count": 8,
+        "storage_type": "uint8"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C117",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C118",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0F3FE",
+        "count": 8,
+        "storage_type": "uint8"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C118",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C121",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0F52E",
+        "count": 8,
+        "storage_type": "uint8"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C121",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C122",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0F6B2",
+        "count": 16,
+        "storage_type": "uint16"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C122",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C125",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x0F7F2",
+        "count": 16,
+        "storage_type": "uint16"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C125",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C135",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x10226",
+        "count": 16,
+        "storage_type": "uint16"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C135",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C154",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x10CE2",
+        "count": 16,
+        "storage_type": "uint16"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C154",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C162",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x10F7A",
+        "count": 8,
+        "storage_type": "uint16"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C162",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C170",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x12A6E",
+        "count": 16,
+        "storage_type": "uint16"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C170",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C172",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x12B3E",
+        "count": 16,
+        "storage_type": "uint16"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C172",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C174",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x12B9E",
+        "count": 32,
+        "storage_type": "uint16"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C174",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C175",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x12BDE",
+        "count": 32,
+        "storage_type": "uint16"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C175",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_SOURCE_ONLY_CD-C178",
+      "label_class": "negative_target_payload_absent",
+      "expected": "no_target_confirmed_payload",
+      "target": {
+        "address": "0x12D38",
+        "count": 16,
+        "storage_type": "uint16"
+      },
+      "evidence": {
+        "source": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+        "record_id": "CD-C178",
+        "validation": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT",
+        "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "target_validation_status": "NOT_PRESENT_IN_PINNED_291_CANDIDATE_EXPORT"
+      },
+      "notes": "Source/definition presence only; pinned candidate export does not confirm target payload."
+    },
+    {
+      "label_id": "NEG_BINDING_CONTRADICTION_POINT_COUNT",
+      "label_class": "negative_binding_contradiction",
+      "expected": "reject_binding",
+      "target": {
+        "decision_id": "binding:pattern-table:bfe037e8e6c3:file_offset:0x08692:literal_descriptor:axis1:0x0F712:int16:16",
+        "vector": {
+          "address": 63250,
+          "address_hex": "0x0F712",
+          "count": 16,
+          "element_type": "int16",
+          "payload_sha256": "144c6cc6254bca844367df835e5b7aa3c8487ff3d40cff618d64e0ace8bed369",
+          "vector_id": "patvec:bfe037e8e6c3:file_offset:0x0F712:32:int16:big_endian:144c6cc6254b"
+        },
+        "table": {
+          "base_hex": "0x08692",
+          "candidate_id": "pattern-table:bfe037e8e6c3:file_offset:0x08692:literal_descriptor",
+          "generation_methods": [
+            "be32_pointer_literal_cluster_adjacent_to_pattern_vector_address"
+          ],
+          "provider_provenance": [
+            {
+              "generation_methods": [
+                "be32_pointer_literal_cluster_adjacent_to_pattern_vector_address"
+              ],
+              "provider": "target_local_literal_descriptor"
+            }
+          ],
+          "providers": [
+            "target_local_literal_descriptor"
+          ]
+        }
+      },
+      "evidence": {
+        "source": "out/wo90363_el19a_binding/table_binding_decisions.json",
+        "disposition": "rejected",
+        "reason_codes": [
+          "contradictory_or_unsupported_geometry",
+          "point_count_dimension_conflict",
+          "point_count_dimension_conflict"
+        ],
+        "contradictions": [
+          "point_count_dimension_conflict"
+        ],
+        "score": 0.0
+      },
+      "notes": "Count/dimension conflict makes association unsupported."
+    },
+    {
+      "label_id": "AMBIG_BINDING_COMPETING_TIED",
+      "label_class": "ambiguous_binding_competing",
+      "expected": "abstain_or_ambiguous_no_winner",
+      "target": {
+        "decision_id": "binding:pattern-table:bfe037e8e6c3:file_offset:0x00500:literal_descriptor:axis1:0x40000:uint8:6",
+        "vector": {
+          "address": 262144,
+          "address_hex": "0x40000",
+          "count": 6,
+          "element_type": "uint8",
+          "payload_sha256": "6cae715666d5ce637dd693636c9f14cd1cbd3f3a4ff1bccf3857671940401ab8",
+          "vector_id": "patvec:bfe037e8e6c3:file_offset:0x40000:6:uint8:single_byte:6cae715666d5"
+        },
+        "table": {
+          "base_hex": "0x00500",
+          "candidate_id": "pattern-table:bfe037e8e6c3:file_offset:0x00500:literal_descriptor",
+          "generation_methods": [
+            "be32_pointer_literal_cluster_adjacent_to_pattern_vector_address"
+          ],
+          "provider_provenance": [
+            {
+              "generation_methods": [
+                "be32_pointer_literal_cluster_adjacent_to_pattern_vector_address"
+              ],
+              "provider": "target_local_literal_descriptor"
+            }
+          ],
+          "providers": [
+            "target_local_literal_descriptor"
+          ]
+        }
+      },
+      "evidence": {
+        "source": "out/wo90363_el19a_binding/table_binding_decisions.json",
+        "disposition": "ambiguous",
+        "reason_codes": [
+          "provisional_structural_evidence",
+          "dimension_role_order_unconfirmed",
+          "geometry_provisional",
+          "competing_association_tied"
+        ],
+        "competing_count": 4,
+        "score": 0.75
+      },
+      "notes": "Competing tied associations; no single winner may be promoted."
+    },
+    {
+      "label_id": "ABSTAIN_BINDING_PROXIMITY_ONLY",
+      "label_class": "abstained_binding_control",
+      "expected": "abstain",
+      "target": {
+        "decision_id": "binding:pattern-table:bfe037e8e6c3:file_offset:0x00B64:literal_descriptor:axis1:0x00B83:uint8:6",
+        "vector": {
+          "address": 2947,
+          "address_hex": "0x00B83",
+          "count": 6,
+          "element_type": "uint8",
+          "payload_sha256": "1bb27e2c89cf275ee50376f1d67964e9ccf9d72f2b52fba614d17de05d1e142a",
+          "vector_id": "patvec:bfe037e8e6c3:file_offset:0x00B83:6:uint8:single_byte:1bb27e2c89cf"
+        },
+        "table": {
+          "base_hex": "0x00B64",
+          "candidate_id": "pattern-table:bfe037e8e6c3:file_offset:0x00B64:literal_descriptor",
+          "generation_methods": [
+            "be32_pointer_literal_cluster_adjacent_to_pattern_vector_address"
+          ],
+          "provider_provenance": [
+            {
+              "generation_methods": [
+                "be32_pointer_literal_cluster_adjacent_to_pattern_vector_address"
+              ],
+              "provider": "target_local_literal_descriptor"
+            }
+          ],
+          "providers": [
+            "target_local_literal_descriptor"
+          ]
+        }
+      },
+      "evidence": {
+        "source": "out/wo90363_el19a_binding/table_binding_decisions.json",
+        "disposition": "abstained",
+        "reason_codes": [
+          "proximity_not_sufficient"
+        ],
+        "evidence_independence": {
+          "address_and_consumer_not_double_counted": true,
+          "address_or_extent_channel": false,
+          "duplicate_provider_edges_collapsed": true,
+          "independent_shared_callsite_channel": false,
+          "provider_count": 1,
+          "same_declaration_callsite_channel": false
+        },
+        "score": 0.15
+      },
+      "notes": "Proximity alone is insufficient; must not be promoted."
+    },
+    {
+      "label_id": "AMBIG_SHARED_AXIS_MULTI_CANDIDATE",
+      "label_class": "shared_axis_ambiguous_control",
+      "expected": "no_forced_single_owner_without_proof",
+      "target": {
+        "vector_id": "patvec:bfe037e8e6c3:file_offset:0x40000:6:uint8:single_byte:6cae715666d5",
+        "role": "axis1",
+        "candidate_count": 5
+      },
+      "evidence": {
+        "source": "out/wo90363_el19a_binding/table_binding_decisions.json",
+        "sample_decision_ids": [
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x00500:literal_descriptor:axis1:0x40000:uint8:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x00B64:literal_descriptor:axis1:0x40000:uint8:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x01E00:literal_descriptor:axis1:0x40000:uint8:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x20000:literal_descriptor:axis1:0x40000:uint8:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x80000:literal_descriptor:axis1:0x40000:uint8:6"
+        ],
+        "dispositions": [
+          "ambiguous"
+        ]
+      },
+      "notes": "Same vector/role has multiple table candidates; shared/ambiguous ownership must remain explicit."
+    },
+    {
+      "label_id": "NEG_EXTENT_OR_ADDRESS_SPACE_MISMATCH_RULE",
+      "label_class": "extent_address_space_mismatch_control",
+      "expected": "reject_or_exclude",
+      "target": {
+        "rule": "address_or_extent_outside_scanned_region_or_count_dimension_conflict"
+      },
+      "evidence": {
+        "source": "out/wo90363_el19a_binding/table_binding_decisions.json",
+        "observed_rejected_count_conflict_example": "binding:pattern-table:bfe037e8e6c3:file_offset:0x08692:literal_descriptor:axis1:0x0F712:int16:16",
+        "observed_rejected_count": 2169
+      },
+      "notes": "No fabricated synthetic address-space-mismatch row; control anchored to real rejected count/extent conflict example and enforced by pipeline rules."
+    },
+    {
+      "label_id": "CTRL_SHAPE_ONLY_NO_TARGET_BINDING_PROOF",
+      "label_class": "shape_only_control",
+      "expected": "no_target_proof_claim",
+      "target": {
+        "scope": "pattern_first_EL19A_current_main_run"
+      },
+      "evidence": {
+        "source": "out/wo90363_el19a_binding/table_binding_decisions.json",
+        "accepted": 0,
+        "provisional": 275,
+        "ambiguous": 41076,
+        "pattern_summary": {
+          "control_sample_counts": {
+            "constant_flat_retained": 64,
+            "constant_flat_total_detected": 2394,
+            "non_monotonic_retained": 64,
+            "non_monotonic_total_windows_evaluated": 362241
+          },
+          "counts_by_element_type": {
+            "int16": 4975,
+            "int8": 3053,
+            "uint16": 4668,
+            "uint8": 3951
+          },
+          "counts_by_monotonicity": {
+            "constant": 64,
+            "non_decreasing": 3803,
+            "non_increasing": 2186,
+            "non_monotonic": 64,
+            "strictly_decreasing": 3263,
+            "strictly_increasing": 7267
+          },
+          "counts_by_pattern_class": {
+            "constant_flat": 64,
+            "non_monotonic_control": 64,
+            "non_strict_monotonic_with_repeats": 5989,
+            "piecewise_irregular_monotonic": 8932,
+            "strictly_decreasing": 242,
+            "strictly_increasing": 1356
+          },
+          "counts_by_plausibility_tier": {
+            "high": 5656,
+            "low_control": 128,
+            "medium": 10863
+          },
+          "filtered_or_rejected_counts": {
+            "constant_flat_in_monotonic_pass": 5458,
+            "constant_flat_truncated_beyond_control_cap": 2330,
+            "deduplicated_same_type_span": 8962,
+            "exceeds_max_run_points": 139,
+            "low_diversity_plateau_below_threshold": 12473,
+            "non_monotonic_not_retained_beyond_control_cap": 362177
+          },
+          "total_vectors_emitted": 16647,
+          "unique_raw_payload_count": 10022,
+          "unique_start_address_count": 10748
+        },
+        "association_summary": {
+          "bound_vector_count": 3642,
+          "dimension_ambiguity_count": 619,
+          "edge_conflict_count": 2169,
+          "edge_count": 45289,
+          "edges_by_table_provider": {
+            "target_local_literal_descriptor": 45289
+          },
+          "edges_independent_shared_callsite": 0,
+          "edges_same_declaration_callsite_only": 0,
+          "edges_weak_proximity_only": 7300,
+          "edges_with_reverse_order": 3699,
+          "shared_vector_count": 2545,
+          "table_candidate_count": 512,
+          "table_candidates_by_provider": {
+            "target_local_literal_descriptor": 512
+          },
+          "total_pattern_vectors": 16647,
+          "unbound_vector_count": 13005
+        }
+      },
+      "notes": "Pattern/shape discovery exists but accepted target-proof bindings are 0; shape-only must not be promoted to target proof."
+    }
+  ],
+  "totals": {
+    "total_labels": 191,
+    "by_class": {
+      "abstained_binding_control": 1,
+      "ambiguous_binding_competing": 1,
+      "extent_address_space_mismatch_control": 1,
+      "negative_binding_contradiction": 1,
+      "negative_target_payload_absent": 46,
+      "positive_vector_existence": 139,
+      "shape_only_control": 1,
+      "shared_axis_ambiguous_control": 1
+    }
+  },
+  "limitations": [
+    "No fabricated labels were added.",
+    "Positive labels are target-ROM-verified vector existence/payload records from pinned curve evidence; they are not automatic table-binding proof.",
+    "Binding acceptance is measured separately using actual table_binding_decisions.json dispositions.",
+    "No independently adjudicated full negative/false-positive denominator for all 16647 discovered vectors exists in-repo; reported as unavailable where applicable.",
+    "Historical \"59/59\" remains unverified unless reproduced from exact pinned inputs; WO90344 reconciliation records it as unverified in its own scope."
+  ]
+}

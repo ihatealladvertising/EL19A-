@@ -1,0 +1,338 @@
+{
+  "schema": "sh705x-table-binding-decisions-v1",
+  "output_schema_version": "1.0.0",
+  "summary": {
+    "total_decisions": 5,
+    "decisions_by_disposition": {
+      "accepted": 1,
+      "provisional": 1,
+      "ambiguous": 1,
+      "rejected": 1,
+      "abstained": 1
+    },
+    "dimension_resolution_count": 4,
+    "dimension_resolutions_by_status": {
+      "selected": 2,
+      "ambiguous": 1,
+      "abstained": 1
+    },
+    "table_candidates_with_decisions": 3,
+    "vector_candidates_with_decisions": 4,
+    "table_provider_counts": {
+      "target_local_literal_descriptor": 5
+    }
+  },
+  "dimension_resolutions": {},
+  "decisions": [
+    {
+      "decision_id": "binding:tblA:axis1:0x01000:uint16:8",
+      "table_candidate": {
+        "candidate_id": "tblA",
+        "base_hex": "0x02000",
+        "providers": [
+          "target_local_literal_descriptor"
+        ],
+        "generation_methods": [
+          "test"
+        ],
+        "provider_provenance": [
+          {
+            "provider": "target_local_literal_descriptor",
+            "generation_methods": [
+              "test"
+            ]
+          }
+        ]
+      },
+      "vector_candidate": {
+        "vector_id": "vecA",
+        "address": 4096,
+        "address_hex": "0x01000",
+        "element_type": "uint16",
+        "count": 8,
+        "payload_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "proposed_dimension_role": "axis1",
+      "proposed_dimension_label": "X",
+      "evidence": [
+        "exact_address_match",
+        "type_compatible",
+        "count_compatible"
+      ],
+      "evidence_provenance": {
+        "address_or_extent_link": "exact_linked_axis_address_and_extent",
+        "type_compatibility": "exact_storage_type_match",
+        "count_dimension_compatibility": "exact_axis_count_match",
+        "shared_call_pcs": [],
+        "shared_call_pcs_evidence_class": "none",
+        "role_order_confirmed": true,
+        "geometry_provisional": false
+      },
+      "evidence_independence": {
+        "address_or_extent_channel": true,
+        "independent_shared_callsite_channel": false,
+        "same_declaration_callsite_channel": false,
+        "provider_count": 1
+      },
+      "competing_associations": [],
+      "contradictions": [],
+      "disposition": "accepted",
+      "reason_codes": [
+        "sufficient_independent_evidence"
+      ],
+      "score": 0.95,
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "decision_id": "binding:tblA:axis2:0x01100:uint16:6",
+      "table_candidate": {
+        "candidate_id": "tblA",
+        "base_hex": "0x02000",
+        "providers": [
+          "target_local_literal_descriptor"
+        ],
+        "generation_methods": [
+          "test"
+        ],
+        "provider_provenance": [
+          {
+            "provider": "target_local_literal_descriptor",
+            "generation_methods": [
+              "test"
+            ]
+          }
+        ]
+      },
+      "vector_candidate": {
+        "vector_id": "vecB",
+        "address": 4352,
+        "address_hex": "0x01100",
+        "element_type": "uint16",
+        "count": 6,
+        "payload_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "proposed_dimension_role": "axis2",
+      "proposed_dimension_label": "Y",
+      "evidence": [
+        "exact_address_match",
+        "type_compatible"
+      ],
+      "evidence_provenance": {
+        "address_or_extent_link": "exact_linked_axis_address_and_extent",
+        "type_compatibility": "exact_storage_type_match",
+        "count_dimension_compatibility": "partial",
+        "shared_call_pcs": [],
+        "shared_call_pcs_evidence_class": "none",
+        "role_order_confirmed": false,
+        "geometry_provisional": true
+      },
+      "evidence_independence": {
+        "address_or_extent_channel": true,
+        "independent_shared_callsite_channel": false,
+        "same_declaration_callsite_channel": false,
+        "provider_count": 1
+      },
+      "competing_associations": [],
+      "contradictions": [],
+      "disposition": "provisional",
+      "reason_codes": [
+        "provisional_structural_evidence",
+        "dimension_role_order_unconfirmed"
+      ],
+      "score": 0.75,
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "decision_id": "binding:tblB:axis1:0x01200:uint16:8",
+      "table_candidate": {
+        "candidate_id": "tblB",
+        "base_hex": "0x03000",
+        "providers": [
+          "target_local_literal_descriptor"
+        ],
+        "generation_methods": [
+          "test"
+        ],
+        "provider_provenance": [
+          {
+            "provider": "target_local_literal_descriptor",
+            "generation_methods": [
+              "test"
+            ]
+          }
+        ]
+      },
+      "vector_candidate": {
+        "vector_id": "vecC",
+        "address": 4608,
+        "address_hex": "0x01200",
+        "element_type": "uint16",
+        "count": 8,
+        "payload_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "proposed_dimension_role": "axis1",
+      "proposed_dimension_label": "X",
+      "evidence": [
+        "exact_address_match",
+        "type_compatible",
+        "count_compatible"
+      ],
+      "evidence_provenance": {
+        "address_or_extent_link": "exact_linked_axis_address_and_extent",
+        "type_compatibility": "exact_storage_type_match",
+        "count_dimension_compatibility": "exact_axis_count_match",
+        "shared_call_pcs": [],
+        "shared_call_pcs_evidence_class": "none",
+        "role_order_confirmed": false,
+        "geometry_provisional": true
+      },
+      "evidence_independence": {
+        "address_or_extent_channel": true,
+        "independent_shared_callsite_channel": false,
+        "same_declaration_callsite_channel": false,
+        "provider_count": 1
+      },
+      "competing_associations": [
+        {
+          "decision_id": "binding:tblC:axis1:0x01200:uint16:8",
+          "kind": "competing_table_or_role_for_same_vector",
+          "score": 0.75
+        }
+      ],
+      "contradictions": [],
+      "disposition": "ambiguous",
+      "reason_codes": [
+        "competing_association_tied"
+      ],
+      "score": 0.75,
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "decision_id": "binding:tblB:axis1:0x01300:uint16:8",
+      "table_candidate": {
+        "candidate_id": "tblB",
+        "base_hex": "0x03000",
+        "providers": [
+          "target_local_literal_descriptor"
+        ],
+        "generation_methods": [
+          "test"
+        ],
+        "provider_provenance": [
+          {
+            "provider": "target_local_literal_descriptor",
+            "generation_methods": [
+              "test"
+            ]
+          }
+        ]
+      },
+      "vector_candidate": {
+        "vector_id": "vecD",
+        "address": 4864,
+        "address_hex": "0x01300",
+        "element_type": "uint16",
+        "count": 8,
+        "payload_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      },
+      "proposed_dimension_role": "axis1",
+      "proposed_dimension_label": "X",
+      "evidence": [
+        "count_compatible"
+      ],
+      "evidence_provenance": {
+        "address_or_extent_link": "duplicate_payload_relocation",
+        "type_compatibility": "no_table_axis_type_declared",
+        "count_dimension_compatibility": "count_conflict",
+        "shared_call_pcs": [],
+        "shared_call_pcs_evidence_class": "none",
+        "role_order_confirmed": false,
+        "geometry_provisional": true
+      },
+      "evidence_independence": {
+        "address_or_extent_channel": true,
+        "independent_shared_callsite_channel": false,
+        "same_declaration_callsite_channel": false,
+        "provider_count": 1
+      },
+      "competing_associations": [],
+      "contradictions": [
+        "point_count_dimension_conflict"
+      ],
+      "disposition": "rejected",
+      "reason_codes": [
+        "contradictory_or_unsupported_geometry",
+        "point_count_dimension_conflict"
+      ],
+      "score": 0.0,
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "decision_id": "binding:tblC:axis1:0x01400:uint8:6",
+      "table_candidate": {
+        "candidate_id": "tblC",
+        "base_hex": "0x04000",
+        "providers": [
+          "target_local_literal_descriptor"
+        ],
+        "generation_methods": [
+          "test"
+        ],
+        "provider_provenance": [
+          {
+            "provider": "target_local_literal_descriptor",
+            "generation_methods": [
+              "test"
+            ]
+          }
+        ]
+      },
+      "vector_candidate": {
+        "vector_id": "vecE",
+        "address": 5120,
+        "address_hex": "0x01400",
+        "element_type": "uint8",
+        "count": 6,
+        "payload_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      },
+      "proposed_dimension_role": "axis1",
+      "proposed_dimension_label": "X",
+      "evidence": [
+        "weak_proximity_only"
+      ],
+      "evidence_provenance": {
+        "address_or_extent_link": "none",
+        "type_compatibility": "no_table_axis_type_declared",
+        "count_dimension_compatibility": "matches_table_dim1",
+        "shared_call_pcs": [],
+        "shared_call_pcs_evidence_class": "none",
+        "role_order_confirmed": false,
+        "geometry_provisional": true
+      },
+      "evidence_independence": {
+        "address_or_extent_channel": false,
+        "independent_shared_callsite_channel": false,
+        "same_declaration_callsite_channel": false,
+        "provider_count": 1
+      },
+      "competing_associations": [],
+      "contradictions": [],
+      "disposition": "abstained",
+      "reason_codes": [
+        "proximity_not_sufficient"
+      ],
+      "score": 0.15,
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    }
+  ],
+  "evidence_policy": {
+    "is_target_proof": false,
+    "semantic_equivalence_asserted": false,
+    "proximity_sufficient_by_itself": false
+  }
+}

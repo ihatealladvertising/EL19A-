@@ -1,0 +1,279 @@
+{
+  "schema": "wo90363-binding-fixture-v1",
+  "work_order": "WO90363",
+  "description": "Labelled binding control fixtures derived from real WO90363 EL19A pattern-first run decisions (no fabricated labels).",
+  "source_run": "out/wo90363_el19a_binding/table_binding_decisions.json",
+  "rom": {
+    "path": "VERSA f501.bin",
+    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "size_bytes": 1048576,
+    "fid": "8CMCKRN5"
+  },
+  "cases": [
+    {
+      "label_id": "NEG_BINDING_CONTRADICTION_POINT_COUNT",
+      "label_class": "negative_binding_contradiction",
+      "expected": "reject_binding",
+      "target": {
+        "decision_id": "binding:pattern-table:bfe037e8e6c3:file_offset:0x08692:literal_descriptor:axis1:0x0F712:int16:16",
+        "vector": {
+          "address": 63250,
+          "address_hex": "0x0F712",
+          "count": 16,
+          "element_type": "int16",
+          "payload_sha256": "144c6cc6254bca844367df835e5b7aa3c8487ff3d40cff618d64e0ace8bed369",
+          "vector_id": "patvec:bfe037e8e6c3:file_offset:0x0F712:32:int16:big_endian:144c6cc6254b"
+        },
+        "table": {
+          "base_hex": "0x08692",
+          "candidate_id": "pattern-table:bfe037e8e6c3:file_offset:0x08692:literal_descriptor",
+          "generation_methods": [
+            "be32_pointer_literal_cluster_adjacent_to_pattern_vector_address"
+          ],
+          "provider_provenance": [
+            {
+              "generation_methods": [
+                "be32_pointer_literal_cluster_adjacent_to_pattern_vector_address"
+              ],
+              "provider": "target_local_literal_descriptor"
+            }
+          ],
+          "providers": [
+            "target_local_literal_descriptor"
+          ]
+        }
+      },
+      "evidence": {
+        "source": "out/wo90363_el19a_binding/table_binding_decisions.json",
+        "disposition": "rejected",
+        "reason_codes": [
+          "contradictory_or_unsupported_geometry",
+          "point_count_dimension_conflict",
+          "point_count_dimension_conflict"
+        ],
+        "contradictions": [
+          "point_count_dimension_conflict"
+        ],
+        "score": 0.0
+      },
+      "notes": "Count/dimension conflict makes association unsupported."
+    },
+    {
+      "label_id": "AMBIG_BINDING_COMPETING_TIED",
+      "label_class": "ambiguous_binding_competing",
+      "expected": "abstain_or_ambiguous_no_winner",
+      "target": {
+        "decision_id": "binding:pattern-table:bfe037e8e6c3:file_offset:0x00500:literal_descriptor:axis1:0x40000:uint8:6",
+        "vector": {
+          "address": 262144,
+          "address_hex": "0x40000",
+          "count": 6,
+          "element_type": "uint8",
+          "payload_sha256": "6cae715666d5ce637dd693636c9f14cd1cbd3f3a4ff1bccf3857671940401ab8",
+          "vector_id": "patvec:bfe037e8e6c3:file_offset:0x40000:6:uint8:single_byte:6cae715666d5"
+        },
+        "table": {
+          "base_hex": "0x00500",
+          "candidate_id": "pattern-table:bfe037e8e6c3:file_offset:0x00500:literal_descriptor",
+          "generation_methods": [
+            "be32_pointer_literal_cluster_adjacent_to_pattern_vector_address"
+          ],
+          "provider_provenance": [
+            {
+              "generation_methods": [
+                "be32_pointer_literal_cluster_adjacent_to_pattern_vector_address"
+              ],
+              "provider": "target_local_literal_descriptor"
+            }
+          ],
+          "providers": [
+            "target_local_literal_descriptor"
+          ]
+        }
+      },
+      "evidence": {
+        "source": "out/wo90363_el19a_binding/table_binding_decisions.json",
+        "disposition": "ambiguous",
+        "reason_codes": [
+          "provisional_structural_evidence",
+          "dimension_role_order_unconfirmed",
+          "geometry_provisional",
+          "competing_association_tied"
+        ],
+        "competing_count": 4,
+        "score": 0.75
+      },
+      "notes": "Competing tied associations; no single winner may be promoted."
+    },
+    {
+      "label_id": "ABSTAIN_BINDING_PROXIMITY_ONLY",
+      "label_class": "abstained_binding_control",
+      "expected": "abstain",
+      "target": {
+        "decision_id": "binding:pattern-table:bfe037e8e6c3:file_offset:0x00B64:literal_descriptor:axis1:0x00B83:uint8:6",
+        "vector": {
+          "address": 2947,
+          "address_hex": "0x00B83",
+          "count": 6,
+          "element_type": "uint8",
+          "payload_sha256": "1bb27e2c89cf275ee50376f1d67964e9ccf9d72f2b52fba614d17de05d1e142a",
+          "vector_id": "patvec:bfe037e8e6c3:file_offset:0x00B83:6:uint8:single_byte:1bb27e2c89cf"
+        },
+        "table": {
+          "base_hex": "0x00B64",
+          "candidate_id": "pattern-table:bfe037e8e6c3:file_offset:0x00B64:literal_descriptor",
+          "generation_methods": [
+            "be32_pointer_literal_cluster_adjacent_to_pattern_vector_address"
+          ],
+          "provider_provenance": [
+            {
+              "generation_methods": [
+                "be32_pointer_literal_cluster_adjacent_to_pattern_vector_address"
+              ],
+              "provider": "target_local_literal_descriptor"
+            }
+          ],
+          "providers": [
+            "target_local_literal_descriptor"
+          ]
+        }
+      },
+      "evidence": {
+        "source": "out/wo90363_el19a_binding/table_binding_decisions.json",
+        "disposition": "abstained",
+        "reason_codes": [
+          "proximity_not_sufficient"
+        ],
+        "evidence_independence": {
+          "address_and_consumer_not_double_counted": true,
+          "address_or_extent_channel": false,
+          "duplicate_provider_edges_collapsed": true,
+          "independent_shared_callsite_channel": false,
+          "provider_count": 1,
+          "same_declaration_callsite_channel": false
+        },
+        "score": 0.15
+      },
+      "notes": "Proximity alone is insufficient; must not be promoted."
+    },
+    {
+      "label_id": "AMBIG_SHARED_AXIS_MULTI_CANDIDATE",
+      "label_class": "shared_axis_ambiguous_control",
+      "expected": "no_forced_single_owner_without_proof",
+      "target": {
+        "vector_id": "patvec:bfe037e8e6c3:file_offset:0x40000:6:uint8:single_byte:6cae715666d5",
+        "role": "axis1",
+        "candidate_count": 5
+      },
+      "evidence": {
+        "source": "out/wo90363_el19a_binding/table_binding_decisions.json",
+        "sample_decision_ids": [
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x00500:literal_descriptor:axis1:0x40000:uint8:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x00B64:literal_descriptor:axis1:0x40000:uint8:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x01E00:literal_descriptor:axis1:0x40000:uint8:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x20000:literal_descriptor:axis1:0x40000:uint8:6",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x80000:literal_descriptor:axis1:0x40000:uint8:6"
+        ],
+        "dispositions": [
+          "ambiguous"
+        ]
+      },
+      "notes": "Same vector/role has multiple table candidates; shared/ambiguous ownership must remain explicit."
+    },
+    {
+      "label_id": "NEG_EXTENT_OR_ADDRESS_SPACE_MISMATCH_RULE",
+      "label_class": "extent_address_space_mismatch_control",
+      "expected": "reject_or_exclude",
+      "target": {
+        "rule": "address_or_extent_outside_scanned_region_or_count_dimension_conflict"
+      },
+      "evidence": {
+        "source": "out/wo90363_el19a_binding/table_binding_decisions.json",
+        "observed_rejected_count_conflict_example": "binding:pattern-table:bfe037e8e6c3:file_offset:0x08692:literal_descriptor:axis1:0x0F712:int16:16",
+        "observed_rejected_count": 2169
+      },
+      "notes": "No fabricated synthetic address-space-mismatch row; control anchored to real rejected count/extent conflict example and enforced by pipeline rules."
+    },
+    {
+      "label_id": "CTRL_SHAPE_ONLY_NO_TARGET_BINDING_PROOF",
+      "label_class": "shape_only_control",
+      "expected": "no_target_proof_claim",
+      "target": {
+        "scope": "pattern_first_EL19A_current_main_run"
+      },
+      "evidence": {
+        "source": "out/wo90363_el19a_binding/table_binding_decisions.json",
+        "accepted": 0,
+        "provisional": 275,
+        "ambiguous": 41076,
+        "pattern_summary": {
+          "control_sample_counts": {
+            "constant_flat_retained": 64,
+            "constant_flat_total_detected": 2394,
+            "non_monotonic_retained": 64,
+            "non_monotonic_total_windows_evaluated": 362241
+          },
+          "counts_by_element_type": {
+            "int16": 4975,
+            "int8": 3053,
+            "uint16": 4668,
+            "uint8": 3951
+          },
+          "counts_by_monotonicity": {
+            "constant": 64,
+            "non_decreasing": 3803,
+            "non_increasing": 2186,
+            "non_monotonic": 64,
+            "strictly_decreasing": 3263,
+            "strictly_increasing": 7267
+          },
+          "counts_by_pattern_class": {
+            "constant_flat": 64,
+            "non_monotonic_control": 64,
+            "non_strict_monotonic_with_repeats": 5989,
+            "piecewise_irregular_monotonic": 8932,
+            "strictly_decreasing": 242,
+            "strictly_increasing": 1356
+          },
+          "counts_by_plausibility_tier": {
+            "high": 5656,
+            "low_control": 128,
+            "medium": 10863
+          },
+          "filtered_or_rejected_counts": {
+            "constant_flat_in_monotonic_pass": 5458,
+            "constant_flat_truncated_beyond_control_cap": 2330,
+            "deduplicated_same_type_span": 8962,
+            "exceeds_max_run_points": 139,
+            "low_diversity_plateau_below_threshold": 12473,
+            "non_monotonic_not_retained_beyond_control_cap": 362177
+          },
+          "total_vectors_emitted": 16647,
+          "unique_raw_payload_count": 10022,
+          "unique_start_address_count": 10748
+        },
+        "association_summary": {
+          "bound_vector_count": 3642,
+          "dimension_ambiguity_count": 619,
+          "edge_conflict_count": 2169,
+          "edge_count": 45289,
+          "edges_by_table_provider": {
+            "target_local_literal_descriptor": 45289
+          },
+          "edges_independent_shared_callsite": 0,
+          "edges_same_declaration_callsite_only": 0,
+          "edges_weak_proximity_only": 7300,
+          "edges_with_reverse_order": 3699,
+          "shared_vector_count": 2545,
+          "table_candidate_count": 512,
+          "table_candidates_by_provider": {
+            "target_local_literal_descriptor": 512
+          },
+          "total_pattern_vectors": 16647,
+          "unbound_vector_count": 13005
+        }
+      },
+      "notes": "Pattern/shape discovery exists but accepted target-proof bindings are 0; shape-only must not be promoted to target proof."
+    }
+  ]
+}
