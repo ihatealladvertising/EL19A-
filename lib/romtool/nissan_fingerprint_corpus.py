@@ -885,6 +885,476 @@ def reconcile_target_candidates(
         "rows": rows,
     }
 
+
+
+def _truthy(value: Any) -> bool:
+    return str(value or "").strip().lower() in {"1", "true", "yes", "y"}
+
+
+def _helper_address_from_label(value: Any) -> int | None:
+    """Decode helper labels such as sub_22E10 without address-space coercion."""
+    raw = str(value or "").strip()
+    if raw.lower().startswith("sub_"):
+        try:
+            return int(raw[4:], 16)
+        except ValueError:
+            return None
+    return _int(value)
+
+
+def _verified_file_span(
+    rom_bytes: bytes,
+    *,
+    offset: int | None,
+    byte_length: int | None,
+    expected_sha256: str,
+) -> bool:
+    if offset is None or byte_length is None or byte_length <= 0:
+        return False
+    if offset < 0 or offset + byte_length > len(rom_bytes):
+        return False
+    if len(expected_sha256) != 64:
+        return False
+    actual = hashlib.sha256(rom_bytes[offset:offset + byte_length]).hexdigest()
+    return actual == expected_sha256.lower()
+
+
+def reconcile_corpus_first_target_inventory(
+    discovery: Mapping[str, Any],
+    rom_bytes: bytes,
+    *,
+    target_rom_sha256: str,
+    catalogue: Mapping[str, Any] | None = None,
+    map_axis_rows: Iterable[Mapping[str, Any]] = (),
+    reader_query_rows: Iterable[Mapping[str, Any]] = (),
+) -> dict:
+    """Reconcile corpus-first file-offset windows against target evidence inventories.
+
+    File-offset matches are accepted only from explicit file-offset fields with
+    target-byte hash verification, or from a callsite-anchored, object-local
+    crosswalk whose target payload occurs at exactly one target file offset.
+    A scanner candidate in rom_ea is never joined by numeric address equality.
+    """
+    target_sha = _norm(target_rom_sha256)
+    catalogue = catalogue or {}
+    target_identity = catalogue.get("target_identity") or {}
+    catalogue_sha = _norm(
+        target_identity.get("decoded_rom_sha256")
+        or (((catalogue.get("manifest") or {}).get("input") or {}).get("decoded_rom_sha256"))
+    )
+    catalogue_candidates = list(catalogue.get("candidates") or [])
+    catalogue_axes = list(catalogue.get("axes") or [])
+    catalogue_space = _norm(
+        (catalogue.get("manifest") or {}).get("address_space")
+        or (catalogue_candidates[0].get("address_space") if catalogue_candidates else "")
+    )
+
+    rows = [
+        dict(row) for row in (discovery.get("rows") or [])
+        if _norm(row.get("address_space")) == "file_offset"
+    ]
+    row_offsets_by_payload: dict[tuple[str, int], list[dict]] = defaultdict(list)
+    for row in rows:
+        offset = _int(row.get("target_file_offset"))
+        length = _int(row.get("byte_length"))
+        payload_sha = _norm(row.get("payload_sha256"))
+        if (
+            offset is not None and length is not None and length > 0
+            and _verified_file_span(
+                rom_bytes, offset=offset, byte_length=length,
+                expected_sha256=payload_sha,
+            )
+        ):
+            row_offsets_by_payload[(payload_sha, length)].append(row)
+
+    # The map/axis register has explicit file-offset columns. The associated
+    # ROM-EA fields are retained as provenance, never used as target file offsets.
+    verified_maps: dict[tuple[int, int, str], dict] = {}
+    verified_axes: dict[tuple[int, int, str], dict] = {}
+    invalid_map_rows = 0
+    invalid_axis_rows = 0
+    map_source_rows = 0
+    axis_source_rows = 0
+    for source in map_axis_rows:
+        record = dict(source)
+        source_sha = _norm(record.get("target_rom_sha256"))
+        if source_sha != target_sha:
+            continue
+
+        map_source_rows += 1
+        map_offset = _int(record.get("map_file_offset"))
+        map_length = _int(record.get("map_byte_length"))
+        map_sha = _norm(record.get("map_payload_sha256_actual"))
+        extent_start = _int(record.get("map_extent_start"))
+        extent_end = _int(record.get("map_extent_end_exclusive"))
+        map_verified = (
+            _truthy(record.get("map_target_bytes_readback_verified"))
+            and map_offset is not None and map_length is not None
+            and map_length > 0 and extent_start is not None and extent_end is not None
+            and extent_end - extent_start == map_length
+            and _verified_file_span(
+                rom_bytes, offset=map_offset, byte_length=map_length,
+                expected_sha256=map_sha,
+            )
+        )
+        if map_verified:
+            key = (map_offset, map_offset + map_length, map_sha)
+            item = verified_maps.setdefault(key, {
+                "object_id": str(record.get("map_id") or ""),
+                "target_file_offset": map_offset,
+                "end_exclusive_file_offset": map_offset + map_length,
+                "byte_length": map_length,
+                "payload_sha256": map_sha,
+                "source_address": record.get("map_address"),
+                "source_address_space": _norm(record.get("map_address_space")) or None,
+                "source_register": "map_axis_register_v2",
+                "reader_or_helper": record.get("map_helper"),
+                "call_sites": [],
+                "findings": [],
+                "map_register_disposition": record.get("map_register_disposition"),
+            })
+            for value in str(record.get("map_call_sites") or "").split(";"):
+                if value.strip() and value.strip() not in item["call_sites"]:
+                    item["call_sites"].append(value.strip())
+            for value in str(record.get("findings") or "").split(";"):
+                if value.strip() and value.strip() not in item["findings"]:
+                    item["findings"].append(value.strip())
+        elif map_offset is not None or map_sha:
+            invalid_map_rows += 1
+
+        axis_offset = _int(record.get("axis_file_offset"))
+        axis_width = _int(record.get("axis_storage_width_bytes"))
+        axis_count = _int(record.get("axis_element_count"))
+        axis_length = axis_width * axis_count if axis_width and axis_count else None
+        axis_sha = _norm(record.get("axis_payload_sha256"))
+        axis_address = record.get("axis_rom_effective_address") or record.get("axis_address")
+        if (
+            axis_offset is not None and axis_length is not None and axis_length > 0
+            and _verified_file_span(
+                rom_bytes, offset=axis_offset, byte_length=axis_length,
+                expected_sha256=axis_sha,
+            )
+        ):
+            key = (axis_offset, axis_offset + axis_length, axis_sha)
+            verified_axes.setdefault(key, {
+                "axis_id": str(record.get("axis_vector_id") or record.get("axis_static_record_id") or ""),
+                "target_file_offset": axis_offset,
+                "end_exclusive_file_offset": axis_offset + axis_length,
+                "byte_length": axis_length,
+                "payload_sha256": axis_sha,
+                "source_address": axis_address,
+                "source_address_space": _norm(record.get("axis_address_space")) or None,
+                "source_register": "map_axis_register_v2",
+                "axis_role": record.get("axis"),
+                "storage_type": record.get("axis_storage_type"),
+                "reader_orientation": record.get("axis_reader_orientation"),
+                "evidence_confidence": record.get("axis_evidence_confidence"),
+            })
+        elif axis_offset is not None or axis_sha:
+            invalid_axis_rows += 1
+
+    # Candidate extents from a scanner catalogue are usable as file-offset
+    # evidence only when the catalogue explicitly declares file_offset and its
+    # target SHA is the same image. The normal auto-definer catalogue is rom_ea;
+    # those candidates are retained as unmapped context, not force-joined.
+    scanner_file_extents: list[dict] = []
+    scanner_unmapped_count = 0
+    catalogue_identity_matches = bool(catalogue_sha and catalogue_sha == target_sha)
+    if catalogue_identity_matches:
+        for candidate in catalogue_candidates:
+            space = _norm(candidate.get("address_space"))
+            if space != "file_offset":
+                scanner_unmapped_count += 1
+                continue
+            for variant in candidate.get("geometry_variants") or []:
+                start = _int(candidate.get("base"))
+                length = _int(variant.get("byte_length"))
+                payload_sha = _norm(variant.get("payload_sha256"))
+                if (
+                    start is not None and length is not None
+                    and _verified_file_span(
+                        rom_bytes, offset=start, byte_length=length,
+                        expected_sha256=payload_sha,
+                    )
+                ):
+                    scanner_file_extents.append({
+                        "candidate_id": candidate.get("candidate_id"),
+                        "target_file_offset": start,
+                        "end_exclusive_file_offset": start + length,
+                        "byte_length": length,
+                        "payload_sha256": payload_sha,
+                        "source_register": "scanner_catalogue_file_offset",
+                    })
+    else:
+        scanner_unmapped_count = len(catalogue_candidates)
+
+    # This pinned register records target curve addresses in the ROM-EA domain.
+    # It is joined to scanner observations only in that same domain. The
+    # file-offset side is resolved from unique, verified target payload bytes.
+    reader_rows_for_target = 0
+    reader_rows_with_scanner_match = 0
+    reader_rows_unmatched = 0
+    reader_crosswalks: list[dict] = []
+    for source in reader_query_rows:
+        record = dict(source)
+        if _norm(record.get("target_rom_sha256")) != target_sha:
+            continue
+        reader_rows_for_target += 1
+        target_status = str(record.get("target_payload_status") or "")
+        curve_width = _int(record.get("curve_width"))
+        point_count = _int(record.get("point_count"))
+        byte_length = curve_width * point_count if curve_width and point_count else None
+        payload_sha = _norm(record.get("target_payload_sha256"))
+        curve_address = _int(record.get("curve_address"))
+        call_pc = _int(record.get("reader_call_pc"))
+        helper_address = _helper_address_from_label(record.get("helper_entry"))
+        record_id = str(record.get("row_id") or record.get("curve_address") or "")
+        payload_verified_by_source = (
+            "TARGET_ROM_BYTES_READBACK_SHA256_VERIFIED" in target_status
+        )
+        payload_rows = row_offsets_by_payload.get((payload_sha, byte_length or 0), [])
+        payload_offsets = sorted({
+            _int(row.get("target_file_offset"))
+            for row in payload_rows
+            if _int(row.get("target_file_offset")) is not None
+        })
+        target_offsets_verified = [
+            offset for offset in payload_offsets
+            if _verified_file_span(
+                rom_bytes, offset=offset, byte_length=byte_length,
+                expected_sha256=payload_sha,
+            )
+        ] if byte_length else []
+
+        scanner_matches = []
+        if catalogue_identity_matches and catalogue_space == "rom_ea":
+            for candidate in catalogue_candidates:
+                if (
+                    _norm(candidate.get("address_space")) != "rom_ea"
+                    or _int(candidate.get("base")) != curve_address
+                ):
+                    continue
+                call_pcs = {_int(value) for value in candidate.get("call_pcs") or []}
+                helper_addresses = {_int(value) for value in candidate.get("helper_addresses") or []}
+                has_length = any(
+                    _int(variant.get("byte_length")) == byte_length
+                    for variant in candidate.get("geometry_variants") or []
+                )
+                if (
+                    call_pc is not None and call_pc in call_pcs
+                    and helper_address is not None and helper_address in helper_addresses
+                    and has_length
+                ):
+                    scanner_matches.append({
+                        "candidate_id": candidate.get("candidate_id"),
+                        "address_space": "rom_ea",
+                        "source_address": curve_address,
+                        "reader_call_pc": call_pc,
+                        "helper_address": helper_address,
+                    })
+
+        if scanner_matches:
+            reader_rows_with_scanner_match += 1
+        else:
+            reader_rows_unmatched += 1
+
+        if not payload_verified_by_source or not target_offsets_verified:
+            crosswalk_status = "TARGET_PAYLOAD_NOT_VERIFIED_OR_NOT_IN_CORPUS_LEDGER"
+        elif not scanner_matches:
+            crosswalk_status = "READER_CALLSITE_NOT_MATCHED_IN_SCANNER_CATALOGUE"
+        elif len(target_offsets_verified) > 1:
+            crosswalk_status = "AMBIGUOUS_MULTIPLE_TARGET_FILE_OFFSETS"
+        elif len(scanner_matches) > 1:
+            crosswalk_status = "AMBIGUOUS_MULTIPLE_SCANNER_CANDIDATES"
+        else:
+            crosswalk_status = "OBJECT_LOCAL_VERIFIED"
+
+        reader_crosswalks.append({
+            "reader_record_id": record_id,
+            "source_register": "curve_reader_query_register_v1",
+            "source_address": curve_address,
+            "source_address_hex": record.get("curve_address"),
+            "source_address_space": "rom_ea",
+            "reader_call_pc": call_pc,
+            "helper_label": record.get("helper_entry"),
+            "helper_address": helper_address,
+            "byte_length": byte_length,
+            "payload_sha256": payload_sha,
+            "target_rom_sha256": target_sha,
+            "target_file_offsets": target_offsets_verified,
+            "candidate_file_offset": (
+                target_offsets_verified[0]
+                if crosswalk_status == "OBJECT_LOCAL_VERIFIED" else None
+            ),
+            "scanner_candidate_matches": scanner_matches,
+            "crosswalk_status": crosswalk_status,
+            "crosswalk_basis": [
+                "exact target ROM SHA-256 identity",
+                "target reader register says target bytes were read back and SHA-256 verified",
+                "exact payload SHA-256 and byte length in the target-local corpus ledger",
+                "same-space rom_ea reader base, call PC and helper match to scanner candidate",
+                "unique matching target file-offset byte span",
+            ] if crosswalk_status == "OBJECT_LOCAL_VERIFIED" else [],
+            "global_rom_ea_to_file_offset_map_asserted": False,
+            "numeric_address_equality_used_as_join_basis": False,
+            "semantic_equivalence_asserted": False,
+            "is_target_proof": False,
+        })
+
+    def _intersections(start: int, end: int, inventory: Mapping[tuple[int, int, str], dict]) -> list[dict]:
+        matches = []
+        for (known_start, known_end, known_sha), item in inventory.items():
+            overlap = max(0, min(end, known_end) - max(start, known_start))
+            if overlap:
+                if start == known_start and end == known_end and known_sha == item.get("payload_sha256"):
+                    relation = "EXACT_EXTENT_AND_PAYLOAD"
+                elif start == known_start:
+                    relation = "SAME_START_DIFFERENT_EXTENT"
+                elif start >= known_start and end <= known_end:
+                    relation = "CORPUS_WINDOW_CONTAINED_WITHIN_KNOWN_EXTENT"
+                elif overlap == 1:
+                    relation = "ONE_BYTE_BOUNDARY_INTERSECTION"
+                else:
+                    relation = "PARTIAL_EXTENT_OVERLAP"
+                matches.append({
+                    **item,
+                    "overlap_bytes": overlap,
+                    "corpus_window_byte_length": end - start,
+                    "known_extent_relation": relation,
+                })
+            elif end == known_start or start == known_end:
+                matches.append({
+                    **item,
+                    "overlap_bytes": 0,
+                    "corpus_window_byte_length": end - start,
+                    "known_extent_relation": "ADJACENT_BOUNDARY_NO_OVERLAP",
+                })
+        return matches
+
+    reader_verified_by_offset: dict[int, list[dict]] = defaultdict(list)
+    reader_ambiguous_by_offset: dict[int, list[dict]] = defaultdict(list)
+    for crosswalk in reader_crosswalks:
+        if crosswalk["crosswalk_status"] == "OBJECT_LOCAL_VERIFIED":
+            reader_verified_by_offset[crosswalk["candidate_file_offset"]].append(crosswalk)
+        elif crosswalk["crosswalk_status"] == "AMBIGUOUS_MULTIPLE_TARGET_FILE_OFFSETS":
+            for offset in crosswalk["target_file_offsets"]:
+                reader_ambiguous_by_offset[offset].append(crosswalk)
+
+    reconciled_rows = []
+    status_counts: dict[str, int] = defaultdict(int)
+    for row in rows:
+        start = _int(row.get("target_file_offset"))
+        length = _int(row.get("byte_length"))
+        if start is None or length is None or length <= 0:
+            continue
+        end = start + length
+        map_matches = _intersections(start, end, verified_maps)
+        axis_matches = _intersections(start, end, verified_axes)
+        scanner_matches = [
+            item for item in scanner_file_extents
+            if max(0, min(end, item["end_exclusive_file_offset"])
+                   - max(start, item["target_file_offset"])) > 0
+        ]
+        reader_matches = reader_verified_by_offset.get(start, [])
+        reader_ambiguous = reader_ambiguous_by_offset.get(start, [])
+
+        map_relations = [item["known_extent_relation"] for item in map_matches]
+        axis_relations = [item["known_extent_relation"] for item in axis_matches]
+        if "EXACT_EXTENT_AND_PAYLOAD" in map_relations:
+            classification = "KNOWN_MAP_EXACT_PAYLOAD"
+        elif "SAME_START_DIFFERENT_EXTENT" in map_relations:
+            classification = "KNOWN_MAP_SAME_START_DIFFERENT_EXTENT"
+        elif "CORPUS_WINDOW_CONTAINED_WITHIN_KNOWN_EXTENT" in map_relations:
+            classification = "NESTED_WITHIN_KNOWN_MAP_EXTENT"
+        elif "EXACT_EXTENT_AND_PAYLOAD" in axis_relations:
+            classification = "KNOWN_AXIS_EXACT_PAYLOAD"
+        elif "CORPUS_WINDOW_CONTAINED_WITHIN_KNOWN_EXTENT" in axis_relations:
+            classification = "WITHIN_KNOWN_AXIS_EXTENT"
+        elif reader_matches:
+            classification = "READER_ANCHORED_OBJECT_LOCAL"
+        elif reader_ambiguous:
+            classification = "AMBIGUOUS_READER_OBJECT_LOCAL_CROSSWALK"
+        elif scanner_matches:
+            classification = "MATCHED_SCANNER_FILE_OFFSET_EXTENT"
+        elif "PARTIAL_EXTENT_OVERLAP" in map_relations + axis_relations:
+            classification = "PARTIAL_KNOWN_EXTENT_OVERLAP"
+        elif "ONE_BYTE_BOUNDARY_INTERSECTION" in map_relations + axis_relations:
+            classification = "INCIDENTAL_ONE_BYTE_BOUNDARY_INTERSECTION"
+        elif "ADJACENT_BOUNDARY_NO_OVERLAP" in map_relations + axis_relations:
+            classification = "ADJACENT_TO_KNOWN_EXTENT_NO_OVERLAP"
+        else:
+            classification = "NO_MATCH_IN_AVAILABLE_FILE_OFFSET_INVENTORIES"
+
+        status_counts[classification] += 1
+        reconciled_rows.append({
+            "candidate_id": row.get("candidate_id"),
+            "target_file_offset": start,
+            "target_file_offset_hex": row.get("target_file_offset_hex"),
+            "byte_length": length,
+            "end_exclusive_file_offset": end,
+            "payload_sha256": _norm(row.get("payload_sha256")),
+            "same_fid_donor_present": bool(row.get("same_fid_donor_present")),
+            "target_bytes_verified": bool(row.get("target_bytes_verified")),
+            "target_object_boundary_proven": False,
+            "target_geometry_verified": False,
+            "known_map_matches": map_matches,
+            "known_axis_matches": axis_matches,
+            "scanner_file_offset_matches": scanner_matches,
+            "reader_crosswalk_matches": reader_matches,
+            "ambiguous_reader_crosswalks": reader_ambiguous,
+            "classification": classification,
+            "semantic_equivalence_asserted": False,
+            "xml_promotion_performed": False,
+        })
+
+    return {
+        "schema": "nissan-corpus-first-target-inventory-reconciliation-v1",
+        "status": "AVAILABLE" if target_sha and rows else "NO_CORPUS_CANDIDATES",
+        "target_rom_sha256": target_sha,
+        "target_fid": discovery.get("target_fid"),
+        "corpus_candidate_count": len(rows),
+        "reconciled_row_count": len(reconciled_rows),
+        "classification_counts": dict(sorted(status_counts.items())),
+        "verified_target_map_count": len(verified_maps),
+        "invalid_target_map_source_row_count": invalid_map_rows,
+        "target_map_source_row_count": map_source_rows,
+        "verified_target_axis_count": len(verified_axes),
+        "invalid_target_axis_source_row_count": invalid_axis_rows,
+        "target_axis_source_row_count": axis_source_rows,
+        "target_reader_register_row_count": reader_rows_for_target,
+        "reader_rows_with_scanner_callsite_match": reader_rows_with_scanner_match,
+        "reader_rows_without_scanner_callsite_match": reader_rows_unmatched,
+        "reader_object_local_crosswalk_count": sum(
+            item["crosswalk_status"] == "OBJECT_LOCAL_VERIFIED"
+            for item in reader_crosswalks
+        ),
+        "reader_ambiguous_target_offset_count": sum(
+            item["crosswalk_status"] == "AMBIGUOUS_MULTIPLE_TARGET_FILE_OFFSETS"
+            for item in reader_crosswalks
+        ),
+        "reader_crosswalks": reader_crosswalks,
+        "scanner_catalogue_target_sha_matches": catalogue_identity_matches,
+        "scanner_catalogue_address_space": catalogue_space or None,
+        "scanner_candidates_not_joined_due_to_address_space": scanner_unmapped_count,
+        "address_space_policy": (
+            "Corpus rows are file_offset. Scanner rom_ea candidates are not joined "
+            "by numeric equality. A reader crosswalk requires same-space rom_ea "
+            "base/call-PC/helper evidence plus unique target-byte extent/hash. "
+            "Explicit file_offset map/axis records are independently re-read and "
+            "SHA-256 verified against this target image."
+        ),
+        "no_match_interpretation": (
+            "No match in the available, target-hash-matched file-offset map/axis/"
+            "reader inventories; this is not proof of no target reader, no object, "
+            "or absence from other findings."
+        ),
+        "target_proof_created": False,
+        "semantic_equivalence_asserted": False,
+        "xml_promotion_performed": False,
+        "rows": reconciled_rows,
+    }
+
+
 def load_or_build_fingerprint_corpus_index(
     repo_root: Path | str = ".",
     *,
