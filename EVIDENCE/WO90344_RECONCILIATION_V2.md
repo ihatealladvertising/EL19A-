@@ -15,8 +15,8 @@ This V2 reconciliation is computed directly from the current benchmark's 59 EL19
 
 | Strategy | Exact discovery | Bound via consumer/association evidence | Strongest disposition among 59 known axes |
 |---|---:|---:|---|
-| Helper bounded | 55/59 | 55/59 | 59 no-binding-edge in the helper-only evaluation stage |
-| Helper CFG | 59/59 | 59/59 | 59 no-binding-edge in the helper-only evaluation stage |
+| Helper bounded | 55/59 | 55/59 | 55 helper-consumer bounds; 4 missed |
+| Helper CFG | 59/59 | 59/59 | 59 helper-consumer bounds |
 | Pattern-first | 59/59 | 59/59 structural association edges | **0 accepted / 59 provisional** |
 | Hybrid bounded | 59/59 | 59/59 | **0 accepted / 59 provisional** |
 | Hybrid CFG | 59/59 | 59/59 | **3 accepted / 56 provisional** |
@@ -29,11 +29,11 @@ For pattern-first, the full graph contains 45,289 association edges over 512 tar
 
 | Strategy | Anchors detected |
 |---|---:|
-| Helper bounded, alias-aware | 0/42 |
-| Helper CFG, alias-aware | 0/42 |
-| Pattern-first, no alias map | 0/42 |
-| Pattern-first, alias map | 0/42 |
-| Hybrid CFG, alias-aware | 0/42 |
+| Helper bounded, alias-aware | 17/42 |
+| Helper CFG, alias-aware | 18/42 |
+| Pattern-first, no alias map | 23/42 |
+| Pattern-first, alias map | 23/42 |
+| Hybrid CFG, alias-aware | 26/42 |
 
 Best pattern-first detection remains 6/15 UpRev OEM-source anchors, 6/14 mirror-page anchors and 0/2 scalar targets; hybrid CFG improves mirror-page combined detection to 9/14. Alias and non-alias pattern-first vector identity sets are reported identical. These remain anchor-detection observations, not precision estimates or semantic proof.
 
@@ -52,6 +52,7 @@ A separate provenance addendum reports fresh V2 runs using scan-time SHA db6bef1
 - Combined-vs-per-class totals reconcile for all five EM43A runs.
 - Precision/specificity remains unmeasured because no independently adjudicated negative population is available.
 - Held-out SH705x portability remains unverified.
+- Generation control: per-run summaries use corpus-prefixed IDs, while per-record state dictionaries use the short strategy name. The explicit mapping above was applied; all ten aggregate checks pass. This corrects an initial generation pass that failed those checks.
 
 ## Remaining work
 
