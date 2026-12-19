@@ -195,6 +195,18 @@ def _classify_binding_edge(
         return "abstained", ["proximity_not_sufficient"]
     if score < min_select_score:
         return "abstained", ["insufficient_binding_evidence"]
+    addr_link = str(edge.get("address_or_extent_link") or "").lower()
+    exact_address = bool(
+        edge.get("exact_address_match")
+        or "exact_linked_axis_address" in addr_link
+        or addr_link in ("exact_address", "same_address", "exact")
+    )
+    extent_overlap = bool(not exact_address and ("overlap" in addr_link or "extent" in addr_link))
+    exact_payload = bool(edge.get("exact_payload_match") or addr_link in ("exact_payload", "payload_hash"))
+    no_addr_extent_link = not (
+        exact_address or extent_overlap or exact_payload
+        or edge.get("reader_confirmed") or edge.get("helper_confirmed")
+    )
     missing_geom = (
         type_compat == "no_table_axis_type_declared"
         or count_compat == "no_table_dimension_declared"
@@ -202,7 +214,7 @@ def _classify_binding_edge(
     unconfirmed_role = not bool(edge.get("role_order_confirmed", True))
     provisional_geom = bool(edge.get("geometry_provisional"))
     same_decl_only = edge.get("shared_call_pcs_evidence_class") == "same_declaration_callsite_only"
-    if missing_geom or unconfirmed_role or provisional_geom or same_decl_only:
+    if missing_geom or unconfirmed_role or provisional_geom or same_decl_only or no_addr_extent_link:
         codes = ["provisional_structural_evidence"]
         if missing_geom:
             codes.append("missing_geometry_context")
@@ -212,6 +224,8 @@ def _classify_binding_edge(
             codes.append("geometry_provisional")
         if same_decl_only:
             codes.append("callsite_same_as_declaration_not_independent")
+        if no_addr_extent_link:
+            codes.append("no_address_or_extent_linkage")
         return "provisional", codes
     return "accepted", ["sufficient_noncontradictory_evidence"]
 
