@@ -546,6 +546,7 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
             "axis_payload_sha256": axis_sha,
             "axis_address_space": "rom_ea",
         }]
+        map_axis_rows.append({**map_axis_rows[0], "axis": "Y"})
         reader_rows = [{
             "row_id": "C001",
             "target_rom_sha256": target_sha,
@@ -565,6 +566,10 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
 
         self.assertEqual(result["verified_target_map_count"], 1)
         self.assertEqual(result["verified_target_axis_count"], 1)
+        self.assertEqual(
+            result["rows"][0]["known_axis_matches"][0]["axis_roles"],
+            ["X", "Y"],
+        )
         self.assertEqual(result["reader_object_local_crosswalk_count"], 1)
         self.assertEqual(result["scanner_candidates_not_joined_due_to_address_space"], 1)
         row = result["rows"][0]
