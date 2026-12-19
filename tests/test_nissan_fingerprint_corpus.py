@@ -84,7 +84,7 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
 
     def test_corpus_first_scan_counts_but_does_not_emit_low_information_windows(self):
         useful = b"ABCDEF0123456789"
-        fill = b"\\xAA" * 16
+        fill = bytes([0xAA]) * 16
         useful_sha = hashlib.sha256(useful).hexdigest()
         fill_sha = hashlib.sha256(fill).hexdigest()
         donor_sha = "d" * 64
@@ -104,7 +104,7 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
         index = {"partitions": {"frozen": {"payload_index": {
             useful_key: useful_rows, fill_key: fill_rows,
         }}}}
-        rom = useful + b"\\x00" + fill + b"\\x00" + fill
+        rom = useful + bytes([0]) + fill + bytes([0]) + fill
         result = discover_corpus_first_exact_payload_occurrences(
             index, rom, target_rom_sha256="t" * 64, target_fid="8CMCKRN5"
         )
