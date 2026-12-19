@@ -13,7 +13,8 @@
     "reader_sample_occurrence": "WO90347",
     "reader_index_window_occurrence": "WO90348",
     "noise_adjudication": "WO90349",
-    "pattern_first_axis_discovery": "WO90344"
+    "pattern_first_axis_discovery": "WO90344",
+    "pattern_first_axis_benchmark_v2": "WO90344"
   },
   "target": {
     "name": "EM43A Osiris ROMData",
@@ -3081,6 +3082,48 @@
       "measured_noise_rate": "UNKNOWN",
       "precision": "NOT_ESTIMATED",
       "note": "The 28/29, 29/29 and candidate/table counts are structural coverage/output metrics only; they do not adjudicate false positives, semantic usefulness, or precision."
+    }
+  },
+  "cross_work_order_observations": {
+    "wo90344_fresh_v2": {
+      "benchmark_json": "EVIDENCE/WO90344_PATTERN_FIRST_AXIS_BENCHMARK_V2.json",
+      "benchmark_markdown": "EVIDENCE/WO90344_PATTERN_FIRST_AXIS_BENCHMARK_V2.md",
+      "run_bundle_index": "EVIDENCE/WO90344_PATTERN_FIRST_AXIS_BENCHMARK_V2_RUNS/RUN_BUNDLE_INDEX.json",
+      "reconciliation_json": "EVIDENCE/WO90344_RECONCILIATION_V2.json",
+      "source_branch": "fix/wo90344-cache-and-binding-metrics-20261218",
+      "source_commit": "68882b34340f3c78843c9c44712c07a7b035140e",
+      "context_aware_scantool_git_lf_sha256": "408dae8710056492f708e38468737ff791caf5fd5edf468c372659f3939ca249",
+      "context_aware_scantool_windows_crlf_sha256": "db6bef11e66918fe85c0e626ba5de9497ccb7226ef27971cdf187bb828a2bbea",
+      "all_11_manifests_match_report_tool_pins": true,
+      "tool_source_hashes_across_manifests": {
+        "matched": 24,
+        "mismatched": 0
+      },
+      "el19a_pattern_first": {
+        "exact_discovery": "59/59",
+        "structural_edge_vector_matches": "59/59",
+        "accepted": 0,
+        "provisional_decision_vector_hits": 10,
+        "ambiguous_decision_vector_hits": 59,
+        "rejected_decision_vector_hits": 21,
+        "abstained_decision_vector_hits": 18
+      },
+      "em43a_pattern_first": {
+        "anchors_detected": "23/42",
+        "uprev_oem_source": "6/15",
+        "uprev_mirror_page": "6/14",
+        "helper_axis_positive": "10/10",
+        "helper_map_positive": "1/1",
+        "scalar_data_use_target": "0/2"
+      },
+      "em43a_hybrid_cfg": {
+        "anchors_detected": "26/42",
+        "uprev_mirror_page": "9/14",
+        "scalar_data_use_target": "0/2"
+      },
+      "held_out_sh705x_portability": "UNVERIFIED",
+      "precision_or_noise": "NOT_MEASURED_NO_ADJUDICATED_NEGATIVE_SET",
+      "note": "Separate cross-work-order benchmark; not a TC1 parameter intervention and must not alter the 29-placement EM43A denominator."
     }
   }
 }
