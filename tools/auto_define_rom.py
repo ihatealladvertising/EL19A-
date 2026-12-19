@@ -44,6 +44,15 @@ from romraider_xml_export import (  # noqa: E402
     write_preview_bundle,
 )
 from research_xml_export import build_exploratory_candidate_corpus_matches  # noqa: E402
+from lib.romtool.nissan_fingerprint_corpus import (  # noqa: E402
+    PARTITIONS as FINGERPRINT_PARTITIONS,
+    CROSSWALK_PATH as FINGERPRINT_CROSSWALK_PATH,
+    load_or_build_fingerprint_corpus_index,
+    discover_corpus_first_exact_payload_occurrences,
+    reconcile_catalogue_candidates,
+    reconcile_corpus_first_target_inventory,
+    _read_tsv,
+)
 from lib.romtool.blue_sky import (  # noqa: E402
     EM43A_UPREV_TARGET_FID,
     EM43A_UPREV_TARGET_ROM_SHA256,
@@ -148,6 +157,30 @@ def auto_define_rom(
     target_out = Path(out_dir) if out_dir is not None else (root_p / "out" / output_parent / effective_stem)
     _assert_safe_output_dir(target_out)
 
+    # The first corpus check is a byte-exact scan of the target image itself.
+    # It uses donor payload fingerprints only, excludes the target ROM SHA from
+    # donor support, and reports target-local file offsets without donor addresses.
+    corpus_source_paths = [root_p / relative for relative, _sha_field in FINGERPRINT_PARTITIONS.values()]
+    corpus_source_paths.append(root_p / FINGERPRINT_CROSSWALK_PATH)
+    corpus_index = None
+    corpus_index_cache_path = None
+    corpus_index_action = "SOURCE_PARTITIONS_NOT_FOUND"
+    corpus_first_exact_payload_discovery = {
+        "schema": "nissan-fingerprint-corpus-first-exact-payload-discovery-v1",
+        "status": "SOURCE_PARTITIONS_NOT_FOUND",
+        "candidate_row_count": 0,
+        "target_proof_created": False,
+        "semantic_equivalence_asserted": False,
+    }
+    if all(path.is_file() for path in corpus_source_paths):
+        corpus_index, corpus_index_cache_path, corpus_index_action = load_or_build_fingerprint_corpus_index(root_p)
+        corpus_first_exact_payload_discovery = discover_corpus_first_exact_payload_occurrences(
+            corpus_index,
+            rom_bytes,
+            target_rom_sha256=rom_sha,
+            target_fid=fid,
+        )
+
     # Load or compile unified Nissan KB
     kb_source_note = "in_memory"
     if kb is None:
@@ -240,6 +273,88 @@ def auto_define_rom(
         exemplar_matches=ext_exemplar_matches,
         target_aspiration=aspiration,
     )
+
+    # Keep broad cross-ROM value/axis fingerprints available in every output
+    # mode. This is a donor-hypothesis sidecar only; it does not alter the
+    # candidate set, conservative promotion, or target XML semantics.
+    fingerprint_kb = (
+        exploratory_kb
+        if output_type == "exploratory" and exploratory_kb is not None
+        else kb
+    )
+    cross_rom_fingerprints = build_exploratory_candidate_corpus_matches(
+        catalogue, fingerprint_kb, rom_bytes
+    )
+    # The corpus-first byte scan above is independent of scanner candidate
+    # generation. Reconcile the scanner catalogue separately, then retain both
+    # evidence streams in the same sidecar without equating their address spaces.
+    cross_rom_fingerprints["corpus_first_exact_payload_discovery"] = corpus_first_exact_payload_discovery
+
+    # Reconcile target-local corpus windows against existing file-offset map/axis
+    # and reader/query inventories. The helper scanner catalogue is usually rom_ea;
+    # numeric equality to file_offset is never used as a cross-space join.
+    map_axis_register_path = root_p / "EVIDENCE" / "EL19A_AXIS_COMPLETION" / "map_axis_register_v2.tsv"
+    reader_query_register_path = root_p / "EVIDENCE" / "EL19A_AXIS_COMPLETION" / "curve_reader_query_register_v1.tsv"
+    map_axis_rows = list(_read_tsv(map_axis_register_path)) if map_axis_register_path.is_file() else []
+    reader_query_rows = list(_read_tsv(reader_query_register_path)) if reader_query_register_path.is_file() else []
+    target_inventory_reconciliation = reconcile_corpus_first_target_inventory(
+        corpus_first_exact_payload_discovery,
+        rom_bytes,
+        target_rom_sha256=rom_sha,
+        catalogue=catalogue,
+        map_axis_rows=map_axis_rows,
+        reader_query_rows=reader_query_rows,
+    )
+    target_inventory_reconciliation["source_inventories"] = {
+        "map_axis_register": {
+            "path": str(map_axis_register_path.relative_to(root_p)) if map_axis_register_path.is_file() else None,
+            "sha256": hashlib.sha256(map_axis_register_path.read_bytes()).hexdigest() if map_axis_register_path.is_file() else None,
+            "row_count": len(map_axis_rows),
+            "address_fields": "explicit map_file_offset and axis_file_offset; target bytes hash-verified",
+        },
+        "reader_query_register": {
+            "path": str(reader_query_register_path.relative_to(root_p)) if reader_query_register_path.is_file() else None,
+            "sha256": hashlib.sha256(reader_query_register_path.read_bytes()).hexdigest() if reader_query_register_path.is_file() else None,
+            "row_count": len(reader_query_rows),
+            "address_fields": "curve_address is rom_ea; object-local crosswalk only, no global offset map",
+        },
+    }
+    target_inventory_reconciliation_path = target_out / f"{effective_stem}.target_inventory_reconciliation.json"
+    atomic_write_json(target_inventory_reconciliation_path, target_inventory_reconciliation)
+    cross_rom_fingerprints["target_inventory_reconciliation"] = target_inventory_reconciliation
+
+    if corpus_index is not None:
+        corpus_reconciliation = reconcile_catalogue_candidates(corpus_index, catalogue, rom_bytes=rom_bytes)
+        cross_rom_fingerprints["federated_structural_corpus"] = {
+            **corpus_reconciliation,
+            "index_cache_path": str(corpus_index_cache_path),
+            "index_cache_action": corpus_index_action,
+            "partition_summaries": {
+                name: {
+                    "observation_count": part.get("observation_count"),
+                    "distinct_decoded_rom_count": part.get("distinct_decoded_rom_count"),
+                    "geometry_profile_count": part.get("profile_count"),
+                    "payload_fingerprint_key_count": part.get("payload_fingerprint_key_count"),
+                }
+                for name, part in corpus_index.get("partitions", {}).items()
+            },
+            "xml_crosswalk_summary": {
+                key: value for key, value in corpus_index.get("xml_crosswalk", {}).items()
+                if key not in ("payload_label_index", "payload_label_lookup")
+            },
+        }
+    else:
+        cross_rom_fingerprints["federated_structural_corpus"] = {
+            "schema": "nissan-fingerprint-catalogue-reconciliation-v1",
+            "status": "SOURCE_PARTITIONS_NOT_FOUND",
+            "missing_paths": [str(path) for path in corpus_source_paths if not path.is_file()],
+            "candidate_geometry_count": 0,
+            "corpus_match_count": 0,
+            "not_found_in_corpus_count": 0,
+            "target_proof_created": False,
+        }
+    cross_rom_fingerprints_path = target_out / f"{effective_stem}.cross_rom_fingerprints.json"
+    atomic_write_json(cross_rom_fingerprints_path, cross_rom_fingerprints)
 
     resolution = resolve_candidate_evidence(
         catalogue,
@@ -353,7 +468,7 @@ def auto_define_rom(
         blue_bundle["summary"]["full_definition_raw_backdrop_object_count"] = len(backdrop_additions)
         hypotheses_path = Path(blue_bundle["hypotheses_path"])
         hypotheses = json.loads(hypotheses_path.read_text(encoding="utf-8"))
-        corpus_matches = build_exploratory_candidate_corpus_matches(catalogue, research_kb, rom_bytes)
+        corpus_matches = cross_rom_fingerprints
         hypotheses["candidate_corpus_matches"] = corpus_matches
         hypotheses["full_definition_raw_backdrop_objects"] = backdrop_additions
         hypotheses.setdefault("xml_emitted", []).extend({
@@ -574,6 +689,52 @@ def auto_define_rom(
     if output_type == "exploratory":
         result["hypotheses_summary"] = bundle.get("hypotheses_summary") or {}
     library_report = kb_matches.get("template_library_match_report")
+    result["outputs"]["cross_rom_fingerprints_path"] = str(cross_rom_fingerprints_path)
+    result["outputs"]["target_inventory_reconciliation_path"] = str(target_inventory_reconciliation_path)
+    result["cross_rom_fingerprints"] = {
+        "summary": cross_rom_fingerprints.get("summary"),
+        "status": cross_rom_fingerprints.get("status"),
+        "target_inventory_reconciliation": {
+            "status": target_inventory_reconciliation.get("status"),
+            "corpus_candidate_count": target_inventory_reconciliation.get("corpus_candidate_count", 0),
+            "classification_counts": target_inventory_reconciliation.get("classification_counts", {}),
+            "verified_target_map_count": target_inventory_reconciliation.get("verified_target_map_count", 0),
+            "verified_target_axis_count": target_inventory_reconciliation.get("verified_target_axis_count", 0),
+            "reader_rows_with_target_byte_readback_hash": target_inventory_reconciliation.get("reader_rows_with_target_byte_readback_hash", 0),
+            "reader_verified_rows_with_scanner_callsite_match": target_inventory_reconciliation.get("reader_verified_rows_with_scanner_callsite_match", 0),
+            "reader_verified_rows_without_scanner_callsite_match": target_inventory_reconciliation.get("reader_verified_rows_without_scanner_callsite_match", 0),
+            "reader_object_local_crosswalk_count": target_inventory_reconciliation.get("reader_object_local_crosswalk_count", 0),
+            "reader_ambiguous_target_offset_count": target_inventory_reconciliation.get("reader_ambiguous_target_offset_count", 0),
+            "reader_incomplete_occurrence_set_count": target_inventory_reconciliation.get("reader_incomplete_occurrence_set_count", 0),
+        },
+        "corpus_first_exact_payload_discovery": {
+            "status": (cross_rom_fingerprints.get("corpus_first_exact_payload_discovery") or {}).get("status", "UNAVAILABLE"),
+            "candidate_row_count": (cross_rom_fingerprints.get("corpus_first_exact_payload_discovery") or {}).get("candidate_row_count", 0),
+            "matched_payload_pattern_count": (cross_rom_fingerprints.get("corpus_first_exact_payload_discovery") or {}).get("matched_payload_pattern_count", 0),
+            "target_payload_occurrence_count": (cross_rom_fingerprints.get("corpus_first_exact_payload_discovery") or {}).get("target_payload_occurrence_count", 0),
+            "same_fid_candidate_count": (cross_rom_fingerprints.get("corpus_first_exact_payload_discovery") or {}).get("same_fid_candidate_count", 0),
+            "candidate_rows_truncated": (cross_rom_fingerprints.get("corpus_first_exact_payload_discovery") or {}).get("candidate_rows_truncated", False),
+        },
+        "federated_structural_corpus": {
+            "status": (cross_rom_fingerprints.get("federated_structural_corpus") or {}).get("status", "AVAILABLE"),
+            "candidate_geometry_count": (cross_rom_fingerprints.get("federated_structural_corpus") or {}).get("candidate_geometry_count", 0),
+            "corpus_match_count": (cross_rom_fingerprints.get("federated_structural_corpus") or {}).get("corpus_match_count", 0),
+            "exact_payload_candidate_count": (cross_rom_fingerprints.get("federated_structural_corpus") or {}).get("exact_payload_candidate_count", 0),
+            "index_cache_action": (cross_rom_fingerprints.get("federated_structural_corpus") or {}).get("index_cache_action"),
+            "fid_expected_geometry_by_partition": {
+                name: {
+                    "expected_geometry_count": part.get("expected_geometry_count", 0),
+                    "found_by_scanner_count": part.get("found_by_scanner_count", 0),
+                    "not_observed_by_scanner_count": part.get("not_observed_by_scanner_count", 0),
+                    "ambiguous_count": part.get("ambiguous_count", 0),
+                    "unresolved_target_geometry_count": part.get("unresolved_target_geometry_count", 0),
+                }
+                for name, part in ((cross_rom_fingerprints.get("federated_structural_corpus") or {}).get("fid_expected_geometry_by_partition") or {}).items()
+            },
+        },
+    }
+    if corpus_index_cache_path is not None:
+        result["outputs"]["fingerprint_corpus_index_path"] = str(corpus_index_cache_path)
     if library_report is not None:
         library_report_path = target_out / f"{effective_stem}.template_library_matches.json"
         atomic_write_json(library_report_path, library_report)

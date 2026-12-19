@@ -539,6 +539,26 @@ class NissanAutoDefinerTests(unittest.TestCase):
             self.assertTrue(res["validation"]["valid"])
             self.assertEqual(res["metadata"]["aspiration"], "na")
             self.assertEqual(res["export_summary"]["table_count"], 0)
+            fingerprint_path = Path(res["outputs"]["cross_rom_fingerprints_path"])
+            self.assertTrue(fingerprint_path.is_file())
+            fingerprint_report = json.loads(fingerprint_path.read_text(encoding="utf-8"))
+            self.assertEqual(fingerprint_report["status"], "AVAILABLE")
+            self.assertFalse(fingerprint_report.get("semantic_equivalence_asserted", False))
+            corpus_first = fingerprint_report["corpus_first_exact_payload_discovery"]
+            self.assertEqual(corpus_first["status"], "AVAILABLE")
+            self.assertEqual(corpus_first["candidate_row_count"], len(corpus_first["rows"]))
+            self.assertTrue(corpus_first["target_offsets_are_file_offsets"])
+            self.assertFalse(corpus_first["donor_addresses_used"])
+            self.assertFalse(corpus_first["target_object_boundary_proven"])
+            self.assertFalse(corpus_first["semantic_equivalence_asserted"])
+            federated = fingerprint_report["federated_structural_corpus"]
+            self.assertGreaterEqual(federated["candidate_geometry_count"], 0)
+            self.assertEqual(federated["candidate_geometry_count"], len(federated["rows"]))
+            self.assertIn(federated["index_cache_action"], ("BUILT", "CACHE_HIT"))
+            self.assertEqual(set(federated["partition_summaries"]), {
+                "frozen_full_geometry", "live_full_geometry", "independent_layout"
+            })
+            self.assertTrue(res["outputs"]["fingerprint_corpus_index_path"])
 
 
 if __name__ == "__main__":

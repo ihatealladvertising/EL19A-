@@ -1,0 +1,115 @@
+name: Nissan fingerprint source audit
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/nissan-fingerprint-source-audit.yml"
+      - "tools/audit_nissan_fingerprint_sources.py"
+      - "lib/romtool/nissan_fingerprint_corpus.py"
+      - "tools/build_nissan_fingerprint_corpus.py"
+      - "tests/test_nissan_fingerprint_corpus.py"
+      - "tools/research_xml_export.py"
+      - "tools/auto_define_rom.py"
+      - "tests/test_research_xml_export.py"
+      - "tests/test_auto_define_rom.py"
+      - "EVIDENCE/NISSAN_TEMPLATE_LIBRARY_V0_1/**"
+      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_family_index_manifest.json"
+      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz"
+      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects_calibration_snapshot_2026-12-02.manifest.json"
+      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects_calibration_snapshot_2026-12-02.tsv.gz"
+      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_xml_table_payload_crosswalk.tsv.gz"
+      - "EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_BASE_TABLE_SET_manifest.json"
+      - "EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_BASE_TABLE_SET_package_manifest.json"
+      - "EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_BASE_TABLE_OBJECTS_2026-11-27.tsv.gz"
+      - "EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_BASE_AXIS_LINKS_2026-11-27.tsv.gz"
+      - "EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_BASE_SHAPE_PROFILE_2026-11-27.tsv.gz"
+      - "EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_BASE_FID_FAMILY_PROFILE_2026-11-27.tsv.gz"
+  pull_request:
+    paths:
+      - ".github/workflows/nissan-fingerprint-source-audit.yml"
+      - "lib/romtool/nissan_fingerprint_corpus.py"
+      - "tools/build_nissan_fingerprint_corpus.py"
+      - "tests/test_nissan_fingerprint_corpus.py"
+      - "tools/audit_nissan_fingerprint_sources.py"
+      - "tools/research_xml_export.py"
+      - "tools/auto_define_rom.py"
+      - "tests/test_research_xml_export.py"
+      - "tests/test_auto_define_rom.py"
+      - "EVIDENCE/NISSAN_TEMPLATE_LIBRARY_V0_1/**"
+      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_family_index_manifest.json"
+      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz"
+      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects_calibration_snapshot_2026-12-02.manifest.json"
+      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects_calibration_snapshot_2026-12-02.tsv.gz"
+      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_xml_table_payload_crosswalk.tsv.gz"
+      - "EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_BASE_TABLE_SET_manifest.json"
+      - "EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_BASE_TABLE_SET_package_manifest.json"
+      - "EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_BASE_TABLE_OBJECTS_2026-11-27.tsv.gz"
+      - "EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_BASE_AXIS_LINKS_2026-11-27.tsv.gz"
+      - "EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_BASE_SHAPE_PROFILE_2026-11-27.tsv.gz"
+      - "EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_BASE_FID_FAMILY_PROFILE_2026-11-27.tsv.gz"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile source audit, federated index and matcher
+        run: python -m py_compile tools/audit_nissan_fingerprint_sources.py lib/romtool/nissan_fingerprint_corpus.py tools/build_nissan_fingerprint_corpus.py tools/research_xml_export.py tools/auto_define_rom.py
+      - name: Run federated fingerprint index tests
+        run: python -m unittest tests.test_nissan_fingerprint_corpus
+      - name: Run exploratory fingerprint regression tests
+        run: python -m unittest tests.test_research_xml_export
+      - name: Run standard-mode fingerprint sidecar integration test
+        run: python -m unittest tests.test_auto_define_rom.NissanAutoDefinerTests.test_refuses_calibrations_dir_and_handles_negative_control_rom
+      - name: Build and verify source audit
+        run: |
+          python tools/audit_nissan_fingerprint_sources.py --out out/ncfc_source_audit_v1.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("out/ncfc_source_audit_v1.json").read_text())
+          required = {
+              "strict_labelled_template_library_v0_1",
+              "frozen_full_geometry_calibration_snapshot_2026_12_02",
+              "live_full_geometry_structural_export",
+              "xml_table_payload_crosswalk",
+              "independent_layout_base_table_manifest_2026_11_27",
+              "independent_layout_base_table_objects_2026_11_27",
+              "independent_layout_base_axis_links_2026_11_27",
+              "independent_layout_base_shape_profiles_2026_11_27",
+              "independent_layout_base_fid_profiles_2026_11_27",
+          }
+          statuses = {row["source_id"]: row["status"] for row in report["sources"]}
+          unresolved = {key: statuses.get(key) for key in required if statuses.get(key) != "verified"}
+          assert not unresolved, unresolved
+          assert report["em43a_mirror_fixture_included"] is False
+          assert report["source_denominators_are_additive"] is False
+          print(json.dumps({
+              "source_count": report["source_count"],
+              "verified_source_count": report["verified_source_count"],
+              "unresolved_source_count": report["unresolved_source_count"],
+              "statuses": statuses,
+          }, indent=2, sort_keys=True))
+          PY
+      - name: Build federated Nissan fingerprint query index
+        run: |
+          python tools/build_nissan_fingerprint_corpus.py --out out/nissan_fingerprint_corpus_index_v4.json.gz
+          test -s out/nissan_fingerprint_corpus_index_v4.json.gz
+      - name: Upload verified source audit and federated query index
+        uses: actions/upload-artifact@v4
+        with:
+          name: nissan-fingerprint-source-audit-v4
+          path: |
+            out/ncfc_source_audit_v1.json
+            out/nissan_fingerprint_corpus_index_v4.json.gz
+          if-no-files-found: error

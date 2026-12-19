@@ -199,6 +199,98 @@ class ExploratoryXmlExportTests(unittest.TestCase):
         self.assertTrue(result["axis_vector_matches"][0]["conflict_retained"])
         self.assertTrue(result["axis_vector_matches"][0]["fi_only_retained"])
 
+    def test_value_pattern_match_uses_derivatives_linked_axes_and_distinct_rom_prevalence(self):
+        from lib.romtool.nissan_kb import _normalize_curve_16
+
+        rom = bytearray(128)
+        target_values = list(range(16))
+        rom[0x10:0x20] = bytes(target_values)
+        rom[0x40:0x44] = bytes([0, 20, 40, 60])
+        catalogue = {
+            "manifest": {"input": {"decoded_rom_sha256": "a" * 64}},
+            "target_identity": {"processor_profile": "SH7058"},
+            "axes": [{
+                "axis_id": "axis-x", "address": 0x40,
+                "count": 4, "axis_type": "uint8",
+            }],
+            "candidates": [{
+                "base": 0x10, "base_hex": "0x00010",
+                "axis_links": [{"role": "axis1", "axis_id": "axis-x"}],
+                "geometry_variants": [{
+                    "in_bounds": True, "dim1": 4, "dim2": 4,
+                    "element_type": "uint8", "byte_length": 16,
+                }],
+            }],
+        }
+        donor = {
+            "name": "Donor map hypothesis", "source_id": "donor-a",
+            "source_rom_sha256": "b" * 64, "processor_profile": "SH7058",
+            "dim1": 4, "dim2": 4, "element_type": "uint8",
+            "curve_norm16": _normalize_curve_16([100 + value * 3 for value in target_values]),
+            "axes": [{
+                "role": "axis1", "name": "Donor RPM axis",
+                "storagetype": "uint8", "count": 4,
+                "raw_values": [10, 20, 30, 40],
+            }],
+        }
+        duplicate_occurrence = dict(donor, source_id="donor-a-duplicate")
+        second_rom_occurrence = dict(donor, source_id="donor-b", source_rom_sha256="c" * 64)
+        result = build_exploratory_candidate_corpus_matches(
+            catalogue,
+            {"tables": [donor, duplicate_occurrence, second_rom_occurrence], "axis_vectors": {}},
+            bytes(rom),
+        )
+        self.assertEqual(len(result["shape_only_matches"]), 1)
+        match = result["shape_only_matches"][0]
+        self.assertEqual(match["match_basis"], "normalized_value_shape_plus_derivative_and_axis_fingerprints")
+        self.assertEqual(match["distinct_source_rom_count"], 2)
+        self.assertEqual(match["prevalence_basis"], "distinct_source_rom_sha256_within_matched_occurrences")
+        self.assertFalse(match["prevalence_is_independent_cohort_proof"])
+        self.assertGreaterEqual(match["near_shape_pattern_occurrence_count"], 1)
+        best = match["matches"][0]
+        self.assertEqual(best["pattern_classification"], "near_shape_with_axis_support")
+        self.assertEqual(best["axis_support"]["matched_axis_count"], 1)
+        self.assertFalse(best["axis_support"]["semantic_equivalence_asserted"])
+        self.assertFalse(best["source"]["is_target_proof"])
+
+    def test_axis_fingerprint_refuses_implicit_storage_defaults(self):
+        from lib.romtool.nissan_kb import _normalize_curve_16
+
+        rom = bytearray(64)
+        rom[0x10:0x20] = bytes(range(16))
+        rom[0x30:0x34] = bytes([0, 10, 20, 30])
+        catalogue = {
+            "manifest": {"input": {"decoded_rom_sha256": "a" * 64}},
+            "axes": [{
+                "axis_id": "axis-unknown", "address": 0x30,
+                "count": 4, "axis_type": "not-a-storage-type",
+            }],
+            "candidates": [{
+                "base": 0x10, "base_hex": "0x00010",
+                "axis_links": [{"role": "axis1", "axis_id": "axis-unknown"}],
+                "geometry_variants": [{
+                    "in_bounds": True, "dim1": 4, "dim2": 4,
+                    "element_type": "uint8", "byte_length": 16,
+                }],
+            }],
+        }
+        donor = {
+            "name": "Unknown-axis donor", "source_rom_sha256": "b" * 64,
+            "dim1": 4, "dim2": 4, "element_type": "uint8",
+            "curve_norm16": _normalize_curve_16(list(range(16))),
+            "axes": [{
+                "role": "axis1", "count": 4,
+                "raw_values": [0, 10, 20, 30],
+            }],
+        }
+        result = build_exploratory_candidate_corpus_matches(
+            catalogue, {"tables": [donor], "axis_vectors": {}}, bytes(rom)
+        )
+        self.assertEqual(len(result["shape_only_matches"]), 1)
+        axis_support = result["shape_only_matches"][0]["matches"][0]["axis_support"]
+        self.assertEqual(axis_support["target_linked_axis_count"], 0)
+        self.assertEqual(axis_support["matched_axis_count"], 0)
+
     def test_low_information_exact_payload_matches_are_retained_and_downranked_only(self):
         rom = bytearray(128)
         rom[0x10:0x20] = bytes(16)
