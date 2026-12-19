@@ -27,6 +27,1240 @@
     "added_root_addresses": [
       "0X10AA4"
     ],
+    "allowed_structural_diffs": [
+      {
+        "field": "scaling",
+        "storageaddress": "0X09B2E"
+      },
+      {
+        "field": "scaling",
+        "storageaddress": "0X09C2E"
+      },
+      {
+        "field": "scaling",
+        "storageaddress": "0X09DAE"
+      }
+    ],
+    "bounds_issues": [
+      {
+        "address": "0x0E4AC",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Absolute Load (%)",
+        "table": "0x09B2E"
+      },
+      {
+        "address": "0x0E4BC",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM)",
+        "table": "0x09B2E"
+      },
+      {
+        "address": "0x0E4AC",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Absolute Load (%)",
+        "table": "0x09C2E"
+      },
+      {
+        "address": "0x0E4BC",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM)",
+        "table": "0x09C2E"
+      },
+      {
+        "address": "0x0E4AC",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Absolute Load (%)",
+        "table": "0x09DAE"
+      },
+      {
+        "address": "0x0E4BC",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM)",
+        "table": "0x09DAE"
+      },
+      {
+        "address": "0x0DE7E",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x0DE7E",
+        "table": "0x09F7E"
+      },
+      {
+        "address": "0x0DE82",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x0DE82",
+        "table": "0x09F7E"
+      },
+      {
+        "address": "0x0DF2D",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x0DF2D",
+        "table": "0x0A092"
+      },
+      {
+        "address": "0x0DF21",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x0DF21",
+        "table": "0x0A092"
+      },
+      {
+        "address": "0x0E002",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Load / Base Fuel Schedule (%)",
+        "table": "0x0A0E2"
+      },
+      {
+        "address": "0x0E006",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped]",
+        "table": "0x0A0E2"
+      },
+      {
+        "address": "0x0E002",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Load / Base Fuel Schedule (%)",
+        "table": "0x0A272"
+      },
+      {
+        "address": "0x0E006",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed Coarse (RPM)",
+        "table": "0x0A272"
+      },
+      {
+        "address": "0x0DFFA",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Raw Query X [U8 FFFF857A] @ 0x0DFFA",
+        "table": "0x0A342"
+      },
+      {
+        "address": "0x0DFF2",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM) [U16 FFFF85DA; x50]",
+        "table": "0x0A342"
+      },
+      {
+        "address": "0x0DF35",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x0DF35",
+        "table": "0x0A3C2"
+      },
+      {
+        "address": "0x0DF29",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x0DF29",
+        "table": "0x0A3C2"
+      },
+      {
+        "address": "0x0F57E",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AN27 NTC Temperature (degC; ECT/IAT sensor assignment unresolved) [U8 FFFF84BA; 0x0F406]",
+        "table": "0x0A452"
+      },
+      {
+        "address": "0x0F576",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped]",
+        "table": "0x0A452"
+      },
+      {
+        "address": "0x0E291",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM) [SH7058-TARGET]",
+        "table": "0x0A552"
+      },
+      {
+        "address": "0x0E339",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "X Axis Raw @ 0x0E339",
+        "table": "0x0A552"
+      },
+      {
+        "address": "0x0E2A1",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped]",
+        "table": "0x0A652"
+      },
+      {
+        "address": "0x0E0A2",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Load [U8 FFFF849A; x2] (%)",
+        "table": "0x0A652"
+      },
+      {
+        "address": "0x0E24D",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM)",
+        "table": "0x0AB22"
+      },
+      {
+        "address": "0x0E022",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Load [U8 FFFF849A; x0.78125] (%)",
+        "table": "0x0AB22"
+      },
+      {
+        "address": "0x0F54E",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped]",
+        "table": "0x0AB62"
+      },
+      {
+        "address": "0x0F552",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "X Axis query: min(U16[FFFF33EC]>>2, 255) (raw; physical unit unresolved) @ 0x0f552",
+        "table": "0x0AB62"
+      },
+      {
+        "address": "0x0F54E",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped]",
+        "table": "0x0AB72"
+      },
+      {
+        "address": "0x0F552",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "X Axis query: min(U16[FFFF33EC]>>2, 255) (raw; physical unit unresolved) @ 0x0f552",
+        "table": "0x0AB72"
+      },
+      {
+        "address": "0x0E2A1",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped]",
+        "table": "0x0AC12"
+      },
+      {
+        "address": "0x0E0A2",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Load [U8 FFFF849A; x2] (%)",
+        "table": "0x0AC12"
+      },
+      {
+        "address": "0x0F226",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped]",
+        "table": "0x0AC62"
+      },
+      {
+        "address": "0x0F22E",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Raw query X [caller-stack byte derived from U16[FFFF8494]; caller-specific extraction] @ 0x0F22E",
+        "table": "0x0AC62"
+      },
+      {
+        "address": "0x0F226",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped]",
+        "table": "0x0ACA2"
+      },
+      {
+        "address": "0x0F22E",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Raw query X [caller-stack byte derived from U16[FFFF8494]; caller-specific extraction] @ 0x0F22E",
+        "table": "0x0ACA2"
+      },
+      {
+        "address": "0x0F226",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped]",
+        "table": "0x0ACE2"
+      },
+      {
+        "address": "0x0F22E",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Raw query X [caller-stack byte derived from U16[FFFF8494]; caller-specific extraction] @ 0x0F22E",
+        "table": "0x0ACE2"
+      },
+      {
+        "address": "0x0F226",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped]",
+        "table": "0x0AD22"
+      },
+      {
+        "address": "0x0F22E",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Raw query X [caller-stack byte derived from U16[FFFF8494]; caller-specific extraction] @ 0x0F22E",
+        "table": "0x0AD22"
+      },
+      {
+        "address": "0x0F4CA",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Raw Query X [U16 FFFF8494 >> 8] @ 0x0F4CA",
+        "table": "0x0ADF2"
+      },
+      {
+        "address": "0x0F4AE",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped]",
+        "table": "0x0ADF2"
+      },
+      {
+        "address": "0x0F50A",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Raw Query X [U16 FFFF8494 >> 8] @ 0x0F50A",
+        "table": "0x0AF72"
+      },
+      {
+        "address": "0x0F4AE",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped]",
+        "table": "0x0AF72"
+      },
+      {
+        "address": "0x0E3F3",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x0E3F3",
+        "table": "0x0AFC2"
+      },
+      {
+        "address": "0x0E3EF",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x0E3EF",
+        "table": "0x0AFC2"
+      },
+      {
+        "address": "0x0E5CC",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped]",
+        "table": "0x0AFF2"
+      },
+      {
+        "address": "0x0E5C8",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Raw Mode/Selector Index (0..3) @ 0x0E5C8",
+        "table": "0x0AFF2"
+      },
+      {
+        "address": "0x0E0E2",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Raw Query Index (U16[FFFF8494] >> 8) @ 0x0E0E2",
+        "table": "0x0B012"
+      },
+      {
+        "address": "0x0E0BE",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped]",
+        "table": "0x0B012"
+      },
+      {
+        "address": "0x0E0E2",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Raw Query Index (U16[FFFF8494] >> 8) @ 0x0E0E2",
+        "table": "0x0B112"
+      },
+      {
+        "address": "0x0E0BE",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped]",
+        "table": "0x0B112"
+      },
+      {
+        "address": "0x0E0E2",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Raw Query Index (U16[FFFF8494] >> 8) @ 0x0E0E2",
+        "table": "0x0B212"
+      },
+      {
+        "address": "0x0E0BE",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped]",
+        "table": "0x0B212"
+      },
+      {
+        "address": "0x0F7D2",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "X Axis Raw @ 0x0F7D2",
+        "table": "0x0B622"
+      },
+      {
+        "address": "0x0F7E2",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x0F7E2",
+        "table": "0x0B622"
+      },
+      {
+        "address": "0x0FD3C",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Raw UWORD Query X [U16 FFFF8494; physical domain unresolved]",
+        "table": "0x0B756"
+      },
+      {
+        "address": "0x0FCFC",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM) [U16 FFFF85B2; x12.5]",
+        "table": "0x0B756"
+      },
+      {
+        "address": "0x0FDAC",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM) [U16 FFFF85B2; x12.5]",
+        "table": "0x0B956"
+      },
+      {
+        "address": "0x10994",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Raw UWORD Query Y [U16 FFFF8494; physical domain unresolved]",
+        "table": "0x0B956"
+      },
+      {
+        "address": "0x0F8F2",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM)",
+        "table": "0x0BB56"
+      },
+      {
+        "address": "0x0F912",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x0F912",
+        "table": "0x0BB56"
+      },
+      {
+        "address": "0x0FB02",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x0FB02",
+        "table": "0x0C0D6"
+      },
+      {
+        "address": "0x0FBF0",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "X Axis Raw @ 0x0FBF0",
+        "table": "0x0C0D6"
+      },
+      {
+        "address": "0x0FDF0",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x0FDF0",
+        "table": "0x0C2D6"
+      },
+      {
+        "address": "0x0FE00",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x0FE00",
+        "table": "0x0C2D6"
+      },
+      {
+        "address": "0x0FE10",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "X Axis Raw @ 0x0FE10 (reader-confirmed)",
+        "table": "0x0C3D6"
+      },
+      {
+        "address": "0x0FE20",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x0FE20 (reader-confirmed; U16 FFFF84EA)",
+        "table": "0x0C3D6"
+      },
+      {
+        "address": "0x0FCDC",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "X Axis query: max(U16[FFFF84FE], U16[FFFF850C]) or U16[FFFF84FE] if FFFF3628+E.bit1==0 (raw; physical unit unresolved) @ 0x0fcdc",
+        "table": "0x0C756"
+      },
+      {
+        "address": "0x0FCBC",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Curved pedal-demand input (internal count; U16[FFFF1000], nominal 0..800) @ 0x0fcbc",
+        "table": "0x0C756"
+      },
+      {
+        "address": "0x0FEC0",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Signed offset-binary raw axis (0x8000 centre; physical unit unresolved) @ 0x0fec0",
+        "table": "0x0CD56"
+      },
+      {
+        "address": "0x0E2C9",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis query: U16[FFFF13D8] (snap FFFF85B0 clamped >=0x20), or FFFF85AC at 0x6B6E0 (raw; physical unit unresolved) @ 0x0e2c9",
+        "table": "0x0CD56"
+      },
+      {
+        "address": "0x1133A",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "X Axis query: U16[FFFF84FE] (snap FFFF84D4+0x2A, Consult 0x121A) (raw; physical unit unresolved) @ 0x1133a",
+        "table": "0x0D456"
+      },
+      {
+        "address": "0x0F6F2",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Curved pedal-demand input (internal count; U16[FFFF1000], nominal 0..800) @ 0x0f6f2",
+        "table": "0x0D456"
+      },
+      {
+        "address": "0x104BC",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x104BC",
+        "table": "0x0D856"
+      },
+      {
+        "address": "0x104AC",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x104AC",
+        "table": "0x0D856"
+      },
+      {
+        "address": "0x0E2ED",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x0E2ED",
+        "table": "0x0DE6E"
+      },
+      {
+        "address": "0x0DE6E",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x0DE6E",
+        "table": "0x0E2ED"
+      },
+      {
+        "address": "0x0E032",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x0E032",
+        "table": "0x0E520"
+      },
+      {
+        "address": "0x0DFB0",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x0DFB0",
+        "table": "0x0E5C0"
+      },
+      {
+        "address": "0x0E03A",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x0E03A",
+        "table": "0x0E668"
+      },
+      {
+        "address": "0x0E27D",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x0E27D",
+        "table": "0x0E7B8"
+      },
+      {
+        "address": "0x0F53E",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x0F53E",
+        "table": "0x0E8C0"
+      },
+      {
+        "address": "0x0FA62",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x0FA62",
+        "table": "0x0E904"
+      },
+      {
+        "address": "0x0FA82",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x0FA82",
+        "table": "0x0E914"
+      },
+      {
+        "address": "0x0E082",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x0E082",
+        "table": "0x0E934"
+      },
+      {
+        "address": "0x0F546",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x0F546",
+        "table": "0x0E94C"
+      },
+      {
+        "address": "0x0F51E",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x0F51E",
+        "table": "0x0E9AC"
+      },
+      {
+        "address": "0x0E8DC",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x0E8DC [U16 FFFFA338 >> 8]",
+        "table": "0x0E9C4"
+      },
+      {
+        "address": "0x0E12C",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x0E12C",
+        "table": "0x0EA5C"
+      },
+      {
+        "address": "0x0DF39",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x0DF39",
+        "table": "0x0EAD8"
+      },
+      {
+        "address": "0x1500C",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x1500C",
+        "table": "0x0EB78"
+      },
+      {
+        "address": "0x0E11C",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x0E11C",
+        "table": "0x0EBC0"
+      },
+      {
+        "address": "0x0E092",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x0E092",
+        "table": "0x0EBD8"
+      },
+      {
+        "address": "0x0F0CE",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x0F0CE",
+        "table": "0x0EC08"
+      },
+      {
+        "address": "0x0F0D6",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x0F0D6",
+        "table": "0x0EC30"
+      },
+      {
+        "address": "0x0E0A6",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x0E0A6",
+        "table": "0x0EC38"
+      },
+      {
+        "address": "0x0EEAE",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x0EEAE",
+        "table": "0x0EE9E"
+      },
+      {
+        "address": "0x0E04A",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x0E04A",
+        "table": "0x0EEDE"
+      },
+      {
+        "address": "0x0F00C",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x0F00C",
+        "table": "0x0F004"
+      },
+      {
+        "address": "0x0E285",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x0E285",
+        "table": "0x0F014"
+      },
+      {
+        "address": "0x0E0CE",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x0E0CE",
+        "table": "0x0F062"
+      },
+      {
+        "address": "0x0F556",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x0F556",
+        "table": "0x0F0AA"
+      },
+      {
+        "address": "0x0E3B3",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x0E3B3",
+        "table": "0x0F0C2"
+      },
+      {
+        "address": "0x0F55E",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x0F55E",
+        "table": "0x0F0F6"
+      },
+      {
+        "address": "0x0F186",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped; shared axis 0x0F186]",
+        "table": "0x0F16E"
+      },
+      {
+        "address": "0x0F186",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped; shared axis 0x0F186]",
+        "table": "0x0F17E"
+      },
+      {
+        "address": "0x0F186",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped; shared axis 0x0F186]",
+        "table": "0x0F18E"
+      },
+      {
+        "address": "0x0F186",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped; shared axis 0x0F186]",
+        "table": "0x0F196"
+      },
+      {
+        "address": "0x0F186",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped; shared axis 0x0F186]",
+        "table": "0x0F19E"
+      },
+      {
+        "address": "0x0F186",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped; shared axis 0x0F186]",
+        "table": "0x0F176"
+      },
+      {
+        "address": "0x0EBB8",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x0EBB8",
+        "table": "0x0F21E"
+      },
+      {
+        "address": "0x0E2C1",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x0E2C1",
+        "table": "0x0F276"
+      },
+      {
+        "address": "0x0E108",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x0E108",
+        "table": "0x0F2A6"
+      },
+      {
+        "address": "0x0E2C1",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x0E2C1",
+        "table": "0x0F326"
+      },
+      {
+        "address": "0x0E124",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x0E124",
+        "table": "0x0F39E"
+      },
+      {
+        "address": "0x0F3C6",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM) [U8 FFFF85A9; x25]",
+        "table": "0x0F3D6"
+      },
+      {
+        "address": "0x0F3CE",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM) [U8 FFFF85A9; x25]",
+        "table": "0x0F3DE"
+      },
+      {
+        "address": "0x0F49E",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped]",
+        "table": "0x0F4C2"
+      },
+      {
+        "address": "0x1128A",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x1128A",
+        "table": "0x0F692"
+      },
+      {
+        "address": "0x1128A",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x1128A",
+        "table": "0x0F6D2"
+      },
+      {
+        "address": "0x10F8A",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "TVO angle (deg) [P; 0.025 deg/count] @ 0x10f8a",
+        "table": "0x0F712"
+      },
+      {
+        "address": "0x0F9C2",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x0F9C2",
+        "table": "0x0F8BE"
+      },
+      {
+        "address": "0x0F942",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x0F942",
+        "table": "0x0F952"
+      },
+      {
+        "address": "0x111EA",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AN27 NTC Temperature (degC) [U8 FFFF84BA << 8; axis 0x111EA]",
+        "table": "0x0FC90"
+      },
+      {
+        "address": "0x0CD56",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Signed offset-binary raw axis (0x8000 centre; physical unit unresolved) @ 0x0cd56",
+        "table": "0x0FEC0"
+      },
+      {
+        "address": "0x0FBA8",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x0FBA8",
+        "table": "0x1003E"
+      },
+      {
+        "address": "0x112AA",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x112AA",
+        "table": "0x1007E"
+      },
+      {
+        "address": "0x112BA",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x112BA",
+        "table": "0x1008E"
+      },
+      {
+        "address": "0x109B4",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Normalized APS input (internal count; U16[FFFF9878], nominal 0..800) @ 0x109b4",
+        "table": "0x10206"
+      },
+      {
+        "address": "0x109B4",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Normalized APS input (internal counts) @ 0x109B4",
+        "table": "0x10226"
+      },
+      {
+        "address": "0x109B4",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Normalized APS input (internal counts) @ 0x109B4",
+        "table": "0x10246"
+      },
+      {
+        "address": "0x1072C",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis query: FFFF1000 / FFFF1026 blend axis (raw; physical unit unresolved) @ 0x1072c",
+        "table": "0x10286"
+      },
+      {
+        "address": "0x112CA",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x112CA",
+        "table": "0x102FC"
+      },
+      {
+        "address": "0x0F962",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x0F962",
+        "table": "0x1031C"
+      },
+      {
+        "address": "0x1046C",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x1046C",
+        "table": "0x1040C"
+      },
+      {
+        "address": "0x0F932",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis query: U16[FFFF84EA] (`FFFF84D4+0x16`) (raw; physical unit unresolved) @ 0x0f932",
+        "table": "0x104EC"
+      },
+      {
+        "address": "0x0FA42",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x0FA42",
+        "table": "0x105FC"
+      },
+      {
+        "address": "0x0F982",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x0F982",
+        "table": "0x1061C"
+      },
+      {
+        "address": "0x112FA",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x112FA",
+        "table": "0x1074C"
+      },
+      {
+        "address": "0x1130A",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x1130A",
+        "table": "0x1075C"
+      },
+      {
+        "address": "0x0F912",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis query: sub_6FADC query (raw; physical unit unresolved) @ 0x0f912",
+        "table": "0x10954"
+      },
+      {
+        "address": "0x0FBC8",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM) [SH7058-TARGET; U16 FFFF85DA; 0..6000]",
+        "table": "0x10984"
+      },
+      {
+        "address": "0x109B4",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x109B4",
+        "table": "0x10A34"
+      },
+      {
+        "address": "0x0FB22",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x0FB22",
+        "table": "0x10A54"
+      },
+      {
+        "address": "0x0FB22",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x0FB22",
+        "table": "0x10A64"
+      },
+      {
+        "address": "0x0FC10",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x0FC10",
+        "table": "0x10AF4"
+      },
+      {
+        "address": "0x0FC10",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x0FC10",
+        "table": "0x10B14"
+      },
+      {
+        "address": "0x0FC30",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x0FC30",
+        "table": "0x10B34"
+      },
+      {
+        "address": "0x0FC30",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x0FC30",
+        "table": "0x10B44"
+      },
+      {
+        "address": "0x10BD8",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis query: U16[FFFF855E] (snap FFFF8534+0x2A) (raw; physical unit unresolved) @ 0x10bd8",
+        "table": "0x10BC8"
+      },
+      {
+        "address": "0x0FB68",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x0FB68",
+        "table": "0x10BE8"
+      },
+      {
+        "address": "0x1131A",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x1131A",
+        "table": "0x10C08"
+      },
+      {
+        "address": "0x109B4",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Normalized APS input (internal count; U16[FFFF9878], nominal 0..800) @ 0x109b4",
+        "table": "0x10CC2"
+      },
+      {
+        "address": "0x109B4",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Normalized APS input (internal counts) @ 0x109B4",
+        "table": "0x10CE2"
+      },
+      {
+        "address": "0x1132A",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x1132A",
+        "table": "0x10D02"
+      },
+      {
+        "address": "0x10BB8",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis query: sub_6C2xx query (raw; physical unit unresolved) @ 0x10bb8",
+        "table": "0x10D6A"
+      },
+      {
+        "address": "0x1005E",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "FFFFA324-derived query axis (raw) @ 0x1005E",
+        "table": "0x10D7A"
+      },
+      {
+        "address": "0x0FAA2",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x0FAA2",
+        "table": "0x10E8A"
+      },
+      {
+        "address": "0x105DC",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis query: U16[FFFF854A] (snap FFFF8534+0x16 = FFFF84EA) (raw; physical unit unresolved) @ 0x105dc",
+        "table": "0x10EAA"
+      },
+      {
+        "address": "0x105DC",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis query: U16[FFFF854A] (snap FFFF84EA) (raw; physical unit unresolved) @ 0x105dc",
+        "table": "0x10ECA"
+      },
+      {
+        "address": "0x1100A",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis [P] mTTQH0ST — Throttle Flow Potential (%) @ 0x1100A",
+        "table": "0x10EEA"
+      },
+      {
+        "address": "0x1104A",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis [P] mTTQH0STH — High-Flow Throttle Flow Potential (%) @ 0x1104A",
+        "table": "0x10F2A"
+      },
+      {
+        "address": "0x112EA",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x112EA",
+        "table": "0x10F6A"
+      },
+      {
+        "address": "0x0F712",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Throttle flow potential (%) [SH7058-CONSENSUS] @ 0x0f712",
+        "table": "0x10F8A"
+      },
+      {
+        "address": "0x10EEA",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis [P] mTTGADNV — Flow Potential (cm**2/rp) @ 0x10EEA",
+        "table": "0x1100A"
+      },
+      {
+        "address": "0x10F2A",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis [P] mTTGADNVH — High-Flow Flow Potential (cm**2/rp) @ 0x10F2A",
+        "table": "0x1104A"
+      },
+      {
+        "address": "0x0FC40",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x0FC40",
+        "table": "0x110DA"
+      },
+      {
+        "address": "0x1293E",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x1293E",
+        "table": "0x11744"
+      },
+      {
+        "address": "0x1295E",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x1295E",
+        "table": "0x11744"
+      },
+      {
+        "address": "0x129DE",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x129DE",
+        "table": "0x11944"
+      },
+      {
+        "address": "0x129CE",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "AXIS_0x129CE",
+        "table": "0x11944"
+      },
+      {
+        "address": "0x129AE",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "X Axis query: max(U16[FFFF84FE], U16[FFFF850C]) or U16[FFFF84FE] (raw; physical unit unresolved) @ 0x129ae",
+        "table": "0x11BC4"
+      },
+      {
+        "address": "0x1298E",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Curved pedal-demand input (internal count; U16[FFFF1000], nominal 0..800) @ 0x1298e",
+        "table": "0x11BC4"
+      },
+      {
+        "address": "0x129EE",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Signed offset-binary raw axis (0x8000 centre; physical unit unresolved) @ 0x129ee",
+        "table": "0x11FC4"
+      },
+      {
+        "address": "0x128AE",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis query: U16[FFFF196C] (snap FFFF85C2 clamped >=0x20) (raw; physical unit unresolved) @ 0x128ae",
+        "table": "0x11FC4"
+      },
+      {
+        "address": "0x12E18",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "X Axis query: U16[FFFF84FE] (snap FFFF84D4+0x2A) (raw; physical unit unresolved) @ 0x12e18",
+        "table": "0x121C4"
+      },
+      {
+        "address": "0x128DE",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Curved pedal-demand input (internal count; U16[FFFF1026], nominal 0..800) @ 0x128de",
+        "table": "0x121C4"
+      },
+      {
+        "address": "0x12D58",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Throttle flow potential (%) [SH7058-CONSENSUS] @ 0x12d58",
+        "table": "0x128FE"
+      },
+      {
+        "address": "0x12C3E",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Normalized APS input (internal count; U16[FFFF9878], nominal 0..800) @ 0x12c3e",
+        "table": "0x12A4E"
+      },
+      {
+        "address": "0x12C3E",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Normalized APS input (internal counts) @ 0x12C3E",
+        "table": "0x12A6E"
+      },
+      {
+        "address": "0x12C3E",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Normalized APS input (internal counts) @ 0x12C3E",
+        "table": "0x12A8E"
+      },
+      {
+        "address": "0x1297E",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis query: U16[FFFF84EA] (raw; physical unit unresolved) @ 0x1297e",
+        "table": "0x12B0E"
+      },
+      {
+        "address": "0x12B7E",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Raw pedal-ratio query @ 0x12B7E (U16[FFFF854A])",
+        "table": "0x12B3E"
+      },
+      {
+        "address": "0x12B7E",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis query: U16[FFFF854A] (raw; physical unit unresolved) @ 0x12b7e",
+        "table": "0x12B5E"
+      },
+      {
+        "address": "0x12C7E",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Mirror high-flow ADNVPTD query (%) @ 0x12C7E",
+        "table": "0x12B9E"
+      },
+      {
+        "address": "0x12CBE",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Mirror QH0/ADNVPTD query (%) @ 0x12CBE",
+        "table": "0x12BDE"
+      },
+      {
+        "address": "0x12B9E",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Throttle flow potential (%) [SH7058-CONSENSUS] @ 0x12b9e",
+        "table": "0x12C7E"
+      },
+      {
+        "address": "0x12BDE",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Throttle flow potential (%) [SH7058-CONSENSUS] @ 0x12bde",
+        "table": "0x12CBE"
+      },
+      {
+        "address": "0x12C3E",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Normalized APS input (internal count; U16[FFFF9878], nominal 0..800) @ 0x12c3e",
+        "table": "0x12D18"
+      },
+      {
+        "address": "0x12C3E",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Normalized APS input (internal counts) @ 0x12C3E",
+        "table": "0x12D38"
+      },
+      {
+        "address": "0x128FE",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "TVO angle (deg) [P; 0.025 deg/count] @ 0x128fe",
+        "table": "0x12D58"
+      },
+      {
+        "address": "0x14EDA",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Engine Speed (RPM) [SH7058-TARGET; U16 FFFF85B2 >> 1; 0..6000]",
+        "table": "0x14EE2"
+      },
+      {
+        "address": "0x14FCC",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x14FCC",
+        "table": "0x14FDC"
+      },
+      {
+        "address": "0x14FEC",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Y Axis Raw @ 0x14FEC",
+        "table": "0x14FFC"
+      },
+      {
+        "address": "0x0FCDC",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "X Axis query: max(U16[FFFF84FE], U16[FFFF850C]) or U16[FFFF84FE] (raw; physical unit unresolved) @ 0x0fcdc",
+        "table": "0x0C956"
+      },
+      {
+        "address": "0x0FCBC",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Curved pedal-demand input (internal count; U16[FFFF1000], nominal 0..800) @ 0x0fcbc",
+        "table": "0x0C956"
+      },
+      {
+        "address": "0x129AE",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "X Axis query: max(U16[FFFF84FE], U16[FFFF850C]) or U16[FFFF84FE] (raw; physical unit unresolved) @ 0x129ae",
+        "table": "0x119C4"
+      },
+      {
+        "address": "0x1298E",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Curved pedal-demand input (internal count; U16[FFFF1000], nominal 0..800) @ 0x1298e",
+        "table": "0x119C4"
+      },
+      {
+        "address": "0x1133A",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "X Axis query: U16[FFFF84FE] (snap FFFF84D4+0x2A, Consult 0x121A) (raw; physical unit unresolved) @ 0x1133a",
+        "table": "0x0D656"
+      },
+      {
+        "address": "0x0F6F2",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Curved pedal-demand input (internal count; U16[FFFF1000], nominal 0..800) @ 0x0f6f2",
+        "table": "0x0D656"
+      },
+      {
+        "address": "0x12E18",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "X Axis query: U16[FFFF84FE] (snap FFFF84D4+0x2A) (raw; physical unit unresolved) @ 0x12e18",
+        "table": "0x123C4"
+      },
+      {
+        "address": "0x128DE",
+        "kind": "axis_bounds_unproven_by_workbench_record",
+        "name": "Curved pedal-demand input (internal count; U16[FFFF1026], nominal 0..800) @ 0x128de",
+        "table": "0x123C4"
+      }
+    ],
     "description_diffs": [
       {
         "new_len": 610,
@@ -108,13 +1342,42 @@
       }
     ],
     "failures": [],
-    "promotion_ledger_rows": 14,
+    "pairwise_overlap_issues": [
+      {
+        "a": "0x10C28",
+        "b": "0x10C32",
+        "kind": "root-root",
+        "span_a": [
+          68648,
+          68664
+        ],
+        "span_b": [
+          68658,
+          68674
+        ]
+      }
+    ],
+    "promotion_ledger_rows": 17,
     "quarantine_leaks": [],
     "quarantine_ledger_rows": 0,
+    "quarantine_ledger_status": "UNAVAILABLE_NORMALIZER_BASELINE_MISSING",
     "recommendation": "READY_FOR_HUMAN_RELEASE_REVIEW",
     "removed_root_addresses": [],
     "schema": "el19a-v23-preview-audit-v1",
-    "structural_diffs": [],
+    "structural_diffs": [
+      {
+        "field": "scaling",
+        "storageaddress": "0X09B2E"
+      },
+      {
+        "field": "scaling",
+        "storageaddress": "0X09C2E"
+      },
+      {
+        "field": "scaling",
+        "storageaddress": "0X09DAE"
+      }
+    ],
     "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
     "v22_baseline": {
       "axis_count": 384,
@@ -126,7 +1389,7 @@
       "axis_count": 385,
       "path": "out\\v23_staging\\wo90358_2026-12-19\\EL19A_SH7058_tunable_v23.preview.xml",
       "root_count": 375,
-      "sha256": "be62c0e57b357adb1219a05a28f6c47f37b803586f2ce9bb7441e779fea7ef58"
+      "sha256": "8d8e469b72fc468b8169fb84ad909e0fbd44a66f043903cb809277b02d905d4d"
     },
     "workbench_xml_audit_summary": {
       "axis_count": 385,
@@ -159,7 +1422,9 @@
     "V22 baseline unchanged (byte-identical copy hash-verified in build manifest).",
     "No EL91A benchmark run (EL91A ROM/expected-positive manifest unavailable).",
     "Golden corpus runner attempted but blocked in this worktree: missing EVIDENCE/VERSA f501.bin (runner expects corpus ROMs under EVIDENCE/).",
-    "No ECU/ROM/calibration bytes modified."
+    "No ECU/ROM/calibration bytes modified.",
+    "Corrective commit 5d847265 regenerated the preview with Raw_UBYTE identity scaling at 0x09B2E/0x09C2E/0x09DAE; synchronized preview_audit and xml_structural from the post-correction reports.",
+    "Targeted pytest result updated to the reported post-correction run: 13 passed, 1 skipped."
   ],
   "bounds_overlap_explicit_check": {
     "method": "independent XML+ROM span check (roots + addressed axes)",
@@ -182,8 +1447,8 @@
   "targeted_tests": [
     {
       "cmd": "python -m pytest -q tests/test_v23_staging_preview.py tests/test_v23_candidate_normalizer.py",
-      "result": "12 passed, 1 skipped",
-      "notes": "Existing targeted tests covering v23 staging preview + candidate normalizer; no dedicated pytest file exists for reconcile_wo90358_v23.py or v23_preview_audit.py."
+      "result": "13 passed, 1 skipped",
+      "notes": "Includes the corrective regression test test_ignition_raw_quarantine_and_10aa4_geometry, which checks Raw_UBYTE identity scaling for all three ignition roots, 0x10AA4 geometry, and the explicit unavailable-quarantine marker. Result recorded from the Windows run reported for corrective commit 5d847265."
     },
     {
       "cmd": "python -m py_compile tools/reconcile_wo90358_v23.py tools/v23_staging_preview.py tools/v23_preview_audit.py",
@@ -206,5 +1471,38 @@
     "cmd": "python tools/run_golden_corpus_validation.py --out-dir out/golden_validation_wo90358_2026-12-19",
     "result": "BLOCKED/NOT RUN",
     "failure": "FileNotFoundError: Missing golden ROM: EVIDENCE\\VERSA f501.bin (runner expects corpus ROMs under EVIDENCE/)"
+  },
+  "corrective_followup": {
+    "commit": "5d847265fbfeabedc057e6a56ae265dcfc61e1c9",
+    "preview_xml_sha256": "8d8e469b72fc468b8169fb84ad909e0fbd44a66f043903cb809277b02d905d4d",
+    "ignition_raw_quarantine": {
+      "addresses": [
+        "0X09B2E",
+        "0X09C2E",
+        "0X09DAE"
+      ],
+      "root_scaling": "Raw_UBYTE",
+      "expression": "x",
+      "to_byte": "x",
+      "units": "raw (bit7 carried from P00 corner; data-value unit unresolved)",
+      "old_degree_expression_removed": true
+    },
+    "allowed_structural_diffs": [
+      {
+        "field": "scaling",
+        "storageaddress": "0X09B2E"
+      },
+      {
+        "field": "scaling",
+        "storageaddress": "0X09C2E"
+      },
+      {
+        "field": "scaling",
+        "storageaddress": "0X09DAE"
+      }
+    ],
+    "regression_test": "test_ignition_raw_quarantine_and_10aa4_geometry",
+    "targeted_test_result": "13 passed, 1 skipped",
+    "test_execution_provenance": "User-reported Windows execution; corrected XML and audit artifacts independently inspected from the pushed branch."
   }
 }
