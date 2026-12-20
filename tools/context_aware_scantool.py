@@ -67,7 +67,11 @@ try:
         load_direct_reader_audit,
     )
     from lib.romtool.evidence.access_index_provider import AccessIndexProvider  # noqa: E402
-    from lib.romtool.evidence.diagnostic_provider import DiagnosticProvider  # noqa: E402
+    from lib.romtool.evidence.diagnostic_provider import (  # noqa: E402
+        DiagnosticProvider,
+        DtcProvider,
+        filter_dtc_payload,
+    )
     from lib.romtool.processors.sh705x_direct import discover_direct_rom_reads  # noqa: E402
     from lib.romtool.pattern_axis_discovery import (  # noqa: E402
         associate_vectors_to_tables,
@@ -389,6 +393,11 @@ def _parser() -> argparse.ArgumentParser:
                         help="Optional variant/cross-ROM JSON/TSV source (repeatable)")
     parser.add_argument("--access-index-dir", help="Optional EL19A static access-index directory; validates exact raw ROM MD5 and listing SHA-256")
     parser.add_argument("--diagnostic-index-dir", help="Optional EL19A diagnostic-index directory; validates exact raw ROM MD5 and listing SHA-256")
+    parser.add_argument("--dtc-index-dir", help="Optional WO90353 typed 198-slot DTC index directory (writes separate diagnostic_dtc.json artifact; never alters default calibration candidates)")
+    parser.add_argument("--dtc-code", help="Optional DTC code filter when --dtc-index-dir is supplied (e.g. P0456)")
+    parser.add_argument("--dtc-slot", type=int, help="Optional DTC slot index filter (0..197) when --dtc-index-dir is supplied")
+    parser.add_argument("--dtc-helper", help="Optional writer/reader helper filter when --dtc-index-dir is supplied (e.g. sub_A6E1C)")
+    parser.add_argument("--dtc-function", help="Optional monitor/caller function filter when --dtc-index-dir is supplied (e.g. sub_76736)")
     parser.add_argument("--index-listing", help="Annotated listing required by the EL19A access/diagnostic providers")
     parser.add_argument("--expected-index-rom-md5", help="Required 32-hex raw ROM MD5 for EL19A access/diagnostic providers")
     parser.add_argument("--expected-index-listing-sha256", help="Required 64-hex listing SHA-256 for EL19A access/diagnostic providers")
@@ -1385,6 +1394,114 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 "reason": "",
             })
 
+    diagnostic_dtc_doc = None
+    if args.dtc_index_dir:
+        dtc_index_dir = _resolve(root, args.dtc_index_dir)
+        if target_path.suffix.lower() not in {".bin", ".rom"} or target_rom is None:
+            dtc_reason = "typed DTC provider requires a readable raw ROM image"
+            dtc_result = {
+                "provider_id": DtcProvider.provider_id,
+                "schema_version": "sh705x-evidence-provider-v1",
+                "availability_state": "unavailable",
+                "reason": dtc_reason,
+                "evidence_class": "heuristic",
+                "source_paths": [str(target_path), str(dtc_index_dir)],
+                "source_hashes": {},
+                "payload": {},
+                "payload_reference": None,
+            }
+            stages["dtc_index"] = {"status": "unavailable", "reason": dtc_reason}
+            warnings.append("dtc_index: " + dtc_reason)
+        else:
+            dtc_listing = _resolve(root, args.index_listing) if args.index_listing else None
+            dtc_provider = DtcProvider(
+                rom_path=target_path,
+                index_dir=dtc_index_dir,
+                listing_path=dtc_listing,
+                expected_rom_sha256=target.get("decoded_rom_sha256"),
+                expected_rom_md5=(str(args.expected_index_rom_md5).strip().lower() if args.expected_index_rom_md5 else None),
+                expected_listing_sha256=(str(args.expected_index_listing_sha256).strip().lower() if args.expected_index_listing_sha256 else None),
+            )
+            dtc_result = _stage(
+                "dtc_index",
+                lambda dtc_provider=dtc_provider: dtc_provider.fetch().to_dict(),
+                stages,
+                logs,
+                required=False,
+                errors=errors,
+                warnings=warnings,
+            )
+            if dtc_result is None:
+                dtc_result = {
+                    "provider_id": DtcProvider.provider_id,
+                    "schema_version": "sh705x-evidence-provider-v1",
+                    "availability_state": "unavailable",
+                    "reason": stages["dtc_index"].get("reason", "DTC provider failed"),
+                    "evidence_class": "heuristic",
+                    "source_paths": [str(target_path), str(dtc_index_dir)],
+                    "source_hashes": {},
+                    "payload": {},
+                    "payload_reference": None,
+                }
+        stages["dtc_index"] = {
+            "status": dtc_result.get("availability_state", "unavailable"),
+            "reason": dtc_result.get("reason", ""),
+            "source_count": len(dtc_result.get("source_paths") or []),
+        }
+        for name in ("dtc_198_crosswalk.tsv", "dtc_198_and_writers.tsv"):
+            _add_source(sources, source_keys, "dtc_index:" + name, dtc_index_dir / name, "heuristic")
+        if dtc_result.get("availability_state") == "available":
+            payload_dtc = dtc_result.get("payload") or {}
+            filtered = filter_dtc_payload(
+                payload_dtc,
+                pcode=args.dtc_code,
+                slot_idx=args.dtc_slot,
+                helper=args.dtc_helper,
+                function=args.dtc_function,
+            )
+            dtc_artifact = atomic_write_json(
+                out_dir / "diagnostic_dtc.json",
+                {
+                    "schema": "wo90353-typed-dtc-index-v1",
+                    "provider_id": dtc_result.get("provider_id"),
+                    "availability_state": "available",
+                    "source_hashes": dtc_result.get("source_hashes") or {},
+                    "summary": payload_dtc.get("summary") or {},
+                    "filters": {
+                        "dtc_code": args.dtc_code,
+                        "dtc_slot": args.dtc_slot,
+                        "dtc_helper": args.dtc_helper,
+                        "dtc_function": args.dtc_function,
+                    },
+                    "navigation_matches": filtered,
+                    "dtc_records": payload_dtc.get("dtc_records") or [],
+                    "runtime_status_slots": payload_dtc.get("runtime_status_slots") or [],
+                    "descriptor_pointers": payload_dtc.get("descriptor_pointers") or [],
+                    "monitor_associations": payload_dtc.get("monitor_associations") or [],
+                },
+            )
+            artifacts.append(dtc_artifact)
+            diagnostic_dtc_doc = {
+                "status": "available",
+                "artifact": "diagnostic_dtc.json",
+                "artifact_sha256": dtc_artifact["sha256"],
+                "summary": payload_dtc.get("summary") or {},
+                "filtered_match_count": filtered["match_count"],
+                "non_calibration_policy": "research_evidence_only_never_promote_as_tunable_calibration",
+            }
+            # Attach summary metadata in provider_results without duplicating raw payloads inline.
+            provider_results.append({
+                **{k: v for k, v in dtc_result.items() if k != "payload"},
+                "payload": {"summary": payload_dtc.get("summary") or {}, "artifact": "diagnostic_dtc.json"},
+            })
+        else:
+            warnings.append("dtc_index: " + str(dtc_result.get("reason") or "unavailable"))
+            provider_results.append(dtc_result)
+            diagnostic_dtc_doc = {
+                "status": "unavailable",
+                "reason": dtc_result.get("reason", "unavailable"),
+            }
+
     # Cross-ROM profiling executes only for explicit --compare-rom arguments.
     if args.compare_rom and target_rom is not None:
         def _cross_compare():
@@ -1869,6 +1986,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "target_proof": False,
             "semantic_equivalence_asserted": False,
         }
+    if diagnostic_dtc_doc is not None:
+        dossier["diagnostic_dtc"] = diagnostic_dtc_doc
     dossier_artifact = atomic_write_json(out_dir / "evidence_dossier.json", dossier)
     artifacts.append(dossier_artifact)
 
