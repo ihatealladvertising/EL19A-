@@ -1,0 +1,101 @@
+{
+  "wo_id": "WO90365",
+  "title": "Triangulate calibration references through homologous SH7058 code",
+  "lane": "standalone",
+  "status": "CLOSED",
+  "priority": "P1",
+  "branch": "main",
+  "execution_mode": "CROSS_ROM_HOMOLOGOUS_FUNCTION_AND_CALIBRATION_REFERENCE_TRIANGULATION",
+  "rom_or_calibration_changes": false,
+  "evidence_type": "read_only",
+  "generated_utc": "2026-12-20T04:39:00Z",
+  "cohort": {
+    "el19a_mr18_mt": {
+      "label": "VERSA f501.bin",
+      "fid": "8CMCKRN5",
+      "architecture": "SH705822N",
+      "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+    },
+    "el13a_mr18_cvt": {
+      "label": "23710-EL13A-08-C11-MR18DE-CVT",
+      "fid": null,
+      "architecture": "SH7058",
+      "sha256": "50acb08f0e913a048d96846b0a87da633e787627b33dfea29110bd8b5d1af54a"
+    },
+    "bb13d_mr20_mt": {
+      "label": "2TRKHB4N6.dat",
+      "fid": "2TRKHB4N6",
+      "architecture": "SH7058",
+      "sha256": "d8073ac6ee6b9944a7228323949b1ea4d354c06ac11a789a18e046a551a860c0",
+      "scanned": false
+    },
+    "9ah3e_mr20_cvt": {
+      "label": null,
+      "fid": null,
+      "architecture": "SH7058",
+      "sha256": "63f3ba084ee6a67cbba3d06d6d1ba4a63ca85a8b6903d424973dfad55a660116",
+      "scanned": false
+    }
+  },
+  "scanner_tool": "tools/sh7058_cross_rom_scanner.py",
+  "scan_set": "SH7058_CROSS_ROM_SCANS_V1",
+  "scan_files": {
+    "el19a_tables": "EVIDENCE/SH7058_CROSS_ROM_SCANS_V1/tsv/VERSA f501_bfe037e8.tables.tsv",
+    "el19a_calls": "EVIDENCE/SH7058_CROSS_ROM_SCANS_V1/tsv/VERSA f501_bfe037e8.calls.tsv",
+    "el13a_tables": "EVIDENCE/SH7058_CROSS_ROM_SCANS_V1/tsv/23710-EL13A-08-C11-MR18DE-CVT_50acb08f.tables.tsv",
+    "el13a_calls": "EVIDENCE/SH7058_CROSS_ROM_SCANS_V1/tsv/23710-EL13A-08-C11-MR18DE-CVT_50acb08f.calls.tsv"
+  },
+  "deliverables": {
+    "narrative": {
+      "path": "EVIDENCE/WO90365_CROSS_ROM_FUNCTION_REFERENCE_TRIANGULATION.md",
+      "sha256": "9cf87b1e76e4269c1f3b1446fe839fb4322f824a52895de88975c13b6fc13612"
+    },
+    "crosswalk": {
+      "path": "EVIDENCE/WO90365_FUNCTION_DATA_REFERENCE_CROSSWALK.tsv",
+      "sha256": "6bd0823b41460b4eb6d8ce029c736a210858ee01ce49615fbf494bee69dcbe14"
+    },
+    "manifest": {
+      "path": "EVIDENCE/WO90365_TRIANGULATION_MANIFEST.json",
+      "sha256": "5fc26bfccc1de9b9b91c979fc4348fdcebb8d090f29d910abd8bb9938fe4deef"
+    }
+  },
+  "crosswalk_summary": {
+    "total_rows": 14,
+    "matched_rows": 12,
+    "negative_rows": 2,
+    "same_function_same_data_relationship": 8,
+    "same_function_different_calibration_placement": 4,
+    "no_defensible_correspondence": 2,
+    "el19a_el13a_call_pc_identity": 100.0,
+    "el19a_el13a_helper_address_identity": 100.0,
+    "el19a_el13a_table_address_identity": 100.0,
+    "el19a_el13a_payload_identical_count": 11,
+    "el19a_el13a_payload_divergent_count": 17
+  },
+  "consensus_assessment": {
+    "level": "L4",
+    "basis": "multiple_independent_source_paired_roms_converge_on_identity_geometry_axes",
+    "l5_target_code_corroboration": false,
+    "l5_reason": "L4 consensus sufficient per CROSS_ROM_CALIBRATION_CONSENSUS_POLICY.md; L5 is selective corroboration only",
+    "definition_promotion_permitted": true,
+    "new_el19a_candidates_found": false
+  },
+  "acceptance": {
+    "function_correspondence_evidence": true,
+    "data_mapping_provenance": true,
+    "donor_proof_not_misrepresented": true,
+    "relocations_divergences_retained": true,
+    "new_evidence_or_explicit_none": true,
+    "existing_tools_reused": true,
+    "reproducible_provenance": true
+  },
+  "source_references": [
+    "CONTROL/WO90365.md",
+    "CONTROL/CROSS_ROM_CALIBRATION_CONSENSUS_POLICY.md",
+    "EVIDENCE/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv",
+    "EVIDENCE/SH7058_CROSS_ROM_SCANS_V1/tsv/VERSA f501_bfe037e8.tables.tsv",
+    "EVIDENCE/SH7058_CROSS_ROM_SCANS_V1/tsv/VERSA f501_bfe037e8.calls.tsv",
+    "EVIDENCE/SH7058_CROSS_ROM_SCANS_V1/tsv/23710-EL13A-08-C11-MR18DE-CVT_50acb08f.tables.tsv",
+    "EVIDENCE/SH7058_CROSS_ROM_SCANS_V1/tsv/23710-EL13A-08-C11-MR18DE-CVT_50acb08f.calls.tsv"
+  ]
+}
