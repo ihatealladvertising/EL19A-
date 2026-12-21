@@ -25,6 +25,8 @@ M4R_GRAPH_BYTE_LENGTH = 11_354_021
 M4R_GRAPH_EDGE_COUNT = 35_950
 M4R_FUNCTION_DEF_EDGE_COUNT = 12_979
 M4R_FUNCTION_REF_EDGE_COUNT = 8
+# Source reconciliation records 1,476 FUNCTION blocks; not present in relational manifest counts.
+M4R_FUNCTION_RECORD_COUNT = 1_476
 M4R_SOURCE_ID_TO_KEY = {
     "m4r_ems3110_rd9a": "M4R-746",
     "m4r_ems3110_rd96": "M4R-712",
@@ -247,9 +249,17 @@ def build_donor_source_registry(
         "m4r_axis_catalogue_manifest_v1.json",
     ):
         item = output_doc.get(filename)
+        if isinstance(item, dict):
+            expected_output = {"path": filename, **item}
+        elif isinstance(item, str):
+            # Relational manifest v1 stores output SHA-256 pins as strings.
+            expected_output = {"path": filename, "sha256": item}
+        else:
+            expected_output = None
         relational_outputs[filename] = (
-            _verify_output(root, M4R_DIR, {"path": filename, **item})
-            if isinstance(item, dict) else {"path": (M4R_DIR / filename).as_posix(), "status": "UNPINNED"}
+            _verify_output(root, M4R_DIR, expected_output)
+            if expected_output is not None
+            else {"path": (M4R_DIR / filename).as_posix(), "status": "UNPINNED"}
         )
     axis_output = (axis_doc or {}).get("output") or {}
     axis_output_check = _verify_output(root, M4R_DIR, axis_output) if axis_output else {"status": "MISSING_AXIS_OUTPUT_PIN"}
@@ -304,7 +314,7 @@ def build_donor_source_registry(
             "measurements": rel_counts.get("measurements", 0),
             "axis_pts": rel_counts.get("axis_pts", 0),
             "characteristic_axis_reference_edges": rel_counts.get("axis_catalogue_characteristic_reference_edges", 0),
-            "functions": rel_counts.get("function_records", 0),
+            "functions": M4R_FUNCTION_RECORD_COUNT,
         },
         "target_join": {
             "rows": rel_counts.get("target_join_rows", 0),
