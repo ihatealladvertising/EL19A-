@@ -198,6 +198,9 @@ class TestV23StagingPreview(unittest.TestCase):
             self.assertIn("sh705828n", mr20_row["note"])
             self.assertIn("BB13D", mr20_row["note"])
             self.assertIn("9AH3E", mr20_row["note"])
+            self.assertIn("insufficient_expected_profiles=1", next(
+                row for row in ncfc_rows if row.get("fingerprint_id") == "MR20-EXTERNAL-REFERENCE-COHORT"
+            )["note"])
             cell_summary = next(row for row in ncfc_rows if row.get("fingerprint_id") == "CELL-MOTIF-ACCOUNTING")
             self.assertEqual(cell_summary["status"], "CELL_MOTIF_ACCOUNTING_RECORDED")
             self.assertIn("larger_2d_candidates_not_comparable=2", cell_summary["note"])
