@@ -29,6 +29,7 @@ from romraider_xml_export import (
     validate_romraider_xml,
 )
 from sh705x_discovery_v2 import atomic_write_json, atomic_write_text
+from lib.romtool.nissan_fingerprint_corpus import query_ncfc_candidate_support
 from lib.romtool.nissan_kb import (
     _canon_dims,
     _decode_bytes,
@@ -402,6 +403,58 @@ def _donor_axis_support(
     }
 
 
+def _query_ncfc_for_candidate_geometry(
+    fingerprint_index: Optional[dict],
+    candidate: dict,
+    variant: dict,
+    dim1: int,
+    dim2: int,
+    storage_type: str,
+    raw_target_bytes: bytes,
+    target_payload_sha256: str,
+    target_rom_sha256: str,
+    target_axes: Dict[str, dict],
+) -> Optional[dict]:
+    """Query NCFC partitions using only explicit candidate geometry fields."""
+    if fingerprint_index is None:
+        return None
+    widths = {"uint8": 1, "int8": 1, "uint16": 2, "int16": 2,
+              "uint32": 4, "int32": 4}
+    geometry = {
+        "element_type": storage_type,
+        "element_width_bytes": widths.get(storage_type),
+        "dim1": dim1,
+        "dim2": dim2,
+    }
+    table_kind = variant.get("table_kind") or variant.get("table_type")
+    if table_kind not in (None, ""):
+        geometry["table_kind"] = table_kind
+    byte_order = variant.get("byte_order") or variant.get("endian")
+    if byte_order not in (None, ""):
+        geometry["byte_order"] = byte_order
+
+    role_fields = {
+        "axis1": "axis1_storage_type", "x": "axis1_storage_type",
+        "x_axis": "axis1_storage_type",
+        "axis2": "axis2_storage_type", "y": "axis2_storage_type",
+        "y_axis": "axis2_storage_type",
+    }
+    for link in candidate.get("axis_links") or []:
+        role = str(link.get("role") or "").strip().lower()
+        field = role_fields.get(role)
+        axis = target_axes.get(str(link.get("axis_id") or ""))
+        if field and axis and axis.get("storage"):
+            geometry[field] = axis["storage"]
+
+    return query_ncfc_candidate_support(
+        fingerprint_index,
+        target_payload_sha256,
+        len(raw_target_bytes),
+        geometry,
+        target_rom_sha256=target_rom_sha256,
+    )
+
+
 def build_exploratory_candidate_corpus_matches(
     catalogue: dict,
     kb: Optional[dict],
@@ -523,6 +576,18 @@ def build_exploratory_candidate_corpus_matches(
             dims = _canon_dims(dim1, dim2)
             geometry_id = f"{candidate.get('base_hex', 'UNKNOWN')}:G{variant_index}"
             payload_info = _payload_information(raw, values)
+            ncfc_support = _query_ncfc_for_candidate_geometry(
+                fingerprint_index,
+                candidate,
+                variant,
+                dim1,
+                dim2,
+                stype,
+                raw,
+                payload_sha,
+                target_sha,
+                target_axes,
+            )
             common = {
                 "target_address_hex": candidate.get("base_hex"),
                 "geometry_hypothesis_id": geometry_id,
@@ -534,6 +599,7 @@ def build_exploratory_candidate_corpus_matches(
                     "element_type": stype,
                     "byte_length": len(raw),
                 },
+                "ncfc_federated_support": ncfc_support,
             }
 
             donors = exact_index.get((payload_sha, dims, stype), [])
@@ -660,9 +726,49 @@ def build_exploratory_candidate_corpus_matches(
                 "is_target_proof": False,
             })
 
+    def _partition_supported(item: dict, partition: str) -> bool:
+        support = item.get("ncfc_federated_support") or {}
+        geometry = support.get("geometry_support") or {}
+        counts = geometry.get("partition_match_counts") or {}
+        return int((counts.get(partition) or {}).get("match_count_before_cap") or 0) > 0
+
+    exact_xml_labels = sum(
+        bool(((item.get("ncfc_federated_support") or {}).get("exact_payload_support") or {}).get("xml_label_hypothesis"))
+        for item in exact_matches
+    )
+    ncfc_layer = {
+        "schema": "nissan-ncfc-bounded-near-match-layer-v1",
+        "status": "AVAILABLE" if fingerprint_index is not None else "NCFC_INDEX_UNAVAILABLE",
+        "source_index_schema": (fingerprint_index or {}).get("schema"),
+        "candidate_geometry_query_count": len(exact_matches) + len(shape_matches),
+        "near_shape_hypothesis_count": len(shape_matches),
+        "near_shape_with_frozen_geometry_support_count": sum(
+            _partition_supported(item, "frozen_full_geometry") for item in shape_matches
+        ),
+        "near_shape_with_live_geometry_support_count": sum(
+            _partition_supported(item, "live_full_geometry") for item in shape_matches
+        ),
+        "near_shape_with_independent_layout_support_count": sum(
+            _partition_supported(item, "independent_layout") for item in shape_matches
+        ),
+        "exact_xml_payload_label_hypothesis_count": exact_xml_labels,
+        "target_near_match_sweep_performed": False,
+        "partition_denominators_combined": False,
+        "near_shape_names_taken_from_xml_crosswalk": False,
+        "semantic_equivalence_asserted": False,
+        "target_proof_created": False,
+        "note": (
+            "Value-shape and linked-axis hypotheses are produced from the existing "
+            "bounded candidate matcher; NCFC geometry prevalence is attached per "
+            "source partition. XML crosswalk labels are exposed only for exact "
+            "target payload identity. This report does not add XML definitions."
+        ),
+    }
+
     return {
         "schema": "nissan-sh705x-exploratory-corpus-matches-v1",
         "status": "AVAILABLE",
+        "ncfc_near_match_layer": ncfc_layer,
         "source_table_record_count_considered": len(tables),
         "source_axis_vector_count_considered": len(axis_vectors),
         "processor_and_aspiration_filters_applied": False,
