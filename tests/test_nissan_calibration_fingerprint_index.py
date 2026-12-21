@@ -32,11 +32,11 @@ class NcfcIndexTests(unittest.TestCase):
                 {"rom_sha256": "a" * 64, "image_id": "img-a", "address": "100", "extent_bytes": "16", "table_kind": "2D", "element_type": "uint8", "dim1": "4", "dim2": "4", "payload_sha256": "b" * 64},
             ])
             cross = root / "cross.tsv.gz"
-            self._write_tsv_gz(cross, ["xml_doc_id", "linked_decoded_rom_sha256", "storageaddress_hex", "classification", "table_name", "is_target_proof"], [
-                {"xml_doc_id": "xml:donor.xml#abc", "linked_decoded_rom_sha256": "c" * 64, "storageaddress_hex": "0x0100", "classification": "SAME_ADDRESS_ONLY_WEAK", "table_name": "Donor Name", "is_target_proof": "False"},
+            self._write_tsv_gz(cross, ["xml_doc_id", "linked_decoded_rom_sha256", "storageaddress_hex", "classification", "table_name", "counterpart_payload_sha256", "counterpart_address_hex", "counterpart_byte_length", "is_target_proof"], [
+                {"xml_doc_id": "xml:donor.xml#abc", "linked_decoded_rom_sha256": "c" * 64, "storageaddress_hex": "0x0100", "classification": "SAME_ADDRESS_ONLY_WEAK", "table_name": "Donor Name", "counterpart_payload_sha256": "d" * 64, "counterpart_address_hex": "0x0200", "counterpart_byte_length": "8", "is_target_proof": "False"},
             ])
             sources = []
-            for partition, path, record_type in [("geometry", data, "table_object_observation"), ("xml", cross, "xml_table_declaration")]:
+            for partition, path, record_type in [("geometry", data, "table_object_observation"), ("xml_payload_crosswalk", cross, "xml_table_declaration")]:
                 sources.append({
                     "partition_id": partition,
                     "record_type": record_type,
@@ -45,7 +45,8 @@ class NcfcIndexTests(unittest.TestCase):
                     "sha256": ncfc.sha256_file(path),
                     "rows": 1,
                     "unique_images": 1 if partition == "geometry" else None,
-                    "unique_docs_with_rows": 1 if partition == "xml" else None,
+                    "unique_docs_with_rows": 1 if partition == "xml_payload_crosswalk" else None,
+                    "evidence_class": "xml_payload_crosswalk" if partition == "xml_payload_crosswalk" else "live_full_geometry",
                 })
             registry = {"schema": "nissan-calibration-fingerprint-source-registry-v1", "expected_total_rows": 2, "sources": sources}
             registry_path = root / "registry.json"
@@ -53,12 +54,16 @@ class NcfcIndexTests(unittest.TestCase):
             result = ncfc.build_index(registry_path, root, root / "out")
             with gzip.open(result["index_path"], "rt", encoding="utf-8") as handle:
                 records = [json.loads(line) for line in handle]
-            self.assertEqual([r["partition_id"] for r in records], ["geometry", "xml"])
+            self.assertEqual([r["partition_id"] for r in records], ["geometry", "xml_payload_crosswalk"])
             self.assertTrue(records[0]["record_id"].startswith("geometry:"))
             self.assertEqual(records[0]["payload_sha256"], "b" * 64)
             self.assertIsNotNone(records[0]["fingerprints"]["payload_geometry_sha256"])
             self.assertEqual(records[1]["join_class"], "SAME_ADDRESS_ONLY_WEAK")
             self.assertEqual(records[1]["donor_label"], "Donor Name")
+            self.assertTrue(records[1]["donor_metadata_only"])
+            self.assertEqual(records[1]["evidence_class"], "xml_payload_crosswalk")
+            self.assertEqual(records[1]["placement"]["counterpart_address"], "0x0200")
+            self.assertIsNotNone(records[1]["fingerprints"]["counterpart_payload_geometry_sha256"])
             self.assertFalse(records[1]["target_proof"])
             self.assertEqual(result["manifest"]["total_records"], 2)
 
