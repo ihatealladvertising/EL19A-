@@ -805,6 +805,12 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
             "target_payload_sha256": payload_sha, "curve_width": "1", "point_count": "4",
             "curve_address": "0x01000", "reader_call_pc": "0x00200", "helper_entry": "sub_1234",
         }]
+        reader_rows.append({
+            "row_id": "CURVE-UNVERIFIED", "target_rom_sha256": target_sha,
+            "target_payload_status": "TARGET_CANDIDATE_HASH_VERIFIED",
+            "target_payload_sha256": payload_sha, "curve_width": "1", "point_count": "4",
+            "curve_address": "0x01000", "reader_call_pc": "0x00200", "helper_entry": "sub_1234",
+        })
         catalogue = {
             "target_identity": {"decoded_rom_sha256": target_sha},
             "manifest": {"address_space": "rom_ea"},
@@ -834,7 +840,11 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
         self.assertEqual({r["source_id"] for r in linked_refs}, {"scope_r1", "donor", "xml_r1"})
         self.assertTrue(all(not r["donor_address_used_for_target_join"] for r in linked_refs))
         self.assertEqual(result["address_register_bridge_counts"]["map_rows_with_exact_registry_extent_payload_and_target_readback"], 1)
-        self.assertEqual(result["address_register_bridge_counts"]["reader_rows_with_exact_registry_extent_payload"], 1)
+        self.assertEqual(result["address_register_bridge_counts"]["reader_rows_with_exact_registry_extent_payload_and_target_readback"], 1)
+        self.assertEqual(result["address_register_bridge_counts"]["reader_rows_with_exact_registry_payload_unverified"], 1)
+        unverified_reader = next(item for item in result["reader_crosswalks"] if item["reader_record_id"] == "CURVE-UNVERIFIED")
+        self.assertEqual(len(unverified_reader["canonical_address_registry_matches"]), 0)
+        self.assertEqual(len(unverified_reader["address_registry_same_address_unverified_candidates"]), 1)
         row = result["rows"][0]
         self.assertEqual(row["classification"], "KNOWN_MAP_EXACT_PAYLOAD")
         self.assertEqual(len(row["address_register_content_matches"]), 1)

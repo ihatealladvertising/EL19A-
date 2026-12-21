@@ -1250,7 +1250,8 @@ def reconcile_corpus_first_target_inventory(
         "axis_rows_with_exact_registry_extent_payload_and_target_readback": 0,
         "axis_rows_with_registry_address_conflict": 0,
         "reader_rows_with_same_rom_ea_address": 0,
-        "reader_rows_with_exact_registry_extent_payload": 0,
+        "reader_rows_with_exact_registry_extent_payload_and_target_readback": 0,
+        "reader_rows_with_exact_registry_payload_unverified": 0,
         "reader_rows_with_registry_address_conflict": 0,
     }
     catalogue = catalogue or {}
@@ -1620,15 +1621,27 @@ def reconcile_corpus_first_target_inventory(
         reader_registry_candidates = address_register_by_address.get(curve_address, []) if curve_address is not None else []
         if reader_registry_candidates:
             registry_bridge_counts["reader_rows_with_same_rom_ea_address"] += 1
-        reader_registry_matches = [
+        reader_registry_exact_candidates = [
             candidate for candidate in reader_registry_candidates
             if candidate["structural_integrity_valid"]
             and candidate["byte_length"] == byte_length
             and candidate["payload_sha256"] == payload_sha
             and candidate["target_rom_sha256"] == target_sha
         ]
+        reader_registry_matches = [
+            candidate for candidate in reader_registry_exact_candidates
+            if candidate["registry_payload_hash_verified"]
+            and "TARGET_ROM_BYTES_READBACK_SHA256_VERIFIED"
+            in str(record.get("target_payload_status") or "")
+        ]
+        reader_registry_unverified_candidates = [
+            candidate for candidate in reader_registry_exact_candidates
+            if candidate not in reader_registry_matches
+        ]
         if reader_registry_matches:
-            registry_bridge_counts["reader_rows_with_exact_registry_extent_payload"] += 1
+            registry_bridge_counts["reader_rows_with_exact_registry_extent_payload_and_target_readback"] += 1
+        elif reader_registry_unverified_candidates:
+            registry_bridge_counts["reader_rows_with_exact_registry_payload_unverified"] += 1
         elif reader_registry_candidates:
             registry_bridge_counts["reader_rows_with_registry_address_conflict"] += 1
         call_pc = _int(record.get("reader_call_pc"))
@@ -1742,6 +1755,21 @@ def reconcile_corpus_first_target_inventory(
                 }
                 for candidate in reader_registry_matches
             ],
+            "address_registry_same_address_unverified_candidates": [
+                {
+                    "registry_id": candidate["registry_id"],
+                    "address": candidate["address"],
+                    "registry_byte_length": candidate["byte_length"],
+                    "reader_byte_length": byte_length,
+                    "registry_payload_sha256": candidate["payload_sha256"],
+                    "reader_payload_sha256": payload_sha,
+                    "registry_status": candidate["registry_status"],
+                    "registry_payload_hash_verified": candidate["registry_payload_hash_verified"],
+                    "reader_payload_readback_verified": payload_verified_by_source,
+                    "reason": "Exact address/extent/payload identity is reported, but both sides must carry target-byte readback verification before this is treated as a canonical verified bridge.",
+                }
+                for candidate in reader_registry_unverified_candidates
+            ],
             "address_registry_same_address_conflicts": [
                 {
                     "registry_id": candidate["registry_id"],
@@ -1753,7 +1781,7 @@ def reconcile_corpus_first_target_inventory(
                     "registry_status": candidate["registry_status"],
                 }
                 for candidate in reader_registry_candidates
-                if candidate not in reader_registry_matches
+                if candidate not in reader_registry_exact_candidates
             ],
             "crosswalk_status": crosswalk_status,
             "crosswalk_basis": [
@@ -1886,8 +1914,6 @@ def reconcile_corpus_first_target_inventory(
             classification = "KNOWN_AXIS_SAME_EXTENT_DIFFERENT_PAYLOAD"
         elif "CORPUS_WINDOW_CONTAINED_WITHIN_KNOWN_EXTENT" in axis_relations:
             classification = "WITHIN_KNOWN_AXIS_EXTENT"
-        elif registry_content_records:
-            classification = "KNOWN_ADDRESS_REGISTER_PAYLOAD_CONTENT_MATCH_ONLY"
         elif reader_matches:
             classification = "READER_ANCHORED_OBJECT_LOCAL"
         elif reader_ambiguous:
@@ -1896,6 +1922,8 @@ def reconcile_corpus_first_target_inventory(
             classification = "INCOMPLETE_READER_PAYLOAD_OCCURRENCE_SET"
         elif scanner_matches:
             classification = "MATCHED_SCANNER_FILE_OFFSET_EXTENT"
+        elif registry_content_records:
+            classification = "KNOWN_ADDRESS_REGISTER_PAYLOAD_CONTENT_MATCH_ONLY"
         elif "PARTIAL_EXTENT_OVERLAP" in map_relations + axis_relations:
             classification = "PARTIAL_KNOWN_EXTENT_OVERLAP"
         elif "ONE_BYTE_BOUNDARY_INTERSECTION" in map_relations + axis_relations:
