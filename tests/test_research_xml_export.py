@@ -529,6 +529,19 @@ class ExploratoryXmlExportTests(unittest.TestCase):
                     }],
                 },
                 {
+                    "candidate_id": "surface-flat-4x4",
+                    "base": 0x20,
+                    "base_hex": "0x00020",
+                    "address_space": "rom_ea",
+                    "geometry_variants": [{
+                        "in_bounds": True,
+                        "dim1": 4,
+                        "dim2": 4,
+                        "element_type": "uint8",
+                        "byte_length": 16,
+                    }],
+                },
+                {
                     "candidate_id": "surface-4x8",
                     "base": 0x40,
                     "base_hex": "0x00040",
@@ -642,6 +655,7 @@ class ExploratoryXmlExportTests(unittest.TestCase):
         self.assertFalse(motif["semantic_equivalence_asserted"])
         self.assertFalse(motif["matches"][0]["source"]["is_target_proof"])
         self.assertEqual(result["ncfc_near_match_layer"]["cell_motif_geometry_query_count"], 1)
+        self.assertEqual(result["ncfc_near_match_layer"]["cell_motif_constant_target_count"], 1)
         self.assertEqual(
             result["ncfc_near_match_layer"]["cell_motif_unavailable_due_to_coarse_donor_profile_count"],
             1,
