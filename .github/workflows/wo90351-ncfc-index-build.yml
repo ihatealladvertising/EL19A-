@@ -5,6 +5,9 @@ on:
     branches:
       - work/wo90351-ncfc-index-v1-20261221
     paths:
+      - ".github/workflows/wo90351-ncfc-index-build.yml"
+      - "CONTROL/WO90351.md"
+      - "CONTROL/CROSS_ROM_CALIBRATION_SOURCE_MAP.tsv"
       - "tools/build_nissan_calibration_fingerprint_index.py"
       - "tests/test_nissan_calibration_fingerprint_index.py"
       - "EVIDENCE/NISSAN_CALIBRATION_FINGERPRINT_CORPUS_V1/**"
