@@ -80,6 +80,7 @@ jobs:
             tests/test_exploratory_rom_cohort.py \
             tests/test_nissan_template_library.py \
             tests/test_research_xml_export.py \
+            tests/test_nissan_donor_evidence.py \
             tests/test_auto_define_scan_types.py \
             tests/test_em43a_output_levels.py \
             tests/test_blue_sky.py \
@@ -98,6 +99,9 @@ jobs:
 
       - name: Run exploratory XML output regressions
         run: python -m unittest -v tests.test_research_xml_export
+
+      - name: Verify pinned broad Nissan donor evidence registry
+        run: python -m unittest -v tests.test_nissan_donor_evidence
       - name: Run alias-aware auto-definer scan regressions
         run: python -m unittest -v tests.test_auto_define_scan_types
 

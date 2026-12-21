@@ -238,7 +238,12 @@ def build_donor_source_registry(
         "decoded_rom_sha256": row.get("decoded_rom_sha256"),
         "disposition": "sensitivity_only_excluded_from_primary_prevalence",
     } for row in cohort_rows if str(row.get("disposition") or "").lower() != "included"]
-    mr20_status = "VERIFIED" if mr20_pin["status"] == "VERIFIED" and len(mr20_included) == 7 else mr20_pin["status"]
+    if mr20_pin["status"] != "VERIFIED":
+        mr20_status = mr20_pin["status"]
+    elif len(mr20_included) != 7 or len(mr20_sensitivity) != 1 or len(cohort_rows) != 8:
+        mr20_status = "COHORT_POPULATION_MISMATCH"
+    else:
+        mr20_status = "VERIFIED"
 
     relational_outputs = {}
     output_doc = (relational_doc or {}).get("outputs") or {}
@@ -285,12 +290,18 @@ def build_donor_source_registry(
         "identity_sha256": (source.get("identity") or {}).get("sha256"),
         "processor_identity": (source.get("identity") or {}).get("processor_identity"),
     } for source in five_sources]
-    five_status = (
-        "VERIFIED"
-        if five_pin["status"] == "VERIFIED"
-        and int((five_doc or {}).get("logical_source_count") or 0) == 5
-        and len(five_sources) == 5 else five_pin["status"]
-    )
+    five_source_keys = {str(source.get("source_key") or "") for source in five_sources}
+    expected_five_source_keys = {"M4R-746", "M4R-712", "JUKE-RFCC", "V6-RFCC", "V4Y713-FCC"}
+    if five_pin["status"] != "VERIFIED":
+        five_status = five_pin["status"]
+    elif (
+        int((five_doc or {}).get("logical_source_count") or 0) != 5
+        or len(five_sources) != 5
+        or five_source_keys != expected_five_source_keys
+    ):
+        five_status = "A2L_SOURCE_POPULATION_MISMATCH"
+    else:
+        five_status = "VERIFIED"
     graph = m4r_function_context or {"status": "NOT_SUPPLIED", "graph": {}}
     graph_status = str(graph.get("status") or "NOT_SUPPLIED")
     graph_summary = graph.get("graph") or {}
