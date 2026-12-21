@@ -743,6 +743,7 @@ def auto_define_rom(
                 "stats": alias_stats, "semantic_equivalence_asserted": False, "is_target_proof": False,
             } if address_alias_details is not None else None,
             "candidate_corpus_match_summary": corpus_matches.get("summary"),
+            "ncfc_near_match_layer": corpus_matches.get("ncfc_near_match_layer"),
             "uprev_calibration_evaluation": {
                 "target_sha256": rom_sha,
                 "status": "evaluation_only" if uprev_calibration_anchors else "not_applicable",
@@ -783,6 +784,7 @@ def auto_define_rom(
 
         blue_summary = dict(blue_bundle.get("summary") or {})
         blue_summary["candidate_corpus_matches"] = corpus_matches.get("summary") or {}
+        blue_summary["ncfc_near_match_layer"] = corpus_matches.get("ncfc_near_match_layer") or {}
         blue_summary["full_definition_raw_backdrop_object_count"] = len(backdrop_additions)
         blue_manifest["summary"] = blue_summary
         atomic_write_json(manifest_path, blue_manifest)
@@ -812,6 +814,7 @@ def auto_define_rom(
                 "function_role_hypothesis_count": blue_summary.get("function_role_hypothesis_count", 0),
                 "near_geometry_function_role_hypothesis_count": blue_summary.get("near_geometry_function_role_count", 0),
                 "candidate_corpus_matches": corpus_matches.get("summary") or {},
+                "ncfc_near_match_layer": corpus_matches.get("ncfc_near_match_layer") or {},
                 "uprev_known_good_unique_page_slot_count": blue_summary.get("uprev_known_good_unique_slot_count", 0),
                 "uprev_known_good_source_placement_count": blue_summary.get("uprev_known_good_source_placement_count", 0),
                 "uprev_known_good_xml_placement_count": blue_summary.get("uprev_known_good_xml_placement_count", 0),
@@ -941,6 +944,7 @@ def auto_define_rom(
             "same_fid_candidate_count": (cross_rom_fingerprints.get("corpus_first_exact_payload_discovery") or {}).get("same_fid_candidate_count", 0),
             "candidate_rows_truncated": (cross_rom_fingerprints.get("corpus_first_exact_payload_discovery") or {}).get("candidate_rows_truncated", False),
         },
+        "ncfc_near_match_layer": cross_rom_fingerprints.get("ncfc_near_match_layer") or {},
         "federated_structural_corpus": {
             "status": (cross_rom_fingerprints.get("federated_structural_corpus") or {}).get("status", "AVAILABLE"),
             "candidate_geometry_count": (cross_rom_fingerprints.get("federated_structural_corpus") or {}).get("candidate_geometry_count", 0),
