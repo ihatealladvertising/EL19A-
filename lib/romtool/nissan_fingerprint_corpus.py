@@ -1128,10 +1128,7 @@ def reconcile_compatible_cohort_expected_geometry(
         for row in rows
     )
     insufficient = sum(
-        row["status_before_profile_overlap_check"] in {
-            "INSUFFICIENT_SCANNER_GEOMETRY",
-            "INSUFFICIENT_EXPECTED_GEOMETRY_FIELDS",
-        }
+        row["status_before_profile_overlap_check"] == "INSUFFICIENT_SCANNER_GEOMETRY"
         for row in rows
     )
     insufficient_expected_profiles = sum(
