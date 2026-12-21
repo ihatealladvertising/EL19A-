@@ -479,6 +479,7 @@ def _ncfc_candidate_fingerprint_rows(report: dict, *, evidence_ref: str) -> List
                 f"eligible_16_cell_queries={cell_query_count}; "
                 f"matched_candidate_geometries={len(cell_matches)}; "
                 f"16_cell_queries_without_donor_match={layer.get('cell_motif_no_donor_match_candidate_count', 0)}; "
+                f"constant_16_cell_candidates={layer.get('cell_motif_constant_target_count', 0)}; "
                 f"larger_2d_candidates_not_comparable={cell_unavailable_count}; "
                 "larger surfaces are not reconstructed from the donor KB's 16 sampled values; "
                 "no X/Y orientation, units, target object identity or XML promotion inferred"
@@ -1354,6 +1355,10 @@ def build_v23_staging_preview(
         )
         manifest["ncfc_cell_motif_geometry_query_count"] = (
             int((ncfc_report["document"].get("ncfc_near_match_layer") or {}).get("cell_motif_geometry_query_count") or 0)
+            if ncfc_report else 0
+        )
+        manifest["ncfc_cell_motif_constant_target_count"] = (
+            int((ncfc_report["document"].get("ncfc_near_match_layer") or {}).get("cell_motif_constant_target_count") or 0)
             if ncfc_report else 0
         )
         manifest["ncfc_cell_motif_unavailable_due_to_coarse_donor_profile_count"] = (
