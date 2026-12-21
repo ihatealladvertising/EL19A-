@@ -340,10 +340,10 @@ def _cell_motif_signature(values: List[int], dim1: int, dim2: int) -> Optional[d
     ]
     return {
         "normalized_cells": normalized,
-        "horizontal_edge_deltas": horizontal,
-        "vertical_edge_deltas": vertical,
-        "row_block_means": row_means,
-        "column_block_means": column_means,
+        "dim2_stride_edge_deltas": horizontal,
+        "dim1_stride_edge_deltas": vertical,
+        "dim1_block_means": row_means,
+        "dim2_block_means": column_means,
         "dim1": dim1,
         "dim2": dim2,
         "cell_count": 16,
@@ -358,18 +358,18 @@ def _compare_cell_motifs(target: dict, donor: dict) -> Optional[dict]:
         return None
     profile_r = _pearson(target["normalized_cells"], donor["normalized_cells"])
     horizontal = _direction_sign_agreement(
-        target["horizontal_edge_deltas"], donor["horizontal_edge_deltas"]
+        target["dim2_stride_edge_deltas"], donor["dim2_stride_edge_deltas"]
     )
     vertical = _direction_sign_agreement(
-        target["vertical_edge_deltas"], donor["vertical_edge_deltas"]
+        target["dim1_stride_edge_deltas"], donor["dim1_stride_edge_deltas"]
     )
-    row_r = _pearson(target["row_block_means"], donor["row_block_means"])
-    column_r = _pearson(target["column_block_means"], donor["column_block_means"])
+    row_r = _pearson(target["dim1_block_means"], donor["dim1_block_means"])
+    column_r = _pearson(target["dim2_block_means"], donor["dim2_block_means"])
     features = []
     for label, value in (
         ("normalized_cell_profile_correlation", profile_r),
-        ("row_block_mean_correlation", row_r),
-        ("column_block_mean_correlation", column_r),
+        ("dim1_block_mean_correlation", row_r),
+        ("dim2_block_mean_correlation", column_r),
         ("horizontal_edge_direction_agreement", horizontal),
         ("vertical_edge_direction_agreement", vertical),
     ):
@@ -385,8 +385,8 @@ def _compare_cell_motifs(target: dict, donor: dict) -> Optional[dict]:
     return {
         "composite_score": round(score, 6),
         "normalized_cell_profile_correlation": round(float(profile_r), 6) if profile_r is not None else None,
-        "row_block_mean_correlation": round(float(row_r), 6) if row_r is not None else None,
-        "column_block_mean_correlation": round(float(column_r), 6) if column_r is not None else None,
+        "dim1_block_mean_correlation": round(float(row_r), 6) if row_r is not None else None,
+        "dim2_block_mean_correlation": round(float(column_r), 6) if column_r is not None else None,
         "horizontal_edge_direction_agreement": horizontal,
         "vertical_edge_direction_agreement": vertical,
         "features_compared": [item["feature"] for item in features],
@@ -938,6 +938,8 @@ def build_exploratory_candidate_corpus_matches(
             "target_address_hex": scalar.get("address_hex"),
             "target_address_space": scalar.get("address_space"),
             "target_usage_class": usage_class or None,
+            "target_storage": storage or None,
+            "target_value_preview_field": scalar_preview_field.get(storage),
             "target_ref_pcs": scalar.get("ref_pcs_hex") or [],
             "target_processor_profile": target_profile,
             "target_rom_sha256": target_sha or None,
@@ -1113,8 +1115,14 @@ def build_exploratory_candidate_corpus_matches(
         "near_shape_hypothesis_count": len(shape_matches),
         "cell_motif_geometry_query_count": cell_motif_geometry_query_count,
         "cell_motif_match_candidate_count": len(cell_motif_matches),
+        "cell_motif_no_donor_match_candidate_count": max(
+            0, cell_motif_geometry_query_count - len(cell_motif_matches)
+        ),
         "cell_motif_unavailable_due_to_coarse_donor_profile_count": cell_motif_unavailable_due_to_coarse_donor_profile_count,
+        "cell_motif_donor_record_count": sum(len(rows) for rows in cell_motif_index.values()),
         "scalar_candidate_count": len(catalogue.get("scalar_candidates") or []),
+        "scalar_donor_record_count": sum(len(rows) for rows in scalar_value_index.values()),
+        "scalar_value_status_counts": dict(sorted(scalar_candidate_status_counts.items())),
         "scalar_exact_value_match_candidate_count": exact_scalar_match_candidate_count,
         "scalar_adjacent_value_match_candidate_count": adjacent_scalar_match_candidate_count,
         "scalar_no_donor_value_match_candidate_count": no_scalar_value_match_candidate_count,
@@ -1150,10 +1158,11 @@ def build_exploratory_candidate_corpus_matches(
         "semantic_equivalence_asserted": False,
         "target_proof_created": False,
         "note": (
-            "Value-shape and linked-axis hypotheses are produced from the existing "
-            "bounded candidate matcher; NCFC geometry prevalence is attached per "
-            "source partition. XML crosswalk labels are exposed only for exact "
-            "target payload identity. This report does not add XML definitions."
+            "Curve/derivative/linked-axis hypotheses, complete 16-cell serialized-neighbour "
+            "motifs, and exact/adjacent raw-scalar value hypotheses are produced from bounded "
+            "candidate evidence. Larger matrix cell motifs are not inferred from 16-sample "
+            "donor profiles. NCFC geometry prevalence remains partition-local; XML crosswalk "
+            "labels require exact target payload identity. No XML definitions are added."
         ),
     }
 
@@ -1173,6 +1182,7 @@ def build_exploratory_candidate_corpus_matches(
         "shape_only_matches": shape_matches,
         "cell_motif_matches": cell_motif_matches,
         "scalar_value_matches": scalar_value_matches,
+        "scalar_value_status_counts": dict(sorted(scalar_candidate_status_counts.items())),
         "axis_vector_matches": axis_matches,
         "summary": {
             "exact_payload_geometry_match_hypotheses": len(exact_matches),
