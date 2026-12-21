@@ -65,7 +65,7 @@
       "source_id": "wo90368_v23_staging_reconciliation",
       "path": "EVIDENCE/WO90368_V23_STAGING_RECONCILIATION_V1.tsv",
       "bytes": 30693,
-      "rows": 33,
+      "rows": 32,
       "git_blob_sha1": "dfbc7593a9bc57a081cb73887715ade79785ec8b"
     }
   ],
@@ -241,7 +241,8 @@
     "axis_match": "axis address identity and axis value-vector identity remain separate; preserve role and parent-table context",
     "xml_authority": "XML names/scalings are donor metadata; crosswalk classification and identity-link status remain explicit; no semantic equivalence asserted",
     "target_bytes": "all target table/axis values must be read from the target ROM; no donor cell bytes are copied",
-    "target_proof": "false for every source-index record"
+    "target_proof": "false for every source-index record",
+    "discovery_order": "WO90368 target-side anchors and cached consumer evidence first; existing MR18/MR20 cross-ROM lookup next; NCFC near-match as candidate shortlist; bounded target-local residual reads only after those sources"
   },
   "excluded_or_separate": [
     "EM43A UpRev mirror/alias fixtures are scanner-calibration controls only and are excluded from the Nissan expected-set denominator.",
@@ -266,6 +267,11 @@
       "builder": "lib/romtool/nissan_kb.py",
       "provider": "lib/romtool/nissan_template_library.py",
       "policy": "existing full-mode KB provider; preserve its strict exact-payload/geometry and axis-family gates"
+    },
+    {
+      "index_id": "mr18_mr20_cross_rom_lookup",
+      "builder": "tools/nissan_mr20_crosswalk.py",
+      "policy": "first-pass exact cross-ROM lookup per WO90368; keep as a separate evidence channel and do not add its output rows to the NCFC source denominator"
     }
   ],
   "validation_controls": [
@@ -290,8 +296,8 @@
     {
       "control_id": "wo90368_v23_staging_reconciliation_v1",
       "path": "EVIDENCE/WO90368_V23_STAGING_RECONCILIATION_V1.tsv",
-      "rows": 33,
-      "role": "V23 staging reconciliation/control evidence; preserve NORMAL_IGN, NORMAL_XROM, DTC_CONTROL_EXCLUDED and NEGATIVE_CONTROL classes; not a donor corpus or discovery seed"
+      "rows": 32,
+      "role": "V23 staging reconciliation/control evidence: 32 data rows; 22 CONFIRMED, 6 PROVISIONAL, 1 UNRESOLVED, 3 REJECTED; 31 is_target_proof=true and 1 false. Preserve the V23 membership classes. Not a donor corpus or discovery seed."
     }
   ]
 }
