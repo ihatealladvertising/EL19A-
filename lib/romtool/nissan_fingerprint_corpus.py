@@ -929,9 +929,11 @@ def _reconcile_address_register_sources(
     """Load the frozen EL19A address register without collapsing address spaces.
 
     Target records are retained only for the pinned image and explicit rom_ea
-    domain. Their ROM-EA extents are never used as file offsets. Source
-    crosswalk rows link to those records by their target-side ROM address;
-    donor-address columns are provenance only and are never join keys.
+    domain. Their ROM-EA extents are never used as file offsets. Crosswalk
+    references are attached by normalized/raw numeric keys or an explicit
+    parent key, but the crosswalk has no address_space column; these links do
+    not prove source/register address-domain equivalence. Donor-address columns
+    are provenance only and are never join keys.
     """
     target_sha = _norm(target_rom_sha256)
     raw_register = [dict(row) for row in address_register_rows]
@@ -1051,6 +1053,7 @@ def _reconcile_address_register_sources(
     crosswalk_role_counts: dict[str, int] = defaultdict(int)
     crosswalk_linked_by_source: dict[str, int] = defaultdict(int)
     crosswalk_unmatched_by_source: dict[str, int] = defaultdict(int)
+    crosswalk_link_basis_counts: dict[str, int] = defaultdict(int)
     unmatched_reasons: dict[str, int] = defaultdict(int)
     malformed_rows: list[dict] = []
     linked_row_count = 0
@@ -1107,6 +1110,7 @@ def _reconcile_address_register_sources(
             link_address = parent_address
             link_basis = "nested_parent_target_rom_ea_address"
 
+        crosswalk_link_basis_counts[link_basis] += 1
         candidates = (
             target_by_address.get(link_address, [])
             if link_address is not None else []
@@ -1130,6 +1134,11 @@ def _reconcile_address_register_sources(
             "raw_address": source.get("raw_address"),
             "address_normalized": source.get("address_normalized"),
             "address_role": role,
+            "source_address_space": source.get("address_space") or None,
+            "source_address_space_declared": bool(source.get("address_space")),
+            "target_registry_address_space": "rom_ea",
+            "source_address_domain_equivalence_asserted": False,
+            "numeric_address_key_match_only": True,
             "parent_raw_address": source.get("parent_raw_address"),
             "parent_address_normalized": source.get("parent_address_normalized"),
             "donor_raw_address": source.get("donor_raw_address"),
@@ -1190,16 +1199,21 @@ def _reconcile_address_register_sources(
             "ambiguous_link_row_count": ambiguous_link_row_count,
             "linked_rows_by_source_id": dict(sorted(crosswalk_linked_by_source.items())),
             "unmatched_rows_by_source_id": dict(sorted(crosswalk_unmatched_by_source.items())),
+            "linked_rows_by_link_basis": dict(sorted(crosswalk_link_basis_counts.items())),
             "unmatched_reasons": dict(sorted(unmatched_reasons.items())),
             "malformed_or_unparsed_rows": malformed_rows,
             "xml_raw_address_fallback_used": True,
             "donor_address_columns_used_for_target_join": False,
             "address_space_note": (
-                "The source crosswalk has no explicit address_space column. Its "
-                "target-side address_normalized field, or raw_address fallback for "
-                "non-donor sources, is linked only to register rows explicitly "
-                "declared rom_ea. Nested declarations remain source references."
+                "The source crosswalk has no explicit address_space column. "
+                "address_normalized, raw_address fallback and nested parent-key "
+                "links are numeric-key provenance associations to register records "
+                "declared rom_ea; they do not assert that the source-side address "
+                "uses the same address domain or establish a file-offset mapping. "
+                "Nested declarations remain source references."
             ),
+            "source_address_domain_equivalence_asserted": False,
+            "numeric_source_key_is_not_a_cross_space_mapping": True,
         },
         "target_records": target_records,
         "address_space_policy": (

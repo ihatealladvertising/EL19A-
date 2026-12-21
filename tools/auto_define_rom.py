@@ -360,8 +360,42 @@ def auto_define_rom(
     address_source_crosswalk_path = root_p / "EVIDENCE" / "EL19A_CALIBRATION_ADDRESS_REGISTER" / "EL19A_ADDRESS_SOURCE_CROSSWALK_v1.tsv"
     map_axis_rows = list(_read_tsv(map_axis_register_path)) if map_axis_register_path.is_file() else []
     reader_query_rows = list(_read_tsv(reader_query_register_path)) if reader_query_register_path.is_file() else []
-    address_register_rows = list(_read_tsv(address_register_path)) if address_register_path.is_file() else []
-    address_source_crosswalk_rows = list(_read_tsv(address_source_crosswalk_path)) if address_source_crosswalk_path.is_file() else []
+    def _load_pinned_address_source(path: Path, expected_git_blob_sha1: str) -> tuple[list[dict], dict]:
+        """Use the frozen v1 input only when its Git blob identity matches."""
+        if not path.is_file():
+            return [], {
+                "path": str(path.relative_to(root_p)),
+                "pin_status": "MISSING",
+                "expected_git_blob_sha1": expected_git_blob_sha1,
+                "row_count": 0,
+            }
+        raw_bytes = path.read_bytes()
+        git_blob_sha1 = hashlib.sha1(
+            b"blob " + str(len(raw_bytes)).encode("ascii") + b"\0" + raw_bytes
+        ).hexdigest()
+        source_info = {
+            "path": str(path.relative_to(root_p)),
+            "bytes": len(raw_bytes),
+            "sha256": hashlib.sha256(raw_bytes).hexdigest(),
+            "git_blob_sha1": git_blob_sha1,
+            "expected_git_blob_sha1": expected_git_blob_sha1,
+            "pin_status": "VERIFIED" if git_blob_sha1 == expected_git_blob_sha1 else "PIN_MISMATCH",
+            "row_count": 0,
+        }
+        if source_info["pin_status"] != "VERIFIED":
+            return [], source_info
+        rows = list(_read_tsv(path))
+        source_info["row_count"] = len(rows)
+        return rows, source_info
+
+    address_register_rows, address_register_source_pin = _load_pinned_address_source(
+        address_register_path,
+        "fbb6814d58686d6e08ac273d67e15bd85b9f0897",
+    )
+    address_source_crosswalk_rows, address_source_crosswalk_source_pin = _load_pinned_address_source(
+        address_source_crosswalk_path,
+        "51c2d0f1f7f1caba6f83d55ef3e5d6a96d04f186",
+    )
     target_inventory_reconciliation = reconcile_corpus_first_target_inventory(
         corpus_first_exact_payload_discovery,
         rom_bytes,
@@ -372,6 +406,15 @@ def auto_define_rom(
         address_register_rows=address_register_rows,
         address_source_crosswalk_rows=address_source_crosswalk_rows,
     )
+    target_inventory_reconciliation["address_register_source_pins"] = {
+        "calibration_address_register": address_register_source_pin,
+        "address_source_crosswalk": address_source_crosswalk_source_pin,
+        "both_pins_verified": (
+            address_register_source_pin.get("pin_status") == "VERIFIED"
+            and address_source_crosswalk_source_pin.get("pin_status") == "VERIFIED"
+        ),
+        "note": "Git blob SHA-1 pins are distinct from the file SHA-256 values.",
+    }
     target_inventory_reconciliation["source_inventories"] = {
         "map_axis_register": {
             "path": str(map_axis_register_path.relative_to(root_p)) if map_axis_register_path.is_file() else None,
@@ -386,15 +429,11 @@ def auto_define_rom(
             "address_fields": "curve_address is rom_ea; object-local crosswalk only, no global offset map",
         },
         "calibration_address_register": {
-            "path": str(address_register_path.relative_to(root_p)) if address_register_path.is_file() else None,
-            "sha256": hashlib.sha256(address_register_path.read_bytes()).hexdigest() if address_register_path.is_file() else None,
-            "row_count": len(address_register_rows),
+            **address_register_source_pin,
             "address_fields": "address_space=rom_ea for target records; extents are ROM-EA only and never sliced as file offsets",
         },
         "address_source_crosswalk": {
-            "path": str(address_source_crosswalk_path.relative_to(root_p)) if address_source_crosswalk_path.is_file() else None,
-            "sha256": hashlib.sha256(address_source_crosswalk_path.read_bytes()).hexdigest() if address_source_crosswalk_path.is_file() else None,
-            "row_count": len(address_source_crosswalk_rows),
+            **address_source_crosswalk_source_pin,
             "address_fields": "source target address references only; donor address columns remain separate and are not used as target join keys",
         },
     }
@@ -793,6 +832,11 @@ def auto_define_rom(
             "reader_object_local_crosswalk_count": target_inventory_reconciliation.get("reader_object_local_crosswalk_count", 0),
             "reader_ambiguous_target_offset_count": target_inventory_reconciliation.get("reader_ambiguous_target_offset_count", 0),
             "reader_incomplete_occurrence_set_count": target_inventory_reconciliation.get("reader_incomplete_occurrence_set_count", 0),
+            "address_register_source_pins_verified": (
+                (target_inventory_reconciliation.get("address_register_source_pins") or {}).get("both_pins_verified", False)
+            ),
+            "address_register_pin_status": address_register_source_pin.get("pin_status"),
+            "address_source_crosswalk_pin_status": address_source_crosswalk_source_pin.get("pin_status"),
         },
         "corpus_first_exact_payload_discovery": {
             "status": (cross_rom_fingerprints.get("corpus_first_exact_payload_discovery") or {}).get("status", "UNAVAILABLE"),

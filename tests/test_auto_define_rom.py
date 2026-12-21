@@ -559,6 +559,17 @@ class NissanAutoDefinerTests(unittest.TestCase):
                 "frozen_full_geometry", "live_full_geometry", "independent_layout"
             })
             self.assertTrue(res["outputs"]["fingerprint_corpus_index_path"])
+            target_inventory = fingerprint_report["target_inventory_reconciliation"]
+            source_pins = target_inventory["address_register_source_pins"]
+            self.assertTrue(source_pins["both_pins_verified"])
+            self.assertEqual(
+                source_pins["calibration_address_register"]["git_blob_sha1"],
+                "fbb6814d58686d6e08ac273d67e15bd85b9f0897",
+            )
+            self.assertEqual(
+                source_pins["address_source_crosswalk"]["git_blob_sha1"],
+                "51c2d0f1f7f1caba6f83d55ef3e5d6a96d04f186",
+            )
 
 
 if __name__ == "__main__":
