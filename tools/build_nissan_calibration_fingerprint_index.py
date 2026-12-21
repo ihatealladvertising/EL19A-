@@ -202,9 +202,12 @@ def build_index(registry_path: Path, root: Path, output_dir: Path) -> dict[str, 
             raise ValueError(f"metadata SHA-256 mismatch for {metadata['source_id']}")
         if metadata.get("git_blob_sha1") and git_blob_sha1(metadata_path) != metadata["git_blob_sha1"]:
             raise ValueError(f"metadata Git blob SHA-1 mismatch for {metadata['source_id']}")
-        if metadata.get("rows") is not None and metadata_path.suffix.lower() == ".jsonl":
-            with metadata_path.open("rb") as handle:
-                metadata_rows = sum(1 for _ in handle)
+        if metadata.get("rows") is not None:
+            if metadata_path.suffix.lower() == ".jsonl":
+                with metadata_path.open("rb") as handle:
+                    metadata_rows = sum(1 for _ in handle)
+            else:
+                metadata_rows = sum(1 for _ in read_tsv_rows(metadata_path))
             if metadata_rows != metadata["rows"]:
                 raise ValueError(f"metadata row count mismatch for {metadata['source_id']}: {metadata_rows}/{metadata['rows']}")
 
