@@ -181,7 +181,6 @@ def _normalise_record(source: dict[str, Any], row_number: int, row: dict[str, st
         "donor_label": label,
         "donor_metadata_only": partition_id == "xml_payload_crosswalk" or partition_id.startswith("template_library_"),
         "target_proof": False,
-        "source_fields": row,
     }
 
 
