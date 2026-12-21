@@ -56,6 +56,11 @@ from lib.romtool.blue_sky import (  # noqa: E402
     build_em43a_uprev_calibration_anchors,
     write_blue_sky_bundle,
 )
+from lib.romtool.ncfc_corpus import (  # noqa: E402
+    build_ncfc_target_candidates_from_catalogue,
+    load_ncfc_unified_index,
+    match_target_to_ncfc,
+)
 from auto_define_scan import resolve_scan_alias_map  # noqa: E402
 from sh7058_cross_rom_scanner import (  # noqa: E402
     _address_hex,
@@ -71,6 +76,7 @@ from sh705x_discovery_v2 import (  # noqa: E402
 from sh705x_rom_loader import load_any_rom, parse_nissan_metadata  # noqa: E402
 
 DEFAULT_KB_PATH = ROOT_DIR / "out" / "nissan_sh705x_kb.json.gz"
+DEFAULT_NCFC_INDEX_PATH = ROOT_DIR / "out" / "ncfc" / "ncfc_unified_index_v1.json.gz"
 
 
 def _sanitize_stem(raw: str) -> str:
@@ -107,6 +113,8 @@ def auto_define_rom(
     payload_duplicate_max_matches: int = 128,
     axis_isolation_jsonl: Optional[Path | str] = None,
     table_binding_decisions: Optional[Path | str] = None,
+    ncfc_index_path: Optional[Path | str] = DEFAULT_NCFC_INDEX_PATH,
+    ncfc_index: Optional[dict] = None,
 ) -> dict:
     """
     Run full end-to-end auto-definition on a Nissan SH705x ROM image and write a
@@ -363,10 +371,35 @@ def auto_define_rom(
                     "14 mirror slots = 29 diagnostic anchors, got "
                     f"{uprev_source_placement_count} + {uprev_page_slot_count} = {len(uprev_calibration_anchors)}"
                 )
+        active_ncfc = ncfc_index
+        if active_ncfc is None and ncfc_index_path is not None:
+            resolved_ncfc = Path(ncfc_index_path)
+            if not resolved_ncfc.is_absolute():
+                resolved_ncfc = root_p / resolved_ncfc
+            if resolved_ncfc.is_file():
+                active_ncfc = load_ncfc_unified_index(resolved_ncfc)
+
+        ncfc_report = None
+        if active_ncfc is not None:
+            ncfc_target_cands = build_ncfc_target_candidates_from_catalogue(
+                catalogue, include_scalars=include_scalars,
+            )
+            ncfc_report = match_target_to_ncfc(
+                active_ncfc,
+                ncfc_target_cands,
+                rom_bytes=rom_bytes,
+                target_rom_sha256=rom_sha,
+                target_processor=str(meta.get("fid_cpu") or "SH7058"),
+                target_fid=fid or None,
+                target_aspiration=str(kb_matches.get("target_aspiration") or "na"),
+            )
+            ncfc_report["ncfc_deterministic_id"] = active_ncfc.get("deterministic_id")
+
         blue_bundle = write_blue_sky_bundle(
             target_out, effective_stem, catalogue, research_kb, rom_bytes, meta, kb_matches,
             exemplar_matches=ext_exemplar_matches, scalar_candidates=scalar_candidates,
             include_scalars=include_scalars, calibration_anchors=uprev_calibration_anchors,
+            ncfc_report=ncfc_report,
             calibration_context={
                 "expected_target_rom_sha256": EM43A_UPREV_TARGET_ROM_SHA256 if uprev_calibration_anchors else rom_sha,
                 "scan_type": scan_type,
@@ -528,6 +561,8 @@ def auto_define_rom(
             "hypotheses_path": blue_bundle["hypotheses_path"],
             "feedback_template_path": blue_bundle["feedback_template_path"],
             "calibration_trace_path": blue_bundle.get("calibration_trace_path"),
+            "ncfc_matches_path": blue_bundle.get("ncfc_matches_path"),
+            "ncfc": blue_bundle.get("ncfc"),
             "validation": merged_validation,
             "hypotheses_summary": {
                 "candidate_count": blue_summary.get("candidate_count_with_valid_geometry", 0),
@@ -544,6 +579,10 @@ def auto_define_rom(
                 "candidate_name_conflict_count": blue_summary.get("candidate_name_conflict_count", 0),
                 "function_role_hypothesis_count": blue_summary.get("function_role_hypothesis_count", 0),
                 "near_geometry_function_role_hypothesis_count": blue_summary.get("near_geometry_function_role_count", 0),
+                "ncfc_matched_geometry_count": blue_summary.get("ncfc_matched_geometry_count", 0),
+                "ncfc_exact_payload_geometry_count": blue_summary.get("ncfc_exact_payload_geometry_count", 0),
+                "ncfc_near_pattern_geometry_count": blue_summary.get("ncfc_near_pattern_geometry_count", 0),
+                "ncfc_cfg_or_lead_geometry_count": blue_summary.get("ncfc_cfg_or_lead_geometry_count", 0),
                 "candidate_corpus_matches": corpus_matches.get("summary") or {},
                 "uprev_known_good_unique_page_slot_count": blue_summary.get("uprev_known_good_unique_slot_count", 0),
                 "uprev_known_good_source_placement_count": blue_summary.get("uprev_known_good_source_placement_count", 0),
@@ -625,6 +664,7 @@ def auto_define_rom(
             "hypotheses_path": bundle.get("hypotheses_path"),
             "feedback_template_path": bundle.get("feedback_template_path"),
             "calibration_trace_path": bundle.get("calibration_trace_path"),
+            "ncfc_matches_path": bundle.get("ncfc_matches_path"),
             "scan_path": str(scan_path),
             "address_alias_resolution_path": str(alias_resolution_path) if alias_resolution_path else None,
         },
@@ -640,6 +680,8 @@ def auto_define_rom(
     }
     if output_type == "exploratory":
         result["hypotheses_summary"] = bundle.get("hypotheses_summary") or {}
+        if bundle.get("ncfc") is not None:
+            result["ncfc"] = bundle.get("ncfc")
     if binding_decisions_summary is not None:
         result["table_binding_decisions"] = binding_decisions_summary
     library_report = kb_matches.get("template_library_match_report")
@@ -729,6 +771,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         help="Target ROM aspiration profile for NA/FI donor separation (default: auto)",
     )
     ap.add_argument("--no-strict", action="store_true", help="Write bundle even if XML validation reports errors")
+    ap.add_argument("--ncfc-index", default=str(DEFAULT_NCFC_INDEX_PATH), help="Optional unified NCFC index (.json or .json.gz)")
     ap.add_argument("--json", action="store_true", help="Print full JSON result summary")
     args = ap.parse_args(argv)
 
@@ -757,6 +800,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         payload_duplicate_max_matches=args.payload_duplicate_max_matches,
         axis_isolation_jsonl=args.axis_isolation_jsonl,
         table_binding_decisions=args.table_binding_decisions,
+        ncfc_index_path=args.ncfc_index,
     )
     if args.json:
         print(json.dumps(res, indent=2, sort_keys=True))

@@ -47,6 +47,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--out-dir", type=Path, default=ROOT / "out" / "ncfc")
     ap.add_argument("--audit-only", action="store_true")
     ap.add_argument("--with-kb", action="store_true", help="Ingest normalized donor value-pattern motifs from unified Nissan KB")
+    ap.add_argument("--kb", type=Path, default=ROOT / "out" / "nissan_sh705x_kb.json.gz")
     ap.add_argument("--rom", type=Path, default=ROOT / "VERSA f501.bin")
     ap.add_argument("--inventory", type=Path, default=ROOT / "EVIDENCE/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv")
     args = ap.parse_args(argv)
@@ -61,8 +62,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     kb_doc = None
     if args.with_kb:
-        from lib.romtool.nissan_kb import build_nissan_kb  # noqa: E402
-        kb_doc = build_nissan_kb(args.repo_root)
+        from lib.romtool.nissan_kb import NISSAN_KB_VERSION, build_nissan_kb, load_nissan_kb, save_nissan_kb  # noqa: E402
+        kb_p = args.kb if args.kb.is_absolute() else args.repo_root / args.kb
+        if kb_p.is_file():
+            loaded = load_nissan_kb(kb_p)
+            if loaded.get("version") == NISSAN_KB_VERSION:
+                kb_doc = loaded
+        if kb_doc is None:
+            kb_doc = build_nissan_kb(args.repo_root)
+            save_nissan_kb(kb_doc, kb_p)
 
     idx = build_ncfc_unified_index(args.repo_root, kb=kb_doc)
     idx_path = save_ncfc_unified_index(idx, args.out_dir / "ncfc_unified_index_v1.json.gz")

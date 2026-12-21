@@ -212,17 +212,24 @@ def load_ncfc_index(index_path: Any) -> List[dict[str, Any]]:
 
 def is_em43a_contaminated(record: Mapping[str, Any]) -> bool:
     """Return True if a donor record references the EM43A UpRev mirror fixture."""
-    for key in ("rom_sha256", "source_rom_sha256", "decoded_rom_sha256", "decoded_sha256"):
+    for key in (
+        "rom_sha256",
+        "source_rom_sha256",
+        "decoded_rom_sha256",
+        "decoded_sha256",
+        "linked_decoded_rom_sha256",
+        "counterpart_decoded_rom_sha256",
+    ):
         val = str(record.get(key) or "").strip().lower()
         if val in EM43A_QUARANTINED_ROM_SHAS:
             return True
 
-    for key in ("fid", "primary_fid", "rom_fid", "fid_raw", "rom_id"):
+    for key in ("fid", "primary_fid", "rom_fid", "fid_raw", "rom_id", "linked_fid", "counterpart_fid"):
         val = str(record.get(key) or "").strip().upper()
         if val in EM43A_QUARANTINED_FIDS or "EM43A" in val:
             return True
 
-    for key in ("source_path", "source_paths", "source_file", "rom_source_path"):
+    for key in ("source_path", "source_paths", "source_file", "rom_source_path", "linked_source_path", "counterpart_source_path"):
         val = str(record.get(key) or "").upper()
         if "EM43A" in val or "6CMCAZNP2" in val:
             return True
@@ -353,21 +360,43 @@ def audit_ncfc_sources(repo_root: Path | str, *, count_rows: bool = True) -> dic
     # (d) XML payload crosswalk (prefer .tsv.gz, fallback to .tsv)
     xw_gz = fam_dir / "nissan_xml_table_payload_crosswalk.tsv.gz"
     xw_tsv = fam_dir / "nissan_xml_table_payload_crosswalk.tsv"
+    fam_manifest_path = fam_dir / "nissan_rom_family_index_manifest.json"
+    xw_manifest_pin: Dict[str, Any] = {}
+    if fam_manifest_path.is_file():
+        try:
+            fam_manifest = json.loads(fam_manifest_path.read_text(encoding="utf-8"))
+            fam_summary = fam_manifest.get("summary") or {}
+            xw_export = fam_summary.get("xml_table_payload_crosswalk_export") or {}
+            if xw_export or fam_summary.get("xml_table_payload_crosswalk_rows"):
+                xw_manifest_pin = {
+                    "rows": fam_summary.get("xml_table_payload_crosswalk_rows"),
+                    "bytes": xw_export.get("bytes"),
+                    "sha256": xw_export.get("sha256"),
+                }
+        except Exception:
+            xw_manifest_pin = {}
+
     if xw_gz.is_file():
         xw_info = _inspect_tsv_partition(xw_gz, gzipped=True, image_col="linked_decoded_rom_sha256", count_rows=count_rows)
         xw_info["source_variant"] = "full_gz"
+        if xw_manifest_pin:
+            xw_info["manifest_pin"] = xw_manifest_pin
     elif xw_tsv.is_file():
         xw_info = _inspect_tsv_partition(xw_tsv, gzipped=False, image_col="counterpart_decoded_rom_sha256", count_rows=count_rows)
         xw_info["source_variant"] = "subset_tsv"
+        if xw_manifest_pin:
+            xw_info["manifest_pin"] = xw_manifest_pin
+        exp_rows = xw_manifest_pin.get("rows") or 455481
         xw_info["denominator_note"] = (
-            "Full nissan_xml_table_payload_crosswalk.tsv.gz (431,940 rows) is absent from workspace; "
-            "using checked-in 7,926-row nissan_xml_table_payload_crosswalk.tsv partition."
+            f"Full nissan_xml_table_payload_crosswalk.tsv.gz ({exp_rows:,} rows pinned on main) is absent from this "
+            "workspace snapshot; using checked-in 7,926-row nissan_xml_table_payload_crosswalk.tsv subset partition."
         )
         skipped.append({
             "partition": "xml_payload_crosswalk_full_gz",
-            "reason": "absent_in_workspace",
+            "reason": "absent_in_workspace_snapshot",
             "path": str(xw_gz),
             "fallback": str(xw_tsv),
+            "manifest_pin": xw_manifest_pin or None,
         })
     else:
         xw_info = {"path": str(xw_tsv), "present": False}
@@ -390,15 +419,29 @@ def audit_ncfc_sources(repo_root: Path | str, *, count_rows: bool = True) -> dic
     leads_info = _inspect_tsv_partition(leads_path, gzipped=False, image_col=None, count_rows=count_rows)
     partitions["el19a_corpus_leads_join"] = leads_info
 
+    # (h) EL19A expected-positive benchmark package (VERSA f501.bin / FID 8CMCKRN5;
+    #     note legacy "EL91A" references in WO90358 were a typo for EL19A)
+    versa_path = root / "VERSA f501.bin"
+    v22_path = root / "CALIBRATIONS" / "EL19A_SH7058_tunable_v22.xml"
+    axis_ref_path = root / "EVIDENCE" / "EL19A_F501_AXIS_POSITIVE_REFERENCE_V1.jsonl"
+    v22_inv_path = root / "EVIDENCE" / "EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv"
+    partitions["el19a_expected_positive_benchmark"] = {
+        "present": versa_path.is_file() and v22_path.is_file(),
+        "target_fid": "8CMCKRN5",
+        "typo_note": "Clarified that legacy 'EL91A' text in WO90358 refers to existing EL19A (VERSA f501.bin).",
+        "rom_path": str(versa_path),
+        "rom_sha256": _sha256_file(versa_path) if versa_path.is_file() else None,
+        "v22_xml_path": str(v22_path),
+        "v22_xml_sha256": _sha256_file(v22_path) if v22_path.is_file() else None,
+        "axis_positive_reference_present": axis_ref_path.is_file(),
+        "v22_inventory_present": v22_inv_path.is_file(),
+    }
+
     skipped.append({
         "partition": "EM43A_uprev_mirror_fixture",
         "reason": "QUARANTINED_FIXTURE_ONLY_NEVER_SEEDS_NCFC",
         "quarantined_fids": sorted(EM43A_QUARANTINED_FIDS),
         "quarantined_rom_shas": sorted(EM43A_QUARANTINED_ROM_SHAS),
-    })
-    skipped.append({
-        "partition": "EL91A_expected_positive_package",
-        "reason": "DEFERRED_MISSING_EL91A_PACKAGE",
     })
 
     return {
@@ -721,36 +764,83 @@ def build_ncfc_unified_index(
                 "component_ids": sorted(b["component_ids"]),
             }
 
-    # --- Partition C: XML payload crosswalk ---
+    # --- Partition C: XML payload crosswalk (prefer .tsv.gz, fallback to .tsv) ---
     xw_by_payload: Dict[str, List[dict[str, Any]]] = defaultdict(list)
     xw_by_addr: Dict[str, List[dict[str, Any]]] = defaultdict(list)
-    xw_path = root / "EVIDENCE" / "NISSAN_ROM_FAMILY_INDEX" / "nissan_xml_table_payload_crosswalk.tsv"
-    if xw_path.is_file():
-        with xw_path.open("r", encoding="utf-8", errors="replace", newline="") as fh:
+    xw_gz_path = root / "EVIDENCE" / "NISSAN_ROM_FAMILY_INDEX" / "nissan_xml_table_payload_crosswalk.tsv.gz"
+    xw_tsv_path = root / "EVIDENCE" / "NISSAN_ROM_FAMILY_INDEX" / "nissan_xml_table_payload_crosswalk.tsv"
+    xw_active_path = xw_gz_path if xw_gz_path.is_file() else (xw_tsv_path if xw_tsv_path.is_file() else None)
+    if xw_active_path is not None:
+        xw_opener = gzip.open if xw_active_path.suffix == ".gz" else open
+        xw_payload_dedup: Dict[Tuple[str, str, str, Optional[int], Optional[int], str, str, str], dict[str, Any]] = {}
+        xw_addr_dedup: Dict[Tuple[str, str, Optional[int], Optional[int], str, str, str], dict[str, Any]] = {}
+        with xw_opener(xw_active_path, "rt", encoding="utf-8", errors="replace", newline="") as fh:
             for row in csv.DictReader(fh, delimiter="\t"):
                 if is_em43a_contaminated(row):
                     em43a_blocked_rows += 1
                     continue
-                entry = {
+                tname = row.get("table_name") or ""
+                saddr = _norm_addr_hex(row.get("storageaddress_hex"))
+                d1 = _int_or_none(row.get("sizex"))
+                d2 = _int_or_none(row.get("sizey"))
+                et = _norm_storage_type(row.get("element_type"))
+                ilink = row.get("identity_link_status") or ""
+                crole = row.get("counterpart_target_role") or ""
+                linked_sha = str(row.get("linked_decoded_rom_sha256") or "").strip().lower()
+                cpart_sha = str(row.get("counterpart_decoded_rom_sha256") or "").strip().lower()
+                base_fields = {
                     "crosswalk_id": row.get("crosswalk_id") or "",
-                    "table_name": row.get("table_name") or "",
+                    "table_name": tname,
                     "table_category": row.get("table_category") or "",
                     "table_type": row.get("table_type") or "",
                     "xml_doc_id": row.get("xml_doc_id") or "",
-                    "storageaddress_hex": _norm_addr_hex(row.get("storageaddress_hex")),
-                    "dim1": _int_or_none(row.get("sizex")),
-                    "dim2": _int_or_none(row.get("sizey")),
-                    "element_type": _norm_storage_type(row.get("element_type")),
-                    "identity_link_status": row.get("identity_link_status") or "",
-                    "counterpart_target_role": row.get("counterpart_target_role") or "",
+                    "storageaddress_hex": saddr,
+                    "dim1": d1,
+                    "dim2": d2,
+                    "element_type": et,
+                    "identity_link_status": ilink,
+                    "counterpart_target_role": crole,
                     "is_target_proof": False,
                 }
                 for pcol in ("payload_sha256", "counterpart_payload_sha256"):
                     ps = str(row.get(pcol) or "").strip().lower()
-                    if ps:
-                        xw_by_payload[ps].append(entry)
-                if entry["storageaddress_hex"]:
-                    xw_by_addr[entry["storageaddress_hex"]].append(entry)
+                    if not ps:
+                        continue
+                    pkey = (ps, tname, saddr, d1, d2, et, ilink, crole)
+                    bucket = xw_payload_dedup.get(pkey)
+                    if bucket is None:
+                        bucket = {
+                            **base_fields,
+                            "observation_count": 0,
+                            "_linked_shas": set(),
+                        }
+                        xw_payload_dedup[pkey] = bucket
+                        xw_by_payload[ps].append(bucket)
+                    bucket["observation_count"] += 1
+                    if linked_sha:
+                        bucket["_linked_shas"].add(linked_sha)
+                    if cpart_sha:
+                        bucket["_linked_shas"].add(cpart_sha)
+                if saddr:
+                    akey = (saddr, tname, d1, d2, et, ilink, crole)
+                    abucket = xw_addr_dedup.get(akey)
+                    if abucket is None:
+                        abucket = {
+                            **base_fields,
+                            "observation_count": 0,
+                            "_linked_shas": set(),
+                        }
+                        xw_addr_dedup[akey] = abucket
+                        xw_by_addr[saddr].append(abucket)
+                    abucket["observation_count"] += 1
+                    if linked_sha:
+                        abucket["_linked_shas"].add(linked_sha)
+                    if cpart_sha:
+                        abucket["_linked_shas"].add(cpart_sha)
+        for bucket in xw_payload_dedup.values():
+            bucket["linked_rom_shas"] = sorted(bucket.pop("_linked_shas"))[:25]
+        for abucket in xw_addr_dedup.values():
+            abucket["linked_rom_shas"] = sorted(abucket.pop("_linked_shas"))[:25]
 
     # --- Partition D: MR18/MR20 cross-ROM linked CFG context ---
     cfg_by_addr: Dict[str, List[dict[str, Any]]] = defaultdict(list)
@@ -817,52 +907,67 @@ def build_ncfc_unified_index(
     kb_motifs: List[dict[str, Any]] = []
     if kb is not None:
         for t in kb.get("tables") or ():
+            if t.get("excluded_juke") or t.get("quarantined_m4r") or t.get("authority") in (None, "", "raw_unresolved", "excluded_juke"):
+                continue
             curve = t.get("curve_norm16") or t.get("curve_16")
             if not curve:
                 continue
             rsha = str(t.get("source_rom_sha256") or t.get("rom_sha256") or "").lower()
             kb_motifs.append({
                 "table_name": str(t.get("name") or ""),
-                "processor_profile": _processor_family(t.get("cpu") or t.get("processor_profile") or ""),
-                "dim1": int(t.get("dim_x") or t.get("dim1") or 0),
-                "dim2": int(t.get("dim_y") or t.get("dim2") or 1),
-                "element_type": _norm_storage_type(t.get("storagetype") or t.get("element_type")),
+                "processor_profile": _processor_family(t.get("processor_profile") or t.get("cpu") or ""),
+                "aspiration_class": str(t.get("aspiration_class") or "na").lower(),
+                "dim1": int(t.get("dim1") or t.get("dim_x") or 0),
+                "dim2": int(t.get("dim2") or t.get("dim_y") or 1),
+                "element_type": _norm_storage_type(t.get("element_type") or t.get("storagetype")),
                 "payload_sha256": str(t.get("payload_sha256") or "").lower(),
                 "source_rom_sha256": rsha,
                 "fid": str(t.get("fid") or ""),
                 "source_path": str(t.get("source_path") or ""),
+                "source_id": str(t.get("source_id") or ""),
                 "curve_16": [int(x) for x in curve],
             })
 
     clean_motifs, blocked_m = filter_ncfc_donor_records(list(extra_donor_motifs) + kb_motifs)
     em43a_blocked_rows += blocked_m
-    donor_motifs: List[dict[str, Any]] = []
-    seen_motif_keys: set[Tuple[str, str, int, int, str]] = set()
+    motif_map: Dict[Tuple[str, str, int, int, str], dict[str, Any]] = {}
     for m in clean_motifs:
         curve = m.get("curve_16")
         if curve is None and m.get("values"):
             curve = _normalize_curve_16(list(m["values"]))
-        if curve is not None:
-            mkey = (
-                str(m.get("table_name") or ""),
-                str(m.get("payload_sha256") or "").lower(),
-                int(m.get("dim1") or 0),
-                int(m.get("dim2") or 0),
-                _norm_storage_type(m.get("element_type")),
-            )
-            if mkey in seen_motif_keys:
-                continue
-            seen_motif_keys.add(mkey)
-            donor_motifs.append({
+        if curve is None:
+            continue
+        mkey = (
+            str(m.get("table_name") or ""),
+            str(m.get("payload_sha256") or "").lower(),
+            int(m.get("dim1") or 0),
+            int(m.get("dim2") or 0),
+            _norm_storage_type(m.get("element_type")),
+        )
+        rsha = str(m.get("source_rom_sha256") or "").lower()
+        asp = str(m.get("aspiration_class") or "na").lower()
+        existing_m = motif_map.get(mkey)
+        if existing_m is None:
+            motif_map[mkey] = {
                 "table_name": mkey[0],
                 "processor_profile": str(m.get("processor_profile") or ""),
+                "aspiration_class": asp,
                 "dim1": mkey[2],
                 "dim2": mkey[3],
                 "element_type": mkey[4],
                 "payload_sha256": mkey[1],
-                "source_rom_sha256": str(m.get("source_rom_sha256") or "").lower(),
+                "source_rom_shas": sorted({rsha} if rsha else set()),
+                "source_rom_sha256": rsha,
                 "curve_16": [int(x) for x in curve],
-            })
+            }
+        else:
+            shas = set(existing_m.get("source_rom_shas") or ())
+            if rsha:
+                shas.add(rsha)
+            existing_m["source_rom_shas"] = sorted(shas)
+            if not existing_m["source_rom_sha256"] and rsha:
+                existing_m["source_rom_sha256"] = rsha
+    donor_motifs: List[dict[str, Any]] = [motif_map[k] for k in sorted(motif_map)]
 
     part_hashes = {
         k: v.get("sha256")
@@ -914,6 +1019,93 @@ def build_ncfc_unified_index(
 # 6. Multi-Layer Target Matcher & Expected-Set Accounting (WO90351 §§ 3, 4, 5, 7)
 # ---------------------------------------------------------------------------
 
+def build_ncfc_target_candidates_from_catalogue(
+    catalogue: Mapping[str, Any],
+    *,
+    include_scalars: bool = True,
+) -> List[dict[str, Any]]:
+    """Normalize auto_define_rom scanner/catalogue objects into NCFC matcher inputs."""
+    candidates: List[dict[str, Any]] = []
+    seen: set[Tuple[str, str, int, int, str]] = set()
+
+    for cand in catalogue.get("candidates") or ():
+        addr_hex = _norm_addr_hex(cand.get("base_hex") or cand.get("base"))
+        addr_int = _int_or_none(cand.get("base") if cand.get("base") is not None else addr_hex)
+        addr_space = str(cand.get("address_space") or "file_offset")
+        variants = list(cand.get("geometry_variants") or ())
+        if not variants and (cand.get("dim1") or cand.get("element_type")):
+            variants = [cand]
+        for v in variants:
+            d1 = _int_or_none(v.get("dim1") or cand.get("dim1")) or 0
+            d2 = _int_or_none(v.get("dim2") or cand.get("dim2")) or 1
+            et = _norm_storage_type(v.get("element_type") or cand.get("element_type"))
+            if d1 <= 0 or d2 <= 0 or not addr_hex:
+                continue
+            key = ("ROOT", addr_hex, d1, d2, et)
+            if key in seen:
+                continue
+            seen.add(key)
+            candidates.append({
+                "record_id": str(cand.get("candidate_id") or addr_hex),
+                "role": "ROOT",
+                "address": addr_int if addr_int is not None else addr_hex,
+                "address_hex": addr_hex,
+                "address_space": addr_space,
+                "dim1": d1,
+                "dim2": d2,
+                "element_type": et,
+                "is_axis": False,
+            })
+
+    for ax in catalogue.get("axes") or ():
+        addr_hex = _norm_addr_hex(ax.get("address_hex") or ax.get("address"))
+        addr_int = _int_or_none(ax.get("address") if ax.get("address") is not None else addr_hex)
+        d1 = _int_or_none(ax.get("count") or ax.get("dim1")) or 0
+        et = _norm_storage_type(ax.get("axis_type") or ax.get("storage_type") or ax.get("element_type"))
+        if d1 <= 0 or not addr_hex:
+            continue
+        key = ("AXIS", addr_hex, d1, 1, et)
+        if key in seen:
+            continue
+        seen.add(key)
+        candidates.append({
+            "record_id": str(ax.get("axis_id") or addr_hex),
+            "role": "AXIS",
+            "address": addr_int if addr_int is not None else addr_hex,
+            "address_hex": addr_hex,
+            "address_space": str(ax.get("address_space") or "file_offset"),
+            "dim1": d1,
+            "dim2": 1,
+            "element_type": et,
+            "is_axis": True,
+        })
+
+    if include_scalars:
+        for sc in catalogue.get("scalar_candidates") or ():
+            addr_hex = _norm_addr_hex(sc.get("address_hex") or sc.get("address"))
+            addr_int = _int_or_none(sc.get("address") if sc.get("address") is not None else addr_hex)
+            et = _norm_storage_type(sc.get("inferred_storage") or sc.get("element_type") or "uint16")
+            if not addr_hex:
+                continue
+            key = ("SCALAR", addr_hex, 1, 1, et)
+            if key in seen:
+                continue
+            seen.add(key)
+            candidates.append({
+                "record_id": f"scalar:{addr_hex}",
+                "role": "SCALAR",
+                "address": addr_int if addr_int is not None else addr_hex,
+                "address_hex": addr_hex,
+                "address_space": str(sc.get("address_space") or "file_offset"),
+                "dim1": 1,
+                "dim2": 1,
+                "element_type": et,
+                "is_axis": False,
+            })
+
+    return candidates
+
+
 def match_target_to_ncfc(
     index: Mapping[str, Any],
     target_candidates: Sequence[Mapping[str, Any]],
@@ -922,6 +1114,7 @@ def match_target_to_ncfc(
     target_rom_sha256: Optional[str] = None,
     target_processor: str = "SH7058",
     target_fid: Optional[str] = None,
+    target_aspiration: str = "na",
 ) -> dict[str, Any]:
     """Match target candidates against all NCFC partitions without donor leakage.
 
@@ -932,6 +1125,7 @@ def match_target_to_ncfc(
     """
     t_sha = (target_rom_sha256 or (_sha256_bytes(rom_bytes) if rom_bytes is not None else "")).lower()
     proc = _processor_family(target_processor) or "SH7058"
+    asp = str(target_aspiration or "na").lower()
 
     parts = index.get("partitions") or {}
     tpl_part = parts.get("template_library") or {}
@@ -964,10 +1158,15 @@ def match_target_to_ncfc(
 
     motifs_by_geom: Dict[Tuple[int, int, str], List[dict[str, Any]]] = defaultdict(list)
     for m in motifs:
-        if t_sha and str(m.get("source_rom_sha256") or "").lower() == t_sha:
+        shas = [str(s).lower() for s in (m.get("source_rom_shas") or ()) if s]
+        if not shas and m.get("source_rom_sha256"):
+            shas = [str(m["source_rom_sha256"]).lower()]
+        if t_sha and shas and all(s == t_sha for s in shas):
             continue
         m_proc = str(m.get("processor_profile") or "")
         if m_proc and m_proc != proc:
+            continue
+        if asp != "fi" and str(m.get("aspiration_class") or "na").lower() == "fi":
             continue
         motifs_by_geom[(int(m.get("dim1") or 0), int(m.get("dim2") or 0), _norm_storage_type(m.get("element_type")))].append(m)
 
@@ -1045,19 +1244,29 @@ def match_target_to_ncfc(
                 if canon in axis_by_canon:
                     axis_hits.extend(axis_by_canon[canon])
 
-        # Layer 4: Value-pattern / near-match (normalized Pearson r >= 0.85 within same geometry)
+        # Layer 4: Value-pattern / near-match (normalized Pearson r >= 0.85 within same geometry,
+        # allowing 1xN <-> Nx1 equivalence only for 1D tables/curves while preserving orientation flag)
         near_motif_hits: List[dict[str, Any]] = []
         t_curve = vpat.get("curve_16")
         if t_curve is not None and d1 > 0 and d2 > 0:
-            for dm in motifs_by_geom.get((d1, d2, et), ()):
+            motif_pool = list(motifs_by_geom.get((d1, d2, et), ()))
+            if (d1 == 1 or d2 == 1) and d1 != d2:
+                motif_pool.extend(motifs_by_geom.get((d2, d1, et), ()))
+            seen_dm: set[Tuple[str, str]] = set()
+            for dm in motif_pool:
+                d_key = (str(dm.get("table_name") or ""), str(dm.get("payload_sha256") or ""))
+                if d_key in seen_dm:
+                    continue
                 r = _pearson(t_curve, dm["curve_16"])
                 if r is not None and r >= 0.85:
+                    seen_dm.add(d_key)
                     near_motif_hits.append({
                         "table_name": dm["table_name"],
                         "pearson_r": round(r, 4),
                         "payload_changed": dm["payload_sha256"] != target_psha,
+                        "transposed_1d_layout": (dm.get("dim1"), dm.get("dim2")) != (d1, d2),
                     })
-            near_motif_hits.sort(key=lambda x: -x["pearson_r"])
+            near_motif_hits.sort(key=lambda x: (-x["pearson_r"], x["table_name"]))
 
         # Layer 5: Cross-ROM MR18/MR20 CFG homology (EL13A, BB13D, 9AH3E, 9SA1A)
         cfg_entries = [
@@ -1067,9 +1276,13 @@ def match_target_to_ncfc(
         cfg_rom_ids = sorted({c["rom_id"] for c in cfg_entries if c.get("rom_id")})
         cfg_shas = sorted({c["decoded_sha256"] for c in cfg_entries if c.get("decoded_sha256")})
 
-        # Layer 6: EL19A corpus leads join & XML crosswalk
+        # Layer 6: EL19A corpus leads join & XML crosswalk (exclude target self-only rows)
         lead = leads_by_addr.get(addr_hex)
-        xw_hits = xw_by_payload.get(target_psha, ()) or xw_by_addr.get(addr_hex, ())
+        raw_xw = xw_by_payload.get(target_psha, ()) or xw_by_addr.get(addr_hex, ())
+        xw_hits = [
+            xh for xh in raw_xw
+            if not (t_sha and xh.get("linked_rom_shas") and all(str(s).lower() == t_sha for s in xh["linked_rom_shas"]))
+        ]
 
         # Geometry prevalence summary
         geom_key = f"{d1}x{d2}:{et}"

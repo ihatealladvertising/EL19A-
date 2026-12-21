@@ -472,6 +472,7 @@ def build_blue_sky_hypothesis_report(
     kb_matches: Optional[dict] = None,
     *,
     exemplar_matches: Optional[dict] = None,
+    ncfc_report: Optional[dict] = None,
 ) -> dict:
     """Enumerate alternative table/axis/function/curve interpretations without promotion."""
     kb_matches = kb_matches or {}
@@ -510,7 +511,26 @@ def build_blue_sky_hypothesis_report(
         if base is not None:
             observations_by_base[base].append(obs)
 
+    ncfc_by_geom: dict[tuple[str, int, int, str], dict] = {}
+    ncfc_axis_by_addr: dict[str, dict] = {}
+    for nrow in (ncfc_report or {}).get("matches") or []:
+        raw_naddr = str(nrow.get("address") or "")
+        naddr = ("0x" + raw_naddr[2:].upper()) if raw_naddr.lower().startswith("0x") else raw_naddr.upper()
+        nd1 = _int(nrow.get("dim1"), 0) or 0
+        nd2 = _int(nrow.get("dim2"), 1) or 1
+        nst = str(nrow.get("element_type") or "").lower()
+        nrole = str(nrow.get("role") or "ROOT").upper()
+        if naddr:
+            if nrole == "AXIS" and nrow.get("axis_hits"):
+                ncfc_axis_by_addr[naddr] = nrow
+            else:
+                ncfc_by_geom[(naddr, nd1, nd2, nst)] = nrow
+
     template_report = kb_matches.get("template_library_match_report")
+    ncfc_matched_geometries = 0
+    ncfc_exact_geometries = 0
+    ncfc_near_geometries = 0
+    ncfc_cfg_geometries = 0
     candidate_rows: list[dict] = []
     rejected_rows: list[dict] = []
     total_geometry_hypotheses = 0
@@ -789,6 +809,95 @@ def build_blue_sky_hypothesis_report(
                     "semantic_equivalence_asserted": False,
                 })
 
+            ncfc_hit = ncfc_by_geom.get((addr_hex, d1, d2, st))
+            if ncfc_hit:
+                ncfc_cls = str(ncfc_hit.get("match_class") or "TARGET_LOCAL_ONLY")
+                if ncfc_cls != "TARGET_LOCAL_ONLY":
+                    ncfc_matched_geometries += 1
+                if ncfc_cls == "EXACT_PAYLOAD_AND_GEOMETRY":
+                    ncfc_exact_geometries += 1
+                elif ncfc_cls == "SAME_GEOMETRY_AXIS_AND_VALUE_PATTERN":
+                    ncfc_near_geometries += 1
+                elif ncfc_cls == "GEOMETRY_AND_LINKED_CFG_OR_LEAD":
+                    ncfc_cfg_geometries += 1
+                hypothesis["ncfc_match"] = {
+                    "fingerprint_id": ncfc_hit.get("fingerprint_id"),
+                    "match_class": ncfc_cls,
+                    "match_confidence": ncfc_hit.get("match_confidence"),
+                    "matched_layers": list(ncfc_hit.get("matched_layers") or []),
+                    "contradictions": list(ncfc_hit.get("contradictions") or []),
+                    "template_exact_hits": list(ncfc_hit.get("template_exact_hits") or []),
+                    "full_geometry_hit": ncfc_hit.get("full_geometry_hit"),
+                    "near_motif_hits": list(ncfc_hit.get("near_motif_hits") or []),
+                    "cross_rom_cfg": ncfc_hit.get("cross_rom_cfg"),
+                    "xml_crosswalk_hit_count": int(ncfc_hit.get("xml_crosswalk_hit_count") or 0),
+                    "target_value_pattern": ncfc_hit.get("target_value_pattern"),
+                    "is_target_proof": False,
+                    "semantic_equivalence_asserted": False,
+                    "transfer_applied": False,
+                }
+                for th in ncfc_hit.get("template_exact_hits") or []:
+                    tname = str(th.get("table_name") or "").strip()
+                    if tname:
+                        hypothesis["table_name_hypotheses"].append({
+                            "hypothesis_type": "ncfc_exact_payload_name",
+                            "name": tname,
+                            "category": th.get("table_category"),
+                            "evidence_tier": "exact_payload_geometry_template",
+                            "basis": "ncfc_template_exact_payload",
+                            "source_rom_count": int(th.get("distinct_donor_images") or 0),
+                            "scaling_transfer_applied": False,
+                            "is_target_proof": False,
+                            "semantic_equivalence_asserted": False,
+                        })
+                for nm in ncfc_hit.get("near_motif_hits") or []:
+                    nname = str(nm.get("table_name") or "").strip()
+                    if nname:
+                        hypothesis["table_name_hypotheses"].append({
+                            "hypothesis_type": "ncfc_near_value_pattern_name",
+                            "name": nname,
+                            "evidence_tier": "same_geometry_value_pattern",
+                            "basis": "ncfc_donor_value_motif_pearson",
+                            "score": nm.get("pearson_r"),
+                            "payload_changed": bool(nm.get("payload_changed")),
+                            "scaling_transfer_applied": False,
+                            "is_target_proof": False,
+                            "semantic_equivalence_asserted": False,
+                        })
+                lead_obj = ncfc_hit.get("corpus_lead") or {}
+                lead_name = str(lead_obj.get("v22_name") or "").strip()
+                if lead_name and ncfc_cls == "GEOMETRY_AND_LINKED_CFG_OR_LEAD":
+                    hypothesis["table_name_hypotheses"].append({
+                        "hypothesis_type": "ncfc_cfg_corroborated_lead_name",
+                        "name": lead_name,
+                        "evidence_tier": "ncfc_cfg_or_lead_candidate",
+                        "basis": "ncfc_linked_cfg_or_corpus_lead",
+                        "scaling_transfer_applied": False,
+                        "is_target_proof": False,
+                        "semantic_equivalence_asserted": False,
+                    })
+
+            for axis in geom.get("axes") or []:
+                ax_addr = str(axis.get("address_hex") or "").upper()
+                ncfc_ax = ncfc_axis_by_addr.get(ax_addr)
+                if ncfc_ax and ncfc_ax.get("axis_hits"):
+                    hypothesis["axes"].append({
+                        "role": axis.get("role"),
+                        "target_address_hex": axis.get("address_hex"),
+                        "target_storage": axis.get("storage"),
+                        "target_count": axis.get("count"),
+                        "name_hypotheses": sorted({
+                            str(ah.get("axis_name") or "").strip()
+                            for ah in ncfc_ax["axis_hits"] if ah.get("axis_name")
+                        }),
+                        "axis_template_ids": [ah.get("axis_template_id") for ah in ncfc_ax["axis_hits"]],
+                        "basis": "ncfc_exact_axis_vector_template",
+                        "family_gate_satisfied": False,
+                        "scaling_transfer_applied": False,
+                        "is_target_proof": False,
+                        "semantic_equivalence_asserted": False,
+                    })
+
             # Deduplicate names from all independent routes without collapsing conflicts.
             names, seen_names = [], set()
             for item in hypothesis["table_name_hypotheses"]:
@@ -863,6 +972,10 @@ def build_blue_sky_hypothesis_report(
                 for item in geom.get("function_role_hypotheses") or []
                 if item.get("geometry_status") != "exact_slot_geometry"
             ),
+            "ncfc_matched_geometry_count": ncfc_matched_geometries,
+            "ncfc_exact_payload_geometry_count": ncfc_exact_geometries,
+            "ncfc_near_pattern_geometry_count": ncfc_near_geometries,
+            "ncfc_cfg_or_lead_geometry_count": ncfc_cfg_geometries,
         },
         "candidates": candidate_rows,
         "rejected_geometry_hypotheses": rejected_rows,
@@ -897,7 +1010,9 @@ def _xml_name_alternatives(geom: dict) -> list[str]:
             0 if item.get("is_target_proof") else
             1 if tier in ("exact_payload_geometry_multi_rom", "exact_payload_geometry_template") else
             2 if tier == "function_role_candidate" else
-            3 if ("curve" in tier or tier == "function_role_near_geometry") else
+            3 if ("curve" in tier or tier in (
+                "function_role_near_geometry", "same_geometry_value_pattern", "ncfc_cfg_or_lead_candidate"
+            )) else
             4
         )
         ranked.append((rank, name))
@@ -1217,6 +1332,7 @@ def generate_blue_sky_xml(
                         address_hex=None, storage="uint16", count=y_count, values=list(range(y_count)),
                         declared_scalings=declared_scalings,
                     )
+                ncfc_m = geom.get("ncfc_match") or {}
                 emitted.append({
                     "xml_name": final_name, "address_hex": addr_hex,
                     "geometry_id": geom.get("geometry_id"),
@@ -1228,6 +1344,8 @@ def generate_blue_sky_xml(
                     "scaling": RAW_SCALINGS[st]["name"],
                     "axis_scalings": "raw_identity_only",
                     "name_hypothesis_count": len(geom.get("table_name_hypotheses") or []),
+                    "ncfc_match_class": ncfc_m.get("match_class"),
+                    "ncfc_matched_layers": list(ncfc_m.get("matched_layers") or []),
                     "semantic_equivalence_asserted": False,
                     "is_target_proof": False,
                 })
@@ -2176,6 +2294,7 @@ def write_blue_sky_bundle(
     reader_sample_candidate_options: Optional[dict] = None,
     reader_index_window_candidate_options: Optional[dict] = None,
     reader_index_window_report: Optional[dict] = None,
+    ncfc_report: Optional[dict] = None,
     strict: bool = True,
 ) -> dict:
     """Write exploratory XML and a diagnostic-only trace of known-positive discovery."""
@@ -2262,7 +2381,8 @@ def write_blue_sky_bundle(
         + reader_index_candidates_added
     )
     report = build_blue_sky_hypothesis_report(
-        blue_sky_catalogue, kb, rom_bytes, kb_matches, exemplar_matches=exemplar_matches
+        blue_sky_catalogue, kb, rom_bytes, kb_matches,
+        exemplar_matches=exemplar_matches, ncfc_report=ncfc_report,
     )
     report["payload_duplicate_discovery"] = {
         key: value for key, value in duplicate_discovery.items() if key != "candidates"
@@ -2387,6 +2507,26 @@ def write_blue_sky_bundle(
         ),
     }
     feedback_bytes = (json.dumps(feedback_template, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    ncfc_path = None
+    ncfc_meta = None
+    if ncfc_report is not None:
+        ncfc_path = out / f"{stem}.blue_sky.ncfc_matches.json"
+        ncfc_bytes = (json.dumps(ncfc_report, indent=2, sort_keys=True) + "\n").encode("utf-8")
+        ncfc_path.write_bytes(ncfc_bytes)
+        ncfc_meta = {
+            "schema": ncfc_report.get("schema"),
+            "ncfc_deterministic_id": ncfc_report.get("ncfc_deterministic_id"),
+            "summary": ncfc_report.get("summary") or {},
+            "expected_set_accounting": ncfc_report.get("expected_set_accounting") or {},
+            "em43a_quarantine": ncfc_report.get("em43a_quarantine") or {},
+            "sidecar": ncfc_path.name,
+            "is_target_proof": False,
+            "semantic_equivalence_asserted": False,
+            "transfer_applied": False,
+        }
+        report["ncfc"] = ncfc_meta
+        hypotheses_bytes = (json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8")
+
     xml_path.write_bytes(xml_bytes)
     hypotheses_path.write_bytes(hypotheses_bytes)
     validation_path.write_bytes(validation_bytes)
@@ -2406,6 +2546,7 @@ def write_blue_sky_bundle(
         "semantic_equivalence_asserted": False,
         "validation_valid": bool(validation.get("valid")),
         "summary": report["summary"],
+        "ncfc": ncfc_meta,
         "files": {
             xml_path.name: {"sha256": _sha256(xml_bytes), "bytes": len(xml_bytes)},
             hypotheses_path.name: {"sha256": _sha256(hypotheses_bytes), "bytes": len(hypotheses_bytes)},
@@ -2414,6 +2555,8 @@ def write_blue_sky_bundle(
             calibration_trace_path.name: {"sha256": _sha256(calibration_trace_bytes), "bytes": len(calibration_trace_bytes)},
         },
     }
+    if ncfc_path is not None:
+        manifest["files"][ncfc_path.name] = {"sha256": _sha256(ncfc_path.read_bytes()), "bytes": ncfc_path.stat().st_size}
     manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return {
         "xml_path": str(xml_path),
@@ -2421,7 +2564,9 @@ def write_blue_sky_bundle(
         "validation_path": str(validation_path),
         "feedback_template_path": str(feedback_path),
         "calibration_trace_path": str(calibration_trace_path),
+        "ncfc_matches_path": str(ncfc_path) if ncfc_path is not None else None,
         "manifest_path": str(manifest_path),
         "validation": validation,
         "summary": report["summary"],
+        "ncfc": ncfc_meta,
     }

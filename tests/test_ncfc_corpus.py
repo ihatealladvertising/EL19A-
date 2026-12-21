@@ -183,6 +183,12 @@ class NcfcCorpusBridgeTests(unittest.TestCase):
         self.assertTrue(audit["em43a_quarantine_rule"]["enforced"])
         self.assertIn("frozen_calibration_snapshot", audit["partitions"])
         self.assertIn("live_full_geometry_export", audit["partitions"])
+        self.assertIn("el19a_expected_positive_benchmark", audit["partitions"])
+        self.assertTrue(audit["partitions"]["el19a_expected_positive_benchmark"]["present"])
+        self.assertNotIn(
+            "EL91A_expected_positive_package",
+            {row.get("partition") for row in audit["skipped_or_deferred_sources"]},
+        )
         self.assertEqual(audit["partitions"]["frozen_calibration_snapshot"]["unique_image_count"], 541)
         self.assertEqual(audit["partitions"]["live_full_geometry_export"]["unique_image_count"], 543)
 
@@ -206,6 +212,151 @@ class NcfcCorpusBridgeTests(unittest.TestCase):
             self.assertGreater(rep["summary"]["exact_payload_matches"], 250)
             self.assertGreater(rep["expected_set_accounting"]["expected_family_count"], 50)
             self.assertEqual(rep["expected_set_accounting"]["total_template_family_count"], 782)
+
+    def test_exploratory_auto_define_wires_ncfc_sidecar_and_hypotheses(self):
+        import json
+        import tempfile
+        import xml.etree.ElementTree as ET
+        from tools.auto_define_rom import auto_define_rom
+        from lib.romtool.nissan_kb import NISSAN_KB_SCHEMA
+
+        rom = bytearray([0xFF] * 0x4000)
+        # 8x1 uint8 curve with 1D transposed donor motif (1x8 in NCFC)
+        tuned_vals = [25, 45, 65, 85, 105, 125, 145, 165]
+        rom[0x120:0x128] = bytes(tuned_vals)
+        donor_vals = [10, 20, 30, 40, 50, 60, 70, 80]
+        vpat = compute_value_pattern_fingerprint(donor_vals)
+        donor_sha = hashlib.sha256(bytes(donor_vals)).hexdigest()
+
+        ncfc_idx = {
+            "schema": NCFC_SCHEMA,
+            "deterministic_id": "synthetic_ncfc_id",
+            "em43a_quarantine": {"enforced": True, "em43a_contamination_blocked": True, "blocked_row_count": 742},
+            "partitions": {
+                "template_library": {
+                    "by_payload_sha": {}, "by_geometry": {},
+                    "expected_families_by_cohort": {"SH7058": ["Transposed Spark Vector"]},
+                    "axis_templates": [], "family_profile_count": 1,
+                },
+                "full_geometry": {"by_payload_sha": {}, "geometry_observation_counts": {}},
+                "xml_crosswalk": {"by_payload_sha": {}, "by_addr": {}},
+                "mr18_mr20_cfg": {"by_addr": {}},
+                "el19a_leads": {"by_addr": {}, "by_payload_sha": {}},
+                "donor_value_motifs": [{
+                    "table_name": "Transposed Spark Vector",
+                    "processor_profile": "SH7058",
+                    "aspiration_class": "na",
+                    "dim1": 1, "dim2": 8, "element_type": "uint8",
+                    "payload_sha256": donor_sha,
+                    "source_rom_shas": ["33" * 32],
+                    "source_rom_sha256": "33" * 32,
+                    "curve_16": vpat["curve_16"],
+                }],
+            },
+        }
+        # Test direct 1x8 <-> 8x1 near-match rule + auto_define_rom exploratory output contract
+        direct_rep = match_target_to_ncfc(
+            ncfc_idx,
+            [{"address": 0x120, "dim1": 8, "dim2": 1, "element_type": "uint8", "role": "ROOT"}],
+            rom_bytes=bytes(rom),
+            target_processor="SH7058",
+        )
+        self.assertEqual(direct_rep["summary"]["near_pattern_matches"], 1)
+        self.assertTrue(direct_rep["matches"][0]["near_motif_hits"][0]["transposed_1d_layout"])
+
+        kb = {"schema": NISSAN_KB_SCHEMA, "axis_vectors": {}, "exemplar_functions": [], "tables": []}
+        with tempfile.TemporaryDirectory() as tmp:
+            rom_p = Path(tmp) / "blank_ctrl.bin"
+            rom_p.write_bytes(bytes(rom))
+            res = auto_define_rom(
+                rom_p,
+                out_dir=Path(tmp) / "out_exp",
+                kb=kb,
+                include_scalars=False,
+                flow_mode="bounded",
+                output_type="exploratory",
+                ncfc_index=ncfc_idx,
+            )
+            self.assertTrue(res["validation"]["valid"])
+            self.assertFalse(res["tuning_allowed"])
+            self.assertIsNotNone(res["outputs"]["ncfc_matches_path"])
+            self.assertTrue(Path(res["outputs"]["ncfc_matches_path"]).is_file())
+            self.assertEqual(res["ncfc"]["ncfc_deterministic_id"], "synthetic_ncfc_id")
+            self.assertTrue(res["ncfc"]["expected_set_accounting"]["em43a_excluded_from_expected_set"])
+            self.assertFalse(res["ncfc"]["is_target_proof"])
+            xml_text = Path(res["outputs"]["xml_path"]).read_text(encoding="utf-8")
+            self.assertIsNotNone(ET.fromstring(xml_text))
+
+    def test_crosswalk_prefers_compressed_gz_dedups_and_quarantines_em43a(self):
+        import gzip
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            troot = Path(tmp)
+            fam = troot / "EVIDENCE" / "NISSAN_ROM_FAMILY_INDEX"
+            fam.mkdir(parents=True)
+
+            # Write subset .tsv with a stale marker table
+            tsv_path = fam / "nissan_xml_table_payload_crosswalk.tsv"
+            tsv_header = (
+                "crosswalk_id\ttable_name\ttable_category\ttable_type\txml_doc_id\t"
+                "storageaddress_hex\tsizex\tsizey\telement_type\tidentity_link_status\t"
+                "counterpart_target_role\tpayload_sha256\tcounterpart_payload_sha256\t"
+                "linked_decoded_rom_sha256\tcounterpart_decoded_rom_sha256\tlinked_fid\n"
+            )
+            tsv_path.write_text(
+                tsv_header
+                + "sub_1\tSubset_Only_Table\tFuel\t2D\tdoc0\t0x01000\t4\t1\tuint16\tEXACT\tROOT\t"
+                + ("aa" * 32)
+                + "\t\t"
+                + ("11" * 32)
+                + "\t\t1ABC\n",
+                encoding="utf-8",
+            )
+
+            # Write full .tsv.gz with duplicate donor row, EM43A row, and target self-only row
+            gz_path = fam / "nissan_xml_table_payload_crosswalk.tsv.gz"
+            donor_sha = "bb" * 32
+            self_sha = "cc" * 32
+            donor_psha = "dd" * 32
+            self_psha = "ee" * 32
+            em43a_psha = "99" * 32
+            gz_rows = [
+                f"gz_1\tGZ_Full_Spark_Map\tIgnition\t3D\tdoc1\t0x02000\t8\t8\tuint8\tEXACT_FID_LINKED\tROOT\t{donor_psha}\t\t{donor_sha}\t\t8CMCKRN5\n",
+                f"gz_2\tGZ_Full_Spark_Map\tIgnition\t3D\tdoc1\t0x02000\t8\t8\tuint8\tEXACT_FID_LINKED\tROOT\t{donor_psha}\t\t{donor_sha}\t\t8CMCKRN5\n",
+                f"gz_3\tSelf_Only_Map\tFuel\t2D\tdoc2\t0x03000\t4\t1\tuint16\tEXACT_FID_LINKED\tROOT\t{self_psha}\t\t{self_sha}\t\tTARGET1\n",
+                f"gz_4\tEM43A_Leak_Map\tMirror\t2D\tdoc3\t0xC0000\t4\t1\tuint16\tEXACT\tROOT\t{em43a_psha}\t\t{EM43A_UPREV_ROM_SHA256}\t\t{EM43A_UPREV_FID}\n",
+            ]
+            with gzip.open(gz_path, "wt", encoding="utf-8") as fh:
+                fh.write(tsv_header)
+                for line in gz_rows:
+                    fh.write(line)
+
+            audit = audit_ncfc_sources(troot)
+            xw_audit = audit["partitions"]["xml_payload_crosswalk"]
+            self.assertEqual(xw_audit["source_variant"], "full_gz")
+            self.assertEqual(xw_audit["row_count"], 4)
+
+            idx = build_ncfc_unified_index(troot, load_full_geometry=False)
+            self.assertEqual(idx["em43a_quarantine"]["blocked_row_count"], 1)
+            xw_by_p = idx["partitions"]["xml_crosswalk"]["by_payload_sha"]
+            self.assertNotIn("aa" * 32, xw_by_p)
+            self.assertNotIn(em43a_psha, xw_by_p)
+            self.assertEqual(len(xw_by_p[donor_psha]), 1)
+            self.assertEqual(xw_by_p[donor_psha][0]["table_name"], "GZ_Full_Spark_Map")
+            self.assertEqual(xw_by_p[donor_psha][0]["observation_count"], 2)
+
+            rep = match_target_to_ncfc(
+                idx,
+                [
+                    {"address": 0x2000, "dim1": 8, "dim2": 8, "element_type": "uint8", "payload_sha256": donor_psha},
+                    {"address": 0x3000, "dim1": 4, "dim2": 1, "element_type": "uint16", "payload_sha256": self_psha},
+                ],
+                target_rom_sha256=self_sha,
+            )
+            self.assertGreaterEqual(rep["matches"][0]["xml_crosswalk_hit_count"], 1)
+            self.assertEqual(rep["matches"][1]["xml_crosswalk_hit_count"], 0)
+            self.assertFalse(rep["is_target_proof"])
 
 
 if __name__ == "__main__":
