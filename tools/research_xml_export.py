@@ -29,6 +29,7 @@ from romraider_xml_export import (
     validate_romraider_xml,
 )
 from sh705x_discovery_v2 import atomic_write_json, atomic_write_text
+from lib.romtool.nissan_fingerprint_corpus import query_ncfc_candidate_support
 from lib.romtool.nissan_kb import (
     _canon_dims,
     _decode_bytes,
@@ -262,6 +263,198 @@ def _payload_information(raw: bytes, values: list) -> dict:
     }
 
 
+def _pattern_signature(values: List[int]) -> Optional[dict]:
+    """Return scale-invariant shape and first-difference signatures."""
+    normalized = _normalize_curve_16(values) if len(values or []) >= 4 else None
+    if normalized is None:
+        return None
+    deltas = [b - a for a, b in zip(normalized, normalized[1:])]
+    signs = [1 if value > 0 else -1 if value < 0 else 0 for value in deltas]
+    nonzero = [value for value in signs if value]
+    return {
+        "normalized_16": normalized,
+        "slope_signs": signs,
+        "nonzero_slope_signs": nonzero,
+        "monotonicity": (
+            "constant" if not nonzero else
+            "increasing" if all(value > 0 for value in nonzero) else
+            "decreasing" if all(value < 0 for value in nonzero) else
+            "non_monotonic"
+        ),
+    }
+
+
+def _slope_sign_agreement(left: List[int], right: List[int]) -> Optional[float]:
+    if len(left) != len(right) or not left:
+        return None
+    compared = [(a, b) for a, b in zip(left, right) if a and b]
+    if not compared:
+        return None
+    return round(sum(1 for a, b in compared if a == b) / len(compared), 6)
+
+
+def _axis_storage_or_none(value: Any) -> Optional[str]:
+    """Normalize only explicitly supported axis storage declarations."""
+    aliases = {
+        "uint8": "uint8", "ubyte": "uint8",
+        "int8": "int8", "sbyte": "int8",
+        "uint16": "uint16", "uword": "uint16",
+        "int16": "int16", "sword": "int16",
+        "uint32": "uint32", "ulong": "uint32",
+        "int32": "int32", "slong": "int32",
+    }
+    return aliases.get(str(value or "").strip().lower())
+
+
+def _target_axis_fingerprints(catalogue: dict, rom_bytes: bytes) -> Dict[str, dict]:
+    """Decode only axes explicitly linked by the target scanner catalogue."""
+    out: Dict[str, dict] = {}
+    for axis in catalogue.get("axes") or []:
+        axis_id = axis.get("axis_id")
+        if not axis_id:
+            continue
+        try:
+            address = int(axis.get("address"))
+            count = int(axis.get("count") or 0)
+        except (TypeError, ValueError):
+            continue
+        storage = _axis_storage_or_none(axis.get("axis_type") or axis.get("storagetype"))
+        if storage is None:
+            continue
+        decoded = _decode_bytes(rom_bytes, address, count, storage)
+        if decoded is None:
+            continue
+        raw, values = decoded
+        out[str(axis_id)] = {
+            "sha256": hashlib.sha256(raw).hexdigest(),
+            "storage": storage,
+            "count": count,
+            "pattern": _pattern_signature(values),
+            "values": values,
+            "address": address,
+        }
+    return out
+
+
+def _donor_axis_support(
+    candidate: dict,
+    donor: dict,
+    target_axes: Dict[str, dict],
+) -> dict:
+    """Compare linked axis fingerprints without assigning axis names or units."""
+    target_links = [
+        (link.get("role"), target_axes.get(str(link.get("axis_id"))))
+        for link in candidate.get("axis_links") or []
+    ]
+    target_links = [(role, axis) for role, axis in target_links if axis]
+    donor_axes = donor.get("axes") or []
+    matches = []
+    for role, target in target_links:
+        role_donors = [
+            axis for axis in donor_axes
+            if not axis.get("role") or axis.get("role") == role
+        ]
+        best = None
+        for source in role_donors:
+            source_storage = _axis_storage_or_none(source.get("storagetype") or source.get("storage_type"))
+            source_count = int(source.get("count") or len(source.get("raw_values") or []))
+            if source_storage is None or source_storage != target["storage"] or source_count != target["count"]:
+                continue
+            source_sha = str(source.get("axis_sha256") or "").lower()
+            if source_sha and source_sha == target["sha256"]:
+                score = 1.0
+                basis = "exact_axis_payload_storage_and_count"
+                slope = 1.0
+            else:
+                source_pattern = _pattern_signature(source.get("raw_values") or [])
+                if not source_pattern or not target.get("pattern"):
+                    continue
+                score = _pearson(
+                    target["pattern"]["normalized_16"],
+                    source_pattern["normalized_16"],
+                )
+                slope = _slope_sign_agreement(
+                    target["pattern"]["slope_signs"],
+                    source_pattern["slope_signs"],
+                )
+                if score is None or slope is None or score < 0.90 or slope < 0.75:
+                    continue
+                basis = "near_axis_shape_and_slope_storage_and_count"
+            row = {
+                "role": role,
+                "match_basis": basis,
+                "shape_correlation": round(float(score), 6),
+                "slope_sign_agreement": round(float(slope), 6),
+                "target_axis_address": target["address"],
+                "target_axis_sha256": target["sha256"],
+                "donor_axis_name_hypothesis": source.get("name"),
+                "donor_axis_sha256": source_sha or None,
+                "semantic_equivalence_asserted": False,
+            }
+            if best is None or row["shape_correlation"] > best["shape_correlation"]:
+                best = row
+        if best:
+            matches.append(best)
+    return {
+        "target_linked_axis_count": len(target_links),
+        "matched_axis_count": len(matches),
+        "matches": matches,
+        "semantic_equivalence_asserted": False,
+    }
+
+
+def _query_ncfc_for_candidate_geometry(
+    fingerprint_index: Optional[dict],
+    candidate: dict,
+    variant: dict,
+    dim1: int,
+    dim2: int,
+    storage_type: str,
+    raw_target_bytes: bytes,
+    target_payload_sha256: str,
+    target_rom_sha256: str,
+    target_axes: Dict[str, dict],
+) -> Optional[dict]:
+    """Query NCFC partitions using only explicit candidate geometry fields."""
+    if fingerprint_index is None:
+        return None
+    widths = {"uint8": 1, "int8": 1, "uint16": 2, "int16": 2,
+              "uint32": 4, "int32": 4}
+    geometry = {
+        "element_type": storage_type,
+        "element_width_bytes": widths.get(storage_type),
+        "dim1": dim1,
+        "dim2": dim2,
+    }
+    table_kind = variant.get("table_kind") or variant.get("table_type")
+    if table_kind not in (None, ""):
+        geometry["table_kind"] = table_kind
+    byte_order = variant.get("byte_order") or variant.get("endian")
+    if byte_order not in (None, ""):
+        geometry["byte_order"] = byte_order
+
+    role_fields = {
+        "axis1": "axis1_storage_type", "x": "axis1_storage_type",
+        "x_axis": "axis1_storage_type",
+        "axis2": "axis2_storage_type", "y": "axis2_storage_type",
+        "y_axis": "axis2_storage_type",
+    }
+    for link in candidate.get("axis_links") or []:
+        role = str(link.get("role") or "").strip().lower()
+        field = role_fields.get(role)
+        axis = target_axes.get(str(link.get("axis_id") or ""))
+        if field and axis and axis.get("storage"):
+            geometry[field] = axis["storage"]
+
+    return query_ncfc_candidate_support(
+        fingerprint_index,
+        target_payload_sha256,
+        len(raw_target_bytes),
+        geometry,
+        target_rom_sha256=target_rom_sha256,
+    )
+
+
 def build_exploratory_candidate_corpus_matches(
     catalogue: dict,
     kb: Optional[dict],
@@ -269,6 +462,7 @@ def build_exploratory_candidate_corpus_matches(
     *,
     curve_correlation_floor: float = 0.85,
     max_curve_matches_per_geometry: int = 20,
+    fingerprint_index: Optional[dict] = None,
 ) -> dict:
     """Collect unfiltered donor/axis hypotheses for the research sidecar.
 
@@ -277,14 +471,8 @@ def build_exploratory_candidate_corpus_matches(
     quarantined symbols and conflicting axis vectors. These rows are hypotheses
     only; none are passed back into the XML emitter.
     """
-    if not kb:
-        return {
-            "schema": "nissan-sh705x-exploratory-corpus-matches-v1",
-            "status": "KB_UNAVAILABLE",
-            "exact_payload_geometry_matches": [],
-            "shape_only_matches": [],
-            "axis_vector_matches": [],
-        }
+    kb_available = bool(kb)
+    kb = kb or {}
 
     target_sha = str(
         (((catalogue.get("manifest") or {}).get("input") or {}).get("decoded_rom_sha256")) or ""
@@ -324,6 +512,10 @@ def build_exploratory_candidate_corpus_matches(
             "is_target_proof", "quarantined_m4r", "semantic_equivalence_asserted",
         )
         row = {key: copy.deepcopy(donor.get(key)) for key in keys if donor.get(key) is not None}
+        # This function serializes donor evidence, never target-local proof.
+        # Do not let sparse/legacy KB records omit the negative authority boundary.
+        row["is_target_proof"] = False
+        row["semantic_equivalence_asserted"] = False
         source_sha = str(donor.get("source_rom_sha256") or "").lower()
         row["source_is_target_rom"] = bool(target_sha and source_sha == target_sha)
         raw_label = str(row.get("raw_name") or row.get("name") or "")
@@ -353,8 +545,11 @@ def build_exploratory_candidate_corpus_matches(
             row["processor_profile_matches_target_label"] = None
         return row
 
+    target_axes = _target_axis_fingerprints(catalogue, rom_bytes)
     exact_matches: List[dict] = []
     shape_matches: List[dict] = []
+    ncfc_candidate_queries: List[dict] = []
+    ncfc_geometry_query_count = 0
     for candidate in catalogue.get("candidates") or []:
         if candidate.get("address_space") not in (None, "rom_ea", "rom_offset"):
             continue
@@ -378,8 +573,41 @@ def build_exploratory_candidate_corpus_matches(
             dims = _canon_dims(dim1, dim2)
             geometry_id = f"{candidate.get('base_hex', 'UNKNOWN')}:G{variant_index}"
             payload_info = _payload_information(raw, values)
+            ncfc_geometry_query_count += int(fingerprint_index is not None)
+            ncfc_support = _query_ncfc_for_candidate_geometry(
+                fingerprint_index,
+                candidate,
+                variant,
+                dim1,
+                dim2,
+                stype,
+                raw,
+                payload_sha,
+                target_sha,
+                target_axes,
+            )
+            if ncfc_support is not None:
+                ncfc_candidate_queries.append({
+                    "target_candidate_id": candidate.get("candidate_id"),
+                    "target_address_hex": candidate.get("base_hex"),
+                    "target_address_space": candidate.get("address_space"),
+                    "geometry_hypothesis_id": geometry_id,
+                    "target_payload_sha256": payload_sha,
+                    "target_payload_information": payload_info,
+                    "target_geometry": {
+                        "dim1": dim1,
+                        "dim2": dim2,
+                        "element_type": stype,
+                        "byte_length": len(raw),
+                    },
+                    "ncfc_federated_support": ncfc_support,
+                    "semantic_equivalence_asserted": False,
+                    "target_proof_created": False,
+                })
             common = {
+                "target_candidate_id": candidate.get("candidate_id"),
                 "target_address_hex": candidate.get("base_hex"),
+                "target_address_space": candidate.get("address_space"),
                 "geometry_hypothesis_id": geometry_id,
                 "target_payload_sha256": payload_sha,
                 "target_payload_information": payload_info,
@@ -389,6 +617,7 @@ def build_exploratory_candidate_corpus_matches(
                     "element_type": stype,
                     "byte_length": len(raw),
                 },
+                "ncfc_federated_support": ncfc_support,
             }
 
             donors = exact_index.get((payload_sha, dims, stype), [])
@@ -409,28 +638,69 @@ def build_exploratory_candidate_corpus_matches(
             normalized = _normalize_curve_16(values) if count >= 16 else None
             if normalized is not None:
                 pool = curve_index.get((dims, stype), [])
+                target_pattern = _pattern_signature(values)
                 scored = []
                 for donor in pool:
-                    score = _pearson(normalized, donor.get("curve_norm16") or [])
-                    if score is not None and score >= curve_correlation_floor:
-                        scored.append((float(score), donor))
-                scored.sort(key=lambda pair: (-pair[0], str(pair[1].get("name") or "")))
+                    donor_curve = donor.get("curve_norm16") or []
+                    score = _pearson(normalized, donor_curve)
+                    if score is None or score < curve_correlation_floor:
+                        continue
+                    donor_pattern = _pattern_signature(donor_curve)
+                    slope_agreement = (
+                        _slope_sign_agreement(
+                            target_pattern["slope_signs"],
+                            donor_pattern["slope_signs"],
+                        )
+                        if target_pattern and donor_pattern else None
+                    )
+                    axis_support = _donor_axis_support(candidate, donor, target_axes)
+                    scored.append((float(score), float(slope_agreement or 0.0), axis_support, donor))
+                scored.sort(key=lambda pair: (
+                    -pair[0], -pair[1], -pair[2]["matched_axis_count"],
+                    str(pair[3].get("name") or ""),
+                ))
                 if scored:
+                    source_hashes = {
+                        str(row[3].get("source_rom_sha256") or "").lower()
+                        for row in scored if row[3].get("source_rom_sha256")
+                    }
+                    near_pattern_count = sum(
+                        1 for score, slope, _axes, _donor in scored
+                        if score >= 0.95 and slope >= 0.80
+                    )
+                    axis_supported_count = sum(
+                        1 for _score, _slope, axes, _donor in scored
+                        if axes["matched_axis_count"] > 0
+                    )
                     shape_matches.append({
                         **common,
-                        "match_basis": "normalized_curve_shape_only",
+                        "match_basis": "normalized_value_shape_plus_derivative_and_axis_fingerprints",
                         "correlation_floor": curve_correlation_floor,
                         "matches": [
                             {
                                 "pearson_r": round(score, 6),
+                                "slope_sign_agreement": round(slope, 6),
+                                "pattern_classification": (
+                                    "near_shape_with_axis_support"
+                                    if score >= 0.95 and slope >= 0.80 and axes["matched_axis_count"]
+                                    else "near_shape_pattern"
+                                    if score >= 0.95 and slope >= 0.80
+                                    else "shape_only_hypothesis"
+                                ),
+                                "axis_support": axes,
                                 "source": source_record(donor),
                             }
-                            for score, donor in scored[:max_curve_matches_per_geometry]
+                            for score, slope, axes, donor in scored[:max_curve_matches_per_geometry]
                         ],
                         "match_count_before_cap": len(scored),
+                        "distinct_source_rom_count": len(source_hashes),
+                        "near_shape_pattern_occurrence_count": near_pattern_count,
+                        "axis_supported_occurrence_count": axis_supported_count,
+                        "prevalence_basis": "distinct_source_rom_sha256_within_matched_occurrences",
+                        "prevalence_is_independent_cohort_proof": False,
                         "semantic_equivalence_asserted": False,
                         "is_target_proof": False,
-                        "warning": "Shape-only donor hypothesis; processor, aspiration and symbol conflicts are intentionally retained.",
+                        "warning": "Normalized shape, derivative and linked-axis matches are donor hypotheses only; processor, aspiration and symbol conflicts are retained.",
                     })
 
     axis_matches: List[dict] = []
@@ -474,9 +744,69 @@ def build_exploratory_candidate_corpus_matches(
                 "is_target_proof": False,
             })
 
+    def _partition_supported(item: dict, partition: str) -> bool:
+        support = item.get("ncfc_federated_support") or {}
+        geometry = support.get("geometry_support") or {}
+        counts = geometry.get("partition_match_counts") or {}
+        return int((counts.get(partition) or {}).get("match_count_before_cap") or 0) > 0
+
+    exact_xml_labels = sum(
+        bool(((item.get("ncfc_federated_support") or {}).get("exact_payload_support") or {}).get("xml_label_hypothesis"))
+        for item in ncfc_candidate_queries
+    )
+    ncfc_layer = {
+        "schema": "nissan-ncfc-bounded-near-match-layer-v1",
+        "status": "AVAILABLE" if fingerprint_index is not None else "NCFC_INDEX_UNAVAILABLE",
+        "target_rom_sha256": target_sha or None,
+        "template_kb_status": "AVAILABLE" if kb_available else "KB_UNAVAILABLE",
+        "source_index_schema": (fingerprint_index or {}).get("schema"),
+        "candidate_geometry_query_count": ncfc_geometry_query_count,
+        "near_shape_hypothesis_count": len(shape_matches),
+        "ncfc_candidate_queries_with_frozen_geometry_support_count": sum(
+            _partition_supported(item, "frozen_full_geometry") for item in ncfc_candidate_queries
+        ),
+        "ncfc_candidate_queries_with_live_geometry_support_count": sum(
+            _partition_supported(item, "live_full_geometry") for item in ncfc_candidate_queries
+        ),
+        "ncfc_candidate_queries_with_independent_layout_support_count": sum(
+            _partition_supported(item, "independent_layout") for item in ncfc_candidate_queries
+        ),
+        "ncfc_candidate_queries_with_any_partition_support_count": sum(
+            any(_partition_supported(item, partition) for partition in (
+                "frozen_full_geometry", "live_full_geometry", "independent_layout"
+            ))
+            for item in ncfc_candidate_queries
+        ),
+        "near_shape_with_frozen_geometry_support_count": sum(
+            _partition_supported(item, "frozen_full_geometry") for item in shape_matches
+        ),
+        "near_shape_with_live_geometry_support_count": sum(
+            _partition_supported(item, "live_full_geometry") for item in shape_matches
+        ),
+        "near_shape_with_independent_layout_support_count": sum(
+            _partition_supported(item, "independent_layout") for item in shape_matches
+        ),
+        "exact_xml_payload_label_hypothesis_count": exact_xml_labels,
+        "target_near_match_sweep_performed": False,
+        "partition_denominators_combined": False,
+        "near_shape_names_taken_from_xml_crosswalk": False,
+        "semantic_equivalence_asserted": False,
+        "target_proof_created": False,
+        "note": (
+            "Value-shape and linked-axis hypotheses are produced from the existing "
+            "bounded candidate matcher; NCFC geometry prevalence is attached per "
+            "source partition. XML crosswalk labels are exposed only for exact "
+            "target payload identity. This report does not add XML definitions."
+        ),
+    }
+
     return {
         "schema": "nissan-sh705x-exploratory-corpus-matches-v1",
-        "status": "AVAILABLE",
+        "target_rom_sha256": target_sha or None,
+        "status": "AVAILABLE" if kb_available else "KB_UNAVAILABLE",
+        "kb_available": kb_available,
+        "ncfc_near_match_layer": ncfc_layer,
+        "ncfc_candidate_queries": ncfc_candidate_queries,
         "source_table_record_count_considered": len(tables),
         "source_axis_vector_count_considered": len(axis_vectors),
         "processor_and_aspiration_filters_applied": False,
@@ -492,6 +822,14 @@ def build_exploratory_candidate_corpus_matches(
                 if (item.get("target_payload_information") or {}).get("low_information_payload")
             ),
             "shape_only_match_hypotheses": len(shape_matches),
+            "near_shape_pattern_hypotheses": sum(
+                1 for item in shape_matches
+                if item.get("near_shape_pattern_occurrence_count", 0) > 0
+            ),
+            "axis_supported_shape_hypotheses": sum(
+                1 for item in shape_matches
+                if item.get("axis_supported_occurrence_count", 0) > 0
+            ),
             "low_information_shape_hypotheses": sum(
                 1 for item in shape_matches
                 if (item.get("target_payload_information") or {}).get("low_information_payload")
@@ -512,6 +850,7 @@ def write_exploratory_preview_bundle(
     rom_bytes: bytes,
     kb_match_context: Optional[dict] = None,
     kb: Optional[dict] = None,
+    fingerprint_index: Optional[dict] = None,
     include_scalars: bool = True,
     strict: bool = True,
 ) -> dict:
@@ -609,6 +948,7 @@ def write_exploratory_preview_bundle(
         catalogue,
         kb,
         rom_bytes,
+        fingerprint_index=fingerprint_index,
     )
     hypotheses["kb_match_context"] = {
         "summary": match_context.get("summary"),

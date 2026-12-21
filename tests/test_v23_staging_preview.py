@@ -2,6 +2,7 @@
 """Determinism, quarantine-isolation, and audit parity tests for V23 staging preview (WO90309/WO90310)."""
 from __future__ import annotations
 
+import csv
 import json
 import sys
 import tempfile
@@ -36,18 +37,79 @@ class TestV23StagingPreview(unittest.TestCase):
                 m4r_quarantine_tsvs=[ROOT / "EVIDENCE/EL19A_M4R_V22_ABSENT_QUARANTINE_V1.tsv"],
                 wo90366_inputs_tsv=ROOT / "EVIDENCE/WO90366_NEW_CALIBRATION_INPUTS.tsv",
             )
+            ncfc_report_path = tmp_path / "cross_rom_fingerprints.json"
+            ncfc_report_path.write_text(json.dumps({
+                "schema": "nissan-sh705x-exploratory-corpus-matches-v1",
+                "target_rom_sha256": norm.PINNED_TARGET_ROM_SHA256,
+                "ncfc_near_match_layer": {
+                    "schema": "nissan-ncfc-bounded-near-match-layer-v1",
+                    "target_rom_sha256": norm.PINNED_TARGET_ROM_SHA256,
+                    "status": "AVAILABLE",
+                },
+                "ncfc_candidate_queries": [{
+                    "target_candidate_id": "candidate-test",
+                    "target_address_hex": "0x10100",
+                    "target_address_space": None,
+                    "geometry_hypothesis_id": "0x10100:G1",
+                    "ncfc_federated_support": {
+                        "geometry_support": {
+                            "partition_match_counts": {
+                                "frozen_full_geometry": {"match_count_before_cap": 2, "matches_truncated": False},
+                                "live_full_geometry": {"match_count_before_cap": 1, "matches_truncated": False},
+                                "independent_layout": {"match_count_before_cap": 0, "matches_truncated": False},
+                            },
+                            "partition_matches": {
+                                "frozen_full_geometry": [{"geometry_key": ["2d_impl", "uint8", 1, "big", 4, 4, None, None]}],
+                                "live_full_geometry": [{"geometry_key": ["2d_impl", "uint8", 1, "big", 4, 4, None, None]}],
+                                "independent_layout": [],
+                            },
+                        },
+                        "exact_payload_support": {
+                            "xml_label_hypothesis": {
+                                "candidate_names": ["Donor XML Label"],
+                                "authority": "donor_xml_declaration_hypothesis",
+                                "is_target_proof": False,
+                            },
+                        },
+                    },
+                }],
+                "shape_only_matches": [{
+                    "target_address_hex": "0x10200",
+                    "geometry_hypothesis_id": "0x10200:G1",
+                    "matches": [{
+                        "pearson_r": 0.9812,
+                        "slope_sign_agreement": 0.9,
+                        "pattern_classification": "near_shape_pattern",
+                        "source": {"name": "Donor Shape Label", "source_id": "SH7058-DONOR"},
+                    }],
+                }],
+            }, sort_keys=True), encoding="utf-8")
             manifest = preview.build_v23_staging_preview(
                 out_dir=out_dir,
                 normalizer_dir=norm_dir,
                 wo90358_mode=True,
+                ncfc_candidate_match_report_path=ncfc_report_path,
             )
             self.assertTrue(manifest["wo90358_mode"])
             self.assertEqual(manifest["el91a_status"], "DEFERRED_MISSING_EL91A_PACKAGE")
+            self.assertEqual(manifest["ncfc_candidate_report_status"], "ATTACHED_READ_ONLY")
+            self.assertEqual(manifest["ncfc_candidate_query_count"], 1)
+            self.assertIn("ncfc_candidate_match_report", manifest["inputs"])
             self.assertEqual(manifest["counts"]["new_tables_added"], 4)
             self.assertEqual(manifest["counts"]["preview_roots"], 378)
             self.assertEqual(manifest["counts"]["preview_axes"], 385)
             validation = json.loads((out_dir / "validation_report.json").read_text(encoding="utf-8"))
             self.assertTrue(validation["passed"], validation["failures"])
+            with (out_dir / "fingerprint_match_report.tsv").open("r", encoding="utf-8", newline="") as fh:
+                fingerprint_rows = list(csv.DictReader(fh, delimiter=chr(9)))
+            ncfc_rows = [row for row in fingerprint_rows if row.get("fingerprint_id", "").startswith(("NCFC-", "TEMPLATE-"))]
+            self.assertGreaterEqual(len(ncfc_rows), 4)
+            self.assertTrue(all(row.get("object_address") == "" for row in ncfc_rows))
+            self.assertTrue(any(row.get("status") == "UNMAPPED_CANDIDATE_NOT_V23_OBJECT" for row in ncfc_rows))
+            self.assertTrue(any(row.get("status") == "DONOR_LABEL_ONLY_NOT_TARGET_NAME" for row in ncfc_rows))
+            self.assertTrue(any(row.get("status") == "DONOR_SHAPE_HYPOTHESIS_ONLY" for row in ncfc_rows))
+            delta_text = (out_dir / "promotion_delta.tsv").read_text(encoding="utf-8")
+            self.assertIn("NCFC_SIDECAR_ATTACHED_READ_ONLY_NO_OBJECT_BINDING", delta_text)
             self.assertEqual(validation["checks"]["el91a_benchmark"], "DEFERRED_MISSING_EL91A_PACKAGE")
             self.assertEqual(validation["checks"]["xml_audit_error_count"], 0)
             for name in (
@@ -72,6 +134,24 @@ class TestV23StagingPreview(unittest.TestCase):
             el91a = json.loads((out_dir / "EL91A_tool_calibration_report.json").read_text(encoding="utf-8"))
             self.assertEqual(el91a["status"], "DEFERRED_MISSING_EL91A_PACKAGE")
             self.assertFalse(el91a["em43a_substituted"])
+
+    def test_ncfc_candidate_report_rejects_a_different_target_rom(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            report_path = Path(tmp) / "cross_rom_fingerprints.json"
+            report_path.write_text(json.dumps({
+                "schema": "nissan-sh705x-exploratory-corpus-matches-v1",
+                "target_rom_sha256": "0" * 64,
+                "ncfc_near_match_layer": {
+                    "schema": "nissan-ncfc-bounded-near-match-layer-v1",
+                    "target_rom_sha256": "0" * 64,
+                },
+                "ncfc_candidate_queries": [],
+            }), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "target ROM SHA-256 does not match"):
+                preview._load_ncfc_candidate_match_report(
+                    report_path,
+                    target_rom_sha256=norm.PINNED_TARGET_ROM_SHA256,
+                )
 
     def test_deterministic_rebuild_and_independent_audit_pass(self) -> None:
         norm_dir = ROOT / "out/v23_staging/el19a_repro_v1"

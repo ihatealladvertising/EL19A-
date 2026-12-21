@@ -197,21 +197,15 @@ def discover_direct_rom_reads(
     nonread_events = 0
     non_rom_memory_events = 0
     outside_candidate_window_pointer_events = 0
-    ram_alias_mapped_read_events = 0
+    ram_alias_mapped_read_event_keys = set()
+    ram_alias_mapped_read_path_observations = 0
     ram_alias_unmapped_read_events = 0
     non_rom_memory_samples = []
     ram_alias_memory_samples = []
     outside_window_pointer_samples = []
-    walked_block_ranges = []
 
     for seed in selected_seeds:
         entry_pc = seed["function_entry_pc"]
-        if (
-            seed.get("function_entry_method")
-            == "literal_pointer_load_seed_fallback_function_boundary_unproven"
-            and any(start <= entry_pc < end_excl for start, end_excl in walked_block_ranges)
-        ):
-            continue
         current_block_budget = max_blocks_per_routine
         block_budget_retry_count = 0
         try:
@@ -252,11 +246,6 @@ def discover_direct_rom_reads(
             continue
 
         blocks = cfg.get("blocks", [])
-        for block in blocks:
-            b_start = block.get("start_pc")
-            b_end = block.get("end_pc_exclusive")
-            if isinstance(b_start, int) and isinstance(b_end, int) and b_end > b_start:
-                walked_block_ranges.append((b_start, b_end))
         events = cfg.get("memory_access_events", [])
         boundaries = cfg.get("boundaries", [])
         unsupported = cfg.get("unsupported_transitions", [])
@@ -363,7 +352,18 @@ def discover_direct_rom_reads(
                 or base_origin.startswith("mov")
             )
             if ram_alias_used and base_is_rom and (effective_ea is None or effective_is_rom):
-                ram_alias_mapped_read_events += 1
+                ram_alias_mapped_read_path_observations += 1
+                # A seed may rediscover the same machine instruction from
+                # multiple literal-load roots. Count the static read site once
+                # per mapping tuple; retain each CFG path observation separately.
+                ram_alias_mapped_read_event_keys.add((
+                    event.get("instruction_pc"),
+                    base_alias.get("alias_id"),
+                    source_base_value,
+                    source_effective_ea,
+                    mapped_space,
+                    event.get("width_bytes"),
+                ))
                 if len(ram_alias_memory_samples) < 64:
                     ram_alias_memory_samples.append({
                         "reader_pc": event.get("instruction_pc"),
@@ -607,7 +607,8 @@ def discover_direct_rom_reads(
             "direct_rom_read_observation_count": direct_count,
             "direct_rom_read_candidate_count": len(normalized_candidates),
             "ram_alias_seed_count": sum(len(row.get("seed_ram_aliases") or []) for row in ordered_seeds),
-            "ram_alias_mapped_read_event_count": ram_alias_mapped_read_events,
+            "ram_alias_mapped_read_event_count": len(ram_alias_mapped_read_event_keys),
+            "ram_alias_mapped_read_path_observation_count": ram_alias_mapped_read_path_observations,
             "ram_alias_unmapped_read_event_count": ram_alias_unmapped_read_events,
             "ram_alias_mapped_candidate_count": sum(
                 bool(row.get("ram_alias_ids")) for row in normalized_candidates
