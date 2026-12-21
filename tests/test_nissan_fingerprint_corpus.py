@@ -898,5 +898,7 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
         self.assertEqual(result["address_register"]["target_record_structural_integrity_invalid_count"], 1)
         self.assertEqual(result["rows"][0]["address_register_content_matches"], [])
         self.assertEqual(result["rows"][0]["classification"], "NO_MATCH_IN_AVAILABLE_FILE_OFFSET_INVENTORIES")
-\n\nif __name__ == "__main__":
+
+
+if __name__ == "__main__":
     unittest.main()
