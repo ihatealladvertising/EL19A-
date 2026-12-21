@@ -25,8 +25,6 @@ M4R_GRAPH_BYTE_LENGTH = 11_354_021
 M4R_GRAPH_EDGE_COUNT = 35_950
 M4R_FUNCTION_DEF_EDGE_COUNT = 12_979
 M4R_FUNCTION_REF_EDGE_COUNT = 8
-# Source reconciliation records 1,476 FUNCTION blocks; not present in relational manifest counts.
-M4R_FUNCTION_RECORD_COUNT = 1_476
 M4R_SOURCE_ID_TO_KEY = {
     "m4r_ems3110_rd9a": "M4R-746",
     "m4r_ems3110_rd96": "M4R-712",
@@ -248,6 +246,7 @@ def build_donor_source_registry(
     relational_outputs = {}
     output_doc = (relational_doc or {}).get("outputs") or {}
     for filename in (
+        "M4R_AXIS_CATALOGUE_V1.md",
         "m4r_relational_a2l_v1.jsonl.gz",
         "m4r_el19a_target_join_v1.tsv.gz",
         "m4r_axis_catalogue_v1.tsv.gz",
@@ -325,7 +324,10 @@ def build_donor_source_registry(
             "measurements": rel_counts.get("measurements", 0),
             "axis_pts": rel_counts.get("axis_pts", 0),
             "characteristic_axis_reference_edges": rel_counts.get("axis_catalogue_characteristic_reference_edges", 0),
-            "functions": M4R_FUNCTION_RECORD_COUNT,
+            "functions": sum(
+                int(source.get("functions") or 0)
+                for source in (relational_doc or {}).get("source_files") or []
+            ),
         },
         "target_join": {
             "rows": rel_counts.get("target_join_rows", 0),
