@@ -459,21 +459,28 @@ def _ncfc_candidate_fingerprint_rows(report: dict, *, evidence_ref: str) -> List
                 "no target object, label, scaling or XML promotion inferred"
             ),
         })
+    layer = doc.get("ncfc_near_match_layer") or {}
     cell_matches = doc.get("cell_motif_matches") or []
-    if cell_matches:
+    cell_query_count = int(layer.get("cell_motif_geometry_query_count") or 0)
+    cell_unavailable_count = int(
+        layer.get("cell_motif_unavailable_due_to_coarse_donor_profile_count") or 0
+    )
+    if cell_query_count or cell_unavailable_count:
         rows.append({
             "object_address": "",
             "fingerprint_id": "CELL-MOTIF-ACCOUNTING",
             "family": "dimension-preserving 16-cell neighbour motif",
-            "match_class": "READ_ONLY_16_CELL_HYPOTHESIS_SUMMARY",
-            "confidence": "NORMALIZED_CELL_VALUES_AND_NEIGHBOUR_DIRECTIONS",
+            "match_class": "READ_ONLY_CELL_MOTIF_COVERAGE",
+            "confidence": "NORMALIZED_CELL_VALUES_AND_DIMENSION_STRIDE_NEIGHBOURS",
             "contradictions": "",
-            "status": "DONOR_CELL_MOTIF_HYPOTHESES_AVAILABLE",
+            "status": "CELL_MOTIF_ACCOUNTING_RECORDED",
             "evidence_ref": evidence_ref,
             "note": (
+                f"eligible_16_cell_queries={cell_query_count}; "
                 f"matched_candidate_geometries={len(cell_matches)}; "
-                "only 16-cell donor/target surfaces are compared because the KB stores "
-                "16 normalized donor samples rather than full larger matrices; "
+                f"16_cell_queries_without_donor_match={layer.get('cell_motif_no_donor_match_candidate_count', 0)}; "
+                f"larger_2d_candidates_not_comparable={cell_unavailable_count}; "
+                "larger surfaces are not reconstructed from the donor KB's 16 sampled values; "
                 "no X/Y orientation, units, target object identity or XML promotion inferred"
             ),
         })
@@ -495,10 +502,28 @@ def _ncfc_candidate_fingerprint_rows(report: dict, *, evidence_ref: str) -> List
                     f"donor={source.get('name') or 'UNNAMED'};"
                     f"source_id={source.get('source_id') or 'UNSPECIFIED'};"
                     f"source_rom_sha256={source.get('source_rom_sha256') or 'UNSPECIFIED'}; "
-                    "16 cells fully represented in normalized sample; axis orientation and semantic role unresolved"
+                    "16 cells fully represented in normalized sample; physical axis orientation and semantic role unresolved"
                 ),
             })
-    for scalar in doc.get("scalar_value_matches") or []:
+    scalar_candidates = doc.get("scalar_value_matches") or []
+    if scalar_candidates:
+        rows.append({
+            "object_address": "",
+            "fingerprint_id": "SCALAR-VALUE-ACCOUNTING",
+            "family": "raw scalar donor-value comparison",
+            "match_class": "READ_ONLY_SCALAR_CANDIDATE_COVERAGE",
+            "confidence": "SAME_STORAGE_RAW_VALUE_ONLY",
+            "contradictions": "",
+            "status": "SCALAR_VALUE_ACCOUNTING_RECORDED",
+            "evidence_ref": evidence_ref,
+            "note": (
+                f"candidate_count={len(scalar_candidates)}; "
+                f"status_counts={json.dumps(doc.get('scalar_value_status_counts') or {}, sort_keys=True)}; "
+                "scalar values are previews from the target scalar-candidate provider; "
+                "exact/adjacent donor values are not table identity or definition transfer"
+            ),
+        })
+    for scalar in scalar_candidates:
         exact = scalar.get("exact_matches") or []
         adjacent = scalar.get("adjacent_value_matches") or []
         exact_text = ";".join(
@@ -1327,8 +1352,19 @@ def build_v23_staging_preview(
         manifest["ncfc_cell_motif_match_candidate_count"] = (
             len(ncfc_report["document"].get("cell_motif_matches") or []) if ncfc_report else 0
         )
+        manifest["ncfc_cell_motif_geometry_query_count"] = (
+            int((ncfc_report["document"].get("ncfc_near_match_layer") or {}).get("cell_motif_geometry_query_count") or 0)
+            if ncfc_report else 0
+        )
+        manifest["ncfc_cell_motif_unavailable_due_to_coarse_donor_profile_count"] = (
+            int((ncfc_report["document"].get("ncfc_near_match_layer") or {}).get("cell_motif_unavailable_due_to_coarse_donor_profile_count") or 0)
+            if ncfc_report else 0
+        )
         manifest["ncfc_scalar_candidate_count"] = (
             len(ncfc_report["document"].get("scalar_value_matches") or []) if ncfc_report else 0
+        )
+        manifest["ncfc_scalar_value_status_counts"] = (
+            ncfc_report["document"].get("scalar_value_status_counts") or {} if ncfc_report else {}
         )
         manifest["wo90366_findings"] = {
             "new_placement_addresses": list(wo90358.WO90366_NEW_PLACEMENTS),
