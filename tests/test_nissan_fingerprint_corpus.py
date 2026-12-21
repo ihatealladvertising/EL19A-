@@ -1205,7 +1205,7 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
         partition_sha = "3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623"
 
         key_base = ["2d_impl", "uint8", 1, "byte", 16, 1, None, None]
-        key_axis = ["2d_axis", "uint8", 1, "byte", 16, 1, "uint8", None]
+        key_axis = ["2d_impl", "uint8", 1, "byte", 16, 1, "uint8", None]
         key_disputed_only = ["3d_impl", "uint16", 2, "big_endian", 8, 8, None, None]
 
         index = {
@@ -1339,7 +1339,7 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
             base_row["status_before_profile_overlap_check"],
             "STRICT_GEOMETRY_MULTIPLE_SCANNER_LOCATIONS",
         )
-        self.assertEqual(base_row["unique_strict_candidate_location_count"], 2)
+        self.assertEqual(base_row["unique_strict_candidate_location_count"], 3)
         self.assertTrue(all(
             "3HN8A" not in match.get("rom_ids", [])
             for match in base_row["reference_images"]
