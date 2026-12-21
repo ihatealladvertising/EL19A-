@@ -1554,7 +1554,7 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
         catalogue = {
             "target_identity": {
                 "decoded_rom_sha256": target_sha,
-                "cpu": "SH705822N",
+                "fid_cpu": "SH705822N",
                 "fid": "8CMCKRN5",
             },
             "manifest": {
@@ -1613,6 +1613,8 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
         )
         external = result["external_reference_cohort_expected_geometry"]
         self.assertEqual(external["status"], "AVAILABLE_CROSS_GENERATION_STRUCTURAL_ONLY")
+        self.assertEqual(external["target_processor_profile"], "sh705822n")
+        self.assertEqual(external["reference_processor_profile"], "sh705828n")
         self.assertEqual(external["expected_geometry_count"], 1)
         self.assertEqual(external["strict_geometry_present_count"], 1)
         self.assertEqual(result["candidate_geometry_count"], 1)

@@ -1315,9 +1315,13 @@ def reconcile_external_cohort_expected_geometry(
             catalogue_target_rom_sha256=catalogue_sha or None,
         )
 
+    # auto_define_rom stores parse_nissan_metadata()'s CPU from the ROM's
+    # own FID/DATABASE record as fid_cpu. Keep that independent target-side
+    # identity in the comparison; do not substitute the cohort's declared CPU.
     target_cpu = _norm(
         target_identity.get("cpu")
         or target_identity.get("processor")
+        or target_identity.get("fid_cpu")
         or target_identity.get("cpu_tag")
     )
     manifest_target = cohort_manifest.get("target_comparison") or {}
