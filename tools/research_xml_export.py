@@ -548,6 +548,7 @@ def build_exploratory_candidate_corpus_matches(
     target_axes = _target_axis_fingerprints(catalogue, rom_bytes)
     exact_matches: List[dict] = []
     shape_matches: List[dict] = []
+    ncfc_candidate_queries: List[dict] = []
     ncfc_geometry_query_count = 0
     for candidate in catalogue.get("candidates") or []:
         if candidate.get("address_space") not in (None, "rom_ea", "rom_offset"):
@@ -585,6 +586,21 @@ def build_exploratory_candidate_corpus_matches(
                 target_sha,
                 target_axes,
             )
+            if ncfc_support is not None:
+                ncfc_candidate_queries.append({
+                    "target_address_hex": candidate.get("base_hex"),
+                    "geometry_hypothesis_id": geometry_id,
+                    "target_payload_sha256": payload_sha,
+                    "target_geometry": {
+                        "dim1": dim1,
+                        "dim2": dim2,
+                        "element_type": stype,
+                        "byte_length": len(raw),
+                    },
+                    "ncfc_federated_support": ncfc_support,
+                    "semantic_equivalence_asserted": False,
+                    "target_proof_created": False,
+                })
             common = {
                 "target_address_hex": candidate.get("base_hex"),
                 "geometry_hypothesis_id": geometry_id,
@@ -767,6 +783,7 @@ def build_exploratory_candidate_corpus_matches(
         "status": "AVAILABLE" if kb_available else "KB_UNAVAILABLE",
         "kb_available": kb_available,
         "ncfc_near_match_layer": ncfc_layer,
+        "ncfc_candidate_queries": ncfc_candidate_queries,
         "source_table_record_count_considered": len(tables),
         "source_axis_vector_count_considered": len(axis_vectors),
         "processor_and_aspiration_filters_applied": False,
