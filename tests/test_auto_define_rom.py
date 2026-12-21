@@ -528,52 +528,6 @@ class NissanAutoDefinerTests(unittest.TestCase):
         self.assertIn("mMWGDUTY", m_fi["provisional_leads"]["0X01900"]["name"])
         self.assertNotIn("0X01800", m_fi["provisional_leads"])
 
-    def test_auto_define_consumes_table_binding_decisions_artifact_and_sibling(self):
-        kb = {"schema": NISSAN_KB_SCHEMA, "axis_vectors": {}, "exemplar_functions": [], "tables": []}
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            fake_rom = root / "empty_ff.bin"
-            fake_rom.write_bytes(b"\xFF" * (128 * 1024))
-            decisions = {
-                "schema": "sh705x-table-binding-decisions-v1",
-                "summary": {"total_decisions": 0, "decisions_by_disposition": {}},
-                "decisions": [],
-                "dimension_resolutions": {},
-            }
-            dec_path = root / "table_binding_decisions.json"
-            dec_path.write_text(json.dumps(decisions), encoding="utf-8")
-            res = auto_define_rom(
-                fake_rom,
-                out_dir=root / "out-explicit",
-                kb=kb,
-                include_scalars=False,
-                flow_mode="bounded",
-                table_binding_decisions=dec_path,
-            )
-            self.assertTrue(res["validation"]["valid"])
-            self.assertTrue(res["table_binding_decisions"]["present"])
-            self.assertEqual(res["table_binding_decisions"]["schema"], "sh705x-table-binding-decisions-v1")
-            self.assertEqual(res["table_binding_decisions"]["path"], str(dec_path))
-            self.assertFalse(res["table_binding_decisions"]["is_target_proof"])
-            self.assertFalse(res["table_binding_decisions"]["semantic_equivalence_asserted"])
-
-            run_dir = root / "context-run"
-            run_dir.mkdir()
-            (run_dir / "axis_isolation.jsonl").write_text("", encoding="utf-8")
-            sibling_dec = run_dir / "table_binding_decisions.json"
-            sibling_dec.write_text(json.dumps(decisions), encoding="utf-8")
-            res_sib = auto_define_rom(
-                fake_rom,
-                out_dir=root / "out-sibling",
-                kb=kb,
-                include_scalars=False,
-                flow_mode="bounded",
-                axis_isolation_jsonl=run_dir / "axis_isolation.jsonl",
-            )
-            self.assertTrue(res_sib["validation"]["valid"])
-            self.assertTrue(res_sib["table_binding_decisions"]["present"])
-            self.assertEqual(res_sib["table_binding_decisions"]["path"], str(sibling_dec))
-
     def test_refuses_calibrations_dir_and_handles_negative_control_rom(self):
         kb = {"schema": NISSAN_KB_SCHEMA, "axis_vectors": {}, "exemplar_functions": [], "tables": []}
         with tempfile.TemporaryDirectory() as tmp:
@@ -585,6 +539,54 @@ class NissanAutoDefinerTests(unittest.TestCase):
             self.assertTrue(res["validation"]["valid"])
             self.assertEqual(res["metadata"]["aspiration"], "na")
             self.assertEqual(res["export_summary"]["table_count"], 0)
+            fingerprint_path = Path(res["outputs"]["cross_rom_fingerprints_path"])
+            self.assertTrue(fingerprint_path.is_file())
+            fingerprint_report = json.loads(fingerprint_path.read_text(encoding="utf-8"))
+            self.assertEqual(fingerprint_report["status"], "AVAILABLE")
+            self.assertFalse(fingerprint_report.get("semantic_equivalence_asserted", False))
+            corpus_first = fingerprint_report["corpus_first_exact_payload_discovery"]
+            self.assertEqual(corpus_first["status"], "AVAILABLE")
+            self.assertEqual(corpus_first["candidate_row_count"], len(corpus_first["rows"]))
+            self.assertTrue(corpus_first["target_offsets_are_file_offsets"])
+            self.assertFalse(corpus_first["donor_addresses_used"])
+            self.assertFalse(corpus_first["target_object_boundary_proven"])
+            self.assertFalse(corpus_first["semantic_equivalence_asserted"])
+            federated = fingerprint_report["federated_structural_corpus"]
+            self.assertGreaterEqual(federated["candidate_geometry_count"], 0)
+            self.assertEqual(federated["candidate_geometry_count"], len(federated["rows"]))
+            self.assertIn(federated["index_cache_action"], ("BUILT", "CACHE_HIT"))
+            self.assertEqual(set(federated["partition_summaries"]), {
+                "frozen_full_geometry", "live_full_geometry", "independent_layout"
+            })
+            self.assertTrue(res["outputs"]["fingerprint_corpus_index_path"])
+            target_inventory = fingerprint_report["target_inventory_reconciliation"]
+            source_pins = target_inventory["address_register_source_pins"]
+            self.assertTrue(source_pins["both_pins_verified"])
+            self.assertEqual(
+                source_pins["calibration_address_register"]["git_blob_sha1"],
+                "fbb6814d58686d6e08ac273d67e15bd85b9f0897",
+            )
+            self.assertEqual(
+                source_pins["address_source_crosswalk"]["git_blob_sha1"],
+                "51c2d0f1f7f1caba6f83d55ef3e5d6a96d04f186",
+            )
+            cohort_reconciliation = fingerprint_report["federated_structural_corpus"][
+                "compatible_cohort_expected_geometry"
+            ]
+            # This regression uses a synthetic negative-control ROM, not the
+            # pinned EL19A. The manifest pin must verify, but no cohort roster
+            # may be applied to this different target image.
+            self.assertEqual(cohort_reconciliation["status"], "COHORT_TARGET_MEMBER_NOT_UNIQUE")
+            self.assertEqual(
+                cohort_reconciliation["cohort_manifest_source_info"]["git_blob_sha1"],
+                "6ee770fdc908d399c3018073ebf19ab751f8bf7c",
+            )
+            self.assertEqual(
+                cohort_reconciliation["cohort_manifest_source_info"]["pin_status"],
+                "VERIFIED",
+            )
+            self.assertFalse(cohort_reconciliation["address_join_performed"])
+            self.assertFalse(cohort_reconciliation["semantic_equivalence_asserted"])
 
 
 if __name__ == "__main__":

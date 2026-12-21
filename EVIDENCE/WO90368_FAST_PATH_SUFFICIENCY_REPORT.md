@@ -42,7 +42,7 @@ A fast path composed of **relocated SH7058 helper/table matching (Technique E)**
 | `Qashqai` | 2006 MR20DE 2 MiB (Relocated MR20) | `SH705828N` | `6c807348...1f8448d2` | 1,286 | 37 | 90 | 80 |
 | `4ME6B` | MR20DE DAT (Relocated MR20) | `SH705828N` | `866c401f...dac09fa` | 1,442 | 38 | 76 | 83 |
 | `9SA1A` | MR20DE DAT (Relocated MR20) | `SH705828N` | `e17fe464...c138d7` | 1,389 | 38 | 97 | 77 |
-| `3HN8A` | MR20DE Disputed (Relocated MR20) | `SH705828N` | `4bdc3fbd...9eace57` | 1,369 | 37 | 69 | 73 |
+| `3HN8A` | HR12DE (separate engine family; excluded from MR20 cohort) | `SH705828N` | `4bdc3fbd...9eace57` | 1,369 | 37 | 69 | 73 |
 | `EE310` | MR18DE MT SH7055 (512 KiB control) | `SH705520N` | `680be19d...4daa110f` | 0 (CFG skipped) | 34 (in raw TSV) | — | — |
 
 ### 2.3 Unavailable / Snapshot Environment Boundaries Recorded
@@ -152,3 +152,6 @@ We evaluated **26 deduplicated normal-control EL19A calibration anchors** across
 
 **Disposition B — FAST PATH PLUS TARGETED ESCALATION.**  
 The fast path (`Technique E` helper scanner + `Technique A` relocated `MR18/MR20` triangulation + cached/bounded `Technique B` consumer slicing + noise-filtered `Technique C`) meets the **~5-minute** warm runtime goal in **~1.65 s** (excluding manual trace prep) and recovers the core helper-backed calibration inventory (**77.3%** V22 roots via `E`, **65.5%** cross-ROM sibling matches including **166** MR20 relocations via `A`). Deep `Technique D` (`context_aware_scantool.py` `pattern-first`/`hybrid_cfg`, `>900 s`) and targeted `Technique B` slices remain essential—but strictly scoped—escalations for conditional/indirect tables (`0x10AA4`, `0x09DAE`), unindexed scalars (`0x087C6`, `0x08578`, `0x08E64`), and unresolved axis bindings.
+
+
+**2026-12-21 source-family correction:** 3HN8A is HR12DE, not MR20DE. Its scanner measurements above remain tied to the decoded image, but it is excluded from MR20 cohort comparisons and must not contribute to MR20 prevalence or expected-geometry counts.

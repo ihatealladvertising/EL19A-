@@ -334,6 +334,402 @@ def _write_tsv(path: Path, fields: Sequence[str], rows: Sequence[Dict[str, objec
             writer.writerow({k: r.get(k, "") for k in fields})
 
 
+def _load_ncfc_candidate_match_report(path: Path, *, target_rom_sha256: str) -> dict:
+    """Load a target-pinned exploratory NCFC sidecar; never convert candidates to V23 objects."""
+    raw = path.read_bytes()
+    doc = json.loads(raw.decode("utf-8"))
+    if doc.get("schema") != "nissan-sh705x-exploratory-corpus-matches-v1":
+        raise ValueError(f"Unsupported NCFC candidate report schema: {doc.get('schema')!r}")
+    if str(doc.get("target_rom_sha256") or "").lower() != target_rom_sha256.lower():
+        raise ValueError("NCFC candidate report target ROM SHA-256 does not match V23 target ROM")
+    layer = doc.get("ncfc_near_match_layer") or {}
+    if layer.get("schema") != "nissan-ncfc-bounded-near-match-layer-v1":
+        raise ValueError("NCFC candidate report is missing the bounded near-match layer")
+    if str(layer.get("target_rom_sha256") or "").lower() != target_rom_sha256.lower():
+        raise ValueError("NCFC near-match layer target ROM SHA-256 does not match V23 target ROM")
+    queries = doc.get("ncfc_candidate_queries")
+    if not isinstance(queries, list):
+        raise ValueError("NCFC candidate report ncfc_candidate_queries must be a list")
+    for index, item in enumerate(queries):
+        if not isinstance(item, dict):
+            raise ValueError(f"NCFC candidate query {index} is not an object")
+        support = item.get("ncfc_federated_support")
+        if not isinstance(support, dict):
+            raise ValueError(f"NCFC candidate query {index} has no federated support record")
+    for field in ("cell_motif_matches", "scalar_value_matches"):
+        rows = doc.get(field, [])
+        if not isinstance(rows, list):
+            raise ValueError(f"NCFC candidate report {field} must be a list")
+        for index, item in enumerate(rows):
+            if not isinstance(item, dict):
+                raise ValueError(f"NCFC candidate report {field}[{index}] is not an object")
+    return {
+        "document": doc,
+        "sha256": norm.sha256_bytes(raw),
+        "byte_length": len(raw),
+        "query_count": len(queries),
+        "layer": layer,
+    }
+
+
+def _ncfc_candidate_fingerprint_rows(report: dict, *, evidence_ref: str) -> List[Dict[str, object]]:
+    """Render read-only NCFC/shape evidence; deliberately leave V23 object_address blank."""
+    doc = report["document"]
+    rows: List[Dict[str, object]] = [{
+        "object_address": "",
+        "fingerprint_id": "NCFC-BOUNDED-NEAR-MATCH-LAYER",
+        "family": "federated NCFC support",
+        "match_class": "READ_ONLY_CANDIDATE_SIDECAR",
+        "confidence": "TARGET_ROM_SHA256_PINNED",
+        "status": "SIDECAR_ATTACHED_NO_V23_OBJECT_BINDING",
+        "evidence_ref": evidence_ref,
+        "note": (
+            f"target_sha256={doc.get('target_rom_sha256')}; "
+            f"candidate_queries={report['query_count']}; "
+            "no candidate-to-V23 object join, XML insertion, or promotion performed"
+        ),
+    }]
+    partition_names = ("frozen_full_geometry", "live_full_geometry", "independent_layout")
+    for query in doc.get("ncfc_candidate_queries") or []:
+        support = query.get("ncfc_federated_support") or {}
+        geometry = support.get("geometry_support") or {}
+        counts = geometry.get("partition_match_counts") or {}
+        target_ref = (
+            f"candidate_id={query.get('target_candidate_id') or 'UNSPECIFIED'};"
+            f"address={query.get('target_address_hex') or 'UNSPECIFIED'};"
+            f"address_space={query.get('target_address_space') or 'UNSPECIFIED'};"
+            f"geometry={query.get('geometry_hypothesis_id') or 'UNSPECIFIED'}"
+        )
+        for partition in partition_names:
+            summary = counts.get(partition) or {}
+            count = int(summary.get("match_count_before_cap") or 0)
+            if count <= 0:
+                continue
+            matches = ((geometry.get("partition_matches") or {}).get(partition) or [])
+            rows.append({
+                "object_address": "",
+                "fingerprint_id": "NCFC-GEOMETRY-SUPPORT",
+                "family": partition,
+                "match_class": "PARTITION_GEOMETRY_HYPOTHESIS",
+                "confidence": "STRUCTURAL_FIELDS_ONLY",
+                "contradictions": "",
+                "status": "UNMAPPED_CANDIDATE_NOT_V23_OBJECT",
+                "evidence_ref": evidence_ref,
+                "note": (
+                    f"{target_ref}; partition_match_count={count}; "
+                    f"profiles_returned={len(matches)}; "
+                    f"matches_truncated={bool(summary.get('matches_truncated'))}; "
+                    "partition prevalence is separate and is not object identity"
+                ),
+            })
+        payload = support.get("exact_payload_support") or {}
+        label = payload.get("xml_label_hypothesis")
+        if label:
+            rows.append({
+                "object_address": "",
+                "fingerprint_id": "NCFC-EXACT-PAYLOAD-XML-LABEL",
+                "family": "XML payload crosswalk",
+                "match_class": "EXACT_PAYLOAD_LABEL_HYPOTHESIS",
+                "confidence": "EXACT_TARGET_PAYLOAD_SHA256_AND_LENGTH",
+                "contradictions": "",
+                "status": "DONOR_LABEL_ONLY_NOT_TARGET_NAME",
+                "evidence_ref": evidence_ref,
+                "note": (
+                    f"{target_ref}; candidate_names={';'.join(label.get('candidate_names') or [])}; "
+                    "crosswalk provenance is not target semantic proof"
+                ),
+            })
+    for match in doc.get("shape_only_matches") or []:
+        top = (match.get("matches") or [{}])[0]
+        source = top.get("source") or {}
+        rows.append({
+            "object_address": "",
+            "fingerprint_id": "TEMPLATE-NORMALIZED-VALUE-SHAPE",
+            "family": "template-library value/derivative/axis hypothesis",
+            "match_class": str(top.get("pattern_classification") or "SHAPE_ONLY_HYPOTHESIS"),
+            "confidence": f"pearson_r={top.get('pearson_r')}; slope_sign={top.get('slope_sign_agreement')}",
+            "contradictions": "",
+            "status": "DONOR_SHAPE_HYPOTHESIS_ONLY",
+            "evidence_ref": evidence_ref,
+            "note": (
+                f"candidate={match.get('target_address_hex') or 'UNSPECIFIED'};"
+                f"geometry={match.get('geometry_hypothesis_id') or 'UNSPECIFIED'};"
+                f"donor={source.get('name') or 'UNNAMED'};"
+                f"source_id={source.get('source_id') or 'UNSPECIFIED'}; "
+                "no target object, label, scaling or XML promotion inferred"
+            ),
+        })
+    layer = doc.get("ncfc_near_match_layer") or {}
+    cell_matches = doc.get("cell_motif_matches") or []
+    cell_query_count = int(layer.get("cell_motif_geometry_query_count") or 0)
+    cell_unavailable_count = int(
+        layer.get("cell_motif_unavailable_due_to_coarse_donor_profile_count") or 0
+    )
+    if cell_query_count or cell_unavailable_count:
+        rows.append({
+            "object_address": "",
+            "fingerprint_id": "CELL-MOTIF-ACCOUNTING",
+            "family": "dimension-preserving 16-cell neighbour motif",
+            "match_class": "READ_ONLY_CELL_MOTIF_COVERAGE",
+            "confidence": "NORMALIZED_CELL_VALUES_AND_DIMENSION_STRIDE_NEIGHBOURS",
+            "contradictions": "",
+            "status": "CELL_MOTIF_ACCOUNTING_RECORDED",
+            "evidence_ref": evidence_ref,
+            "note": (
+                f"eligible_16_cell_queries={cell_query_count}; "
+                f"matched_candidate_geometries={len(cell_matches)}; "
+                f"16_cell_queries_without_donor_match={layer.get('cell_motif_no_donor_match_candidate_count', 0)}; "
+                f"constant_16_cell_candidates={layer.get('cell_motif_constant_target_count', 0)}; "
+                f"larger_2d_candidates_not_comparable={cell_unavailable_count}; "
+                "larger surfaces are not reconstructed from the donor KB's 16 sampled values; "
+                "no X/Y orientation, units, target object identity or XML promotion inferred"
+            ),
+        })
+    for match in cell_matches:
+        for hypothesis in match.get("matches") or []:
+            source = hypothesis.get("source") or {}
+            rows.append({
+                "object_address": "",
+                "fingerprint_id": "CELL-MOTIF-16",
+                "family": "dimension-preserving serialized-cell neighbour motif",
+                "match_class": str(hypothesis.get("pattern_classification") or "CELL_MOTIF_HYPOTHESIS"),
+                "confidence": f"cell_motif_score={hypothesis.get('cell_motif_score')}",
+                "contradictions": "",
+                "status": "DONOR_CELL_MOTIF_HYPOTHESIS_ONLY",
+                "evidence_ref": evidence_ref,
+                "note": (
+                    f"candidate={match.get('target_address_hex') or 'UNSPECIFIED'};"
+                    f"geometry={match.get('geometry_hypothesis_id') or 'UNSPECIFIED'};"
+                    f"donor={source.get('name') or 'UNNAMED'};"
+                    f"source_id={source.get('source_id') or 'UNSPECIFIED'};"
+                    f"source_rom_sha256={source.get('source_rom_sha256') or 'UNSPECIFIED'}; "
+                    "16 cells fully represented in normalized sample; physical axis orientation and semantic role unresolved"
+                ),
+            })
+    scalar_candidates = doc.get("scalar_value_matches") or []
+    if scalar_candidates:
+        rows.append({
+            "object_address": "",
+            "fingerprint_id": "SCALAR-VALUE-ACCOUNTING",
+            "family": "raw scalar donor-value comparison",
+            "match_class": "READ_ONLY_SCALAR_CANDIDATE_COVERAGE",
+            "confidence": "SAME_STORAGE_RAW_VALUE_ONLY",
+            "contradictions": "",
+            "status": "SCALAR_VALUE_ACCOUNTING_RECORDED",
+            "evidence_ref": evidence_ref,
+            "note": (
+                f"candidate_count={len(scalar_candidates)}; "
+                f"status_counts={json.dumps(doc.get('scalar_value_status_counts') or {}, sort_keys=True)}; "
+                "scalar values are previews from the target scalar-candidate provider; "
+                "exact/adjacent donor values are not table identity or definition transfer"
+            ),
+        })
+    for scalar in scalar_candidates:
+        exact = scalar.get("exact_matches") or []
+        adjacent = scalar.get("adjacent_value_matches") or []
+        exact_text = ";".join(
+            f"{item.get('name') or 'UNNAMED'}@{item.get('source_id') or 'UNSPECIFIED'}"
+            for item in exact
+        )
+        adjacent_text = ";".join(
+            f"{item.get('name') or 'UNNAMED'}:{item.get('raw_value_delta')}@{item.get('source_id') or 'UNSPECIFIED'}"
+            for item in adjacent
+        )
+        rows.append({
+            "object_address": "",
+            "fingerprint_id": "SCALAR-RAW-VALUE",
+            "family": "raw scalar value donor comparison",
+            "match_class": (
+                "EXACT_RAW_SCALAR_VALUE" if exact else
+                "ADJACENT_RAW_VALUE_PLUS_MINUS_ONE" if adjacent else
+                "NO_RAW_SCALAR_VALUE_MATCH"
+            ),
+            "confidence": "SAME_STORAGE_RAW_VALUE_ONLY",
+            "contradictions": "",
+            "status": str(scalar.get("status") or "UNRESOLVED"),
+            "evidence_ref": evidence_ref,
+            "note": (
+                f"candidate={scalar.get('target_address_hex') or 'UNSPECIFIED'};"
+                f"address_space={scalar.get('target_address_space') or 'UNSPECIFIED'};"
+                f"usage={scalar.get('target_usage_class') or 'UNSPECIFIED'};"
+                f"storage={scalar.get('target_storage') or 'UNRESOLVED'};"
+                f"raw_value={scalar.get('target_raw_value')};"
+                f"exact_matches={scalar.get('exact_value_match_count_before_cap', len(exact))};"
+                f"adjacent_matches={scalar.get('adjacent_value_match_count_before_cap', len(adjacent))};"
+                f"exact_donors={exact_text};adjacent_donors={adjacent_text}; "
+                "raw-value similarity is not table identity, semantics or a definition transfer"
+            ),
+        })
+    external = (
+        (doc.get("federated_structural_corpus") or {}).get(
+            "external_reference_cohort_expected_geometry"
+        ) or {}
+    )
+    if external:
+        rows.append({
+            "object_address": "",
+            "fingerprint_id": "MR20-EXTERNAL-REFERENCE-COHORT",
+            "family": "MR20 SH705828N cross-generation structural reference",
+            "match_class": "EXPECTED_GEOMETRY_COVERAGE_SUMMARY",
+            "confidence": "STRUCTURAL_FIELDS_ONLY_CROSS_GENERATION",
+            "contradictions": "",
+            "status": str(external.get("status") or "UNAVAILABLE"),
+            "evidence_ref": evidence_ref,
+            "note": (
+                f"target_cpu={external.get('target_processor_profile')}; "
+                f"reference_cpu={external.get('reference_processor_profile')}; "
+                f"reference_images={external.get('reference_image_count')}; "
+                f"expected_geometry={external.get('expected_geometry_count')}; "
+                f"strict_present={external.get('strict_geometry_present_count')}; "
+                f"partial_only={external.get('partial_reference_only_count')}; "
+                f"not_observed={external.get('not_observed_by_scanner_count')}; "
+                f"insufficient_scanner={external.get('insufficient_scanner_geometry_count')}; "
+                f"insufficient_expected_profiles={external.get('insufficient_expected_geometry_profile_count')}; "
+                "cross-generation structural-only; not processor compatibility, "
+                "semantic equivalence, target object identity or XML promotion"
+            ),
+        })
+        for expected in external.get("rows") or []:
+            geometry_key = expected.get("geometry_key") or []
+            reference_labels = sorted({
+                str(label)
+                for image in expected.get("reference_images") or []
+                for label in (image.get("labels") or [])
+                if label
+            })
+            strict_hits = [
+                {
+                    "candidate_id": hit.get("candidate_id"),
+                    "geometry_variant_index": hit.get("geometry_variant_index"),
+                    "target_address_label": hit.get("target_address_label"),
+                    "also_matches_external_profile_count": hit.get("also_matches_external_profile_count"),
+                    "external_profile_match_is_ambiguous": hit.get("external_profile_match_is_ambiguous"),
+                }
+                for hit in expected.get("strict_candidate_matches") or []
+            ]
+            partial_hits = [
+                {
+                    "candidate_id": hit.get("candidate_id"),
+                    "geometry_variant_index": hit.get("geometry_variant_index"),
+                    "target_address_label": hit.get("target_address_label"),
+                    "missing_expected_fields": hit.get("missing_expected_fields"),
+                }
+                for hit in expected.get("partial_candidate_matches") or []
+            ]
+            detail = {
+                "target_processor_profile": external.get("target_processor_profile"),
+                "reference_processor_profile": external.get("reference_processor_profile"),
+                "comparison_policy": external.get("comparison_policy"),
+                "geometry_key": geometry_key,
+                "distinct_reference_rom_count": expected.get("distinct_reference_rom_count"),
+                "reference_labels": reference_labels,
+                "status_before_profile_overlap_check": expected.get("status_before_profile_overlap_check"),
+                "strict_candidate_matches": strict_hits,
+                "partial_candidate_matches": partial_hits,
+                "strict_candidate_profile_overlap_match_count": expected.get("strict_candidate_profile_overlap_match_count"),
+                "semantic_equivalence_asserted": False,
+                "target_object_identity_proven": False,
+            }
+            rows.append({
+                "object_address": "",
+                "fingerprint_id": "MR20-EXPECTED-GEOMETRY",
+                "family": "MR20 SH705828N cross-generation structural reference",
+                "match_class": "EXPECTED_GEOMETRY_STRUCTURAL_COVERAGE",
+                "confidence": "STRUCTURAL_FIELDS_ONLY_CROSS_GENERATION",
+                "contradictions": "",
+                "status": str(expected.get("status_before_profile_overlap_check") or "UNRESOLVED"),
+                "evidence_ref": evidence_ref,
+                "note": json.dumps(detail, sort_keys=True, separators=(",", ":")),
+            })
+    registry = doc.get("donor_source_registry") or {}
+    mr20_registry = registry.get("mr20_structural_reference") or {}
+    if mr20_registry:
+        included = mr20_registry.get("included_references") or []
+        sensitivity = mr20_registry.get("sensitivity_only_references") or []
+        rows.append({
+            "object_address": "", "fingerprint_id": "MR20-REFERENCE-POPULATION",
+            "family": "MR20 SH705828N source population",
+            "match_class": "PINNED_COHORT_MEMBERSHIP",
+            "confidence": "MANIFEST_MEMBERSHIP_ONLY_CROSS_GENERATION",
+            "contradictions": "", "status": str(mr20_registry.get("status") or "UNAVAILABLE"),
+            "evidence_ref": evidence_ref,
+            "note": (
+                f"included_reference_count={mr20_registry.get('included_reference_count', len(included))}; "
+                f"included_rom_ids={','.join(str(item.get('rom_id')) for item in included)}; "
+                f"sensitivity_only_count={mr20_registry.get('sensitivity_only_reference_count', len(sensitivity))}; "
+                f"sensitivity_only_rom_ids={','.join(str(item.get('rom_id')) for item in sensitivity)}; "
+                "BB13D/9AH3E are an inner same-FID control, not the full cohort; "
+                "no sensitivity-only members; 3HN8A is HR12DE and outside the MR20 cohort; structural-only, not semantic equivalence or processor compatibility"
+            ),
+        })
+    m4r_registry = registry.get("m4r_ems3110_relational") or {}
+    if m4r_registry:
+        counts = m4r_registry.get("counts") or {}
+        target_join = m4r_registry.get("target_join") or {}
+        crosswalk = m4r_registry.get("axis_crosswalk") or {}
+        graph = m4r_registry.get("function_graph") or {}
+        loader_inputs = m4r_registry.get("kb_loader_calibration_inputs") or {}
+        loader_statuses = ";".join(
+            f"{key}:{item.get('status') or 'UNRESOLVED'}:"
+            f"file={(item.get('kb_loader_calibration') or {}).get('status') or 'MISSING'}"
+            for key, item in sorted(loader_inputs.items())
+        )
+        loader_paths = ";".join(
+            f"{key}:loader={(item.get('kb_loader_calibration') or {}).get('path') or 'UNKNOWN'}:"
+            f"relational={item.get('relational_calibration_path') or 'UNKNOWN'}"
+            for key, item in sorted(loader_inputs.items())
+        )
+        source_keys = m4r_registry.get("source_keys") or [
+            str(item.get("source_key")) for item in m4r_registry.get("sources") or []
+        ]
+        rows.append({
+            "object_address": "", "fingerprint_id": "M4R-RELATIONAL-EVIDENCE-COVERAGE",
+            "family": "M4R EMS3110 cross-architecture source relationships",
+            "match_class": "SOURCE_SCOPED_A2L_AND_TARGET_CROSSWALK",
+            "confidence": "DONOR_DECLARATIONS_AND_STRUCTURAL_CANDIDATES_ONLY",
+            "contradictions": "", "status": str(m4r_registry.get("status") or "UNAVAILABLE"),
+            "evidence_ref": evidence_ref,
+            "note": (
+                f"source_keys={','.join(source_keys)}; "
+                f"relational_records={counts.get('relational_records')}; characteristics={counts.get('characteristics')}; "
+                f"measurements={counts.get('measurements')}; axis_pts={counts.get('axis_pts')}; "
+                f"functions={counts.get('functions')}; target_join_rows={target_join.get('rows')}; "
+                f"target_addresses_joined={target_join.get('target_addresses_joined')}; "
+                f"axis_crosswalk_pairs={crosswalk.get('pair_rows')}; "
+                f"reader_context_axes={crosswalk.get('target_axes_with_reader_context')}; "
+                f"graph_status={graph.get('status')}; graph_edges={graph.get('edge_count')}; "
+                f"function_def_edges={graph.get('function_definition_edge_count')}; "
+                f"function_ref_edges={graph.get('function_reference_edge_count')}; "
+                f"source_inputs_verified={m4r_registry.get('source_inputs_verified')}; "
+                f"kb_loader_container_statuses={loader_statuses}; "
+                f"kb_loader_vs_relational_paths={loader_paths}; "
+                "M4R-746/M4R-712 are correlated variants; EMS3110 is cross-architecture; "
+                "A2L declarations are not runtime flow; no address, units, scaling or semantics transferred"
+            ),
+        })
+    five_registry = registry.get("nissan_five_a2l_strata") or {}
+    if five_registry:
+        source_labels = [
+            f"{item.get('source_key')}:{item.get('compatibility_partition')}"
+            for item in five_registry.get("sources") or []
+        ]
+        rows.append({
+            "object_address": "", "fingerprint_id": "NISSAN-FIVE-A2L-STRATA",
+            "family": "Nissan/Renault A2L donor source strata",
+            "match_class": "SOURCE_REGISTRY_NOT_A_SINGLE_VOTE_POOL",
+            "confidence": "SOURCE_IDENTITY_AND_COMPATIBILITY_PARTITIONS",
+            "contradictions": "", "status": str(five_registry.get("status") or "UNAVAILABLE"),
+            "evidence_ref": evidence_ref,
+            "note": (
+                f"logical_source_count={five_registry.get('logical_source_count')}; "
+                f"sources={','.join(source_labels)}; "
+                "M4R cross-arch, JUKE/V6 SH7058RFCC and V4Y713 SH7058FCC remain separate; "
+                "source membership is not semantic corroboration"
+            ),
+        })
+    return rows
+
+
 def build_v23_staging_preview(
     *,
     out_dir: Path,
@@ -345,6 +741,7 @@ def build_v23_staging_preview(
     wo90358_mode: bool = False,
     reconcile_report_path: Optional[Path] = None,
     reconcile_report: Optional[dict] = None,
+    ncfc_candidate_match_report_path: Optional[Path] = None,
 ) -> dict:
     norm.ensure_safe_output_dir(out_dir, calibrations_dir=calibrations_dir)
 
@@ -682,6 +1079,23 @@ def build_v23_staging_preview(
         norm_manifest_meta_path = preserved
     input_meta["normalizer_manifest"] = norm.hash_file(norm_manifest_meta_path)
 
+    ncfc_report: Optional[dict] = None
+    ncfc_report_status = "NOT_SUPPLIED"
+    if ncfc_candidate_match_report_path is not None:
+        if not wo90358_mode:
+            raise ValueError("NCFC candidate sidecar input is supported only in --wo90358 staging mode")
+        if not ncfc_candidate_match_report_path.is_file():
+            raise FileNotFoundError(f"Missing NCFC candidate report: {ncfc_candidate_match_report_path}")
+        ncfc_report = _load_ncfc_candidate_match_report(
+            ncfc_candidate_match_report_path,
+            target_rom_sha256=rom_meta["sha256"],
+        )
+        ncfc_report_status = "ATTACHED_READ_ONLY"
+        input_meta["ncfc_candidate_match_report"] = {
+            **norm.hash_file(ncfc_candidate_match_report_path),
+            "query_count": ncfc_report["query_count"],
+        }
+
     validation_report: Optional[dict] = None
     if wo90358_mode:
         assert reconcile_doc is not None
@@ -702,7 +1116,8 @@ def build_v23_staging_preview(
                 "old_status": "ABSENT_FROM_V22",
                 "new_status": "V23_STAGING_RAW_16X1_UWORD_BE",
                 "promotion_class": str(spec["promotion_class"]),
-                "fingerprint_evidence": "NOT_RUN_MISSING_NCFC_INDEX_AND_EL91A_PACKAGE",
+                "fingerprint_evidence": ("NCFC_SIDECAR_ATTACHED_READ_ONLY_NO_OBJECT_BINDING; EL91A_DEFERRED"
+                    if ncfc_report is not None else "NOT_RUN_NCFC_CANDIDATE_SIDECAR_NOT_SUPPLIED; EL91A_PACKAGE_MISSING"),
                 "target_evidence": "exact target bytes verified; 32-byte extent IN_BOUNDS; consumer call paths 0x372A8/0x767C8",
                 "consumer_evidence": "; ".join(cp["path"] for cp in spec["consumer_paths"]),
                 "contradictions": "none; distinct from adjacent 0x10AC4 constant surface",
@@ -717,7 +1132,8 @@ def build_v23_staging_preview(
                 "old_status": "ABSENT_FROM_V22",
                 "new_status": "V23_STAGING_RAW_UBYTE_SCALAR",
                 "promotion_class": str(spec["promotion_class"]),
-                "fingerprint_evidence": "NOT_RUN_MISSING_NCFC_INDEX_AND_EL91A_PACKAGE",
+                "fingerprint_evidence": ("NCFC_SIDECAR_ATTACHED_READ_ONLY_NO_OBJECT_BINDING; EL91A_DEFERRED"
+                    if ncfc_report is not None else "NOT_RUN_NCFC_CANDIDATE_SIDECAR_NOT_SUPPLIED; EL91A_PACKAGE_MISSING"),
                 "target_evidence": f"target byte {spec['target_bytes_hex']} verified; path/role established",
                 "consumer_evidence": str(spec["consumer_path"]),
                 "contradictions": "tunability unresolved; physical units unresolved where stated",
@@ -732,7 +1148,8 @@ def build_v23_staging_preview(
                 "old_status": "V22_PROVISIONAL_DEGREES_X_MINUS_64_DISPLAY",
                 "new_status": "V23_RAW_UBYTE_WITH_X_MINUS_64_DEGREE_SCALING_FLAGGED_UNPROVEN",
                 "promotion_class": "CONFIRMED_WITH_ATTRIBUTE_UNRESOLVED",
-                "fingerprint_evidence": "NOT_RUN_MISSING_NCFC_INDEX_AND_EL91A_PACKAGE",
+                "fingerprint_evidence": ("NCFC_SIDECAR_ATTACHED_READ_ONLY_NO_OBJECT_BINDING; EL91A_DEFERRED"
+                    if ncfc_report is not None else "NOT_RUN_NCFC_CANDIDATE_SIDECAR_NOT_SUPPLIED; EL91A_PACKAGE_MISSING"),
                 "target_evidence": "reader/scheduler path and axes confirmed; map cell values not proven degrees",
                 "consumer_evidence": "WO90357 sub_472DC -> sub_22CB8 -> sub_4410E -> sub_470CC -> sub_27720",
                 "contradictions": "x-64 degree presentation not target-proven; bit7 carried from P00 corner",
@@ -748,7 +1165,8 @@ def build_v23_staging_preview(
                 "old_status": "V22_DESCRIPTION",
                 "new_status": str(ann["change_kind"]),
                 "promotion_class": "EXISTING_V22_MEMBERSHIP",
-                "fingerprint_evidence": "NOT_RUN_MISSING_NCFC_INDEX_AND_EL91A_PACKAGE",
+                "fingerprint_evidence": ("NCFC_SIDECAR_ATTACHED_READ_ONLY_NO_OBJECT_BINDING; EL91A_DEFERRED"
+                    if ncfc_report is not None else "NOT_RUN_NCFC_CANDIDATE_SIDECAR_NOT_SUPPLIED; EL91A_PACKAGE_MISSING"),
                 "target_evidence": "WO90366 target-side consumer reconciliation",
                 "consumer_evidence": str(ann["evidence_ref"]),
                 "contradictions": "none; geometry preserved",
@@ -763,7 +1181,8 @@ def build_v23_staging_preview(
                 "old_status": "ABSENT_FROM_V22",
                 "new_status": "PROVISIONAL_OPERAND_LEDGER_ONLY_NOT_EMITTED_IN_XML",
                 "promotion_class": "PROVISIONAL",
-                "fingerprint_evidence": "NOT_RUN_MISSING_NCFC_INDEX_AND_EL91A_PACKAGE",
+                "fingerprint_evidence": ("NCFC_SIDECAR_ATTACHED_READ_ONLY_NO_OBJECT_BINDING; EL91A_DEFERRED"
+                    if ncfc_report is not None else "NOT_RUN_NCFC_CANDIDATE_SIDECAR_NOT_SUPPLIED; EL91A_PACKAGE_MISSING"),
                 "target_evidence": f"target value {op['target_value']}; {op['provisional_meaning']}",
                 "consumer_evidence": op["disposition"],
                 "contradictions": str(op["unresolved"]),
@@ -793,17 +1212,23 @@ def build_v23_staging_preview(
         delta_path = out_dir / "promotion_delta.tsv"
         _write_tsv(delta_path, delta_fields, delta_rows)
 
-        # fingerprint_match_report.tsv: NCFC unified index unavailable; only target-local findings.
+        # fingerprint_match_report.tsv: the NCFC sidecar is optional and read-only.
         fp_fields = [
             "object_address", "fingerprint_id", "family", "match_class", "confidence",
             "contradictions", "status", "evidence_ref", "note",
         ]
-        fp_rows: List[Dict[str, object]] = [{
-            "object_address": "ALL",
-            "status": "NOT_RUN_MISSING_NCFC_UNIFIED_INDEX_AND_EL91A_PACKAGE",
-            "evidence_ref": "CONTROL/WO90358.md; EVIDENCE/EL19A_V23_DEFINITION_WORKSTREAM.md",
-            "note": "WO90351 unified NCFC index and EL91A expected-positive package are unavailable; no donor/fingerprint promotion invented.",
-        }]
+        fp_rows: List[Dict[str, object]] = (
+            _ncfc_candidate_fingerprint_rows(
+                ncfc_report,
+                evidence_ref=str(ncfc_candidate_match_report_path),
+            )
+            if ncfc_report is not None else [{
+                "object_address": "",
+                "status": "NOT_RUN_NCFC_SIDECAR_NOT_SUPPLIED_EL91A_PACKAGE_DEFERRED",
+                "evidence_ref": "CONTROL/WO90358.md; EVIDENCE/EL19A_V23_DEFINITION_WORKSTREAM.md",
+                "note": "No target-pinned NCFC candidate sidecar supplied; EL91A expected-positive package remains unavailable. No donor/fingerprint promotion invented.",
+            }]
+        )
         for addr, spec in wo90358.WO90366_NEW_PLACEMENTS.items():
             fp_rows.append({
                 "object_address": addr,
@@ -938,7 +1363,7 @@ def build_v23_staging_preview(
             "",
             "## Status",
             "- Repository-side WO90366 wiring and V23 staging generation are complete.",
-            "- EL91A expected-positive package / unified NCFC index are not present; EL91A calibration and fingerprint promotion are explicitly deferred (no EM43A substitution).",
+            f"- EL91A expected-positive package is unavailable; benchmark calibration remains deferred (no EM43A substitution). NCFC sidecar status: {ncfc_report_status}. Any attached candidate/shape evidence is read-only and not bound to V23 objects.",
             "",
             "## WO90366 findings wired",
             f"- New target-local 16x1 UWORD BE placement `0x10AA4` (32 bytes, raw values verified from target ROM; reuses 0x10A84 static grid).",
@@ -1013,6 +1438,63 @@ def build_v23_staging_preview(
     }
     if wo90358_mode:
         manifest["el91a_status"] = "DEFERRED_MISSING_EL91A_PACKAGE"
+        manifest["ncfc_candidate_report_status"] = ncfc_report_status
+        manifest["ncfc_candidate_query_count"] = ncfc_report["query_count"] if ncfc_report else 0
+        manifest["ncfc_cell_motif_match_candidate_count"] = (
+            len(ncfc_report["document"].get("cell_motif_matches") or []) if ncfc_report else 0
+        )
+        manifest["ncfc_cell_motif_geometry_query_count"] = (
+            int((ncfc_report["document"].get("ncfc_near_match_layer") or {}).get("cell_motif_geometry_query_count") or 0)
+            if ncfc_report else 0
+        )
+        manifest["ncfc_cell_motif_constant_target_count"] = (
+            int((ncfc_report["document"].get("ncfc_near_match_layer") or {}).get("cell_motif_constant_target_count") or 0)
+            if ncfc_report else 0
+        )
+        manifest["ncfc_cell_motif_unavailable_due_to_coarse_donor_profile_count"] = (
+            int((ncfc_report["document"].get("ncfc_near_match_layer") or {}).get("cell_motif_unavailable_due_to_coarse_donor_profile_count") or 0)
+            if ncfc_report else 0
+        )
+        manifest["ncfc_scalar_candidate_count"] = (
+            len(ncfc_report["document"].get("scalar_value_matches") or []) if ncfc_report else 0
+        )
+        manifest["ncfc_scalar_value_status_counts"] = (
+            ncfc_report["document"].get("scalar_value_status_counts") or {} if ncfc_report else {}
+        )
+        donor_registry = ncfc_report["document"].get("donor_source_registry") or {} if ncfc_report else {}
+        mr20_registry = donor_registry.get("mr20_structural_reference") or {}
+        m4r_registry = donor_registry.get("m4r_ems3110_relational") or {}
+        m4r_counts = m4r_registry.get("counts") or {}
+        m4r_graph = m4r_registry.get("function_graph") or {}
+        manifest["ncfc_donor_source_registry_status"] = donor_registry.get("status", "NOT_SUPPLIED")
+        manifest["ncfc_mr20_included_reference_count"] = int(mr20_registry.get("included_reference_count") or 0)
+        manifest["ncfc_mr20_sensitivity_only_reference_count"] = int(mr20_registry.get("sensitivity_only_reference_count") or 0)
+        manifest["ncfc_m4r_source_count"] = int(m4r_registry.get("source_count") or 0)
+        manifest["ncfc_m4r_characteristic_count"] = int(m4r_counts.get("characteristics") or 0)
+        manifest["ncfc_m4r_measurement_count"] = int(m4r_counts.get("measurements") or 0)
+        manifest["ncfc_m4r_axis_pts_count"] = int(m4r_counts.get("axis_pts") or 0)
+        manifest["ncfc_m4r_function_graph_status"] = m4r_graph.get("status", "NOT_SUPPLIED")
+        manifest["ncfc_m4r_function_definition_edge_count"] = int(m4r_graph.get("function_definition_edge_count") or 0)
+        manifest["ncfc_m4r_function_reference_edge_count"] = int(m4r_graph.get("function_reference_edge_count") or 0)
+        manifest["ncfc_m4r_source_inputs_verified"] = bool(m4r_registry.get("source_inputs_verified"))
+        manifest["ncfc_m4r_kb_loader_inputs_present"] = bool(m4r_registry.get("kb_loader_inputs_present"))
+        loader_inputs = m4r_registry.get("kb_loader_calibration_inputs") or {}
+        manifest["ncfc_m4r_kb_loader_file_statuses"] = {
+            key: (item.get("kb_loader_calibration") or {}).get("status")
+            for key, item in sorted(loader_inputs.items())
+        }
+        manifest["ncfc_m4r_kb_loader_calibration_statuses"] = {
+            key: item.get("status") for key, item in sorted(loader_inputs.items())
+        }
+        manifest["ncfc_m4r_kb_loader_calibration_paths"] = {
+            key: {
+                "loader_path": (item.get("kb_loader_calibration") or {}).get("path"),
+                "relational_path": item.get("relational_calibration_path"),
+                "same_container_path": item.get("same_container_path"),
+                "calibration_container_equivalence_asserted": item.get("calibration_container_equivalence_asserted"),
+            }
+            for key, item in sorted(loader_inputs.items())
+        }
         manifest["wo90366_findings"] = {
             "new_placement_addresses": list(wo90358.WO90366_NEW_PLACEMENTS),
             "new_scalar_addresses": list(wo90358.WO90366_NEW_SCALARS),
@@ -1034,6 +1516,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--reader-source", type=Path, default=PINNED_V22_READER_SOURCE)
     ap.add_argument("--wo90358", action="store_true", help="Enable WO90358/WO90366 V23 completion mode (EL91A deferred)")
     ap.add_argument("--reconcile-json", type=Path, default=None, help="WO90358 reconciliation JSON (optional in --wo90358 mode)")
+    ap.add_argument("--ncfc-candidate-report", type=Path, default=None, help="Target-ROM-pinned auto-definition cross_rom_fingerprints.json (read-only; optional)")
     args = ap.parse_args(argv)
 
     manifest = build_v23_staging_preview(
@@ -1044,6 +1527,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         reader_source_path=args.reader_source,
         wo90358_mode=args.wo90358,
         reconcile_report_path=args.reconcile_json,
+        ncfc_candidate_match_report_path=args.ncfc_candidate_report,
     )
     print(json.dumps(manifest["counts"], indent=2, sort_keys=True))
     return 0

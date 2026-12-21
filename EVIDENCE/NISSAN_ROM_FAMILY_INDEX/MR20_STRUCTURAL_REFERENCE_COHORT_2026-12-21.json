@@ -1,0 +1,159 @@
+{
+  "schema": "nissan-mr20-structural-reference-cohort-v1",
+  "cohort_id": "MR20DE_SH705828N_STRUCTURAL_REFERENCE_2026-12-21",
+  "date": "2026-12-21",
+  "purpose": "Pinned cross-generation structural reference set for EL19A/MR18 scanner-candidate reconciliation; not a same-processor compatible cohort and not semantic equivalence evidence.",
+  "reference_engine_family": "MR20DE",
+  "reference_processor_profile": "SH705828N",
+  "comparison_policy": "cross_generation_structural_only",
+  "target_comparison": {
+    "label": "EL19A VERSA f501.bin",
+    "engine_context": "MR18DE",
+    "processor_profile": "SH705822N",
+    "decoded_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "role": "external_scanner_target_not_a_cohort_member"
+  },
+  "source_pins": {
+    "full_geometry_objects": {
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects_calibration_snapshot_2026-12-02.tsv.gz",
+      "sha256": "3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623",
+      "image_count": 541,
+      "row_count": 155276
+    }
+  },
+  "cohort": [
+    {
+      "rom_id": "BB13D",
+      "label": "dat.zip::23710BB13D.dat",
+      "application_role": "MR20DE_MT",
+      "transmission": "MT",
+      "processor_profile": "SH705828N",
+      "fid": "2TRKHB4N6",
+      "decoded_rom_sha256": "bdddc14bc93bd411279b8dc3372a16acd7d2645786b56c6245d9bedc8a1f1c16",
+      "container_sha256": "b7e9804fe1663486fde61167c6803014c8fbb0116ffe78f05fc65b5115a23c9e",
+      "member_sha256": "b327c5c37f6cf66a92dc3e2d2c267ffa81c66bbdd2caf1476e9e561cacdf8fab",
+      "active_end_exclusive": "0x100000",
+      "role": "MR20_MT_PRIMARY_REFERENCE",
+      "disposition": "included",
+      "source_refs": [
+        "CONTROL/WO90271.md",
+        "EVIDENCE/WO90368_SCAN_MANIFEST.json",
+        "EVIDENCE/EL19A_MR18_MR20_SIGNAL_PATH_REGISTER_V1.tsv"
+      ]
+    },
+    {
+      "rom_id": "9AH3E",
+      "label": "dat.zip::237109AH3E.dat",
+      "application_role": "MR20DE_CVT",
+      "transmission": "CVT",
+      "processor_profile": "SH705828N",
+      "fid": "2TRKHB4N6",
+      "decoded_rom_sha256": "c10df3d208a163d063b963937adf296f10647cd3754042abe91aa59800296aa7",
+      "container_sha256": "b7e9804fe1663486fde61167c6803014c8fbb0116ffe78f05fc65b5115a23c9e",
+      "member_sha256": "869a583772bbf0da42b07a8edd6b7a5907713ca3e1a20f23ad1e09a9e0ff41fd",
+      "active_end_exclusive": "0x100000",
+      "role": "MR20_CVT_PRIMARY_REFERENCE",
+      "disposition": "included",
+      "source_refs": [
+        "CONTROL/WO90271.md",
+        "EVIDENCE/WO90368_SCAN_MANIFEST.json",
+        "EVIDENCE/EL19A_MR18_MR20_SIGNAL_PATH_REGISTER_V1.tsv"
+      ]
+    },
+    {
+      "rom_id": "Qashqai",
+      "label": "Qashqai 2006 2.0i ECU",
+      "application_role": "MR20DE_2006",
+      "processor_profile": "SH705828N",
+      "fid": "1TRKH1HN6",
+      "decoded_rom_sha256": "6c8073482993f55cb9821b94be08b95cd8d2a53243db79c018ced6b61f8448d2",
+      "decoded_size_bytes": 2097152,
+      "active_end_exclusive": "0x100000",
+      "role": "MR20_QASHQAI_REFERENCE",
+      "disposition": "included",
+      "source_refs": [
+        "CONTROL/WO90271.md",
+        "EVIDENCE/WO90368_SCAN_MANIFEST.json",
+        "EVIDENCE/EL19A_MR18_MR20_SIGNAL_PATH_REGISTER_V1.tsv"
+      ],
+      "limitations": [
+        "2 MiB decoded image with active_end recorded as 1 MiB; source ZIP/container SHA remains unresolved."
+      ]
+    },
+    {
+      "rom_id": "4ME6B",
+      "label": "dat.zip::237104ME6B.dat",
+      "application_role": "MR20DE_DAT",
+      "processor_profile": "SH705828N",
+      "fid": "2XHK1Q4DP",
+      "decoded_rom_sha256": "866c401ff8a1029cc625e5ab2b69a3ca17fc1b35b548d5083ae2f80b2dac09fa",
+      "active_end_exclusive": "0x100000",
+      "role": "MR20_DAT_REFERENCE",
+      "disposition": "included",
+      "source_refs": [
+        "CONTROL/WO90271.md",
+        "EVIDENCE/WO90368_SCAN_MANIFEST.json",
+        "EVIDENCE/EL19A_MR18_MR20_SIGNAL_PATH_REGISTER_V1.tsv"
+      ]
+    },
+    {
+      "rom_id": "9SA1A",
+      "label": "dat.zip::237109SA1A.dat",
+      "application_role": "MR20DE_DAT",
+      "processor_profile": "SH705828N",
+      "fid": "5X11MUNN0",
+      "decoded_rom_sha256": "e17fe4648635a38ae637c02994b0bd83eeaeafceb500df9d6f7d1ef23ac138d7",
+      "active_end_exclusive": "0x100000",
+      "role": "MR20_DAT_REFERENCE",
+      "disposition": "included",
+      "source_refs": [
+        "CONTROL/WO90271.md",
+        "EVIDENCE/WO90368_SCAN_MANIFEST.json",
+        "EVIDENCE/EL19A_MR18_MR20_SIGNAL_PATH_REGISTER_V1.tsv"
+      ]
+    },
+    {
+      "rom_id": "14ME6B_20180703",
+      "label": "14ME6B 2XHK19BDF1 2018-07-03 revision",
+      "application_role": "MR20DE_14ME6B_REFERENCE_R1",
+      "processor_profile": "SH705828N",
+      "fid": "2XHK1Q4DP",
+      "decoded_rom_sha256": "059508601a8c259535446df0e3cc6a0e76676576099ff72e898bab91d5e26354",
+      "active_end_exclusive": "0x100000",
+      "role": "MR20_14ME6B_REVISION_REFERENCE",
+      "disposition": "included",
+      "source_refs": [
+        "CONTROL/WO90271.md",
+        "EVIDENCE/EL19A_MR18_MR20_SIGNAL_PATH_REGISTER_V1.tsv"
+      ],
+      "limitations": [
+        "Decoded image identity and CPU/FID are recorded; source ZIP/container SHA is unavailable in the current evidence."
+      ]
+    },
+    {
+      "rom_id": "14ME6B_20180802",
+      "label": "14ME6B 2XHK19BDF1 2018-08-02 revision",
+      "application_role": "MR20DE_14ME6B_REFERENCE_R2",
+      "processor_profile": "SH705828N",
+      "fid": "2XHK1Q4DP",
+      "decoded_rom_sha256": "707fe48d52e1cceef2163b6c2050a4f21bfaa9b3bbe33411b663371ec00478a4",
+      "active_end_exclusive": "0x100000",
+      "role": "MR20_14ME6B_REVISION_REFERENCE",
+      "disposition": "included",
+      "source_refs": [
+        "CONTROL/WO90271.md",
+        "EVIDENCE/EL19A_MR18_MR20_SIGNAL_PATH_REGISTER_V1.tsv"
+      ],
+      "limitations": [
+        "Decoded image identity and CPU/FID are recorded; source ZIP/container SHA is unavailable in the current evidence."
+      ]
+    }
+  ],
+  "limitations": [
+    "This is a cross-generation structural reference comparison: the EL19A target is SH705822N while the MR20 reference images are SH705828N.",
+    "No processor compatibility, firmware compatibility, calibration suitability, semantic equivalence, physical units or tunability are asserted.",
+    "Expected geometry means exact decoded-image membership in the pinned frozen full-geometry source; it is not a count of unique calibrations or target objects.",
+    "The live full-geometry export and independent-layout partition remain separate and are not merged into this frozen denominator.",
+    "Duplicate/correlated source observations are deduplicated by decoded ROM SHA-256; each included decoded image contributes at most one vote per geometry profile."
+  ]
+}

@@ -38,51 +38,251 @@
     "modified": false
   },
   "comparison_cohort": [
-    {"rom_id": "EL19A", "cohort": "MR18_C11", "role": "MR18DE_MT_TARGET", "cpu": "SH705822N", "fid": "8CMCKRN5", "decoded_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a", "is_target_proof": true},
-    {"rom_id": "EL13A", "cohort": "MR18_C11", "role": "MR18DE_CVT_SAME_BUILD", "cpu": "SH705822N", "fid": "8CMCKRN5", "decoded_sha256": "50acb08f0e913a048d96846b0a87da633e787627b33dfea29110bd8b5d1af54a", "is_target_proof": false},
-    {"rom_id": "8W83B", "cohort": "MR18_C11", "role": "MR18DE_AT_RELOCATED", "cpu": "SH705822N", "fid": "8CMCDVN3", "decoded_sha256": "b515a81f80bb32993b3ccf7376792f612fc19fec2421ac462a3eceb89ef23606", "is_target_proof": false},
-    {"rom_id": "EM43A", "cohort": "MR18_C11", "role": "MR18DE_07_VERSA_RELOCATED", "cpu": "SH705822N", "fid": "6CMCAZNP2", "decoded_sha256": "cabefd4be7cf13cfb8c81753cee830e0713a156d39487e3ab11f2636b885692c", "is_target_proof": false},
-    {"rom_id": "BB13D", "cohort": "MR20DE", "role": "MR20DE_MT_RELOCATED", "cpu": "SH705828N", "fid": "2TRKHB4N6", "decoded_sha256": "bdddc14bc93bd411279b8dc3372a16acd7d2645786b56c6245d9bedc8a1f1c16", "is_target_proof": false},
-    {"rom_id": "9AH3E", "cohort": "MR20DE", "role": "MR20DE_CVT_RELOCATED", "cpu": "SH705828N", "fid": "2TRKHB4N6", "decoded_sha256": "c10df3d208a163d063b963937adf296f10647cd3754042abe91aa59800296aa7", "is_target_proof": false},
-    {"rom_id": "Qashqai", "cohort": "MR20DE", "role": "MR20DE_2006_RELOCATED", "cpu": "SH705828N", "fid": "1TRKH1HN6", "decoded_sha256": "6c8073482993f55cb9821b94be08b95cd8d2a53243db79c018ced6b61f8448d2", "is_target_proof": false},
-    {"rom_id": "4ME6B", "cohort": "MR20DE", "role": "MR20DE_DAT_RELOCATED", "cpu": "SH705828N", "fid": "2XHK1Q4DP", "decoded_sha256": "866c401ff8a1029cc625e5ab2b69a3ca17fc1b35b548d5083ae2f80b2dac09fa", "is_target_proof": false},
-    {"rom_id": "9SA1A", "cohort": "MR20DE", "role": "MR20DE_DAT_RELOCATED", "cpu": "SH705828N", "fid": "5X11MUNN0", "decoded_sha256": "e17fe4648635a38ae637c02994b0bd83eeaeafceb500df9d6f7d1ef23ac138d7", "is_target_proof": false},
-    {"rom_id": "3HN8A", "cohort": "MR20DE", "role": "MR20DE_DISPUTED_RELOCATED", "cpu": "SH705828N", "fid": "4XH5EYFT3", "decoded_sha256": "4bdc3fbdc2d1ec01c7e796bf07992279449e6fc8426c716d26526cd129eace57", "is_target_proof": false}
+    {
+      "rom_id": "EL19A",
+      "cohort": "MR18_C11",
+      "role": "MR18DE_MT_TARGET",
+      "cpu": "SH705822N",
+      "fid": "8CMCKRN5",
+      "decoded_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+      "is_target_proof": true
+    },
+    {
+      "rom_id": "EL13A",
+      "cohort": "MR18_C11",
+      "role": "MR18DE_CVT_SAME_BUILD",
+      "cpu": "SH705822N",
+      "fid": "8CMCKRN5",
+      "decoded_sha256": "50acb08f0e913a048d96846b0a87da633e787627b33dfea29110bd8b5d1af54a",
+      "is_target_proof": false
+    },
+    {
+      "rom_id": "8W83B",
+      "cohort": "MR18_C11",
+      "role": "MR18DE_AT_RELOCATED",
+      "cpu": "SH705822N",
+      "fid": "8CMCDVN3",
+      "decoded_sha256": "b515a81f80bb32993b3ccf7376792f612fc19fec2421ac462a3eceb89ef23606",
+      "is_target_proof": false
+    },
+    {
+      "rom_id": "EM43A",
+      "cohort": "MR18_C11",
+      "role": "MR18DE_07_VERSA_RELOCATED",
+      "cpu": "SH705822N",
+      "fid": "6CMCAZNP2",
+      "decoded_sha256": "cabefd4be7cf13cfb8c81753cee830e0713a156d39487e3ab11f2636b885692c",
+      "is_target_proof": false
+    },
+    {
+      "rom_id": "BB13D",
+      "cohort": "MR20DE",
+      "role": "MR20DE_MT_RELOCATED",
+      "cpu": "SH705828N",
+      "fid": "2TRKHB4N6",
+      "decoded_sha256": "bdddc14bc93bd411279b8dc3372a16acd7d2645786b56c6245d9bedc8a1f1c16",
+      "is_target_proof": false
+    },
+    {
+      "rom_id": "9AH3E",
+      "cohort": "MR20DE",
+      "role": "MR20DE_CVT_RELOCATED",
+      "cpu": "SH705828N",
+      "fid": "2TRKHB4N6",
+      "decoded_sha256": "c10df3d208a163d063b963937adf296f10647cd3754042abe91aa59800296aa7",
+      "is_target_proof": false
+    },
+    {
+      "rom_id": "Qashqai",
+      "cohort": "MR20DE",
+      "role": "MR20DE_2006_RELOCATED",
+      "cpu": "SH705828N",
+      "fid": "1TRKH1HN6",
+      "decoded_sha256": "6c8073482993f55cb9821b94be08b95cd8d2a53243db79c018ced6b61f8448d2",
+      "is_target_proof": false
+    },
+    {
+      "rom_id": "4ME6B",
+      "cohort": "MR20DE",
+      "role": "MR20DE_DAT_RELOCATED",
+      "cpu": "SH705828N",
+      "fid": "2XHK1Q4DP",
+      "decoded_sha256": "866c401ff8a1029cc625e5ab2b69a3ca17fc1b35b548d5083ae2f80b2dac09fa",
+      "is_target_proof": false
+    },
+    {
+      "rom_id": "9SA1A",
+      "cohort": "MR20DE",
+      "role": "MR20DE_DAT_RELOCATED",
+      "cpu": "SH705828N",
+      "fid": "5X11MUNN0",
+      "decoded_sha256": "e17fe4648635a38ae637c02994b0bd83eeaeafceb500df9d6f7d1ef23ac138d7",
+      "is_target_proof": false
+    },
+    {
+      "rom_id": "3HN8A",
+      "cohort": "HR12DE",
+      "role": "HR12DE_DAT_RELOCATED",
+      "cpu": "SH705828N",
+      "fid": "4XH5EYFT3",
+      "decoded_sha256": "4bdc3fbdc2d1ec01c7e796bf07992279449e6fc8426c716d26526cd129eace57",
+      "is_target_proof": false
+    }
   ],
   "semantic_equivalence_asserted": false,
   "inputs": [
-    {"path": "EVIDENCE/WO90364_CONSUMER_SCALAR_CANDIDATES.tsv", "size_bytes": 83881, "sha256": "35adadce1700b32a4f8b153e96ef581af41ecc5a040727dcc79ac17017e56e63"},
-    {"path": "EVIDENCE/WO90364_CONSUMER_SCALAR_CENSUS.md", "size_bytes": 1942, "sha256": "2c50add559cde6157518d48ceb69c0ce54c2c0e6a9b8489c4705461ae7a5be76"},
-    {"path": "EVIDENCE/WO90364_CONSUMER_SCALAR_MANIFEST.json", "size_bytes": 3335, "sha256": "c8b3c08d556612fbd2492505e869c4aa9c05a25923cf60e1a9661f834fee9dd6"},
-    {"path": "EVIDENCE/WO90365_CROSS_ROM_FUNCTION_REFERENCE_TRIANGULATION.md", "size_bytes": 16058, "sha256": "9cf87b1e76e4269c1f3b1446fe839fb4322f824a52895de88975c13b6fc13612"},
-    {"path": "EVIDENCE/WO90365_FUNCTION_DATA_REFERENCE_CROSSWALK.tsv", "size_bytes": 10787, "sha256": "6bd0823b41460b4eb6d8ce029c736a210858ee01ce49615fbf494bee69dcbe14"},
-    {"path": "EVIDENCE/WO90365_TRIANGULATION_MANIFEST.json", "size_bytes": 4054, "sha256": "131b4c9c56932f090241772a6acde83071840543126e3fa39d5ae4918e930597"},
-    {"path": "EVIDENCE/WO90344_PATTERN_FIRST_AXIS_BENCHMARK_V2.md", "size_bytes": 11836, "sha256": "b230972df53de57c15bcaa5d9076f95e2ff94aa9333efe4db13d7ad94f46853d"},
-    {"path": "EVIDENCE/WO90344_PATTERN_FIRST_AXIS_BENCHMARK_V2.json", "size_bytes": 560195, "sha256": "47df0a3c57049d62e9aeb04056d6e3a4aa381abd2c900e999c65bd6ff1084c07"},
-    {"path": "EVIDENCE/WO90363_EL19A_BINDING_METRICS.json", "size_bytes": 15550, "sha256": "667eca5df3311c39a56234ae2a8cf09b6e9f8ad4a1febb78a00f2c91f197557a"},
-    {"path": "EVIDENCE/WO90363_EL19A_BINDING_ACCEPTANCE_REPORT.md", "size_bytes": 6527, "sha256": "da885c638e064b4e15f9d2e9bc704e3fe22b53cde851fe93ad52a9b94016e8d9"},
-    {"path": "EVIDENCE/WO90362_INTEGRATION_V1/INTEGRATION_NOTE.md", "size_bytes": 4377, "sha256": "78e1339b890c9994c5a62c1662dd5d64ef1e76f20619995c8d4847a83043e7c2"},
-    {"path": "EVIDENCE/MR18_MR20_CROSS_ROM_CFG_CONTEXT_V1.md", "size_bytes": 3060, "sha256": "e375faa878ccde38b8ccf3704c9538006e5cddc35c4bd4a23682dc95da65cae0"},
-    {"path": "EVIDENCE/MR18_MR20_CROSS_ROM_CFG_SUMMARY_V1.tsv", "size_bytes": 4832, "sha256": "420625aeb744b7029e9c3594bf1c5e3ec65ea190c212abf33a71553319436734"},
-    {"path": "EVIDENCE/MR18_MR20_V22_LINKED_CFG_CONTEXT_V1.tsv", "size_bytes": 3524987, "sha256": "26106f450fc193950264bca1421c3d94f0b987ab5d2c5a36c8977678c2d4662f"},
-    {"path": "EVIDENCE/SH7058_CROSS_ROM_SCANS_V1/tsv/VERSA f501_bfe037e8.tables.tsv", "size_bytes": 148478, "sha256": "510f15042f3dfaafc09d6a3ffbc07075fb3f7017e6b8b715b8b1405eab85474a"},
-    {"path": "EVIDENCE/SH7058_CROSS_ROM_SCANS_V1/tsv/VERSA f501_bfe037e8.calls.tsv", "size_bytes": 1371709, "sha256": "f44f0773eeafadb5afa0a876257efc09b8ab537838a7389b3f6e72a9ff5e43bf"},
-    {"path": "EVIDENCE/SH7058_CROSS_ROM_SCANS_V1/tsv/VERSA f501_bfe037e8.helpers.tsv", "size_bytes": 1987, "sha256": "9cbd5895132aa4af3655083ab2d82a1b32411259920d8f0d67a83a6fa89b5f00"},
-    {"path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109AH3E.tables.tsv", "size_bytes": 34307, "sha256": "a7823ba31bed9eaba349bd9d0d63cbc91bd86d44d5ff44a8c4373c4fe989a4df"},
-    {"path": "EVIDENCE/EL19A_V22_RELEASE_PIN_V2.md", "size_bytes": 8503, "sha256": "52d8406e9457e26614e814af2ec0074e0a25285fc7bcd80646db6d01353f555a"},
-    {"path": "EVIDENCE/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv", "size_bytes": 163505, "sha256": "33c5cd1a27dace7e1013024801c396ca353b66c6e4e7c33725031fef7eb5852d"},
-    {"path": "EVIDENCE/EL19A_WO90222_97_SCALAR_DISPOSITION_V1.tsv", "size_bytes": 44853, "sha256": "dd3ce9e168072344cc537ec7e1e84ee24d8c02fbf2a50a042892fb8687b6f6b9"},
-    {"path": "EVIDENCE/EL19A_WO90232_P1715_CALLBACK_DTC_SINK_V1.md", "size_bytes": 9346, "sha256": "9e76b3780d63835e957272d21a370e04566c1507fb65b69d87005f5528561677"},
-    {"path": "EVIDENCE/EL19A_DOMAIN_DISPOSITION/diagnostic_record_layouts_v1.tsv", "size_bytes": 8723, "sha256": "7e9bb32b6d5ae4b0bb943e6b6e9d9517f90d307251bbaae26b78af43e3531524"},
-    {"path": "INDEX/el19a_vs_el13a_diff_blocks.tsv", "size_bytes": 49643, "sha256": "3952c16f133344d6b0dd332ab847cf4a4a3afbf0387294d50a55305b68c326ea"},
-    {"path": "WO90355_scratch/WO90355_MAF_TRACE.md", "size_bytes": 14299, "sha256": "bf42e23e0098c22143e4d8c02230c1fc1172409878e1acfa74bc69107d5a421b"},
-    {"path": "WO90356_INJECTOR_TRACE.md", "size_bytes": 11904, "sha256": "6d9c56df85ee90b3a9b794cb93e8f091b4a6cfaa6054ecd93f3f51154e3ed5db"},
-    {"path": "WO90357_IGNITION_TRACE.md", "size_bytes": 24531, "sha256": "9e96c6c59bfa1ac186331f06b024c20350a5f98769becde2445629b6f742bbf3"}
+    {
+      "path": "EVIDENCE/WO90364_CONSUMER_SCALAR_CANDIDATES.tsv",
+      "size_bytes": 83881,
+      "sha256": "35adadce1700b32a4f8b153e96ef581af41ecc5a040727dcc79ac17017e56e63"
+    },
+    {
+      "path": "EVIDENCE/WO90364_CONSUMER_SCALAR_CENSUS.md",
+      "size_bytes": 1942,
+      "sha256": "2c50add559cde6157518d48ceb69c0ce54c2c0e6a9b8489c4705461ae7a5be76"
+    },
+    {
+      "path": "EVIDENCE/WO90364_CONSUMER_SCALAR_MANIFEST.json",
+      "size_bytes": 3335,
+      "sha256": "c8b3c08d556612fbd2492505e869c4aa9c05a25923cf60e1a9661f834fee9dd6"
+    },
+    {
+      "path": "EVIDENCE/WO90365_CROSS_ROM_FUNCTION_REFERENCE_TRIANGULATION.md",
+      "size_bytes": 16058,
+      "sha256": "9cf87b1e76e4269c1f3b1446fe839fb4322f824a52895de88975c13b6fc13612"
+    },
+    {
+      "path": "EVIDENCE/WO90365_FUNCTION_DATA_REFERENCE_CROSSWALK.tsv",
+      "size_bytes": 10787,
+      "sha256": "6bd0823b41460b4eb6d8ce029c736a210858ee01ce49615fbf494bee69dcbe14"
+    },
+    {
+      "path": "EVIDENCE/WO90365_TRIANGULATION_MANIFEST.json",
+      "size_bytes": 4054,
+      "sha256": "131b4c9c56932f090241772a6acde83071840543126e3fa39d5ae4918e930597"
+    },
+    {
+      "path": "EVIDENCE/WO90344_PATTERN_FIRST_AXIS_BENCHMARK_V2.md",
+      "size_bytes": 11836,
+      "sha256": "b230972df53de57c15bcaa5d9076f95e2ff94aa9333efe4db13d7ad94f46853d"
+    },
+    {
+      "path": "EVIDENCE/WO90344_PATTERN_FIRST_AXIS_BENCHMARK_V2.json",
+      "size_bytes": 560195,
+      "sha256": "47df0a3c57049d62e9aeb04056d6e3a4aa381abd2c900e999c65bd6ff1084c07"
+    },
+    {
+      "path": "EVIDENCE/WO90363_EL19A_BINDING_METRICS.json",
+      "size_bytes": 15550,
+      "sha256": "667eca5df3311c39a56234ae2a8cf09b6e9f8ad4a1febb78a00f2c91f197557a"
+    },
+    {
+      "path": "EVIDENCE/WO90363_EL19A_BINDING_ACCEPTANCE_REPORT.md",
+      "size_bytes": 6527,
+      "sha256": "da885c638e064b4e15f9d2e9bc704e3fe22b53cde851fe93ad52a9b94016e8d9"
+    },
+    {
+      "path": "EVIDENCE/WO90362_INTEGRATION_V1/INTEGRATION_NOTE.md",
+      "size_bytes": 4377,
+      "sha256": "78e1339b890c9994c5a62c1662dd5d64ef1e76f20619995c8d4847a83043e7c2"
+    },
+    {
+      "path": "EVIDENCE/MR18_MR20_CROSS_ROM_CFG_CONTEXT_V1.md",
+      "size_bytes": 3060,
+      "sha256": "e375faa878ccde38b8ccf3704c9538006e5cddc35c4bd4a23682dc95da65cae0"
+    },
+    {
+      "path": "EVIDENCE/MR18_MR20_CROSS_ROM_CFG_SUMMARY_V1.tsv",
+      "size_bytes": 4832,
+      "sha256": "420625aeb744b7029e9c3594bf1c5e3ec65ea190c212abf33a71553319436734"
+    },
+    {
+      "path": "EVIDENCE/MR18_MR20_V22_LINKED_CFG_CONTEXT_V1.tsv",
+      "size_bytes": 3524987,
+      "sha256": "26106f450fc193950264bca1421c3d94f0b987ab5d2c5a36c8977678c2d4662f"
+    },
+    {
+      "path": "EVIDENCE/SH7058_CROSS_ROM_SCANS_V1/tsv/VERSA f501_bfe037e8.tables.tsv",
+      "size_bytes": 148478,
+      "sha256": "510f15042f3dfaafc09d6a3ffbc07075fb3f7017e6b8b715b8b1405eab85474a"
+    },
+    {
+      "path": "EVIDENCE/SH7058_CROSS_ROM_SCANS_V1/tsv/VERSA f501_bfe037e8.calls.tsv",
+      "size_bytes": 1371709,
+      "sha256": "f44f0773eeafadb5afa0a876257efc09b8ab537838a7389b3f6e72a9ff5e43bf"
+    },
+    {
+      "path": "EVIDENCE/SH7058_CROSS_ROM_SCANS_V1/tsv/VERSA f501_bfe037e8.helpers.tsv",
+      "size_bytes": 1987,
+      "sha256": "9cbd5895132aa4af3655083ab2d82a1b32411259920d8f0d67a83a6fa89b5f00"
+    },
+    {
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109AH3E.tables.tsv",
+      "size_bytes": 34307,
+      "sha256": "a7823ba31bed9eaba349bd9d0d63cbc91bd86d44d5ff44a8c4373c4fe989a4df"
+    },
+    {
+      "path": "EVIDENCE/EL19A_V22_RELEASE_PIN_V2.md",
+      "size_bytes": 8503,
+      "sha256": "52d8406e9457e26614e814af2ec0074e0a25285fc7bcd80646db6d01353f555a"
+    },
+    {
+      "path": "EVIDENCE/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv",
+      "size_bytes": 163505,
+      "sha256": "33c5cd1a27dace7e1013024801c396ca353b66c6e4e7c33725031fef7eb5852d"
+    },
+    {
+      "path": "EVIDENCE/EL19A_WO90222_97_SCALAR_DISPOSITION_V1.tsv",
+      "size_bytes": 44853,
+      "sha256": "dd3ce9e168072344cc537ec7e1e84ee24d8c02fbf2a50a042892fb8687b6f6b9"
+    },
+    {
+      "path": "EVIDENCE/EL19A_WO90232_P1715_CALLBACK_DTC_SINK_V1.md",
+      "size_bytes": 9346,
+      "sha256": "9e76b3780d63835e957272d21a370e04566c1507fb65b69d87005f5528561677"
+    },
+    {
+      "path": "EVIDENCE/EL19A_DOMAIN_DISPOSITION/diagnostic_record_layouts_v1.tsv",
+      "size_bytes": 8723,
+      "sha256": "7e9bb32b6d5ae4b0bb943e6b6e9d9517f90d307251bbaae26b78af43e3531524"
+    },
+    {
+      "path": "INDEX/el19a_vs_el13a_diff_blocks.tsv",
+      "size_bytes": 49643,
+      "sha256": "3952c16f133344d6b0dd332ab847cf4a4a3afbf0387294d50a55305b68c326ea"
+    },
+    {
+      "path": "WO90355_scratch/WO90355_MAF_TRACE.md",
+      "size_bytes": 14299,
+      "sha256": "bf42e23e0098c22143e4d8c02230c1fc1172409878e1acfa74bc69107d5a421b"
+    },
+    {
+      "path": "WO90356_INJECTOR_TRACE.md",
+      "size_bytes": 11904,
+      "sha256": "6d9c56df85ee90b3a9b794cb93e8f091b4a6cfaa6054ecd93f3f51154e3ed5db"
+    },
+    {
+      "path": "WO90357_IGNITION_TRACE.md",
+      "size_bytes": 24531,
+      "sha256": "9e96c6c59bfa1ac186331f06b024c20350a5f98769becde2445629b6f742bbf3"
+    }
   ],
   "tools_inspected": [
-    {"path": "tools/sh7058_cross_rom_scanner.py", "size_bytes": 35364, "sha256": "40d4c8ecae964a794eda958a63d7a85dddda4a0e24096c1c1f95bafb299f5b39"},
-    {"path": "tools/context_aware_scantool.py", "size_bytes": 97499, "sha256": "7d22d53c4a8938f91f8ccc762ae1417ea3bffe9cb48907f3fe50a19bbd3adf28"},
-    {"path": "lib/romtool/axis_isolation.py", "size_bytes": 48496, "sha256": "951a2124b41592c25445a66976b04e9912bd6353aaf926b4d912efb8d8dc312c"}
+    {
+      "path": "tools/sh7058_cross_rom_scanner.py",
+      "size_bytes": 35364,
+      "sha256": "40d4c8ecae964a794eda958a63d7a85dddda4a0e24096c1c1f95bafb299f5b39"
+    },
+    {
+      "path": "tools/context_aware_scantool.py",
+      "size_bytes": 97499,
+      "sha256": "7d22d53c4a8938f91f8ccc762ae1417ea3bffe9cb48907f3fe50a19bbd3adf28"
+    },
+    {
+      "path": "lib/romtool/axis_isolation.py",
+      "size_bytes": 48496,
+      "sha256": "951a2124b41592c25445a66976b04e9912bd6353aaf926b4d912efb8d8dc312c"
+    }
   ],
   "control_spec_pre_closure": {
     "path": "CONTROL/WO90368.md",
@@ -97,7 +297,7 @@
     ".git/ (not mounted in isolated execution container)"
   ],
   "commands_and_timings": {
-    "target_warm_budget_seconds": 300.0,
+    "target_warm_budget_seconds": 300,
     "technique_e_single_rom_scan": {
       "command": "python3 tools/sh7058_cross_rom_scanner.py --el19a \"VERSA f501.bin\" --xml CALIBRATIONS/EL19A_SH7058_tunable_v22.xml --siblings --tsv-dir /tmp/wo90368_scan_e --json-out /tmp/wo90368_scan_e/scan.json",
       "exit_code": 0,
@@ -117,7 +317,7 @@
     "technique_d_escalation_timeout": {
       "command": "python3 tools/context_aware_scantool.py --rom \"VERSA f501.bin\" --profile SH7058 --scan-strategy pattern-first",
       "status": "TIMED_OUT_EXCEEDED_900S",
-      "deadline_seconds": 900.0,
+      "deadline_seconds": 900,
       "note": "Exceeded 900s RPC deadline (>3x the 300s fast-path target); pinned metrics reused from EVIDENCE/WO90344_* and EVIDENCE/WO90363_*"
     }
   },
