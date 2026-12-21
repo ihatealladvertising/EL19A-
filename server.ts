@@ -10,7 +10,14 @@ const XLSX = require('xlsx');
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = __dirname;
-const PORT = Number(process.env.PORT || 3000);
+const portArgIdx = process.argv.indexOf('--port');
+const cliPort = portArgIdx !== -1 ? Number(process.argv[portArgIdx + 1]) : NaN;
+const PORT =
+  Number.isFinite(cliPort) && cliPort > 0
+    ? cliPort
+    : process.env.NODE_ENV === 'production'
+      ? Number(process.env.PORT || 3000)
+      : 3000;
 
 // ---------------------------------------------------------------------------
 // CSV Helper (RFC-4180 aware)
@@ -1462,7 +1469,37 @@ export class ErrorOverlay extends HTMLElement {}
 
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true, hmr: false, ws: false },
+      optimizeDeps: { entries: ['index.html'] },
+      server: {
+        middlewareMode: true,
+        hmr: false,
+        ws: false,
+        watch: {
+          ignored: [
+            '**/node_modules/**',
+            '**/.git/**',
+            '**/.aistudio/**',
+            '**/EVIDENCE/**',
+            '**/CALIBRATIONS/**',
+            '**/FINDINGS/**',
+            '**/CONTROL/**',
+            '**/WORKBOOK/**',
+            '**/INDEX/**',
+            '**/WO90355_scratch/**',
+            '**/out/**',
+            '**/tools/**',
+            '**/lib/**',
+            '**/tests/**',
+            '**/upload/**',
+            '**/*.bin',
+            '**/*.zip',
+            '**/*.pdf',
+            '**/*.xlsx',
+            '**/*.tsv',
+            '**/*.csv',
+          ],
+        },
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
