@@ -53,11 +53,18 @@ class TestV23StagingPreview(unittest.TestCase):
             for name in (
                 "EL19A_SH7058_tunable_v23.preview.xml", "promotion_delta.tsv",
                 "promotion_ledger.tsv", "rejection_quarantine_ledger.tsv",
-                "fingerprint_match_report.tsv", "consumer_object_crosswalk.tsv",
+                "fingerprint_match_report.tsv", "ncfc_coverage_report.json",
+                "consumer_object_crosswalk.tsv",
                 "EL91A_tool_calibration_report.json", "build_manifest.json",
                 "validation_report.json", "WO90358_COMPLETION_REPORT.md",
             ):
                 self.assertTrue((out_dir / name).is_file(), name)
+            fp_lines = (out_dir / "fingerprint_match_report.tsv").read_text(encoding="utf-8").splitlines()
+            self.assertGreater(len(fp_lines), 700)
+            ncfc_cov = json.loads((out_dir / "ncfc_coverage_report.json").read_text(encoding="utf-8"))
+            self.assertEqual(ncfc_cov["status"], "OK")
+            self.assertFalse(ncfc_cov["is_target_proof"])
+            self.assertFalse(ncfc_cov["semantic_equivalence_asserted"])
             xml = (out_dir / "EL19A_SH7058_tunable_v23.preview.xml").read_text(encoding="utf-8")
             self.assertIn('storageaddress="0x10AA4"', xml)
             for addr in ("0x87C6", "0x8811", "0x88CE"):

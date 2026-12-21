@@ -536,14 +536,26 @@ class WO70117PathAwareBatchTests(unittest.TestCase):
         self.temp_dir = pathlib.Path(tempfile.mkdtemp(prefix="reader-trace-batch-wo2017-"))
 
     def test_canonical_batch_run_attaches_path_aware_cfg_state(self):
+        export_path = (
+            REPO_ROOT / "EVIDENCE" / "V6_FIRST_CLASS_DONOR_2026-11-27" / "el19a_current_377_per_call_export.json.gz"
+        )
+        recon_path = (
+            REPO_ROOT / "EVIDENCE" / "CANONICAL_377_RECONCILIATION" / "canonical_377_vs_84pc_reconciliation.tsv"
+        )
+        target_readiness_path = (
+            REPO_ROOT / "EVIDENCE" / "WO70031_EL19A_STRUCTURAL_READINESS.tsv"
+        )
+        for required_path in (export_path, recon_path, target_readiness_path):
+            if not required_path.is_file():
+                self.skipTest(f"absent optional archive fixture: {required_path}")
         result = batch.run_batch(
             rom_path=ROM_PATH,
             archive_path=LISTING_ARCHIVE,
             catalogue_path=CATALOGUE_PATH,
             output_dir=self.temp_dir / "path_aware",
-            export_path=(REPO_ROOT / "EVIDENCE" / "V6_FIRST_CLASS_DONOR_2026-11-27" / "el19a_current_377_per_call_export.json.gz"),
-            recon_path=(REPO_ROOT / "EVIDENCE" / "CANONICAL_377_RECONCILIATION" / "canonical_377_vs_84pc_reconciliation.tsv"),
-            target_readiness_path=(REPO_ROOT / "EVIDENCE" / "WO70031_EL19A_STRUCTURAL_READINESS.tsv"),
+            export_path=export_path,
+            recon_path=recon_path,
+            target_readiness_path=target_readiness_path,
             cache_path=self.temp_dir / "reader_trace_batch_analysis_cache.json",
             work_order_id="WO70117",
         )

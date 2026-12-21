@@ -108,6 +108,10 @@ def independent_recompute(tsv_rows, members):
 class WO70136GeneratorTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        if not gen.DEFAULT_STAGING.is_dir():
+            raise unittest.SkipTest(
+                f"external WO70136 staging directory unavailable: {gen.DEFAULT_STAGING}"
+            )
         cls.tmp = pathlib.Path(tempfile.mkdtemp(prefix="wo70136-test-"))
         cls.out = cls.tmp / "artifacts"
 
@@ -414,16 +418,18 @@ class WO70136GeneratorTests(unittest.TestCase):
                 )
         self.assertEqual(matched, 6)
 
+class WO70136FailureHandlingTests(unittest.TestCase):
     # -- failure handling ----------------------------------------------------
     def test_missing_staging_directory_fails_loudly(self):
-        missing = self.tmp / "does-not-exist"
-        with self.assertRaises(FileNotFoundError) as ctx:
-            gen.run(missing, write_outputs=False)
-        self.assertIn("WO70136", str(ctx.exception))
-        self.assertEqual(
-            gen.main(["--staging-dir", str(missing), "--check"]),
-            2,
-        )
+        with tempfile.TemporaryDirectory(prefix="wo70136-missing-") as tmpdir:
+            missing = pathlib.Path(tmpdir) / "does-not-exist"
+            with self.assertRaises(FileNotFoundError) as ctx:
+                gen.run(missing, write_outputs=False)
+            self.assertIn("WO70136", str(ctx.exception))
+            self.assertEqual(
+                gen.main(["--staging-dir", str(missing), "--check"]),
+                2,
+            )
 
 
 if __name__ == "__main__":

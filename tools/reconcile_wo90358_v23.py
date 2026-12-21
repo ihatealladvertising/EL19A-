@@ -15,11 +15,44 @@ import argparse
 import csv
 import hashlib
 import json
+import sys
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence
 
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from lib.romtool.ncfc_corpus import (  # noqa: E402
+    build_ncfc_unified_index,
+    load_ncfc_unified_index,
+    match_target_to_ncfc,
+)
+
 
 SCHEMA_VERSION = "wo90358_v23_reconciliation/v1"
+_NCFC_INDEX_CACHE: Dict[str, dict[str, Any]] = {}
+
+
+def get_cached_ncfc_index(repo_root: Path = ROOT) -> Optional[dict[str, Any]]:
+    """Return cached unified NCFC index (loading prebuilt artifact if available)."""
+    key = str(repo_root.resolve())
+    if key in _NCFC_INDEX_CACHE:
+        return _NCFC_INDEX_CACHE[key]
+    prebuilt = repo_root / "out" / "ncfc" / "ncfc_unified_index_v1.json.gz"
+    if prebuilt.is_file():
+        try:
+            idx = load_ncfc_unified_index(prebuilt)
+            _NCFC_INDEX_CACHE[key] = idx
+            return idx
+        except Exception:
+            pass
+    tpl_manifest = repo_root / "EVIDENCE" / "NISSAN_TEMPLATE_LIBRARY_V0_1" / "output" / "nissan_template_library_manifest_v0_1.json"
+    if tpl_manifest.is_file():
+        idx = build_ncfc_unified_index(repo_root)
+        _NCFC_INDEX_CACHE[key] = idx
+        return idx
+    return None
 
 CONSUMER_ANCHORS: Dict[str, dict[str, Any]] = {
     "0x09B2E": {
@@ -27,8 +60,9 @@ CONSUMER_ANCHORS: Dict[str, dict[str, Any]] = {
         "domain": "ignition",
         "consumer_path": "sub_472DC -> sub_4410E -> sub_470CC -> sub_27720 (ATU_TGR11A/B/C)",
         "promotion_class": "CONFIRMED_WITH_ATTRIBUTE_UNRESOLVED",
-        "unresolved_attributes": ["bit7_semantics", "dwell_charge_assignment", "cylinder_channel_assignment"],
+        "unresolved_attributes": ["map_data_value_units", "bit7_semantics", "dwell_charge_assignment", "cylinder_channel_assignment"],
         "ignition_unresolved_attributes": ["bit7_semantics", "dwell_charge_assignment", "cylinder_channel_assignment"],
+        "ignition_scaling_flagged": True,
         "x64_scaling": "provisional",
         "physical_domain": "unresolved",
     },
@@ -37,8 +71,9 @@ CONSUMER_ANCHORS: Dict[str, dict[str, Any]] = {
         "domain": "ignition",
         "consumer_path": "sub_472DC -> sub_4410E -> sub_470CC -> sub_27720 (ATU_TGR11A/B/C)",
         "promotion_class": "CONFIRMED_WITH_ATTRIBUTE_UNRESOLVED",
-        "unresolved_attributes": ["bit7_semantics", "dwell_charge_assignment", "cylinder_channel_assignment"],
+        "unresolved_attributes": ["map_data_value_units", "bit7_semantics", "dwell_charge_assignment", "cylinder_channel_assignment"],
         "ignition_unresolved_attributes": ["bit7_semantics", "dwell_charge_assignment", "cylinder_channel_assignment"],
+        "ignition_scaling_flagged": True,
         "x64_scaling": "provisional",
         "physical_domain": "unresolved",
     },
@@ -47,8 +82,9 @@ CONSUMER_ANCHORS: Dict[str, dict[str, Any]] = {
         "domain": "ignition",
         "consumer_path": "sub_472DC -> sub_4410E -> sub_470CC -> sub_27720 (ATU_TGR11A/B/C)",
         "promotion_class": "CONFIRMED_WITH_ATTRIBUTE_UNRESOLVED",
-        "unresolved_attributes": ["bit7_semantics", "dwell_charge_assignment", "cylinder_channel_assignment"],
+        "unresolved_attributes": ["map_data_value_units", "bit7_semantics", "dwell_charge_assignment", "cylinder_channel_assignment"],
         "ignition_unresolved_attributes": ["bit7_semantics", "dwell_charge_assignment", "cylinder_channel_assignment"],
+        "ignition_scaling_flagged": True,
         "x64_scaling": "provisional",
         "physical_domain": "unresolved",
     },
@@ -138,7 +174,9 @@ SUB_5425C_STORE_ANCHOR_CORRECTION: Dict[str, Any] = {
     "channels": 4,
     "width_bytes": 2,
     "signed": True,
-    "role": "per-channel signed U16 fuel quantity command array",
+    "also_writes_delta_array": "S16[FFFF119C+2*ch]",
+    "delta_evidence_pcs": ["0x5433E..0x5436A"],
+    "role": "per-channel signed U16 fuel quantity command array (and signed delta FFFF119C+2*ch)",
     "evidence_state": "INSTRUCTION_VERIFIED",
     "address": "FFFF15C8",
     "root_address": "FFFF15C8",
@@ -170,13 +208,18 @@ def reconcile_v23_inventory(
     *,
     v22_xml: Optional[Path] = None,
     trace_files: Sequence[Path] = (),
+    rom_path: Optional[Path] = Path("VERSA f501.bin"),
+    include_ncfc: bool = True,
+    ncfc_index: Optional[Mapping[str, Any]] = None,
+    repo_root: Path = ROOT,
 ) -> dict[str, Any]:
-    """Reconcile V22 root/axis inventory against WO90355-357 consumer anchors.
+    """Reconcile V22 root/axis inventory against WO90355-357 consumer anchors + NCFC.
 
-    Extended for WO90366: materializes target-verified items absent from V22
-    (0x10AA4 lookup curve, raw scalars 0x87C6/0x8811/0x88CE), corrects the
-    sub_5425C RAM store anchor to FFFF15C8+2*ch, and flags ignition unresolved
-    attributes.
+    Extended for WO90366 & WO90351: materializes target-verified items absent from
+    V22 (0x10AA4 lookup curve, raw scalars 0x87C6/0x8811/0x88CE), corrects the
+    sub_5425C RAM store anchor to FFFF15C8+2*ch (+ delta FFFF119C+2*ch), flags
+    ignition unresolved attributes, and attaches non-promoting NCFC multi-layer
+    corroboration.
     """
     rows: List[dict[str, Any]] = []
     seen_root_addresses: set[str] = set()
@@ -209,13 +252,18 @@ def reconcile_v23_inventory(
                 "role": row.get("role"),
                 "root_address": root_addr,
                 "address": row.get("address"),
+                "address_space": row.get("address_space") or "file_offset",
                 "name": row.get("name"),
                 "dimensions": row.get("dimensions"),
+                "sizex": row.get("sizex"),
+                "sizey": row.get("sizey"),
                 "storage_type": row.get("storage_type"),
                 "scaling": row.get("scaling"),
                 "promotion_class": promo,
                 "consumer_evidence": consumer_ev,
                 "unresolved_attributes": unresolved,
+                "in_v22_inventory": True,
+                "ignition_scaling_flagged": bool(anchor and anchor.get("ignition_scaling_flagged")),
             })
 
     # --- WO90366: materialize items absent from V22 inventory ---
@@ -228,8 +276,11 @@ def reconcile_v23_inventory(
             "role": "ROOT",
             "root_address": addr,
             "address": addr,
+            "address_space": "file_offset",
             "name": anchor.get("name", f"WO90366_MATERIALIZED_{addr}"),
             "dimensions": f"{anchor.get('dim_x')}x{anchor.get('dim_y')}",
+            "sizex": anchor.get("dim_x"),
+            "sizey": anchor.get("dim_y"),
             "storage_type": anchor.get("storage_type", "uint16"),
             "scaling": anchor.get("scaling", "Raw_UWORD"),
             "promotion_class": anchor["promotion_class"],
@@ -239,6 +290,7 @@ def reconcile_v23_inventory(
                 "consumer_path": anchor["consumer_path"],
             },
             "unresolved_attributes": list(anchor["unresolved_attributes"]),
+            "in_v22_inventory": False,
             "materialized_by_wo90366": True,
             "object_type": anchor.get("object_type"),
             "dim_x": anchor.get("dim_x"),
@@ -255,11 +307,14 @@ def reconcile_v23_inventory(
     for addr, scalar in WO90366_RAW_SCALARS.items():
         raw_scalar_records.append({
             "record_id": f"WO90366:RAW_SCALAR:{addr}",
-            "role": "RAW_SCALAR",
+            "role": "SCALAR",
             "root_address": addr,
             "address": addr,
+            "address_space": "file_offset",
             "name": f"RAW_SCALAR_{scalar['scalar_class']}_{addr}",
             "dimensions": "1x1",
+            "sizex": 1,
+            "sizey": 1,
             "storage_type": "uint8",
             "scaling": "Raw_UBYTE",
             "promotion_class": scalar["promotion_class"],
@@ -269,6 +324,7 @@ def reconcile_v23_inventory(
                 "consumer_path": scalar["consumer_path"],
             },
             "unresolved_attributes": list(scalar["unresolved_attributes"]),
+            "in_v22_inventory": False,
             "raw_scalar": True,
             "scalar_class": scalar["scalar_class"],
             "value_hex": scalar["value_hex"],
@@ -297,9 +353,76 @@ def reconcile_v23_inventory(
             "consumer_path": SUB_5425C_STORE_ANCHOR_CORRECTION["consumer_path"],
         },
         "unresolved_attributes": [],
+        "in_v22_inventory": False,
         "store_anchor_correction": SUB_5425C_STORE_ANCHOR_CORRECTION,
     }
     rows.append(sub_5425c_record)
+
+    # --- WO90351 NCFC multi-layer corroboration (strictly non-promoting) ---
+    ncfc_report: Optional[dict[str, Any]] = None
+    active_ncfc = ncfc_index if ncfc_index is not None else (get_cached_ncfc_index(repo_root) if include_ncfc else None)
+    if active_ncfc is not None:
+        resolved_rom = Path(rom_path) if rom_path else None
+        if resolved_rom and not resolved_rom.is_file() and not resolved_rom.is_absolute():
+            candidate_rom = repo_root / resolved_rom
+            resolved_rom = candidate_rom if candidate_rom.is_file() else None
+        rom_bytes = resolved_rom.read_bytes() if (resolved_rom and resolved_rom.is_file()) else None
+
+        ncfc_inputs: List[dict[str, Any]] = []
+        ncfc_row_indices: List[int] = []
+        for idx_row, rec in enumerate(rows):
+            if rec.get("role") not in ("ROOT", "AXIS", "SCALAR"):
+                continue
+            sx_val = rec.get("sizex")
+            sy_val = rec.get("sizey")
+            d1 = int(sx_val) if str(sx_val or "").isdigit() else 1
+            d2 = int(sy_val) if str(sy_val or "").isdigit() else 1
+            ncfc_inputs.append({
+                "record_id": rec.get("record_id"),
+                "role": rec.get("role"),
+                "address": rec.get("address"),
+                "address_hex": rec.get("address"),
+                "address_space": rec.get("address_space") or "file_offset",
+                "dim1": d1,
+                "dim2": d2,
+                "element_type": rec.get("storage_type") or "uint16",
+                "is_axis": rec.get("role") == "AXIS",
+            })
+            ncfc_row_indices.append(idx_row)
+
+        ncfc_report = match_target_to_ncfc(
+            active_ncfc,
+            ncfc_inputs,
+            rom_bytes=rom_bytes,
+            target_processor="SH7058",
+            target_fid="8CMCKRN5",
+        )
+        for row_idx, match_rec in zip(ncfc_row_indices, ncfc_report["matches"]):
+            target_row = rows[row_idx]
+            target_row["ncfc_evidence"] = {
+                "fingerprint_id": match_rec["fingerprint_id"],
+                "match_class": match_rec["match_class"],
+                "match_confidence": match_rec["match_confidence"],
+                "matched_layers": match_rec["matched_layers"],
+                "contradictions": match_rec["contradictions"],
+                "distinct_donor_images": (
+                    (match_rec.get("full_geometry_hit") or {}).get("distinct_donor_images")
+                    or (match_rec.get("template_exact_hits") or [{}])[0].get("distinct_donor_images")
+                    or (match_rec.get("cross_rom_cfg") or {}).get("distinct_donor_sha_count")
+                    or 0
+                ),
+                "cross_rom_cfg_roms": (match_rec.get("cross_rom_cfg") or {}).get("distinct_donor_roms") or [],
+                "is_target_proof": False,
+                "semantic_equivalence_asserted": False,
+            }
+            if target_row["promotion_class"] == "PROVISIONAL" and match_rec["match_class"] in (
+                "EXACT_PAYLOAD_AND_GEOMETRY",
+                "AXIS_VECTOR_EXACT",
+                "SAME_GEOMETRY_AXIS_AND_VALUE_PATTERN",
+                "GEOMETRY_AND_LINKED_CFG_OR_LEAD",
+            ):
+                target_row["promotion_class"] = "STRUCTURAL_CORROBORATED_RAW"
+                target_row["unresolved_attributes"] = ["no_direct_consumer_trace", "physical_units_unproven"]
 
     counts: Dict[str, int] = {}
     for r in rows:
@@ -314,22 +437,71 @@ def reconcile_v23_inventory(
         ],
     }
 
+    trace_corrections = [
+        {
+            "function": "sub_5425C",
+            "previous_claim": "FFFF119C+2*ch",
+            "correct_destination": "FFFF15C8+2*ch",
+            "corrected_claim": "sub_5425C writes FFFF15C8+2*ch (and FFFF1D66+2*ch) and also writes signed delta S16[FFFF119C+2*ch] at 0x5433E..0x5436A.",
+            "derivation": SUB_5425C_STORE_ANCHOR_CORRECTION["derivation"],
+            "evidence_pcs": SUB_5425C_STORE_ANCHOR_CORRECTION["evidence_pcs"],
+            "delta_destination": "S16[FFFF119C+2*ch]",
+            "delta_evidence_pcs": SUB_5425C_STORE_ANCHOR_CORRECTION["delta_evidence_pcs"],
+        }
+    ]
+
+    wo90366_edge_resolutions = {
+        "evidence_doc": "EVIDENCE/WO90366_OPEN_EDGE_RESOLUTION_V1.md",
+        "sub_5425c_dual_write": {
+            "base_array": "U16[FFFF15C8+2*ch]",
+            "delta_array": "S16[FFFF119C+2*ch]",
+            "delta_consumers": ["sub_4A912@0x4A916..0x4A946 (U8[0x88CE]<<7)", "sub_4765C@0x4769C", "sub_4B498@0x4B4F2"],
+            "status": "INSTRUCTION_VERIFIED",
+        },
+        "maf_calibration_constants": {
+            "0x8307": {"value": "0xB3 (179)", "consumer": "sub_76736 (P0101 monitor) -> FFFF1094", "status": "INSTRUCTION_VERIFIED"},
+            "0x830B": {"value": "0x2D (45)", "consumer": "sub_36E02 -> (U16[FFFF1810]-U16[FFFF1820])*0x2D", "status": "CONSUMER_VERIFIED_WRITER_FFFF1820_OPEN"},
+        },
+        "ignition_target_chain": {
+            "path": "sub_472DC -> FFFF1324/1325 -> sub_4410E(and #0x7F) -> FFFF108D/108F & sub_46E42->U8[FFFF1992]@0x470B6 -> sub_470CC -> FFFF85CB -> sub_27720 -> sub_25D36 -> ATUII_TCNT11",
+            "status": "TARGET_CHAIN_VERIFIED_BIT7_AND_X64_OPEN",
+        },
+    }
+
+    summary_doc: Dict[str, Any] = {
+        "total_records": len(rows),
+        "inventory_rows": len(seen_root_addresses),
+        "materialized_missing_from_v22": len(materialized_records),
+        "new_placement_proposals": len(materialized_records),
+        "raw_scalar_records": len(raw_scalar_records),
+        "new_scalar_proposals": len(raw_scalar_records),
+        "ignition_scaling_flags": 3,
+        "store_anchor_corrections": 1,
+        "el91a_calibration_status": "DEFERRED_MISSING_EL91A_PACKAGE",
+        "promotion_counts": counts,
+    }
+    if ncfc_report is not None:
+        summary_doc["ncfc_summary"] = ncfc_report["summary"]
+        summary_doc["ncfc_expected_set_accounting"] = ncfc_report["expected_set_accounting"]
+
     return {
         "schema_version": SCHEMA_VERSION,
         "input_pins": input_pins,
-        "summary": {
-            "total_records": len(rows),
-            "inventory_rows": len(seen_root_addresses),
-            "materialized_missing_from_v22": len(materialized_records),
-            "raw_scalar_records": len(raw_scalar_records),
-            "store_anchor_corrections": 1,
-            "promotion_counts": counts,
-        },
+        "summary": summary_doc,
         "records": rows,
+        "ncfc_report": ncfc_report,
         "wo90366": {
             "materialized_missing_from_v22": materialized_records,
             "raw_scalars": raw_scalar_records,
             "sub_5425c_store_anchor_correction": SUB_5425C_STORE_ANCHOR_CORRECTION,
+            "edge_resolutions": wo90366_edge_resolutions,
+        },
+        "wo90366_findings": {
+            "new_placements": materialized_records,
+            "new_scalars": raw_scalar_records,
+            "trace_corrections": trace_corrections,
+            "ignition_x64_flag": ["0x09B2E", "0x09C2E", "0x09DAE"],
+            "edge_resolutions": wo90366_edge_resolutions,
         },
     }
 

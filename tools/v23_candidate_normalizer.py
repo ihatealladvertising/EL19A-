@@ -792,12 +792,13 @@ def _build_record_from_wo90366_reconcile(rec: dict, path: Path, rom_sha256: str,
     st_type, width, signed = _norm_storage_type(rec.get("storage_type"))
     endian = _norm_endian(rec.get("endian"), width)
 
-    is_raw_scalar = rec.get("raw_scalar", False)
-    if is_raw_scalar:
+    if is_raw_scalar or str(role).upper() in ("SCALAR", "RAW_SCALAR"):
+        role = "scalar"
         obj_type = "SCALAR"
         geom_dim_x = 1
         geom_dim_y = 1
         point_count = 1
+        byte_len = byte_len or (width or 1)
     else:
         obj_type = rec.get("object_type", "UNKNOWN")
         geom_dim_x = dim_x
@@ -871,6 +872,110 @@ def _build_record_from_wo90366_reconcile(rec: dict, path: Path, rom_sha256: str,
         "_meta_wo90366_materialized": rec.get("materialized_by_wo90366", False),
         "_meta_wo90366_store_anchor_correction": rec.get("store_anchor_correction"),
     }
+
+
+def _build_records_from_wo90366_inputs(
+    path: Path,
+    rom_sha256: str,
+    file_hashes: Dict[Path, Dict[str, Any]],
+    fid: str,
+    processor: str,
+) -> List[dict]:
+    """Parse EVIDENCE/WO90366_NEW_CALIBRATION_INPUTS.tsv into target-verified candidate records."""
+    required = frozenset({
+        "consumer_id", "ROM_reference/address", "candidate_extent/type/geometry_if_known",
+        "candidate_class", "target_evidence_state", "dataflow_step", "disposition",
+    })
+    rows = _read_tsv_required(path, required, "WO90366 new calibration inputs")
+    out: List[dict] = []
+    for row in rows:
+        cls = str(row.get("candidate_class") or "").strip().upper()
+        if cls != "NEW_TARGET_PLACEMENT" and not cls.startswith("NEW_TARGET_SCALAR"):
+            continue
+        start = _parse_int(row.get("ROM_reference/address"))
+        if start is None:
+            raise ValueError(f"Invalid ROM_reference/address in {path}: {row!r}")
+        ext_desc = str(row.get("candidate_extent/type/geometry_if_known") or "")
+        if cls == "NEW_TARGET_PLACEMENT":
+            role = "table_root"
+            obj_type = "2D"
+            dim_x, dim_y, point_count = 1, 16, None
+            st_type, width, signed, endian = "uint16", 2, False, "big"
+            byte_len = 32
+            axes = [{"role": "Y", "source_class": "implicit_grid", "status": "VERIFIED"}]
+            call_pc, helper = 0x372A8, "0x22E7C"
+        else:
+            role = "scalar"
+            obj_type = "SCALAR"
+            dim_x, dim_y, point_count = 1, 1, 1
+            st_type, width, signed, endian = "uint8", 1, False, "not_applicable"
+            byte_len = 1
+            axes = []
+            call_pc = 0x36A3A if start == 0x87C6 else (0x38B3A if start == 0x8811 else 0x4A922)
+            helper = str(row.get("upstream_function/PC") or row.get("endpoint_function/PC") or "direct_read")
+
+        out.append({
+            "schema_version": CANDIDATE_SCHEMA_VERSION,
+            "candidate_id": _make_candidate_id(rom_sha256, "file_offset", start, role, byte_len, f"wo90366_tsv:{cls}"),
+            "target_identity": {
+                "rom_sha256": rom_sha256,
+                "fid": fid,
+                "processor": processor,
+                "address_space": "file_offset",
+            },
+            "object": {
+                "role": role,
+                "start": start,
+                "extent": {
+                    "byte_length": byte_len,
+                    "end_exclusive": start + byte_len,
+                    "bounds_status": "IN_BOUNDS",
+                    "payload_sha256": None,
+                },
+                "geometry": {
+                    "object_type": obj_type,
+                    "dim_x": dim_x,
+                    "dim_y": dim_y,
+                    "point_count": point_count,
+                },
+                "storage": {
+                    "type": st_type,
+                    "width_bytes": width,
+                    "endian": endian,
+                    "signed": signed,
+                },
+            },
+            "axes": axes,
+            "query_context": [{
+                "call_pc": call_pc,
+                "helper": helper,
+                "query_status": "TARGET_TRACED",
+                "sink_status": "TRACED",
+                "evidence_refs": [f"{path.name}:0x{start:05X}"],
+            }],
+            "donor_matches": [],
+            "evidence": {
+                "class": "target_verified",
+                "is_target_proof": True,
+                "semantic_equivalence_asserted": False,
+                "physical_units_or_conversions_promoted": False,
+                "source_refs": [f"wo90366_inputs:{cls}:0x{start:05X}"],
+            },
+            "provenance": [_provenance_entry(path, "direct_read", file_hashes, f"wo90366:0x{start:05X}")],
+            "disposition": "UNRESOLVED",
+            "quarantine": {"active": False, "reason": None, "categories": []},
+            "_meta_wo90366_promotion_class": "CONSUMER_CONFIRMED" if cls == "NEW_TARGET_PLACEMENT" else "CONFIRMED_WITH_ATTRIBUTE_UNRESOLVED",
+            "_meta_wo90366_unresolved": [str(row.get("unresolved_edge") or "")],
+            "_meta_wo90366_raw_scalar": cls.startswith("NEW_TARGET_SCALAR"),
+            "_meta_wo90366_scalar_class": str(row.get("consumer_id") or "").lower(),
+            "_meta_wo90366_tunability": "HOLD",
+            "_meta_wo90366_evidence_state": str(row.get("target_evidence_state") or ""),
+            "_meta_wo90366_consumer_wo": "WO90366",
+            "_meta_wo90366_consumer_domain": str(row.get("consumer_id") or ""),
+            "_meta_wo90366_consumer_path": str(row.get("dataflow_step") or ""),
+            "_meta_wo90366_materialized": cls == "NEW_TARGET_PLACEMENT",
+        })
+    return out
 
 
 def _build_records_from_catalogue(doc: Any, path: Path, rom_sha256: str, file_hashes: Dict[Path, Dict[str, Any]], fid: str, processor: str) -> List[dict]:
@@ -1210,6 +1315,7 @@ def run_normalizer(
     m4r_quarantine_tsvs: Sequence[Path] = (),
     extra_candidates_jsons: Sequence[Path] = (),
     wo90366_reconcile_json: Optional[Path] = None,
+    wo90366_inputs_tsv: Optional[Path] = None,
     calibrations_dir: Path = DEFAULT_CALIBRATIONS_DIR,
     expected_rom_sha256: Optional[str] = PINNED_TARGET_ROM_SHA256,
     fid: str = PINNED_TARGET_FID,
@@ -1243,6 +1349,8 @@ def run_normalizer(
         input_paths.extend(seq)
     if wo90366_reconcile_json is not None:
         input_paths.append(wo90366_reconcile_json)
+    if wo90366_inputs_tsv is not None:
+        input_paths.append(wo90366_inputs_tsv)
 
     if not any((
         cfg_recon_tsvs,
@@ -1254,6 +1362,7 @@ def run_normalizer(
         m4r_quarantine_tsvs,
         extra_candidates_jsons,
         wo90366_reconcile_json is not None,
+        wo90366_inputs_tsv is not None,
     )):
         raise ValueError("No candidate input sources provided; refusing empty normalizer run")
 
@@ -1316,6 +1425,9 @@ def run_normalizer(
             records.append(_build_record_from_wo90366_reconcile(rec, wo90366_reconcile_json, rom_sha256, file_hashes, fid, processor))
         for rec in raw_scalars:
             records.append(_build_record_from_wo90366_reconcile(rec, wo90366_reconcile_json, rom_sha256, file_hashes, fid, processor))
+
+    if wo90366_inputs_tsv is not None:
+        records.extend(_build_records_from_wo90366_inputs(wo90366_inputs_tsv, rom_sha256, file_hashes, fid, processor))
 
     _apply_gates(records, baseline)
 
@@ -1534,6 +1646,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--m4r-quarantine", type=Path, action="append", default=[])
     ap.add_argument("--extra-candidates", type=Path, action="append", default=[])
     ap.add_argument("--wo90366-reconcile", type=Path, default=None)
+    ap.add_argument("--wo90366-inputs", type=Path, default=None)
     ap.add_argument("--expected-rom-sha256", default=PINNED_TARGET_ROM_SHA256)
     args = ap.parse_args(argv)
 
@@ -1551,6 +1664,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         m4r_quarantine_tsvs=args.m4r_quarantine,
         extra_candidates_jsons=args.extra_candidates,
         wo90366_reconcile_json=args.wo90366_reconcile,
+        wo90366_inputs_tsv=args.wo90366_inputs,
         expected_rom_sha256=args.expected_rom_sha256 or None,
     )
     print(json.dumps(manifest["counts"], indent=2, sort_keys=True))

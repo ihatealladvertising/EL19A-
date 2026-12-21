@@ -179,6 +179,21 @@ class Wo90358ReconcileTests(unittest.TestCase):
             self.assertEqual(anchor["x64_scaling"], "provisional")
             self.assertEqual(anchor["physical_domain"], "unresolved")
 
+    def test_ncfc_corroboration_and_edge_resolutions(self):
+        inv = Path("EVIDENCE/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv")
+        if not inv.is_file():
+            self.skipTest("EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv not present")
+        report = reconcile_v23_inventory(inv)
+        counts = report["summary"]["promotion_counts"]
+        self.assertGreater(counts.get("STRUCTURAL_CORROBORATED_RAW", 0), 300)
+        self.assertIn("ncfc_summary", report["summary"])
+        self.assertFalse(report["ncfc_report"]["is_target_proof"])
+        edges = report["wo90366"]["edge_resolutions"]
+        self.assertEqual(edges["sub_5425c_dual_write"]["delta_array"], "S16[FFFF119C+2*ch]")
+        self.assertIn("0x8307", edges["maf_calibration_constants"])
+        self.assertIn("0x830B", edges["maf_calibration_constants"])
+        self.assertIn("FFFF1992", edges["ignition_target_chain"]["path"])
+
 
 if __name__ == "__main__":
     unittest.main()
