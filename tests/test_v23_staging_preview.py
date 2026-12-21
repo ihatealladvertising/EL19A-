@@ -154,6 +154,7 @@ class TestV23StagingPreview(unittest.TestCase):
                     "external_reference_cohort_expected_geometry": {
                         "schema": "nissan-external-cohort-expected-geometry-v1",
                         "status": "AVAILABLE_CROSS_GENERATION_STRUCTURAL_ONLY",
+                        "comparison_policy": "cross_generation_structural_only",
                         "target_processor_profile": "sh705822n",
                         "reference_processor_profile": "sh705828n",
                         "reference_image_count": 7,
