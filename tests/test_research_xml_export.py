@@ -572,6 +572,7 @@ class ExploratoryXmlExportTests(unittest.TestCase):
             context = result["m4r_function_relationship_context"]
             self.assertEqual(context["candidate_source_symbol_count"], 2)
             self.assertEqual(context["candidate_source_symbols_with_function_edges"], 2)
+            self.assertEqual(context["function_edge_occurrence_count_for_candidate_source_symbols"], 2)
             self.assertFalse(context["runtime_call_graph_asserted"])
 
     def test_protected_calibrations_directory_remains_blocked(self):

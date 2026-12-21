@@ -663,6 +663,7 @@ def build_exploratory_candidate_corpus_matches(
             ).append(donor)
 
     def source_record(donor: dict) -> dict:
+        nonlocal m4r_function_edge_occurrence_count
         keys = (
             "name", "symbol", "category", "description", "table_type",
             "dim1", "dim2", "element_type", "axes", "source_id", "source_kind",

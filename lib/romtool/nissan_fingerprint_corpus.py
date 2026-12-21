@@ -1587,6 +1587,10 @@ def reconcile_external_cohort_expected_geometry(
         row["status_before_profile_overlap_check"] == "INSUFFICIENT_SCANNER_GEOMETRY"
         for row in rows
     )
+    insufficient_expected_profiles = sum(
+        row["status_before_profile_overlap_check"] == "INSUFFICIENT_EXPECTED_GEOMETRY_FIELDS"
+        for row in rows
+    )
     unique_location = sum(
         row["status_before_profile_overlap_check"] == "STRICT_GEOMETRY_UNIQUE_SCANNER_LOCATION"
         for row in rows
@@ -1651,6 +1655,7 @@ def reconcile_external_cohort_expected_geometry(
         "partial_reference_only_count": partial_only,
         "not_observed_by_scanner_count": unobserved,
         "insufficient_scanner_geometry_count": insufficient,
+        "insufficient_expected_geometry_profile_count": insufficient_expected_profiles,
         "strict_unique_scanner_location_count": unique_location,
         "strict_multiple_scanner_location_count": multiple_locations,
         "strict_location_unresolved_count": unresolved_locations,
