@@ -638,6 +638,78 @@ def _ncfc_candidate_fingerprint_rows(report: dict, *, evidence_ref: str) -> List
                 "evidence_ref": evidence_ref,
                 "note": json.dumps(detail, sort_keys=True, separators=(",", ":")),
             })
+    registry = doc.get("donor_source_registry") or {}
+    mr20_registry = registry.get("mr20_structural_reference") or {}
+    if mr20_registry:
+        included = mr20_registry.get("included_references") or []
+        sensitivity = mr20_registry.get("sensitivity_only_references") or []
+        rows.append({
+            "object_address": "", "fingerprint_id": "MR20-REFERENCE-POPULATION",
+            "family": "MR20 SH705828N source population",
+            "match_class": "PINNED_COHORT_MEMBERSHIP",
+            "confidence": "MANIFEST_MEMBERSHIP_ONLY_CROSS_GENERATION",
+            "contradictions": "", "status": str(mr20_registry.get("status") or "UNAVAILABLE"),
+            "evidence_ref": evidence_ref,
+            "note": (
+                f"included_reference_count={mr20_registry.get('included_reference_count', len(included))}; "
+                f"included_rom_ids={','.join(str(item.get('rom_id')) for item in included)}; "
+                f"sensitivity_only_count={mr20_registry.get('sensitivity_only_reference_count', len(sensitivity))}; "
+                f"sensitivity_only_rom_ids={','.join(str(item.get('rom_id')) for item in sensitivity)}; "
+                "BB13D/9AH3E are an inner same-FID control, not the full cohort; "
+                "3HN8A remains sensitivity-only; structural-only, not semantic equivalence or processor compatibility"
+            ),
+        })
+    m4r_registry = registry.get("m4r_ems3110_relational") or {}
+    if m4r_registry:
+        counts = m4r_registry.get("counts") or {}
+        target_join = m4r_registry.get("target_join") or {}
+        crosswalk = m4r_registry.get("axis_crosswalk") or {}
+        graph = m4r_registry.get("function_graph") or {}
+        source_keys = m4r_registry.get("source_keys") or [
+            str(item.get("source_key")) for item in m4r_registry.get("sources") or []
+        ]
+        rows.append({
+            "object_address": "", "fingerprint_id": "M4R-RELATIONAL-EVIDENCE-COVERAGE",
+            "family": "M4R EMS3110 cross-architecture source relationships",
+            "match_class": "SOURCE_SCOPED_A2L_AND_TARGET_CROSSWALK",
+            "confidence": "DONOR_DECLARATIONS_AND_STRUCTURAL_CANDIDATES_ONLY",
+            "contradictions": "", "status": str(m4r_registry.get("status") or "UNAVAILABLE"),
+            "evidence_ref": evidence_ref,
+            "note": (
+                f"source_keys={','.join(source_keys)}; "
+                f"relational_records={counts.get('relational_records')}; characteristics={counts.get('characteristics')}; "
+                f"measurements={counts.get('measurements')}; axis_pts={counts.get('axis_pts')}; "
+                f"functions={counts.get('functions')}; target_join_rows={target_join.get('rows')}; "
+                f"target_addresses_joined={target_join.get('target_addresses_joined')}; "
+                f"axis_crosswalk_pairs={crosswalk.get('pair_rows')}; "
+                f"reader_context_axes={crosswalk.get('target_axes_with_reader_context')}; "
+                f"graph_status={graph.get('status')}; graph_edges={graph.get('edge_count')}; "
+                f"function_def_edges={graph.get('function_definition_edge_count')}; "
+                f"function_ref_edges={graph.get('function_reference_edge_count')}; "
+                "M4R-746/M4R-712 are correlated variants; EMS3110 is cross-architecture; "
+                "A2L declarations are not runtime flow; no address, units, scaling or semantics transferred"
+            ),
+        })
+    five_registry = registry.get("nissan_five_a2l_strata") or {}
+    if five_registry:
+        source_labels = [
+            f"{item.get('source_key')}:{item.get('compatibility_partition')}"
+            for item in five_registry.get("sources") or []
+        ]
+        rows.append({
+            "object_address": "", "fingerprint_id": "NISSAN-FIVE-A2L-STRATA",
+            "family": "Nissan/Renault A2L donor source strata",
+            "match_class": "SOURCE_REGISTRY_NOT_A_SINGLE_VOTE_POOL",
+            "confidence": "SOURCE_IDENTITY_AND_COMPATIBILITY_PARTITIONS",
+            "contradictions": "", "status": str(five_registry.get("status") or "UNAVAILABLE"),
+            "evidence_ref": evidence_ref,
+            "note": (
+                f"logical_source_count={five_registry.get('logical_source_count')}; "
+                f"sources={','.join(source_labels)}; "
+                "M4R cross-arch, JUKE/V6 SH7058RFCC and V4Y713 SH7058FCC remain separate; "
+                "source membership is not semantic corroboration"
+            ),
+        })
     return rows
 
 
@@ -1372,6 +1444,21 @@ def build_v23_staging_preview(
         manifest["ncfc_scalar_value_status_counts"] = (
             ncfc_report["document"].get("scalar_value_status_counts") or {} if ncfc_report else {}
         )
+        donor_registry = ncfc_report["document"].get("donor_source_registry") or {} if ncfc_report else {}
+        mr20_registry = donor_registry.get("mr20_structural_reference") or {}
+        m4r_registry = donor_registry.get("m4r_ems3110_relational") or {}
+        m4r_counts = m4r_registry.get("counts") or {}
+        m4r_graph = m4r_registry.get("function_graph") or {}
+        manifest["ncfc_donor_source_registry_status"] = donor_registry.get("status", "NOT_SUPPLIED")
+        manifest["ncfc_mr20_included_reference_count"] = int(mr20_registry.get("included_reference_count") or 0)
+        manifest["ncfc_mr20_sensitivity_only_reference_count"] = int(mr20_registry.get("sensitivity_only_reference_count") or 0)
+        manifest["ncfc_m4r_source_count"] = int(m4r_registry.get("source_count") or 0)
+        manifest["ncfc_m4r_characteristic_count"] = int(m4r_counts.get("characteristics") or 0)
+        manifest["ncfc_m4r_measurement_count"] = int(m4r_counts.get("measurements") or 0)
+        manifest["ncfc_m4r_axis_pts_count"] = int(m4r_counts.get("axis_pts") or 0)
+        manifest["ncfc_m4r_function_graph_status"] = m4r_graph.get("status", "NOT_SUPPLIED")
+        manifest["ncfc_m4r_function_definition_edge_count"] = int(m4r_graph.get("function_definition_edge_count") or 0)
+        manifest["ncfc_m4r_function_reference_edge_count"] = int(m4r_graph.get("function_reference_edge_count") or 0)
         manifest["wo90366_findings"] = {
             "new_placement_addresses": list(wo90358.WO90366_NEW_PLACEMENTS),
             "new_scalar_addresses": list(wo90358.WO90366_NEW_SCALARS),

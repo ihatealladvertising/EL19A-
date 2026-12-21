@@ -41,6 +41,49 @@ class TestV23StagingPreview(unittest.TestCase):
             ncfc_report_path.write_text(json.dumps({
                 "schema": "nissan-sh705x-exploratory-corpus-matches-v1",
                 "target_rom_sha256": norm.PINNED_TARGET_ROM_SHA256,
+                "donor_source_registry": {
+                    "schema": "nissan-donor-source-coverage-v1", "status": "VERIFIED",
+                    "mr20_structural_reference": {
+                        "status": "VERIFIED", "included_reference_count": 7,
+                        "sensitivity_only_reference_count": 1,
+                        "included_references": [
+                            {"rom_id": "BB13D", "fid": "2TRKHB4N6"},
+                            {"rom_id": "9AH3E", "fid": "2TRKHB4N6"},
+                            {"rom_id": "Qashqai", "fid": "1TRKH1HN6"},
+                            {"rom_id": "4ME6B", "fid": "2XHK1Q4DP"},
+                            {"rom_id": "9SA1A", "fid": "5X11MUNN0"},
+                            {"rom_id": "14ME6B_20180703", "fid": "2XHK1Q4DP"},
+                            {"rom_id": "14ME6B_20180802", "fid": "2XHK1Q4DP"},
+                        ],
+                        "sensitivity_only_references": [{"rom_id": "3HN8A"}],
+                    },
+                    "m4r_ems3110_relational": {
+                        "status": "VERIFIED", "source_count": 2,
+                        "source_keys": ["M4R-746", "M4R-712"],
+                        "sources": [{"source_key": "M4R-746"}, {"source_key": "M4R-712"}],
+                        "counts": {
+                            "relational_records": 36797, "characteristics": 12405,
+                            "measurements": 19084, "axis_pts": 574, "functions": 1476,
+                        },
+                        "target_join": {"rows": 11207, "target_addresses_joined": 280},
+                        "axis_crosswalk": {"pair_rows": 33866, "target_axes_with_reader_context": 59},
+                        "function_graph": {
+                            "status": "VERIFIED", "edge_count": 35950,
+                            "function_definition_edge_count": 12979,
+                            "function_reference_edge_count": 8,
+                        },
+                    },
+                    "nissan_five_a2l_strata": {
+                        "status": "VERIFIED", "logical_source_count": 5,
+                        "sources": [
+                            {"source_key": "M4R-746", "compatibility_partition": "CROSS_ARCH_DONOR"},
+                            {"source_key": "M4R-712", "compatibility_partition": "CROSS_ARCH_DONOR"},
+                            {"source_key": "JUKE-RFCC", "compatibility_partition": "SH7058RFCC"},
+                            {"source_key": "V6-RFCC", "compatibility_partition": "SH7058RFCC"},
+                            {"source_key": "V4Y713-FCC", "compatibility_partition": "SH7058FCC"},
+                        ],
+                    },
+                },
                 "ncfc_near_match_layer": {
                     "schema": "nissan-ncfc-bounded-near-match-layer-v1",
                     "target_rom_sha256": norm.PINNED_TARGET_ROM_SHA256,
@@ -176,6 +219,13 @@ class TestV23StagingPreview(unittest.TestCase):
             self.assertEqual(manifest["ncfc_cell_motif_unavailable_due_to_coarse_donor_profile_count"], 2)
             self.assertEqual(manifest["ncfc_scalar_candidate_count"], 1)
             self.assertEqual(manifest["ncfc_scalar_value_status_counts"]["NO_DONOR_VALUE_MATCH"], 1)
+            self.assertEqual(manifest["ncfc_donor_source_registry_status"], "VERIFIED")
+            self.assertEqual(manifest["ncfc_mr20_included_reference_count"], 7)
+            self.assertEqual(manifest["ncfc_mr20_sensitivity_only_reference_count"], 1)
+            self.assertEqual(manifest["ncfc_m4r_source_count"], 2)
+            self.assertEqual(manifest["ncfc_m4r_characteristic_count"], 12405)
+            self.assertEqual(manifest["ncfc_m4r_function_graph_status"], "VERIFIED")
+            self.assertEqual(manifest["ncfc_m4r_function_definition_edge_count"], 12979)
             self.assertIn("ncfc_candidate_match_report", manifest["inputs"])
             self.assertEqual(manifest["counts"]["new_tables_added"], 4)
             self.assertEqual(manifest["counts"]["preview_roots"], 378)
@@ -184,9 +234,20 @@ class TestV23StagingPreview(unittest.TestCase):
             self.assertTrue(validation["passed"], validation["failures"])
             with (out_dir / "fingerprint_match_report.tsv").open("r", encoding="utf-8", newline="") as fh:
                 fingerprint_rows = list(csv.DictReader(fh, delimiter=chr(9)))
-            ncfc_rows = [row for row in fingerprint_rows if row.get("fingerprint_id", "").startswith(("NCFC-", "TEMPLATE-", "MR20-", "CELL-MOTIF-", "SCALAR-"))]
+            ncfc_rows = [row for row in fingerprint_rows if row.get("fingerprint_id", "").startswith(("NCFC-", "TEMPLATE-", "MR20-", "M4R-", "NISSAN-", "CELL-MOTIF-", "SCALAR-"))]
             self.assertGreaterEqual(len(ncfc_rows), 4)
             self.assertTrue(all(row.get("object_address") == "" for row in ncfc_rows))
+            mr20_population = next(row for row in ncfc_rows if row.get("fingerprint_id") == "MR20-REFERENCE-POPULATION")
+            self.assertEqual(mr20_population["status"], "VERIFIED")
+            self.assertIn("included_rom_ids=BB13D,9AH3E,Qashqai,4ME6B,9SA1A,14ME6B_20180703,14ME6B_20180802", mr20_population["note"])
+            self.assertIn("sensitivity_only_rom_ids=3HN8A", mr20_population["note"])
+            m4r_coverage = next(row for row in ncfc_rows if row.get("fingerprint_id") == "M4R-RELATIONAL-EVIDENCE-COVERAGE")
+            self.assertEqual(m4r_coverage["status"], "VERIFIED")
+            self.assertIn("relational_records=36797", m4r_coverage["note"])
+            self.assertIn("function_def_edges=12979", m4r_coverage["note"])
+            five_a2l = next(row for row in ncfc_rows if row.get("fingerprint_id") == "NISSAN-FIVE-A2L-STRATA")
+            self.assertEqual(five_a2l["status"], "VERIFIED")
+            self.assertIn("V4Y713-FCC:SH7058FCC", five_a2l["note"])
             self.assertTrue(any(row.get("status") == "UNMAPPED_CANDIDATE_NOT_V23_OBJECT" for row in ncfc_rows))
             self.assertTrue(any(row.get("status") == "DONOR_LABEL_ONLY_NOT_TARGET_NAME" for row in ncfc_rows))
             self.assertTrue(any(row.get("status") == "DONOR_SHAPE_HYPOTHESIS_ONLY" for row in ncfc_rows))

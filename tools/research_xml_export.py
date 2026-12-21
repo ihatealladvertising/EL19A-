@@ -37,6 +37,10 @@ from lib.romtool.nissan_kb import (
     _normalize_curve_16,
     _pearson,
 )
+from lib.romtool.nissan_donor_evidence import (
+    M4R_SOURCE_ID_TO_KEY,
+    load_m4r_function_graph_index,
+)
 
 SCHEMA_EXPLORATORY_V1 = "nissan-sh705x-exploratory-hypotheses-v1"
 RESEARCH_CATEGORY = "RESEARCH ONLY - NON-TUNABLE - DO NOT USE FOR CALIBRATION"
@@ -571,6 +575,8 @@ def build_exploratory_candidate_corpus_matches(
     max_cell_motif_matches_per_geometry: int = 20,
     max_scalar_matches_per_candidate: int = 20,
     fingerprint_index: Optional[dict] = None,
+    repo_root: Optional[Path | str] = None,
+    m4r_graph_index: Optional[dict] = None,
 ) -> dict:
     """Collect unfiltered donor/axis hypotheses for the research sidecar.
 
@@ -591,6 +597,20 @@ def build_exploratory_candidate_corpus_matches(
     )
 
     tables = list(kb.get("tables") or [])
+    m4r_donor_rows = [
+        row for row in tables
+        if str(row.get("source_id") or "") in M4R_SOURCE_ID_TO_KEY
+    ]
+    if m4r_graph_index is None:
+        m4r_graph_index = (
+            load_m4r_function_graph_index(repo_root or ROOT_DIR)
+            if m4r_donor_rows else
+            {"status": "NOT_PRESENT_IN_KB", "by_source_symbol": {}, "summary": {}}
+        )
+    m4r_graph_by_symbol = m4r_graph_index.get("by_source_symbol") or {}
+    m4r_seen_symbols = set()
+    m4r_symbols_with_function_edges = set()
+    m4r_function_edge_occurrence_count = 0
     exact_index: Dict[tuple, list] = {}
     curve_index: Dict[tuple, list] = {}
     cell_motif_index: Dict[tuple, list] = {}
@@ -645,13 +665,33 @@ def build_exploratory_candidate_corpus_matches(
     def source_record(donor: dict) -> dict:
         keys = (
             "name", "symbol", "category", "description", "table_type",
-            "dim1", "dim2", "element_type", "source_id", "source_kind",
+            "dim1", "dim2", "element_type", "axes", "source_id", "source_kind",
             "source_rom_sha256", "rom_fid", "processor_profile", "authority",
             "aspiration_class", "excluded_juke", "address", "address_hex",
             "payload_sha256", "raw_name", "evidence_class", "sh705x_compatible",
             "is_target_proof", "quarantined_m4r", "semantic_equivalence_asserted",
         )
         row = {key: copy.deepcopy(donor.get(key)) for key in keys if donor.get(key) is not None}
+        if donor.get("axes"):
+            row["declared_axes"] = copy.deepcopy(donor.get("axes") or [])
+            row["axis_relationship_authority"] = "paired_source_a2l_characteristic_axis_declarations"
+        m4r_source_key = M4R_SOURCE_ID_TO_KEY.get(str(donor.get("source_id") or ""))
+        if m4r_source_key:
+            symbol = str(donor.get("symbol") or donor.get("raw_name") or "")
+            relationship_rows = copy.deepcopy(m4r_graph_by_symbol.get((m4r_source_key, symbol), []))
+            m4r_seen_symbols.add((m4r_source_key, symbol))
+            if relationship_rows:
+                m4r_symbols_with_function_edges.add((m4r_source_key, symbol))
+                m4r_function_edge_occurrence_count += len(relationship_rows)
+            row["m4r_a2l_source_key"] = m4r_source_key
+            row["m4r_function_relationships"] = relationship_rows
+            row["m4r_function_relationship_count"] = len(relationship_rows)
+            row["m4r_relationship_graph_status"] = str(m4r_graph_index.get("status") or "UNAVAILABLE")
+            row["m4r_relationship_graph_path"] = (m4r_graph_index.get("summary") or {}).get("path")
+            row["m4r_relationship_graph_git_blob_sha1"] = (m4r_graph_index.get("summary") or {}).get("git_blob_sha1")
+            row["m4r_relationship_graph_is_runtime_call_graph"] = False
+            row["architecture_transfer_allowed"] = False
+            row["semantic_hypotheses_usable"] = True
         # This function serializes donor evidence, never target-local proof.
         # Do not let sparse/legacy KB records omit the negative authority boundary.
         row["is_target_proof"] = False
@@ -1193,6 +1233,21 @@ def build_exploratory_candidate_corpus_matches(
         "scalar_value_matches": scalar_value_matches,
         "scalar_value_status_counts": dict(sorted(scalar_candidate_status_counts.items())),
         "axis_vector_matches": axis_matches,
+        "m4r_function_relationship_context": {
+            "schema": "nissan-m4r-a2l-function-relationship-context-v1",
+            "status": str(m4r_graph_index.get("status") or "UNAVAILABLE"),
+            "graph": copy.deepcopy(m4r_graph_index.get("summary") or {}),
+            "candidate_source_symbol_count": len(m4r_seen_symbols),
+            "candidate_source_symbols_with_function_edges": len(m4r_symbols_with_function_edges),
+            "function_edge_occurrence_count_for_candidate_source_symbols": m4r_function_edge_occurrence_count,
+            "source_id_mapping": dict(M4R_SOURCE_ID_TO_KEY),
+            "source_pair_policy": "M4R-746 and M4R-712 are source-scoped correlated variants, not independent corroboration.",
+            "evidence_class": "DIRECT_A2L_DECLARATION",
+            "is_target_proof": False,
+            "semantic_equivalence_asserted": False,
+            "architecture_transfer_allowed": False,
+            "runtime_call_graph_asserted": False,
+        },
         "summary": {
             "exact_payload_geometry_match_hypotheses": len(exact_matches),
             "low_information_exact_payload_hypotheses": sum(

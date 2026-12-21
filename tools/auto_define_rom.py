@@ -49,6 +49,7 @@ from romraider_xml_export import (  # noqa: E402
     write_preview_bundle,
 )
 from research_xml_export import build_exploratory_candidate_corpus_matches  # noqa: E402
+from lib.romtool.nissan_donor_evidence import build_donor_source_registry  # noqa: E402
 from lib.romtool.nissan_fingerprint_corpus import (  # noqa: E402
     PARTITIONS as FINGERPRINT_PARTITIONS,
     CROSSWALK_PATH as FINGERPRINT_CROSSWALK_PATH,
@@ -344,7 +345,13 @@ def auto_define_rom(
         else kb
     )
     cross_rom_fingerprints = build_exploratory_candidate_corpus_matches(
-        catalogue, fingerprint_kb, rom_bytes, fingerprint_index=corpus_index
+        catalogue, fingerprint_kb, rom_bytes,
+        fingerprint_index=corpus_index,
+        repo_root=root_p,
+    )
+    cross_rom_fingerprints["donor_source_registry"] = build_donor_source_registry(
+        root_p,
+        m4r_function_context=cross_rom_fingerprints.get("m4r_function_relationship_context"),
     )
     # The corpus-first byte scan above is independent of scanner candidate
     # generation. Reconcile the scanner catalogue separately, then retain both
@@ -986,6 +993,8 @@ def auto_define_rom(
     result["cross_rom_fingerprints"] = {
         "summary": cross_rom_fingerprints.get("summary"),
         "status": cross_rom_fingerprints.get("status"),
+        "donor_source_registry": cross_rom_fingerprints.get("donor_source_registry") or {},
+        "m4r_function_relationship_context": cross_rom_fingerprints.get("m4r_function_relationship_context") or {},
         "target_inventory_reconciliation": {
             "status": target_inventory_reconciliation.get("status"),
             "corpus_candidate_count": target_inventory_reconciliation.get("corpus_candidate_count", 0),

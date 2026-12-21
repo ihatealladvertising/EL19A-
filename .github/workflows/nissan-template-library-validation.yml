@@ -69,6 +69,7 @@ jobs:
           python -m py_compile \
             lib/romtool/nissan_template_library.py \
             lib/romtool/nissan_kb.py \
+            lib/romtool/nissan_donor_evidence.py \
             tools/auto_define_rom.py \
             tools/compare_em43a_output_levels.py \
             tools/auto_define_scan.py \

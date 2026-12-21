@@ -1,3 +1,4 @@
+import csv
 import hashlib
 import tempfile
 import unittest
@@ -9,6 +10,7 @@ from tools.research_xml_export import (
     prepare_exploratory_resolution,
     write_exploratory_preview_bundle,
 )
+from lib.romtool.nissan_donor_evidence import load_m4r_function_graph_index
 
 
 def fixture_resolution():
@@ -481,6 +483,96 @@ class ExploratoryXmlExportTests(unittest.TestCase):
         self.assertTrue(source["semantic_hypotheses_usable"])
         self.assertFalse(source["is_target_proof"])
         self.assertFalse(source["semantic_equivalence_asserted"])
+
+    def test_m4r_function_graph_is_joined_by_exact_source_and_characteristic_symbol(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            graph_path = Path(tmp) / "EVIDENCE" / "EMS3110_M4R_CALIBRATION_SIGNAL_GRAPH_V1.tsv"
+            graph_path.parent.mkdir(parents=True)
+            columns = [
+                "edge_id", "source_key", "source_a2l", "from_node", "relation", "to_node",
+                "symbol_id", "source_record_type", "evidence_class", "is_target_proof",
+                "semantic_equivalence_asserted", "note",
+            ]
+            rows = [
+                ["E000001", "M4R-746", "RD9A0200_INV.A2L",
+                 "a2l:M4R-746:FUNCTION:Fun_idle", "FUNCTION_DEF_CHARACTERISTIC",
+                 "a2l:RD9A0200_INV.A2L#abc:CHARACTERISTIC:10:Ctp_example",
+                 "a2l:RD9A0200_INV.A2L#abc:CHARACTERISTIC:10:Ctp_example",
+                 "function", "DIRECT_A2L_DECLARATION", "False", "False", ""],
+                ["E000002", "M4R-712", "RD96C000_INV.A2L",
+                 "a2l:M4R-712:FUNCTION:Fun_thermal", "FUNCTION_REF_CHARACTERISTIC",
+                 "a2l:RD96C000_INV.A2L#def:CHARACTERISTIC:20:Ctp_example",
+                 "a2l:RD96C000_INV.A2L#def:CHARACTERISTIC:20:Ctp_example",
+                 "function", "DIRECT_A2L_DECLARATION", "False", "False", ""],
+                ["E000003", "M4R-712+M4R-746", "paired", "A2L:M4R-712",
+                 "CORRELATED_VARIANT_PAIR", "A2L:M4R-746", "",
+                 "source_pair", "SOURCE_PAIRING", "False", "False",
+                 "Correlated M4R variants, not independent votes."],
+            ]
+            with graph_path.open("w", encoding="utf-8", newline="") as stream:
+                writer = csv.writer(stream, delimiter=chr(9), lineterminator=chr(10))
+                writer.writerow(columns)
+                writer.writerows(rows)
+            graph = load_m4r_function_graph_index(tmp, verify_pin=False)
+            self.assertEqual(graph["status"], "VERIFIED")
+            self.assertEqual(graph["summary"]["edge_count"], 3)
+            self.assertEqual(graph["summary"]["source_pairing_relation_count"], 1)
+            self.assertEqual(graph["by_source_symbol"][("M4R-746", "Ctp_example")][0]["function_name"], "Fun_idle")
+            self.assertEqual(graph["by_source_symbol"][("M4R-712", "Ctp_example")][0]["function_name"], "Fun_thermal")
+
+            rom = bytes([0x12, 0x34, 0, 0])
+            payload_sha = hashlib.sha256(rom[:2]).hexdigest()
+            catalogue = {
+                "manifest": {"input": {"decoded_rom_sha256": "a" * 64}},
+                "target_identity": {"processor_profile": "SH7058"},
+                "axes": [],
+                "candidates": [{
+                    "base": 0, "base_hex": "0x00000", "address_space": "rom_ea",
+                    "geometry_variants": [{
+                        "in_bounds": True, "dim1": 2, "dim2": 1,
+                        "element_type": "uint8", "byte_length": 2,
+                    }],
+                }],
+            }
+            donor_axes = [{
+                "role": "axis1", "name": "donor-only-axis", "storagetype": "uint8",
+                "count": 2, "raw_values": [1, 2],
+                "scaling": {"name": "donor conversion", "units": "donor units"},
+            }]
+            kb = {"tables": [
+                {
+                    "name": "M4R 746 donor record", "symbol": "Ctp_example",
+                    "source_id": "m4r_ems3110_rd9a", "source_rom_sha256": "b" * 64,
+                    "processor_profile": "EMS3110", "table_type": "2D",
+                    "dim1": 2, "dim2": 1, "element_type": "uint8",
+                    "payload_sha256": payload_sha, "axes": donor_axes,
+                },
+                {
+                    "name": "M4R 712 donor record", "symbol": "Ctp_example",
+                    "source_id": "m4r_ems3110_rd96", "source_rom_sha256": "c" * 64,
+                    "processor_profile": "EMS3110", "table_type": "2D",
+                    "dim1": 2, "dim2": 1, "element_type": "uint8",
+                    "payload_sha256": payload_sha, "axes": donor_axes,
+                },
+            ]}
+            result = build_exploratory_candidate_corpus_matches(
+                catalogue, kb, rom, m4r_graph_index=graph,
+            )
+            sources = result["exact_payload_geometry_matches"][0]["source_occurrences"]
+            by_key = {row["m4r_a2l_source_key"]: row for row in sources}
+            self.assertEqual(set(by_key), {"M4R-746", "M4R-712"})
+            self.assertEqual(by_key["M4R-746"]["m4r_function_relationships"][0]["function_name"], "Fun_idle")
+            self.assertEqual(by_key["M4R-712"]["m4r_function_relationships"][0]["function_name"], "Fun_thermal")
+            self.assertEqual(by_key["M4R-746"]["declared_axes"][0]["name"], "donor-only-axis")
+            for row in sources:
+                self.assertFalse(row["is_target_proof"])
+                self.assertFalse(row["semantic_equivalence_asserted"])
+                self.assertFalse(row["architecture_transfer_allowed"])
+                self.assertEqual(row["evidence_class"], "cross_arch_donor")
+            context = result["m4r_function_relationship_context"]
+            self.assertEqual(context["candidate_source_symbol_count"], 2)
+            self.assertEqual(context["candidate_source_symbols_with_function_edges"], 2)
+            self.assertFalse(context["runtime_call_graph_asserted"])
 
     def test_protected_calibrations_directory_remains_blocked(self):
         with self.assertRaisesRegex(ValueError, "CALIBRATIONS"):
