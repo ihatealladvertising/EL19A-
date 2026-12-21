@@ -1088,7 +1088,7 @@ def build_v23_staging_preview(
             "",
             "## Status",
             "- Repository-side WO90366 wiring and V23 staging generation are complete.",
-            "- EL91A expected-positive package / unified NCFC index are not present; EL91A calibration and fingerprint promotion are explicitly deferred (no EM43A substitution).",
+            f"- EL91A expected-positive package is unavailable; benchmark calibration remains deferred (no EM43A substitution). NCFC sidecar status: {ncfc_report_status}. Any attached candidate/shape evidence is read-only and not bound to V23 objects.",
             "",
             "## WO90366 findings wired",
             f"- New target-local 16x1 UWORD BE placement `0x10AA4` (32 bytes, raw values verified from target ROM; reuses 0x10A84 static grid).",
