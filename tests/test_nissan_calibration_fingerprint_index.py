@@ -61,6 +61,8 @@ class NcfcIndexTests(unittest.TestCase):
             self.assertEqual(records[1]["join_class"], "SAME_ADDRESS_ONLY_WEAK")
             self.assertEqual(records[1]["donor_label"], "Donor Name")
             self.assertTrue(records[1]["donor_metadata_only"])
+            self.assertNotIn("source_fields", records[0])
+            self.assertEqual(records[0]["source"]["row_ref"], "one.tsv.gz#data-row=1")
             self.assertEqual(records[1]["evidence_class"], "xml_payload_crosswalk")
             self.assertEqual(records[1]["placement"]["counterpart_address"], "0x0200")
             self.assertIsNotNone(records[1]["fingerprints"]["counterpart_payload_geometry_sha256"])
@@ -71,9 +73,9 @@ class NcfcIndexTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             data = root / "source.tsv"
-            data.write_text("rom_sha256\\n" + "a" * 64 + "\\n", encoding="utf-8")
+            data.write_text("rom_sha256\n" + "a" * 64 + "\n", encoding="utf-8")
             control = root / "control.tsv"
-            control.write_text("control_id\\nonly-one\\n", encoding="utf-8")
+            control.write_text("control_id\nonly-one\n", encoding="utf-8")
             registry = {
                 "schema": "nissan-calibration-fingerprint-source-registry-v1",
                 "expected_total_rows": 1,
