@@ -1068,6 +1068,8 @@ def reconcile_compatible_cohort_expected_geometry(
             "unique_strict_candidate_location_count": len(unique_locations),
             "unlocated_strict_candidate_match_count": unlocated_strict_hits,
             "candidate_geometry_comparison_count": comparable_candidate_count,
+            "expected_geometry_field_count": len(expected_positions),
+            "minimum_comparable_geometry_fields": minimum_comparable_fields,
             "status_before_profile_overlap_check": status,
         })
 
@@ -1126,7 +1128,14 @@ def reconcile_compatible_cohort_expected_geometry(
         for row in rows
     )
     insufficient = sum(
-        row["status_before_profile_overlap_check"] == "INSUFFICIENT_SCANNER_GEOMETRY"
+        row["status_before_profile_overlap_check"] in {
+            "INSUFFICIENT_SCANNER_GEOMETRY",
+            "INSUFFICIENT_EXPECTED_GEOMETRY_FIELDS",
+        }
+        for row in rows
+    )
+    insufficient_expected_profiles = sum(
+        row["status_before_profile_overlap_check"] == "INSUFFICIENT_EXPECTED_GEOMETRY_FIELDS"
         for row in rows
     )
     unique_location = sum(
@@ -1201,6 +1210,7 @@ def reconcile_compatible_cohort_expected_geometry(
         "partial_compatible_only_count": partial_only,
         "not_observed_by_scanner_count": unobserved,
         "insufficient_scanner_geometry_count": insufficient,
+        "insufficient_expected_geometry_profile_count": insufficient_expected_profiles,
         "strict_unique_scanner_location_count": unique_location,
         "strict_multiple_scanner_location_count": multiple_locations,
         "strict_location_unresolved_count": unresolved_locations,
@@ -1437,10 +1447,13 @@ def reconcile_external_cohort_expected_geometry(
     for profile_index, expected in enumerate(expected_profiles):
         expected_key = expected.get("geometry_key") or []
         expected_positions = [i for i, value in enumerate(expected_key) if value is not None]
+        expected_geometry_sufficient = len(expected_positions) >= minimum_comparable_fields
         strict_hits = []
         partial_hits = []
         comparable_candidate_count = 0
         for row in candidates:
+            if not expected_geometry_sufficient:
+                continue
             candidate_key = row.get("target_geometry_key") or []
             matching_positions = [
                 i for i in expected_positions
@@ -1454,7 +1467,7 @@ def reconcile_external_cohort_expected_geometry(
                 i for i in matching_positions
                 if candidate_key[i] != expected_key[i]
             ]
-            minimum = min(minimum_comparable_fields, len(expected_positions))
+            minimum = minimum_comparable_fields
             if len(matching_positions) >= minimum:
                 comparable_candidate_count += 1
             if mismatched_positions:
@@ -1495,6 +1508,8 @@ def reconcile_external_cohort_expected_geometry(
         }
         unlocated = sum(hit.get("target_address_label") is None for hit in strict_hits)
         status = (
+            "INSUFFICIENT_EXPECTED_GEOMETRY_FIELDS"
+            if not expected_geometry_sufficient else
             "STRICT_GEOMETRY_MULTIPLE_SCANNER_LOCATIONS"
             if len(unique_locations) > 1 else
             "STRICT_GEOMETRY_LOCATION_PARTIALLY_UNRESOLVED"
