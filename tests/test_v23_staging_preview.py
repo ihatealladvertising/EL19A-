@@ -73,6 +73,35 @@ class TestV23StagingPreview(unittest.TestCase):
                         },
                     },
                 }],
+                "federated_structural_corpus": {
+                    "external_reference_cohort_expected_geometry": {
+                        "schema": "nissan-external-cohort-expected-geometry-v1",
+                        "status": "AVAILABLE_CROSS_GENERATION_STRUCTURAL_ONLY",
+                        "target_processor_profile": "sh705822n",
+                        "reference_processor_profile": "sh705828n",
+                        "reference_image_count": 7,
+                        "expected_geometry_count": 1,
+                        "strict_geometry_present_count": 1,
+                        "partial_reference_only_count": 0,
+                        "not_observed_by_scanner_count": 0,
+                        "insufficient_scanner_geometry_count": 0,
+                        "rows": [{
+                            "geometry_key": ["2d_impl", "uint8", 1, "byte", 4, 4, None, None],
+                            "distinct_reference_rom_count": 2,
+                            "reference_images": [{"labels": ["BB13D"]}, {"labels": ["9AH3E"]}],
+                            "status_before_profile_overlap_check": "STRICT_GEOMETRY_MULTIPLE_SCANNER_LOCATIONS",
+                            "strict_candidate_matches": [{
+                                "candidate_id": "mr20-ref-candidate",
+                                "geometry_variant_index": 1,
+                                "target_address_label": "0x10300",
+                                "also_matches_external_profile_count": 2,
+                                "external_profile_match_is_ambiguous": True,
+                            }],
+                            "partial_candidate_matches": [],
+                            "strict_candidate_profile_overlap_match_count": 1,
+                        }],
+                    },
+                },
                 "shape_only_matches": [{
                     "target_address_hex": "0x10200",
                     "geometry_hypothesis_id": "0x10200:G1",
@@ -102,12 +131,20 @@ class TestV23StagingPreview(unittest.TestCase):
             self.assertTrue(validation["passed"], validation["failures"])
             with (out_dir / "fingerprint_match_report.tsv").open("r", encoding="utf-8", newline="") as fh:
                 fingerprint_rows = list(csv.DictReader(fh, delimiter=chr(9)))
-            ncfc_rows = [row for row in fingerprint_rows if row.get("fingerprint_id", "").startswith(("NCFC-", "TEMPLATE-"))]
+            ncfc_rows = [row for row in fingerprint_rows if row.get("fingerprint_id", "").startswith(("NCFC-", "TEMPLATE-", "MR20-"))]
             self.assertGreaterEqual(len(ncfc_rows), 4)
             self.assertTrue(all(row.get("object_address") == "" for row in ncfc_rows))
             self.assertTrue(any(row.get("status") == "UNMAPPED_CANDIDATE_NOT_V23_OBJECT" for row in ncfc_rows))
             self.assertTrue(any(row.get("status") == "DONOR_LABEL_ONLY_NOT_TARGET_NAME" for row in ncfc_rows))
             self.assertTrue(any(row.get("status") == "DONOR_SHAPE_HYPOTHESIS_ONLY" for row in ncfc_rows))
+            self.assertTrue(any(row.get("fingerprint_id") == "MR20-EXTERNAL-REFERENCE-COHORT" and row.get("status") == "AVAILABLE_CROSS_GENERATION_STRUCTURAL_ONLY" for row in ncfc_rows))
+            mr20_row = next(row for row in ncfc_rows if row.get("fingerprint_id") == "MR20-EXPECTED-GEOMETRY")
+            self.assertEqual(mr20_row["status"], "STRICT_GEOMETRY_MULTIPLE_SCANNER_LOCATIONS")
+            self.assertEqual(mr20_row["object_address"], "")
+            self.assertIn("sh705822n", mr20_row["note"])
+            self.assertIn("sh705828n", mr20_row["note"])
+            self.assertIn("BB13D", mr20_row["note"])
+            self.assertIn("9AH3E", mr20_row["note"])
             delta_text = (out_dir / "promotion_delta.tsv").read_text(encoding="utf-8")
             self.assertIn("NCFC_SIDECAR_ATTACHED_READ_ONLY_NO_OBJECT_BINDING", delta_text)
             self.assertEqual(validation["checks"]["el91a_benchmark"], "DEFERRED_MISSING_EL91A_PACKAGE")
