@@ -370,8 +370,8 @@ def _compare_cell_motifs(target: dict, donor: dict) -> Optional[dict]:
         ("normalized_cell_profile_correlation", profile_r),
         ("dim1_block_mean_correlation", row_r),
         ("dim2_block_mean_correlation", column_r),
-        ("horizontal_edge_direction_agreement", horizontal),
-        ("vertical_edge_direction_agreement", vertical),
+        ("dim2_stride_sign_agreement", horizontal),
+        ("dim1_stride_sign_agreement", vertical),
     ):
         if value is None:
             continue
@@ -387,8 +387,8 @@ def _compare_cell_motifs(target: dict, donor: dict) -> Optional[dict]:
         "normalized_cell_profile_correlation": round(float(profile_r), 6) if profile_r is not None else None,
         "dim1_block_mean_correlation": round(float(row_r), 6) if row_r is not None else None,
         "dim2_block_mean_correlation": round(float(column_r), 6) if column_r is not None else None,
-        "horizontal_edge_direction_agreement": horizontal,
-        "vertical_edge_direction_agreement": vertical,
+        "dim2_stride_sign_agreement": horizontal,
+        "dim1_stride_sign_agreement": vertical,
         "features_compared": [item["feature"] for item in features],
         "basis": "all_16_cells_normalized_within_table_and_dimension_preserving_neighbour_features",
         "axis_orientation_inferred": False,
@@ -890,8 +890,8 @@ def build_exploratory_candidate_corpus_matches(
                                     "pattern_classification": (
                                         "strong_cell_motif_hypothesis"
                                         if metrics["composite_score"] >= 0.95
-                                        and (metrics["horizontal_edge_direction_agreement"] or 0.0) >= 0.80
-                                        and (metrics["vertical_edge_direction_agreement"] or 0.0) >= 0.80
+                                        and (metrics["dim2_stride_sign_agreement"] or 0.0) >= 0.80
+                                        and (metrics["dim1_stride_sign_agreement"] or 0.0) >= 0.80
                                         else "cell_motif_hypothesis"
                                     ),
                                     "source": {
@@ -911,8 +911,8 @@ def build_exploratory_candidate_corpus_matches(
                                 "is_target_proof": False,
                                 "warning": (
                                     "This is a normalized serialized-cell neighbourhood hypothesis. "
-                                    "It does not establish X/Y orientation, physical units, table role "
-                                    "or semantic equivalence."
+                                    "Dimension-stride comparisons do not establish X/Y orientation, "
+                                    "physical units, table role or semantic equivalence."
                                 ),
                             })
                 else:
