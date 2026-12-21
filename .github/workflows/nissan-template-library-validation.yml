@@ -81,7 +81,7 @@ jobs:
             tests/test_research_xml_export.py \
             tests/test_auto_define_scan_types.py \
             tests/test_em43a_output_levels.py \
-            tests/test_blue_sky.py
+            tests/test_blue_sky.py \
             tools/v23_candidate_normalizer.py \
             tools/v23_staging_preview.py \
             tests/test_v23_staging_preview.py
