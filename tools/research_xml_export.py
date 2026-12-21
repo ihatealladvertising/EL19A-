@@ -293,6 +293,110 @@ def _slope_sign_agreement(left: List[int], right: List[int]) -> Optional[float]:
     return round(sum(1 for a, b in compared if a == b) / len(compared), 6)
 
 
+def _direction_sign_agreement(left: List[float], right: List[float]) -> Optional[float]:
+    """Compare signed local differences, counting matching flat/flat edges as agreement."""
+    if len(left) != len(right) or not left:
+        return None
+
+    def sign(value: float) -> int:
+        return 1 if value > 0 else -1 if value < 0 else 0
+
+    return round(sum(sign(a) == sign(b) for a, b in zip(left, right)) / len(left), 6)
+
+
+def _cell_motif_signature(values: List[int], dim1: int, dim2: int) -> Optional[dict]:
+    """Build a dimension-preserving cell-neighbour motif only when all 16 cells are available.
+
+    The current donor KB stores 16 normalized samples, not full donor matrices.
+    For 16-cell surfaces those samples are the complete table. Larger surfaces
+    are deliberately excluded from this cell-neighbour feature.
+    """
+    if dim1 <= 1 or dim2 <= 1 or dim1 * dim2 != 16 or len(values) != 16:
+        return None
+    normalized = _normalize_curve_16(values)
+    if normalized is None or len(normalized) != 16:
+        return None
+    grid = [
+        normalized[row * dim2:(row + 1) * dim2]
+        for row in range(dim1)
+    ]
+    horizontal = [
+        grid[row][col + 1] - grid[row][col]
+        for row in range(dim1)
+        for col in range(dim2 - 1)
+    ]
+    vertical = [
+        grid[row + 1][col] - grid[row][col]
+        for row in range(dim1 - 1)
+        for col in range(dim2)
+    ]
+    row_means = [
+        sum(grid[row]) / float(dim2)
+        for row in range(dim1)
+    ]
+    column_means = [
+        sum(grid[row][col] for row in range(dim1)) / float(dim1)
+        for col in range(dim2)
+    ]
+    return {
+        "normalized_cells": normalized,
+        "horizontal_edge_deltas": horizontal,
+        "vertical_edge_deltas": vertical,
+        "row_block_means": row_means,
+        "column_block_means": column_means,
+        "dim1": dim1,
+        "dim2": dim2,
+        "cell_count": 16,
+        "axis_orientation_inferred": False,
+        "physical_units_inferred": False,
+    }
+
+
+def _compare_cell_motifs(target: dict, donor: dict) -> Optional[dict]:
+    """Compare same-geometry cell-neighbour patterns without asserting cell semantics."""
+    if (target.get("dim1"), target.get("dim2")) != (donor.get("dim1"), donor.get("dim2")):
+        return None
+    profile_r = _pearson(target["normalized_cells"], donor["normalized_cells"])
+    horizontal = _direction_sign_agreement(
+        target["horizontal_edge_deltas"], donor["horizontal_edge_deltas"]
+    )
+    vertical = _direction_sign_agreement(
+        target["vertical_edge_deltas"], donor["vertical_edge_deltas"]
+    )
+    row_r = _pearson(target["row_block_means"], donor["row_block_means"])
+    column_r = _pearson(target["column_block_means"], donor["column_block_means"])
+    features = []
+    for label, value in (
+        ("normalized_cell_profile_correlation", profile_r),
+        ("row_block_mean_correlation", row_r),
+        ("column_block_mean_correlation", column_r),
+        ("horizontal_edge_direction_agreement", horizontal),
+        ("vertical_edge_direction_agreement", vertical),
+    ):
+        if value is None:
+            continue
+        features.append({
+            "feature": label,
+            "score": round(float(value), 6),
+        })
+    if not features:
+        return None
+    score = sum(item["score"] for item in features) / len(features)
+    return {
+        "composite_score": round(score, 6),
+        "normalized_cell_profile_correlation": round(float(profile_r), 6) if profile_r is not None else None,
+        "row_block_mean_correlation": round(float(row_r), 6) if row_r is not None else None,
+        "column_block_mean_correlation": round(float(column_r), 6) if column_r is not None else None,
+        "horizontal_edge_direction_agreement": horizontal,
+        "vertical_edge_direction_agreement": vertical,
+        "features_compared": [item["feature"] for item in features],
+        "basis": "all_16_cells_normalized_within_table_and_dimension_preserving_neighbour_features",
+        "axis_orientation_inferred": False,
+        "physical_units_inferred": False,
+        "semantic_equivalence_asserted": False,
+    }
+
+
 def _axis_storage_or_none(value: Any) -> Optional[str]:
     """Normalize only explicitly supported axis storage declarations."""
     aliases = {
@@ -462,6 +566,8 @@ def build_exploratory_candidate_corpus_matches(
     *,
     curve_correlation_floor: float = 0.85,
     max_curve_matches_per_geometry: int = 20,
+    max_cell_motif_matches_per_geometry: int = 20,
+    max_scalar_matches_per_candidate: int = 20,
     fingerprint_index: Optional[dict] = None,
 ) -> dict:
     """Collect unfiltered donor/axis hypotheses for the research sidecar.
@@ -485,6 +591,8 @@ def build_exploratory_candidate_corpus_matches(
     tables = list(kb.get("tables") or [])
     exact_index: Dict[tuple, list] = {}
     curve_index: Dict[tuple, list] = {}
+    cell_motif_index: Dict[tuple, list] = {}
+    scalar_value_index: Dict[tuple, list] = {}
     for donor in tables:
         pay_sha = str(donor.get("payload_sha256") or "").lower()
         if pay_sha:
@@ -501,6 +609,36 @@ def build_exploratory_candidate_corpus_matches(
                 _norm_storage(donor.get("element_type")),
             )
             curve_index.setdefault(key, []).append(donor)
+            donor_dim1 = int(donor.get("dim1") or 1)
+            donor_dim2 = int(donor.get("dim2") or 1)
+            donor_storage = _norm_storage(donor.get("element_type"))
+            if (
+                donor_dim1 > 1
+                and donor_dim2 > 1
+                and donor_dim1 * donor_dim2 == 16
+                and len(curve) == 16
+            ):
+                cell_motif_index.setdefault(
+                    (donor_dim1, donor_dim2, donor_storage), []
+                ).append(donor)
+
+        donor_storage = _norm_storage(donor.get("element_type"))
+        donor_type = str(donor.get("table_type") or "").strip().lower()
+        donor_scalar = donor.get("raw_scalar_val")
+        try:
+            donor_scalar_int = int(donor_scalar) if donor_scalar is not None else None
+        except (TypeError, ValueError):
+            donor_scalar_int = None
+        if (
+            donor_type == "1d"
+            and int(donor.get("dim1") or 1) * int(donor.get("dim2") or 1) == 1
+            and donor_storage in ("uint8", "uint16", "uint32")
+            and donor_scalar_int is not None
+            and str(donor.get("source_rom_sha256") or "").strip()
+        ):
+            scalar_value_index.setdefault(
+                (donor_storage, donor_scalar_int), []
+            ).append(donor)
 
     def source_record(donor: dict) -> dict:
         keys = (
@@ -548,8 +686,11 @@ def build_exploratory_candidate_corpus_matches(
     target_axes = _target_axis_fingerprints(catalogue, rom_bytes)
     exact_matches: List[dict] = []
     shape_matches: List[dict] = []
+    cell_motif_matches: List[dict] = []
     ncfc_candidate_queries: List[dict] = []
     ncfc_geometry_query_count = 0
+    cell_motif_geometry_query_count = 0
+    cell_motif_unavailable_due_to_coarse_donor_profile_count = 0
     for candidate in catalogue.get("candidates") or []:
         if candidate.get("address_space") not in (None, "rom_ea", "rom_offset"):
             continue
@@ -703,6 +844,214 @@ def build_exploratory_candidate_corpus_matches(
                         "warning": "Normalized shape, derivative and linked-axis matches are donor hypotheses only; processor, aspiration and symbol conflicts are retained.",
                     })
 
+            if dim1 > 1 and dim2 > 1:
+                if count == 16:
+                    target_motif = _cell_motif_signature(values, dim1, dim2)
+                    if target_motif is not None:
+                        cell_motif_geometry_query_count += 1
+                        motif_scored = []
+                        for donor in cell_motif_index.get((dim1, dim2, stype), []):
+                            if str(donor.get("source_rom_sha256") or "").lower() == target_sha:
+                                continue
+                            donor_motif = _cell_motif_signature(
+                                list(donor.get("curve_norm16") or []), dim1, dim2
+                            )
+                            if donor_motif is None:
+                                continue
+                            metrics = _compare_cell_motifs(target_motif, donor_motif)
+                            if metrics is None:
+                                continue
+                            if metrics["composite_score"] < 0.80:
+                                continue
+                            motif_scored.append((metrics, donor))
+                        motif_scored.sort(key=lambda pair: (
+                            -pair[0]["composite_score"],
+                            str(pair[1].get("name") or ""),
+                            str(pair[1].get("source_rom_sha256") or ""),
+                        ))
+                        if motif_scored:
+                            source_hashes = {
+                                str(donor.get("source_rom_sha256") or "").lower()
+                                for _metrics, donor in motif_scored
+                                if donor.get("source_rom_sha256")
+                            }
+                            cell_motif_matches.append({
+                                **common,
+                                "match_basis": "dimension_preserving_16_cell_neighbour_motif",
+                                "cell_count": 16,
+                                "target_cell_motif": {
+                                    "dim1": dim1,
+                                    "dim2": dim2,
+                                    "all_cells_available": True,
+                                },
+                                "matches": [{
+                                    "cell_motif_score": metrics["composite_score"],
+                                    "cell_motif_metrics": metrics,
+                                    "pattern_classification": (
+                                        "strong_cell_motif_hypothesis"
+                                        if metrics["composite_score"] >= 0.95
+                                        and (metrics["horizontal_edge_direction_agreement"] or 0.0) >= 0.80
+                                        and (metrics["vertical_edge_direction_agreement"] or 0.0) >= 0.80
+                                        else "cell_motif_hypothesis"
+                                    ),
+                                    "source": {
+                                        **source_record(donor),
+                                        "source_raw_cell_values_available": False,
+                                        "source_cell_motif_basis": (
+                                            "16 stored curve_norm16 samples; because donor geometry is exactly "
+                                            "16 cells, every serialized cell is represented"
+                                        ),
+                                    },
+                                } for metrics, donor in motif_scored[:max_cell_motif_matches_per_geometry]],
+                                "match_count_before_cap": len(motif_scored),
+                                "distinct_source_rom_count": len(source_hashes),
+                                "prevalence_basis": "distinct_source_rom_sha256_within_exact_16_cell_geometry",
+                                "axis_orientation_inferred": False,
+                                "semantic_equivalence_asserted": False,
+                                "is_target_proof": False,
+                                "warning": (
+                                    "This is a normalized serialized-cell neighbourhood hypothesis. "
+                                    "It does not establish X/Y orientation, physical units, table role "
+                                    "or semantic equivalence."
+                                ),
+                            })
+                else:
+                    cell_motif_unavailable_due_to_coarse_donor_profile_count += 1
+
+    scalar_value_matches: List[dict] = []
+    scalar_candidate_status_counts: Dict[str, int] = {}
+    exact_scalar_match_candidate_count = 0
+    adjacent_scalar_match_candidate_count = 0
+    no_scalar_value_match_candidate_count = 0
+    unsupported_scalar_candidate_count = 0
+    scalar_usage_classes = {"scalar_bitmask", "scalar_compare", "scalar_arith", "scalar_direct_read"}
+    scalar_preview_field = {
+        "uint8": "u8_preview",
+        "uint16": "u16_preview",
+        "uint32": "u32_preview",
+    }
+    for scalar in catalogue.get("scalar_candidates") or []:
+        address_space = str(scalar.get("address_space") or "").strip().lower()
+        usage_class = str(scalar.get("usage_class") or "").strip().lower()
+        storage = _norm_storage(scalar.get("inferred_storage"))
+        base_record = {
+            "target_address_hex": scalar.get("address_hex"),
+            "target_address_space": scalar.get("address_space"),
+            "target_usage_class": usage_class or None,
+            "target_ref_pcs": scalar.get("ref_pcs_hex") or [],
+            "target_processor_profile": target_profile,
+            "target_rom_sha256": target_sha or None,
+            "donor_address_join_performed": False,
+            "target_proof_created": False,
+            "semantic_equivalence_asserted": False,
+        }
+        status = None
+        raw_value = None
+        value_source = None
+        preview_field = scalar_preview_field.get(storage)
+        try:
+            if preview_field and scalar.get(preview_field) is not None:
+                raw_value = int(scalar[preview_field])
+                value_source = preview_field
+        except (TypeError, ValueError):
+            raw_value = None
+        if address_space != "rom_ea":
+            status = "UNSUPPORTED_SCALAR_ADDRESS_SPACE"
+        elif usage_class not in scalar_usage_classes:
+            status = "EXCLUDED_NON_SCALAR_USAGE_CLASS"
+        elif preview_field is None:
+            status = "UNSUPPORTED_OR_AMBIGUOUS_STORAGE"
+        elif raw_value is None:
+            status = "TARGET_SCALAR_VALUE_PREVIEW_UNAVAILABLE"
+        else:
+            exact_donors = [
+                donor for donor in scalar_value_index.get((storage, raw_value), [])
+                if str(donor.get("source_rom_sha256") or "").lower() != target_sha
+            ]
+            adjacent_donors = []
+            for adjacent_value in (raw_value - 1, raw_value + 1):
+                adjacent_donors.extend(
+                    donor for donor in scalar_value_index.get((storage, adjacent_value), [])
+                    if str(donor.get("source_rom_sha256") or "").lower() != target_sha
+                )
+            exact_donors.sort(key=lambda donor: (
+                str(donor.get("name") or ""),
+                str(donor.get("source_rom_sha256") or ""),
+                str(donor.get("source_id") or ""),
+            ))
+            adjacent_donors.sort(key=lambda donor: (
+                abs(int(donor.get("raw_scalar_val") or 0) - raw_value),
+                str(donor.get("name") or ""),
+                str(donor.get("source_rom_sha256") or ""),
+                str(donor.get("source_id") or ""),
+            ))
+            exact_count = len(exact_donors)
+            adjacent_count = len(adjacent_donors)
+            exact_rom_count = len({
+                str(donor.get("source_rom_sha256") or "").lower()
+                for donor in exact_donors
+                if donor.get("source_rom_sha256")
+            })
+            adjacent_rom_count = len({
+                str(donor.get("source_rom_sha256") or "").lower()
+                for donor in adjacent_donors
+                if donor.get("source_rom_sha256")
+            })
+            if exact_donors:
+                status = "EXACT_RAW_SCALAR_VALUE_HYPOTHESIS"
+                exact_scalar_match_candidate_count += 1
+            elif adjacent_donors:
+                status = "ADJACENT_RAW_VALUE_ONLY"
+                adjacent_scalar_match_candidate_count += 1
+            else:
+                status = "NO_DONOR_VALUE_MATCH"
+                no_scalar_value_match_candidate_count += 1
+            base_record.update({
+                "target_storage": storage,
+                "target_raw_value": raw_value,
+                "target_value_preview_field": value_source,
+                "exact_value_match_count_before_cap": exact_count,
+                "exact_distinct_source_rom_count": exact_rom_count,
+                "adjacent_value_match_count_before_cap": adjacent_count,
+                "adjacent_distinct_source_rom_count": adjacent_rom_count,
+                "exact_matches": [{
+                    **source_record(donor),
+                    "source_raw_scalar_value": int(donor.get("raw_scalar_val")),
+                    "raw_value_delta": 0,
+                    "match_basis": "same_storage_and_exact_raw_scalar_value",
+                    "is_target_proof": False,
+                    "semantic_equivalence_asserted": False,
+                } for donor in exact_donors[:max_scalar_matches_per_candidate]],
+                "adjacent_value_matches": [{
+                    **source_record(donor),
+                    "source_raw_scalar_value": int(donor.get("raw_scalar_val")),
+                    "raw_value_delta": int(donor.get("raw_scalar_val")) - raw_value,
+                    "match_basis": "same_storage_and_adjacent_raw_value_plus_minus_one",
+                    "is_target_proof": False,
+                    "semantic_equivalence_asserted": False,
+                } for donor in adjacent_donors[:max_scalar_matches_per_candidate]],
+                "near_value_authority": (
+                    "adjacent raw scalar value is a low-specificity numeric neighbour only; "
+                    "not table identity or a donor definition transfer"
+                ),
+            })
+        if status is None:
+            status = "UNRESOLVED"
+        scalar_candidate_status_counts[status] = scalar_candidate_status_counts.get(status, 0) + 1
+        if status in {
+            "UNSUPPORTED_SCALAR_ADDRESS_SPACE",
+            "EXCLUDED_NON_SCALAR_USAGE_CLASS",
+            "UNSUPPORTED_OR_AMBIGUOUS_STORAGE",
+            "TARGET_SCALAR_VALUE_PREVIEW_UNAVAILABLE",
+        }:
+            unsupported_scalar_candidate_count += 1
+        scalar_value_matches.append({
+            **base_record,
+            "status": status,
+            "is_target_proof": False,
+            "semantic_equivalence_asserted": False,
+        })
+
     axis_matches: List[dict] = []
     axis_vectors = kb.get("axis_vectors") or {}
     for axis in catalogue.get("axes") or []:
@@ -762,6 +1111,14 @@ def build_exploratory_candidate_corpus_matches(
         "source_index_schema": (fingerprint_index or {}).get("schema"),
         "candidate_geometry_query_count": ncfc_geometry_query_count,
         "near_shape_hypothesis_count": len(shape_matches),
+        "cell_motif_geometry_query_count": cell_motif_geometry_query_count,
+        "cell_motif_match_candidate_count": len(cell_motif_matches),
+        "cell_motif_unavailable_due_to_coarse_donor_profile_count": cell_motif_unavailable_due_to_coarse_donor_profile_count,
+        "scalar_candidate_count": len(catalogue.get("scalar_candidates") or []),
+        "scalar_exact_value_match_candidate_count": exact_scalar_match_candidate_count,
+        "scalar_adjacent_value_match_candidate_count": adjacent_scalar_match_candidate_count,
+        "scalar_no_donor_value_match_candidate_count": no_scalar_value_match_candidate_count,
+        "scalar_unsupported_candidate_count": unsupported_scalar_candidate_count,
         "ncfc_candidate_queries_with_frozen_geometry_support_count": sum(
             _partition_supported(item, "frozen_full_geometry") for item in ncfc_candidate_queries
         ),
@@ -814,6 +1171,8 @@ def build_exploratory_candidate_corpus_matches(
         "cross_architecture_shape_candidates_retained": True,
         "exact_payload_geometry_matches": exact_matches,
         "shape_only_matches": shape_matches,
+        "cell_motif_matches": cell_motif_matches,
+        "scalar_value_matches": scalar_value_matches,
         "axis_vector_matches": axis_matches,
         "summary": {
             "exact_payload_geometry_match_hypotheses": len(exact_matches),
@@ -822,6 +1181,12 @@ def build_exploratory_candidate_corpus_matches(
                 if (item.get("target_payload_information") or {}).get("low_information_payload")
             ),
             "shape_only_match_hypotheses": len(shape_matches),
+            "cell_motif_match_hypotheses": len(cell_motif_matches),
+            "scalar_candidate_count": len(scalar_value_matches),
+            "scalar_exact_value_match_candidate_count": exact_scalar_match_candidate_count,
+            "scalar_adjacent_value_match_candidate_count": adjacent_scalar_match_candidate_count,
+            "scalar_no_donor_value_match_candidate_count": no_scalar_value_match_candidate_count,
+            "scalar_unsupported_candidate_count": unsupported_scalar_candidate_count,
             "near_shape_pattern_hypotheses": sum(
                 1 for item in shape_matches
                 if item.get("near_shape_pattern_occurrence_count", 0) > 0
