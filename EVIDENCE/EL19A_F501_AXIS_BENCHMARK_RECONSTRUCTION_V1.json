@@ -1,0 +1,219 @@
+{
+  "schema": "el19a_f501_axis_benchmark_reconstruction_v1",
+  "status": "RECONSTRUCTED_FROM_EXISTING_WO90344_V2_EVIDENCE",
+  "generated_utc_date": "2026-12-21",
+  "purpose": "Freeze a target-local positive reference set and make the existing F501/EL19A axis-discovery benchmark explicit and independently addressable.",
+  "target": {
+    "ecu_family": "EL19A",
+    "rom_filename": "VERSA f501.bin",
+    "fid": "8CMCKRN5",
+    "processor_profile": "SH7058",
+    "size_bytes": 1048576,
+    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+  },
+  "positive_reference_set": {
+    "path": "EVIDENCE/EL19A_F501_AXIS_POSITIVE_REFERENCE_V1.jsonl",
+    "git_blob_sha1": "d6aa1ee8a0c94fc021a6d8dc677e8c637f37bb51",
+    "record_count": 59,
+    "unique_start_addresses": 59,
+    "selection_rule": "source vector_role == ROM_AXIS; require DIRECT_TARGET_ROM_BYTES_VERIFIED; require target_rom_sha256 equal to pinned F501 SHA-256; require exact byte_length == count * element_width_bytes and raw_bytes_hex length == byte_length.",
+    "source": {
+      "path": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+      "git_blob_sha1": "7eb8444d0ec6ec21e5b2fbc4572de7b524468cae",
+      "sha256": "101867af12c4cd06ad8f879b7f8d6e215a9b14aa8797137dea5d7793f3ff93cf"
+    },
+    "validation": {
+      "all_59_direct_target_rom_byte_verified": true,
+      "all_59_target_hashes_match": true,
+      "all_59_have_raw_bytes": true,
+      "all_59_extent_lengths_consistent": true,
+      "addresses_unique": true
+    },
+    "composition": {
+      "uint16": 44,
+      "uint8": 15,
+      "count_8": 29,
+      "count_16": 18,
+      "count_32": 12,
+      "strictly_increasing": 57,
+      "non_strict_increasing": 2
+    }
+  },
+  "scan_protocol": {
+    "source_work_order": "WO90344",
+    "labels_joined_after_discovery_only": true,
+    "expected_positive_addresses_used_as_discovery_seeds": false,
+    "a2l_xml_or_donor_used_as_discovery_seeds": false,
+    "target_rom_or_calibration_xml_modified": false,
+    "run_source_state_all_runs_match_report_pins": true
+  },
+  "existing_benchmark_evidence": {
+    "generated_utc": "2026-12-18T22:54:13Z",
+    "markdown_report_path": "WO90344_PATTERN_FIRST_AXIS_BENCHMARK_V2.md",
+    "markdown_report_git_blob_sha1": "0338c694136114c09966a16084121432573f5f71",
+    "machine_report_path": "EVIDENCE/WO90344_PATTERN_FIRST_AXIS_BENCHMARK_V2.json",
+    "machine_report_git_blob_sha1": "6864d2045b954032e72a288ef245bac3a7d9822c",
+    "run_bundle_index_path": "EVIDENCE/WO90344_PATTERN_FIRST_AXIS_BENCHMARK_V2_RUNS/RUN_BUNDLE_INDEX.json",
+    "run_bundle_index_git_blob_sha1": "8cfd4db427bd493f19126c57204ff1a8e8a3d36c",
+    "run_bundle_count": 11,
+    "source_revision": "68882b34340f3c78843c9c44712c07a7b035140e",
+    "source_revision_url": "https://github.com/ihatealladvertising/EL19A-/commit/68882b34340f3c78843c9c44712c07a7b035140e",
+    "tool_pins": {
+      "pattern_axis_discovery": {
+        "path": "lib\\romtool\\pattern_axis_discovery.py",
+        "sha256": "4b90190b742aff48e107a003108f577767dd35e3673f4f348b3e408a9f0d58a4"
+      },
+      "context_scan": {
+        "path": "lib\\romtool\\context_scan.py",
+        "sha256": "40128a78e726eea2cc5989ea9ba711b24fb2a7ac9ab3e14c17a94354cd68406b"
+      },
+      "context_aware_scantool": {
+        "path": "tools\\context_aware_scantool.py",
+        "sha256": "db6bef11e66918fe85c0e626ba5de9497ccb7226ef27971cdf187bb828a2bbea"
+      },
+      "evaluate_wo90344_pattern_axis": {
+        "path": "tools\\evaluate_wo90344_pattern_axis.py",
+        "sha256": "3534553ea22bc8e03eebd5381814b030f95b3b33ee2dc1dd30a11c049d40c179"
+      }
+    }
+  },
+  "results": {
+    "positive_denominator": 59,
+    "per_run": {
+      "el19a_helper_bounded": {
+        "exact_vector_count": 55,
+        "exact_vector_recall": 0.9322,
+        "helper_exact_count": 55,
+        "pattern_exact_count": 0,
+        "helper_consumer_bound_count": 55,
+        "pattern_exact_structural_edge_vectors": 0,
+        "pattern_decision_vectors": {
+          "accepted": 0,
+          "provisional": 0,
+          "ambiguous": 0,
+          "rejected": 0,
+          "abstained": 0,
+          "no_decision": 0,
+          "decision_rows": 0
+        },
+        "all_vector_decision_rows": {}
+      },
+      "el19a_helper_cfg": {
+        "exact_vector_count": 59,
+        "exact_vector_recall": 1,
+        "helper_exact_count": 59,
+        "pattern_exact_count": 0,
+        "helper_consumer_bound_count": 59,
+        "pattern_exact_structural_edge_vectors": 0,
+        "pattern_decision_vectors": {
+          "accepted": 0,
+          "provisional": 0,
+          "ambiguous": 0,
+          "rejected": 0,
+          "abstained": 0,
+          "no_decision": 0,
+          "decision_rows": 0
+        },
+        "all_vector_decision_rows": {}
+      },
+      "el19a_pattern_first": {
+        "exact_vector_count": 59,
+        "exact_vector_recall": 1,
+        "helper_exact_count": 0,
+        "pattern_exact_count": 59,
+        "helper_consumer_bound_count": 0,
+        "pattern_exact_structural_edge_vectors": 59,
+        "pattern_decision_vectors": {
+          "accepted": 0,
+          "provisional": 10,
+          "ambiguous": 59,
+          "rejected": 21,
+          "abstained": 18,
+          "no_decision": 0,
+          "decision_rows": 221
+        },
+        "all_vector_decision_rows": {
+          "abstained": 1769,
+          "accepted": 0,
+          "ambiguous": 41076,
+          "provisional": 275,
+          "rejected": 2169
+        }
+      },
+      "el19a_hybrid_bounded": {
+        "exact_vector_count": 59,
+        "exact_vector_recall": 1,
+        "helper_exact_count": 55,
+        "pattern_exact_count": 59,
+        "helper_consumer_bound_count": 55,
+        "pattern_exact_structural_edge_vectors": 59,
+        "pattern_decision_vectors": {
+          "accepted": 0,
+          "provisional": 17,
+          "ambiguous": 59,
+          "rejected": 21,
+          "abstained": 22,
+          "no_decision": 0,
+          "decision_rows": 424
+        },
+        "all_vector_decision_rows": {
+          "abstained": 2663,
+          "accepted": 0,
+          "ambiguous": 55593,
+          "provisional": 377,
+          "rejected": 2395
+        }
+      },
+      "el19a_hybrid_cfg": {
+        "exact_vector_count": 59,
+        "exact_vector_recall": 1,
+        "helper_exact_count": 59,
+        "pattern_exact_count": 59,
+        "helper_consumer_bound_count": 59,
+        "pattern_exact_structural_edge_vectors": 59,
+        "pattern_decision_vectors": {
+          "accepted": 3,
+          "provisional": 15,
+          "ambiguous": 59,
+          "rejected": 21,
+          "abstained": 21,
+          "no_decision": 0,
+          "decision_rows": 482
+        },
+        "all_vector_decision_rows": {
+          "abstained": 2616,
+          "accepted": 3,
+          "ambiguous": 60220,
+          "provisional": 360,
+          "rejected": 2566
+        }
+      }
+    },
+    "pattern_first_candidate_load": {
+      "emitted_vectors": 16647,
+      "unique_raw_payloads": 10022,
+      "unique_start_addresses": 10748,
+      "association_edges": 45289,
+      "emitted_table_candidates": 512,
+      "scanned_bytes": 746408,
+      "excluded_bytes": 302168,
+      "unknown_bytes": 0,
+      "unsupported_bytes": 0,
+      "dispositions_all_vectors": {
+        "abstained": 1769,
+        "accepted": 0,
+        "ambiguous": 41076,
+        "provisional": 275,
+        "rejected": 2169
+      }
+    }
+  },
+  "explicit_limits": {
+    "precision": "NOT_MEASURED — no independently adjudicated negative set.",
+    "false_positive_rate": "NOT_MEASURED — candidate volumes and decision counts are review-load/output counts, not confirmed false positives.",
+    "table_semantics": "NOT_ESTABLISHED — vector discovery and structural association do not prove final map/axis role or physical meaning.",
+    "held_out_portability": "UNVERIFIED — no independent held-out SH705x ROM with paired axis ground truth.",
+    "el91a": "NOT_COVERED — this is explicitly an EL19A/F501 benchmark and does not satisfy the separate EL91A requirement in WO90358."
+  },
+  "interpretation": "The benchmark establishes target-local positive-vector discovery performance for the 59 pinned ROM_AXIS references. It does not establish precision, complete ROM coverage, table-binding accuracy, axis units, or semantic equivalence."
+}
