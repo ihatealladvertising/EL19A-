@@ -265,6 +265,62 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
         self.assertFalse(row["address_join_performed"])
         self.assertFalse(row["is_target_proof"])
 
+    def test_catalogue_expected_set_uses_helper_kind_and_per_call_axis_types(self):
+        expected_axis = ["2d_axis", "uint8", 1, "byte", 16, 16, "uint8", "uint8"]
+        expected_impl = ["2d_impl", "uint8", 1, "byte", 16, 16, None, None]
+        donor_profile = lambda key: {
+            "geometry_key": key,
+            "fid_rom_counts": {"8CMCKRN5": 1},
+            "fid_rom_sha256_values": {"8CMCKRN5": ["donor-sha"]},
+        }
+        catalogue = {
+            "target_identity": {"fid": "8CMCKRN5"},
+            "manifest": {"input": {"decoded_rom_sha256": "target-sha"}},
+            "candidates": [{
+                "candidate_id": "impl-candidate",
+                "base": 0x1234,
+                "base_hex": "0x01234",
+                "address_space": "rom_ea",
+                "helper_kinds": ["2D_IMPL"],
+                "geometry_variants": [{
+                    "helper_kind": "2D_IMPL",
+                    "in_bounds": True,
+                    "element_type": "uint8",
+                    "element_width_bytes": 1,
+                    "dim1": 16,
+                    "dim2": 16,
+                    "byte_length": 256,
+                }],
+            }],
+            "observations": [{
+                "base": 0x1234,
+                "helper_kind": "2D_IMPL",
+                "element_type": "uint8",
+                "element_width_bytes": 1,
+                "dim1": 16,
+                "dim2": 16,
+                "axis1_type": None,
+                "axis2_type": None,
+                "table_span": {"byte_length": 256},
+            }],
+        }
+        index = {"partitions": {"frozen": {"profiles": [
+            donor_profile(expected_axis),
+            donor_profile(expected_impl),
+        ]}}}
+        result = reconcile_catalogue_candidates(index, catalogue)
+        expected = result["fid_expected_geometry_by_partition"]["frozen"]
+        by_kind = {tuple(row["geometry_key"]): row for row in expected["rows"]}
+        self.assertEqual(by_kind[tuple(expected_impl)]["status"], "FOUND_BY_SCANNER_GEOMETRY")
+        self.assertEqual(by_kind[tuple(expected_axis)]["status"], "NOT_OBSERVED_BY_SCANNER")
+        candidate = result["rows"][0]
+        self.assertEqual(candidate["target_geometry_key"], expected_impl)
+        self.assertEqual(candidate["geometry_enrichment"]["helper_kind"], "2D_IMPL")
+        self.assertEqual(candidate["geometry_enrichment"]["byte_order_basis"], "SH7058 element-width convention")
+        self.assertFalse(candidate["geometry_enrichment"]["axis_type_conflict"])
+        self.assertFalse(candidate["address_join_performed"])
+        self.assertFalse(candidate["is_target_proof"])
+
     def test_catalogue_reconciliation_does_not_slice_rom_ea_as_file_offset(self):
         payload = b"ABCD"
         payload_sha = hashlib.sha256(payload).hexdigest()

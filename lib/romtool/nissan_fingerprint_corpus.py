@@ -692,21 +692,89 @@ def reconcile_catalogue_candidates(
 ) -> dict:
     """Reconcile every in-bounds scanner geometry variant without address joins."""
     rows = []
+    catalogue_observations = list(catalogue.get("observations") or [])
+    helper_table_kinds = {
+        "2D_AXIS": "2d_axis",
+        "2D_IMPL": "2d_impl",
+        "3D_AXIS": "3d_axis",
+        "3D_IMPL": "3d_impl",
+    }
     for candidate in catalogue.get("candidates") or []:
         candidate_id = candidate.get("candidate_id") or candidate.get("id") or candidate.get("base_hex")
+        candidate_base = _int(candidate.get("base"))
+        candidate_base = candidate_base if candidate_base is not None else _int(candidate.get("base_hex"))
         for variant_index, variant in enumerate(candidate.get("geometry_variants") or [], start=1):
             if not variant.get("in_bounds"):
                 continue
+
+            helper_kind = variant.get("helper_kind")
+            if not helper_kind:
+                candidate_helper_kinds = sorted({
+                    str(value) for value in candidate.get("helper_kinds") or [] if value
+                })
+                helper_kind = candidate_helper_kinds[0] if len(candidate_helper_kinds) == 1 else None
+
+            matching_observations = []
+            if candidate_base is not None:
+                for observation in catalogue_observations:
+                    if _int(observation.get("base")) != candidate_base:
+                        continue
+                    if helper_kind and observation.get("helper_kind") != helper_kind:
+                        continue
+                    if any(
+                        variant.get(field) is not None
+                        and observation.get(field) != variant.get(field)
+                        for field in ("element_type", "element_width_bytes", "dim1", "dim2")
+                    ):
+                        continue
+                    variant_length = _int(variant.get("byte_length") or variant.get("extent_bytes"))
+                    observation_span = observation.get("table_span") or {}
+                    observation_length = _int(
+                        observation_span.get("byte_length")
+                    )
+                    if (
+                        variant_length is not None
+                        and observation_length is not None
+                        and observation_length != variant_length
+                    ):
+                        continue
+                    matching_observations.append(observation)
+
+            def _unique_observed_axis_type(field: str) -> tuple[str | None, list[str]]:
+                values = sorted({
+                    str(observation.get(field)).strip()
+                    for observation in matching_observations
+                    if observation.get(field) is not None
+                    and str(observation.get(field)).strip()
+                })
+                return (values[0] if len(values) == 1 else None, values)
+
+            axis1_observed_type, axis1_observed_types = _unique_observed_axis_type("axis1_type")
+            axis2_observed_type, axis2_observed_types = _unique_observed_axis_type("axis2_type")
+            element_width = _int(variant.get("element_width_bytes"))
+            if element_width is None:
+                element_width = (
+                    1 if variant.get("element_type") == "uint8"
+                    else 2 if variant.get("element_type") == "uint16"
+                    else None
+                )
+            inferred_byte_order = {
+                1: "byte",
+                2: "big_endian",
+            }.get(element_width)
             target_geometry = {
-                "table_kind": variant.get("table_kind"),
+                "table_kind": (
+                    variant.get("table_kind")
+                    or helper_table_kinds.get(str(helper_kind or "").upper())
+                ),
                 "element_type": variant.get("element_type"),
-                "element_width_bytes": variant.get("element_width_bytes"),
-                "byte_order": variant.get("byte_order"),
+                "element_width_bytes": element_width,
+                "byte_order": variant.get("byte_order") or inferred_byte_order,
                 "dim1": variant.get("dim1"),
                 "dim2": variant.get("dim2"),
-                "axis1_storage_type": variant.get("axis1_storage_type"),
-                "axis2_storage_type": variant.get("axis2_storage_type"),
-                "byte_length": variant.get("byte_length"),
+                "axis1_storage_type": variant.get("axis1_storage_type") or axis1_observed_type,
+                "axis2_storage_type": variant.get("axis2_storage_type") or axis2_observed_type,
+                "byte_length": variant.get("byte_length") or variant.get("extent_bytes"),
             }
             result = query_geometry(index, target_geometry, max_results=max_results)
             partition_matches = result["partition_matches"]
@@ -738,6 +806,21 @@ def reconcile_catalogue_candidates(
                 "geometry_variant_index": variant_index,
                 "target_address_label": candidate.get("base_hex"),
                 "target_geometry_key": result["target_geometry_key"],
+                "geometry_enrichment": {
+                    "basis": "helper kind and per-call observations at the same candidate base",
+                    "matching_observation_count": len(matching_observations),
+                    "helper_kind": helper_kind,
+                    "axis1_type_observations": axis1_observed_types,
+                    "axis2_type_observations": axis2_observed_types,
+                    "axis_type_conflict": (
+                        len(axis1_observed_types) > 1 or len(axis2_observed_types) > 1
+                    ),
+                    "byte_order_basis": (
+                        "explicit_variant" if variant.get("byte_order")
+                        else "SH7058 element-width convention" if inferred_byte_order
+                        else "unresolved"
+                    ),
+                },
                 "status": (
                     "INSUFFICIENT_TARGET_GEOMETRY"
                     if result["status"] == "INSUFFICIENT_TARGET_GEOMETRY"
