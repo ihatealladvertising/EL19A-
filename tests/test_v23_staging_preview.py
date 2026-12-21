@@ -100,10 +100,8 @@ class TestV23StagingPreview(unittest.TestCase):
             self.assertEqual(manifest["counts"]["preview_axes"], 385)
             validation = json.loads((out_dir / "validation_report.json").read_text(encoding="utf-8"))
             self.assertTrue(validation["passed"], validation["failures"])
-            fingerprint_rows = list(csv.DictReader(
-                (out_dir / "fingerprint_match_report.tsv").open("r", encoding="utf-8", newline=""),
-                delimiter="\\t",
-            ))
+            with (out_dir / "fingerprint_match_report.tsv").open("r", encoding="utf-8", newline="") as fh:
+                fingerprint_rows = list(csv.DictReader(fh, delimiter=chr(9)))
             ncfc_rows = [row for row in fingerprint_rows if row.get("fingerprint_id", "").startswith(("NCFC-", "TEMPLATE-"))]
             self.assertGreaterEqual(len(ncfc_rows), 4)
             self.assertTrue(all(row.get("object_address") == "" for row in ncfc_rows))
