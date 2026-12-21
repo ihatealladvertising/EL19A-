@@ -490,5 +490,188 @@ class ExploratoryXmlExportTests(unittest.TestCase):
             )
 
 
+    def test_16_cell_motifs_and_scalar_value_hypotheses_are_separate_and_bounded(self):
+        from lib.romtool.nissan_kb import _normalize_curve_16
+
+        rom = bytearray(160)
+        cell_values = [
+            0, 2, 5, 9,
+            1, 4, 8, 13,
+            3, 7, 12, 18,
+            6, 11, 17, 24,
+        ]
+        rom[0x10:0x20] = bytes(cell_values)
+        large_values = list(range(32))
+        rom[0x40:0x60] = bytes(large_values)
+        rom[0x70] = 17
+        rom[0x71] = 18
+        target_sha = hashlib.sha256(bytes(rom)).hexdigest()
+
+        catalogue = {
+            "manifest": {"input": {
+                "decoded_rom_sha256": target_sha,
+                "decoded_rom_size_bytes": len(rom),
+            }},
+            "target_identity": {"processor_profile": "SH7058"},
+            "axes": [],
+            "candidates": [
+                {
+                    "candidate_id": "surface-4x4",
+                    "base": 0x10,
+                    "base_hex": "0x00010",
+                    "address_space": "rom_ea",
+                    "geometry_variants": [{
+                        "in_bounds": True,
+                        "dim1": 4,
+                        "dim2": 4,
+                        "element_type": "uint8",
+                        "byte_length": 16,
+                    }],
+                },
+                {
+                    "candidate_id": "surface-4x8",
+                    "base": 0x40,
+                    "base_hex": "0x00040",
+                    "address_space": "rom_ea",
+                    "geometry_variants": [{
+                        "in_bounds": True,
+                        "dim1": 4,
+                        "dim2": 8,
+                        "element_type": "uint8",
+                        "byte_length": 32,
+                    }],
+                },
+            ],
+            "scalar_candidates": [
+                {
+                    "address": 0x70,
+                    "address_hex": "0x00070",
+                    "address_space": "rom_ea",
+                    "usage_class": "scalar_compare",
+                    "inferred_storage": "uint8",
+                    "u8_preview": 17,
+                    "provider": "discover_cal_scalars_v1",
+                },
+                {
+                    "address": 0x71,
+                    "address_hex": "0x00071",
+                    "address_space": "file_offset",
+                    "usage_class": "scalar_compare",
+                    "inferred_storage": "uint8",
+                    "u8_preview": 18,
+                },
+                {
+                    "address": 0x72,
+                    "address_hex": "0x00072",
+                    "address_space": "rom_ea",
+                    "usage_class": "scalar_compare",
+                    "inferred_storage": "uint16",
+                    "u16_preview": 99,
+                },
+            ],
+        }
+        matrix_donor = {
+            "name": "MR20 4x4 donor family",
+            "source_id": "MR20-4X4-A",
+            "source_rom_sha256": "b" * 64,
+            "processor_profile": "SH7058",
+            "table_type": "3D",
+            "dim1": 4,
+            "dim2": 4,
+            "element_type": "uint8",
+            "curve_norm16": _normalize_curve_16([100 + value * 2 for value in cell_values]),
+        }
+        matrix_donor_other_rom = dict(
+            matrix_donor,
+            name="MR20 4x4 donor revision",
+            source_id="MR20-4X4-B",
+            source_rom_sha256="c" * 64,
+        )
+        large_donor = {
+            "name": "MR20 4x8 flattened donor",
+            "source_id": "MR20-4X8",
+            "source_rom_sha256": "d" * 64,
+            "table_type": "3D",
+            "dim1": 4,
+            "dim2": 8,
+            "element_type": "uint8",
+            "curve_norm16": _normalize_curve_16([100 + value * 2 for value in large_values]),
+        }
+        exact_scalar = {
+            "name": "MR20 scalar exact raw value",
+            "source_id": "MR20-SCALAR-EXACT",
+            "source_rom_sha256": "e" * 64,
+            "table_type": "1D",
+            "dim1": 1,
+            "dim2": 1,
+            "element_type": "uint8",
+            "raw_scalar_val": 17,
+        }
+        adjacent_scalar = {
+            "name": "MR20 scalar adjacent raw value",
+            "source_id": "MR20-SCALAR-NEAR",
+            "source_rom_sha256": "f" * 64,
+            "table_type": "1D",
+            "dim1": 1,
+            "dim2": 1,
+            "element_type": "uint8",
+            "raw_scalar_val": 18,
+        }
+        result = build_exploratory_candidate_corpus_matches(
+            catalogue,
+            {
+                "tables": [
+                    matrix_donor,
+                    matrix_donor_other_rom,
+                    large_donor,
+                    exact_scalar,
+                    adjacent_scalar,
+                ],
+                "axis_vectors": {},
+            },
+            bytes(rom),
+        )
+
+        self.assertEqual(len(result["cell_motif_matches"]), 1)
+        motif = result["cell_motif_matches"][0]
+        self.assertEqual(motif["target_address_hex"], "0x00010")
+        self.assertEqual(motif["match_basis"], "dimension_preserving_16_cell_neighbour_motif")
+        self.assertEqual(motif["distinct_source_rom_count"], 2)
+        self.assertEqual(motif["matches"][0]["pattern_classification"], "strong_cell_motif_hypothesis")
+        self.assertFalse(motif["axis_orientation_inferred"])
+        self.assertFalse(motif["semantic_equivalence_asserted"])
+        self.assertFalse(motif["matches"][0]["source"]["is_target_proof"])
+        self.assertEqual(result["ncfc_near_match_layer"]["cell_motif_geometry_query_count"], 1)
+        self.assertEqual(
+            result["ncfc_near_match_layer"]["cell_motif_unavailable_due_to_coarse_donor_profile_count"],
+            1,
+        )
+
+        self.assertEqual(len(result["scalar_value_matches"]), 3)
+        scalar_by_address = {
+            item["target_address_hex"]: item
+            for item in result["scalar_value_matches"]
+        }
+        exact = scalar_by_address["0x00070"]
+        self.assertEqual(exact["status"], "EXACT_RAW_SCALAR_VALUE_HYPOTHESIS")
+        self.assertEqual(exact["target_raw_value"], 17)
+        self.assertEqual(exact["exact_matches"][0]["name"], "MR20 scalar exact raw value")
+        self.assertEqual(exact["exact_matches"][0]["raw_value_delta"], 0)
+        self.assertEqual(exact["adjacent_value_matches"][0]["name"], "MR20 scalar adjacent raw value")
+        self.assertEqual(exact["adjacent_value_matches"][0]["raw_value_delta"], 1)
+        self.assertFalse(exact["donor_address_join_performed"])
+        self.assertFalse(exact["semantic_equivalence_asserted"])
+        self.assertEqual(
+            scalar_by_address["0x00071"]["status"],
+            "UNSUPPORTED_SCALAR_ADDRESS_SPACE",
+        )
+        self.assertEqual(
+            scalar_by_address["0x00072"]["status"],
+            "NO_DONOR_VALUE_MATCH",
+        )
+        self.assertEqual(result["summary"]["scalar_exact_value_match_candidate_count"], 1)
+        self.assertEqual(result["summary"]["scalar_no_donor_value_match_candidate_count"], 1)
+        self.assertEqual(result["summary"]["scalar_unsupported_candidate_count"], 1)
+
 if __name__ == "__main__":
     unittest.main()
