@@ -356,6 +356,13 @@ def _load_ncfc_candidate_match_report(path: Path, *, target_rom_sha256: str) -> 
         support = item.get("ncfc_federated_support")
         if not isinstance(support, dict):
             raise ValueError(f"NCFC candidate query {index} has no federated support record")
+    for field in ("cell_motif_matches", "scalar_value_matches"):
+        rows = doc.get(field, [])
+        if not isinstance(rows, list):
+            raise ValueError(f"NCFC candidate report {field} must be a list")
+        for index, item in enumerate(rows):
+            if not isinstance(item, dict):
+                raise ValueError(f"NCFC candidate report {field}[{index}] is not an object")
     return {
         "document": doc,
         "sha256": norm.sha256_bytes(raw),
@@ -450,6 +457,81 @@ def _ncfc_candidate_fingerprint_rows(report: dict, *, evidence_ref: str) -> List
                 f"donor={source.get('name') or 'UNNAMED'};"
                 f"source_id={source.get('source_id') or 'UNSPECIFIED'}; "
                 "no target object, label, scaling or XML promotion inferred"
+            ),
+        })
+    cell_matches = doc.get("cell_motif_matches") or []
+    if cell_matches:
+        rows.append({
+            "object_address": "",
+            "fingerprint_id": "CELL-MOTIF-ACCOUNTING",
+            "family": "dimension-preserving 16-cell neighbour motif",
+            "match_class": "READ_ONLY_16_CELL_HYPOTHESIS_SUMMARY",
+            "confidence": "NORMALIZED_CELL_VALUES_AND_NEIGHBOUR_DIRECTIONS",
+            "contradictions": "",
+            "status": "DONOR_CELL_MOTIF_HYPOTHESES_AVAILABLE",
+            "evidence_ref": evidence_ref,
+            "note": (
+                f"matched_candidate_geometries={len(cell_matches)}; "
+                "only 16-cell donor/target surfaces are compared because the KB stores "
+                "16 normalized donor samples rather than full larger matrices; "
+                "no X/Y orientation, units, target object identity or XML promotion inferred"
+            ),
+        })
+    for match in cell_matches:
+        for hypothesis in match.get("matches") or []:
+            source = hypothesis.get("source") or {}
+            rows.append({
+                "object_address": "",
+                "fingerprint_id": "CELL-MOTIF-16",
+                "family": "dimension-preserving serialized-cell neighbour motif",
+                "match_class": str(hypothesis.get("pattern_classification") or "CELL_MOTIF_HYPOTHESIS"),
+                "confidence": f"cell_motif_score={hypothesis.get('cell_motif_score')}",
+                "contradictions": "",
+                "status": "DONOR_CELL_MOTIF_HYPOTHESIS_ONLY",
+                "evidence_ref": evidence_ref,
+                "note": (
+                    f"candidate={match.get('target_address_hex') or 'UNSPECIFIED'};"
+                    f"geometry={match.get('geometry_hypothesis_id') or 'UNSPECIFIED'};"
+                    f"donor={source.get('name') or 'UNNAMED'};"
+                    f"source_id={source.get('source_id') or 'UNSPECIFIED'};"
+                    f"source_rom_sha256={source.get('source_rom_sha256') or 'UNSPECIFIED'}; "
+                    "16 cells fully represented in normalized sample; axis orientation and semantic role unresolved"
+                ),
+            })
+    for scalar in doc.get("scalar_value_matches") or []:
+        exact = scalar.get("exact_matches") or []
+        adjacent = scalar.get("adjacent_value_matches") or []
+        exact_text = ";".join(
+            f"{item.get('name') or 'UNNAMED'}@{item.get('source_id') or 'UNSPECIFIED'}"
+            for item in exact
+        )
+        adjacent_text = ";".join(
+            f"{item.get('name') or 'UNNAMED'}:{item.get('raw_value_delta')}@{item.get('source_id') or 'UNSPECIFIED'}"
+            for item in adjacent
+        )
+        rows.append({
+            "object_address": "",
+            "fingerprint_id": "SCALAR-RAW-VALUE",
+            "family": "raw scalar value donor comparison",
+            "match_class": (
+                "EXACT_RAW_SCALAR_VALUE" if exact else
+                "ADJACENT_RAW_VALUE_PLUS_MINUS_ONE" if adjacent else
+                "NO_RAW_SCALAR_VALUE_MATCH"
+            ),
+            "confidence": "SAME_STORAGE_RAW_VALUE_ONLY",
+            "contradictions": "",
+            "status": str(scalar.get("status") or "UNRESOLVED"),
+            "evidence_ref": evidence_ref,
+            "note": (
+                f"candidate={scalar.get('target_address_hex') or 'UNSPECIFIED'};"
+                f"address_space={scalar.get('target_address_space') or 'UNSPECIFIED'};"
+                f"usage={scalar.get('target_usage_class') or 'UNSPECIFIED'};"
+                f"storage={scalar.get('target_storage') or 'UNRESOLVED'};"
+                f"raw_value={scalar.get('target_raw_value')};"
+                f"exact_matches={scalar.get('exact_value_match_count_before_cap', len(exact))};"
+                f"adjacent_matches={scalar.get('adjacent_value_match_count_before_cap', len(adjacent))};"
+                f"exact_donors={exact_text};adjacent_donors={adjacent_text}; "
+                "raw-value similarity is not table identity, semantics or a definition transfer"
             ),
         })
     external = (
@@ -1242,6 +1324,12 @@ def build_v23_staging_preview(
         manifest["el91a_status"] = "DEFERRED_MISSING_EL91A_PACKAGE"
         manifest["ncfc_candidate_report_status"] = ncfc_report_status
         manifest["ncfc_candidate_query_count"] = ncfc_report["query_count"] if ncfc_report else 0
+        manifest["ncfc_cell_motif_match_candidate_count"] = (
+            len(ncfc_report["document"].get("cell_motif_matches") or []) if ncfc_report else 0
+        )
+        manifest["ncfc_scalar_candidate_count"] = (
+            len(ncfc_report["document"].get("scalar_value_matches") or []) if ncfc_report else 0
+        )
         manifest["wo90366_findings"] = {
             "new_placement_addresses": list(wo90358.WO90366_NEW_PLACEMENTS),
             "new_scalar_addresses": list(wo90358.WO90366_NEW_SCALARS),
