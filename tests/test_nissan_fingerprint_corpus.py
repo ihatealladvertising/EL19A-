@@ -1454,6 +1454,76 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
             "EXTERNAL_COHORT_TARGET_MANIFEST_MISMATCH",
         )
 
+    def test_external_mr20_profile_with_fewer_than_three_fields_is_not_strict(self):
+        target_sha = "a" * 64
+        donor_sha = "b" * 64
+        partition_sha = "3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623"
+        sparse_key = ["2d_impl", "uint8", None, None, None, None, None, None]
+        index = {
+            "source_pins": [{
+                "source_id": "frozen_full_geometry_calibration_snapshot_2026_12_02",
+                "sha256": partition_sha,
+                "expected_sha256": partition_sha,
+            }],
+            "partitions": {
+                "frozen_full_geometry": {
+                    "profiles": [{
+                        "geometry_key": sparse_key,
+                        "fid_rom_sha256_values": {"2TRKHB4N6": [donor_sha]},
+                    }],
+                },
+            },
+        }
+        manifest = {
+            "schema": "nissan-mr20-structural-reference-cohort-v1",
+            "reference_processor_profile": "SH705828N",
+            "comparison_policy": "cross_generation_structural_only",
+            "target_comparison": {
+                "decoded_rom_sha256": target_sha,
+                "processor_profile": "SH705822N",
+            },
+            "source_pins": {
+                "full_geometry_objects": {"sha256": partition_sha},
+            },
+            "cohort": [{
+                "rom_id": "BB13D",
+                "label": "BB13D",
+                "decoded_rom_sha256": donor_sha,
+                "processor_profile": "SH705828N",
+                "disposition": "included",
+            }],
+        }
+        candidate = {
+            "candidate_id": "sparse-candidate",
+            "geometry_variant_index": 1,
+            "target_address_label": "0x1000",
+            "target_geometry_key": sparse_key,
+            "geometry_enrichment": {"axis_type_conflict": False},
+        }
+        result = reconcile_external_cohort_expected_geometry(
+            index,
+            {"target_identity": {
+                "decoded_rom_sha256": target_sha,
+                "cpu": "SH705822N",
+            }},
+            [candidate],
+            manifest,
+            target_rom_sha256=target_sha,
+            cohort_manifest_source_info={"pin_status": "VERIFIED"},
+        )
+        self.assertEqual(result["expected_geometry_count"], 1)
+        self.assertEqual(result["strict_geometry_present_count"], 0)
+        self.assertEqual(result["partial_reference_only_count"], 0)
+        self.assertEqual(result["insufficient_expected_geometry_profile_count"], 1)
+        self.assertEqual(
+            result["rows"][0]["status_before_profile_overlap_check"],
+            "INSUFFICIENT_EXPECTED_GEOMETRY_FIELDS",
+        )
+        self.assertEqual(result["rows"][0]["strict_candidate_match_count"], 0)
+        self.assertEqual(result["rows"][0]["candidate_geometry_comparison_count"], 0)
+        self.assertFalse(result["target_object_identity_proven"])
+        self.assertFalse(result["semantic_equivalence_asserted"])
+
     def test_external_mr20_cohort_is_wired_through_catalogue_reconciliation(self):
         target_rom = bytes(range(16))
         target_sha = hashlib.sha256(target_rom).hexdigest()
