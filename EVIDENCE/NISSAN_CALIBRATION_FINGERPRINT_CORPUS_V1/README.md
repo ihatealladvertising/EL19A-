@@ -42,3 +42,13 @@ geometry, axis metadata, payload hashes, join class, and source fields.
 The output is a source-row index and audit substrate. It does not yet implement
 near-match scoring, expected-set accounting, target placement recovery, or XML
 integration. Those are subsequent WO90351 stages.
+
+## Target-side validation controls (not donor partitions)
+
+The source registry pins the EL19A/F501 59-vector positive reference and the
+WO90360 target-local ignition map/axis proof as metadata controls. The 59-vector
+set is used only for post-discovery recall accounting; it is not a discovery
+seed and is not added to donor prevalence. The ignition proof is a separate
+consumer-derived target binding example, not an automatic pattern-first
+accepted decision. Neither control contributes rows to the 980,675-record
+source index.
