@@ -462,6 +462,7 @@ def build_exploratory_candidate_corpus_matches(
     *,
     curve_correlation_floor: float = 0.85,
     max_curve_matches_per_geometry: int = 20,
+    fingerprint_index: Optional[dict] = None,
 ) -> dict:
     """Collect unfiltered donor/axis hypotheses for the research sidecar.
 
@@ -553,6 +554,7 @@ def build_exploratory_candidate_corpus_matches(
     target_axes = _target_axis_fingerprints(catalogue, rom_bytes)
     exact_matches: List[dict] = []
     shape_matches: List[dict] = []
+    ncfc_geometry_query_count = 0
     for candidate in catalogue.get("candidates") or []:
         if candidate.get("address_space") not in (None, "rom_ea", "rom_offset"):
             continue
@@ -576,6 +578,7 @@ def build_exploratory_candidate_corpus_matches(
             dims = _canon_dims(dim1, dim2)
             geometry_id = f"{candidate.get('base_hex', 'UNKNOWN')}:G{variant_index}"
             payload_info = _payload_information(raw, values)
+            ncfc_geometry_query_count += int(fingerprint_index is not None)
             ncfc_support = _query_ncfc_for_candidate_geometry(
                 fingerprint_index,
                 candidate,
@@ -740,7 +743,7 @@ def build_exploratory_candidate_corpus_matches(
         "schema": "nissan-ncfc-bounded-near-match-layer-v1",
         "status": "AVAILABLE" if fingerprint_index is not None else "NCFC_INDEX_UNAVAILABLE",
         "source_index_schema": (fingerprint_index or {}).get("schema"),
-        "candidate_geometry_query_count": len(exact_matches) + len(shape_matches),
+        "candidate_geometry_query_count": ncfc_geometry_query_count,
         "near_shape_hypothesis_count": len(shape_matches),
         "near_shape_with_frozen_geometry_support_count": sum(
             _partition_supported(item, "frozen_full_geometry") for item in shape_matches
