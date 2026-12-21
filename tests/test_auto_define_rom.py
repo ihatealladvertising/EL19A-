@@ -570,6 +570,23 @@ class NissanAutoDefinerTests(unittest.TestCase):
                 source_pins["address_source_crosswalk"]["git_blob_sha1"],
                 "51c2d0f1f7f1caba6f83d55ef3e5d6a96d04f186",
             )
+            cohort_reconciliation = fingerprint_report["federated_structural_corpus"][
+                "compatible_cohort_expected_geometry"
+            ]
+            # This regression uses a synthetic negative-control ROM, not the
+            # pinned EL19A. The manifest pin must verify, but no cohort roster
+            # may be applied to this different target image.
+            self.assertEqual(cohort_reconciliation["status"], "TARGET_ROM_IDENTITY_MISMATCH")
+            self.assertEqual(
+                cohort_reconciliation["cohort_manifest_source_info"]["git_blob_sha1"],
+                "6ee770fdc908d399c3018073ebf19ab751f8bf7c",
+            )
+            self.assertEqual(
+                cohort_reconciliation["cohort_manifest_source_info"]["pin_status"],
+                "VERIFIED",
+            )
+            self.assertFalse(cohort_reconciliation["address_join_performed"])
+            self.assertFalse(cohort_reconciliation["semantic_equivalence_asserted"])
 
 
 if __name__ == "__main__":

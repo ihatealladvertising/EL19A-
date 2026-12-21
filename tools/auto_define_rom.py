@@ -442,11 +442,100 @@ def auto_define_rom(
     cross_rom_fingerprints["target_inventory_reconciliation"] = target_inventory_reconciliation
 
     if corpus_index is not None:
-        corpus_reconciliation = reconcile_catalogue_candidates(corpus_index, catalogue, rom_bytes=rom_bytes)
+        cohort_manifest_path = (
+            root_p / "EVIDENCE" / "NISSAN_ROM_FAMILY_INDEX"
+            / "MR18_TABLE_COHORT_2026-12-02.json"
+        )
+
+        def _load_pinned_cohort_manifest(
+            path: Path, expected_git_blob_sha1: str
+        ) -> tuple[dict | None, dict]:
+            if not path.is_file():
+                return None, {
+                    "path": str(path.relative_to(root_p)),
+                    "pin_status": "MISSING",
+                    "expected_git_blob_sha1": expected_git_blob_sha1,
+                }
+            raw = path.read_bytes()
+            actual_git_blob_sha1 = hashlib.sha1(
+                b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw
+            ).hexdigest()
+            source_info = {
+                "path": str(path.relative_to(root_p)),
+                "bytes": len(raw),
+                "sha256": hashlib.sha256(raw).hexdigest(),
+                "git_blob_sha1": actual_git_blob_sha1,
+                "expected_git_blob_sha1": expected_git_blob_sha1,
+                "pin_status": (
+                    "VERIFIED"
+                    if actual_git_blob_sha1 == expected_git_blob_sha1
+                    else "PIN_MISMATCH"
+                ),
+            }
+            if source_info["pin_status"] != "VERIFIED":
+                return None, source_info
+            try:
+                manifest = json.loads(raw.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                source_info["pin_status"] = "INVALID_JSON"
+                source_info["error"] = str(exc)
+                return None, source_info
+            source_info["schema"] = manifest.get("schema")
+            return manifest, source_info
+
+        compatible_cohort_manifest, compatible_cohort_source_info = (
+            _load_pinned_cohort_manifest(
+                cohort_manifest_path,
+                "6ee770fdc908d399c3018073ebf19ab751f8bf7c",
+            )
+        )
+        corpus_reconciliation = reconcile_catalogue_candidates(
+            corpus_index,
+            catalogue,
+            rom_bytes=rom_bytes,
+            compatible_cohort_manifest=compatible_cohort_manifest,
+            compatible_cohort_source_info=compatible_cohort_source_info,
+        )
+        corpus_reconciliation["compatible_cohort_source"] = {
+            **compatible_cohort_source_info,
+            "address_and_semantic_use": "manifest-only application cohort; exact decoded SHA membership; no ROM-address joining or semantic transfer",
+        }
         cross_rom_fingerprints["federated_structural_corpus"] = {
             **corpus_reconciliation,
             "index_cache_path": str(corpus_index_cache_path),
             "index_cache_action": corpus_index_action,
+            "compatible_cohort_summary": {
+                "status": (
+                    corpus_reconciliation.get("compatible_cohort_expected_geometry") or {}
+                ).get("status"),
+                "expected_geometry_count": (
+                    corpus_reconciliation.get("compatible_cohort_expected_geometry") or {}
+                ).get("expected_geometry_count", 0),
+                "strict_geometry_present_count": (
+                    corpus_reconciliation.get("compatible_cohort_expected_geometry") or {}
+                ).get("strict_geometry_present_count", 0),
+                "partial_compatible_only_count": (
+                    corpus_reconciliation.get("compatible_cohort_expected_geometry") or {}
+                ).get("partial_compatible_only_count", 0),
+                "not_observed_by_scanner_count": (
+                    corpus_reconciliation.get("compatible_cohort_expected_geometry") or {}
+                ).get("not_observed_by_scanner_count", 0),
+                "insufficient_scanner_geometry_count": (
+                    corpus_reconciliation.get("compatible_cohort_expected_geometry") or {}
+                ).get("insufficient_scanner_geometry_count", 0),
+                "strict_unique_scanner_location_count": (
+                    corpus_reconciliation.get("compatible_cohort_expected_geometry") or {}
+                ).get("strict_unique_scanner_location_count", 0),
+                "strict_multiple_scanner_location_count": (
+                    corpus_reconciliation.get("compatible_cohort_expected_geometry") or {}
+                ).get("strict_multiple_scanner_location_count", 0),
+                "comparator_image_count": (
+                    corpus_reconciliation.get("compatible_cohort_expected_geometry") or {}
+                ).get("comparator_image_count", 0),
+                "cohort_source_pin_verified": (
+                    corpus_reconciliation.get("compatible_cohort_expected_geometry") or {}
+                ).get("cohort_source_pin_verified", False),
+            },
             "partition_summaries": {
                 name: {
                     "observation_count": part.get("observation_count"),
