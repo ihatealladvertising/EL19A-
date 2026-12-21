@@ -690,6 +690,7 @@ def build_exploratory_candidate_corpus_matches(
     ncfc_candidate_queries: List[dict] = []
     ncfc_geometry_query_count = 0
     cell_motif_geometry_query_count = 0
+    cell_motif_constant_target_count = 0
     cell_motif_unavailable_due_to_coarse_donor_profile_count = 0
     for candidate in catalogue.get("candidates") or []:
         if candidate.get("address_space") not in (None, "rom_ea", "rom_offset"):
@@ -915,6 +916,8 @@ def build_exploratory_candidate_corpus_matches(
                                     "physical units, table role or semantic equivalence."
                                 ),
                             })
+                    else:
+                        cell_motif_constant_target_count += 1
                 else:
                     cell_motif_unavailable_due_to_coarse_donor_profile_count += 1
 
@@ -937,6 +940,9 @@ def build_exploratory_candidate_corpus_matches(
         base_record = {
             "target_address_hex": scalar.get("address_hex"),
             "target_address_space": scalar.get("address_space"),
+            "target_population": "semantic_context.scalar_candidates",
+            "target_scalar_provider": scalar.get("provider"),
+            "target_scalar_evidence_class": scalar.get("evidence_class"),
             "target_usage_class": usage_class or None,
             "target_storage": storage or None,
             "target_value_preview_field": scalar_preview_field.get(storage),
@@ -1114,6 +1120,7 @@ def build_exploratory_candidate_corpus_matches(
         "candidate_geometry_query_count": ncfc_geometry_query_count,
         "near_shape_hypothesis_count": len(shape_matches),
         "cell_motif_geometry_query_count": cell_motif_geometry_query_count,
+        "cell_motif_constant_target_count": cell_motif_constant_target_count,
         "cell_motif_match_candidate_count": len(cell_motif_matches),
         "cell_motif_no_donor_match_candidate_count": max(
             0, cell_motif_geometry_query_count - len(cell_motif_matches)
