@@ -20,6 +20,11 @@ class TestNissanDonorEvidence(unittest.TestCase):
         self.assertEqual(graph["summary"]["function_definition_edge_count"], 12979)
         self.assertEqual(graph["summary"]["function_reference_edge_count"], 8)
         self.assertEqual(graph["summary"]["invalid_flag_row_count"], 0)
+        self.assertIn(("M4R-746", "c_req_ini_nvm_grp"), graph["by_source_symbol"])
+        self.assertEqual(
+            graph["by_source_symbol"][("M4R-746", "c_req_ini_nvm_grp")][0]["function_name"],
+            "C_A_ECME",
+        )
 
         registry = build_donor_source_registry(
             ROOT,
@@ -62,6 +67,22 @@ class TestNissanDonorEvidence(unittest.TestCase):
         ))
         self.assertEqual(m4r["axis_output_pin"]["status"], "VERIFIED")
         self.assertEqual(m4r["crosswalk_output_pin"]["status"], "VERIFIED")
+        self.assertEqual(m4r["crosswalk_markdown_output_pin"]["status"], "VERIFIED")
+        self.assertTrue(m4r["source_inputs_verified"])
+        self.assertEqual(set(m4r["source_input_pins"]), {"M4R-746", "M4R-712"})
+        self.assertTrue(all(
+            item["a2l_source"]["status"] == "VERIFIED"
+            and item["relational_calibration_container"]["status"] == "VERIFIED"
+            for item in m4r["source_input_pins"].values()
+        ))
+        loader_calibrations = m4r["kb_loader_calibration_inputs"]
+        self.assertEqual(loader_calibrations["M4R-746"]["status"], "SAME_PINNED_CONTAINER")
+        self.assertEqual(
+            loader_calibrations["M4R-712"]["status"],
+            "DIFFERENT_CALIBRATION_CONTAINER_UNRESOLVED",
+        )
+        self.assertFalse(loader_calibrations["M4R-712"]["calibration_container_equivalence_asserted"])
+        self.assertEqual(loader_calibrations["M4R-712"]["relational_calibration_path"], "EVIDENCE/renault new/m4r/m4r_2/D96C002553_B_ED_BMS.ULP")
 
         five = registry["nissan_five_a2l_strata"]
         self.assertEqual(five["status"], "VERIFIED")

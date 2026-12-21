@@ -29,6 +29,13 @@ M4R_SOURCE_ID_TO_KEY = {
     "m4r_ems3110_rd9a": "M4R-746",
     "m4r_ems3110_rd96": "M4R-712",
 }
+# The relational inventory and KB importer use different containers for M4R-712.
+# Keep this distinction explicit; matching A2L declarations does not imply
+# calibration-container equivalence.
+M4R_KB_LOADER_CALIBRATION_PATHS = {
+    "M4R-746": Path("EVIDENCE/renault new/m4r/D9A0201653_DOSMOT.S19"),
+    "M4R-712": Path("EVIDENCE/renault new/m4r/m4r_2/D96C002553_B_ED_2.S19"),
+}
 
 
 def _default_root() -> Path:
@@ -269,10 +276,75 @@ def build_donor_source_registry(
     axis_output_check = _verify_output(root, M4R_DIR, axis_output) if axis_output else {"status": "MISSING_AXIS_OUTPUT_PIN"}
     crosswalk_output = (crosswalk_doc or {}).get("output") or {}
     crosswalk_output_check = _verify_output(root, M4R_DIR, crosswalk_output) if crosswalk_output else {"status": "MISSING_CROSSWALK_OUTPUT_PIN"}
+    crosswalk_markdown_check = _verify_output(root, M4R_DIR, {
+        "path": (crosswalk_output or {}).get("markdown_path"),
+        "bytes": (crosswalk_output or {}).get("markdown_bytes"),
+        "sha256": (crosswalk_output or {}).get("markdown_sha256"),
+    }) if (crosswalk_output or {}).get("markdown_path") else {"status": "MISSING_CROSSWALK_MARKDOWN_PIN"}
+
+    relational_sources = list((relational_doc or {}).get("source_files") or [])
+    source_input_checks = {}
+    kb_loader_calibration_checks = {}
+    for source in relational_sources:
+        source_key = str(source.get("source_key") or "")
+        a2l_path = str(source.get("a2l_path") or "")
+        calibration_path = str(source.get("calibration_path") or "")
+        a2l_check = _verify_output(root, Path("."), {
+            "path": a2l_path, "sha256": source.get("a2l_sha256")
+        }) if a2l_path else {"status": "MISSING_A2L_SOURCE_PIN"}
+        calibration_check = _verify_output(root, Path("."), {
+            "path": calibration_path, "sha256": source.get("calibration_container_sha256")
+        }) if calibration_path else {"status": "MISSING_CALIBRATION_CONTAINER_PIN"}
+        source_input_checks[source_key] = {
+            "a2l_source": a2l_check,
+            "relational_calibration_container": calibration_check,
+            "relational_calibration_path": calibration_path,
+            "relational_decoded_calibration_sha256": source.get("decoded_calibration_sha256"),
+        }
+        kb_path = M4R_KB_LOADER_CALIBRATION_PATHS.get(source_key)
+        if kb_path:
+            kb_file = root / kb_path
+            kb_loader_check = {
+                "path": kb_path.as_posix(),
+                "status": "MISSING",
+                "actual_sha256": None,
+                "actual_bytes": None,
+                "git_blob_sha1": None,
+            }
+            if kb_file.is_file():
+                kb_loader_check.update({
+                    "status": "PRESENT_UNPINNED",
+                    "actual_sha256": _sha256_file(kb_file),
+                    "actual_bytes": kb_file.stat().st_size,
+                    "git_blob_sha1": git_blob_sha1(kb_file),
+                })
+            kb_loader_calibration_checks[source_key] = {
+                "kb_loader_calibration": kb_loader_check,
+                "relational_calibration_path": calibration_path,
+                "same_container_path": kb_path.as_posix() == calibration_path,
+                "calibration_container_equivalence_asserted": False,
+                "status": (
+                    "SAME_PINNED_CONTAINER"
+                    if kb_path.as_posix() == calibration_path and calibration_check.get("status") == "VERIFIED"
+                    else "DIFFERENT_CALIBRATION_CONTAINER_UNRESOLVED"
+                    if kb_path.as_posix() != calibration_path
+                    else "UNPINNED_OR_MISSING"
+                ),
+            }
+    source_key_set_ok = {str(row.get("source_key") or "") for row in relational_sources} == {"M4R-746", "M4R-712"}
+    source_inputs_verified = (
+        source_key_set_ok and len(source_input_checks) == 2
+        and all(
+            item["a2l_source"].get("status") == "VERIFIED"
+            and item["relational_calibration_container"].get("status") == "VERIFIED"
+            for item in source_input_checks.values()
+        )
+    )
     m4r_outputs_verified = all(
         row.get("status") == "VERIFIED"
-        for row in list(relational_outputs.values()) + [axis_output_check, crosswalk_output_check]
-    )
+        for row in list(relational_outputs.values())
+        + [axis_output_check, crosswalk_output_check, crosswalk_markdown_check]
+    ) and source_inputs_verified
     m4r_manifest_status = (
         "VERIFIED"
         if all(row.get("status") == "VERIFIED" for row in (relational_pin, axis_pin, crosswalk_pin))
@@ -355,9 +427,13 @@ def build_donor_source_registry(
             "interpretation": "A2L source-declaration relationships only; not an EMS3110 runtime call graph or EL19A target proof.",
         },
         "manifest_status": m4r_manifest_status,
+        "source_input_pins": source_input_checks,
+        "source_inputs_verified": source_inputs_verified,
+        "kb_loader_calibration_inputs": kb_loader_calibration_checks,
         "output_pins": relational_outputs,
         "axis_output_pin": axis_output_check,
         "crosswalk_output_pin": crosswalk_output_check,
+        "crosswalk_markdown_output_pin": crosswalk_markdown_check,
     }
     mr20 = {
         "status": mr20_status, "processor_profile": "SH705828N",
