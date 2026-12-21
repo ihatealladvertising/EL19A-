@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Optional
 
 MR20_COHORT_PATH = Path("EVIDENCE/NISSAN_ROM_FAMILY_INDEX/MR20_STRUCTURAL_REFERENCE_COHORT_2026-12-21.json")
-MR20_COHORT_GIT_BLOB_SHA1 = "a24dcdf635d8098cf3aedec01f97e9556e4bceb9"
+MR20_COHORT_GIT_BLOB_SHA1 = "5904bbed5ed94f55053095f61743eb41be524c57"
 FIVE_A2L_MANIFEST_PATH = Path("EVIDENCE/V4Y713_DONOR_INGEST/five_a2l_donor_manifest_v1.json")
 FIVE_A2L_MANIFEST_GIT_BLOB_SHA1 = "770757422aa2d19fa0992c275298e85c2a363d4d"
 M4R_DIR = Path("EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP")
@@ -242,10 +242,10 @@ def build_donor_source_registry(
         "processor_profile": row.get("processor_profile"),
         "decoded_rom_sha256": row.get("decoded_rom_sha256"),
         "disposition": "sensitivity_only_excluded_from_primary_prevalence",
-    } for row in cohort_rows if str(row.get("disposition") or "").lower() != "included"]
+    } for row in cohort_rows if str(row.get("disposition") or "").lower() == "sensitivity_only"]
     if mr20_pin["status"] != "VERIFIED":
         mr20_status = mr20_pin["status"]
-    elif len(mr20_included) != 7 or len(mr20_sensitivity) != 1 or len(cohort_rows) != 8:
+    elif len(mr20_included) != 7 or len(mr20_sensitivity) != 0 or len(cohort_rows) != 7:
         mr20_status = "COHORT_POPULATION_MISMATCH"
     else:
         mr20_status = "VERIFIED"

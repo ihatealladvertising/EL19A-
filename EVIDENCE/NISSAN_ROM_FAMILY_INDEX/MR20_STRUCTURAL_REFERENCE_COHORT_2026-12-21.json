@@ -147,23 +147,6 @@
       "limitations": [
         "Decoded image identity and CPU/FID are recorded; source ZIP/container SHA is unavailable in the current evidence."
       ]
-    },
-    {
-      "rom_id": "3HN8A",
-      "label": "dat.zip::237103HN8A.dat",
-      "application_role": "MR20DE_DISPUTED",
-      "processor_profile": "SH705828N",
-      "fid": "4XH5EYFT3",
-      "decoded_rom_sha256": "4bdc3fbdc2d1ec01c7e796bf07992279449e6fc8426c716d26526cd129eace57",
-      "active_end_exclusive": "0x100000",
-      "role": "DISPUTED_APPLICATION_SENSITIVITY_ONLY",
-      "disposition": "excluded",
-      "exclusion_reason": "WO90271 preserves the vehicle/application mapping as disputed; do not let it vote in the primary MR20 reference cohort.",
-      "source_refs": [
-        "CONTROL/WO90271.md",
-        "EVIDENCE/WO90368_SCAN_MANIFEST.json",
-        "EVIDENCE/EL19A_MR18_MR20_SIGNAL_PATH_REGISTER_V1.tsv"
-      ]
     }
   ],
   "limitations": [
@@ -171,7 +154,6 @@
     "No processor compatibility, firmware compatibility, calibration suitability, semantic equivalence, physical units or tunability are asserted.",
     "Expected geometry means exact decoded-image membership in the pinned frozen full-geometry source; it is not a count of unique calibrations or target objects.",
     "The live full-geometry export and independent-layout partition remain separate and are not merged into this frozen denominator.",
-    "The 3HN8A image is explicitly excluded from primary prevalence due disputed application identity.",
     "Duplicate/correlated source observations are deduplicated by decoded ROM SHA-256; each included decoded image contributes at most one vote per geometry profile."
   ]
 }

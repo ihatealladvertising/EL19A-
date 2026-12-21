@@ -656,7 +656,7 @@ def _ncfc_candidate_fingerprint_rows(report: dict, *, evidence_ref: str) -> List
                 f"sensitivity_only_count={mr20_registry.get('sensitivity_only_reference_count', len(sensitivity))}; "
                 f"sensitivity_only_rom_ids={','.join(str(item.get('rom_id')) for item in sensitivity)}; "
                 "BB13D/9AH3E are an inner same-FID control, not the full cohort; "
-                "3HN8A remains sensitivity-only; structural-only, not semantic equivalence or processor compatibility"
+                "no sensitivity-only members; 3HN8A is HR12DE and outside the MR20 cohort; structural-only, not semantic equivalence or processor compatibility"
             ),
         })
     m4r_registry = registry.get("m4r_ems3110_relational") or {}

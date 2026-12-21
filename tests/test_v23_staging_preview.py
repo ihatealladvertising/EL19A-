@@ -45,7 +45,7 @@ class TestV23StagingPreview(unittest.TestCase):
                     "schema": "nissan-donor-source-coverage-v1", "status": "VERIFIED",
                     "mr20_structural_reference": {
                         "status": "VERIFIED", "included_reference_count": 7,
-                        "sensitivity_only_reference_count": 1,
+                        "sensitivity_only_reference_count": 0,
                         "included_references": [
                             {"rom_id": "BB13D", "fid": "2TRKHB4N6"},
                             {"rom_id": "9AH3E", "fid": "2TRKHB4N6"},
@@ -55,7 +55,7 @@ class TestV23StagingPreview(unittest.TestCase):
                             {"rom_id": "14ME6B_20180703", "fid": "2XHK1Q4DP"},
                             {"rom_id": "14ME6B_20180802", "fid": "2XHK1Q4DP"},
                         ],
-                        "sensitivity_only_references": [{"rom_id": "3HN8A"}],
+                        "sensitivity_only_references": [],
                     },
                     "m4r_ems3110_relational": {
                         "status": "VERIFIED", "source_count": 2,
@@ -245,7 +245,7 @@ class TestV23StagingPreview(unittest.TestCase):
             self.assertEqual(manifest["ncfc_scalar_value_status_counts"]["NO_DONOR_VALUE_MATCH"], 1)
             self.assertEqual(manifest["ncfc_donor_source_registry_status"], "VERIFIED")
             self.assertEqual(manifest["ncfc_mr20_included_reference_count"], 7)
-            self.assertEqual(manifest["ncfc_mr20_sensitivity_only_reference_count"], 1)
+            self.assertEqual(manifest["ncfc_mr20_sensitivity_only_reference_count"], 0)
             self.assertEqual(manifest["ncfc_m4r_source_count"], 2)
             self.assertEqual(manifest["ncfc_m4r_characteristic_count"], 12405)
             self.assertEqual(manifest["ncfc_m4r_function_graph_status"], "VERIFIED")
@@ -278,7 +278,7 @@ class TestV23StagingPreview(unittest.TestCase):
             mr20_population = next(row for row in ncfc_rows if row.get("fingerprint_id") == "MR20-REFERENCE-POPULATION")
             self.assertEqual(mr20_population["status"], "VERIFIED")
             self.assertIn("included_rom_ids=BB13D,9AH3E,Qashqai,4ME6B,9SA1A,14ME6B_20180703,14ME6B_20180802", mr20_population["note"])
-            self.assertIn("sensitivity_only_rom_ids=3HN8A", mr20_population["note"])
+            self.assertIn("sensitivity_only_count=0", mr20_population["note"])\n            self.assertIn("3HN8A is HR12DE and outside the MR20 cohort", mr20_population["note"])
             m4r_coverage = next(row for row in ncfc_rows if row.get("fingerprint_id") == "M4R-RELATIONAL-EVIDENCE-COVERAGE")
             self.assertEqual(m4r_coverage["status"], "VERIFIED")
             self.assertIn("relational_records=36797", m4r_coverage["note"])

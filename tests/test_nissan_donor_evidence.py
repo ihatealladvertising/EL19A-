@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import unittest
 from pathlib import Path
 
@@ -90,7 +91,7 @@ class TestNissanDonorEvidence(unittest.TestCase):
 
         mr20 = registry["mr20_structural_reference"]
         self.assertEqual(mr20["included_reference_count"], 7)
-        self.assertEqual(mr20["sensitivity_only_reference_count"], 1)
+        self.assertEqual(mr20["sensitivity_only_reference_count"], 0)
         self.assertEqual(
             {item["rom_id"] for item in mr20["included_references"]},
             {
@@ -98,10 +99,17 @@ class TestNissanDonorEvidence(unittest.TestCase):
                 "14ME6B_20180703", "14ME6B_20180802",
             },
         )
-        self.assertEqual(
-            {item["rom_id"] for item in mr20["sensitivity_only_references"]},
-            {"3HN8A"},
+        self.assertEqual(mr20["sensitivity_only_references"], [])
+        self.assertNotIn("3HN8A", {item["rom_id"] for item in mr20["included_references"]})
+        cohort_manifest = json.loads(
+            (ROOT / "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/MR20_STRUCTURAL_REFERENCE_COHORT_2026-12-21.json").read_text(encoding="utf-8")
         )
+        self.assertEqual(len(cohort_manifest["cohort"]), 7)
+        self.assertNotIn("3HN8A", {item["rom_id"] for item in cohort_manifest["cohort"]})
+        scan_manifest = json.loads((ROOT / "EVIDENCE/WO90368_SCAN_MANIFEST.json").read_text(encoding="utf-8"))
+        three_hn8a = next(item for item in scan_manifest["comparison_cohort"] if item["rom_id"] == "3HN8A")
+        self.assertEqual(three_hn8a["cohort"], "HR12DE")
+        self.assertEqual(three_hn8a["role"], "HR12DE_DAT_RELOCATED")
 
         m4r = registry["m4r_ems3110_relational"]
         self.assertEqual(m4r["status"], "VERIFIED")
