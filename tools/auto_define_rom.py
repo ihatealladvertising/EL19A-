@@ -589,6 +589,9 @@ def auto_define_rom(
                 "insufficient_scanner_geometry_count": (
                     corpus_reconciliation.get("external_reference_cohort_expected_geometry") or {}
                 ).get("insufficient_scanner_geometry_count", 0),
+                "insufficient_expected_geometry_profile_count": (
+                    corpus_reconciliation.get("external_reference_cohort_expected_geometry") or {}
+                ).get("insufficient_expected_geometry_profile_count", 0),
                 "strict_unique_scanner_location_count": (
                     corpus_reconciliation.get("external_reference_cohort_expected_geometry") or {}
                 ).get("strict_unique_scanner_location_count", 0),
