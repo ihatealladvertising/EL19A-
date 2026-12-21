@@ -588,7 +588,9 @@ def build_exploratory_candidate_corpus_matches(
             )
             if ncfc_support is not None:
                 ncfc_candidate_queries.append({
+                    "target_candidate_id": candidate.get("candidate_id"),
                     "target_address_hex": candidate.get("base_hex"),
+                    "target_address_space": candidate.get("address_space"),
                     "geometry_hypothesis_id": geometry_id,
                     "target_payload_sha256": payload_sha,
                     "target_payload_information": payload_info,
@@ -753,6 +755,8 @@ def build_exploratory_candidate_corpus_matches(
     ncfc_layer = {
         "schema": "nissan-ncfc-bounded-near-match-layer-v1",
         "status": "AVAILABLE" if fingerprint_index is not None else "NCFC_INDEX_UNAVAILABLE",
+        "target_rom_sha256": target_sha or None,
+        "template_kb_status": "AVAILABLE" if kb_available else "KB_UNAVAILABLE",
         "source_index_schema": (fingerprint_index or {}).get("schema"),
         "candidate_geometry_query_count": ncfc_geometry_query_count,
         "near_shape_hypothesis_count": len(shape_matches),
@@ -796,6 +800,7 @@ def build_exploratory_candidate_corpus_matches(
 
     return {
         "schema": "nissan-sh705x-exploratory-corpus-matches-v1",
+        "target_rom_sha256": target_sha or None,
         "status": "AVAILABLE" if kb_available else "KB_UNAVAILABLE",
         "kb_available": kb_available,
         "ncfc_near_match_layer": ncfc_layer,
