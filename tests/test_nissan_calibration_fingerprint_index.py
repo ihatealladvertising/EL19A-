@@ -67,6 +67,27 @@ class NcfcIndexTests(unittest.TestCase):
             self.assertFalse(records[1]["target_proof"])
             self.assertEqual(result["manifest"]["total_records"], 2)
 
+    def test_metadata_tsv_row_count_is_checked(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            data = root / "source.tsv"
+            data.write_text("rom_sha256\\n" + "a" * 64 + "\\n", encoding="utf-8")
+            control = root / "control.tsv"
+            control.write_text("control_id\\nonly-one\\n", encoding="utf-8")
+            registry = {
+                "schema": "nissan-calibration-fingerprint-source-registry-v1",
+                "expected_total_rows": 1,
+                "metadata_sources": [{"source_id": "control", "path": control.name, "rows": 2}],
+                "sources": [{
+                    "partition_id": "one", "record_type": "table_object_observation", "path": data.name,
+                    "bytes": data.stat().st_size, "sha256": ncfc.sha256_file(data), "rows": 1,
+                }],
+            }
+            registry_path = root / "registry.json"
+            registry_path.write_text(json.dumps(registry), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "metadata row count mismatch"):
+                ncfc.build_index(registry_path, root, root / "out")
+
     def test_source_hash_mismatch_fails_closed(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
