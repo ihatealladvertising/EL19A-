@@ -1515,6 +1515,7 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
         self.assertEqual(result["strict_geometry_present_count"], 0)
         self.assertEqual(result["partial_reference_only_count"], 0)
         self.assertEqual(result["insufficient_expected_geometry_profile_count"], 1)
+        self.assertEqual(result["insufficient_scanner_geometry_count"], 0)
         self.assertEqual(
             result["rows"][0]["status_before_profile_overlap_check"],
             "INSUFFICIENT_EXPECTED_GEOMETRY_FIELDS",
