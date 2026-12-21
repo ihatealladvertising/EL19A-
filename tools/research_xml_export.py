@@ -471,14 +471,8 @@ def build_exploratory_candidate_corpus_matches(
     quarantined symbols and conflicting axis vectors. These rows are hypotheses
     only; none are passed back into the XML emitter.
     """
-    if not kb:
-        return {
-            "schema": "nissan-sh705x-exploratory-corpus-matches-v1",
-            "status": "KB_UNAVAILABLE",
-            "exact_payload_geometry_matches": [],
-            "shape_only_matches": [],
-            "axis_vector_matches": [],
-        }
+    kb_available = bool(kb)
+    kb = kb or {}
 
     target_sha = str(
         (((catalogue.get("manifest") or {}).get("input") or {}).get("decoded_rom_sha256")) or ""
@@ -770,7 +764,8 @@ def build_exploratory_candidate_corpus_matches(
 
     return {
         "schema": "nissan-sh705x-exploratory-corpus-matches-v1",
-        "status": "AVAILABLE",
+        "status": "AVAILABLE" if kb_available else "KB_UNAVAILABLE",
+        "kb_available": kb_available,
         "ncfc_near_match_layer": ncfc_layer,
         "source_table_record_count_considered": len(tables),
         "source_axis_vector_count_considered": len(axis_vectors),
@@ -815,6 +810,7 @@ def write_exploratory_preview_bundle(
     rom_bytes: bytes,
     kb_match_context: Optional[dict] = None,
     kb: Optional[dict] = None,
+    fingerprint_index: Optional[dict] = None,
     include_scalars: bool = True,
     strict: bool = True,
 ) -> dict:
@@ -912,6 +908,7 @@ def write_exploratory_preview_bundle(
         catalogue,
         kb,
         rom_bytes,
+        fingerprint_index=fingerprint_index,
     )
     hypotheses["kb_match_context"] = {
         "summary": match_context.get("summary"),
