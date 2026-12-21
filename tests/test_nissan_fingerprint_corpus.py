@@ -1252,6 +1252,10 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
             "reference_engine_family": "MR20DE",
             "reference_processor_profile": "SH705828N",
             "comparison_policy": "cross_generation_structural_only",
+            "target_comparison": {
+                "decoded_rom_sha256": target_sha,
+                "processor_profile": "SH705822N",
+            },
             "source_pins": {
                 "full_geometry_objects": {"sha256": partition_sha},
             },
@@ -1370,6 +1374,10 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
             "schema": "nissan-mr20-structural-reference-cohort-v1",
             "reference_processor_profile": "SH705828N",
             "comparison_policy": "cross_generation_structural_only",
+            "target_comparison": {
+                "decoded_rom_sha256": target_sha,
+                "processor_profile": "SH705822N",
+            },
             "source_pins": {"full_geometry_objects": {"sha256": partition_sha}},
             "cohort": [{
                 "label": "MR20 donor", "role": "reference",
@@ -1396,11 +1404,18 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
             cohort_manifest_source_info={"pin_status": "VERIFIED"},
         )
         self.assertEqual(policy_result["status"], "EXTERNAL_COHORT_COMPARISON_POLICY_NOT_EXPLICIT")
+        same_processor_manifest = dict(
+            manifest,
+            target_comparison={
+                "decoded_rom_sha256": target_sha,
+                "processor_profile": "SH705828N",
+            },
+        )
         same_processor = reconcile_external_cohort_expected_geometry(
             index,
             {"target_identity": {"decoded_rom_sha256": target_sha, "cpu": "SH705828N"}},
             [],
-            manifest,
+            same_processor_manifest,
             target_rom_sha256=target_sha,
             cohort_manifest_source_info={"pin_status": "VERIFIED"},
         )
@@ -1408,6 +1423,129 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
             same_processor["status"],
             "CROSS_GENERATION_PROCESSOR_PROFILES_NOT_DISTINCT_OR_UNRESOLVED",
         )
+        missing_pin = reconcile_external_cohort_expected_geometry(
+            index,
+            {"target_identity": {"decoded_rom_sha256": target_sha, "cpu": "SH705822N"}},
+            [],
+            manifest,
+            target_rom_sha256=target_sha,
+        )
+        self.assertEqual(
+            missing_pin["status"],
+            "EXTERNAL_COHORT_MANIFEST_PIN_MISMATCH_OR_MISSING",
+        )
+        wrong_target_manifest = dict(
+            manifest,
+            target_comparison={
+                "decoded_rom_sha256": "e" * 64,
+                "processor_profile": "SH705822N",
+            },
+        )
+        target_mismatch = reconcile_external_cohort_expected_geometry(
+            index,
+            {"target_identity": {"decoded_rom_sha256": target_sha, "cpu": "SH705822N"}},
+            [],
+            wrong_target_manifest,
+            target_rom_sha256=target_sha,
+            cohort_manifest_source_info={"pin_status": "VERIFIED"},
+        )
+        self.assertEqual(
+            target_mismatch["status"],
+            "EXTERNAL_COHORT_TARGET_MANIFEST_MISMATCH",
+        )
+
+    def test_external_mr20_cohort_is_wired_through_catalogue_reconciliation(self):
+        target_rom = bytes(range(16))
+        target_sha = hashlib.sha256(target_rom).hexdigest()
+        donor_sha = "b" * 64
+        partition_sha = "3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623"
+        geometry_key = ["2d_impl", "uint8", 1, "byte", 4, 4, None, None]
+        index = {
+            "source_pins": [{
+                "source_id": "frozen_full_geometry_calibration_snapshot_2026_12_02",
+                "sha256": partition_sha,
+                "expected_sha256": partition_sha,
+                "row_count": 155276,
+            }],
+            "partitions": {
+                "frozen_full_geometry": {
+                    "profiles": [{
+                        "geometry_key": geometry_key,
+                        "fid_rom_sha256_values": {"2TRKHB4N6": [donor_sha]},
+                    }],
+                    "payload_index": {},
+                },
+                "live_full_geometry": {"profiles": [], "payload_index": {}},
+                "independent_layout": {"profiles": [], "payload_index": {}},
+            },
+            "xml_crosswalk": {},
+        }
+        catalogue = {
+            "target_identity": {
+                "decoded_rom_sha256": target_sha,
+                "cpu": "SH705822N",
+                "fid": "8CMCKRN5",
+            },
+            "manifest": {
+                "input": {"decoded_rom_sha256": target_sha},
+            },
+            "observations": [],
+            "axes": [],
+            "candidates": [{
+                "candidate_id": "target-fast-path-candidate",
+                "address_space": "rom_ea",
+                "base": 0,
+                "base_hex": "0x00000",
+                "geometry_variants": [{
+                    "in_bounds": True,
+                    "helper_kind": "2D_IMPL",
+                    "element_type": "uint8",
+                    "element_width_bytes": 1,
+                    "dim1": 4,
+                    "dim2": 4,
+                    "byte_length": 16,
+                }],
+            }],
+        }
+        manifest = {
+            "schema": "nissan-mr20-structural-reference-cohort-v1",
+            "cohort_id": "MR20-test",
+            "reference_processor_profile": "SH705828N",
+            "comparison_policy": "cross_generation_structural_only",
+            "target_comparison": {
+                "decoded_rom_sha256": target_sha,
+                "processor_profile": "SH705822N",
+            },
+            "source_pins": {
+                "full_geometry_objects": {"sha256": partition_sha},
+            },
+            "cohort": [{
+                "rom_id": "BB13D",
+                "label": "BB13D MR20 MT",
+                "role": "MR20_MT_PRIMARY_REFERENCE",
+                "decoded_rom_sha256": donor_sha,
+                "processor_profile": "SH705828N",
+                "fid": "2TRKHB4N6",
+                "disposition": "included",
+            }],
+        }
+        result = reconcile_catalogue_candidates(
+            index,
+            catalogue,
+            rom_bytes=target_rom,
+            external_reference_cohort_manifest=manifest,
+            external_reference_cohort_source_info={
+                "path": "MR20_STRUCTURAL_REFERENCE_COHORT_2026-12-21.json",
+                "pin_status": "VERIFIED",
+                "git_blob_sha1": "a24dcdf635d8098cf3aedec01f97e9556e4bceb9",
+            },
+        )
+        external = result["external_reference_cohort_expected_geometry"]
+        self.assertEqual(external["status"], "AVAILABLE_CROSS_GENERATION_STRUCTURAL_ONLY")
+        self.assertEqual(external["expected_geometry_count"], 1)
+        self.assertEqual(external["strict_geometry_present_count"], 1)
+        self.assertEqual(result["candidate_geometry_count"], 1)
+        self.assertFalse(external["address_join_performed"])
 
 
 if __name__ == "__main__":
