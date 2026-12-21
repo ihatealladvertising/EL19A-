@@ -1,0 +1,245 @@
+{
+  "schema": "nissan-calibration-fingerprint-source-registry-v1",
+  "version": "1.0.0",
+  "source_snapshot": {
+    "repository": "ihatealladvertising/EL19A-",
+    "family_index_commit": "e50a4ab6698f8f86029731de38a9185b8142280f",
+    "main_commit_at_intake": "260747aa4877e90ff301755e0547fb658733d2d2",
+    "base_table_set_commit": "2952437ab5a5f975c15f5a36f362f9d8c89d4916",
+    "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+  },
+  "expected_total_rows": 980675,
+  "metadata_sources": [
+    {
+      "source_id": "live_family_index_manifest",
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_family_index_manifest.json",
+      "bytes": 217348,
+      "sha256": "dfd8842e028a6da5f87a9e07e2019a8d05c038ef9a634bc320e70306c20de2a1",
+      "git_blob_sha1": "0ace54d7ee30a5073cdd8983b07d21d62763f2f1"
+    },
+    {
+      "source_id": "live_family_index_run_summary",
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/run_summary.json",
+      "bytes": 212639,
+      "sha256": "17a066da93be5ad8c6170f2bca08b2f3f2eba2cbce76a6bba231a82f2582b094",
+      "git_blob_sha1": "adb2167b38f857709fade7206f865a90db6eda36"
+    },
+    {
+      "source_id": "base_table_set_manifest",
+      "path": "EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_BASE_TABLE_SET_manifest.json",
+      "git_blob_sha1": "0ad70e84e63b0ac619b13d687a035de5cdc97a23"
+    },
+    {
+      "source_id": "frozen_snapshot_manifest",
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects_calibration_snapshot_2026-12-02.manifest.json",
+      "bytes": 2670,
+      "git_blob_sha1": "a4b5f33b8ea13a38f33384f4afee24c2dc1b2a60"
+    },
+    {
+      "source_id": "strict_template_library_manifest",
+      "path": "EVIDENCE/NISSAN_TEMPLATE_LIBRARY_V0_1/output/nissan_template_library_manifest_v0_1.json",
+      "bytes": 4009,
+      "sha256": "200af608f75681269ffc53b034c9cf279ea6da17f7218feb3e38d670d19650dd",
+      "git_blob_sha1": "016b6b75c9f4579db7418cc1af7b4f3b4d0db6c3"
+    }
+  ],
+  "sources": [
+    {
+      "partition_id": "live_full_geometry",
+      "record_type": "table_object_observation",
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz",
+      "bytes": 2289928,
+      "sha256": "654476338779af6dc76fd8cedd543d5d23a09344e161b1c154d651469d0e8bf0",
+      "rows": 156169,
+      "unique_images": 543,
+      "evidence_class": "live_full_geometry",
+      "notes": "Current live family-index output. 543 distinct decoded ROM hashes; not interchangeable with the frozen 541-image snapshot."
+    },
+    {
+      "partition_id": "frozen_calibration_snapshot",
+      "record_type": "table_object_observation",
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects_calibration_snapshot_2026-12-02.tsv.gz",
+      "bytes": 2252640,
+      "sha256": "3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623",
+      "rows": 155276,
+      "unique_images": 541,
+      "evidence_class": "frozen_calibration_recognition_denominator",
+      "notes": "Frozen calibration-recognition snapshot; retained as a separate denominator."
+    },
+    {
+      "partition_id": "xml_payload_crosswalk",
+      "record_type": "xml_table_declaration",
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_xml_table_payload_crosswalk.tsv.gz",
+      "bytes": 26700402,
+      "sha256": "f1f64c58b5fb41672c507b2cb1b054d807be56586754831e5c6a67615a0cef9a",
+      "rows": 455481,
+      "unique_docs_with_rows": 155,
+      "evidence_class": "xml_definition_metadata_and_payload_crosswalk",
+      "metadata_counts": {
+        "total_xml_documents": 319,
+        "documents_linked_exact_fid": 234,
+        "documents_unlinked_identity": 85,
+        "table_bearing_documents": 155,
+        "table_bearing_exact_fid_documents": 101,
+        "pinned_target_counterpart_rows": 4107
+      },
+      "classification_counts": {
+        "EXACT_PAYLOAD_AND_GEOMETRY_MATCH": 255109,
+        "EXACT_PAYLOAD_GEOMETRY_OR_REPRESENTATION_CONFLICT": 168555,
+        "SAME_ADDRESS_ONLY_WEAK": 23574,
+        "NO_EXACT_SCAN_PAYLOAD_MATCH": 4477,
+        "UNLINKED_XML_IDENTITY": 2976,
+        "UNSUPPORTED_OR_INCOMPLETE_XML_TABLE": 790
+      },
+      "notes": "319 is the total XML-document inventory; 155 documents have table rows in this crosswalk. 234 exact-FID-linked documents are not the same as the 101 table-bearing exact-FID documents. All 455481 rows have is_target_proof=False."
+    },
+    {
+      "partition_id": "independent_base_table_objects",
+      "record_type": "table_object_observation",
+      "path": "EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_BASE_TABLE_OBJECTS_2026-11-27.tsv.gz",
+      "bytes": 2373909,
+      "sha256": "d7e6dfa03adbe656517648237a42080f3c87f3af083f91b4f47e8eecf3f044a0",
+      "rows": 129481,
+      "unique_images": 434,
+      "evidence_class": "independent_layout_base_table_set",
+      "notes": "431 direct DAT + EL19A + V6 + C12W; Juke S19 is a separate inherited code-twin, not an independent layout."
+    },
+    {
+      "partition_id": "independent_base_axis_links",
+      "record_type": "axis_link_observation",
+      "path": "EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_BASE_AXIS_LINKS_2026-11-27.tsv.gz",
+      "bytes": 423476,
+      "sha256": "78b98eeefd26c7038d3cc3081507b39cca70c3ebc1908231e48b9b5fe913b5a5",
+      "rows": 75110,
+      "evidence_class": "independent_layout_axis_links"
+    },
+    {
+      "partition_id": "independent_base_shape_profile",
+      "record_type": "shape_profile",
+      "path": "EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_BASE_SHAPE_PROFILE_2026-11-27.tsv.gz",
+      "bytes": 676,
+      "sha256": "2432290a2c08ff70484d33e3b346d74c3cbc56f97f953645f14253a00b4fae6c",
+      "rows": 48,
+      "evidence_class": "independent_layout_shape_profile"
+    },
+    {
+      "partition_id": "independent_base_fid_family_profile",
+      "record_type": "fid_family_profile",
+      "path": "EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_BASE_FID_FAMILY_PROFILE_2026-11-27.tsv.gz",
+      "bytes": 696,
+      "sha256": "cfe357a8df0c00c72a72a40923bd130b6303b258cd9ada55d5ed20061fd0ad2e",
+      "rows": 39,
+      "evidence_class": "independent_layout_fid_family_profile"
+    },
+    {
+      "partition_id": "additional_donor_coverage",
+      "record_type": "donor_coverage_summary",
+      "path": "EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_BASE_ADDITIONAL_DONOR_COVERAGE_2026-11-27.tsv.gz",
+      "bytes": 1667,
+      "sha256": "acae20962765969365511fc07e77472f62145f31c69b7ce41dfa4f8d10e75e27",
+      "rows": 24,
+      "evidence_class": "partial_donor_aggregate_only",
+      "notes": "24 aggregate donor records; not expanded into per-table rows."
+    },
+    {
+      "partition_id": "c12w_juke_twin_payloads",
+      "record_type": "payload_comparison",
+      "path": "EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_C12W_JUKE_TWIN_PAYLOADS_2026-11-27.tsv.gz",
+      "bytes": 31713,
+      "sha256": "4463ea21fe66813b67c9ce0b78eaaf2fa723f1a88ccdee2129a86dd5fc34f685",
+      "rows": 581,
+      "evidence_class": "inherited_code_twin_payload_overlay",
+      "notes": "C12W and Juke source identities remain separate; Juke is not an independent layout vote."
+    },
+    {
+      "partition_id": "template_library_table_families",
+      "record_type": "template_library_record",
+      "path": "EVIDENCE/NISSAN_TEMPLATE_LIBRARY_V0_1/output/nissan_table_family_profiles_v0_1.tsv",
+      "bytes": 144391,
+      "sha256": "51781217cc27ca7bdf63148b0d8cd5b4320abf01e60098e84c610c7a017a426d",
+      "rows": 782,
+      "evidence_class": "strict_donor_labelled_template_library"
+    },
+    {
+      "partition_id": "template_library_geometry_variants",
+      "record_type": "template_library_record",
+      "path": "EVIDENCE/NISSAN_TEMPLATE_LIBRARY_V0_1/output/nissan_table_geometry_variants_v0_1.tsv",
+      "bytes": 495254,
+      "sha256": "884022b41f01f29a673619c32061e8f113eae41ff3c9df0db1c4e7cf6c77385a",
+      "rows": 1231,
+      "evidence_class": "strict_donor_labelled_template_library"
+    },
+    {
+      "partition_id": "template_library_payload_exemplars",
+      "record_type": "template_library_record",
+      "path": "EVIDENCE/NISSAN_TEMPLATE_LIBRARY_V0_1/output/nissan_payload_exemplar_index_v0_1.tsv",
+      "bytes": 680370,
+      "sha256": "84e7b71c89caafdae4d9326b53cfd8db3f26b9be8414a6fe6386b1fb8e4dde58",
+      "rows": 1410,
+      "evidence_class": "strict_donor_payload_exemplars"
+    },
+    {
+      "partition_id": "template_library_axis_templates",
+      "record_type": "template_library_record",
+      "path": "EVIDENCE/NISSAN_TEMPLATE_LIBRARY_V0_1/output/nissan_axis_value_templates_v0_1.tsv",
+      "bytes": 46785,
+      "sha256": "d53262dc6252d9854380e099a3d8f4a5fdd8ecfa5262c7eb0e3dd00cbeece54d",
+      "rows": 101,
+      "evidence_class": "strict_donor_axis_value_templates"
+    },
+    {
+      "partition_id": "template_library_axis_occurrences",
+      "record_type": "template_library_record",
+      "path": "EVIDENCE/NISSAN_TEMPLATE_LIBRARY_V0_1/output/nissan_axis_template_occurrences_v0_1.tsv",
+      "bytes": 1461873,
+      "sha256": "559c0e78bb767f7e47ca99096f5343d4dab32cb6a56f7de3f9b10176cd77ff8f",
+      "rows": 2720,
+      "evidence_class": "strict_donor_axis_occurrences"
+    },
+    {
+      "partition_id": "template_library_cooccurrence",
+      "record_type": "template_library_record",
+      "path": "EVIDENCE/NISSAN_TEMPLATE_LIBRARY_V0_1/output/nissan_table_family_cooccurrence_v0_1.tsv",
+      "bytes": 1057452,
+      "sha256": "4454b43d3c6f2860e76d6c39d1a4730c460689ce1b8a4d9b0f2cd4e3e36b2ce7",
+      "rows": 2222,
+      "evidence_class": "strict_donor_table_family_cooccurrence"
+    }
+  ],
+  "join_policy": {
+    "primary_image_identity": "decoded_rom_sha256; FID and filenames are metadata, not unique image keys",
+    "row_identity": "<partition_id>:<pinned_source_sha256>:<1-based_data_row_number>; stable only for the exact pinned source bytes",
+    "source_partitions": "preserve every partition and denominator; never add row/image counts across partitions as if they were one population",
+    "payload_match": "exact payload SHA-256 is a separate join class from geometry and axis matches",
+    "geometry_match": "dimensions, element type/width, byte order, extent and axis storage metadata are compared independently from payload identity",
+    "axis_match": "axis address identity and axis value-vector identity remain separate; preserve role and parent-table context",
+    "xml_authority": "XML names/scalings are donor metadata; crosswalk classification and identity-link status remain explicit; no semantic equivalence asserted",
+    "target_bytes": "all target table/axis values must be read from the target ROM; no donor cell bytes are copied",
+    "target_proof": "false for every source-index record"
+  },
+  "excluded_or_separate": [
+    "EM43A UpRev mirror/alias fixtures are scanner-calibration controls only and are excluded from the Nissan expected-set denominator.",
+    "Summary-only image profiles, candidate components, duplicate file paths and no-detail scan records are not full-geometry ROM votes.",
+    "Juke S19 is retained only in the C12W/Juke payload overlay as an inherited code-twin, not an independent layout.",
+    "The 2026-12-02 frozen 541-image snapshot and the current 543-image live export remain separate partitions.",
+    "The 24 additional-donor rows are aggregate coverage metadata, not expanded table observations."
+  ],
+  "existing_linked_indexes": [
+    {
+      "index_id": "function_role_exemplar_index",
+      "builder": "tools/build_nissan_exemplar_index.py",
+      "inputs": [
+        "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/workbench/scans/*.catalogue.json",
+        "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_xml_table_payload_crosswalk.tsv.gz",
+        "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_family_index.json"
+      ],
+      "policy": "retain as a separate ordered-function-role evidence channel; do not duplicate or flatten its inferred roles into the source records"
+    },
+    {
+      "index_id": "nissan_kb_template_provider",
+      "builder": "lib/romtool/nissan_kb.py",
+      "provider": "lib/romtool/nissan_template_library.py",
+      "policy": "existing full-mode KB provider; preserve its strict exact-payload/geometry and axis-family gates"
+    }
+  ]
+}
