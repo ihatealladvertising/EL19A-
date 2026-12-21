@@ -45,6 +45,15 @@ class TestV23StagingPreview(unittest.TestCase):
                     "schema": "nissan-ncfc-bounded-near-match-layer-v1",
                     "target_rom_sha256": norm.PINNED_TARGET_ROM_SHA256,
                     "status": "AVAILABLE",
+                    "cell_motif_geometry_query_count": 1,
+                    "cell_motif_no_donor_match_candidate_count": 0,
+                    "cell_motif_unavailable_due_to_coarse_donor_profile_count": 2,
+                },
+                "scalar_value_status_counts": {
+                    "EXACT_RAW_SCALAR_VALUE_HYPOTHESIS": 1,
+                    "ADJACENT_RAW_VALUE_ONLY": 1,
+                    "NO_DONOR_VALUE_MATCH": 1,
+                    "UNSUPPORTED_SCALAR_ADDRESS_SPACE": 1,
                 },
                 "ncfc_candidate_queries": [{
                     "target_candidate_id": "candidate-test",
@@ -160,7 +169,10 @@ class TestV23StagingPreview(unittest.TestCase):
             self.assertEqual(manifest["ncfc_candidate_report_status"], "ATTACHED_READ_ONLY")
             self.assertEqual(manifest["ncfc_candidate_query_count"], 1)
             self.assertEqual(manifest["ncfc_cell_motif_match_candidate_count"], 1)
+            self.assertEqual(manifest["ncfc_cell_motif_geometry_query_count"], 1)
+            self.assertEqual(manifest["ncfc_cell_motif_unavailable_due_to_coarse_donor_profile_count"], 2)
             self.assertEqual(manifest["ncfc_scalar_candidate_count"], 1)
+            self.assertEqual(manifest["ncfc_scalar_value_status_counts"]["NO_DONOR_VALUE_MATCH"], 1)
             self.assertIn("ncfc_candidate_match_report", manifest["inputs"])
             self.assertEqual(manifest["counts"]["new_tables_added"], 4)
             self.assertEqual(manifest["counts"]["preview_roots"], 378)
@@ -183,6 +195,12 @@ class TestV23StagingPreview(unittest.TestCase):
             self.assertIn("sh705828n", mr20_row["note"])
             self.assertIn("BB13D", mr20_row["note"])
             self.assertIn("9AH3E", mr20_row["note"])
+            cell_summary = next(row for row in ncfc_rows if row.get("fingerprint_id") == "CELL-MOTIF-ACCOUNTING")
+            self.assertEqual(cell_summary["status"], "CELL_MOTIF_ACCOUNTING_RECORDED")
+            self.assertIn("larger_2d_candidates_not_comparable=2", cell_summary["note"])
+            scalar_summary = next(row for row in ncfc_rows if row.get("fingerprint_id") == "SCALAR-VALUE-ACCOUNTING")
+            self.assertEqual(scalar_summary["status"], "SCALAR_VALUE_ACCOUNTING_RECORDED")
+            self.assertIn("NO_DONOR_VALUE_MATCH", scalar_summary["note"])
             cell_row = next(row for row in ncfc_rows if row.get("fingerprint_id") == "CELL-MOTIF-16")
             self.assertEqual(cell_row["status"], "DONOR_CELL_MOTIF_HYPOTHESIS_ONLY")
             self.assertEqual(cell_row["object_address"], "")
