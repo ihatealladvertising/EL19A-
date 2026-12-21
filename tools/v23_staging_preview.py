@@ -665,6 +665,16 @@ def _ncfc_candidate_fingerprint_rows(report: dict, *, evidence_ref: str) -> List
         target_join = m4r_registry.get("target_join") or {}
         crosswalk = m4r_registry.get("axis_crosswalk") or {}
         graph = m4r_registry.get("function_graph") or {}
+        loader_inputs = m4r_registry.get("kb_loader_calibration_inputs") or {}
+        loader_statuses = ";".join(
+            f"{key}:{item.get('status') or 'UNRESOLVED'}"
+            for key, item in sorted(loader_inputs.items())
+        )
+        loader_paths = ";".join(
+            f"{key}:loader={(item.get('kb_loader_calibration') or {}).get('path') or 'UNKNOWN'}:"
+            f"relational={item.get('relational_calibration_path') or 'UNKNOWN'}"
+            for key, item in sorted(loader_inputs.items())
+        )
         source_keys = m4r_registry.get("source_keys") or [
             str(item.get("source_key")) for item in m4r_registry.get("sources") or []
         ]
@@ -686,6 +696,9 @@ def _ncfc_candidate_fingerprint_rows(report: dict, *, evidence_ref: str) -> List
                 f"graph_status={graph.get('status')}; graph_edges={graph.get('edge_count')}; "
                 f"function_def_edges={graph.get('function_definition_edge_count')}; "
                 f"function_ref_edges={graph.get('function_reference_edge_count')}; "
+                f"source_inputs_verified={m4r_registry.get('source_inputs_verified')}; "
+                f"kb_loader_container_statuses={loader_statuses}; "
+                f"kb_loader_vs_relational_paths={loader_paths}; "
                 "M4R-746/M4R-712 are correlated variants; EMS3110 is cross-architecture; "
                 "A2L declarations are not runtime flow; no address, units, scaling or semantics transferred"
             ),
@@ -1459,6 +1472,20 @@ def build_v23_staging_preview(
         manifest["ncfc_m4r_function_graph_status"] = m4r_graph.get("status", "NOT_SUPPLIED")
         manifest["ncfc_m4r_function_definition_edge_count"] = int(m4r_graph.get("function_definition_edge_count") or 0)
         manifest["ncfc_m4r_function_reference_edge_count"] = int(m4r_graph.get("function_reference_edge_count") or 0)
+        manifest["ncfc_m4r_source_inputs_verified"] = bool(m4r_registry.get("source_inputs_verified"))
+        loader_inputs = m4r_registry.get("kb_loader_calibration_inputs") or {}
+        manifest["ncfc_m4r_kb_loader_calibration_statuses"] = {
+            key: item.get("status") for key, item in sorted(loader_inputs.items())
+        }
+        manifest["ncfc_m4r_kb_loader_calibration_paths"] = {
+            key: {
+                "loader_path": (item.get("kb_loader_calibration") or {}).get("path"),
+                "relational_path": item.get("relational_calibration_path"),
+                "same_container_path": item.get("same_container_path"),
+                "calibration_container_equivalence_asserted": item.get("calibration_container_equivalence_asserted"),
+            }
+            for key, item in sorted(loader_inputs.items())
+        }
         manifest["wo90366_findings"] = {
             "new_placement_addresses": list(wo90358.WO90366_NEW_PLACEMENTS),
             "new_scalar_addresses": list(wo90358.WO90366_NEW_SCALARS),

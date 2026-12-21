@@ -72,6 +72,23 @@ class TestV23StagingPreview(unittest.TestCase):
                             "function_definition_edge_count": 12979,
                             "function_reference_edge_count": 8,
                         },
+                        "source_inputs_verified": True,
+                        "kb_loader_calibration_inputs": {
+                            "M4R-746": {
+                                "status": "SAME_PINNED_CONTAINER",
+                                "kb_loader_calibration": {"path": "EVIDENCE/renault new/m4r/D9A0201653_DOSMOT.S19"},
+                                "relational_calibration_path": "EVIDENCE/renault new/m4r/D9A0201653_DOSMOT.S19",
+                                "same_container_path": True,
+                                "calibration_container_equivalence_asserted": False,
+                            },
+                            "M4R-712": {
+                                "status": "DIFFERENT_CALIBRATION_CONTAINER_UNRESOLVED",
+                                "kb_loader_calibration": {"path": "EVIDENCE/renault new/m4r/m4r_2/D96C002553_B_ED_2.S19"},
+                                "relational_calibration_path": "EVIDENCE/renault new/m4r/m4r_2/D96C002553_B_ED_BMS.ULP",
+                                "same_container_path": False,
+                                "calibration_container_equivalence_asserted": False,
+                            },
+                        },
                     },
                     "nissan_five_a2l_strata": {
                         "status": "VERIFIED", "logical_source_count": 5,
@@ -226,6 +243,15 @@ class TestV23StagingPreview(unittest.TestCase):
             self.assertEqual(manifest["ncfc_m4r_characteristic_count"], 12405)
             self.assertEqual(manifest["ncfc_m4r_function_graph_status"], "VERIFIED")
             self.assertEqual(manifest["ncfc_m4r_function_definition_edge_count"], 12979)
+            self.assertTrue(manifest["ncfc_m4r_source_inputs_verified"])
+            self.assertEqual(
+                manifest["ncfc_m4r_kb_loader_calibration_statuses"]["M4R-712"],
+                "DIFFERENT_CALIBRATION_CONTAINER_UNRESOLVED",
+            )
+            self.assertIn(
+                "D96C002553_B_ED_BMS.ULP",
+                manifest["ncfc_m4r_kb_loader_calibration_paths"]["M4R-712"]["relational_path"],
+            )
             self.assertIn("ncfc_candidate_match_report", manifest["inputs"])
             self.assertEqual(manifest["counts"]["new_tables_added"], 4)
             self.assertEqual(manifest["counts"]["preview_roots"], 378)
@@ -245,6 +271,9 @@ class TestV23StagingPreview(unittest.TestCase):
             self.assertEqual(m4r_coverage["status"], "VERIFIED")
             self.assertIn("relational_records=36797", m4r_coverage["note"])
             self.assertIn("function_def_edges=12979", m4r_coverage["note"])
+            self.assertIn("M4R-712:DIFFERENT_CALIBRATION_CONTAINER_UNRESOLVED", m4r_coverage["note"])
+            self.assertIn("D96C002553_B_ED_BMS.ULP", m4r_coverage["note"])
+            self.assertIn("D96C002553_B_ED_2.S19", m4r_coverage["note"])
             five_a2l = next(row for row in ncfc_rows if row.get("fingerprint_id") == "NISSAN-FIVE-A2L-STRATA")
             self.assertEqual(five_a2l["status"], "VERIFIED")
             self.assertIn("V4Y713-FCC:SH7058FCC", five_a2l["note"])
