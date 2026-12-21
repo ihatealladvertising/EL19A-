@@ -20,6 +20,9 @@ on:
       - "tools/research_xml_export.py"
       - "tools/run_exploratory_rom_cohort.py"
       - "tests/test_exploratory_rom_cohort.py"
+      - "tools/v23_candidate_normalizer.py"
+      - "tools/v23_staging_preview.py"
+      - "tests/test_v23_staging_preview.py"
       - "tests/test_nissan_template_library.py"
       - "tests/test_auto_define_rom.py"
       - "tests/test_em43a_output_levels.py"
@@ -38,6 +41,9 @@ on:
       - "tests/test_nissan_template_library.py"
       - "tests/test_auto_define_rom.py"
       - "tests/test_research_xml_export.py"
+      - "tools/v23_candidate_normalizer.py"
+      - "tools/v23_staging_preview.py"
+      - "tests/test_v23_staging_preview.py"
       - "EVIDENCE/NISSAN_TEMPLATE_LIBRARY_V0_1/**"
       - ".github/workflows/nissan-template-library-validation.yml"
   workflow_dispatch:
@@ -76,6 +82,9 @@ jobs:
             tests/test_auto_define_scan_types.py \
             tests/test_em43a_output_levels.py \
             tests/test_blue_sky.py
+            tools/v23_candidate_normalizer.py \
+            tools/v23_staging_preview.py \
+            tests/test_v23_staging_preview.py
 
       - name: Run Nissan template-library integration regressions
         run: python tests/test_nissan_template_library.py
@@ -96,6 +105,9 @@ jobs:
 
       - name: Run unified Blue-Sky exploratory regressions
         run: python -m unittest -v tests.test_blue_sky
+
+      - name: Run V23 staging preview and read-only sidecar contract regressions
+        run: python -m unittest -v tests.test_v23_staging_preview
 
       - name: Run exploratory cohort donor-boundary regressions
         run: python -m unittest -v tests.test_exploratory_rom_cohort
@@ -246,6 +258,127 @@ jobs:
           }, indent=2, sort_keys=True))
           PY
 
+      - name: Run V23 staging with the freshly generated EL19A NCFC sidecar (read-only)
+        run: |
+          python - <<'PY'
+          import csv
+          import json
+          import sys
+          from pathlib import Path
+
+          sys.path.insert(0, "tools")
+          import v23_candidate_normalizer as normalizer
+          import v23_staging_preview as preview
+
+          run = json.loads(
+              Path("out/el19a_exploratory_backdrop/EL19A_research.run.json")
+              .read_text(encoding="utf-8")
+          )
+          sidecar = Path(run["outputs"]["cross_rom_fingerprints_path"])
+          assert sidecar.is_file(), sidecar
+          report = json.loads(sidecar.read_text(encoding="utf-8"))
+          assert report["schema"] == "nissan-sh705x-exploratory-corpus-matches-v1"
+          assert report["target_rom_sha256"] == normalizer.PINNED_TARGET_ROM_SHA256
+          external = (
+              report.get("federated_structural_corpus") or {}
+          ).get("external_reference_cohort_expected_geometry") or {}
+          assert external.get("status") == "AVAILABLE_CROSS_GENERATION_STRUCTURAL_ONLY", external
+          assert external.get("target_object_identity_proven") is False
+          assert external.get("semantic_equivalence_asserted") is False
+          assert external.get("target_proof_created") is False
+
+          normalizer_dir = Path("out/v23_staging/wo90351_ncfc_normalizer")
+          staging_dir = Path("out/v23_staging/wo90351_ncfc_staging")
+          normalizer.run_normalizer(
+              out_dir=normalizer_dir,
+              cfg_screen_tsvs=[
+                  Path("EVIDENCE/EL19A_CFG_CANDIDATE_SCREENING_V2.tsv")
+              ],
+              m4r_quarantine_tsvs=[
+                  Path("EVIDENCE/EL19A_M4R_V22_ABSENT_QUARANTINE_V1.tsv")
+              ],
+              wo90366_inputs_tsv=Path("EVIDENCE/WO90366_NEW_CALIBRATION_INPUTS.tsv"),
+          )
+          stage = preview.build_v23_staging_preview(
+              out_dir=staging_dir,
+              normalizer_dir=normalizer_dir,
+              wo90358_mode=True,
+              ncfc_candidate_match_report_path=sidecar,
+          )
+          validation = json.loads(
+              (staging_dir / "validation_report.json").read_text(encoding="utf-8")
+          )
+          assert validation.get("passed") is True, validation.get("failures")
+          assert validation.get("checks", {}).get("xml_audit_error_count") == 0
+          assert validation.get("checks", {}).get("el91a_benchmark") == "DEFERRED_MISSING_EL91A_PACKAGE"
+
+          assert stage.get("ncfc_candidate_report_status") == "ATTACHED_READ_ONLY"
+          assert stage.get("calibrations_modified") is False
+          assert stage.get("v22_baseline_byte_identical") is True
+          assert stage.get("counts", {}).get("new_tables_added") == 4
+          assert stage.get("counts", {}).get("preview_roots") == 378
+          assert stage.get("counts", {}).get("preview_axes") == 385
+
+          layer = report.get("ncfc_near_match_layer") or {}
+          assert stage.get("ncfc_candidate_query_count") == len(report.get("ncfc_candidate_queries") or [])
+          assert stage.get("ncfc_cell_motif_match_candidate_count") == len(report.get("cell_motif_matches") or [])
+          assert stage.get("ncfc_cell_motif_geometry_query_count") == layer.get("cell_motif_geometry_query_count", 0)
+          assert stage.get("ncfc_cell_motif_unavailable_due_to_coarse_donor_profile_count") == layer.get(
+              "cell_motif_unavailable_due_to_coarse_donor_profile_count", 0
+          )
+          assert stage.get("ncfc_scalar_candidate_count") == len(report.get("scalar_value_matches") or [])
+          assert stage.get("ncfc_scalar_value_status_counts", {}) == report.get("scalar_value_status_counts", {})
+
+          with (staging_dir / "fingerprint_match_report.tsv").open(
+              "r", encoding="utf-8", newline=""
+          ) as fh:
+              rows = list(csv.DictReader(fh, delimiter="\t"))
+          sidecar_rows = [
+              row for row in rows
+              if str(row.get("fingerprint_id") or "").startswith(
+                  ("NCFC-", "TEMPLATE-", "MR20-", "CELL-MOTIF-", "SCALAR-")
+              )
+          ]
+          assert sidecar_rows, "No NCFC evidence was rendered into V23"
+          assert all(not row.get("object_address") for row in sidecar_rows), sidecar_rows
+          assert any(
+              row.get("fingerprint_id") == "MR20-EXTERNAL-REFERENCE-COHORT"
+              and row.get("status") == "AVAILABLE_CROSS_GENERATION_STRUCTURAL_ONLY"
+              for row in sidecar_rows
+          )
+          assert any(
+              row.get("fingerprint_id") == "MR20-EXPECTED-GEOMETRY"
+              for row in sidecar_rows
+          )
+          if report.get("cell_motif_matches") or layer.get("cell_motif_unavailable_due_to_coarse_donor_profile_count"):
+              assert any(row.get("fingerprint_id") == "CELL-MOTIF-ACCOUNTING" for row in sidecar_rows)
+          if report.get("scalar_value_matches"):
+              assert any(row.get("fingerprint_id") == "SCALAR-VALUE-ACCOUNTING" for row in sidecar_rows)
+
+          delta = (staging_dir / "promotion_delta.tsv").read_text(encoding="utf-8")
+          assert "NCFC_SIDECAR_ATTACHED_READ_ONLY_NO_OBJECT_BINDING" in delta
+          print(json.dumps({
+              "status": "PASS",
+              "sidecar_sha256": stage["inputs"]["ncfc_candidate_match_report"]["sha256"],
+              "sidecar_candidate_queries": stage["ncfc_candidate_query_count"],
+              "mr20_expected_geometries": external.get("expected_geometry_count"),
+              "mr20_strict_present": external.get("strict_geometry_present_count"),
+              "mr20_partial_only": external.get("partial_reference_only_count"),
+              "mr20_unobserved": external.get("not_observed_by_scanner_count"),
+              "cell_motif_queries": stage["ncfc_cell_motif_geometry_query_count"],
+              "cell_motif_matches": stage["ncfc_cell_motif_match_candidate_count"],
+              "scalar_candidates": stage["ncfc_scalar_candidate_count"],
+              "scalar_status_counts": stage["ncfc_scalar_value_status_counts"],
+              "v23_fingerprint_rows": len(sidecar_rows),
+              "new_tables_added_by_sidecar": 0,
+              "new_tables_added_total_target_local_wo90366": stage["counts"]["new_tables_added"],
+              "preview_roots": stage["counts"]["preview_roots"],
+              "preview_axes": stage["counts"]["preview_axes"],
+              "xml_errors": validation["checks"]["xml_audit_error_count"],
+              "calibrations_modified": stage["calibrations_modified"],
+          }, indent=2, sort_keys=True))
+          PY
+
       - name: Generate four EM43A output levels using the alias-aware scan strategy
         run: |
           python tools/compare_em43a_output_levels.py \
@@ -319,6 +452,16 @@ jobs:
         with:
           name: el19a-exploratory-non-tunable-backdrop
           path: out/el19a_exploratory_backdrop/
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Upload V23 staging with read-only NCFC sidecar
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-v23-ncfc-readonly-staging
+          path: |
+            out/v23_staging/wo90351_ncfc_normalizer/
+            out/v23_staging/wo90351_ncfc_staging/
           if-no-files-found: error
           retention-days: 90
 
