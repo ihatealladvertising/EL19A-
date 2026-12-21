@@ -372,7 +372,7 @@ def _ncfc_candidate_fingerprint_rows(report: dict, *, evidence_ref: str) -> List
         "object_address": "",
         "fingerprint_id": "NCFC-BOUNDED-NEAR-MATCH-LAYER",
         "family": "federated NCFC support",
-        "match_class": "READ_ONLY_CANDIDATE_SIDEcar",
+        "match_class": "READ_ONLY_CANDIDATE_SIDECAR",
         "confidence": "TARGET_ROM_SHA256_PINNED",
         "status": "SIDECAR_ATTACHED_NO_V23_OBJECT_BINDING",
         "evidence_ref": evidence_ref,
