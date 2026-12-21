@@ -52,3 +52,14 @@ seed and is not added to donor prevalence. The ignition proof is a separate
 consumer-derived target binding example, not an automatic pattern-first
 accepted decision. Neither control contributes rows to the 980,675-record
 source index.
+
+The registry also pins WO90368_V23_STAGING_RECONCILIATION_V1.tsv as a
+32-row target-side reconciliation control (22 confirmed, 6 provisional,
+1 unresolved, 3 rejected; 31 target-proof flags true and 1 false). It is not
+added to the 980,675 source records and its DTC/diagnostic, negative, rejected
+and audit rows must not be treated as normal calibration candidates.
+
+Consumption order follows WO90368: target-side anchors and cached consumer
+evidence first; existing MR18/MR20 cross-ROM lookup next; NCFC as a candidate
+shortlist; bounded target-local residual reads last. This source index does
+not authorize broad scanner or source-forward sweeps.
