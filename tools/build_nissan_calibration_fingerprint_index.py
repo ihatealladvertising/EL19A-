@@ -88,7 +88,8 @@ def _normalise_record(source: dict[str, Any], row_number: int, row: dict[str, st
     extent = _integer(_first(row, "extent_bytes", "byte_length", "bytes", "extent"))
 
     geometry = {
-        "table_kind": _first(row, "table_kind", "kind", "helper_kind", "table_type", "caller_kind"),
+        "table_kind": _first(row, "table_kind", "kind", "helper_kind", "caller_kind"),
+        "xml_table_type": _first(row, "table_type") if record_type == "xml_table_declaration" else None,
         "element_type": _first(row, "element_type", "elem_type", "caller_elem_type"),
         "element_width_bytes": _integer(_first(row, "element_width_bytes", "element_width", "width")),
         "byte_order": _first(row, "byte_order", "endian"),
@@ -108,6 +109,15 @@ def _normalise_record(source: dict[str, Any], row_number: int, row: dict[str, st
         "axis_storage_type": _first(row, "axis_storage_type"),
         "axis_payload_sha256": _first(row, "axis_payload_sha256"),
         "axis_details_json": _first(row, "axis_details_json"),
+        "axis_signature_sha256": _first(row, "axis_signature_sha256"),
+        "axis_value_kind": _first(row, "axis_value_kind"),
+        "axis_value_count": _integer(_first(row, "axis_value_count", "value_count")),
+        "axis_values_raw_json": _first(row, "values_raw_json", "axis_values_raw_json"),
+        "axis_values_normalized_json": _first(row, "values_normalized_json", "axis_values_normalized_json"),
+        "axis_name": _first(row, "axis_name"),
+        "axis_scaling": _first(row, "axis_scaling"),
+        "axis_storageaddress": _first(row, "axis_storageaddress"),
+        "axis_storagetype": _first(row, "axis_storagetype"),
     }
     axis = {key: value for key, value in axis.items() if value not in (None, "")}
 
@@ -119,7 +129,7 @@ def _normalise_record(source: dict[str, Any], row_number: int, row: dict[str, st
     }
     payloads = {key: value.lower() if value else None for key, value in payloads.items()}
     join_class = _first(row, "classification", "comparison_class", "link_status")
-    evidence_class = _first(row, "evidence_class", "evidence_tier", "source_class", "record_class")
+    evidence_class = _first(row, "evidence_class", "evidence_tier", "source_class", "record_class") or source.get("evidence_class")
     source_path = _first(row, "source_paths", "source_file", "xml_source_path", "source_path", "xml_archive_member")
     source_doc = _first(row, "xml_doc_id", "document_id")
     label = _first(row, "table_name", "table_label", "name", "donor_family_label")
@@ -128,6 +138,8 @@ def _normalise_record(source: dict[str, Any], row_number: int, row: dict[str, st
         "geometry_sha256": _canonical_hash(geometry),
         "payload_geometry_sha256": _canonical_hash({"payload_sha256": payload_sha, "geometry": geometry}) if payload_sha and geometry else None,
         "axis_metadata_sha256": _canonical_hash(axis),
+        "axis_vector_sha256": _first(row, "axis_signature_sha256"),
+        "counterpart_payload_geometry_sha256": _canonical_hash({"payload_sha256": payloads["counterpart_payload_sha256"], "geometry": geometry}) if payloads["counterpart_payload_sha256"] and geometry else None,
         "value_pattern_sha256": None,
     }
     return {
@@ -154,6 +166,8 @@ def _normalise_record(source: dict[str, Any], row_number: int, row: dict[str, st
             "end_exclusive": end_exclusive,
             "extent_bytes": extent,
             "source_path": source_path,
+            "counterpart_address": _first(row, "counterpart_address_hex"),
+            "counterpart_extent_bytes": _integer(_first(row, "counterpart_byte_length")),
         },
         "geometry": geometry,
         "axis": axis,
@@ -165,7 +179,7 @@ def _normalise_record(source: dict[str, Any], row_number: int, row: dict[str, st
         "identity_match_basis": _first(row, "identity_match_basis"),
         "evidence_class": evidence_class,
         "donor_label": label,
-        "donor_metadata_only": bool(label and record_type in {"xml_table_declaration", "template_library_record"}),
+        "donor_metadata_only": partition_id == "xml_payload_crosswalk" or partition_id.startswith("template_library_"),
         "target_proof": False,
         "source_fields": row,
     }
@@ -269,8 +283,10 @@ def build_index(registry_path: Path, root: Path, output_dir: Path) -> dict[str, 
         "schema": SCHEMA,
         "source_registry_path": str(registry_path.relative_to(root)) if registry_path.is_relative_to(root) else str(registry_path),
         "source_registry_sha256": registry_sha,
+        "source_snapshot": registry.get("source_snapshot", {}),
+        "validation_controls": registry.get("validation_controls", []),
         "target_proof_policy": "false_for_all_records",
-        "cell_value_policy": "no ROM cell bytes or donor cell vectors are copied; target values must be read from the target ROM",
+        "cell_value_policy": "no ROM cell bytes or donor table-cell vectors are copied; static axis vectors remain explicitly axis metadata; target values must be read from the target ROM",
         "denominator_policy": "source partitions remain separate; never sum image counts across partitions; deduplicate prevalence by decoded ROM SHA-256 within a compatible cohort",
         "total_records": total_rows,
         "metadata_sources_verified": [item["source_id"] for item in registry.get("metadata_sources", [])],
