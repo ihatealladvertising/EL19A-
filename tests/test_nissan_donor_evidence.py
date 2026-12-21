@@ -1,6 +1,7 @@
 """Repository-backed pin and denominator checks for the broad donor evidence registry."""
 from __future__ import annotations
 
+import hashlib
 import unittest
 from pathlib import Path
 
@@ -8,6 +9,7 @@ from lib.romtool.nissan_donor_evidence import (
     build_donor_source_registry,
     load_m4r_function_graph_index,
 )
+from tools.research_xml_export import build_exploratory_candidate_corpus_matches
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -25,6 +27,60 @@ class TestNissanDonorEvidence(unittest.TestCase):
             graph["by_source_symbol"][("M4R-746", "c_req_ini_nvm_grp")][0]["function_name"],
             "C_A_ECME",
         )
+
+        target_rom = bytes((0x12, 0x34, 0, 0))
+        catalogue = {
+            "manifest": {"input": {"decoded_rom_sha256": "a" * 64}},
+            "target_identity": {"processor_profile": "SH7058"},
+            "axes": [],
+            "candidates": [{
+                "candidate_id": "actual-m4r-graph-integration",
+                "base": 0,
+                "base_hex": "0x00000",
+                "address_space": "rom_ea",
+                "geometry_variants": [{
+                    "in_bounds": True,
+                    "dim1": 2,
+                    "dim2": 1,
+                    "element_type": "uint8",
+                    "byte_length": 2,
+                }],
+            }],
+        }
+        donor_kb = {"tables": [{
+            "name": "M4R-746 actual graph symbol donor",
+            "symbol": "c_req_ini_nvm_grp",
+            "source_id": "m4r_ems3110_rd9a",
+            "source_rom_sha256": "b" * 64,
+            "processor_profile": "EMS3110",
+            "table_type": "2D",
+            "dim1": 2,
+            "dim2": 1,
+            "element_type": "uint8",
+            "payload_sha256": hashlib.sha256(target_rom[:2]).hexdigest(),
+        }]}
+        matched = build_exploratory_candidate_corpus_matches(
+            catalogue,
+            donor_kb,
+            target_rom,
+            m4r_graph_index=graph,
+        )
+        m4r_occurrence = matched["exact_payload_geometry_matches"][0]["source_occurrences"][0]
+        self.assertEqual(m4r_occurrence["m4r_a2l_source_key"], "M4R-746")
+        self.assertEqual(m4r_occurrence["m4r_function_relationship_count"], 1)
+        self.assertEqual(
+            m4r_occurrence["m4r_function_relationships"][0]["function_name"],
+            "C_A_ECME",
+        )
+        self.assertEqual(
+            m4r_occurrence["m4r_function_relationships"][0]["relation"],
+            "FUNCTION_DEF_CHARACTERISTIC",
+        )
+        self.assertEqual(m4r_occurrence["m4r_relationship_graph_status"], "VERIFIED")
+        self.assertFalse(m4r_occurrence["is_target_proof"])
+        self.assertFalse(m4r_occurrence["semantic_equivalence_asserted"])
+        self.assertFalse(m4r_occurrence["architecture_transfer_allowed"])
+        self.assertEqual(m4r_occurrence["evidence_class"], "cross_arch_donor")
 
         registry = build_donor_source_registry(
             ROOT,
