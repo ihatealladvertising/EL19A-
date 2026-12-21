@@ -1229,6 +1229,431 @@ def reconcile_compatible_cohort_expected_geometry(
     }
 
 
+def reconcile_external_cohort_expected_geometry(
+    index: Mapping[str, Any],
+    catalogue: Mapping[str, Any],
+    candidate_rows: Iterable[Mapping[str, Any]],
+    cohort_manifest: Mapping[str, Any] | None,
+    *,
+    target_rom_sha256: str,
+    cohort_manifest_source_info: Mapping[str, Any] | None = None,
+    minimum_comparable_fields: int = 3,
+) -> dict:
+    """Compare an explicitly pinned external processor cohort to target scanner geometry.
+
+    This path is intentionally distinct from same-processor compatible-cohort
+    reconciliation. It is suitable for MR20 SH705828N references against the
+    SH705822N EL19A target only because the manifest explicitly permits a
+    cross-generation *structural-only* comparison. It never asserts processor,
+    firmware, calibration or semantic compatibility.
+    """
+    source_info = dict(cohort_manifest_source_info or {})
+    target_sha = _norm(target_rom_sha256)
+
+    def unavailable(status: str, **extra: Any) -> dict:
+        return {
+            "schema": "nissan-external-cohort-expected-geometry-v1",
+            "status": status,
+            "target_rom_sha256": target_sha or None,
+            "cohort_manifest_source_info": source_info,
+            "cross_generation_structural_only": True,
+            "address_join_performed": False,
+            "target_object_identity_proven": False,
+            "semantic_equivalence_asserted": False,
+            "target_proof_created": False,
+            **extra,
+        }
+
+    if cohort_manifest is None:
+        return unavailable("EXTERNAL_COHORT_MANIFEST_UNAVAILABLE")
+    if source_info and source_info.get("pin_status") != "VERIFIED":
+        return unavailable("EXTERNAL_COHORT_MANIFEST_PIN_MISMATCH_OR_MISSING")
+    if cohort_manifest.get("schema") != "nissan-mr20-structural-reference-cohort-v1":
+        return unavailable(
+            "UNSUPPORTED_EXTERNAL_COHORT_SCHEMA",
+            cohort_manifest_schema=cohort_manifest.get("schema"),
+        )
+    if cohort_manifest.get("comparison_policy") != "cross_generation_structural_only":
+        return unavailable("EXTERNAL_COHORT_COMPARISON_POLICY_NOT_EXPLICIT")
+
+    manifest_source_sha = _norm(
+        (((cohort_manifest.get("source_pins") or {}).get("full_geometry_objects") or {}).get("sha256"))
+    )
+    frozen_pin = next((
+        row for row in (index.get("source_pins") or [])
+        if row.get("source_id") == "frozen_full_geometry_calibration_snapshot_2026_12_02"
+    ), None)
+    index_source_sha = _norm((frozen_pin or {}).get("sha256"))
+    expected_source_sha = _norm((frozen_pin or {}).get("expected_sha256"))
+    if (
+        not manifest_source_sha
+        or manifest_source_sha != index_source_sha
+        or manifest_source_sha != expected_source_sha
+    ):
+        return unavailable(
+            "EXTERNAL_COHORT_SOURCE_PARTITION_PIN_MISMATCH",
+            cohort_manifest_full_geometry_sha256=manifest_source_sha or None,
+            index_frozen_full_geometry_sha256=index_source_sha or None,
+            index_expected_frozen_full_geometry_sha256=expected_source_sha or None,
+        )
+
+    target_identity = catalogue.get("target_identity") or {}
+    catalogue_sha = _norm(
+        target_identity.get("decoded_rom_sha256")
+        or (((catalogue.get("manifest") or {}).get("input") or {}).get("decoded_rom_sha256"))
+    )
+    if not target_sha or catalogue_sha != target_sha:
+        return unavailable(
+            "TARGET_ROM_IDENTITY_MISMATCH",
+            catalogue_target_rom_sha256=catalogue_sha or None,
+        )
+
+    target_cpu = _norm(
+        target_identity.get("cpu")
+        or target_identity.get("processor")
+        or target_identity.get("cpu_tag")
+    )
+    reference_cpu = _norm(cohort_manifest.get("reference_processor_profile"))
+    if not target_cpu or not reference_cpu or target_cpu == reference_cpu:
+        return unavailable(
+            "CROSS_GENERATION_PROCESSOR_PROFILES_NOT_DISTINCT_OR_UNRESOLVED",
+            target_processor_profile=target_cpu or None,
+            reference_processor_profile=reference_cpu or None,
+        )
+
+    included = [
+        dict(row) for row in (cohort_manifest.get("cohort") or [])
+        if str(row.get("disposition") or "").strip().lower() == "included"
+    ]
+    by_sha: dict[str, dict] = {}
+    invalid_members = []
+    target_sha_member_count = 0
+    for member in included:
+        member_sha = _norm(member.get("decoded_rom_sha256"))
+        member_cpu = _norm(member.get("processor_profile") or member.get("cpu"))
+        if not member_sha or len(member_sha) != 64 or member_cpu != reference_cpu:
+            invalid_members.append({
+                "label": member.get("label"),
+                "decoded_rom_sha256": member_sha or None,
+                "processor_profile": member_cpu or None,
+                "reason": "missing_or_invalid_sha256_or_processor_profile_mismatch",
+            })
+            continue
+        if member_sha == target_sha:
+            target_sha_member_count += 1
+            continue
+        existing = by_sha.get(member_sha)
+        if existing is None:
+            by_sha[member_sha] = {
+                "decoded_rom_sha256": member_sha,
+                "labels": [member.get("label")] if member.get("label") else [],
+                "rom_ids": [member.get("rom_id")] if member.get("rom_id") else [],
+                "roles": [member.get("role")] if member.get("role") else [],
+                "fids": [member.get("fid")] if member.get("fid") else [],
+                "processor_profile": member_cpu,
+                "active_end_exclusive": member.get("active_end_exclusive"),
+                "limitations": list(member.get("limitations") or []),
+            }
+        else:
+            for key, value in (
+                ("labels", member.get("label")),
+                ("rom_ids", member.get("rom_id")),
+                ("roles", member.get("role")),
+                ("fids", member.get("fid")),
+            ):
+                if value and value not in existing[key]:
+                    existing[key].append(value)
+            for value in member.get("limitations") or []:
+                if value not in existing["limitations"]:
+                    existing["limitations"].append(value)
+
+    reference_images = sorted(by_sha.values(), key=lambda row: row["decoded_rom_sha256"])
+    if not reference_images:
+        return unavailable(
+            "NO_VALID_EXTERNAL_REFERENCE_IMAGES",
+            target_processor_profile=target_cpu,
+            reference_processor_profile=reference_cpu,
+            invalid_members=invalid_members,
+        )
+
+    frozen_partition = (index.get("partitions") or {}).get("frozen_full_geometry")
+    if frozen_partition is None:
+        return unavailable(
+            "PINNED_FROZEN_FULL_GEOMETRY_PARTITION_UNAVAILABLE",
+            target_processor_profile=target_cpu,
+            reference_processor_profile=reference_cpu,
+            reference_images=reference_images,
+        )
+
+    reference_sha_set = {row["decoded_rom_sha256"] for row in reference_images}
+    profile_rows = list(frozen_partition.get("profiles") or [])
+    expected_profiles = []
+    member_profile_counts = {sha: 0 for sha in reference_sha_set}
+    for profile in profile_rows:
+        image_hashes = {
+            _norm(sha)
+            for values in (profile.get("fid_rom_sha256_values") or {}).values()
+            for sha in (values or [])
+            if _norm(sha)
+        }
+        present = sorted(image_hashes & reference_sha_set)
+        if not present:
+            continue
+        for sha in present:
+            member_profile_counts[sha] += 1
+        expected_profiles.append({
+            "geometry_key": list(profile.get("geometry_key") or []),
+            "distinct_reference_rom_count": len(present),
+            "reference_cohort_image_count": len(reference_images),
+            "reference_presence_ratio": len(present) / len(reference_images),
+            "reference_images": [
+                {**by_sha[sha], "present_in_profile": True}
+                for sha in present
+            ],
+            "prevalence_basis": (
+                "exact decoded ROM SHA-256 membership in pinned MR20 reference cohort; "
+                "one vote per distinct included image"
+            ),
+            "target_sha_in_expected_membership": False,
+            "semantic_equivalence_asserted": False,
+            "is_target_proof": False,
+        })
+    expected_profiles.sort(key=lambda row: repr(row["geometry_key"]))
+
+    candidates = [dict(row) for row in candidate_rows]
+    provisional_rows = []
+    candidate_profile_hits: dict[tuple, set[int]] = defaultdict(set)
+    for profile_index, expected in enumerate(expected_profiles):
+        expected_key = expected.get("geometry_key") or []
+        expected_positions = [i for i, value in enumerate(expected_key) if value is not None]
+        strict_hits = []
+        partial_hits = []
+        comparable_candidate_count = 0
+        for row in candidates:
+            candidate_key = row.get("target_geometry_key") or []
+            matching_positions = [
+                i for i in expected_positions
+                if i < len(candidate_key) and candidate_key[i] is not None
+            ]
+            missing_positions = [
+                i for i in expected_positions
+                if i >= len(candidate_key) or candidate_key[i] is None
+            ]
+            mismatched_positions = [
+                i for i in matching_positions
+                if candidate_key[i] != expected_key[i]
+            ]
+            minimum = min(minimum_comparable_fields, len(expected_positions))
+            if len(matching_positions) >= minimum:
+                comparable_candidate_count += 1
+            if mismatched_positions:
+                continue
+            hit = {
+                "candidate_id": row.get("candidate_id"),
+                "geometry_variant_index": row.get("geometry_variant_index"),
+                "target_address_label": row.get("target_address_label"),
+                "matched_field_count": len(matching_positions),
+                "expected_field_count": len(expected_positions),
+                "missing_expected_fields": [
+                    [
+                        "table_kind", "element_type", "element_width_bytes",
+                        "byte_order", "dim1", "dim2",
+                        "axis1_storage_type", "axis2_storage_type",
+                    ][i]
+                    for i in missing_positions if i < 8
+                ],
+                "axis_type_conflict": bool(
+                    (row.get("geometry_enrichment") or {}).get("axis_type_conflict")
+                ),
+            }
+            key = (
+                str(row.get("candidate_id") or ""),
+                str(row.get("geometry_variant_index") or ""),
+                str(row.get("target_address_label") or ""),
+            )
+            if not missing_positions and not hit["axis_type_conflict"]:
+                strict_hits.append(hit)
+                candidate_profile_hits[key].add(profile_index)
+            elif len(matching_positions) >= minimum:
+                partial_hits.append(hit)
+                candidate_profile_hits[key].add(profile_index)
+
+        unique_locations = {
+            hit.get("target_address_label") for hit in strict_hits
+            if hit.get("target_address_label") is not None
+        }
+        unlocated = sum(hit.get("target_address_label") is None for hit in strict_hits)
+        status = (
+            "STRICT_GEOMETRY_MULTIPLE_SCANNER_LOCATIONS"
+            if len(unique_locations) > 1 else
+            "STRICT_GEOMETRY_LOCATION_PARTIALLY_UNRESOLVED"
+            if strict_hits and unlocated else
+            "STRICT_GEOMETRY_UNIQUE_SCANNER_LOCATION"
+            if strict_hits and len(unique_locations) == 1 else
+            "STRICT_GEOMETRY_LOCATION_UNRESOLVED"
+            if strict_hits else
+            "PARTIAL_COMPATIBLE_MATCHES_ONLY"
+            if partial_hits else
+            "NOT_OBSERVED_BY_SCANNER"
+            if comparable_candidate_count else
+            "INSUFFICIENT_SCANNER_GEOMETRY"
+        )
+        provisional_rows.append({
+            **expected,
+            "strict_candidate_matches": strict_hits,
+            "partial_candidate_matches": partial_hits,
+            "strict_candidate_match_count": len(strict_hits),
+            "partial_candidate_match_count": len(partial_hits),
+            "unique_strict_candidate_location_count": len(unique_locations),
+            "unlocated_strict_candidate_match_count": unlocated,
+            "candidate_geometry_comparison_count": comparable_candidate_count,
+            "status_before_profile_overlap_check": status,
+        })
+
+    rows = []
+    for profile_index, row in enumerate(provisional_rows):
+        strict_hits = []
+        for hit in row["strict_candidate_matches"]:
+            key = (
+                str(hit.get("candidate_id") or ""),
+                str(hit.get("geometry_variant_index") or ""),
+                str(hit.get("target_address_label") or ""),
+            )
+            shared = len(candidate_profile_hits.get(key, set()))
+            strict_hits.append({
+                **hit,
+                "also_matches_external_profile_count": shared,
+                "external_profile_match_is_ambiguous": shared > 1,
+            })
+        partial_hits = []
+        for hit in row["partial_candidate_matches"]:
+            key = (
+                str(hit.get("candidate_id") or ""),
+                str(hit.get("geometry_variant_index") or ""),
+                str(hit.get("target_address_label") or ""),
+            )
+            shared = len(candidate_profile_hits.get(key, set()))
+            partial_hits.append({
+                **hit,
+                "also_matches_external_profile_count": shared,
+                "external_profile_match_is_ambiguous": shared > 1,
+            })
+        overlap_count = sum(bool(hit.get("external_profile_match_is_ambiguous")) for hit in strict_hits)
+        rows.append({
+            **row,
+            "strict_candidate_matches": strict_hits,
+            "partial_candidate_matches": partial_hits,
+            "strict_candidate_profile_overlap_match_count": overlap_count,
+            "strict_geometry_present": bool(strict_hits),
+            "partial_geometry_present": bool(partial_hits),
+            "target_object_identity_proven": False,
+            "semantic_equivalence_asserted": False,
+        })
+
+    strict_present = sum(bool(row["strict_geometry_present"]) for row in rows)
+    partial_only = sum(
+        not row["strict_geometry_present"] and row["partial_geometry_present"]
+        for row in rows
+    )
+    unobserved = sum(
+        not row["strict_geometry_present"] and not row["partial_geometry_present"]
+        and row["status_before_profile_overlap_check"] == "NOT_OBSERVED_BY_SCANNER"
+        for row in rows
+    )
+    insufficient = sum(
+        row["status_before_profile_overlap_check"] == "INSUFFICIENT_SCANNER_GEOMETRY"
+        for row in rows
+    )
+    unique_location = sum(
+        row["status_before_profile_overlap_check"] == "STRICT_GEOMETRY_UNIQUE_SCANNER_LOCATION"
+        for row in rows
+    )
+    multiple_locations = sum(
+        row["status_before_profile_overlap_check"] == "STRICT_GEOMETRY_MULTIPLE_SCANNER_LOCATIONS"
+        for row in rows
+    )
+    unresolved_locations = sum(
+        row["status_before_profile_overlap_check"] in {
+            "STRICT_GEOMETRY_LOCATION_PARTIALLY_UNRESOLVED",
+            "STRICT_GEOMETRY_LOCATION_UNRESOLVED",
+        }
+        for row in rows
+    )
+    reused_profiles = sum(len(values) > 1 for values in candidate_profile_hits.values())
+    profiles_present_in_multiple_images = sum(
+        row["distinct_reference_rom_count"] > 1 for row in rows
+    )
+    members_with_geometry = [sha for sha, count in member_profile_counts.items() if count]
+    return {
+        "schema": "nissan-external-cohort-expected-geometry-v1",
+        "status": "AVAILABLE_CROSS_GENERATION_STRUCTURAL_ONLY",
+        "cohort_id": cohort_manifest.get("cohort_id"),
+        "cohort_manifest_date": cohort_manifest.get("date"),
+        "cohort_manifest_source_info": source_info,
+        "cohort_manifest_source_sha256": source_info.get("sha256"),
+        "cohort_source_partition": "frozen_full_geometry",
+        "cohort_source_partition_sha256": manifest_source_sha,
+        "cohort_source_partition_row_count": (frozen_pin or {}).get("row_count"),
+        "cohort_source_pin_verified": True,
+        "target_rom_sha256": target_sha,
+        "target_processor_profile": target_cpu,
+        "reference_engine_family": cohort_manifest.get("reference_engine_family"),
+        "reference_processor_profile": reference_cpu,
+        "processor_profiles_differ": target_cpu != reference_cpu,
+        "comparison_policy": "cross_generation_structural_only",
+        "reference_images": reference_images,
+        "reference_image_count": len(reference_images),
+        "reference_images_with_frozen_geometry": len(members_with_geometry),
+        "reference_images_without_frozen_geometry": len(reference_images) - len(members_with_geometry),
+        "reference_image_geometry_profile_counts": [
+            {**by_sha[sha], "geometry_profile_count": member_profile_counts[sha]}
+            for sha in sorted(member_profile_counts)
+        ],
+        "excluded_members": [
+            {
+                "rom_id": row.get("rom_id"),
+                "label": row.get("label"),
+                "decoded_rom_sha256": row.get("decoded_rom_sha256"),
+                "reason": row.get("exclusion_reason"),
+            }
+            for row in (cohort_manifest.get("cohort") or [])
+            if str(row.get("disposition") or "").strip().lower() != "included"
+        ],
+        "invalid_included_members": invalid_members,
+        "target_member_count_in_external_cohort": target_sha_member_count,
+        "target_sha_excluded_from_reference_prevalence": True,
+        "expected_geometry_count": len(rows),
+        "profiles_present_in_multiple_reference_images": profiles_present_in_multiple_images,
+        "strict_geometry_present_count": strict_present,
+        "partial_reference_only_count": partial_only,
+        "not_observed_by_scanner_count": unobserved,
+        "insufficient_scanner_geometry_count": insufficient,
+        "strict_unique_scanner_location_count": unique_location,
+        "strict_multiple_scanner_location_count": multiple_locations,
+        "strict_location_unresolved_count": unresolved_locations,
+        "candidate_variants_reused_across_expected_geometries": reused_profiles,
+        "strict_candidate_match_row_count": sum(len(row["strict_candidate_matches"]) for row in rows),
+        "partial_candidate_match_row_count": sum(len(row["partial_candidate_matches"]) for row in rows),
+        "candidate_geometry_count": len(candidates),
+        "minimum_comparable_geometry_fields": minimum_comparable_fields,
+        "partition_policy": (
+            "Only the pinned frozen_full_geometry partition is used. The live full-geometry "
+            "export and independent-layout source are separate denominators and are not merged."
+        ),
+        "coverage_interpretation": (
+            "These are cross-generation structural-signature coverage results only. A strict hit "
+            "is candidate geometry presence, not a target calibration object or semantic match. "
+            "One scanner candidate may satisfy multiple reference profiles; multiple candidate "
+            "locations remain ambiguous. Missing/partial coverage is not proof of target absence."
+        ),
+        "address_join_performed": False,
+        "target_object_identity_proven": False,
+        "semantic_equivalence_asserted": False,
+        "target_proof_created": False,
+        "rows": rows,
+    }
+
+
 def reconcile_catalogue_candidates(
     index: Mapping[str, Any],
     catalogue: Mapping[str, Any],
@@ -1237,6 +1662,8 @@ def reconcile_catalogue_candidates(
     max_results: int = 25,
     compatible_cohort_manifest: Mapping[str, Any] | None = None,
     compatible_cohort_source_info: Mapping[str, Any] | None = None,
+    external_reference_cohort_manifest: Mapping[str, Any] | None = None,
+    external_reference_cohort_source_info: Mapping[str, Any] | None = None,
 ) -> dict:
     """Reconcile scanner geometries against independent corpus denominators."""
     rows = []
@@ -1486,6 +1913,14 @@ def reconcile_catalogue_candidates(
             compatible_cohort_manifest,
             target_rom_sha256=target_sha,
             cohort_manifest_source_info=compatible_cohort_source_info,
+        ),
+        "external_reference_cohort_expected_geometry": reconcile_external_cohort_expected_geometry(
+            index,
+            catalogue,
+            rows,
+            external_reference_cohort_manifest,
+            target_rom_sha256=target_sha,
+            cohort_manifest_source_info=external_reference_cohort_source_info,
         ),
     }
 
