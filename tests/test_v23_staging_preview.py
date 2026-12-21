@@ -47,6 +47,7 @@ class TestV23StagingPreview(unittest.TestCase):
                     "status": "AVAILABLE",
                     "cell_motif_geometry_query_count": 1,
                     "cell_motif_no_donor_match_candidate_count": 0,
+                    "cell_motif_constant_target_count": 1,
                     "cell_motif_unavailable_due_to_coarse_donor_profile_count": 2,
                 },
                 "scalar_value_status_counts": {
@@ -170,6 +171,7 @@ class TestV23StagingPreview(unittest.TestCase):
             self.assertEqual(manifest["ncfc_candidate_query_count"], 1)
             self.assertEqual(manifest["ncfc_cell_motif_match_candidate_count"], 1)
             self.assertEqual(manifest["ncfc_cell_motif_geometry_query_count"], 1)
+            self.assertEqual(manifest["ncfc_cell_motif_constant_target_count"], 1)
             self.assertEqual(manifest["ncfc_cell_motif_unavailable_due_to_coarse_donor_profile_count"], 2)
             self.assertEqual(manifest["ncfc_scalar_candidate_count"], 1)
             self.assertEqual(manifest["ncfc_scalar_value_status_counts"]["NO_DONOR_VALUE_MATCH"], 1)
