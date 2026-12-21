@@ -28,6 +28,11 @@ for candidate in (str(ROOT_DIR), str(TOOLS_DIR)):
     if candidate not in sys.path:
         sys.path.insert(0, candidate)
 
+from lib.romtool.axis_isolation import (  # noqa: E402
+    index_table_binding_decisions,
+    load_table_binding_decisions,
+    resolve_binding_for_candidate_dim,
+)
 from lib.romtool.exemplar_templates import load_exemplar_index, match_exemplars_tolerant  # noqa: E402
 from lib.romtool.nissan_kb import (  # noqa: E402
     NISSAN_KB_VERSION,
@@ -109,6 +114,8 @@ def auto_define_rom(
     payload_duplicate_short_extent_max_bytes: int = 64,
     payload_duplicate_short_extent_min_distinct_values: int = 4,
     payload_duplicate_max_matches: int = 128,
+    axis_isolation_jsonl: Optional[Path | str] = None,
+    table_binding_decisions: Optional[Path | str] = None,
 ) -> dict:
     """
     Run full end-to-end auto-definition on a Nissan SH705x ROM image and write a
@@ -262,6 +269,61 @@ def auto_define_rom(
             idx_p = root_p / idx_p
         ext_exemplar_matches = match_exemplars_tolerant(catalogue, load_exemplar_index(idx_p))
 
+    # Optional durable axis-binding decisions. Explicit --table-binding-decisions wins;
+    # otherwise a sibling table_binding_decisions.json next to
+    # --axis-isolation-jsonl is consumed. Decisions are indexed once here and
+    # resolved per candidate/role by romraider_xml_export using the same resolver.
+    binding_decisions_path: Optional[Path] = None
+    if table_binding_decisions:
+        binding_decisions_path = Path(table_binding_decisions)
+        if not binding_decisions_path.is_absolute():
+            binding_decisions_path = root_p / binding_decisions_path
+    elif axis_isolation_jsonl:
+        sibling = Path(axis_isolation_jsonl)
+        if not sibling.is_absolute():
+            sibling = root_p / sibling
+        sibling = sibling.with_name("table_binding_decisions.json")
+        if sibling.is_file():
+            binding_decisions_path = sibling
+    binding_decisions_doc = None
+    binding_decisions_index = None
+    binding_decisions_summary = None
+    if binding_decisions_path is not None:
+        binding_decisions_doc = load_table_binding_decisions(binding_decisions_path)
+        if binding_decisions_doc.get("present"):
+            binding_decisions_index = index_table_binding_decisions(binding_decisions_doc)
+            status_counts: Dict[str, int] = {}
+            seen_pairs = set()
+            for cid, role in list((binding_decisions_index.get("by_cid_role") or {}).keys()):
+                if (cid, role) in seen_pairs:
+                    continue
+                seen_pairs.add((cid, role))
+                res = resolve_binding_for_candidate_dim(
+                    binding_decisions_index, candidate_id=cid, role=role,
+                )
+                status = str(res.get("status") or "not_evaluated")
+                status_counts[status] = status_counts.get(status, 0) + 1
+            binding_decisions_summary = {
+                "present": True,
+                "schema": binding_decisions_doc.get("schema"),
+                "path": str(binding_decisions_path),
+                "summary": dict(binding_decisions_doc.get("summary") or {}),
+                "indexed_cid_role_count": len(binding_decisions_index.get("by_cid_role") or {}),
+                "indexed_base_role_count": len(binding_decisions_index.get("by_base_role") or {}),
+                "status_counts_by_candidate_role": status_counts,
+                "is_target_proof": False,
+                "semantic_equivalence_asserted": False,
+                "production_definition_scope": output_type != "exploratory",
+            }
+        else:
+            binding_decisions_summary = {
+                "present": False,
+                "path": str(binding_decisions_path),
+                "reason": "artifact_missing_or_not_present",
+                "is_target_proof": False,
+                "semantic_equivalence_asserted": False,
+            }
+
     # Match against unified Nissan KB
     kb_matches = match_catalogue_against_kb(
         catalogue,
@@ -365,6 +427,12 @@ def auto_define_rom(
         scalar_candidates=scalar_candidates,
         scalar_resolutions=kb_matches.get("scalar_resolutions"),
         exemplar_matches=ext_exemplar_matches,
+        table_binding_decisions=(
+            binding_decisions_index
+            if binding_decisions_index is not None and binding_decisions_index.get("present")
+            else None
+        ),
+        table_binding_decisions_path=str(binding_decisions_path) if binding_decisions_path is not None else None,
     )
 
     if mode == "conservative":
@@ -675,9 +743,20 @@ def auto_define_rom(
             "scan_path": str(scan_path),
             "address_alias_resolution_path": str(alias_resolution_path) if alias_resolution_path else None,
         },
+        "axis_isolation_summary": (
+            __import__("lib.romtool.axis_isolation", fromlist=["load_axis_isolation_summary"])
+            .load_axis_isolation_summary(
+                axis_isolation_jsonl,
+                static_axis_templates=(kb.get("static_axis_templates") or ()) if isinstance(kb, dict) else (),
+            )
+            if axis_isolation_jsonl
+            else None
+        ),
     }
     if output_type == "exploratory":
         result["hypotheses_summary"] = bundle.get("hypotheses_summary") or {}
+    if binding_decisions_summary is not None:
+        result["table_binding_decisions"] = binding_decisions_summary
     library_report = kb_matches.get("template_library_match_report")
     result["outputs"]["cross_rom_fingerprints_path"] = str(cross_rom_fingerprints_path)
     result["outputs"]["target_inventory_reconciliation_path"] = str(target_inventory_reconciliation_path)
@@ -797,6 +876,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--skip-trivial", action="store_true", help="Route <=2-distinct-byte surfaces to unresolved report")
     ap.add_argument("--exemplar-index", help="Optional external exemplar index (.json or .json.gz)")
     ap.add_argument(
+        "--axis-isolation-jsonl",
+        help="Optional axis_isolation.jsonl from context_aware_scantool for structural binding provenance (non-promoting).",
+    )
+    ap.add_argument(
+        "--table-binding-decisions",
+        help="Optional table_binding_decisions.json (sh705x-table-binding-decisions-v1) that authoritatively controls axis binding consumption.",
+    )
+    ap.add_argument(
         "--aspiration",
         choices=["auto", "na", "fi"],
         default="auto",
@@ -829,6 +916,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         payload_duplicate_short_extent_max_bytes=args.payload_duplicate_short_extent_max_bytes,
         payload_duplicate_short_extent_min_distinct_values=args.payload_duplicate_short_extent_min_distinct_values,
         payload_duplicate_max_matches=args.payload_duplicate_max_matches,
+        axis_isolation_jsonl=args.axis_isolation_jsonl,
+        table_binding_decisions=args.table_binding_decisions,
     )
     if args.json:
         print(json.dumps(res, indent=2, sort_keys=True))

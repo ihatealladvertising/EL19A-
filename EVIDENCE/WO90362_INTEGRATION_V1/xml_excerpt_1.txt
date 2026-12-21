@@ -1,0 +1,211 @@
+# pattern_first selected 0x0B756
+    <!-- AXIS_BINDING schema=sh705x-table-binding-decisions-v1 status=selected axis1=selected:decision=binding:pattern-table:bfe037e8e6c3:file_offset:0x0B756:literal_descriptor:axis1:0x0FCFC:uint16:8:strength=provisional:reasons=proximity_not_sufficient,provisional_structural_evidence,dimension_role_order_unconfirmed,geometry_provisional ; axis2=selected:decision=binding:pattern-table:bfe037e8e6c3:file_offset:0x0B756:literal_descriptor:axis2:0x0FD3C:uint16:8:strength=provisional:reasons=proximity_not_sufficient,provisional_structural_evidence,dimension_role_order_unconfirmed,geometry_provisional decision_ids=binding:pattern-table:bfe037e8e6c3:file_offset:0x0B756:literal_descriptor:axis1:0x0B7AE:int16:8,binding:pattern-table:bfe037e8e6c3:file_offset:0x0B756:literal_descriptor:axis1:0x0B7AE:uint16:8,binding:pattern-table:bfe037e8e6c3:file_offset:0x0B756:literal_descriptor:axis1:0x0B7B8:int16:8,binding:pattern-table:bfe037e8e6c3:file_offset:0x0B756:literal_descriptor:axis1:0x0B7B8:uint16:8,+8more is_target_proof=false semantic_equivalence_asserted=false -->
+    <table name="RAW_0x0B756_3D_AXIS_uint16_8x8" category="Raw Discovered Tables" type="3D" scaling="Raw_UWORD" storageaddress="0x0B756" storagetype="uint16" endian="big" sizex="8" sizey="8">
+      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+      <table name="AXIS_0x0FCFC" type="X Axis" scaling="Raw_UWORD" storageaddress="0x0FCFC" storagetype="uint16" endian="big" sizex="8">
+        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <!-- BINDING_DECISION id=binding:pattern-table:bfe037e8e6c3:file_offset:0x0B756:literal_descriptor:axis1:0x0FCFC:uint16:8 status=selected strength=provisional evidence_refs=binding:pattern-table:bfe037e8e6c3:file_offset:0x0B756:literal_descriptor:axis1:0x0FCFC:uint16:8,binding:pattern-table:bfe037e8e6c3:file_offset:0x0B756:literal_descriptor:axis1:0x0B7AE:int16:8,binding:pattern-table:bfe037e8e6c3:file_offset:0x0B756:literal_descriptor:axis1:0x0B7AE:uint16:8,binding:pattern-table:bfe037e8e6c3:file_offset:0x0B756:literal_descriptor:axis1:0x0B7B8:int16:8,binding:pattern-table:bfe037e8e6c3:file_offset:0x0B756:literal_descriptor:axis1:0x0B7B8:uint16:8,binding:pattern-table:bfe037e8e6c3:file_offset:0x0B756:literal_descriptor:axis1:0x0FCFC:int16:8,binding:pattern-table:bfe037e8e6c3:file_offset:0x0B756:literal_descriptor:axis1:0x0FCFC:uint16:8 -->
+        </table>
+      <table name="AXIS_0x0FD3C" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0FD3C" storagetype="uint16" endian="big" sizey="8">
+        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <!-- BINDING_DECISION id=binding:pattern-table:bfe037e8e6c3:file_offset:0x0B756:literal_descriptor:axis2:0x0FD3C:uint16:8 status=selected strength=provisional evidence_refs=binding:pattern-table:bfe037e8e6c3:file_offset:0x0B756:literal_descriptor:axis2:0x0FD3C:uint16:8,binding:pattern-table:bfe037e8e6c3:file_offset:0x0B756:literal_descriptor:axis2:0x0B7AE:int16:8,binding:pattern-table:bfe037e8e6c3:file_offset:0x0B756:literal_descriptor:axis2:0x0B7AE:uint16:8,binding:pattern-table:bfe037e8e6c3:file_offset:0x0B756:literal_descriptor:axis2:0x0B7B8:int16:8,binding:pattern-table:bfe037e8e6c3:file_offset:0x0B756:literal_descriptor:axis2:0x0B7B8:uint16:8,binding:pattern-table:bfe037e8e6c3:file_offset:0x0B756:literal_descriptor:axis2:0x0FD3C:int16:8,binding:pattern-table:bfe037e8e6c3:file_offset:0x0B756:literal_descriptor:axis2:0x0FD3C:uint16:8 -->
+        </table>
+      </table>
+    <!-- AXIS_BINDING schema=sh705x-table-binding-decisions-v1 status=not_evaluated axis1=not_evaluated ; axis2=not_evaluated decision_ids=- is_target_proof=false semantic_equivalence_asserted=false -->
+    <table name="RAW_0x0B956_3D_AXIS_uint16_16x16" category="Raw Discovered Tables (Binding Unresolved)" type="3D" scaling="Raw_UWORD" storageaddress="0x0B956" storagetype="uint16" endian="big" sizex="16" sizey="16">
+      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+      <table name="X Sample Index (unverified fallback)" type="Static X Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16">
+        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <data>0</data>
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+        <data>4</data>
+        <data>5</data>
+        <data>6</data>
+        <data>7</data>
+        <data>8</data>
+        <data>9</data>
+        <data>10</data>
+        <data>11</data>
+        <data>12</data>
+        <data>13</data>
+        <data>14</data>
+        <data>15</data>
+        </table>
+      <table name="Y Sample Index (unverified fallback)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
+        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <data>0</data>
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+        <data>4</data>
+        <data>5</data>
+        <data>6</data>
+        <data>7</data>
+        <data>8</data>
+        <data>9</data>
+        <data>10</data>
+        <data>11</data>
+        <data>12</data>
+        <data>13</data>
+        <data>14</data>
+        <data>15</data>
+        </table>
+      </table>
+    <!-- AXIS_BINDING schema=sh705x-table-binding-decisions-v1 status=not_evaluated axis1=not_evaluated ; axis2=not_evaluated decision_ids=- is_target_proof=false semantic_equivalence_asserted=false -->
+    <table name="RAW_0x0BB56_3D_AXIS_uint16_16x16" category="Raw Discovered Tables (Binding Unresolved)" type="3D" scaling="Raw_UWORD" storageaddress="0x0BB56" storagetype="uint16" endian="big" sizex="16" sizey="16">
+      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+      <table name="X Sample Index (unverified fallback)" type="Static X Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16">
+        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <data>0</data>
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+        <data>4</data>
+        <data>5</data>
+        <data>6</data>
+        <data>7</data>
+        <data>8</data>
+        <data>9</data>
+        <data>10</data>
+        <data>11</data>
+        <data>12</data>
+        <data>13</data>
+        <data>14</data>
+        <data>15</data>
+        </table>
+      <table name="Y Sample Index (unverified fallback)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
+        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <data>0</data>
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+        <data>4</data>
+        <data>5</data>
+        <data>6</data>
+        <data>7</data>
+        <data>8</data>
+        <data>9</data>
+        <data>10</data>
+        <data>11</data>
+        <data>12</data>
+        <data>13</data>
+        <data>14</data>
+        <data>15</data>
+        </table>
+      </table>
+    <!-- AXIS_BINDING schema=sh705x-table-binding-decisions-v1 status=not_evaluated axis1=not_evaluated ; axis2=not_evaluated decision_ids=- is_target_proof=false semantic_equivalence_asserted=false -->
+    <table name="RAW_0x0C0D6_3D_AXIS_uint16_16x16" category="Raw Discovered Tables (Binding Unresolved)" type="3D" scaling="Raw_UWORD" storageaddress="0x0C0D6" storagetype="uint16" endian="big" sizex="16" sizey="16">
+      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+      <table name="X Sample Index (unverified fallback)" type="Static X Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16">
+        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <data>0</data>
+        <data>1</data>
+    <!-- excerpt truncated -->
+
+# hybrid_cfg selected 0x0AB22
+    <!-- AXIS_BINDING schema=sh705x-table-binding-decisions-v1 status=selected axis1=selected:decision=binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis1:0x0E24D:uint8:8:strength=provisional:reasons=proximity_not_sufficient,competing_association_tied,provisional_structural_evidence,callsite_same_as_declaration_not_independent ; axis2=selected:decision=binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis2:0x0E022:uint8:8:strength=provisional:reasons=proximity_not_sufficient,competing_association_tied,provisional_structural_evidence,callsite_same_as_declaration_not_independent decision_ids=binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis1:0x0AB42:int8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis1:0x0AB42:uint8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis1:0x0AB4A:int8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis1:0x0AB4A:uint8:8,+29more is_target_proof=false semantic_equivalence_asserted=false -->
+    <table name="RAW_0x0AB22_3D_AXIS_uint8_8x8" category="Raw Discovered Tables" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AB22" storagetype="uint8" endian="big" sizex="8" sizey="8">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="AXIS_0x0E24D" type="X Axis" scaling="Raw_UBYTE" storageaddress="0x0E24D" storagetype="uint8" endian="big" sizex="8">
+        <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+        <!-- BINDING_DECISION id=binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis1:0x0E24D:uint8:8 status=selected strength=provisional evidence_refs=binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis1:0x0E24D:uint8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis1:0x0AB42:int8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis1:0x0AB42:uint8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis1:0x0AB4A:int8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis1:0x0AB4A:uint8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis1:0x0AB52:int8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis1:0x0AB52:uint8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis1:0x0AB5A:int8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis1:0x0AB5A:uint8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis1:0x0AB5B:int8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis1:0x0AC0E:int8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis1:0x0AC1E:uint8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis1:0x0AC1F:uint8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis1:0x0AC20:uint8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis1:0x0AC5E:int16:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis1:0x0AC62:uint16:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis1:0x0E24D:int8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis1:0x0E24D:uint8:8 -->
+        </table>
+      <table name="AXIS_0x0E022" type="Y Axis" scaling="Raw_UBYTE" storageaddress="0x0E022" storagetype="uint8" endian="big" sizey="8">
+        <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+        <!-- BINDING_DECISION id=binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis2:0x0E022:uint8:8 status=selected strength=provisional evidence_refs=binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis2:0x0E022:uint8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis2:0x0AB42:int8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis2:0x0AB42:uint8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis2:0x0AB4A:int8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis2:0x0AB4A:uint8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis2:0x0AB52:int8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis2:0x0AB52:uint8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis2:0x0AB5A:int8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis2:0x0AB5A:uint8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis2:0x0AB5B:int8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis2:0x0AC0E:int8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis2:0x0AC1E:uint8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis2:0x0AC1F:uint8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis2:0x0AC20:uint8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis2:0x0AC5E:int16:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis2:0x0AC62:uint16:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AB22:axis2:0x0E022:uint8:8 -->
+        </table>
+      </table>
+    <!-- AXIS_BINDING schema=sh705x-table-binding-decisions-v1 status=not_evaluated axis1=not_evaluated ; axis2=not_evaluated decision_ids=- is_target_proof=false semantic_equivalence_asserted=false -->
+    <table name="RAW_0x0AB62_3D_AXIS_uint8_4x4" category="Raw Discovered Tables (Binding Unresolved)" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AB62" storagetype="uint8" endian="big" sizex="4" sizey="4">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="X Sample Index (unverified fallback)" type="Static X Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="4">
+        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <data>0</data>
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+        </table>
+      <table name="Y Sample Index (unverified fallback)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="4">
+        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <data>0</data>
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+        </table>
+      </table>
+    <!-- AXIS_BINDING schema=sh705x-table-binding-decisions-v1 status=not_evaluated axis1=not_evaluated ; axis2=not_evaluated decision_ids=- is_target_proof=false semantic_equivalence_asserted=false -->
+    <table name="RAW_0x0AB72_3D_AXIS_uint8_4x4" category="Raw Discovered Tables (Binding Unresolved)" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AB72" storagetype="uint8" endian="big" sizex="4" sizey="4">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="X Sample Index (unverified fallback)" type="Static X Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="4">
+        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <data>0</data>
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+        </table>
+      <table name="Y Sample Index (unverified fallback)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="4">
+        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <data>0</data>
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+        </table>
+      </table>
+    <!-- AXIS_BINDING schema=sh705x-table-binding-decisions-v1 status=ambiguous axis1=ambiguous:reasons=proximity_not_sufficient,competing_association_tied,provisional_structural_evidence,dimension_role_order_unconfirmed,geometry_provisional ; axis2=not_evaluated decision_ids=binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AC12:axis1:0x0AB42:int8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AC12:axis1:0x0AB42:uint8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AC12:axis1:0x0AB4A:int8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AC12:axis1:0x0AB4A:uint8:8,+46more is_target_proof=false semantic_equivalence_asserted=false -->
+    <table name="RAW_0x0AC12_3D_AXIS_uint8_4x4" category="Raw Discovered Tables (Binding Unresolved)" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AC12" storagetype="uint8" endian="big" sizex="4" sizey="4">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="X Sample Index (unverified fallback)" type="Static X Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="4">
+        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <data>0</data>
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+        </table>
+      <table name="Y Sample Index (unverified fallback)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="4">
+        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <data>0</data>
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+        </table>
+      </table>
+    <!-- AXIS_BINDING schema=sh705x-table-binding-decisions-v1 status=ambiguous axis1=ambiguous:reasons=proximity_not_sufficient,competing_association_tied,provisional_structural_evidence,callsite_same_as_declaration_not_independent ; axis2=ambiguous:reasons=proximity_not_sufficient,competing_association_tied,provisional_structural_evidence,callsite_same_as_declaration_not_independent decision_ids=binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AC62:axis1:0x0AB5A:int8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AC62:axis1:0x0AB5A:uint8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AC62:axis1:0x0AB5B:int8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AC62:axis1:0x0AC0E:int8:8,+92more is_target_proof=false semantic_equivalence_asserted=false -->
+    <table name="RAW_0x0AC62_3D_AXIS_uint8_8x8" category="Raw Discovered Tables (Binding Unresolved)" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AC62" storagetype="uint8" endian="big" sizex="8" sizey="8">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="X Sample Index (unverified fallback)" type="Static X Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="8">
+        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <data>0</data>
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+        <data>4</data>
+        <data>5</data>
+        <data>6</data>
+        <data>7</data>
+        </table>
+      <table name="Y Sample Index (unverified fallback)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
+        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <data>0</data>
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+        <data>4</data>
+        <data>5</data>
+        <data>6</data>
+        <data>7</data>
+        </table>
+      </table>
+    <!-- AXIS_BINDING schema=sh705x-table-binding-decisions-v1 status=ambiguous axis1=ambiguous:reasons=proximity_not_sufficient,competing_association_tied,provisional_structural_evidence,callsite_same_as_declaration_not_independent ; axis2=ambiguous:reasons=proximity_not_sufficient,competing_association_tied,provisional_structural_evidence,callsite_same_as_declaration_not_independent decision_ids=binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0ACA2:axis1:0x0AC0E:int8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0ACA2:axis1:0x0AC1E:uint8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0ACA2:axis1:0x0AC1F:uint8:8,binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0ACA2:axis1:0x0AC20:uint8:8,+88more is_target_proof=false semantic_equivalence_asserted=false -->
+    <table name="RAW_0x0ACA2_3D_AXIS_uint8_8x8" category="Raw Discovered Tables (Binding Unresolved)" type="3D" scaling="Raw_UBYTE" storageaddress="0x0ACA2" storagetype="uint8" endian="big" sizex="8" sizey="8">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="X Sample Index (unverified fallback)" type="Static X Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="8">
+        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <data>0</data>
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+        <data>4</data>
+        <data>5</data>
+    <!-- excerpt truncated -->

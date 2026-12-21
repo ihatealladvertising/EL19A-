@@ -1,0 +1,177 @@
+{
+  "schema": "wo90360-binding-stage-counts-v1",
+  "work_order": "WO90360",
+  "rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+  "run": "el19a_pattern_first (fresh current main)",
+  "stages": {
+    "access_index": {
+      "status": "not_requested"
+    },
+    "axis_cluster_registry": {
+      "artifact": "axis_cluster_registry.json",
+      "artifact_sha256": "4364a18ea8d6ad8934839db0178605d8160a985756bb4189414e29940a5f8ee0",
+      "cluster_count": 0,
+      "is_target_proof": false,
+      "status": "not_requested"
+    },
+    "catalogue": {
+      "axis_count": 0,
+      "candidate_count": 0,
+      "direct_reader_candidate_count": 0,
+      "direct_reader_observation_count": 0,
+      "implicit_grid_count": 0,
+      "observation_count": 0,
+      "pattern_vector_count": 16647,
+      "status": "completed"
+    },
+    "cross_rom": {
+      "reason": "No explicit --compare-rom inputs supplied",
+      "status": "not_requested"
+    },
+    "diagnostic_index": {
+      "status": "not_requested"
+    },
+    "differential_comparison": {
+      "after_scan_context_id": "21e0e73d619624e16038cc66f905e6872833bd781128675cc9544be820ab5954",
+      "alias_resolved_arguments_delta": null,
+      "artifact": "scan_diff.json",
+      "axis_vectors_delta": -147,
+      "before_run_id": "d7e3601152d7d6135ff881cb678760e876e868c2c5802a27ed0b5ee9091e1782",
+      "candidate_roots_after": 0,
+      "candidate_roots_before": 293,
+      "candidate_roots_delta": -293,
+      "cfg_function_count_after": null,
+      "helper_inventory_delta": -34,
+      "helper_observations_delta": -377,
+      "known_positive_anchor_recovered_count": 0,
+      "known_positive_anchor_still_missing_count": 0,
+      "required": true,
+      "scanner_call_inventory_delta": -377,
+      "status": "completed",
+      "target_decoded_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+    },
+    "direct_reader_audit": {
+      "reason": "Use --include-pinned-direct-reader-audit to import the closed WO70090 Stage-16 listing fixture; no live direct-reader scan is run by this option.",
+      "status": "not_requested"
+    },
+    "direct_reader_scan": {
+      "reason": "No explicit direct-reader scan window supplied",
+      "status": "not_requested"
+    },
+    "masterrom": {
+      "status": "not_requested"
+    },
+    "pattern_axis_discovery": {
+      "artifact": "pattern_axis_discovery.json",
+      "association_edge_count": 45289,
+      "binding_decision_count": 45289,
+      "excluded_bytes": 302168,
+      "scan_strategy": "pattern-first",
+      "scanned_bytes": 746408,
+      "status": "completed",
+      "unbound_vector_count": 13005,
+      "unique_raw_payload_count": 10022,
+      "vector_count": 16647
+    },
+    "query_site_context": {
+      "address_count": 0,
+      "artifact": "query_site_context.json",
+      "artifact_sha256": "3b088a70d4d5fb3d110c9f83b492caf40e47c3eb8c5af001a1abbe302055c739",
+      "observation_count": 0,
+      "query_site_count": 0,
+      "status": "empty",
+      "unknown_semantics_address_count": 0
+    },
+    "reader_trace": {
+      "status": "not_requested"
+    },
+    "reference_index": {
+      "reason": "No reference index, A2L, XML or donor ROM inputs supplied",
+      "status": "not_requested"
+    },
+    "scan": {
+      "call_count": 0,
+      "cfg_function_count": null,
+      "cfg_function_counts_by_status": null,
+      "cfg_termination_counts": null,
+      "helper_call_flow_mode": "bounded",
+      "helper_count": 0,
+      "required": true,
+      "resolved_call_count": 0,
+      "scan_strategy": "pattern-first",
+      "status": "completed",
+      "unresolved_call_count": 0
+    },
+    "target_decode": {
+      "required": true,
+      "status": "completed"
+    },
+    "target_metadata": {
+      "required": false,
+      "status": "completed"
+    },
+    "tool_source_integrity": {
+      "required": true,
+      "source_count": 23,
+      "status": "completed"
+    },
+    "variant_metadata": {
+      "status": "not_requested"
+    }
+  },
+  "pattern_stage_key_counts": {
+    "vector_count": 16647,
+    "association_edge_count": 45289,
+    "binding_decision_count": 45289,
+    "unbound_vector_count": 13005
+  },
+  "association_counts": {
+    "bound_vector_count": 3642,
+    "dimension_ambiguity_count": 619,
+    "edge_conflict_count": 2169,
+    "edge_count": 45289,
+    "edges_by_table_provider": {
+      "target_local_literal_descriptor": 45289
+    },
+    "edges_independent_shared_callsite": 0,
+    "edges_same_declaration_callsite_only": 0,
+    "edges_weak_proximity_only": 7300,
+    "edges_with_reverse_order": 3699,
+    "shared_vector_count": 2545,
+    "table_candidate_count": 512,
+    "table_candidates_by_provider": {
+      "target_local_literal_descriptor": 512
+    },
+    "total_pattern_vectors": 16647,
+    "unbound_vector_count": 13005
+  },
+  "decision_counts": {
+    "abstained": 1769,
+    "accepted": 0,
+    "ambiguous": 41076,
+    "provisional": 275,
+    "rejected": 2169
+  },
+  "dimension_resolution_counts": {
+    "abstained": 0,
+    "ambiguous": 95,
+    "selected": 530
+  },
+  "table_candidate_counts": {
+    "axis_literal_position_count": 990,
+    "eligible_vector_address_count": 10626,
+    "rejection_counts": {
+      "candidate_base_outside_scanned_region": 43,
+      "candidate_base_payload_out_of_bounds": 928,
+      "candidate_base_zero_or_unaligned": 649,
+      "candidate_payload_low_information": 79,
+      "neighbor_literal_is_axis_vector_address": 892
+    },
+    "skipped_vector_counts": {
+      "control_or_low_information_vector": 128
+    },
+    "total_candidates_detected": 580,
+    "total_candidates_emitted": 512,
+    "truncated_at_cap": 68
+  }
+}

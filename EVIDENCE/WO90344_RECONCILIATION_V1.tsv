@@ -1,0 +1,102 @@
+population	record_id	address	class_or_shape	storage_type	count	expected_byte_length	first_stage_detected	el19a_helper_bounded_detected	el19a_helper_bounded_bound	el19a_helper_cfg_detected	el19a_helper_cfg_bound	el19a_pattern_first_detected	el19a_pattern_first_bound	el19a_hybrid_bounded_detected	el19a_hybrid_bounded_bound	el19a_hybrid_cfg_detected	el19a_hybrid_cfg_bound	em43a_helper_bounded_alias_detected	em43a_helper_bounded_alias_bound	em43a_helper_cfg_alias_detected	em43a_helper_cfg_alias_bound	em43a_pattern_first_no_alias_detected	em43a_pattern_first_no_alias_bound	em43a_pattern_first_alias_detected	em43a_pattern_first_alias_bound	em43a_hybrid_cfg_alias_detected	em43a_hybrid_cfg_alias_bound	detected_all_stages	bound_all_stages
+el19a	AX-0CD56-2-16	0x0CD56	strictly_increasing				helper_cfg	0	0	1	1	1	0	1	1	1	1											1	1
+el19a	AX-0E032-1-8	0x0E032	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-0E04A-1-8	0x0E04A	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-0E082-1-16	0x0E082	non_strict_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-0E092-1-8	0x0E092	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-0E09A-1-8	0x0E09A	strictly_increasing				helper_cfg	0	0	1	1	1	0	1	1	1	1											1	1
+el19a	AX-0E0CE-1-16	0x0E0CE	non_strict_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-0E108-1-8	0x0E108	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-0E11C-1-8	0x0E11C	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-0E124-1-8	0x0E124	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-0E8DC-1-8	0x0E8DC	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-0EBB8-1-8	0x0EBB8	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-0F0CE-1-8	0x0F0CE	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-0F49E-1-8	0x0F49E	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-0F51E-1-16	0x0F51E	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-0F712-2-32	0x0F712	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-0F912-2-16	0x0F912	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-0F932-2-8	0x0F932	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-0F962-2-16	0x0F962	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-0F982-2-16	0x0F982	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-0F9C2-2-8	0x0F9C2	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-0FA42-2-16	0x0FA42	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-0FA62-2-16	0x0FA62	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-0FA82-2-16	0x0FA82	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-0FB22-2-8	0x0FB22	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-0FB68-2-16	0x0FB68	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-0FBA8-2-8	0x0FBA8	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-0FBC8-2-8	0x0FBC8	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-0FC10-2-16	0x0FC10	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-0FC30-2-8	0x0FC30	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-0FC40-2-8	0x0FC40	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-1046C-2-8	0x1046C	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-105DC-2-16	0x105DC	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-1072C-2-16	0x1072C	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-109B4-2-16	0x109B4	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-10BB8-2-8	0x10BB8	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-10BD8-2-8	0x10BD8	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-10EEA-2-32	0x10EEA	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-10F2A-2-32	0x10F2A	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-10F8A-2-32	0x10F8A	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-1100A-2-32	0x1100A	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-1104A-2-32	0x1104A	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-111EA-2-8	0x111EA	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-1128A-2-16	0x1128A	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-112AA-2-8	0x112AA	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-112BA-2-8	0x112BA	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-112EA-2-8	0x112EA	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-128FE-2-32	0x128FE	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-1297E-2-8	0x1297E	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-12B7E-2-16	0x12B7E	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-12B9E-2-32	0x12B9E	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-12BDE-2-32	0x12BDE	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-12C3E-2-16	0x12C3E	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-12C7E-2-32	0x12C7E	strictly_increasing				helper_cfg	0	0	1	1	1	0	1	1	1	1											1	1
+el19a	AX-12CBE-2-32	0x12CBE	strictly_increasing				helper_cfg	0	0	1	1	1	0	1	1	1	1											1	1
+el19a	AX-12D58-2-32	0x12D58	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-14EDA-1-8	0x14EDA	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-14FCC-2-8	0x14FCC	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+el19a	AX-14FEC-2-8	0x14FEC	strictly_increasing				helper_bounded	1	1	1	1	1	0	1	1	1	1											1	1
+em43a	UPREV-SRC-009568	0x009568	uprev_oem_source			16	NOT_DETECTED_AS_1D_OR_HELPER_ROOT											0	0	0	0	0	0	0	0	0	0	0	0
+em43a	UPREV-SRC-0096D8	0x0096D8	uprev_oem_source			14	NOT_DETECTED_AS_1D_OR_HELPER_ROOT											0	0	0	0	0	0	0	0	0	0	0	0
+em43a	UPREV-SRC-00FB0C	0x00FB0C	uprev_oem_source			128	pattern_first_no_alias											0	0	0	0	1	0	1	0	1	1	1	1
+em43a	UPREV-SRC-00AA6A	0x00AA6A	uprev_oem_source			64	NOT_DETECTED_AS_1D_OR_HELPER_ROOT											0	0	0	0	0	0	0	0	0	0	0	0
+em43a	UPREV-SRC-00CA9E	0x00CA9E	uprev_oem_source			512	pattern_first_no_alias											0	0	0	0	1	0	1	0	1	1	1	1
+em43a	UPREV-SRC-011BC4	0x011BC4	uprev_oem_source			512	pattern_first_no_alias											0	0	0	0	1	0	1	0	1	1	1	1
+em43a	UPREV-SRC-00D61E	0x00D61E	uprev_oem_source			512	pattern_first_no_alias											0	0	0	0	1	0	1	0	1	1	1	1
+em43a	UPREV-SRC-00A49A	0x00A49A	uprev_oem_source			256	NOT_DETECTED_AS_1D_OR_HELPER_ROOT											0	0	0	0	0	0	0	0	0	0	0	0
+em43a	UPREV-SRC-009784	0x009784	uprev_oem_source			2	pattern_first_no_alias											0	0	0	0	1	0	1	0	1	0	1	0
+em43a	UPREV-SRC-009486	0x009486	uprev_oem_source			2	NOT_DETECTED_AS_1D_OR_HELPER_ROOT											0	0	0	0	0	0	0	0	0	0	0	0
+em43a	UPREV-SRC-009692	0x009692	uprev_oem_source			2	NOT_DETECTED_AS_1D_OR_HELPER_ROOT											0	0	0	0	0	0	0	0	0	0	0	0
+em43a	UPREV-SRC-009724	0x009724	uprev_oem_source			2	NOT_DETECTED_AS_1D_OR_HELPER_ROOT											0	0	0	0	0	0	0	0	0	0	0	0
+em43a	UPREV-SRC-00ECF0	0x00ECF0	uprev_oem_source			4	NOT_DETECTED_AS_1D_OR_HELPER_ROOT											0	0	0	0	0	0	0	0	0	0	0	0
+em43a	UPREV-SRC-00EAA0	0x00EAA0	uprev_oem_source			16	pattern_first_no_alias											0	0	0	0	1	0	1	0	1	1	1	1
+em43a	UPREV-SRC-00D59E	0x00D59E	uprev_oem_source			128	NOT_DETECTED_AS_1D_OR_HELPER_ROOT											0	0	0	0	0	0	0	0	0	0	0	0
+em43a	UPREV-MIRROR-0C0000	0x0C0000	uprev_mirror_page			16	NOT_DETECTED_AS_1D_OR_HELPER_ROOT											0	0	0	0	0	0	0	0	0	0	0	0
+em43a	UPREV-MIRROR-0C0010	0x0C0010	uprev_mirror_page			14	NOT_DETECTED_AS_1D_OR_HELPER_ROOT											0	0	0	0	0	0	0	0	0	0	0	0
+em43a	UPREV-MIRROR-0C0120	0x0C0120	uprev_mirror_page			128	helper_bounded_alias											1	0	1	0	1	0	1	0	1	0	1	0
+em43a	UPREV-MIRROR-0C0220	0x0C0220	uprev_mirror_page			64	helper_bounded_alias											1	0	1	0	0	0	0	0	1	0	1	0
+em43a	UPREV-MIRROR-0C0260	0x0C0260	uprev_mirror_page			512	helper_bounded_alias											1	0	1	1	1	0	1	0	1	1	1	1
+em43a	UPREV-MIRROR-0C0460	0x0C0460	uprev_mirror_page			512	helper_bounded_alias											1	0	1	1	1	0	1	0	1	1	1	1
+em43a	UPREV-MIRROR-0C0660	0x0C0660	uprev_mirror_page			256	helper_bounded_alias											1	0	1	0	0	0	0	0	1	0	1	0
+em43a	UPREV-MIRROR-0C0760	0x0C0760	uprev_mirror_page			2	pattern_first_no_alias											0	0	0	0	1	0	1	0	1	0	1	0
+em43a	UPREV-MIRROR-0C0762	0x0C0762	uprev_mirror_page			2	NOT_DETECTED_AS_1D_OR_HELPER_ROOT											0	0	0	0	0	0	0	0	0	0	0	0
+em43a	UPREV-MIRROR-0C0764	0x0C0764	uprev_mirror_page			2	pattern_first_no_alias											0	0	0	0	1	0	1	0	1	1	1	1
+em43a	UPREV-MIRROR-0C0766	0x0C0766	uprev_mirror_page			2	NOT_DETECTED_AS_1D_OR_HELPER_ROOT											0	0	0	0	0	0	0	0	0	0	0	0
+em43a	UPREV-MIRROR-0C0768	0x0C0768	uprev_mirror_page			4	NOT_DETECTED_AS_1D_OR_HELPER_ROOT											0	0	0	0	0	0	0	0	0	0	0	0
+em43a	UPREV-MIRROR-0C0770	0x0C0770	uprev_mirror_page			16	helper_bounded_alias											1	0	1	0	1	0	1	0	1	1	1	1
+em43a	UPREV-MIRROR-0C0780	0x0C0780	uprev_mirror_page			128	helper_bounded_alias											1	0	1	0	0	0	0	0	1	0	1	0
+em43a	EM43A-AXIS-0E1BC	0x0E1BC	helper_axis_positive				helper_bounded_alias											1	1	1	1	1	0	1	0	1	1	1	1
+em43a	EM43A-AXIS-0E1CC	0x0E1CC	helper_axis_positive				helper_bounded_alias											1	1	1	1	1	0	1	0	1	1	1	1
+em43a	EM43A-AXIS-0DD52	0x0DD52	helper_axis_positive				helper_bounded_alias											1	1	1	1	1	0	1	0	1	1	1	1
+em43a	EM43A-AXIS-0DF5D	0x0DF5D	helper_axis_positive				helper_bounded_alias											1	1	1	1	1	0	1	0	1	1	1	1
+em43a	EM43A-AXIS-0DFA1	0x0DFA1	helper_axis_positive				helper_bounded_alias											1	1	1	1	1	0	1	0	1	1	1	1
+em43a	EM43A-AXIS-0E049	0x0E049	helper_axis_positive				helper_bounded_alias											1	1	1	1	1	0	1	0	1	1	1	1
+em43a	EM43A-AXIS-0DFD9	0x0DFD9	helper_axis_positive				helper_bounded_alias											1	1	1	1	1	0	1	0	1	1	1	1
+em43a	EM43A-AXIS-0FAEC	0x0FAEC	helper_axis_positive				helper_bounded_alias											1	1	1	1	1	0	1	0	1	1	1	1
+em43a	EM43A-AXIS-0100D8	0x0100D8	helper_axis_positive				helper_bounded_alias											1	1	1	1	1	0	1	0	1	1	1	1
+em43a	EM43A-AXIS-0100C8	0x0100C8	helper_axis_positive				helper_bounded_alias											1	1	1	1	1	0	1	0	1	1	1	1
+em43a	EM43A-09D36	0x09D36	helper_map_positive				helper_cfg_alias											0	0	1	0	1	0	1	0	1	0	1	0
+em43a	EM43A-09964	0x09964	scalar_data_use_target				NOT_DETECTED_AS_1D_OR_HELPER_ROOT											0	0	0	0	0	0	0	0	0	0	0	0
+em43a	EM43A-0996C	0x0996C	scalar_data_use_target				NOT_DETECTED_AS_1D_OR_HELPER_ROOT											0	0	0	0	0	0	0	0	0	0	0	0

@@ -1,0 +1,255 @@
+{
+  "attributes": {
+    "physical_domain": {
+      "evidence_refs": [],
+      "status": "unresolved",
+      "value": null
+    },
+    "tunability": {
+      "evidence_refs": [],
+      "status": "unresolved",
+      "value": null
+    },
+    "units_scaling": {
+      "evidence_refs": [],
+      "status": "unresolved",
+      "value": null
+    }
+  },
+  "axis_candidates": [
+    {
+      "address": 21074,
+      "address_hex": "0x05252",
+      "address_space": "file_offset",
+      "candidate_axis_id": "binding:pattern-table:bfe037e8e6c3:file_offset:0x50A00:literal_descriptor:axis1:0x05252:int8:7",
+      "claimed_dimensions": [
+        "X"
+      ],
+      "decision_ids": [
+        "binding:pattern-table:bfe037e8e6c3:file_offset:0x50A00:literal_descriptor:axis1:0x05252:int8:7"
+      ],
+      "evidence_dimensions": {
+        "context": {
+          "basis": "not emitted in sh705x-table-binding-decisions-v1 decision rows",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "corpus_match": {
+          "basis": "corpus enrichment was not supplied to this observed run",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "cross_rom_correspondence": {
+          "basis": "cross-ROM matches were not supplied to this observed run",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "geometry_count_compatibility": {
+          "basis": "type_compatibility='exact_storage_type_match'; count_dimension_compatibility='exact_axis_count_match'",
+          "evidence_refs": [
+            "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x50A00:literal_descriptor:axis1:0x05252:int8:7"
+          ],
+          "state": "exact_match"
+        },
+        "reader_index_expression": {
+          "basis": "shared_call_pcs=[]; evidence_class=none; independent_channel=False",
+          "evidence_refs": [
+            "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x50A00:literal_descriptor:axis1:0x05252:int8:7"
+          ],
+          "state": "none"
+        },
+        "target_local_address_extent_relation": {
+          "basis": "address_or_extent_link='exact_linked_axis_address_and_extent'",
+          "evidence_refs": [
+            "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x50A00:literal_descriptor:axis1:0x05252:int8:7"
+          ],
+          "state": "exact_link"
+        }
+      },
+      "evidence_refs": [
+        "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x50A00:literal_descriptor:axis1:0x05252:int8:7"
+      ],
+      "extent": {
+        "byte_length": 7,
+        "end_exclusive": 21081
+      },
+      "outcome": {
+        "competing_candidate_axis_ids": [],
+        "contradictions": [],
+        "disposition": "selected",
+        "reason_codes": [
+          "provisional_structural_evidence",
+          "dimension_role_order_unconfirmed",
+          "geometry_provisional"
+        ],
+        "selection_strength": "provisional",
+        "source_disposition": "provisional"
+      },
+      "representation": {
+        "byte_order": "big",
+        "count": 7,
+        "element_type": "int8",
+        "element_width_bytes": 1,
+        "payload_sha256": "2b4ff3ca31846cb5cd4f91284849f5b841b7178022cca475b1aebd80ac3d91f4",
+        "signedness": "signed"
+      },
+      "resolver_score": 0.75,
+      "shared_axis": {
+        "linked_table_candidate_ids": [
+          "pattern-table:bfe037e8e6c3:file_offset:0x50A00:literal_descriptor"
+        ],
+        "shared": false
+      },
+      "vector_id": "patvec:bfe037e8e6c3:file_offset:0x05252:7:int8:single_byte:2b4ff3ca3184"
+    }
+  ],
+  "conflicts": [],
+  "dimension_claims": [
+    {
+      "candidate_axis_ids": [
+        "binding:pattern-table:bfe037e8e6c3:file_offset:0x50A00:literal_descriptor:axis1:0x05252:int8:7"
+      ],
+      "claim_id": "claim:pattern-table:bfe037e8e6c3:file_offset:0x50A00:literal_descriptor:axis1",
+      "conflict_ids": [],
+      "dimension": "X",
+      "evidence_refs": [
+        "ev:el19a_pattern_first:table_binding_decisions",
+        "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x50A00:literal_descriptor:axis1:0x05252:int8:7"
+      ],
+      "reason_codes": [
+        "provisional_structural_evidence",
+        "dimension_role_order_unconfirmed",
+        "geometry_provisional"
+      ],
+      "role": "axis1",
+      "selected_candidate_axis_id": "binding:pattern-table:bfe037e8e6c3:file_offset:0x50A00:literal_descriptor:axis1:0x05252:int8:7",
+      "state": "selected"
+    }
+  ],
+  "fixture_origin": "observed_el19a",
+  "fixture_source": {
+    "description": "Observed EL19A pattern-first selected dimension resolution with provisional exact-address link (0x05252 -> 0x50A00).",
+    "record_refs": [
+      "table_binding_decisions.json#binding:pattern-table:bfe037e8e6c3:file_offset:0x50A00:literal_descriptor:axis1:0x05252:int8:7"
+    ],
+    "source_artifact": "table_binding_decisions.json",
+    "source_artifact_sha256": "20722f0ea48926ea688eb20aef6d73447d128cde25361b9a15a3826fcf656ffa",
+    "source_run_bundle": "C:/Users/Vivian/AppData/Local/Temp/wo90344_fresh/el19a_pattern_first"
+  },
+  "flags": {
+    "is_target_proof": false,
+    "semantic_equivalence_asserted": false,
+    "target_proof_basis": null
+  },
+  "missing_evidence": [
+    {
+      "detail": "sh705x-table-binding-decisions-v1 table_candidate omits extent; recorded NOT_PROVEN rather than inferred.",
+      "evidence_id": "missing:el19a_pattern_first:table_extent",
+      "reason_code": "not_emitted_in_decision_artifact"
+    },
+    {
+      "detail": "sh705x-table-binding-decisions-v1 table_candidate omits dim1/dim2 geometry; recorded UNKNOWN rather than inferred.",
+      "evidence_id": "missing:el19a_pattern_first:table_geometry",
+      "reason_code": "not_emitted_in_decision_artifact"
+    },
+    {
+      "detail": "Decision rows do not carry portable query context.",
+      "evidence_id": "missing:el19a_pattern_first:context",
+      "reason_code": "not_emitted_in_decision_artifact"
+    },
+    {
+      "detail": "Cross-ROM correspondence is not part of the decision row schema.",
+      "evidence_id": "missing:el19a_pattern_first:cross_rom_correspondence",
+      "reason_code": "not_emitted_in_decision_artifact"
+    },
+    {
+      "detail": "Corpus enrichment is not part of the decision row schema.",
+      "evidence_id": "missing:el19a_pattern_first:corpus_match",
+      "reason_code": "not_emitted_in_decision_artifact"
+    }
+  ],
+  "outcome": {
+    "disposition": "selected",
+    "reason_codes": [
+      "provisional_structural_evidence",
+      "dimension_role_order_unconfirmed",
+      "geometry_provisional"
+    ],
+    "selected_bindings": [
+      {
+        "candidate_axis_id": "binding:pattern-table:bfe037e8e6c3:file_offset:0x50A00:literal_descriptor:axis1:0x05252:int8:7",
+        "decision_id": "binding:pattern-table:bfe037e8e6c3:file_offset:0x50A00:literal_descriptor:axis1:0x05252:int8:7",
+        "dimension": "X",
+        "selection_strength": "provisional"
+      }
+    ],
+    "selection_strength": "provisional",
+    "summary": "Observed EL19A el19a_pattern_first table 0x50A00 record with 1 candidate axes; outcome derived from resolver decisions and dimension_resolutions without dropping rejected/ambiguous/abstained candidates."
+  },
+  "provenance": {
+    "decision_ids": [
+      "binding:pattern-table:bfe037e8e6c3:file_offset:0x50A00:literal_descriptor:axis1:0x05252:int8:7"
+    ],
+    "evidence_ids": [
+      "ev:el19a_pattern_first:table_binding_decisions",
+      "ev:binding:pattern-table:bfe037e8e6c3:file_offset:0x50A00:literal_descriptor:axis1:0x05252:int8:7"
+    ],
+    "source_artifact_refs": [
+      {
+        "artifact": "table_binding_decisions.json",
+        "evidence_id": "ev:el19a_pattern_first:table_binding_decisions",
+        "path": "C:/Users/Vivian/AppData/Local/Temp/wo90344_fresh/el19a_pattern_first/table_binding_decisions.json",
+        "record_ref": "table_candidate=pattern-table:bfe037e8e6c3:file_offset:0x50A00:literal_descriptor",
+        "sha256": "20722f0ea48926ea688eb20aef6d73447d128cde25361b9a15a3826fcf656ffa"
+      }
+    ],
+    "source_record_refs": [
+      "table_binding_decisions.json#binding:pattern-table:bfe037e8e6c3:file_offset:0x50A00:literal_descriptor:axis1:0x05252:int8:7"
+    ]
+  },
+  "record_id": "axis-binding:el19a_pattern_first:pattern-table:bfe037e8e6c3:file_offset:0x50A00:literal_descriptor:selected",
+  "schema_version": "el19a-axis-binding-decision-v1",
+  "table": {
+    "address_space": "file_offset",
+    "base": 330240,
+    "base_hex": "0x50A00",
+    "extent": {
+      "byte_length": null,
+      "end_exclusive": null,
+      "extent_status": "NOT_PROVEN",
+      "payload_sha256": null
+    },
+    "geometry": {
+      "dim1": null,
+      "dim2": null,
+      "geometry_status": "UNKNOWN",
+      "helper_kind": null
+    },
+    "provider_provenance": [
+      {
+        "generation_methods": [
+          "be32_pointer_literal_cluster_adjacent_to_pattern_vector_address"
+        ],
+        "provider": "target_local_literal_descriptor"
+      }
+    ],
+    "providers": [
+      "target_local_literal_descriptor"
+    ],
+    "source_artifact_refs": [
+      "ev:el19a_pattern_first:table_binding_decisions"
+    ],
+    "table_candidate_id": "pattern-table:bfe037e8e6c3:file_offset:0x50A00:literal_descriptor"
+  },
+  "target_rom": {
+    "address_space": "file_offset",
+    "endian": "big",
+    "fid": "8CMCKRN5",
+    "processor": "SH7058/SH705822N",
+    "rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "size_bytes": 1048576,
+    "source_artifact_refs": [
+      "VERSA f501.bin"
+    ]
+  }
+}

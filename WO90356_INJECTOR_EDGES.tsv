@@ -1,0 +1,30 @@
+source_node	destination_node	pc	instruction_bytes	mnemonic	operation	width	signedness_extension	address_space	evidence_state	source_reference	notes
+sub_28C36	U16[FFFF8494]	0x28C5A-0x29302	multiple	sts.l pr,@-r15; mov.w word_28C54,r5; ...	Tp calculation	U16	zero-extended	RAM	INSTRUCTION_VERIFIED	EL19A_MR18_MR20_LOOP1_TO_LOOP4_CLOSURE_BREAKTHROUGH_V1.md:41	Produces Tp (throttle position/load) at FFFF8494/FFFF8496
+U16[FFFF8494]	loc_4AD00 (channel loop)	0x4AD00	6D DC	extu.b r13,r13	channel index setup	U8	zero-extended	RAM	CALLER_PATH_VERIFIED	EL19A_MR18_MR20_LOOP1_TO_LOOP4_CLOSURE_BREAKTHROUGH_V1.md:41	R13 = channel 0..3
+loc_4AD00	sub_5425C	0x4AD10	4B 0B	jsr @r11	call sub_5425C	-	-	CODE	CALLER_PATH_VERIFIED	disassembly loc_4AD00+0x10	Per-channel fuel quantity computation
+sub_5425C	U16[FFFF8494]	0x542BE	96 65	mov.w word_5438C,r6; 6E 61	mov.w @r6,r14	load Tp	U16	zero-extended	RAM	INSTRUCTION_VERIFIED	disassembly sub_5425C+0x62	Tp loaded into R14
+sub_5425C	U16[FFFF1C9A]	0x542C2-0x542C8	D2 3F	mov.l off_543C0,r2; E0 22	mov #22,r0; 05 2D	mov.w @(r0,r2),r5	load PID 0x44 Lambda	U16	zero-extended	RAM	INSTRUCTION_VERIFIED	disassembly sub_5425C+0x66	From OBD 0x44 handler at FFFF1C78+0x22
+sub_5425C	U8[FFFF1471]	0x542CE-0x542D0	90 60	mov.w word_5438E,r0; 02 6C	mov.b @(r0,r6),r2; 64 2C	extu.b r2,r4	load cylinder trim	U8	zero-extended, shifted left 1 (×2)	RAM	INSTRUCTION_VERIFIED	disassembly sub_5425C+0x72	Shifted left 1 at 0x54302 (shll r7)
+sub_5425C	U16[FFFF1D66+2*ch]	0x5430A	62 53	mov r5,r2; 72 54	add #54,r2; 60 73	mov r7,r0; 02 65	mov.w r6,@(r0,r2)	store intermediate fuel qty	U16	sign-extended	RAM	INSTRUCTION_VERIFIED	disassembly sub_5425C+0xAE	Base = FFFF1D12, offset 0x54 = FFFF1D66
+sub_5425C	U16[FFFF119C+2*ch]	0x54326-0x5433C	D5 18	mov.l off_54398,r5; 60 73	mov r7,r0; 94 2C	mov.w word_54394,r4; 35 4C	add r4,r5; 05 65	mov.w r6,@(r0,r5)	copy to injector cmd array	U16	sign-extended	RAM	INSTRUCTION_VERIFIED	disassembly sub_5425C+0xCA	Base FFFF1054+0x574 = FFFF119C
+U16[FFFF119C+2*ch]	loc_4AD00 (next)	0x4AD16	BD FC	bsr sub_4A912	fuel cut check	-	-	CODE	CALLER_PATH_VERIFIED	disassembly loc_4AD00+0x16	
+loc_4AD00	sub_4A9C8	0x4AD1E	BE 53	bsr sub_4A9C8	dTp transient correction	-	-	CODE	CALLER_PATH_VERIFIED	disassembly loc_4AD00+0x1E	
+loc_4AD00	sub_4A784	0x4AD28	BD 2C	bsr sub_4A784	battery dead-time + timer builder	-	-	CODE	CALLER_PATH_VERIFIED	disassembly loc_4AD00+0x28	
+sub_4A784	U16[FFFF119C+2*ch]	0x4A7FC-0x4A806	E6 52	mov #52,r6; 60 C3	mov r12,r0; 02 12	stc gbr,r2; 46 08	shll2 r6; 32 6C	add r6,r2; 06 2D	mov.w @(r0,r2),r6	read injector cmd	U16	sign-extended	RAM	INSTRUCTION_VERIFIED	disassembly sub_4A784+0x78	GBR=FFFF1054, offset 0x148+2*ch
+sub_4A784	sub_50088 (battery dead-time)	0x4A7AC-0x4A7E6	multiple	computes (0xAF-U8[FFFF852A])*92>>7+75	U16	zero-extended	RAM/ROM	INSTRUCTION_VERIFIED	disassembly sub_4A784+0x28	ROM[0x8578]=92, ROM[0x8E64]=75
+sub_4A784	U16[FFFF126E+2*ch]	0x4A856	64 4D	extu.w r4,r4; DE 7C	mov.l off_4AA40,r14; 60 C3	mov r12,r0; 9D 5B	mov.w word_4A90A,r13; 62 E3	mov r14,r2; 32 DC	add r13,r2; 02 45	mov.w r4,@(r0,r2)	write timer builder intermediate	U16	sign-extended	RAM	INSTRUCTION_VERIFIED	disassembly sub_4A784+0xD2	Base FFFF1054+0x21A = FFFF126E
+sub_4A784	sub_543CC	0x4A85C	D2 7E	mov.l off_4AA54,r2; 42 0B	jsr @r2	call sub_543CC	-	-	CODE	INSTRUCTION_VERIFIED	disassembly sub_4A784+0xD8	Transform FFFF126E → FFFF1276
+sub_4A784	U16[FFFF1276+2*ch]	0x4A866	3E DC	add r13,r14; 66 03	mov r0,r6; 60 C3	mov r12,r0; 0E 65	mov.w r6,@(r0,r14)	write final timer value	U16	sign-extended	RAM	INSTRUCTION_VERIFIED	disassembly sub_4A784+0xE2	Base FFFF1054+0x21A+8 = FFFF1276
+sub_4A784	U16[FFFF1D6E+2*ch]	0x4A836-0x4A846	D2 86	mov.l off_4AA50,r2; E0 5C	mov #5C,r0; 04 2D	mov.w @(r0,r2),r4	read base pulse component	U16	zero-extended	RAM	INSTRUCTION_VERIFIED	disassembly sub_4A784+0xB2	Added to compensated value
+loc_4AD00 (after loop)	sub_4A876	0x4AD3A	BD 9C	bsr sub_4A876	call hardware output	-	-	CODE	CALLER_PATH_VERIFIED	disassembly loc_4AD00+0x3A	After 4 channels
+sub_4A876	sub_28794	0x4A89A	42 0B	jsr @r2	call sub_28794	-	-	CODE	INSTRUCTION_VERIFIED	disassembly sub_4A876+0x24	Passes FFFF1276 base pointer
+sub_28794	U16[FFFF1276+2*ch]	0x287D6	64 E1	mov.w @r14,r4	read final timer value per channel	U16	sign-extended	RAM	INSTRUCTION_VERIFIED	disassembly sub_28794+0x42	R14 = FFFF1276 base
+sub_28794	ATUII_DCNT8A_W (0xFFFFF640+2*ch)	0x28864	2C 51	mov.w r5,@r12	write injector compare register	U16	zero-extended	MMIO	ENDPOINT_VERIFIED	disassembly sub_28794+0xD0	word_28806 = F640 (ATUII DCNT8A base)
+sub_28794	PKIOR_W (0xFFFFF770)	0x28882	0A 65	mov.w r6,@(r0,r10)	write injector driver gating	U16	zero-extended	MMIO	ENDPOINT_VERIFIED	disassembly sub_28794+0xEE	word_28808 = F770 (PKIOR)
+sub_543CC	U16[FFFF126E+2*ch]	0x543D6	C5 00	mov.w @((word_93DA-93DA),gbr),r0	read input	U16	zero-extended	RAM	INSTRUCTION_VERIFIED	disassembly sub_543CC+0xA	GBR=93DA (ROM constants)
+sub_543CC	U16[FFFF1276+2*ch]	0x5445A	60 2D	extu.w r2,r0	return transformed value	U16	zero-extended	REG	INSTRUCTION_VERIFIED	disassembly sub_543CC+0x8E	Returns in R0 to sub_4A784
+sub_50088	U8[FFFF852A]	0x50092	06 2C	mov.b @(r0,r2),r6	read battery voltage	U8	zero-extended	RAM	INSTRUCTION_VERIFIED	disassembly sub_50088+0xA	From FFFF84D4+0x56
+sub_50088	ROM[0x8578]	0x50096	66 50	mov.b @r5,r6	read multiplier (92)	U8	zero-extended	ROM	INSTRUCTION_VERIFIED	disassembly sub_50088+0xE	Constant 92
+sub_50088	ROM[0x8E64]	0x500A2	6E 50	mov.b @r5,r14	read base offset (75)	U8	zero-extended	ROM	INSTRUCTION_VERIFIED	disassembly sub_50088+0x1A	Constant 75
+OBD_0x44_handler	U16[FFFF1C9A]	0xB9B28-0xB9B3A	multiple	clamp((FFFF1C7A*FFFF1C9A)/0x0E5B)	computes PID 0x44 Lambda	U16	-	RAM	INSTRUCTION_VERIFIED	EL19A_FUEL_SINK_FIRST_TRACE_V1.md:13	Feeders of FFFF1C7A/FFFF1C9A unresolved
+sub_28C36	U16[FFFF8494]	0x28C5A-0x29302	multiple	Tp calculation	produces Tp	U16	-	RAM	INSTRUCTION_VERIFIED	EL19A_MR18_MR20_LOOP1_TO_LOOP4_CLOSURE_BREAKTHROUGH_V1.md:41	Inputs: ADC AN27, VSS, etc.

@@ -1,0 +1,44 @@
+{
+  "checks": {
+    "calibrations_modified": false,
+    "el91a_benchmark": "DEFERRED_MISSING_EL91A_PACKAGE",
+    "new_wo90366_tables_emitted": 4,
+    "promoted_pending_gate": 4,
+    "quarantined_or_held": 111,
+    "silent_drops": 0,
+    "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "v22_baseline_byte_identical": true,
+    "v22_baseline_copy_sha256": "82a279cafe45fe5313ae3c14b7bdf275e36f34debb62a1d1d36de4b241f9b553",
+    "v22_baseline_sha256": "82a279cafe45fe5313ae3c14b7bdf275e36f34debb62a1d1d36de4b241f9b553",
+    "xml_audit_error_count": 0,
+    "xml_audit_valid": true,
+    "xml_axis_count": 385,
+    "xml_table_count": 378
+  },
+  "failures": [],
+  "passed": true,
+  "schema": "wo90358_v23_validation_report/v1",
+  "workbench_xml_audit_summary": {
+    "axis_count": 385,
+    "axis_monotonic_count": 203,
+    "axis_non_monotonic_count": 0,
+    "axis_payload_status_counts": {
+      "decoded": 203,
+      "static_grid_no_storage": 182
+    },
+    "error_count": 0,
+    "flat_table_count": 151,
+    "known_bad_hit_count": 0,
+    "orientation_counts": {
+      "consistent": 140,
+      "unverified": 238
+    },
+    "pointer_like_table_count": 21,
+    "table_count": 378,
+    "table_payload_status_counts": {
+      "decoded": 378
+    },
+    "unavailable_count": 0,
+    "warning_count": 173
+  }
+}

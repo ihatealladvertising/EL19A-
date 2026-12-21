@@ -18,11 +18,13 @@ import hashlib
 import math
 import struct
 from collections import Counter, defaultdict
+from operator import mul
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 PATTERN_DISCOVERY_SCHEMA = "sh705x-pattern-axis-discovery-v1"
 REGION_COVERAGE_SCHEMA = "sh705x-pattern-region-coverage-v1"
 VECTOR_ASSOCIATION_SCHEMA = "sh705x-pattern-axis-table-association-v1"
+TABLE_CANDIDATE_SCHEMA = "sh705x-target-local-table-candidates-v1"
 CROSS_ROM_CORRESPONDENCE_SCHEMA = "sh705x-cross-rom-vector-correspondence-v1"
 OUTPUT_SCHEMA_VERSION = "1.0.0"
 
@@ -792,7 +794,259 @@ def discover_pattern_vectors(
     }
 
 
-def _extract_table_descriptors(
+def discover_target_local_table_candidates(
+    rom: bytes,
+    pattern_vectors: Sequence[Mapping[str, Any]],
+    *,
+    region_coverage: Optional[Mapping[str, Any]] = None,
+    address_space: str = "file_offset",
+    target_rom_sha256: Optional[str] = None,
+    max_candidates: int = 512,
+    neighbor_word_offsets: Sequence[int] = (-8, -4, 4, 8),
+    min_payload_peek_bytes: int = 16,
+    min_payload_distinct_bytes: int = 4,
+    min_vector_points: int = 4,
+    max_axis_occurrences_per_candidate: int = 64,
+) -> dict[str, Any]:
+    """Independent target-local table-candidate provider (no helper/anchor seeds).
+
+    Seeds only from decoded ROM bytes and already-discovered pattern vector
+    addresses: an aligned big-endian 32-bit literal pointer to a pattern vector
+    is treated as evidence of a table/axis descriptor cluster when an adjacent
+    aligned literal points into a plausible non-constant payload block. Every
+    candidate keeps provider provenance and marks role order and geometry as
+    provisional, never target proof.
+    """
+    rom_sha = (target_rom_sha256 or _sha256_bytes(rom)).lower()
+    intervals: List[Tuple[int, int]] = []
+    if isinstance(region_coverage, Mapping):
+        intervals = [(int(s), int(e)) for s, e in (region_coverage.get("scanned_intervals") or [])]
+        if not intervals:
+            for reg in region_coverage.get("regions") or []:
+                if reg.get("classification") == "scanned":
+                    intervals.append((int(reg["start"]), int(reg["end_exclusive"])))
+    if not intervals:
+        intervals = [(0, len(rom))]
+
+    def _in_scanned(pos: int) -> bool:
+        for s, e in intervals:
+            if s <= pos < e:
+                return True
+        return False
+
+    vec_by_addr: Dict[int, List[Mapping[str, Any]]] = defaultdict(list)
+    skipped_vectors: Counter[str] = Counter()
+    for v in pattern_vectors or ():
+        if str(v.get("address_space") or "file_offset").lower() != address_space.lower():
+            skipped_vectors["non_file_offset_address_space"] += 1
+            continue
+        pcls = str(v.get("pattern_class") or "")
+        if pcls in ("constant_flat", "non_monotonic_control") or str(v.get("plausibility_tier") or "") == "low_control":
+            skipped_vectors["control_or_low_information_vector"] += 1
+            continue
+        addr = _int_or_none(v.get("address"))
+        cnt = _int_or_none(v.get("count"))
+        if addr is None or cnt is None or cnt < min_vector_points:
+            skipped_vectors["missing_address_or_below_min_vector_points"] += 1
+            continue
+        if not _in_scanned(addr):
+            skipped_vectors["vector_outside_scanned_region"] += 1
+            continue
+        vec_by_addr[addr].append(v)
+
+    # Locate aligned big-endian literal words equal to a pattern vector address.
+    axis_literal_positions: Dict[int, int] = {}
+    for s, e in intervals:
+        start = s if (s % 2) == 0 else s + 1
+        for p in range(start, e - 3, 2):
+            val = struct.unpack_from(">I", rom, p)[0]
+            if val in vec_by_addr:
+                axis_literal_positions[p] = val
+
+    rejections: Counter[str] = Counter()
+    sites_by_base: Dict[int, set[int]] = defaultdict(set)
+    occurrences_by_base: Dict[int, List[dict[str, Any]]] = defaultdict(list)
+    for p in sorted(axis_literal_positions):
+        axis_addr = axis_literal_positions[p]
+        for d in neighbor_word_offsets:
+            q = p + d
+            if q < 0 or q + 4 > len(rom):
+                rejections["neighbor_literal_out_of_bounds"] += 1
+                continue
+            if not _in_scanned(q):
+                rejections["neighbor_literal_outside_scanned_region"] += 1
+                continue
+            t_val = struct.unpack_from(">I", rom, q)[0]
+            if t_val in vec_by_addr:
+                rejections["neighbor_literal_is_axis_vector_address"] += 1
+                continue
+            if t_val == 0 or (t_val % 2) != 0:
+                rejections["candidate_base_zero_or_unaligned"] += 1
+                continue
+            if t_val + min_payload_peek_bytes > len(rom):
+                rejections["candidate_base_payload_out_of_bounds"] += 1
+                continue
+            if not _in_scanned(t_val):
+                rejections["candidate_base_outside_scanned_region"] += 1
+                continue
+            peek = rom[t_val : t_val + min_payload_peek_bytes]
+            if len(set(peek)) < min_payload_distinct_bytes:
+                rejections["candidate_payload_low_information"] += 1
+                continue
+            sites_by_base[t_val].add(q)
+            occurrences_by_base[t_val].append({
+                "table_literal_site": q,
+                "axis_literal_site": p,
+                "axis_address": axis_addr,
+                "relative_word_offset": (p - q) // 4 if (p - q) % 4 == 0 else None,
+            })
+
+    candidates: List[dict[str, Any]] = []
+    for base in sorted(sites_by_base):
+        occ_rows = occurrences_by_base[base]
+        # Assign provisional roles from literal order within each descriptor site.
+        role_votes: Dict[Tuple[int, str, int, str], Counter[str]] = defaultdict(Counter)
+        for table_site in sorted(sites_by_base[base]):
+            site_axes = sorted(
+                {row["axis_address"] for row in occ_rows if row["table_literal_site"] == table_site},
+                key=lambda a: (abs(next(row["axis_literal_site"] for row in occ_rows if row["table_literal_site"] == table_site and row["axis_address"] == a) - table_site), a),
+            )
+            for idx, axis_addr in enumerate(site_axes):
+                role_key = "axis1" if idx == 0 else "axis2"
+                for v in vec_by_addr[axis_addr]:
+                    sig = (axis_addr, str(v.get("element_type") or ""), int(v.get("count") or 0), str(v.get("payload_sha256") or ""))
+                    role_votes[sig][role_key] += 1
+
+        linked: Dict[str, Dict[Tuple[Any, ...], dict[str, Any]]] = {"axis1": {}, "axis2": {}}
+        for axis_addr in sorted({row["axis_address"] for row in occ_rows}):
+            for v in vec_by_addr[axis_addr]:
+                sig = (axis_addr, str(v.get("element_type") or ""), int(v.get("count") or 0), str(v.get("payload_sha256") or ""))
+                votes = role_votes.get(sig) or Counter()
+                role_key = "axis1"
+                if votes.get("axis2", 0) > votes.get("axis1", 0):
+                    role_key = "axis2"
+                elif votes.get("axis1", 0) == 0 and votes.get("axis2", 0) == 0:
+                    role_key = "axis1"
+                related = [row for row in occ_rows if row["axis_address"] == axis_addr]
+                linked[role_key][sig] = {
+                    "address": axis_addr,
+                    "address_hex": _hex(axis_addr),
+                    "count": int(v.get("count") or 0),
+                    "type": str(v.get("element_type") or ""),
+                    "end_exclusive": v.get("end_exclusive"),
+                    "sha256": v.get("payload_sha256"),
+                    "vector_id": v.get("vector_id"),
+                    "source_provider": "target_local_literal_descriptor",
+                    "role_basis": "literal_position_heuristic",
+                    "role_order_confirmed": False,
+                    "role_votes": dict(votes),
+                    "literal_sites": sorted({row["axis_literal_site"] for row in related})[:max_axis_occurrences_per_candidate],
+                    "table_literal_sites": sorted({row["table_literal_site"] for row in related})[:max_axis_occurrences_per_candidate],
+                }
+        axis1_variants = sorted(linked["axis1"].values(), key=lambda a: (a["address"], a["type"], a["count"]))
+        axis2_variants = sorted(linked["axis2"].values(), key=lambda a: (a["address"], a["type"], a["count"]))
+
+        counts1 = sorted({int(a["count"]) for a in axis1_variants if a.get("count")})
+        counts2 = sorted({int(a["count"]) for a in axis2_variants if a.get("count")})
+        geometry_variants: List[dict[str, Any]] = []
+        if counts1:
+            dim2_choices = counts2 or [None]
+            for c1 in counts1[:2]:
+                for c2 in dim2_choices[:2]:
+                    geometry_variants.append({
+                        "dim1": c1,
+                        "dim2": c2,
+                        "element_width_bytes": None,
+                        "geometry_provisional": True,
+                        "geometry_basis": "linked_axis_counts_only",
+                        "dimension_order_confirmed": False,
+                        "extent_complete": False,
+                    })
+
+        candidate_id = f"pattern-table:{rom_sha[:12]}:{address_space}:0x{base:05X}:literal_descriptor"
+        candidates.append({
+            "candidate_id": candidate_id,
+            "provider": "target_local_literal_descriptor",
+            "generation_method": "be32_pointer_literal_cluster_adjacent_to_pattern_vector_address",
+            "address_space": address_space,
+            "base": base,
+            "base_hex": _hex(base),
+            "file_offset": base,
+            "geometry_variants": geometry_variants,
+            "axis1_variants": axis1_variants,
+            "axis2_variants": axis2_variants,
+            "axis_links": [],
+            "spans": [],
+            "call_pcs": [],
+            "min_observed_span_bytes": min_payload_peek_bytes,
+            "literal_sites": sorted(sites_by_base[base])[:max_axis_occurrences_per_candidate],
+            "axis_literal_evidence": sorted(
+                occ_rows,
+                key=lambda r: (r["table_literal_site"], r["axis_literal_site"]),
+            )[:max_axis_occurrences_per_candidate],
+            "role_order_confirmed": False,
+            "geometry_provisional": True,
+            "extent_unproven": True,
+            "provider_provenance": {
+                "provider": "target_local_literal_descriptor",
+                "generation_method": "be32_pointer_literal_cluster_adjacent_to_pattern_vector_address",
+                "seed_inputs": ["decoded_target_rom_bytes", "pattern_discovered_vector_addresses"],
+                "helper_calls_used_as_seeds": False,
+                "helper_table_bases_used_as_seeds": False,
+                "expected_positive_addresses_used_as_seeds": False,
+                "a2l_xml_or_donor_used_as_seeds": False,
+                "target_rom_sha256": rom_sha,
+                "region_coverage_basis": "explicit_scanned_intervals",
+            },
+            "evidence_class": "target_local_structural",
+            "derived_from_helpers": False,
+            "derived_from_anchors": False,
+            "is_target_proof": False,
+            "semantic_equivalence_asserted": False,
+        })
+
+    total_detected = len(candidates)
+    truncated = 0
+    if max_candidates is not None and total_detected > max_candidates:
+        truncated = total_detected - max_candidates
+        candidates = candidates[:max_candidates]
+
+    return {
+        "schema": TABLE_CANDIDATE_SCHEMA,
+        "output_schema_version": OUTPUT_SCHEMA_VERSION,
+        "target_rom_sha256": rom_sha,
+        "address_space": address_space,
+        "summary": {
+            "total_candidates_detected": total_detected,
+            "total_candidates_emitted": len(candidates),
+            "truncated_at_cap": truncated,
+            "eligible_vector_address_count": len(vec_by_addr),
+            "axis_literal_position_count": len(axis_literal_positions),
+            "skipped_vector_counts": dict(sorted(skipped_vectors.items())),
+            "rejection_counts": dict(sorted(rejections.items())),
+        },
+        "configuration": {
+            "neighbor_word_offsets": list(neighbor_word_offsets),
+            "min_payload_peek_bytes": int(min_payload_peek_bytes),
+            "min_payload_distinct_bytes": int(min_payload_distinct_bytes),
+            "min_vector_points": int(min_vector_points),
+            "max_candidates": int(max_candidates),
+        },
+        "candidates": candidates,
+        "evidence_policy": {
+            "helper_calls_used_as_seeds": False,
+            "helper_table_bases_used_as_seeds": False,
+            "expected_positive_addresses_used_as_seeds": False,
+            "a2l_xml_or_donor_used_as_seeds": False,
+            "unmapped_addresses_coerced": False,
+            "role_order_confirmed": False,
+            "is_target_proof": False,
+            "semantic_equivalence_asserted": False,
+        },
+    }
+
+
+def _extract_table_descriptors_legacy(
     candidates: Sequence[Mapping[str, Any]],
     direct_reader_candidates: Sequence[Mapping[str, Any]],
     observations: Sequence[Mapping[str, Any]],
@@ -851,6 +1105,12 @@ def _extract_table_descriptors(
                 if se is not None:
                     end_positions.append(se)
 
+            # Support direct dim1/dim2 on row
+            for d_key, d_set in (("dim1", dim1_values), ("dim2", dim2_values)):
+                dv = _int_or_none(row.get(d_key))
+                if dv is not None and dv > 0:
+                    d_set.add(dv)
+
             # Axis1 / Axis2 link metadata declared by helper calls (if present)
             linked_axes: Dict[str, List[dict[str, Any]]] = {"axis1": [], "axis2": []}
             for var_key, role_key in (("axis1_variants", "axis1"), ("axis2_variants", "axis2")):
@@ -863,10 +1123,33 @@ def _extract_table_descriptors(
                             "address": a_addr,
                             "count": a_cnt,
                             "element_type": a_type,
-                            "payload_sha256": av.get("payload_sha256") or av.get("sha256"),
+                            "payload_sha256": av.get("payload_sha256"),
                         })
-                        if a_cnt:
-                            (dim1_values if role_key == "axis1" else dim2_values).add(a_cnt)
+            for av in (row.get("axes") or []):
+                role_raw = str(av.get("role") or "axis1").lower()
+                role_key = "axis2" if role_raw in ("axis2", "y") else "axis1"
+                a_addr = _int_or_none(av.get("address") if av.get("address") is not None else av.get("axis_address"))
+                a_cnt = _int_or_none(av.get("count"))
+                a_type = normalize_storage_type(av.get("type") or av.get("axis_type"))
+                if a_addr is not None or a_cnt is not None:
+                    linked_axes[role_key].append({
+                        "address": a_addr,
+                        "count": a_cnt,
+                        "element_type": a_type,
+                        "payload_sha256": av.get("payload_sha256"),
+                    })
+            for addr_key, type_key, role_key in (
+                ("axis1_address", "axis1_type", "axis1"),
+                ("axis2_address", "axis2_type", "axis2"),
+            ):
+                a_addr = _int_or_none(row.get(addr_key))
+                if a_addr is not None:
+                    linked_axes[role_key].append({
+                        "address": a_addr,
+                        "count": _int_or_none(row.get("dim1" if role_key == "axis1" else "dim2")),
+                        "element_type": normalize_storage_type(row.get(type_key)),
+                        "payload_sha256": None,
+                    })
 
             for link in (row.get("axis_links") or []):
                 role_raw = str(link.get("role") or "axis1").lower()
@@ -919,6 +1202,367 @@ def _extract_table_descriptors(
     return tables
 
 
+def extract_table_descriptors_with_diagnostics(
+    candidates: Sequence[Mapping[str, Any]] = (),
+    direct_reader_candidates: Sequence[Mapping[str, Any]] = (),
+    observations: Sequence[Mapping[str, Any]] = (),
+    helper_axes: Sequence[Mapping[str, Any]] = (),
+    *,
+    table_candidates: Sequence[Mapping[str, Any]] = (),
+    implicit_grids: Any = None,
+) -> Dict[str, Any]:
+    """Normalize table candidates from every provider and record drop reasons.
+
+    Captures helper candidates, direct-reader candidates, independent
+    target-local table candidates and implicit-grid records. Records with an
+    unsupported shape or missing base are counted with explicit reason codes
+    instead of being silently dropped. Descriptors from multiple providers at
+    the same file-offset base are merged once while preserving all provider
+    provenance.
+    """
+    obs_by_base: Dict[int, List[Mapping[str, Any]]] = defaultdict(list)
+    for obs in observations or ():
+        base = _int_or_none(obs.get("base"))
+        if base is not None:
+            obs_by_base[base].append(obs)
+
+    axes_by_id: Dict[str, Mapping[str, Any]] = {
+        str(ax.get("axis_id")): ax for ax in (helper_axes or ()) if ax.get("axis_id")
+    }
+
+    ig_rows: List[Mapping[str, Any]] = []
+    ig_shape_rejects = 0
+    if isinstance(implicit_grids, Mapping):
+        for gkey, gval in implicit_grids.items():
+            if isinstance(gval, Mapping):
+                row = dict(gval)
+                row.setdefault("implicit_grid_key", gkey)
+                ig_rows.append(row)
+            else:
+                ig_shape_rejects += 1
+    elif isinstance(implicit_grids, (list, tuple)):
+        for gval in implicit_grids:
+            if isinstance(gval, Mapping):
+                ig_rows.append(dict(gval))
+            else:
+                ig_shape_rejects += 1
+
+    provider_streams = (
+        ("helper_candidate", list(candidates or ())),
+        ("direct_reader_candidate", list(direct_reader_candidates or ())),
+        ("target_local_literal_descriptor", list(table_candidates or ())),
+        ("implicit_grid_candidate", ig_rows),
+    )
+    providers_diag: Dict[str, Dict[str, Any]] = {}
+    raw_descriptors: List[dict[str, Any]] = []
+
+    for src_provider, rows in provider_streams:
+        pdiag = {
+            "records_seen": len(rows),
+            "descriptors_emitted": 0,
+            "skipped_counts": {},
+        }
+        skipped: Counter[str] = Counter()
+        if src_provider == "implicit_grid_candidate" and ig_shape_rejects:
+            skipped["unsupported_record_shape"] += ig_shape_rejects
+
+        for row in rows:
+            space = str(
+                row.get("address_space")
+                or row.get("catalogue_address_space")
+                or "file_offset"
+            ).strip().lower()
+            if space != "file_offset":
+                skipped["non_file_offset_address_space"] += 1
+                continue
+            base = None
+            for base_key in ("file_offset", "base", "object_base", "table_base", "address"):
+                base = _int_or_none(row.get(base_key))
+                if base is not None:
+                    break
+            if base is None:
+                if src_provider == "implicit_grid_candidate":
+                    skipped["implicit_grid_has_no_table_base"] += 1
+                else:
+                    skipped["missing_base_address"] += 1
+                continue
+
+            cid = str(row.get("candidate_id") or row.get("root_id") or f"{src_provider}:0x{base:05X}")
+            geom_variants = list(row.get("geometry_variants") or [])
+            if not geom_variants and isinstance(row.get("geometry"), Mapping):
+                geom_variants = [dict(row["geometry"])]
+            spans = list(row.get("spans") or [])
+
+            dim1_values: set[int] = set()
+            dim2_values: set[int] = set()
+            end_positions: List[int] = []
+            payload_elem_widths: set[int] = set()
+            geometry_provisional = bool(row.get("geometry_provisional"))
+
+            for gv in geom_variants:
+                d1 = _int_or_none(gv.get("dim1") if gv.get("dim1") is not None else gv.get("rows") or gv.get("length"))
+                d2 = _int_or_none(gv.get("dim2") if gv.get("dim2") is not None else gv.get("cols"))
+                if d1 is not None and d1 > 0:
+                    dim1_values.add(d1)
+                if d2 is not None and d2 > 0:
+                    dim2_values.add(d2)
+                w = _int_or_none(gv.get("element_width_bytes"))
+                if w is None and gv.get("type"):
+                    nt = normalize_storage_type(gv.get("type"))
+                    if nt in _STORAGE_SPECS:
+                        w = _STORAGE_SPECS[nt][0]
+                if w:
+                    payload_elem_widths.add(w)
+                bl = _int_or_none(gv.get("byte_length"))
+                if bl and bl > 0:
+                    end_positions.append(base + bl)
+                if gv.get("geometry_provisional") or gv.get("geometry_status"):
+                    geometry_provisional = True
+
+            # Direct-reader candidates expose observed width/span instead of geometry_variants.
+            if not geom_variants:
+                w = _int_or_none(row.get("element_width_bytes"))
+                if w:
+                    payload_elem_widths.add(w)
+                extent = _int_or_none(row.get("extent_bytes"))
+                if extent is None:
+                    extent = _int_or_none(row.get("minimum_observed_span_bytes"))
+                if extent and extent > 0:
+                    end_positions.append(base + extent)
+                    geometry_provisional = True
+
+            for sp in spans:
+                se = _int_or_none(sp.get("end_exclusive"))
+                if se is not None:
+                    end_positions.append(se)
+                if sp.get("extent_complete") is False:
+                    geometry_provisional = True
+
+            for d_key, d_set in (("dim1", dim1_values), ("dim2", dim2_values)):
+                dv = _int_or_none(row.get(d_key))
+                if dv is not None and dv > 0:
+                    d_set.add(dv)
+
+            linked_axes: Dict[str, List[dict[str, Any]]] = {"axis1": [], "axis2": []}
+            linked_axes["axis1"] = [] if not isinstance(linked_axes.get("axis1"), list) else linked_axes["axis1"]
+            linked_axes["axis2"] = [] if not isinstance(linked_axes.get("axis2"), list) else linked_axes["axis2"]
+
+            def _make_ax(av: Mapping[str, Any], role_key: str) -> dict[str, Any]:
+                a_addr = _int_or_none(av.get("address") if av.get("address") is not None else av.get("axis_address"))
+                a_cnt = _int_or_none(av.get("count"))
+                a_type = normalize_storage_type(av.get("type") or av.get("axis_type"))
+                out = {
+                    "address": a_addr,
+                    "count": a_cnt,
+                    "element_type": a_type,
+                    "payload_sha256": av.get("sha256") or av.get("payload_sha256"),
+                    "source_provider": src_provider,
+                    "source_candidate_id": cid,
+                }
+                for extra_key in (
+                    "role_basis", "role_order_confirmed", "role_votes",
+                    "literal_sites", "table_literal_sites", "vector_id",
+                ):
+                    if extra_key in av:
+                        out[extra_key] = av.get(extra_key)
+                return out
+
+            for var_key, role_key in (("axis1_variants", "axis1"), ("axis2_variants", "axis2")):
+                for av in (row.get(var_key) or []):
+                    if isinstance(av, Mapping):
+                        candidate_ax = _make_ax(av, role_key)
+                        if candidate_ax["address"] is not None or candidate_ax["count"] is not None:
+                            linked_axes[role_key].append(candidate_ax)
+            for av in (row.get("axes") or []):
+                if not isinstance(av, Mapping):
+                    skipped["unsupported_axis_record_shape"] += 1
+                    continue
+                role_raw = str(av.get("role") or "axis1").lower()
+                role_key = "axis2" if role_raw in ("axis2", "y") else "axis1"
+                candidate_ax = _make_ax(av, role_key)
+                if candidate_ax["address"] is not None or candidate_ax["count"] is not None:
+                    linked_axes[role_key].append(candidate_ax)
+            for addr_key, type_key, role_key in (
+                ("axis1_address", "axis1_type", "axis1"),
+                ("axis2_address", "axis2_type", "axis2"),
+            ):
+                a_addr = _int_or_none(row.get(addr_key))
+                if a_addr is not None:
+                    linked_axes[role_key].append({
+                        "address": a_addr,
+                        "count": _int_or_none(row.get("dim1" if role_key == "axis1" else "dim2")),
+                        "element_type": normalize_storage_type(row.get(type_key)),
+                        "payload_sha256": None,
+                        "source_provider": src_provider,
+                        "source_candidate_id": cid,
+                    })
+            for link in (row.get("axis_links") or []):
+                if not isinstance(link, Mapping):
+                    skipped["unsupported_axis_link_shape"] += 1
+                    continue
+                role_raw = str(link.get("role") or "axis1").lower()
+                role_key = "axis2" if "2" in role_raw or role_raw == "y" else "axis1"
+                aid = str(link.get("axis_id") or "")
+                ax = axes_by_id.get(aid)
+                if ax:
+                    a_addr = _int_or_none(ax.get("address"))
+                    a_cnt = _int_or_none(ax.get("count"))
+                    a_type = normalize_storage_type(ax.get("axis_type") or ax.get("type"))
+                    linked_axes[role_key].append({
+                        "axis_id": aid,
+                        "address": a_addr,
+                        "count": a_cnt,
+                        "element_type": a_type,
+                        "payload_sha256": ax.get("sha256") or ax.get("payload_sha256"),
+                        "source_provider": src_provider,
+                        "source_candidate_id": cid,
+                    })
+                    if a_cnt:
+                        (dim1_values if role_key == "axis1" else dim2_values).add(a_cnt)
+
+            if not end_positions:
+                min_span = _int_or_none(row.get("min_observed_span_bytes"))
+                end_positions.append(base + (min_span or 16))
+
+            call_pcs = sorted({
+                pc for pc in (
+                    [_int_or_none(o.get("call_pc")) for o in obs_by_base.get(base, [])]
+                    + [_int_or_none(v) for v in (row.get("call_pcs") or [])]
+                ) if pc is not None
+            })
+            funcs = sorted({
+                fn for fn in ([_int_or_none(o.get("function_ea")) for o in obs_by_base.get(base, [])])
+                if fn is not None
+            })
+
+            prov_row = row.get("provider_provenance")
+            if isinstance(prov_row, Mapping):
+                provenance_entry = dict(prov_row)
+            else:
+                provenance_entry = {
+                    "provider": src_provider,
+                    "generation_method": row.get("generation_method"),
+                    "source_kind": row.get("evidence_class") or row.get("candidate_kind"),
+                }
+            provenance_entry.setdefault("provider", src_provider)
+            provenance_entry["candidate_id"] = cid
+            provenance_entry.setdefault("generation_method", row.get("generation_method"))
+
+            raw_descriptors.append({
+                "candidate_id": cid,
+                "candidate_ids": [cid],
+                "provider": src_provider,
+                "providers": [src_provider],
+                "generation_methods": sorted(
+                    {str(row.get("generation_method"))} if row.get("generation_method") else set()
+                ),
+                "provider_provenance": [provenance_entry],
+                "base": base,
+                "base_hex": _hex(base),
+                "end_exclusive": max(end_positions),
+                "address_space": space,
+                "dim1_values": sorted(dim1_values),
+                "dim2_values": sorted(dim2_values),
+                "payload_element_widths": sorted(payload_elem_widths),
+                "linked_axes": linked_axes,
+                "call_pcs": call_pcs,
+                "function_eas": funcs,
+                "role_order_confirmed": bool(row.get("role_order_confirmed", True))
+                and all(
+                    bool(ax.get("role_order_confirmed", True))
+                    for role in ("axis1", "axis2")
+                    for ax in linked_axes[role]
+                ),
+                "geometry_provisional": geometry_provisional,
+                "extent_unproven": bool(row.get("extent_unproven"))
+                or not spans
+                or any(sp.get("extent_complete") is False for sp in spans),
+            })
+            pdiag["descriptors_emitted"] += 1
+
+        pdiag["skipped_counts"] = dict(sorted(skipped.items()))
+        pdiag["skipped_total"] = sum(skipped.values())
+        providers_diag[src_provider] = pdiag
+
+    # Merge duplicate descriptors from multiple providers at the same file-offset base.
+    merged_by_key: Dict[Tuple[str, int], dict[str, Any]] = {}
+    merge_groups = 0
+    for desc in raw_descriptors:
+        key = (desc["address_space"], int(desc["base"]))
+        if key not in merged_by_key:
+            copy = dict(desc)
+            copy["linked_axes"] = {
+                role: list(desc["linked_axes"][role]) for role in ("axis1", "axis2")
+            }
+            merged_by_key[key] = copy
+            continue
+        merge_groups += 1
+        cur = merged_by_key[key]
+        cur["candidate_ids"] = sorted(set(cur["candidate_ids"]) | set(desc["candidate_ids"]))
+        cur["providers"] = sorted(set(cur["providers"]) | set(desc["providers"]))
+        cur["provider"] = cur["providers"][0] if len(cur["providers"]) == 1 else "multi_provider_merged"
+        cur["generation_methods"] = sorted(set(cur["generation_methods"]) | set(desc["generation_methods"]))
+        cur["provider_provenance"] = list(cur["provider_provenance"]) + list(desc["provider_provenance"])
+        cur["dim1_values"] = sorted(set(cur["dim1_values"]) | set(desc["dim1_values"]))
+        cur["dim2_values"] = sorted(set(cur["dim2_values"]) | set(desc["dim2_values"]))
+        cur["payload_element_widths"] = sorted(
+            set(cur["payload_element_widths"]) | set(desc["payload_element_widths"])
+        )
+        cur["end_exclusive"] = max(cur["end_exclusive"], desc["end_exclusive"])
+        cur["call_pcs"] = sorted(set(cur["call_pcs"]) | set(desc["call_pcs"]))
+        cur["function_eas"] = sorted(set(cur["function_eas"]) | set(desc["function_eas"]))
+        cur["role_order_confirmed"] = bool(cur["role_order_confirmed"] and desc["role_order_confirmed"])
+        cur["geometry_provisional"] = bool(cur["geometry_provisional"] or desc["geometry_provisional"])
+        cur["extent_unproven"] = bool(cur["extent_unproven"] and desc["extent_unproven"])
+        for role in ("axis1", "axis2"):
+            existing = {
+                (ax.get("address"), ax.get("count"), ax.get("element_type"), ax.get("payload_sha256"))
+                for ax in cur["linked_axes"][role]
+            }
+            for ax in desc["linked_axes"][role]:
+                sig = (ax.get("address"), ax.get("count"), ax.get("element_type"), ax.get("payload_sha256"))
+                if sig not in existing:
+                    cur["linked_axes"][role].append(ax)
+                    existing.add(sig)
+
+    descriptors = sorted(
+        merged_by_key.values(),
+        key=lambda d: (int(d["base"]), d["address_space"], str(d["candidate_id"])),
+    )
+    by_provider: Counter[str] = Counter()
+    for d in descriptors:
+        for prov in d.get("providers") or [d.get("provider")]:
+            by_provider[str(prov)] += 1
+    diagnostics = {
+        "providers": providers_diag,
+        "total_records_seen": sum(p["records_seen"] for p in providers_diag.values()),
+        "raw_descriptors_emitted": len(raw_descriptors),
+        "descriptors_after_merge": len(descriptors),
+        "same_base_descriptors_merged": merge_groups,
+        "descriptors_by_provider": dict(sorted(by_provider.items())),
+    }
+    return {"descriptors": descriptors, "diagnostics": diagnostics}
+
+
+def _extract_table_descriptors(
+    candidates: Sequence[Mapping[str, Any]],
+    direct_reader_candidates: Sequence[Mapping[str, Any]],
+    observations: Sequence[Mapping[str, Any]],
+    helper_axes: Sequence[Mapping[str, Any]],
+    *,
+    table_candidates: Sequence[Mapping[str, Any]] = (),
+    implicit_grids: Any = None,
+) -> List[dict[str, Any]]:
+    return extract_table_descriptors_with_diagnostics(
+        candidates,
+        direct_reader_candidates,
+        observations,
+        helper_axes,
+        table_candidates=table_candidates,
+        implicit_grids=implicit_grids,
+    )["descriptors"]
+
+
 def associate_vectors_to_tables(
     pattern_vectors: Sequence[Mapping[str, Any]],
     *,
@@ -928,6 +1572,8 @@ def associate_vectors_to_tables(
     helper_axes: Sequence[Mapping[str, Any]] = (),
     reference_matches: Optional[Mapping[str, Any]] = None,
     proximity_window_bytes: int = 256,
+    table_candidates: Sequence[Mapping[str, Any]] = (),
+    implicit_grids: Any = None,
 ) -> dict[str, Any]:
     """Many-to-many evidence-bearing association between pattern vectors and tables.
 
@@ -936,7 +1582,15 @@ def associate_vectors_to_tables(
     Proximity alone is marked weak (`proximity_weak_only=True`) and is never
     sufficient on its own to prove an axis binding.
     """
-    tables = _extract_table_descriptors(candidates, direct_reader_candidates, observations, helper_axes)
+    extraction = extract_table_descriptors_with_diagnostics(
+        candidates,
+        direct_reader_candidates,
+        observations,
+        helper_axes,
+        table_candidates=table_candidates,
+        implicit_grids=implicit_grids,
+    )
+    tables = extraction["descriptors"]
 
     # Index tables for linear-time lookup across ~15k vectors x ~300 tables
     tables_by_axis_addr: Dict[Tuple[str, int], List[dict[str, Any]]] = defaultdict(list)
@@ -954,8 +1608,12 @@ def associate_vectors_to_tables(
             for d in dims:
                 tables_by_dim[(role_key, int(d))].append(tbl)
 
-    # Build helper-axis observations index for reader/callsite lookup
+    # Build helper-axis observations index for reader/callsite lookup.
+    # decl_call_pcs records callsites whose own observation declares both table
+    # base and axis address; those are the SAME evidence channel as an exact
+    # declared-address link and are not independent consumer corroboration.
     obs_axis_addrs: Dict[int, set[int]] = defaultdict(set)
+    decl_call_pcs: Dict[Tuple[int, int], set[int]] = defaultdict(set)
     for obs in observations or ():
         base = _int_or_none(obs.get("base"))
         pc = _int_or_none(obs.get("call_pc"))
@@ -963,8 +1621,8 @@ def associate_vectors_to_tables(
             ax_a = _int_or_none(obs.get(field))
             if ax_a is not None and pc is not None:
                 obs_axis_addrs[ax_a].add(pc)
-            if ax_a is not None and base is not None:
-                pass
+                if base is not None:
+                    decl_call_pcs[(base, ax_a)].add(pc)
 
     ref_candidates = dict((reference_matches or {}).get("candidates") or {}) if isinstance(reference_matches, Mapping) else {}
 
@@ -1052,7 +1710,18 @@ def associate_vectors_to_tables(
                 addr_extent_status = "none"
 
             shared_pcs = sorted(set(tbl["call_pcs"]) & obs_axis_addrs.get(v_addr, set()))
-            has_reader_link = bool(exact_addr_links or shared_pcs)
+            declaration_pcs = sorted(
+                set(shared_pcs) & decl_call_pcs.get((tbl["base"], v_addr), set())
+            )
+            independent_shared_pcs = sorted(set(shared_pcs) - set(declaration_pcs))
+            genuine_independent_shared = bool(independent_shared_pcs)
+            if genuine_independent_shared:
+                shared_pc_class = "independent_shared_callsite"
+            elif shared_pcs:
+                shared_pc_class = "same_declaration_callsite_only"
+            else:
+                shared_pc_class = "none"
+            has_reader_link = bool(shared_pcs)
 
             # 5) Placement proximity (strictly weak evidence)
             if v_end <= tbl["base"]:
@@ -1077,7 +1746,11 @@ def associate_vectors_to_tables(
 
             is_weak_only = (addr_extent_status == "none" and not has_reader_link and within_prox)
             if addr_extent_status == "exact_linked_axis_address_and_extent" and type_compat == "exact_storage_type_match":
-                edge_strength = "exact_structural_and_reader_link"
+                edge_strength = (
+                    "exact_structural_and_independent_reader_link"
+                    if genuine_independent_shared
+                    else "exact_structural_link"
+                )
             elif addr_extent_status != "none" or has_reader_link:
                 edge_strength = "structural_or_payload_link"
             else:
@@ -1112,6 +1785,23 @@ def associate_vectors_to_tables(
                 "address_or_extent_link": addr_extent_status,
                 "reader_or_consumer_context_linked": has_reader_link,
                 "shared_call_pcs": [f"0x{pc:05X}" for pc in shared_pcs],
+                "independent_shared_call_pcs": [f"0x{pc:05X}" for pc in independent_shared_pcs],
+                "declaration_shared_call_pcs": [f"0x{pc:05X}" for pc in declaration_pcs],
+                "shared_call_pcs_evidence_class": shared_pc_class,
+                "reader_consumer_evidence_independent": genuine_independent_shared,
+                "table_provider": tbl.get("provider"),
+                "table_providers": list(tbl.get("providers") or [tbl.get("provider")]),
+                "table_generation_methods": list(tbl.get("generation_methods") or []),
+                "role_order_confirmed": bool(tbl.get("role_order_confirmed", True)),
+                "geometry_provisional": bool(tbl.get("geometry_provisional", False)),
+                "evidence_independence": {
+                    "address_or_extent_channel": addr_extent_status != "none",
+                    "independent_shared_callsite_channel": genuine_independent_shared,
+                    "same_declaration_callsite_channel": bool(declaration_pcs),
+                    "provider_count": len(tbl.get("providers") or [tbl.get("provider")]),
+                    "duplicate_provider_edges_collapsed": True,
+                    "address_and_consumer_not_double_counted": True,
+                },
                 "relative_placement_proximity_bytes": dist,
                 "proximity_weak_only": bool(is_weak_only),
                 "proximity_sufficient_by_itself": False,
@@ -1174,8 +1864,18 @@ def associate_vectors_to_tables(
             "edge_conflict_count": len(edge_conflicts),
             "edges_with_reverse_order": sum(1 for e in edges if e["reverse_order_detected"]),
             "edges_weak_proximity_only": sum(1 for e in edges if e["proximity_weak_only"]),
+            "edges_independent_shared_callsite": sum(1 for e in edges if e["reader_consumer_evidence_independent"]),
+            "edges_same_declaration_callsite_only": sum(1 for e in edges if e["shared_call_pcs_evidence_class"] == "same_declaration_callsite_only"),
+            "edges_by_table_provider": dict(sorted(Counter(
+                prov for e in edges for prov in (e.get("table_providers") or [])
+            ).items())),
+            "table_candidates_by_provider": dict(sorted(Counter(
+                prov for t in tables for prov in (t.get("providers") or [t.get("provider")])
+            ).items())),
         },
+        "extraction_diagnostics": extraction["diagnostics"],
         "edges": edges,
+        "table_candidates": tables,
         "dimension_ambiguities": dimension_ambiguities,
         "edge_conflicts": edge_conflicts,
         "bound_vector_ids": bound_vector_ids,
@@ -1346,6 +2046,100 @@ def _vector_source_summary(vec: Mapping[str, Any], default_image_sha: str = "") 
     }
 
 
+class _ShapeBallNode:
+    """Dual-bound unit-sphere ball tree node for exact Pearson/norm-RMSE counting."""
+
+    __slots__ = ("center", "radius", "mult_sum", "min_c_rmse", "left", "right", "items")
+
+    def __init__(self, items: Sequence[Tuple[Tuple[float, ...], Tuple[float, ...], int, float]], n: int, leaf_size: int = 24) -> None:
+        self.mult_sum = sum(it[2] for it in items)
+        self.min_c_rmse = min(it[3] for it in items)
+        c = [0.0] * n
+        for z, _, _, _ in items:
+            for i in range(n):
+                c[i] += z[i]
+        cn = math.sqrt(sum(x * x for x in c))
+        c_tup = tuple(x / cn for x in c) if cn > 0.0 else items[0][0]
+        self.center = c_tup
+        self.radius = max(
+            math.sqrt(max(0.0, 2.0 - 2.0 * sum(map(mul, it[0], c_tup))))
+            for it in items
+        )
+        if len(items) <= leaf_size:
+            self.items: Optional[List[Tuple[Tuple[float, ...], Tuple[float, ...], int, float]]] = list(items)
+            self.left: Optional[_ShapeBallNode] = None
+            self.right: Optional[_ShapeBallNode] = None
+        else:
+            best_d = max(range(n), key=lambda d: max(it[0][d] for it in items) - min(it[0][d] for it in items))
+            items_sorted = sorted(items, key=lambda it: it[0][best_d])
+            mid = len(items_sorted) // 2
+            self.items = None
+            self.left = _ShapeBallNode(items_sorted[:mid], n, leaf_size)
+            self.right = _ShapeBallNode(items_sorted[mid:], n, leaf_size)
+
+
+_R_DIST_090 = math.sqrt(2.0 * (1.0 - 0.90))
+_R_DIST_0985 = math.sqrt(2.0 * (1.0 - 0.985))
+_R_DIST_099999 = math.sqrt(2.0 * (1.0 - 0.99999))
+
+
+def _unit_z_and_crmse(fvals: Tuple[float, ...]) -> Optional[Tuple[Tuple[float, ...], float]]:
+    n = len(fvals)
+    if n < 3 or len(set(fvals)) < 3:
+        return None
+    m = sum(fvals) / n
+    d = [x - m for x in fvals]
+    saa = sum(x * x for x in d)
+    if saa <= 0.0:
+        return None
+    s = math.sqrt(saa)
+    rng = max(fvals) - min(fvals)
+    c_rmse = (math.sqrt(saa / n) / rng) if rng > 0.0 else 0.0
+    return tuple(x / s for x in d), c_rmse
+
+
+def _count_shape_matches_in_tree(
+    node: _ShapeBallNode,
+    q: Tuple[float, ...],
+    allow_aff: bool,
+    out: List[int],
+) -> None:
+    dot = sum(map(mul, q, node.center))
+    dist = math.sqrt(max(0.0, 2.0 - 2.0 * dot))
+    r_nl_node = 0.0 if node.min_c_rmse <= 0.06 else math.sqrt(max(0.0, 1.0 - (0.06 / node.min_c_rmse) ** 2))
+    r_any = min(0.90, r_nl_node)
+    r_any_dist = math.sqrt(max(0.0, 2.0 - 2.0 * r_any))
+    if dist - node.radius > r_any_dist + 1e-9:
+        return
+    r_nl_upper = min(0.985, r_nl_node)
+    r_nl_upper_dist = math.sqrt(max(0.0, 2.0 - 2.0 * r_nl_upper))
+    if dist + node.radius <= _R_DIST_090 - 1e-9 and dist - node.radius >= r_nl_upper_dist + 1e-9:
+        out[2] += node.mult_sum
+        return
+    if (not allow_aff) and dist + node.radius <= _R_DIST_0985 - 1e-9:
+        out[1] += node.mult_sum
+        return
+    if allow_aff and dist + node.radius <= _R_DIST_0985 - 1e-9 and dist - node.radius >= _R_DIST_099999 + 1e-9:
+        out[1] += node.mult_sum
+        return
+    if node.items is not None:
+        for zb, _, mult, c_rmse in node.items:
+            r = sum(map(mul, q, zb))
+            if (r < 0.0) if allow_aff else (r <= 0.0):
+                continue
+            norm_rmse = c_rmse * math.sqrt(max(0.0, 1.0 - min(1.0, r * r)))
+            if allow_aff and r >= 0.99999 and norm_rmse <= 1e-3:
+                out[0] += mult
+            elif r >= 0.985 or norm_rmse <= 0.06:
+                out[1] += mult
+            elif r >= 0.90:
+                out[2] += mult
+    else:
+        assert node.left is not None and node.right is not None
+        _count_shape_matches_in_tree(node.left, q, allow_aff, out)
+        _count_shape_matches_in_tree(node.right, q, allow_aff, out)
+
+
 def classify_cross_rom_vector_correspondence(
     vectors_a: Sequence[Mapping[str, Any]],
     vectors_b: Sequence[Mapping[str, Any]],
@@ -1383,8 +2177,115 @@ def classify_cross_rom_vector_correspondence(
     # When both sets are modest (<= 400 each), evaluate all pairs so subsequence + no_match checks cover every pair.
     exhaustive = (len(vectors_a) * len(vectors_b)) <= 160_000
 
+    # Lazy fast batch structures for post-max_pairs counting when not exhaustive.
+    fast_ready = False
+    b_exact_by_count: Dict[int, Dict[Tuple[float, ...], List[int]]] = {}
+    b_tree_by_count: Dict[int, _ShapeBallNode] = {}
+    shape_count_cache: Dict[Tuple[int, Tuple[float, ...]], Tuple[int, int, int]] = {}
+
     for idx_a, va in enumerate(vectors_a):
         vals_a = va.get("raw_values")
+        if (not exhaustive) and len(pairs) >= max_pairs:
+            truncated = True
+            if not vals_a:
+                if include_non_matches:
+                    class_counts["NO_MATCH_OR_UNAVAILABLE"] += len(vectors_b)
+                continue
+            if not fast_ready:
+                raw_groups: Dict[int, Dict[Tuple[float, ...], List[int]]] = defaultdict(lambda: defaultdict(list))
+                for cnt_b, idxs_b in b_by_count.items():
+                    cmap = raw_groups[cnt_b]
+                    for ib in idxs_b:
+                        fvb = tuple(float(x) for x in vectors_b[ib]["raw_values"])
+                        cmap[fvb].append(ib)
+                for cnt_b, rmap in raw_groups.items():
+                    b_exact_by_count[cnt_b] = dict(rmap)
+                    bt_items: List[Tuple[Tuple[float, ...], Tuple[float, ...], int, float]] = []
+                    for fvb, idxs_b in rmap.items():
+                        uz = _unit_z_and_crmse(fvb)
+                        if uz is not None:
+                            bt_items.append((uz[0], fvb, len(idxs_b), uz[1]))
+                    if bt_items:
+                        b_tree_by_count[cnt_b] = _ShapeBallNode(bt_items, cnt_b)
+                fast_ready = True
+
+            cnt_a = len(vals_a)
+            sha_a = str(va.get("payload_sha256") or "").lower()
+            sha_hits = b_by_sha.get(sha_a, ())
+            sha_set = set(sha_hits)
+            sha_same_cnt = 0
+            for idx_b in sha_hits:
+                vb = vectors_b[idx_b]
+                if len(vb.get("raw_values") or ()) == cnt_a:
+                    sha_same_cnt += 1
+                cls_name, _ = _compare_vector_pair(va, vb)
+                class_counts[cls_name] += 1
+            if include_non_matches:
+                class_counts["NO_MATCH_OR_UNAVAILABLE"] += len(b_unavailable_indices)
+
+            b_cnt_list = b_by_count.get(cnt_a)
+            if not b_cnt_list:
+                continue
+            fvals_a = tuple(float(x) for x in vals_a)
+            exact_idxs = b_exact_by_count.get(cnt_a, {}).get(fvals_a)
+            exact_non_sha = (
+                len(exact_idxs) - sum(1 for ib in exact_idxs if ib in sha_set)
+                if exact_idxs
+                else 0
+            )
+            if exact_non_sha:
+                class_counts["EXACT_RAW_COMPATIBLE_ALTERNATE_DECL"] += exact_non_sha
+
+            uz_a = _unit_z_and_crmse(fvals_a)
+            tree = b_tree_by_count.get(cnt_a)
+            if uz_a is None or tree is None:
+                rem_no = len(b_cnt_list) - sha_same_cnt - exact_non_sha
+                if rem_no:
+                    class_counts["NO_MATCH_OR_UNAVAILABLE"] += rem_no
+                continue
+
+            za, _ = uz_a
+            cache_key = (cnt_a, fvals_a)
+            cached = shape_count_cache.get(cache_key)
+            if cached is None:
+                out = [0, 0, 0]
+                _count_shape_matches_in_tree(tree, za, True, out)
+                nza = tuple(-x for x in za)
+                _count_shape_matches_in_tree(tree, nza, False, out)
+                if exact_idxs:
+                    out[0] -= len(exact_idxs)
+                cached = (out[0], out[1], out[2])
+                shape_count_cache[cache_key] = cached
+
+            aff_cnt, nl_cnt, morph_cnt = cached
+            for ib in sha_hits:
+                vb = vectors_b[ib]
+                vals_b = vb.get("raw_values")
+                if not vals_b or len(vals_b) != cnt_a:
+                    continue
+                fvb = tuple(float(x) for x in vals_b)
+                if fvb != fvals_a:
+                    uz_b = _unit_z_and_crmse(fvb)
+                    if uz_b is not None:
+                        zb, c_rmse_b = uz_b
+                        r = sum(map(mul, za, zb))
+                        nrmse = c_rmse_b * math.sqrt(max(0.0, 1.0 - min(1.0, r * r)))
+                        if r >= 0.99999 and nrmse <= 1e-3:
+                            aff_cnt -= 1
+                        elif abs(r) >= 0.985 or nrmse <= 0.06:
+                            nl_cnt -= 1
+                        elif abs(r) >= 0.90:
+                            morph_cnt -= 1
+
+            class_counts["AFFINE_NORMALIZED_MATCH"] += aff_cnt
+            class_counts["NORMALIZED_SHAPE_OR_NONLINEAR_ONLY"] += nl_cnt
+            class_counts["MORPHOLOGY_ONLY_CANDIDATE"] += morph_cnt
+            matched_cnt = sha_same_cnt + exact_non_sha + aff_cnt + nl_cnt + morph_cnt
+            rem_no = len(b_cnt_list) - matched_cnt
+            if rem_no:
+                class_counts["NO_MATCH_OR_UNAVAILABLE"] += rem_no
+            continue
+
         if exhaustive:
             cand_indices = list(range(len(vectors_b)))
         elif not vals_a:
@@ -1480,8 +2381,11 @@ __all__ = [
     "STANDARD_CALIBRATION_COUNTS",
     "VECTOR_ASSOCIATION_SCHEMA",
     "associate_vectors_to_tables",
+    "TABLE_CANDIDATE_SCHEMA",
     "classify_cross_rom_vector_correspondence",
     "classify_rom_regions",
     "discover_pattern_vectors",
+    "discover_target_local_table_candidates",
+    "extract_table_descriptors_with_diagnostics",
     "normalize_storage_type",
 ]

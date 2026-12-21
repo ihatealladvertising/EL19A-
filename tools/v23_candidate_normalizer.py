@@ -22,6 +22,11 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 ROOT = Path(__file__).resolve().parents[1]
+try:
+    from tools import reconcile_wo90358_v23 as wo90358_reconcile
+except ImportError:  # when tools/ is directly on sys.path
+    import reconcile_wo90358_v23 as wo90358_reconcile
+
 DEFAULT_ROM = ROOT / "VERSA f501.bin"
 DEFAULT_V22_XML = ROOT / "CALIBRATIONS/EL19A_SH7058_tunable_v22.xml"
 DEFAULT_V22_INVENTORY = ROOT / "EVIDENCE/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv"
@@ -118,6 +123,15 @@ REQUIRED_M4R_QUARANTINE_COLS = frozenset({
     "payload_class",
     "evidence_tier",
     "v22_root_status",
+})
+
+REQUIRED_WO90366_TSV_COLS = frozenset({
+    "consumer_id",
+    "ROM_reference/address",
+    "existing_inventory_match",
+    "candidate_class",
+    "target_evidence_state",
+    "disposition",
 })
 
 ALLOWED_DISPOSITIONS = frozenset({
@@ -845,6 +859,196 @@ def _build_records_from_catalogue(doc: Any, path: Path, rom_sha256: str, file_ha
     return out
 
 
+def _build_records_from_wo90366(
+    tsv_path: Path,
+    manifest_path: Optional[Path],
+    rom_path: Path,
+    rom_sha256: str,
+    file_hashes: Dict[Path, Dict[str, Any]],
+    fid: str,
+    processor: str,
+) -> List[dict]:
+    """Emit WO90366 target-local placements/scalars absent from the V22 inventory.
+
+    Validates the WO90366 TSV columns, manifest target identity and exact target bytes
+    fail-closed, then emits target-verified raw candidates. This is the explicit
+    missing-placement path requested by WO90366 section 2.1.
+    """
+    if not tsv_path.is_file():
+        raise FileNotFoundError(f"Missing required WO90366 inputs TSV: {tsv_path}")
+    manifest = manifest_path or (ROOT / "EVIDENCE/WO90366_BACKSLICE_MANIFEST.json")
+    validation = wo90358_reconcile.validate_wo90366_inputs(tsv_path, manifest, rom_path)
+    if not validation["verified"]:
+        raise ValueError(
+            "WO90366 input validation failed: " + "; ".join(validation["errors"])
+        )
+    _read_tsv_required(tsv_path, REQUIRED_WO90366_TSV_COLS, "WO90366 inputs")
+    rom_bytes = rom_path.read_bytes()
+    out: List[dict] = []
+
+    for addr, spec in wo90358_reconcile.WO90366_NEW_PLACEMENTS.items():
+        start = int(addr, 16)
+        byte_len = int(spec["byte_length"])
+        payload = rom_bytes[start:start + byte_len]
+        if payload.hex().upper() != spec["target_bytes_hex"].upper():
+            raise ValueError(f"WO90366 target payload mismatch for {addr}")
+        payload_sha = sha256_bytes(payload)
+        axes = [{
+            "role": "Y",
+            "axis_type": "Static Y Axis",
+            "name": spec["static_y_axis_name"],
+            "source_class": "implicit_grid",
+            "status": "VERIFIED",
+            "point_count": len(spec["grid"]),
+            "grid_values": list(spec["grid"]),
+            "basis": "WO90366 reuses the existing 0x10A84 static 0..0xF000 step 0x1000 grid",
+        }]
+        q_ctx = []
+        for cp in spec["consumer_paths"]:
+            pcs = [int(x, 16) for x in cp["call_pc"].split("-")]
+            q_ctx.append({
+                "call_pc": pcs[0],
+                "helper": cp["helper"],
+                "query_status": "TARGET_TRACED",
+                "sink_status": "TRACED",
+                "destination": cp["path"],
+                "evidence_refs": [
+                    "EVIDENCE/WO90366_NEW_CALIBRATION_INPUTS.tsv",
+                    "WO90355_scratch/WO90355_MAF_EDGES.tsv",
+                ],
+            })
+        rec = {
+            "schema_version": CANDIDATE_SCHEMA_VERSION,
+            "candidate_id": _make_candidate_id(
+                rom_sha256, "file_offset", start, "table_root", byte_len, f"wo90366:{addr}"
+            ),
+            "target_identity": {
+                "rom_sha256": rom_sha256,
+                "fid": fid,
+                "processor": processor,
+                "address_space": "file_offset",
+            },
+            "object": {
+                "role": "table_root",
+                "start": start,
+                "extent": {
+                    "byte_length": byte_len,
+                    "end_exclusive": start + byte_len,
+                    "bounds_status": "IN_BOUNDS",
+                    "payload_sha256": payload_sha,
+                },
+                "geometry": {
+                    "object_type": spec["display_type"],
+                    "dim_x": spec["dim_x"],
+                    "dim_y": spec["dim_y"],
+                },
+                "storage": {
+                    "type": spec["storage_type"],
+                    "width_bytes": 2,
+                    "endian": spec["endian"],
+                    "signed": False,
+                },
+            },
+            "axes": axes,
+            "query_context": q_ctx,
+            "donor_matches": [],
+            "evidence": {
+                "class": "target_verified",
+                "is_target_proof": True,
+                "semantic_equivalence_asserted": False,
+                "physical_units_or_conversions_promoted": False,
+                "source_refs": [
+                    f"wo90366:NEW_TARGET_PLACEMENT:{addr}",
+                    "EVIDENCE/WO90366_NEW_CALIBRATION_INPUTS.tsv",
+                    "EVIDENCE/WO90366_FINAL_CONSUMER_BACKSLICE_REPORT.md",
+                ],
+            },
+            "provenance": [
+                _provenance_entry(tsv_path, "wo90366_final_consumer_backslice", file_hashes, addr),
+                _provenance_entry(manifest, "wo90366_manifest", file_hashes, addr),
+            ],
+            "disposition": "UNRESOLVED",
+            "quarantine": {"active": False, "reason": None, "categories": []},
+            "_wo90366_authoritative": True,
+        }
+        out.append(rec)
+
+    scalar_call_pcs = {"0x87C6": 0x36A3A, "0x8811": 0x38B3A, "0x88CE": 0x4A922}
+    for addr, spec in wo90358_reconcile.WO90366_NEW_SCALARS.items():
+        start = int(addr, 16)
+        payload = rom_bytes[start:start + 1]
+        if payload.hex().upper() != spec["target_bytes_hex"].upper():
+            raise ValueError(f"WO90366 target scalar byte mismatch for {addr}")
+        rec = {
+            "schema_version": CANDIDATE_SCHEMA_VERSION,
+            "candidate_id": _make_candidate_id(
+                rom_sha256, "file_offset", start, "scalar", 1, f"wo90366:{addr}"
+            ),
+            "target_identity": {
+                "rom_sha256": rom_sha256,
+                "fid": fid,
+                "processor": processor,
+                "address_space": "file_offset",
+            },
+            "object": {
+                "role": "scalar",
+                "start": start,
+                "extent": {
+                    "byte_length": 1,
+                    "end_exclusive": start + 1,
+                    "bounds_status": "IN_BOUNDS",
+                    "payload_sha256": sha256_bytes(payload),
+                },
+                "geometry": {
+                    "object_type": "SCALAR",
+                    "dim_x": 1,
+                    "dim_y": 1,
+                    "point_count": 1,
+                },
+                "storage": {
+                    "type": spec["storage_type"],
+                    "width_bytes": 1,
+                    "endian": "not_applicable",
+                    "signed": False,
+                },
+            },
+            "axes": [],
+            "query_context": [{
+                "call_pc": scalar_call_pcs[addr],
+                "helper": spec["consumer_path"].split(" ", 1)[0],
+                "query_status": "TARGET_TRACED",
+                "sink_status": "TRACED",
+                "destination": spec["consumer_path"],
+                "evidence_refs": [
+                    "EVIDENCE/WO90366_NEW_CALIBRATION_INPUTS.tsv",
+                    "WO90355_scratch/WO90355_MAF_EDGES.tsv",
+                ],
+            }],
+            "donor_matches": [],
+            "evidence": {
+                "class": "target_verified",
+                "is_target_proof": True,
+                "semantic_equivalence_asserted": False,
+                "physical_units_or_conversions_promoted": False,
+                "source_refs": [
+                    f"wo90366:NEW_TARGET_SCALAR:{addr}",
+                    "tunability_unresolved",
+                    "EVIDENCE/WO90366_NEW_CALIBRATION_INPUTS.tsv",
+                    "EVIDENCE/WO90366_FINAL_CONSUMER_BACKSLICE_REPORT.md",
+                ],
+            },
+            "provenance": [
+                _provenance_entry(tsv_path, "wo90366_final_consumer_backslice", file_hashes, addr),
+                _provenance_entry(manifest, "wo90366_manifest", file_hashes, addr),
+            ],
+            "disposition": "UNRESOLVED",
+            "quarantine": {"active": False, "reason": None, "categories": []},
+            "_wo90366_authoritative": True,
+        }
+        out.append(rec)
+    return out
+
+
 def _validate_extra_candidate(rec: Any, path: Path) -> dict:
     if not isinstance(rec, dict):
         raise ValueError(f"Candidate record in {path} is not a JSON object")
@@ -905,6 +1109,7 @@ def _apply_gates(records: List[dict], baseline: dict) -> None:
         distinct_bytes = rec.pop("_meta_distinct_bytes", None)
         donor_only_hint = rec.pop("_meta_donor_only_hint", False)
         cross_arch = rec.pop("_meta_cross_arch", False)
+        wo90366_authoritative = rec.pop("_wo90366_authoritative", False)
 
         # Normalize donor invariants unconditionally
         for d in rec.get("donor_matches", []):
@@ -914,10 +1119,14 @@ def _apply_gates(records: List[dict], baseline: dict) -> None:
             d["physical_units_or_conversions_promoted"] = False
 
         siblings = by_addr[(space, start)]
-        has_duplicate_conflict = len(siblings) > 1 and (
-            len({(s["object"]["extent"]["byte_length"], s["object"]["storage"]["type"], s["object"]["role"]) for s in siblings}) > 1
-            or len(siblings) > 1
-        )
+        # WO90366 target-verified placement supersedes weaker discovery duplicates at the
+        # same base address, but all weaker siblings remain explicit conflict holds.
+        # WO90366 target-verified placement supersedes weaker discovery duplicates at the
+        # same base address, but all weaker siblings remain explicit conflict holds.
+        if wo90366_authoritative:
+            has_duplicate_conflict = False
+        else:
+            has_duplicate_conflict = len(siblings) > 1
         # Check half-open overlap with V22 roots (strictly different base address or different byte_length)
         end_excl = ext.get("end_exclusive")
         if end_excl is None and ext.get("byte_length"):
@@ -1095,6 +1304,8 @@ def run_normalizer(
     corpus_join_tsvs: Sequence[Path] = (),
     m4r_quarantine_tsvs: Sequence[Path] = (),
     extra_candidates_jsons: Sequence[Path] = (),
+    wo90366_inputs_tsv: Optional[Path] = None,
+    wo90366_manifest_json: Optional[Path] = None,
     calibrations_dir: Path = DEFAULT_CALIBRATIONS_DIR,
     expected_rom_sha256: Optional[str] = PINNED_TARGET_ROM_SHA256,
     fid: str = PINNED_TARGET_FID,
@@ -1126,6 +1337,12 @@ def run_normalizer(
         extra_candidates_jsons,
     ):
         input_paths.extend(seq)
+    if wo90366_inputs_tsv is not None:
+        input_paths.append(wo90366_inputs_tsv)
+        wo90366_manifest = wo90366_manifest_json or (ROOT / "EVIDENCE/WO90366_BACKSLICE_MANIFEST.json")
+        input_paths.append(wo90366_manifest)
+    else:
+        wo90366_manifest = None
 
     if not any((
         cfg_recon_tsvs,
@@ -1136,6 +1353,7 @@ def run_normalizer(
         corpus_join_tsvs,
         m4r_quarantine_tsvs,
         extra_candidates_jsons,
+        [wo90366_inputs_tsv] if wo90366_inputs_tsv is not None else [],
     )):
         raise ValueError("No candidate input sources provided; refusing empty normalizer run")
 
@@ -1184,6 +1402,16 @@ def run_normalizer(
             raise ValueError(f"Unsupported candidate list in {p}")
         for raw_rec in raw_list:
             records.append(_validate_extra_candidate(raw_rec, p))
+    if wo90366_inputs_tsv is not None:
+        records.extend(_build_records_from_wo90366(
+            wo90366_inputs_tsv,
+            wo90366_manifest,
+            rom_path,
+            rom_sha256,
+            file_hashes,
+            fid,
+            processor,
+        ))
 
     _apply_gates(records, baseline)
 
@@ -1313,6 +1541,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--corpus-join", type=Path, action="append", default=[])
     ap.add_argument("--m4r-quarantine", type=Path, action="append", default=[])
     ap.add_argument("--extra-candidates", type=Path, action="append", default=[])
+    ap.add_argument("--wo90366-inputs", type=Path, default=None,
+                    help="WO90366 final-consumer backslice TSV (adds target-local missing placements/scalars)")
+    ap.add_argument("--wo90366-manifest", type=Path, default=None,
+                    help="WO90366 backslice manifest JSON (defaults to EVIDENCE/WO90366_BACKSLICE_MANIFEST.json)")
     ap.add_argument("--expected-rom-sha256", default=PINNED_TARGET_ROM_SHA256)
     args = ap.parse_args(argv)
 
@@ -1329,6 +1561,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         corpus_join_tsvs=args.corpus_join,
         m4r_quarantine_tsvs=args.m4r_quarantine,
         extra_candidates_jsons=args.extra_candidates,
+        wo90366_inputs_tsv=args.wo90366_inputs,
+        wo90366_manifest_json=args.wo90366_manifest,
         expected_rom_sha256=args.expected_rom_sha256 or None,
     )
     print(json.dumps(manifest["counts"], indent=2, sort_keys=True))

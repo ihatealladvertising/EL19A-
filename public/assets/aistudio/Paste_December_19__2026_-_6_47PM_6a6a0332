@@ -1,0 +1,495 @@
+This changes my assessment of the proposed fast-path scan quite substantially. In fact, I think these techniques should be incorporated into WO90361 as core discovery methods, not optional deeper-analysis methods.
+
+The important realization is that we have two complementary sources of evidence:
+1. Functional evidence: what the ECU's code actually does with calibration data.
+2. Correspondence evidence: what related ROMs can teach us about the target ROM through known tables, code references and equivalent functions.
+Combining them is potentially much more powerful than either approach alone.
+1. Where the five techniques fit
+I'd organize them as follows:
+Technique	Role in fast-path discovery	Priority
+A. Cross-ROM code-reference triangulation	Transfers known functional identification between ROMs	Critical
+B. Backward slicing from known consumers	Discovers calibration inputs to known functional outputs	Critical
+C. Immediate-value and constant-reference searching	Finds scalars, thresholds and limits	High
+D. Known-axis fingerprint searches	Finds calibration structures using established Nissan signatures	High
+E. Instruction-pattern matching	Transfers confirmed reader identification across ROM variants	High
+I would actually elevate A to the central organizing technique.
+
+Here's why.
+2. Cross-ROM triangulation could be the biggest shortcut
+7
+Imagine we have a known ignition table in an MR20 ROM.
+
+We can:
+1. Identify its address and geometry.
+2. Find its corresponding table in the MR18 ROM.
+3. Locate code references to both tables.
+4. Identify the corresponding referencing functions.
+5. Compare the functions' instructions and control flow.
+6. Identify their common reader implementation.
+7. Follow the resulting data into downstream consumers.
+We now have a functional identification transferred between ROMs.
+
+This is different from simply finding similar tables.
+
+The calibration correspondence gives us an anchor. The code correspondence gives us functional meaning.
+
+Our existing MR18/MR20 corpus is particularly useful here because we have several related ROMs, established differences and substantial common application code.
+
+I would make this the backbone of the fast-path scan.
+3. How I'd combine the techniques
+I wouldn't run five independent, disconnected scanning tools. I'd organize them into a sequence where each technique supplies anchors for the next.
+A · Primary discovery
+Cross-ROM anchor triangulation
+
+Known tables and references in related ROMs establish corresponding data and code locations.
+E · Functional transfer
+Reader implementation matching
+
+Equivalent reader functions are identified across variants, including semantic instruction and control-flow correspondence.
+B · Functional discovery
+Backward slicing from known consumers
+
+Trace from established outputs into the conditions, RAM values and calibration inputs that influence them.
+C · Scalar discovery
+
+Immediate values, constants, thresholds and conversion factors.
+D · Structural discovery
+
+Known axes, dimensions and calibration fingerprints.
+Combined calibration inventory
+
+Tables, axes, scalars, reader relationships, consumers, geometry and supporting evidence.
+The two lower branches also feed information back into triangulation. For example, finding a known axis can help identify another table, whose code references can then reveal another reader family.
+
+This should be iterative, but bounded.
+4. An important distinction: preparation versus scanning
+There is one architectural detail I'd introduce to make the five-minute objective realistic.
+
+We shouldn't expect the ECU scan to perform all the cross-ROM preparation from scratch.
+
+I'd divide the work into two parts.
+
+One-time corpus preparation:
+- Identify related ROMs and their relationships.
+- Establish known table and axis fingerprints.
+- Record known reader implementations.
+- Build code correspondence between related variants.
+- Index immediate constants and known references.
+- Record confirmed functional consumers.
+Per-ROM autoscan:
+- Identify the target ROM.
+- Select the closest relevant donor ROMs.
+- Search for known calibration and axis anchors.
+- Transfer code-reference and reader identifications.
+- Run targeted backward slices.
+- Search for relevant scalar references.
+- Produce the calibration inventory and unresolved gaps.
+This means the autoscan is consuming previously established knowledge rather than repeatedly rebuilding it.
+
+It also gives us an important test: measure both cold-start preparation time and actual per-ROM scan time. We shouldn't hide expensive work behind a misleading five-minute benchmark.
+5. What I would retain from the other techniques
+The secondary techniques you listed are useful, but I wouldn't give them equal standing initially.
+Technique	Treatment
+Shared-axis clustering	Combine with D
+Relative-offset mapping	Incorporate into A
+Modified-map Hamming distance	Use for calibration correspondence
+Constant-use clustering	Incorporate with C
+Control-flow graph matching	Incorporate with E
+Data-flow dependency graphs	Support B
+State-machine reconstruction	Targeted escalation
+Condition-to-response testing	Targeted functional validation
+This keeps the first implementation focused.
+
+One caveat: exact axis matches, constant matches and instruction patterns are discovery anchors, not proof by themselves. Indirect references, computed pointers, differing function layouts and similar-looking data can all mislead. We still need independent functional evidence before promoting a finding.
+6. What this means for WO90361
+I'd revise its experimental design.
+
+The original work order emphasizes direct functional scans and then uses donor evidence somewhat generically. That's not sufficient given the opportunities you've identified.
+
+I'd explicitly make the following the primary benchmark:
+Benchmark component	What we want to establish
+Cross-ROM triangulation	How much functional knowledge transfers from known ROMs?
+Reader matching	How many additional readers can be identified without tracing them independently?
+Backward slicing	How many useful calibration inputs can be recovered from known consumers?
+Constant searches	How many otherwise invisible scalars can be identified?
+Axis fingerprints	How many additional calibration structures can be found?
+DTC shortcut	How much useful functional discovery does the existing shortcut contribute?
+Most importantly, report the incremental contribution of each technique. We need to know whether a method actually discovers something new or merely rediscovers results from another method.
+My revised conclusion
+I would now describe the intended autoscan as a cross-ROM functional triangulation engine with targeted reverse-engineering escalation.
+
+That's quite different from the increasingly elaborate context-aware corpus-comparison framework we've been trying to get working.
+
+And I think there's a reasonable possibility that we have underutilized the most valuable asset in this project: not just our collection of ROMs, but the relationships between their code, data and known calibration definitions.
+
+I'd amend WO90361 before execution to make A–E explicit, measure their individual contributions, and test whether they can replace much of the existing deep comparison workflow.
+
+The central question becomes:
+
+How much of an unidentified Nissan ROM can we understand by transferring knowledge from ROMs we already understand, rather than attempting to rediscover everything independently?
+
+That's the experiment I'd prioritize.
+
+update the work order
+I've revised WO90361 to make cross-ROM functional triangulation the primary discovery strategy, with the five techniques explicitly included in the core experiment rather than relegated to optional escalation.
+WO90361 — Cross-ROM Functional Triangulation & Fast-Path Calibration Discovery
+Status: OPEN
+Priority: HIGH
+Mode: EVIDENCE-FIRST / RECORD-ONLY
+Target: EL19A golden exemplar (VERSA f501.bin)
+FID: 8CMCKRN5
+CPU: SH7058 / SH705822N
+1. Objective
+Determine whether a bounded, high-payoff calibration discovery process based on cross-ROM correspondence, functional tracing and known calibration fingerprints can recover most useful calibration information without requiring the increasingly complex context-aware corpus-comparison framework.
+
+The central hypothesis:
+
+Knowledge transferred from already-understood Nissan ROMs can identify a substantial proportion of the calibration structures, readers, scalars and functional relationships in an otherwise unidentified ROM.
+
+The experiment must establish how much can be discovered through this approach, how reliably it works, and which residual problems genuinely require deeper analysis.
+
+This is an investigation of the shortest evidence-producing route to calibration identification, not an infrastructure-development exercise.
+2. Strategic approach
+Organize the investigation around five primary techniques.
+A. Cross-ROM code-reference triangulation — CRITICAL
+Use established calibration definitions in related ROMs as functional discovery anchors.
+
+Procedure:
+1. Identify a confirmed calibration table in a known ROM.
+2. Locate its corresponding table in the target ROM or another related ROM.
+3. Identify direct and indirect code references to both locations.
+4. Identify the corresponding referencing functions.
+5. Compare function instructions, control flow and data-flow characteristics.
+6. Identify common reader implementations and their downstream consumers.
+7. Transfer supported functional identification to the target ROM.
+Account for:
+- ROM relocation and address differences.
+- Modified calibration contents.
+- Different reference mechanisms.
+- Indirect pointers and computed addresses.
+- Differences in function layout.
+- Multiple functions referencing the same data for different purposes.
+A similar table or matching address relationship is not sufficient proof of functional equivalence.
+
+The objective is to transfer functional knowledge, not merely table identity.
+B. Backward slicing from known consumers — CRITICAL
+Start with known operational outputs and trace their dependencies backwards.
+
+Initial target categories:
+- Ignition control.
+- Fuel control.
+- Torque management.
+- Throttle and actuator control.
+- Established diagnostic and protection outputs.
+Trace:
+1. Known operational output.
+2. Function producing or controlling that output.
+3. Conditions influencing that function.
+4. RAM values feeding those conditions.
+5. ROM constants initializing or constraining those values.
+6. Calibration tables contributing to the values or decisions.
+Prefer independently established endpoints and known functional consumers.
+
+Preserve the distinction between direct data dependencies, conditional dependencies and inferred relationships.
+
+The existing DTC decision-to-final-consumer investigation is an established methodological precedent, but its coverage must be measured rather than assumed to generalize to all calibration categories.
+C. Immediate-value and constant-reference searching — HIGH
+Identify calibration-relevant scalars without requiring recognizable table structures.
+
+Search for:
+- Immediate operands.
+- Comparison thresholds.
+- Multipliers and divisors.
+- Conversion constants.
+- Limits and clamps.
+- Repeated constants used by known control functions.
+Use known Nissan definitions and donor ROM values as anchors.
+
+Account for:
+- Integer widths and signedness.
+- Big-endian representations.
+- Floating-point encodings where applicable.
+- Immediate operands and literal-pool references.
+- Multiple occurrences with different functional meanings.
+Trace the functions using identified constants and compare their functional relationships across ROM variants.
+
+Measure how many useful scalar definitions can be established through this route without arbitrary RAM-structure tracing.
+D. Known-axis fingerprint searches — HIGH
+Use established Nissan calibration material as structural search anchors.
+
+Available reference material may include:
+- Known axis vectors.
+- RPM and load breakpoints.
+- Known dimensions.
+- Cell-value patterns.
+- Repeated scalar patterns.
+- Donor ROM definitions and A2L material.
+Procedure:
+1. Search for exact axis-vector occurrences.
+2. Search for near-identical vectors allowing justified calibration differences.
+3. Identify candidate tables sharing those axes.
+4. Compare associated cell data and geometry.
+5. Locate code references to the candidate tables.
+6. Connect structural findings to reader and consumer evidence.
+Include modified-map and Hamming-distance comparisons where useful.
+
+An axis match is a discovery lead, not independent proof of a complete calibration definition.
+E. Instruction-pattern matching across ROM variants — HIGH
+Use confirmed reader implementations as functional templates.
+
+Procedure:
+1. Identify an established table reader.
+2. Characterize its instruction and control-flow behavior.
+3. Search related ROMs for equivalent implementations.
+4. Account for register allocation, branch changes, relocated references and altered function layout.
+5. Identify corresponding data regions.
+6. Examine downstream consumers.
+7. Transfer established reader knowledge where supported.
+Prioritize semantic instruction and control-flow correspondence over raw byte matching.
+
+The objective is to avoid independently rediscovering known reader implementations throughout the ROM corpus.
+3. Secondary techniques
+Use these to support the five primary techniques rather than treating them as separate infrastructure projects.
+Technique	Primary contribution
+Shared-axis clustering	Groups related calibration structures
+Relative-offset mapping	Supports cross-ROM data correspondence
+Modified-map Hamming-distance searches	Identifies calibration variants
+Constant-use clustering	Groups scalars by functional usage
+Control-flow graph matching	Supports reader identification
+Data-flow dependency graphs	Supports backward slicing
+State-machine reconstruction	Identifies thresholds, hysteresis and fallback conditions
+Condition-to-response testing	Validates functional relationships
+State-machine reconstruction and condition-to-response testing are targeted escalation techniques unless the initial investigation demonstrates a specific high-payoff application.
+4. Separate corpus preparation from per-ROM scanning
+Do not rebuild established reference knowledge from scratch for every ROM.
+Stage A — One-time corpus preparation
+Use the existing Nissan ROM corpus and verified reference material to establish reusable discovery anchors.
+
+Prepare:
+1. ROM identity and family relationships.
+2. Known calibration locations and definitions.
+3. Known axis and scalar fingerprints.
+4. Confirmed reader implementations.
+5. Known code references and function relationships.
+6. Existing code-correspondence information across related ROMs.
+7. Established functional consumers and operational endpoints.
+8. Relevant A2L and donor-definition references.
+Start with the closest validated ROM relationships, prioritizing the existing MR18/MR20 comparison corpus.
+
+Preserve exact ROM hashes, address spaces, source provenance and known differences.
+
+Do not assume all ROMs are equally suitable donors.
+
+The output should be a reusable reference catalogue, not a new generalized scanning framework.
+Stage B — Per-ROM autoscan
+For the EL19A target:
+1. Identify the ROM and establish its known family relationships.
+2. Select the closest validated donor ROMs.
+3. Search for known calibration and axis anchors.
+4. Identify corresponding data regions.
+5. Transfer reader identification through code-reference triangulation.
+6. Search for equivalent reader implementations.
+7. Trace known functional consumers backwards.
+8. Search for relevant constants and scalar references.
+9. Assemble a consolidated calibration inventory.
+10. Identify unresolved findings requiring additional investigation.
+Run targeted methods where their prerequisites exist.
+
+Do not force every technique to run on every calibration candidate.
+5. Independent evidence and attribution
+Maintain the existing separation between:
+
+Population A — Consumer/sink-derived provenance
+
+Findings originating from actual functional consumers, reader relationships and backward tracing.
+
+Population B — Independent structural and comparative evidence
+
+Findings originating from independent ROM inventory, calibration signatures, axis fingerprints, scanner results and ROM-difference analysis.
+
+Cross-ROM correspondence must retain its exact provenance. Evidence derived from the same original anchor must not be counted as multiple independent confirmations merely because several tools process it.
+
+For each finding, record:
+- Target ROM address and address space.
+- Corresponding donor ROM address, where applicable.
+- Calibration or scalar identity.
+- Reader implementation.
+- Referencing functions.
+- Downstream consumers.
+- Geometry and dimensions, if established.
+- Axis identity and provenance.
+- Scaling and units, if established.
+- Discovery method.
+- Independent corroboration.
+- Limitations and unresolved questions.
+Classifications:
+- CONFIRMED
+- PROVISIONAL
+- UNRESOLVED
+- REJECTED
+Do not equate discovery of a data address with recovery of a complete RomRaider definition.
+6. Benchmark and contribution measurement
+Measure the contribution of each primary technique independently.
+Technique	Required measurement
+A. Cross-ROM triangulation	Additional functional identifications transferred
+B. Backward slicing	Additional supported calibration inputs recovered
+C. Constant searching	Additional supported scalar definitions
+D. Axis fingerprints	Additional calibration structures identified
+E. Instruction matching	Additional reader implementations identified
+For each technique, record:
+- Unique findings.
+- Findings also recovered by other techniques.
+- Independently corroborated findings.
+- False positives and rejected candidates.
+- Runtime.
+- Dependencies and prerequisites.
+- Additional investigation required.
+Report both individual contribution and combined coverage.
+
+This is essential: we need to establish whether a technique genuinely adds discovery value or simply rediscovers something another technique already found.
+Quantitative benchmark
+Compare the resulting inventory against the best available independently supported EL19A calibration inventory.
+
+Measure:
+Measurement	Required assessment
+Coverage	Proportion of independently established calibration items recovered
+Accuracy	Proportion of discoveries supported by independent evidence
+Geometry	Proportion with supported table dimensions and layouts
+Axis recovery	Proportion with supported axis identity and geometry
+Scaling	Proportion with established scaling and units
+Functional provenance	Proportion with defensible reader/consumer relationships
+Scalar recovery	Number of independently supported scalar definitions
+Runtime	Per-technique and combined execution times
+Residual gaps	Items that remain unidentified or incompletely characterized
+Provide numerator and denominator for all percentages.
+
+Distinguish missing reference definitions from genuine discovery failures.
+7. Runtime requirements
+The target is an approximately five-minute practical per-ROM autoscan using the prepared reference corpus.
+
+Record separately:
+1. One-time corpus preparation time.
+2. Cold-start scan time, including required indexing or preparation.
+3. Warm per-ROM autoscan time.
+4. Additional targeted escalation time.
+Do not conceal preparation costs or report a warm scan as the entire system's runtime.
+
+Prioritize discovery value and reproducibility over an arbitrary five-minute cutoff.
+8. Targeted escalation
+After the primary scan, identify specific residual gaps.
+
+For each gap, establish:
+- What remains unknown.
+- Why the information matters.
+- Which existing technique could resolve it.
+- Whether further functional tracing is necessary.
+- Whether context-aware corpus comparison adds material evidence.
+- Whether a cheaper alternative exists.
+Only execute deeper analysis when justified by a specific unresolved question.
+
+Do not perform broad context-aware corpus comparison merely for completeness.
+9. Existing tooling and implementation constraints
+- Read the current repository main state and relevant work orders before starting.
+- Reuse established tools and proven methods.
+- Do not assume the latest scanner or corpus-comparison implementation is ready or reliable.
+- Do not build a new scanner or generalized orchestration framework.
+- Do not refactor existing tooling as a prerequisite.
+- Do not add a new weighted scoring engine.
+- Do not undertake broad template-library expansion.
+- Do not introduce unsupported RAM structure assumptions.
+- Preserve existing evidence, ownership and provenance conventions.
+- No golden ROM modifications or tuning changes.
+The experiment may expose defects in existing tools. Record them separately and only repair narrowly when necessary to obtain valid experimental results.
+10. Required deliverables
+1. FAST_PATH_SCAN_REPORT.md
+   Complete findings, addresses, references, functional relationships and provenance.
+2. CROSS_ROM_TRIANGULATION_REPORT.md
+   Donor correspondence, transferred reader identification, function matching and supporting evidence.
+3. TECHNIQUE_CONTRIBUTION_BENCHMARK.md
+   Individual and combined discovery contributions, overlap, accuracy and runtime.
+4. FAST_PATH_BENCHMARK.md
+   Comparison against the independent EL19A reference inventory.
+5. RESIDUAL_GAPS.md
+   Unresolved items and the minimum justified additional investigation.
+6. ARCHITECTURE_RECOMMENDATION.md
+   Evidence-based recommendation for the eventual autoscan architecture.
+All reports must include exact source commits, tool versions, input hashes, execution parameters and reproducibility instructions.
+11. Acceptance criteria
+The experiment is complete when:
+- The five primary techniques have been evaluated or their lack of applicable prerequisites explicitly documented.
+- Cross-ROM correspondence has been tested using known calibration anchors.
+- At least one functional identification transfer has been independently examined, or the inability to establish one is documented.
+- Backward slicing has been assessed against known operational consumers.
+- Constant and axis fingerprint approaches have been evaluated.
+- Reader matching has been assessed for semantic correspondence.
+- Individual and combined technique contributions are quantified.
+- Population A and Population B remain independently distinguishable.
+- Runtime and preparation costs are separately measured.
+- Residual gaps are documented.
+- The final architecture recommendation is supported by actual results.
+An incomplete or unsuccessful experiment is a valid result if honestly documented.
+
+Candidate counts alone do not establish success.
+12. Final architectural decision
+Conclude with one of three recommendations.
+
+A. FAST-PATH SUFFICIENT
+
+Cross-ROM functional triangulation and the bounded discovery techniques recover enough trustworthy calibration information to become the primary autoscan engine. Deep corpus comparison becomes an optional investigative tool.
+
+B. FAST-PATH SUFFICIENT WITH TARGETED ESCALATION
+
+The approach recovers most useful information, but specific unresolved categories justify deeper functional tracing or comparative analysis.
+
+C. FAST-PATH INSUFFICIENT
+
+The experiment demonstrates material limitations that justify retaining deeper context-aware corpus comparison as a core capability.
+
+Explain exactly which evidence supports the decision.
+13. Explicit non-goals
+This work order does NOT authorize:
+- Replacing the existing context-aware corpus-comparison tool.
+- Building the proposed eight-stage orchestration architecture.
+- Building a new scanner or general-purpose analysis framework.
+- Creating a weighted scoring system.
+- Broadly expanding the existing template library.
+- Broadening production XML acceptance thresholds.
+- Automatically generating production XML.
+- Declaring existing comparison work obsolete before benchmarking.
+- Treating structural similarity as proof of functional identity.
+Guiding principle
+Transfer knowledge before rediscovering it. Trace function before inferring structure. Use independent evidence to validate discoveries. Escalate only when necessary.
+
+The objective is not to build the most sophisticated ECU-analysis framework.
+
+It is to determine how much trustworthy Nissan calibration knowledge can be recovered through a short, repeatable scan using the functional and comparative knowledge we already possess.
+Important: this is the revised WO90361 draft, not a claim that a repository work order has been committed or pushed. The major change is that A–E are now core benchmark techniques, while deep context-aware comparison is conditional escalation.
+
+generate a work order on the repo
+Worked for 2m 8s
+Published and verified
+Created WO90368 — Measure the cross-ROM functional fast path for calibration discovery directly on repository main.
+
+Open CONTROL/WO90368.md
+
+Commit: 192ef72a9fbd47470b04bdf93a4daefe97a16544
+
+Status: OPEN · Priority P1 · No hard dependencies.
+What's included
+- Cross-ROM code-reference triangulation.
+- Backward slicing from known consumers.
+- Immediate-value and scalar discovery.
+- Known-axis and Nissan fingerprint searches.
+- Semantic instruction-pattern matching.
+- DTC shortcut contribution.
+- Individual technique attribution and overlap measurement.
+- Five-minute warm-scan runtime target.
+- Evidence-based decision on whether deep corpus comparison remains necessary.
+Repository boundaries
+Existing WO90364, WO90365, WO90366, WO90344 and WO90358 are referenced for reuse, not duplicated.
+
+No scanner code, ROM, XML, calibration definitions or existing work orders were changed. No worker was assigned.
+
+Readback verified: file blob 82678da21ed0e6d6cfae96d3bd39a835585d577a; main points to the new commit.
+
+The work order is ready for execution.

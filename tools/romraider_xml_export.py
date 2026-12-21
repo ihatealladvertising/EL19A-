@@ -70,6 +70,112 @@ RAW_SCALINGS = {
 # 1. Four-Dimension Confidence & Export-Eligibility Resolver (WO70036)
 # ---------------------------------------------------------------------------
 
+BINDING_DECISIONS_SCHEMA = "sh705x-table-binding-decisions-v1"
+BINDING_ROLES = ("axis1", "axis2")
+
+
+def _binding_role_summary(role: str, res: Optional[dict]) -> dict:
+    """Normalize one resolve_binding_for_candidate_dim result without losing evidence."""
+    res = res or {}
+    evaluated = bool(res.get("evaluated"))
+    status = str(res.get("status") or "not_evaluated")
+    reason_codes = list(res.get("reason_codes") or [])
+    sel = res.get("selected_decision") if isinstance(res.get("selected_decision"), dict) else None
+    eff = status if evaluated else "not_evaluated"
+    selected_summary = None
+    if sel:
+        disp = str(sel.get("disposition") or res.get("disposition") or "")
+        prov = sel.get("evidence_provenance") or {}
+        link = str(prov.get("address_or_extent_link") or "").strip()
+        if status == "selected":
+            if disp == "accepted":
+                eff = "selected"
+            elif disp == "provisional":
+                if link and link.lower() != "none":
+                    eff = "selected"
+                else:
+                    eff = "provisional_without_linkage"
+                    if "target_local_linkage_missing" not in reason_codes:
+                        reason_codes.append("target_local_linkage_missing")
+        vc = sel.get("vector_candidate") or {}
+        selected_summary = {
+            "decision_id": sel.get("decision_id"),
+            "disposition": disp,
+            "selection_strength": disp if disp in ("accepted", "provisional") else None,
+            "vector_candidate": dict(vc),
+            "evidence_provenance": dict(prov),
+            "address_or_extent_link": link or "none",
+            "reason_codes": list(sel.get("reason_codes") or []),
+            "contradictions": list(sel.get("contradictions") or []),
+            "score": sel.get("score"),
+            "is_target_proof": False,
+            "semantic_equivalence_asserted": False,
+        }
+    return {
+        "role": role,
+        "evaluated": evaluated,
+        "resolver_status": status,
+        "resolver_disposition": str(res.get("disposition") or status),
+        "effective_status": eff,
+        "usable_for_axis_assignment": bool(evaluated and eff == "selected"),
+        "selected_decision_id": (sel or {}).get("decision_id"),
+        "selected_decision": selected_summary,
+        "decision_ids": list(res.get("decision_ids") or []),
+        "reason_codes": reason_codes,
+        "contradictions": list(res.get("contradictions") or []),
+        "competing": list(res.get("competing") or []),
+        "alternatives": list(res.get("alternatives") or []),
+    }
+
+
+def _binding_overall_status(roles: Dict[str, dict]) -> str:
+    evaluated = [r for r in roles.values() if r.get("evaluated")]
+    if not evaluated:
+        return "not_evaluated"
+    effs = [r.get("effective_status") for r in evaluated]
+    if "selected" not in effs:
+        for status in ("ambiguous", "rejected", "abstained", "provisional_without_linkage"):
+            if status in effs:
+                return status
+        return "not_evaluated"
+    # A selected role is usable only when no evaluated role remains unresolved.
+    for status in ("ambiguous", "rejected", "abstained", "provisional_without_linkage"):
+        if status in effs:
+            return status
+    return "selected"
+
+
+def _binding_axis_descriptor(role: str, summary: dict) -> Optional[dict]:
+    sel = summary.get("selected_decision") or {}
+    vc = sel.get("vector_candidate") or {}
+    addr_hex = vc.get("address_hex")
+    addr = vc.get("address")
+    if addr is None and addr_hex:
+        try:
+            addr = int(str(addr_hex), 16)
+        except ValueError:
+            addr = None
+    if addr is None or not addr_hex:
+        return None
+    prov = sel.get("evidence_provenance") or {}
+    return {
+        "role": role,
+        "axis_origin": "binding_decision_selected",
+        "axis_id": vc.get("vector_id"),
+        "vector_id": vc.get("vector_id"),
+        "address": addr,
+        "address_hex": addr_hex,
+        "axis_type": vc.get("element_type"),
+        "count": vc.get("count"),
+        "orientation_proven": bool(prov.get("role_order_confirmed")),
+        "binding_decision_id": sel.get("decision_id"),
+        "binding_status": summary.get("effective_status"),
+        "binding_selection_strength": sel.get("disposition"),
+        "binding_reason_codes": list(summary.get("reason_codes") or []),
+        "binding_evidence_refs": [x for x in [sel.get("decision_id")] + list(summary.get("decision_ids") or []) if x],
+    }
+
+
 def resolve_candidate_evidence(
     catalogue: dict,
     crossref_matches: Optional[dict] = None,
@@ -82,6 +188,8 @@ def resolve_candidate_evidence(
     scalar_candidates: Optional[List[dict]] = None,
     scalar_resolutions: Optional[Dict[str, dict]] = None,
     exemplar_matches: Optional[dict] = None,
+    table_binding_decisions: Optional[dict] = None,
+    table_binding_decisions_path: Optional[str] = None,
 ) -> dict:
     """
     Resolve per-candidate confidence cleanly across four independent dimensions.
@@ -100,6 +208,31 @@ def resolve_candidate_evidence(
         for key, value in ((exemplar_matches or {}).get("candidates") or {}).items()
     }
     impl_grids = implicit_grids or catalogue.get("implicit_grids") or {}
+
+    # Optional durable table binding decisions from lib/romtool/axis_isolation.py.
+    # When supplied, they are authoritative for axis assignment; legacy heuristic
+    # axis links are never used as a fallback for ambiguous/abstained/rejected or
+    # unevaluated roles.
+    binding_doc_path = table_binding_decisions_path
+    if (
+        isinstance(table_binding_decisions, dict)
+        and table_binding_decisions.get("path")
+        and not binding_doc_path
+    ):
+        binding_doc_path = table_binding_decisions.get("path")
+    binding_index = None
+    if table_binding_decisions is not None:
+        from lib.romtool.axis_isolation import (
+            index_table_binding_decisions,
+            resolve_binding_for_candidate_dim,
+        )
+        if isinstance(table_binding_decisions, dict) and table_binding_decisions.get("present") is False:
+            binding_index = None
+        elif isinstance(table_binding_decisions, dict) and "by_cid_role" in table_binding_decisions:
+            binding_index = table_binding_decisions if table_binding_decisions.get("present") else None
+        else:
+            idx = index_table_binding_decisions(table_binding_decisions)
+            binding_index = idx if idx.get("present") else None
 
     # Build quick lookup from axis_id -> axis metadata and detect shared-axis usage
     axes_by_id = {ax["axis_id"]: ax for ax in catalogue.get("axes", [])}
@@ -250,7 +383,48 @@ def resolve_candidate_evidence(
                             })
                     break
 
-        resolved_rows.append({
+        binding_provenance = None
+        if binding_index is not None:
+            role_summaries = {}
+            for role in BINDING_ROLES:
+                res = resolve_binding_for_candidate_dim(
+                    binding_index,
+                    candidate_id=cand.get("candidate_id"),
+                    base_hex=addr_hex,
+                    role=role,
+                )
+                role_summaries[role] = _binding_role_summary(role, res)
+            overall_binding_status = _binding_overall_status(role_summaries)
+            selected_axes = []
+            if overall_binding_status == "selected":
+                for role in BINDING_ROLES:
+                    if role_summaries[role].get("effective_status") == "selected":
+                        desc = _binding_axis_descriptor(role, role_summaries[role])
+                        if desc is not None:
+                            selected_axes.append(desc)
+            # Decision artifact is authoritative for axis assignment. Do not fall
+            # back to legacy explicit/implicit heuristic axes for unresolved roles.
+            axis_descriptors = selected_axes
+            evidence_refs = []
+            for role_summary in role_summaries.values():
+                for did in role_summary.get("decision_ids") or []:
+                    if did not in evidence_refs:
+                        evidence_refs.append(did)
+            binding_provenance = {
+                "schema": BINDING_DECISIONS_SCHEMA,
+                "source_path": binding_doc_path,
+                "status": overall_binding_status,
+                "roles": role_summaries,
+                "selected_decision_ids": [
+                    r["selected_decision_id"] for r in role_summaries.values() if r.get("selected_decision_id")
+                ],
+                "decision_ids": evidence_refs,
+                "evidence_refs": [f"decision:{did}" for did in evidence_refs],
+                "is_target_proof": False,
+                "semantic_equivalence_asserted": False,
+            }
+
+        resolved_row = {
             "candidate_id": cand["candidate_id"],
             "address": cand["base"],
             "address_hex": addr_hex,
@@ -276,7 +450,11 @@ def resolve_candidate_evidence(
                 "conflicts": x_conflicts,
                 "exemplar_matches": exemplar_match,
             },
-        })
+        }
+        if binding_provenance is not None:
+            resolved_row["binding_decision_status"] = binding_provenance["status"]
+            resolved_row["binding_decision_provenance"] = binding_provenance
+        resolved_rows.append(resolved_row)
 
     resolved_scalars: List[dict] = []
     for sc in (scalar_candidates or catalogue.get("scalar_candidates") or []):
@@ -288,7 +466,7 @@ def resolve_candidate_evidence(
             rec["resolved_scalar"] = scalar_res_map[sc_hex]
         resolved_scalars.append(rec)
 
-    return {
+    resolution = {
         "schema": SCHEMA_RESOLUTION_V1,
         "output_schema_version": DATA_MODEL_VERSION,
         "target_rom_sha256": catalogue.get("manifest", {}).get("input", {}).get("decoded_rom_sha256"),
@@ -296,6 +474,18 @@ def resolve_candidate_evidence(
         "resolved_candidates": resolved_rows,
         "resolved_scalars": resolved_scalars,
     }
+    if binding_index is not None:
+        resolution["table_binding_decisions"] = {
+            "present": True,
+            "schema": BINDING_DECISIONS_SCHEMA,
+            "path": binding_doc_path,
+            "index_summary": dict(binding_index.get("summary") or {}),
+            "indexed_cid_role_count": len(binding_index.get("by_cid_role") or {}),
+            "indexed_base_role_count": len(binding_index.get("by_base_role") or {}),
+            "is_target_proof": False,
+            "semantic_equivalence_asserted": False,
+        }
+    return resolution
 
 
 # ---------------------------------------------------------------------------
@@ -565,6 +755,16 @@ def generate_romraider_preview(
             base_name = f"RAW_{addr_hex}_{geom.get('helper_kind', 'TBL')}_{etype}_{geom.get('dim1')}x{geom.get('dim2')}"
             category = "M4R Shape-Only Quarantined (Raw Only)" if c_quarantined else "Raw Discovered Tables"
 
+        # Binding-decision authority: an unresolved/ambiguous/abstained/rejected
+        # binding cannot borrow legacy semantic or axis winners. Keep Raw_*.
+        binding_meta = entry.get("binding_decision_provenance")
+        binding_status = entry.get("binding_decision_status")
+        if binding_meta is not None and binding_status != "selected":
+            base_name = f"RAW_{addr_hex}_{geom.get('helper_kind', 'TBL')}_{etype}_{geom.get('dim1')}x{geom.get('dim2')}"
+            category = "Raw Discovered Tables (Binding Unresolved)"
+            scaling_name = raw_sc["name"]
+            name_source = "raw_placeholder_binding_unresolved"
+
         if separate_const_flat and distinct_vals is not None and distinct_vals <= 2 and v_sem is None:
             category = "[System & Non-Tunable // Constant Surfaces]"
 
@@ -593,6 +793,30 @@ def generate_romraider_preview(
             t_attrs["sizey"] = str(dim2)
         else:
             t_attrs["sizey"] = str(dim1 * dim2)
+
+        if binding_meta is not None:
+            role_bits = []
+            for role in BINDING_ROLES:
+                rinfo = (binding_meta.get("roles") or {}).get(role) or {}
+                bit = f"{role}={rinfo.get('effective_status', 'not_evaluated')}"
+                sel_id = rinfo.get("selected_decision_id")
+                if sel_id:
+                    sel_info = rinfo.get("selected_decision") or {}
+                    bit += f":decision={sel_id}:strength={sel_info.get('disposition') or rinfo.get('resolver_disposition')}"
+                if rinfo.get("reason_codes"):
+                    bit += ":reasons=" + ",".join(rinfo["reason_codes"])
+                role_bits.append(bit)
+            decision_ids = list(binding_meta.get("decision_ids") or [])
+            shown_ids = ",".join(decision_ids[:4])
+            if len(decision_ids) > 4:
+                shown_ids += f",+{len(decision_ids) - 4}more"
+            comment = (
+                f" AXIS_BINDING schema={BINDING_DECISIONS_SCHEMA} status={binding_status} "
+                + " ; ".join(role_bits)
+                + f" decision_ids={shown_ids or '-'}"
+                + " is_target_proof=false semantic_equivalence_asserted=false "
+            ).replace("--", "-")
+            rom_el.append(ET.Comment(comment))
 
         tbl_el = ET.SubElement(rom_el, "table", t_attrs)
         _append_inline_scaling(tbl_el, scaling_name, declared_scalings)
@@ -624,7 +848,7 @@ def generate_romraider_preview(
                 ax_res = ax.get("resolved_axis")
                 if ax_res and ((allow_sh7058_consensus and ax_res.get("consensus")) or (allow_provisional_donor_names and allow_provisional_donor_scalings)):
                     ax_ovr = ax_res
-            if ax.get("axis_origin") == "explicit_rom_axis":
+            if ax.get("axis_origin") in ("explicit_rom_axis", "binding_decision_selected"):
                 ax_etype = ax.get("axis_type") if ax.get("axis_type") in RAW_SCALINGS else "uint8"
                 ax_sc = RAW_SCALINGS[ax_etype]["name"]
                 ax_sc_spec = ax_ovr.get("scaling")
@@ -648,6 +872,13 @@ def generate_romraider_preview(
                     "sizey" if ax_role_tag == "Y Axis" else "sizex": str(ax.get("count") or 1),
                 })
                 _append_inline_scaling(ax_el, ax_sc, declared_scalings)
+                if ax.get("binding_decision_id"):
+                    ax_comment = (
+                        f" BINDING_DECISION id={ax.get('binding_decision_id')} "
+                        f"status={ax.get('binding_status')} strength={ax.get('binding_selection_strength')} "
+                        f"evidence_refs={','.join(ax.get('binding_evidence_refs') or [])} "
+                    ).replace("--", "-")
+                    ax_el.append(ET.Comment(ax_comment))
             elif ax.get("axis_origin") == "computed_implicit_grid_stub":
                 cnt = int(ax.get("count") or 1)
                 step = ax.get("axis_step") or 1
@@ -719,6 +950,20 @@ def generate_romraider_preview(
             "axes_origin": [ax.get("axis_origin") for ax in entry.get("axes", [])],
             "exemplar_match": entry.get("exemplar_match"),
         })
+        if binding_meta is not None:
+            emitted_records[-1]["binding_status"] = binding_status
+            emitted_records[-1]["binding_decision_provenance"] = binding_meta
+            emitted_records[-1]["binding_axes"] = [{
+                "role": ax.get("role"),
+                "axis_origin": ax.get("axis_origin"),
+                "address_hex": ax.get("address_hex"),
+                "decision_id": ax.get("binding_decision_id"),
+                "status": ax.get("binding_status"),
+                "selection_strength": ax.get("binding_selection_strength"),
+                "evidence_refs": list(ax.get("binding_evidence_refs") or []),
+            } for ax in entry.get("axes", []) if ax.get("axis_origin") == "binding_decision_selected"]
+            emitted_records[-1]["is_target_proof"] = False
+            emitted_records[-1]["semantic_equivalence_asserted"] = False
 
     # Emit classified 1D scalar tables (with inline <scaling>) when opted in
     scalar_classes = {"scalar_compare", "scalar_bitmask", "scalar_arith", "scalar_direct_read"}
@@ -835,6 +1080,8 @@ def generate_romraider_preview(
         "emitted_tables": emitted_records,
         "code_twin_matches": resolution.get("code_twin_matches", []),
     }
+    if resolution.get("table_binding_decisions"):
+        provenance_report["table_binding_decisions"] = resolution["table_binding_decisions"]
     unresolved_report = {
         "schema": SCHEMA_UNRESOLVED_V1,
         "output_schema_version": DATA_MODEL_VERSION,
@@ -1962,6 +2209,14 @@ def xml_audit_main(argv: Optional[List[str]] = None) -> int:
             summary["warning_count"], summary["unavailable_count"], doc["valid"],
         )
     )
+    if getattr(args, "axis_isolation_jsonl", None):
+        from lib.romtool.axis_isolation import load_axis_isolation_summary
+        iso_sum = load_axis_isolation_summary(args.axis_isolation_jsonl)
+        iso_out = Path(args.out_dir) / f"{args.stem}_axis_isolation_provenance.json"
+        iso_out.write_text(json.dumps(iso_sum, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        doc["axis_isolation_summary"] = iso_sum
+        if args.json_out:
+            atomic_write_text(Path(args.json_out), json.dumps(doc, indent=2, sort_keys=True) + "\n")
     return 0 if doc["valid"] else 1
 
 
@@ -1991,6 +2246,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--skip-trivial", action="store_true", help="Move <=2-distinct-byte constant blobs to unresolved report")
     ap.add_argument("--include-scalars", action="store_true", help="Emit classified 1D scalar <table/> entries from sh705x_semantic_context")
     ap.add_argument("--no-strict", action="store_true", help="Write preview bundle even if validation reports errors")
+    ap.add_argument(
+        "--axis-isolation-jsonl",
+        help="Optional axis_isolation.jsonl for structural binding provenance (non-promoting).",
+    )
+    ap.add_argument(
+        "--table-binding-decisions",
+        help="Optional table_binding_decisions.json (sh705x-table-binding-decisions-v1) that authoritatively controls axis binding consumption.",
+    )
     args = ap.parse_args(argv)
 
     if not args.catalogue and not args.rom:
@@ -2038,11 +2301,31 @@ def main(argv: Optional[List[str]] = None) -> int:
             ap.error("--exemplar-matches target ROM SHA-256 does not match --catalogue")
 
     sh7058_cons = json.loads(Path(args.sh7058_consensus).read_text(encoding="utf-8")) if args.sh7058_consensus else None
+
+    binding_doc = None
+    binding_path = None
+    if args.table_binding_decisions:
+        binding_path = Path(args.table_binding_decisions)
+    elif getattr(args, "axis_isolation_jsonl", None):
+        sibling = Path(args.axis_isolation_jsonl).with_name("table_binding_decisions.json")
+        if sibling.is_file():
+            binding_path = sibling
+    if binding_path is not None:
+        from lib.romtool.axis_isolation import (
+            index_table_binding_decisions,
+            load_table_binding_decisions,
+        )
+        loaded = load_table_binding_decisions(binding_path)
+        if loaded.get("present"):
+            binding_doc = index_table_binding_decisions(loaded)
+
     resolution = resolve_candidate_evidence(
         catalogue,
         crossref,
         sh7058_consensus=sh7058_cons,
         exemplar_matches=exemplar_matches,
+        table_binding_decisions=binding_doc,
+        table_binding_decisions_path=str(binding_path) if binding_path is not None else None,
     )
     result = write_preview_bundle(
         Path(args.out_dir),
@@ -2100,6 +2383,17 @@ def main(argv: Optional[List[str]] = None) -> int:
             ET.indent(tree, space="  ")
             tree.write(xml_path, encoding="utf-8", xml_declaration=True)
             print(f"Appended {added} classified 1D scalar tables -> {xml_path}")
+    if getattr(args, "axis_isolation_jsonl", None):
+        from lib.romtool.axis_isolation import load_axis_isolation_summary
+        iso_sum = load_axis_isolation_summary(args.axis_isolation_jsonl)
+        iso_out = Path(args.out_dir) / f"{args.stem}_axis_isolation_provenance.json"
+        iso_out.write_text(json.dumps(iso_sum, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        # record non-promoting provenance sidecar only; XML semantics unchanged
+        prov_path = Path(args.out_dir) / f"{args.stem}.provenance.json"
+        if prov_path.exists():
+            prov = json.loads(prov_path.read_text(encoding="utf-8"))
+            prov["axis_isolation_summary"] = iso_sum
+            atomic_write_json(prov_path, prov)
     return 0
 
 

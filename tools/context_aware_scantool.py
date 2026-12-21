@@ -19,7 +19,7 @@ import sys
 import tempfile
 import traceback
 from pathlib import Path
-from typing import Any, Mapping, Optional, Sequence
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / "tools"
@@ -67,14 +67,29 @@ try:
         load_direct_reader_audit,
     )
     from lib.romtool.evidence.access_index_provider import AccessIndexProvider  # noqa: E402
-    from lib.romtool.evidence.diagnostic_provider import DiagnosticProvider  # noqa: E402
+    from lib.romtool.evidence.diagnostic_provider import (  # noqa: E402
+        DiagnosticProvider,
+        DtcProvider,
+        filter_dtc_payload,
+    )
     from lib.romtool.processors.sh705x_direct import discover_direct_rom_reads  # noqa: E402
     from lib.romtool.pattern_axis_discovery import (  # noqa: E402
         associate_vectors_to_tables,
         classify_cross_rom_vector_correspondence,
         classify_rom_regions,
         discover_pattern_vectors,
+        discover_target_local_table_candidates,
     )
+    from lib.romtool.axis_isolation import (  # noqa: E402
+        adjudicate_table_dimensions,
+        build_axis_isolation_records,
+        resolve_table_dimensions,
+    )
+    from lib.romtool.axis_clusters import (  # noqa: E402
+        build_axis_cluster_registry,
+        build_unavailable_axis_cluster_registry,
+    )
+    from lib.romtool.semantic_context_portability import build_portable_query_context  # noqa: E402
 except Exception as exc:
     # Keep the CLI importable so main() can write a failure manifest if a
     # required module or one of its transitive imports is missing.
@@ -154,6 +169,27 @@ def _atomic_write_json_local(path: str | Path, value: Any) -> dict[str, Any]:
             pass
         raise
     return {"path": str(target), "sha256": hashlib.sha256(payload).hexdigest(), "size_bytes": len(payload)}
+
+
+def _atomic_write_compact_json_local(path: str | Path, value: Any) -> dict[str, Any]:
+    """Write deterministic compact JSON by streaming to disk for large decision files."""
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    fd, temp_name = tempfile.mkstemp(prefix=target.name + ".", suffix=".tmp", dir=str(target.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            json.dump(value, stream, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temp_name, target)
+    except Exception:
+        try:
+            os.unlink(temp_name)
+        except OSError:
+            pass
+        raise
+    return {"path": str(target), "sha256": _sha256_file_local(target), "size_bytes": target.stat().st_size}
 
 
 def _portable_artifact_rows(
@@ -357,6 +393,11 @@ def _parser() -> argparse.ArgumentParser:
                         help="Optional variant/cross-ROM JSON/TSV source (repeatable)")
     parser.add_argument("--access-index-dir", help="Optional EL19A static access-index directory; validates exact raw ROM MD5 and listing SHA-256")
     parser.add_argument("--diagnostic-index-dir", help="Optional EL19A diagnostic-index directory; validates exact raw ROM MD5 and listing SHA-256")
+    parser.add_argument("--dtc-index-dir", help="Optional WO90353 typed 198-slot DTC index directory (writes separate diagnostic_dtc.json artifact; never alters default calibration candidates)")
+    parser.add_argument("--dtc-code", help="Optional DTC code filter when --dtc-index-dir is supplied (e.g. P0456)")
+    parser.add_argument("--dtc-slot", type=int, help="Optional DTC slot index filter (0..197) when --dtc-index-dir is supplied")
+    parser.add_argument("--dtc-helper", help="Optional writer/reader helper filter when --dtc-index-dir is supplied (e.g. sub_A6E1C)")
+    parser.add_argument("--dtc-function", help="Optional monitor/caller function filter when --dtc-index-dir is supplied (e.g. sub_76736)")
     parser.add_argument("--index-listing", help="Annotated listing required by the EL19A access/diagnostic providers")
     parser.add_argument("--expected-index-rom-md5", help="Required 32-hex raw ROM MD5 for EL19A access/diagnostic providers")
     parser.add_argument("--expected-index-listing-sha256", help="Required 64-hex listing SHA-256 for EL19A access/diagnostic providers")
@@ -543,6 +584,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "address_space": args.address_space,
     }
     catalogue: dict[str, Any] = {"schema": "sh705x-per-address-catalogue-v1", "candidates": [], "observations": [], "axes": []}
+    decoded_sha = ""
+    cluster_registry_written = False
     reference_matches = None
     masterrom_resolution = None
     cross_comparison = None
@@ -757,13 +800,48 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     include_32bit=bool(args.pattern_include_32bit),
                     max_controls=max(0, int(args.pattern_max_controls)),
                 )
+                target_local_table_provider = None
+                if args.scan_strategy in ("pattern-first", "hybrid"):
+                    target_local_table_provider = discover_target_local_table_candidates(
+                        target_rom,
+                        pattern_res["vectors"],
+                        region_coverage=region_cov,
+                        address_space=args.address_space,
+                        target_rom_sha256=decoded_sha,
+                    )
                 assoc_res = associate_vectors_to_tables(
                     pattern_res["vectors"],
                     candidates=cat.get("candidates") or [],
                     direct_reader_candidates=cat.get("direct_reader_candidates") or [],
                     observations=cat.get("observations") or [],
                     helper_axes=cat.get("axes") or [],
+                    table_candidates=(target_local_table_provider or {}).get("candidates") or (),
+                    implicit_grids=cat.get("implicit_grids") or {},
                 )
+                context_by_addr = build_portable_query_context(
+                    cat,
+                    target_rom_sha256=decoded_sha,
+                    processor_profile=args.profile,
+                )["context_by_address"]
+                axis_isolation_records = build_axis_isolation_records(
+                    pattern_res["vectors"],
+                    associations=assoc_res,
+                    helper_axes=cat.get("axes") or [],
+                    observations=cat.get("observations") or [],
+                    context_by_address=context_by_addr,
+                )
+                decisions_doc = adjudicate_table_dimensions(axis_isolation_records)
+                decisions_artifact = _atomic_write_compact_json_local(
+                    out_dir / "table_binding_decisions.json", decisions_doc
+                )
+                artifacts.append(decisions_artifact)
+                axis_isolation_summary = {
+                    "total": len(axis_isolation_records),
+                    "selected": sum(1 for r in axis_isolation_records if r["adjudication"]["status"] == "selected"),
+                    "ambiguous": sum(1 for r in axis_isolation_records if r["adjudication"]["status"] == "ambiguous"),
+                    "abstained": sum(1 for r in axis_isolation_records if r["adjudication"]["status"] == "abstained"),
+                    "binding_dispositions": dict((decisions_doc.get("summary") or {}).get("decisions_by_disposition") or {}),
+                }
                 helper_addrs = {
                     (int(a["address"]), str(a.get("axis_type") or a.get("type") or "").lower(), int(a["count"]))
                     for a in (cat.get("axes") or [])
@@ -786,8 +864,26 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     "scan_strategy": args.scan_strategy,
                     "provider_comparison": provider_comparison,
                     "associations": assoc_res,
+                    "axis_isolation_summary": axis_isolation_summary,
+                    "table_binding_decisions_summary": decisions_doc["summary"],
+                    "table_binding_decisions_artifact": "table_binding_decisions.json",
+                    "table_binding_decisions_sha256": decisions_artifact["sha256"],
+                    "target_local_table_candidate_summary": (
+                        {
+                            "summary": (target_local_table_provider or {}).get("summary"),
+                            "configuration": (target_local_table_provider or {}).get("configuration"),
+                            "evidence_policy": (target_local_table_provider or {}).get("evidence_policy"),
+                        }
+                        if target_local_table_provider is not None
+                        else {"enabled": False, "reason": "scan_strategy_does_not_request_pattern_table_provider"}
+                    ),
+                    "context_summary": {"address_count": len(context_by_addr)},
+                    "axis_isolation_records": axis_isolation_records,
                 }
-                pat_artifact = atomic_write_json(out_dir / "pattern_axis_discovery.json", target_pattern_doc)
+                pat_artifact = _atomic_write_compact_json_local(out_dir / "pattern_axis_discovery.json", target_pattern_doc)
+                with (out_dir / "axis_isolation.jsonl").open("w", encoding="utf-8") as fh:
+                    for rec in axis_isolation_records:
+                        fh.write(json.dumps(rec, sort_keys=True, separators=(",", ":")) + "\n")
                 artifacts.append(pat_artifact)
                 cat["pattern_axis_discovery"] = {
                     "schema": pattern_res["schema"],
@@ -806,6 +902,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     "summary": pattern_res["summary"],
                     "association_summary": assoc_res["summary"],
                     "provider_comparison": provider_comparison,
+                    "binding_decisions_summary": decisions_doc["summary"],
+                    "binding_decisions_artifact": "table_binding_decisions.json",
                     "evidence_policy": pattern_res["evidence_policy"],
                 }
                 stages["pattern_axis_discovery"] = {
@@ -814,6 +912,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     "vector_count": pattern_res["summary"]["total_vectors_emitted"],
                     "unique_raw_payload_count": pattern_res["summary"]["unique_raw_payload_count"],
                     "association_edge_count": assoc_res["summary"]["edge_count"],
+                    "binding_decision_count": decisions_doc["summary"]["total_decisions"],
                     "unbound_vector_count": assoc_res["summary"]["unbound_vector_count"],
                     "scanned_bytes": region_cov["scanned_bytes"],
                     "excluded_bytes": region_cov["excluded_bytes"],
@@ -850,6 +949,28 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         stages["scan"] = {"status": "skipped", "required": True, "reason": "target_decode_failed"}
         stages["catalogue"] = {"status": "skipped", "reason": "target_decode_failed"}
         stages["direct_reader_scan"] = {"status": "skipped", "reason": "target_decode_failed"}
+
+    portable_context = build_portable_query_context(
+        catalogue,
+        target_rom_sha256=decoded_sha,
+        processor_profile=args.profile,
+    )
+    query_ctx_art = atomic_write_json(out_dir / "query_site_context.json", portable_context)
+    artifacts.append(query_ctx_art)
+    stages["query_site_context"] = {
+        "status": portable_context["status"],
+        "artifact": "query_site_context.json",
+        "artifact_sha256": query_ctx_art["sha256"],
+        **portable_context["summary"],
+    }
+    catalogue["query_site_context"] = {
+        "artifact": "query_site_context.json",
+        "artifact_sha256": query_ctx_art["sha256"],
+        "status": portable_context["status"],
+        "summary": portable_context["summary"],
+        "rom_specific_context_features": portable_context["rom_specific_context_features"],
+        "is_target_proof": False,
+    }
 
     # Optional relational reference index: load a pinned index or build only from
     # explicitly supplied reference inputs. Missing sources never become empty success.
@@ -1273,6 +1394,114 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 "reason": "",
             })
 
+    diagnostic_dtc_doc = None
+    if args.dtc_index_dir:
+        dtc_index_dir = _resolve(root, args.dtc_index_dir)
+        if target_path.suffix.lower() not in {".bin", ".rom"} or target_rom is None:
+            dtc_reason = "typed DTC provider requires a readable raw ROM image"
+            dtc_result = {
+                "provider_id": DtcProvider.provider_id,
+                "schema_version": "sh705x-evidence-provider-v1",
+                "availability_state": "unavailable",
+                "reason": dtc_reason,
+                "evidence_class": "heuristic",
+                "source_paths": [str(target_path), str(dtc_index_dir)],
+                "source_hashes": {},
+                "payload": {},
+                "payload_reference": None,
+            }
+            stages["dtc_index"] = {"status": "unavailable", "reason": dtc_reason}
+            warnings.append("dtc_index: " + dtc_reason)
+        else:
+            dtc_listing = _resolve(root, args.index_listing) if args.index_listing else None
+            dtc_provider = DtcProvider(
+                rom_path=target_path,
+                index_dir=dtc_index_dir,
+                listing_path=dtc_listing,
+                expected_rom_sha256=target.get("decoded_rom_sha256"),
+                expected_rom_md5=(str(args.expected_index_rom_md5).strip().lower() if args.expected_index_rom_md5 else None),
+                expected_listing_sha256=(str(args.expected_index_listing_sha256).strip().lower() if args.expected_index_listing_sha256 else None),
+            )
+            dtc_result = _stage(
+                "dtc_index",
+                lambda dtc_provider=dtc_provider: dtc_provider.fetch().to_dict(),
+                stages,
+                logs,
+                required=False,
+                errors=errors,
+                warnings=warnings,
+            )
+            if dtc_result is None:
+                dtc_result = {
+                    "provider_id": DtcProvider.provider_id,
+                    "schema_version": "sh705x-evidence-provider-v1",
+                    "availability_state": "unavailable",
+                    "reason": stages["dtc_index"].get("reason", "DTC provider failed"),
+                    "evidence_class": "heuristic",
+                    "source_paths": [str(target_path), str(dtc_index_dir)],
+                    "source_hashes": {},
+                    "payload": {},
+                    "payload_reference": None,
+                }
+        stages["dtc_index"] = {
+            "status": dtc_result.get("availability_state", "unavailable"),
+            "reason": dtc_result.get("reason", ""),
+            "source_count": len(dtc_result.get("source_paths") or []),
+        }
+        for name in ("dtc_198_crosswalk.tsv", "dtc_198_and_writers.tsv"):
+            _add_source(sources, source_keys, "dtc_index:" + name, dtc_index_dir / name, "heuristic")
+        if dtc_result.get("availability_state") == "available":
+            payload_dtc = dtc_result.get("payload") or {}
+            filtered = filter_dtc_payload(
+                payload_dtc,
+                pcode=args.dtc_code,
+                slot_idx=args.dtc_slot,
+                helper=args.dtc_helper,
+                function=args.dtc_function,
+            )
+            dtc_artifact = atomic_write_json(
+                out_dir / "diagnostic_dtc.json",
+                {
+                    "schema": "wo90353-typed-dtc-index-v1",
+                    "provider_id": dtc_result.get("provider_id"),
+                    "availability_state": "available",
+                    "source_hashes": dtc_result.get("source_hashes") or {},
+                    "summary": payload_dtc.get("summary") or {},
+                    "filters": {
+                        "dtc_code": args.dtc_code,
+                        "dtc_slot": args.dtc_slot,
+                        "dtc_helper": args.dtc_helper,
+                        "dtc_function": args.dtc_function,
+                    },
+                    "navigation_matches": filtered,
+                    "dtc_records": payload_dtc.get("dtc_records") or [],
+                    "runtime_status_slots": payload_dtc.get("runtime_status_slots") or [],
+                    "descriptor_pointers": payload_dtc.get("descriptor_pointers") or [],
+                    "monitor_associations": payload_dtc.get("monitor_associations") or [],
+                },
+            )
+            artifacts.append(dtc_artifact)
+            diagnostic_dtc_doc = {
+                "status": "available",
+                "artifact": "diagnostic_dtc.json",
+                "artifact_sha256": dtc_artifact["sha256"],
+                "summary": payload_dtc.get("summary") or {},
+                "filtered_match_count": filtered["match_count"],
+                "non_calibration_policy": "research_evidence_only_never_promote_as_tunable_calibration",
+            }
+            # Attach summary metadata in provider_results without duplicating raw payloads inline.
+            provider_results.append({
+                **{k: v for k, v in dtc_result.items() if k != "payload"},
+                "payload": {"summary": payload_dtc.get("summary") or {}, "artifact": "diagnostic_dtc.json"},
+            })
+        else:
+            warnings.append("dtc_index: " + str(dtc_result.get("reason") or "unavailable"))
+            provider_results.append(dtc_result)
+            diagnostic_dtc_doc = {
+                "status": "unavailable",
+                "reason": dtc_result.get("reason", "unavailable"),
+            }
+
     # Cross-ROM profiling executes only for explicit --compare-rom arguments.
     if args.compare_rom and target_rom is not None:
         def _cross_compare():
@@ -1350,8 +1579,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             )
             artifacts.append(atomic_write_json(out_dir / "cross_rom_profiles.json", profiles))
             artifacts.append(atomic_write_json(out_dir / "cross_rom_comparison.json", comparison))
+            cluster_reg = build_unavailable_axis_cluster_registry(
+                status="unavailable",
+                reason="pattern_axis_discovery_not_available_for_cross_rom_identity",
+                target_rom_sha256=decoded_sha,
+            )
+            compare_pattern_docs: List[dict[str, Any]] = []
+            corr_results: List[dict[str, Any]] = []
             if args.scan_strategy != "helper-first" and target_pattern_doc is not None:
-                corr_results = []
                 for idx_c, src_info in enumerate(compare_sources):
                     cmp_rom = load_any_rom(_resolve(root, args.compare_rom[idx_c]))
                     cmp_sha = src_info["decoded_sha256"]
@@ -1368,6 +1603,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                         include_32bit=bool(args.pattern_include_32bit),
                         max_controls=max(0, int(args.pattern_max_controls)),
                     )
+                    compare_pattern_docs.append(cmp_pat)
                     corr_results.append(classify_cross_rom_vector_correspondence(
                         target_pattern_doc["vectors"],
                         cmp_pat["vectors"],
@@ -1388,6 +1624,114 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     "comparison_count": len(corr_results),
                     "summaries": [row["summary"] for row in corr_results],
                 }
+
+            vectors_by_rom = {decoded_sha: list(target_pattern_doc.get("vectors") or [])} if target_pattern_doc is not None else {}
+            compare_labels = {src["decoded_sha256"]: src["path"] for src in compare_sources}
+            for cmp_pat in compare_pattern_docs:
+                cmp_sha = str(cmp_pat.get("target_rom_sha256") or "").strip().lower()
+                if cmp_sha:
+                    vectors_by_rom[cmp_sha] = list(cmp_pat.get("vectors") or [])
+            if target_pattern_doc is not None and compare_sources:
+                cluster_reg = build_axis_cluster_registry(
+                    vectors_by_rom,
+                    correspondence_results=corr_results,
+                    status="available",
+                    target_rom_sha256=decoded_sha,
+                    rom_labels=compare_labels,
+                )
+            cluster_art = atomic_write_json(out_dir / "axis_cluster_registry.json", cluster_reg)
+            artifacts.append(cluster_art)
+            cluster_registry_written = True
+            stages["axis_cluster_registry"] = {
+                "status": cluster_reg["status"],
+                "artifact": "axis_cluster_registry.json",
+                "artifact_sha256": cluster_art["sha256"],
+                "cluster_count": cluster_reg["cluster_count"],
+                "is_target_proof": False,
+            }
+            comparison["axis_cluster_registry"] = {
+                "artifact": "axis_cluster_registry.json",
+                "artifact_sha256": cluster_art["sha256"],
+                "status": cluster_reg["status"],
+                "cluster_count": cluster_reg["cluster_count"],
+                "is_target_proof": False,
+            }
+
+            if target_pattern_doc is not None and target_pattern_doc.get("vectors") and cluster_reg.get("clusters"):
+                cluster_by_pair: Dict[Tuple[str, str], dict[str, Any]] = {}
+                for cluster in cluster_reg["clusters"]:
+                    for member in cluster.get("members") or ():
+                        key = (
+                            str(member.get("rom_sha256") or "").lower(),
+                            str(member.get("vector_id") or member.get("address_hex") or member.get("address") or ""),
+                        )
+                        cluster_by_pair[key] = cluster
+                xrom_by_vec: Dict[str, List[dict[str, Any]]] = {}
+                for row in corr_results:
+                    for pair in row.get("pairs") or ():
+                        src_a = pair.get("source_a") or {}
+                        src_b = pair.get("source_b") or {}
+                        vid = src_a.get("vector_id") or src_a.get("address_hex")
+                        if not vid or pair.get("correspondence_class") in (None, "NO_MATCH_OR_UNAVAILABLE"):
+                            continue
+                        m_copy = {
+                            "correspondence_class": pair.get("correspondence_class"),
+                            "transform": pair.get("transform") or {},
+                            "source_a": src_a,
+                            "source_b": src_b,
+                            "is_target_proof": False,
+                            "semantic_equivalence_asserted": False,
+                        }
+                        for src in (src_a, src_b):
+                            key = (
+                                str(src.get("image_sha256") or "").lower(),
+                                str(src.get("vector_id") or src.get("address_hex") or src.get("address") or ""),
+                            )
+                            cluster = cluster_by_pair.get(key)
+                            if cluster:
+                                m_copy["cluster_id"] = cluster["cluster_id"]
+                                m_copy["cluster_identity_class"] = cluster.get("identity_class")
+                                m_copy["cluster_conflicts"] = list(cluster.get("conflicts") or [])
+                                break
+                        xrom_by_vec.setdefault(str(vid), []).append(m_copy)
+                if xrom_by_vec:
+                    enriched_records = build_axis_isolation_records(
+                        target_pattern_doc["vectors"],
+                        associations=target_pattern_doc.get("associations"),
+                        helper_axes=catalogue.get("axes") or [],
+                        observations=catalogue.get("observations") or [],
+                        cross_rom_matches=xrom_by_vec,
+                        context_by_address=portable_context["context_by_address"],
+                    )
+                    enriched_decisions = adjudicate_table_dimensions(enriched_records)
+                    enriched_decisions_artifact = _atomic_write_compact_json_local(
+                        out_dir / "table_binding_decisions.json", enriched_decisions
+                    )
+                    target_pattern_doc["axis_isolation_records"] = enriched_records
+                    target_pattern_doc["table_binding_decisions_summary"] = enriched_decisions["summary"]
+                    target_pattern_doc["table_binding_decisions_sha256"] = enriched_decisions_artifact["sha256"]
+                    target_pattern_doc["axis_isolation_summary"] = {
+                        "total": len(enriched_records),
+                        "selected": sum(1 for r in enriched_records if r["adjudication"]["status"] == "selected"),
+                        "ambiguous": sum(1 for r in enriched_records if r["adjudication"]["status"] == "ambiguous"),
+                        "abstained": sum(1 for r in enriched_records if r["adjudication"]["status"] == "abstained"),
+                        "binding_dispositions": dict((enriched_decisions.get("summary") or {}).get("decisions_by_disposition") or {}),
+                    }
+                    with (out_dir / "axis_isolation.jsonl").open("w", encoding="utf-8") as fh:
+                        for rec in enriched_records:
+                            fh.write(json.dumps(rec, sort_keys=True, separators=(",", ":")) + "\n")
+                    target_pattern_doc["axis_cluster_registry"] = {
+                        "artifact": "axis_cluster_registry.json",
+                        "artifact_sha256": cluster_art["sha256"],
+                        "status": cluster_reg["status"],
+                        "cluster_count": cluster_reg["cluster_count"],
+                        "is_target_proof": False,
+                    }
+                pat_artifact = _atomic_write_compact_json_local(out_dir / "pattern_axis_discovery.json", target_pattern_doc)
+                for i, art in enumerate(artifacts):
+                    if art.get("path") == str(out_dir / "pattern_axis_discovery.json") or art.get("name") == "pattern_axis_discovery.json":
+                        artifacts[i] = pat_artifact
+                        break
             return {"profiles": profiles, "comparison": comparison, "sources": compare_sources}
 
         comparison_bundle = _stage(
@@ -1428,6 +1772,29 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "status": "not_requested",
             "reason": "No explicit --compare-rom inputs supplied",
             "semantic_equivalence_asserted": False,
+            "is_target_proof": False,
+        }
+
+    if not cluster_registry_written:
+        fallback_registry = build_unavailable_axis_cluster_registry(
+            status=str(cross_comparison.get("status") or "not_requested"),
+            reason=str(cross_comparison.get("reason") or ""),
+            target_rom_sha256=decoded_sha,
+        )
+        fallback_art = atomic_write_json(out_dir / "axis_cluster_registry.json", fallback_registry)
+        artifacts.append(fallback_art)
+        stages["axis_cluster_registry"] = {
+            "status": fallback_registry["status"],
+            "artifact": "axis_cluster_registry.json",
+            "artifact_sha256": fallback_art["sha256"],
+            "cluster_count": 0,
+            "is_target_proof": False,
+        }
+        catalogue["axis_cluster_registry"] = {
+            "artifact": "axis_cluster_registry.json",
+            "artifact_sha256": fallback_art["sha256"],
+            "status": fallback_registry["status"],
+            "cluster_count": 0,
             "is_target_proof": False,
         }
 
@@ -1619,6 +1986,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "target_proof": False,
             "semantic_equivalence_asserted": False,
         }
+    if diagnostic_dtc_doc is not None:
+        dossier["diagnostic_dtc"] = diagnostic_dtc_doc
     dossier_artifact = atomic_write_json(out_dir / "evidence_dossier.json", dossier)
     artifacts.append(dossier_artifact)
 

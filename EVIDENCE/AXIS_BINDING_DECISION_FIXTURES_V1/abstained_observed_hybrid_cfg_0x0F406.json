@@ -1,0 +1,249 @@
+{
+  "attributes": {
+    "physical_domain": {
+      "evidence_refs": [],
+      "status": "unresolved",
+      "value": null
+    },
+    "tunability": {
+      "evidence_refs": [],
+      "status": "unresolved",
+      "value": null
+    },
+    "units_scaling": {
+      "evidence_refs": [],
+      "status": "unresolved",
+      "value": null
+    }
+  },
+  "axis_candidates": [
+    {
+      "address": 62470,
+      "address_hex": "0x0F406",
+      "address_space": "file_offset",
+      "candidate_axis_id": "binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0F406:axis1:0x0F406:uint8:32",
+      "claimed_dimensions": [
+        "X"
+      ],
+      "decision_ids": [
+        "binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0F406:axis1:0x0F406:uint8:32"
+      ],
+      "evidence_dimensions": {
+        "context": {
+          "basis": "not emitted in sh705x-table-binding-decisions-v1 decision rows",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "corpus_match": {
+          "basis": "corpus enrichment was not supplied to this observed run",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "cross_rom_correspondence": {
+          "basis": "cross-ROM matches were not supplied to this observed run",
+          "evidence_refs": [],
+          "state": "unavailable"
+        },
+        "geometry_count_compatibility": {
+          "basis": "type_compatibility='compatible_with_table_payload_width'; count_dimension_compatibility='matches_table_dim1'",
+          "evidence_refs": [
+            "ev:binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0F406:axis1:0x0F406:uint8:32"
+          ],
+          "state": "compatible"
+        },
+        "reader_index_expression": {
+          "basis": "shared_call_pcs=[]; evidence_class=none; independent_channel=False",
+          "evidence_refs": [
+            "ev:binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0F406:axis1:0x0F406:uint8:32"
+          ],
+          "state": "none"
+        },
+        "target_local_address_extent_relation": {
+          "basis": "address_or_extent_link='none'",
+          "evidence_refs": [
+            "ev:binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0F406:axis1:0x0F406:uint8:32"
+          ],
+          "state": "none"
+        }
+      },
+      "evidence_refs": [
+        "ev:binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0F406:axis1:0x0F406:uint8:32"
+      ],
+      "extent": {
+        "byte_length": 32,
+        "end_exclusive": 62502
+      },
+      "outcome": {
+        "competing_candidate_axis_ids": [
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x21AC0:literal_descriptor:axis1:0x0F406:uint8:32",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x22E28:literal_descriptor:axis1:0x0F406:uint8:32",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x253C0:literal_descriptor:axis1:0x0F406:uint8:32",
+          "binding:pattern-table:bfe037e8e6c3:file_offset:0x366A4:literal_descriptor:axis1:0x0F406:uint8:32"
+        ],
+        "contradictions": [],
+        "disposition": "abstained",
+        "reason_codes": [
+          "proximity_not_sufficient"
+        ],
+        "selection_strength": null,
+        "source_disposition": "abstained"
+      },
+      "representation": {
+        "byte_order": "big",
+        "count": 32,
+        "element_type": "uint8",
+        "element_width_bytes": 1,
+        "payload_sha256": "971c3575dc85be43f1fce98e9abcc86c3b5968f14291e80510df834f0d9c5047",
+        "signedness": "unsigned"
+      },
+      "resolver_score": 0.25,
+      "shared_axis": {
+        "linked_table_candidate_ids": [
+          "cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0F406",
+          "pattern-table:bfe037e8e6c3:file_offset:0x21AC0:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x22E28:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x253C0:literal_descriptor",
+          "pattern-table:bfe037e8e6c3:file_offset:0x366A4:literal_descriptor"
+        ],
+        "shared": true
+      },
+      "vector_id": "patvec:bfe037e8e6c3:file_offset:0x0F406:32:uint8:single_byte:971c3575dc85"
+    }
+  ],
+  "conflicts": [],
+  "dimension_claims": [
+    {
+      "candidate_axis_ids": [
+        "binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0F406:axis1:0x0F406:uint8:32"
+      ],
+      "claim_id": "claim:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0F406:axis1",
+      "conflict_ids": [],
+      "dimension": "X",
+      "evidence_refs": [
+        "ev:el19a_hybrid_cfg:table_binding_decisions",
+        "ev:binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0F406:axis1:0x0F406:uint8:32"
+      ],
+      "reason_codes": [
+        "proximity_not_sufficient"
+      ],
+      "role": "axis1",
+      "selected_candidate_axis_id": null,
+      "state": "abstained"
+    }
+  ],
+  "fixture_origin": "observed_el19a",
+  "fixture_source": {
+    "description": "Observed EL19A hybrid-CFG abstained table-dimension record.",
+    "record_refs": [
+      "table_binding_decisions.json#binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0F406:axis1:0x0F406:uint8:32"
+    ],
+    "source_artifact": "table_binding_decisions.json",
+    "source_artifact_sha256": "aedefc7ddbd7458f1e160ee023530329361ac44c0ba74bdb3b329ae57dae2679",
+    "source_run_bundle": "C:/Users/Vivian/AppData/Local/Temp/wo90344_fresh/el19a_hybrid_cfg"
+  },
+  "flags": {
+    "is_target_proof": false,
+    "semantic_equivalence_asserted": false,
+    "target_proof_basis": null
+  },
+  "missing_evidence": [
+    {
+      "detail": "sh705x-table-binding-decisions-v1 table_candidate omits extent; recorded NOT_PROVEN rather than inferred.",
+      "evidence_id": "missing:el19a_hybrid_cfg:table_extent",
+      "reason_code": "not_emitted_in_decision_artifact"
+    },
+    {
+      "detail": "sh705x-table-binding-decisions-v1 table_candidate omits dim1/dim2 geometry; recorded UNKNOWN rather than inferred.",
+      "evidence_id": "missing:el19a_hybrid_cfg:table_geometry",
+      "reason_code": "not_emitted_in_decision_artifact"
+    },
+    {
+      "detail": "Decision rows do not carry portable query context.",
+      "evidence_id": "missing:el19a_hybrid_cfg:context",
+      "reason_code": "not_emitted_in_decision_artifact"
+    },
+    {
+      "detail": "Cross-ROM correspondence is not part of the decision row schema.",
+      "evidence_id": "missing:el19a_hybrid_cfg:cross_rom_correspondence",
+      "reason_code": "not_emitted_in_decision_artifact"
+    },
+    {
+      "detail": "Corpus enrichment is not part of the decision row schema.",
+      "evidence_id": "missing:el19a_hybrid_cfg:corpus_match",
+      "reason_code": "not_emitted_in_decision_artifact"
+    }
+  ],
+  "outcome": {
+    "disposition": "abstained",
+    "reason_codes": [
+      "proximity_not_sufficient"
+    ],
+    "selected_bindings": [],
+    "selection_strength": null,
+    "summary": "Observed EL19A el19a_hybrid_cfg table 0x0F406 record with 1 candidate axes; outcome derived from resolver decisions and dimension_resolutions without dropping rejected/ambiguous/abstained candidates."
+  },
+  "provenance": {
+    "decision_ids": [
+      "binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0F406:axis1:0x0F406:uint8:32"
+    ],
+    "evidence_ids": [
+      "ev:el19a_hybrid_cfg:table_binding_decisions",
+      "ev:binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0F406:axis1:0x0F406:uint8:32"
+    ],
+    "source_artifact_refs": [
+      {
+        "artifact": "table_binding_decisions.json",
+        "evidence_id": "ev:el19a_hybrid_cfg:table_binding_decisions",
+        "path": "C:/Users/Vivian/AppData/Local/Temp/wo90344_fresh/el19a_hybrid_cfg/table_binding_decisions.json",
+        "record_ref": "table_candidate=cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0F406",
+        "sha256": "aedefc7ddbd7458f1e160ee023530329361ac44c0ba74bdb3b329ae57dae2679"
+      }
+    ],
+    "source_record_refs": [
+      "table_binding_decisions.json#binding:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0F406:axis1:0x0F406:uint8:32"
+    ]
+  },
+  "record_id": "axis-binding:el19a_hybrid_cfg:cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0F406:abstained",
+  "schema_version": "el19a-axis-binding-decision-v1",
+  "table": {
+    "address_space": "file_offset",
+    "base": 62470,
+    "base_hex": "0x0F406",
+    "extent": {
+      "byte_length": null,
+      "end_exclusive": null,
+      "extent_status": "NOT_PROVEN",
+      "payload_sha256": null
+    },
+    "geometry": {
+      "dim1": null,
+      "dim2": null,
+      "geometry_status": "UNKNOWN",
+      "helper_kind": null
+    },
+    "provider_provenance": [
+      {
+        "generation_methods": [],
+        "provider": "helper_candidate"
+      }
+    ],
+    "providers": [
+      "helper_candidate"
+    ],
+    "source_artifact_refs": [
+      "ev:el19a_hybrid_cfg:table_binding_decisions"
+    ],
+    "table_candidate_id": "cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0F406"
+  },
+  "target_rom": {
+    "address_space": "file_offset",
+    "endian": "big",
+    "fid": "8CMCKRN5",
+    "processor": "SH7058/SH705822N",
+    "rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "size_bytes": 1048576,
+    "source_artifact_refs": [
+      "VERSA f501.bin"
+    ]
+  }
+}

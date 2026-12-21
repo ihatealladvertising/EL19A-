@@ -1,0 +1,6 @@
+object_address	fingerprint_id	family	match_class	confidence	contradictions	status	evidence_ref	note
+ALL						NOT_RUN_MISSING_NCFC_UNIFIED_INDEX_AND_EL91A_PACKAGE	CONTROL/WO90358.md; EVIDENCE/EL19A_V23_DEFINITION_WORKSTREAM.md	WO90351 unified NCFC index and EL91A expected-positive package are unavailable; no donor/fingerprint promotion invented.
+0x10AA4	WO90366-TARGET-LOCAL-16X1-UWORD	branch-selected lookup curve	target_local_exact_bytes	target_verified_structural		TARGET_LOCAL_ONLY	EVIDENCE/WO90366_NEW_CALIBRATION_INPUTS.tsv	not a donor fingerprint match; physical domain unresolved
+0x87C6	WO90366-TARGET-LOCAL-SCALAR	final-consumer operand	target_local_exact_bytes	target_verified_structural		TARGET_LOCAL_ONLY	EVIDENCE/WO90366_NEW_CALIBRATION_INPUTS.tsv	raw scalar; physical units/tunability boundaries documented
+0x8811	WO90366-TARGET-LOCAL-SCALAR	final-consumer operand	target_local_exact_bytes	target_verified_structural		TARGET_LOCAL_ONLY	EVIDENCE/WO90366_NEW_CALIBRATION_INPUTS.tsv	raw scalar; physical units/tunability boundaries documented
+0x88CE	WO90366-TARGET-LOCAL-SCALAR	final-consumer operand	target_local_exact_bytes	target_verified_structural		TARGET_LOCAL_ONLY	EVIDENCE/WO90366_NEW_CALIBRATION_INPUTS.tsv	raw scalar; physical units/tunability boundaries documented

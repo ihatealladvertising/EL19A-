@@ -515,6 +515,35 @@ class TestV23CandidateNormalizerWO90308(unittest.TestCase):
                 )
             self.assertFalse((env["cal_dir"] / "v23_attempt").exists())
 
+    def test_wo90366_inputs_add_missing_placement_and_raw_scalars(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            out_dir = Path(td) / "wo90366"
+            m = norm.run_normalizer(
+                out_dir=out_dir,
+                cfg_screen_tsvs=[ROOT / "EVIDENCE/EL19A_CFG_CANDIDATE_SCREENING_V2.tsv"],
+                m4r_quarantine_tsvs=[ROOT / "EVIDENCE/EL19A_M4R_V22_ABSENT_QUARANTINE_V1.tsv"],
+                wo90366_inputs_tsv=ROOT / "EVIDENCE/WO90366_NEW_CALIBRATION_INPUTS.tsv",
+            )
+            self.assertEqual(m["counts"]["total_candidates"], 115)
+            self.assertEqual(m["counts"]["promoted_pending_gate"], 4)
+            self.assertEqual(m["counts"]["silent_drops"], 0)
+            rows = [
+                json.loads(line)
+                for line in (out_dir / "candidate_records.jsonl").read_text(encoding="utf-8").splitlines()
+                if line.strip()
+            ]
+            by_start = {int(r["object"]["start"]): r for r in rows}
+            self.assertEqual(by_start[0x10AA4]["disposition"], "PROMOTION_PENDING_GATE")
+            self.assertTrue(by_start[0x10AA4]["evidence"]["is_target_proof"])
+            self.assertEqual(by_start[0x10AA4]["object"]["extent"]["bounds_status"], "IN_BOUNDS")
+            self.assertEqual(by_start[0x10AA4]["object"]["geometry"]["dim_y"], 16)
+            for addr in (0x87C6, 0x8811, 0x88CE):
+                self.assertEqual(by_start[addr]["disposition"], "PROMOTION_PENDING_GATE")
+                self.assertEqual(by_start[addr]["object"]["role"], "scalar")
+                self.assertFalse(by_start[addr]["evidence"]["physical_units_or_conversions_promoted"])
+            # Cancel other scanner rows still reproduced with zero silent drops.
+            self.assertEqual(m["counts"]["rejected_or_quarantined"], 111)
+
     def test_repo_smoke_cfg_screen_and_m4r_quarantine_zero_silent_drops(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             out_dir = Path(td) / "smoke"
