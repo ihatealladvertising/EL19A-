@@ -4,7 +4,7 @@
   "source_snapshot": {
     "repository": "ihatealladvertising/EL19A-",
     "family_index_commit": "e50a4ab6698f8f86029731de38a9185b8142280f",
-    "main_commit_at_intake": "260747aa4877e90ff301755e0547fb658733d2d2",
+    "main_commit_at_intake": "01b3b904cd3610c7050abd9aae6544176d078ac3",
     "base_table_set_commit": "2952437ab5a5f975c15f5a36f362f9d8c89d4916",
     "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
   },
@@ -41,6 +41,24 @@
       "bytes": 4009,
       "sha256": "200af608f75681269ffc53b034c9cf279ea6da17f7218feb3e38d670d19650dd",
       "git_blob_sha1": "016b6b75c9f4579db7418cc1af7b4f3b4d0db6c3"
+    },
+    {
+      "source_id": "el19a_f501_axis_positive_reference",
+      "path": "EVIDENCE/EL19A_F501_AXIS_POSITIVE_REFERENCE_V1.jsonl",
+      "bytes": 48791,
+      "git_blob_sha1": "d6aa1ee8a0c94fc021a6d8dc677e8c637f37bb51"
+    },
+    {
+      "source_id": "el19a_f501_axis_benchmark_reconstruction",
+      "path": "EVIDENCE/EL19A_F501_AXIS_BENCHMARK_RECONSTRUCTION_V1.json",
+      "bytes": 8332,
+      "git_blob_sha1": "0ae9e35aee202daddd267801bfca831223255e3b"
+    },
+    {
+      "source_id": "wo90360_target_local_ignition_binding_proof",
+      "path": "EVIDENCE/WO90360_TARGET_LOCAL_IGNITION_BINDING_PROOF_V1.md",
+      "bytes": 8029,
+      "git_blob_sha1": "293a811cf957c2b03f87669707b5344ed94e5331"
     }
   ],
   "sources": [
@@ -240,6 +258,26 @@
       "builder": "lib/romtool/nissan_kb.py",
       "provider": "lib/romtool/nissan_template_library.py",
       "policy": "existing full-mode KB provider; preserve its strict exact-payload/geometry and axis-family gates"
+    }
+  ],
+  "validation_controls": [
+    {
+      "control_id": "el19a_f501_axis_positive_reference_v1",
+      "path": "EVIDENCE/EL19A_F501_AXIS_POSITIVE_REFERENCE_V1.jsonl",
+      "rows": 59,
+      "role": "post-discovery positive reference for target-axis recall only",
+      "not_a_discovery_seed": true,
+      "not_a_donor_partition": true
+    },
+    {
+      "control_id": "el19a_f501_axis_benchmark_reconstruction_v1",
+      "path": "EVIDENCE/EL19A_F501_AXIS_BENCHMARK_RECONSTRUCTION_V1.json",
+      "role": "benchmark provenance and metrics; 59/59 discovery recall, not precision or final binding accuracy"
+    },
+    {
+      "control_id": "wo90360_target_local_ignition_binding_proof_v1",
+      "path": "EVIDENCE/WO90360_TARGET_LOCAL_IGNITION_BINDING_PROOF_V1.md",
+      "role": "one target-local consumer-derived map-to-axis binding control; separate from automatic pattern-first acceptance"
     }
   ]
 }
