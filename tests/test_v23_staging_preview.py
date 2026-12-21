@@ -95,6 +95,7 @@ class TestV23StagingPreview(unittest.TestCase):
                         "partial_reference_only_count": 0,
                         "not_observed_by_scanner_count": 0,
                         "insufficient_scanner_geometry_count": 0,
+                        "insufficient_expected_geometry_profile_count": 1,
                         "rows": [{
                             "geometry_key": ["2d_impl", "uint8", 1, "byte", 4, 4, None, None],
                             "distinct_reference_rom_count": 2,
