@@ -180,12 +180,43 @@ class ExploratoryXmlExportTests(unittest.TestCase):
                 },
             },
         }
+        payload_key = f"{payload_sha}:2"
+        fingerprint_index = {
+            "schema": "nissan-federated-calibration-fingerprint-index-v4",
+            "partitions": {
+                "frozen_full_geometry": {
+                    "profiles": [{
+                        "geometry_key": [None, "uint8", 1, None, 2, 1, "uint8", None],
+                        "observation_count": 2,
+                        "distinct_decoded_rom_count": 2,
+                        "prevalence_basis": "distinct_decoded_rom_sha256_within_partition",
+                    }],
+                    "payload_index": {},
+                },
+                "live_full_geometry": {"profiles": [], "payload_index": {}},
+                "independent_layout": {"profiles": [], "payload_index": {}},
+            },
+            "xml_crosswalk": {
+                "payload_label_lookup": {
+                    payload_key: {
+                        "candidate_names": ["XML Crosswalk Fuel"],
+                        "authority": "donor_xml_declaration_hypothesis",
+                        "is_target_proof": False,
+                    },
+                },
+            },
+        }
         result = build_exploratory_candidate_corpus_matches(
-            catalogue, kb, bytes(rom)
+            catalogue, kb, bytes(rom), fingerprint_index=fingerprint_index
         )
         exact = result["exact_payload_geometry_matches"]
         self.assertEqual(len(exact), 1)
         self.assertTrue(exact[0]["name_conflict"])
+        self.assertEqual(
+            exact[0]["ncfc_federated_support"]["exact_payload_support"]["xml_label_hypothesis"]["candidate_names"],
+            ["XML Crosswalk Fuel"],
+        )
+        self.assertTrue(exact[0]["ncfc_federated_support"]["partition_denominators_remain_separate"])
         self.assertEqual(
             {row["name"] for row in exact[0]["source_occurrences"]},
             {"NA Donor Fuel", "FI Donor Pump"},
@@ -235,10 +266,34 @@ class ExploratoryXmlExportTests(unittest.TestCase):
         }
         duplicate_occurrence = dict(donor, source_id="donor-a-duplicate")
         second_rom_occurrence = dict(donor, source_id="donor-b", source_rom_sha256="c" * 64)
+        profile = {
+            "geometry_key": [None, "uint8", 1, None, 4, 4, "uint8", None],
+            "observation_count": 2,
+            "distinct_decoded_rom_count": 2,
+            "prevalence_basis": "distinct_decoded_rom_sha256_within_partition",
+            "semantic_equivalence_asserted": False,
+            "is_target_proof": False,
+        }
+        fingerprint_index = {
+            "schema": "nissan-federated-calibration-fingerprint-index-v4",
+            "partitions": {
+                "frozen_full_geometry": {
+                    "profiles": [dict(profile)],
+                    "payload_index": {},
+                },
+                "live_full_geometry": {
+                    "profiles": [dict(profile, distinct_decoded_rom_count=1)],
+                    "payload_index": {},
+                },
+                "independent_layout": {"profiles": [], "payload_index": {}},
+            },
+            "xml_crosswalk": {"payload_label_lookup": {}},
+        }
         result = build_exploratory_candidate_corpus_matches(
             catalogue,
             {"tables": [donor, duplicate_occurrence, second_rom_occurrence], "axis_vectors": {}},
             bytes(rom),
+            fingerprint_index=fingerprint_index,
         )
         self.assertEqual(len(result["shape_only_matches"]), 1)
         match = result["shape_only_matches"][0]
@@ -247,6 +302,14 @@ class ExploratoryXmlExportTests(unittest.TestCase):
         self.assertEqual(match["prevalence_basis"], "distinct_source_rom_sha256_within_matched_occurrences")
         self.assertFalse(match["prevalence_is_independent_cohort_proof"])
         self.assertGreaterEqual(match["near_shape_pattern_occurrence_count"], 1)
+        ncfc = match["ncfc_federated_support"]
+        partition_counts = ncfc["geometry_support"]["partition_match_counts"]
+        self.assertEqual(partition_counts["frozen_full_geometry"]["match_count_before_cap"], 1)
+        self.assertEqual(partition_counts["live_full_geometry"]["match_count_before_cap"], 1)
+        self.assertEqual(partition_counts["independent_layout"]["match_count_before_cap"], 0)
+        self.assertIsNone(ncfc["exact_payload_support"]["xml_label_hypothesis"])
+        self.assertFalse(result["ncfc_near_match_layer"]["target_near_match_sweep_performed"])
+        self.assertEqual(result["ncfc_near_match_layer"]["candidate_geometry_query_count"], 1)
         best = match["matches"][0]
         self.assertEqual(best["pattern_classification"], "near_shape_with_axis_support")
         self.assertEqual(best["axis_support"]["matched_axis_count"], 1)
