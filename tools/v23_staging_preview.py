@@ -583,7 +583,8 @@ def _ncfc_candidate_fingerprint_rows(report: dict, *, evidence_ref: str) -> List
                 f"strict_present={external.get('strict_geometry_present_count')}; "
                 f"partial_only={external.get('partial_reference_only_count')}; "
                 f"not_observed={external.get('not_observed_by_scanner_count')}; "
-                f"insufficient={external.get('insufficient_scanner_geometry_count')}; "
+                f"insufficient_scanner={external.get('insufficient_scanner_geometry_count')}; "
+                f"insufficient_expected_profiles={external.get('insufficient_expected_geometry_profile_count')}; "
                 "cross-generation structural-only; not processor compatibility, "
                 "semantic equivalence, target object identity or XML promotion"
             ),
