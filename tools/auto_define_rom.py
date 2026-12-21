@@ -446,6 +446,10 @@ def auto_define_rom(
             root_p / "EVIDENCE" / "NISSAN_ROM_FAMILY_INDEX"
             / "MR18_TABLE_COHORT_2026-12-02.json"
         )
+        external_reference_cohort_path = (
+            root_p / "EVIDENCE" / "NISSAN_ROM_FAMILY_INDEX"
+            / "MR20_STRUCTURAL_REFERENCE_COHORT_2026-12-21.json"
+        )
 
         def _load_pinned_cohort_manifest(
             path: Path, expected_git_blob_sha1: str
@@ -489,16 +493,31 @@ def auto_define_rom(
                 "6ee770fdc908d399c3018073ebf19ab751f8bf7c",
             )
         )
+        external_reference_cohort_manifest, external_reference_cohort_source_info = (
+            _load_pinned_cohort_manifest(
+                external_reference_cohort_path,
+                "a24dcdf635d8098cf3aedec01f97e9556e4bceb9",
+            )
+        )
         corpus_reconciliation = reconcile_catalogue_candidates(
             corpus_index,
             catalogue,
             rom_bytes=rom_bytes,
             compatible_cohort_manifest=compatible_cohort_manifest,
             compatible_cohort_source_info=compatible_cohort_source_info,
+            external_reference_cohort_manifest=external_reference_cohort_manifest,
+            external_reference_cohort_source_info=external_reference_cohort_source_info,
         )
         corpus_reconciliation["compatible_cohort_source"] = {
             **compatible_cohort_source_info,
             "address_and_semantic_use": "manifest-only application cohort; exact decoded SHA membership; no ROM-address joining or semantic transfer",
+        }
+        corpus_reconciliation["external_reference_cohort_source"] = {
+            **external_reference_cohort_source_info,
+            "comparison_use": (
+                "explicit cross-generation structural-only reference; SH705828N donors against "
+                "SH705822N EL19A target; not same-processor compatibility or semantic transfer"
+            ),
         }
         cross_rom_fingerprints["federated_structural_corpus"] = {
             **corpus_reconciliation,
@@ -541,6 +560,52 @@ def auto_define_rom(
                 "cohort_source_pin_verified": (
                     corpus_reconciliation.get("compatible_cohort_expected_geometry") or {}
                 ).get("cohort_source_pin_verified", False),
+            },
+            "external_reference_cohort_summary": {
+                "status": (
+                    corpus_reconciliation.get("external_reference_cohort_expected_geometry") or {}
+                ).get("status"),
+                "expected_geometry_count": (
+                    corpus_reconciliation.get("external_reference_cohort_expected_geometry") or {}
+                ).get("expected_geometry_count", 0),
+                "reference_image_count": (
+                    corpus_reconciliation.get("external_reference_cohort_expected_geometry") or {}
+                ).get("reference_image_count", 0),
+                "reference_images_with_frozen_geometry": (
+                    corpus_reconciliation.get("external_reference_cohort_expected_geometry") or {}
+                ).get("reference_images_with_frozen_geometry", 0),
+                "profiles_present_in_multiple_reference_images": (
+                    corpus_reconciliation.get("external_reference_cohort_expected_geometry") or {}
+                ).get("profiles_present_in_multiple_reference_images", 0),
+                "strict_geometry_present_count": (
+                    corpus_reconciliation.get("external_reference_cohort_expected_geometry") or {}
+                ).get("strict_geometry_present_count", 0),
+                "partial_reference_only_count": (
+                    corpus_reconciliation.get("external_reference_cohort_expected_geometry") or {}
+                ).get("partial_reference_only_count", 0),
+                "not_observed_by_scanner_count": (
+                    corpus_reconciliation.get("external_reference_cohort_expected_geometry") or {}
+                ).get("not_observed_by_scanner_count", 0),
+                "insufficient_scanner_geometry_count": (
+                    corpus_reconciliation.get("external_reference_cohort_expected_geometry") or {}
+                ).get("insufficient_scanner_geometry_count", 0),
+                "strict_unique_scanner_location_count": (
+                    corpus_reconciliation.get("external_reference_cohort_expected_geometry") or {}
+                ).get("strict_unique_scanner_location_count", 0),
+                "strict_multiple_scanner_location_count": (
+                    corpus_reconciliation.get("external_reference_cohort_expected_geometry") or {}
+                ).get("strict_multiple_scanner_location_count", 0),
+                "strict_location_unresolved_count": (
+                    corpus_reconciliation.get("external_reference_cohort_expected_geometry") or {}
+                ).get("strict_location_unresolved_count", 0),
+                "candidate_variants_reused_across_expected_geometries": (
+                    corpus_reconciliation.get("external_reference_cohort_expected_geometry") or {}
+                ).get("candidate_variants_reused_across_expected_geometries", 0),
+                "cohort_source_pin_verified": (
+                    corpus_reconciliation.get("external_reference_cohort_expected_geometry") or {}
+                ).get("cohort_source_pin_verified", False),
+                "cross_generation_structural_only": True,
+                "semantic_equivalence_asserted": False,
             },
             "partition_summaries": {
                 name: {
@@ -951,6 +1016,9 @@ def auto_define_rom(
             "corpus_match_count": (cross_rom_fingerprints.get("federated_structural_corpus") or {}).get("corpus_match_count", 0),
             "exact_payload_candidate_count": (cross_rom_fingerprints.get("federated_structural_corpus") or {}).get("exact_payload_candidate_count", 0),
             "index_cache_action": (cross_rom_fingerprints.get("federated_structural_corpus") or {}).get("index_cache_action"),
+            "external_reference_cohort_summary": (
+                (cross_rom_fingerprints.get("federated_structural_corpus") or {}).get("external_reference_cohort_summary") or {}
+            ),
             "fid_expected_geometry_by_partition": {
                 name: {
                     "expected_geometry_count": part.get("expected_geometry_count", 0),
