@@ -230,6 +230,62 @@ class ExploratoryXmlExportTests(unittest.TestCase):
         self.assertTrue(result["axis_vector_matches"][0]["conflict_retained"])
         self.assertTrue(result["axis_vector_matches"][0]["fi_only_retained"])
 
+    def test_ncfc_candidate_queries_survive_without_template_kb_matches(self):
+        rom = bytearray(64)
+        rom[0x10:0x20] = bytes(range(16))
+        catalogue = {
+            "manifest": {"input": {"decoded_rom_sha256": "a" * 64}},
+            "target_identity": {"processor_profile": "SH7058"},
+            "axes": [],
+            "candidates": [{
+                "base": 0x10,
+                "base_hex": "0x00010",
+                "geometry_variants": [{
+                    "in_bounds": True,
+                    "dim1": 4,
+                    "dim2": 4,
+                    "element_type": "uint8",
+                    "byte_length": 16,
+                }],
+            }],
+        }
+        profile = {
+            "geometry_key": [None, "uint8", 1, None, 4, 4, None, None],
+            "observation_count": 3,
+            "distinct_decoded_rom_count": 2,
+            "prevalence_basis": "distinct_decoded_rom_sha256_within_partition",
+            "semantic_equivalence_asserted": False,
+            "is_target_proof": False,
+        }
+        fingerprint_index = {
+            "schema": "nissan-federated-calibration-fingerprint-index-v4",
+            "partitions": {
+                "frozen_full_geometry": {
+                    "profiles": [profile],
+                    "payload_index": {},
+                },
+                "live_full_geometry": {"profiles": [], "payload_index": {}},
+                "independent_layout": {"profiles": [], "payload_index": {}},
+            },
+            "xml_crosswalk": {"payload_label_lookup": {}},
+        }
+        result = build_exploratory_candidate_corpus_matches(
+            catalogue, None, bytes(rom), fingerprint_index=fingerprint_index
+        )
+        self.assertEqual(result["status"], "KB_UNAVAILABLE")
+        self.assertFalse(result["kb_available"])
+        self.assertEqual(result["ncfc_near_match_layer"]["status"], "AVAILABLE")
+        self.assertEqual(result["ncfc_near_match_layer"]["candidate_geometry_query_count"], 1)
+        self.assertEqual(len(result["ncfc_candidate_queries"]), 1)
+        query = result["ncfc_candidate_queries"][0]
+        self.assertEqual(query["target_address_hex"], "0x00010")
+        counts = query["ncfc_federated_support"]["geometry_support"]["partition_match_counts"]
+        self.assertEqual(counts["frozen_full_geometry"]["match_count_before_cap"], 1)
+        self.assertEqual(counts["live_full_geometry"]["match_count_before_cap"], 0)
+        self.assertEqual(counts["independent_layout"]["match_count_before_cap"], 0)
+        self.assertFalse(query["target_proof_created"])
+        self.assertFalse(query["semantic_equivalence_asserted"])
+
     def test_value_pattern_match_uses_derivatives_linked_axes_and_distinct_rom_prevalence(self):
         from lib.romtool.nissan_kb import _normalize_curve_16
 
