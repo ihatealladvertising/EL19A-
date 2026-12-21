@@ -19,7 +19,7 @@ verifies the source manifests, then emits:
 Each record retains a stable ID of the form
 `<partition_id>:<source_sha256>:<1-based data row>`, the exact source path and
 row reference, decoded-ROM identity where present, document/placement identity,
-geometry, axis metadata, payload hashes, join class, and source fields.
+normalized geometry, axis metadata, payload hashes, join class and evidence fields. The original TSV row is not copied; its exact source path and one-based row reference are retained.
 
 ## Boundaries
 
