@@ -617,6 +617,9 @@ def _ncfc_candidate_fingerprint_rows(report: dict, *, evidence_ref: str) -> List
                 for hit in expected.get("partial_candidate_matches") or []
             ]
             detail = {
+                "target_processor_profile": external.get("target_processor_profile"),
+                "reference_processor_profile": external.get("reference_processor_profile"),
+                "comparison_policy": external.get("comparison_policy"),
                 "geometry_key": geometry_key,
                 "distinct_reference_rom_count": expected.get("distinct_reference_rom_count"),
                 "reference_labels": reference_labels,

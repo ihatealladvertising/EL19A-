@@ -298,6 +298,9 @@ class TestV23StagingPreview(unittest.TestCase):
             self.assertEqual(mr20_row["object_address"], "")
             self.assertIn("sh705822n", mr20_row["note"])
             self.assertIn("sh705828n", mr20_row["note"])
+            self.assertIn('"comparison_policy":"cross_generation_structural_only"', mr20_row["note"])
+            self.assertIn('"semantic_equivalence_asserted":false', mr20_row["note"])
+            self.assertIn('"target_object_identity_proven":false', mr20_row["note"])
             self.assertIn("BB13D", mr20_row["note"])
             self.assertIn("9AH3E", mr20_row["note"])
             self.assertIn("insufficient_expected_profiles=1", next(
