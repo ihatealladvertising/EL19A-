@@ -12,6 +12,7 @@ from lib.romtool.nissan_fingerprint_corpus import (
     query_payload_fingerprint,
     reconcile_catalogue_candidates,
     reconcile_compatible_cohort_expected_geometry,
+    reconcile_external_cohort_expected_geometry,
     reconcile_target_candidates,
     reconcile_corpus_first_target_inventory,
 )
@@ -1194,6 +1195,219 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
             manifest, target_rom_sha256=target_sha,
         )
         self.assertEqual(mismatch["status"], "COHORT_TARGET_MEMBER_NOT_UNIQUE")
+
+
+    def test_external_mr20_cohort_uses_distinct_processor_and_exact_reference_sha_membership(self):
+        target_sha = "a" * 64
+        bb13d_sha = "b" * 64
+        nineah3e_sha = "c" * 64
+        disputed_3hn8a_sha = "d" * 64
+        partition_sha = "3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623"
+
+        key_base = ["2d_impl", "uint8", 1, "byte", 16, 1, None, None]
+        key_axis = ["2d_axis", "uint8", 1, "byte", 16, 1, "uint8", None]
+        key_disputed_only = ["3d_impl", "uint16", 2, "big_endian", 8, 8, None, None]
+
+        index = {
+            "source_pins": [{
+                "source_id": "frozen_full_geometry_calibration_snapshot_2026_12_02",
+                "sha256": partition_sha,
+                "expected_sha256": partition_sha,
+                "row_count": 155276,
+            }],
+            "partitions": {
+                "frozen_full_geometry": {
+                    "profiles": [
+                        {
+                            "geometry_key": key_base,
+                            "fid_rom_sha256_values": {
+                                "2TRKHB4N6": [bb13d_sha],
+                                "1TRKH1HN6": [nineah3e_sha],
+                            },
+                        },
+                        {
+                            "geometry_key": key_axis,
+                            "fid_rom_sha256_values": {"2TRKHB4N6": [bb13d_sha]},
+                        },
+                        {
+                            "geometry_key": key_disputed_only,
+                            "fid_rom_sha256_values": {"4XH5EYFT3": [disputed_3hn8a_sha]},
+                        },
+                    ],
+                },
+                # Do not silently merge same-shaped observations from other partitions.
+                "live_full_geometry": {
+                    "profiles": [{
+                        "geometry_key": ["2d_impl", "uint8", 1, "byte", 8, 1, None, None],
+                        "fid_rom_sha256_values": {"2TRKHB4N6": [bb13d_sha]},
+                    }],
+                },
+                "independent_layout": {"profiles": []},
+            },
+        }
+        manifest = {
+            "schema": "nissan-mr20-structural-reference-cohort-v1",
+            "cohort_id": "MR20DE_SH705828N_STRUCTURAL_REFERENCE_2026-12-21",
+            "date": "2026-12-21",
+            "reference_engine_family": "MR20DE",
+            "reference_processor_profile": "SH705828N",
+            "comparison_policy": "cross_generation_structural_only",
+            "source_pins": {
+                "full_geometry_objects": {"sha256": partition_sha},
+            },
+            "cohort": [
+                {
+                    "rom_id": "BB13D", "role": "MR20_MT_PRIMARY_REFERENCE",
+                    "decoded_rom_sha256": bb13d_sha, "processor_profile": "SH705828N",
+                    "fid": "2TRKHB4N6", "disposition": "included",
+                },
+                {
+                    "rom_id": "9AH3E", "role": "MR20_CVT_PRIMARY_REFERENCE",
+                    "decoded_rom_sha256": nineah3e_sha, "processor_profile": "SH705828N",
+                    "fid": "2TRKHB4N6", "disposition": "included",
+                },
+                {
+                    "rom_id": "3HN8A", "role": "DISPUTED_APPLICATION_SENSITIVITY_ONLY",
+                    "decoded_rom_sha256": disputed_3hn8a_sha, "processor_profile": "SH705828N",
+                    "fid": "4XH5EYFT3", "disposition": "excluded",
+                    "exclusion_reason": "application identity disputed",
+                },
+            ],
+        }
+        candidates = [
+            {
+                "candidate_id": "candidate-base-a", "geometry_variant_index": 1,
+                "target_address_label": "0x1000", "target_geometry_key": key_base,
+                "geometry_enrichment": {"axis_type_conflict": False},
+            },
+            {
+                "candidate_id": "candidate-base-b", "geometry_variant_index": 1,
+                "target_address_label": "0x2000", "target_geometry_key": key_base,
+                "geometry_enrichment": {"axis_type_conflict": False},
+            },
+            {
+                "candidate_id": "candidate-base-partial", "geometry_variant_index": 1,
+                "target_address_label": "0x2800",
+                "target_geometry_key": [None, "uint8", 1, "byte", 16, 1, None, None],
+                "geometry_enrichment": {"axis_type_conflict": False},
+            },
+            {
+                "candidate_id": "candidate-axis", "geometry_variant_index": 1,
+                "target_address_label": "0x3000", "target_geometry_key": key_axis,
+                "geometry_enrichment": {"axis_type_conflict": False},
+            },
+        ]
+        source_info = {
+            "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/MR20_STRUCTURAL_REFERENCE_COHORT_2026-12-21.json",
+            "pin_status": "VERIFIED",
+            "git_blob_sha1": "a24dcdf635d8098cf3aedec01f97e9556e4bceb9",
+            "sha256": "f" * 64,
+        }
+        result = reconcile_external_cohort_expected_geometry(
+            index,
+            {"target_identity": {
+                "decoded_rom_sha256": target_sha,
+                "cpu": "SH705822N",
+            }},
+            candidates,
+            manifest,
+            target_rom_sha256=target_sha,
+            cohort_manifest_source_info=source_info,
+        )
+
+        self.assertEqual(result["status"], "AVAILABLE_CROSS_GENERATION_STRUCTURAL_ONLY")
+        self.assertEqual(result["target_processor_profile"], "sh705822n")
+        self.assertEqual(result["reference_processor_profile"], "sh705828n")
+        self.assertTrue(result["processor_profiles_differ"])
+        self.assertEqual(result["reference_image_count"], 2)
+        self.assertTrue(result["target_sha_excluded_from_reference_prevalence"])
+        self.assertEqual(result["target_member_count_in_external_cohort"], 0)
+        self.assertEqual(result["expected_geometry_count"], 2)
+        self.assertEqual(result["profiles_present_in_multiple_reference_images"], 1)
+        self.assertEqual(result["strict_geometry_present_count"], 2)
+        self.assertEqual(result["partial_reference_only_count"], 0)
+        self.assertEqual(result["strict_multiple_scanner_location_count"], 1)
+        self.assertEqual(result["strict_unique_scanner_location_count"], 1)
+        self.assertFalse(result["address_join_performed"])
+        self.assertFalse(result["semantic_equivalence_asserted"])
+        self.assertFalse(result["target_object_identity_proven"])
+        self.assertFalse(result["target_proof_created"])
+
+        base_row = next(row for row in result["rows"] if row["geometry_key"] == key_base)
+        self.assertEqual(base_row["distinct_reference_rom_count"], 2)
+        self.assertEqual(
+            base_row["status_before_profile_overlap_check"],
+            "STRICT_GEOMETRY_MULTIPLE_SCANNER_LOCATIONS",
+        )
+        self.assertEqual(base_row["unique_strict_candidate_location_count"], 2)
+        self.assertTrue(all(
+            "3HN8A" not in match.get("rom_ids", [])
+            for match in base_row["reference_images"]
+        ))
+        axis_row = next(row for row in result["rows"] if row["geometry_key"] == key_axis)
+        self.assertEqual(axis_row["distinct_reference_rom_count"], 1)
+        self.assertEqual(
+            axis_row["status_before_profile_overlap_check"],
+            "STRICT_GEOMETRY_UNIQUE_SCANNER_LOCATION",
+        )
+        self.assertTrue(any(
+            hit["external_profile_match_is_ambiguous"]
+            for row in result["rows"]
+            for hit in row["strict_candidate_matches"]
+        ))
+
+    def test_external_mr20_cohort_rejects_bad_pin_policy_or_same_processor(self):
+        target_sha = "a" * 64
+        partition_sha = "b" * 64
+        index = {
+            "source_pins": [{
+                "source_id": "frozen_full_geometry_calibration_snapshot_2026_12_02",
+                "sha256": partition_sha, "expected_sha256": partition_sha,
+            }],
+            "partitions": {"frozen_full_geometry": {"profiles": []}},
+        }
+        manifest = {
+            "schema": "nissan-mr20-structural-reference-cohort-v1",
+            "reference_processor_profile": "SH705828N",
+            "comparison_policy": "cross_generation_structural_only",
+            "source_pins": {"full_geometry_objects": {"sha256": partition_sha}},
+            "cohort": [{
+                "label": "MR20 donor", "role": "reference",
+                "decoded_rom_sha256": "c" * 64, "processor_profile": "SH705828N",
+                "disposition": "included",
+            }],
+        }
+        wrong_pin = reconcile_external_cohort_expected_geometry(
+            index,
+            {"target_identity": {"decoded_rom_sha256": target_sha, "cpu": "SH705822N"}},
+            [],
+            manifest,
+            target_rom_sha256=target_sha,
+            cohort_manifest_source_info={"pin_status": "PIN_MISMATCH"},
+        )
+        self.assertEqual(wrong_pin["status"], "EXTERNAL_COHORT_MANIFEST_PIN_MISMATCH_OR_MISSING")
+        wrong_policy = dict(manifest, comparison_policy="unspecified")
+        policy_result = reconcile_external_cohort_expected_geometry(
+            index,
+            {"target_identity": {"decoded_rom_sha256": target_sha, "cpu": "SH705822N"}},
+            [],
+            wrong_policy,
+            target_rom_sha256=target_sha,
+            cohort_manifest_source_info={"pin_status": "VERIFIED"},
+        )
+        self.assertEqual(policy_result["status"], "EXTERNAL_COHORT_COMPARISON_POLICY_NOT_EXPLICIT")
+        same_processor = reconcile_external_cohort_expected_geometry(
+            index,
+            {"target_identity": {"decoded_rom_sha256": target_sha, "cpu": "SH705828N"}},
+            [],
+            manifest,
+            target_rom_sha256=target_sha,
+            cohort_manifest_source_info={"pin_status": "VERIFIED"},
+        )
+        self.assertEqual(
+            same_processor["status"],
+            "CROSS_GENERATION_PROCESSOR_PROFILES_NOT_DISTINCT_OR_UNRESOLVED",
+        )
 
 
 if __name__ == "__main__":
