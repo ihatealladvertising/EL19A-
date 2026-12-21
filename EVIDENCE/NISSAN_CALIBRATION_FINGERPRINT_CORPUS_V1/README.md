@@ -6,9 +6,9 @@ template library.
 
 ## Build
 
-\`\`\`bash
+```bash
 python tools/build_nissan_calibration_fingerprint_index.py
-\`\`\`
+```
 
 The builder verifies each source's compressed/raw byte size and SHA-256,
 verifies the source manifests, then emits:
