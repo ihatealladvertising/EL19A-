@@ -3,7 +3,7 @@ name: WO90351 NCFC source index build
 on:
   push:
     branches:
-      - work/wo90351-ncfc-index-v1-20261221
+      - work/wo90351-ncfc-index-v1-rebased-20261221
     paths:
       - ".github/workflows/wo90351-ncfc-index-build.yml"
       - "CONTROL/WO90351.md"
