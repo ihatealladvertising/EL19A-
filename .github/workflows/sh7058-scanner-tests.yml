@@ -87,6 +87,7 @@ on:
       - "tests/test_sh705x_cfg_call_enumeration.py"
       - "tests/test_sh705x_memory_access_events.py"
       - "tests/test_sh705x_direct_rom_reads.py"
+      - "tests/test_table_binding_pipeline.py"
       - "lib/romtool/processors/sh705x_direct.py"
       - "lib/romtool/application_context.py"
       - "lib/romtool/external_nissan_catalogue.py"
@@ -215,6 +216,7 @@ on:
       - "tests/test_sh705x_cfg_call_enumeration.py"
       - "tests/test_sh705x_memory_access_events.py"
       - "tests/test_sh705x_direct_rom_reads.py"
+      - "tests/test_table_binding_pipeline.py"
       - "lib/romtool/processors/sh705x_direct.py"
       - "lib/romtool/application_context.py"
       - "lib/romtool/evidence/provider.py"
@@ -677,6 +679,8 @@ jobs:
           python3 -m unittest -v
           tests/test_context_scan.py
           tests/test_context_aware_scantool.py
+      - name: Run table-binding pipeline and adjudication tests
+        run: python3 -m unittest -v tests/test_table_binding_pipeline.py
       - name: Run Nissan exemplar-template regression tests
         run: python3 -m unittest -v tools/test_exemplar_templates.py
       - name: Run whole-ROM holdout acceptance tests
