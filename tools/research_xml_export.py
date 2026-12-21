@@ -357,6 +357,8 @@ def _compare_cell_motifs(target: dict, donor: dict) -> Optional[dict]:
     if (target.get("dim1"), target.get("dim2")) != (donor.get("dim1"), donor.get("dim2")):
         return None
     profile_r = _pearson(target["normalized_cells"], donor["normalized_cells"])
+    if profile_r is None or profile_r < 0.85:
+        return None
     horizontal = _direction_sign_agreement(
         target["dim2_stride_edge_deltas"], donor["dim2_stride_edge_deltas"]
     )
