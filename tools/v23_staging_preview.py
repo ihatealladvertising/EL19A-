@@ -334,6 +334,127 @@ def _write_tsv(path: Path, fields: Sequence[str], rows: Sequence[Dict[str, objec
             writer.writerow({k: r.get(k, "") for k in fields})
 
 
+def _load_ncfc_candidate_match_report(path: Path, *, target_rom_sha256: str) -> dict:
+    """Load a target-pinned exploratory NCFC sidecar; never convert candidates to V23 objects."""
+    raw = path.read_bytes()
+    doc = json.loads(raw.decode("utf-8"))
+    if doc.get("schema") != "nissan-sh705x-exploratory-corpus-matches-v1":
+        raise ValueError(f"Unsupported NCFC candidate report schema: {doc.get('schema')!r}")
+    if str(doc.get("target_rom_sha256") or "").lower() != target_rom_sha256.lower():
+        raise ValueError("NCFC candidate report target ROM SHA-256 does not match V23 target ROM")
+    layer = doc.get("ncfc_near_match_layer") or {}
+    if layer.get("schema") != "nissan-ncfc-bounded-near-match-layer-v1":
+        raise ValueError("NCFC candidate report is missing the bounded near-match layer")
+    if str(layer.get("target_rom_sha256") or "").lower() != target_rom_sha256.lower():
+        raise ValueError("NCFC near-match layer target ROM SHA-256 does not match V23 target ROM")
+    queries = doc.get("ncfc_candidate_queries")
+    if not isinstance(queries, list):
+        raise ValueError("NCFC candidate report ncfc_candidate_queries must be a list")
+    for index, item in enumerate(queries):
+        if not isinstance(item, dict):
+            raise ValueError(f"NCFC candidate query {index} is not an object")
+        support = item.get("ncfc_federated_support")
+        if not isinstance(support, dict):
+            raise ValueError(f"NCFC candidate query {index} has no federated support record")
+    return {
+        "document": doc,
+        "sha256": norm.sha256_bytes(raw),
+        "byte_length": len(raw),
+        "query_count": len(queries),
+        "layer": layer,
+    }
+
+
+def _ncfc_candidate_fingerprint_rows(report: dict, *, evidence_ref: str) -> List[Dict[str, object]]:
+    """Render read-only NCFC/shape evidence; deliberately leave V23 object_address blank."""
+    doc = report["document"]
+    rows: List[Dict[str, object]] = [{
+        "object_address": "",
+        "fingerprint_id": "NCFC-BOUNDED-NEAR-MATCH-LAYER",
+        "family": "federated NCFC support",
+        "match_class": "READ_ONLY_CANDIDATE_SIDEcar",
+        "confidence": "TARGET_ROM_SHA256_PINNED",
+        "status": "SIDECAR_ATTACHED_NO_V23_OBJECT_BINDING",
+        "evidence_ref": evidence_ref,
+        "note": (
+            f"target_sha256={doc.get('target_rom_sha256')}; "
+            f"candidate_queries={report['query_count']}; "
+            "no candidate-to-V23 object join, XML insertion, or promotion performed"
+        ),
+    }]
+    partition_names = ("frozen_full_geometry", "live_full_geometry", "independent_layout")
+    for query in doc.get("ncfc_candidate_queries") or []:
+        support = query.get("ncfc_federated_support") or {}
+        geometry = support.get("geometry_support") or {}
+        counts = geometry.get("partition_match_counts") or {}
+        target_ref = (
+            f"candidate_id={query.get('target_candidate_id') or 'UNSPECIFIED'};"
+            f"address={query.get('target_address_hex') or 'UNSPECIFIED'};"
+            f"address_space={query.get('target_address_space') or 'UNSPECIFIED'};"
+            f"geometry={query.get('geometry_hypothesis_id') or 'UNSPECIFIED'}"
+        )
+        for partition in partition_names:
+            summary = counts.get(partition) or {}
+            count = int(summary.get("match_count_before_cap") or 0)
+            if count <= 0:
+                continue
+            matches = ((geometry.get("partition_matches") or {}).get(partition) or [])
+            rows.append({
+                "object_address": "",
+                "fingerprint_id": "NCFC-GEOMETRY-SUPPORT",
+                "family": partition,
+                "match_class": "PARTITION_GEOMETRY_HYPOTHESIS",
+                "confidence": "STRUCTURAL_FIELDS_ONLY",
+                "contradictions": "",
+                "status": "UNMAPPED_CANDIDATE_NOT_V23_OBJECT",
+                "evidence_ref": evidence_ref,
+                "note": (
+                    f"{target_ref}; partition_match_count={count}; "
+                    f"profiles_returned={len(matches)}; "
+                    f"matches_truncated={bool(summary.get('matches_truncated'))}; "
+                    "partition prevalence is separate and is not object identity"
+                ),
+            })
+        payload = support.get("exact_payload_support") or {}
+        label = payload.get("xml_label_hypothesis")
+        if label:
+            rows.append({
+                "object_address": "",
+                "fingerprint_id": "NCFC-EXACT-PAYLOAD-XML-LABEL",
+                "family": "XML payload crosswalk",
+                "match_class": "EXACT_PAYLOAD_LABEL_HYPOTHESIS",
+                "confidence": "EXACT_TARGET_PAYLOAD_SHA256_AND_LENGTH",
+                "contradictions": "",
+                "status": "DONOR_LABEL_ONLY_NOT_TARGET_NAME",
+                "evidence_ref": evidence_ref,
+                "note": (
+                    f"{target_ref}; candidate_names={';'.join(label.get('candidate_names') or [])}; "
+                    "crosswalk provenance is not target semantic proof"
+                ),
+            })
+    for match in doc.get("shape_only_matches") or []:
+        top = (match.get("matches") or [{}])[0]
+        source = top.get("source") or {}
+        rows.append({
+            "object_address": "",
+            "fingerprint_id": "TEMPLATE-NORMALIZED-VALUE-SHAPE",
+            "family": "template-library value/derivative/axis hypothesis",
+            "match_class": str(top.get("pattern_classification") or "SHAPE_ONLY_HYPOTHESIS"),
+            "confidence": f"pearson_r={top.get('pearson_r')}; slope_sign={top.get('slope_sign_agreement')}",
+            "contradictions": "",
+            "status": "DONOR_SHAPE_HYPOTHESIS_ONLY",
+            "evidence_ref": evidence_ref,
+            "note": (
+                f"candidate={match.get('target_address_hex') or 'UNSPECIFIED'};"
+                f"geometry={match.get('geometry_hypothesis_id') or 'UNSPECIFIED'};"
+                f"donor={source.get('name') or 'UNNAMED'};"
+                f"source_id={source.get('source_id') or 'UNSPECIFIED'}; "
+                "no target object, label, scaling or XML promotion inferred"
+            ),
+        })
+    return rows
+
+
 def build_v23_staging_preview(
     *,
     out_dir: Path,
@@ -345,6 +466,7 @@ def build_v23_staging_preview(
     wo90358_mode: bool = False,
     reconcile_report_path: Optional[Path] = None,
     reconcile_report: Optional[dict] = None,
+    ncfc_candidate_match_report_path: Optional[Path] = None,
 ) -> dict:
     norm.ensure_safe_output_dir(out_dir, calibrations_dir=calibrations_dir)
 
@@ -682,6 +804,23 @@ def build_v23_staging_preview(
         norm_manifest_meta_path = preserved
     input_meta["normalizer_manifest"] = norm.hash_file(norm_manifest_meta_path)
 
+    ncfc_report: Optional[dict] = None
+    ncfc_report_status = "NOT_SUPPLIED"
+    if ncfc_candidate_match_report_path is not None:
+        if not wo90358_mode:
+            raise ValueError("NCFC candidate sidecar input is supported only in --wo90358 staging mode")
+        if not ncfc_candidate_match_report_path.is_file():
+            raise FileNotFoundError(f"Missing NCFC candidate report: {ncfc_candidate_match_report_path}")
+        ncfc_report = _load_ncfc_candidate_match_report(
+            ncfc_candidate_match_report_path,
+            target_rom_sha256=rom_meta["sha256"],
+        )
+        ncfc_report_status = "ATTACHED_READ_ONLY"
+        input_meta["ncfc_candidate_match_report"] = {
+            **norm.hash_file(ncfc_candidate_match_report_path),
+            "query_count": ncfc_report["query_count"],
+        }
+
     validation_report: Optional[dict] = None
     if wo90358_mode:
         assert reconcile_doc is not None
@@ -702,7 +841,8 @@ def build_v23_staging_preview(
                 "old_status": "ABSENT_FROM_V22",
                 "new_status": "V23_STAGING_RAW_16X1_UWORD_BE",
                 "promotion_class": str(spec["promotion_class"]),
-                "fingerprint_evidence": "NOT_RUN_MISSING_NCFC_INDEX_AND_EL91A_PACKAGE",
+                "fingerprint_evidence": ("NCFC_SIDECAR_ATTACHED_READ_ONLY_NO_OBJECT_BINDING; EL91A_DEFERRED"
+                    if ncfc_report is not None else "NOT_RUN_MISSING_NCFC_INDEX_AND_EL91A_PACKAGE"),
                 "target_evidence": "exact target bytes verified; 32-byte extent IN_BOUNDS; consumer call paths 0x372A8/0x767C8",
                 "consumer_evidence": "; ".join(cp["path"] for cp in spec["consumer_paths"]),
                 "contradictions": "none; distinct from adjacent 0x10AC4 constant surface",
@@ -717,7 +857,8 @@ def build_v23_staging_preview(
                 "old_status": "ABSENT_FROM_V22",
                 "new_status": "V23_STAGING_RAW_UBYTE_SCALAR",
                 "promotion_class": str(spec["promotion_class"]),
-                "fingerprint_evidence": "NOT_RUN_MISSING_NCFC_INDEX_AND_EL91A_PACKAGE",
+                "fingerprint_evidence": ("NCFC_SIDECAR_ATTACHED_READ_ONLY_NO_OBJECT_BINDING; EL91A_DEFERRED"
+                    if ncfc_report is not None else "NOT_RUN_MISSING_NCFC_INDEX_AND_EL91A_PACKAGE"),
                 "target_evidence": f"target byte {spec['target_bytes_hex']} verified; path/role established",
                 "consumer_evidence": str(spec["consumer_path"]),
                 "contradictions": "tunability unresolved; physical units unresolved where stated",
@@ -732,7 +873,8 @@ def build_v23_staging_preview(
                 "old_status": "V22_PROVISIONAL_DEGREES_X_MINUS_64_DISPLAY",
                 "new_status": "V23_RAW_UBYTE_WITH_X_MINUS_64_DEGREE_SCALING_FLAGGED_UNPROVEN",
                 "promotion_class": "CONFIRMED_WITH_ATTRIBUTE_UNRESOLVED",
-                "fingerprint_evidence": "NOT_RUN_MISSING_NCFC_INDEX_AND_EL91A_PACKAGE",
+                "fingerprint_evidence": ("NCFC_SIDECAR_ATTACHED_READ_ONLY_NO_OBJECT_BINDING; EL91A_DEFERRED"
+                    if ncfc_report is not None else "NOT_RUN_MISSING_NCFC_INDEX_AND_EL91A_PACKAGE"),
                 "target_evidence": "reader/scheduler path and axes confirmed; map cell values not proven degrees",
                 "consumer_evidence": "WO90357 sub_472DC -> sub_22CB8 -> sub_4410E -> sub_470CC -> sub_27720",
                 "contradictions": "x-64 degree presentation not target-proven; bit7 carried from P00 corner",
@@ -748,7 +890,8 @@ def build_v23_staging_preview(
                 "old_status": "V22_DESCRIPTION",
                 "new_status": str(ann["change_kind"]),
                 "promotion_class": "EXISTING_V22_MEMBERSHIP",
-                "fingerprint_evidence": "NOT_RUN_MISSING_NCFC_INDEX_AND_EL91A_PACKAGE",
+                "fingerprint_evidence": ("NCFC_SIDECAR_ATTACHED_READ_ONLY_NO_OBJECT_BINDING; EL91A_DEFERRED"
+                    if ncfc_report is not None else "NOT_RUN_MISSING_NCFC_INDEX_AND_EL91A_PACKAGE"),
                 "target_evidence": "WO90366 target-side consumer reconciliation",
                 "consumer_evidence": str(ann["evidence_ref"]),
                 "contradictions": "none; geometry preserved",
@@ -763,7 +906,8 @@ def build_v23_staging_preview(
                 "old_status": "ABSENT_FROM_V22",
                 "new_status": "PROVISIONAL_OPERAND_LEDGER_ONLY_NOT_EMITTED_IN_XML",
                 "promotion_class": "PROVISIONAL",
-                "fingerprint_evidence": "NOT_RUN_MISSING_NCFC_INDEX_AND_EL91A_PACKAGE",
+                "fingerprint_evidence": ("NCFC_SIDECAR_ATTACHED_READ_ONLY_NO_OBJECT_BINDING; EL91A_DEFERRED"
+                    if ncfc_report is not None else "NOT_RUN_MISSING_NCFC_INDEX_AND_EL91A_PACKAGE"),
                 "target_evidence": f"target value {op['target_value']}; {op['provisional_meaning']}",
                 "consumer_evidence": op["disposition"],
                 "contradictions": str(op["unresolved"]),
@@ -793,17 +937,23 @@ def build_v23_staging_preview(
         delta_path = out_dir / "promotion_delta.tsv"
         _write_tsv(delta_path, delta_fields, delta_rows)
 
-        # fingerprint_match_report.tsv: NCFC unified index unavailable; only target-local findings.
+        # fingerprint_match_report.tsv: the NCFC sidecar is optional and read-only.
         fp_fields = [
             "object_address", "fingerprint_id", "family", "match_class", "confidence",
             "contradictions", "status", "evidence_ref", "note",
         ]
-        fp_rows: List[Dict[str, object]] = [{
-            "object_address": "ALL",
-            "status": "NOT_RUN_MISSING_NCFC_UNIFIED_INDEX_AND_EL91A_PACKAGE",
-            "evidence_ref": "CONTROL/WO90358.md; EVIDENCE/EL19A_V23_DEFINITION_WORKSTREAM.md",
-            "note": "WO90351 unified NCFC index and EL91A expected-positive package are unavailable; no donor/fingerprint promotion invented.",
-        }]
+        fp_rows: List[Dict[str, object]] = (
+            _ncfc_candidate_fingerprint_rows(
+                ncfc_report,
+                evidence_ref=str(ncfc_candidate_match_report_path),
+            )
+            if ncfc_report is not None else [{
+                "object_address": "",
+                "status": "NOT_RUN_NCFC_SIDECAR_NOT_SUPPLIED_EL91A_PACKAGE_DEFERRED",
+                "evidence_ref": "CONTROL/WO90358.md; EVIDENCE/EL19A_V23_DEFINITION_WORKSTREAM.md",
+                "note": "No target-pinned NCFC candidate sidecar supplied; EL91A expected-positive package remains unavailable. No donor/fingerprint promotion invented.",
+            }]
+        )
         for addr, spec in wo90358.WO90366_NEW_PLACEMENTS.items():
             fp_rows.append({
                 "object_address": addr,
@@ -1013,6 +1163,8 @@ def build_v23_staging_preview(
     }
     if wo90358_mode:
         manifest["el91a_status"] = "DEFERRED_MISSING_EL91A_PACKAGE"
+        manifest["ncfc_candidate_report_status"] = ncfc_report_status
+        manifest["ncfc_candidate_query_count"] = ncfc_report["query_count"] if ncfc_report else 0
         manifest["wo90366_findings"] = {
             "new_placement_addresses": list(wo90358.WO90366_NEW_PLACEMENTS),
             "new_scalar_addresses": list(wo90358.WO90366_NEW_SCALARS),
@@ -1034,6 +1186,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--reader-source", type=Path, default=PINNED_V22_READER_SOURCE)
     ap.add_argument("--wo90358", action="store_true", help="Enable WO90358/WO90366 V23 completion mode (EL91A deferred)")
     ap.add_argument("--reconcile-json", type=Path, default=None, help="WO90358 reconciliation JSON (optional in --wo90358 mode)")
+    ap.add_argument("--ncfc-candidate-report", type=Path, default=None, help="Target-ROM-pinned auto-definition cross_rom_fingerprints.json (read-only; optional)")
     args = ap.parse_args(argv)
 
     manifest = build_v23_staging_preview(
@@ -1044,6 +1197,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         reader_source_path=args.reader_source,
         wo90358_mode=args.wo90358,
         reconcile_report_path=args.reconcile_json,
+        ncfc_candidate_match_report_path=args.ncfc_candidate_report,
     )
     print(json.dumps(manifest["counts"], indent=2, sort_keys=True))
     return 0
