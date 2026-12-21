@@ -13,11 +13,11 @@ python tools/build_nissan_calibration_fingerprint_index.py
 The builder verifies each source's compressed/raw byte size and SHA-256,
 verifies the source manifests, then emits:
 
-- \`out/wo90351_ncfc_v1/nissan_calibration_fingerprint_index_v1.jsonl.gz\`
-- \`out/wo90351_ncfc_v1/nissan_calibration_fingerprint_index_v1.manifest.json\`
+- `out/wo90351_ncfc_v1/nissan_calibration_fingerprint_index_v1.jsonl.gz`
+- `out/wo90351_ncfc_v1/nissan_calibration_fingerprint_index_v1.manifest.json`
 
 Each record retains a stable ID of the form
-\`<partition_id>:<source_sha256>:<1-based data row>\`, the exact source path and
+`<partition_id>:<source_sha256>:<1-based data row>`, the exact source path and
 row reference, decoded-ROM identity where present, document/placement identity,
 geometry, axis metadata, payload hashes, join class, and source fields.
 
@@ -30,7 +30,7 @@ geometry, axis metadata, payload hashes, join class, and source fields.
   table-bearing documents, 234 exact-FID-linked documents, and 101
   table-bearing exact-FID-linked documents.
 - XML labels/scalings remain donor metadata. Every index record has
-  \`target_proof=false\`.
+  `target_proof=false`.
 - The index contains no ROM cell bytes or donor table-cell vectors. Target
   values and target axes must be read from the target ROM.
 - Axis identity and geometry are independent of payload identity.
@@ -69,3 +69,14 @@ It reports 23/26 exact-address memberships for the selected normal-control
 anchors only; this is not overall discovery recall, precision or V23 coverage.
 The two provisional battery operands, unresolved pointer/base operand, DTC
 controls and negative/audit controls retain their separate dispositions.
+
+## Source pin audit
+
+The 15 source partitions and 10 metadata files have been independently read
+back from the pinned current-main snapshot. All 15 partition Git blobs, byte
+sizes and SHA-256 digests match the registry; all 10 metadata Git blob IDs
+match, together with every declared size and SHA-256. See
+`EVIDENCE/WO90351_SOURCE_PIN_RECONCILIATION_V1.md` for the per-file results.
+
+This verifies source identity only. The corpus has not yet been decompressed,
+recounted as 980,675 records, or materialized as the deterministic JSONL index.
