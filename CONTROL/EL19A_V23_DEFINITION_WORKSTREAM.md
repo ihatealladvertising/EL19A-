@@ -64,3 +64,14 @@ For EL19A/V23 first-pass discovery, use **WO90368 Disposition B: fast path plus 
 
 **WO90368 source:** `EVIDENCE/WO90368_FAST_PATH_SUFFICIENCY_REPORT.md`, `EVIDENCE/WO90368_TECHNIQUE_ATTRIBUTION.tsv`, and `EVIDENCE/WO90368_SCAN_MANIFEST.json`. The reported ~1.65 s warm cost excludes one-time corpus preparation and any manual trace authoring; report those separately.
 
+## WO90368 → V23 anchor reconciliation (2026-12-21)
+
+The fast-path benchmark's 26 normal-control anchors have been compared against the current WO90358 V23 staging preview. The machine-readable 32-row reconciliation is `EVIDENCE/WO90368_V23_STAGING_RECONCILIATION_V1.tsv`; interpretation and limitations are in the companion Markdown report.
+
+- 23/26 selected normal-control anchors have exact object storage-address entries in the existing preview.
+- The two unresolved injector battery-formula operands `0x08578` / `0x08E64` remain provisional and excluded from XML; `0x08F09` remains a non-object pointer/base operand pending extent proof.
+- The two DTC examples remain outside normal-control calibration; negative/audit controls remain unpromoted.
+- This is a bounded membership reconciliation, not overall discovery recall/precision or proof of 26 independent fast-path discoveries.
+- No V23 rebuild or XML edit was required; the existing preview hash is unchanged.
+
+See also `CONTROL/WO90358.md` and `EVIDENCE/WO90368_V23_STAGING_RECONCILIATION_V1.md`.
