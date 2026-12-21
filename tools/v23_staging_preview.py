@@ -842,7 +842,7 @@ def build_v23_staging_preview(
                 "new_status": "V23_STAGING_RAW_16X1_UWORD_BE",
                 "promotion_class": str(spec["promotion_class"]),
                 "fingerprint_evidence": ("NCFC_SIDECAR_ATTACHED_READ_ONLY_NO_OBJECT_BINDING; EL91A_DEFERRED"
-                    if ncfc_report is not None else "NOT_RUN_MISSING_NCFC_INDEX_AND_EL91A_PACKAGE"),
+                    if ncfc_report is not None else "NOT_RUN_NCFC_CANDIDATE_SIDECAR_NOT_SUPPLIED; EL91A_PACKAGE_MISSING"),
                 "target_evidence": "exact target bytes verified; 32-byte extent IN_BOUNDS; consumer call paths 0x372A8/0x767C8",
                 "consumer_evidence": "; ".join(cp["path"] for cp in spec["consumer_paths"]),
                 "contradictions": "none; distinct from adjacent 0x10AC4 constant surface",
@@ -858,7 +858,7 @@ def build_v23_staging_preview(
                 "new_status": "V23_STAGING_RAW_UBYTE_SCALAR",
                 "promotion_class": str(spec["promotion_class"]),
                 "fingerprint_evidence": ("NCFC_SIDECAR_ATTACHED_READ_ONLY_NO_OBJECT_BINDING; EL91A_DEFERRED"
-                    if ncfc_report is not None else "NOT_RUN_MISSING_NCFC_INDEX_AND_EL91A_PACKAGE"),
+                    if ncfc_report is not None else "NOT_RUN_NCFC_CANDIDATE_SIDECAR_NOT_SUPPLIED; EL91A_PACKAGE_MISSING"),
                 "target_evidence": f"target byte {spec['target_bytes_hex']} verified; path/role established",
                 "consumer_evidence": str(spec["consumer_path"]),
                 "contradictions": "tunability unresolved; physical units unresolved where stated",
@@ -874,7 +874,7 @@ def build_v23_staging_preview(
                 "new_status": "V23_RAW_UBYTE_WITH_X_MINUS_64_DEGREE_SCALING_FLAGGED_UNPROVEN",
                 "promotion_class": "CONFIRMED_WITH_ATTRIBUTE_UNRESOLVED",
                 "fingerprint_evidence": ("NCFC_SIDECAR_ATTACHED_READ_ONLY_NO_OBJECT_BINDING; EL91A_DEFERRED"
-                    if ncfc_report is not None else "NOT_RUN_MISSING_NCFC_INDEX_AND_EL91A_PACKAGE"),
+                    if ncfc_report is not None else "NOT_RUN_NCFC_CANDIDATE_SIDECAR_NOT_SUPPLIED; EL91A_PACKAGE_MISSING"),
                 "target_evidence": "reader/scheduler path and axes confirmed; map cell values not proven degrees",
                 "consumer_evidence": "WO90357 sub_472DC -> sub_22CB8 -> sub_4410E -> sub_470CC -> sub_27720",
                 "contradictions": "x-64 degree presentation not target-proven; bit7 carried from P00 corner",
@@ -891,7 +891,7 @@ def build_v23_staging_preview(
                 "new_status": str(ann["change_kind"]),
                 "promotion_class": "EXISTING_V22_MEMBERSHIP",
                 "fingerprint_evidence": ("NCFC_SIDECAR_ATTACHED_READ_ONLY_NO_OBJECT_BINDING; EL91A_DEFERRED"
-                    if ncfc_report is not None else "NOT_RUN_MISSING_NCFC_INDEX_AND_EL91A_PACKAGE"),
+                    if ncfc_report is not None else "NOT_RUN_NCFC_CANDIDATE_SIDECAR_NOT_SUPPLIED; EL91A_PACKAGE_MISSING"),
                 "target_evidence": "WO90366 target-side consumer reconciliation",
                 "consumer_evidence": str(ann["evidence_ref"]),
                 "contradictions": "none; geometry preserved",
@@ -907,7 +907,7 @@ def build_v23_staging_preview(
                 "new_status": "PROVISIONAL_OPERAND_LEDGER_ONLY_NOT_EMITTED_IN_XML",
                 "promotion_class": "PROVISIONAL",
                 "fingerprint_evidence": ("NCFC_SIDECAR_ATTACHED_READ_ONLY_NO_OBJECT_BINDING; EL91A_DEFERRED"
-                    if ncfc_report is not None else "NOT_RUN_MISSING_NCFC_INDEX_AND_EL91A_PACKAGE"),
+                    if ncfc_report is not None else "NOT_RUN_NCFC_CANDIDATE_SIDECAR_NOT_SUPPLIED; EL91A_PACKAGE_MISSING"),
                 "target_evidence": f"target value {op['target_value']}; {op['provisional_meaning']}",
                 "consumer_evidence": op["disposition"],
                 "contradictions": str(op["unresolved"]),
