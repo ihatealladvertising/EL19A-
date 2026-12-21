@@ -591,6 +591,7 @@ def build_exploratory_candidate_corpus_matches(
                     "target_address_hex": candidate.get("base_hex"),
                     "geometry_hypothesis_id": geometry_id,
                     "target_payload_sha256": payload_sha,
+                    "target_payload_information": payload_info,
                     "target_geometry": {
                         "dim1": dim1,
                         "dim2": dim2,
@@ -747,7 +748,7 @@ def build_exploratory_candidate_corpus_matches(
 
     exact_xml_labels = sum(
         bool(((item.get("ncfc_federated_support") or {}).get("exact_payload_support") or {}).get("xml_label_hypothesis"))
-        for item in exact_matches
+        for item in ncfc_candidate_queries
     )
     ncfc_layer = {
         "schema": "nissan-ncfc-bounded-near-match-layer-v1",
@@ -755,6 +756,21 @@ def build_exploratory_candidate_corpus_matches(
         "source_index_schema": (fingerprint_index or {}).get("schema"),
         "candidate_geometry_query_count": ncfc_geometry_query_count,
         "near_shape_hypothesis_count": len(shape_matches),
+        "ncfc_candidate_queries_with_frozen_geometry_support_count": sum(
+            _partition_supported(item, "frozen_full_geometry") for item in ncfc_candidate_queries
+        ),
+        "ncfc_candidate_queries_with_live_geometry_support_count": sum(
+            _partition_supported(item, "live_full_geometry") for item in ncfc_candidate_queries
+        ),
+        "ncfc_candidate_queries_with_independent_layout_support_count": sum(
+            _partition_supported(item, "independent_layout") for item in ncfc_candidate_queries
+        ),
+        "ncfc_candidate_queries_with_any_partition_support_count": sum(
+            any(_partition_supported(item, partition) for partition in (
+                "frozen_full_geometry", "live_full_geometry", "independent_layout"
+            ))
+            for item in ncfc_candidate_queries
+        ),
         "near_shape_with_frozen_geometry_support_count": sum(
             _partition_supported(item, "frozen_full_geometry") for item in shape_matches
         ),
