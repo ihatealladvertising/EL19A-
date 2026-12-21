@@ -1304,7 +1304,7 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
         source_info = {
             "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/MR20_STRUCTURAL_REFERENCE_COHORT_2026-12-21.json",
             "pin_status": "VERIFIED",
-            "git_blob_sha1": "a24dcdf635d8098cf3aedec01f97e9556e4bceb9",
+            "git_blob_sha1": "5904bbed5ed94f55053095f61743eb41be524c57",
             "sha256": "f" * 64,
         }
         result = reconcile_external_cohort_expected_geometry(
@@ -1608,7 +1608,7 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
             external_reference_cohort_source_info={
                 "path": "MR20_STRUCTURAL_REFERENCE_COHORT_2026-12-21.json",
                 "pin_status": "VERIFIED",
-                "git_blob_sha1": "a24dcdf635d8098cf3aedec01f97e9556e4bceb9",
+                "git_blob_sha1": "5904bbed5ed94f55053095f61743eb41be524c57",
             },
         )
         external = result["external_reference_cohort_expected_geometry"]

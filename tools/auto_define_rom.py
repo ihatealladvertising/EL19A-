@@ -503,7 +503,7 @@ def auto_define_rom(
         external_reference_cohort_manifest, external_reference_cohort_source_info = (
             _load_pinned_cohort_manifest(
                 external_reference_cohort_path,
-                "a24dcdf635d8098cf3aedec01f97e9556e4bceb9",
+                "5904bbed5ed94f55053095f61743eb41be524c57",
             )
         )
         corpus_reconciliation = reconcile_catalogue_candidates(
