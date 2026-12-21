@@ -324,7 +324,9 @@ def build_donor_source_registry(
                 "same_container_path": kb_path.as_posix() == calibration_path,
                 "calibration_container_equivalence_asserted": False,
                 "status": (
-                    "SAME_PINNED_CONTAINER"
+                    "KB_LOADER_CALIBRATION_MISSING"
+                    if not kb_file.is_file()
+                    else "SAME_PINNED_CONTAINER"
                     if kb_path.as_posix() == calibration_path and calibration_check.get("status") == "VERIFIED"
                     else "DIFFERENT_CALIBRATION_CONTAINER_UNRESOLVED"
                     if kb_path.as_posix() != calibration_path
@@ -430,6 +432,13 @@ def build_donor_source_registry(
         "source_input_pins": source_input_checks,
         "source_inputs_verified": source_inputs_verified,
         "kb_loader_calibration_inputs": kb_loader_calibration_checks,
+        "kb_loader_inputs_present": (
+            len(kb_loader_calibration_checks) == 2
+            and all(
+                (item.get("kb_loader_calibration") or {}).get("status") == "PRESENT_UNPINNED"
+                for item in kb_loader_calibration_checks.values()
+            )
+        ),
         "output_pins": relational_outputs,
         "axis_output_pin": axis_output_check,
         "crosswalk_output_pin": crosswalk_output_check,

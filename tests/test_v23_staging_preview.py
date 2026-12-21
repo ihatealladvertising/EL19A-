@@ -73,17 +73,24 @@ class TestV23StagingPreview(unittest.TestCase):
                             "function_reference_edge_count": 8,
                         },
                         "source_inputs_verified": True,
+                        "kb_loader_inputs_present": True,
                         "kb_loader_calibration_inputs": {
                             "M4R-746": {
                                 "status": "SAME_PINNED_CONTAINER",
-                                "kb_loader_calibration": {"path": "EVIDENCE/renault new/m4r/D9A0201653_DOSMOT.S19"},
+                                "kb_loader_calibration": {
+                                    "path": "EVIDENCE/renault new/m4r/D9A0201653_DOSMOT.S19",
+                                    "status": "PRESENT_UNPINNED",
+                                },
                                 "relational_calibration_path": "EVIDENCE/renault new/m4r/D9A0201653_DOSMOT.S19",
                                 "same_container_path": True,
                                 "calibration_container_equivalence_asserted": False,
                             },
                             "M4R-712": {
                                 "status": "DIFFERENT_CALIBRATION_CONTAINER_UNRESOLVED",
-                                "kb_loader_calibration": {"path": "EVIDENCE/renault new/m4r/m4r_2/D96C002553_B_ED_2.S19"},
+                                "kb_loader_calibration": {
+                                    "path": "EVIDENCE/renault new/m4r/m4r_2/D96C002553_B_ED_2.S19",
+                                    "status": "PRESENT_UNPINNED",
+                                },
                                 "relational_calibration_path": "EVIDENCE/renault new/m4r/m4r_2/D96C002553_B_ED_BMS.ULP",
                                 "same_container_path": False,
                                 "calibration_container_equivalence_asserted": False,
@@ -244,6 +251,11 @@ class TestV23StagingPreview(unittest.TestCase):
             self.assertEqual(manifest["ncfc_m4r_function_graph_status"], "VERIFIED")
             self.assertEqual(manifest["ncfc_m4r_function_definition_edge_count"], 12979)
             self.assertTrue(manifest["ncfc_m4r_source_inputs_verified"])
+            self.assertTrue(manifest["ncfc_m4r_kb_loader_inputs_present"])
+            self.assertEqual(
+                set(manifest["ncfc_m4r_kb_loader_file_statuses"].values()),
+                {"PRESENT_UNPINNED"},
+            )
             self.assertEqual(
                 manifest["ncfc_m4r_kb_loader_calibration_statuses"]["M4R-712"],
                 "DIFFERENT_CALIBRATION_CONTAINER_UNRESOLVED",
@@ -271,7 +283,7 @@ class TestV23StagingPreview(unittest.TestCase):
             self.assertEqual(m4r_coverage["status"], "VERIFIED")
             self.assertIn("relational_records=36797", m4r_coverage["note"])
             self.assertIn("function_def_edges=12979", m4r_coverage["note"])
-            self.assertIn("M4R-712:DIFFERENT_CALIBRATION_CONTAINER_UNRESOLVED", m4r_coverage["note"])
+            self.assertIn("M4R-712:DIFFERENT_CALIBRATION_CONTAINER_UNRESOLVED:file=PRESENT_UNPINNED", m4r_coverage["note"])
             self.assertIn("D96C002553_B_ED_BMS.ULP", m4r_coverage["note"])
             self.assertIn("D96C002553_B_ED_2.S19", m4r_coverage["note"])
             five_a2l = next(row for row in ncfc_rows if row.get("fingerprint_id") == "NISSAN-FIVE-A2L-STRATA")

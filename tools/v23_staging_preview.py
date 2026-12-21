@@ -667,7 +667,8 @@ def _ncfc_candidate_fingerprint_rows(report: dict, *, evidence_ref: str) -> List
         graph = m4r_registry.get("function_graph") or {}
         loader_inputs = m4r_registry.get("kb_loader_calibration_inputs") or {}
         loader_statuses = ";".join(
-            f"{key}:{item.get('status') or 'UNRESOLVED'}"
+            f"{key}:{item.get('status') or 'UNRESOLVED'}:"
+            f"file={(item.get('kb_loader_calibration') or {}).get('status') or 'MISSING'}"
             for key, item in sorted(loader_inputs.items())
         )
         loader_paths = ";".join(
@@ -1473,7 +1474,12 @@ def build_v23_staging_preview(
         manifest["ncfc_m4r_function_definition_edge_count"] = int(m4r_graph.get("function_definition_edge_count") or 0)
         manifest["ncfc_m4r_function_reference_edge_count"] = int(m4r_graph.get("function_reference_edge_count") or 0)
         manifest["ncfc_m4r_source_inputs_verified"] = bool(m4r_registry.get("source_inputs_verified"))
+        manifest["ncfc_m4r_kb_loader_inputs_present"] = bool(m4r_registry.get("kb_loader_inputs_present"))
         loader_inputs = m4r_registry.get("kb_loader_calibration_inputs") or {}
+        manifest["ncfc_m4r_kb_loader_file_statuses"] = {
+            key: (item.get("kb_loader_calibration") or {}).get("status")
+            for key, item in sorted(loader_inputs.items())
+        }
         manifest["ncfc_m4r_kb_loader_calibration_statuses"] = {
             key: item.get("status") for key, item in sorted(loader_inputs.items())
         }

@@ -82,6 +82,11 @@ class TestNissanDonorEvidence(unittest.TestCase):
             "DIFFERENT_CALIBRATION_CONTAINER_UNRESOLVED",
         )
         self.assertFalse(loader_calibrations["M4R-712"]["calibration_container_equivalence_asserted"])
+        self.assertTrue(m4r["kb_loader_inputs_present"])
+        self.assertTrue(all(
+            row["kb_loader_calibration"]["status"] == "PRESENT_UNPINNED"
+            for row in loader_calibrations.values()
+        ))
         self.assertEqual(loader_calibrations["M4R-712"]["relational_calibration_path"], "EVIDENCE/renault new/m4r/m4r_2/D96C002553_B_ED_BMS.ULP")
 
         five = registry["nissan_five_a2l_strata"]
