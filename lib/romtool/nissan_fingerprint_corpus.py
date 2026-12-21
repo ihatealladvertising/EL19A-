@@ -1266,7 +1266,7 @@ def reconcile_external_cohort_expected_geometry(
 
     if cohort_manifest is None:
         return unavailable("EXTERNAL_COHORT_MANIFEST_UNAVAILABLE")
-    if source_info and source_info.get("pin_status") != "VERIFIED":
+    if source_info.get("pin_status") != "VERIFIED":
         return unavailable("EXTERNAL_COHORT_MANIFEST_PIN_MISMATCH_OR_MISSING")
     if cohort_manifest.get("schema") != "nissan-mr20-structural-reference-cohort-v1":
         return unavailable(
@@ -1313,6 +1313,17 @@ def reconcile_external_cohort_expected_geometry(
         or target_identity.get("processor")
         or target_identity.get("cpu_tag")
     )
+    manifest_target = cohort_manifest.get("target_comparison") or {}
+    manifest_target_sha = _norm(manifest_target.get("decoded_rom_sha256"))
+    manifest_target_cpu = _norm(manifest_target.get("processor_profile"))
+    if manifest_target_sha != target_sha or manifest_target_cpu != target_cpu:
+        return unavailable(
+            "EXTERNAL_COHORT_TARGET_MANIFEST_MISMATCH",
+            manifest_target_rom_sha256=manifest_target_sha or None,
+            catalogue_target_rom_sha256=catalogue_sha or None,
+            manifest_target_processor_profile=manifest_target_cpu or None,
+            catalogue_target_processor_profile=target_cpu or None,
+        )
     reference_cpu = _norm(cohort_manifest.get("reference_processor_profile"))
     if not target_cpu or not reference_cpu or target_cpu == reference_cpu:
         return unavailable(
