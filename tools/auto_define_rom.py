@@ -344,7 +344,7 @@ def auto_define_rom(
         else kb
     )
     cross_rom_fingerprints = build_exploratory_candidate_corpus_matches(
-        catalogue, fingerprint_kb, rom_bytes
+        catalogue, fingerprint_kb, rom_bytes, fingerprint_index=corpus_index
     )
     # The corpus-first byte scan above is independent of scanner candidate
     # generation. Reconcile the scanner catalogue separately, then retain both
