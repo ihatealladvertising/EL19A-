@@ -32,8 +32,8 @@ class NcfcIndexTests(unittest.TestCase):
                 {"rom_sha256": "a" * 64, "image_id": "img-a", "address": "100", "extent_bytes": "16", "table_kind": "2D", "element_type": "uint8", "dim1": "4", "dim2": "4", "payload_sha256": "b" * 64},
             ])
             cross = root / "cross.tsv.gz"
-            self._write_tsv_gz(cross, ["xml_doc_id", "linked_decoded_rom_sha256", "storageaddress_hex", "classification", "table_name", "counterpart_payload_sha256", "counterpart_address_hex", "counterpart_byte_length", "is_target_proof"], [
-                {"xml_doc_id": "xml:donor.xml#abc", "linked_decoded_rom_sha256": "c" * 64, "storageaddress_hex": "0x0100", "classification": "SAME_ADDRESS_ONLY_WEAK", "table_name": "Donor Name", "counterpart_payload_sha256": "d" * 64, "counterpart_address_hex": "0x0200", "counterpart_byte_length": "8", "is_target_proof": "False"},
+            self._write_tsv_gz(cross, ["xml_doc_id", "linked_decoded_rom_sha256", "storageaddress_hex", "classification", "table_name", "counterpart_payload_sha256", "counterpart_address_hex", "counterpart_byte_length", "element_type", "sizex", "sizey", "table_type", "is_target_proof"], [
+                {"xml_doc_id": "xml:donor.xml#abc", "linked_decoded_rom_sha256": "c" * 64, "storageaddress_hex": "0x0100", "classification": "SAME_ADDRESS_ONLY_WEAK", "table_name": "Donor Name", "counterpart_payload_sha256": "d" * 64, "counterpart_address_hex": "0x0200", "counterpart_byte_length": "8", "element_type": "uint16", "sizex": "4", "sizey": "1", "table_type": "1D", "is_target_proof": "False"},
             ])
             sources = []
             for partition, path, record_type in [("geometry", data, "table_object_observation"), ("xml_payload_crosswalk", cross, "xml_table_declaration")]:
