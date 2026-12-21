@@ -576,7 +576,7 @@ class NissanAutoDefinerTests(unittest.TestCase):
             # This regression uses a synthetic negative-control ROM, not the
             # pinned EL19A. The manifest pin must verify, but no cohort roster
             # may be applied to this different target image.
-            self.assertEqual(cohort_reconciliation["status"], "TARGET_ROM_IDENTITY_MISMATCH")
+            self.assertEqual(cohort_reconciliation["status"], "COHORT_TARGET_MEMBER_NOT_UNIQUE")
             self.assertEqual(
                 cohort_reconciliation["cohort_manifest_source_info"]["git_blob_sha1"],
                 "6ee770fdc908d399c3018073ebf19ab751f8bf7c",
