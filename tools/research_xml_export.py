@@ -605,7 +605,9 @@ def build_exploratory_candidate_corpus_matches(
                     "target_proof_created": False,
                 })
             common = {
+                "target_candidate_id": candidate.get("candidate_id"),
                 "target_address_hex": candidate.get("base_hex"),
+                "target_address_space": candidate.get("address_space"),
                 "geometry_hypothesis_id": geometry_id,
                 "target_payload_sha256": payload_sha,
                 "target_payload_information": payload_info,
