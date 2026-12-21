@@ -718,5 +718,185 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
         self.assertEqual(result["reader_crosswalks"][0]["crosswalk_status"], "READER_CALLSITE_NOT_MATCHED_IN_SCANNER_CATALOGUE")
         self.assertEqual(result["rows"][0]["classification"], "NO_MATCH_IN_AVAILABLE_FILE_OFFSET_INVENTORIES")
 
-if __name__ == "__main__":
+
+
+    def test_canonical_address_register_and_source_crosswalk_are_integrated_without_space_collapse(self):
+        payload = b"\xAA\xBB\xCC\xDD"
+        axis = b"\x00\x01"
+        rom = axis + payload + b"\x99"
+        target_sha = hashlib.sha256(rom).hexdigest()
+        payload_sha = hashlib.sha256(payload).hexdigest()
+        axis_sha = hashlib.sha256(axis).hexdigest()
+        discovery = {
+            "target_fid": "8CMCKRN5",
+            "rows": [{
+                "candidate_id": "corpus-row",
+                "address_space": "file_offset",
+                "target_file_offset": 2,
+                "target_file_offset_hex": "0x000002",
+                "byte_length": 4,
+                "payload_sha256": payload_sha,
+                "target_bytes_verified": True,
+            }],
+        }
+        register = [{
+            "record_class": "TARGET_CANDIDATE",
+            "address": "0x01000",
+            "address_normalized": "0x00001000",
+            "address_space": "rom_ea",
+            "target_rom_sha256": target_sha,
+            "byte_length": "4",
+            "start_hex": "0x01000",
+            "end_exclusive_hex": "0x01004",
+            "payload_sha256": payload_sha,
+            "target_validation_status": "verified;hash_match=TRUE",
+            "registry_id": "rom_ea:0x00001000",
+            "registry_status": "READY_RAW_PROVISIONAL",
+            "findings_record_ids": "FND-TEST",
+        }, {
+            "record_class": "DEFINITION_XML_ONLY_NOT_IN_TARGET_EXPORT",
+            "address": "0x01000",
+            "address_space": "NOT_EXPORTED_IN_PINNED_TARGET_CANDIDATE_SET",
+            "target_rom_sha256": target_sha,
+            "byte_length": "4",
+            "payload_sha256": payload_sha,
+            "registry_id": "definition-only:0x01000",
+        }]
+        source_rows = [{
+            "source_id": "scope_r1", "source_path": "scope.csv", "source_git_blob_sha": "a" * 40,
+            "source_line": "10", "source_record_id": "10", "source_record_class": "SCOPE_MATRIX_ROW",
+            "raw_address": "0x01000", "address_normalized": "", "address_role": "scope_object_or_candidate",
+            "object_name": "Target object", "parse_status": "OK",
+        }, {
+            "source_id": "donor", "source_path": "donor.tsv", "source_git_blob_sha": "b" * 40,
+            "source_line": "12", "source_record_id": "12", "source_record_class": "DONOR_PAYLOAD_CORROBORATION_ROW",
+            "raw_address": "0x01000", "address_normalized": "0x00001000",
+            "donor_address_normalized": "0x00002000", "address_role": "target_address_in_donor_payload_pair",
+            "parse_status": "OK",
+        }, {
+            "source_id": "xml_r1", "source_path": "release1.xml", "source_git_blob_sha": "c" * 40,
+            "source_line": "20", "source_record_id": "axis-20", "source_record_class": "XML_NESTED_AXIS_OR_CHILD",
+            "raw_address": "0x01000", "address_normalized": "", "address_role": "nested_axis_or_child",
+            "object_name": "Y Axis", "parse_status": "OK",
+        }, {
+            "source_id": "scope_r1", "source_path": "scope.csv", "source_git_blob_sha": "a" * 40,
+            "source_line": "71", "source_record_id": "bad-71", "source_record_class": "SCOPE_MATRIX_ROW",
+            "raw_address": "0x01000", "address_normalized": "", "address_role": "scope_object_or_candidate",
+            "parse_status": "MALFORMED_FIELD_COUNT",
+        }, {
+            "source_id": "donor", "source_path": "donor.tsv", "source_git_blob_sha": "b" * 40,
+            "source_line": "99", "source_record_id": "donor-only", "source_record_class": "DONOR_PAYLOAD_CORROBORATION_ROW",
+            "raw_address": "", "address_normalized": "", "donor_address_normalized": "0x00001000",
+            "address_role": "target_address_in_donor_payload_pair", "parse_status": "OK",
+        }]
+        map_rows = [{
+            "target_rom_sha256": target_sha, "map_id": "MAP-1", "map_address": "0x01000",
+            "map_address_space": "rom_ea", "map_file_offset": "2", "map_byte_length": "4",
+            "map_extent_start": "0x01000", "map_extent_end_exclusive": "0x01004",
+            "map_payload_sha256_actual": payload_sha, "map_target_bytes_readback_verified": "true",
+            "map_call_sites": "0x00200", "map_helper": "sub_1234", "findings": "FND-TEST",
+            "axis": "X", "axis_file_offset": "0", "axis_storage_width_bytes": "1",
+            "axis_element_count": "2", "axis_payload_sha256": axis_sha,
+            "axis_address_space": "rom_ea", "axis_rom_effective_address": "0x00000",
+        }]
+        reader_rows = [{
+            "row_id": "CURVE-1", "target_rom_sha256": target_sha,
+            "target_payload_status": "TARGET_ROM_BYTES_READBACK_SHA256_VERIFIED",
+            "target_payload_sha256": payload_sha, "curve_width": "1", "point_count": "4",
+            "curve_address": "0x01000", "reader_call_pc": "0x00200", "helper_entry": "sub_1234",
+        }]
+        catalogue = {
+            "target_identity": {"decoded_rom_sha256": target_sha},
+            "manifest": {"address_space": "rom_ea"},
+            "candidates": [{
+                "candidate_id": "scanner-curve",
+                "address_space": "rom_ea",
+                "base": 0x1000,
+                "call_pcs": [0x200],
+                "helper_addresses": [0x1234],
+                "geometry_variants": [{"byte_length": 4}],
+            }],
+        }
+        result = reconcile_corpus_first_target_inventory(
+            discovery, rom, target_rom_sha256=target_sha,
+            catalogue=catalogue, map_axis_rows=map_rows, reader_query_rows=reader_rows,
+            address_register_rows=register, address_source_crosswalk_rows=source_rows,
+        )
+        reg = result["address_register"]
+        self.assertEqual(reg["target_record_count"], 1)
+        self.assertEqual(reg["definition_only_reference_count"], 1)
+        self.assertEqual(reg["target_record_structural_integrity_valid_count"], 1)
+        self.assertEqual(reg["source_crosswalk"]["row_count"], 5)
+        self.assertEqual(reg["source_crosswalk"]["linked_source_row_count"], 3)
+        self.assertEqual(reg["source_crosswalk"]["parse_status_counts"]["MALFORMED_FIELD_COUNT"], 1)
+        self.assertFalse(reg["source_crosswalk"]["donor_address_columns_used_for_target_join"])
+        linked_refs = reg["target_records"][0]["source_references"]
+        self.assertEqual({r["source_id"] for r in linked_refs}, {"scope_r1", "donor", "xml_r1"})
+        self.assertTrue(all(not r["donor_address_used_for_target_join"] for r in linked_refs))
+        self.assertEqual(result["address_register_bridge_counts"]["map_rows_with_exact_registry_extent_payload_and_target_readback"], 1)
+        self.assertEqual(result["address_register_bridge_counts"]["reader_rows_with_exact_registry_extent_payload"], 1)
+        row = result["rows"][0]
+        self.assertEqual(row["classification"], "KNOWN_MAP_EXACT_PAYLOAD")
+        self.assertEqual(len(row["address_register_content_matches"]), 1)
+        self.assertFalse(row["address_register_content_matches"][0]["cross_space_location_linked"])
+        self.assertEqual(row["known_map_matches"][0]["canonical_address_registry_matches"][0]["registry_id"], "rom_ea:0x00001000")
+        self.assertEqual(row["reader_crosswalk_matches"][0]["canonical_address_registry_matches"][0]["registry_id"], "rom_ea:0x00001000")
+
+    def test_address_register_content_match_never_joins_equal_numeric_rom_ea_and_file_offset(self):
+        payload = b"\x11\x22\x33\x44"
+        rom = b"\x00\x01" + payload + b"\x99"
+        target_sha = hashlib.sha256(rom).hexdigest()
+        payload_sha = hashlib.sha256(payload).hexdigest()
+        discovery = {"rows": [{
+            "candidate_id": "same-number-different-space",
+            "address_space": "file_offset",
+            "target_file_offset": 2,
+            "byte_length": 4,
+            "payload_sha256": payload_sha,
+        }]}
+        # The ROM-EA value is intentionally 2, equal to a different file-offset
+        # candidate's number only in the address space; no explicit bridge exists.
+        register = [{
+            "record_class": "TARGET_CANDIDATE", "address": "0x00002",
+            "address_space": "rom_ea", "target_rom_sha256": target_sha,
+            "byte_length": "4", "start_hex": "0x00002", "end_exclusive_hex": "0x00006",
+            "payload_sha256": payload_sha, "target_validation_status": "verified;hash_match=TRUE",
+            "registry_id": "rom_ea:0x2",
+        }]
+        result = reconcile_corpus_first_target_inventory(
+            discovery, rom, target_rom_sha256=target_sha,
+            address_register_rows=register,
+        )
+        match = result["rows"][0]["address_register_content_matches"][0]
+        self.assertEqual(result["rows"][0]["target_file_offset"], 2)
+        self.assertEqual(match["registry_address"], "0x00002")
+        self.assertFalse(match["cross_space_location_linked"])
+        self.assertFalse(match["numeric_address_equality_used_as_join_basis"])
+        self.assertEqual(match["address_relation_to_corpus_window"], "UNRESOLVED_CONTENT_MATCH_ONLY")
+        self.assertEqual(result["address_register_bridge_counts"]["map_rows_with_exact_registry_extent_payload_and_target_readback"], 0)
+
+    def test_address_register_rejects_inconsistent_extents_from_payload_index(self):
+        payload = b"\x01\x02\x03\x04"
+        rom = payload
+        target_sha = hashlib.sha256(rom).hexdigest()
+        payload_sha = hashlib.sha256(payload).hexdigest()
+        discovery = {"rows": [{
+            "candidate_id": "bad-register-extent", "address_space": "file_offset",
+            "target_file_offset": 0, "byte_length": 4, "payload_sha256": payload_sha,
+        }]}
+        register = [{
+            "record_class": "TARGET_CANDIDATE", "address": "0x00100",
+            "address_space": "rom_ea", "target_rom_sha256": target_sha,
+            "byte_length": "4", "start_hex": "0x00100", "end_exclusive_hex": "0x00105",
+            "payload_sha256": payload_sha, "target_validation_status": "verified;hash_match=TRUE",
+            "registry_id": "rom_ea:0x100",
+        }]
+        result = reconcile_corpus_first_target_inventory(
+            discovery, rom, target_rom_sha256=target_sha,
+            address_register_rows=register,
+        )
+        self.assertEqual(result["address_register"]["target_record_structural_integrity_invalid_count"], 1)
+        self.assertEqual(result["rows"][0]["address_register_content_matches"], [])
+        self.assertEqual(result["rows"][0]["classification"], "NO_MATCH_IN_AVAILABLE_FILE_OFFSET_INVENTORIES")
+\n\nif __name__ == "__main__":
     unittest.main()

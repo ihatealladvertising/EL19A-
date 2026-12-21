@@ -919,6 +919,303 @@ def _verified_file_span(
     return actual == expected_sha256.lower()
 
 
+
+def _reconcile_address_register_sources(
+    address_register_rows: Iterable[Mapping[str, Any]],
+    address_source_crosswalk_rows: Iterable[Mapping[str, Any]],
+    *,
+    target_rom_sha256: str,
+) -> tuple[dict, dict[int, list[dict]], dict[tuple[str, int], list[dict]]]:
+    """Load the frozen EL19A address register without collapsing address spaces.
+
+    Target records are retained only for the pinned image and explicit rom_ea
+    domain. Their ROM-EA extents are never used as file offsets. Source
+    crosswalk rows link to those records by their target-side ROM address;
+    donor-address columns are provenance only and are never join keys.
+    """
+    target_sha = _norm(target_rom_sha256)
+    raw_register = [dict(row) for row in address_register_rows]
+    raw_crosswalk = [dict(row) for row in address_source_crosswalk_rows]
+
+    class_counts: dict[str, int] = defaultdict(int)
+    address_space_counts: dict[str, int] = defaultdict(int)
+    validation_counts: dict[str, int] = defaultdict(int)
+    target_records: list[dict] = []
+    definition_only_records: list[dict] = []
+    target_by_address: dict[int, list[dict]] = defaultdict(list)
+    target_by_payload: dict[tuple[str, int], list[dict]] = defaultdict(list)
+    target_sha_mismatch_count = 0
+    invalid_target_record_count = 0
+
+    target_classes = {"TARGET_CANDIDATE", "TARGET_SUPPLEMENTAL_FND", "TARGET_SUPPLEMENTAL_OBJECT"}
+    for source in raw_register:
+        record_class = str(source.get("record_class") or "").strip()
+        class_counts[record_class or "(blank)"] += 1
+        if record_class not in target_classes:
+            definition_only_records.append({
+                "record_class": record_class,
+                "address": source.get("address"),
+                "address_space": source.get("address_space"),
+                "registry_id": source.get("registry_id"),
+                "registry_status": source.get("registry_status"),
+                "suggested_generic_label": source.get("suggested_generic_label"),
+                "findings_record_ids": source.get("findings_record_ids"),
+                "export_eligibility_status": source.get("export_eligibility_status"),
+                "source_warning": source.get("source_warning"),
+            })
+            continue
+        if _norm(source.get("target_rom_sha256")) != target_sha:
+            target_sha_mismatch_count += 1
+            continue
+
+        address_space = _norm(source.get("address_space"))
+        address = _int(source.get("address"))
+        if address is None:
+            address = _int(source.get("address_numeric"))
+        if address is None:
+            address = _int(source.get("address_normalized"))
+        byte_length = _int(source.get("byte_length"))
+        start = _int(source.get("start_hex"))
+        end = _int(source.get("end_exclusive_hex"))
+        payload_sha = _norm(source.get("payload_sha256"))
+        sha_valid = (
+            len(payload_sha) == 64
+            and all(ch in "0123456789abcdef" for ch in payload_sha)
+        )
+        validation_status = str(source.get("target_validation_status") or "")
+        payload_hash_verified = "verified;hash_match=true" in validation_status.lower()
+        structural_integrity_valid = (
+            address_space == "rom_ea"
+            and address is not None
+            and start == address
+            and end is not None
+            and byte_length is not None
+            and byte_length > 0
+            and end - start == byte_length
+            and sha_valid
+        )
+        if not structural_integrity_valid:
+            invalid_target_record_count += 1
+        address_space_counts[address_space or "(blank)"] += 1
+        validation_counts[validation_status or "(blank)"] += 1
+
+        registry_id = str(
+            source.get("registry_id")
+            or source.get("candidate_id")
+            or f"{record_class}:{source.get('address') or 'UNKNOWN'}"
+        )
+        doc = {
+            "registry_id": registry_id,
+            "record_class": record_class,
+            "address": source.get("address"),
+            "address_normalized": source.get("address_normalized"),
+            "address_space": address_space,
+            "address_numeric": address,
+            "target_rom_sha256": target_sha,
+            "byte_length": byte_length,
+            "start_address_hex": source.get("start_hex"),
+            "start_address_numeric": start,
+            "end_exclusive_address_hex": source.get("end_exclusive_hex"),
+            "end_exclusive_address_numeric": end,
+            "payload_sha256": payload_sha,
+            "target_validation_status": validation_status,
+            "registry_payload_hash_verified": payload_hash_verified,
+            "structural_integrity_valid": structural_integrity_valid,
+            "registry_status": source.get("registry_status"),
+            "resolution_statuses": source.get("resolution_statuses"),
+            "overlap_status": source.get("overlap_status"),
+            "overlap_detail": source.get("overlap_detail"),
+            "alias_mirror_status": source.get("alias_mirror_status"),
+            "findings_record_ids": [
+                value.strip() for value in str(source.get("findings_record_ids") or "").split(";")
+                if value.strip()
+            ],
+            "structural_status": source.get("structural_status"),
+            "semantic_status": source.get("semantic_status"),
+            "export_eligibility_status": source.get("export_eligibility_status"),
+            "structural_disposition": source.get("structural_disposition"),
+            "suggested_generic_label": source.get("suggested_generic_label"),
+            "unresolved_fields": source.get("unresolved_fields"),
+            "pending_work_order": source.get("pending_work_order"),
+            "source_references": [],
+        }
+        target_records.append(doc)
+        if address_space == "rom_ea" and address is not None:
+            target_by_address[address].append(doc)
+        if structural_integrity_valid and payload_hash_verified:
+            target_by_payload[(payload_sha, byte_length)].append(doc)
+
+    crosswalk_parse_counts: dict[str, int] = defaultdict(int)
+    crosswalk_source_counts: dict[str, int] = defaultdict(int)
+    crosswalk_record_class_counts: dict[str, int] = defaultdict(int)
+    crosswalk_role_counts: dict[str, int] = defaultdict(int)
+    crosswalk_linked_by_source: dict[str, int] = defaultdict(int)
+    crosswalk_unmatched_by_source: dict[str, int] = defaultdict(int)
+    unmatched_reasons: dict[str, int] = defaultdict(int)
+    malformed_rows: list[dict] = []
+    linked_row_count = 0
+    linked_unique_addresses: set[int] = set()
+    ambiguous_link_row_count = 0
+
+    for source in raw_crosswalk:
+        source_id = str(source.get("source_id") or "(blank)")
+        record_class = str(source.get("source_record_class") or "(blank)")
+        role = str(source.get("address_role") or "(blank)")
+        parse_status = str(source.get("parse_status") or "(blank)")
+        crosswalk_parse_counts[parse_status] += 1
+        crosswalk_source_counts[source_id] += 1
+        crosswalk_record_class_counts[record_class] += 1
+        crosswalk_role_counts[role] += 1
+        if parse_status != "OK":
+            unmatched_reasons[f"{source_id}:PARSE_STATUS_{parse_status}"] += 1
+            malformed_rows.append({
+                "source_id": source_id,
+                "source_path": source.get("source_path"),
+                "source_git_blob_sha": source.get("source_git_blob_sha"),
+                "source_line": source.get("source_line"),
+                "source_record_id": source.get("source_record_id"),
+                "source_record_class": record_class,
+                "raw_address": source.get("raw_address"),
+                "address_role": role,
+                "parse_status": parse_status,
+            })
+            crosswalk_unmatched_by_source[source_id] += 1
+            continue
+
+        # address_normalized is the target-side column. XML source rows do not
+        # populate it in v1, so their own raw_address is parsed as a fallback.
+        # Donor rows may join only through address_normalized; donor_* fields are
+        # never interpreted as target addresses.
+        source_address = _int(source.get("address_normalized"))
+        if source_id == "donor":
+            link_address = source_address
+            link_basis = "target_address_normalized_only_donor_address_ignored"
+        else:
+            if source_address is None:
+                source_address = _int(source.get("raw_address"))
+            link_address = source_address
+            link_basis = (
+                "address_normalized"
+                if _int(source.get("address_normalized")) is not None
+                else "raw_target_address_hex_fallback"
+            )
+
+        parent_address = _int(source.get("parent_address_normalized"))
+        if parent_address is None:
+            parent_address = _int(source.get("parent_raw_address"))
+        if role == "nested_axis_or_child" and parent_address is not None:
+            link_address = parent_address
+            link_basis = "nested_parent_target_rom_ea_address"
+
+        candidates = (
+            target_by_address.get(link_address, [])
+            if link_address is not None else []
+        )
+        if not candidates:
+            crosswalk_unmatched_by_source[source_id] += 1
+            unmatched_reasons[f"{source_id}:NO_SAME_ADDRESS_TARGET_ROM_EA_RECORD"] += 1
+            continue
+
+        if len(candidates) > 1:
+            ambiguous_link_row_count += 1
+        linked_row_count += 1
+        linked_unique_addresses.add(link_address)
+        reference = {
+            "source_id": source_id,
+            "source_path": source.get("source_path"),
+            "source_git_blob_sha": source.get("source_git_blob_sha"),
+            "source_line": source.get("source_line"),
+            "source_record_id": source.get("source_record_id"),
+            "source_record_class": record_class,
+            "raw_address": source.get("raw_address"),
+            "address_normalized": source.get("address_normalized"),
+            "address_role": role,
+            "parent_raw_address": source.get("parent_raw_address"),
+            "parent_address_normalized": source.get("parent_address_normalized"),
+            "donor_raw_address": source.get("donor_raw_address"),
+            "donor_address_normalized": source.get("donor_address_normalized"),
+            "object_name": source.get("object_name"),
+            "object_description": source.get("object_description"),
+            "category": source.get("category"),
+            "storage_type": source.get("storage_type"),
+            "endian": source.get("endian"),
+            "geometry": source.get("geometry"),
+            "extent": source.get("extent"),
+            "scaling": source.get("scaling"),
+            "release_disposition": source.get("release_disposition"),
+            "source_status": source.get("source_status"),
+            "parse_status": parse_status,
+            "link_basis": link_basis,
+            "source_reference_only": True,
+            "donor_address_used_for_target_join": False,
+        }
+        for candidate in candidates:
+            candidate["source_references"].append(reference)
+        crosswalk_linked_by_source[source_id] += 1
+
+    register_report = {
+        "status": "AVAILABLE" if target_records else "NO_TARGET_RECORDS_FOR_ROM_SHA",
+        "schema": "el19a-calibration-address-register-v1",
+        "target_rom_sha256": target_sha,
+        "total_register_row_count": len(raw_register),
+        "record_class_counts": dict(sorted(class_counts.items())),
+        "target_record_count": len(target_records),
+        "target_record_class_counts": dict(sorted(
+            (key, value) for key, value in class_counts.items()
+            if key in target_classes
+        )),
+        "target_record_address_space_counts": dict(sorted(address_space_counts.items())),
+        "target_validation_status_counts": dict(sorted(validation_counts.items())),
+        "target_rom_sha_mismatch_excluded_count": target_sha_mismatch_count,
+        "target_record_structural_integrity_valid_count": sum(
+            item["structural_integrity_valid"] for item in target_records
+        ),
+        "target_record_structural_integrity_invalid_count": invalid_target_record_count,
+        "target_record_payload_hash_verified_count": sum(
+            item["registry_payload_hash_verified"] for item in target_records
+        ),
+        "definition_only_reference_count": len(definition_only_records),
+        "definition_only_references": definition_only_records,
+        "source_crosswalk": {
+            "status": "AVAILABLE" if raw_crosswalk else "NOT_FOUND",
+            "schema": "el19a-address-source-crosswalk-v1",
+            "row_count": len(raw_crosswalk),
+            "parse_status_counts": dict(sorted(crosswalk_parse_counts.items())),
+            "source_id_row_counts": dict(sorted(crosswalk_source_counts.items())),
+            "source_record_class_counts": dict(sorted(crosswalk_record_class_counts.items())),
+            "address_role_counts": dict(sorted(crosswalk_role_counts.items())),
+            "linked_source_row_count": linked_row_count,
+            "unmatched_source_row_count": len(raw_crosswalk) - linked_row_count,
+            "linked_target_registry_address_count": len(linked_unique_addresses),
+            "ambiguous_link_row_count": ambiguous_link_row_count,
+            "linked_rows_by_source_id": dict(sorted(crosswalk_linked_by_source.items())),
+            "unmatched_rows_by_source_id": dict(sorted(crosswalk_unmatched_by_source.items())),
+            "unmatched_reasons": dict(sorted(unmatched_reasons.items())),
+            "malformed_or_unparsed_rows": malformed_rows,
+            "xml_raw_address_fallback_used": True,
+            "donor_address_columns_used_for_target_join": False,
+            "address_space_note": (
+                "The source crosswalk has no explicit address_space column. Its "
+                "target-side address_normalized field, or raw_address fallback for "
+                "non-donor sources, is linked only to register rows explicitly "
+                "declared rom_ea. Nested declarations remain source references."
+            ),
+        },
+        "target_records": target_records,
+        "address_space_policy": (
+            "Address-register address/start/end fields remain rom_ea. They are "
+            "never used to slice rom_bytes or compared numerically to corpus "
+            "file_offset placements. A cross-space bridge requires an independent "
+            "same-ROM-SHA, same-rom_ea-address, exact-extent/payload match to an "
+            "explicit file-offset map/axis record whose bytes are re-read."
+        ),
+        "target_proof_created": False,
+        "semantic_equivalence_asserted": False,
+        "xml_promotion_performed": False,
+    }
+    return register_report, target_by_address, target_by_payload
+
+
 def reconcile_corpus_first_target_inventory(
     discovery: Mapping[str, Any],
     rom_bytes: bytes,
@@ -927,6 +1224,8 @@ def reconcile_corpus_first_target_inventory(
     catalogue: Mapping[str, Any] | None = None,
     map_axis_rows: Iterable[Mapping[str, Any]] = (),
     reader_query_rows: Iterable[Mapping[str, Any]] = (),
+    address_register_rows: Iterable[Mapping[str, Any]] = (),
+    address_source_crosswalk_rows: Iterable[Mapping[str, Any]] = (),
 ) -> dict:
     """Reconcile corpus-first file-offset windows against target evidence inventories.
 
@@ -936,6 +1235,24 @@ def reconcile_corpus_first_target_inventory(
     A scanner candidate in rom_ea is never joined by numeric address equality.
     """
     target_sha = _norm(target_rom_sha256)
+    address_register_report, address_register_by_address, address_register_by_payload = (
+        _reconcile_address_register_sources(
+            address_register_rows,
+            address_source_crosswalk_rows,
+            target_rom_sha256=target_sha,
+        )
+    )
+    registry_bridge_counts = {
+        "map_rows_with_same_rom_ea_address": 0,
+        "map_rows_with_exact_registry_extent_payload_and_target_readback": 0,
+        "map_rows_with_registry_address_conflict": 0,
+        "axis_rows_with_same_rom_ea_address": 0,
+        "axis_rows_with_exact_registry_extent_payload_and_target_readback": 0,
+        "axis_rows_with_registry_address_conflict": 0,
+        "reader_rows_with_same_rom_ea_address": 0,
+        "reader_rows_with_exact_registry_extent_payload": 0,
+        "reader_rows_with_registry_address_conflict": 0,
+    }
     catalogue = catalogue or {}
     target_identity = catalogue.get("target_identity") or {}
     catalogue_sha = _norm(
@@ -1003,6 +1320,29 @@ def reconcile_corpus_first_target_inventory(
                 expected_sha256=map_sha,
             )
         )
+        map_address = _int(record.get("map_address"))
+        map_registry_candidates = (
+            address_register_by_address.get(map_address, [])
+            if _norm(record.get("map_address_space")) == "rom_ea" and map_address is not None
+            else []
+        )
+        if map_registry_candidates:
+            registry_bridge_counts["map_rows_with_same_rom_ea_address"] += 1
+        map_registry_matches = [
+            candidate for candidate in map_registry_candidates
+            if candidate["structural_integrity_valid"]
+            and candidate["registry_payload_hash_verified"]
+            and candidate["byte_length"] == map_length
+            and candidate["payload_sha256"] == map_sha
+            and candidate["start_address_numeric"] == extent_start
+            and candidate["end_exclusive_address_numeric"] == extent_end
+            and source_sha == target_sha
+        ] if map_verified else []
+        if map_verified and map_registry_matches:
+            registry_bridge_counts["map_rows_with_exact_registry_extent_payload_and_target_readback"] += 1
+        elif map_registry_candidates:
+            registry_bridge_counts["map_rows_with_registry_address_conflict"] += 1
+
         if map_verified:
             key = (map_offset, map_offset + map_length, map_sha)
             item = verified_maps.setdefault(key, {
@@ -1023,7 +1363,36 @@ def reconcile_corpus_first_target_inventory(
                 "findings": [],
                 "map_register_disposition": record.get("map_register_disposition"),
                 "map_register_dispositions": [],
+                "canonical_address_registry_matches": [],
+                "address_registry_address_conflicts": [],
             })
+            for candidate in map_registry_matches:
+                registry_link = {
+                    "registry_id": candidate["registry_id"],
+                    "record_class": candidate["record_class"],
+                    "address": candidate["address"],
+                    "address_space": "rom_ea",
+                    "registry_status": candidate["registry_status"],
+                    "target_validation_status": candidate["target_validation_status"],
+                    "findings_record_ids": candidate["findings_record_ids"],
+                    "link_basis": "same target SHA + same rom_ea address + exact ROM-EA extent + payload hash; explicit map_file_offset bytes independently re-read",
+                    "global_rom_ea_to_file_offset_map_asserted": False,
+                }
+                if registry_link not in item["canonical_address_registry_matches"]:
+                    item["canonical_address_registry_matches"].append(registry_link)
+            for candidate in map_registry_candidates:
+                if candidate not in map_registry_matches:
+                    conflict = {
+                        "registry_id": candidate["registry_id"],
+                        "address": candidate["address"],
+                        "registry_payload_sha256": candidate["payload_sha256"],
+                        "map_payload_sha256": map_sha,
+                        "registry_byte_length": candidate["byte_length"],
+                        "map_byte_length": map_length,
+                        "registry_status": candidate["registry_status"],
+                    }
+                    if conflict not in item["address_registry_address_conflicts"]:
+                        item["address_registry_address_conflicts"].append(conflict)
             for field, value in (
                 ("object_ids", record.get("map_id")),
                 ("source_addresses", record.get("map_address")),
@@ -1050,13 +1419,36 @@ def reconcile_corpus_first_target_inventory(
         axis_length = axis_width * axis_count if axis_width and axis_count else None
         axis_sha = _norm(record.get("axis_payload_sha256"))
         axis_address = record.get("axis_rom_effective_address") or record.get("axis_address")
-        if (
+        axis_address_numeric = _int(axis_address)
+        axis_registry_candidates = (
+            address_register_by_address.get(axis_address_numeric, [])
+            if _norm(record.get("axis_address_space")) == "rom_ea" and axis_address_numeric is not None
+            else []
+        )
+        if axis_registry_candidates:
+            registry_bridge_counts["axis_rows_with_same_rom_ea_address"] += 1
+        axis_bytes_verified = (
             axis_offset is not None and axis_length is not None and axis_length > 0
             and _verified_file_span(
                 rom_bytes, offset=axis_offset, byte_length=axis_length,
                 expected_sha256=axis_sha,
             )
-        ):
+        )
+        axis_registry_matches = [
+            candidate for candidate in axis_registry_candidates
+            if candidate["structural_integrity_valid"]
+            and candidate["registry_payload_hash_verified"]
+            and candidate["byte_length"] == axis_length
+            and candidate["payload_sha256"] == axis_sha
+            and candidate["start_address_numeric"] == _int(record.get("axis_extent_start"))
+            and candidate["end_exclusive_address_numeric"] == _int(record.get("axis_extent_end_exclusive"))
+            and source_sha == target_sha
+        ] if axis_bytes_verified else []
+        if axis_bytes_verified and axis_registry_matches:
+            registry_bridge_counts["axis_rows_with_exact_registry_extent_payload_and_target_readback"] += 1
+        elif axis_registry_candidates:
+            registry_bridge_counts["axis_rows_with_registry_address_conflict"] += 1
+        if axis_bytes_verified:
             key = (axis_offset, axis_offset + axis_length, axis_sha)
             item = verified_axes.setdefault(key, {
                 "axis_id": str(record.get("axis_vector_id") or record.get("axis_static_record_id") or ""),
@@ -1078,7 +1470,36 @@ def reconcile_corpus_first_target_inventory(
                 "reader_orientations": [],
                 "evidence_confidence": record.get("axis_evidence_confidence"),
                 "evidence_confidences": [],
+                "canonical_address_registry_matches": [],
+                "address_registry_address_conflicts": [],
             })
+            for candidate in axis_registry_matches:
+                registry_link = {
+                    "registry_id": candidate["registry_id"],
+                    "record_class": candidate["record_class"],
+                    "address": candidate["address"],
+                    "address_space": "rom_ea",
+                    "registry_status": candidate["registry_status"],
+                    "target_validation_status": candidate["target_validation_status"],
+                    "findings_record_ids": candidate["findings_record_ids"],
+                    "link_basis": "same target SHA + same rom_ea address + exact ROM-EA extent + payload hash; explicit axis_file_offset bytes independently re-read",
+                    "global_rom_ea_to_file_offset_map_asserted": False,
+                }
+                if registry_link not in item["canonical_address_registry_matches"]:
+                    item["canonical_address_registry_matches"].append(registry_link)
+            for candidate in axis_registry_candidates:
+                if candidate not in axis_registry_matches:
+                    conflict = {
+                        "registry_id": candidate["registry_id"],
+                        "address": candidate["address"],
+                        "registry_payload_sha256": candidate["payload_sha256"],
+                        "axis_payload_sha256": axis_sha,
+                        "registry_byte_length": candidate["byte_length"],
+                        "axis_byte_length": axis_length,
+                        "registry_status": candidate["registry_status"],
+                    }
+                    if conflict not in item["address_registry_address_conflicts"]:
+                        item["address_registry_address_conflicts"].append(conflict)
             for field, value in (
                 ("axis_ids", record.get("axis_vector_id") or record.get("axis_static_record_id")),
                 ("source_addresses", axis_address),
@@ -1196,6 +1617,20 @@ def reconcile_corpus_first_target_inventory(
         byte_length = curve_width * point_count if curve_width and point_count else None
         payload_sha = _norm(record.get("target_payload_sha256"))
         curve_address = _int(record.get("curve_address"))
+        reader_registry_candidates = address_register_by_address.get(curve_address, []) if curve_address is not None else []
+        if reader_registry_candidates:
+            registry_bridge_counts["reader_rows_with_same_rom_ea_address"] += 1
+        reader_registry_matches = [
+            candidate for candidate in reader_registry_candidates
+            if candidate["structural_integrity_valid"]
+            and candidate["byte_length"] == byte_length
+            and candidate["payload_sha256"] == payload_sha
+            and candidate["target_rom_sha256"] == target_sha
+        ]
+        if reader_registry_matches:
+            registry_bridge_counts["reader_rows_with_exact_registry_extent_payload"] += 1
+        elif reader_registry_candidates:
+            registry_bridge_counts["reader_rows_with_registry_address_conflict"] += 1
         call_pc = _int(record.get("reader_call_pc"))
         helper_address = _helper_address_from_label(record.get("helper_entry"))
         record_id = str(record.get("row_id") or record.get("curve_address") or "")
@@ -1293,6 +1728,33 @@ def reconcile_corpus_first_target_inventory(
                 if crosswalk_status == "OBJECT_LOCAL_VERIFIED" else None
             ),
             "scanner_candidate_matches": scanner_matches,
+            "canonical_address_registry_matches": [
+                {
+                    "registry_id": candidate["registry_id"],
+                    "record_class": candidate["record_class"],
+                    "address": candidate["address"],
+                    "address_space": "rom_ea",
+                    "registry_status": candidate["registry_status"],
+                    "target_validation_status": candidate["target_validation_status"],
+                    "registry_payload_hash_verified": candidate["registry_payload_hash_verified"],
+                    "reader_payload_readback_verified": payload_verified_by_source,
+                    "link_basis": "same target SHA + same rom_ea curve address + exact payload hash and byte length",
+                }
+                for candidate in reader_registry_matches
+            ],
+            "address_registry_same_address_conflicts": [
+                {
+                    "registry_id": candidate["registry_id"],
+                    "address": candidate["address"],
+                    "registry_byte_length": candidate["byte_length"],
+                    "reader_byte_length": byte_length,
+                    "registry_payload_sha256": candidate["payload_sha256"],
+                    "reader_payload_sha256": payload_sha,
+                    "registry_status": candidate["registry_status"],
+                }
+                for candidate in reader_registry_candidates
+                if candidate not in reader_registry_matches
+            ],
             "crosswalk_status": crosswalk_status,
             "crosswalk_basis": [
                 "exact target ROM SHA-256 identity",
@@ -1380,6 +1842,7 @@ def reconcile_corpus_first_target_inventory(
             reader_matches = reader_verified_by_offset.get(start, [])
             reader_ambiguous = reader_ambiguous_by_offset.get(start, [])
             reader_incomplete = reader_incomplete_by_offset.get(start, [])
+            registry_content_records = address_register_by_payload.get((payload_sha, length), [])
         else:
             map_matches = []
             axis_matches = []
@@ -1387,6 +1850,23 @@ def reconcile_corpus_first_target_inventory(
             reader_matches = []
             reader_ambiguous = []
             reader_incomplete = []
+            registry_content_records = []
+
+        registry_payload_rows = row_offsets_by_payload.get((payload_sha, length), [])
+        registry_payload_occurrence_set_complete = bool(registry_payload_rows) and not _truthy(
+            discovery.get("candidate_rows_truncated")
+        ) and not any(_truthy(source_row.get("payload_occurrences_truncated")) for source_row in registry_payload_rows)
+        registry_payload_offsets = sorted({
+            _int(source_row.get("target_file_offset"))
+            for source_row in registry_payload_rows
+            if _int(source_row.get("target_file_offset")) is not None
+            and _verified_file_span(
+                rom_bytes,
+                offset=_int(source_row.get("target_file_offset")),
+                byte_length=length,
+                expected_sha256=payload_sha,
+            )
+        }) if registry_payload_occurrence_set_complete else []
 
         map_relations = [item["known_extent_relation"] for item in map_matches]
         axis_relations = [item["known_extent_relation"] for item in axis_matches]
@@ -1406,6 +1886,8 @@ def reconcile_corpus_first_target_inventory(
             classification = "KNOWN_AXIS_SAME_EXTENT_DIFFERENT_PAYLOAD"
         elif "CORPUS_WINDOW_CONTAINED_WITHIN_KNOWN_EXTENT" in axis_relations:
             classification = "WITHIN_KNOWN_AXIS_EXTENT"
+        elif registry_content_records:
+            classification = "KNOWN_ADDRESS_REGISTER_PAYLOAD_CONTENT_MATCH_ONLY"
         elif reader_matches:
             classification = "READER_ANCHORED_OBJECT_LOCAL"
         elif reader_ambiguous:
@@ -1442,6 +1924,26 @@ def reconcile_corpus_first_target_inventory(
             "reader_crosswalk_matches": reader_matches,
             "ambiguous_reader_crosswalks": reader_ambiguous,
             "incomplete_reader_crosswalks": reader_incomplete,
+            "address_register_content_matches": [
+                {
+                    "registry_id": candidate["registry_id"],
+                    "record_class": candidate["record_class"],
+                    "registry_address": candidate["address"],
+                    "registry_address_space": "rom_ea",
+                    "registry_status": candidate["registry_status"],
+                    "target_validation_status": candidate["target_validation_status"],
+                    "findings_record_ids": candidate["findings_record_ids"],
+                    "match_basis": "same target ROM SHA + exact payload SHA-256 + exact byte length",
+                    "corpus_window_address_space": "file_offset",
+                    "cross_space_location_linked": False,
+                    "numeric_address_equality_used_as_join_basis": False,
+                    "target_payload_occurrence_set_complete": registry_payload_occurrence_set_complete,
+                    "target_payload_location_count": len(registry_payload_offsets) if registry_payload_occurrence_set_complete else None,
+                    "unique_target_payload_location": len(registry_payload_offsets) == 1 if registry_payload_occurrence_set_complete else None,
+                    "address_relation_to_corpus_window": "UNRESOLVED_CONTENT_MATCH_ONLY",
+                }
+                for candidate in registry_content_records
+            ],
             "classification": classification,
             "semantic_equivalence_asserted": False,
             "xml_promotion_performed": False,
@@ -1482,6 +1984,13 @@ def reconcile_corpus_first_target_inventory(
             for item in reader_crosswalks
         ),
         "reader_crosswalks": reader_crosswalks,
+        "address_register": address_register_report,
+        "address_register_bridge_counts": registry_bridge_counts,
+        "corpus_rows_with_address_register_payload_match": sum(
+            item["classification"] == "KNOWN_ADDRESS_REGISTER_PAYLOAD_CONTENT_MATCH_ONLY"
+            or bool(item.get("address_register_content_matches"))
+            for item in reconciled_rows
+        ),
         "scanner_catalogue_target_sha_matches": catalogue_identity_matches,
         "scanner_catalogue_address_space": catalogue_space or None,
         "scanner_candidates_not_joined_due_to_address_space": scanner_unmapped_count,
@@ -1494,8 +2003,10 @@ def reconcile_corpus_first_target_inventory(
         ),
         "no_match_interpretation": (
             "No match in the available, target-hash-matched file-offset map/axis/"
-            "reader inventories; this is not proof of no target reader, no object, "
-            "or absence from other findings."
+            "reader and address-register inventories; content-hash-only address-register "
+            "matches are reported separately and do not establish a ROM-EA/file-offset "
+            "location link. This is not proof of no target reader, no object, or absence "
+            "from other findings."
         ),
         "target_proof_created": False,
         "semantic_equivalence_asserted": False,

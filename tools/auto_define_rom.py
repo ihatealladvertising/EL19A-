@@ -356,8 +356,12 @@ def auto_define_rom(
     # numeric equality to file_offset is never used as a cross-space join.
     map_axis_register_path = root_p / "EVIDENCE" / "EL19A_AXIS_COMPLETION" / "map_axis_register_v2.tsv"
     reader_query_register_path = root_p / "EVIDENCE" / "EL19A_AXIS_COMPLETION" / "curve_reader_query_register_v1.tsv"
+    address_register_path = root_p / "EVIDENCE" / "EL19A_CALIBRATION_ADDRESS_REGISTER" / "EL19A_CALIBRATION_ADDRESS_REGISTER_v1.tsv"
+    address_source_crosswalk_path = root_p / "EVIDENCE" / "EL19A_CALIBRATION_ADDRESS_REGISTER" / "EL19A_ADDRESS_SOURCE_CROSSWALK_v1.tsv"
     map_axis_rows = list(_read_tsv(map_axis_register_path)) if map_axis_register_path.is_file() else []
     reader_query_rows = list(_read_tsv(reader_query_register_path)) if reader_query_register_path.is_file() else []
+    address_register_rows = list(_read_tsv(address_register_path)) if address_register_path.is_file() else []
+    address_source_crosswalk_rows = list(_read_tsv(address_source_crosswalk_path)) if address_source_crosswalk_path.is_file() else []
     target_inventory_reconciliation = reconcile_corpus_first_target_inventory(
         corpus_first_exact_payload_discovery,
         rom_bytes,
@@ -365,6 +369,8 @@ def auto_define_rom(
         catalogue=catalogue,
         map_axis_rows=map_axis_rows,
         reader_query_rows=reader_query_rows,
+        address_register_rows=address_register_rows,
+        address_source_crosswalk_rows=address_source_crosswalk_rows,
     )
     target_inventory_reconciliation["source_inventories"] = {
         "map_axis_register": {
@@ -378,6 +384,18 @@ def auto_define_rom(
             "sha256": hashlib.sha256(reader_query_register_path.read_bytes()).hexdigest() if reader_query_register_path.is_file() else None,
             "row_count": len(reader_query_rows),
             "address_fields": "curve_address is rom_ea; object-local crosswalk only, no global offset map",
+        },
+        "calibration_address_register": {
+            "path": str(address_register_path.relative_to(root_p)) if address_register_path.is_file() else None,
+            "sha256": hashlib.sha256(address_register_path.read_bytes()).hexdigest() if address_register_path.is_file() else None,
+            "row_count": len(address_register_rows),
+            "address_fields": "address_space=rom_ea for target records; extents are ROM-EA only and never sliced as file offsets",
+        },
+        "address_source_crosswalk": {
+            "path": str(address_source_crosswalk_path.relative_to(root_p)) if address_source_crosswalk_path.is_file() else None,
+            "sha256": hashlib.sha256(address_source_crosswalk_path.read_bytes()).hexdigest() if address_source_crosswalk_path.is_file() else None,
+            "row_count": len(address_source_crosswalk_rows),
+            "address_fields": "source target address references only; donor address columns remain separate and are not used as target join keys",
         },
     }
     target_inventory_reconciliation_path = target_out / f"{effective_stem}.target_inventory_reconciliation.json"
