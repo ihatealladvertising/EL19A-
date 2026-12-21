@@ -63,3 +63,9 @@ Consumption order follows WO90368: target-side anchors and cached consumer
 evidence first; existing MR18/MR20 cross-ROM lookup next; NCFC as a candidate
 shortlist; bounded target-local residual reads last. This source index does
 not authorize broad scanner or source-forward sweeps.
+
+The companion interpretation is EVIDENCE/WO90368_V23_STAGING_RECONCILIATION_V1.md.
+It reports 23/26 exact-address memberships for the selected normal-control
+anchors only; this is not overall discovery recall, precision or V23 coverage.
+The two provisional battery operands, unresolved pointer/base operand, DTC
+controls and negative/audit controls retain their separate dispositions.
