@@ -1112,6 +1112,7 @@ class NissanFingerprintCorpusTests(unittest.TestCase):
         self.assertEqual(result["not_observed_by_scanner_count"], 0)
         self.assertEqual(result["strict_multiple_scanner_location_count"], 1)
         self.assertEqual(result["strict_unique_scanner_location_count"], 1)
+        self.assertEqual(result["candidate_variants_reused_across_expected_geometries"], 4)
 
         base_row = next(row for row in result["rows"] if row["geometry_key"] == key_base)
         self.assertEqual(base_row["distinct_comparator_rom_count"], 2)

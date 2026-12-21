@@ -708,6 +708,7 @@ def reconcile_compatible_cohort_expected_geometry(
             "schema": "nissan-compatible-cohort-expected-geometry-v1",
             "status": "COHORT_MANIFEST_UNAVAILABLE",
             "target_rom_sha256": target_sha,
+            "cohort_manifest_source_info": source_info,
             "target_proof_created": False,
             "semantic_equivalence_asserted": False,
             "address_join_performed": False,
@@ -771,6 +772,7 @@ def reconcile_compatible_cohort_expected_geometry(
             "schema": "nissan-compatible-cohort-expected-geometry-v1",
             "status": "TARGET_ROM_IDENTITY_MISMATCH",
             "target_rom_sha256": target_sha,
+            "cohort_manifest_source_info": source_info,
             "catalogue_target_rom_sha256": catalogue_sha or None,
             "target_proof_created": False,
             "semantic_equivalence_asserted": False,
@@ -791,6 +793,7 @@ def reconcile_compatible_cohort_expected_geometry(
             "schema": "nissan-compatible-cohort-expected-geometry-v1",
             "status": "COHORT_TARGET_MEMBER_NOT_UNIQUE",
             "target_rom_sha256": target_sha,
+            "cohort_manifest_source_info": source_info,
             "included_member_count": len(members),
             "reference_target_match_count": len(target_members),
             "target_proof_created": False,
@@ -810,6 +813,7 @@ def reconcile_compatible_cohort_expected_geometry(
             "schema": "nissan-compatible-cohort-expected-geometry-v1",
             "status": "COHORT_PROCESSOR_PROFILE_MISMATCH",
             "target_rom_sha256": target_sha,
+            "cohort_manifest_source_info": source_info,
             "cohort_target_cpu": target_cpu,
             "catalogue_target_cpu": catalogue_cpu,
             "target_proof_created": False,
@@ -873,6 +877,7 @@ def reconcile_compatible_cohort_expected_geometry(
             "schema": "nissan-compatible-cohort-expected-geometry-v1",
             "status": "PINNED_FROZEN_FULL_GEOMETRY_PARTITION_UNAVAILABLE",
             "target_rom_sha256": target_sha,
+            "cohort_manifest_source_info": source_info,
             "comparator_images": comparator_members,
             "target_proof_created": False,
             "semantic_equivalence_asserted": False,
@@ -1094,6 +1099,10 @@ def reconcile_compatible_cohort_expected_geometry(
         row["strict_candidate_profile_overlap_match_count"] > 0
         for row in rows
     )
+    candidate_variants_reused_across_profiles = sum(
+        len(profile_indices) > 1
+        for profile_indices in candidate_profile_hits.values()
+    )
 
     return {
         "schema": "nissan-compatible-cohort-expected-geometry-v1",
@@ -1147,6 +1156,7 @@ def reconcile_compatible_cohort_expected_geometry(
         "strict_multiple_scanner_location_count": multiple_locations,
         "strict_location_unresolved_count": unresolved_locations,
         "rows_with_candidate_profile_overlap": shared_profile_rows,
+        "candidate_variants_reused_across_expected_geometries": candidate_variants_reused_across_profiles,
         "candidate_geometry_count": len(candidates),
         "minimum_comparable_geometry_fields": minimum_comparable_fields,
         "partition_policy": (

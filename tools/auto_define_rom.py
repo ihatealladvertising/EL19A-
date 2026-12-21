@@ -529,6 +529,12 @@ def auto_define_rom(
                 "strict_multiple_scanner_location_count": (
                     corpus_reconciliation.get("compatible_cohort_expected_geometry") or {}
                 ).get("strict_multiple_scanner_location_count", 0),
+                "strict_location_unresolved_count": (
+                    corpus_reconciliation.get("compatible_cohort_expected_geometry") or {}
+                ).get("strict_location_unresolved_count", 0),
+                "candidate_variants_reused_across_expected_geometries": (
+                    corpus_reconciliation.get("compatible_cohort_expected_geometry") or {}
+                ).get("candidate_variants_reused_across_expected_geometries", 0),
                 "comparator_image_count": (
                     corpus_reconciliation.get("compatible_cohort_expected_geometry") or {}
                 ).get("comparator_image_count", 0),
