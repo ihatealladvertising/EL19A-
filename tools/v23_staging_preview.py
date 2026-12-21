@@ -452,6 +452,83 @@ def _ncfc_candidate_fingerprint_rows(report: dict, *, evidence_ref: str) -> List
                 "no target object, label, scaling or XML promotion inferred"
             ),
         })
+    external = (
+        (doc.get("federated_structural_corpus") or {}).get(
+            "external_reference_cohort_expected_geometry"
+        ) or {}
+    )
+    if external:
+        rows.append({
+            "object_address": "",
+            "fingerprint_id": "MR20-EXTERNAL-REFERENCE-COHORT",
+            "family": "MR20 SH705828N cross-generation structural reference",
+            "match_class": "EXPECTED_GEOMETRY_COVERAGE_SUMMARY",
+            "confidence": "STRUCTURAL_FIELDS_ONLY_CROSS_GENERATION",
+            "contradictions": "",
+            "status": str(external.get("status") or "UNAVAILABLE"),
+            "evidence_ref": evidence_ref,
+            "note": (
+                f"target_cpu={external.get('target_processor_profile')}; "
+                f"reference_cpu={external.get('reference_processor_profile')}; "
+                f"reference_images={external.get('reference_image_count')}; "
+                f"expected_geometry={external.get('expected_geometry_count')}; "
+                f"strict_present={external.get('strict_geometry_present_count')}; "
+                f"partial_only={external.get('partial_reference_only_count')}; "
+                f"not_observed={external.get('not_observed_by_scanner_count')}; "
+                f"insufficient={external.get('insufficient_scanner_geometry_count')}; "
+                "cross-generation structural-only; not processor compatibility, "
+                "semantic equivalence, target object identity or XML promotion"
+            ),
+        })
+        for expected in external.get("rows") or []:
+            geometry_key = expected.get("geometry_key") or []
+            reference_labels = sorted({
+                str(label)
+                for image in expected.get("reference_images") or []
+                for label in (image.get("labels") or [])
+                if label
+            })
+            strict_hits = [
+                {
+                    "candidate_id": hit.get("candidate_id"),
+                    "geometry_variant_index": hit.get("geometry_variant_index"),
+                    "target_address_label": hit.get("target_address_label"),
+                    "also_matches_external_profile_count": hit.get("also_matches_external_profile_count"),
+                    "external_profile_match_is_ambiguous": hit.get("external_profile_match_is_ambiguous"),
+                }
+                for hit in expected.get("strict_candidate_matches") or []
+            ]
+            partial_hits = [
+                {
+                    "candidate_id": hit.get("candidate_id"),
+                    "geometry_variant_index": hit.get("geometry_variant_index"),
+                    "target_address_label": hit.get("target_address_label"),
+                    "missing_expected_fields": hit.get("missing_expected_fields"),
+                }
+                for hit in expected.get("partial_candidate_matches") or []
+            ]
+            detail = {
+                "geometry_key": geometry_key,
+                "distinct_reference_rom_count": expected.get("distinct_reference_rom_count"),
+                "reference_labels": reference_labels,
+                "status_before_profile_overlap_check": expected.get("status_before_profile_overlap_check"),
+                "strict_candidate_matches": strict_hits,
+                "partial_candidate_matches": partial_hits,
+                "strict_candidate_profile_overlap_match_count": expected.get("strict_candidate_profile_overlap_match_count"),
+                "semantic_equivalence_asserted": False,
+                "target_object_identity_proven": False,
+            }
+            rows.append({
+                "object_address": "",
+                "fingerprint_id": "MR20-EXPECTED-GEOMETRY",
+                "family": "MR20 SH705828N cross-generation structural reference",
+                "match_class": "EXPECTED_GEOMETRY_STRUCTURAL_COVERAGE",
+                "confidence": "STRUCTURAL_FIELDS_ONLY_CROSS_GENERATION",
+                "contradictions": "",
+                "status": str(expected.get("status_before_profile_overlap_check") or "UNRESOLVED"),
+                "evidence_ref": evidence_ref,
+                "note": json.dumps(detail, sort_keys=True, separators=(",", ":")),
+            })
     return rows
 
 
