@@ -84,6 +84,17 @@ No new fingerprint/NCFC matches are claimed. `WO90351` remains OPEN for the unif
 
 Continue the adopted WO90368 default: E + A + cached B + bounded C, then join candidates to the existing NCFC partitions. Invoke pattern-first/hybrid-CFG or deeper manual analysis only for a named residual. Keep its false-positive guard and preserve evidence dependencies.
 
-This report does not close WO90359 or WO90360. The WO90360 manifest records success/exit 0 but leaves `starting_commit` null and points to a local temporary bundle not committed to the repository. WO90359's requested reproduction manifest, stage-count file and trace are still absent from current `main`. Those archive gaps require inspection/recovery of the existing local bundles, not another whole-ROM scan or fabricated manifest.
+At the time this report was first prepared, WO90359 and WO90360 were still open pending archive recovery and focused regression evidence. Their subsequent 2026-12-21 disposition is recorded in section 6 below. The missing starting_commit field in the WO90360 manifests remains an explicit provenance limitation; no source commit is inferred.
 
 **Boundary:** no ROM, V22, production XML, scanner source, ECU or calibration value was modified.
+
+
+## 6. Subsequent WO90359 / WO90360 archive disposition — 2026-12-21
+
+The local recovery result is recorded in EVIDENCE/WO90359_WO90360_ARCHIVE_RECOVERY_2026-12-21.md.
+
+- **WO90360: CLOSED.** Both historical run directories were recovered (7 helper-first files and 10 pattern-first files); the recovery report states all 17 file hashes match their manifest records. The archive ZIP SHA-256 is 36634DB94BA06BDF7B41C77FF2E46B485B151A33CDF81171CA8CB2745D30C828. Neither manifest records a starting_commit, so exact source revision attribution remains unknown. Focused CI run 50730063829 passed, including the table-binding pipeline and adjudication test step.
+- **WO90359: BLOCKED / NOT_RECOVERABLE_FROM_KNOWN_PATH.** No WO90359 diagnostic files were found in the searched local workspace, neither WO90360 manifest references WO90359, and no substitute reconstruction was made.
+- The ZIP and recovery copies remain in the local workspace and were not uploaded into this repository. This status update does not claim WO90359 reproduction or change the V23 staging XML.
+
+The prior fast-path decision remains in force: use the existing E + A + cached B + bounded C flow, with pattern-first/hybrid-CFG only as targeted escalation. No broad rescan is warranted by the archive recovery.
