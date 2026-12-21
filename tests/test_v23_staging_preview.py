@@ -102,6 +102,42 @@ class TestV23StagingPreview(unittest.TestCase):
                         }],
                     },
                 },
+                "cell_motif_matches": [{
+                    "target_candidate_id": "candidate-cell",
+                    "target_address_hex": "0x10400",
+                    "geometry_hypothesis_id": "0x10400:G1",
+                    "match_basis": "dimension_preserving_16_cell_neighbour_motif",
+                    "matches": [{
+                        "cell_motif_score": 0.992,
+                        "pattern_classification": "strong_cell_motif_hypothesis",
+                        "source": {
+                            "name": "MR20 4x4 donor",
+                            "source_id": "BB13D",
+                            "source_rom_sha256": "b" * 64,
+                        },
+                    }],
+                }],
+                "scalar_value_matches": [{
+                    "target_address_hex": "0x10500",
+                    "target_address_space": "rom_ea",
+                    "target_usage_class": "scalar_compare",
+                    "target_storage": "uint8",
+                    "target_raw_value": 17,
+                    "target_value_preview_field": "u8_preview",
+                    "status": "EXACT_RAW_SCALAR_VALUE_HYPOTHESIS",
+                    "exact_value_match_count_before_cap": 1,
+                    "adjacent_value_match_count_before_cap": 1,
+                    "exact_matches": [{
+                        "name": "Donor scalar exact",
+                        "source_id": "BB13D",
+                        "raw_value_delta": 0,
+                    }],
+                    "adjacent_value_matches": [{
+                        "name": "Donor scalar adjacent",
+                        "source_id": "9AH3E",
+                        "raw_value_delta": 1,
+                    }],
+                }],
                 "shape_only_matches": [{
                     "target_address_hex": "0x10200",
                     "geometry_hypothesis_id": "0x10200:G1",
@@ -123,6 +159,8 @@ class TestV23StagingPreview(unittest.TestCase):
             self.assertEqual(manifest["el91a_status"], "DEFERRED_MISSING_EL91A_PACKAGE")
             self.assertEqual(manifest["ncfc_candidate_report_status"], "ATTACHED_READ_ONLY")
             self.assertEqual(manifest["ncfc_candidate_query_count"], 1)
+            self.assertEqual(manifest["ncfc_cell_motif_match_candidate_count"], 1)
+            self.assertEqual(manifest["ncfc_scalar_candidate_count"], 1)
             self.assertIn("ncfc_candidate_match_report", manifest["inputs"])
             self.assertEqual(manifest["counts"]["new_tables_added"], 4)
             self.assertEqual(manifest["counts"]["preview_roots"], 378)
@@ -131,7 +169,7 @@ class TestV23StagingPreview(unittest.TestCase):
             self.assertTrue(validation["passed"], validation["failures"])
             with (out_dir / "fingerprint_match_report.tsv").open("r", encoding="utf-8", newline="") as fh:
                 fingerprint_rows = list(csv.DictReader(fh, delimiter=chr(9)))
-            ncfc_rows = [row for row in fingerprint_rows if row.get("fingerprint_id", "").startswith(("NCFC-", "TEMPLATE-", "MR20-"))]
+            ncfc_rows = [row for row in fingerprint_rows if row.get("fingerprint_id", "").startswith(("NCFC-", "TEMPLATE-", "MR20-", "CELL-MOTIF-", "SCALAR-"))]
             self.assertGreaterEqual(len(ncfc_rows), 4)
             self.assertTrue(all(row.get("object_address") == "" for row in ncfc_rows))
             self.assertTrue(any(row.get("status") == "UNMAPPED_CANDIDATE_NOT_V23_OBJECT" for row in ncfc_rows))
@@ -145,6 +183,15 @@ class TestV23StagingPreview(unittest.TestCase):
             self.assertIn("sh705828n", mr20_row["note"])
             self.assertIn("BB13D", mr20_row["note"])
             self.assertIn("9AH3E", mr20_row["note"])
+            cell_row = next(row for row in ncfc_rows if row.get("fingerprint_id") == "CELL-MOTIF-16")
+            self.assertEqual(cell_row["status"], "DONOR_CELL_MOTIF_HYPOTHESIS_ONLY")
+            self.assertEqual(cell_row["object_address"], "")
+            self.assertIn("MR20 4x4 donor", cell_row["note"])
+            scalar_row = next(row for row in ncfc_rows if row.get("fingerprint_id") == "SCALAR-RAW-VALUE")
+            self.assertEqual(scalar_row["status"], "EXACT_RAW_SCALAR_VALUE_HYPOTHESIS")
+            self.assertEqual(scalar_row["object_address"], "")
+            self.assertIn("Donor scalar exact", scalar_row["note"])
+            self.assertIn("Donor scalar adjacent:1", scalar_row["note"])
             delta_text = (out_dir / "promotion_delta.tsv").read_text(encoding="utf-8")
             self.assertIn("NCFC_SIDECAR_ATTACHED_READ_ONLY_NO_OBJECT_BINDING", delta_text)
             self.assertEqual(validation["checks"]["el91a_benchmark"], "DEFERRED_MISSING_EL91A_PACKAGE")
