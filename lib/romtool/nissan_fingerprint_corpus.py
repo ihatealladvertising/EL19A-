@@ -458,6 +458,55 @@ def query_payload_fingerprint(
     }
 
 
+def query_ncfc_candidate_support(
+    index: Mapping[str, Any],
+    payload_sha256: str,
+    byte_length: int,
+    target_geometry: Mapping[str, Any],
+    *,
+    target_rom_sha256: str = "",
+    max_geometry_results: int = 12,
+    max_payload_results: int = 12,
+) -> dict:
+    """Join bounded target-candidate value matches to federated NCFC evidence.
+
+    Geometry prevalence remains partition-local. XML labels are surfaced only
+    for exact target payload SHA-256 + byte-length matches; a near-shape match
+    never inherits a donor XML name. No donor address is used as a target
+    placement and this query does not scan the target ROM.
+    """
+    geometry = query_geometry(
+        index, target_geometry, max_results=max_geometry_results
+    )
+    exact_payload = query_payload_fingerprint(
+        index,
+        payload_sha256,
+        byte_length,
+        target_geometry,
+        target_rom_sha256=target_rom_sha256,
+        max_results=max_payload_results,
+    )
+    return {
+        "schema": "nissan-ncfc-candidate-near-match-support-v1",
+        "query_scope": (
+            "one bounded scanner candidate geometry and its freshly decoded "
+            "target payload; no whole-ROM near-match sweep"
+        ),
+        "geometry_support": geometry,
+        "exact_payload_support": exact_payload,
+        "xml_label_authority": (
+            "exact payload SHA-256 and byte length only; near-shape donor "
+            "names are not crosswalk labels"
+        ),
+        "partition_denominators_remain_separate": True,
+        "donor_addresses_used_as_target_offsets": False,
+        "target_values_copied_from_donor": False,
+        "target_object_boundary_proven": False,
+        "semantic_equivalence_asserted": False,
+        "target_proof_created": False,
+    }
+
+
 def discover_corpus_first_exact_payload_occurrences(
     index: Mapping[str, Any],
     rom_bytes: bytes,
