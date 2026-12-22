@@ -1,0 +1,34 @@
+{
+  "out": "out\\el19a_max_pool\\EL19A_8CMCKRN5_max_pool_v1.preview.xml",
+  "sha256": "6b15c4fb2cc79c6d4352869238cdb1a271d0a91e428e3809403af0a8babd0b93",
+  "bytes": 2046889,
+  "curated_base_roots": 426,
+  "added_unique_addresses": 2040,
+  "skipped_existing_rows": 1334,
+  "skipped_overlap_rows": 17,
+  "skipped_duplicate_addr_rows": 41,
+  "total_roots": 2466,
+  "validator": {
+    "valid": true,
+    "errors": 0,
+    "warnings": 0,
+    "summary": {
+      "table_count": 2466,
+      "axis_count": 477,
+      "declared_scaling_count": 0,
+      "overlap_warning_count": 0,
+      "target_verified_count": 0,
+      "sh7058_consensus_lead_count": 0,
+      "provisional_donor_lead_count": 0,
+      "unknown_raw_only_count": 0
+    }
+  },
+  "added_by_class": {
+    "RAW_GEOM_ONLY": 2040
+  },
+  "added_by_type": {
+    "1D": 2011,
+    "3D": 3,
+    "2D": 26
+  }
+}

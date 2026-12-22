@@ -1,0 +1,51 @@
+{
+  "out": "out\\el19a_best_promoted\\EL19A_8CMCKRN5_best_promoted_v1.xml",
+  "sha256": "f3fd359085719dce6c8d212130d18eeeaff42a4a951469122008327be37a875e",
+  "bytes": 558465,
+  "base_sha256": "496ec3070bf4e8e0423c35f3d6687142a8198cc27cf66ee20e69c4132c448d7b",
+  "validator": {
+    "valid": true,
+    "errors": 0,
+    "warnings": 0,
+    "summary": {
+      "table_count": 426,
+      "axis_count": 445,
+      "declared_scaling_count": 0,
+      "overlap_warning_count": 0,
+      "target_verified_count": 0,
+      "sh7058_consensus_lead_count": 0,
+      "provisional_donor_lead_count": 0,
+      "unknown_raw_only_count": 0
+    }
+  },
+  "changes": 4,
+  "change_kinds": {
+    "xdf_anchor_promotion": 4
+  },
+  "sample_changes": [
+    {
+      "address": "0xa552",
+      "kind": "xdf_anchor_promotion",
+      "from": "Target Fuel Enrichment / Compensation Map (16x16) [SH7058-CONSENSUS] (0A552)",
+      "to": "Target Fuel Enrichment / Compensation Map (16x16) [XDF CONFIRMED SCALING MATCH 19BE2A 0xA2D1] (0A552)"
+    },
+    {
+      "address": "0x9b2e",
+      "kind": "xdf_anchor_promotion",
+      "from": "[P] Ignition Degrees Candidate Family (9B2E; bit7 unresolved)",
+      "to": "Cold Ignition Trim (16x16) [XDF-STRUCTURAL LEAD 19BE2A 0x9951; scaling unresolved]"
+    },
+    {
+      "address": "0x9c2e",
+      "kind": "xdf_anchor_promotion",
+      "from": "[P] Ignition Degrees Candidate Family (9C2E; bit7 unresolved)",
+      "to": "High Octane Ignition Trim (16x16) [XDF-STRUCTURAL LEAD 19BE2A 0x9A51; scaling unresolved]"
+    },
+    {
+      "address": "0x9dae",
+      "kind": "xdf_anchor_promotion",
+      "from": "[P] Ignition Degrees Candidate Family (9DAE; bit7 unresolved)",
+      "to": "Regular Ignition Trim (16x16) [XDF-STRUCTURAL LEAD 19BE2A 0x9B51; scaling unresolved]"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "out": "C:\\Users\\Vivian\\wo90351_mainport\\out\\el19a_best_merged\\EL19A_8CMCKRN5_best_v23_merged.preview.xml",
+  "sha256": "1515364cc7269d2f33b584342935abc917ea1140b8966d3db31b564b65211472",
+  "bytes": 499080,
+  "curated_roots": 426,
+  "added": 0,
+  "skipped_existing": 1334,
+  "skip_reasons": {
+    "NO_NCFC": 2095,
+    "OVERLAP": 3
+  },
+  "validator": {
+    "valid": true,
+    "errors": 0,
+    "warnings": 0,
+    "summary": {
+      "table_count": 426,
+      "axis_count": 445,
+      "declared_scaling_count": 0,
+      "overlap_warning_count": 0,
+      "target_verified_count": 0,
+      "sh7058_consensus_lead_count": 0,
+      "provisional_donor_lead_count": 0,
+      "unknown_raw_only_count": 0
+    }
+  },
+  "added_by_class": {},
+  "sample_added": []
+}

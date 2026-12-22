@@ -1,0 +1,1276 @@
+{
+  "base": "CALIBRATIONS\\EL19A_8CMCKRN5_best_promoted_v1.xml",
+  "max_pool": "CALIBRATIONS\\EL19A_8CMCKRN5_max_pool_v1.preview.xml",
+  "out_xml": "out\\el19a_whittle\\EL19A_8CMCKRN5_whittled_v1.preview.xml",
+  "out_xml_sha256": "6a07276f023413a0b27b7e89959c0b0a1306884588126887c984620c2a1de004",
+  "out_xml_bytes": 2511616,
+  "pool_only_total": 2040,
+  "selected_total": 1816,
+  "selected_direct_evidence": 1787,
+  "selected_geom_2d3d_only": 29,
+  "direct_evidence_rows_total": 1787,
+  "geom_2d3d_rows_total": 29,
+  "score_threshold": 120,
+  "validator": {
+    "valid": true,
+    "errors": 0,
+    "warnings": 0,
+    "summary": {
+      "table_count": 2242,
+      "axis_count": 477,
+      "declared_scaling_count": 0,
+      "overlap_warning_count": 0,
+      "target_verified_count": 0,
+      "sh7058_consensus_lead_count": 0,
+      "provisional_donor_lead_count": 0,
+      "unknown_raw_only_count": 0
+    }
+  },
+  "top_40": [
+    {
+      "address": "0x12844",
+      "score": 240,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X12844 scalar candidate unhelpered_array",
+      "direct_candidates": 1,
+      "reader_sites": 252,
+      "observations": 478,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_INDEXED_READ"
+      ],
+      "min_observed_span_bytes": 84,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 186,
+      "nearest_any_curated_distance": 106,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=252",
+        "observations=478",
+        "near_main_<=0x200",
+        "min_span=84"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x843a",
+      "score": 239,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X0843A scalar candidate scalar_compare",
+      "direct_candidates": 1,
+      "reader_sites": 26,
+      "observations": 44,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_POINTER_READ"
+      ],
+      "min_observed_span_bytes": 9,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 2,
+      "nearest_any_curated_distance": 2,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=26",
+        "observations=44",
+        "near_main_<=0x40"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x8523",
+      "score": 239,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X08523 scalar candidate scalar_bitmask",
+      "direct_candidates": 1,
+      "reader_sites": 44,
+      "observations": 211,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_DISPLACED_READ"
+      ],
+      "min_observed_span_bytes": 7,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 45,
+      "nearest_any_curated_distance": 45,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=44",
+        "observations=211",
+        "near_main_<=0x40"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x87c8",
+      "score": 239,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X087C8 scalar candidate unhelpered_array",
+      "direct_candidates": 1,
+      "reader_sites": 58,
+      "observations": 85,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_POINTER_READ"
+      ],
+      "min_observed_span_bytes": 1,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 2,
+      "nearest_any_curated_distance": 2,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=58",
+        "observations=85",
+        "near_main_<=0x40"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x87d8",
+      "score": 239,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X087D8 scalar candidate scalar_bitmask",
+      "direct_candidates": 1,
+      "reader_sites": 25,
+      "observations": 39,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_POINTER_READ"
+      ],
+      "min_observed_span_bytes": 1,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 18,
+      "nearest_any_curated_distance": 18,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=25",
+        "observations=39",
+        "near_main_<=0x40"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x8a7d",
+      "score": 239,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X08A7D scalar candidate scalar_bitmask",
+      "direct_candidates": 1,
+      "reader_sites": 20,
+      "observations": 27,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_POINTER_READ"
+      ],
+      "min_observed_span_bytes": 1,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 30,
+      "nearest_any_curated_distance": 30,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=20",
+        "observations=27",
+        "near_main_<=0x40"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x8399",
+      "score": 235,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X08399 scalar candidate scalar_bitmask",
+      "direct_candidates": 1,
+      "reader_sites": 26,
+      "observations": 48,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_POINTER_READ"
+      ],
+      "min_observed_span_bytes": 6,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 132,
+      "nearest_any_curated_distance": 11,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=26",
+        "observations=48",
+        "near_main_<=0x200"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x8c8e",
+      "score": 235,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X08C8E scalar candidate scalar_bitmask",
+      "direct_candidates": 1,
+      "reader_sites": 42,
+      "observations": 102,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_POINTER_READ"
+      ],
+      "min_observed_span_bytes": 1,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 400,
+      "nearest_any_curated_distance": 246,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=42",
+        "observations=102",
+        "near_main_<=0x200"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x8cbe",
+      "score": 235,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X08CBE scalar candidate scalar_bitmask",
+      "direct_candidates": 1,
+      "reader_sites": 47,
+      "observations": 116,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_POINTER_READ"
+      ],
+      "min_observed_span_bytes": 2,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 352,
+      "nearest_any_curated_distance": 294,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=47",
+        "observations=116",
+        "near_main_<=0x200"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x8cd3",
+      "score": 235,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X08CD3 scalar candidate scalar_bitmask",
+      "direct_candidates": 1,
+      "reader_sites": 94,
+      "observations": 171,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_POINTER_READ"
+      ],
+      "min_observed_span_bytes": 1,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 331,
+      "nearest_any_curated_distance": 315,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=94",
+        "observations=171",
+        "near_main_<=0x200"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x90cc",
+      "score": 235,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint16",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X090CC scalar candidate scalar_bitmask",
+      "direct_candidates": 1,
+      "reader_sites": 26,
+      "observations": 51,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_POINTER_READ"
+      ],
+      "min_observed_span_bytes": 12,
+      "element_widths": [
+        2
+      ],
+      "nearest_main_distance": 386,
+      "nearest_any_curated_distance": 290,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=26",
+        "observations=51",
+        "near_main_<=0x200"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x9a66",
+      "score": 235,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X09A66 scalar candidate scalar_compare",
+      "direct_candidates": 1,
+      "reader_sites": 68,
+      "observations": 212,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_POINTER_READ"
+      ],
+      "min_observed_span_bytes": 4,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 200,
+      "nearest_any_curated_distance": 29,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=68",
+        "observations=212",
+        "near_main_<=0x200"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x8692",
+      "score": 232,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X08692 scalar candidate scalar_bitmask",
+      "direct_candidates": 1,
+      "reader_sites": 19,
+      "observations": 40,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_POINTER_READ"
+      ],
+      "min_observed_span_bytes": 1,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 95,
+      "nearest_any_curated_distance": 95,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=19",
+        "observations=40",
+        "near_main_<=0x200"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x8bac",
+      "score": 232,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X08BAC scalar candidate scalar_bitmask",
+      "direct_candidates": 1,
+      "reader_sites": 19,
+      "observations": 30,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_DISPLACED_READ"
+      ],
+      "min_observed_span_bytes": 14,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 273,
+      "nearest_any_curated_distance": 20,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=19",
+        "observations=30",
+        "near_main_<=0x200"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x8405",
+      "score": 230,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X08405 scalar candidate scalar_bitmask",
+      "direct_candidates": 1,
+      "reader_sites": 17,
+      "observations": 35,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_POINTER_READ"
+      ],
+      "min_observed_span_bytes": 1,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 24,
+      "nearest_any_curated_distance": 24,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=17",
+        "observations=35",
+        "near_main_<=0x40"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x88e0",
+      "score": 230,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X088E0 scalar candidate scalar_compare",
+      "direct_candidates": 1,
+      "reader_sites": 17,
+      "observations": 23,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_POINTER_READ"
+      ],
+      "min_observed_span_bytes": 7,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 18,
+      "nearest_any_curated_distance": 18,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=17",
+        "observations=23",
+        "near_main_<=0x40"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x8ccc",
+      "score": 229,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X08CCC scalar candidate scalar_bitmask",
+      "direct_candidates": 1,
+      "reader_sites": 18,
+      "observations": 31,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_DISPLACED_READ"
+      ],
+      "min_observed_span_bytes": 8,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 338,
+      "nearest_any_curated_distance": 308,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=18",
+        "observations=31",
+        "near_main_<=0x200"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x8e83",
+      "score": 221,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X08E83 scalar candidate scalar_bitmask",
+      "direct_candidates": 1,
+      "reader_sites": 14,
+      "observations": 21,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_DISPLACED_READ"
+      ],
+      "min_observed_span_bytes": 2,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 40,
+      "nearest_any_curated_distance": 29,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=14",
+        "observations=21",
+        "near_main_<=0x40"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x9268",
+      "score": 218,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint16",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X09268 scalar candidate unhelpered_array",
+      "direct_candidates": 1,
+      "reader_sites": 13,
+      "observations": 24,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_POINTER_READ"
+      ],
+      "min_observed_span_bytes": 2,
+      "element_widths": [
+        2
+      ],
+      "nearest_main_distance": 25,
+      "nearest_any_curated_distance": 25,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=13",
+        "observations=24",
+        "near_main_<=0x40"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x8254",
+      "score": 217,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X08254 scalar candidate scalar_direct_read",
+      "direct_candidates": 1,
+      "reader_sites": 14,
+      "observations": 28,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_DISPLACED_READ"
+      ],
+      "min_observed_span_bytes": 14,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 457,
+      "nearest_any_curated_distance": 35,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=14",
+        "observations=28",
+        "near_main_<=0x200"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x8b51",
+      "score": 216,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X08B51 scalar candidate scalar_bitmask",
+      "direct_candidates": 1,
+      "reader_sites": 14,
+      "observations": 19,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_POINTER_READ"
+      ],
+      "min_observed_span_bytes": 1,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 182,
+      "nearest_any_curated_distance": 47,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=14",
+        "observations=19",
+        "near_main_<=0x200"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x8a8d",
+      "score": 215,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X08A8D scalar candidate scalar_compare",
+      "direct_candidates": 1,
+      "reader_sites": 12,
+      "observations": 23,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_DISPLACED_READ"
+      ],
+      "min_observed_span_bytes": 8,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 14,
+      "nearest_any_curated_distance": 14,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=12",
+        "observations=23",
+        "near_main_<=0x40"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x8f91",
+      "score": 214,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X08F91 scalar candidate scalar_compare",
+      "direct_candidates": 1,
+      "reader_sites": 13,
+      "observations": 88,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_POINTER_READ"
+      ],
+      "min_observed_span_bytes": 2,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 310,
+      "nearest_any_curated_distance": 234,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=13",
+        "observations=88",
+        "near_main_<=0x200"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x8a8c",
+      "score": 212,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X08A8C scalar candidate scalar_bitmask",
+      "direct_candidates": 1,
+      "reader_sites": 11,
+      "observations": 45,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_POINTER_READ"
+      ],
+      "min_observed_span_bytes": 1,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 15,
+      "nearest_any_curated_distance": 15,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=11",
+        "observations=45",
+        "near_main_<=0x40"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x8c0c",
+      "score": 211,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X08C0C scalar candidate scalar_compare",
+      "direct_candidates": 1,
+      "reader_sites": 12,
+      "observations": 32,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_POINTER_READ"
+      ],
+      "min_observed_span_bytes": 6,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 369,
+      "nearest_any_curated_distance": 116,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=12",
+        "observations=32",
+        "near_main_<=0x200"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x8cc0",
+      "score": 211,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X08CC0 scalar candidate scalar_bitmask",
+      "direct_candidates": 1,
+      "reader_sites": 13,
+      "observations": 17,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_POINTER_READ"
+      ],
+      "min_observed_span_bytes": 1,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 350,
+      "nearest_any_curated_distance": 296,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=13",
+        "observations=17",
+        "near_main_<=0x200"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x94a0",
+      "score": 210,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint16",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X094A0 scalar candidate scalar_compare",
+      "direct_candidates": 1,
+      "reader_sites": 11,
+      "observations": 17,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_DISPLACED_READ"
+      ],
+      "min_observed_span_bytes": 20,
+      "element_widths": [
+        2
+      ],
+      "nearest_main_distance": 191,
+      "nearest_any_curated_distance": 148,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=11",
+        "observations=17",
+        "near_main_<=0x200",
+        "min_span=20"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x8708",
+      "score": 209,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X08708 scalar candidate scalar_compare",
+      "direct_candidates": 1,
+      "reader_sites": 10,
+      "observations": 46,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_DISPLACED_READ"
+      ],
+      "min_observed_span_bytes": 5,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 23,
+      "nearest_any_curated_distance": 23,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=10",
+        "observations=46",
+        "near_main_<=0x40"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x8841",
+      "score": 209,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X08841 scalar candidate scalar_compare",
+      "direct_candidates": 1,
+      "reader_sites": 12,
+      "observations": 18,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_DISPLACED_READ"
+      ],
+      "min_observed_span_bytes": 2,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 123,
+      "nearest_any_curated_distance": 48,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=12",
+        "observations=18",
+        "near_main_<=0x200"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x8984",
+      "score": 208,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X08984 scalar candidate scalar_bitmask",
+      "direct_candidates": 1,
+      "reader_sites": 11,
+      "observations": 50,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_POINTER_READ"
+      ],
+      "min_observed_span_bytes": 1,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 182,
+      "nearest_any_curated_distance": 87,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=11",
+        "observations=50",
+        "near_main_<=0x200"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x8ad2",
+      "score": 208,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X08AD2 scalar candidate scalar_compare",
+      "direct_candidates": 1,
+      "reader_sites": 8,
+      "observations": 23,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_POINTER_READ"
+      ],
+      "min_observed_span_bytes": 16,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 55,
+      "nearest_any_curated_distance": 55,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=8",
+        "observations=23",
+        "near_main_<=0x40",
+        "min_span=16"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x8b3d",
+      "score": 208,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X08B3D scalar candidate scalar_compare",
+      "direct_candidates": 1,
+      "reader_sites": 11,
+      "observations": 15,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_DISPLACED_READ"
+      ],
+      "min_observed_span_bytes": 16,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 162,
+      "nearest_any_curated_distance": 27,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=11",
+        "observations=15",
+        "near_main_<=0x200",
+        "min_span=16"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x8fca",
+      "score": 208,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X08FCA scalar candidate scalar_direct_read",
+      "direct_candidates": 1,
+      "reader_sites": 12,
+      "observations": 17,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_DISPLACED_READ"
+      ],
+      "min_observed_span_bytes": 10,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 367,
+      "nearest_any_curated_distance": 291,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=12",
+        "observations=17",
+        "near_main_<=0x200"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x916a",
+      "score": 208,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint16",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X0916A scalar candidate scalar_compare",
+      "direct_candidates": 1,
+      "reader_sites": 12,
+      "observations": 17,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_POINTER_READ"
+      ],
+      "min_observed_span_bytes": 8,
+      "element_widths": [
+        2
+      ],
+      "nearest_main_distance": 228,
+      "nearest_any_curated_distance": 132,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=12",
+        "observations=17",
+        "near_main_<=0x200"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x8fcf",
+      "score": 207,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X08FCF scalar candidate scalar_bitmask",
+      "direct_candidates": 1,
+      "reader_sites": 9,
+      "observations": 56,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_DISPLACED_READ"
+      ],
+      "min_observed_span_bytes": 16,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 372,
+      "nearest_any_curated_distance": 296,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=9",
+        "observations=56",
+        "near_main_<=0x200",
+        "min_span=16"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x8204",
+      "score": 206,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X08204 scalar candidate scalar_compare",
+      "direct_candidates": 1,
+      "reader_sites": 14,
+      "observations": 14,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_POINTER_READ"
+      ],
+      "min_observed_span_bytes": 12,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 537,
+      "nearest_any_curated_distance": 45,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=14",
+        "observations=14",
+        "near_main_<=0x800"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x84ab",
+      "score": 206,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X084AB scalar candidate scalar_bitmask",
+      "direct_candidates": 1,
+      "reader_sites": 9,
+      "observations": 20,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_DISPLACED_READ"
+      ],
+      "min_observed_span_bytes": 10,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 32,
+      "nearest_any_curated_distance": 32,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=9",
+        "observations=20",
+        "near_main_<=0x40"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x8892",
+      "score": 206,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X08892 scalar candidate scalar_compare",
+      "direct_candidates": 1,
+      "reader_sites": 9,
+      "observations": 27,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_DISPLACED_READ"
+      ],
+      "min_observed_span_bytes": 11,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 60,
+      "nearest_any_curated_distance": 60,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=9",
+        "observations=27",
+        "near_main_<=0x40"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0x9264",
+      "score": 206,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint16",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X09264 scalar candidate scalar_bitmask",
+      "direct_candidates": 1,
+      "reader_sites": 10,
+      "observations": 17,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_POINTER_READ"
+      ],
+      "min_observed_span_bytes": 4,
+      "element_widths": [
+        2
+      ],
+      "nearest_main_distance": 21,
+      "nearest_any_curated_distance": 21,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=10",
+        "observations=17",
+        "near_main_<=0x40"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "address": "0xdfcc",
+      "score": 206,
+      "type": "1D",
+      "sizex": 1,
+      "sizey": 1,
+      "storagetype": "uint8",
+      "name": "[RAW_GEOM_ONLY] BSKY 0X0DFCC scalar candidate unhelpered_array",
+      "direct_candidates": 1,
+      "reader_sites": 11,
+      "observations": 18,
+      "target_read_instruction_observed": true,
+      "discovery_classes": [
+        "DIRECT_POINTER_READ"
+      ],
+      "min_observed_span_bytes": 4,
+      "element_widths": [
+        1
+      ],
+      "nearest_main_distance": 335,
+      "nearest_any_curated_distance": 21,
+      "reasons": [
+        "direct_read_candidate",
+        "target_read_instruction_observed",
+        "reader_sites=11",
+        "observations=18",
+        "near_main_<=0x200"
+      ],
+      "is_target_proof": false,
+      "semantic_equivalence_asserted": false
+    }
+  ]
+}
