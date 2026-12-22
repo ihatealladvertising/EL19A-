@@ -3163,9 +3163,9 @@
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
     </table>
-<table name="Engine Air Load Breakpoints [M4R A2L Q14 hypothesis]" category="Engine Control//M4R Donor Hypotheses (Non-Target-Proof)" type="2D" scaling="Axis_RelLoad_U16_x1over16384" storageaddress="0x1031C" storagetype="uint16" endian="big" sizey="16">
+<table name="Engine Air Load Conversion Curve [M4R A2L hypothesis]" category="Engine Control//Airflow//Engine Air Load" type="2D" scaling="Axis_RelLoad_U16_x1over16384" storageaddress="0x1031C" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Axis_RelLoad_U16_x1over16384" units="relative engine load" expression="x/16384" to_byte="x*16384" format="0.000" fineincrement="0.0625" coarseincrement="0.25" storagetype="uint16" endian="big" />
-        <description>M4R-746 RD9A0200_INV.A2L candidate Ctp_eal_l_ti_i_cor_lpg: Engine-air-load breakpoints for integral correction factor (LPG/exotic-fuel variant). Related M4R A2L Ctb_eal domain is 0..4 normalized engine air load; target U16 axis is provisionally raw/16384. Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
+        <description>M4R-746 A2L candidate family Ctp_eal_l_ti_i_cor_lpg / Ctb_eal. Target U16 query U16[FFFF8FAE] is passed to this 16-point curve; output breakpoints [0..64008] map provisionally to relative engine air load 0..3.906 at 1/16384 per count. The child input vector at 0x0F962 remains raw U16. The curve's exact function is not proven; this is an A2L-guided conversion hypothesis, not a donor RAM or execution transfer.</description>
       <table name="Y Axis Raw @ 0x0F962" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0F962" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
@@ -3900,8 +3900,8 @@
 <table name="Oil Temperature Conversion Curve [M4R A2L method 554 hypothesis]" category="Engine Control//Sensors//Oil Temperature" type="2D" scaling="OilTemp_C_Raw10Plus400" storageaddress="0x12B0E" storagetype="uint16" endian="big" sizey="8">
       <scaling name="OilTemp_C_Raw10Plus400" units="Celsius" expression="(x-400)/10" to_byte="x*10+400" format="0.0" fineincrement="1" coarseincrement="10" storagetype="uint16" endian="big" />
         <description>M4R-746 RD9A0200_INV.A2L candidate Ctp_owe_toil: PWM-to-oil-temperature conversion curve. M4R A2L method 554 candidate: degC = raw/10 - 40 for both the target curve and its oil-temperature axis. Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
-      <table name="Y Axis query: U16[FFFF84EA] (raw; physical unit unresolved) @ 0x1297e" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x1297E" storagetype="uint16" endian="big" sizey="8">
-        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+      <table name="Oil Temperature Breakpoints [M4R A2L method 554]" type="Y Axis" scaling="Axis_Toil_C_Raw10Plus400" storageaddress="0x1297E" storagetype="uint16" endian="big" sizey="8">
+        <scaling name="Axis_Toil_C_Raw10Plus400" units="Celsius" expression="(x-400)/10" to_byte="x*10+400" format="0.0" fineincrement="1" coarseincrement="10" storagetype="uint16" endian="big" />
       </table>
     </table>
     <table name="[PROVEN] Mirror Pedal-Ratio Upper Envelope (paired with 0x12B5E) (0x12B3E)" category="Pedal &amp; Torque//Ratio Normalization (Target-Proven; Raw Units)" type="2D" scaling="Raw_UWORD" storageaddress="0x12B3E" storagetype="uint16" endian="big" sizey="16">
