@@ -124,5 +124,75 @@ class XdfEl19aBridgeTests(unittest.TestCase):
             self.assertFalse(hit["is_target_proof"])
 
 
+CURATED_BASE = ROOT / "CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml"
+CURATED_SHA256 = "496ec3070bf4e8e0423c35f3d6687142a8198cc27cf66ee20e69c4132c448d7b"
+CURATED_OUT = BRIDGE / "curated_base"
+CURATED_ENRICHED = CURATED_OUT / "EL19A_8CMCKRN5_curated_v23_xdf_enriched.xml"
+CURATED_CATALOG = CURATED_OUT / "signature_catalog.json"
+
+
+class CuratedV23BaseBridgeTests(unittest.TestCase):
+    def test_curated_base_pin_validator_and_v22_coverage(self) -> None:
+        import romraider_xml_export as rxml
+
+        b = CURATED_BASE.read_bytes()
+        self.assertEqual(hashlib.sha256(b).hexdigest(), CURATED_SHA256)
+        self.assertEqual(b.count(b"\r\n"), 0)
+        rom = ROM.read_bytes()
+        self.assertEqual(hashlib.sha256(rom).hexdigest(), ROM_SHA256)
+        v = rxml.validate_romraider_xml(
+            b.decode("utf-8"), rom_size=len(rom),
+            rom_bytes=rom, require_inline_scaling=True,
+        )
+        self.assertTrue(v["valid"])
+        self.assertEqual(v["errors"], [])
+        self.assertEqual(v["warnings"], [])
+        self.assertEqual(v["summary"]["table_count"], 426)
+        self.assertEqual(v["summary"]["axis_count"], 445)
+        self.assertEqual(v["summary"]["overlap_warning_count"], 0)
+
+        import csv
+        with (ROOT / "EVIDENCE/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv").open(encoding="utf-8") as fh:
+            inv = list(csv.DictReader(fh, delimiter="\t"))
+        v22_roots = {int(x["address"], 16) for x in inv if x["role"] == "ROOT"}
+        v22_axes = {int(x["address"], 16) for x in inv if x["role"] == "AXIS" and x["address"]}
+        all_addrs = {int(t.get("storageaddress"), 16) for t in ET.fromstring(b).iter("table") if t.get("storageaddress")}
+        self.assertEqual(v22_roots - all_addrs, {0x10C32})  # overlapping duplicate intentionally excluded
+        self.assertTrue(v22_axes <= all_addrs)  # 152/152 explicit/shared V22 axis addresses
+
+    def test_curated_enriched_xml_parity_and_non_promotion(self) -> None:
+        self.assertEqual(_structure(CURATED_BASE), _structure(CURATED_ENRICHED))
+        crosswalk = json.loads((CURATED_OUT / "xdf_el19a_crosswalk.json").read_text(encoding="utf-8"))
+        self.assertEqual(crosswalk["v23_base_sha256"], CURATED_SHA256)
+        self.assertEqual(len(crosswalk["items"]), 4358)
+        self.assertEqual(len(crosswalk["anchors"]), 7)
+        self.assertEqual(crosswalk["annotations"]["0xa552"]["tier"], "CONFIRMED_SCALING_EQUIVALENCE")
+        self.assertEqual(crosswalk["annotations"]["0xb012"]["tier"], "CONFLICT_UNRESOLVED")
+        for ann in crosswalk["annotations"].values():
+            self.assertFalse(ann["is_target_proof"])
+            self.assertFalse(ann["semantic_equivalence_asserted"])
+
+    def test_curated_catalog_and_finder_recover_target_bytes(self) -> None:
+        rom = ROM.read_bytes()
+        cat = json.loads(CURATED_CATALOG.read_text(encoding="utf-8"))
+        self.assertEqual(cat["base_xml_sha256"], CURATED_SHA256)
+        self.assertEqual(cat["count"], 426)
+        self.assertEqual(cat["validation"]["bounds_errors"], 0)
+        self.assertEqual(cat["validation"]["root_overlaps"], 0)
+        res = finder.find_tables(rom, cat)
+        self.assertEqual(res["by_class"], {"EXACT_PAYLOAD": 283, "AXIS_ANCHORED_NEAR": 23})
+        self.assertEqual(res["axis_leads"]["count"], 346)
+        cat_by_addr = {int(s["address"], 16): s for s in cat["signatures"]}
+        exact_hits = [h for h in res["hits"] if h["match_class"] == "EXACT_PAYLOAD"]
+        self.assertEqual(sum(1 for h in exact_hits if int(h["address"], 16) in cat_by_addr), 271)
+        for h in exact_hits[:40]:
+            sig = cat_by_addr[int(h["catalog_address"], 16)]
+            a = int(h["address"], 16)
+            b = 1 if sig["bits"] == 8 else 2
+            raw = rom[a:a + sig["rows"] * sig["cols"] * b]
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), h["payload_sha256"])
+            self.assertFalse(h["is_target_proof"])
+
+
 if __name__ == "__main__":
     unittest.main()

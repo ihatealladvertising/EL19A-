@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Evidence-gated 19BE2A.xdf -> EL19A V23 XML semantic bridge.
 
-Read-only over production XML/ROM/XDF. Produces:
-  - out/19be2a_bridge/xdf_el19a_crosswalk.json
-  - out/19be2a_bridge/EL19A_SH7058_tunable_v23_xdf_enriched.preview.xml
-  - out/19be2a_bridge/xdf_bridge_report.md
-  - out/19be2a_bridge/signature_catalog.json
+Read-only over production XML/ROM/XDF. Default base is the pinned curated V23 XML
+(`CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml`); outputs go to
+`out/19be2a_bridge/curated_base/` by default so historical staging evidence is untouched:
+  - <out>/xdf_el19a_crosswalk.json
+  - <out>/<base-stem>_xdf_enriched.xml
+  - <out>/xdf_bridge_report.md
+  - <out>/signature_catalog.json
 
 All emitted table/axis addresses, extents and cell data come from the pinned
 EL19A target ROM (bfe037e8...). XDF supplies donor-functional hypotheses only,
@@ -31,11 +33,12 @@ from nissan_xdf import XdfItem, parse_xdf  # noqa: E402
 
 XDF_PATH = ROOT / "19BE2A.xdf"
 ROM_PATH = ROOT / "VERSA f501.bin"
-V23_XML = ROOT / "out/v23_staging/xdf_bridge_baseline/EL19A_SH7058_tunable_v23.preview.xml"
-OUT_DIR = ROOT / "out/19be2a_bridge"
+CURATED_V23_XML = ROOT / "CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml"
+OUT_DIR = ROOT / "out/19be2a_bridge/curated_base"
 
 ROM_SHA256 = "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
 XDF_SHA256 = "dbcb2a03a949b65fb68aff3298fa8c57aa62efabf6fdef8d8625921bddf11b96"
+CURATED_V23_SHA256 = "496ec3070bf4e8e0423c35f3d6687142a8198cc27cf66ee20e69c4132c448d7b"
 
 # Structural anchors verified against the pinned EL19A ROM and V23 XML.
 # Every anchor records the XDF source address, EL19A target address, geometry,
@@ -128,6 +131,7 @@ def write_lf(path: Path, text: str) -> None:
 
 
 def read_v23(xml_path: Path) -> tuple[ET.ElementTree, dict[int, ET.Element], dict[int, ET.Element]]:
+    """Return (tree, top-level roots by address, nested child axes by address)."""
     tree = ET.parse(xml_path)
     roots: dict[int, ET.Element] = {}
     axes: dict[int, ET.Element] = {}
@@ -145,6 +149,11 @@ def read_v23(xml_path: Path) -> tuple[ET.ElementTree, dict[int, ET.Element], dic
                     if aa:
                         axes[int(aa, 16)] = ax
     return tree, roots, axes
+
+
+def element_bits(tel: ET.Element) -> int:
+    """Storage width in bits, handling signed 8/16-bit types correctly."""
+    return 8 if tel.get("storagetype") in ("uint8", "int8") else 16
 
 
 def cells(rom: bytes, addr: int, bits: int, n: int) -> list[int] | None:
@@ -200,19 +209,25 @@ def domain_fit(values: list[int], item: XdfItem) -> tuple[float, str]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--base-xml", type=Path, default=CURATED_V23_XML)
     ap.add_argument("--out-dir", type=Path, default=OUT_DIR)
+    ap.add_argument("--enriched-name", type=str, default=None)
     args = ap.parse_args()
     out = args.out_dir
     out.mkdir(parents=True, exist_ok=True)
+    base_xml = args.base_xml if args.base_xml.is_absolute() else ROOT / args.base_xml
+    base_bytes = base_xml.read_bytes()
+    assert sha256(base_bytes) == CURATED_V23_SHA256, f"curated V23 base pin mismatch: {base_xml}"
+    enriched_name = args.enriched_name or f"{base_xml.stem}_xdf_enriched.xml"
 
-    xdf_path = args.out_dir / "19BE2A.xdf" if (args.out_dir / "19BE2A.xdf").is_file() else XDF_PATH
+    xdf_path = out / "19BE2A.xdf" if (out / "19BE2A.xdf").is_file() else XDF_PATH
     xdf_bytes = xdf_path.read_bytes()
     rom = ROM_PATH.read_bytes()
     assert sha256(rom) == ROM_SHA256, "EL19A ROM pin mismatch"
     assert sha256(xdf_bytes) == XDF_SHA256, "19BE2A.xdf pin mismatch"
     xdf = parse_xdf(xdf_path)
     items: list[XdfItem] = xdf["items"]
-    tree, v23_roots, v23_axes = read_v23(V23_XML)
+    tree, v23_roots, v23_axes = read_v23(base_xml)
     by_xdf_addr = {i.z.address: i for i in items if i.z is not None}
 
     anchor_by_target = {a["target_address"]: a for a in VERIFIED_ANCHORS}
@@ -249,7 +264,7 @@ def main() -> int:
             continue
         best: tuple[float, int, str, list[int] | None] = (0.0, -1, "", None)
         for ta, tel in v23_roots.items():
-            bits = 8 if tel.get("storagetype") == "uint8" else 16
+            bits = element_bits(tel)
             rows = int(tel.get("sizey") or 1)
             cols = int(tel.get("sizex") or 1)
             if (item.z.bits, item.z.rows, item.z.cols) != (bits, rows, cols):
@@ -325,14 +340,14 @@ def main() -> int:
             "is_target_proof": False,
         })
 
-    enriched_path = out / "EL19A_SH7058_tunable_v23_xdf_enriched.preview.xml"
+    enriched_path = out / enriched_name
     ET.indent(tree, space="  ")
     write_lf(enriched_path, "<?xml version='1.0' encoding='utf-8'?>\n" + ET.tostring(tree.getroot(), encoding="unicode") + "\n")
     crosswalk_path = out / "xdf_el19a_crosswalk.json"
     write_lf(crosswalk_path, json.dumps({
         "xdf_path": str(xdf_path), "xdf_sha256": XDF_SHA256,
         "rom_path": str(ROM_PATH), "rom_sha256": ROM_SHA256,
-        "v23_baseline": str(V23_XML),
+        "v23_base_xml": str(base_xml), "v23_base_sha256": sha256(base_bytes),
         "anchors": VERIFIED_ANCHORS,
         "annotations": {hex(k): v for k, v in sorted(xdf_annotations.items())},
         "items": crosswalk,
@@ -342,7 +357,7 @@ def main() -> int:
     intervals: list[tuple[int, int, str]] = []
     bounds_errors: list[str] = []
     for addr, tel in sorted(v23_roots.items()):
-        bits = 8 if tel.get("storagetype") == "uint8" else 16
+        bits = element_bits(tel)
         rows, cols = int(tel.get("sizey") or 1), int(tel.get("sizex") or 1)
         end = addr + rows * cols * bits // 8
         if addr < 0x8000 or end > len(rom):
@@ -352,7 +367,7 @@ def main() -> int:
             aa = ax.get("storageaddress")
             if not aa:
                 continue
-            ab = 8 if ax.get("storagetype") == "uint8" else 16
+            ab = element_bits(ax)
             an = int(ax.get("sizex") or ax.get("sizey") or 1)
             a = int(aa, 16)
             aend = a + an * ab // 8
@@ -369,7 +384,7 @@ def main() -> int:
     # Compact signature catalog for the simple cross-ROM table finder.
     sigs = []
     for addr, tel in sorted(v23_roots.items()):
-        bits = 8 if tel.get("storagetype") == "uint8" else 16
+        bits = element_bits(tel)
         rows, cols = int(tel.get("sizey") or 1), int(tel.get("sizex") or 1)
         vals = cells(rom, addr, bits, rows * cols)
         if vals is None:
@@ -380,7 +395,7 @@ def main() -> int:
             aa = ax.get("storageaddress")
             if not aa:
                 continue
-            ab = 8 if ax.get("storagetype") == "uint8" else 16
+            ab = element_bits(ax)
             an = int(ax.get("sizex") or ax.get("sizey") or 1)
             av = cells(rom, int(aa, 16), ab, an)
             if av is None:
@@ -404,10 +419,11 @@ def main() -> int:
     sig_path = out / "signature_catalog.json"
     write_lf(sig_path, json.dumps({
         "source_rom_sha256": ROM_SHA256, "xdf_sha256": XDF_SHA256,
+        "base_xml_sha256": sha256(base_bytes),
         "validation": {
             "bounds_errors": len(bounds_errors), "root_overlaps": len(overlaps),
-            "overlap_details": overlaps, "roots": len(sigs),
-            "overlap_note": "pre-existing V23 baseline overlap at 0x10C28/0x10C32; not altered by XDF bridge",
+            "overlap_details": overlaps, "roots": len(sigs), "axes": len(v23_axes),
+            "overlap_note": ("no root overlaps" if not overlaps else "pre-existing base root overlaps; not altered by XDF bridge"),
         },
         "count": len(sigs), "signatures": sigs,
     }, indent=1) + "\n")
@@ -420,11 +436,12 @@ def main() -> int:
         "",
         f"- XDF: `19BE2A.xdf` SHA-256 `{XDF_SHA256}` ({len(items)} items: 848 tables, 3189 constants, 321 flags)",
         f"- Target ROM: `VERSA f501.bin` SHA-256 `{ROM_SHA256}`",
-        f"- V23 baseline: `{V23_XML}` (378 roots / 385 axes, target-verified raw XML)",
+        f"- V23 base: `{base_xml}` SHA-256 `{sha256(base_bytes)}` "
+        f"({len(v23_roots)} roots / {len(v23_axes)} child axes, target-verified raw XML)",
         f"- Enriched XML: `{enriched_path.name}` SHA-256 `{sha256(enriched_path.read_bytes())}`",
         f"- Crosswalk: `{crosswalk_path.name}` SHA-256 `{sha256(crosswalk_path.read_bytes())}`",
         f"- Signature catalog: `{sig_path.name}` ({len(sigs)} root signatures; bounds_errors={len(bounds_errors)}, "
-        f"pre-existing baseline root_overlaps={len(overlaps)}: " + "; ".join(overlaps) + ")",
+        f"pre-existing base root_overlaps={len(overlaps)}: " + "; ".join(overlaps) + ")",
         "",
         "## Tuning-guide semantics (donor metadata, non-promoting)",
         "",

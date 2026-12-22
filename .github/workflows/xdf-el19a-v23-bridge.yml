@@ -8,6 +8,7 @@ on:
       - "19BE2A_tuning_guide.html"
       - "VERSA f501.bin"
       - "CALIBRATIONS/EL19A_SH7058_tunable_v22.xml"
+      - "CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml"
       - "lib/romtool/nissan_xdf.py"
       - "lib/romtool/nissan_template_library.py"
       - "tools/build_xdf_el19a_xml.py"
@@ -45,11 +46,12 @@ jobs:
             "19BE2A_tuning_guide.html": "7579931d26aff7045cd34311249670339777adbfb7d1f6cb7614427a4db75dcb",
             "VERSA f501.bin": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
             "CALIBRATIONS/EL19A_SH7058_tunable_v22.xml": "82a279cafe45fe5313ae3c14b7bdf275e36f34debb62a1d1d36de4b241f9b553",
+            "CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml": "496ec3070bf4e8e0423c35f3d6687142a8198cc27cf66ee20e69c4132c448d7b",
           }
           for path, expected in pins.items():
             actual = hashlib.sha256(Path(path).read_bytes()).hexdigest()
             assert actual == expected, (path, actual, expected)
-          print("All four input pins verified")
+          print("All five input pins verified")
           PY
 
       - name: Regenerate pinned V23 staging baseline
@@ -81,6 +83,19 @@ jobs:
         run: |
           python3 tools/build_xdf_el19a_xml.py
           python3 -c "import hashlib; from pathlib import Path; b=Path('out/19be2a_bridge/EL19A_SH7058_tunable_v23_xdf_enriched.preview.xml').read_bytes(); assert hashlib.sha256(b).hexdigest()=='411f508cca46f3a08d5659a034df71c09c53ce8fc87c15b096be389b60d30554'"
+
+      - name: Build curated V23 base bridge and verify hash
+        run: |
+          python3 tools/build_xdf_el19a_xml.py
+          python3 -c "import hashlib; from pathlib import Path; b=Path('out/19be2a_bridge/curated_base/EL19A_8CMCKRN5_curated_v23_xdf_enriched.xml').read_bytes(); assert hashlib.sha256(b).hexdigest()=='ea1f9f93fddde3af2228f105138e8be416925726a3e7530e4e29a1029e51f41e'"
+          python3 tools/simple_rom_table_finder.py --catalog out/19be2a_bridge/curated_base/signature_catalog.json --rom "VERSA f501.bin" --out "${RUNNER_TEMP}/finder_curated_el19a.json"
+          python3 - <<'PY'
+          import json, os
+          d = json.load(open(os.path.join(os.environ["RUNNER_TEMP"], "finder_curated_el19a.json")))
+          assert d["by_class"] == {"EXACT_PAYLOAD": 283, "AXIS_ANCHORED_NEAR": 23}, d["by_class"]
+          assert d["axis_leads"]["count"] == 346
+          print("Curated finder counts verified:", d["by_class"])
+          PY
 
       - name: Run simple generic ROM table finder and check counts
         run: |
