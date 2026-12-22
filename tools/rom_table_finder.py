@@ -136,7 +136,7 @@ def _axis_rows(scan: Dict[str, Any]) -> List[Dict[str, Any]]:
         for axis_number, key in ((1, "axis1_variants"), (2, "axis2_variants")):
             for axis in table.get(key, []):
                 ident = (
-                    axis.get("address"), axis.get("type"), axis.get("count"),
+                    axis_number, axis.get("address"), axis.get("type"), axis.get("count"),
                     axis.get("end_exclusive"), axis.get("sha256"),
                 )
                 row = axes.setdefault(ident, {
