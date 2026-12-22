@@ -131,3 +131,18 @@ This is a meaningful functional narrowing, but it does not justify assigning the
 - `EVIDENCE/EL19A_IGNITION_MAP_CELL_COMPARISON_2026-12-22.tsv`: all 256 target cell comparisons.
 
 No ROM bytes, map payloads, XML titles, cell scaling, axes or production calibration definitions were changed. This analysis does not assign a physical unit to `FFFF84BA` or to any map cell.
+
+
+## 6.6 Additive correction — FFFF84BA source lineage (2026-12-22)
+
+The blend input's origin has since been established by the closed target trace `WO90248`; the earlier statement that its producer was unlocated is superseded.
+
+- `U8[FFFF84BA]` is byte +6 of the snapshot `FFFF84B4..FFFF84BA`.
+- Its source byte `U8[FFFF84C1]` is generated from ADC channel `0x1B` (AN27), after raw-sample conditioning and the target NTC curve at `0x0F406`.
+- The output is filtered/held/failsafe-substituted, written to `FFFF84C1`, then copied by the seven-byte `sub_2245C` snapshot into `FFFF84BA`.
+- The sibling `FFFF84B8` is a different normalized/rescaled stage derived through `FFFF84BF`; it must not be substituted for `FFFF84BA`.
+- The physical sensor wiring remains unresolved (ECT versus IAT). Keep the absolute temperature/sensor identity boundary explicit.
+
+This refines the interpretation of the 9B2E blend: its blend weight is **NTC-derived and temperature-conditioned**, not evidence of a measured cam/VVT angle. The source-side sensor identity and final ignition-map subtype remain unresolved. Under the project's raw-minus-50 NTC convention, the ROM bounds 110 and 120 are compatible with approximately 60°C and 70°C, but that convention does not establish ECT versus IAT wiring or any ignition map-cell engineering unit.
+
+Source: `EVIDENCE/EL19A_WO90248_FFFF84BA_SOURCE_DISCRIMINATION_V1.md`, `CONTROL/WO65056.md`, and `CONTROL/WO70086.md`.
