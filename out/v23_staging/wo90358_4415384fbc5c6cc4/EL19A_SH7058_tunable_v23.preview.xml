@@ -386,8 +386,8 @@
     </table>
 <table name="RAW_0x0BB56_3D_AXIS_uint16_16x16 [CONST]" category="[System &amp; Non-Tunable // Constant Surfaces]" type="3D" scaling="Raw_UWORD" storageaddress="0x0BB56" storagetype="uint16" endian="big" sizex="16" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-      <table name="Raw UWORD Axis @ 0x0F8F2 [constant 0x8000 payload]" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0F8F2" storagetype="uint16" endian="big" sizey="16">
-        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+      <table name="Engine Speed (RPM) [3.125 RPM/LSB]" type="Y Axis" scaling="Axis_RPM_x3p125" storageaddress="0x0F8F2" storagetype="uint16" endian="big" sizey="16">
+        <scaling name="Axis_RPM_x3p125" units="RPM" expression="x*3.125" to_byte="x/3.125" format="0.000" fineincrement="3.125" coarseincrement="100" storagetype="uint16" endian="big" />
       </table>
       <table name="AXIS_0x0F912" type="X Axis" scaling="Raw_UWORD" storageaddress="0x0F912" storagetype="uint16" endian="big" sizex="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -2391,8 +2391,8 @@
     </table>
 <table name="RAW_0x0F16E_2D_AXIS_uint8_8x1 [CONST; CONDITIONAL FAMILY]" category="[System &amp; Non-Tunable // Constant Surfaces]" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F16E" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Raw Axis @ 0x0F186 [constant payload; conditional family]" type="Y Axis" scaling="Raw_UBYTE" storageaddress="0x0F186" storagetype="uint8" endian="big" sizey="8">
-        <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="Engine Speed (RPM) [provisional 50 RPM/breakpoint]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0F186" storagetype="uint8" endian="big" sizey="8">
+        <scaling name="Axis_RPM_x50" units="RPM (provisional 50 RPM/breakpoint)" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
       </table>
       <description>[SH7058-TARGET / CONST; CONDITIONAL FAMILY] sub_5ADE8 selects among 0x0F16E/0x0F176/0x0F17E/0x0F18E/0x0F196/0x0F19E using U8[FFFF84CB] and FFFF1D7C.bit7. The shared query U8[FFFF85A4] is not used here to establish a physical axis: all six payload vectors at 0x0F186 remain constant 0x4D and are retained as raw/conditional-family data. The earlier RPM-axis presentation is removed.</description>
     </table>
