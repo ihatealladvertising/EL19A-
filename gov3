@@ -1,0 +1,167 @@
+GOV Tables are Decel/Idle timing tables, Bosch/JECS are seemingly decel fuel cut/restore (but I need to check them out again, as its been a while since I've looked at em), and the continuous no load fuel cut/restore MIGHT be in play as well. I've always thought of it as being more for neutral, but I suppose it's possible that it also plays a role in decel! I'd have to analyze it in Ghidra to see what's going on with it haha
+
+
+found this in a post from pytrex.
+
+
+Report this post
+Top 	
+ Profile Send private message E-mail  
+Reply with quote  
+Pytrex 	
+ Post subject: Re: DECEL TIMING MAPS(GOV,GOV3,GOVL)
+PostPosted: Thu Sep 09, 2021 9:04 am 
+Offline
+RomRaider Donator
+User avatar
+
+Joined: Fri Jul 26, 2019 4:35 am
+Posts: 798
+Location: United States of America 	
+So when the idle switch is OFF, it calculates MBT, then adds compensations (such as the trimming map value) to come to a final ignition timing value. But when the idle switch is ON (decel/idle), it runs the GOV(3)(L) table value + unique compensations(Drive, neutral, CL, etc). So changes to the trimming maps won’t affect decel at all. They will, however, affect the transition timing when you go from decel/idle to normal timing. The reason you see positive values in the 0-23% ITAC columns is due to the fact that timing gets retarded during tip in. So a positive value there isn’t actually advancing past MBT, it’s just offsetting the timing retard by x degrees.
+
+GOV Table Logic;
+GOV - Cold (cats warm up faster with retarded ignition timing, hence why the table values are more retarded than GOV3)
+GOV3 - Normal (For CF48D, used when coolant temperature > 131*F)
+GOVL - Lean Burn (only used on lean burn engines, so not Z’s with the VQ35DE)
+
+_________________
+NissanDefinitions Repository
+
+Last edited by Pytrex on Thu Sep 09, 2021 11:14 pm, edited 1 time in total.
+
+Report this post
+Top 	
+ Profile Send private message  
+Reply with quote  
+bradsm87 	
+ Post subject: Re: DECEL TIMING MAPS(GOV,GOV3,GOVL)
+PostPosted: Thu Sep 09, 2021 10:06 pm 
+Offline
+Experienced
+
+Joined: Thu Apr 14, 2011 9:16 am
+Posts: 427 	
+Pytrex wrote:
+GOV Table Logic;
+GOV - Cold (cats warm up faster with retarded ignition timing, hence why the table values are more retarded than GOV3)
+GOV3 - Normal
+
+
+That's great to know and makes sense. I'll update the labels on my defs. Thanks mate!
+
+
+Report this post
+Top 	
+ Profile Send private message E-mail  
+Reply with quote  
+TubeLech 	
+ Post subject: Re: DECEL TIMING MAPS(GOV,GOV3,GOVL)
+PostPosted: Fri Sep 24, 2021 8:59 pm 
+Offline
+Newbie
+
+Joined: Mon Sep 21, 2020 8:23 pm
+Posts: 40 	
+Quote:
+They will, however, affect the transition timing when you go from decel/idle to normal timing.
+
+I heard on another thread that using positive values of the decel portions of the timing tables can help with timing on acceleration. Is this of the same theory? I noticed on my datalogs that full timing wasn't fully advancing until near 6000rmp.
+
+I recently totaled my nitrous car, but got lucky enough to find one with the identical ECM part number. The kid before me put a straight pipe on it and I acquired some test pipes for doing a gallery gasket on my friends G. I was hoping to roll back timing on decel for some fun noises.
+
+
+Report this post
+Top 	
+ Profile Send private message E-mail  
+Reply with quote  
+Pytrex 	
+ Post subject: Re: DECEL TIMING MAPS(GOV,GOV3,GOVL)
+PostPosted: Sat Sep 25, 2021 2:09 am 
+Offline
+RomRaider Donator
+User avatar
+
+Joined: Fri Jul 26, 2019 4:35 am
+Posts: 798
+Location: United States of America 	
+Yes they can, but it would only affect initial tip in. Once ITAC goes past those columns, they’re no longer being used. The real stuff affecting transient timing is the initial retard quantity tables. These can be adjusted to make it so that they retard timing less on tip in. There are a bunch of other transient timing tables and such, however. And the logic isn’t fresh on my mind right now haha
+
+As for your timing not fully advancing until near 6000 RPM, that’s completely normal. Remember, MBT is the minimum spark advance for best torque. THIS is the only value that matters. 50 degrees of ignition advance at 50 degrees of MBT will result in the most torque, but 50 degrees of ignition advance at 25 degrees of MBT will result in terrible torque and a blown motor. So timing is irrelevant in terms of power gains without a reference to MBT. But as your RPM’s increase and volumetric efficiency decrease, your MBT angle will increase. You can look up flame speed PDF’s and such to get a better understanding of it all. But basically, don’t view ignition timing as more advance = more power. View it as the closer to MBT = more power and the further (retarded) from MBT = less power, but safety. Then further (advanced) from MBT = less power, extra stress, and potentially bye bye motor :)
+
+_________________
+NissanDefinitions Repository
+
+Report this post
+Top 	
+ Profile Send private message  
+Reply with quote  
+TubeLech 	
+ Post subject: Re: DECEL TIMING MAPS(GOV,GOV3,GOVL)
+PostPosted: Sat Sep 25, 2021 10:24 am 
+Offline
+Newbie
+
+Joined: Mon Sep 21, 2020 8:23 pm
+Posts: 40 	
+so even under a forced induction application the sensors in the car will be able to calculate the correct MBT? That is if all the airflow tables are scaled correctly to read the increased amount of air.
+
+I understand MBT is aiming for peak torque, but they have to be leaving something on the table for reliabilities sake. I have read that timing can only be altered +-3 degrees from MBT with the trimming map. When trying to increase timing on my car I noticed peak timing would only increase about 5 degrees and would not go any higher.
+
+
+Report this post
+Top 	
+ Profile Send private message E-mail  
+Reply with quote  
+Pytrex 	
+ Post subject: Re: DECEL TIMING MAPS(GOV,GOV3,GOVL)
+PostPosted: Sat Sep 25, 2021 10:40 am 
+Offline
+RomRaider Donator
+User avatar
+
+Joined: Fri Jul 26, 2019 4:35 am
+Posts: 798
+Location: United States of America 	
+The accuracy of the MBT calcs for heavily modified engines is still up for debate. However, Juan from UpRev has a 1k whp car running stock MBT calcs and it hasn’t blown up yet haha This doesn’t mean the calcs are necessarily accurate, but they at least won’t blow your engine immediately. With forced induction, you would typically want to heavily retard ignition timing anyway. So the trimming map would allow for that.
+
+As for the limits of the trimming map, I’ve never encountered any sort of limiter. Just look at the high det map, values well over double digits. The range of trimming is -64 to +63 degrees. (Due to being 8-bit values) A potential cause of your timing to not go past 5 degrees of trimming advance is due to knock compensation. +5 degrees from MBT is pretty rough. So I wouldn’t be surprised if your knock sensor detected something and started pulling timing as a result. Just remember that 0 = MBT (outside of the knock window).
+
+_________________
+NissanDefinitions Repository
+
+Report this post
+Top 	
+ Profile Send private message  
+Reply with quote  
+Pytrex 	
+ Post subject: Re: DECEL TIMING MAPS(GOV,GOV3,GOVL)
+PostPosted: Sat Sep 25, 2021 10:40 pm 
+Offline
+RomRaider Donator
+User avatar
+
+Joined: Fri Jul 26, 2019 4:35 am
+Posts: 798
+Location: United States of America 	
+Decided to checkout the GOV table logic again because I didn't recall coming to a definitive answer from waaaaayyyy back when I first actually looked at them haha But here's how the logic pans out.
+
+Simplified;
+GOV3 = Warm GOV Table (Doesn't affect Neutral)
+GOV = Cold GOV Table
+GOV4 = Cold, 3rd Gear, A/C ON, Value
+
+Full;
+GOV Utilized If All are True;
+- Utilized if GOV3/4 fails any of its condition checks.
+
+GOV3 Utilized If All are True;
+- In Gear
+- Coolant Temperature >= mGOVTW (ROM)
+- Idle SW = ON
+- tGOVDLY (RAM) = 0 (mGOVDLY (ROM) sets tGOVDLY, but it's just the initial delay once the idle SW is on before it transitions to the GOV3 table.)
+
+GOV4 Utilized if All are True;
+- GOV3 must fail at least one of its condition checks.
+- Current Gear Position = 3
+- AC SW = On
