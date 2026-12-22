@@ -160,10 +160,10 @@
       <table name="AN27 NTC ADC Raw [U8 FFFF84BA; channel 0x1B]" type="X Axis" scaling="Axis_Raw" storageaddress="0x0F57E" storagetype="uint8" endian="big" sizex="8">
         <scaling name="Axis_Raw" units="raw ADC" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; 50 RPM/LSB]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0F576" storagetype="uint8" endian="big" sizey="8">
-        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
+      <table name="Engine Speed (RPM) [provisional 50 RPM/LSB; U8 FFFF85A4]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0F576" storagetype="uint8" endian="big" sizey="8">
+        <scaling name="Axis_RPM_x50" units="RPM (provisional 50 RPM/breakpoint)" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
       </table>
-      <description>[SH7058-TARGET / CALLSITE-VALIDATED] Y=ROM 0x0F576 [20,24,32,40,56,72,88,112] -&gt; 1000,1200,1600,2000,2800,3600,4400,5600 RPM via U8[FFFF85A4] (50 RPM/LSB). X=ROM 0x0F57E [65,80,100,120,130,140,150,155] is the raw AN27 ADC sample U8[FFFF84BA], channel 0x1B. FFFF84BA is the raw sensor sample, not the normalized FFFF84B8 value; do not display this axis as temperature without passing it through the NTC conversion curve. Z remains raw.</description>
+      <description>[SH7058-TARGET / CALLSITE-VALIDATED] Y=ROM 0x0F576 [20,24,32,40,56,72,88,112] -&gt; 1000,1200,1600,2000,2800,3600,4400,5600 RPM via U8[FFFF85A4] using the plausible 50 RPM/breakpoint sequence; the final-byte physical conversion remains unresolved. X=ROM 0x0F57E [65,80,100,120,130,140,150,155] is the raw AN27 ADC sample U8[FFFF84BA], channel 0x1B. FFFF84BA is the raw sensor sample, not the normalized FFFF84B8 value; do not display this axis as temperature without passing it through the NTC conversion curve. Z remains raw.</description>
     </table>
 <table name="Target Fuel Enrichment / Compensation Map (16x16) [SH7058-CONSENSUS] (0A552)" category="Fuel Delivery // Main" type="3D" scaling="Data_Pct_x0p78125" storageaddress="0x0A552" storagetype="uint8" endian="big" sizex="16" sizey="16">
       <scaling name="Data_Pct_x0p78125" units="%" expression="x*0.78125" to_byte="x/0.78125" format="0.0" fineincrement="0.78125" coarseincrement="7.8125" storagetype="uint8" endian="big" />
@@ -176,13 +176,13 @@
     </table>
 <table name="Idle Speed Correction Map 2 [SH7058-CONSENSUS] (0x0A652)" category="Idle Speed Control//PID Control//Main" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A652" storagetype="uint8" endian="big" sizex="4" sizey="4">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; 50 RPM/LSB]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0E2A1" storagetype="uint8" endian="big" sizey="4">
-        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
+      <table name="Engine Speed (RPM) [provisional 50 RPM/LSB; U8 FFFF85A4]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0E2A1" storagetype="uint8" endian="big" sizey="4">
+        <scaling name="Axis_RPM_x50" units="RPM (provisional 50 RPM/breakpoint)" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
       </table>
       <table name="Engine Load [U8 FFFF849A; x2] (%)" type="X Axis" scaling="Axis_Load_Pct_x0p390625_U8_P" storageaddress="0x0E0A2" storagetype="uint8" endian="big" sizex="4">
         <scaling name="Axis_Load_Pct_x0p390625_U8_P" units="%" expression="x*0.390625" to_byte="x/0.390625" format="0.000" fineincrement="0.390625" coarseincrement="3.90625" storagetype="uint8" endian="big" />
       </table>
-      <description>[SH7058-TARGET / CALLSITE-VALIDATED] Idle Speed Correction Map 2. Y/RPM axis is ROM 0x0E2A1 [16,24,56,64] -&gt; 800,1200,2800,3200 RPM via U8[FFFF85A4] at 50 RPM/LSB. The previous 400-RPM/bin display (6400..25600 RPM) was wrong. X/load axis and raw Z payload are retained; no cell-unit claim is added here.</description>
+      <description>[SH7058-TARGET / CALLSITE-VALIDATED] Idle Speed Correction Map 2. Y/RPM axis is ROM 0x0E2A1 [16,24,56,64] -&gt; 800,1200,2800,3200 RPM via U8[FFFF85A4] at a provisional 50 RPM/breakpoint scale (the FFFF85A4 final-byte relationship remains unresolved). The previous 400-RPM/bin display (6400..25600 RPM) was wrong. X/load axis and raw Z payload are retained; no cell-unit claim is added here.</description>
     </table>
 <table name="Intake-Air Temperature Compensation Map [SH7058-CONSENSUS] (0x0A8A2)" category="Airflow//Corrections" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A8A2" storagetype="uint8" endian="big" sizex="8" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -220,33 +220,33 @@
     </table>
 <table name="ETC Diagnostic Threshold Map A [RPM x Q(TVO)]" category="Engine Control//ETC Diagnostics//TVO Thresholds" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AB62" storagetype="uint8" endian="big" sizex="4" sizey="4">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; 50 RPM/LSB]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0F54E" storagetype="uint8" endian="big" sizey="4">
-        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
+      <table name="Engine Speed (RPM) [provisional 50 RPM/LSB; U8 FFFF85A4]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0F54E" storagetype="uint8" endian="big" sizey="4">
+        <scaling name="Axis_RPM_x50" units="RPM (provisional 50 RPM/breakpoint)" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
       </table>
       <table name="Q(TVO) / 16 [target-derived airflow-potential coordinate]" type="X Axis" scaling="Axis_QTVO_x16" storageaddress="0x0F552" storagetype="uint8" endian="big" sizex="4">
         <scaling name="Axis_QTVO_x16" units="Q(TVO) raw coordinate" expression="x*16" to_byte="x/16" format="0" fineincrement="16" coarseincrement="64" storagetype="uint8" endian="big" />
       </table>
-      <description>[SH7058-TARGET / PROVEN FUNCTION] 4x4 UBYTE ETC diagnostic threshold map A. Y=ROM 0x0F54E [0,44,70,80] -&gt; 0,2200,3500,4000 RPM via U8[FFFF85A4] (50 RPM/LSB). X=ROM 0x0F552 [0,23,40,45] is Q(TVO)/16: FFFF33EC is Q(TVO) from ROM 0x10F8A(FFFF14C8)&gt;&gt;2, and this call uses min(U16[FFFF33EC]&gt;&gt;2,255). The raw Z thresholds [20..60] feed the ETC diagnostic state logic; physical threshold units remain unresolved. Query-1 is U8[FFFF33E6+8], result staged at FFFF2B4B. This is not a fuel-cut timing or MBT map.</description>
+      <description>[SH7058-TARGET / PROVEN FUNCTION] 4x4 UBYTE ETC diagnostic threshold map A. Y=ROM 0x0F54E [0,44,70,80] -&gt; 0,2200,3500,4000 RPM via U8[FFFF85A4] using the plausible 50 RPM/breakpoint sequence; the final-byte physical conversion remains unresolved (400 RPM/bin is implausible). X=ROM 0x0F552 [0,23,40,45] is Q(TVO)/16: FFFF33EC is Q(TVO) from ROM 0x10F8A(FFFF14C8)&gt;&gt;2, and this call uses min(U16[FFFF33EC]&gt;&gt;2,255). The raw Z thresholds [20..60] feed the ETC diagnostic state logic; physical threshold units remain unresolved. Query-1 is U8[FFFF33E6+8], result staged at FFFF2B4B. This is not a fuel-cut timing or MBT map.</description>
     </table>
 <table name="ETC Diagnostic Threshold Map B [RPM x Q(TVO)]" category="Engine Control//ETC Diagnostics//TVO Thresholds" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AB72" storagetype="uint8" endian="big" sizex="4" sizey="4">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; 50 RPM/LSB]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0F54E" storagetype="uint8" endian="big" sizey="4">
-        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
+      <table name="Engine Speed (RPM) [provisional 50 RPM/LSB; U8 FFFF85A4]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0F54E" storagetype="uint8" endian="big" sizey="4">
+        <scaling name="Axis_RPM_x50" units="RPM (provisional 50 RPM/breakpoint)" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
       </table>
       <table name="Q(TVO) / 16 [target-derived airflow-potential coordinate]" type="X Axis" scaling="Axis_QTVO_x16" storageaddress="0x0F552" storagetype="uint8" endian="big" sizex="4">
         <scaling name="Axis_QTVO_x16" units="Q(TVO) raw coordinate" expression="x*16" to_byte="x/16" format="0" fineincrement="16" coarseincrement="64" storagetype="uint8" endian="big" />
       </table>
-      <description>[SH7058-TARGET / PROVEN FUNCTION] 4x4 UBYTE ETC diagnostic threshold map B. Y=ROM 0x0F54E [0,44,70,80] -&gt; 0,2200,3500,4000 RPM via U8[FFFF85A4] (50 RPM/LSB). X=ROM 0x0F552 [0,23,40,45] is Q(TVO)/16: FFFF33EC is Q(TVO) from ROM 0x10F8A(FFFF14C8)&gt;&gt;2, and this call uses min(U16[FFFF33EC]&gt;&gt;2,255). The raw Z thresholds [20..60] feed the ETC diagnostic state logic; physical threshold units remain unresolved. Query-1 is U8[FFFF859C+8], result staged at FFFF2BF7. Payload is byte-identical to Map A but callsites and result cells remain separate. This is not a fuel-cut timing or MBT map.</description>
+      <description>[SH7058-TARGET / PROVEN FUNCTION] 4x4 UBYTE ETC diagnostic threshold map B. Y=ROM 0x0F54E [0,44,70,80] -&gt; 0,2200,3500,4000 RPM via U8[FFFF85A4] using the plausible 50 RPM/breakpoint sequence; the final-byte physical conversion remains unresolved (400 RPM/bin is implausible). X=ROM 0x0F552 [0,23,40,45] is Q(TVO)/16: FFFF33EC is Q(TVO) from ROM 0x10F8A(FFFF14C8)&gt;&gt;2, and this call uses min(U16[FFFF33EC]&gt;&gt;2,255). The raw Z thresholds [20..60] feed the ETC diagnostic state logic; physical threshold units remain unresolved. Query-1 is U8[FFFF859C+8], result staged at FFFF2BF7. Payload is byte-identical to Map A but callsites and result cells remain separate. This is not a fuel-cut timing or MBT map.</description>
     </table>
 <table name="Idle Speed Correction Map 1 [SH7058-CONSENSUS] (0x0AC12)" category="Idle Speed Control//PID Control//Main" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AC12" storagetype="uint8" endian="big" sizex="4" sizey="4">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; 50 RPM/LSB]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0E2A1" storagetype="uint8" endian="big" sizey="4">
-        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
+      <table name="Engine Speed (RPM) [provisional 50 RPM/LSB; U8 FFFF85A4]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0E2A1" storagetype="uint8" endian="big" sizey="4">
+        <scaling name="Axis_RPM_x50" units="RPM (provisional 50 RPM/breakpoint)" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
       </table>
       <table name="Engine Load [U8 FFFF849A; x2] (%)" type="X Axis" scaling="Axis_Load_Pct_x0p390625_U8_P" storageaddress="0x0E0A2" storagetype="uint8" endian="big" sizex="4">
         <scaling name="Axis_Load_Pct_x0p390625_U8_P" units="%" expression="x*0.390625" to_byte="x/0.390625" format="0.000" fineincrement="0.390625" coarseincrement="3.90625" storagetype="uint8" endian="big" />
       </table>
-      <description>[SH7058-TARGET / CALLSITE-VALIDATED] Idle Speed Correction Map 1. Y/RPM axis is ROM 0x0E2A1 [16,24,56,64] -&gt; 800,1200,2800,3200 RPM via U8[FFFF85A4] at 50 RPM/LSB. The previous 400-RPM/bin display (6400..25600 RPM) was wrong. X/load axis and raw Z payload are retained; no cell-unit claim is added here.</description>
+      <description>[SH7058-TARGET / CALLSITE-VALIDATED] Idle Speed Correction Map 1. Y/RPM axis is ROM 0x0E2A1 [16,24,56,64] -&gt; 800,1200,2800,3200 RPM via U8[FFFF85A4] at a provisional 50 RPM/breakpoint scale (the FFFF85A4 final-byte relationship remains unresolved). The previous 400-RPM/bin display (6400..25600 RPM) was wrong. X/load axis and raw Z payload are retained; no cell-unit claim is added here.</description>
     </table>
 <table name="Fuel Compensation Map (Transient Throttle) 1A [SH7058-CONSENSUS] (0x0AC62)" category="Fuel Delivery//Transient Correction" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AC62" storagetype="uint8" endian="big" sizex="8" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
