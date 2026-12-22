@@ -1,0 +1,64 @@
+# VVT XML and GOV/GOV3 Candidate Cross-Check — 2026-12-22
+
+**Status:** additive repository review; no target XML/ROM definitions changed.
+**Target:** `VERSA f501.bin`, FID `8CMCKRN5`, SH7058/SH705822N.
+**Branch:** `review/v23-rpm-axis-corrections-20261222`.
+
+## 1. Other XML definitions with VVT entries
+
+Repository XML definitions include:
+
+- `EVIDENCE/CF48D.xml`
+  - `VVT MBT Compensation Quantity Table` at `0xC2D4`.
+  - `VVT NK Threshold TP Table` at `0xC31C`, X axis at `0xC30C`.
+  - `VVT Drive Abnormality Diagnosis Judgement Delay Map` at `0x8D01`, X axis `0xB26A`, Y axis `0xB262`.
+- `EVIDENCE/CF49A.xml` and `EVIDENCE/CF49A-1.xml`
+  - `VVT Drive Abnormality Diagnosis Judgement Delay Map` at `0x8D1D`, X axis `0xB286`, Y axis `0xB27E`.
+- `public/assets/aistudio/CF48D_7797437d.xml` is a duplicate CF48D definition, not an independent calibration source.
+
+The repo contains `EVIDENCE/CF48D.bin` (1 MiB), allowing direct address inspection for CF48D. The CF49A XMLs have no matching CF49A binary in the EVIDENCE directory, so their listed addresses are definition evidence only here.
+
+## 2. CF48D binary values inspected
+
+Direct byte reads from the repository's CF48D.bin:
+
+- `0xC2D4`: `40 40 40 40 40 40 40 40` (8 identical bytes).
+- `0xC31C`: first 16 bytes are all `00`; its XML X-axis at `0xC30C` begins `08 10 18 20 28 30 38 40 48 50 58 60 68 70 78 80`.
+- `0x8D01`: 64-byte 8×8 diagnostic matrix, consisting only of `0x00` and `0x64` cells. Its axes:
+  - `0xB26A`: `78 7D 82 87 8C 91 96 AA`.
+  - `0xB262`: `22 24 26 28 2A 2C 38 40`.
+
+These provide real VVT-related examples, but they are a flat compensation vector, a zero-valued threshold vector in this stock image, and a binary-like diagnostic delay surface. None is an 8-point smooth saturating control curve like the target `0x0EEDE`.
+
+The CF48D XML also has two separate names, `Time of Closed Loop, GOV-Neutral Compensation Table` at `0xB658` and `Time of PI Control, GOV-Neutral Compensation Table` at `0xB660`. These are literal XML names; they are not proven aliases for the Nissan A2L symbols `mTGOV` or `mTGOV3`. CF49A has similarly named GOV-Neutral entries at `0xB674` and `0xB67C`.
+
+## 3. Recheck of target 0x0EEDE against those VVT patterns
+
+Pinned target values remain:
+
+- `0x0EEDE`, 8×1 UBYTE: `06 10 1B 26 30 3C 50 50` (7 unique; increasing then plateau).
+- Axis `0x0E04A`: `00 04 08 0C 10 14 1C 28`.
+- Target reader: `sub_5FA70` calls `sub_22EFC` at `0x626A2`; query producer/domain and first meaningful consumer remain unresolved.
+
+The target curve's smooth increasing/saturating pattern is unlike the inspected CF48D VVT diagnostic matrix and the flat VVT compensation/threshold vectors. That is a useful negative comparison, not proof that `0x0EEDE` cannot be VVT-related in some other application. Retain the existing raw VTC-context lead and WO90375 ownership; do not assign units or a VVT control function.
+
+## 4. GOV / GOV3 status
+
+The repo's Nissan donor/crosswalk material includes `mTGOV`, `mTGOV3`, `mTGOVCLCH`, `mTGOVL`, and related symbols. The forum-crawl summary describes the `mTGOV/mTGOV3/mTGOVL` family as idle/deceleration timing tables. The V6 crosswalk gives multiple competing 8×1 UBYTE donor-symbol candidates for target roots in the `0x0E828` neighbourhood; it does not uniquely map one target root to one symbol.
+
+Strongest target-side lead in that group:
+
+- `0x0E828`, 8×1 UBYTE: `4B 4B 4B 58 5D 5D 5D 5D` (75, 75, 75, 88, 93, 93, 93, 93).
+- Reader `sub_22DF8` at `0x4B16C`; query is a clamped `U8[FFFF849A] << 1` load-derived value.
+- At `0x4B176`, the lookup result is combined with `U8[FFFF1054+0x1DE]`.
+- The downstream physical/function sink is not established in the existing WO90159 record.
+
+Other nearby roots in the joint crosswalk include `0x0E830` and `0x0E838` (flat/constant), `0x0E840` (EL13A-different), and `0x0E848`/`0x0E858` (separate target-reader/query cases). Their broad donor-symbol brackets are not sufficient to assign GOV/GOV3.
+
+**Disposition:** GOV/GOV3 symbols are present in donor evidence; `0x0E828` is a credible target candidate worth tracing, but no EL19A GOV or GOV3 identity is yet proven. `0x0EEDE` has no corresponding GOV/GOV3 lead in the current evidence; its donor candidates remain `mTPDNSLIM` and a conflicting Juke `mTVTCKTN` bracket.
+
+## 5. Next discriminating work
+
+The highest-value next step for GOV/GOV3 is to continue from the `0x0E828` result at `0x4B176` to its first consequential consumer, while independently comparing exact donor payloads and symbol/axis declarations. Do not infer `X-128 deg` output scaling from donor metadata until the target-side arithmetic and sink establish it.
+
+For VVT, retain WO90375's bounded trace of `0x0EEDE` query producer and first meaningful consumer. No production XML change is justified by this cross-check.
