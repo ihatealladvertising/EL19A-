@@ -22,7 +22,7 @@ The pass checked the stored breakpoint bytes in the pinned target ROM rather tha
 | `0x0F4AE` | 400 RPM/bin | 50 RPM/point, provisional | Same plausible 1200..5200 RPM sequence. The paired `0x0F4CA` remains the raw query-index axis. V20 evidence corrected the earlier V19 axis/query association; the 400-RPM multiplier remains implausible. |
 | `0x0E5CC` | 400 RPM/bin | 50 RPM/point | `[14,40,96,136]` -> 700..6800 RPM; 400/bin implied 5600..54400. |
 | `0x0F186` | 400 RPM/bin | 50 RPM/point, provisional | Shared eight-point vector `[20,36,52,68,84,100,116,132]` -> 1000..6600 RPM; 400/bin is implausible. Six conditional-family roots share this vector. Their Z payloads remain unchanged. |
-| `0x0F576` / `0x0F57E` | RPM / raw AN27 ADC, respectively | RPM at 50 RPM/point / raw ADC counts | Follow-up corrected the first-pass reversal: `0x0F576=[20,24,32,40,56,72,88,112]` is queried by U8[FFFF85A4] and displays 1000..5600 RPM; `0x0F57E=[65,80,100,120,130,140,150,155]` is queried by U8[FFFF84BA] and remains raw AN27 ADC. Do not label the raw ADC axis as temperature. |
+| `0x0F576` / `0x0F57E` | RPM / raw AN27 ADC, respectively | provisional RPM at 50 RPM/point / raw ADC counts | Follow-up corrected the first-pass reversal: `0x0F576=[20,24,32,40,56,72,88,112]` is queried by U8[FFFF85A4] and displays 1000..5600 RPM; `0x0F57E=[65,80,100,120,130,140,150,155]` is queried by U8[FFFF84BA] and remains raw AN27 ADC. Do not label the raw ADC axis as temperature. |
 | `0x0F226` / `0x0F22E` | RPM at 400/bin / raw-X | RPM at 50/point, provisional / raw-X | Retained the later V23 query-role assignment (Y queried by the `FFFF85A4` snapshot; X derived from `U16[FFFF8494]`) but rejected 400/bin: `0x0F226=[14,24,32,42,53,63,74,84]` gives a plausible 700..4200 RPM at 50/point, versus 5600..33600 at 400/bin. The physical relationship of the final `FFFF85A4` byte remains unresolved under WO90260, so this presentation is explicitly provisional. |
 | `0x0ECEE` inline static grid | 3200..51200 RPM | 400..6400 RPM, provisional | The query transform is `q=min(max(U8[FFFF85A4]-8,0)<<1,255)`. Under the plausible 50-RPM/count interpretation, the inverse is `RPM=400+25*q`, not `3200+200*q`. Keep provisional because WO90260 leaves the final byte's physical unit unresolved. |
 | `0x0E678` / `0x0E688` inline grids | Named RPM, raw scale | 0..6000 RPM at 25 RPM/point, provisional | Both dashpot tables use the explicit monotonic grid `0,16,...,240`; 25 RPM/point gives the normal 0..6000 RPM range. No target reader/unit proof was added in this pass. |
@@ -59,12 +59,12 @@ This section supersedes the earlier first-pass interpretation of `0x0F576/0x0F57
 
 ### Idle and ETC axes
 
-- Idle Speed Correction Maps `0x0AC12` and `0x0A652` use `0x0E2A1=[16,24,56,64]`, displayed as **800, 1200, 2800, 3200 RPM** at 50 RPM/LSB. Their previous 400-RPM/bin display was wrong.
+- Idle Speed Correction Maps `0x0AC12` and `0x0A652` use `0x0E2A1=[16,24,56,64]`, provisionally displayed as **800, 1200, 2800, 3200 RPM** at 50 RPM/breakpoint. Their previous 400-RPM/bin display was wrong.
 - ETC diagnostic maps `0x0AB62` and `0x0AB72` are paired 4x4 UBYTE **ETC diagnostic threshold maps**, not fuel-cut timing maps. They share payload and axes but use different query-1 sources and result cells.
-  - RPM axis `0x0F54E=[0,44,70,80]` -> **0, 2200, 3500, 4000 RPM** at 50 RPM/LSB.
+  - RPM axis `0x0F54E=[0,44,70,80]` -> **0, 2200, 3500, 4000 RPM** at a provisional 50 RPM/breakpoint.
   - Second axis `0x0F552=[0,23,40,45]` is `Q(TVO)/16`. `FFFF33EC` is `Q(TVO)` from `0x10F8A(FFFF14C8)>>2`; the map call queries `min(U16[FFFF33EC]>>2,255)`.
   - Map A query-1 is `U8[FFFF33E6+8]`, result `FFFF2B4B`; Map B query-1 is `U8[FFFF859C+8]`, result `FFFF2BF7`. Z values remain raw threshold counts; the threshold's physical unit is unresolved.
-- The `0x0A452` roles are corrected: `0x0F576` is the RPM axis at 50 RPM/LSB; `0x0F57E` is the raw AN27 ADC axis from `FFFF84BA`, not a temperature-scaled vector.
+- The `0x0A452` roles are corrected: `0x0F576` is the RPM axis with a provisional 50 RPM/breakpoint scale; `0x0F57E` is the raw AN27 ADC axis from `FFFF84BA`, not a temperature-scaled vector.
 
 ### 0x0C0D6 working interpretation
 
