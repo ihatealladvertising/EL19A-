@@ -157,11 +157,11 @@
     </table>
 <table name="[P] AN27 NTC-Indexed 8x8 Control Surface (0x0A452)" category="Engine Control//Unresolved AN27 NTC-Indexed Control Surfaces" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A452" storagetype="uint8" endian="big" sizex="8" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="AN27 NTC Temperature (degC; ECT/IAT sensor assignment unresolved) [U8 FFFF84BA; 0x0F406]" type="X Axis" scaling="NTC_Temperature_C_RawMinus50" storageaddress="0x0F57E" storagetype="uint8" endian="big" sizex="8">
-        <scaling name="NTC_Temperature_C_RawMinus50" units="Celsius" expression="x-50" to_byte="x+50" format="0.0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="Engine Speed (RPM) [U8 FFFF85A4; 50 RPM/LSB]" type="X Axis" scaling="Axis_RPM_x50" storageaddress="0x0F57E" storagetype="uint8" endian="big" sizex="8">
+        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
       </table>
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped]" type="Y Axis" scaling="Axis_RPM_x400_P" storageaddress="0x0F576" storagetype="uint8" endian="big" sizey="8">
-        <scaling name="Axis_RPM_x400_P" units="RPM (P; 400 RPM/bin; saturating)" expression="x*400" to_byte="x/400" format="0" fineincrement="400" coarseincrement="1600" storagetype="uint8" endian="big" />
+      <table name="AN27 NTC Temperature (degC) [U8 FFFF84BA; direct curve output]" type="Y Axis" scaling="NTC_Temperature_C_RawMinus50" storageaddress="0x0F576" storagetype="uint8" endian="big" sizey="8">
+        <scaling name="NTC_Temperature_C_RawMinus50" units="Celsius" expression="x-50" to_byte="x+50" format="0.0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
       <description>[SH7058-TARGET / P; CALLSITE-VALIDATED] sub_22C00@0xAEE4C: Y/R5=0x0F576 is queried by U8[FFFF85A4] (RPM floor-bin, 400 RPM/count on the known writer/snapshot path, saturates at 255). X/R6=0x0F57E is queried by U8[FFFF84BA], the AN27 channel 0x1B NTC curve 0x0F406 output (degC=raw-50); physical sensor assignment ECT versus IAT remains unresolved. Result enters generic multi-curve scheduler; actuator/function role remains provisional; Z cells stay Raw_UBYTE.</description>
     </table>
@@ -176,8 +176,8 @@
     </table>
 <table name="Idle Speed Correction Map 2 [SH7058-CONSENSUS] (0x0A652)" category="Idle Speed Control//PID Control//Main" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A652" storagetype="uint8" endian="big" sizex="4" sizey="4">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped]" type="Y Axis" scaling="Axis_RPM_x400_P" storageaddress="0x0E2A1" storagetype="uint8" endian="big" sizey="4">
-        <scaling name="Axis_RPM_x400_P" units="RPM (P; 400 RPM/bin; saturating)" expression="x*400" to_byte="x/400" format="0" fineincrement="400" coarseincrement="1600" storagetype="uint8" endian="big" />
+      <table name="Engine Speed (RPM) [U8 FFFF85A4; 50 RPM/LSB]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0E2A1" storagetype="uint8" endian="big" sizey="4">
+        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
       </table>
       <table name="Engine Load [U8 FFFF849A; x2] (%)" type="X Axis" scaling="Axis_Load_Pct_x0p390625_U8_P" storageaddress="0x0E0A2" storagetype="uint8" endian="big" sizex="4">
         <scaling name="Axis_Load_Pct_x0p390625_U8_P" units="%" expression="x*0.390625" to_byte="x/0.390625" format="0.000" fineincrement="0.390625" coarseincrement="3.90625" storagetype="uint8" endian="big" />
@@ -220,8 +220,8 @@
     </table>
 <table name="[P] 4x4 UBYTE Lookup Surface (0x0AB62)" category="Unassigned//Lookup Surfaces" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AB62" storagetype="uint8" endian="big" sizex="4" sizey="4">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped]" type="Y Axis" scaling="Axis_RPM_x400_P" storageaddress="0x0F54E" storagetype="uint8" endian="big" sizey="4">
-        <scaling name="Axis_RPM_x400_P" units="RPM (P; 400 RPM/bin; saturating)" expression="x*400" to_byte="x/400" format="0" fineincrement="400" coarseincrement="1600" storagetype="uint8" endian="big" />
+      <table name="Engine Speed (RPM) [U8 FFFF85A4; 50 RPM/LSB]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0F54E" storagetype="uint8" endian="big" sizey="4">
+        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
       </table>
       <table name="X Axis query: min(U16[FFFF33EC]&gt;&gt;2, 255) (raw; physical unit unresolved) @ 0x0f552" type="X Axis" scaling="Axis_Raw" storageaddress="0x0F552" storagetype="uint8" endian="big" sizex="4">
         <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -230,8 +230,8 @@
     </table>
 <table name="[P] 4x4 UBYTE Lookup Surface (0x0AB72)" category="Unassigned//Lookup Surfaces" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AB72" storagetype="uint8" endian="big" sizex="4" sizey="4">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped]" type="Y Axis" scaling="Axis_RPM_x400_P" storageaddress="0x0F54E" storagetype="uint8" endian="big" sizey="4">
-        <scaling name="Axis_RPM_x400_P" units="RPM (P; 400 RPM/bin; saturating)" expression="x*400" to_byte="x/400" format="0" fineincrement="400" coarseincrement="1600" storagetype="uint8" endian="big" />
+      <table name="Engine Speed (RPM) [U8 FFFF85A4; 50 RPM/LSB]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0F54E" storagetype="uint8" endian="big" sizey="4">
+        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
       </table>
       <table name="X Axis query: min(U16[FFFF33EC]&gt;&gt;2, 255) (raw; physical unit unresolved) @ 0x0f552" type="X Axis" scaling="Axis_Raw" storageaddress="0x0F552" storagetype="uint8" endian="big" sizex="4">
         <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -240,8 +240,8 @@
     </table>
 <table name="Idle Speed Correction Map 1 [SH7058-CONSENSUS] (0x0AC12)" category="Idle Speed Control//PID Control//Main" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AC12" storagetype="uint8" endian="big" sizex="4" sizey="4">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped]" type="Y Axis" scaling="Axis_RPM_x400_P" storageaddress="0x0E2A1" storagetype="uint8" endian="big" sizey="4">
-        <scaling name="Axis_RPM_x400_P" units="RPM (P; 400 RPM/bin; saturating)" expression="x*400" to_byte="x/400" format="0" fineincrement="400" coarseincrement="1600" storagetype="uint8" endian="big" />
+      <table name="Engine Speed (RPM) [U8 FFFF85A4; 50 RPM/LSB]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0E2A1" storagetype="uint8" endian="big" sizey="4">
+        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
       </table>
       <table name="Engine Load [U8 FFFF849A; x2] (%)" type="X Axis" scaling="Axis_Load_Pct_x0p390625_U8_P" storageaddress="0x0E0A2" storagetype="uint8" endian="big" sizex="4">
         <scaling name="Axis_Load_Pct_x0p390625_U8_P" units="%" expression="x*0.390625" to_byte="x/0.390625" format="0.000" fineincrement="0.390625" coarseincrement="3.90625" storagetype="uint8" endian="big" />
@@ -250,41 +250,41 @@
     </table>
 <table name="Fuel Compensation Map (Transient Throttle) 1A [SH7058-CONSENSUS] (0x0AC62)" category="Fuel Delivery//Transient Correction" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AC62" storagetype="uint8" endian="big" sizex="8" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped]" type="Y Axis" scaling="Axis_RPM_x400_P" storageaddress="0x0F226" storagetype="uint8" endian="big" sizey="8">
-        <scaling name="Axis_RPM_x400_P" units="RPM (P; 400 RPM/bin; saturating)" expression="x*400" to_byte="x/400" format="0" fineincrement="400" coarseincrement="1600" storagetype="uint8" endian="big" />
-      </table>
-      <table name="Raw query X [caller-stack byte derived from U16[FFFF8494]; caller-specific extraction] @ 0x0F22E" type="X Axis" scaling="Axis_Raw" storageaddress="0x0F22E" storagetype="uint8" endian="big" sizex="8">
+      <table name="Y Axis Raw @ 0x0F226 (ROM-resident query breakpoints)" type="Y Axis" scaling="Axis_Raw" storageaddress="0x0F226" storagetype="uint8" endian="big" sizey="8">
         <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      </table>
+      <table name="Engine Speed (RPM) [U8 FFFF85A4; 50 RPM/LSB]" type="X Axis" scaling="Axis_RPM_x50" storageaddress="0x0F22E" storagetype="uint8" endian="big" sizex="8">
+        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
       </table>
       <description>[SH7058-TARGET / RAW Z] sub_22C00@0x96300: Y/R5=ROM 0x0F226 [14,24,32,42,53,63,74,84] is queried by U8[FFFF85A4] (RPM floor-bin, 400 RPM/count on the known writer/snapshot path; capped at 255). X/R6=ROM 0x0F22E is queried by the caller-stack byte derived from U16[FFFF8494] at 0x962D8 (caller-specific extraction; physical domain unresolved). 0x962D8 effective address is FFFF8494, not FFFF84A0. Result stages at FFFF2150+0x920; no fuel-quantity/AFR/injector-pulsewidth endpoint is established.</description>
     </table>
 <table name="Fuel Compensation Map (Transient Throttle) 1B [SH7058-CONSENSUS] (0x0ACA2)" category="Fuel Delivery//Transient Correction" type="3D" scaling="Raw_UBYTE" storageaddress="0x0ACA2" storagetype="uint8" endian="big" sizex="8" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped]" type="Y Axis" scaling="Axis_RPM_x400_P" storageaddress="0x0F226" storagetype="uint8" endian="big" sizey="8">
-        <scaling name="Axis_RPM_x400_P" units="RPM (P; 400 RPM/bin; saturating)" expression="x*400" to_byte="x/400" format="0" fineincrement="400" coarseincrement="1600" storagetype="uint8" endian="big" />
-      </table>
-      <table name="Raw query X [caller-stack byte derived from U16[FFFF8494]; caller-specific extraction] @ 0x0F22E" type="X Axis" scaling="Axis_Raw" storageaddress="0x0F22E" storagetype="uint8" endian="big" sizex="8">
+      <table name="Y Axis Raw @ 0x0F226 (ROM-resident query breakpoints)" type="Y Axis" scaling="Axis_Raw" storageaddress="0x0F226" storagetype="uint8" endian="big" sizey="8">
         <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      </table>
+      <table name="Engine Speed (RPM) [U8 FFFF85A4; 50 RPM/LSB]" type="X Axis" scaling="Axis_RPM_x50" storageaddress="0x0F22E" storagetype="uint8" endian="big" sizex="8">
+        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
       </table>
       <description>[SH7058-TARGET / RAW Z] sub_22C00@0xAC4CE: Y/R5=ROM 0x0F226 is queried by U8[FFFF85A4] (RPM floor-bin, 400 RPM/count on the known writer/snapshot path; capped at 255). X/R6=ROM 0x0F22E is queried by a caller-stack byte derived from U16[FFFF8494] read at 0xAC4A6 (caller-specific extraction; physical domain unresolved). Result stages at FFFF2150+0x921; Z remains raw; no fuel/AFR/injector endpoint is proven.</description>
     </table>
 <table name="Fuel Compensation Map (Transient Throttle) 2A [SH7058-CONSENSUS] (0x0ACE2)" category="Fuel Delivery//Transient Correction" type="3D" scaling="Raw_UBYTE" storageaddress="0x0ACE2" storagetype="uint8" endian="big" sizex="8" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped]" type="Y Axis" scaling="Axis_RPM_x400_P" storageaddress="0x0F226" storagetype="uint8" endian="big" sizey="8">
-        <scaling name="Axis_RPM_x400_P" units="RPM (P; 400 RPM/bin; saturating)" expression="x*400" to_byte="x/400" format="0" fineincrement="400" coarseincrement="1600" storagetype="uint8" endian="big" />
-      </table>
-      <table name="Raw query X [caller-stack byte derived from U16[FFFF8494]; caller-specific extraction] @ 0x0F22E" type="X Axis" scaling="Axis_Raw" storageaddress="0x0F22E" storagetype="uint8" endian="big" sizex="8">
+      <table name="Y Axis Raw @ 0x0F226 (ROM-resident query breakpoints)" type="Y Axis" scaling="Axis_Raw" storageaddress="0x0F226" storagetype="uint8" endian="big" sizey="8">
         <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      </table>
+      <table name="Engine Speed (RPM) [U8 FFFF85A4; 50 RPM/LSB]" type="X Axis" scaling="Axis_RPM_x50" storageaddress="0x0F22E" storagetype="uint8" endian="big" sizex="8">
+        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
       </table>
       <description>[SH7058-TARGET / RAW Z] sub_22C00@0x9632E: Y/R5=ROM 0x0F226 [14,24,32,42,53,63,74,84] is queried by U8[FFFF85A4] (RPM floor-bin, 400 RPM/count on known writer/snapshot path; capped at 255). X/R6=ROM 0x0F22E is queried by the caller-stack byte derived from U16[FFFF8494] at 0x962D8 (caller-specific extraction; raw physical domain unresolved). Result stages at FFFF2150+0x920; no fuel-quantity/AFR/injector-pulsewidth endpoint is established.</description>
     </table>
 <table name="Fuel Compensation Map (Transient Throttle) 2B [SH7058-CONSENSUS] (0x0AD22)" category="Fuel Delivery//Transient Correction" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AD22" storagetype="uint8" endian="big" sizex="8" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped]" type="Y Axis" scaling="Axis_RPM_x400_P" storageaddress="0x0F226" storagetype="uint8" endian="big" sizey="8">
-        <scaling name="Axis_RPM_x400_P" units="RPM (P; 400 RPM/bin; saturating)" expression="x*400" to_byte="x/400" format="0" fineincrement="400" coarseincrement="1600" storagetype="uint8" endian="big" />
-      </table>
-      <table name="Raw query X [caller-stack byte derived from U16[FFFF8494]; caller-specific extraction] @ 0x0F22E" type="X Axis" scaling="Axis_Raw" storageaddress="0x0F22E" storagetype="uint8" endian="big" sizex="8">
+      <table name="Y Axis Raw @ 0x0F226 (ROM-resident query breakpoints)" type="Y Axis" scaling="Axis_Raw" storageaddress="0x0F226" storagetype="uint8" endian="big" sizey="8">
         <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      </table>
+      <table name="Engine Speed (RPM) [U8 FFFF85A4; 50 RPM/LSB]" type="X Axis" scaling="Axis_RPM_x50" storageaddress="0x0F22E" storagetype="uint8" endian="big" sizex="8">
+        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
       </table>
       <description>[SH7058-TARGET / RAW Z] sub_22C00@0xAC4FC: Y/R5=ROM 0x0F226 [14,24,32,42,53,63,74,84] is queried by U8[FFFF85A4] (RPM floor-bin, 400 RPM/count on known writer/snapshot path; capped at 255). X/R6=ROM 0x0F22E is queried by a caller-stack byte derived from U16[FFFF8494] read at 0xAC4A6 (caller-specific extraction; physical domain unresolved). Result stages at FFFF2150+0x921; Z remains raw; no fuel-quantity/AFR/injector endpoint is proven.</description>
     </table>
@@ -2774,8 +2774,8 @@
     </table>
 <table name="RAW_0x0F4C2_2D_AXIS_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F4C2" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped]" type="Y Axis" scaling="Axis_RPM_x400_P" storageaddress="0x0F49E" storagetype="uint8" endian="big" sizey="8">
-        <scaling name="Axis_RPM_x400_P" units="RPM (P; 400 RPM/bin; saturating)" expression="x*400" to_byte="x/400" format="0" fineincrement="400" coarseincrement="1600" storagetype="uint8" endian="big" />
+      <table name="Engine Speed (RPM) [U8 FFFF85A4; 50 RPM/LSB]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0F49E" storagetype="uint8" endian="big" sizey="8">
+        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
       </table>
       <description>[SH7058-TARGET AXIS] sub_22EFC@0x46538: Y=0x0F49E [24,40,56,64,72,80,88,104] -&gt; 9600,16000,22400,25600,28800,32000,35200,41600 RPM via U8[FFFF85A4] (400 RPM/bin on the known writer/snapshot path; capped at 255). Z remains Raw_UBYTE.</description>
     </table>
