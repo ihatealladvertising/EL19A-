@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>19BE2A Tuning Guide</title>
+<style>
+:root{
+  --bg:#f5f4f0; --panel:#ffffff; --ink:#1b2026; --soft:#5d6772; --line:#dcd9d1; --rule:#ebe8e1;
+  --accent:#0f5e7a; --accent-bg:#e3eff3; --chip:#eeefec;
+  --ok:#1f7a48; --ok-bg:#e2f3e8; --ld:#8f5508; --ld-bg:#fbeed6; --rw:#5a6470; --rw-bg:#e9ecef;
+  --bad:#b3261e; --bad-bg:#fbe6e4; --info-bg:#e8f0f6;
+  --grid:#e7e7e7; --axis:#c2c2c2; --s1:#257de0; --s2:#f47230; --s3:#00b894;
+  --lo:#84b9f3; --lo-ink:#0b0b0b; --hi:#1b64be; --hi-ink:#ffffff;
+  --side:264px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#13171b; --panel:#1b2026; --ink:#e6e9ec; --soft:#9aa5b1; --line:#2c343d; --rule:#242b33;
+  --accent:#6cc0dc; --accent-bg:#14303a; --chip:#252c34;
+  --ok:#5fcf8c; --ok-bg:#16301f; --ld:#e6b05a; --ld-bg:#33270f; --rw:#a9b3be; --rw-bg:#262d35;
+  --bad:#ff8a80; --bad-bg:#391a18; --info-bg:#172733;
+  --grid:#303030; --axis:#474747; --s1:#338ced; --s2:#e76624; --s3:#00a888;
+  --lo:#1757ac; --lo-ink:#ffffff; --hi:#6aabf1; --hi-ink:#0b0b0b;
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* sidebar */
+#side{position:fixed;inset:0 auto 0 0;width:var(--side);background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:24px 0 40px;z-index:20}
+#side .brand{padding:0 22px 16px;border-bottom:1px solid var(--rule)}
+#side .brand b{display:block;font-size:17px}
+#side .brand span{font-size:12.5px;color:var(--soft)}
+#side h6{margin:18px 22px 4px;font-size:11px;letter-spacing:.9px;text-transform:uppercase;color:var(--soft);font-weight:700}
+#side a{display:flex;gap:10px;padding:5px 22px 5px 19px;border-left:3px solid transparent;color:var(--ink);font-size:14px;line-height:1.35}
+#side a i{font-style:normal;color:var(--soft);min-width:16px;text-align:right;font-variant-numeric:tabular-nums}
+#side a:hover{background:var(--chip);text-decoration:none}
+#side a.on{border-left-color:var(--accent);color:var(--accent);font-weight:600;background:var(--accent-bg)}
+#side a.on i{color:var(--accent)}
+#menu{display:none}
+
+/* page */
+main{margin-left:var(--side);padding:0 44px 90px}
+.wrap{max-width:820px;margin:0 auto}
+header.top{padding:48px 0 8px}
+header.top .kick{font-size:12.5px;letter-spacing:1px;text-transform:uppercase;color:var(--accent);font-weight:700}
+header.top h1{font-size:36px;line-height:1.15;margin:6px 0 10px;letter-spacing:-.4px}
+header.top p{margin:0;color:var(--soft);font-size:17px;max-width:62ch}
+.part{margin:52px 0 0;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--soft);font-weight:700;display:flex;align-items:center;gap:12px}
+.part::after{content:"";flex:1;height:1px;background:var(--line)}
+section{padding-top:34px}
+h2{font-size:25px;line-height:1.2;margin:0 0 6px;letter-spacing:-.2px;display:flex;align-items:center;gap:12px}
+h2 .n{flex:none;min-width:34px;height:34px;padding:0 8px;border-radius:9px;background:var(--accent-bg);color:var(--accent);font-size:16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.lede{color:var(--soft);font-size:17px;margin:0 0 16px;max-width:66ch}
+h3{font-size:17.5px;margin:28px 0 8px}
+p{margin:0 0 12px;max-width:72ch}
+ul{margin:0 0 14px;padding-left:20px;max-width:72ch}
+li{margin:0 0 6px}
+
+/* item names and tags */
+.it{background:var(--chip);border-radius:5px;padding:1px 6px;font-weight:600;font-size:.93em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.tg{display:inline-block;width:28px;text-align:center;font:700 11.5px/1 Consolas,"SF Mono",Menlo,monospace;padding:4px 0;border-radius:4px}
+.tg.ok{color:var(--ok);background:var(--ok-bg)} .tg.ld{color:var(--ld);background:var(--ld-bg)}
+.tg.rw{color:var(--rw);background:var(--rw-bg)} .tg.un{color:var(--bad);background:var(--bad-bg)}
+
+/* callouts */
+.note{border-left:4px solid var(--accent);background:var(--info-bg);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.note>b:first-child{display:block;margin-bottom:2px}
+.note p{max-width:none}
+.note p:last-child,.note ul:last-child{margin-bottom:0}
+.note.warn{border-left-color:var(--ld);background:var(--ld-bg)}
+.note.stop{border-left-color:var(--bad);background:var(--bad-bg)}
+
+/* tables */
+.tw{overflow-x:auto;margin:14px 0 18px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font-size:11.5px;letter-spacing:.7px;text-transform:uppercase;color:var(--soft);padding:9px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.st{white-space:nowrap;font-variant-numeric:tabular-nums}
+td.nm{width:40%;min-width:240px}
+.i{display:flex;gap:9px;align-items:baseline}
+.i+.i{margin-top:5px}
+.i .tg{flex:none}
+.i .it{background:none;padding:0}
+td.nm>.it{display:block;background:none;padding:0}
+td.nm>.it+.it{margin-top:5px}
+td.lb{width:170px;font-weight:600}
+td.lb~td.nm{width:auto}
+.find td:first-child{font-weight:600;width:44%}
+
+/* figures */
+.fig{margin:16px 0 20px;padding:16px 18px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.figs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0 20px}
+.figs .fig{margin:0}
+.fig figcaption b{display:block;font-size:15px}
+.fig figcaption span{display:block;font-size:13.5px;color:var(--soft);margin-bottom:8px}
+.fig .ill{font-size:12.5px;color:var(--soft);margin:6px 0 0}
+.lg{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;margin:2px 0 6px}
+.lg span{display:inline-flex;align-items:center;gap:7px}
+.k{display:inline-block;width:16px;height:3px;border-radius:2px;flex:none}
+.b1{background:var(--s1)} .b2{background:var(--s2)} .b3{background:var(--s3)}
+.ch{position:relative}
+.fig svg{display:block;width:100%;height:auto;overflow:visible}
+.fig svg:focus{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
+.fig svg text{font:12px "Segoe UI",system-ui,sans-serif;fill:var(--soft)}
+.fig svg text.ink{fill:var(--ink)} .fig svg text.e{text-anchor:end} .fig svg text.m{text-anchor:middle}
+.g{stroke:var(--grid);stroke-width:1} .ax{stroke:var(--axis);stroke-width:1}
+.ln{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.c1{stroke:var(--s1)} .c2{stroke:var(--s2)} .c3{stroke:var(--s3)}
+.f1{fill:var(--s1)} .f2{fill:var(--s2)} .f3{fill:var(--s3)}
+.rf{stroke:var(--soft);stroke-width:1.5;stroke-dasharray:6 4;fill:none}
+.xh{stroke:var(--axis);stroke-width:1}
+.dot{stroke:var(--panel);stroke-width:2}
+.band{fill:var(--accent-bg)} .bar{fill:var(--s1)} .mk{stroke:var(--axis);stroke-width:1}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px;line-height:1.45;box-shadow:0 4px 14px rgba(0,0,0,.14);white-space:nowrap;z-index:5}
+.tip .th{color:var(--soft);font-size:12px}
+.tip .tr{display:flex;align-items:center;gap:7px}
+.tip .tr span{color:var(--soft)}
+.vals{margin-top:6px;font-size:13px}
+.vals summary{cursor:pointer;color:var(--soft);width:max-content}
+.vals .tw{margin:8px 0 4px}
+.vals table{font-size:13px} .vals td,.vals th{padding:5px 10px;text-align:right;white-space:nowrap}
+.vals td:first-child,.vals th:first-child{text-align:left}
+
+/* box diagrams */
+.flow,.eq{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin:14px 0 8px}
+.flow>div,.eq>div,.bx{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13.5px;line-height:1.35}
+.flow>div{flex:1 1 112px;min-width:104px}
+.flow b,.eq b,.bx b{display:block;font-size:14px}
+.flow span,.eq span,.bx span{color:var(--soft)}
+.flow>i,.eq>i,.cmp>i{align-self:center;color:var(--soft);font-style:normal;font-size:18px;padding:0 2px}
+.eq>div.res{border-color:var(--accent);background:var(--accent-bg)}
+.cmp{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:14px 0 8px}
+.cmp .col{display:flex;flex-direction:column;gap:6px}
+.bx.good{border-color:var(--ok);background:var(--ok-bg)} .bx.bad{border-color:var(--bad);background:var(--bad-bg)}
+.cap{font-size:13.5px;color:var(--soft);margin:0 0 14px}
+.fan{display:grid;grid-template-columns:minmax(150px,210px) 1fr;gap:8px 14px;align-items:center;font-size:13.5px}
+.fan .row{display:flex;gap:2px;height:28px}
+.fan .row div{display:flex;align-items:center;padding:0 9px;border-radius:4px;font-weight:600;font-size:12.5px;overflow:hidden;white-space:nowrap}
+.fan .off{background:var(--chip);color:var(--soft)} .fan .lo{background:var(--lo);color:var(--lo-ink)} .fan .hi{background:var(--hi);color:var(--hi-ink)}
+.fan .sc{position:relative;height:18px;font-size:12px;color:var(--soft)}
+.fan .sc span{position:absolute;transform:translateX(-50%)}
+footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--line);color:var(--soft);font-size:13.5px}
+
+@media (max-width:1180px){.figs{grid-template-columns:1fr}}
+@media (max-width:980px){
+  #side{transform:translateX(-100%);transition:transform .2s}
+  #side.open{transform:none;box-shadow:0 0 30px rgba(0,0,0,.25)}
+  main{margin-left:0;padding:0 18px 80px}
+  #menu{display:block;position:fixed;right:14px;bottom:14px;z-index:30;border:0;border-radius:999px;background:var(--accent);color:#fff;font:600 14px inherit;padding:11px 18px;box-shadow:0 3px 12px rgba(0,0,0,.3)}
+  header.top h1{font-size:29px} h2{font-size:22px}
+}
+@media (max-width:640px){
+  .tw table,.tw tbody,.tw tr,.tw td{display:block;width:auto}
+  .tw thead{display:none}
+  .tw tr{padding:10px 0;border-bottom:1px solid var(--rule)}
+  .tw tr:last-child{border-bottom:0}
+  .tw td{border:0;padding:2px 14px}
+  td.nm{min-width:0} td.st{white-space:normal}
+  td.st::before{content:"Stock: ";color:var(--soft)}
+  .find td:first-child{width:auto}
+  td.lb{width:auto}
+  .flow>i,.eq>i,.cmp>i{display:none}
+  .vals .tw table{display:table} .vals .tw tbody{display:table-row-group} .vals .tw tr{display:table-row;padding:0} .vals .tw td{display:table-cell;padding:5px 10px}
+  .vals .tw thead{display:table-header-group}
+  .fan{grid-template-columns:1fr}
+}
+@media print{
+  #side,#menu,.vals{display:none} main{margin:0;padding:0} body{background:#fff;font-size:11pt}
+  .tw,.note,.fig{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<nav id="side" aria-label="Contents">
+  <div class="brand"><b>19BE2A Tuning Guide</b><span>Nissan VQ40DE &middot; stock calibration</span></div>
+  <h6>Start here</h6>
+  <a href="#rules"><i>1</i>The two rules</a>
+  <a href="#read"><i>2</i>Reading the definition</a>
+  <a href="#find"><i>3</i>Find it fast</a>
+  <a href="#chain"><i>4</i>How the ECU works</a>
+  <h6>Tuning</h6>
+  <a href="#pedal"><i>5</i>Pedal feel</a>
+  <a href="#dfco"><i>6</i>Rev hang and fuel cut</a>
+  <a href="#load"><i>7</i>Airflow and load</a>
+  <a href="#fuel"><i>8</i>Fuel enrichment</a>
+  <a href="#loop"><i>9</i>Closed-loop fuel</a>
+  <a href="#spark"><i>10</i>Ignition timing</a>
+  <a href="#knock"><i>11</i>Knock control</a>
+  <a href="#idle"><i>12</i>Idle</a>
+  <a href="#cam"><i>13</i>Cam timing</a>
+  <a href="#limits"><i>14</i>Rev and speed limiters</a>
+  <a href="#cruise"><i>15</i>Cruise control</a>
+  <a href="#fan"><i>16</i>Cooling fan</a>
+  <a href="#other"><i>17</i>Sensors, codes, options</a>
+  <h6>Reference</h6>
+  <a href="#off"><i>18</i>Switched off from the factory</a>
+  <a href="#fix"><i>19</i>When an edit goes wrong</a>
+</nav>
+<button id="menu" type="button" aria-controls="side">Contents</button>
+
+<main><div class="wrap">
+
+<header class="top" id="top">
+  <div class="kick">Nissan VQ40DE &middot; ECU 19BE2A &middot; definition v3.81</div>
+  <h1>Tuning the stock calibration</h1>
+  <p>Which items in <b>19BE2A.xdf</b> to edit for a given result, and what must change together.
+     Item names are written as they appear in TunerPro. Stock values are for a warm engine.</p>
+</header>
+
+<div class="part">Start here</div>
+
+<section id="rules">
+  <h2><span class="n">1</span>The two rules</h2>
+  <p class="lede">Break either one and the ECU stores P0605, lights the VDC lamp and limits the throttle.</p>
+
+  <h3>Rule 1: edit a table and its (Val) copy together</h3>
+  <p>The throttle is electronic, so the ECU works out the pedal request, torque and throttle opening twice, from two sets of
+     tables, and compares the answers.</p>
+  <div class="cmp">
+    <div class="bx"><b>Pedal and sensors</b></div><i>&rarr;</i>
+    <div class="col"><div class="bx"><b>Main tables</b></div><div class="bx"><b>(Val) tables</b></div></div><i>&rarr;</i>
+    <div class="bx"><b>Compare</b></div><i>&rarr;</i>
+    <div class="col"><div class="bx good"><b>Match</b><span>normal running</span></div><div class="bx bad"><b>Differ</b><span>P0605, VDC lamp, limited throttle</span></div></div>
+  </div>
+  <p>A copy is named like its main item with <span class="it">(Val)</span> on the end and sits directly below it. Paste the same values into both.
+     An item with no <span class="it">(Val)</span> below it has no copy. The pairs you are likely to edit:</p>
+  <div class="tw"><table>
+    <thead><tr><th>Main item (each has a Val copy)</th><th>Used for</th></tr></thead>
+    <tbody>
+    <tr><td class="nm"><span class="it">Accelerator pedal map - 0 (blend weight 0)</span><span class="it">Accelerator pedal map - 1 (blend weight 1)</span><span class="it">Accelerator pedal map - crossfade weight vs speed</span><span class="it">Accelerator pedal map - post-blend gain</span></td><td>Pedal feel</td></tr>
+    <tr><td class="nm"><span class="it">Accelerator pedal map 4LO - 0 (blend weight 0)</span><span class="it">Accelerator pedal map 4LO - 1 (blend weight 1)</span></td><td>Pedal feel in low range</td></tr>
+    <tr><td class="nm"><span class="it">Base throttle area vs coolant</span><span class="it">Base throttle area vs rpm</span></td><td>Base idle opening</td></tr>
+    <tr><td class="nm"><span class="it">Cruise - tyre radius / final drive (force to torque)</span></td><td>Cruise control after a tyre or gearing change</td></tr>
+    </tbody></table></div>
+  <p>The torque model and throttle limits have copies too. Leave those stock.</p>
+  <div class="note"><b>Identical is not the same as paired</b>
+    <p>The two idle speed targets, and the high-octane and regular-fuel spark trims, hold the same data in stock but are separate
+       stages. Only an item named <span class="it">(Val)</span> is a cross-check copy.</p></div>
+
+  <h3>Rule 2: the check words must be corrected</h3>
+  <p>The ECU checks six check words over its memory. TunerPro does not recalculate them, so they must be corrected before an
+     edited file goes into the ECU. The items in the Checksums folder only display the stored values.</p>
+</section>
+
+<section id="read">
+  <h2><span class="n">2</span>Reading the definition</h2>
+  <p class="lede">The tag at the end of each title says how far to trust the item.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Tag</th><th>Means</th><th>Do</th></tr></thead>
+    <tbody>
+    <tr><td><span class="tg ok">OK</span></td><td>Proven: role and scaling are established.</td><td>Tune.</td></tr>
+    <tr><td><span class="tg ld">~</span></td><td>Lead: role known, scaling not yet checked on a vehicle.</td><td>Change a little and confirm the result.</td></tr>
+    <tr><td><span class="tg rw">?</span> <span class="tg un">!</span></td><td>Unproven: role, units or size not confirmed. Most of the file.</td><td>Leave alone.</td></tr>
+    </tbody></table></div>
+  <div class="tw"><table>
+    <thead><tr><th>In a title</th><th>Means</th></tr></thead>
+    <tbody>
+    <tr><td><span class="it">(Val)</span></td><td>Cross-check copy of the item above it (<a href="#rules">rule 1</a>).</td></tr>
+    <tr><td><span class="it">(inactive)</span></td><td>Switched off in this calibration. Editing it changes nothing (<a href="#off">section 18</a>).</td></tr>
+    <tr><td><span class="it">[flat]</span></td><td>Every cell holds the same value, so the table does nothing until filled in.</td></tr>
+    <tr><td><span class="it">(AT)</span> <span class="it">(MT)</span></td><td>For one gearbox type. This calibration is a manual.</td></tr>
+    </tbody></table></div>
+  <ul>
+    <li><b>Sub-folders.</b> Each folder keeps its unproven items in <b>Unproven - Verify Before Editing</b> and its switched-off items in
+        <b>Inactive From Factory</b>. What is left in the folder itself is safe to work with.</li>
+    <li><b>Axes.</b> Axis items are named <span class="it">Axis @0x&hellip;</span> and list every table that uses them. A shared axis moves all of its tables.</li>
+    <li><b>Rows and columns.</b> Each description names what a table is mapped against, rows first.</li>
+    <li><b>Load</b> is how full the cylinders are, in % of a full charge. <b>Throttle load</b> is a faster estimate of the same thing
+        from throttle opening and engine speed (0 to 87.5&nbsp;%). <b>Throttle area</b> is the throttle opening in % of fully open, used for idle air.</li>
+  </ul>
+</section>
+
+<section id="find">
+  <h2><span class="n">3</span>Find it fast</h2>
+  <div class="tw"><table class="find">
+    <thead><tr><th>To&hellip;</th><th>Edit</th><th>Section</th></tr></thead>
+    <tbody>
+    <tr><td>Sharpen or soften the pedal</td><td>The accelerator pedal maps</td><td><a href="#pedal">5</a></td></tr>
+    <tr><td>Remove the change in pedal feel near 30 km/h</td><td>The pedal crossfade weight</td><td><a href="#pedal">5</a></td></tr>
+    <tr><td>Reduce rev hang</td><td>Fuel cut delay, cut and restore curves, restore floor</td><td><a href="#dfco">6</a></td></tr>
+    <tr><td>Change full-throttle fuelling</td><td>Power enrichment fuel factor</td><td><a href="#fuel">8</a></td></tr>
+    <tr><td>Change cold-start fuelling</td><td>Cranking, after-start and warm-up enrichment</td><td><a href="#fuel">8</a></td></tr>
+    <tr><td>Add or remove spark advance</td><td>Ignition timing trim maps</td><td><a href="#spark">10</a></td></tr>
+    <tr><td>Change the idle speed</td><td>Idle speed targets and floors</td><td><a href="#idle">12</a></td></tr>
+    <tr><td>Make the idle firmer when a load comes on</td><td>Idle spark feedback gains</td><td><a href="#idlespark">12</a></td></tr>
+    <tr><td>Move the torque curve</td><td>Intake cam target</td><td><a href="#cam">13</a></td></tr>
+    <tr><td>Raise the rev limit or top speed</td><td>Rev limiter, vehicle speed limiter</td><td><a href="#limits">14</a></td></tr>
+    <tr><td>Fix cruise control after a tyre or gearing change</td><td>Cruise tyre radius / final drive</td><td><a href="#cruise">15</a></td></tr>
+    <tr><td>Bring the fan on earlier</td><td>Cooling fan switch temperatures</td><td><a href="#fan">16</a></td></tr>
+    <tr><td>Switch a trouble code off</td><td>DTC Switches</td><td><a href="#other">17</a></td></tr>
+    </tbody></table></div>
+</section>
+
+<section id="chain">
+  <h2><span class="n">4</span>How the ECU works</h2>
+  <p class="lede">One chain turns measured air into fuel and spark. Another turns the pedal into a throttle opening.</p>
+  <div class="flow">
+    <div><b>Airflow sensor</b><span>g/s</span></div><i>&rarr;</i>
+    <div><b>Load</b><span>% of a full cylinder</span></div><i>&rarr;</i>
+    <div><b>Fuel</b><span>load &times; enrichment, trimmed by feedback</span></div>
+  </div>
+  <div class="flow">
+    <div><b>Engine speed &times; load</b></div><i>&rarr;</i>
+    <div><b>Base spark</b><span>calculated</span></div><i>+</i>
+    <div><b>Trim map</b><span>what you tune</span></div><i>&minus;</i>
+    <div><b>Retards</b><span>knock, heat, fuel cut</span></div>
+  </div>
+  <div class="flow">
+    <div><b>Pedal angle</b></div><i>&rarr;</i>
+    <div><b>Pedal maps</b><span>blended by road speed</span></div><i>&rarr;</i>
+    <div><b>Torque model</b><span>and limits</span></div><i>&rarr;</i>
+    <div><b>Throttle target</b><span>plus idle air</span></div>
+  </div>
+  <ul>
+    <li>There is no base fuel table. Fuel follows the measured air and the maps correct it.</li>
+    <li>With the stock torque model the throttle follows the pedal maps closely, so the pedal maps set the feel.</li>
+    <li>Nothing slows the throttle when you lift. Slow-falling revs come from fuel (<a href="#dfco">section 6</a>).</li>
+  </ul>
+</section>
+
+<div class="part">Tuning</div>
+
+<section id="pedal">
+  <h2><span class="n">5</span>Pedal feel</h2>
+  <p class="lede">A soft map for low speed and a linear map for higher speed, with a handover between 28 and 38 km/h.</p>
+  <div class="figs"><figure class="fig"><figcaption><b>Stock pedal maps</b><span>Throttle-angle request in degrees, by pedal angle</span></figcaption><div class="lg"><span><i class="k b1"></i>Map 0</span><span><i class="k b2"></i>Map 1</span><span><i class="k b3"></i>4LO maps</span></div><div class="ch" data-chart="{&quot;x&quot;:[0,5.6,11.2,16.8,22.4,28,33.6,39.2,44.8,50.4,56,61.6,67.2,72.8,78.4,84],&quot;xl&quot;:&quot;Pedal angle&quot;,&quot;xu&quot;:&quot;\u00b0&quot;,&quot;yu&quot;:&quot;\u00b0&quot;,&quot;s&quot;:[{&quot;n&quot;:&quot;Map 0&quot;,&quot;d&quot;:[0,3.8,7.7,12.2,16.9,22.1,27.2,33.6,41.4,49.2,56,61.6,67.2,72.8,78.4,84]},{&quot;n&quot;:&quot;Map 1&quot;,&quot;d&quot;:[0,5.6,11.2,16.8,22.4,28,33.6,39.2,44.8,50.4,56,61.6,67.2,72.8,78.4,84]},{&quot;n&quot;:&quot;4LO maps&quot;,&quot;d&quot;:[0,2.2,4.8,8,11,14.5,19,25,36,49.2,56,61.6,67.2,72.8,78.4,84]}],&quot;g&quot;:{&quot;W&quot;:420,&quot;H&quot;:260,&quot;ml&quot;:48,&quot;mr&quot;:14,&quot;mt&quot;:12,&quot;mb&quot;:42,&quot;x0&quot;:0,&quot;x1&quot;:84,&quot;y0&quot;:0,&quot;y1&quot;:80}}"><svg viewBox="0 0 420 260" role="img" tabindex="0" aria-label="Stock pedal maps. Throttle-angle request in degrees, by pedal angle. Use the arrow keys to read values."><line class="ax" x1="48" y1="218" x2="406" y2="218"/><text class="e" x="40" y="222">0</text><line class="g" x1="48" y1="166.5" x2="406" y2="166.5"/><text class="e" x="40" y="170.5">20</text><line class="g" x1="48" y1="115" x2="406" y2="115"/><text class="e" x="40" y="119">40</text><line class="g" x1="48" y1="63.5" x2="406" y2="63.5"/><text class="e" x="40" y="67.5">60</text><line class="g" x1="48" y1="12" x2="406" y2="12"/><text class="e" x="40" y="16">80</text><text class="m" x="48" y="236">0</text><text class="m" x="133.2" y="236">20</text><text class="m" x="218.5" y="236">40</text><text class="m" x="303.7" y="236">60</text><text class="m" x="389" y="236">80</text><text class="m" x="227" y="256">Pedal angle (degrees)</text><polyline class="ln c1" points="48,218 71.9,208.2 95.7,198.2 119.6,186.6 143.5,174.5 167.3,161.1 191.2,148 215.1,131.5 238.9,111.4 262.8,91.3 286.7,73.8 310.5,59.4 334.4,45 358.3,30.5 382.1,16.1 406,1.7"/><polyline class="ln c2" points="48,218 71.9,203.6 95.7,189.2 119.6,174.7 143.5,160.3 167.3,145.9 191.2,131.5 215.1,117.1 238.9,102.6 262.8,88.2 286.7,73.8 310.5,59.4 334.4,45 358.3,30.5 382.1,16.1 406,1.7"/><polyline class="ln c3" points="48,218 71.9,212.3 95.7,205.6 119.6,197.4 143.5,189.7 167.3,180.7 191.2,169.1 215.1,153.6 238.9,125.3 262.8,91.3 286.7,73.8 310.5,59.4 334.4,45 358.3,30.5 382.1,16.1 406,1.7"/></svg><div class="tip" hidden></div></div><p class="ill">Maps 0 and 1 are the same above 56° of pedal.</p><details class="vals"><summary>Values</summary><div class="tw"><table><tr><th>Pedal angle (degrees)</th><th>0</th><th>5.6</th><th>11.2</th><th>16.8</th><th>22.4</th><th>28</th><th>33.6</th><th>39.2</th><th>44.8</th><th>50.4</th><th>56</th><th>61.6</th><th>67.2</th><th>72.8</th><th>78.4</th><th>84</th></tr><tr><td>Map 0</td><td>0</td><td>3.8</td><td>7.7</td><td>12.2</td><td>16.9</td><td>22.1</td><td>27.2</td><td>33.6</td><td>41.4</td><td>49.2</td><td>56</td><td>61.6</td><td>67.2</td><td>72.8</td><td>78.4</td><td>84</td></tr><tr><td>Map 1</td><td>0</td><td>5.6</td><td>11.2</td><td>16.8</td><td>22.4</td><td>28</td><td>33.6</td><td>39.2</td><td>44.8</td><td>50.4</td><td>56</td><td>61.6</td><td>67.2</td><td>72.8</td><td>78.4</td><td>84</td></tr><tr><td>4LO maps</td><td>0</td><td>2.2</td><td>4.8</td><td>8</td><td>11</td><td>14.5</td><td>19</td><td>25</td><td>36</td><td>49.2</td><td>56</td><td>61.6</td><td>67.2</td><td>72.8</td><td>78.4</td><td>84</td></tr></table></div></details></figure><figure class="fig"><figcaption><b>Stock handover</b><span>Blend weight by road speed: 0 is map 0, 1 is map 1</span></figcaption><div class="ch" data-chart="{&quot;x&quot;:[0,28,30,32,34,36,38,60],&quot;xl&quot;:&quot;Road speed&quot;,&quot;xu&quot;:&quot; km/h&quot;,&quot;yu&quot;:&quot;&quot;,&quot;s&quot;:[{&quot;n&quot;:&quot;Blend weight&quot;,&quot;d&quot;:[0,0,0.2,0.4,0.6,0.8,1,1]}],&quot;g&quot;:{&quot;W&quot;:420,&quot;H&quot;:260,&quot;ml&quot;:48,&quot;mr&quot;:14,&quot;mt&quot;:12,&quot;mb&quot;:42,&quot;x0&quot;:0,&quot;x1&quot;:60,&quot;y0&quot;:0,&quot;y1&quot;:1}}"><svg viewBox="0 0 420 260" role="img" tabindex="0" aria-label="Stock handover. Blend weight by road speed: 0 is map 0, 1 is map 1. Use the arrow keys to read values."><line class="ax" x1="48" y1="218" x2="406" y2="218"/><text class="e" x="40" y="222">0</text><line class="g" x1="48" y1="176.8" x2="406" y2="176.8"/><text class="e" x="40" y="180.8">0.2</text><line class="g" x1="48" y1="135.6" x2="406" y2="135.6"/><text class="e" x="40" y="139.6">0.4</text><line class="g" x1="48" y1="94.4" x2="406" y2="94.4"/><text class="e" x="40" y="98.4">0.6</text><line class="g" x1="48" y1="53.2" x2="406" y2="53.2"/><text class="e" x="40" y="57.2">0.8</text><line class="g" x1="48" y1="12" x2="406" y2="12"/><text class="e" x="40" y="16">1</text><text class="m" x="48" y="236">0</text><text class="m" x="107.7" y="236">10</text><text class="m" x="167.3" y="236">20</text><text class="m" x="227" y="236">30</text><text class="m" x="286.7" y="236">40</text><text class="m" x="346.3" y="236">50</text><text class="m" x="406" y="236">60</text><text class="m" x="227" y="256">Road speed (km/h)</text><polyline class="ln c1" points="48,218 215.1,218 227,176.8 238.9,135.6 250.9,94.4 262.8,53.2 274.7,12 406,12"/></svg><div class="tip" hidden></div></div><p class="ill">The weight stays at 1 above 38 km/h.</p><details class="vals"><summary>Values</summary><div class="tw"><table><tr><th>Road speed (km/h)</th><th>0</th><th>28</th><th>30</th><th>32</th><th>34</th><th>36</th><th>38</th><th>60</th></tr><tr><td>Blend weight</td><td>0</td><td>0</td><td>0.2</td><td>0.4</td><td>0.6</td><td>0.8</td><td>1</td><td>1</td></tr></table></div></details></figure></div>
+  <div class="tw"><table>
+    <thead><tr><th>Item</th><th>Stock</th><th>What it does</th></tr></thead>
+    <tbody>
+    <tr><td class="nm"><div class="i"><span class="tg ok">OK</span><span class="it">Accelerator pedal map - 0 (blend weight 0)</span></div></td><td class="st">soft</td><td>Pedal response below 28 km/h. Raise the middle for a sharper pedal.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ok">OK</span><span class="it">Accelerator pedal map - 1 (blend weight 1)</span></div></td><td class="st">linear</td><td>Pedal response above 38 km/h.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ok">OK</span><span class="it">Accelerator pedal map - crossfade weight vs speed</span></div></td><td class="st">0 to 1 over 28&ndash;38 km/h</td><td>Where the handover happens. Move the ramp, or hold one weight at every speed for no handover.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ok">OK</span><span class="it">Accelerator pedal map 4LO - 0 (blend weight 0)</span></div><div class="i"><span class="tg ok">OK</span><span class="it">Accelerator pedal map 4LO - 1 (blend weight 1)</span></div></td><td class="st">identical</td><td>Used in low range instead. The same data in both, so no handover in low range.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ok">OK</span><span class="it">Accelerator pedal map - post-blend gain</span></div></td><td class="st">1.0</td><td>Multiplies the blended request, by pedal angle.</td></tr>
+    </tbody></table></div>
+  <div class="note warn"><b>Every item above has a (Val) copy</b><p>Paste each edited curve into the copy below it.</p></div>
+  <ul>
+    <li><b>Same feel at every speed:</b> make map 0 and map 1 identical.</li>
+    <li><b>Sharper in town only:</b> reshape map 0.</li>
+    <li><b>Keep the top end stock</b> so a floored pedal still asks for full throttle. Reshape the middle.</li>
+  </ul>
+
+  <h3>Tip-in boost (off in stock)</h3>
+  <p>A quick push of the pedal can briefly multiply the request. Stock switches it off three ways: the trigger can never be reached,
+     the ceiling is 1.0, and the minimum pedal angle is full pedal. <b>To use it, change all three</b>; the ramp rate does nothing on its own.
+     It does not act in low range, and it has not been tried on a vehicle.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Item</th><th>Stock</th><th>What it does</th></tr></thead>
+    <tbody>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Pedal tip-in boost - trigger rate (pedal x speed)</span></div></td><td class="st">never reached</td><td>How fast the pedal must rise to arm the boost.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Pedal tip-in boost - minimum pedal angle</span></div></td><td class="st">80&deg;</td><td>Arms only at or above this pedal angle. 80&deg; is full pedal: lower it for a boost at part pedal.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Pedal tip-in boost - gain ceiling vs pedal</span></div></td><td class="st">1.0</td><td>Largest multiplier. Above 1.0 gives a boost.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Pedal tip-in boost - gain ramp rate</span></div></td><td class="st">1.0 to 2.0 in 0.2 s</td><td>How fast the gain rises and falls.</td></tr>
+    </tbody></table></div>
+
+  <h3>Brake override</h3>
+  <p>With the brake pressed, in gear, at 10 km/h or more, a pedal held at 20&deg; or beyond for 0.3 s is capped at 20&deg; until the brake
+     is released. It can cut a long throttle blip made with the brake on. Its four settings start with <span class="it">Brake override - &hellip;</span>.</p>
+</section>
+
+<section id="dfco">
+  <h2><span class="n">6</span>Rev hang and fuel cut</h2>
+  <p class="lede">After a lift the engine is still fuelled for about a second. The longer fuel stays on, and the sooner it returns, the more the revs hang.</p>
+  <figure class="fig">
+    <figcaption><b>What happens when you lift</b><span>Engine speed against time</span></figcaption>
+    <svg viewBox="0 0 680 230" role="img" aria-label="After the pedal is released the engine stays fuelled through the cut delay, then fuel is off until engine speed falls to the restore speed.">
+      <rect class="band" x="300" y="28" width="170" height="168"/>
+      <line class="mk" x1="170" y1="28" x2="170" y2="196"/><line class="mk" x1="300" y1="28" x2="300" y2="196"/><line class="mk" x1="470" y1="28" x2="470" y2="196"/>
+      <line class="ax" x1="60" y1="196" x2="660" y2="196"/><line class="ax" x1="60" y1="28" x2="60" y2="196"/>
+      <path class="rf" d="M60,116H660"/><path class="rf" d="M60,150H660"/>
+      <text class="ink e" x="656" y="110">Cut speed</text><text class="ink e" x="656" y="144">Restore speed</text>
+      <path class="ln c1" d="M60,48L170,48L300,71L470,150C520,172 580,178 660,179"/>
+      <text class="ink m" x="115" y="20">Driving</text><text class="ink m" x="235" y="20">Cut delay</text>
+      <text class="ink m" x="385" y="20">Fuel off</text><text class="ink m" x="565" y="20">Fuel back</text>
+      <text class="m" x="170" y="212">pedal released</text><text class="e" x="52" y="34">rpm</text><text class="e" x="660" y="212">time</text>
+    </svg>
+    <p class="ill">Illustration, not to scale. Spark is pulled back during the cut delay.</p>
+  </figure>
+  <figure class="fig"><figcaption><b>Stock fuel cut and restore speeds</b><span>Engine speed in rpm, by coolant temperature (curve A)</span></figcaption><div class="lg"><span><i class="k b1"></i>Cut above</span><span><i class="k b2"></i>Restore below</span></div><div class="ch" data-chart="{&quot;x&quot;:[-40,-30,-20,-10,0,10,20,30,40,50,60,70,80,90,100,110],&quot;xl&quot;:&quot;Coolant temperature&quot;,&quot;xu&quot;:&quot; \u00b0C&quot;,&quot;yu&quot;:&quot; rpm&quot;,&quot;s&quot;:[{&quot;n&quot;:&quot;Cut above&quot;,&quot;d&quot;:[3000,3000,3000,3000,3000,2800,2700,2600,2500,2400,2200,2000,1800,1800,1800,1800]},{&quot;n&quot;:&quot;Restore below&quot;,&quot;d&quot;:[2000,2000,2000,2000,2000,1800,1700,1600,1500,1400,1400,1400,1200,1200,1200,1400]}],&quot;g&quot;:{&quot;W&quot;:680,&quot;H&quot;:220,&quot;ml&quot;:48,&quot;mr&quot;:14,&quot;mt&quot;:12,&quot;mb&quot;:42,&quot;x0&quot;:-40,&quot;x1&quot;:110,&quot;y0&quot;:0,&quot;y1&quot;:3000}}"><svg viewBox="0 0 680 220" role="img" tabindex="0" aria-label="Stock fuel cut and restore speeds. Engine speed in rpm, by coolant temperature (curve A). Use the arrow keys to read values."><line class="ax" x1="48" y1="178" x2="666" y2="178"/><text class="e" x="40" y="182">0</text><line class="g" x1="48" y1="122.7" x2="666" y2="122.7"/><text class="e" x="40" y="126.7">1,000</text><line class="g" x1="48" y1="67.3" x2="666" y2="67.3"/><text class="e" x="40" y="71.3">2,000</text><line class="g" x1="48" y1="12" x2="666" y2="12"/><text class="e" x="40" y="16">3,000</text><text class="m" x="48" y="196">-40</text><text class="m" x="130.4" y="196">-20</text><text class="m" x="212.8" y="196">0</text><text class="m" x="295.2" y="196">20</text><text class="m" x="377.6" y="196">40</text><text class="m" x="460" y="196">60</text><text class="m" x="542.4" y="196">80</text><text class="m" x="624.8" y="196">100</text><text class="m" x="357" y="216">Coolant temperature (°C)</text><polyline class="ln c1" points="48,12 89.2,12 130.4,12 171.6,12 212.8,12 254,23.1 295.2,28.6 336.4,34.1 377.6,39.7 418.8,45.2 460,56.3 501.2,67.3 542.4,78.4 583.6,78.4 624.8,78.4 666,78.4"/><polyline class="ln c2" points="48,67.3 89.2,67.3 130.4,67.3 171.6,67.3 212.8,67.3 254,78.4 295.2,83.9 336.4,89.5 377.6,95 418.8,100.5 460,100.5 501.2,100.5 542.4,111.6 583.6,111.6 624.8,111.6 666,100.5"/></svg><div class="tip" hidden></div></div><details class="vals"><summary>Values</summary><div class="tw"><table><tr><th>Coolant temperature (°C)</th><th>-40</th><th>-30</th><th>-20</th><th>-10</th><th>0</th><th>10</th><th>20</th><th>30</th><th>40</th><th>50</th><th>60</th><th>70</th><th>80</th><th>90</th><th>100</th><th>110</th></tr><tr><td>Cut above</td><td>3000</td><td>3000</td><td>3000</td><td>3000</td><td>3000</td><td>2800</td><td>2700</td><td>2600</td><td>2500</td><td>2400</td><td>2200</td><td>2000</td><td>1800</td><td>1800</td><td>1800</td><td>1800</td></tr><tr><td>Restore below</td><td>2000</td><td>2000</td><td>2000</td><td>2000</td><td>2000</td><td>1800</td><td>1700</td><td>1600</td><td>1500</td><td>1400</td><td>1400</td><td>1400</td><td>1200</td><td>1200</td><td>1200</td><td>1400</td></tr></table></div></details></figure>
+  <div class="tw"><table>
+    <thead><tr><th>Item</th><th>Stock</th><th>To reduce rev hang</th></tr></thead>
+    <tbody>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Decel fuel cut - delay (warm)</span></div></td><td class="st">1020 ms to 2400 rpm<br>820 ms from 3200 rpm</td><td>Lower it. The most direct lever. Rows engine speed, columns load.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ok">OK</span><span class="it">Decel fuel cut - rpm vs coolant (A)</span></div></td><td class="st">1800 rpm</td><td>Lower it, so the cut still happens on a lift at lower revs.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Decel fuel restore - rpm vs coolant (A)</span></div></td><td class="st">1200 rpm</td><td>Lower it, so fuel stays off further down.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Decel fuel restore - rpm floor (zoned)</span></div></td><td class="st">1200 to 1550 rpm</td><td>The restore curve cannot go below this. Lower it too, or the restore edit does nothing. Four zones, by how fast the revs are falling.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Decel fuel cut - delay (cold)</span></div></td><td class="st">770 ms</td><td>The delay below 70&nbsp;&deg;C coolant.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Fuel-cut spark retard - amount</span></div></td><td class="st">17&deg;</td><td>Spark pulled back during the delay, which takes torque away. Already large.</td></tr>
+    </tbody></table></div>
+  <ul>
+    <li><b>Edit curve A.</b> The (B) curves are selected in the higher gears, but curve A sets what you feel in every gear.</li>
+    <li><b>Leave</b> <span class="it">Decel fuel cut - minimum vehicle speed</span> (8 km/h). It stops a stall when rolling to a halt.</li>
+  </ul>
+  <div class="note warn"><b>Do not take it too far</b>
+    <p>If fuel returns too late the engine stumbles or stalls as it reaches idle. Keep the restore speed well above the 625 rpm idle
+       target and move in steps of 100 rpm or 100 ms.</p></div>
+</section>
+
+<section id="load">
+  <h2><span class="n">7</span>Airflow and load</h2>
+  <p class="lede">Everything downstream trusts these numbers. Mostly: know it, leave it.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Item</th><th>What it does</th><th>When to touch it</th></tr></thead>
+    <tbody>
+    <tr><td class="nm"><div class="i"><span class="tg ok">OK</span><span class="it">MAF sensor - calibration curve</span></div></td><td>Sensor voltage to grams per second.</td><td>Only for a different sensor or intake tube.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ok">OK</span><span class="it">Fuel compensation - main</span></div></td><td>Multiplies the calculated load. Rows engine speed, columns throttle load. 100&nbsp;% is no change.</td><td>The closest thing to a base fuel map. It also moves where the engine sits in every load-indexed map, spark included.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ok">OK</span><span class="it">Load filter - speed while load rises (rpm x throttle load)</span></div><div class="i"><span class="tg ok">OK</span><span class="it">Load filter - speed while load falls (rpm x throttle load)</span></div></td><td>How fast the load used for fuelling follows a change in airflow.</td><td>Transient fuelling. Faster means fuel follows the throttle sooner.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Load filter - transient lead gain</span></div></td><td>Adds a multiple of the last load change on a quick throttle movement. Stock 2.5.</td><td>Transient fuelling.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ok">OK</span><span class="it">Cranking - load vs coolant</span></div></td><td>The load used while cranking, in place of the airflow reading.</td><td>Starting problems.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Load calculation - airflow-to-load constant (K)</span></div></td><td>Scales airflow into load.</td><td>Never. It rescales fuel and every load axis at once.</td></tr>
+    </tbody></table></div>
+</section>
+
+<section id="fuel">
+  <h2><span class="n">8</span>Fuel enrichment</h2>
+  <p class="lede">Extra fuel on top of the load-based amount: for power, for a cold engine and for a hot one.</p>
+
+  <h3>Power enrichment</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Item</th><th>Stock</th><th>What it does</th></tr></thead>
+    <tbody>
+    <tr><td class="nm"><div class="i"><span class="tg ok">OK</span><span class="it">Power enrichment - fuel factor (rpm x load)</span></div></td><td class="st">up to 130&nbsp;%</td><td>The full-throttle fuel map. Rows 1200&ndash;5200 rpm, columns 41&ndash;100&nbsp;% load. Raise a cell to richen it; 130&nbsp;% is about 11.3 to 1.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ok">OK</span><span class="it">Power enrichment - switch-on level</span></div></td><td class="st">101.6&nbsp;%</td><td>The map is applied only where a cell reaches this.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ok">OK</span><span class="it">Power enrichment - full-load trigger vs rpm</span></div></td><td class="st">flat</td><td>Above this requested throttle the 100&nbsp;% load column is used at any load.</td></tr>
+    </tbody></table></div>
+
+  <h3>Cold start</h3>
+  <figure class="fig">
+    <figcaption><b>What adds fuel after a cold start</b><span>Each bar shows when that enrichment is active</span></figcaption>
+    <svg viewBox="0 0 680 176" role="img" aria-label="Cranking fuel runs until the engine fires. After-start and warm-up enrichment run from then until air-fuel feedback starts. Cold load enrichment runs until the coolant reaches 40 degrees. Feedback then trims the fuel.">
+      <line class="mk" x1="290" y1="22" x2="290" y2="166"/><line class="mk" x1="430" y1="22" x2="430" y2="166"/><line class="mk" x1="560" y1="22" x2="560" y2="166"/>
+      <text class="m" x="290" y="14">engine fires</text><text class="m" x="430" y="14">feedback starts</text><text class="m" x="560" y="14">coolant 40 &deg;C</text>
+      <defs><linearGradient id="fade"><stop offset="0" style="stop-color:var(--s1)"/><stop offset="1" style="stop-color:var(--s1);stop-opacity:.25"/></linearGradient></defs>
+      <text class="ink" x="0" y="47">Cranking fuel</text><rect class="bar" x="210" y="34" width="78" height="18" rx="4"/>
+      <text class="ink" x="0" y="75">After-start enrichment</text><rect x="292" y="62" width="136" height="18" rx="4" fill="url(#fade)"/>
+      <text class="ink" x="0" y="103">Warm-up enrichment</text><rect class="bar" x="292" y="90" width="136" height="18" rx="4"/>
+      <text class="ink" x="0" y="131">Cold load enrichment</text><rect class="bar" x="292" y="118" width="266" height="18" rx="4"/>
+      <text class="ink" x="0" y="159">Air-fuel feedback</text><rect class="bar" x="432" y="146" width="228" height="18" rx="4"/>
+    </svg>
+    <p class="ill">Illustration, not to scale. Feedback starts 4 to 31 s after the engine fires, sooner when warmer. After-start and warm-up
+       enrichment are dropped when it does, so on a mild day they act only briefly.</p>
+  </figure>
+  <figure class="fig"><figcaption><b>Stock cold-start enrichment</b><span>Extra fuel in %, by coolant temperature</span></figcaption><div class="lg"><span><i class="k b1"></i>After-start amount (coolant at start)</span><span><i class="k b2"></i>Warm-up amount (current coolant)</span></div><div class="ch" data-chart="{&quot;x&quot;:[-40,-30,-20,-10,0,10,20,30,40,50,60,70,80,90,100,110],&quot;xl&quot;:&quot;Coolant temperature&quot;,&quot;xu&quot;:&quot; \u00b0C&quot;,&quot;yu&quot;:&quot; %&quot;,&quot;s&quot;:[{&quot;n&quot;:&quot;After-start amount (coolant at start)&quot;,&quot;d&quot;:[116.73,116.73,110.5,94.94,82.49,59.14,42.02,34.24,15.56,9.34,7.78,7.78,7.78,7.78,7.78,7.78]},{&quot;n&quot;:&quot;Warm-up amount (current coolant)&quot;,&quot;d&quot;:[106.25,96.88,87.5,68.75,50,35.94,21.88,10.94,0,0,0,0,0,0,0,0]}],&quot;g&quot;:{&quot;W&quot;:680,&quot;H&quot;:220,&quot;ml&quot;:48,&quot;mr&quot;:14,&quot;mt&quot;:12,&quot;mb&quot;:42,&quot;x0&quot;:-40,&quot;x1&quot;:110,&quot;y0&quot;:0,&quot;y1&quot;:120}}"><svg viewBox="0 0 680 220" role="img" tabindex="0" aria-label="Stock cold-start enrichment. Extra fuel in %, by coolant temperature. Use the arrow keys to read values."><line class="ax" x1="48" y1="178" x2="666" y2="178"/><text class="e" x="40" y="182">0</text><line class="g" x1="48" y1="122.7" x2="666" y2="122.7"/><text class="e" x="40" y="126.7">40</text><line class="g" x1="48" y1="67.3" x2="666" y2="67.3"/><text class="e" x="40" y="71.3">80</text><line class="g" x1="48" y1="12" x2="666" y2="12"/><text class="e" x="40" y="16">120</text><text class="m" x="48" y="196">-40</text><text class="m" x="130.4" y="196">-20</text><text class="m" x="212.8" y="196">0</text><text class="m" x="295.2" y="196">20</text><text class="m" x="377.6" y="196">40</text><text class="m" x="460" y="196">60</text><text class="m" x="542.4" y="196">80</text><text class="m" x="624.8" y="196">100</text><text class="m" x="357" y="216">Coolant temperature (°C)</text><polyline class="ln c1" points="48,16.5 89.2,16.5 130.4,25.1 171.6,46.7 212.8,63.9 254,96.2 295.2,119.9 336.4,130.6 377.6,156.5 418.8,165.1 460,167.2 501.2,167.2 542.4,167.2 583.6,167.2 624.8,167.2 666,167.2"/><polyline class="ln c2" points="48,31 89.2,44 130.4,57 171.6,82.9 212.8,108.8 254,128.3 295.2,147.7 336.4,162.9 377.6,178 418.8,178 460,178 501.2,178 542.4,178 583.6,178 624.8,178 666,178"/></svg><div class="tip" hidden></div></div><p class="ill">Both are weighted down by other factors before use. Warm-up cells are 20 °C apart; values between are interpolated, as the ECU does.</p><details class="vals"><summary>Values</summary><div class="tw"><table><tr><th>Coolant temperature (°C)</th><th>-40</th><th>-30</th><th>-20</th><th>-10</th><th>0</th><th>10</th><th>20</th><th>30</th><th>40</th><th>50</th><th>60</th><th>70</th><th>80</th><th>90</th><th>100</th><th>110</th></tr><tr><td>After-start amount (coolant at start)</td><td>116.73</td><td>116.73</td><td>110.5</td><td>94.94</td><td>82.49</td><td>59.14</td><td>42.02</td><td>34.24</td><td>15.56</td><td>9.34</td><td>7.78</td><td>7.78</td><td>7.78</td><td>7.78</td><td>7.78</td><td>7.78</td></tr><tr><td>Warm-up amount (current coolant)</td><td>106.25</td><td>96.88</td><td>87.5</td><td>68.75</td><td>50</td><td>35.94</td><td>21.88</td><td>10.94</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></table></div></details></figure>
+  <div class="tw"><table>
+    <thead><tr><th>Stage</th><th>Items</th></tr></thead>
+    <tbody>
+    <tr><td class="lb">Cranking</td><td class="nm"><div class="i"><span class="tg ok">OK</span><span class="it">Cranking fuel - first injections vs coolant</span></div><div class="i"><span class="tg ok">OK</span><span class="it">Cranking fuel - rest of cranking vs coolant</span></div><div class="i"><span class="tg ld">~</span><span class="it">Cranking fuel - cranking speed factor</span></div></td></tr>
+    <tr><td class="lb">After start</td><td class="nm"><div class="i"><span class="tg ok">OK</span><span class="it">After-start enrichment - amount vs coolant</span></div><div class="i"><span class="tg ok">OK</span><span class="it">After-start enrichment - initial boost vs coolant</span></div><div class="i"><span class="tg ok">OK</span><span class="it">After-start enrichment - fade rate vs coolant</span></div></td></tr>
+    <tr><td class="lb">Warm-up</td><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Warm-up enrichment - amount vs coolant</span></div><div class="i"><span class="tg ld">~</span><span class="it">Warm-up enrichment - weight by rpm x load</span></div></td></tr>
+    <tr><td class="lb">Cold under load</td><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Cold load enrichment - amount vs load</span></div><div class="i"><span class="tg ld">~</span><span class="it">Cold load enrichment - coolant factor</span></div><div class="i"><span class="tg ld">~</span><span class="it">Cold load enrichment - rpm factor</span></div></td></tr>
+    </tbody></table></div>
+  <p>The after-start fade time is 261 s divided by the fade-rate value: 52 s at &minus;40&nbsp;&deg;C, 8 s at 20 to 30&nbsp;&deg;C.</p>
+
+  <h3>Throttle transients</h3>
+  <p>For a hesitation or a rich blip on a quick throttle movement. A large jump in fuel demand gives a cylinder an extra pulse
+     (<span class="it">Transient fuel - extra pulse size vs coolant</span>). A smaller rise adds a share of the change to the next injection
+     (<span class="it">Transient fuel - tip-in add vs coolant</span>), and a lift takes a share off (<span class="it">Transient fuel - tip-out cut vs coolant</span>). All are leads.</p>
+
+  <h3>Hot engine</h3>
+  <p><span class="it">High-coolant enrichment - amount vs coolant</span> adds fuel from 95&nbsp;&deg;C, reaching 12.5&nbsp;% at 115&nbsp;&deg;C. It protects the engine. Leave it.</p>
+</section>
+
+<section id="loop">
+  <h2><span class="n">9</span>Closed-loop fuel</h2>
+  <p class="lede">Feedback steers the mixture to a target and learns the correction, so it undoes part-throttle fuel edits.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Item</th><th>Stock</th><th>What it does</th></tr></thead>
+    <tbody>
+    <tr><td class="nm"><div class="i"><span class="tg ok">OK</span><span class="it">A/F feedback - earliest start after engine start</span></div></td><td class="st">31 / 8 / 4 s</td><td>How soon feedback may begin, coldest start first.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">A/F feedback - target air-fuel ratio, bank 1</span></div><div class="i"><span class="tg ld">~</span><span class="it">A/F feedback - target air-fuel ratio, bank 2</span></div></td><td class="st">14.7 with no enrichment</td><td>The mixture aimed for. It follows the commanded enrichment, so a richer command gives a richer target.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">A/F feedback - correction lower limit</span></div><div class="i"><span class="tg ld">~</span><span class="it">A/F feedback - correction upper limit</span></div></td><td class="st">75&nbsp;% / 125&nbsp;%</td><td>Range of the short-term correction.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Fuel trim learning - learned zone lower limit</span></div><div class="i"><span class="tg ld">~</span><span class="it">Fuel trim learning - learned zone upper limit</span></div></td><td class="st">90&nbsp;% / 110&nbsp;%</td><td>Range of a learned cell. Learning runs above 70&nbsp;&deg;C coolant, in 64 zones by engine speed and load.</td></tr>
+    </tbody></table></div>
+  <p>Read the trims as a gauge. Trims that sit several percent off after an intake or sensor change point at the airflow curve or
+     the load correction, not at these settings.</p>
+</section>
+
+<section id="spark">
+  <h2><span class="n">10</span>Ignition timing</h2>
+  <p class="lede">The base advance is calculated. You tune the trim map added on top.</p>
+  <div class="eq">
+    <div><b>Base advance</b><span>burn-time model</span></div><i>+</i>
+    <div><b>Trim map</b><span>cold / warm</span></div><i>&minus;</i>
+    <div><b>Retards</b><span>knock, hot air, warm-up, fuel cut</span></div><i>=</i>
+    <div class="res"><b>Spark advance</b></div>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>Item</th><th>Used</th><th>Notes</th></tr></thead>
+    <tbody>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Ignition timing trim - warm, high octane</span></div></td><td>Warm engine</td><td>The main map. Degrees added, by engine speed and load. Larger is more advance.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Ignition timing trim - warm, regular fuel</span></div></td><td>Regular-fuel program</td><td>Same data in stock, not a (Val) copy. The stock thresholds make this program unreachable; keep it at least as safe as the main map.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Ignition timing trim - cold engine</span></div></td><td>Warming up</td><td></td></tr>
+    </tbody></table></div>
+  <div class="note stop"><b>Keep the knock-zone marker</b>
+    <p>In these maps a cell showing <b>64 or more</b> carries a +128 marker that switches knock control on for that cell.</p>
+    <div class="eq">
+      <div><b>131</b><span>shown in the cell</span></div><i>=</i>
+      <div><b>128</b><span>knock control on</span></div><i>+</i>
+      <div><b>3&deg;</b><span>the trim</span></div>
+    </div>
+    <p>To make that trim 5&deg;, type <b>133</b>. Typing 5 removes the marker and knock control no longer protects the cell.
+       Stock marks 800 to 5600 rpm, from 37.5&nbsp;% load up.</p></div>
+  <ul>
+    <li>Add advance a degree at a time and back off at the first sign of knock.</li>
+    <li>Leave the burn model alone. In <span class="it">Burn model - flame speed (rpm x load)</span> a higher value means <b>less</b> advance.</li>
+    <li><span class="it">Torque model - MBT spark advance</span> does not set the spark. It tells the torque model what a retard costs.</li>
+  </ul>
+
+  <h3>Other timing</h3>
+  <div class="tw"><table>
+    <thead><tr><th>When</th><th>Stock</th><th>Items</th></tr></thead>
+    <tbody>
+    <tr><td class="lb">Pedal released</td><td>15&deg; at a warm idle</td><td class="nm"><span class="it">Closed-pedal base timing - vs coolant</span><span class="it">Closed-pedal base timing - adder vs rpm</span></td></tr>
+    <tr><td class="lb">Just above idle</td><td>7&deg; off at 1450&ndash;1850 rpm</td><td class="nm"><span class="it">Idle/low-speed spark retard (A)</span><span class="it">Idle/low-speed spark retard (B)</span></td></tr>
+    <tr><td class="lb">Hot intake air</td><td>0.11&deg; per &deg;C above 30&nbsp;&deg;C, up to 7&deg;, once above 45&nbsp;&deg;C</td><td class="nm"><span class="it">Hot intake air spark retard - rate</span><span class="it">Hot intake air spark retard - largest retard</span></td></tr>
+    <tr><td class="lb">Cranking</td><td>30&deg; very cold to 10&deg; hot</td><td class="nm"><span class="it">Cranking spark advance vs coolant</span></td></tr>
+    </tbody></table></div>
+  <p>At idle the spark also trims the speed, firing by firing (<a href="#idlespark">idle spark</a>). The air does the steady holding.</p>
+</section>
+
+<section id="knock">
+  <h2><span class="n">11</span>Knock control</h2>
+  <p class="lede">Pulls timing at once when it hears knock and feeds it back slowly. It acts only in cells that carry the knock-zone marker.</p>
+  <figure class="fig">
+    <figcaption><b>How knock retard behaves</b><span>Timing removed against time</span></figcaption>
+    <svg viewBox="0 0 680 132" role="img" aria-label="Each knock event removes 1.2 degrees at once. Timing then returns at about half a degree per second, and the total is capped by the retard limit.">
+      <line class="ax" x1="60" y1="30" x2="660" y2="30"/>
+      <path class="rf" d="M60,102H660"/><text class="ink e" x="656" y="96">Retard limit</text>
+      <path class="ln c1" d="M60,30L160,30L160,44.4L300,33.2L300,47.6L340,44.4L340,58.8L660,33.2"/>
+      <text class="m" x="160" y="20">knock</text><text class="m" x="300" y="20">knock</text><text class="m" x="343" y="20">knock</text>
+      <text class="e" x="52" y="34">0&deg;</text><text class="e" x="660" y="124">time</text>
+    </svg>
+    <p class="ill">Illustration, not to scale.</p>
+  </figure>
+  <div class="tw"><table>
+    <thead><tr><th>Item</th><th>Stock</th><th>What it does</th></tr></thead>
+    <tbody>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Knock control - retard per knock event</span></div></td><td class="st">1.2&deg;</td><td>Removed for each knock event.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Knock control - recovery rate</span></div></td><td class="st">0.5&deg; per second</td><td>How fast timing returns while quiet.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Knock control - retard limit, high octane</span></div></td><td class="st">6 to 9&deg;</td><td>The most it may remove, by load and engine speed band.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Knock detection - threshold by cylinder and rpm</span></div></td><td class="st"></td><td>How loud the sensor must be to count as knock.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Knock control - minimum coolant</span></div></td><td class="st">60&nbsp;&deg;C</td><td>Off below this temperature.</td></tr>
+    </tbody></table></div>
+  <div class="note stop"><b>Do not make it deaf</b>
+    <p>Raising the threshold or cutting the retard hides knock without stopping it. If the engine knocks, take timing out or add fuel.</p></div>
+</section>
+
+<section id="idle">
+  <h2><span class="n">12</span>Idle</h2>
+  <p class="lede">A target speed by coolant temperature, held with air through the throttle and trimmed with spark.</p>
+  <figure class="fig"><figcaption><b>Stock idle speed target</b><span>Engine speed in rpm, by coolant temperature</span></figcaption><div class="ch" data-chart="{&quot;x&quot;:[-40,-30,-20,-10,0,10,20,30,40,50,60,70,80,90,100,110],&quot;xl&quot;:&quot;Coolant temperature&quot;,&quot;xu&quot;:&quot; \u00b0C&quot;,&quot;yu&quot;:&quot; rpm&quot;,&quot;s&quot;:[{&quot;n&quot;:&quot;Idle speed target&quot;,&quot;d&quot;:[1250,1250,1237.5,1237.5,1225,1212.5,1212.5,1200,1200,1200,700,700,625,625,625,625]}],&quot;g&quot;:{&quot;W&quot;:680,&quot;H&quot;:220,&quot;ml&quot;:48,&quot;mr&quot;:14,&quot;mt&quot;:12,&quot;mb&quot;:42,&quot;x0&quot;:-40,&quot;x1&quot;:110,&quot;y0&quot;:0,&quot;y1&quot;:1500}}"><svg viewBox="0 0 680 220" role="img" tabindex="0" aria-label="Stock idle speed target. Engine speed in rpm, by coolant temperature. Use the arrow keys to read values."><line class="ax" x1="48" y1="178" x2="666" y2="178"/><text class="e" x="40" y="182">0</text><line class="g" x1="48" y1="122.7" x2="666" y2="122.7"/><text class="e" x="40" y="126.7">500</text><line class="g" x1="48" y1="67.3" x2="666" y2="67.3"/><text class="e" x="40" y="71.3">1,000</text><line class="g" x1="48" y1="12" x2="666" y2="12"/><text class="e" x="40" y="16">1,500</text><text class="m" x="48" y="196">-40</text><text class="m" x="130.4" y="196">-20</text><text class="m" x="212.8" y="196">0</text><text class="m" x="295.2" y="196">20</text><text class="m" x="377.6" y="196">40</text><text class="m" x="460" y="196">60</text><text class="m" x="542.4" y="196">80</text><text class="m" x="624.8" y="196">100</text><text class="m" x="357" y="216">Coolant temperature (°C)</text><polyline class="ln c1" points="48,39.7 89.2,39.7 130.4,41.1 171.6,41.1 212.8,42.4 254,43.8 295.2,43.8 336.4,45.2 377.6,45.2 418.8,45.2 460,100.5 501.2,100.5 542.4,108.8 583.6,108.8 624.8,108.8 666,108.8"/></svg><div class="tip" hidden></div></div><details class="vals"><summary>Values</summary><div class="tw"><table><tr><th>Coolant temperature (°C)</th><th>-40</th><th>-30</th><th>-20</th><th>-10</th><th>0</th><th>10</th><th>20</th><th>30</th><th>40</th><th>50</th><th>60</th><th>70</th><th>80</th><th>90</th><th>100</th><th>110</th></tr><tr><td>Idle speed target</td><td>1250</td><td>1250</td><td>1237.5</td><td>1237.5</td><td>1225</td><td>1212.5</td><td>1212.5</td><td>1200</td><td>1200</td><td>1200</td><td>700</td><td>700</td><td>625</td><td>625</td><td>625</td><td>625</td></tr></table></div></details></figure>
+  <div class="tw"><table>
+    <thead><tr><th>Item</th><th>Stock</th><th>What it does</th></tr></thead>
+    <tbody>
+    <tr><td class="nm"><div class="i"><span class="tg ok">OK</span><span class="it">Idle speed target (warm-up)</span></div></td><td class="st">1250 cold, 625 warm</td><td>Used on its own for the first minute after every start.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Idle speed target (fully warm)</span></div></td><td class="st">same data</td><td>The target the ECU then moves to. A separate stage, not a (Val) copy.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ok">OK</span><span class="it">Idle speed target - after-start hold</span></div></td><td class="st">61 s</td><td>How long the warm-up target is held after a start.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Idle speed floor - A/C on, high refrigerant pressure</span></div></td><td class="st">725 rpm</td><td>Lowest idle with the air conditioner working hard.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Idle speed floor - A/C on, low refrigerant pressure</span></div></td><td class="st">625 rpm</td><td>Lowest idle with the air conditioner on at low pressure.</td></tr>
+    </tbody></table></div>
+  <ul>
+    <li><b>Raise the warm idle:</b> raise the warm cells in both target tables by the same amount.</li>
+    <li><b>Lower it:</b> the stock floors sit at 625 rpm and can hold a lower target up. Lower the floors that apply too, carefully: a low idle stalls more easily when a load comes on.</li>
+    <li>The usual 50 rpm lift with the air conditioner on does not come from these tables.</li>
+  </ul>
+
+  <h3>Idle air</h3>
+  <div class="eq">
+    <div><b>Feed-forward</b><span>by idle target and coolant</span></div><i>+</i>
+    <div><b>Feedback</b><span>corrects the speed error</span></div><i>+</i>
+    <div><b>Start adders</b><span>fade after starting</span></div><i>=</i>
+    <div class="res"><b>Idle air</b><span>% of full throttle area</span></div>
+  </div>
+  <p>You rarely need these for a speed change: the feed-forward tables are indexed by the idle target and follow it. If the idle hunts
+     or dips after another change, look at the feed-forward first.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Part</th><th>Items</th></tr></thead>
+    <tbody>
+    <tr><td class="lb">Feed-forward</td><td class="nm"><div class="i"><span class="tg ok">OK</span><span class="it">Idle air - control output vs idle target</span></div><div class="i"><span class="tg ok">OK</span><span class="it">Idle air feed-forward vs idle target (in gear)</span></div><div class="i"><span class="tg ok">OK</span><span class="it">Idle air feed-forward vs idle target (neutral)</span></div><div class="i"><span class="tg ok">OK</span><span class="it">Idle air feed-forward - coolant part</span></div></td></tr>
+    <tr><td class="lb">Feedback</td><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Idle air feedback - lower limit vs coolant</span></div><div class="i"><span class="tg ld">~</span><span class="it">Idle air feedback - upper limit vs coolant</span></div><div class="i"><span class="tg ld">~</span><span class="it">Idle air feedback - catch-up vs rpm below target</span></div></td></tr>
+    <tr><td class="lb">Starting</td><td class="nm"><div class="i"><span class="tg ok">OK</span><span class="it">Idle air - start adder vs start coolant</span></div><div class="i"><span class="tg ld">~</span><span class="it">Idle air - after-start adder vs start coolant</span></div></td></tr>
+    <tr><td class="lb">Base opening<br>(Val copies)</td><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Base throttle area vs coolant</span></div><div class="i"><span class="tg ld">~</span><span class="it">Base throttle area vs rpm</span></div></td></tr>
+    </tbody></table></div>
+
+  <h3 id="idlespark">Idle spark</h3>
+  <p>With the pedal released and idle control on, the ECU moves the spark every firing to catch the idle speed: earlier when the
+     revs sag, later when they run high. The air then takes over. At a warm idle it is about 1&deg; per 12 rpm off target.</p>
+  <div class="eq">
+    <div><b>Speed error</b><span>target &minus; rpm</span></div><i>&times;</i>
+    <div><b>Gain</b><span>proportional only</span></div><i>&rarr;</i>
+    <div><b>Torque wanted</b><span>more or less than now</span></div><i>&rarr;</i>
+    <div class="res"><b>Spark change</b><span>within the limits</span></div>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>Item</th><th>Stock</th><th>What it does</th></tr></thead>
+    <tbody>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Idle spark feedback - gain (A)</span></div><div class="i"><span class="tg ld">~</span><span class="it">Idle spark feedback - gain (B)</span></div></td><td class="st">47 / 47</td><td>How hard the spark reacts to the speed error. The two are used in different engine states: keep them equal.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Idle spark feedback - retard limit vs coolant</span></div></td><td class="st">10&deg;, 13&deg; hot</td><td>Most spark it takes away when the idle runs high.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Idle spark feedback - engage rpm margin above target</span></div></td><td class="st">25 rpm</td><td>After the pedal is released it starts once the revs are this close to the target (or after the idle control time limit).</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Idle spark feedback - retard for a torque cut</span></div><div class="i"><span class="tg ld">~</span><span class="it">Torque model - torque vs spark retard</span></div></td><td class="st">straight lines</td><td>Turn the torque wanted into degrees. Leave them stock: the second is also used by the torque model and has a (Val) copy.</td></tr>
+    </tbody></table></div>
+  <ul>
+    <li><b>Idle dips when a load comes on:</b> raise both gains together in small steps. If the idle starts to hunt, back off.</li>
+    <li><b>Room to add torque</b> is the gap between the pedal-released base timing and best-torque spark, about 13&deg; warm. Advancing <span class="it">Closed-pedal base timing - vs coolant</span> shrinks it.</li>
+    <li>The integral part (<span class="it">Idle spark feedback - integral gain</span>) is 0 in stock. Leave it.</li>
+  </ul>
+</section>
+
+<section id="cam">
+  <h2><span class="n">13</span>Cam timing</h2>
+  <p class="lede">Intake cams only. One map to tune.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Item</th><th>Stock</th><th>What it does</th></tr></thead>
+    <tbody>
+    <tr><td class="nm"><div class="i"><span class="tg ok">OK</span><span class="it">Intake cam (VVT) target</span></div></td><td class="st">0 to 35&deg;</td><td>Intake cam advance in crank degrees. Rows engine speed, columns load.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Intake cam control - proportional gain, bank 1</span></div><div class="i"><span class="tg ld">~</span><span class="it">Intake cam control - proportional gain, bank 2</span></div></td><td class="st"></td><td>How hard the phaser is pushed to the target. Touch only if the cam overshoots or lags.</td></tr>
+    </tbody></table></div>
+  <ul>
+    <li>More advance at low and middle speeds generally helps torque there; less at high speed helps the top end. Move a few degrees at a time.</li>
+    <li>Cam timing changes the cylinder's charge, so re-check fuel trims and listen for knock. Large advance at idle makes it rough.</li>
+  </ul>
+</section>
+
+<section id="limits">
+  <h2><span class="n">14</span>Rev and speed limiters</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Item</th><th>Stock</th><th>What it does</th></tr></thead>
+    <tbody>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Rev limiter - fuel cut (normal)</span></div></td><td class="st">6350 rpm</td><td>Fuel is cut above this.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Rev limiter - fuel restore (normal)</span></div></td><td class="st">6150 rpm</td><td>Fuel returns below this. Keep it a little under the cut.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Vehicle speed limiter</span></div></td><td class="st">175 km/h</td><td>Above it the ECU reduces torque and throttle.</td></tr>
+    </tbody></table></div>
+</section>
+
+<section id="cruise">
+  <h2><span class="n">15</span>Cruise control</h2>
+  <p class="lede">The cruise works from a small model of the vehicle. Change the model when the vehicle changes.</p>
+  <div class="eq">
+    <div><b>Speed error</b></div><i>&rarr;</i>
+    <div><b>Acceleration wanted</b><span>capped</span></div><i>&times;</i>
+    <div><b>Vehicle mass</b></div><i>+</i>
+    <div><b>Road load</b><span>by speed</span></div><i>=</i>
+    <div><b>Drive force</b></div><i>&times;</i>
+    <div><b>Tyre radius / final drive</b><span>&divide; gear ratio</span></div><i>=</i>
+    <div class="res"><b>Engine torque</b></div>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>Item</th><th>Stock</th><th>What it does</th></tr></thead>
+    <tbody>
+    <tr><td class="nm"><div class="i"><span class="tg ok">OK</span><span class="it">Cruise - tyre radius / final drive (force to torque)</span></div></td><td class="st">0.1032 m</td><td>Rolling radius divided by the final drive ratio (0.381 m / 3.692). Recalculate for other tyres or axle gears. <b>Has a (Val) copy.</b></td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ok">OK</span><span class="it">Cruise - vehicle mass</span></div></td><td class="st">2024 kg</td><td>Raise for a much heavier vehicle.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ok">OK</span><span class="it">Cruise - road load vs speed</span></div></td><td class="st">320 N at 20 km/h<br>1830 N at 160 km/h</td><td>Expected drag. Raise it for a lift, roof load or bigger tyres.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Cruise - lowest set speed</span></div></td><td class="st">37.5 km/h</td><td rowspan="5">The low-speed limits. To cruise at lower speeds, <b>lower all five together</b> and keep them in this order, highest first. Lowering only the lowest set speed does nothing: cruise cancels at once below the cancel speed and gets no torque below the permit speed.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Cruise - cancel below road speed</span></div></td><td class="st">30 km/h</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Cruise - torque permit minimum road speed</span></div></td><td class="st">29.5 km/h</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Cruise - speed signal lower limit</span></div></td><td class="st">29.5 km/h</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Cruise - speed cross-check minimum speed</span></div></td><td class="st">29.5 km/h</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Cruise - highest set speed</span></div></td><td class="st">144 km/h</td><td>The highest speed that can be set. Keep it under <span class="it">Cruise - speed signal upper limit</span> (170 km/h), where the cruise speed reading stops.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ok">OK</span><span class="it">Cruise - set speed step per tap</span></div></td><td class="st">1.66 km/h</td><td>Change in set speed for one tap.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ok">OK</span><span class="it">Cruise - acceleration demand cap</span></div></td><td class="st">2.41 km/h per s</td><td>The hardest the cruise will accelerate.</td></tr>
+    </tbody></table></div>
+</section>
+
+<section id="fan">
+  <h2><span class="n">16</span>Cooling fan</h2>
+  <p class="lede">Off, low or high, chosen by coolant temperature, the air conditioner and road speed.</p>
+  <figure class="fig">
+    <figcaption><b>Stock fan speed by coolant temperature</b><span>The fan's main operating states</span></figcaption>
+    <div class="fan">
+      <div>A/C off, below 40 km/h</div><div class="row"><div class="off" style="width:40%">Off</div><div class="lo" style="width:35%">Low</div><div class="hi" style="width:25%">High</div></div>
+      <div>A/C off, above 40 km/h</div><div class="row"><div class="off" style="width:75%">Off</div><div class="hi" style="width:25%">High</div></div>
+      <div>A/C on, medium pressure</div><div class="row"><div class="lo" style="width:75%">Low</div><div class="hi" style="width:25%">High</div></div>
+      <div>A/C on, high pressure</div><div class="row"><div class="hi" style="width:100%">High</div></div>
+      <div></div><div class="sc"><span style="left:40%">98 &deg;C</span><span style="left:75%">105 &deg;C</span></div>
+    </div>
+  </figure>
+  <p>Each state has its own low-on and high-on temperature, named <span class="it">Cooling fan low on - &hellip;</span> and <span class="it">Cooling fan high on - &hellip;</span>.
+     With the air conditioner on at low refrigerant pressure the fan behaves as with it off. The pressure steps are <span class="it">Cooling fan - A/C pressure, low to mid</span> (2.34 V) and <span class="it">Cooling fan - forced high above A/C pressure</span> (2.90 V).</p>
+  <div class="tw"><table>
+    <thead><tr><th>Item</th><th>Stock</th><th>What it does</th></tr></thead>
+    <tbody>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Cooling fan low on - A/C off, low road speed</span></div></td><td class="st">98&nbsp;&deg;C</td><td>The everyday low-speed switch point.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Cooling fan high on - A/C off, low road speed</span></div></td><td class="st">105&nbsp;&deg;C</td><td>The everyday high-speed switch point.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Cooling fan - forced high above coolant temperature</span></div></td><td class="st">105&nbsp;&deg;C</td><td>High speed in every state.</td></tr>
+    <tr><td class="nm"><div class="i"><span class="tg ld">~</span><span class="it">Cooling fan - coolant temperature hysteresis</span></div></td><td class="st">2&nbsp;&deg;C</td><td>How far the coolant must fall before the fan steps down.</td></tr>
+    </tbody></table></div>
+  <p>To run cooler, lower the low-on and high-on temperatures for the states you care about. Keep each high-on at or above its low-on,
+     and both above the thermostat's opening temperature.</p>
+</section>
+
+<section id="other">
+  <h2><span class="n">17</span>Sensors, codes, options</h2>
+  <h3>Sensors</h3>
+  <p><span class="it">Temperature sensor - calibration (coolant &amp; intake air)</span> is one curve shared by both sensors. It also feeds the dashboard
+     gauge and the scan-tool reading, so an edit moves all of them. Change it only for different sensors.</p>
+  <h3>Trouble codes</h3>
+  <p>In <b>Misfire / Diagnostics &rarr; DTC Switches</b> each code has its own switch, such as
+     <span class="it">P0420 - Catalytic converter efficiency below threshold, bank 1</span>. Off means the ECU no longer stores the code or lights the
+     lamp for it. A third are already off in stock, mostly automatic-gearbox codes.</p>
+  <div class="note warn"><b>Off hides the fault, it does not fix it</b>
+    <p>Switching off emissions monitors may be illegal for road use. Never switch off P0605 to clear a fault after an edit; fix the cause (<a href="#fix">section 19</a>).</p></div>
+  <h3>Vehicle options</h3>
+  <p>The <b>Vehicle Options</b> folder holds build switches such as <span class="it">Manual transmission (MT)</span>. They describe the hardware. Changing one
+     makes the ECU expect parts the vehicle does not have. Leave them all.</p>
+</section>
+
+<div class="part">Reference</div>
+
+<section id="off">
+  <h2><span class="n">18</span>Switched off from the factory</h2>
+  <p class="lede">The software is shared with other vehicles. Items named (inactive) are present but not used, and editing them does nothing.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Item</th><th>Why</th><th>Use instead</th></tr></thead>
+    <tbody>
+    <tr><td class="nm"><span class="it">Drive force - driver demand A (AT) (inactive)</span><span class="it">Drive force - driver demand B (AT) (inactive)</span></td><td>Automatic-gearbox torque path.</td><td>Pedal maps (<a href="#pedal">5</a>)</td></tr>
+    <tr><td class="nm"><span class="it">Exhaust cam (VVT) target (inactive)</span></td><td>No exhaust cam phasing on this engine.</td><td>Intake cam target (<a href="#cam">13</a>)</td></tr>
+    <tr><td class="nm"><span class="it">Intake cam (VVT) target - secondary (inactive)</span></td><td>Calculated, but nothing uses it.</td><td>Intake cam target</td></tr>
+    <tr><td class="nm"><span class="it">Idle speed floor - vs coolant (AT) (inactive)</span></td><td>Automatic gearbox only.</td><td>Idle targets (<a href="#idle">12</a>)</td></tr>
+    <tr><td class="nm"><span class="it">Idle spark feedback - alternate, curve 1 (inactive)</span><span class="it">Idle spark feedback - alternate, &hellip; (inactive)</span></td><td>An alternate idle spark scheme, off by an option bit.</td><td>Idle spark gains (<a href="#idlespark">12</a>)</td></tr>
+    <tr><td class="nm"><span class="it">Torque model - torque-to-air error gain (inactive)</span></td><td>Read only with a switch that is off.</td><td></td></tr>
+    </tbody></table></div>
+  <p>The pedal tip-in boost is different: only its own values switch it off, so it can be brought into use (<a href="#pedal">section 5</a>).</p>
+</section>
+
+<section id="fix">
+  <h2><span class="n">19</span>When an edit goes wrong</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead>
+    <tbody>
+    <tr><td><b>P0605, VDC lamp, limited throttle</b></td><td>A table and its (Val) copy differ, or the check words were not corrected.</td><td>Match the pair. Correct the check words.</td></tr>
+    <tr><td><b>The edit changed nothing</b></td><td>The item is (inactive), the table is one of a pair that both need editing, or a floor is holding the value.</td><td>Check <a href="#off">section 18</a>. For fuel restore, lower the floor. For idle, edit both targets and the floors.</td></tr>
+    <tr><td><b>Knock after a timing edit</b></td><td>The +128 knock-zone marker was typed over.</td><td>Restore the marker in the edited cells.</td></tr>
+    <tr><td><b>Stumble or stall after coasting</b></td><td>Fuel restore set too low.</td><td>Raise the restore curve and its floor.</td></tr>
+    <tr><td><b>Fuel trims moved after an edit</b></td><td>The airflow curve or load correction no longer matches the engine.</td><td>Correct the cause, not the feedback limits.</td></tr>
+    <tr><td><b>Several tables changed at once</b></td><td>A shared axis was edited.</td><td>Restore the axis. Its description lists the tables on it.</td></tr>
+    </tbody></table></div>
+</section>
+
+<footer>
+  <p>For 19BE2A.xdf v3.81 and the stock calibration of a manual-gearbox VQ40DE. Changing an engine calibration can damage the engine
+     and may affect emissions compliance. Keep the original file and confirm each change before making the next.</p>
+</footer>
+
+</div></main>
+
+<script>
+(function(){
+  var side=document.getElementById('side'), btn=document.getElementById('menu');
+  btn.addEventListener('click',function(){side.classList.toggle('open');});
+  var links=[].slice.call(side.querySelectorAll('a'));
+  links.forEach(function(a){a.addEventListener('click',function(){side.classList.remove('open');});});
+  var map={}; links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a;});
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(!e.isIntersecting) return;
+      links.forEach(function(a){a.classList.remove('on');});
+      var a=map[e.target.id]; if(a) a.classList.add('on');
+    });},{rootMargin:'0px 0px -75% 0px'});
+    [].slice.call(document.querySelectorAll('main section')).forEach(function(s){io.observe(s);});
+  }
+  /* chart hover: crosshair, a dot per series and one tooltip listing every series */
+  var ns='http://www.w3.org/2000/svg';
+  [].slice.call(document.querySelectorAll('.ch')).forEach(function(ch){
+    var c=JSON.parse(ch.getAttribute('data-chart')), g=c.g, svg=ch.querySelector('svg'), tip=ch.querySelector('.tip'), idx=-1;
+    function X(v){return g.ml+(v-g.x0)/(g.x1-g.x0)*(g.W-g.ml-g.mr);}
+    function Y(v){return g.H-g.mb-(v-g.y0)/(g.y1-g.y0)*(g.H-g.mt-g.mb);}
+    var line=document.createElementNS(ns,'line'); line.setAttribute('class','xh'); line.setAttribute('y1',g.mt); line.setAttribute('y2',g.H-g.mb); svg.appendChild(line);
+    var dots=c.s.map(function(s,i){var d=document.createElementNS(ns,'circle'); d.setAttribute('r',4); d.setAttribute('class','dot f'+(i+1)); svg.appendChild(d); return d;});
+    function hide(){line.style.display='none'; dots.forEach(function(d){d.style.display='none';}); tip.hidden=true; idx=-1;}
+    function show(i){
+      idx=i; var px=X(c.x[i]); line.setAttribute('x1',px); line.setAttribute('x2',px); line.style.display='';
+      tip.textContent=''; var h=document.createElement('div'); h.className='th'; h.textContent=c.xl+' '+c.x[i]+c.xu; tip.appendChild(h);
+      c.s.forEach(function(s,k){
+        dots[k].setAttribute('cx',px); dots[k].setAttribute('cy',Y(s.d[i])); dots[k].style.display='';
+        var r=document.createElement('div'); r.className='tr';
+        var key=document.createElement('i'); key.className='k b'+(k+1);
+        var v=document.createElement('b'); v.textContent=s.d[i]+c.yu;
+        var n=document.createElement('span'); n.textContent=s.n;
+        r.appendChild(key); r.appendChild(v); r.appendChild(n); tip.appendChild(r);
+      });
+      tip.hidden=false; var w=ch.clientWidth, sx=w/g.W, left=px*sx+12;
+      if(left+tip.offsetWidth>w) left=px*sx-12-tip.offsetWidth;
+      tip.style.left=Math.max(0,left)+'px'; tip.style.top=(g.mt*sx)+'px';
+    }
+    hide();
+    svg.addEventListener('pointermove',function(e){
+      var r=svg.getBoundingClientRect(), vx=(e.clientX-r.left)/r.width*g.W, best=0, bd=1e9;
+      c.x.forEach(function(v,i){var d=Math.abs(X(v)-vx); if(d<bd){bd=d;best=i;}}); show(best);
+    });
+    svg.addEventListener('pointerleave',hide);
+    svg.addEventListener('blur',hide);
+    svg.addEventListener('keydown',function(e){
+      if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault(); show(idx<0?0:Math.max(0,Math.min(c.x.length-1,idx+(e.key==='ArrowRight'?1:-1))));}
+      else if(e.key==='Escape') hide();
+    });
+  });
+})();
+</script>
+</body>
+</html>
