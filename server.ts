@@ -842,7 +842,9 @@ function parseRomRaiderXml(filePath: string, id: string, label: string): XmlDefi
 
 let cachedXmlDefs: {
   v23Key: string;
+  curatedKey: string;
   value: {
+    curatedV23: XmlDefinitionSet | null;
     v22Baseline: XmlDefinitionSet | null;
     v23Staging: XmlDefinitionSet | null;
     v23RunId: string | null;
@@ -869,6 +871,7 @@ function findLatestV23StagingPreview(): { runId: string; xmlPath: string; mtimeM
 }
 
 function getAllXmlDefinitions(): {
+  curatedV23: XmlDefinitionSet | null;
   v22Baseline: XmlDefinitionSet | null;
   v23Staging: XmlDefinitionSet | null;
   v23RunId: string | null;
@@ -878,12 +881,17 @@ function getAllXmlDefinitions(): {
 } {
   const latestV23 = findLatestV23StagingPreview();
   const v23Key = latestV23 ? `${latestV23.xmlPath}:${latestV23.mtimeMs}` : 'none';
-  if (cachedXmlDefs && cachedXmlDefs.v23Key === v23Key) {
+  const curatedPath = path.join(ROOT, 'out', 'el19a_romraider_curated', 'EL19A_8CMCKRN5_curated_v23.xml');
+  const curatedKey = fs.existsSync(curatedPath) ? `${curatedPath}:${fs.statSync(curatedPath).mtimeMs}` : 'none';
+  if (cachedXmlDefs && cachedXmlDefs.v23Key === v23Key && cachedXmlDefs.curatedKey === curatedKey) {
     return cachedXmlDefs.value;
   }
 
   const v22Path = path.join(ROOT, 'CALIBRATIONS', 'EL19A_SH7058_tunable_v22.xml');
   const value = {
+    curatedV23: fs.existsSync(curatedPath)
+      ? parseRomRaiderXml(curatedPath, 'curated', 'Curated V23 (Main/Other)')
+      : null,
     v22Baseline: fs.existsSync(v22Path)
       ? parseRomRaiderXml(v22Path, 'v22', 'V22 Tunable Baseline')
       : null,
@@ -907,7 +915,7 @@ function getAllXmlDefinitions(): {
       'ETC Verified Fragment'
     ),
   };
-  cachedXmlDefs = { v23Key, value };
+  cachedXmlDefs = { v23Key, curatedKey, value };
   return value;
 }
 
@@ -1345,19 +1353,30 @@ app.get('/api/calibrations', (_req, res) => {
     res.json({
       candidates: enrichedCandidates,
       openLeads: leads,
+      curatedV23: xmlDefs.curatedV23,
       v22Baseline: xmlDefs.v22Baseline,
       v23Staging: xmlDefs.v23Staging,
       v23RunId: xmlDefs.v23RunId,
       mergedV3: xmlDefs.mergedV3,
       ignitionDecoded: xmlDefs.ignitionDecoded,
       repoFragment: xmlDefs.repoFragment,
-      xmlScalings: (xmlDefs.v23Staging || xmlDefs.v22Baseline || xmlDefs.mergedV3).scalings,
-      xmlTables: (xmlDefs.v23Staging || xmlDefs.v22Baseline || xmlDefs.mergedV3).tables,
-      rawXml: (xmlDefs.v23Staging || xmlDefs.v22Baseline || xmlDefs.mergedV3).rawXml,
+      xmlScalings: (xmlDefs.curatedV23 || xmlDefs.v23Staging || xmlDefs.v22Baseline || xmlDefs.mergedV3).scalings,
+      xmlTables: (xmlDefs.curatedV23 || xmlDefs.v23Staging || xmlDefs.v22Baseline || xmlDefs.mergedV3).tables,
+      rawXml: (xmlDefs.curatedV23 || xmlDefs.v23Staging || xmlDefs.v22Baseline || xmlDefs.mergedV3).rawXml,
     });
   } catch (err: any) {
     res.status(500).json({ error: err?.message || 'Failed to load calibrations' });
   }
+});
+
+app.get('/api/curated-xml/download', (_req, res) => {
+  const curatedPath = path.join(ROOT, 'out', 'el19a_romraider_curated', 'EL19A_8CMCKRN5_curated_v23.xml');
+  if (!fs.existsSync(curatedPath)) {
+    return res.status(404).json({ error: 'EL19A_8CMCKRN5_curated_v23.xml not found' });
+  }
+  res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="EL19A_8CMCKRN5_curated_v23.xml"');
+  res.sendFile(curatedPath);
 });
 
 app.get('/api/functions', (req, res) => {

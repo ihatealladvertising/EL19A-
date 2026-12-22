@@ -14,7 +14,7 @@ interface CalibrationsViewProps {
   onOpenPresetTable: (preset: TablePreset) => void;
 }
 
-type CalTab = 'v23' | 'v22' | 'merged' | 'ignition' | 'fragment' | 'candidates' | 'leads' | 'raw-xml';
+type CalTab = 'curated' | 'v23' | 'v22' | 'merged' | 'ignition' | 'fragment' | 'candidates' | 'leads' | 'raw-xml';
 type SpecFilter = 'ALL' | 'VERIFIED' | 'SPECULATIVE';
 
 function buildTablePreset(tbl: XmlTable): TablePreset {
@@ -56,10 +56,11 @@ export const CalibrationsView: React.FC<CalibrationsViewProps> = ({
   onJumpHex,
   onOpenPresetTable,
 }) => {
-  const [tab, setTab] = useState<CalTab>('v23');
+  const [tab, setTab] = useState<CalTab>('curated');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const [curatedV23, setCuratedV23] = useState<XmlDefinitionSet | null>(null);
   const [v23Staging, setV23Staging] = useState<XmlDefinitionSet | null>(null);
   const [v22Baseline, setV22Baseline] = useState<XmlDefinitionSet | null>(null);
   const [mergedV3, setMergedV3] = useState<XmlDefinitionSet | null>(null);
@@ -74,7 +75,7 @@ export const CalibrationsView: React.FC<CalibrationsViewProps> = ({
   const [categoryFilter, setCategoryFilter] = useState<string>('ALL');
   const [showRaw3d, setShowRaw3d] = useState(false);
 
-  const [rawXmlSourceKey, setRawXmlSourceKey] = useState<'v23' | 'v22' | 'merged' | 'ignition' | 'fragment'>('v23');
+  const [rawXmlSourceKey, setRawXmlSourceKey] = useState<'curated' | 'v23' | 'v22' | 'merged' | 'ignition' | 'fragment'>('curated');
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -86,12 +87,17 @@ export const CalibrationsView: React.FC<CalibrationsViewProps> = ({
         if (!active) return;
         setCandidates(d.candidates || []);
         setOpenLeads(d.openLeads || []);
+        setCuratedV23(d.curatedV23 || null);
         setV23Staging(d.v23Staging || null);
         setV22Baseline(d.v22Baseline || null);
         setMergedV3(d.mergedV3 || null);
         setIgnitionDecoded(d.ignitionDecoded || null);
         setRepoFragment(d.repoFragment || null);
-        if (d.v23Staging?.tables?.length) {
+        if (d.curatedV23?.tables?.length) {
+          setTab('curated');
+          setRawXmlSourceKey('curated');
+          setSelectedTableId(d.curatedV23.tables[0].id);
+        } else if (d.v23Staging?.tables?.length) {
           setTab('v23');
           setRawXmlSourceKey('v23');
           setSelectedTableId(d.v23Staging.tables[0].id);
@@ -121,13 +127,14 @@ export const CalibrationsView: React.FC<CalibrationsViewProps> = ({
   }, []);
 
   const activeXmlDef: XmlDefinitionSet | null = useMemo(() => {
+    if (tab === 'curated') return curatedV23;
     if (tab === 'v23') return v23Staging;
     if (tab === 'v22') return v22Baseline;
     if (tab === 'merged') return mergedV3;
     if (tab === 'ignition') return ignitionDecoded;
     if (tab === 'fragment') return repoFragment;
     return null;
-  }, [tab, v23Staging, v22Baseline, mergedV3, ignitionDecoded, repoFragment]);
+  }, [tab, curatedV23, v23Staging, v22Baseline, mergedV3, ignitionDecoded, repoFragment]);
 
   useEffect(() => {
     setCategoryFilter('ALL');
@@ -198,12 +205,13 @@ export const CalibrationsView: React.FC<CalibrationsViewProps> = ({
   }, [openLeads, query]);
 
   const rawXmlSet: XmlDefinitionSet | null = useMemo(() => {
+    if (rawXmlSourceKey === 'curated') return curatedV23 || v23Staging || v22Baseline || mergedV3;
     if (rawXmlSourceKey === 'v23') return v23Staging || v22Baseline || mergedV3;
     if (rawXmlSourceKey === 'v22') return v22Baseline || mergedV3;
     if (rawXmlSourceKey === 'ignition') return ignitionDecoded;
     if (rawXmlSourceKey === 'fragment') return repoFragment;
     return mergedV3;
-  }, [rawXmlSourceKey, v23Staging, v22Baseline, mergedV3, ignitionDecoded, repoFragment]);
+  }, [rawXmlSourceKey, curatedV23, v23Staging, v22Baseline, mergedV3, ignitionDecoded, repoFragment]);
 
   const handleCopyXml = () => {
     if (!rawXmlSet?.rawXml) return;
@@ -253,6 +261,19 @@ export const CalibrationsView: React.FC<CalibrationsViewProps> = ({
       {/* Workspace Toolbar */}
       <div className="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-4 xl:flex-row xl:items-center xl:justify-between">
         <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1">
+          {curatedV23 && (
+            <button
+              type="button"
+              onClick={() => setTab('curated')}
+              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                tab === 'curated'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Curated V23 ({curatedV23.tables.length})
+            </button>
+          )}
           {v23Staging && (
             <button
               type="button"
@@ -362,7 +383,7 @@ export const CalibrationsView: React.FC<CalibrationsViewProps> = ({
       </div>
 
       {/* XML Definition Browser */}
-      {(tab === 'v23' || tab === 'v22' || tab === 'merged' || tab === 'ignition' || tab === 'fragment') && activeXmlDef && (
+      {(tab === 'curated' || tab === 'v23' || tab === 'v22' || tab === 'merged' || tab === 'ignition' || tab === 'fragment') && activeXmlDef && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left Panel: Filterable List of Tables */}
           <div className="lg:col-span-5 rounded-lg border border-slate-200 bg-white overflow-hidden flex flex-col">
@@ -867,6 +888,19 @@ export const CalibrationsView: React.FC<CalibrationsViewProps> = ({
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <div className="flex flex-wrap items-center gap-1 rounded-md bg-slate-100 p-0.5 text-xs">
+                  {curatedV23 && (
+                    <button
+                      type="button"
+                      onClick={() => setRawXmlSourceKey('curated')}
+                      className={`rounded px-2.5 py-1 font-medium whitespace-nowrap ${
+                        rawXmlSourceKey === 'curated'
+                          ? 'bg-white text-slate-900 shadow-xs'
+                          : 'text-slate-600'
+                      }`}
+                    >
+                      Curated V23
+                    </button>
+                  )}
                   {v23Staging && (
                     <button
                       type="button"

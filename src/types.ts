@@ -128,6 +128,7 @@ export interface XmlDefinitionSet {
 export interface CalibrationsResponse {
   candidates: CandidateRow[];
   openLeads: OpenLeadRow[];
+  curatedV23?: XmlDefinitionSet | null;
   v22Baseline: XmlDefinitionSet | null;
   v23Staging: XmlDefinitionSet | null;
   v23RunId?: string | null;
