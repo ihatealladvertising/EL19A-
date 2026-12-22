@@ -62,3 +62,20 @@ Other nearby roots in the joint crosswalk include `0x0E830` and `0x0E838` (flat/
 The highest-value next step for GOV/GOV3 is to continue from the `0x0E828` result at `0x4B176` to its first consequential consumer, while independently comparing exact donor payloads and symbol/axis declarations. Do not infer `X-128 deg` output scaling from donor metadata until the target-side arithmetic and sink establish it.
 
 For VVT, retain WO90375's bounded trace of `0x0EEDE` query producer and first meaningful consumer. No production XML change is justified by this cross-check.
+
+
+## 6. Architecture correction — 350Z VVT is not a target pattern comparator
+
+The CF48D/CF49A examples above are retained only as repository inventory facts. Their value patterns must **not** be used as positive or negative calibration-pattern evidence for EL19A `0x0EEDE`.
+
+The target engine is MR18DE with a single variable intake-cam timing system. The MR18DE service description characterizes it as hydraulic continuous cam-phase control with fixed intake valve operating angle, using crank position, cam position, engine speed and coolant temperature as inputs and IVT solenoid ON/OFF pulse-duty as the ECM output.
+
+The CF48D XML identifies a 2006 350Z Touring automatic application. Published 350Z strategy documentation distinguishes VQ35 generations: Gen1 DE has intake VCT only and fixed exhaust timing, while RevUp/HR variants add exhaust-cam control with a different electromagnetic retarder system. It also notes that the intake-cam map structure differs across generations. Regardless of the precise CF48D sub-generation, it is a VQ35 350Z implementation, not an MR18DE calibration architecture.
+
+Accordingly:
+- CF48D/CF49A VVT table names and payload shapes are **architecture-mismatched donor material**; they do not establish the expected EL19A VVT curve shape, table count, axis arrangement, selection logic or value range.
+- The prior observation that `0x0EEDE` does not resemble the CF48D diagnostic matrix or flat vectors is withdrawn as a useful discriminator. It is not evidence against a VVT role.
+- Keep `0x0EEDE` exactly where target evidence places it: an unresolved VTC-context lookup with query producer and first consequential consumer still open under WO90375. Its smooth saturating values are suggestive only; function remains unconfirmed.
+- For further pattern work, prioritize MR18DE/MR20DE single-intake-cam sources and same-family ROM/XML evidence. Use 350Z material only for clearly marked generic Nissan terminology, not target pattern transfer.
+
+This correction changes the comparative interpretation only. No target XML definition, scaling, address or ROM content was modified.
