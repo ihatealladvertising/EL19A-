@@ -97,7 +97,7 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 
 | `0x09392–0x0939F` (UNM_077) | `FND-000076` | `REC-000078` | Seven UWORD_BE values: five mode targets (EL19A 0x64AB each), rise step 0x014A, fall step 0x0062; actual reads in sub_BF34C; ramp sink FFFF26F8, scaled output FFFF3492. |
 
-| 0x093EC–0x093ED (UNM_078) | FND-000080 | REC-000082 | Target UWORD 0x2000 is unitless Q16 0.125 (raw/65536), actual read sub_C1F78@0xC2210; physical source identity unresolved. |
+| 0x093EC–0x093ED (UNM_078) | FND-000077, FND-000080 | REC-000079, REC-000082 | Target UWORD 0x2000 is unitless Q16 0.125 (raw/65536) one-sided proportional envelope coefficient, actual read sub_C1F78@0xC2210 (`FND-000077`/`REC-000079` one-sided envelope; `FND-000080`/`REC-000082` Tier-B display promotion); physical source identity unresolved. |
 
 | `0x09534–0x09535` (UNM_079) | `FND-000078` | `REC-000080` | UWORD_BE target `0x4937`, donor `0x46A1`; five reads in sub_36012/sub_69B24/sub_831DC; sinks FFFF857C/FFFF8570/FFFF855E/FFFF1CB7. |
 
@@ -133,8 +133,8 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 
 ## Record locations
 
-- Findings: `FINDINGS/records/FND-000001.md` … `FND-000067.md` (all IDs in this range are present), plus `FND-000070.md` … `FND-000085.md` (`FND-000068/069` absent from the canonical tree).
-- Reconciliations: `FINDINGS/reconciliations/REC-000001.md` … `REC-000013.md`, plus `REC-000016.md` … `REC-000040.md` and `REC-000045.md` … `REC-000068.md`, plus `REC-000070.md` … `REC-000074.md`, and `REC-000089.md` … `REC-000090.md` (`REC-000069` and `REC-000075` … `REC-000088` are absent from the reconciliation directory as applicable); `REC-000041.md` … `REC-000044.md` remain in `FINDINGS/records/` (`REC-000014/015` remain absent from the canonical tree).
+- Findings: `FINDINGS/records/FND-000001.md` … `FND-000085.md` (all 85 IDs are present on disk; historical index collision noted between `0x10C28–0x10C37` and `0x0E848`/`0x0E858` on `FND-000045` is preserved without overwriting records).
+- Reconciliations: `FINDINGS/reconciliations/REC-000001.md` … `REC-000013.md`, `REC-000016.md` … `REC-000040.md`, and `REC-000045.md` … `REC-000090.md` are all present in `FINDINGS/reconciliations/` (reconciled 2026-12-22: `REC-000069`, `REC-000075` … `REC-000088`, and `REC-000079` verified on disk); `REC-000041.md` … `REC-000044.md` remain in `FINDINGS/records/` (`REC-000014/015` remain absent from the canonical tree).
 - Evidence references: `FINDINGS/evidence/EVD-xxxxxx.md` (schema reserved; no EVD records created in this revision)
 
 ## Migration coverage and cross-links
@@ -290,7 +290,7 @@ Every material change to calibration interpretation must create or update a find
 
 | Object | Finding | Reconciliation |
 |---|---|---|
-| 0x093EC–0x093ED | FND-000080 — target-proven unitless Q16 coefficient | REC-000082 — additive display promotion |
+| 0x093EC–0x093ED | FND-000077 / FND-000080 — target-proven unitless Q16 envelope coefficient | REC-000079 / REC-000082 — one-sided envelope & additive display promotion |
 | 0x0F426–0x0F435 | FND-000081 — raw internal qualification lookup, not proven mTTXNEL RPM/fuel-cut | REC-000083 — remove donor-only semantic label/category |
 | 0x09372, 0x097AE, 0x097B2, 0x097F6–0x097FB | FND-000082 — raw threshold/cap/counter/timer roles | — |
 | 0x0928A–0x0928F | FND-000083 — corrected three-UWORD vector | REC-000084 / REC-000085 — correct UNM_074 parent vector and its third element address |

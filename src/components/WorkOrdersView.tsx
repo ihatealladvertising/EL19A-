@@ -9,15 +9,23 @@ interface WorkOrdersViewProps {
   onJumpHex: (addr: string) => void;
 }
 
+type WoFilter = 'ALL' | 'OPEN' | 'IN_PROGRESS' | 'BLOCKED' | 'CLOSED';
+
 export const WorkOrdersView: React.FC<WorkOrdersViewProps> = ({
   selectedWoId,
   onSelectWo,
   onJumpHex,
 }) => {
   const [items, setItems] = useState<WorkOrderSummary[]>([]);
+  const [statusCounts, setStatusCounts] = useState<{
+    OPEN: number;
+    IN_PROGRESS: number;
+    BLOCKED: number;
+    CLOSED: number;
+  } | null>(null);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'ALL' | 'COMPLETE' | 'PARTIAL'>('ALL');
+  const [statusFilter, setStatusFilter] = useState<WoFilter>('ALL');
   const [detailContent, setDetailContent] = useState<string>('');
   const [detailLoading, setDetailLoading] = useState(false);
 
@@ -31,6 +39,7 @@ export const WorkOrdersView: React.FC<WorkOrdersViewProps> = ({
         .then((d) => {
           const list: WorkOrderSummary[] = d.items || [];
           setItems(list);
+          if (d.statusCounts) setStatusCounts(d.statusCounts);
           setLoading(false);
           if (!selectedWoId && list.length > 0) {
             onSelectWo(list[0].id);
@@ -62,24 +71,36 @@ export const WorkOrdersView: React.FC<WorkOrdersViewProps> = ({
   }, [selectedWoId]);
 
   const activeSummary = items.find((w) => w.id === selectedWoId) || null;
+  const totalCount = statusCounts
+    ? statusCounts.OPEN + statusCounts.IN_PROGRESS + statusCounts.BLOCKED + statusCounts.CLOSED
+    : items.length;
+
+  const filterLabel = (st: WoFilter) => {
+    if (st === 'ALL') return `All (${totalCount})`;
+    if (st === 'OPEN') return `Open${statusCounts ? ` (${statusCounts.OPEN})` : ''}`;
+    if (st === 'IN_PROGRESS')
+      return `In Progress${statusCounts ? ` (${statusCounts.IN_PROGRESS})` : ''}`;
+    if (st === 'BLOCKED') return `Blocked${statusCounts ? ` (${statusCounts.BLOCKED})` : ''}`;
+    return `Closed${statusCounts ? ` (${statusCounts.CLOSED})` : ''}`;
+  };
 
   return (
     <div className="space-y-4">
       {/* Filter Toolbar */}
       <div className="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1">
-          {(['ALL', 'COMPLETE', 'PARTIAL'] as const).map((st) => (
+        <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1">
+          {(['ALL', 'OPEN', 'IN_PROGRESS', 'BLOCKED', 'CLOSED'] as const).map((st) => (
             <button
               key={st}
               type="button"
               onClick={() => setStatusFilter(st)}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 tabular-nums ${
                 statusFilter === st
                   ? 'bg-white text-slate-900 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              {st === 'ALL' ? 'All Work Orders' : st === 'COMPLETE' ? 'Complete / Closed' : 'Partial / Parked'}
+              {filterLabel(st)}
             </button>
           ))}
         </div>
@@ -105,6 +126,15 @@ export const WorkOrdersView: React.FC<WorkOrdersViewProps> = ({
           <div className="max-h-[680px] overflow-y-auto divide-y divide-slate-100">
             {items.map((wo) => {
               const active = wo.id === selectedWoId;
+              const badgeStatus = wo.unifiedStatus || wo.status.split('—')[0].trim();
+              const statusTone =
+                badgeStatus === 'OPEN'
+                  ? 'text-sky-700'
+                  : badgeStatus === 'IN_PROGRESS'
+                  ? 'text-amber-700'
+                  : badgeStatus === 'BLOCKED'
+                  ? 'text-rose-700'
+                  : 'text-slate-500';
               return (
                 <button
                   key={wo.id}
@@ -115,9 +145,14 @@ export const WorkOrdersView: React.FC<WorkOrdersViewProps> = ({
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-semibold text-sky-700">{wo.id}</span>
-                    <span className="text-[11px] text-slate-500 truncate">
-                      {wo.status.split('—')[0].trim()}
+                    <span className="font-mono text-xs font-semibold text-sky-700">
+                      {wo.id}
+                      {wo.priority ? (
+                        <span className="ml-1.5 text-slate-400 font-normal">{wo.priority}</span>
+                      ) : null}
+                    </span>
+                    <span className={`text-[11px] font-medium truncate ${statusTone}`}>
+                      {badgeStatus}
                     </span>
                   </div>
                   <div className="mt-1 text-sm font-medium text-slate-900 line-clamp-1">

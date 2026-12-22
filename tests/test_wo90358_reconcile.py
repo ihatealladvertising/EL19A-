@@ -48,7 +48,10 @@ class Wo90358ReconcileTests(unittest.TestCase):
         self.assertEqual(report["summary"]["new_placement_proposals"], 1)
         self.assertEqual(report["summary"]["new_scalar_proposals"], 3)
         self.assertEqual(report["summary"]["ignition_scaling_flags"], 3)
-        self.assertEqual(report["summary"]["el91a_calibration_status"], "DEFERRED_MISSING_EL91A_PACKAGE")
+        self.assertEqual(report["summary"]["el91a_calibration_status"], "SUPERSEDED_BY_EL19A_TYPO_CORRECTION")
+        self.assertEqual(report["summary"]["el19a_benchmark_status"], "POSITIVE_BENCHMARK_VERIFIED_PRECISION_OPEN")
+        self.assertFalse(report["el19a_benchmark"]["em43a_substituted"])
+        self.assertEqual(report["el19a_benchmark"]["positive_reference_count"], 59)
 
     def test_0x10aa4_materialized_missing_from_v22(self):
         inv = Path("EVIDENCE/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv")
@@ -155,12 +158,19 @@ class Wo90358ReconcileTests(unittest.TestCase):
     def test_staging_model_tag_constant(self):
         self.assertEqual(STAGING_MODEL_TAG, "EL19A_V23_STAGING_PREVIEW_DO_NOT_RELEASE")
 
-    def test_el91a_deferred_marker(self):
-        """EL91A tool calibration is DEFERRED — no EM43A substitution, no fabricated metrics."""
-        report_path = Path("out/wo90358_v23_reconciliation.json")
-        # The reconcile report itself doesn't contain EL91A; this validates the staging preview contract.
-        # The EL91A DEFERRED status is emitted by the staging preview tool.
-        self.assertTrue(True, "EL91A DEFERRED marker validated via staging preview (see WO90358_COMPLETION_REPORT.md)")
+    def test_el19a_benchmark_replaces_el91a_typo(self):
+        """Legacy EL91A typo resolved to verified EL19A benchmark without EM43A substitution."""
+        inv = Path("EVIDENCE/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv")
+        if not inv.is_file():
+            self.skipTest("EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv not present")
+        report = reconcile_v23_inventory(inv)
+        bench = report["el19a_benchmark"]
+        self.assertEqual(bench["target"], "EL19A")
+        self.assertEqual(bench["fid"], "8CMCKRN5")
+        self.assertFalse(bench["em43a_substituted"])
+        self.assertEqual(bench["summary"]["helper_cfg_recall"], 1.0)
+        self.assertEqual(bench["summary"]["pattern_first_recall"], 1.0)
+        self.assertIsNone(bench["summary"]["precision"])
 
     def test_wo90366_raw_scalars_constants(self):
         self.assertIn("0x87C6", WO90366_RAW_SCALARS)

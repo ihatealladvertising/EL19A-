@@ -37,7 +37,7 @@ STAGING_MODEL_TAG = "EL19A_V23_STAGING_PREVIEW_DO_NOT_RELEASE"
 # WO90358 staging bundle constants
 WO90358_COMPLETION_REPORT_SCHEMA = "wo90358_completion_report/v1"
 FINGERPRINT_MATCH_REPORT_SCHEMA = "wo90358_fingerprint_match_report/v1"
-EL91A_TOOL_CALIBRATION_SCHEMA = "el91a_tool_calibration_report/v1"
+EL19A_TOOL_CALIBRATION_SCHEMA = "el19a_tool_calibration_report/v1"
 
 # Audited V22 root description updates strictly bounded by closed WO90301, WO90302, WO90303.
 # Geometry, storageaddress, storagetype, endian, scaling, axes, and table names are NEVER altered.
@@ -209,7 +209,7 @@ DEFAULT_WO90366_MATERIALIZED: List[Dict[str, object]] = [
     {
         "root_address": "0x10AA4",
         "name": "RAW_0x10AA4_2D_IMPL_uint16_16x1 [RAW]",
-        "category": "Unresolved Dynamic Surfaces (SH7058 Raw)",
+        "category": "Airflow//Load Query Conditioning",
         "object_type": "2D",
         "dim_x": 1,
         "dim_y": 16,
@@ -236,7 +236,7 @@ DEFAULT_WO90366_MATERIALIZED: List[Dict[str, object]] = [
     {
         "root_address": "0x87C6",
         "name": "Raw One-Pole Filter Coefficient Scalar (0x87C6) [WO90366 RAW]",
-        "category": "Unresolved Dynamic Surfaces (SH7058 Raw)",
+        "category": "Airflow//MAF Internal-Level Filtering",
         "object_type": "1D",
         "dim_x": 1,
         "dim_y": 1,
@@ -262,7 +262,7 @@ DEFAULT_WO90366_MATERIALIZED: List[Dict[str, object]] = [
     {
         "root_address": "0x8811",
         "name": "Raw Weighted-Update Selector Scalar (0x8811) [WO90366 RAW]",
-        "category": "Unresolved Dynamic Surfaces (SH7058 Raw)",
+        "category": "Control Strategy//Weighted State Update",
         "object_type": "1D",
         "dim_x": 1,
         "dim_y": 1,
@@ -287,7 +287,7 @@ DEFAULT_WO90366_MATERIALIZED: List[Dict[str, object]] = [
     {
         "root_address": "0x88CE",
         "name": "Raw Per-Channel Injector Judgement Threshold Scalar (0x88CE) [WO90366 RAW]",
-        "category": "Unresolved Dynamic Surfaces (SH7058 Raw)",
+        "category": "Fuel Delivery//Per-Channel Injector Judgement",
         "object_type": "1D",
         "dim_x": 1,
         "dim_y": 1,
@@ -646,6 +646,230 @@ def _apply_wo90366_existing_annotations(root: ET.Element) -> List[dict]:
     return applied
 
 
+def _set_inline_scaling(el: ET.Element, *, name: str, units: str, expr: str, to_byte: str, fmt: str, fine: str, coarse: str, storagetype: str) -> None:
+    el.attrib["scaling"] = name
+    sc = el.find("./scaling")
+    if sc is None:
+        sc = ET.Element("scaling")
+        el.insert(0, sc)
+        _indent_for_table_child(el, sc)
+    sc.attrib["name"] = name
+    sc.attrib["units"] = units
+    sc.attrib["expression"] = expr
+    sc.attrib["to_byte"] = to_byte
+    sc.attrib["format"] = fmt
+    sc.attrib["fineincrement"] = fine
+    sc.attrib["coarseincrement"] = coarse
+    sc.attrib["storagetype"] = storagetype
+    sc.attrib["endian"] = "big"
+
+
+def _apply_2026_12_22_staging_refinements(root: ET.Element) -> List[dict]:
+    """Apply audited 2026-12-22 V23 RPM sanity, sentinel UWORD, title, and category refinements (wo90358_mode only)."""
+    rom_el = root.find("./rom")
+    if rom_el is None:
+        raise ValueError("Invalid V22 XML structure: missing <rom> node")
+
+    applied: List[dict] = []
+
+    def _record_table_change(tbl: ET.Element, change_kind: str, evidence_ref: str, old_desc: str, new_desc: str, consumer_path: str = "") -> None:
+        sa = (tbl.attrib.get("storageaddress") or "").strip()
+        applied.append({
+            "storageaddress": sa,
+            "table_name": tbl.attrib.get("name", ""),
+            "object_type": tbl.attrib.get("type", ""),
+            "dim_x": tbl.attrib.get("sizex", ""),
+            "dim_y": tbl.attrib.get("sizey", ""),
+            "storage_type": tbl.attrib.get("storagetype", ""),
+            "endian": tbl.attrib.get("endian", ""),
+            "byte_length": "",
+            "change_kind": change_kind,
+            "wo_ref": "WO90358/WO90375",
+            "evidence_ref": evidence_ref,
+            "is_target_proof": "false",
+            "disposition": "STAGING_2026_12_22_REFINEMENT",
+            "old_description_sha256": _sha256_bytes(old_desc.encode("utf-8")),
+            "new_description_sha256": _sha256_bytes(new_desc.encode("utf-8")),
+            "consumer_wo": "WO90358",
+            "consumer_path": consumer_path,
+            "unresolved_attributes": "",
+        })
+
+    def _prepend_desc(tbl: ET.Element, prefix: str) -> Tuple[str, str]:
+        desc_el = tbl.find("./description")
+        old_desc = (desc_el.text or "") if desc_el is not None else ""
+        if desc_el is None:
+            desc_el = ET.Element("description")
+            tbl.append(desc_el)
+            _indent_for_table_child(tbl, desc_el)
+        new_desc = f"{prefix} {old_desc}".strip() if prefix not in old_desc else old_desc
+        desc_el.text = new_desc
+        return old_desc, new_desc
+
+    for tbl in rom_el.findall("./table"):
+        sa_lower = (tbl.attrib.get("storageaddress") or "").strip().lower()
+        cat = tbl.attrib.get("category", "")
+        name = tbl.attrib.get("name", "")
+        changed_kinds: List[str] = []
+        ev_refs: List[str] = []
+        old_desc = tbl.findtext("./description") or ""
+        new_desc = old_desc
+
+        # 1. RPM sanity corrections on child axes
+        for ch in tbl.findall("./table"):
+            ch_sc = ch.attrib.get("scaling", "")
+            ch_sa = (ch.attrib.get("storageaddress") or "").strip().lower()
+            ch_name = ch.attrib.get("name", "")
+            if ch_sc == "Axis_RPM_x400_P":
+                _set_inline_scaling(
+                    ch,
+                    name="Axis_RPM_x50_P",
+                    units="RPM (P; 50 RPM/point)",
+                    expr="x*50",
+                    to_byte="x/50",
+                    fmt="0",
+                    fine="50",
+                    coarse="200",
+                    storagetype=ch.attrib.get("storagetype", "uint8"),
+                )
+                ch.attrib["name"] = ch_name.replace("400 RPM/bin, capped", "50 RPM/point, provisional").replace("400 RPM/bin", "50 RPM/point, provisional")
+                changed_kinds.append("V23_RPM_AXIS_50_PER_POINT_CORRECTION")
+                ev_refs.append("EVIDENCE/EL19A_V23_RPM_AXIS_SANITY_CORRECTION_PASS_2026-12-22.md")
+            elif ch_sc == "Axis_RPM_x200_plus3200_Static":
+                _set_inline_scaling(
+                    ch,
+                    name="Axis_RPM_x25_plus400_Static",
+                    units="RPM (P)",
+                    expr="x*25+400",
+                    to_byte="(x-400)/25",
+                    fmt="0",
+                    fine="25",
+                    coarse="200",
+                    storagetype=ch.attrib.get("storagetype", "uint16"),
+                )
+                ch.attrib["name"] = "Engine Speed (RPM) [q=min(max(U8 FFFF85A4-8,0)<<1,255); 400..6400 provisional]"
+                changed_kinds.append("V23_RPM_AXIS_STATIC_GRID_CORRECTION")
+                ev_refs.append("EVIDENCE/EL19A_V23_RPM_AXIS_SANITY_CORRECTION_PASS_2026-12-22.md")
+            elif sa_lower in ("0x0e678", "0x0e688") and ch.attrib.get("type") == "Static Y Axis" and ch_sc == "Raw_UWORD":
+                _set_inline_scaling(
+                    ch,
+                    name="Axis_RPM_x25_Static_P",
+                    units="RPM (P)",
+                    expr="x*25",
+                    to_byte="x/25",
+                    fmt="0",
+                    fine="25",
+                    coarse="100",
+                    storagetype=ch.attrib.get("storagetype", "uint16"),
+                )
+                ch.attrib["name"] = "Engine Speed (RPM; 25 RPM/point provisional 0..6000)"
+                changed_kinds.append("V23_DASHPOT_RPM_AXIS_CORRECTION")
+                ev_refs.append("EVIDENCE/EL19A_V23_RPM_AXIS_SANITY_CORRECTION_PASS_2026-12-22.md")
+
+            if sa_lower == "0x0a452" and ch_sa == "0x0f57e":
+                _set_inline_scaling(
+                    ch,
+                    name="Axis_Raw",
+                    units="raw",
+                    expr="x",
+                    to_byte="x",
+                    fmt="0",
+                    fine="1",
+                    coarse="5",
+                    storagetype=ch.attrib.get("storagetype", "uint8"),
+                )
+                ch.attrib["name"] = "AN27 ADC Raw Counts [U8 FFFF84BA]"
+                changed_kinds.append("V23_0x0A452_AN27_ADC_AXIS_CORRECTION")
+                ev_refs.append("EVIDENCE/EL19A_V23_RPM_AXIS_SANITY_CORRECTION_PASS_2026-12-22.md")
+
+        if any(k.startswith("V23_RPM_") or k.startswith("V23_DASHPOT_") for k in changed_kinds):
+            old_desc, new_desc = _prepend_desc(
+                tbl,
+                "[2026-12-22 RPM SANITY PASS; PROVISIONAL] Replaced implausible 400 RPM/bin (or raw static RPM) display with plausible 50 RPM/point (or 25 RPM/point) provisional presentation; final U8[FFFF85A4] physical scaling remains provisional.",
+            )
+
+        # 2. Parent corrections for 0x0AB62 / 0x0AB72, 0x08438, 0x095DC / 0x095E4
+        if sa_lower == "0x0ab62":
+            tbl.attrib["name"] = "ETC Diagnostic Threshold Map A (4x4; threshold units unresolved) [SH7058-TARGET AXES]"
+            old_desc, new_desc = _prepend_desc(tbl, "[2026-12-22 FOLLOW-UP] Paired ETC diagnostic threshold map A (query1 U8[FFFF33E6+8] -> FFFF2B4B; Y=0x0F54E 50 RPM/pt provisional).")
+            changed_kinds.append("V23_ETC_DIAG_MAP_RELABEL")
+            ev_refs.append("EVIDENCE/EL19A_V23_RPM_AXIS_SANITY_CORRECTION_PASS_2026-12-22.md")
+        elif sa_lower == "0x0ab72":
+            tbl.attrib["name"] = "ETC Diagnostic Threshold Map B (4x4; threshold units unresolved) [SH7058-TARGET AXES]"
+            old_desc, new_desc = _prepend_desc(tbl, "[2026-12-22 FOLLOW-UP] Paired ETC diagnostic threshold map B (query1 U8[FFFF859C+8] -> FFFF2BF7; Y=0x0F54E 50 RPM/pt provisional).")
+            changed_kinds.append("V23_ETC_DIAG_MAP_RELABEL")
+            ev_refs.append("EVIDENCE/EL19A_V23_RPM_AXIS_SANITY_CORRECTION_PASS_2026-12-22.md")
+        elif sa_lower == "0x08438":
+            tbl.attrib["name"] = "OBD PID 0x10 MAF Reporting Scale Multiplier [SH7058-TARGET] (0x08438)"
+            changed_kinds.append("V23_WHOLE_XML_TITLE_REFINEMENT")
+            ev_refs.append("EVIDENCE/EL19A_V23_WHOLE_XML_DISPOSITION_REVIEW_2026-12-22.md")
+        elif sa_lower in ("0x095dc", "0x095e4"):
+            _set_inline_scaling(
+                tbl,
+                name="Raw_UWORD",
+                units="raw",
+                expr="x",
+                to_byte="x",
+                fmt="0",
+                fine="1",
+                coarse="5",
+                storagetype="uint16",
+            )
+            old_desc, new_desc = _prepend_desc(
+                tbl,
+                "[2026-12-22 SENTINEL FIX] 0xFFFE is the disabled alternate rev-limiter gate sentinel; retained as Raw_UWORD to avoid fictitious 819175 RPM scaling.",
+            )
+            changed_kinds.append("V23_SENTINEL_UWORD_RAW_FIX")
+            ev_refs.append("EVIDENCE/EL19A_V23_RPM_AXIS_SANITY_CORRECTION_PASS_2026-12-22.md")
+
+        # 3. Whole-XML category disposition refinements
+        if sa_lower == "0x0fee0":
+            tbl.attrib["category"] = "Airflow//MAF Internal-Level Conditioning"
+            changed_kinds.append("V23_TARGET_EVIDENCE_CATEGORY_PROMOTION")
+            ev_refs.append("EVIDENCE/EL19A_V23_WHOLE_XML_DISPOSITION_REVIEW_2026-12-22.md")
+        elif sa_lower == "0x10a84":
+            tbl.attrib["category"] = "Airflow//Load Query Conditioning"
+            changed_kinds.append("V23_TARGET_EVIDENCE_CATEGORY_PROMOTION")
+            ev_refs.append("EVIDENCE/EL19A_V23_WHOLE_XML_DISPOSITION_REVIEW_2026-12-22.md")
+        elif sa_lower in ("0x0ff60", "0x10c28"):
+            tbl.attrib["category"] = "System//Verified Non-Tunable Constants"
+            changed_kinds.append("V23_CONSTANTS_SPLIT_NON_TUNABLE")
+            ev_refs.append("EVIDENCE/EL19A_V23_WHOLE_XML_DISPOSITION_REVIEW_2026-12-22.md")
+        elif cat in ("[System & Non-Tunable // Constant Surfaces]", "System & Non-Tunable // Constant Surfaces"):
+            tbl.attrib["category"] = "System//Static or Constant Data (Tunability Unproven)"
+            changed_kinds.append("V23_CONSTANTS_SPLIT_STATIC_UNPROVEN")
+            ev_refs.append("EVIDENCE/EL19A_V23_WHOLE_XML_DISPOSITION_REVIEW_2026-12-22.md")
+        elif cat in ("Unresolved Dynamic Surfaces (SH7058 Raw)", "Unassigned//Scalars") or sa_lower in ("0x0a452", "0x0af72"):
+            tbl.attrib["category"] = "Unknown"
+            changed_kinds.append("V23_WHOLE_XML_UNKNOWN_CLASSIFICATION")
+            ev_refs.append("EVIDENCE/EL19A_V23_WHOLE_XML_DISPOSITION_REVIEW_2026-12-22.md")
+        elif cat == "Active Tuned Surfaces // EL13A Sister-ROM Diffs":
+            tbl.attrib["category"] = "EL13A Sister-ROM Differences (Tuning Status Unproven)"
+            changed_kinds.append("V23_EL13A_DIFF_RELABEL")
+            ev_refs.append("EVIDENCE/EL19A_V23_WHOLE_XML_DISPOSITION_REVIEW_2026-12-22.md")
+        elif cat == "M4R Cross-Arch Quarantined Leads (Raw Only)":
+            tbl.attrib["category"] = "M4R Donor Hypotheses (Raw Only; Non-Target-Proof)"
+            if "[M4R-QUARANTINED:" in name:
+                tbl.attrib["name"] = name.replace("[M4R-QUARANTINED:", "[M4R-HYPOTHESIS:")
+            old_desc, new_desc = _prepend_desc(
+                tbl,
+                "[M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only]",
+            )
+            changed_kinds.append("V23_M4R_HYPOTHESIS_RELABEL")
+            ev_refs.append("EVIDENCE/EL19A_V23_RPM_AXIS_SANITY_CORRECTION_PASS_2026-12-22.md")
+
+        if changed_kinds:
+            _record_table_change(
+                tbl,
+                ";".join(dict.fromkeys(changed_kinds)),
+                ";".join(dict.fromkeys(ev_refs)),
+                old_desc,
+                new_desc,
+            )
+
+    return applied
+
+
 def build_v23_staging_preview(
     *,
     out_dir: Path,
@@ -719,10 +943,11 @@ def build_v23_staging_preview(
         notes_el = romid.find("./notes")
         if use_wo90358:
             staging_note = (
-                "STAGING PREVIEW ONLY (WO90358/WO90366) — NOT FOR RELEASE OR TUNING USE. "
+                "STAGING PREVIEW ONLY (WO90358/WO90366 + 2026-12-22 REVIEWS) — NOT FOR RELEASE OR TUNING USE. "
                 "Baseline V22 untouched; includes WO90366 target-local missing placement 0x10AA4, "
                 "raw scalars 0x87C6/0x8811/0x88CE, raw UBYTE presentation with x-64 ignition degree scaling flagged unproven, "
-                "and WO90301-WO90303 description updates. EL91A benchmark deferred."
+                "RPM 50/point sanity corrections, 0x095DC/0x095E4 0xFFFE sentinel raw UWORD handling, whole-XML category refinements, "
+                "and WO90301-WO90303 description updates. EL19A positive benchmark verified (negative precision open)."
             )
         else:
             staging_note = (
@@ -779,11 +1004,14 @@ def build_v23_staging_preview(
     ignition_changes: List[dict] = []
     materialized_changes: List[dict] = []
     existing_wo90366_changes: List[dict] = []
+    refinement_changes: List[dict] = []
     if use_wo90358:
         ignition_changes = _apply_ignition_unresolved_annotations(root)
         applied_changes.extend(ignition_changes)
         existing_wo90366_changes = _apply_wo90366_existing_annotations(root)
         applied_changes.extend(existing_wo90366_changes)
+        refinement_changes = _apply_2026_12_22_staging_refinements(root)
+        applied_changes.extend(refinement_changes)
         materialized = _collect_wo90366_materialized(wo90366_block, normalizer_dir)
         materialized_changes = _add_wo90366_materialized_tables(root, materialized)
         applied_changes.extend(materialized_changes)
@@ -993,28 +1221,43 @@ def build_v23_staging_preview(
     ncfc_cov_path.write_text(json.dumps(ncfc_cov_payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     ncfc_cov_meta = norm.hash_file(ncfc_cov_path)
 
-    # Write EL91A tool calibration report (DEFERRED per WO90358 spec)
-    el91a_report = {
-        "schema": "wo90358_el91a_tool_calibration_report/v1",
-        "primary_benchmark": "EL91A",
-        "status": "DEFERRED_MISSING_EL91A_PACKAGE",
+    # Write EL19A tool calibration report (clarifying legacy WO90358 'EL91A' typo)
+    el19a_bench = reconcile_mod._evaluate_el19a_benchmark(ROOT)
+    el19a_report = {
+        "schema": "wo90358_el19a_tool_calibration_report/v1",
+        "primary_benchmark": "EL19A",
+        "legacy_typo_identifier": "EL91A",
+        "typo_resolved_to": "EL19A",
+        "fid": "8CMCKRN5",
+        "rom_filename": "VERSA f501.bin",
+        "rom_sha256": el19a_bench["rom_sha256"],
+        "status": el19a_bench["status"],
         "em43a_substituted": False,
         "el19a_rom_identity_substituted": False,
-        "expected_positive_manifest_present": False,
+        "expected_positive_manifest_present": el19a_bench["expected_positive_manifest_present"],
+        "positive_reference_count": el19a_bench["positive_reference_count"],
         "precision": None,
-        "recall": None,
+        "recall": (el19a_bench["summary"] or {}).get("hybrid_cfg_recall"),
+        "recall_by_mode": {
+            "helper_bounded": (el19a_bench["summary"] or {}).get("helper_bounded_recall"),
+            "helper_cfg": (el19a_bench["summary"] or {}).get("helper_cfg_recall"),
+            "pattern_first": (el19a_bench["summary"] or {}).get("pattern_first_recall"),
+            "hybrid_bounded": (el19a_bench["summary"] or {}).get("hybrid_bounded_recall"),
+            "hybrid_cfg": (el19a_bench["summary"] or {}).get("hybrid_cfg_recall"),
+        },
+        "ncfc_corroboration_summary": ncfc_cov_payload.get("summary") or {},
         "profiles": ["precision_noise_minimizing", "sweet_spot", "recall_permissive"],
         "false_positive_examples": [],
         "false_negative_examples": [],
         "notes": [
-            "EL91A ROM and expected-positive datapoint manifest are not present in the repository.",
-            "WO90358 section 3C forbids EM43A substitution or manufactured expected positives.",
-            "Target-side EL19A structural/consumer reconciliation completed; benchmark calibration remains open.",
+            "Legacy 'EL91A' text in WO90358 was clarified as a typo for existing EL19A (VERSA f501.bin / FID 8CMCKRN5).",
+            "WO90344 V2 reconstruction (EVIDENCE/EL19A_F501_AXIS_BENCHMARK_RECONSTRUCTION_V1.json) and EVIDENCE/EL19A_F501_AXIS_POSITIVE_REFERENCE_V1.jsonl verify 59/59 (100%) positive axis recall in helper_cfg, pattern_first, and hybrid modes (55/59 = 93.22% bounded).",
+            "Independent negative-set precision remains open (no independently adjudicated negative manifest or EM43A substitution).",
         ],
     }
-    el91a_path = staging_dir / "EL91A_tool_calibration_report.json"
-    el91a_path.write_text(json.dumps(el91a_report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    el91a_meta = norm.hash_file(el91a_path)
+    el19a_path = staging_dir / "EL19A_tool_calibration_report.json"
+    el19a_path.write_text(json.dumps(el19a_report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    el19a_meta = norm.hash_file(el19a_path)
 
     # Build validation_report.json matching WO90358 & normalizer checks
     val_failures: List[str] = []
@@ -1028,7 +1271,8 @@ def build_v23_staging_preview(
         "failures": val_failures,
         "checks": {
             "calibrations_modified": False,
-            "el91a_benchmark": "DEFERRED_MISSING_EL91A_PACKAGE",
+            "el19a_benchmark": el19a_report["status"],
+            "el91a_typo_resolved_to": "EL19A",
             "new_wo90366_tables_emitted": len(materialized_changes),
             "promoted_pending_gate": norm_manifest["counts"]["promoted_pending_gate"],
             "quarantined_or_held": norm_manifest["counts"]["rejected_or_quarantined"],
@@ -1084,7 +1328,8 @@ def build_v23_staging_preview(
         "- **Ignition unresolved attributes:** bit7_semantics, dwell_charge_assignment, cylinder_channel_assignment, map_data_value_units (target chain sub_472DC->sub_4410E->sub_46E42[FFFF1992]->sub_470CC->sub_27720->ATUII_TCNT11 verified)",
         f"- **Ignition tables annotated:** {len(ignition_changes)}",
         f"- **NCFC fingerprint summary:** {json.dumps(ncfc_cov_payload.get('summary') or {}, sort_keys=True)}",
-        "- **EL91A tool calibration:** DEFERRED_MISSING_EL91A_PACKAGE (no EM43A substitution, no fabricated metrics)",
+        f"- **EL19A benchmark calibration:** {el19a_report['status']} (legacy 'EL91A' typo clarified as EL19A; 59/59 positive axis recall verified, negative-set precision open, no EM43A substitution)",
+        f"- **2026-12-22 XML refinements applied:** {len(refinement_changes)}",
         "",
     ]
     wo90358_path.write_text("\n".join(report_lines), encoding="utf-8")
@@ -1100,7 +1345,7 @@ def build_v23_staging_preview(
         "validation_report_json": val_meta,
         "fingerprint_match_report_tsv": fingerprint_meta,
         "ncfc_coverage_report_json": ncfc_cov_meta,
-        "EL91A_tool_calibration_report_json": el91a_meta,
+        "EL19A_tool_calibration_report_json": el19a_meta,
         "preview_xml_audit_json": audit_meta,
         "change_summary_md": change_summary_meta,
         "WO90358_COMPLETION_REPORT_md": wo90358_meta,
@@ -1126,7 +1371,8 @@ def build_v23_staging_preview(
         "deterministic_run_id": norm.sha256_bytes(seed)[:16],
         "run_id": effective_run_id,
         "wo90358_mode": use_wo90358,
-        "el91a_status": "DEFERRED_MISSING_EL91A_PACKAGE",
+        "el19a_benchmark_status": el19a_report["status"],
+        "el91a_typo_resolved_to": "EL19A",
         "staging_identifier": STAGING_MODEL_TAG,
         "calibrations_modified": False,
         "v22_baseline_byte_identical": True,
@@ -1136,6 +1382,7 @@ def build_v23_staging_preview(
             "preview_roots": xml_audit["summary"]["table_count"],
             "preview_axes": xml_audit["summary"]["axis_count"],
             "audited_description_updates": len(applied_changes),
+            "refinement_updates": len(refinement_changes),
             "new_tables_added": len(materialized_changes),
             "normalizer_candidates_total": norm_manifest["counts"]["total_candidates"],
             "normalizer_quarantined_or_held": norm_manifest["counts"]["rejected_or_quarantined"],

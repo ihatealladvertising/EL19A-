@@ -1,5 +1,10 @@
 # EL19A Project State
 
+## Current-state synchronization — 2026-12-22
+- **Live Calibration & Staging:** Immutable baseline `CALIBRATIONS/EL19A_SH7058_tunable_v22.xml` (`374` roots / `384` axes, SHA-256 `82a279ca...`) and regenerated V23 staging `out/v23_staging/wo90358_v2/EL19A_SH7058_tunable_v23.preview.xml` (`378` roots / `385` axes, `281` refinement updates, `0` errors, SHA-256 `ee8aae9d...`). Unified NCFC index `out/ncfc/ncfc_unified_index_v1.json.gz` (`cdf2df760f9e3d5c`, SHA-256 `c742d642...`).
+- **Live Work Pool (`646` root `CONTROL/WO*.md`):** `289` `CLOSED`, `24` `IN_PROGRESS` (`WO90351`, `WO90358`, etc.), `15` `OPEN` (`WO90373`–`WO90376`, etc.), `4` `BLOCKED` (`WO90247`, `WO90326`, `WO90327`, `WO90359`), `1` `CLAIMED` (`WO70130`), `313` legacy `NO_META`.
+- **Toolkit & Workbench:** Web UI (`server.ts` + `src/`) updated to read `WO_META`, dynamic WO counts, V22+V23 definitions, and corrected ignition axis bindings (`Y = 0xE4BC`, `X = 0xE4AC`). Python suite: **705 tests (`OK`, `skipped=6`)**; `wo_registry.py validate` PASS. See `CONTROL/INTEGRATION_STATUS.md` and `CONTROL/PROJECT_KNOWLEDGE_PROCESS_REVIEW.md` for full recovery audit details.
+
 **Historical snapshot:** 2026-11-16 (V55; superseded by V58 on 2026-11-21). See the current-state synchronization block below.  
 **Repository:** private `ihatealladvertising/EL19A-`  
 **Operational control:** current live assignment and lifecycle authority is each structured root-level `CONTROL/WO<ID>.md` record, interpreted under `CONTROL/WORKER_PROTOCOL.md`. The protected `CONTROL/active_work_orders.md` is a legacy FIFO snapshot, not a live authority. This project-state file contains historical snapshots; refresh `main` and the individual WOs before making current status claims. Former OneDrive Control Notebook is a historical archive and remains unchanged.

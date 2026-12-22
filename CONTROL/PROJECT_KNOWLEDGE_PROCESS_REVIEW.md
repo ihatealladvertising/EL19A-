@@ -175,3 +175,27 @@ A PASS requires that the live register, operating protocol, findings/reconciliat
 - Remote `main` readback confirmed the revised protocol, recovery, workpath, exception, README, project-state and plan files. The protected `CONTROL/active_work_orders.md` blob remained unchanged at `c5f8e50c3f9b8ead536fc29ceeaf8093482a98d7`.
 - Work-Order Metadata Validation run `47681828184` completed **FAIL / PARTIAL**. The repository validator reported exactly two existing owner/lifecycle defects: `WO90168.md` and `WO90169.md` are `IN_PROGRESS` with empty `owner` fields. The full registry suite's real-repository validation test failed on the same two records. This documentation-only patch did not alter either work order or invent an owner.
 - Focused standalone/transferred/flat-pool regression tests **PASS**; legacy metadata sidecar tests **PASS**; read-only non-closed discovery **PASS**. Do not describe repository-wide validation as green. The control-document changes are remotely published and read-back verified; repository-wide metadata validation remains blocked by the two independently scoped WO owner defects.
+
+## Review entry — 2026-12-22 (administrative record-preservation recovery & tool synchronization)
+
+- **Date / reviewer / trigger:** 2026-12-22 / Senior engineering recovery pass / user-reported integrator/manager administrative drift and record-loss risk; consolidated tool + web workbench completion.
+- **Coverage & Missing-Record Audit:**
+  - `FINDINGS/INDEX.md` omitted cross-links for `FND-000077`/`REC-000079` (`0x093EC–0x093ED`, alongside `FND-000080`/`REC-000082`) and misreported `FND-000068/069`, `REC-000069`, `REC-000075–000088`, and `REC-000079` as absent even though all 85 `FND-*` and `REC-000001–000090` (except `REC-000014/015`) exist on disk. Historical `FND-000045` ID collision (`0x10C28–0x10C37` vs `0x0E848`/`0x0E858`) documented without overwriting records.
+  - Unissued/missing root `WO` IDs in sequence: `WO90367` and `WO90369`–`WO90372` have no `CONTROL/WO*.md` file on this snapshot. Active recent open batch `WO90373`–`WO90376` (`476 MB archive`, `MR18/MR20/M4R mining`, `EL19A VVT bounded traces`, `pattern-first provenance reproduction`) verified `OPEN` in `CONTROL/`.
+  - `WO90359` remains `BLOCKED` (`NOT_RECOVERABLE_FROM_KNOWN_PATH`); `WO90376` is its independent clean-main reproduction WO. Other `BLOCKED` WOs: `WO90247`, `WO90326`, `WO90327`.
+  - Workspace root contains uncommitted/unindexed scratch clutter left from prior sessions (`benchmark.zip`, `bins.zip`, `cf48d files.zip`, `ddt4all ecus.zip`, `el19a_*.zip`, `WO90292.zip`, `D96C002553_B_ED_BMS.ULP`, `gov3`, `CF48D_SEARCH_ANCHORS.md`, `MIGRATION_QUEUE.md`, `WO90265_*.md`, `WO90344_*.md`, `WO90356_*`, `WO90357_*`, `wo90358_v23_reconciliation.json`) — inventoried without silent deletion.
+  - Full `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_xml_table_payload_crosswalk.tsv.gz` (`26,700,402` bytes) is absent from this sandbox snapshot (only `7,926`-row subset `.tsv` is present); must be executed on full `main` checkout for complete crosswalk ingestion.
+  - Protected `CONTROL/registry_pins.json` (`6b05b06d...`) retains historical pinned digest metadata and was left untouched per immutability guard.
+- **Contradictions Reconciled:**
+  - `WO90358`: historical `2026-12-19` `COMPLETE` header conflicted with `WO_META` `IN_PROGRESS` and superseded `EL91A` typo; reconciled cleanly.
+  - `WO90351`: status updated to include standard definition-mode `<stem>.ncfc_matches.json` emission and refreshed NCFC index (`c742d642...`, `cdf2df760f9e3d5c`) while keeping explicit remaining gaps (16 direct-indexed V22 roots, unattached explicit axes, full `.tsv.gz` on full `main`).
+  - Web workbench ignition axis swap (`0x0E4AC` vs `0x0E4BC`) fixed to match `FND-000032`/`WO90360` proof (`Y = 0x0E4BC` `x*50 RPM`, `X = 0x0E4AC` `x*200/255 %`, `-64 deg` provisional/unproven).
+- **Regenerated `out/` Artifacts & Verification:**
+  - `out/ncfc/ncfc_unified_index_v1.json.gz`: `c742d64202ae53e157fdcc670a46aada4e090e73f55d176b575b302a718eb983` (`cdf2df760f9e3d5c`)
+  - `out/wo90358_v23_reconciliation.json`: `3885eed5012a5b05d9d1076933cd6e9b49eb769b30f0e1be9210073e3f5bd2d4`
+  - `out/v23_staging/el19a_repro_v1/build_manifest.json`: `6c60f81ff07ba0c5b202a71d82456f2909a65ff87601543413ecfc1f38625083` (`1,128` candidates, `0` silent drops)
+  - `out/v23_staging/wo90358_v2/EL19A_SH7058_tunable_v23.preview.xml`: `ee8aae9d29793bee2bae6850f7a5700e04443eb5a5fa91835e1d72c609de06b6` (`378` roots / `385` axes, `281` refinement updates, `0` errors)
+  - `python3 tools/wo_registry.py validate` PASS (`646` root WOs: `289` `CLOSED`, `24` `IN_PROGRESS`, `15` `OPEN`, `4` `BLOCKED`, `1` `CLAIMED`, `313` `NO_META`); `tests/` **705 tests (`OK`, `skipped=6`)**.
+- **Fresh-session test:** **PARTIAL** — local sandbox lacks `.git` history and full `.tsv.gz`, while `FINDINGS/`, `CONTROL/`, `PROJECT_STATE.md`, `tools/ROLLOUT_STATUS.md`, `out/`, and the web workbench are now mutually consistent and verifiable on disk.
+- **Actions:** Reconciled `FINDINGS/INDEX.md`, `CONTROL/WO90358.md`, `CONTROL/WO90351.md`, `CONTROL/INTEGRATION_STATUS.md`, `PROJECT_STATE.md`, `tools/ROLLOUT_STATUS.md`, this log, `tools/` V23/NCFC pipeline, `server.ts`, and `src/*`. Protected baselines verified unchanged.
+

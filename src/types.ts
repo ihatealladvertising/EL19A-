@@ -28,12 +28,22 @@ export interface OverviewResponse {
   }[];
   counts: {
     workOrders: number;
+    woRange?: string;
+    woStatusCounts?: {
+      OPEN: number;
+      IN_PROGRESS: number;
+      BLOCKED: number;
+      CLOSED: number;
+    };
     functions: number;
     dataItems: number;
     xrefs: number;
     candidates: number;
     openLeads: number;
     xmlTables: number;
+    v22Tables?: number;
+    v23Tables?: number;
+    v23RunId?: string | null;
     workbooks: number;
   };
   recentWorkOrders: WorkOrderSummary[];
@@ -45,6 +55,9 @@ export interface WorkOrderSummary {
   num: number;
   title: string;
   status: string;
+  unifiedStatus?: 'OPEN' | 'IN_PROGRESS' | 'BLOCKED' | 'CLOSED';
+  priority?: string;
+  lane?: string;
   parent: string;
   target: string;
   objective: string;
@@ -115,6 +128,9 @@ export interface XmlDefinitionSet {
 export interface CalibrationsResponse {
   candidates: CandidateRow[];
   openLeads: OpenLeadRow[];
+  v22Baseline: XmlDefinitionSet | null;
+  v23Staging: XmlDefinitionSet | null;
+  v23RunId?: string | null;
   mergedV3: XmlDefinitionSet;
   ignitionDecoded: XmlDefinitionSet;
   repoFragment: XmlDefinitionSet;

@@ -42,20 +42,22 @@ class TestV23StagingPreview(unittest.TestCase):
                 wo90358_mode=True,
             )
             self.assertTrue(manifest["wo90358_mode"])
-            self.assertEqual(manifest["el91a_status"], "DEFERRED_MISSING_EL91A_PACKAGE")
+            self.assertEqual(manifest["el19a_benchmark_status"], "POSITIVE_BENCHMARK_VERIFIED_PRECISION_OPEN")
+            self.assertEqual(manifest["el91a_typo_resolved_to"], "EL19A")
             self.assertEqual(manifest["counts"]["new_tables_added"], 4)
             self.assertEqual(manifest["counts"]["preview_roots"], 378)
             self.assertEqual(manifest["counts"]["preview_axes"], 385)
             validation = json.loads((out_dir / "validation_report.json").read_text(encoding="utf-8"))
             self.assertTrue(validation["passed"], validation["failures"])
-            self.assertEqual(validation["checks"]["el91a_benchmark"], "DEFERRED_MISSING_EL91A_PACKAGE")
+            self.assertEqual(validation["checks"]["el19a_benchmark"], "POSITIVE_BENCHMARK_VERIFIED_PRECISION_OPEN")
+            self.assertEqual(validation["checks"]["el91a_typo_resolved_to"], "EL19A")
             self.assertEqual(validation["checks"]["xml_audit_error_count"], 0)
             for name in (
                 "EL19A_SH7058_tunable_v23.preview.xml", "promotion_delta.tsv",
                 "promotion_ledger.tsv", "rejection_quarantine_ledger.tsv",
                 "fingerprint_match_report.tsv", "ncfc_coverage_report.json",
                 "consumer_object_crosswalk.tsv",
-                "EL91A_tool_calibration_report.json", "build_manifest.json",
+                "EL19A_tool_calibration_report.json", "build_manifest.json",
                 "validation_report.json", "WO90358_COMPLETION_REPORT.md",
             ):
                 self.assertTrue((out_dir / name).is_file(), name)
@@ -73,12 +75,20 @@ class TestV23StagingPreview(unittest.TestCase):
                 self.assertIn(f'scaling="Raw_UBYTE" storageaddress="{addr}"', xml)
             self.assertIn("x-64 IGNITION DEGREE SCALING FLAG", xml)
             self.assertIn("FFFF15C8+2*ch", xml)
+            self.assertNotIn("Axis_RPM_x400_P", xml)
+            self.assertNotIn("Axis_RPM_x200_plus3200_Static", xml)
+            self.assertNotIn("M4R-QUARANTINED", xml)
+            self.assertIn("System//Verified Non-Tunable Constants", xml)
+            self.assertIn("System//Static or Constant Data (Tunability Unproven)", xml)
+            self.assertIn('category="Unknown"', xml)
+            self.assertIn("OBD PID 0x10 MAF Reporting Scale Multiplier", xml)
             delta = (out_dir / "promotion_delta.tsv").read_text(encoding="utf-8")
             self.assertIn("0x10AA4", delta)
             self.assertIn("FFFF15C8+2*ch", delta)
-            el91a = json.loads((out_dir / "EL91A_tool_calibration_report.json").read_text(encoding="utf-8"))
-            self.assertEqual(el91a["status"], "DEFERRED_MISSING_EL91A_PACKAGE")
-            self.assertFalse(el91a["em43a_substituted"])
+            el19a = json.loads((out_dir / "EL19A_tool_calibration_report.json").read_text(encoding="utf-8"))
+            self.assertEqual(el19a["status"], "POSITIVE_BENCHMARK_VERIFIED_PRECISION_OPEN")
+            self.assertEqual(el19a["positive_reference_count"], 59)
+            self.assertFalse(el19a["em43a_substituted"])
 
     def test_deterministic_rebuild_and_independent_audit_pass(self) -> None:
         norm_dir = ROOT / "out/v23_staging/el19a_repro_v1"

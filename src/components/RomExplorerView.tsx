@@ -10,7 +10,7 @@ interface RomExplorerViewProps {
 
 const TABLE_PRESETS: TablePreset[] = [
   {
-    label: '9C2E · High Octane Ignition (Deg)',
+    label: '9C2E · High Octane Ignition (Provisional Deg)',
     address: '0x9C2E',
     rows: 16,
     cols: 16,
@@ -19,14 +19,14 @@ const TABLE_PRESETS: TablePreset[] = [
     mult: 1,
     offset: 0,
     expr: '(x%128)-64',
-    yAxisAddr: '0xE4AC',
+    yAxisAddr: '0xE4BC',
     yAxisStorage: 'uint8',
     yAxisMult: 50,
     yAxisExpr: 'x*50',
-    xAxisAddr: '0xE4BC',
+    xAxisAddr: '0xE4AC',
     xAxisStorage: 'uint8',
-    xAxisMult: 0.78125,
-    xAxisExpr: 'x*0.78125',
+    xAxisMult: 0.7843137,
+    xAxisExpr: 'x*200/255',
   },
   {
     label: '9C2E · Knock Window Flag',
@@ -38,17 +38,17 @@ const TABLE_PRESETS: TablePreset[] = [
     mult: 1,
     offset: 0,
     expr: 'floor(x/128)',
-    yAxisAddr: '0xE4AC',
+    yAxisAddr: '0xE4BC',
     yAxisStorage: 'uint8',
     yAxisMult: 50,
     yAxisExpr: 'x*50',
-    xAxisAddr: '0xE4BC',
+    xAxisAddr: '0xE4AC',
     xAxisStorage: 'uint8',
-    xAxisMult: 0.78125,
-    xAxisExpr: 'x*0.78125',
+    xAxisMult: 0.7843137,
+    xAxisExpr: 'x*200/255',
   },
   {
-    label: '9B2E · Cold Ignition Timing (Deg)',
+    label: '9B2E · Cold Ignition Timing (Provisional Deg)',
     address: '0x9B2E',
     rows: 16,
     cols: 16,
@@ -57,14 +57,14 @@ const TABLE_PRESETS: TablePreset[] = [
     mult: 1,
     offset: 0,
     expr: '(x%128)-64',
-    yAxisAddr: '0xE4AC',
+    yAxisAddr: '0xE4BC',
     yAxisStorage: 'uint8',
     yAxisMult: 50,
     yAxisExpr: 'x*50',
-    xAxisAddr: '0xE4BC',
+    xAxisAddr: '0xE4AC',
     xAxisStorage: 'uint8',
-    xAxisMult: 0.78125,
-    xAxisExpr: 'x*0.78125',
+    xAxisMult: 0.7843137,
+    xAxisExpr: 'x*200/255',
   },
   {
     label: 'A552 · Fuel Compensation (%)',
@@ -182,18 +182,18 @@ export const RomExplorerView: React.FC<RomExplorerViewProps> = ({
   const [tblMult, setTblMult] = useState(String(initialPreset?.mult ?? 1));
   const [tblOffset, setTblOffset] = useState(String(initialPreset?.offset ?? 0));
   const [tblExpr, setTblExpr] = useState(initialPreset?.expr || '(x%128)-64');
-  const [yAxisAddr, setYAxisAddr] = useState(initialPreset?.yAxisAddr || '0xE4AC');
+  const [yAxisAddr, setYAxisAddr] = useState(initialPreset?.yAxisAddr || '0xE4BC');
   const [yAxisStorage, setYAxisStorage] = useState<'uint8' | 'uint16'>(
     initialPreset?.yAxisStorage || 'uint8'
   );
   const [yAxisMult, setYAxisMult] = useState(String(initialPreset?.yAxisMult ?? 50));
   const [yAxisExpr, setYAxisExpr] = useState(initialPreset?.yAxisExpr || 'x*50');
-  const [xAxisAddr, setXAxisAddr] = useState(initialPreset?.xAxisAddr || '0xE4BC');
+  const [xAxisAddr, setXAxisAddr] = useState(initialPreset?.xAxisAddr || '0xE4AC');
   const [xAxisStorage, setXAxisStorage] = useState<'uint8' | 'uint16'>(
     initialPreset?.xAxisStorage || 'uint8'
   );
-  const [xAxisMult, setXAxisMult] = useState(String(initialPreset?.xAxisMult ?? 0.78125));
-  const [xAxisExpr, setXAxisExpr] = useState(initialPreset?.xAxisExpr || 'x*0.78125');
+  const [xAxisMult, setXAxisMult] = useState(String(initialPreset?.xAxisMult ?? 0.7843137));
+  const [xAxisExpr, setXAxisExpr] = useState(initialPreset?.xAxisExpr || 'x*200/255');
   const [tableData, setTableData] = useState<RomTableResponse | null>(null);
   const [tableError, setTableError] = useState<string | null>(null);
   const [showRaw, setShowRaw] = useState(false);

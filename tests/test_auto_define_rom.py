@@ -586,6 +586,46 @@ class NissanAutoDefinerTests(unittest.TestCase):
             self.assertEqual(res["metadata"]["aspiration"], "na")
             self.assertEqual(res["export_summary"]["table_count"], 0)
 
+    def test_standard_definition_emits_ncfc_sidecar_non_promoting(self):
+        from lib.romtool.ncfc_corpus import NCFC_SCHEMA
+        kb = {"schema": NISSAN_KB_SCHEMA, "axis_vectors": {}, "exemplar_functions": [], "tables": []}
+        ncfc = {
+            "schema": NCFC_SCHEMA,
+            "deterministic_id": "test_ncfc_std_v1",
+            "em43a_quarantine": {"enforced": True},
+            "partitions": {
+                "template_library": {"by_payload_sha": {}, "by_geometry": {}, "expected_families_by_cohort": {}, "family_profile_count": 0},
+                "full_geometry": {"by_payload_sha": {}, "by_geometry": {}},
+                "axis_templates": {"by_payload_sha": {}},
+                "value_motifs": {"by_geom_elem": {}},
+                "mr_cfg_context": {"by_callee_pc_rom": {}},
+                "el19a_leads": {"by_address": {}},
+                "xml_crosswalk": {"by_payload_sha": {}},
+            },
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_rom = Path(tmp) / "empty_ff.bin"
+            fake_rom.write_bytes(b"\xFF" * (128 * 1024))
+            res = auto_define_rom(
+                fake_rom,
+                out_dir=Path(tmp) / "out",
+                kb=kb,
+                ncfc_index=ncfc,
+                ncfc_index_path=None,
+                include_scalars=False,
+                flow_mode="bounded",
+                output_type="definition",
+                mode="consensus",
+            )
+            self.assertEqual(res["output_type"], "definition")
+            self.assertTrue(res["tuning_allowed"])
+            ncfc_path = Path(res["outputs"]["ncfc_matches_path"])
+            self.assertTrue(ncfc_path.is_file())
+            self.assertEqual(res["ncfc"]["deterministic_id"], "test_ncfc_std_v1")
+            self.assertFalse(res["ncfc"]["is_target_proof"])
+            self.assertFalse(res["ncfc"]["semantic_equivalence_asserted"])
+            self.assertFalse(res["ncfc"]["transfer_applied"])
+
 
 if __name__ == "__main__":
     unittest.main()

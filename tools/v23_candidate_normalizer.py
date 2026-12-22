@@ -792,7 +792,8 @@ def _build_record_from_wo90366_reconcile(rec: dict, path: Path, rom_sha256: str,
     st_type, width, signed = _norm_storage_type(rec.get("storage_type"))
     endian = _norm_endian(rec.get("endian"), width)
 
-    if is_raw_scalar or str(role).upper() in ("SCALAR", "RAW_SCALAR"):
+    is_raw_scalar = str(promo).upper() == "PROVISIONAL_SCALAR" or str(role).upper() in ("SCALAR", "RAW_SCALAR")
+    if is_raw_scalar:
         role = "scalar"
         obj_type = "SCALAR"
         geom_dim_x = 1

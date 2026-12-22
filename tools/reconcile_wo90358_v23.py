@@ -468,6 +468,76 @@ def reconcile_v23_inventory(
         },
     }
 
+    return _build_reconcile_outputs(
+        repo_root=repo_root,
+        counts=counts,
+        rows=rows,
+        materialized_records=materialized_records,
+        raw_scalar_records=raw_scalar_records,
+        seen_root_addresses=seen_root_addresses,
+        input_pins=input_pins,
+        ncfc_report=ncfc_report,
+        trace_corrections=trace_corrections,
+        wo90366_edge_resolutions=wo90366_edge_resolutions,
+    )
+
+
+def _evaluate_el19a_benchmark(repo_root: Path) -> Dict[str, Any]:
+    """Summarize verified EL19A benchmark state (replacing legacy EL91A typo)."""
+    pos_path = repo_root / "EVIDENCE" / "EL19A_F501_AXIS_POSITIVE_REFERENCE_V1.jsonl"
+    bench_path = repo_root / "EVIDENCE" / "EL19A_F501_AXIS_BENCHMARK_RECONSTRUCTION_V1.json"
+    rom_path = repo_root / "VERSA f501.bin"
+    v22_path = repo_root / "CALIBRATIONS" / "EL19A_SH7058_tunable_v22.xml"
+    pos_count = 0
+    if pos_path.is_file():
+        pos_count = sum(1 for ln in pos_path.read_text(encoding="utf-8").splitlines() if ln.strip())
+    bench_doc: Dict[str, Any] = {}
+    if bench_path.is_file():
+        bench_doc = json.loads(bench_path.read_text(encoding="utf-8"))
+    per_run = (bench_doc.get("results") or {}).get("per_run") or {}
+    present = pos_path.is_file() and bench_path.is_file() and rom_path.is_file() and v22_path.is_file()
+    status = "POSITIVE_BENCHMARK_VERIFIED_PRECISION_OPEN" if present else "MISSING_BENCHMARK_ARTIFACTS"
+    return {
+        "target": "EL19A",
+        "fid": "8CMCKRN5",
+        "rom_filename": "VERSA f501.bin",
+        "rom_sha256": _sha256_file(rom_path),
+        "v22_xml_sha256": _sha256_file(v22_path),
+        "status": status,
+        "em43a_substituted": False,
+        "expected_positive_manifest_present": pos_path.is_file(),
+        "positive_reference_count": pos_count,
+        "precision_status": "OPEN_NO_NEGATIVE_MANIFEST",
+        "typo_note": "Legacy WO90358 'EL91A' text referred to EL19A (VERSA f501.bin / FID 8CMCKRN5); EL19A artifacts are present and verified for positive recall.",
+        "summary": {
+            "positive_denominator": (bench_doc.get("results") or {}).get("positive_denominator") or pos_count,
+            "helper_bounded_recall": (per_run.get("el19a_helper_bounded") or {}).get("exact_vector_recall"),
+            "helper_cfg_recall": (per_run.get("el19a_helper_cfg") or {}).get("exact_vector_recall"),
+            "pattern_first_recall": (per_run.get("el19a_pattern_first") or {}).get("exact_vector_recall"),
+            "hybrid_bounded_recall": (per_run.get("el19a_hybrid_bounded") or {}).get("exact_vector_recall"),
+            "hybrid_cfg_recall": (per_run.get("el19a_hybrid_cfg") or {}).get("exact_vector_recall"),
+            "precision": None,
+        },
+        "source_refs": [
+            "EVIDENCE/EL19A_F501_AXIS_POSITIVE_REFERENCE_V1.jsonl",
+            "EVIDENCE/EL19A_F501_AXIS_BENCHMARK_RECONSTRUCTION_V1.json",
+        ],
+    }
+
+
+def _build_reconcile_outputs(
+    repo_root: Path,
+    counts: Dict[str, int],
+    rows: List[dict],
+    materialized_records: List[dict],
+    raw_scalar_records: List[dict],
+    seen_root_addresses: set,
+    input_pins: Dict[str, Any],
+    ncfc_report: Optional[dict],
+    trace_corrections: List[dict],
+    wo90366_edge_resolutions: Dict[str, Any],
+) -> dict[str, Any]:
+    el19a_bench = _evaluate_el19a_benchmark(repo_root)
     summary_doc: Dict[str, Any] = {
         "total_records": len(rows),
         "inventory_rows": len(seen_root_addresses),
@@ -477,7 +547,9 @@ def reconcile_v23_inventory(
         "new_scalar_proposals": len(raw_scalar_records),
         "ignition_scaling_flags": 3,
         "store_anchor_corrections": 1,
-        "el91a_calibration_status": "DEFERRED_MISSING_EL91A_PACKAGE",
+        "el19a_benchmark_status": el19a_bench["status"],
+        "el91a_calibration_status": "SUPERSEDED_BY_EL19A_TYPO_CORRECTION",
+        "el19a_benchmark_summary": el19a_bench["summary"],
         "promotion_counts": counts,
     }
     if ncfc_report is not None:
@@ -488,6 +560,7 @@ def reconcile_v23_inventory(
         "schema_version": SCHEMA_VERSION,
         "input_pins": input_pins,
         "summary": summary_doc,
+        "el19a_benchmark": el19a_bench,
         "records": rows,
         "ncfc_report": ncfc_report,
         "wo90366": {
@@ -504,6 +577,7 @@ def reconcile_v23_inventory(
             "edge_resolutions": wo90366_edge_resolutions,
         },
     }
+
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

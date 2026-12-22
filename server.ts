@@ -116,6 +116,9 @@ interface WorkOrderSummary {
   num: number;
   title: string;
   status: string;
+  unifiedStatus: 'OPEN' | 'IN_PROGRESS' | 'BLOCKED' | 'CLOSED';
+  priority: string;
+  lane: string;
   parent: string;
   target: string;
   objective: string;
@@ -282,6 +285,28 @@ function getDataInventory(): DataInventoryEntry[] {
   return list;
 }
 
+function normalizeUnifiedStatus(
+  rawStatus: string,
+  content: string
+): 'OPEN' | 'IN_PROGRESS' | 'BLOCKED' | 'CLOSED' {
+  const upper = rawStatus.toUpperCase().trim();
+  if (upper === 'OPEN' || /^OPEN\b/.test(upper) || /\bREADY\b/.test(upper)) {
+    if (!/\bCLOSED\b|\bCOMPLETE\b/.test(upper)) return 'OPEN';
+  }
+  if (upper === 'BLOCKED' || /\bBLOCKED\b/.test(upper)) return 'BLOCKED';
+  if (
+    upper === 'IN_PROGRESS' ||
+    /\bIN_PROGRESS\b|\bIN PROGRESS\b|\bPARTIAL\b|\bPARKED\b/.test(upper)
+  ) {
+    return 'IN_PROGRESS';
+  }
+  if (/\bCLOSED\b|\bCOMPLETE\b|\bSUPERSEDED\b|\bCANCELLED\b/.test(upper)) {
+    return 'CLOSED';
+  }
+  if (/\bPARTIAL\b|\bPARKED\b/i.test(content)) return 'IN_PROGRESS';
+  return 'CLOSED';
+}
+
 function getWorkOrders(): WorkOrderSummary[] {
   if (cachedWorkOrders) return cachedWorkOrders;
   const controlDir = path.join(ROOT, 'CONTROL');
@@ -296,21 +321,41 @@ function getWorkOrders(): WorkOrderSummary[] {
     const content = fs.readFileSync(path.join(controlDir, file), 'utf-8');
     const lines = content.split(/\r?\n/);
 
+    let meta: Record<string, any> = {};
+    const metaMatch = content.match(/<!--\s*WO_META_START\s*-->\s*([\s\S]*?)\s*<!--\s*WO_META_END\s*-->/);
+    if (metaMatch) {
+      try {
+        meta = JSON.parse(metaMatch[1]);
+      } catch {
+        meta = {};
+      }
+    }
+
     const h1 = lines.find((l) => l.startsWith('# ')) || `# ${id}`;
-    const title = h1.replace(/^#\s*/, '').trim();
+    const title = (typeof meta.title === 'string' && meta.title.trim()) || h1.replace(/^#\s*/, '').trim();
 
     const statusLine =
       lines.find((l) => /\*\*Status:\*\*/i.test(l)) ||
       lines.find((l) => /^Status:/i.test(l)) ||
       '';
-    let status = statusLine
+    let parsedStatus = statusLine
       .replace(/.*\*\*Status:\*\*\s*/i, '')
       .replace(/^Status:\s*/i, '')
       .trim();
-    if (!status) {
+    if (!parsedStatus) {
       const closeLine = lines.find((l) => /COMPLETE|PARTIAL|CANCELLED|CLOSED/i.test(l));
-      status = closeLine ? 'RECORDED' : 'ARCHIVED';
+      parsedStatus = closeLine ? 'RECORDED' : 'ARCHIVED';
     }
+
+    const metaStatus = typeof meta.status === 'string' ? meta.status.trim() : '';
+    const status = metaStatus && parsedStatus
+      ? (parsedStatus.toUpperCase().startsWith(metaStatus.toUpperCase())
+          ? parsedStatus
+          : `${metaStatus} — ${parsedStatus}`)
+      : (metaStatus || parsedStatus);
+    const unifiedStatus = normalizeUnifiedStatus(metaStatus || parsedStatus, content);
+    const priority = typeof meta.priority === 'string' ? meta.priority.trim() : '';
+    const lane = typeof meta.lane === 'string' ? meta.lane.trim() : '';
 
     const parentLine = lines.find((l) => /\*\*Parent:\*\*/i.test(l)) || '';
     const parent = parentLine.replace(/.*\*\*Parent:\*\*\s*/i, '').trim();
@@ -331,8 +376,8 @@ function getWorkOrders(): WorkOrderSummary[] {
       objective = collected.join(' ');
     } else {
       objective = lines
-        .slice(1, 10)
-        .filter((l) => l.trim() && !l.startsWith('**'))
+        .slice(1, 12)
+        .filter((l) => l.trim() && !l.startsWith('**') && !l.startsWith('<!--'))
         .slice(0, 2)
         .join(' ');
     }
@@ -357,6 +402,9 @@ function getWorkOrders(): WorkOrderSummary[] {
       num,
       title,
       status,
+      unifiedStatus,
+      priority,
+      lane,
       parent,
       target,
       objective: objective.slice(0, 320),
@@ -369,6 +417,14 @@ function getWorkOrders(): WorkOrderSummary[] {
   items.sort((a, b) => b.num - a.num);
   cachedWorkOrders = items;
   return items;
+}
+
+function getWoStatusCounts(items: WorkOrderSummary[]) {
+  const counts = { OPEN: 0, IN_PROGRESS: 0, BLOCKED: 0, CLOSED: 0 };
+  for (const w of items) {
+    counts[w.unifiedStatus] = (counts[w.unifiedStatus] || 0) + 1;
+  }
+  return counts;
 }
 
 function evalExpression(expr: string, x: number): number {
@@ -784,16 +840,61 @@ function parseRomRaiderXml(filePath: string, id: string, label: string): XmlDefi
   };
 }
 
+let cachedXmlDefs: {
+  v23Key: string;
+  value: {
+    v22Baseline: XmlDefinitionSet | null;
+    v23Staging: XmlDefinitionSet | null;
+    v23RunId: string | null;
+    mergedV3: XmlDefinitionSet;
+    ignitionDecoded: XmlDefinitionSet;
+    repoFragment: XmlDefinitionSet;
+  };
+} | null = null;
+
+function findLatestV23StagingPreview(): { runId: string; xmlPath: string; mtimeMs: number } | null {
+  const stagingRoot = path.join(ROOT, 'out', 'v23_staging');
+  if (!fs.existsSync(stagingRoot)) return null;
+  const entries = fs.readdirSync(stagingRoot, { withFileTypes: true }).filter((d) => d.isDirectory());
+  const candidates: { runId: string; xmlPath: string; mtimeMs: number }[] = [];
+  for (const dir of entries) {
+    const p = path.join(stagingRoot, dir.name, 'EL19A_SH7058_tunable_v23.preview.xml');
+    if (fs.existsSync(p)) {
+      candidates.push({ runId: dir.name, xmlPath: p, mtimeMs: fs.statSync(p).mtimeMs });
+    }
+  }
+  if (!candidates.length) return null;
+  candidates.sort((a, b) => b.mtimeMs - a.mtimeMs);
+  return candidates[0];
+}
+
 function getAllXmlDefinitions(): {
+  v22Baseline: XmlDefinitionSet | null;
+  v23Staging: XmlDefinitionSet | null;
+  v23RunId: string | null;
   mergedV3: XmlDefinitionSet;
   ignitionDecoded: XmlDefinitionSet;
   repoFragment: XmlDefinitionSet;
 } {
-  return {
+  const latestV23 = findLatestV23StagingPreview();
+  const v23Key = latestV23 ? `${latestV23.xmlPath}:${latestV23.mtimeMs}` : 'none';
+  if (cachedXmlDefs && cachedXmlDefs.v23Key === v23Key) {
+    return cachedXmlDefs.value;
+  }
+
+  const v22Path = path.join(ROOT, 'CALIBRATIONS', 'EL19A_SH7058_tunable_v22.xml');
+  const value = {
+    v22Baseline: fs.existsSync(v22Path)
+      ? parseRomRaiderXml(v22Path, 'v22', 'V22 Tunable Baseline')
+      : null,
+    v23Staging: latestV23
+      ? parseRomRaiderXml(latestV23.xmlPath, 'v23', `V23 Staging (${latestV23.runId})`)
+      : null,
+    v23RunId: latestV23 ? latestV23.runId : null,
     mergedV3: parseRomRaiderXml(
       path.join(ROOT, 'public', 'assets', 'aistudio', 'EL19A_merged_definition_v3_08a300db.xml'),
       'merged',
-      'Current Working Def v3'
+      'Historical Merged Def v3'
     ),
     ignitionDecoded: parseRomRaiderXml(
       path.join(ROOT, 'public', 'assets', 'aistudio', 'EL19A_ignition_decoded_fragment_33ea8e67.xml'),
@@ -806,6 +907,8 @@ function getAllXmlDefinitions(): {
       'ETC Verified Fragment'
     ),
   };
+  cachedXmlDefs = { v23Key, value };
+  return value;
 }
 
 function parseXmlAttrs(str: string): Record<string, string> {
@@ -891,6 +994,13 @@ app.get('/api/overview', (_req, res) => {
         })),
     ];
 
+    const woNums = workOrders.map((w) => w.num).filter((n) => n > 0);
+    const woRange =
+      woNums.length > 0
+        ? `WO${Math.min(...woNums)}–WO${Math.max(...woNums)}`
+        : 'WO64828+';
+    const woStatusCounts = getWoStatusCounts(workOrders);
+
     res.json({
       project: {
         name: 'EL19A ECU Reverse-Engineering Project',
@@ -908,12 +1018,21 @@ app.get('/api/overview', (_req, res) => {
       memoryMap: memMapLines,
       counts: {
         workOrders: workOrders.length,
+        woRange,
+        woStatusCounts,
         functions: functions.length,
         dataItems: metadata.data_item_count || 29217,
         xrefs: metadata.xref_count || 419661,
         candidates: candidates.length,
         openLeads: leads.length,
-        xmlTables: xmlDefs.mergedV3.tables.length || xmlDefs.repoFragment.tables.length,
+        xmlTables:
+          xmlDefs.v23Staging?.tables.length ||
+          xmlDefs.v22Baseline?.tables.length ||
+          xmlDefs.mergedV3.tables.length ||
+          xmlDefs.repoFragment.tables.length,
+        v22Tables: xmlDefs.v22Baseline?.tables.length || 0,
+        v23Tables: xmlDefs.v23Staging?.tables.length || 0,
+        v23RunId: xmlDefs.v23RunId,
         workbooks: workbookFiles.length,
       },
       recentWorkOrders: workOrders.slice(0, 8),
@@ -928,13 +1047,20 @@ app.get('/api/work-orders', (req, res) => {
   try {
     const q = String(req.query.q || '').trim().toLowerCase();
     const statusFilter = String(req.query.status || 'ALL').toUpperCase();
-    let items = getWorkOrders();
+    const allItems = getWorkOrders();
+    const statusCounts = getWoStatusCounts(allItems);
+    let items = allItems;
 
     if (statusFilter !== 'ALL') {
       items = items.filter((w) => {
-        const s = w.status.toUpperCase();
-        if (statusFilter === 'COMPLETE') return s.includes('COMPLETE') || s.includes('CLOSED');
-        if (statusFilter === 'PARTIAL') return s.includes('PARTIAL') || s.includes('PARKED');
+        if (statusFilter === 'COMPLETE' || statusFilter === 'CLOSED') {
+          return w.unifiedStatus === 'CLOSED';
+        }
+        if (statusFilter === 'PARTIAL' || statusFilter === 'IN_PROGRESS') {
+          return w.unifiedStatus === 'IN_PROGRESS';
+        }
+        if (statusFilter === 'OPEN') return w.unifiedStatus === 'OPEN';
+        if (statusFilter === 'BLOCKED') return w.unifiedStatus === 'BLOCKED';
         return true;
       });
     }
@@ -949,7 +1075,7 @@ app.get('/api/work-orders', (req, res) => {
       );
     }
 
-    res.json({ total: items.length, items });
+    res.json({ total: items.length, statusCounts, items });
   } catch (err: any) {
     res.status(500).json({ error: err?.message || 'Failed to load work orders' });
   }
@@ -1219,12 +1345,15 @@ app.get('/api/calibrations', (_req, res) => {
     res.json({
       candidates: enrichedCandidates,
       openLeads: leads,
+      v22Baseline: xmlDefs.v22Baseline,
+      v23Staging: xmlDefs.v23Staging,
+      v23RunId: xmlDefs.v23RunId,
       mergedV3: xmlDefs.mergedV3,
       ignitionDecoded: xmlDefs.ignitionDecoded,
       repoFragment: xmlDefs.repoFragment,
-      xmlScalings: xmlDefs.mergedV3.scalings,
-      xmlTables: xmlDefs.mergedV3.tables,
-      rawXml: xmlDefs.mergedV3.rawXml,
+      xmlScalings: (xmlDefs.v23Staging || xmlDefs.v22Baseline || xmlDefs.mergedV3).scalings,
+      xmlTables: (xmlDefs.v23Staging || xmlDefs.v22Baseline || xmlDefs.mergedV3).tables,
+      rawXml: (xmlDefs.v23Staging || xmlDefs.v22Baseline || xmlDefs.mergedV3).rawXml,
     });
   } catch (err: any) {
     res.status(500).json({ error: err?.message || 'Failed to load calibrations' });
@@ -1388,6 +1517,17 @@ app.get('/api/docs', (_req, res) => {
   const docCandidates = [
     'README.md',
     'PROJECT_STATE.md',
+    'FINDINGS/INDEX.md',
+    'CONTROL/INTEGRATION_STATUS.md',
+    'CONTROL/WO90351.md',
+    'CONTROL/WO90358.md',
+    'CONTROL/EL19A_V23_DEFINITION_WORKSTREAM.md',
+    'CONTROL/PROJECT_KNOWLEDGE_PROCESS_REVIEW.md',
+    'tools/ROLLOUT_STATUS.md',
+    'EVIDENCE/EL19A_F501_AXIS_BENCHMARK_RECONSTRUCTION_V1.md',
+    'EVIDENCE/EL19A_V23_RPM_AXIS_SANITY_CORRECTION_PASS_2026-12-22.md',
+    'EVIDENCE/EL19A_V23_WHOLE_XML_DISPOSITION_REVIEW_2026-12-22.md',
+    'EVIDENCE/EL19A_VVT_XML_GOV_CROSSCHECK_2026-12-22.md',
     'MIGRATION_QUEUE.md',
     'CONTROL/active_work_orders.md',
     'CONTROL/protocol_v3.md',

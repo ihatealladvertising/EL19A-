@@ -63,9 +63,9 @@ const FEATURED_ROM_REGIONS: {
   {
     label: 'Ignition Timing Maps (9B2E / 9C2E / 9DAE)',
     address: '0x009C2E',
-    detail: '16x16 UBYTE decoded (x%128)-64 deg & floor(x/128) knock window · axes E4AC/E4BC',
+    detail: '16x16 UBYTE · provisional (x%128)-64 deg (unproven in V23 staging) · Y=0xE4BC RPM, X=0xE4AC Load',
     preset: {
-      label: '9C2E High Octane Ignition Timing (Degrees)',
+      label: '9C2E High Octane Ignition Timing (Provisional Deg)',
       address: '0x9C2E',
       rows: 16,
       cols: 16,
@@ -74,14 +74,14 @@ const FEATURED_ROM_REGIONS: {
       mult: 1,
       offset: 0,
       expr: '(x%128)-64',
-      yAxisAddr: '0xE4AC',
+      yAxisAddr: '0xE4BC',
       yAxisStorage: 'uint8',
       yAxisMult: 50,
       yAxisExpr: 'x*50',
-      xAxisAddr: '0xE4BC',
+      xAxisAddr: '0xE4AC',
       xAxisStorage: 'uint8',
-      xAxisMult: 0.78125,
-      xAxisExpr: 'x*0.78125',
+      xAxisMult: 0.7843137,
+      xAxisExpr: 'x*200/255',
     },
   },
   {
@@ -135,8 +135,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-800">
                 {project.romFile}
               </code>{' '}
-              ROM binary, IDA Pro function and data exports, RomRaider XML fragment definitions,
-              228 control work orders, and Master Reverse-Engineering Workbooks.
+              ROM binary, IDA Pro function and data exports, RomRaider XML definitions (V22/V23),{' '}
+              {counts.workOrders.toLocaleString()} control work orders, and Master Reverse-Engineering Workbooks.
             </p>
           </div>
 
@@ -223,7 +223,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           <div className="mt-1 font-mono text-2xl font-semibold text-slate-900 tabular-nums">
             {counts.workOrders.toLocaleString()}
           </div>
-          <div className="mt-1 text-xs text-slate-500">WO64828 through WO65055</div>
+          <div className="mt-1 text-xs text-slate-500 tabular-nums">
+            {counts.woRange || 'WO64828+'}
+            {counts.woStatusCounts
+              ? ` · ${counts.woStatusCounts.OPEN} open / ${counts.woStatusCounts.IN_PROGRESS} active / ${counts.woStatusCounts.BLOCKED} blocked`
+              : ''}
+          </div>
         </button>
 
         <button
@@ -233,10 +238,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         >
           <div className="text-xs font-medium text-slate-500">Calibrations & Leads</div>
           <div className="mt-1 font-mono text-2xl font-semibold text-slate-900 tabular-nums">
-            {counts.xmlTables} XML / {counts.candidates} Reg
+            {counts.v23Tables ? `${counts.v23Tables} V23` : `${counts.xmlTables} XML`} /{' '}
+            {counts.v22Tables ? `${counts.v22Tables} V22` : `${counts.candidates} Reg`}
           </div>
           <div className="mt-1 text-xs text-slate-500 tabular-nums">
-            {counts.openLeads} tracked open leads
+            {counts.candidates} register · {counts.openLeads} open leads
           </div>
         </button>
 

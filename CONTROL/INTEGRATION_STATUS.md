@@ -1,3 +1,17 @@
+# 2026-12-22 CHECKPOINT — Tooling, Web Workbench & Administrative Ledger Sync
+
+**Execution:** `RECORD_ONLY` tool completion, web workbench sync, and administrative ledger reconciliation. Protected immutable baselines (`VERSA f501.bin` `bfe037e8...`, `CALIBRATIONS/EL19A_SH7058_tunable_v22.xml` `82a279ca...`, `WORKBOOK/*.xlsx`, `CONTROL/active_work_orders.md`, `CONTROL/WO_LIVE_INDEX.md`, `CONTROL/registry_pins.json`) remain untouched.
+
+- **Regenerated `out/` bundles:**
+  - `out/ncfc/ncfc_unified_index_v1.json.gz`: SHA-256 `c742d64202ae53e157fdcc670a46aada4e090e73f55d176b575b302a718eb983` (`deterministic_id: "cdf2df760f9e3d5c"`, `742` EM43A rows quarantined; EL19A V22 `758` targets: `342` exact, `176` near, `6` axis exact, `5` CFG/lead, `3` low-conf, `226` local-only).
+  - `out/wo90358_v23_reconciliation.json`: SHA-256 `3885eed5012a5b05d9d1076933cd6e9b49eb769b30f0e1be9210073e3f5bd2d4` (`inventory_rows: 374`, `materialized_missing_from_v22: 1`, `raw_scalar_records: 3`, `store_anchor_corrections: 1`, `el19a_benchmark_status: "POSITIVE_BENCHMARK_VERIFIED_PRECISION_OPEN"`, `59/59` recall on `helper_cfg`/`hybrid`/`pattern_first`, `55/59` `helper_bounded`, `precision: null`, `el91a_calibration_status: "SUPERSEDED_BY_EL19A_TYPO_CORRECTION"`).
+  - `out/v23_staging/el19a_repro_v1/`: `1,128` candidates, `0` silent drops (`build_manifest.json` SHA-256 `6c60f81ff07ba0c5b202a71d82456f2909a65ff87601543413ecfc1f38625083`).
+  - `out/v23_staging/wo90358_v2/`: `preview_roots: 378`, `preview_axes: 385`, `new_tables_added: 4`, `audited_description_updates: 299`, `refinement_updates: 281`, `silent_drops: 0`, `passed: true`, `xml_audit_valid: true`, `errors: 0` (`EL19A_SH7058_tunable_v23.preview.xml` SHA-256 `ee8aae9d29793bee2bae6850f7a5700e04443eb5a5fa91835e1d72c609de06b6`).
+- **Live WO Register (`646` root `CONTROL/WO*.md` files):** `289` `CLOSED`, `24` `IN_PROGRESS`, `15` `OPEN` (including active `WO90373`–`WO90376`), `4` `BLOCKED` (`WO90247`, `WO90326`, `WO90327`, `WO90359`), `1` `CLAIMED` (`WO70130`), `313` legacy `NO_META`. `python3 tools/wo_registry.py validate` PASS; `tests/` **705 tests OK (`skipped=6`)**.
+- **Web Workbench & Findings Index:** Updated `server.ts` + `src/` to parse `WO_META_START` JSON, serve `V22 Baseline` alongside latest `V23 Staging` XML, replace hardcoded WO metrics, and fix swapped ignition axes (`Y = 0xE4BC` RPM `x*50`, `X = 0xE4AC` Load `x*200/255`). Reconciled `FINDINGS/INDEX.md` (`FND-000077`/`REC-000079` and actual disk file inventory).
+
+---
+
 # 2026-12-14 CHECKPOINT — Phase C batch (WO90270 V2, WO90228 V30, WO90232 V7)
 
 **Execution:** additive SH-2 LST/CFG tracing and cross-ROM reconciliation (`RECORD_ONLY`; no ROM, LST, A2L, XML, `reader_source.json`, `Findings`, `WO90247`, `WO90276`–`WO90278`, or baseline tool edits). All three WOs remain **IN_PROGRESS**.

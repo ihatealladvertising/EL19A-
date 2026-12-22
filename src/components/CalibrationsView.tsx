@@ -14,7 +14,7 @@ interface CalibrationsViewProps {
   onOpenPresetTable: (preset: TablePreset) => void;
 }
 
-type CalTab = 'merged' | 'ignition' | 'fragment' | 'candidates' | 'leads' | 'raw-xml';
+type CalTab = 'v23' | 'v22' | 'merged' | 'ignition' | 'fragment' | 'candidates' | 'leads' | 'raw-xml';
 type SpecFilter = 'ALL' | 'VERIFIED' | 'SPECULATIVE';
 
 function buildTablePreset(tbl: XmlTable): TablePreset {
@@ -56,10 +56,12 @@ export const CalibrationsView: React.FC<CalibrationsViewProps> = ({
   onJumpHex,
   onOpenPresetTable,
 }) => {
-  const [tab, setTab] = useState<CalTab>('merged');
+  const [tab, setTab] = useState<CalTab>('v23');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const [v23Staging, setV23Staging] = useState<XmlDefinitionSet | null>(null);
+  const [v22Baseline, setV22Baseline] = useState<XmlDefinitionSet | null>(null);
   const [mergedV3, setMergedV3] = useState<XmlDefinitionSet | null>(null);
   const [ignitionDecoded, setIgnitionDecoded] = useState<XmlDefinitionSet | null>(null);
   const [repoFragment, setRepoFragment] = useState<XmlDefinitionSet | null>(null);
@@ -72,7 +74,7 @@ export const CalibrationsView: React.FC<CalibrationsViewProps> = ({
   const [categoryFilter, setCategoryFilter] = useState<string>('ALL');
   const [showRaw3d, setShowRaw3d] = useState(false);
 
-  const [rawXmlSourceKey, setRawXmlSourceKey] = useState<'merged' | 'ignition' | 'fragment'>('merged');
+  const [rawXmlSourceKey, setRawXmlSourceKey] = useState<'v23' | 'v22' | 'merged' | 'ignition' | 'fragment'>('v23');
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -84,12 +86,26 @@ export const CalibrationsView: React.FC<CalibrationsViewProps> = ({
         if (!active) return;
         setCandidates(d.candidates || []);
         setOpenLeads(d.openLeads || []);
+        setV23Staging(d.v23Staging || null);
+        setV22Baseline(d.v22Baseline || null);
         setMergedV3(d.mergedV3 || null);
         setIgnitionDecoded(d.ignitionDecoded || null);
         setRepoFragment(d.repoFragment || null);
-        if (d.mergedV3?.tables?.length) {
+        if (d.v23Staging?.tables?.length) {
+          setTab('v23');
+          setRawXmlSourceKey('v23');
+          setSelectedTableId(d.v23Staging.tables[0].id);
+        } else if (d.v22Baseline?.tables?.length) {
+          setTab('v22');
+          setRawXmlSourceKey('v22');
+          setSelectedTableId(d.v22Baseline.tables[0].id);
+        } else if (d.mergedV3?.tables?.length) {
+          setTab('merged');
+          setRawXmlSourceKey('merged');
           setSelectedTableId(d.mergedV3.tables[0].id);
         } else if (d.repoFragment?.tables?.length) {
+          setTab('fragment');
+          setRawXmlSourceKey('fragment');
           setSelectedTableId(d.repoFragment.tables[0].id);
         }
         setLoading(false);
@@ -105,11 +121,13 @@ export const CalibrationsView: React.FC<CalibrationsViewProps> = ({
   }, []);
 
   const activeXmlDef: XmlDefinitionSet | null = useMemo(() => {
+    if (tab === 'v23') return v23Staging;
+    if (tab === 'v22') return v22Baseline;
     if (tab === 'merged') return mergedV3;
     if (tab === 'ignition') return ignitionDecoded;
     if (tab === 'fragment') return repoFragment;
     return null;
-  }, [tab, mergedV3, ignitionDecoded, repoFragment]);
+  }, [tab, v23Staging, v22Baseline, mergedV3, ignitionDecoded, repoFragment]);
 
   useEffect(() => {
     setCategoryFilter('ALL');
@@ -180,10 +198,12 @@ export const CalibrationsView: React.FC<CalibrationsViewProps> = ({
   }, [openLeads, query]);
 
   const rawXmlSet: XmlDefinitionSet | null = useMemo(() => {
+    if (rawXmlSourceKey === 'v23') return v23Staging || v22Baseline || mergedV3;
+    if (rawXmlSourceKey === 'v22') return v22Baseline || mergedV3;
     if (rawXmlSourceKey === 'ignition') return ignitionDecoded;
     if (rawXmlSourceKey === 'fragment') return repoFragment;
     return mergedV3;
-  }, [rawXmlSourceKey, mergedV3, ignitionDecoded, repoFragment]);
+  }, [rawXmlSourceKey, v23Staging, v22Baseline, mergedV3, ignitionDecoded, repoFragment]);
 
   const handleCopyXml = () => {
     if (!rawXmlSet?.rawXml) return;
@@ -233,6 +253,32 @@ export const CalibrationsView: React.FC<CalibrationsViewProps> = ({
       {/* Workspace Toolbar */}
       <div className="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-4 xl:flex-row xl:items-center xl:justify-between">
         <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1">
+          {v23Staging && (
+            <button
+              type="button"
+              onClick={() => setTab('v23')}
+              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                tab === 'v23'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              V23 Staging ({v23Staging.tables.length})
+            </button>
+          )}
+          {v22Baseline && (
+            <button
+              type="button"
+              onClick={() => setTab('v22')}
+              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                tab === 'v22'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              V22 Baseline ({v22Baseline.tables.length})
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setTab('merged')}
@@ -315,8 +361,8 @@ export const CalibrationsView: React.FC<CalibrationsViewProps> = ({
         )}
       </div>
 
-      {/* XML Definition Browser (Merged Def v3 / Ignition Decoded / Repo Fragment) */}
-      {(tab === 'merged' || tab === 'ignition' || tab === 'fragment') && activeXmlDef && (
+      {/* XML Definition Browser */}
+      {(tab === 'v23' || tab === 'v22' || tab === 'merged' || tab === 'ignition' || tab === 'fragment') && activeXmlDef && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left Panel: Filterable List of Tables */}
           <div className="lg:col-span-5 rounded-lg border border-slate-200 bg-white overflow-hidden flex flex-col">
@@ -820,7 +866,33 @@ export const CalibrationsView: React.FC<CalibrationsViewProps> = ({
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <div className="flex items-center gap-1 rounded-md bg-slate-100 p-0.5 text-xs">
+                <div className="flex flex-wrap items-center gap-1 rounded-md bg-slate-100 p-0.5 text-xs">
+                  {v23Staging && (
+                    <button
+                      type="button"
+                      onClick={() => setRawXmlSourceKey('v23')}
+                      className={`rounded px-2.5 py-1 font-medium whitespace-nowrap ${
+                        rawXmlSourceKey === 'v23'
+                          ? 'bg-white text-slate-900 shadow-xs'
+                          : 'text-slate-600'
+                      }`}
+                    >
+                      V23 Staging
+                    </button>
+                  )}
+                  {v22Baseline && (
+                    <button
+                      type="button"
+                      onClick={() => setRawXmlSourceKey('v22')}
+                      className={`rounded px-2.5 py-1 font-medium whitespace-nowrap ${
+                        rawXmlSourceKey === 'v22'
+                          ? 'bg-white text-slate-900 shadow-xs'
+                          : 'text-slate-600'
+                      }`}
+                    >
+                      V22 Baseline
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => setRawXmlSourceKey('merged')}

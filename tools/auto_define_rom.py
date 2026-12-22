@@ -347,6 +347,30 @@ def auto_define_rom(
         allow_prov_sc = True
         sep_const = True
 
+    active_ncfc = ncfc_index
+    if active_ncfc is None and ncfc_index_path is not None:
+        resolved_ncfc = Path(ncfc_index_path)
+        if not resolved_ncfc.is_absolute():
+            resolved_ncfc = root_p / resolved_ncfc
+        if resolved_ncfc.is_file():
+            active_ncfc = load_ncfc_unified_index(resolved_ncfc)
+
+    ncfc_report = None
+    if active_ncfc is not None:
+        ncfc_target_cands = build_ncfc_target_candidates_from_catalogue(
+            catalogue, include_scalars=include_scalars,
+        )
+        ncfc_report = match_target_to_ncfc(
+            active_ncfc,
+            ncfc_target_cands,
+            rom_bytes=rom_bytes,
+            target_rom_sha256=rom_sha,
+            target_processor=str(meta.get("fid_cpu") or "SH7058"),
+            target_fid=fid or None,
+            target_aspiration=str(kb_matches.get("target_aspiration") or "na"),
+        )
+        ncfc_report["ncfc_deterministic_id"] = active_ncfc.get("deterministic_id")
+
     if output_type == "exploratory":
         research_kb = exploratory_kb if exploratory_kb is not None else kb
         uprev_calibration_anchors: List[dict] = []
@@ -371,29 +395,6 @@ def auto_define_rom(
                     "14 mirror slots = 29 diagnostic anchors, got "
                     f"{uprev_source_placement_count} + {uprev_page_slot_count} = {len(uprev_calibration_anchors)}"
                 )
-        active_ncfc = ncfc_index
-        if active_ncfc is None and ncfc_index_path is not None:
-            resolved_ncfc = Path(ncfc_index_path)
-            if not resolved_ncfc.is_absolute():
-                resolved_ncfc = root_p / resolved_ncfc
-            if resolved_ncfc.is_file():
-                active_ncfc = load_ncfc_unified_index(resolved_ncfc)
-
-        ncfc_report = None
-        if active_ncfc is not None:
-            ncfc_target_cands = build_ncfc_target_candidates_from_catalogue(
-                catalogue, include_scalars=include_scalars,
-            )
-            ncfc_report = match_target_to_ncfc(
-                active_ncfc,
-                ncfc_target_cands,
-                rom_bytes=rom_bytes,
-                target_rom_sha256=rom_sha,
-                target_processor=str(meta.get("fid_cpu") or "SH7058"),
-                target_fid=fid or None,
-                target_aspiration=str(kb_matches.get("target_aspiration") or "na"),
-            )
-            ncfc_report["ncfc_deterministic_id"] = active_ncfc.get("deterministic_id")
 
         blue_bundle = write_blue_sky_bundle(
             target_out, effective_stem, catalogue, research_kb, rom_bytes, meta, kb_matches,
@@ -605,6 +606,20 @@ def auto_define_rom(
             include_scalars=include_scalars,
             strict=strict,
         )
+        if ncfc_report is not None:
+            ncfc_matches_path = target_out / f"{effective_stem}.ncfc_matches.json"
+            atomic_write_json(ncfc_matches_path, ncfc_report)
+            bundle["ncfc_matches_path"] = str(ncfc_matches_path)
+            bundle["ncfc"] = {
+                "deterministic_id": ncfc_report.get("ncfc_deterministic_id"),
+                "schema": ncfc_report.get("schema"),
+                "summary": ncfc_report.get("summary"),
+                "expected_set_accounting": ncfc_report.get("expected_set_accounting"),
+                "em43a_quarantine": ncfc_report.get("em43a_quarantine"),
+                "is_target_proof": False,
+                "semantic_equivalence_asserted": False,
+                "transfer_applied": False,
+            }
 
     val_sum = bundle["validation"].get("summary") or {}
     result = {
@@ -680,8 +695,8 @@ def auto_define_rom(
     }
     if output_type == "exploratory":
         result["hypotheses_summary"] = bundle.get("hypotheses_summary") or {}
-        if bundle.get("ncfc") is not None:
-            result["ncfc"] = bundle.get("ncfc")
+    if bundle.get("ncfc") is not None:
+        result["ncfc"] = bundle.get("ncfc")
     if binding_decisions_summary is not None:
         result["table_binding_decisions"] = binding_decisions_summary
     library_report = kb_matches.get("template_library_match_report")
