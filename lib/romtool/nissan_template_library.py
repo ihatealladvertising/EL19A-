@@ -57,6 +57,17 @@ def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+_TEXT_SUFFIXES = {".json", ".jsonl", ".md", ".tsv", ".csv", ".txt"}
+
+
+def _canonical_bytes(path: Path) -> bytes:
+    """Read repository-canonical bytes, normalising CRLF text in memory only."""
+    data = path.read_bytes()
+    if path.suffix.lower() in _TEXT_SUFFIXES:
+        return data.replace(b"\r\n", b"\n")
+    return data
+
+
 def _json_value(value: str, *, fallback: Any) -> Any:
     try:
         return json.loads(value)
@@ -119,7 +130,7 @@ def _verified_rows(
         path = library_dir / folder / filename
         if not path.is_file():
             raise FileNotFoundError(f"Missing template-library file: {path}")
-        content = path.read_bytes()
+        content = _canonical_bytes(path)
         if len(content) != metadata.get("bytes") or _sha256(content) != metadata.get("sha256"):
             raise ValueError(f"Template-library hash/size mismatch: {path}")
         rows = list(csv.DictReader(content.decode("utf-8").splitlines(), delimiter="\t"))
@@ -136,7 +147,7 @@ def load_nissan_template_library(library_dir: Path | str) -> dict:
     manifest_path = root / "output" / MANIFEST_NAME
     if not manifest_path.is_file():
         raise FileNotFoundError(f"Missing template-library manifest: {manifest_path}")
-    manifest_bytes = manifest_path.read_bytes()
+    manifest_bytes = _canonical_bytes(manifest_path)
     if _sha256(manifest_bytes) != MANIFEST_SHA256:
         raise ValueError(f"Template-library manifest pin mismatch: {manifest_path}")
     manifest = json.loads(manifest_bytes.decode("utf-8"))

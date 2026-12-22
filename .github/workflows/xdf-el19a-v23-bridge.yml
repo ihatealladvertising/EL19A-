@@ -1,0 +1,102 @@
+name: 19BE2A.xdf -> EL19A V23 Bridge & Simple Table Finder
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "19BE2A.xdf"
+      - "19BE2A_tuning_guide.html"
+      - "VERSA f501.bin"
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v22.xml"
+      - "lib/romtool/nissan_xdf.py"
+      - "lib/romtool/nissan_template_library.py"
+      - "tools/build_xdf_el19a_xml.py"
+      - "tools/simple_rom_table_finder.py"
+      - "tools/v23_candidate_normalizer.py"
+      - "tools/v23_staging_preview.py"
+      - "tests/test_xdf_el19a_bridge.py"
+      - ".github/workflows/xdf-el19a-v23-bridge.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  xdf-v23-bridge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install numpy
+        run: python3 -m pip install --quiet numpy
+
+      - name: Verify pinned inputs and unchanged V22 baseline
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          pins = {
+            "19BE2A.xdf": "dbcb2a03a949b65fb68aff3298fa8c57aa62efabf6fdef8d8625921bddf11b96",
+            "19BE2A_tuning_guide.html": "7579931d26aff7045cd34311249670339777adbfb7d1f6cb7614427a4db75dcb",
+            "VERSA f501.bin": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+            "CALIBRATIONS/EL19A_SH7058_tunable_v22.xml": "82a279cafe45fe5313ae3c14b7bdf275e36f34debb62a1d1d36de4b241f9b553",
+          }
+          for path, expected in pins.items():
+            actual = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+            assert actual == expected, (path, actual, expected)
+          print("All four input pins verified")
+          PY
+
+      - name: Regenerate pinned V23 staging baseline
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, "tools")
+          import v23_candidate_normalizer as norm
+          import v23_staging_preview as preview
+          root = Path(".")
+          norm_dir = root / "out/v23_staging/xdf_bridge_norm"
+          out_dir = root / "out/v23_staging/xdf_bridge_baseline"
+          norm.run_normalizer(
+            out_dir=norm_dir,
+            cfg_screen_tsvs=[root / "EVIDENCE/EL19A_CFG_CANDIDATE_SCREENING_V2.tsv"],
+            m4r_quarantine_tsvs=[root / "EVIDENCE/EL19A_M4R_V22_ABSENT_QUARANTINE_V1.tsv"],
+            wo90366_inputs_tsv=root / "EVIDENCE/WO90366_NEW_CALIBRATION_INPUTS.tsv",
+          )
+          manifest = preview.build_v23_staging_preview(
+            out_dir=out_dir, normalizer_dir=norm_dir, wo90358_mode=True,
+          )
+          assert manifest["counts"]["preview_roots"] == 378
+          assert manifest["counts"]["preview_axes"] == 385
+          PY
+          python3 -c "import hashlib; from pathlib import Path; b=Path('out/v23_staging/xdf_bridge_baseline/EL19A_SH7058_tunable_v23.preview.xml').read_bytes(); assert hashlib.sha256(b).hexdigest()=='8f59ed3aa4007127bcd00e9e3aef80cb56faaee96bc7ffd43d9b63897735013c'"
+
+      - name: Build evidence-gated XDF bridge and verify hash
+        run: |
+          python3 tools/build_xdf_el19a_xml.py
+          python3 -c "import hashlib; from pathlib import Path; b=Path('out/19be2a_bridge/EL19A_SH7058_tunable_v23_xdf_enriched.preview.xml').read_bytes(); assert hashlib.sha256(b).hexdigest()=='411f508cca46f3a08d5659a034df71c09c53ce8fc87c15b096be389b60d30554'"
+
+      - name: Run simple generic ROM table finder and check counts
+        run: |
+          python3 tools/simple_rom_table_finder.py --rom "VERSA f501.bin" --out "${RUNNER_TEMP}/finder_el19a.json"
+          python3 - <<'PY'
+          import json, os
+          d = json.load(open(os.path.join(os.environ["RUNNER_TEMP"], "finder_el19a.json")))
+          assert d["by_class"] == {"EXACT_PAYLOAD": 240, "AXIS_ANCHORED_NEAR": 19}, d["by_class"]
+          assert d["axis_leads"]["count"] == 346
+          print("Finder counts verified:", d["by_class"])
+          PY
+
+      - name: Run focused bridge and NCFC regression tests
+        run: |
+          python3 -m unittest -v \
+            tests/test_xdf_el19a_bridge.py \
+            tests/test_ncfc_corpus.py \
+            tests/test_nissan_calibration_fingerprint_index.py \
+            tests/test_v23_staging_preview.py
