@@ -155,15 +155,15 @@
         <data>224</data>
       </table>
     </table>
-<table name="[P] AN27 NTC-Indexed 8x8 Control Surface (0x0A452)" category="Engine Control//Unresolved AN27 NTC-Indexed Control Surfaces" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A452" storagetype="uint8" endian="big" sizex="8" sizey="8">
+<table name="AN27 NTC-Indexed RPM Control Surface [8x8]" category="Engine Control//Unresolved AN27 NTC-Indexed Control Surfaces" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A452" storagetype="uint8" endian="big" sizex="8" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [provisional 50 RPM/breakpoint]" type="X Axis" scaling="Axis_RPM_x50" storageaddress="0x0F57E" storagetype="uint8" endian="big" sizex="8">
-        <scaling name="Axis_RPM_x50" units="RPM (provisional 50 RPM/breakpoint)" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
+      <table name="AN27 NTC ADC Raw [U8 FFFF84BA; channel 0x1B]" type="X Axis" scaling="Axis_Raw" storageaddress="0x0F57E" storagetype="uint8" endian="big" sizex="8">
+        <scaling name="Axis_Raw" units="raw ADC" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
-      <table name="AN27 NTC Temperature (degC) [U8 FFFF84BA; direct curve output]" type="Y Axis" scaling="NTC_Temperature_C_RawMinus50" storageaddress="0x0F576" storagetype="uint8" endian="big" sizey="8">
-        <scaling name="NTC_Temperature_C_RawMinus50" units="Celsius" expression="x-50" to_byte="x+50" format="0.0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="Engine Speed (RPM) [U8 FFFF85A4; 50 RPM/LSB]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0F576" storagetype="uint8" endian="big" sizey="8">
+        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
       </table>
-      <description>[SH7058-TARGET / AXIS-DOMAIN CORRECTION] sub_22C00@0xAEE4C: ROM vector 0x0F576 has the plausible AN27 NTC raw-minus-50 breakpoint sequence and is queried by U8[FFFF84BA] from curve 0x0F406 (degC=raw-50); physical sensor assignment ECT versus IAT remains unresolved. ROM vector 0x0F57E has the plausible 50-RPM breakpoint sequence and is queried by the RPM snapshot. The prior V23 axis/query assignment was reversed and its 400-RPM/bin label produced impossible engine-speed breakpoints. Result enters generic multi-curve scheduler; actuator/function role remains provisional; Z cells stay Raw_UBYTE.</description>
+      <description>[SH7058-TARGET / CALLSITE-VALIDATED] Y=ROM 0x0F576 [20,24,32,40,56,72,88,112] -&gt; 1000,1200,1600,2000,2800,3600,4400,5600 RPM via U8[FFFF85A4] (50 RPM/LSB). X=ROM 0x0F57E [65,80,100,120,130,140,150,155] is the raw AN27 ADC sample U8[FFFF84BA], channel 0x1B. FFFF84BA is the raw sensor sample, not the normalized FFFF84B8 value; do not display this axis as temperature without passing it through the NTC conversion curve. Z remains raw.</description>
     </table>
 <table name="Target Fuel Enrichment / Compensation Map (16x16) [SH7058-CONSENSUS] (0A552)" category="Fuel Delivery // Main" type="3D" scaling="Data_Pct_x0p78125" storageaddress="0x0A552" storagetype="uint8" endian="big" sizex="16" sizey="16">
       <scaling name="Data_Pct_x0p78125" units="%" expression="x*0.78125" to_byte="x/0.78125" format="0.0" fineincrement="0.78125" coarseincrement="7.8125" storagetype="uint8" endian="big" />
@@ -176,13 +176,13 @@
     </table>
 <table name="Idle Speed Correction Map 2 [SH7058-CONSENSUS] (0x0A652)" category="Idle Speed Control//PID Control//Main" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A652" storagetype="uint8" endian="big" sizex="4" sizey="4">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [provisional 50 RPM/breakpoint]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0E2A1" storagetype="uint8" endian="big" sizey="4">
-        <scaling name="Axis_RPM_x50" units="RPM (provisional 50 RPM/breakpoint)" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
+      <table name="Engine Speed (RPM) [U8 FFFF85A4; 50 RPM/LSB]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0E2A1" storagetype="uint8" endian="big" sizey="4">
+        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
       </table>
       <table name="Engine Load [U8 FFFF849A; x2] (%)" type="X Axis" scaling="Axis_Load_Pct_x0p390625_U8_P" storageaddress="0x0E0A2" storagetype="uint8" endian="big" sizex="4">
         <scaling name="Axis_Load_Pct_x0p390625_U8_P" units="%" expression="x*0.390625" to_byte="x/0.390625" format="0.000" fineincrement="0.390625" coarseincrement="3.90625" storagetype="uint8" endian="big" />
       </table>
-      <description>[SH7058-TARGET AXIS] sub_22B44@0x4DB74: Y=0x0E2A1 [16,24,56,64] -&gt; 800,1200,2800,3200 RPM at 50 RPM/breakpoint; this sequence is physically plausible, whereas 400 RPM/bin is not. FFFF85A4 final-byte physical relationship remains a snapshot caveat per WO90260. X=0x0E0A2 [64,102,153,205] remains Engine Load (%). Z stays Raw_UBYTE.</description>
+      <description>[SH7058-TARGET / CALLSITE-VALIDATED] Idle Speed Correction Map 2. Y/RPM axis is ROM 0x0E2A1 [16,24,56,64] -&gt; 800,1200,2800,3200 RPM via U8[FFFF85A4] at 50 RPM/LSB. The previous 400-RPM/bin display (6400..25600 RPM) was wrong. X/load axis and raw Z payload are retained; no cell-unit claim is added here.</description>
     </table>
 <table name="Intake-Air Temperature Compensation Map [SH7058-CONSENSUS] (0x0A8A2)" category="Airflow//Corrections" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A8A2" storagetype="uint8" endian="big" sizex="8" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -218,25 +218,25 @@
         <scaling name="Axis_Load_Pct_0p78125" units="%" expression="x*0.78125" to_byte="x/0.78125" format="0.0" fineincrement="0.78125" coarseincrement="7.8125" storagetype="uint8" endian="big" />
       </table>
     </table>
-<table name="[P] 4x4 UBYTE Lookup Surface (0x0AB62)" category="Unassigned//Lookup Surfaces" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AB62" storagetype="uint8" endian="big" sizex="4" sizey="4">
-      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [provisional 50 RPM/breakpoint]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0F54E" storagetype="uint8" endian="big" sizey="4">
-        <scaling name="Axis_RPM_x50" units="RPM (provisional 50 RPM/breakpoint)" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
-      </table>
-      <table name="X Axis query: min(U16[FFFF33EC]&gt;&gt;2, 255) (raw; physical unit unresolved) @ 0x0f552" type="X Axis" scaling="Axis_Raw" storageaddress="0x0F552" storagetype="uint8" endian="big" sizex="4">
-        <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      </table>
-      <description>[SH7058-TARGET AXIS] sub_22B7C@0x6E6F4: Y=0x0F54E [0,44,70,80] -&gt; 0,2200,3500,4000 RPM at 50 RPM/breakpoint; this sequence is physically plausible, whereas 400 RPM/bin is not. FFFF85A4 final-byte physical relationship remains a snapshot caveat per WO90260. X=0x0F552 [0,23,40,45] remains raw. Z remains Raw_UBYTE.</description>
-    </table>
-<table name="[P] 4x4 UBYTE Lookup Surface (0x0AB72)" category="Unassigned//Lookup Surfaces" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AB72" storagetype="uint8" endian="big" sizex="4" sizey="4">
+<table name="ETC Diagnostic Threshold Map A [RPM x Q(TVO)]" category="Engine Control//ETC Diagnostics//TVO Thresholds" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AB62" storagetype="uint8" endian="big" sizex="4" sizey="4">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Engine Speed (RPM) [U8 FFFF85A4; 50 RPM/LSB]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0F54E" storagetype="uint8" endian="big" sizey="4">
         <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
       </table>
-      <table name="X Axis query: min(U16[FFFF33EC]&gt;&gt;2, 255) (raw; physical unit unresolved) @ 0x0f552" type="X Axis" scaling="Axis_Raw" storageaddress="0x0F552" storagetype="uint8" endian="big" sizex="4">
-        <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="Q(TVO) / 16 [target-derived airflow-potential coordinate]" type="X Axis" scaling="Axis_QTVO_x16" storageaddress="0x0F552" storagetype="uint8" endian="big" sizex="4">
+        <scaling name="Axis_QTVO_x16" units="Q(TVO) raw coordinate" expression="x*16" to_byte="x/16" format="0" fineincrement="16" coarseincrement="64" storagetype="uint8" endian="big" />
       </table>
-      <description>[SH7058-TARGET AXIS] sub_22B7C@0x6E6AE: Y=0x0F54E [0,44,70,80] -&gt; 0,17600,28000,32000 RPM via U8[FFFF85A4] (400 RPM/bin; known writer/snapshot path, capped at 255). X=0x0F552 [0,23,40,45] remains raw. Z remains Raw_UBYTE.</description>
+      <description>[SH7058-TARGET / PROVEN FUNCTION] 4x4 UBYTE ETC diagnostic threshold map A. Y=ROM 0x0F54E [0,44,70,80] -&gt; 0,2200,3500,4000 RPM via U8[FFFF85A4] (50 RPM/LSB). X=ROM 0x0F552 [0,23,40,45] is Q(TVO)/16: FFFF33EC is Q(TVO) from ROM 0x10F8A(FFFF14C8)&gt;&gt;2, and this call uses min(U16[FFFF33EC]&gt;&gt;2,255). The raw Z thresholds [20..60] feed the ETC diagnostic state logic; physical threshold units remain unresolved. Query-1 is U8[FFFF33E6+8], result staged at FFFF2B4B. This is not a fuel-cut timing or MBT map.</description>
+    </table>
+<table name="ETC Diagnostic Threshold Map B [RPM x Q(TVO)]" category="Engine Control//ETC Diagnostics//TVO Thresholds" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AB72" storagetype="uint8" endian="big" sizex="4" sizey="4">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="Engine Speed (RPM) [U8 FFFF85A4; 50 RPM/LSB]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0F54E" storagetype="uint8" endian="big" sizey="4">
+        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
+      </table>
+      <table name="Q(TVO) / 16 [target-derived airflow-potential coordinate]" type="X Axis" scaling="Axis_QTVO_x16" storageaddress="0x0F552" storagetype="uint8" endian="big" sizex="4">
+        <scaling name="Axis_QTVO_x16" units="Q(TVO) raw coordinate" expression="x*16" to_byte="x/16" format="0" fineincrement="16" coarseincrement="64" storagetype="uint8" endian="big" />
+      </table>
+      <description>[SH7058-TARGET / PROVEN FUNCTION] 4x4 UBYTE ETC diagnostic threshold map B. Y=ROM 0x0F54E [0,44,70,80] -&gt; 0,2200,3500,4000 RPM via U8[FFFF85A4] (50 RPM/LSB). X=ROM 0x0F552 [0,23,40,45] is Q(TVO)/16: FFFF33EC is Q(TVO) from ROM 0x10F8A(FFFF14C8)&gt;&gt;2, and this call uses min(U16[FFFF33EC]&gt;&gt;2,255). The raw Z thresholds [20..60] feed the ETC diagnostic state logic; physical threshold units remain unresolved. Query-1 is U8[FFFF859C+8], result staged at FFFF2BF7. Payload is byte-identical to Map A but callsites and result cells remain separate. This is not a fuel-cut timing or MBT map.</description>
     </table>
 <table name="Idle Speed Correction Map 1 [SH7058-CONSENSUS] (0x0AC12)" category="Idle Speed Control//PID Control//Main" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AC12" storagetype="uint8" endian="big" sizex="4" sizey="4">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -246,7 +246,7 @@
       <table name="Engine Load [U8 FFFF849A; x2] (%)" type="X Axis" scaling="Axis_Load_Pct_x0p390625_U8_P" storageaddress="0x0E0A2" storagetype="uint8" endian="big" sizex="4">
         <scaling name="Axis_Load_Pct_x0p390625_U8_P" units="%" expression="x*0.390625" to_byte="x/0.390625" format="0.000" fineincrement="0.390625" coarseincrement="3.90625" storagetype="uint8" endian="big" />
       </table>
-      <description>[SH7058-TARGET AXIS] sub_22B44@0x4B606: Y=0x0E2A1 [16,24,56,64] -&gt; 6400,9600,22400,25600 RPM via U8[FFFF85A4] (floor RPM/400 on known writer/snapshot path; capped at 255). X=0x0E0A2 [64,102,153,205] remains Engine Load (%). Z stays Raw_UBYTE.</description>
+      <description>[SH7058-TARGET / CALLSITE-VALIDATED] Idle Speed Correction Map 1. Y/RPM axis is ROM 0x0E2A1 [16,24,56,64] -&gt; 800,1200,2800,3200 RPM via U8[FFFF85A4] at 50 RPM/LSB. The previous 400-RPM/bin display (6400..25600 RPM) was wrong. X/load axis and raw Z payload are retained; no cell-unit claim is added here.</description>
     </table>
 <table name="Fuel Compensation Map (Transient Throttle) 1A [SH7058-CONSENSUS] (0x0AC62)" category="Fuel Delivery//Transient Correction" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AC62" storagetype="uint8" endian="big" sizex="8" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -393,15 +393,15 @@
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
     </table>
-<table name="RAW_0x0C0D6_3D_AXIS_uint16_16x16 [EL13A-DIFF]" category="Active Tuned Surfaces // EL13A Sister-ROM Diffs" type="3D" scaling="Raw_UWORD" storageaddress="0x0C0D6" storagetype="uint16" endian="big" sizex="16" sizey="16">
-      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-      <table name="Y Axis Raw @ 0x0FB02" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0FB02" storagetype="uint16" endian="big" sizey="16">
-        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+<table name="Engine Torque Model / Monitor Correction Surface [16x16; provisional]" category="Engine Control//Torque Model//EL13A Sister-ROM Difference" type="3D" scaling="Torque_Nm_x0p1_P" storageaddress="0x0C0D6" storagetype="uint16" endian="big" sizex="16" sizey="16">
+      <scaling name="Torque_Nm_x0p1_P" units="Nm (provisional)" expression="x*0.1" to_byte="x/0.1" format="0" fineincrement="0.1" coarseincrement="10" storagetype="uint16" endian="big" />
+      <table name="Normalized Engine Air Load [provisional 1/128/count; 0x0C0D6]" type="Y Axis" scaling="Axis_RelLoad_x0p0078125_P" storageaddress="0x0FB02" storagetype="uint16" endian="big" sizey="16">
+        <scaling name="Axis_RelLoad_x0p0078125_P" units="relative engine load (provisional)" expression="x/128" to_byte="x*128" format="0" fineincrement="0.0625" coarseincrement="0.25" storagetype="uint16" endian="big" />
       </table>
-      <table name="X Axis Raw @ 0x0FBF0" type="X Axis" scaling="Raw_UWORD" storageaddress="0x0FBF0" storagetype="uint16" endian="big" sizex="16">
-        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+      <table name="Engine Speed (RPM) [provisional 0.1953125 RPM/count; 0x0C0D6]" type="X Axis" scaling="Axis_RPM_x0p1953125_P" storageaddress="0x0FBF0" storagetype="uint16" endian="big" sizex="16">
+        <scaling name="Axis_RPM_x0p1953125_P" units="RPM (provisional)" expression="x*0.1953125" to_byte="x/0.1953125" format="0" fineincrement="50" coarseincrement="200" storagetype="uint16" endian="big" />
       </table>
-      <description>[WO90301 AUDITED; STRUCTURE TARGET-VERIFIED; SEMANTICS EL13A-DIFF PROVISIONAL (is_target_proof=false)] Target reader sub_22D30 at 0xA95D2 uses verified uint16 axes X=0x0FBF0 (R6) and Y=0x0FB02 (R5). Proposed 12.5 RPM/LSB scaling and U16[FFFF8494] association are NOT verified; retain raw uint16 values and [EL13A-DIFF] origin.</description>
+      <description>[P / A2L-FAMILY HYPOTHESIS; NOT TARGET-PROVEN] 16x16 UWORD surface on the SH7058 correction/monitor path. The 16-point X vector at 0x0FBF0 [0x1000..0x9000] maps plausibly to 800..7200 RPM at 0.1953125 RPM/count; the Y vector at 0x0FB02 [32..480] maps plausibly to normalized engine air load 0.25..3.75 at 1/128 per count; Z [143..1600] maps plausibly to 14.3..160.0 Nm at 0.1 Nm/count. This fits the 16x16 torque-family A2L candidates recorded in WO65133 (mMRDRTQSP, mMRDTSP_S, mMTFDD, mMTFDDS, mMTFDDS_S) and the target-side cylinder-cut gate plus bounded correction/monitor-state chain into FFFF2434. Exact A2L characteristic, query scaling (including FFFF85B2 reader transform), and physical endpoint are not proven; these are reviewable working scalings, not production definitions.</description>
     </table>
 <table name="RAW_0x0C2D6_3D_AXIS_uint16_8x8 [CONST]" category="[System &amp; Non-Tunable // Constant Surfaces]" type="3D" scaling="Raw_UWORD" storageaddress="0x0C2D6" storagetype="uint16" endian="big" sizex="8" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -753,8 +753,9 @@
         <data>240</data>
       </table>
     </table>
-<table name="RAW_0x0E634_2D_IMPL_uint8_8x1 [M4R-QUARANTINED:Ctp_ajs_etc_coup_clos]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E634" storagetype="uint8" endian="big" sizey="8">
+<table name="M4R A2L function hypothesis: Ctp_ajs_etc_coup_clos (0x0E634)" category="Engine Control//M4R Donor Hypotheses (Non-Target-Proof)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E634" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+        <description>M4R-746 RD9A0200_INV.A2L candidate Ctp_ajs_etc_coup_clos: V/N-ratio curve when the ETC coupler is closed. Target query is FFFF849A; its physical equivalence to the donor V/N-ratio axis is not established. Keep raw. Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
       <table name="Engine Load (%) [P; U8 FFFF849A]" type="Static Y Axis" scaling="Axis_Load_Pct_0p78125_Static" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Axis_Load_Pct_0p78125_Static" units="%" expression="x*0.78125" to_byte="x/0.78125" format="0.0" fineincrement="0.78125" coarseincrement="7.8125" storagetype="uint16" endian="big" />
         <data>0</data>
@@ -855,10 +856,11 @@
         <data>240</data>
       </table>
     </table>
-<table name="RAW_0x0E6F8_2D_IMPL_uint8_8x1 [M4R-QUARANTINED:Ctp_owe_toil]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E6F8" storagetype="uint8" endian="big" sizey="8">
-      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
-        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+<table name="Oil Temperature Conversion Curve [M4R A2L method 554 hypothesis]" category="Engine Control//Sensors//Oil Temperature" type="2D" scaling="OilTemp_C_Raw10Plus400" storageaddress="0x0E6F8" storagetype="uint8" endian="big" sizey="8">
+      <scaling name="OilTemp_C_Raw10Plus400" units="Celsius" expression="(x-400)/10" to_byte="x*10+400" format="0.0" fineincrement="1" coarseincrement="10" storagetype="uint8" endian="big" />
+        <description>M4R-746 RD9A0200_INV.A2L candidate Ctp_owe_toil: PWM-to-oil-temperature conversion curve. M4R method 554 candidate: raw = 10*degC + 400; target curve and implicit grid are provisional temperature values. Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
+      <table name="Oil Temperature (degC) [M4R A2L method 554 hypothesis]" type="Static Y Axis" scaling="Axis_Toil_C_Raw10Plus400" storagetype="uint16" endian="big" sizey="8">
+        <scaling name="Axis_Toil_C_Raw10Plus400" units="Celsius" expression="(x-400)/10" to_byte="x*10+400" format="0.0" fineincrement="1" coarseincrement="10" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>32</data>
         <data>64</data>
@@ -884,10 +886,10 @@
       </table>
       <description>[SH7058-TARGET / RAW] sub_22DF8@0x452DA reads 8 UBYTE values on fixed raw query grid 0..224 step32. Query is caller-computed UBYTE FFFF11B8; result is consumed in a multiply/sub_21AC0 path, but the input physical domain and Z units remain unresolved. Keep axis and Z raw.</description>
     </table>
-<table name="RAW_0x0E708_2D_IMPL_uint8_8x1 [M4R-QUARANTINED:ip_cur_ad_sp]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E708" storagetype="uint8" endian="big" sizey="8">
-      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
-        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+<table name="Alternator Current Target Curve [M4R A2L hypothesis]" category="Engine Control//Electrical//Alternator Current Target" type="2D" scaling="Current_A_U8_x1over799p219" storageaddress="0x0E708" storagetype="uint8" endian="big" sizey="8">
+      <scaling name="Current_A_U8_x1over799p219" units="A" expression="x/799.219512" to_byte="x*799.219512" format="0.000" fineincrement="0.001" coarseincrement="0.05" storagetype="uint8" endian="big" />
+      <table name="Engine Speed (RPM) [M4R A2L n_32 hypothesis]" type="Static Y Axis" scaling="Axis_RPM_x32" storagetype="uint16" endian="big" sizey="8">
+        <scaling name="Axis_RPM_x32" units="RPM" expression="x*32" to_byte="x/32" format="0" fineincrement="32" coarseincrement="256" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>32</data>
         <data>64</data>
@@ -897,7 +899,7 @@
         <data>192</data>
         <data>224</data>
       </table>
-      <description>[SH7058-TARGET / RAW] Separate sub_22DF8@0x452EE lookup on fixed raw grid 0..224 step32. Query FFFF11BC is not written by the bounded caller; result at FFFF11BD is never read (WO65203/WO65290). Keep raw; not a paired calibration.</description>
+      <description>M4R-746 RD9A0200_INV.A2L candidate ip_cur_ad_sp: Current target curve. M4R A2L candidate: raw = 799.219512*amp; input grid uses n_32, so 32 RPM per grid count. Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
     </table>
 <table name="RAW_0x0E730_2D_IMPL_uint8_16x1 [CONST]" category="[System &amp; Non-Tunable // Constant Surfaces]" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E730" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -1151,8 +1153,9 @@
       </table>
       <description>[SH7058-TARGET / P] sub_22DF8@0x44268 family: Static Y grid 0..224 step 32 queried by U8[FFFF85A8] = U8[FFFF85D0] = min(U16[FFFF8596]&gt;&gt;6, 255) = 12.5 RPM/LSB (0..2800 RPM step 400, sub_34680@0x346CA -&gt; sub_21FFC@0x20F08).</description>
     </table>
-<table name="RAW_0x0E898_2D_IMPL_uint8_8x1 [M4R-QUARANTINED:ip_pwm_cor]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E898" storagetype="uint8" endian="big" sizey="8">
+<table name="M4R A2L function hypothesis: ip_pwm_cor (0x0E898)" category="Engine Control//M4R Donor Hypotheses (Non-Target-Proof)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E898" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+        <description>M4R-746 RD9A0200_INV.A2L candidate ip_pwm_cor: Battery-voltage PWM correction curve. Target query is FFFF84B8 (ECT-derived), not a demonstrated battery-voltage input. Keep raw; likely false friend. Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
       <table name="Coolant Temperature (ECT, degC) [SH7058-TARGET; AN27 U8 FFFF84B8]" type="Static Y Axis" scaling="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" units="Celsius" expression="x*0.625-40" to_byte="x*1.6+64" format="0.0" fineincrement="0.625" coarseincrement="6.25" storagetype="uint16" endian="big" />
         <data>0</data>
@@ -1222,10 +1225,11 @@
         <data>240</data>
       </table>
     </table>
-<table name="RAW_0x0E934_2D_AXIS_uint8_16x1 [M4R-QUARANTINED:Ctp_eal_l_ti_i_cor_lpg]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E934" storagetype="uint8" endian="big" sizey="16">
-      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Y Axis Raw @ 0x0E082" type="Y Axis" scaling="Axis_Raw" storageaddress="0x0E082" storagetype="uint8" endian="big" sizey="16">
-        <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+<table name="Air-Load-Dependent Idle Integral Correction Factor [M4R A2L hypothesis]" category="Engine Control//Idle Speed Control//Integral Correction" type="2D" scaling="Factor_U8_x1over128" storageaddress="0x0E934" storagetype="uint8" endian="big" sizey="16">
+      <scaling name="Factor_U8_x1over128" units="factor" expression="x/128" to_byte="x*128" format="0.0000" fineincrement="0.0078125" coarseincrement="0.125" storagetype="uint8" endian="big" />
+        <description>M4R-746 RD9A0200_INV.A2L candidate Ctp_eal_l_ti_i_cor_lpg: Engine-air-load-dependent integral correction factor (LPG/exotic-fuel variant). Related M4R A2L curve uses 0..4 normalized engine-air-load axis and factor output; target raw conversion is provisional. Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
+      <table name="Engine Air Load Breakpoints [M4R A2L hypothesis]" type="Y Axis" scaling="Axis_RelLoad_U8_x1over64" storageaddress="0x0E082" storagetype="uint8" endian="big" sizey="16">
+        <scaling name="Axis_RelLoad_U8_x1over64" units="relative engine load" expression="x/64" to_byte="x*64" format="0.000" fineincrement="0.0625" coarseincrement="0.25" storagetype="uint8" endian="big" />
       </table>
     </table>
 <table name="RAW_0x0E94C_2D_AXIS_uint8_8x1 [CONST]" category="[System &amp; Non-Tunable // Constant Surfaces]" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E94C" storagetype="uint8" endian="big" sizey="8">
@@ -1665,16 +1669,18 @@
         <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
     </table>
-<table name="RAW_0x0EC08_2D_AXIS_uint8_8x1 [M4R-QUARANTINED:Ctp_owe_toil]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EC08" storagetype="uint8" endian="big" sizey="8">
-      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Y Axis Raw @ 0x0F0CE" type="Y Axis" scaling="Axis_Raw" storageaddress="0x0F0CE" storagetype="uint8" endian="big" sizey="8">
-        <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+<table name="Oil Temperature Conversion Curve [M4R A2L method 554 hypothesis]" category="Engine Control//Sensors//Oil Temperature" type="2D" scaling="OilTemp_C_Raw10Plus400" storageaddress="0x0EC08" storagetype="uint8" endian="big" sizey="8">
+      <scaling name="OilTemp_C_Raw10Plus400" units="Celsius" expression="(x-400)/10" to_byte="x*10+400" format="0.0" fineincrement="1" coarseincrement="10" storagetype="uint8" endian="big" />
+        <description>M4R-746 RD9A0200_INV.A2L candidate Ctp_owe_toil: PWM-to-oil-temperature conversion curve. M4R method 554 candidate: oil temperature = raw/10 - 40 degC; target axis and Z are provisional. Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
+      <table name="Oil Temperature Breakpoints [M4R A2L method 554]" type="Y Axis" scaling="Axis_Toil_C_Raw10Plus400" storageaddress="0x0F0CE" storagetype="uint8" endian="big" sizey="8">
+        <scaling name="Axis_Toil_C_Raw10Plus400" units="Celsius" expression="(x-400)/10" to_byte="x*10+400" format="0.0" fineincrement="1" coarseincrement="10" storagetype="uint8" endian="big" />
       </table>
     </table>
-<table name="RAW_0x0EC30_2D_AXIS_uint8_8x1 [M4R-QUARANTINED:Ctp_sta_off_ofs]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EC30" storagetype="uint8" endian="big" sizey="8">
-      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="AXIS_0x0F0D6" type="Y Axis" scaling="Raw_UBYTE" storageaddress="0x0F0D6" storagetype="uint8" endian="big" sizey="8">
-        <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+<table name="Idle Speed Start-State Offset [M4R A2L hypothesis]" category="Engine Control//Idle Speed Control//Start-State Offset" type="2D" scaling="IdleRPM_Offset_U8_Center128_x0p25" storageaddress="0x0EC30" storagetype="uint8" endian="big" sizey="8">
+      <scaling name="IdleRPM_Offset_U8_Center128_x0p25" units="RPM offset (provisional)" expression="(x-128)/4" to_byte="x*4+128" format="0.00" fineincrement="0.25" coarseincrement="1" storagetype="uint8" endian="big" />
+        <description>M4R-746 RD9A0200_INV.A2L candidate Ctp_sta_off_ofs: Coolant-temperature-dependent offset about idle-speed setpoint to create start-state threshold. M4R method 110 axis candidate: coolant temperature = raw/10 - 40 degC; method 182 U8 offset candidate = (raw-128)/4 RPM. Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
+      <table name="Coolant Temperature Breakpoints [M4R A2L method 110]" type="Y Axis" scaling="Axis_Tco_C_Raw10Plus400" storageaddress="0x0F0D6" storagetype="uint8" endian="big" sizey="8">
+        <scaling name="Axis_Tco_C_Raw10Plus400" units="Celsius" expression="(x-400)/10" to_byte="x*10+400" format="0.0" fineincrement="1" coarseincrement="10" storagetype="uint8" endian="big" />
       </table>
     </table>
 <table name="RAW_0x0EC38_2D_AXIS_uint8_16x1 [CONST]" category="[System &amp; Non-Tunable // Constant Surfaces]" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EC38" storagetype="uint8" endian="big" sizey="16">
@@ -1995,10 +2001,11 @@
         <data>240</data>
       </table>
     </table>
-<table name="RAW_0x0EF94_2D_IMPL_uint8_8x1 [M4R-QUARANTINED:Ctp_is_ast_ofs]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EF94" storagetype="uint8" endian="big" sizey="8">
-      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
-        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+<table name="Idle Speed After-Start Offset [M4R A2L hypothesis]" category="Engine Control//Idle Speed Control//After-Start Offset" type="2D" scaling="IdleRPM_Offset_U8_Center128_x0p25" storageaddress="0x0EF94" storagetype="uint8" endian="big" sizey="8">
+      <scaling name="IdleRPM_Offset_U8_Center128_x0p25" units="RPM offset (provisional)" expression="(x-128)/4" to_byte="x*4+128" format="0.00" fineincrement="0.25" coarseincrement="1" storagetype="uint8" endian="big" />
+        <description>M4R-746 RD9A0200_INV.A2L candidate Ctp_is_ast_ofs: Coolant-temperature-dependent offset about idle-speed setpoint to create after-start state threshold. M4R method 110 axis candidate: coolant temperature = raw/10 - 40 degC; method 182 U8 offset candidate = (raw-128)/4 RPM. Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
+      <table name="Coolant Temperature (degC) [M4R A2L method 110 hypothesis]" type="Static Y Axis" scaling="Axis_Tco_C_Raw10Plus400" storagetype="uint16" endian="big" sizey="8">
+        <scaling name="Axis_Tco_C_Raw10Plus400" units="Celsius" expression="(x-400)/10" to_byte="x*10+400" format="0.0" fineincrement="1" coarseincrement="10" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>32</data>
         <data>64</data>
@@ -2055,8 +2062,9 @@
         <data>192</data>
       </table>
     </table>
-<table name="RAW_0x0EFDC_2D_IMPL_uint8_8x1 [M4R-QUARANTINED:Ctp_ajs_etc_coup_clos]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EFDC" storagetype="uint8" endian="big" sizey="8">
+<table name="M4R A2L function hypothesis: Ctp_ajs_etc_coup_clos (0x0EFDC)" category="Engine Control//M4R Donor Hypotheses (Non-Target-Proof)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EFDC" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+        <description>M4R-746 RD9A0200_INV.A2L candidate Ctp_ajs_etc_coup_clos: V/N-ratio curve when the ETC coupler is closed. No target query/axis agreement established. Keep raw; donor semantic remains a hypothesis only. Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
       <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
@@ -2162,10 +2170,11 @@
       </table>
       <description>[WO90301/WO90302 AUDITED; TARGET QUERY/SINK VERIFIED; DONOR NAME PROVISIONAL (is_target_proof=false)] Target sub_22F28 at 0xAAAF0 indexes Y axis 0x0E0CE (uint8) using high byte of U16[FFFFA338] (conditionally copied by sub_20DCE from Mode 01 PID 0x32 mailbox U16[FFFFA360]); result U8[FFFF2998] acts as divisor/rescale input in Mode 01 PID 0x04 calculated-load path (sub_75BF8 -&gt; FFFF341C). Donor symbol mTRPAMB and physical pressure units remain provisional; keep raw UBYTE scaling.</description>
     </table>
-<table name="RAW_0x0F072_2D_IMPL_uint8_16x1 [M4R-QUARANTINED:Ctp_eal_l_ti_i_cor_lpg]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F072" storagetype="uint8" endian="big" sizey="16">
-      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Static raw UWORD grid [16 points; 0..240 step 16; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
-        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+<table name="Air-Load-Dependent Idle Integral Correction Factor (LPG) [M4R A2L hypothesis]" category="Engine Control//Idle Speed Control//Integral Correction" type="2D" scaling="Factor_U8_x1over128" storageaddress="0x0F072" storagetype="uint8" endian="big" sizey="16">
+      <scaling name="Factor_U8_x1over128" units="factor" expression="x/128" to_byte="x*128" format="0.0000" fineincrement="0.0078125" coarseincrement="0.125" storagetype="uint8" endian="big" />
+        <description>M4R-746 RD9A0200_INV.A2L candidate Ctp_eal_l_ti_i_cor_lpg: Engine-air-load-dependent integral correction factor (LPG/exotic-fuel variant). Related M4R A2L curve uses factor raw/128 and normalized engine-air-load domain 0..4; target static grid maps provisionally to 0..4. Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
+      <table name="Engine Air Load (normalized) [M4R A2L hypothesis]" type="Static Y Axis" scaling="Axis_RelLoad_x1over60" storagetype="uint16" endian="big" sizey="16">
+        <scaling name="Axis_RelLoad_x1over60" units="relative engine load" expression="x/60" to_byte="x*60" format="0.000" fineincrement="0.0625" coarseincrement="0.25" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>16</data>
         <data>32</data>
@@ -2282,8 +2291,9 @@
         <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
     </table>
-<table name="RAW_0x0F0FE_2D_IMPL_uint8_8x1 [M4R-QUARANTINED:Ctp_is_d_err_fac]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F0FE" storagetype="uint8" endian="big" sizey="8">
+<table name="M4R A2L function hypothesis: Ctp_is_d_err_fac (0x0F0FE)" category="Engine Control//M4R Donor Hypotheses (Non-Target-Proof)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F0FE" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+        <description>M4R-746 RD9A0200_INV.A2L candidate Ctp_is_d_err_fac: Idle-speed regulator derivative correction factor depending on static error. Target query is FFFF84B8 (ECT-derived) and target axis is constant; donor static-error axis does not match. Keep raw. Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
       <table name="Coolant Temperature (ECT, degC) [SH7058-TARGET; AN27 U8 FFFF84B8]" type="Static Y Axis" scaling="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" units="Celsius" expression="x*0.625-40" to_byte="x*1.6+64" format="0.0" fineincrement="0.625" coarseincrement="6.25" storagetype="uint16" endian="big" />
         <data>0</data>
@@ -2333,8 +2343,9 @@
         <data>224</data>
       </table>
     </table>
-<table name="RAW_0x0F12E_2D_IMPL_uint8_8x1 [M4R-QUARANTINED:Ctp_tco_ini_i_sta]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F12E" storagetype="uint8" endian="big" sizey="8">
-      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+<table name="Idle Regulator Initial Integral Power [M4R A2L hypothesis]" category="Engine Control//Idle Speed Control//Initial Integral Power" type="2D" scaling="Power_Nm_U8_Center128_x1over32" storageaddress="0x0F12E" storagetype="uint8" endian="big" sizey="8">
+      <scaling name="Power_Nm_U8_Center128_x1over32" units="Nm (provisional)" expression="(x-128)/32" to_byte="x*32+128" format="0.00000" fineincrement="0.03125" coarseincrement="0.25" storagetype="uint8" endian="big" />
+        <description>M4R-746 RD9A0200_INV.A2L candidate Ctp_tco_ini_i_sta: Initial power value of idle-speed regulator integral correction in start state. M4R A2L method 185 candidate: U8-centered value (raw-128)/32 Nm; target axis is constant and semantic match remains weak. Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
       <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
@@ -2431,8 +2442,9 @@
       </table>
       <description>[SH7058-TARGET / CONST; CONDITIONAL FAMILY] sub_5ADE8 selects among 0x0F16E/0x0F176/0x0F17E/0x0F18E/0x0F196/0x0F19E using U8[FFFF84CB] and FFFF1D7C.bit7. The shared query U8[FFFF85A4] represents RPM floor-bins of 400 RPM/count on the known writer/snapshot path (capped at 255). All six payloads remain eight bytes of 0x4D; quarantined/flat disposition and Raw_UBYTE Z remain unchanged.</description>
     </table>
-<table name="RAW_0x0F21E_2D_AXIS_uint8_8x1 [M4R-QUARANTINED:Ctp_raw_p_d_fac]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F21E" storagetype="uint8" endian="big" sizey="8">
-      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+<table name="Raw Torque P/D Share Factor [M4R A2L hypothesis]" category="Engine Control//Torque Model//P-D Share Factor" type="2D" scaling="Factor_U8_x1over1024" storageaddress="0x0F21E" storagetype="uint8" endian="big" sizey="8">
+      <scaling name="Factor_U8_x1over1024" units="factor" expression="x/1024" to_byte="x*1024" format="0.000000" fineincrement="0.0009765625" coarseincrement="0.015625" storagetype="uint8" endian="big" />
+        <description>M4R-746 RD9A0200_INV.A2L candidate Ctp_raw_p_d_fac: P/D torque-share factor used in raw-torque calculation. M4R A2L method 183 candidate: factor = raw/1024. Target axis/query relationship remains provisional. Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
       <table name="Y Axis Raw @ 0x0EBB8" type="Y Axis" scaling="Axis_Raw" storageaddress="0x0EBB8" storagetype="uint8" endian="big" sizey="8">
         <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
@@ -2557,10 +2569,11 @@
         <data>240</data>
       </table>
     </table>
-<table name="RAW_0x0F38E_2D_IMPL_uint8_16x1 [M4R-QUARANTINED:ip_tia_mes]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F38E" storagetype="uint8" endian="big" sizey="16">
-      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Static raw UWORD grid [16 points; 0..240 step 16; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
-        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+<table name="Intake Air Temperature Linearization [M4R A2L hypothesis]" category="Engine Control//Sensors//Intake Air Temperature" type="2D" scaling="IAT_C_U8" storageaddress="0x0F38E" storagetype="uint8" endian="big" sizey="16">
+      <scaling name="IAT_C_U8" units="Celsius" expression="x*0.75-48" to_byte="(x+48)/0.75" format="0.0" fineincrement="1" coarseincrement="10" storagetype="uint8" endian="big" />
+        <description>M4R-746 RD9A0200_INV.A2L candidate ip_tia_mes: Intake-temperature linearization curve. M4R A2L: input 0..5 V; output raw = 1.333333*degC + 64, so degC = raw*0.75 - 48. Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
+      <table name="Sensor Input Voltage (V) [M4R A2L 0..5V hypothesis]" type="Static Y Axis" scaling="Axis_Voltage_0to5V_U8" storagetype="uint16" endian="big" sizey="16">
+        <scaling name="Axis_Voltage_0to5V_U8" units="V" expression="x*5/240" to_byte="x*48" format="0.000" fineincrement="0.1" coarseincrement="0.5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>16</data>
         <data>32</data>
@@ -2748,10 +2761,11 @@
         <data>240</data>
       </table>
     </table>
-<table name="RAW_0x0F48E_2D_IMPL_uint8_8x1 [M4R-QUARANTINED:Ctp_sta_off_ofs]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F48E" storagetype="uint8" endian="big" sizey="8">
-      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Coolant Temperature (ECT, degC) [SH7058-TARGET; AN27 U8 FFFF84B8]" type="Static Y Axis" scaling="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" storagetype="uint16" endian="big" sizey="8">
-        <scaling name="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" units="Celsius" expression="x*0.625-40" to_byte="x*1.6+64" format="0.0" fineincrement="0.625" coarseincrement="6.25" storagetype="uint16" endian="big" />
+<table name="Idle Speed Start-State Offset [M4R A2L hypothesis]" category="Engine Control//Idle Speed Control//Start-State Offset" type="2D" scaling="IdleRPM_Offset_U8_Center128_x0p25" storageaddress="0x0F48E" storagetype="uint8" endian="big" sizey="8">
+      <scaling name="IdleRPM_Offset_U8_Center128_x0p25" units="RPM offset (provisional)" expression="(x-128)/4" to_byte="x*4+128" format="0.00" fineincrement="0.25" coarseincrement="1" storagetype="uint8" endian="big" />
+        <description>M4R-746 RD9A0200_INV.A2L candidate Ctp_sta_off_ofs: Coolant-temperature-dependent offset about idle-speed setpoint for start-state threshold. M4R A2L: coolant axis raw/10 - 40 degC; U8 offset candidate (raw-128)/4 RPM. Target query FFFF84B8 supports coolant-temperature dependence. Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
+      <table name="Coolant Temperature (degC) [M4R A2L method 110 hypothesis]" type="Static Y Axis" scaling="Axis_Tco_C_Raw10Plus400" storagetype="uint16" endian="big" sizey="8">
+        <scaling name="Axis_Tco_C_Raw10Plus400" units="Celsius" expression="(x-400)/10" to_byte="x*10+400" format="0.0" fineincrement="1" coarseincrement="10" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>32</data>
         <data>64</data>
@@ -2978,10 +2992,11 @@
         <data>57344</data>
       </table>
     </table>
-<table name="RAW_0x1003E_2D_AXIS_uint16_8x1 [M4R-QUARANTINED:Ctp_sta_off_ofs]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UWORD" storageaddress="0x1003E" storagetype="uint16" endian="big" sizey="8">
+<table name="M4R A2L function hypothesis: Ctp_sta_off_ofs (0x1003E)" category="Engine Control//M4R Donor Hypotheses (Non-Target-Proof)" type="2D" scaling="Raw_UWORD" storageaddress="0x1003E" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-      <table name="Y Axis Raw @ 0x0FBA8" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0FBA8" storagetype="uint16" endian="big" sizey="8">
-        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <description>M4R-746 RD9A0200_INV.A2L candidate Ctp_sta_off_ofs: Coolant-temperature-dependent offset about idle-speed setpoint for start-state threshold. M4R donor semantic hypothesis only; target U16 output encoding does not match donor UWORD offset bias cleanly, so Z remains raw. Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
+      <table name="Coolant Temperature Breakpoints [M4R A2L method 110]" type="Y Axis" scaling="Axis_Tco_C_Raw10Plus400" storageaddress="0x0FBA8" storagetype="uint16" endian="big" sizey="8">
+        <scaling name="Axis_Tco_C_Raw10Plus400" units="Celsius" expression="(x-400)/10" to_byte="x*10+400" format="0.0" fineincrement="1" coarseincrement="10" storagetype="uint16" endian="big" />
       </table>
     </table>
 <table name="RAW_0x1007E_2D_AXIS_uint16_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x1007E" storagetype="uint16" endian="big" sizey="8">
@@ -2996,8 +3011,9 @@
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
     </table>
-<table name="RAW_0x100BE_2D_IMPL_uint16_16x1 [M4R-QUARANTINED:Ctp_tco_clos_it_t]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UWORD" storageaddress="0x100BE" storagetype="uint16" endian="big" sizey="16">
-      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+<table name="Throttle Closure Key-Off Temporization [M4R A2L hypothesis]" category="Engine Control//ETC//Key-Off Temporization" type="2D" scaling="Time_s_U16_x1over100" storageaddress="0x100BE" storagetype="uint16" endian="big" sizey="16">
+      <scaling name="Time_s_U16_x1over100" units="seconds" expression="x/100" to_byte="x*100" format="0.00" fineincrement="0.01" coarseincrement="0.1" storagetype="uint16" endian="big" />
+        <description>M4R-746 RD9A0200_INV.A2L candidate Ctp_tco_clos_it_t: Duration of throttle-closure temporization at key-off. M4R A2L method 32: duration = raw/100 seconds; target ECT query and 8-point coolant-temperature axis support the candidate. Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
       <table name="Coolant Temperature (ECT, degC) [SH7058-TARGET; AN27 U8 FFFF84B8 &lt;&lt; 8]" type="Static Y Axis" scaling="Axis_Temp_C_from_AN27_ECT_u16_shll8" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Axis_Temp_C_from_AN27_ECT_u16_shll8" units="Celsius" expression="x*0.00244140625-40" to_byte="(x+40)*409.6" format="0.0" fineincrement="0.625" coarseincrement="6.25" storagetype="uint16" endian="big" />
         <data>0</data>
@@ -3147,8 +3163,9 @@
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
     </table>
-<table name="RAW_0x1031C_2D_AXIS_uint16_16x1 [M4R-QUARANTINED:Ctp_eal_l_ti_i_cor_lpg]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UWORD" storageaddress="0x1031C" storagetype="uint16" endian="big" sizey="16">
-      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+<table name="Engine Air Load Breakpoints [M4R A2L Q14 hypothesis]" category="Engine Control//M4R Donor Hypotheses (Non-Target-Proof)" type="2D" scaling="Axis_RelLoad_U16_x1over16384" storageaddress="0x1031C" storagetype="uint16" endian="big" sizey="16">
+      <scaling name="Axis_RelLoad_U16_x1over16384" units="relative engine load" expression="x/16384" to_byte="x*16384" format="0.000" fineincrement="0.0625" coarseincrement="0.25" storagetype="uint16" endian="big" />
+        <description>M4R-746 RD9A0200_INV.A2L candidate Ctp_eal_l_ti_i_cor_lpg: Engine-air-load breakpoints for integral correction factor (LPG/exotic-fuel variant). Related M4R A2L Ctb_eal domain is 0..4 normalized engine air load; target U16 axis is provisionally raw/16384. Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
       <table name="Y Axis Raw @ 0x0F962" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0F962" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
@@ -3206,16 +3223,18 @@
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
     </table>
-<table name="RAW_0x104EC_2D_AXIS_uint16_8x1 [M4R-QUARANTINED:Ctp_owe_toil]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UWORD" storageaddress="0x104EC" storagetype="uint16" endian="big" sizey="8">
-      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-      <table name="Y Axis query: U16[FFFF84EA] (`FFFF84D4+0x16`) (raw; physical unit unresolved) @ 0x0f932" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0F932" storagetype="uint16" endian="big" sizey="8">
-        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+<table name="Oil Temperature Conversion Curve [M4R A2L method 554 hypothesis]" category="Engine Control//Sensors//Oil Temperature" type="2D" scaling="OilTemp_C_Raw10Plus400" storageaddress="0x104EC" storagetype="uint16" endian="big" sizey="8">
+      <scaling name="OilTemp_C_Raw10Plus400" units="Celsius" expression="(x-400)/10" to_byte="x*10+400" format="0.0" fineincrement="1" coarseincrement="10" storagetype="uint16" endian="big" />
+        <description>M4R-746 RD9A0200_INV.A2L candidate Ctp_owe_toil: PWM-to-oil-temperature conversion curve. M4R A2L method 554 candidate: degC = raw/10 - 40 for both the target curve and its oil-temperature axis. Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
+      <table name="Oil Temperature Breakpoints [M4R A2L method 554]" type="Y Axis" scaling="Axis_Toil_C_Raw10Plus400" storageaddress="0x0F932" storagetype="uint16" endian="big" sizey="8">
+        <scaling name="Axis_Toil_C_Raw10Plus400" units="Celsius" expression="(x-400)/10" to_byte="x*10+400" format="0.0" fineincrement="1" coarseincrement="10" storagetype="uint16" endian="big" />
       </table>
     </table>
-<table name="RAW_0x105FC_2D_AXIS_uint16_16x1 [M4R-QUARANTINED:Ctp_eal_l_ti_i_cor]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UWORD" storageaddress="0x105FC" storagetype="uint16" endian="big" sizey="16">
-      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-      <table name="Y Axis Raw @ 0x0FA42" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0FA42" storagetype="uint16" endian="big" sizey="16">
-        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+<table name="Air-Load-Dependent Idle Integral Correction Factor [M4R A2L Q14 hypothesis]" category="Engine Control//Idle Speed Control//Integral Correction" type="2D" scaling="Factor_U16_x1over16384" storageaddress="0x105FC" storagetype="uint16" endian="big" sizey="16">
+      <scaling name="Factor_U16_x1over16384" units="factor" expression="x/16384" to_byte="x*16384" format="0.0000" fineincrement="0.0078125" coarseincrement="0.125" storagetype="uint16" endian="big" />
+        <description>M4R-746 RD9A0200_INV.A2L candidate Ctp_eal_l_ti_i_cor: Engine-air-load-dependent integral correction factor. M4R A2L function candidate; target U16 axis and Z use a provisional Q14 scale raw/16384, matching a 0..4 load domain and 0..2 factor range. Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
+      <table name="Engine Air Load Breakpoints [M4R A2L Q14 hypothesis]" type="Y Axis" scaling="Axis_RelLoad_U16_x1over16384" storageaddress="0x0FA42" storagetype="uint16" endian="big" sizey="16">
+        <scaling name="Axis_RelLoad_U16_x1over16384" units="relative engine load" expression="x/16384" to_byte="x*16384" format="0.000" fineincrement="0.0625" coarseincrement="0.25" storagetype="uint16" endian="big" />
       </table>
     </table>
 <table name="RAW_0x1061C_2D_AXIS_uint16_16x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x1061C" storagetype="uint16" endian="big" sizey="16">
@@ -3418,28 +3437,32 @@
         <data>57344</data>
       </table>
     </table>
-<table name="RAW_0x10AF4_2D_AXIS_uint16_16x1 [M4R-QUARANTINED:Ctp_tco_dec_sta_fim]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UWORD" storageaddress="0x10AF4" storagetype="uint16" endian="big" sizey="16">
-      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-      <table name="Y Axis Raw @ 0x0FC10" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0FC10" storagetype="uint16" endian="big" sizey="16">
-        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+<table name="After-Start Fuel Injection Mass Decrement [M4R A2L hypothesis]" category="Engine Control//Fuel//After-Start Fuel Mass Decrement" type="2D" scaling="FuelMass_mg_stk_U16" storageaddress="0x10AF4" storagetype="uint16" endian="big" sizey="16">
+      <scaling name="FuelMass_mg_stk_U16" units="mg/stroke" expression="x/390.625" to_byte="x*390.625" format="0.000" fineincrement="0.01" coarseincrement="0.1" storagetype="uint16" endian="big" />
+        <description>M4R-746 RD9A0200_INV.A2L candidate Ctp_tco_dec_sta_fim: Coolant-temperature-dependent decrement of fuel-injection mass just after start. M4R A2L method 133: mg/stroke = raw/390.625; coolant axis method 110: degC = raw/10 - 40. Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
+      <table name="Coolant Temperature Breakpoints [M4R A2L method 110]" type="Y Axis" scaling="Axis_Tco_C_Raw10Plus400" storageaddress="0x0FC10" storagetype="uint16" endian="big" sizey="16">
+        <scaling name="Axis_Tco_C_Raw10Plus400" units="Celsius" expression="(x-400)/10" to_byte="x*10+400" format="0.0" fineincrement="1" coarseincrement="10" storagetype="uint16" endian="big" />
       </table>
     </table>
-<table name="RAW_0x10B14_2D_AXIS_uint16_16x1 [M4R-QUARANTINED:Ctp_tco_dec_sta_fim]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UWORD" storageaddress="0x10B14" storagetype="uint16" endian="big" sizey="16">
-      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-      <table name="Y Axis Raw @ 0x0FC10" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0FC10" storagetype="uint16" endian="big" sizey="16">
-        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+<table name="After-Start Fuel Injection Mass Decrement [M4R A2L hypothesis]" category="Engine Control//Fuel//After-Start Fuel Mass Decrement" type="2D" scaling="FuelMass_mg_stk_U16" storageaddress="0x10B14" storagetype="uint16" endian="big" sizey="16">
+      <scaling name="FuelMass_mg_stk_U16" units="mg/stroke" expression="x/390.625" to_byte="x*390.625" format="0.000" fineincrement="0.01" coarseincrement="0.1" storagetype="uint16" endian="big" />
+        <description>M4R-746 RD9A0200_INV.A2L candidate Ctp_tco_dec_sta_fim: Coolant-temperature-dependent decrement of fuel-injection mass just after start. M4R A2L method 133: mg/stroke = raw/390.625; coolant axis method 110: degC = raw/10 - 40. Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
+      <table name="Coolant Temperature Breakpoints [M4R A2L method 110]" type="Y Axis" scaling="Axis_Tco_C_Raw10Plus400" storageaddress="0x0FC10" storagetype="uint16" endian="big" sizey="16">
+        <scaling name="Axis_Tco_C_Raw10Plus400" units="Celsius" expression="(x-400)/10" to_byte="x*10+400" format="0.0" fineincrement="1" coarseincrement="10" storagetype="uint16" endian="big" />
       </table>
     </table>
-<table name="RAW_0x10B34_2D_AXIS_uint16_8x1 [M4R-QUARANTINED:Ctp_sta_off_ofs]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UWORD" storageaddress="0x10B34" storagetype="uint16" endian="big" sizey="8">
+<table name="M4R A2L function hypothesis: Ctp_sta_off_ofs (0x10B34)" category="Engine Control//M4R Donor Hypotheses (Non-Target-Proof)" type="2D" scaling="Raw_UWORD" storageaddress="0x10B34" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-      <table name="Y Axis Raw @ 0x0FC30" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0FC30" storagetype="uint16" endian="big" sizey="8">
-        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <description>M4R-746 RD9A0200_INV.A2L candidate Ctp_sta_off_ofs: Coolant-temperature-dependent offset about idle-speed setpoint for start-state threshold. M4R donor semantic hypothesis; coolant axis method 110 is provisionally applied, but target U16 Z encoding is not consistent enough to convert. Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
+      <table name="Coolant Temperature Breakpoints [M4R A2L method 110]" type="Y Axis" scaling="Axis_Tco_C_Raw10Plus400" storageaddress="0x0FC30" storagetype="uint16" endian="big" sizey="8">
+        <scaling name="Axis_Tco_C_Raw10Plus400" units="Celsius" expression="(x-400)/10" to_byte="x*10+400" format="0.0" fineincrement="1" coarseincrement="10" storagetype="uint16" endian="big" />
       </table>
     </table>
-<table name="RAW_0x10B44_2D_AXIS_uint16_8x1 [M4R-QUARANTINED:Ctp_sta_off_ofs]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UWORD" storageaddress="0x10B44" storagetype="uint16" endian="big" sizey="8">
+<table name="M4R A2L function hypothesis: Ctp_sta_off_ofs (0x10B44)" category="Engine Control//M4R Donor Hypotheses (Non-Target-Proof)" type="2D" scaling="Raw_UWORD" storageaddress="0x10B44" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-      <table name="Y Axis Raw @ 0x0FC30" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0FC30" storagetype="uint16" endian="big" sizey="8">
-        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <description>M4R-746 RD9A0200_INV.A2L candidate Ctp_sta_off_ofs: Coolant-temperature-dependent offset about idle-speed setpoint for start-state threshold. M4R donor semantic hypothesis; coolant axis method 110 is provisionally applied, but target U16 Z encoding is not consistent enough to convert. Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
+      <table name="Coolant Temperature Breakpoints [M4R A2L method 110]" type="Y Axis" scaling="Axis_Tco_C_Raw10Plus400" storageaddress="0x0FC30" storagetype="uint16" endian="big" sizey="8">
+        <scaling name="Axis_Tco_C_Raw10Plus400" units="Celsius" expression="(x-400)/10" to_byte="x*10+400" format="0.0" fineincrement="1" coarseincrement="10" storagetype="uint16" endian="big" />
       </table>
     </table>
 <table name="RAW_0x10B64_2D_IMPL_uint16_16x1 [CONST]" category="[System &amp; Non-Tunable // Constant Surfaces]" type="2D" scaling="Raw_UWORD" storageaddress="0x10B64" storagetype="uint16" endian="big" sizey="16">
@@ -3635,8 +3658,9 @@
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
     </table>
-<table name="RAW_0x10EAA_2D_AXIS_uint16_16x1 [M4R-QUARANTINED:ip_tco_mes]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UWORD" storageaddress="0x10EAA" storagetype="uint16" endian="big" sizey="16">
-      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+<table name="Coolant Temperature Sensor Voltage Breakpoints [M4R A2L hypothesis]" category="Engine Control//M4R Donor Hypotheses (Non-Target-Proof)" type="2D" scaling="Voltage_V_U16_0to5V" storageaddress="0x10EAA" storagetype="uint16" endian="big" sizey="16">
+      <scaling name="Voltage_V_U16_0to5V" units="V" expression="x*5/65535" to_byte="x*65535/5" format="0.000" fineincrement="0.1" coarseincrement="0.5" storagetype="uint16" endian="big" />
+        <description>M4R-746 RD9A0200_INV.A2L candidate ip_tco_mes: Coolant-temperature sensor voltage linearization input breakpoints. M4R A2L input domain is 0..5 V; target U16 voltage breakpoints use provisional raw*5/65535 V. Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
       <table name="Y Axis query: U16[FFFF854A] (snap FFFF8534+0x16 = FFFF84EA) (raw; physical unit unresolved) @ 0x105dc" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x105DC" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
@@ -3725,10 +3749,11 @@
         <data>57344</data>
       </table>
     </table>
-<table name="RAW_0x1109A_2D_IMPL_uint16_16x1 [M4R-QUARANTINED:ip_tia_mes]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UWORD" storageaddress="0x1109A" storagetype="uint16" endian="big" sizey="16">
-      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-      <table name="Static raw UWORD grid [16 points; 0x0000..0xF000 step 0x1000; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
-        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+<table name="Intake Air Temperature Linearization [M4R A2L Q4 hypothesis]" category="Engine Control//Sensors//Intake Air Temperature" type="2D" scaling="IAT_C_U16_Q4" storageaddress="0x1109A" storagetype="uint16" endian="big" sizey="16">
+      <scaling name="IAT_C_U16_Q4" units="Celsius" expression="x*0.046875-48" to_byte="(x+48)/0.046875" format="0.0" fineincrement="1" coarseincrement="10" storagetype="uint16" endian="big" />
+        <description>M4R-746 RD9A0200_INV.A2L candidate ip_tia_mes: Intake-temperature linearization curve. M4R A2L output is U8 raw = 1.333333*degC + 64; target U16 values appear Q4, so degC = raw*0.046875 - 48 (provisional). Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
+      <table name="Sensor Input Voltage (V) [M4R A2L 0..5V Q4 hypothesis]" type="Static Y Axis" scaling="Axis_Voltage_0to5V_U16" storagetype="uint16" endian="big" sizey="16">
+        <scaling name="Axis_Voltage_0to5V_U16" units="V" expression="x*5/61440" to_byte="x*12288" format="0.000" fineincrement="0.1" coarseincrement="0.5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>4096</data>
         <data>8192</data>
@@ -3747,10 +3772,11 @@
         <data>61440</data>
       </table>
     </table>
-<table name="RAW_0x110DA_2D_AXIS_uint16_8x1 [M4R-QUARANTINED:Ctp_sta_off_ofs]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UWORD" storageaddress="0x110DA" storagetype="uint16" endian="big" sizey="8">
+<table name="M4R A2L function hypothesis: Ctp_sta_off_ofs (0x110DA)" category="Engine Control//M4R Donor Hypotheses (Non-Target-Proof)" type="2D" scaling="Raw_UWORD" storageaddress="0x110DA" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-      <table name="Y Axis Raw @ 0x0FC40" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0FC40" storagetype="uint16" endian="big" sizey="8">
-        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <description>M4R-746 RD9A0200_INV.A2L candidate Ctp_sta_off_ofs: Coolant-temperature-dependent offset about idle-speed setpoint for start-state threshold. M4R donor semantic hypothesis only; target U16 Z encoding does not match donor RPM-offset conversion. Coolant axis 50..90 is shown as degC. Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
+      <table name="Coolant Temperature Breakpoints [M4R donor hypothesis]" type="Y Axis" scaling="Axis_Tco_C_Direct" storageaddress="0x0FC40" storagetype="uint16" endian="big" sizey="8">
+        <scaling name="Axis_Tco_C_Direct" units="Celsius" expression="x" to_byte="x" format="0.0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
     </table>
 <table name="RAW_0x11744_3D_AXIS_uint16_16x16 [CONST]" category="[System &amp; Non-Tunable // Constant Surfaces]" type="3D" scaling="Raw_UWORD" storageaddress="0x11744" storagetype="uint16" endian="big" sizex="16" sizey="16">
@@ -3804,8 +3830,9 @@
         <scaling name="P_ThrottleFlowPotential_Percent_x0p001525879" units="%" expression="x*0.001525879" to_byte="x/0.001525879" format="0.000" fineincrement="0.001525879" coarseincrement="0.01525879" storagetype="uint16" endian="big" />
       </table>
     </table>
-<table name="RAW_0x12A0E_2D_IMPL_uint16_16x1 [M4R-QUARANTINED:Ctp_tco_clos_it_t]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UWORD" storageaddress="0x12A0E" storagetype="uint16" endian="big" sizey="16">
-      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+<table name="Throttle Closure Key-Off Temporization [M4R A2L hypothesis]" category="Engine Control//ETC//Key-Off Temporization" type="2D" scaling="Time_s_U16_x1over100" storageaddress="0x12A0E" storagetype="uint16" endian="big" sizey="16">
+      <scaling name="Time_s_U16_x1over100" units="seconds" expression="x/100" to_byte="x*100" format="0.00" fineincrement="0.01" coarseincrement="0.1" storagetype="uint16" endian="big" />
+        <description>M4R-746 RD9A0200_INV.A2L candidate Ctp_tco_clos_it_t: Duration of throttle-closure temporization at key-off. M4R A2L method 32: duration = raw/100 seconds; target ECT query and coolant-temperature axis support the candidate. Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
       <table name="Coolant Temperature (ECT, degC) [SH7058-TARGET; AN27 U8 FFFF84B8 &lt;&lt; 8]" type="Static Y Axis" scaling="Axis_Temp_C_from_AN27_ECT_u16_shll8" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Axis_Temp_C_from_AN27_ECT_u16_shll8" units="Celsius" expression="x*0.00244140625-40" to_byte="(x+40)*409.6" format="0.0" fineincrement="0.625" coarseincrement="6.25" storagetype="uint16" endian="big" />
         <data>0</data>
@@ -3870,8 +3897,9 @@
       </table>
       <description>Target arithmetic proves mirror Q15 multiplier: FFFF2C8E is the Q15 product of FFFF2C76 and this curve; final FFFF28F8 scaling feeds FFFF1026. Dimensionless fraction x/32768; current values are unity. [Batch role: Mirror Q15 multiplier -&gt; FFFF2C8E; (FFFF2C76*FFFF2C8E)&gt;&gt;15; final scale to FFFF1026.]</description>
     </table>
-<table name="RAW_0x12B0E_2D_AXIS_uint16_8x1 [M4R-QUARANTINED:Ctp_owe_toil]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UWORD" storageaddress="0x12B0E" storagetype="uint16" endian="big" sizey="8">
-      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+<table name="Oil Temperature Conversion Curve [M4R A2L method 554 hypothesis]" category="Engine Control//Sensors//Oil Temperature" type="2D" scaling="OilTemp_C_Raw10Plus400" storageaddress="0x12B0E" storagetype="uint16" endian="big" sizey="8">
+      <scaling name="OilTemp_C_Raw10Plus400" units="Celsius" expression="(x-400)/10" to_byte="x*10+400" format="0.0" fineincrement="1" coarseincrement="10" storagetype="uint16" endian="big" />
+        <description>M4R-746 RD9A0200_INV.A2L candidate Ctp_owe_toil: PWM-to-oil-temperature conversion curve. M4R A2L method 554 candidate: degC = raw/10 - 40 for both the target curve and its oil-temperature axis. Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
       <table name="Y Axis query: U16[FFFF84EA] (raw; physical unit unresolved) @ 0x1297e" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x1297E" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
@@ -3935,10 +3963,11 @@
         <scaling name="P_TVO_Degrees_x0p025" units="Degrees (P; 0.025 deg/count)" expression="x*0.025" to_byte="x/0.025" format="0.000" fineincrement="0.025" coarseincrement="0.25" storagetype="uint16" endian="big" />
       </table>
     </table>
-<table name="RAW_0x12D98_2D_IMPL_uint16_16x1 [M4R-QUARANTINED:ip_tia_mes]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UWORD" storageaddress="0x12D98" storagetype="uint16" endian="big" sizey="16">
-      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-      <table name="Static raw UWORD grid [16 points; 0x0000..0xF000 step 0x1000; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
-        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+<table name="Intake Air Temperature Linearization [M4R A2L Q4 hypothesis]" category="Engine Control//Sensors//Intake Air Temperature" type="2D" scaling="IAT_C_U16_Q4" storageaddress="0x12D98" storagetype="uint16" endian="big" sizey="16">
+      <scaling name="IAT_C_U16_Q4" units="Celsius" expression="x*0.046875-48" to_byte="(x+48)/0.046875" format="0.0" fineincrement="1" coarseincrement="10" storagetype="uint16" endian="big" />
+        <description>M4R-746 RD9A0200_INV.A2L candidate ip_tia_mes: Intake-temperature linearization curve. M4R A2L output is U8 raw = 1.333333*degC + 64; target U16 values appear Q4, so degC = raw*0.046875 - 48 (provisional). Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
+      <table name="Sensor Input Voltage (V) [M4R A2L 0..5V Q4 hypothesis]" type="Static Y Axis" scaling="Axis_Voltage_0to5V_U16" storagetype="uint16" endian="big" sizey="16">
+        <scaling name="Axis_Voltage_0to5V_U16" units="V" expression="x*5/61440" to_byte="x*12288" format="0.000" fineincrement="0.1" coarseincrement="0.5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>4096</data>
         <data>8192</data>
@@ -3975,10 +4004,11 @@
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
     </table>
-<table name="RAW_0x1501C_2D_IMPL_uint16_8x1 [M4R-QUARANTINED:Ctd_inj_efy_dz]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UWORD" storageaddress="0x1501C" storagetype="uint16" endian="big" sizey="8">
-      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-      <table name="Static raw UWORD grid [8 points; 0x0000..0xE000 step 0x2000; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
-        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+<table name="Injector-Cut Activation Dead-Zone Factor [M4R A2L hypothesis]" category="Engine Control//Fuel//Cylinder-Cut Injector Dead Zone" type="2D" scaling="InjectorDeadZone_Factor_U16_x1over1024" storageaddress="0x1501C" storagetype="uint16" endian="big" sizey="8">
+      <scaling name="InjectorDeadZone_Factor_U16_x1over1024" units="factor" expression="x/1024" to_byte="x*1024" format="0.000000" fineincrement="0.0009765625" coarseincrement="0.015625" storagetype="uint16" endian="big" />
+        <description>M4R-746 RD9A0200_INV.A2L candidate Ctd_inj_efy_dz: Injector-activation dead-zone factor as a function of cylinders cut. M4R A2L: factor = raw/1024; requested injector-cut count axis is 0..7, target grid raw/8192. Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
+      <table name="Number of Cylinders Cut [M4R A2L 0..7 hypothesis]" type="Static Y Axis" scaling="Axis_CylCut_U16_x1over8192" storagetype="uint16" endian="big" sizey="8">
+        <scaling name="Axis_CylCut_U16_x1over8192" units="cylinders" expression="x/8192" to_byte="x*8192" format="0" fineincrement="1" coarseincrement="2" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>8192</data>
         <data>16384</data>
@@ -4333,13 +4363,13 @@
       <scaling name="RPM_x12_5" units="RPM" expression="x*12.5" to_byte="x/12.5" format="0.0" fineincrement="12.5" coarseincrement="100" storagetype="uint16" endian="big" />
       <description>Target-verified 1D UWORD_BE (0x01F4 = 500 -&gt; 6,250.0 RPM). Recovery hysteresis threshold paired with 0x095D6 in sub_48024 (0x48040..0x4805A) comparing U16[FFFF85B2] (12.5 RPM/LSB) to clear U8[FFFF1DFD].bit6 and restore ATUII_DCNT8A..D injection.</description>
     </table>
-<table name="Hard Rev Limiter Entry RPM (Alternate Gate FFFF1D7C.bit5) [SH7058-TARGET] (0x095DC)" category="Speed &amp; RPM Limiters//Rev Limiters" type="1D" scaling="RPM_x12_5" storageaddress="0x095DC" storagetype="uint16" endian="big" sizex="1" sizey="1">
-      <scaling name="RPM_x12_5" units="RPM" expression="x*12.5" to_byte="x/12.5" format="0.0" fineincrement="12.5" coarseincrement="100" storagetype="uint16" endian="big" />
-      <description>Target-verified 1D UWORD_BE (0xFFFE = disabled in EL19A). Alternate rev-cut entry threshold selected in sub_48024 (0x48036) when U8[FFFF1D7C].bit5==1.</description>
+<table name="Alternate Rev Limiter Entry Gate [disabled sentinel 0xFFFE]" category="Speed &amp; RPM Limiters//Rev Limiters" type="1D" scaling="Raw_UWORD" storageaddress="0x095DC" storagetype="uint16" endian="big" sizex="1" sizey="1">
+      <scaling name="Raw_UWORD" units="raw (0xFFFE = disabled)" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="16" storagetype="uint16" endian="big" />
+      <description>[SH7058-TARGET / CONSTANT] ROM value 0xFFFE is the disabled alternate-gate sentinel. Do not interpret it through the normal RPM x12.5 scaling; that would display a fictitious 819175 RPM. The normal hard-rev-limiter thresholds are separate.</description>
     </table>
-<table name="Hard Rev Limiter Recovery RPM (Alternate Gate FFFF1D7C.bit5) [SH7058-TARGET] (0x095E4)" category="Speed &amp; RPM Limiters//Rev Limiters" type="1D" scaling="RPM_x12_5" storageaddress="0x095E4" storagetype="uint16" endian="big" sizex="1" sizey="1">
-      <scaling name="RPM_x12_5" units="RPM" expression="x*12.5" to_byte="x/12.5" format="0.0" fineincrement="12.5" coarseincrement="100" storagetype="uint16" endian="big" />
-      <description>Target-verified 1D UWORD_BE (0xFFFE = disabled in EL19A). Alternate rev-cut recovery threshold selected in sub_48024 (0x4803C) when U8[FFFF1D7C].bit5==1.</description>
+<table name="Alternate Rev Limiter Recovery Gate [disabled sentinel 0xFFFE]" category="Speed &amp; RPM Limiters//Rev Limiters" type="1D" scaling="Raw_UWORD" storageaddress="0x095E4" storagetype="uint16" endian="big" sizex="1" sizey="1">
+      <scaling name="Raw_UWORD" units="raw (0xFFFE = disabled)" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="16" storagetype="uint16" endian="big" />
+      <description>[SH7058-TARGET / CONSTANT] ROM value 0xFFFE is the disabled alternate-gate sentinel. Do not interpret it through the normal RPM x12.5 scaling; that would display a fictitious 819175 RPM. The normal hard-rev-limiter thresholds are separate.</description>
     </table>
 <table name="Hard Rev Limiter Entry Delay Scalar [SH7058-TARGET] (0x08E1E)" category="Speed &amp; RPM Limiters//Rev Limiters" type="1D" scaling="Raw_UBYTE" storageaddress="0x08E1E" storagetype="uint8" endian="big" sizex="1" sizey="1">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
