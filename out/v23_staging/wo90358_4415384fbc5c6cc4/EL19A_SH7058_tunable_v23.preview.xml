@@ -293,18 +293,18 @@
       <table name="Raw Query X [U16 FFFF8494 &gt;&gt; 8] @ 0x0F4CA" type="X Axis" scaling="Axis_Raw" storageaddress="0x0F4CA" storagetype="uint8" endian="big" sizex="8">
         <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped]" type="Y Axis" scaling="Axis_RPM_x400_P" storageaddress="0x0F4AE" storagetype="uint8" endian="big" sizey="8">
-        <scaling name="Axis_RPM_x400_P" units="RPM (P; 400 RPM/bin; saturating)" expression="x*400" to_byte="x/400" format="0" fineincrement="400" coarseincrement="1600" storagetype="uint8" endian="big" />
+      <table name="Raw Query Index (U16[FFFF8494] >> 8) @ 0x0F4AE" type="Y Axis" scaling="Axis_Raw" storageaddress="0x0F4AE" storagetype="uint8" endian="big" sizey="8">
+        <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
-      <description>[SH7058-TARGET AXES / CONST; CALLSITE-VALIDATED] sub_22C00@0xAE910 (GBR=0x0F49E): Y=0x0F4AE is queried by U8[FFFF85A4] (400 RPM/bin on the known writer/snapshot path; capped at 255). X=0x0F4CA is queried by caller-stack U16[FFFF8494]&gt;&gt;8 (raw). The flat/constant Z payload and existing quarantine are retained.</description>
+      <description>[SH7058-TARGET AXES / CONST; CALLSITE-VALIDATED] sub_22C00@0xAE910 (GBR=0x0F49E): Y=0x0F4AE is a raw query-index vector sourced from U16[FFFF8494]&gt;&gt;8; it is not an RPM axis. X=0x0F4CA is the RPM breakpoint vector. The flat/constant Z payload and existing quarantine are retained.</description>
     </table>
 <table name="RAW_0x0AF72_3D_AXIS_uint8_8x8 [TARGET QUERY-VERIFIED; RAW Z]" category="Engine Control//Raw Query-Indexed Surfaces" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AF72" storagetype="uint8" endian="big" sizex="8" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Raw Query X [U16 FFFF8494 &gt;&gt; 8] @ 0x0F50A" type="X Axis" scaling="Axis_Raw" storageaddress="0x0F50A" storagetype="uint8" endian="big" sizex="8">
         <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped]" type="Y Axis" scaling="Axis_RPM_x400_P" storageaddress="0x0F4AE" storagetype="uint8" endian="big" sizey="8">
-        <scaling name="Axis_RPM_x400_P" units="RPM (P; 400 RPM/bin; saturating)" expression="x*400" to_byte="x/400" format="0" fineincrement="400" coarseincrement="1600" storagetype="uint8" endian="big" />
+      <table name="Raw Query Index (U16[FFFF8494] >> 8) @ 0x0F4AE" type="Y Axis" scaling="Axis_Raw" storageaddress="0x0F4AE" storagetype="uint8" endian="big" sizey="8">
+        <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
       <description>[SH7058-TARGET / RAW Z] sub_22C00@0xAE928: Y/R5=0x0F4AE is queried by U8[FFFF85A4] (400 RPM/bin on known writer/snapshot path; capped at 255); R6/X=0x0F50A is queried by caller-stack U16[FFFF8494]&gt;&gt;8 (raw domain). Distinct from 0x0ADF2, sharing only the Y axis. Z remains Raw_UBYTE; subsystem role is unassigned.</description>
     </table>
@@ -319,13 +319,13 @@
     </table>
 <table name="RAW_0x0AFF2_3D_AXIS_uint8_4x4 [EL13A-DIFF]" category="[System &amp; Non-Tunable // Constant Surfaces]" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AFF2" storagetype="uint8" endian="big" sizex="4" sizey="4">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped]" type="Y Axis" scaling="Axis_RPM_x400_P" storageaddress="0x0E5CC" storagetype="uint8" endian="big" sizey="4">
-        <scaling name="Axis_RPM_x400_P" units="RPM (P; 400 RPM/bin; saturating)" expression="x*400" to_byte="x/400" format="0" fineincrement="400" coarseincrement="1600" storagetype="uint8" endian="big" />
+      <table name="Engine Speed (RPM) [U8 FFFF85A4; 50 RPM/breakpoint]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0E5CC" storagetype="uint8" endian="big" sizey="4">
+        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
       </table>
       <table name="Raw Mode/Selector Index (0..3) @ 0x0E5C8" type="X Axis" scaling="Axis_Raw" storageaddress="0x0E5C8" storagetype="uint8" endian="big" sizex="4">
         <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
-      <description>[SH7058-TARGET AXES] sub_22B44@0x5B3C0: Y=0x0E5CC [14,40,96,136] -&gt; 5600,16000,38400,54400 RPM via U8[FFFF85A4] (400 RPM/bin on the known writer/snapshot path; capped at 255). X=0x0E5C8 [0,1,2,3] remains a clamped selector index. Z remains raw.</description>
+      <description>[SH7058-TARGET AXES] sub_22B44@0x5B3C0: Y=0x0E5CC [14,40,96,136] -&gt; 700,2000,4800,6800 RPM at 50 RPM/breakpoint; the 400-RPM/bin interpretation is physically implausible. X=0x0E5C8 [0,1,2,3] remains a clamped selector index. Z remains raw.</description>
     </table>
 <table name="Knock Slice Map 1 (16x16) [SH7058-TARGET] (0B012)" category="Ignition Timing // Knock Control" type="3D" scaling="Raw_UBYTE" storageaddress="0x0B012" storagetype="uint8" endian="big" sizex="16" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -2391,43 +2391,43 @@
     </table>
 <table name="RAW_0x0F16E_2D_AXIS_uint8_8x1 [CONST; CONDITIONAL FAMILY]" category="[System &amp; Non-Tunable // Constant Surfaces]" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F16E" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped; shared axis 0x0F186]" type="Y Axis" scaling="Axis_RPM_x400_P" storageaddress="0x0F186" storagetype="uint8" endian="big" sizey="8">
-        <scaling name="Axis_RPM_x400_P" units="RPM (P; 400 RPM/bin; saturating)" expression="x*400" to_byte="x/400" format="0" fineincrement="400" coarseincrement="1600" storagetype="uint8" endian="big" />
+      <table name="Raw Axis @ 0x0F186 [constant payload; conditional family]" type="Y Axis" scaling="Raw_UBYTE" storageaddress="0x0F186" storagetype="uint8" endian="big" sizey="8">
+        <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
-      <description>[SH7058-TARGET / CONST; CONDITIONAL FAMILY] sub_5ADE8 selects among 0x0F16E/0x0F176/0x0F17E/0x0F18E/0x0F196/0x0F19E using U8[FFFF84CB] and FFFF1D7C.bit7. The shared query U8[FFFF85A4] represents RPM floor-bins of 400 RPM/count on the known writer/snapshot path (capped at 255). All six payloads remain eight bytes of 0x4D; quarantined/flat disposition and Raw_UBYTE Z remain unchanged.</description>
+      <description>[SH7058-TARGET / CONST; CONDITIONAL FAMILY] sub_5ADE8 selects among 0x0F16E/0x0F176/0x0F17E/0x0F18E/0x0F196/0x0F19E using U8[FFFF84CB] and FFFF1D7C.bit7. The shared query U8[FFFF85A4] is not used here to establish a physical axis: all six payload vectors at 0x0F186 remain constant 0x4D and are retained as raw/conditional-family data. The earlier RPM-axis presentation is removed.</description>
     </table>
 <table name="RAW_0x0F17E_2D_AXIS_uint8_8x1 [CONST; CONDITIONAL FAMILY]" category="[System &amp; Non-Tunable // Constant Surfaces]" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F17E" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped; shared axis 0x0F186]" type="Y Axis" scaling="Axis_RPM_x400_P" storageaddress="0x0F186" storagetype="uint8" endian="big" sizey="8">
-        <scaling name="Axis_RPM_x400_P" units="RPM (P; 400 RPM/bin; saturating)" expression="x*400" to_byte="x/400" format="0" fineincrement="400" coarseincrement="1600" storagetype="uint8" endian="big" />
+      <table name="Raw Axis @ 0x0F186 [constant payload; conditional family]" type="Y Axis" scaling="Raw_UBYTE" storageaddress="0x0F186" storagetype="uint8" endian="big" sizey="8">
+        <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
       <description>[SH7058-TARGET / CONST; CONDITIONAL FAMILY] sub_5ADE8 selects among 0x0F16E/0x0F176/0x0F17E/0x0F18E/0x0F196/0x0F19E using U8[FFFF84CB] and FFFF1D7C.bit7. The shared query U8[FFFF85A4] represents RPM floor-bins of 400 RPM/count on the known writer/snapshot path (capped at 255). All six payloads remain eight bytes of 0x4D; quarantined/flat disposition and Raw_UBYTE Z remain unchanged.</description>
     </table>
 <table name="RAW_0x0F18E_2D_AXIS_uint8_8x1 [CONST; CONDITIONAL FAMILY]" category="[System &amp; Non-Tunable // Constant Surfaces]" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F18E" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped; shared axis 0x0F186]" type="Y Axis" scaling="Axis_RPM_x400_P" storageaddress="0x0F186" storagetype="uint8" endian="big" sizey="8">
-        <scaling name="Axis_RPM_x400_P" units="RPM (P; 400 RPM/bin; saturating)" expression="x*400" to_byte="x/400" format="0" fineincrement="400" coarseincrement="1600" storagetype="uint8" endian="big" />
+      <table name="Raw Axis @ 0x0F186 [constant payload; conditional family]" type="Y Axis" scaling="Raw_UBYTE" storageaddress="0x0F186" storagetype="uint8" endian="big" sizey="8">
+        <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
       <description>[SH7058-TARGET / CONST; CONDITIONAL FAMILY] sub_5ADE8 selects among 0x0F16E/0x0F176/0x0F17E/0x0F18E/0x0F196/0x0F19E using U8[FFFF84CB] and FFFF1D7C.bit7. The shared query U8[FFFF85A4] represents RPM floor-bins of 400 RPM/count on the known writer/snapshot path (capped at 255). All six payloads remain eight bytes of 0x4D; quarantined/flat disposition and Raw_UBYTE Z remain unchanged.</description>
     </table>
 <table name="RAW_0x0F196_2D_AXIS_uint8_8x1 [CONST; CONDITIONAL FAMILY]" category="[System &amp; Non-Tunable // Constant Surfaces]" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F196" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped; shared axis 0x0F186]" type="Y Axis" scaling="Axis_RPM_x400_P" storageaddress="0x0F186" storagetype="uint8" endian="big" sizey="8">
-        <scaling name="Axis_RPM_x400_P" units="RPM (P; 400 RPM/bin; saturating)" expression="x*400" to_byte="x/400" format="0" fineincrement="400" coarseincrement="1600" storagetype="uint8" endian="big" />
+      <table name="Raw Axis @ 0x0F186 [constant payload; conditional family]" type="Y Axis" scaling="Raw_UBYTE" storageaddress="0x0F186" storagetype="uint8" endian="big" sizey="8">
+        <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
       <description>[SH7058-TARGET / CONST; CONDITIONAL FAMILY] sub_5ADE8 selects among 0x0F16E/0x0F176/0x0F17E/0x0F18E/0x0F196/0x0F19E using U8[FFFF84CB] and FFFF1D7C.bit7. The shared query U8[FFFF85A4] represents RPM floor-bins of 400 RPM/count on the known writer/snapshot path (capped at 255). All six payloads remain eight bytes of 0x4D; quarantined/flat disposition and Raw_UBYTE Z remain unchanged.</description>
     </table>
 <table name="RAW_0x0F19E_2D_AXIS_uint8_8x1 [CONST; CONDITIONAL FAMILY]" category="[System &amp; Non-Tunable // Constant Surfaces]" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F19E" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped; shared axis 0x0F186]" type="Y Axis" scaling="Axis_RPM_x400_P" storageaddress="0x0F186" storagetype="uint8" endian="big" sizey="8">
-        <scaling name="Axis_RPM_x400_P" units="RPM (P; 400 RPM/bin; saturating)" expression="x*400" to_byte="x/400" format="0" fineincrement="400" coarseincrement="1600" storagetype="uint8" endian="big" />
+      <table name="Raw Axis @ 0x0F186 [constant payload; conditional family]" type="Y Axis" scaling="Raw_UBYTE" storageaddress="0x0F186" storagetype="uint8" endian="big" sizey="8">
+        <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
       <description>[SH7058-TARGET / CONST; CONDITIONAL FAMILY] sub_5ADE8 selects among 0x0F16E/0x0F176/0x0F17E/0x0F18E/0x0F196/0x0F19E using U8[FFFF84CB] and FFFF1D7C.bit7. The shared query U8[FFFF85A4] represents RPM floor-bins of 400 RPM/count on the known writer/snapshot path (capped at 255). All six payloads remain eight bytes of 0x4D; quarantined/flat disposition and Raw_UBYTE Z remain unchanged.</description>
     </table>
 <table name="RAW_0x0F176_2D_AXIS_uint8_8x1 [CONST; CONDITIONAL RPM FAMILY]" category="[System &amp; Non-Tunable // Constant Surfaces]" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F176" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped; shared axis 0x0F186]" type="Y Axis" scaling="Axis_RPM_x400_P" storageaddress="0x0F186" storagetype="uint8" endian="big" sizey="8">
-        <scaling name="Axis_RPM_x400_P" units="RPM (P; 400 RPM/bin; saturating)" expression="x*400" to_byte="x/400" format="0" fineincrement="400" coarseincrement="1600" storagetype="uint8" endian="big" />
+      <table name="Raw Axis @ 0x0F186 [constant payload; conditional family]" type="Y Axis" scaling="Raw_UBYTE" storageaddress="0x0F186" storagetype="uint8" endian="big" sizey="8">
+        <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
       <description>[SH7058-TARGET / CONST; CONDITIONAL FAMILY] sub_5ADE8 selects among 0x0F16E/0x0F176/0x0F17E/0x0F18E/0x0F196/0x0F19E using U8[FFFF84CB] and FFFF1D7C.bit7. The shared query U8[FFFF85A4] represents RPM floor-bins of 400 RPM/count on the known writer/snapshot path (capped at 255). All six payloads remain eight bytes of 0x4D; quarantined/flat disposition and Raw_UBYTE Z remain unchanged.</description>
     </table>
