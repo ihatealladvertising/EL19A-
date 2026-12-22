@@ -72,10 +72,10 @@
       <table name="Engine Load / Base Fuel Schedule (%)" type="X Axis" scaling="Axis_Load_Pct_0p78125" storageaddress="0x0E002" storagetype="uint8" endian="big" sizex="4">
         <scaling name="Axis_Load_Pct_0p78125" units="%" expression="x*0.78125" to_byte="x/0.78125" format="0.0" fineincrement="0.78125" coarseincrement="7.8125" storagetype="uint8" endian="big" />
       </table>
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped]" type="Y Axis" scaling="Axis_RPM_x400_P" storageaddress="0x0E006" storagetype="uint8" endian="big" sizey="4">
-        <scaling name="Axis_RPM_x400_P" units="RPM (P; 400 RPM/bin; saturating)" expression="x*400" to_byte="x/400" format="0" fineincrement="400" coarseincrement="1600" storagetype="uint8" endian="big" />
+      <table name="Engine Speed (RPM) [50 RPM/breakpoint]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0E006" storagetype="uint8" endian="big" sizey="4">
+        <scaling name="Axis_RPM_x50" units="RPM (50 RPM/breakpoint)" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
       </table>
-      <description>[SH7058-TARGET / V21 AXIS] sub_22B44@0x43F02: Y=0x0E006 [16,32,64,120] is queried by U8[FFFF85A4], representing floor(RPM/400) on the known sub_3470C -&gt; FFFF85CC -&gt; sub_20DCE snapshot path (saturates at 255); displayed 6400,12800,25600,48000 RPM. X=0x0E002 remains Engine Load (x0.78125%). Spark-path state sink FFFF1D3B retained; map Z scaling unchanged.</description>
+      <description>[SH7058-TARGET] sub_22B44@0x43F02: Y=0x0E006 [16,32,64,120] is presented at 50 RPM per breakpoint (800,1600,3200,6000 RPM), consistent with the paired Map B reader's ×4 breakpoint comparison and 12.5 RPM/query count. The Map A query U8[FFFF85A4] has a known constant-0xFF writer path; live RPM provenance/freshness is not globally closed. X=0x0E002 remains raw pending physical-domain proof. Spark-path state sink FFFF1D3B retained; map Z scaling unchanged.</description>
     </table>
 <table name="RAW_0x0A0F2_3D_IMPL_uint8_8x8 [RAW]" category="Engine Control//Corrections" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A0F2" storagetype="uint8" endian="big" sizex="8" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -332,30 +332,30 @@
       <table name="Raw Query Index (U16[FFFF8494] &gt;&gt; 8) @ 0x0E0E2" type="X Axis" scaling="Axis_Raw" storageaddress="0x0E0E2" storagetype="uint8" endian="big" sizex="16">
         <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped]" type="Y Axis" scaling="Axis_RPM_x400_P" storageaddress="0x0E0BE" storagetype="uint8" endian="big" sizey="16">
-        <scaling name="Axis_RPM_x400_P" units="RPM (P; 400 RPM/bin; saturating)" expression="x*400" to_byte="x/400" format="0" fineincrement="400" coarseincrement="1600" storagetype="uint8" endian="big" />
+      <table name="Engine Speed (RPM) [50 RPM/breakpoint]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0E0BE" storagetype="uint8" endian="big" sizey="16">
+        <scaling name="Axis_RPM_x50" units="RPM (50 RPM/breakpoint)" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
       </table>
-      <description>[SH7058-TARGET] sub_22DA8@0x77CC8: Y=0x0E0BE [8,16,20,24,32,40,48,56,64,72,80,88,96,104,112,120] -&gt; 3200..48000 RPM (400 RPM/bin) via U8[FFFF85A4]; X=0x0E0E2 remains raw U16[FFFF8494]&gt;&gt;8. Selected branch stores to FFFF2871; Z remains raw.</description>
+      <description>[SH7058-TARGET] sub_22DA8@0x77CC8: Y=0x0E0BE [8,16,20,24,32,40,48,56,64,72,80,88,96,104,112,120] is presented at 50 RPM per breakpoint (400..6000 RPM). This replaces the unsupported 400-RPM/bin label; the U8[FFFF85A4] query has a known constant-0xFF writer path and live RPM provenance/freshness is not globally closed. X=0x0E0E2 remains raw U16[FFFF8494]&gt;&gt;8; Selected branch stores to FFFF2871; Z remains raw.</description>
     </table>
 <table name="Knock Slice Map 2 (16x16) [SH7058-TARGET] (0B112)" category="Ignition Timing // Knock Control" type="3D" scaling="Raw_UBYTE" storageaddress="0x0B112" storagetype="uint8" endian="big" sizex="16" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Raw Query Index (U16[FFFF8494] &gt;&gt; 8) @ 0x0E0E2" type="X Axis" scaling="Axis_Raw" storageaddress="0x0E0E2" storagetype="uint8" endian="big" sizex="16">
         <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped]" type="Y Axis" scaling="Axis_RPM_x400_P" storageaddress="0x0E0BE" storagetype="uint8" endian="big" sizey="16">
-        <scaling name="Axis_RPM_x400_P" units="RPM (P; 400 RPM/bin; saturating)" expression="x*400" to_byte="x/400" format="0" fineincrement="400" coarseincrement="1600" storagetype="uint8" endian="big" />
+      <table name="Engine Speed (RPM) [50 RPM/breakpoint]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0E0BE" storagetype="uint8" endian="big" sizey="16">
+        <scaling name="Axis_RPM_x50" units="RPM (50 RPM/breakpoint)" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
       </table>
-      <description>[SH7058-TARGET] sub_22DA8@0x77CE2: Y=0x0E0BE [8,16,20,24,32,40,48,56,64,72,80,88,96,104,112,120] -&gt; 3200..48000 RPM (400 RPM/bin) via U8[FFFF85A4]; X=0x0E0E2 remains raw U16[FFFF8494]&gt;&gt;8. Selected branch stores to FFFF2871; Z remains raw.</description>
+      <description>[SH7058-TARGET] sub_22DA8@0x77CE2: Y=0x0E0BE [8,16,20,24,32,40,48,56,64,72,80,88,96,104,112,120] is presented at 50 RPM per breakpoint (400..6000 RPM). This replaces the unsupported 400-RPM/bin label; the U8[FFFF85A4] query has a known constant-0xFF writer path and live RPM provenance/freshness is not globally closed. X=0x0E0E2 remains raw U16[FFFF8494]&gt;&gt;8; Selected branch stores to FFFF2871; Z remains raw.</description>
     </table>
 <table name="Knock Slice Map 3 (16x16) [SH7058-TARGET] (0B212)" category="Ignition Timing // Knock Control" type="3D" scaling="Raw_UBYTE" storageaddress="0x0B212" storagetype="uint8" endian="big" sizex="16" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Raw Query Index (U16[FFFF8494] &gt;&gt; 8) @ 0x0E0E2" type="X Axis" scaling="Axis_Raw" storageaddress="0x0E0E2" storagetype="uint8" endian="big" sizex="16">
         <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; 400 RPM/bin, capped]" type="Y Axis" scaling="Axis_RPM_x400_P" storageaddress="0x0E0BE" storagetype="uint8" endian="big" sizey="16">
-        <scaling name="Axis_RPM_x400_P" units="RPM (P; 400 RPM/bin; saturating)" expression="x*400" to_byte="x/400" format="0" fineincrement="400" coarseincrement="1600" storagetype="uint8" endian="big" />
+      <table name="Engine Speed (RPM) [50 RPM/breakpoint]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0E0BE" storagetype="uint8" endian="big" sizey="16">
+        <scaling name="Axis_RPM_x50" units="RPM (50 RPM/breakpoint)" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
       </table>
-      <description>[SH7058-TARGET] sub_22DA8@0x77CAA: Y=0x0E0BE [8,16,20,24,32,40,48,56,64,72,80,88,96,104,112,120] -&gt; 3200..48000 RPM (400 RPM/bin) via U8[FFFF85A4]; X=0x0E0E2 remains raw U16[FFFF8494]&gt;&gt;8. Unconditional B212 path stores to FFFF2870; Z remains raw.</description>
+      <description>[SH7058-TARGET] sub_22DA8@0x77CAA: Y=0x0E0BE [8,16,20,24,32,40,48,56,64,72,80,88,96,104,112,120] is presented at 50 RPM per breakpoint (400..6000 RPM). This replaces the unsupported 400-RPM/bin label; the U8[FFFF85A4] query has a known constant-0xFF writer path and live RPM provenance/freshness is not globally closed. X=0x0E0E2 remains raw U16[FFFF8494]&gt;&gt;8; Unconditional B212 path stores to FFFF2870; Z remains raw.</description>
     </table>
 <table name="RAW_0x0B622_3D_AXIS_uint16_8x8 [CONST]" category="[System &amp; Non-Tunable // Constant Surfaces]" type="3D" scaling="Raw_UWORD" storageaddress="0x0B622" storagetype="uint16" endian="big" sizex="8" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
