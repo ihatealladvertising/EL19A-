@@ -155,7 +155,7 @@
         <data>224</data>
       </table>
     </table>
-<table name="AN27 NTC-Indexed RPM Control Surface [8x8]" category="Engine Control//Unresolved AN27 NTC-Indexed Control Surfaces" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A452" storagetype="uint8" endian="big" sizex="8" sizey="8">
+<table name="AN27 NTC-Indexed RPM Control Surface [8x8]" category="Unknown" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A452" storagetype="uint8" endian="big" sizex="8" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="AN27 NTC ADC Raw [U8 FFFF84BA; channel 0x1B]" type="X Axis" scaling="Axis_Raw" storageaddress="0x0F57E" storagetype="uint8" endian="big" sizex="8">
         <scaling name="Axis_Raw" units="raw ADC" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -298,7 +298,7 @@
       </table>
       <description>[SH7058-TARGET AXES / CONST; CALLSITE-VALIDATED] sub_22C00@0xAE910 (GBR=0x0F49E): Y=0x0F4AE [24,40,56,64,72,80,88,104] is a plausible 50-RPM breakpoint vector (1200..5200 RPM); X=0x0F4CA is the raw query-index vector sourced from U16[FFFF8494]&gt;&gt;8. The 400-RPM/bin Y presentation is rejected as physically implausible. The flat/constant Z payload and existing quarantine are retained.</description>
     </table>
-<table name="RAW_0x0AF72_3D_AXIS_uint8_8x8 [TARGET QUERY-VERIFIED; RAW Z]" category="Engine Control//Raw Query-Indexed Surfaces" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AF72" storagetype="uint8" endian="big" sizex="8" sizey="8">
+<table name="RAW_0x0AF72_3D_AXIS_uint8_8x8 [TARGET QUERY-VERIFIED; RAW Z]" category="Unknown" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AF72" storagetype="uint8" endian="big" sizex="8" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Raw Query X [U16 FFFF8494 &gt;&gt; 8] @ 0x0F50A" type="X Axis" scaling="Axis_Raw" storageaddress="0x0F50A" storagetype="uint8" endian="big" sizex="8">
         <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -393,7 +393,7 @@
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
     </table>
-<table name="Engine Torque Model / Monitor Correction Surface [16x16; provisional]" category="Engine Control//Torque Model//EL13A Sister-ROM Difference" type="3D" scaling="Torque_Nm_x0p1_P" storageaddress="0x0C0D6" storagetype="uint16" endian="big" sizex="16" sizey="16">
+<table name="Engine Torque Model / Monitor Correction Surface [16x16; provisional]" category="Engine Control//Torque Model//Sister-ROM Difference (Tuning Status Unproven)" type="3D" scaling="Torque_Nm_x0p1_P" storageaddress="0x0C0D6" storagetype="uint16" endian="big" sizex="16" sizey="16">
       <scaling name="Torque_Nm_x0p1_P" units="Nm (provisional)" expression="x*0.1" to_byte="x/0.1" format="0" fineincrement="0.1" coarseincrement="10" storagetype="uint16" endian="big" />
       <table name="Normalized Engine Air Load [provisional 1/128/count; 0x0C0D6]" type="Y Axis" scaling="Axis_RelLoad_x0p0078125_P" storageaddress="0x0FB02" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Axis_RelLoad_x0p0078125_P" units="relative engine load (provisional)" expression="x/128" to_byte="x*128" format="0" fineincrement="0.0625" coarseincrement="0.25" storagetype="uint16" endian="big" />
