@@ -76,7 +76,7 @@ The 16x16 UWORD surface is now named **Engine Torque Model / Monitor Correction 
 
 ### M4R A2L hypothesis status
 
-All 31 former `M4R-QUARANTINED` V23 objects are now represented as **M4R A2L hypotheses**, not quarantined items. The XML carries explicit provenance flags: `architecture_transfer_allowed=false`, `is_target_proof=false`, and `semantic_equivalence_asserted=false`. The donor is used for source-local semantic/conversion hypotheses only; no EMS3110 RAM layout or execution behavior is transferred to SH7058.
+All 31 former `M4R-QUARANTINED` V23 objects are now represented as **M4R A2L hypotheses**, not quarantined items. The XML carries explicit provenance flags: `architecture_transfer_allowed=false`, `is_target_proof=false`, and `semantic_equivalence_asserted=false`. The donor is used for source-local semantic/conversion hypotheses only; no EMS3110 RAM layout or execution behavior is transferred to SH7058. The exact LPG-suffixed symbol `Ctp_eal_l_ti_i_cor_lpg` was not found in the checked `RD9A0200_INV.A2L`; the related `Ctp_eal_l_ti_i_cor_alco` characteristic provides the matching `Ctb_eal` domain and factor-conversion family. Therefore the LPG wording is a family-level hypothesis, not an exact symbol match.
 
 A2L-guided conversions added where target vectors, queries, and storage geometry align include:
 - Engine-air-load correction: `0x0E082/0x0E934`, `0x0F072`, `0x0FA42/0x105FC`, and the `0x1031C` engine-air-load conversion curve.
