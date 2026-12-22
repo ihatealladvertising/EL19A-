@@ -1,0 +1,1440 @@
+{
+  "schema": "wo90382-report-v1",
+  "run_directory": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\evidence\\x86_py3_runs\\experiment_a_raw_empty",
+  "synthetic_notice": "SYNTHETIC EVIDENCE ONLY. These records came from a fake PassThru backend, not from a physical OpenPort, vehicle or ECU.",
+  "summary": {
+    "run_ids": [
+      "native-fake-x86",
+      "py3-x86-experiment_a_raw_empty"
+    ],
+    "modes": [
+      "raw_can",
+      "synthetic"
+    ],
+    "passed": true,
+    "checks": {
+      "classification_matches_expected": true,
+      "process_is_32bit_python3": true,
+      "protocol_is_can_5": true,
+      "baud_is_500000": true,
+      "filter_is_pass_filter_1": true,
+      "mask_00000000": true,
+      "pattern_00000000": true,
+      "no_diagnostic_addressing": true,
+      "capture_duration_configurable": true,
+      "poll_limit_matches_duration": true,
+      "write_capability_not_exposed": true,
+      "zero_transmit_api_count": true,
+      "zero_transmit_native_fake_count": true,
+      "synthetic_true": true,
+      "live_hardware_enabled_false": true,
+      "probe_jsonl_exists": true,
+      "j2534_api_jsonl_exists": true,
+      "native_fake_jsonl_exists": true,
+      "json_result_written": true,
+      "empty_capture_inconclusive": true
+    },
+    "classification": "no_frames_observed",
+    "response_classification": null,
+    "observation_status": "no_frames_observed",
+    "synthetic": true,
+    "hardware_observation": false,
+    "live_hardware_enabled": false,
+    "record_count": 44,
+    "source_count": 3,
+    "layers": [
+      "fake_backend",
+      "j2534_api",
+      "probe"
+    ],
+    "origins": [
+      "native_fake",
+      "probe"
+    ],
+    "clock_domains": [
+      "native_fake",
+      "probe"
+    ],
+    "cleanup_errors": [],
+    "zero_frame_statement": "No frames observed during the capture interval. This does not by itself prove a defective CAN receiver.",
+    "independent_vehicle_traffic_evidence": null,
+    "zero_frame_inconclusive_statement": "An empty passive capture is INCONCLUSIVE unless independent evidence establishes that the vehicle network was producing observable traffic.",
+    "experiment_a": {
+      "schema": "wo90384-experiment-a-config-v1",
+      "capture_duration_ms": 500,
+      "read_timeout_ms": 100,
+      "read_poll_limit": 5,
+      "write_capability_exposed": false,
+      "transmit_prohibited": true,
+      "diagnostic_addressing_used": false
+    },
+    "bridge_runner": null
+  },
+  "sources": [
+    {
+      "file": "j2534_api.jsonl",
+      "sha256": "6861e53b2f7fb61f1e745c8d0c9e889496df4b0b311969fc3c9f1e77ac779821",
+      "size_bytes": 8439,
+      "record_count": 16,
+      "layers": [
+        "j2534_api"
+      ],
+      "origins": [
+        "probe"
+      ],
+      "clock_domains": [
+        "probe"
+      ],
+      "synthetic": true
+    },
+    {
+      "file": "native_fake.jsonl",
+      "sha256": "5be32e7fd30b24ad30f7e7add33c9eaae42dff8da520a932e0c4879c56fc5239",
+      "size_bytes": 12199,
+      "record_count": 21,
+      "layers": [
+        "fake_backend"
+      ],
+      "origins": [
+        "native_fake"
+      ],
+      "clock_domains": [
+        "native_fake"
+      ],
+      "synthetic": true
+    },
+    {
+      "file": "probe.jsonl",
+      "sha256": "bf6a027d52bdb517ea16e893d5976353bb31fdf221af3e94dc2ee24e9659958e",
+      "size_bytes": 6033,
+      "record_count": 7,
+      "layers": [
+        "probe"
+      ],
+      "origins": [
+        "probe"
+      ],
+      "clock_domains": [
+        "probe"
+      ],
+      "synthetic": true
+    }
+  ],
+  "api_sequences": [
+    {
+      "source_file": "j2534_api.jsonl",
+      "clock_domain": [
+        "probe"
+      ],
+      "call_count": 16,
+      "sequence": [
+        "PassThruOpen",
+        "PassThruConnect",
+        "PassThruStartMsgFilter",
+        "PassThruGetLastError",
+        "PassThruReadMsgs",
+        "PassThruGetLastError",
+        "PassThruReadMsgs",
+        "PassThruGetLastError",
+        "PassThruReadMsgs",
+        "PassThruGetLastError",
+        "PassThruReadMsgs",
+        "PassThruGetLastError",
+        "PassThruReadMsgs",
+        "PassThruStopMsgFilter",
+        "PassThruDisconnect",
+        "PassThruClose"
+      ],
+      "calls": [
+        {
+          "sequence": 1,
+          "component": "PassThruOpen",
+          "return_code": 0,
+          "timestamp_utc": "2026-12-22T19:32:36.530Z"
+        },
+        {
+          "sequence": 2,
+          "component": "PassThruConnect",
+          "return_code": 0,
+          "timestamp_utc": "2026-12-22T19:32:36.533Z"
+        },
+        {
+          "sequence": 3,
+          "component": "PassThruStartMsgFilter",
+          "return_code": 0,
+          "timestamp_utc": "2026-12-22T19:32:36.535Z"
+        },
+        {
+          "sequence": 4,
+          "component": "PassThruGetLastError",
+          "return_code": 0,
+          "timestamp_utc": "2026-12-22T19:32:36.536Z"
+        },
+        {
+          "sequence": 5,
+          "component": "PassThruReadMsgs",
+          "return_code": 16,
+          "timestamp_utc": "2026-12-22T19:32:36.536Z"
+        },
+        {
+          "sequence": 6,
+          "component": "PassThruGetLastError",
+          "return_code": 0,
+          "timestamp_utc": "2026-12-22T19:32:36.536Z"
+        },
+        {
+          "sequence": 7,
+          "component": "PassThruReadMsgs",
+          "return_code": 16,
+          "timestamp_utc": "2026-12-22T19:32:36.536Z"
+        },
+        {
+          "sequence": 8,
+          "component": "PassThruGetLastError",
+          "return_code": 0,
+          "timestamp_utc": "2026-12-22T19:32:36.536Z"
+        },
+        {
+          "sequence": 9,
+          "component": "PassThruReadMsgs",
+          "return_code": 16,
+          "timestamp_utc": "2026-12-22T19:32:36.536Z"
+        },
+        {
+          "sequence": 10,
+          "component": "PassThruGetLastError",
+          "return_code": 0,
+          "timestamp_utc": "2026-12-22T19:32:36.536Z"
+        },
+        {
+          "sequence": 11,
+          "component": "PassThruReadMsgs",
+          "return_code": 16,
+          "timestamp_utc": "2026-12-22T19:32:36.536Z"
+        },
+        {
+          "sequence": 12,
+          "component": "PassThruGetLastError",
+          "return_code": 0,
+          "timestamp_utc": "2026-12-22T19:32:36.536Z"
+        },
+        {
+          "sequence": 13,
+          "component": "PassThruReadMsgs",
+          "return_code": 16,
+          "timestamp_utc": "2026-12-22T19:32:36.536Z"
+        },
+        {
+          "sequence": 14,
+          "component": "PassThruStopMsgFilter",
+          "return_code": 0,
+          "timestamp_utc": "2026-12-22T19:32:36.536Z"
+        },
+        {
+          "sequence": 15,
+          "component": "PassThruDisconnect",
+          "return_code": 0,
+          "timestamp_utc": "2026-12-22T19:32:36.536Z"
+        },
+        {
+          "sequence": 16,
+          "component": "PassThruClose",
+          "return_code": 0,
+          "timestamp_utc": "2026-12-22T19:32:36.536Z"
+        }
+      ]
+    },
+    {
+      "source_file": "native_fake.jsonl",
+      "clock_domain": [
+        "native_fake"
+      ],
+      "call_count": 21,
+      "sequence": [
+        "PassThruOpen",
+        "PassThruConnect",
+        "PassThruStartMsgFilter",
+        "PassThruReadMsgs",
+        "PassThruGetLastError",
+        "PassThruGetLastError",
+        "PassThruReadMsgs",
+        "PassThruGetLastError",
+        "PassThruGetLastError",
+        "PassThruReadMsgs",
+        "PassThruGetLastError",
+        "PassThruGetLastError",
+        "PassThruReadMsgs",
+        "PassThruGetLastError",
+        "PassThruGetLastError",
+        "PassThruReadMsgs",
+        "PassThruGetLastError",
+        "PassThruGetLastError",
+        "PassThruStopMsgFilter",
+        "PassThruDisconnect",
+        "PassThruClose"
+      ],
+      "calls": [
+        {
+          "sequence": 179,
+          "component": "PassThruOpen",
+          "return_code": 0,
+          "timestamp_utc": "2026-12-22T19:32:36.530Z"
+        },
+        {
+          "sequence": 180,
+          "component": "PassThruConnect",
+          "return_code": 0,
+          "timestamp_utc": "2026-12-22T19:32:36.533Z"
+        },
+        {
+          "sequence": 181,
+          "component": "PassThruStartMsgFilter",
+          "return_code": 0,
+          "timestamp_utc": "2026-12-22T19:32:36.533Z"
+        },
+        {
+          "sequence": 182,
+          "component": "PassThruReadMsgs",
+          "return_code": 16,
+          "timestamp_utc": "2026-12-22T19:32:36.535Z"
+        },
+        {
+          "sequence": 183,
+          "component": "PassThruGetLastError",
+          "return_code": 0,
+          "timestamp_utc": "2026-12-22T19:32:36.535Z"
+        },
+        {
+          "sequence": 184,
+          "component": "PassThruGetLastError",
+          "return_code": 0,
+          "timestamp_utc": "2026-12-22T19:32:36.535Z"
+        },
+        {
+          "sequence": 185,
+          "component": "PassThruReadMsgs",
+          "return_code": 16,
+          "timestamp_utc": "2026-12-22T19:32:36.536Z"
+        },
+        {
+          "sequence": 186,
+          "component": "PassThruGetLastError",
+          "return_code": 0,
+          "timestamp_utc": "2026-12-22T19:32:36.536Z"
+        },
+        {
+          "sequence": 187,
+          "component": "PassThruGetLastError",
+          "return_code": 0,
+          "timestamp_utc": "2026-12-22T19:32:36.536Z"
+        },
+        {
+          "sequence": 188,
+          "component": "PassThruReadMsgs",
+          "return_code": 16,
+          "timestamp_utc": "2026-12-22T19:32:36.536Z"
+        },
+        {
+          "sequence": 189,
+          "component": "PassThruGetLastError",
+          "return_code": 0,
+          "timestamp_utc": "2026-12-22T19:32:36.536Z"
+        },
+        {
+          "sequence": 190,
+          "component": "PassThruGetLastError",
+          "return_code": 0,
+          "timestamp_utc": "2026-12-22T19:32:36.536Z"
+        },
+        {
+          "sequence": 191,
+          "component": "PassThruReadMsgs",
+          "return_code": 16,
+          "timestamp_utc": "2026-12-22T19:32:36.536Z"
+        },
+        {
+          "sequence": 192,
+          "component": "PassThruGetLastError",
+          "return_code": 0,
+          "timestamp_utc": "2026-12-22T19:32:36.536Z"
+        },
+        {
+          "sequence": 193,
+          "component": "PassThruGetLastError",
+          "return_code": 0,
+          "timestamp_utc": "2026-12-22T19:32:36.536Z"
+        },
+        {
+          "sequence": 194,
+          "component": "PassThruReadMsgs",
+          "return_code": 16,
+          "timestamp_utc": "2026-12-22T19:32:36.536Z"
+        },
+        {
+          "sequence": 195,
+          "component": "PassThruGetLastError",
+          "return_code": 0,
+          "timestamp_utc": "2026-12-22T19:32:36.536Z"
+        },
+        {
+          "sequence": 196,
+          "component": "PassThruGetLastError",
+          "return_code": 0,
+          "timestamp_utc": "2026-12-22T19:32:36.536Z"
+        },
+        {
+          "sequence": 197,
+          "component": "PassThruStopMsgFilter",
+          "return_code": 0,
+          "timestamp_utc": "2026-12-22T19:32:36.536Z"
+        },
+        {
+          "sequence": 198,
+          "component": "PassThruDisconnect",
+          "return_code": 0,
+          "timestamp_utc": "2026-12-22T19:32:36.536Z"
+        },
+        {
+          "sequence": 199,
+          "component": "PassThruClose",
+          "return_code": 0,
+          "timestamp_utc": "2026-12-22T19:32:36.536Z"
+        }
+      ]
+    }
+  ],
+  "filter_configuration": {
+    "source_file": "j2534_api.jsonl",
+    "sequence": 3,
+    "arguments": {
+      "ChannelID": 6,
+      "FilterType": 1,
+      "Mask": {
+        "protocol_id": 5,
+        "rx_status": 0,
+        "tx_flags": 0,
+        "timestamp": 0,
+        "data_size": 4,
+        "extra_data_index": 4,
+        "raw_data_hex": "00000000"
+      },
+      "Pattern": {
+        "protocol_id": 5,
+        "rx_status": 0,
+        "tx_flags": 0,
+        "timestamp": 0,
+        "data_size": 4,
+        "extra_data_index": 4,
+        "raw_data_hex": "00000000"
+      },
+      "FlowControl": null
+    },
+    "filter_messages": {
+      "mask": {
+        "protocol_id": 5,
+        "rx_status": 0,
+        "tx_flags": 0,
+        "timestamp": 0,
+        "data_size": 4,
+        "extra_data_index": 4,
+        "raw_data_hex": "00000000"
+      },
+      "pattern": {
+        "protocol_id": 5,
+        "rx_status": 0,
+        "tx_flags": 0,
+        "timestamp": 0,
+        "data_size": 4,
+        "extra_data_index": 4,
+        "raw_data_hex": "00000000"
+      },
+      "flow_control": null
+    },
+    "return_code": 0,
+    "filter_id": 1,
+    "clock_domain": "probe"
+  },
+  "raw_can_frames": [],
+  "malformed_frames": [],
+  "diagnostic_record": null,
+  "all_message_records": [],
+  "errors": [
+    {
+      "source_file": "j2534_api.jsonl",
+      "sequence": 5,
+      "layer": "j2534_api",
+      "component": "PassThruReadMsgs",
+      "event": "api_call",
+      "return_code": 16,
+      "error_description": "synthetic native fake empty buffer"
+    },
+    {
+      "source_file": "j2534_api.jsonl",
+      "sequence": 7,
+      "layer": "j2534_api",
+      "component": "PassThruReadMsgs",
+      "event": "api_call",
+      "return_code": 16,
+      "error_description": "synthetic native fake empty buffer"
+    },
+    {
+      "source_file": "j2534_api.jsonl",
+      "sequence": 9,
+      "layer": "j2534_api",
+      "component": "PassThruReadMsgs",
+      "event": "api_call",
+      "return_code": 16,
+      "error_description": "synthetic native fake empty buffer"
+    },
+    {
+      "source_file": "j2534_api.jsonl",
+      "sequence": 11,
+      "layer": "j2534_api",
+      "component": "PassThruReadMsgs",
+      "event": "api_call",
+      "return_code": 16,
+      "error_description": "synthetic native fake empty buffer"
+    },
+    {
+      "source_file": "j2534_api.jsonl",
+      "sequence": 13,
+      "layer": "j2534_api",
+      "component": "PassThruReadMsgs",
+      "event": "api_call",
+      "return_code": 16,
+      "error_description": "synthetic native fake empty buffer"
+    },
+    {
+      "source_file": "native_fake.jsonl",
+      "sequence": 182,
+      "layer": "fake_backend",
+      "component": "PassThruReadMsgs",
+      "event": "api_call",
+      "return_code": 16,
+      "error_description": null
+    },
+    {
+      "source_file": "native_fake.jsonl",
+      "sequence": 185,
+      "layer": "fake_backend",
+      "component": "PassThruReadMsgs",
+      "event": "api_call",
+      "return_code": 16,
+      "error_description": null
+    },
+    {
+      "source_file": "native_fake.jsonl",
+      "sequence": 188,
+      "layer": "fake_backend",
+      "component": "PassThruReadMsgs",
+      "event": "api_call",
+      "return_code": 16,
+      "error_description": null
+    },
+    {
+      "source_file": "native_fake.jsonl",
+      "sequence": 191,
+      "layer": "fake_backend",
+      "component": "PassThruReadMsgs",
+      "event": "api_call",
+      "return_code": 16,
+      "error_description": null
+    },
+    {
+      "source_file": "native_fake.jsonl",
+      "sequence": 194,
+      "layer": "fake_backend",
+      "component": "PassThruReadMsgs",
+      "event": "api_call",
+      "return_code": 16,
+      "error_description": null
+    },
+    {
+      "source_file": "probe.jsonl",
+      "sequence": 2,
+      "layer": "probe",
+      "component": "RawCanReceiver",
+      "event": "receive_queue_empty",
+      "return_code": 16,
+      "error_description": null
+    },
+    {
+      "source_file": "probe.jsonl",
+      "sequence": 3,
+      "layer": "probe",
+      "component": "RawCanReceiver",
+      "event": "receive_queue_empty",
+      "return_code": 16,
+      "error_description": null
+    },
+    {
+      "source_file": "probe.jsonl",
+      "sequence": 4,
+      "layer": "probe",
+      "component": "RawCanReceiver",
+      "event": "receive_queue_empty",
+      "return_code": 16,
+      "error_description": null
+    },
+    {
+      "source_file": "probe.jsonl",
+      "sequence": 5,
+      "layer": "probe",
+      "component": "RawCanReceiver",
+      "event": "receive_queue_empty",
+      "return_code": 16,
+      "error_description": null
+    },
+    {
+      "source_file": "probe.jsonl",
+      "sequence": 6,
+      "layer": "probe",
+      "component": "RawCanReceiver",
+      "event": "receive_queue_empty",
+      "return_code": 16,
+      "error_description": null
+    }
+  ],
+  "cleanup_results": [
+    {
+      "operation": "PassThruStopMsgFilter",
+      "attempted": true,
+      "return_code": 0,
+      "error_name": "STATUS_NOERROR",
+      "error_description": null,
+      "ok": true
+    },
+    {
+      "operation": "PassThruDisconnect",
+      "attempted": true,
+      "return_code": 0,
+      "error_name": "STATUS_NOERROR",
+      "error_description": null,
+      "ok": true
+    },
+    {
+      "operation": "PassThruClose",
+      "attempted": true,
+      "return_code": 0,
+      "error_name": "STATUS_NOERROR",
+      "error_description": null,
+      "ok": true
+    }
+  ],
+  "cleanup_errors": [],
+  "timeline": {
+    "note": "Timelines are shown per source. No cross-system millisecond timing is inferred because independent clock domains were not reconciled.",
+    "sources": [
+      {
+        "source_file": "j2534_api.jsonl",
+        "clock_domains": [
+          "probe"
+        ],
+        "record_count": 16,
+        "events": [
+          {
+            "source_file": "j2534_api.jsonl",
+            "sequence": 1,
+            "timestamp_utc": "2026-12-22T19:32:36.530Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "probe",
+            "layer": "j2534_api",
+            "origin": "probe",
+            "component": "PassThruOpen",
+            "event": "api_call",
+            "return_code": 0,
+            "message_count_returned": null,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "j2534_api.jsonl",
+            "sequence": 2,
+            "timestamp_utc": "2026-12-22T19:32:36.533Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "probe",
+            "layer": "j2534_api",
+            "origin": "probe",
+            "component": "PassThruConnect",
+            "event": "api_call",
+            "return_code": 0,
+            "message_count_returned": null,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "j2534_api.jsonl",
+            "sequence": 3,
+            "timestamp_utc": "2026-12-22T19:32:36.535Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "probe",
+            "layer": "j2534_api",
+            "origin": "probe",
+            "component": "PassThruStartMsgFilter",
+            "event": "api_call",
+            "return_code": 0,
+            "message_count_returned": null,
+            "raw_data_hex": "00000000"
+          },
+          {
+            "source_file": "j2534_api.jsonl",
+            "sequence": 4,
+            "timestamp_utc": "2026-12-22T19:32:36.536Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "probe",
+            "layer": "j2534_api",
+            "origin": "probe",
+            "component": "PassThruGetLastError",
+            "event": "api_call",
+            "return_code": 0,
+            "message_count_returned": null,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "j2534_api.jsonl",
+            "sequence": 5,
+            "timestamp_utc": "2026-12-22T19:32:36.536Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "probe",
+            "layer": "j2534_api",
+            "origin": "probe",
+            "component": "PassThruReadMsgs",
+            "event": "api_call",
+            "return_code": 16,
+            "message_count_returned": 0,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "j2534_api.jsonl",
+            "sequence": 6,
+            "timestamp_utc": "2026-12-22T19:32:36.536Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "probe",
+            "layer": "j2534_api",
+            "origin": "probe",
+            "component": "PassThruGetLastError",
+            "event": "api_call",
+            "return_code": 0,
+            "message_count_returned": null,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "j2534_api.jsonl",
+            "sequence": 7,
+            "timestamp_utc": "2026-12-22T19:32:36.536Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "probe",
+            "layer": "j2534_api",
+            "origin": "probe",
+            "component": "PassThruReadMsgs",
+            "event": "api_call",
+            "return_code": 16,
+            "message_count_returned": 0,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "j2534_api.jsonl",
+            "sequence": 8,
+            "timestamp_utc": "2026-12-22T19:32:36.536Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "probe",
+            "layer": "j2534_api",
+            "origin": "probe",
+            "component": "PassThruGetLastError",
+            "event": "api_call",
+            "return_code": 0,
+            "message_count_returned": null,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "j2534_api.jsonl",
+            "sequence": 9,
+            "timestamp_utc": "2026-12-22T19:32:36.536Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "probe",
+            "layer": "j2534_api",
+            "origin": "probe",
+            "component": "PassThruReadMsgs",
+            "event": "api_call",
+            "return_code": 16,
+            "message_count_returned": 0,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "j2534_api.jsonl",
+            "sequence": 10,
+            "timestamp_utc": "2026-12-22T19:32:36.536Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "probe",
+            "layer": "j2534_api",
+            "origin": "probe",
+            "component": "PassThruGetLastError",
+            "event": "api_call",
+            "return_code": 0,
+            "message_count_returned": null,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "j2534_api.jsonl",
+            "sequence": 11,
+            "timestamp_utc": "2026-12-22T19:32:36.536Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "probe",
+            "layer": "j2534_api",
+            "origin": "probe",
+            "component": "PassThruReadMsgs",
+            "event": "api_call",
+            "return_code": 16,
+            "message_count_returned": 0,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "j2534_api.jsonl",
+            "sequence": 12,
+            "timestamp_utc": "2026-12-22T19:32:36.536Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "probe",
+            "layer": "j2534_api",
+            "origin": "probe",
+            "component": "PassThruGetLastError",
+            "event": "api_call",
+            "return_code": 0,
+            "message_count_returned": null,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "j2534_api.jsonl",
+            "sequence": 13,
+            "timestamp_utc": "2026-12-22T19:32:36.536Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "probe",
+            "layer": "j2534_api",
+            "origin": "probe",
+            "component": "PassThruReadMsgs",
+            "event": "api_call",
+            "return_code": 16,
+            "message_count_returned": 0,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "j2534_api.jsonl",
+            "sequence": 14,
+            "timestamp_utc": "2026-12-22T19:32:36.536Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "probe",
+            "layer": "j2534_api",
+            "origin": "probe",
+            "component": "PassThruStopMsgFilter",
+            "event": "api_call",
+            "return_code": 0,
+            "message_count_returned": null,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "j2534_api.jsonl",
+            "sequence": 15,
+            "timestamp_utc": "2026-12-22T19:32:36.536Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "probe",
+            "layer": "j2534_api",
+            "origin": "probe",
+            "component": "PassThruDisconnect",
+            "event": "api_call",
+            "return_code": 0,
+            "message_count_returned": null,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "j2534_api.jsonl",
+            "sequence": 16,
+            "timestamp_utc": "2026-12-22T19:32:36.536Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "probe",
+            "layer": "j2534_api",
+            "origin": "probe",
+            "component": "PassThruClose",
+            "event": "api_call",
+            "return_code": 0,
+            "message_count_returned": null,
+            "raw_data_hex": null
+          }
+        ]
+      },
+      {
+        "source_file": "native_fake.jsonl",
+        "clock_domains": [
+          "native_fake"
+        ],
+        "record_count": 21,
+        "events": [
+          {
+            "source_file": "native_fake.jsonl",
+            "sequence": 179,
+            "timestamp_utc": "2026-12-22T19:32:36.530Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "native_fake",
+            "layer": "fake_backend",
+            "origin": "native_fake",
+            "component": "PassThruOpen",
+            "event": "api_call",
+            "return_code": 0,
+            "message_count_returned": null,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "native_fake.jsonl",
+            "sequence": 180,
+            "timestamp_utc": "2026-12-22T19:32:36.533Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "native_fake",
+            "layer": "fake_backend",
+            "origin": "native_fake",
+            "component": "PassThruConnect",
+            "event": "api_call",
+            "return_code": 0,
+            "message_count_returned": null,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "native_fake.jsonl",
+            "sequence": 181,
+            "timestamp_utc": "2026-12-22T19:32:36.533Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "native_fake",
+            "layer": "fake_backend",
+            "origin": "native_fake",
+            "component": "PassThruStartMsgFilter",
+            "event": "api_call",
+            "return_code": 0,
+            "message_count_returned": null,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "native_fake.jsonl",
+            "sequence": 182,
+            "timestamp_utc": "2026-12-22T19:32:36.535Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "native_fake",
+            "layer": "fake_backend",
+            "origin": "native_fake",
+            "component": "PassThruReadMsgs",
+            "event": "api_call",
+            "return_code": 16,
+            "message_count_returned": null,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "native_fake.jsonl",
+            "sequence": 183,
+            "timestamp_utc": "2026-12-22T19:32:36.535Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "native_fake",
+            "layer": "fake_backend",
+            "origin": "native_fake",
+            "component": "PassThruGetLastError",
+            "event": "api_call",
+            "return_code": 0,
+            "message_count_returned": null,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "native_fake.jsonl",
+            "sequence": 184,
+            "timestamp_utc": "2026-12-22T19:32:36.535Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "native_fake",
+            "layer": "fake_backend",
+            "origin": "native_fake",
+            "component": "PassThruGetLastError",
+            "event": "api_call",
+            "return_code": 0,
+            "message_count_returned": null,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "native_fake.jsonl",
+            "sequence": 185,
+            "timestamp_utc": "2026-12-22T19:32:36.536Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "native_fake",
+            "layer": "fake_backend",
+            "origin": "native_fake",
+            "component": "PassThruReadMsgs",
+            "event": "api_call",
+            "return_code": 16,
+            "message_count_returned": null,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "native_fake.jsonl",
+            "sequence": 186,
+            "timestamp_utc": "2026-12-22T19:32:36.536Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "native_fake",
+            "layer": "fake_backend",
+            "origin": "native_fake",
+            "component": "PassThruGetLastError",
+            "event": "api_call",
+            "return_code": 0,
+            "message_count_returned": null,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "native_fake.jsonl",
+            "sequence": 187,
+            "timestamp_utc": "2026-12-22T19:32:36.536Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "native_fake",
+            "layer": "fake_backend",
+            "origin": "native_fake",
+            "component": "PassThruGetLastError",
+            "event": "api_call",
+            "return_code": 0,
+            "message_count_returned": null,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "native_fake.jsonl",
+            "sequence": 188,
+            "timestamp_utc": "2026-12-22T19:32:36.536Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "native_fake",
+            "layer": "fake_backend",
+            "origin": "native_fake",
+            "component": "PassThruReadMsgs",
+            "event": "api_call",
+            "return_code": 16,
+            "message_count_returned": null,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "native_fake.jsonl",
+            "sequence": 189,
+            "timestamp_utc": "2026-12-22T19:32:36.536Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "native_fake",
+            "layer": "fake_backend",
+            "origin": "native_fake",
+            "component": "PassThruGetLastError",
+            "event": "api_call",
+            "return_code": 0,
+            "message_count_returned": null,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "native_fake.jsonl",
+            "sequence": 190,
+            "timestamp_utc": "2026-12-22T19:32:36.536Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "native_fake",
+            "layer": "fake_backend",
+            "origin": "native_fake",
+            "component": "PassThruGetLastError",
+            "event": "api_call",
+            "return_code": 0,
+            "message_count_returned": null,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "native_fake.jsonl",
+            "sequence": 191,
+            "timestamp_utc": "2026-12-22T19:32:36.536Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "native_fake",
+            "layer": "fake_backend",
+            "origin": "native_fake",
+            "component": "PassThruReadMsgs",
+            "event": "api_call",
+            "return_code": 16,
+            "message_count_returned": null,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "native_fake.jsonl",
+            "sequence": 192,
+            "timestamp_utc": "2026-12-22T19:32:36.536Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "native_fake",
+            "layer": "fake_backend",
+            "origin": "native_fake",
+            "component": "PassThruGetLastError",
+            "event": "api_call",
+            "return_code": 0,
+            "message_count_returned": null,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "native_fake.jsonl",
+            "sequence": 193,
+            "timestamp_utc": "2026-12-22T19:32:36.536Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "native_fake",
+            "layer": "fake_backend",
+            "origin": "native_fake",
+            "component": "PassThruGetLastError",
+            "event": "api_call",
+            "return_code": 0,
+            "message_count_returned": null,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "native_fake.jsonl",
+            "sequence": 194,
+            "timestamp_utc": "2026-12-22T19:32:36.536Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "native_fake",
+            "layer": "fake_backend",
+            "origin": "native_fake",
+            "component": "PassThruReadMsgs",
+            "event": "api_call",
+            "return_code": 16,
+            "message_count_returned": null,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "native_fake.jsonl",
+            "sequence": 195,
+            "timestamp_utc": "2026-12-22T19:32:36.536Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "native_fake",
+            "layer": "fake_backend",
+            "origin": "native_fake",
+            "component": "PassThruGetLastError",
+            "event": "api_call",
+            "return_code": 0,
+            "message_count_returned": null,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "native_fake.jsonl",
+            "sequence": 196,
+            "timestamp_utc": "2026-12-22T19:32:36.536Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "native_fake",
+            "layer": "fake_backend",
+            "origin": "native_fake",
+            "component": "PassThruGetLastError",
+            "event": "api_call",
+            "return_code": 0,
+            "message_count_returned": null,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "native_fake.jsonl",
+            "sequence": 197,
+            "timestamp_utc": "2026-12-22T19:32:36.536Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "native_fake",
+            "layer": "fake_backend",
+            "origin": "native_fake",
+            "component": "PassThruStopMsgFilter",
+            "event": "api_call",
+            "return_code": 0,
+            "message_count_returned": null,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "native_fake.jsonl",
+            "sequence": 198,
+            "timestamp_utc": "2026-12-22T19:32:36.536Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "native_fake",
+            "layer": "fake_backend",
+            "origin": "native_fake",
+            "component": "PassThruDisconnect",
+            "event": "api_call",
+            "return_code": 0,
+            "message_count_returned": null,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "native_fake.jsonl",
+            "sequence": 199,
+            "timestamp_utc": "2026-12-22T19:32:36.536Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "native_fake",
+            "layer": "fake_backend",
+            "origin": "native_fake",
+            "component": "PassThruClose",
+            "event": "api_call",
+            "return_code": 0,
+            "message_count_returned": null,
+            "raw_data_hex": null
+          }
+        ]
+      },
+      {
+        "source_file": "probe.jsonl",
+        "clock_domains": [
+          "probe"
+        ],
+        "record_count": 7,
+        "events": [
+          {
+            "source_file": "probe.jsonl",
+            "sequence": 1,
+            "timestamp_utc": "2026-12-22T19:32:36.530Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "probe",
+            "layer": "probe",
+            "origin": "probe",
+            "component": "RawCanReceiver",
+            "event": "probe_start",
+            "return_code": 0,
+            "message_count_returned": null,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "probe.jsonl",
+            "sequence": 2,
+            "timestamp_utc": "2026-12-22T19:32:36.536Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "probe",
+            "layer": "probe",
+            "origin": "probe",
+            "component": "RawCanReceiver",
+            "event": "receive_queue_empty",
+            "return_code": 16,
+            "message_count_returned": 0,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "probe.jsonl",
+            "sequence": 3,
+            "timestamp_utc": "2026-12-22T19:32:36.536Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "probe",
+            "layer": "probe",
+            "origin": "probe",
+            "component": "RawCanReceiver",
+            "event": "receive_queue_empty",
+            "return_code": 16,
+            "message_count_returned": 0,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "probe.jsonl",
+            "sequence": 4,
+            "timestamp_utc": "2026-12-22T19:32:36.536Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "probe",
+            "layer": "probe",
+            "origin": "probe",
+            "component": "RawCanReceiver",
+            "event": "receive_queue_empty",
+            "return_code": 16,
+            "message_count_returned": 0,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "probe.jsonl",
+            "sequence": 5,
+            "timestamp_utc": "2026-12-22T19:32:36.536Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "probe",
+            "layer": "probe",
+            "origin": "probe",
+            "component": "RawCanReceiver",
+            "event": "receive_queue_empty",
+            "return_code": 16,
+            "message_count_returned": 0,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "probe.jsonl",
+            "sequence": 6,
+            "timestamp_utc": "2026-12-22T19:32:36.536Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "probe",
+            "layer": "probe",
+            "origin": "probe",
+            "component": "RawCanReceiver",
+            "event": "receive_queue_empty",
+            "return_code": 16,
+            "message_count_returned": 0,
+            "raw_data_hex": null
+          },
+          {
+            "source_file": "probe.jsonl",
+            "sequence": 7,
+            "timestamp_utc": "2026-12-22T19:32:36.536Z",
+            "monotonic_ns": 10027250000000,
+            "clock_domain": "probe",
+            "layer": "probe",
+            "origin": "probe",
+            "component": "RawCanReceiver",
+            "event": "probe_result",
+            "return_code": 0,
+            "message_count_returned": null,
+            "raw_data_hex": null
+          }
+        ]
+      }
+    ]
+  },
+  "probe_result": {
+    "schema": "wo90382-result-v1",
+    "run_id": "py3-x86-experiment_a_raw_empty",
+    "mode": "raw_can",
+    "synthetic": true,
+    "live_hardware_enabled": false,
+    "classification": "no_frames_observed",
+    "observation_status": "no_frames_observed",
+    "early_error": null,
+    "protocol_id": 5,
+    "baud_rate": 500000,
+    "connect_flags": 0,
+    "filter_type": 1,
+    "filter_type_name": "PASS_FILTER",
+    "filter_mask_hex": "00000000",
+    "filter_pattern_hex": "00000000",
+    "filter_arguments": {
+      "mask": {
+        "protocol_id": 5,
+        "rx_status": 0,
+        "tx_flags": 0,
+        "timestamp": 0,
+        "data_size": 4,
+        "extra_data_index": 4,
+        "raw_data_hex": "00000000"
+      },
+      "pattern": {
+        "protocol_id": 5,
+        "rx_status": 0,
+        "tx_flags": 0,
+        "timestamp": 0,
+        "data_size": 4,
+        "extra_data_index": 4,
+        "raw_data_hex": "00000000"
+      },
+      "flow_control": null
+    },
+    "receive_only": true,
+    "transmit_call_count": 0,
+    "api_call_sequence": [
+      "PassThruOpen",
+      "PassThruConnect",
+      "PassThruStartMsgFilter",
+      "PassThruReadMsgs",
+      "PassThruGetLastError",
+      "PassThruReadMsgs",
+      "PassThruGetLastError",
+      "PassThruReadMsgs",
+      "PassThruGetLastError",
+      "PassThruReadMsgs",
+      "PassThruGetLastError",
+      "PassThruReadMsgs",
+      "PassThruGetLastError",
+      "PassThruStopMsgFilter",
+      "PassThruDisconnect",
+      "PassThruClose"
+    ],
+    "read_calls": [
+      {
+        "poll_index": 0,
+        "return_code": 16,
+        "error_name": "ERR_BUFFER_EMPTY",
+        "returned": 0,
+        "timeout_ms": 100
+      },
+      {
+        "poll_index": 1,
+        "return_code": 16,
+        "error_name": "ERR_BUFFER_EMPTY",
+        "returned": 0,
+        "timeout_ms": 100
+      },
+      {
+        "poll_index": 2,
+        "return_code": 16,
+        "error_name": "ERR_BUFFER_EMPTY",
+        "returned": 0,
+        "timeout_ms": 100
+      },
+      {
+        "poll_index": 3,
+        "return_code": 16,
+        "error_name": "ERR_BUFFER_EMPTY",
+        "returned": 0,
+        "timeout_ms": 100
+      },
+      {
+        "poll_index": 4,
+        "return_code": 16,
+        "error_name": "ERR_BUFFER_EMPTY",
+        "returned": 0,
+        "timeout_ms": 100
+      }
+    ],
+    "read_errors": [],
+    "message_count": 0,
+    "messages": [],
+    "frames": [],
+    "malformed_messages": [],
+    "cleanup_results": [
+      {
+        "operation": "PassThruStopMsgFilter",
+        "attempted": true,
+        "return_code": 0,
+        "error_name": "STATUS_NOERROR",
+        "error_description": null,
+        "ok": true
+      },
+      {
+        "operation": "PassThruDisconnect",
+        "attempted": true,
+        "return_code": 0,
+        "error_name": "STATUS_NOERROR",
+        "error_description": null,
+        "ok": true
+      },
+      {
+        "operation": "PassThruClose",
+        "attempted": true,
+        "return_code": 0,
+        "error_name": "STATUS_NOERROR",
+        "error_description": null,
+        "ok": true
+      }
+    ],
+    "cleanup_errors": [],
+    "independent_vehicle_traffic_evidence": null,
+    "zero_frame_statement": "No frames observed during the capture interval. This does not by itself prove a defective CAN receiver.",
+    "experiment_a": {
+      "schema": "wo90384-experiment-a-config-v1",
+      "capture_duration_ms": 500,
+      "read_timeout_ms": 100,
+      "read_poll_limit": 5,
+      "write_capability_exposed": false,
+      "transmit_prohibited": true,
+      "diagnostic_addressing_used": false
+    },
+    "zero_frame_inconclusive_statement": "An empty passive capture is INCONCLUSIVE unless independent evidence establishes that the vehicle network was producing observable traffic.",
+    "checks": {
+      "classification_matches_expected": true,
+      "process_is_32bit_python3": true,
+      "protocol_is_can_5": true,
+      "baud_is_500000": true,
+      "filter_is_pass_filter_1": true,
+      "mask_00000000": true,
+      "pattern_00000000": true,
+      "no_diagnostic_addressing": true,
+      "capture_duration_configurable": true,
+      "poll_limit_matches_duration": true,
+      "write_capability_not_exposed": true,
+      "zero_transmit_api_count": true,
+      "zero_transmit_native_fake_count": true,
+      "synthetic_true": true,
+      "live_hardware_enabled_false": true,
+      "probe_jsonl_exists": true,
+      "j2534_api_jsonl_exists": true,
+      "native_fake_jsonl_exists": true,
+      "json_result_written": true,
+      "empty_capture_inconclusive": true
+    },
+    "passed": true
+  },
+  "report_files": {
+    "markdown": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\experiment_a_raw_empty\\report.md",
+    "json": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\experiment_a_raw_empty\\report.json",
+    "hashes": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\experiment_a_raw_empty\\hashes.json"
+  }
+}

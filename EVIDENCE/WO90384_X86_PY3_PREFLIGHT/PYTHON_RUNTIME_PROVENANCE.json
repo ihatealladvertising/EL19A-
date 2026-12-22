@@ -1,0 +1,22 @@
+{
+  "schema": "wo90384-python-runtime-provenance-v1",
+  "runtime_name": "CPython 3.12.10 embeddable package, 32-bit (win32)",
+  "source_url": "https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-win32.zip",
+  "archive_path": "runtime/python-3.12.10-embed-win32.zip",
+  "archive_sha256": "084b9eb24cb848605c895d05b738fbc2572efc8b4c18c415a824065864a2b853",
+  "extracted_path": "runtime/python312_x86",
+  "python_exe": "runtime/python312_x86/python.exe",
+  "python_exe_sha256": "afadcb9072665e6d780df6d8ea146e129ac785ea6429ad1dfdae2f330d69c72e",
+  "python312_dll_sha256": "b01f825acede393d33cc857f15e658e927081f8d888b7d483f5461db21830942",
+  "python_version": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 11:58:42) [MSC v.1943 32 bit (Intel)]",
+  "pointer_bits": 32,
+  "is_genuine_32bit_python3": true,
+  "isolation": {
+    "system_python_installation_changed": false,
+    "location": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\runtime\\python312_x86",
+    "launcher_config": "runtime/python312_x86/python312._pth (embedded mode; no registry or system PATH use)",
+    "site_packages_note": "Pure-Python pytest 9.2.0 and dependencies were copied from the installed 64-bit Python 3.12.10 site-packages into the isolated runtime's site-packages directory so the existing test suite could run in the 32-bit process. No packages were installed system-wide."
+  },
+  "hardware_loading_enabled": false,
+  "installed_hardware_dll_loaded": false
+}

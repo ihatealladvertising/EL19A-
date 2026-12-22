@@ -1,0 +1,4 @@
+...............s....................................                     [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_bridge.py:176: this test checks the 64-bit process refusal path
+51 passed, 1 skipped in 1.67s

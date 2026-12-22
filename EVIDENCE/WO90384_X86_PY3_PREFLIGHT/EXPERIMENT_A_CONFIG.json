@@ -1,0 +1,29 @@
+{
+  "schema": "wo90384-experiment-a-config-v1",
+  "experiment": "Experiment A — passive raw CAN receive-only capture",
+  "protocol_id": 5,
+  "protocol_name": "CAN",
+  "baud_rate": 500000,
+  "connect_flags": 0,
+  "filter_type": 1,
+  "filter_type_name": "PASS_FILTER",
+  "filter_mask_hex": "00000000",
+  "filter_pattern_hex": "00000000",
+  "filter_tx_flags": 0,
+  "flow_control_message": null,
+  "receive_only": true,
+  "transmit_allowed": false,
+  "transmit_prohibited": true,
+  "diagnostic_addressing_used": false,
+  "request_can_id": null,
+  "response_can_id": null,
+  "capture_duration_ms": 5000,
+  "read_timeout_ms": 100,
+  "read_poll_limit": 50,
+  "max_messages_per_read": 16,
+  "capture_interpretation": {
+    "non_empty": "frames_observed; preserve CAN ID, payload, timestamp, RxStatus",
+    "empty": "no_frames_observed; INCONCLUSIVE unless independent evidence establishes that the vehicle network produced observable traffic"
+  },
+  "hardware_loading_enabled": false
+}

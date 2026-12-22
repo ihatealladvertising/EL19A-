@@ -1,0 +1,44 @@
+{
+  "schema": "wo90382-hash-manifest-v1",
+  "synthetic": true,
+  "evidence_files": [
+    {
+      "file": "j2534_api.jsonl",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\evidence\\x86_py3_runs\\experiment_a_raw_empty\\j2534_api.jsonl",
+      "size_bytes": 8439,
+      "sha256": "6861e53b2f7fb61f1e745c8d0c9e889496df4b0b311969fc3c9f1e77ac779821"
+    },
+    {
+      "file": "native_fake.jsonl",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\evidence\\x86_py3_runs\\experiment_a_raw_empty\\native_fake.jsonl",
+      "size_bytes": 12199,
+      "sha256": "5be32e7fd30b24ad30f7e7add33c9eaae42dff8da520a932e0c4879c56fc5239"
+    },
+    {
+      "file": "probe.jsonl",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\evidence\\x86_py3_runs\\experiment_a_raw_empty\\probe.jsonl",
+      "size_bytes": 6033,
+      "sha256": "bf6a027d52bdb517ea16e893d5976353bb31fdf221af3e94dc2ee24e9659958e"
+    },
+    {
+      "file": "result.json",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\evidence\\x86_py3_runs\\experiment_a_raw_empty\\result.json",
+      "size_bytes": 4436,
+      "sha256": "fc2df12363cf46afa85c3f35d961c5371762ba4d224ff40ea4a70f42c5ea5819"
+    }
+  ],
+  "generated_reports": [
+    {
+      "file": "report.md",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\experiment_a_raw_empty\\report.md",
+      "size_bytes": 10342,
+      "sha256": "edf7058c474632e2b3d89f68d9f0ca2f98e78020af0c15ff34d40eb33c49e93a"
+    },
+    {
+      "file": "report.json",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\experiment_a_raw_empty\\report.json",
+      "size_bytes": 45600,
+      "sha256": "29891da061ab669e284ccf0c2e25827e6f0b03f558db1df8496f058a5260b363"
+    }
+  ]
+}

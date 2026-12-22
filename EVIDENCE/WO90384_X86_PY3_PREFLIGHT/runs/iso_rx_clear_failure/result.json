@@ -1,0 +1,133 @@
+{
+  "schema": "wo90382-result-v1",
+  "run_id": "py3-x86-iso_rx_clear_failure",
+  "mode": "iso15765",
+  "synthetic": true,
+  "live_hardware_enabled": false,
+  "classification": "rx_clear_error",
+  "response_classification": "no_response",
+  "early_error": "rx_clear_error",
+  "protocol_id": 6,
+  "baud_rate": 500000,
+  "connect_flags": 0,
+  "filter_type": 3,
+  "filter_type_name": "FLOW_CONTROL_FILTER",
+  "request_can_id": 2016,
+  "response_can_id": 2024,
+  "addresses_verified": false,
+  "filter_mask_hex": "000007FF",
+  "filter_pattern_hex": "000007E8",
+  "filter_flow_hex": "000007E0",
+  "filter_arguments": {
+    "mask": {
+      "protocol_id": 6,
+      "rx_status": 0,
+      "tx_flags": 64,
+      "timestamp": 0,
+      "data_size": 4,
+      "extra_data_index": 4,
+      "raw_data_hex": "000007FF"
+    },
+    "pattern": {
+      "protocol_id": 6,
+      "rx_status": 0,
+      "tx_flags": 64,
+      "timestamp": 0,
+      "data_size": 4,
+      "extra_data_index": 4,
+      "raw_data_hex": "000007E8"
+    },
+    "flow_control": {
+      "protocol_id": 6,
+      "rx_status": 0,
+      "tx_flags": 64,
+      "timestamp": 0,
+      "data_size": 4,
+      "extra_data_index": 4,
+      "raw_data_hex": "000007E0"
+    }
+  },
+  "request_data_hex": "000007E00100",
+  "write_call_count": 0,
+  "write_return_code": null,
+  "write_message_count_requested": 0,
+  "write_message_count_returned": null,
+  "rx_clear_return_code": 7,
+  "api_call_sequence": [
+    "PassThruOpen",
+    "PassThruConnect",
+    "PassThruStartMsgFilter",
+    "PassThruIoctl",
+    "PassThruGetLastError",
+    "PassThruStopMsgFilter",
+    "PassThruDisconnect",
+    "PassThruClose"
+  ],
+  "read_calls": [],
+  "read_errors": [],
+  "message_count": 0,
+  "messages": [],
+  "parsed_messages": [],
+  "echo_seen": false,
+  "cleanup_results": [
+    {
+      "operation": "PassThruStopMsgFilter",
+      "attempted": true,
+      "return_code": 0,
+      "error_name": "STATUS_NOERROR",
+      "error_description": null,
+      "ok": true
+    },
+    {
+      "operation": "PassThruDisconnect",
+      "attempted": true,
+      "return_code": 0,
+      "error_name": "STATUS_NOERROR",
+      "error_description": null,
+      "ok": true
+    },
+    {
+      "operation": "PassThruClose",
+      "attempted": true,
+      "return_code": 0,
+      "error_name": "STATUS_NOERROR",
+      "error_description": null,
+      "ok": true
+    }
+  ],
+  "cleanup_errors": [],
+  "runner": {
+    "schema": "wo90384-py3-x86-runner-v1",
+    "python_version": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 11:58:42) [MSC v.1943 32 bit (Intel)]",
+    "python_executable": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\runtime\\python312_x86\\python.exe",
+    "process_pointer_bits": 32,
+    "fake_scenario": "rx_clear_failure",
+    "native_fake_dll_path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\native_fake\\build\\j2534_fake_x86.dll",
+    "native_fake_dll_sha256": "2cb67a091a570227dea21d6153054ccad0ca4244c9fd5d1b19ed48c50e3cabda",
+    "installed_hardware_dll_loaded": false
+  },
+  "checks": {
+    "classification_matches_expected": true,
+    "process_is_32bit_python3": true,
+    "native_fake_dll_loaded": true,
+    "installed_hardware_dll_loaded_false": true,
+    "synthetic_true": true,
+    "live_hardware_enabled_false": true,
+    "probe_jsonl_exists": true,
+    "j2534_api_jsonl_exists": true,
+    "native_fake_jsonl_exists": true,
+    "cleanup_results_present": true,
+    "protocol_is_iso15765_6": true,
+    "filter_is_flow_control_3": true,
+    "request_data_000007E00100": true,
+    "addresses_marked_provisional": true,
+    "write_count_within_limit": true,
+    "write_count_matches_scenario": true,
+    "native_fake_write_count_matches": true,
+    "filter_mask_000007FF": true,
+    "filter_pattern_000007E8": true,
+    "filter_flow_000007E0": true,
+    "no_cleanup_errors": true
+  },
+  "passed": true
+}

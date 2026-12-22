@@ -1,0 +1,230 @@
+{
+  "schema": "wo90382-result-v1",
+  "run_id": "py3-x86-raw_success",
+  "mode": "raw_can",
+  "synthetic": true,
+  "live_hardware_enabled": false,
+  "classification": "frames_observed",
+  "observation_status": "frames_observed",
+  "early_error": null,
+  "protocol_id": 5,
+  "baud_rate": 500000,
+  "connect_flags": 0,
+  "filter_type": 1,
+  "filter_type_name": "PASS_FILTER",
+  "filter_mask_hex": "00000000",
+  "filter_pattern_hex": "00000000",
+  "filter_arguments": {
+    "mask": {
+      "protocol_id": 5,
+      "rx_status": 0,
+      "tx_flags": 0,
+      "timestamp": 0,
+      "data_size": 4,
+      "extra_data_index": 4,
+      "raw_data_hex": "00000000"
+    },
+    "pattern": {
+      "protocol_id": 5,
+      "rx_status": 0,
+      "tx_flags": 0,
+      "timestamp": 0,
+      "data_size": 4,
+      "extra_data_index": 4,
+      "raw_data_hex": "00000000"
+    },
+    "flow_control": null
+  },
+  "receive_only": true,
+  "transmit_call_count": 0,
+  "api_call_sequence": [
+    "PassThruOpen",
+    "PassThruConnect",
+    "PassThruStartMsgFilter",
+    "PassThruReadMsgs",
+    "PassThruReadMsgs",
+    "PassThruGetLastError",
+    "PassThruStopMsgFilter",
+    "PassThruDisconnect",
+    "PassThruClose"
+  ],
+  "read_calls": [
+    {
+      "poll_index": 0,
+      "return_code": 0,
+      "error_name": "STATUS_NOERROR",
+      "returned": 3,
+      "timeout_ms": 100
+    },
+    {
+      "poll_index": 1,
+      "return_code": 9,
+      "error_name": "ERR_TIMEOUT",
+      "returned": 0,
+      "timeout_ms": 100
+    }
+  ],
+  "read_errors": [],
+  "message_count": 3,
+  "messages": [
+    {
+      "protocol_id": 5,
+      "rx_status": 0,
+      "tx_flags": 0,
+      "timestamp": 4097,
+      "data_size": 7,
+      "extra_data_index": 7,
+      "raw_data_hex": "00000123112233"
+    },
+    {
+      "protocol_id": 5,
+      "rx_status": 0,
+      "tx_flags": 0,
+      "timestamp": 4098,
+      "data_size": 12,
+      "extra_data_index": 12,
+      "raw_data_hex": "000007DF0201000000000000"
+    },
+    {
+      "protocol_id": 5,
+      "rx_status": 0,
+      "tx_flags": 0,
+      "timestamp": 4099,
+      "data_size": 6,
+      "extra_data_index": 6,
+      "raw_data_hex": "01ABCDEFAABB"
+    }
+  ],
+  "frames": [
+    {
+      "raw_data_hex": "00000123112233",
+      "protocol_id": 5,
+      "rx_status": 0,
+      "tx_flags": 0,
+      "timestamp": 4097,
+      "data_size": 7,
+      "extra_data_index": 7,
+      "kind": "can_frame",
+      "can_id": 291,
+      "can_id_interpretation": {
+        "valid": true,
+        "can_id": 291,
+        "hex": "0x00000123",
+        "standard_11bit": true,
+        "frame_format": "11-bit standard",
+        "arbitration_id": 291,
+        "id_bits": 11
+      },
+      "payload_hex": "112233",
+      "reason": null
+    },
+    {
+      "raw_data_hex": "000007DF0201000000000000",
+      "protocol_id": 5,
+      "rx_status": 0,
+      "tx_flags": 0,
+      "timestamp": 4098,
+      "data_size": 12,
+      "extra_data_index": 12,
+      "kind": "can_frame",
+      "can_id": 2015,
+      "can_id_interpretation": {
+        "valid": true,
+        "can_id": 2015,
+        "hex": "0x000007DF",
+        "standard_11bit": true,
+        "frame_format": "11-bit standard",
+        "arbitration_id": 2015,
+        "id_bits": 11
+      },
+      "payload_hex": "0201000000000000",
+      "reason": null
+    },
+    {
+      "raw_data_hex": "01ABCDEFAABB",
+      "protocol_id": 5,
+      "rx_status": 0,
+      "tx_flags": 0,
+      "timestamp": 4099,
+      "data_size": 6,
+      "extra_data_index": 6,
+      "kind": "can_frame",
+      "can_id": 28036591,
+      "can_id_interpretation": {
+        "valid": true,
+        "can_id": 28036591,
+        "hex": "0x01ABCDEF",
+        "standard_11bit": false,
+        "frame_format": "29-bit extended",
+        "arbitration_id": 28036591,
+        "id_bits": 29
+      },
+      "payload_hex": "AABB",
+      "reason": null
+    }
+  ],
+  "malformed_messages": [],
+  "cleanup_results": [
+    {
+      "operation": "PassThruStopMsgFilter",
+      "attempted": true,
+      "return_code": 0,
+      "error_name": "STATUS_NOERROR",
+      "error_description": null,
+      "ok": true
+    },
+    {
+      "operation": "PassThruDisconnect",
+      "attempted": true,
+      "return_code": 0,
+      "error_name": "STATUS_NOERROR",
+      "error_description": null,
+      "ok": true
+    },
+    {
+      "operation": "PassThruClose",
+      "attempted": true,
+      "return_code": 0,
+      "error_name": "STATUS_NOERROR",
+      "error_description": null,
+      "ok": true
+    }
+  ],
+  "cleanup_errors": [],
+  "independent_vehicle_traffic_evidence": null,
+  "zero_frame_statement": null,
+  "runner": {
+    "schema": "wo90384-py3-x86-runner-v1",
+    "python_version": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 11:58:42) [MSC v.1943 32 bit (Intel)]",
+    "python_executable": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\runtime\\python312_x86\\python.exe",
+    "process_pointer_bits": 32,
+    "fake_scenario": "raw_success",
+    "native_fake_dll_path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\native_fake\\build\\j2534_fake_x86.dll",
+    "native_fake_dll_sha256": "2cb67a091a570227dea21d6153054ccad0ca4244c9fd5d1b19ed48c50e3cabda",
+    "installed_hardware_dll_loaded": false
+  },
+  "checks": {
+    "classification_matches_expected": true,
+    "process_is_32bit_python3": true,
+    "native_fake_dll_loaded": true,
+    "installed_hardware_dll_loaded_false": true,
+    "synthetic_true": true,
+    "live_hardware_enabled_false": true,
+    "probe_jsonl_exists": true,
+    "j2534_api_jsonl_exists": true,
+    "native_fake_jsonl_exists": true,
+    "cleanup_results_present": true,
+    "protocol_is_can_5": true,
+    "filter_is_pass_filter_1": true,
+    "receive_only_true": true,
+    "zero_transmit_api_count": true,
+    "zero_transmit_native_fake_count": true,
+    "filter_mask_00000000": true,
+    "filter_pattern_00000000": true,
+    "complete_frames_preserved": true,
+    "frame_ids_preserved": true,
+    "timestamps_preserved": true,
+    "no_write_method_on_backend": true
+  },
+  "passed": true
+}

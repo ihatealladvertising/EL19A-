@@ -1,0 +1,265 @@
+{
+  "schema": "wo90384-reports-summary-v1",
+  "reports": [
+    {
+      "scenario": "experiment_a_raw_empty",
+      "classification": "no_frames_observed",
+      "modes": [
+        "raw_can",
+        "synthetic"
+      ],
+      "synthetic": true,
+      "checks_present": true,
+      "passed": true,
+      "report_json": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\experiment_a_raw_empty\\report.json",
+      "report_md": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\experiment_a_raw_empty\\report.md"
+    },
+    {
+      "scenario": "experiment_a_raw_success",
+      "classification": "frames_observed",
+      "modes": [
+        "raw_can",
+        "synthetic"
+      ],
+      "synthetic": true,
+      "checks_present": true,
+      "passed": true,
+      "report_json": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\experiment_a_raw_success\\report.json",
+      "report_md": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\experiment_a_raw_success\\report.md"
+    },
+    {
+      "scenario": "iso_close_failure",
+      "classification": "cleanup_error",
+      "modes": [
+        "iso15765",
+        "synthetic"
+      ],
+      "synthetic": true,
+      "checks_present": true,
+      "passed": true,
+      "report_json": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\iso_close_failure\\report.json",
+      "report_md": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\iso_close_failure\\report.md"
+    },
+    {
+      "scenario": "iso_connect_failure",
+      "classification": "connect_error",
+      "modes": [
+        "iso15765",
+        "synthetic"
+      ],
+      "synthetic": true,
+      "checks_present": true,
+      "passed": true,
+      "report_json": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\iso_connect_failure\\report.json",
+      "report_md": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\iso_connect_failure\\report.md"
+    },
+    {
+      "scenario": "iso_disconnect_failure",
+      "classification": "cleanup_error",
+      "modes": [
+        "iso15765",
+        "synthetic"
+      ],
+      "synthetic": true,
+      "checks_present": true,
+      "passed": true,
+      "report_json": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\iso_disconnect_failure\\report.json",
+      "report_md": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\iso_disconnect_failure\\report.md"
+    },
+    {
+      "scenario": "iso_filter_failure",
+      "classification": "filter_error",
+      "modes": [
+        "iso15765",
+        "synthetic"
+      ],
+      "synthetic": true,
+      "checks_present": true,
+      "passed": true,
+      "report_json": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\iso_filter_failure\\report.json",
+      "report_md": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\iso_filter_failure\\report.md"
+    },
+    {
+      "scenario": "iso_open_failure",
+      "classification": "j2534_open_error",
+      "modes": [
+        "iso15765",
+        "synthetic"
+      ],
+      "synthetic": true,
+      "checks_present": true,
+      "passed": true,
+      "report_json": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\iso_open_failure\\report.json",
+      "report_md": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\iso_open_failure\\report.md"
+    },
+    {
+      "scenario": "iso_read_failure",
+      "classification": "receive_api_error",
+      "modes": [
+        "iso15765",
+        "synthetic"
+      ],
+      "synthetic": true,
+      "checks_present": true,
+      "passed": true,
+      "report_json": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\iso_read_failure\\report.json",
+      "report_md": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\iso_read_failure\\report.md"
+    },
+    {
+      "scenario": "iso_rx_clear_failure",
+      "classification": "rx_clear_error",
+      "modes": [
+        "iso15765",
+        "synthetic"
+      ],
+      "synthetic": true,
+      "checks_present": true,
+      "passed": true,
+      "report_json": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\iso_rx_clear_failure\\report.json",
+      "report_md": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\iso_rx_clear_failure\\report.md"
+    },
+    {
+      "scenario": "iso_success",
+      "classification": "positive_response",
+      "modes": [
+        "iso15765",
+        "synthetic"
+      ],
+      "synthetic": true,
+      "checks_present": true,
+      "passed": true,
+      "report_json": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\iso_success\\report.json",
+      "report_md": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\iso_success\\report.md"
+    },
+    {
+      "scenario": "iso_timeout",
+      "classification": "no_response",
+      "modes": [
+        "iso15765",
+        "synthetic"
+      ],
+      "synthetic": true,
+      "checks_present": true,
+      "passed": true,
+      "report_json": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\iso_timeout\\report.json",
+      "report_md": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\iso_timeout\\report.md"
+    },
+    {
+      "scenario": "iso_write_failure",
+      "classification": "write_error",
+      "modes": [
+        "iso15765",
+        "synthetic"
+      ],
+      "synthetic": true,
+      "checks_present": true,
+      "passed": true,
+      "report_json": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\iso_write_failure\\report.json",
+      "report_md": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\iso_write_failure\\report.md"
+    },
+    {
+      "scenario": "iso_write_zero_count",
+      "classification": "message_count_mismatch",
+      "modes": [
+        "iso15765",
+        "synthetic"
+      ],
+      "synthetic": true,
+      "checks_present": true,
+      "passed": true,
+      "report_json": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\iso_write_zero_count\\report.json",
+      "report_md": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\iso_write_zero_count\\report.md"
+    },
+    {
+      "scenario": "raw_connect_failure",
+      "classification": "connect_error",
+      "modes": [
+        "raw_can",
+        "synthetic"
+      ],
+      "synthetic": true,
+      "checks_present": true,
+      "passed": true,
+      "report_json": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\raw_connect_failure\\report.json",
+      "report_md": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\raw_connect_failure\\report.md"
+    },
+    {
+      "scenario": "raw_disconnect_failure",
+      "classification": "cleanup_error",
+      "modes": [
+        "raw_can",
+        "synthetic"
+      ],
+      "synthetic": true,
+      "checks_present": true,
+      "passed": true,
+      "report_json": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\raw_disconnect_failure\\report.json",
+      "report_md": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\raw_disconnect_failure\\report.md"
+    },
+    {
+      "scenario": "raw_empty",
+      "classification": "no_frames_observed",
+      "modes": [
+        "raw_can",
+        "synthetic"
+      ],
+      "synthetic": true,
+      "checks_present": true,
+      "passed": true,
+      "report_json": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\raw_empty\\report.json",
+      "report_md": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\raw_empty\\report.md"
+    },
+    {
+      "scenario": "raw_filter_failure",
+      "classification": "filter_error",
+      "modes": [
+        "raw_can",
+        "synthetic"
+      ],
+      "synthetic": true,
+      "checks_present": true,
+      "passed": true,
+      "report_json": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\raw_filter_failure\\report.json",
+      "report_md": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\raw_filter_failure\\report.md"
+    },
+    {
+      "scenario": "raw_receive_error",
+      "classification": "receive_api_error",
+      "modes": [
+        "raw_can",
+        "synthetic"
+      ],
+      "synthetic": true,
+      "checks_present": true,
+      "passed": true,
+      "report_json": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\raw_receive_error\\report.json",
+      "report_md": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\raw_receive_error\\report.md"
+    },
+    {
+      "scenario": "raw_success",
+      "classification": "frames_observed",
+      "modes": [
+        "raw_can",
+        "synthetic"
+      ],
+      "synthetic": true,
+      "checks_present": true,
+      "passed": true,
+      "report_json": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\raw_success\\report.json",
+      "report_md": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\raw_success\\report.md"
+    },
+    {
+      "scenario": "raw_timeout",
+      "classification": "no_frames_observed",
+      "modes": [
+        "raw_can",
+        "synthetic"
+      ],
+      "synthetic": true,
+      "checks_present": true,
+      "passed": true,
+      "report_json": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\raw_timeout\\report.json",
+      "report_md": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\WO90384_x86_Python3_Preflight\\reports\\x86_py3\\raw_timeout\\report.md"
+    }
+  ]
+}
