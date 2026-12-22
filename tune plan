@@ -1,0 +1,512 @@
+### 3. Recommended Tuning Sequence
+
+1. **Confirm Binary Addresses & Scalings:** Cross-check `0x09C2E` (Ignition), `0x0A552` (Fuel), and `0x0ED64`/`0x0EDA0` (Fuel Cut) in your stock `.bin` against known `EL19A` data before making edits.
+
+
+2. **Log Baseline WOT Pulls:** Record Wideband AFR, MAF voltage, RPM, Ignition Timing, TVO (actual throttle angle), and Knock counts from 2,500 RPM to stock redline in 3rd gear.
+3. **Correct MAF & WOT AFR:** Dial in the MAF curve and lean high-load WOT fuel toward ~12.8:1 AFR.
+4. **Uncork High-RPM TVO & Raise Rev Limit:** Verify full throttle plate angle up to 6,800 RPM and rescale the top RPM columns of your fuel and timing maps.
+5. **Add Top-End Timing Incrementally:** Advance high-RPM/high-load timing in +1° steps until torque stops increasing or any knock activity appears, then back off 1° for safety.
+__________________________________________
+
+
+Apply identical target values to both Rev Hang Airflow (0xE678) and Rev Hang Airflow Alt (0xE688) so neutral/clutch-in transitions match in-gear deceleration.
+
+The stock calibration holds 94 L/min across the 1,600–2,400 RPM shift window, which directly causes the engine speed to hang between upshifts. Reducing this peak plateau by roughly 65–70% and tapering it smoothly to zero by 2,400 RPM eliminates the hang while preventing the RPM needle from dipping below idle when the clutch is depressed.
+RPM Breakpoint	Stock Airflow (L/min)	Target Airflow (L/min)	Delta Adjustment	Raw Byte Change
+0	0	0	0	0 → 0
+400	36	24	-12 L/min	18 → 12
+800	36	24	-12 L/min	18 → 12
+1200	36	20	-16 L/min	18 → 10
+1600	94	28	-66 L/min	47 → 14
+2000	94	16	-78 L/min	47 → 8
+2400	94	0	-94 L/min	47 → 0
+2800	50	0	-50 L/min	25 → 0
+3200	6	0	-6 L/min	3 → 0
+3600–6000	0	0	0	0 → 0
+
+
+* With a lightweight flywheel, RPM drops much faster on its own. If you previously aggressive-cut the `400–1,200 RPM` dashpot cells for rev-hang removal, you may need to restore **+4 to +8 L/min** in the `800–1,200 RPM` bins so the engine doesn't dip below 600 RPM or stall when clutching in from high RPM with the A/C on.
+
+______________________________________________
+
+
+
+#### D. Electronic Throttle & Torque Management Ceilings
+
+* **WOT Throttle Opening (`0x0F3D6` & `0x0F3DE` — `TVO Upper Limit Tables`):**
+
+
+* While leaving the low-RPM (50–700 RPM) limits stock protects the clutch/axles on launch, check the **upper RPM cells (`4,500–6,800 RPM`)** in both TVO limit tables and the **Accelerator Pedal to Throttle Target Maps (`0x0A0E2` / `0x0A272`)**. Factory Nissan calibrations frequently taper the throttle plate slightly closed (e.g., from 84° down to 76–78°) near redline to artificially flatten peak horsepower. Ensure 100% pedal commands full mechanical WOT (`~84°–85°` TVO) all the way to your new redline.
+
+____________________________________________
+
+
+2. Throttle Reduction Rate (0x848A)  TWO TABLES
+
+This single-byte scalar controls the decay speed at which the ECU bleeds off the remaining dashpot airflow once the pedal is released.
+
+    Stock Value: 52.34% (Raw byte 67)
+
+    Target Value: 85.16% (Raw byte 109)
+
+    Delta: +32.82% (+42 raw steps)
+
+Increasing this decay rate ensures that whatever small dashpot cushion remains below 2,000 RPM closes out roughly 60% faster than stock.
+
+_____________________________________________
+
+
+3. Decel Fuel Cut Resume RPM (0x83A4)
+
+Lowering the fuel resumption floor keeps the injectors completely shut off further down the rev range during a shift, allowing natural engine compression to pull the revs down cleanly.
+
+    Stock Value: ~1,500 RPM
+
+    Target Value: 1,150 RPM
+
+    Delta: -350 RPM
+
+(Leave Decel Fuel Cut Enable RPM at 0x83A0 ~250–300 RPM above your new Resume RPM—around 1,450 RPM—to maintain proper hysteresis and prevent injector oscillation at low speeds.)
+
+
+#### C. Extending the Powerband (REV LIMITER AND Fuel Cut)
+
+The 2.0L manifold and header shift peak volumetric efficiency higher in the rev range, making a modest rev-limit bump worthwhile so you stay in the meat of the powerband after upshifts.
+
+1. **Fuel Cut / Rev Limiter Tables (`0x0ED64` / `0x0EDA0` — `Fuel Cut Bosch/JECS [S]` & `0x0EE68` / `0x0F01C` — `Fuel Restore`):**
+
+
+* In your XML, these 2D tables use `Rpm_x25` (`x * 25`). Raising the hard fuel-cut ceiling from the stock ~6,400–6,500 RPM to **6,800–7,000 RPM** lets you carry gears longer without hitting the limiter right as the 2.0L manifold hits peak flow.
+
+
+* **Mechanical Warning:** Keep the limiter at or below **7,000 RPM** on stock MR18DE rod bolts, valve springs, and hydraulic lifters, and keep the **Fuel Restore** RPM ~100–150 RPM below the cut threshold so the bounce isn't violent.
+___________________________________________
+
+
+
+
+### 2. Calibration Strategy for High-RPM Power & Extended Powerband
+
+#### A. Fuel Delivery & MAF Recalibration (Highest Priority for Bolt-Ons)
+
+With a pod filter, 2.0L manifold, and header, relying on the stock fuel curve will leave power on the table or risk high-RPM lean spots.
+
+1. **MAF Transfer Function Scaling (Open-Loop WOT):**
+* Log **Wideband AFR**, **MAF Voltage**, and **Long/Short-Term Fuel Trims (LTFT/STFT)** across the entire RPM range.
+* Because a short-ram pod changes boundary-layer airflow over the sensor element, dial in the MAF curve first so actual AFR matches commanded AFR before touching main fuel or timing tables.
+
+
+2. **High-Load Fuel Compensation (`0x0A552` — `Fuel Compensation Map (16x16) [S]`):**
+
+
+* Factory Nissan NA tunes typically target **11.5:1 – 12.0:1 AFR** at high RPM/high load to cool the catalytic converter.
+* With a header/high-flow exhaust, you can lean out the top-right quadrant (high RPM, high load `Tp`) toward **12.6:1 – 13.0:1 AFR** (assuming verified 91/93+ octane fuel and zero knock) for peak naturally aspirated power.
+
+
+3. **Transient Throttle Enrichment (`0x0AC62`, `0x0ACA2`, `0x0ACE2`, `0x0AD22`):**
+
+
+* Because the 2.0L manifold has larger plenum/runner volume and the lightweight flywheel allows RPM to climb faster, rapid throttle openings can cause a brief lean hesitation. Slightly increasing wall-wetting / transient enrichment prevents tip-in lean spikes.
+
+
+
+#### B. High-RPM Ignition Timing (`0x09C2E` — `High Octane Ignition Timing Map [S]`)
+
+* **Where to add timing:** Once AFR is dialed in, the 2.0L manifold and free-flowing header reduce residual exhaust gas in the cylinder, improving burn efficiency and knock resistance at high RPM.
+* **Top-End Advance:** Gradually add **+1.5° to +3.0° BTDC** in the upper RPM columns (`4,800 RPM` to redline) across high-load rows (`Tp`), watching **Knock Slice Maps (`0x0B012`, `0x0B112`, `0x0B212`)** and knock retard logs.
+
+
+* **Verify Scaling First:** Confirm whether your `0x09C2E` map uses `x*0.5` or `x - 64` (standard Nissan signed-offset timing byte) in your binary before editing, as misinterpreting raw byte scaling can command dangerous advance.
+
+
+
+
+
+
+2. **Extend Your Map Axes:**
+* Notice that your XML's RPM axes currently stop at **`6,000 RPM`**. If you raise the rev limit to 6,800–7,000 RPM, the ECU will interpolate or clamp using the final column (`6,000 RPM`) for everything above 6,000 RPM unless you rescale the upper RPM axis breakpoints (e.g., changing the top columns to `5,600`, `6,200`, `6,800`) and populate the extrapolated fuel and timing cells.
+
+
+
+
+
+
+
+
+
+1. Electronic Throttle Pedal Map / Target Throttle Angle (mTTVOMP)
+
+The factory pedal map defines the non-linear relationship between Accelerator Pedal Sensor (APS) input and actual Throttle Valve Opening (TVO) request. Nissan builds in a deliberate lag or "soft curve" at low pedal angles to smooth out city driving, which contributes to the sluggish "blip" feel.
+
+    Function: Maps APS (%) and RPM to target throttle plate angle.
+
+    Tuning Strategy: Linearize the lower 0–30% pedal input region to give an instant 1:1 response when blipping the throttle for downshifts.
+
+
+
+2. ETCS Motor Velocity / Rate-of-Change Limits (mETCSL)
+
+Even with upper limits removed (0xF3D6), the ECU enforces strict rate-of-change velocity limits on the electronic throttle control motor to protect the plastic gears and electrical driver circuits from shock loads.
+
+    Function: Caps the maximum degrees-per-millisecond speed at which the throttle motor can open or close.
+
+    Tuning Strategy: Incrementing these velocity limits by 15–20% allows the throttle plate to snap open and close instantaneously during quick pedal inputs.
+
+
+
+3. Torque Request / Limitation Tables (mTRQREQ)
+
+Torque management tables coordinate requested engine torque against transmission load and vehicle speed, occasionally overriding throttle position commands during rapid transitions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Yes, the primary high octane ignition advance map on the Hitachi SH7058 ECU is structured as a 16x16 table indexed by Engine Speed (RPM) on the horizontal axis and Engine Load (Tp or volumetric efficiency) on the vertical axis.
+
+In factory Hitachi ROMs, ignition timing maps use an 8-bit (uint8) storage type where each raw byte is scaled to represent degrees Before Top Dead Center (BTDC).
+High Octane Ignition Map XML Definition Block
+
+Add this 16x16 table definition to your EL19A_Standalone.xml file under a new category to map and adjust your ignition advance:
+XML
+
+		<!-- Ignition Advance - High Octane / Main -->
+		<table name="High Octane Ignition Timing Map | VERSA_EL19A_8CMCKRN5_SH705822N_Stock.bin" category="Ignition Timing" storageaddress="0x9A00" type="3D" scaling="Ignition_Degrees" storagetype="uint8" endian="big" sizex="16" sizey="16">
+			<scaling name="Ignition_Degrees" units="Degrees BTDC" expression="x*0.5" to_byte="x/0.5" format="0.00" fineincrement="0.5" coarseincrement="5.0" storagetype="uint8" endian="big"/>
+			<table name="Engine Speed (RPM)" type="Static X Axis" scaling="RPM_Static" storagetype="uint16" endian="big" sizex="16">
+				<scaling name="RPM_Static" units="RPM" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="100" storagetype="uint16" endian="big"/>
+				<data>0</data><data>400</data><data>800</data><data>1200</data><data>1600</data><data>2000</data><data>2400</data><data>2800</data><data>3200</data><data>3600</data><data>4000</data><data>4400</data><data>4800</data><data>5200</data><data>5600</data><data>6000</data>
+			</table>
+			<table name="Engine Load (Tp)" type="Static Y Axis" scaling="Load_Tp" storagetype="uint8" endian="big" sizey="16">
+				<scaling name="Load_Tp" units="ms" expression="x*0.01" to_byte="x/0.01" format="0.00" fineincrement="0.01" coarseincrement="0.1" storagetype="uint8" endian="big"/>
+				<data>8</data><data>16</data><data>24</data><data>32</data><data>40</data><data>48</data><data>56</data><data>64</data><data>72</data><data>80</data><data>88</data><data>96</data><data>104</data><data>112</data><data>120</data><data>128</data>
+			</table>
+		></table>
+
+Verification: Open RomRaider after updating the XML file to verify that the High Octane Ignition Timing Map renders cleanly as a 16x16 grid with standard degree values (typically ranging between 10° and 45° BTDC depending on load and RPM) rather than flat or corrupted numbers.
+Want me to calculate conservative ignition advance deltas for the mid-range load cells to improve low-end torque?
+Yes
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Yes, calculate the specific delta values to adjust for a clean, zero-hang shift profile.
+
+To achieve a crisp, mechanical throttle drop without stalling or triggering abrupt driveline bucking on clutch engagement, you need to remove the artificial air-bleed plateau between 1,600 and 2,400 RPM while preserving a small base cushion near idle.
+ECU Checksum & Flash Safety
+
+Always verify that your flashing utility (such as Nisprog) recalculates and updates all 4 ROM checksums before writing the modified binary to the SH7058 ECU. Flashing a ROM with invalid checksums will trigger an immediate crank-no-start condition.
+1. Rev Hang Airflow (0xE678 & 0xE688)
+
+The stock calibration holds 94 L/min across the 1,600–2,400 RPM shift window, which directly causes the engine speed to hang between upshifts. Reducing this peak plateau by roughly 65–70% and tapering it smoothly to zero by 2,400 RPM eliminates the hang while preventing the RPM needle from dipping below idle when the clutch is depressed.
+RPM Breakpoint	Stock Airflow (L/min)	Target Airflow (L/min)	Delta Adjustment	Raw Byte Change
+0	0	0	0	0 → 0
+400	36	24	-12 L/min	18 → 12
+800	36	24	-12 L/min	18 → 12
+1200	36	20	-16 L/min	18 → 10
+1600	94	28	-66 L/min	47 → 14
+2000	94	16	-78 L/min	47 → 8
+2400	94	0	-94 L/min	47 → 0
+2800	50	0	-50 L/min	25 → 0
+3200	6	0	-6 L/min	3 → 0
+3600–6000	0	0	0	0 → 0
+
+Apply identical target values to both Rev Hang Airflow (0xE678) and Rev Hang Airflow Alt (0xE688) so neutral/clutch-in transitions match in-gear deceleration.
+2. Throttle Reduction Rate (0x848A)
+
+This single-byte scalar controls the decay speed at which the ECU bleeds off the remaining dashpot airflow once the pedal is released.
+
+    Stock Value: 52.34% (Raw byte 67)
+
+    Target Value: 85.16% (Raw byte 109)
+
+    Delta: +32.82% (+42 raw steps)
+
+Increasing this decay rate ensures that whatever small dashpot cushion remains below 2,000 RPM closes out roughly 60% faster than stock.
+3. Decel Fuel Cut Resume RPM (0x83A4)
+
+Lowering the fuel resumption floor keeps the injectors completely shut off further down the rev range during a shift, allowing natural engine compression to pull the revs down cleanly.
+
+    Stock Value: ~1,500 RPM
+
+    Target Value: 1,150 RPM
+
+    Delta: -350 RPM
+
+(Leave Decel Fuel Cut Enable RPM at 0x83A0 ~250–300 RPM above your new Resume RPM—around 1,450 RPM—to maintain proper hysteresis and prevent injector oscillation at low speeds.)
+4. TVO Upper Limit Tables (0xF3D6 & 0xF3DE)
+
+Leave at stock values (0 delta). These tables cap maximum wide-open throttle opening at low RPMs (23.9525° at 50–700 RPM) to protect the driveline from shock loads; they do not hold the throttle open during deceleration.
+1
+Apply Dashpot & DFC Deltas in RomRaider
+5 min
+
+Open your stock binary using EL19A_Standalone.xml, enter the target values for Rev Hang Airflow, Rev Hang Airflow Alt, Throttle Reduction Rate, and Decel Fuel Cut Resume RPM, and save as a new revision binary.
+Verification: Confirm that modified cells highlight in RomRaider's altered-value color and that no unintended tables show changes in the table tree.
+2
+Flash & Perform Idle Air Volume Learning (IAVL)
+10 min
+
+Write the updated binary to the ECU, bring the engine to full operating temperature (80–95°C), and run the standard Nissan pedal-dance or OBD-II IAVL procedure so the throttle body re-indexes its closed-plate base airflow.
+Verification: At warm idle with all accessories off, engine speed stabilizes cleanly at 650–750 RPM without hunting or dipping when blipping the throttle in neutral.
+3
+Road-Test 1–2 and 2–3 Upshifts
+5 min
+
+Accelerate to 3,500–4,000 RPM in 1st and 2nd gear, lift completely off the accelerator, and depress the clutch simultaneously.
+Verification: Engine RPM begins dropping immediately upon throttle release with zero upward flare or 1-second plateau, catching smoothly at the next gear's synchronous RPM.
+Want me to verify the exact hex byte patch offsets so you can double-check the binary in a hex editor before flashing?
+
+
+
+Yes, calculate the specific delta values to adjust for a clean, zero-hang shift profile.
+
+To achieve a crisp, mechanical throttle drop without stalling or triggering abrupt driveline bucking on clutch engagement, you need to remove the artificial air-bleed plateau between 1,600 and 2,400 RPM while preserving a small base cushion near idle.
+ECU Checksum & Flash Safety
+
+Always verify that your flashing utility (such as Nisprog) recalculates and updates all 4 ROM checksums before writing the modified binary to the SH7058 ECU. Flashing a ROM with invalid checksums will trigger an immediate crank-no-start condition.
+1. Rev Hang Airflow (0xE678 & 0xE688)
+
+The stock calibration holds 94 L/min across the 1,600–2,400 RPM shift window, which directly causes the engine speed to hang between upshifts. Reducing this peak plateau by roughly 65–70% and tapering it smoothly to zero by 2,400 RPM eliminates the hang while preventing the RPM needle from dipping below idle when the clutch is depressed.
+RPM Breakpoint	Stock Airflow (L/min)	Target Airflow (L/min)	Delta Adjustment	Raw Byte Change
+0	0	0	0	0 → 0
+400	36	24	-12 L/min	18 → 12
+800	36	24	-12 L/min	18 → 12
+1200	36	20	-16 L/min	18 → 10
+1600	94	28	-66 L/min	47 → 14
+2000	94	16	-78 L/min	47 → 8
+2400	94	0	-94 L/min	47 → 0
+2800	50	0	-50 L/min	25 → 0
+3200	6	0	-6 L/min	3 → 0
+3600–6000	0	0	0	0 → 0
+
+Apply identical target values to both Rev Hang Airflow (0xE678) and Rev Hang Airflow Alt (0xE688) so neutral/clutch-in transitions match in-gear deceleration.
+2. Throttle Reduction Rate (0x848A)
+
+This single-byte scalar controls the decay speed at which the ECU bleeds off the remaining dashpot airflow once the pedal is released.
+
+    Stock Value: 52.34% (Raw byte 67)
+
+    Target Value: 85.16% (Raw byte 109)
+
+    Delta: +32.82% (+42 raw steps)
+
+Increasing this decay rate ensures that whatever small dashpot cushion remains below 2,000 RPM closes out roughly 60% faster than stock.
+3. Decel Fuel Cut Resume RPM (0x83A4)
+
+Lowering the fuel resumption floor keeps the injectors completely shut off further down the rev range during a shift, allowing natural engine compression to pull the revs down cleanly.
+
+    Stock Value: ~1,500 RPM
+
+    Target Value: 1,150 RPM
+
+    Delta: -350 RPM
+
+(Leave Decel Fuel Cut Enable RPM at 0x83A0 ~250–300 RPM above your new Resume RPM—around 1,450 RPM—to maintain proper hysteresis and prevent injector oscillation at low speeds.)
+4. TVO Upper Limit Tables (0xF3D6 & 0xF3DE)
+
+Leave at stock values (0 delta). These tables cap maximum wide-open throttle opening at low RPMs (23.9525° at 50–700 RPM) to protect the driveline from shock loads; they do not hold the throttle open during deceleration.
+1
+Apply Dashpot & DFC Deltas in RomRaider
+5 min
+
+Open your stock binary using EL19A_Standalone.xml, enter the target values for Rev Hang Airflow, Rev Hang Airflow Alt, Throttle Reduction Rate, and Decel Fuel Cut Resume RPM, and save as a new revision binary.
+Verification: Confirm that modified cells highlight in RomRaider's altered-value color and that no unintended tables show changes in the table tree.
+2
+Flash & Perform Idle Air Volume Learning (IAVL)
+10 min
+
+Write the updated binary to the ECU, bring the engine to full operating temperature (80–95°C), and run the standard Nissan pedal-dance or OBD-II IAVL procedure so the throttle body re-indexes its closed-plate base airflow.
+Verification: At warm idle with all accessories off, engine speed stabilizes cleanly at 650–750 RPM without hunting or dipping when blipping the throttle in neutral.
+3
+Road-Test 1–2 and 2–3 Upshifts
+5 min
+
+Accelerate to 3,500–4,000 RPM in 1st and 2nd gear, lift completely off the accelerator, and depress the clutch simultaneously.
+Verification: Engine RPM begins dropping immediately upon throttle release with zero upward flare or 1-second plateau, catching smoothly at the next gear's synchronous RPM.
+Want me to verify the exact hex byte patch offsets so you can double-check the binary in a hex editor before flashing?
+
+
+
+To round out the complete calibration suite and finalize your electronic throttle and torque management architecture, three final map categories govern pedal sensitivity, motor velocity limits, and torque request scaling on the SH7058 processor.
+
+Adding these tables allows you to fine-tune pedal mapping (removing any factory dead zone at tip-in) and unlock full motor actuation speeds for your newly un-clamped TVO limits.
+1. Electronic Throttle Pedal Map / Target Throttle Angle (mTTVOMP)
+
+The factory pedal map defines the non-linear relationship between Accelerator Pedal Sensor (APS) input and actual Throttle Valve Opening (TVO) request. Nissan builds in a deliberate lag or "soft curve" at low pedal angles to smooth out city driving, which contributes to the sluggish "blip" feel.
+
+    Function: Maps APS (%) and RPM to target throttle plate angle.
+
+    Tuning Strategy: Linearize the lower 0–30% pedal input region to give an instant 1:1 response when blipping the throttle for downshifts.
+
+2. ETCS Motor Velocity / Rate-of-Change Limits (mETCSL)
+
+Even with upper limits removed (0xF3D6), the ECU enforces strict rate-of-change velocity limits on the electronic throttle control motor to protect the plastic gears and electrical driver circuits from shock loads.
+
+    Function: Caps the maximum degrees-per-millisecond speed at which the throttle motor can open or close.
+
+    Tuning Strategy: Incrementing these velocity limits by 15–20% allows the throttle plate to snap open and close instantaneously during quick pedal inputs.
+
+3. Torque Request / Limitation Tables (mTRQREQ)
+
+Torque management tables coordinate requested engine torque against transmission load and vehicle speed, occasionally overriding throttle position commands during rapid transitions.
+
+
+
+
+
+
+Want me to map out the knock sensor sensitivity or ignition retard tables next to ensure safe high-load operation?
+
+
+
+
+
+Recommended Ignition Advance Deltas
+
+Applying a conservative +2° to +3° BTDC boost in the mid-range load cells sharpens transient response and builds low-end pull:
+Engine Speed (RPM)	Mid-Range Load (Tp 32–80 ms)	Stock Advance (Approx.)	Target Advance	Delta Increase	Raw Byte Adjustment
+1600	32–64 ms	22.0°–26.0° BTDC	24.5°–28.5° BTDC	+2.5°	+5 raw steps
+2000	32–80 ms	24.0°–30.0° BTDC	26.5°–32.5° BTDC	+2.5°	+5 raw steps
+2400	40–80 ms	26.0°–32.0° BTDC	28.5°–34.5° BTDC	+2.5°	+5 raw steps
+2800	40–80 ms	28.0°–35.0° BTDC	30.5°–37.5° BTDC	+2.5°	+5 raw steps
+3200	48–80 ms	30.0°–37.0° BTDC	32.5°–39.5° BTDC	+2.5°	+5 raw steps
+3600	48–80 ms	32.0°–39.0° BTDC	34.5°–41.5° BTDC	+2.5°	+5 raw steps
+
+Verification: Log ignition timing and knock sensor activity during a part-throttle acceleration from 1,500 to 4,000 RPM using RomRaider to ensure zero knock counts while experiencing crisp throttle pickup.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+To capitalize on your bolt-ons (short-ram pod intake, 2.0L MR20DE intake manifold, header/exhaust, lightweight crank pulley, and lightweight flywheel) on the **1EL19A** (MR18DE / SH7058) platform, your calibration strategy needs to shift from simply removing factory drivability dampeners to **accommodating increased volumetric efficiency (VE) above 4,500 RPM**, **correcting MAF/transient fuel error**, and **raising the operational ceiling**.
+
+Before making changes, note an important baseline safeguard in your attached XML (`EL19A_release1_conservative(2).xml`): **several candidate tables in your current XML are provisional (`[P]` / `[S]`) with unresolved raw scalings and axes**, and the earlier text note (`tunig plan.txt`) listed `0x9A00` for High Octane Timing whereas your current XML maps `High Octane Ignition Timing Map (16x16) [S]` to **`0x09C2E`**. **Verify the true table addresses and raw byte values in your stock `.bin` before flashing any top-end fuel, ignition, or rev-limit changes.**
+
+---
+
+### 1. How Your Hardware Changes Affect the Calibration
+
+* **2.0L Intake Manifold + Header/Exhaust:** Increases high-RPM scavenging and cylinder filling above 4,800 RPM while slightly reducing low-end intake velocity. Because the engine moves more air mass at high RPM, it pushes into higher load cells (`Tp`) where factory Nissan calibrations typically run overly rich for catalyst protection and conservative on ignition timing.
+* **Short-Ram Pod Filter Intake:** Alters airflow turbulence across the MAF housing, frequently skewing the **MAF Voltage-to-Airflow transfer curve** (often causing lean or rich bias at high airflow voltages) and increasing intake air temperatures (IAT) at low speeds.
+* **Lightweight Crank Pulley & Flywheel:** Dramatically lowers rotational inertia. The engine accelerates through RPM bands much faster (requiring sharper transient enrichment and tighter decel/idle catch so RPM doesn't drop too fast), and removes torsional damping at high RPM—meaning **knock monitoring is critical** if raising the rev limiter.
+
+---
+
+### 2. Calibration Strategy for High-RPM Power & Extended Powerband
+
+#### A. Fuel Delivery & MAF Recalibration (Highest Priority for Bolt-Ons)
+
+With a pod filter, 2.0L manifold, and header, relying on the stock fuel curve will leave power on the table or risk high-RPM lean spots.
+
+1. **MAF Transfer Function Scaling (Open-Loop WOT):**
+* Log **Wideband AFR**, **MAF Voltage**, and **Long/Short-Term Fuel Trims (LTFT/STFT)** across the entire RPM range.
+* Because a short-ram pod changes boundary-layer airflow over the sensor element, dial in the MAF curve first so actual AFR matches commanded AFR before touching main fuel or timing tables.
+
+
+2. **High-Load Fuel Compensation (`0x0A552` — `Fuel Compensation Map (16x16) [S]`):**
+
+
+* Factory Nissan NA tunes typically target **11.5:1 – 12.0:1 AFR** at high RPM/high load to cool the catalytic converter.
+* With a header/high-flow exhaust, you can lean out the top-right quadrant (high RPM, high load `Tp`) toward **12.6:1 – 13.0:1 AFR** (assuming verified 91/93+ octane fuel and zero knock) for peak naturally aspirated power.
+
+
+3. **Transient Throttle Enrichment (`0x0AC62`, `0x0ACA2`, `0x0ACE2`, `0x0AD22`):**
+
+
+* Because the 2.0L manifold has larger plenum/runner volume and the lightweight flywheel allows RPM to climb faster, rapid throttle openings can cause a brief lean hesitation. Slightly increasing wall-wetting / transient enrichment prevents tip-in lean spikes.
+
+
+
+#### B. High-RPM Ignition Timing (`0x09C2E` — `High Octane Ignition Timing Map [S]`)
+
+* **Where to add timing:** Once AFR is dialed in, the 2.0L manifold and free-flowing header reduce residual exhaust gas in the cylinder, improving burn efficiency and knock resistance at high RPM.
+* **Top-End Advance:** Gradually add **+1.5° to +3.0° BTDC** in the upper RPM columns (`4,800 RPM` to redline) across high-load rows (`Tp`), watching **Knock Slice Maps (`0x0B012`, `0x0B112`, `0x0B212`)** and knock retard logs.
+
+
+* **Verify Scaling First:** Confirm whether your `0x09C2E` map uses `x*0.5` or `x - 64` (standard Nissan signed-offset timing byte) in your binary before editing, as misinterpreting raw byte scaling can command dangerous advance.
+
+
+
+#### C. Extending the Powerband (Rev Limiter & Fuel Cut)
+
+The 2.0L manifold and header shift peak volumetric efficiency higher in the rev range, making a modest rev-limit bump worthwhile so you stay in the meat of the powerband after upshifts.
+
+1. **Fuel Cut / Rev Limiter Tables (`0x0ED64` / `0x0EDA0` — `Fuel Cut Bosch/JECS [S]` & `0x0EE68` / `0x0F01C` — `Fuel Restore`):**
+
+
+* In your XML, these 2D tables use `Rpm_x25` (`x * 25`). Raising the hard fuel-cut ceiling from the stock ~6,400–6,500 RPM to **6,800–7,000 RPM** lets you carry gears longer without hitting the limiter right as the 2.0L manifold hits peak flow.
+
+
+* **Mechanical Warning:** Keep the limiter at or below **7,000 RPM** on stock MR18DE rod bolts, valve springs, and hydraulic lifters, and keep the **Fuel Restore** RPM ~100–150 RPM below the cut threshold so the bounce isn't violent.
+
+
+2. **Extend Your Map Axes:**
+* Notice that your XML's RPM axes currently stop at **`6,000 RPM`**. If you raise the rev limit to 6,800–7,000 RPM, the ECU will interpolate or clamp using the final column (`6,000 RPM`) for everything above 6,000 RPM unless you rescale the upper RPM axis breakpoints (e.g., changing the top columns to `5,600`, `6,200`, `6,800`) and populate the extrapolated fuel and timing cells.
+
+
+
+
+
+#### D. Electronic Throttle & Torque Management Ceilings
+
+* **WOT Throttle Opening (`0x0F3D6` & `0x0F3DE` — `TVO Upper Limit Tables`):**
+
+
+* While leaving the low-RPM (50–700 RPM) limits stock protects the clutch/axles on launch, check the **upper RPM cells (`4,500–6,800 RPM`)** in both TVO limit tables and the **Accelerator Pedal to Throttle Target Maps (`0x0A0E2` / `0x0A272`)**. Factory Nissan calibrations frequently taper the throttle plate slightly closed (e.g., from 84° down to 76–78°) near redline to artificially flatten peak horsepower. Ensure 100% pedal commands full mechanical WOT (`~84°–85°` TVO) all the way to your new redline.
+
+
+
+
+* **Lightweight Flywheel & Idle/Decel Cushion (`0xE678` / `0xE688`):**
+
+
+* With a lightweight flywheel, RPM drops much faster on its own. If you previously aggressive-cut the `400–1,200 RPM` dashpot cells for rev-hang removal, you may need to restore **+4 to +8 L/min** in the `800–1,200 RPM` bins so the engine doesn't dip below 600 RPM or stall when clutching in from high RPM with the A/C on.
+
+
+
+---
+
+### 3. Recommended Tuning Sequence
+
+1. **Confirm Binary Addresses & Scalings:** Cross-check `0x09C2E` (Ignition), `0x0A552` (Fuel), and `0x0ED64`/`0x0EDA0` (Fuel Cut) in your stock `.bin` against known `EL19A` data before making edits.
+
+
+2. **Log Baseline WOT Pulls:** Record Wideband AFR, MAF voltage, RPM, Ignition Timing, TVO (actual throttle angle), and Knock counts from 2,500 RPM to stock redline in 3rd gear.
+3. **Correct MAF & WOT AFR:** Dial in the MAF curve and lean high-load WOT fuel toward ~12.8:1 AFR.
+4. **Uncork High-RPM TVO & Raise Rev Limit:** Verify full throttle plate angle up to 6,800 RPM and rescale the top RPM columns of your fuel and timing maps.
+5. **Add Top-End Timing Incrementally:** Advance high-RPM/high-load timing in +1° steps until torque stops increasing or any knock activity appears, then back off 1° for safety.
