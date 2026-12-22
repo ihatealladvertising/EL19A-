@@ -22,7 +22,7 @@ The pass checked the stored breakpoint bytes in the pinned target ROM rather tha
 | `0x0F4AE` | 400 RPM/bin | 50 RPM/point, provisional | Same plausible 1200..5200 RPM sequence. The paired `0x0F4CA` remains the raw query-index axis. V20 evidence corrected the earlier V19 axis/query association; the 400-RPM multiplier remains implausible. |
 | `0x0E5CC` | 400 RPM/bin | 50 RPM/point | `[14,40,96,136]` -> 700..6800 RPM; 400/bin implied 5600..54400. |
 | `0x0F186` | 400 RPM/bin | 50 RPM/point, provisional | Shared eight-point vector `[20,36,52,68,84,100,116,132]` -> 1000..6600 RPM; 400/bin is implausible. Six conditional-family roots share this vector. Their Z payloads remain unchanged. |
-| `0x0F576` / `0x0F57E` | RPM / raw-X, 400 RPM/bin | NTC temperature / RPM, respectively | Reversed the axis roles. `0x0F576=[20,24,32,40,56,72,88,112]` is the plausible AN27 raw-minus-50 temperature vector; `0x0F57E=[65,80,100,120,130,140,150,155]` is the plausible RPM vector at 50 RPM/point. V19's target note associates `0x0F576` with the `0x0F406` AN27 curve and `0x0F57E` with the RPM snapshot. ECT-versus-IAT identity remains unresolved. |
+| `0x0F576` / `0x0F57E` | RPM / raw AN27 ADC, respectively | RPM at 50 RPM/point / raw ADC counts | Follow-up corrected the first-pass reversal: `0x0F576=[20,24,32,40,56,72,88,112]` is queried by U8[FFFF85A4] and displays 1000..5600 RPM; `0x0F57E=[65,80,100,120,130,140,150,155]` is queried by U8[FFFF84BA] and remains raw AN27 ADC. Do not label the raw ADC axis as temperature. |
 | `0x0F226` / `0x0F22E` | RPM at 400/bin / raw-X | RPM at 50/point, provisional / raw-X | Retained the later V23 query-role assignment (Y queried by the `FFFF85A4` snapshot; X derived from `U16[FFFF8494]`) but rejected 400/bin: `0x0F226=[14,24,32,42,53,63,74,84]` gives a plausible 700..4200 RPM at 50/point, versus 5600..33600 at 400/bin. The physical relationship of the final `FFFF85A4` byte remains unresolved under WO90260, so this presentation is explicitly provisional. |
 | `0x0ECEE` inline static grid | 3200..51200 RPM | 400..6400 RPM, provisional | The query transform is `q=min(max(U8[FFFF85A4]-8,0)<<1,255)`. Under the plausible 50-RPM/count interpretation, the inverse is `RPM=400+25*q`, not `3200+200*q`. Keep provisional because WO90260 leaves the final byte's physical unit unresolved. |
 | `0x0E678` / `0x0E688` inline grids | Named RPM, raw scale | 0..6000 RPM at 25 RPM/point, provisional | Both dashpot tables use the explicit monotonic grid `0,16,...,240`; 25 RPM/point gives the normal 0..6000 RPM range. No target reader/unit proof was added in this pass. |
@@ -51,3 +51,54 @@ The pass checked the stored breakpoint bytes in the pinned target ROM rather tha
 - This was a structural/tag-balance check, not a RomRaider application import or full project regression run.
 
 **No changes were made to `main`. No PR has been opened.**
+
+
+## Follow-up correction and A2L hypothesis pass (2026-12-22)
+
+This section supersedes the earlier first-pass interpretation of `0x0F576/0x0F57E`.
+
+### Idle and ETC axes
+
+- Idle Speed Correction Maps `0x0AC12` and `0x0A652` use `0x0E2A1=[16,24,56,64]`, displayed as **800, 1200, 2800, 3200 RPM** at 50 RPM/LSB. Their previous 400-RPM/bin display was wrong.
+- ETC diagnostic maps `0x0AB62` and `0x0AB72` are paired 4x4 UBYTE **ETC diagnostic threshold maps**, not fuel-cut timing maps. They share payload and axes but use different query-1 sources and result cells.
+  - RPM axis `0x0F54E=[0,44,70,80]` -> **0, 2200, 3500, 4000 RPM** at 50 RPM/LSB.
+  - Second axis `0x0F552=[0,23,40,45]` is `Q(TVO)/16`. `FFFF33EC` is `Q(TVO)` from `0x10F8A(FFFF14C8)>>2`; the map call queries `min(U16[FFFF33EC]>>2,255)`.
+  - Map A query-1 is `U8[FFFF33E6+8]`, result `FFFF2B4B`; Map B query-1 is `U8[FFFF859C+8]`, result `FFFF2BF7`. Z values remain raw threshold counts; the threshold's physical unit is unresolved.
+- The `0x0A452` roles are corrected: `0x0F576` is the RPM axis at 50 RPM/LSB; `0x0F57E` is the raw AN27 ADC axis from `FFFF84BA`, not a temperature-scaled vector.
+
+### 0x0C0D6 working interpretation
+
+The 16x16 UWORD surface is now named **Engine Torque Model / Monitor Correction Surface** as a provisional function hypothesis:
+- X `0x0FBF0`: 0.1953125 RPM/count gives a plausible 800..7200 RPM range.
+- Y `0x0FB02`: 1/128 per count gives a plausible normalized-load range 0.25..3.75.
+- Z: 0.1 Nm/count gives a plausible 14.3..160.0 Nm range.
+- This fits the 16x16 torque-family Nissan A2L candidate set recorded in WO65133 (`mMRDRTQSP`, `mMRDTSP_S`, `mMTFDD`, `mMTFDDS`, `mMTFDDS_S`) and the target cylinder-cut gate / bounded monitor-state chain. Exact A2L identity, reader/query scaling, and physical output endpoint remain unproven. All three scales are explicitly provisional.
+
+### M4R A2L hypothesis status
+
+All 31 former `M4R-QUARANTINED` V23 objects are now represented as **M4R A2L hypotheses**, not quarantined items. The XML carries explicit provenance flags: `architecture_transfer_allowed=false`, `is_target_proof=false`, and `semantic_equivalence_asserted=false`. The donor is used for source-local semantic/conversion hypotheses only; no EMS3110 RAM layout or execution behavior is transferred to SH7058.
+
+A2L-guided conversions added where target vectors, queries, and storage geometry align include:
+- Engine-air-load correction: `0x0E082/0x0E934`, `0x0F072`, `0x0FA42/0x105FC`, and the `0x1031C` engine-air-load conversion curve.
+- Intake-air-temperature linearization: `0x0F38E`, `0x1109A`, `0x12D98`.
+- Coolant-temperature voltage axis: `0x10EAA`.
+- Key-off throttle-closure temporization: `0x100BE`, `0x12A0E`, displayed in seconds.
+- After-start fuel-mass decrement: `0x10AF4`, `0x10B14`, displayed in mg/stroke.
+- Oil-temperature conversion curves: `0x0E6F8`, `0x0EC08`, `0x104EC`, `0x12B0E`.
+- Idle start/after-start offset candidates: `0x0F48E`, `0x0EF94`, `0x0EC30`.
+- Additional candidate scalings: `0x0E708` current target, `0x0F21E` P/D share factor, `0x0F12E` initial integral power, and `0x1501C` injector-cut dead-zone factor.
+
+Contradicted or weak donor matches remain raw or explicitly provisional; examples include `0x0E634`, `0x0E898`, `0x0F0FE`, `0x0F12E` axis context, `0x1003E`, `0x10B34`, `0x10B44`, and `0x110DA`. The XML does not claim all 31 have verified target semantics.
+
+### Alternate rev-limiter gate
+
+`0x095DC` and `0x095E4` contain `0xFFFE`, treated as the disabled alternate entry/recovery gate sentinel. They are now raw UWORD values; applying the normal RPM scale would produce a fictitious 819175 RPM.
+
+### Follow-up validation
+
+- V23 remains 763 tables / 385 axis nodes.
+- XML tag nesting check: 0 mismatches, 0 unclosed tags.
+- No `M4R-QUARANTINED` labels/categories remain.
+- No `Axis_RPM_x400_P` or `Axis_RPM_x200_plus3200_Static` assignments remain.
+- The review branch remains separate from `main`; no PR has been opened.
+- These are review-branch hypotheses and definitions; no RomRaider application import/regression run has been performed.
