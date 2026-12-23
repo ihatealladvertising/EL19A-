@@ -146,3 +146,14 @@ The new section 7 in EVIDENCE/EL19A_ATUII_CHANNEL8_CLOCK_AND_TP_STATE_INPUT_RECO
 ## 2026-12-23 follow-up — unresolved TP-state input writer audit
 
 See section 8 of EVIDENCE/EL19A_ATUII_CHANNEL8_CLOCK_AND_TP_STATE_INPUT_RECONCILIATION_2026-12-23.md. In the pinned target LST, FFFF99AE has one effective executable use (word read at 0x37378) and no direct store to FFFF9916+0x98 was identified. FFFF10BC has three direct code references (0x6891C, 0x68D18, 0x76782), all reads at GBR=FFFF1054. Other same-displacement and +0x98 writes resolve to different effective bases. The sub_2245C call involving FFFF9916 copies out to FFFF9860, not into FFFF99AE; identified block-copy and ADC DMAC2 routes do not target either word. No selector-4 ADC sample FFFF17B6 edge to either input is demonstrated. Keep physical domains and MAF-to-TP relationship OPEN / NOT PROVEN; this is bounded static/copy evidence, not a global exclusion of indirect writers. WO90273 remains IN_PROGRESS; no calibration XML or lifecycle change.
+
+
+## 2026-12-23 follow-up — TP-state input xref correction (report V2)
+
+The V2 update to `EVIDENCE/EL19A_ATUII_CHANNEL8_CLOCK_AND_TP_STATE_INPUT_RECONCILIATION_2026-12-23.md` supersedes the preceding bounded-writer-audit summary; the earlier one-reader / three-reader counts were incomplete.
+
+- `FFFF99AE` has two confirmed target-side UWORD readers: `0x37378` in the `0x0F712/0x10F8A` TP transfer query, and `0xBE1E6` in `sub_BE1B8`. The second path computes `abs(0x37 - FFFF99AE)` and compares it with `0x0A` before selecting a separate state-update path. This adds a numeric condition, not a physical-unit identity.
+- All 35 indexed STORE forms catalogued with base `FFFF9916` in the WO65118 unresolved index were checked against the pinned LST; none writes offset `+0x98` / `FFFF99AE`. No resolved/static store to that cell is identified in this bounded census.
+- `FFFF10BC` has four confirmed UWORD reads: `0x37272`, `0x6891C`, `0x68D18`, and `0x76782`. PC `0x37272` is in `sub_3723C`, which uses the word in the normal `FFFF857A) TP-state path.
+- No writer to `FFFF1054+0x68` is identified. The unresolved index still contains 724 indexed STORE forms with base `FFFF1054` and unproven indices; therefore the producer gap remains open rather than globally excluded.
+- MAF-to-TP remains OPEN / NOT PROVEN. No V23/XML promotion, new WO, or WO lifecycle transition. `WO90273` remains IN_PROGRESS; integration gate remains UNLOCKED.
