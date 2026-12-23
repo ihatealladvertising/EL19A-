@@ -305,3 +305,65 @@ This does not resolve the table's Z/output unit or terminal function. Keep the t
 - `CONTROL/ARCHIVE/2026-12-13/WO65170.md`
 
 No new work order was created. No change to `main`, no merge or PR, and no ROM/LST/A2L edits.
+
+
+## Follow-up: 0x0E708 live result, alias-mediated Timer5 consumer and semantic reclassification — 2026-12-23
+
+**Disposition:** REVIEW-BRANCH ADDITIVE CORRECTION. The earlier “internal-only / no timer-output endpoint” interpretation for the 0x0E708 composite is superseded at the whole-dataflow level. The direct-write/direct-read census at `FFFF1D4D` remains accurate (no direct indexed read was found), but it missed a structure-copy alias to `FFFF1CE3), which is read by the Timer5 interval calculation. No change to `main`, no new work order, no ROM/LST/A2L changes.
+
+### 1. What the 0x0E708 bytes and voltage axis say
+
+- Target payload at `0x0E708..0x0E70F`: `FF FF FF FF B2 8F 7F 4F` = `[255,255,255,255,178,143,127,79]`.
+- Fixed query grid: `[0,32,64,96,128,160,192,224]`.
+- The already established target query is `U8[FFFF11BC] = max(U8[FFFF852A],1)). `FFFF852A` snapshots `FFFF858A), the AN0/ADDR0-derived byte used by OBD PID 0x42; PID 0x42 establishes 0.08 V per query count.
+- Therefore the query knots display as `[0.00,2.56,5.12,7.68,10.24,12.80,15.36,17.92] V`.
+- The output is flat at its maximum through the first four knots, then decreases as control-module voltage rises. That shape is consistent with a voltage-dependent compensation multiplier; by itself it does not establish a dwell unit or physical actuator.
+
+### 2. The E708 lookup result is live, even though FFFF11BD is not
+
+Pinned target listing SHA-256 remains `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`.
+
+At `sub_45160`:
+- `0x452EE` calls `sub_22DF8` with table `0x0E708) and query `U8[FFFF11BC]`.
+- `0x452F6` (JSR delay slot) zero-extends the returned E708 byte into R5. `0x452F8` writes a copy to `FFFF11BD`; the RAM staging byte has no identified reader.
+- Crucially, the register value in R5 remains live. At `0x45308`, it multiplies the product already formed from R12 and the separate E700 lookup result. `sub_21AC0` at `0x4530A` applies divisor `0x14000`; the quotient is byte-clamped and staged at `FFFF14F7). It is min-qualified against `FFFF14F6` and the selected byte is stored at `FFFF1D12+0x3B = FFFF1D4D` at `0x45332`. A conditional `FFFF3632.bit3` override can replace it with `0x18` at `0x45340`.
+- Thus `FFFF11BD` is a dead *copy*, not evidence that the E708 lookup result is dead. This corrects the overly broad dead-store conclusion repeated in earlier bounded reports.
+
+The companion E700 curve is called separately at `0x452DA`; it is not the same lookup. Existing WO65302 evidence records that the E700 query is forced to 8 in this target by ROM bytes `0x85B0=0xA0` and `0x85B1=0x08`. The two lookup results nevertheless participate in the same product.
+
+### 3. Copy alias closes the Timer5 GR5A/GR5B consumer
+
+The producer and alias are in the same recurring state-update sequence:
+
+1. `sub_20DCE` loads callback-table base `0x2187C` at `0x2120E` and iterates 122 callback entries at `0x21210–0x21218).
+2. The callback list contains `loc_467CE` at ROM data `0x21980). `loc_467CE` runs a series of update routines and calls `sub_45160` at `0x4686C). Therefore the E700/E708 composite update occurs within the callback phase.
+3. After the callback loop, `sub_20DCE` sets `R0=0x6A`, `R1=FFFF1CA8` and `R2=FFFF1D12`, then calls `sub_2245C) at `0x21234`. The helper performs a bytewise structure copy. This carries source offset `+0x3B): `FFFF1D12+0x3B (FFFF1D4D) -> FFFF1CA8+0x3B (FFFF1CE3)`.
+4. `INT_ATU11_IMI11B` at `0x27EB4–0x27EBA` reads `U8[FFFF1CA8+0x3B] = U8[FFFF1CE3]`. The byte is summed with ROM UBYTEs `0x8BA8` and `0x8ABD`, saturated to 255, multiplied by `U32[FFFF85C4+0x20] = U32[FFFF85E4]`, scaled through `sub_21BE4) with divisor `0x708`, and clamped by UWORD ROM value `0x9434`. The resulting interval term contributes to the GR5 compare-time calculation.
+5. `INT_ATU11_IMI11B` writes Timer5 `GR5A` (`FFFFF4E2), `GR5B` (`FFFFF4E4`). WO65106 independently establishes that Timer5 A/B events schedule Timer11 `GR11A` and conditionally update APC pulse-control bits at `FFFFF700), gated by Port D direction bits at `FFFFF746).
+
+This is a target-proven, alias-mediated contribution from the E708 result to a Timer5/Timer11/APC pulse-timing path. It is not a direct write from E708 to an output register; it is one input to a state- and timer-dependent interval calculation.
+
+### 4. Donor evidence and best current function label
+
+- The target's exact 8-byte E708 payload matches the V6 A2L curve `mTDWLVB` at donor address `0x0000D036). The donor description is **“Dwell battery (-2/3) power table”**, type UBYTE CURVE, with a donor compu-method. The crosswalk explicitly marks this as a **donor hypothesis**, not target proof.
+- The companion E700 payload matches V6 `mTDWLNE` (“Dwell speed 2/three power table”). This pair plus the E708 voltage query and descending curve shape supports a dwell-family interpretation.
+- M4R `ip_cur_ad_sp` remains rejected as a direct match: its declared axis is `n_32` engine speed, whereas the target E708 query is module voltage. No M4R axis, scale or symbol is transferred.
+
+**Recommended semantic description:** `Control-module-voltage-dependent pulse-timing compensation factor [dwell-family hypothesis]`.
+
+**Confidence separation:**
+- **High:** voltage query domain; E708 lookup result is live in the composite; alias to FFFF1CE3; Timer5 GR5A/GR5B interval contribution; downstream Timer5→Timer11/APC pulse-control chain.
+- **Medium:** it is a voltage-dependent timing correction factor in the APC pulse-scheduling path; the exact V6 `mTDWLVB` donor strongly supports a dwell-battery family resemblance.
+- **Not established:** ignition-coil dwell, actual coil driver, dwell time in ms, Port D pin assignment, physical load/device, and board-level sensor divider/net.
+
+### 5. Reconciliation of earlier negative results
+
+- WO65851's zero direct/indexed reads at `FFFF1D4D` are not disproven as a direct-address census. The omitted edge is the explicit `sub_20DCE` structure copy, followed by the read of its alias `FFFF1CE3`.
+- WO65839/WO65851's broader `internal-only` conclusion is too restrictive once that alias path is included. `FFFF1D4D` is an intermediate RAM field that feeds timer compare scheduling; it is not simply unused internal state.
+- The output path remains generically identified as APC/Port-D pulse control. WO65106 explicitly rejects assigning it to injector, ignition, ISC, fan or MIL without Port D pin-mux/harness evidence.
+
+### 6. Updated artifacts and stop boundary
+
+- Updated V23 preview table `0x0E708` to name its control-module-voltage timing-compensation role as a dwell-family hypothesis, retain the volts input axis, and keep Z raw.
+- Evidence sources reused: `CONTROL/WO65106.md`, `CONTROL/ARCHIVE/2026-12-13/WO65257.md`, `CONTROL/ARCHIVE/2026-12-13/WO65839.md`, `CONTROL/ARCHIVE/2026-12-13/WO65851.md`, `CONTROL/WO65290.md`, `EVIDENCE/EL19A_WO90228_INJECTOR_OFFSET_PRODUCER_V11.md`, and `EVIDENCE/EL19A_V20_COMPU_AUDIT/EL19A_WO90262_FINAL_8_ROW_CLOSURE_V1.md`.
+- No new work order created; no main-branch update, merge or PR. No RomRaider import test performed. Board pin and external-device attribution remain open.
