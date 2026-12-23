@@ -214,3 +214,29 @@ For the active PID-10 calculation path, the target ROM contains `ROM[0x8B60] = 1
 The code increments Q by one only when Q equals X and A+D is greater than Q, then UWORD-saturates it. It subtracts the zero floor at `0x96A0` and writes the final value to `FFFF84A8). The Mode 01 PID 0x10 serializer multiplies that value by the byte read at `0x8438` (0x5C) before emitting the PID payload. This does not make the `0x0FEE0` ordinates directly g/s: D, X and the internal output units remain unresolved.
 
 **Current disposition:** ADC4 is the target software input used by the P0102/P0103 MAF-circuit diagnostic pair. Its same-family connector identity remains conditional on the unverified F11-45 → PCB net → MCU AN4 bridge. The 0x0FEE0 effective query grid is now closed, but the physical voltage axis, Z engineering unit and normal-fuel join remain OPEN. Keep the object raw/provisional; no voltage or g/s XML scaling is justified.
+
+### 7.7 2026-12-23 donor MAF-curve comparison — `mQTBL` and EL19A `0x0FEE0`
+
+This adds donor comparison to the conditional target-side evidence in §§7.1–7.6.
+
+**Pinned A2L declaration facts (WO70008):**
+
+- V6 A2L `64811000p2_m.a2l`: `mQTBL` at `0x0E36C`, description “Inhalation air quantity conversion table”, `CURVE`, `REC_UWORD_C`, 64-point `FIX_AXIS`, MSB-first UWORD storage.
+- Juke A2L `RFCC_2XHK19BDF1.a2l`: `mQTBL` at `0x13984`, equivalent 64-point UWORD / fixed-axis declaration and intake-air-quantity description.
+- Both A2Ls use a fixed voltage axis converted as raw × 0.08 V, spanning 0.00–5.04 V. Their ordinate conversion is identity; do **not** read the A2L declaration as a g/s scale.
+
+**Payload-shape corroboration:**
+
+- WO70008 independently verifies that the Juke declaration maps to the S19 payload at `0x13984–0x14003`: 128 bytes / 64 BE UWORDs, monotonic nondecreasing, 59 distinct values, first 0, last 61,939.
+- EL19A `0x0FEE0–0x0FF5F` is likewise 128 bytes / 64 BE UWORDs, monotonic nondecreasing, 59 distinct values, first 0, last 62,195.
+- `JUKE_1TV1B_DAMOS_CROSS_INDEX_V1.md` records Pearson `r=0.999932` for Juke `mQTBL` versus EL19A `0x0FEE0`. This is a near-identical normalized shape report, not byte identity. The raw pair calculation is not reproduced in that cross-index file.
+- The V6 declaration is useful independent documentation of the same symbol/axis design, but its A2L↔HEX payload pairing remains NOT VERIFIED. The function-level dual-donor matcher result remains unreproduced at raw-pair level (WO70008).
+
+**Comparison to the EL19A target path:**
+
+The target has a proven 64-entry lookup and effective software index knots `FFFF184C=0,16,…,1008`. This is compatible with a 64-point indexed conversion curve. It is also numerically suggestive of the donors' 0.08 V spacing if the target query can be shown to represent ADC counts with a matching reference conversion. That last condition is not proven: the full writer/update precedence of `FFFF184C`, its alternate `FFFF35C6.bit7` branch and the physical ADC reference remain open. Do not assign 0.08 V per 16 target query units yet.
+
+Combined with the selector-4 ADC0/ADDR4 acquisition and P0102/P0103 use of the same ADC4-derived sample, this donor comparison makes `0x0FEE0` the **strongest current EL19A MAF-related 64-point conversion/conditioning candidate**. It still does not establish a direct sensor-voltage-to-g/s transfer: the physical F11-45→AN4 board connection, target Z units, complete source precedence and normal-fueling join remain unresolved. The established ETC target/feedback comparison remains part of the target-side evidence and is not withdrawn.
+
+**Disposition:** retain `mQTBL` as a donor comparison hypothesis only. No V23 XML name, physical voltage axis, g/s conversion, ROM change or work-order lifecycle change. Keep `0x0FEE0` raw/provisional pending target-side physical/input/output closure.
+
