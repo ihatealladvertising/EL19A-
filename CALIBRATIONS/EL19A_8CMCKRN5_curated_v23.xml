@@ -5513,7 +5513,7 @@
     </table>
     <table name="P2138 - Throttle/Pedal Position Sensor D/E Voltage-Correlation Threshold Curve [SH7058-TARGET; RAW UBYTE; channel units unresolved] (0x154D0)" category="Other//Diagnostics &amp; Internal Monitors//Throttle-Pedal Sensor Correlation" type="2D" scaling="Raw_UBYTE" storageaddress="0x154D0" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
+      <table name="Fixed Query Grid [raw 0,32,...,224; physical domain unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>32</data>
@@ -5528,7 +5528,7 @@
     </table>
     <table name="P2135 - Throttle/Pedal Position Sensor A/B Voltage-Correlation Threshold Curve [SH7058-TARGET; RAW UBYTE; channel units unresolved] (0x154D8)" category="Other//Diagnostics &amp; Internal Monitors//Throttle-Pedal Sensor Correlation" type="2D" scaling="Raw_UBYTE" storageaddress="0x154D8" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
+      <table name="Fixed Query Grid [raw 0,32,...,224; physical domain unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>32</data>
