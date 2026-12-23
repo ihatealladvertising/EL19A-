@@ -124,5 +124,181 @@ class DirectReaderCatalogueTests(unittest.TestCase):
             )
 
 
+
+import gzip
+import json
+from pathlib import Path
+
+
+class XDFDirectReaderCatalogueRegressionTests(unittest.TestCase):
+    """Regression coverage for target direct-read evidence missing from helper scans."""
+
+    FIXTURE = (
+        Path(__file__).resolve().parent
+        / "fixtures"
+        / "romtool"
+        / "237109BE2C_direct_reader_catalogue_regression.json.gz"
+    )
+
+    @classmethod
+    def _load_fixture(cls):
+        with gzip.open(cls.FIXTURE, "rt", encoding="utf-8") as handle:
+            return json.load(handle)
+
+    @classmethod
+    def _catalogue(cls):
+        fixture = cls._load_fixture()
+        target = fixture["target"]
+        scan_document = {
+            "schema": "sh7058-cross-rom-scan-v1",
+            "input": {
+                "path": target["name"],
+                "decoded_rom_sha256": target["decoded_rom_sha256"],
+                "decoded_rom_size_bytes": target["decoded_rom_size_bytes"],
+            },
+            "tool": {},
+            "layout": {
+                "code_start": 0x20000,
+                "calibration_start": target["data_window"]["start"],
+                "calibration_end_exclusive": target["data_window"]["end_exclusive"],
+            },
+            "summary": {"helper_count": 0, "call_count": 0},
+            "helpers": [],
+            "calls": [],
+            "tables": [],
+        }
+        direct_discovery = {
+            "schema": fixture["discovery_schema"],
+            "decoded_rom_sha256": target["decoded_rom_sha256"],
+            "coverage": dict(fixture["coverage"]),
+            "candidates": fixture["candidates"],
+            "observations": fixture["observations"],
+        }
+        catalogue = to_per_address_catalogue(
+            scan_document,
+            address_space="file_offset",
+            processor_profile="SH7058",
+            direct_reader_discovery=direct_discovery,
+        )
+        return fixture, catalogue
+
+    def test_xdf_misses_remain_separate_direct_reads_without_extent_promotion(self):
+        fixture, catalogue = self._catalogue()
+        review = fixture["post_scan_review"]
+        direct_candidates = catalogue["direct_reader_candidates"]
+        direct_observations = catalogue["direct_reader_observations"]
+
+        self.assertEqual(len(direct_candidates), 47)
+        self.assertEqual(len(direct_observations), 48)
+        self.assertEqual(catalogue["candidates"], [])
+        self.assertEqual(catalogue["observations"], [])
+        self.assertEqual(catalogue["axes"], [])
+        self.assertEqual(catalogue["direct_reader_coverage"]["direct_rom_read_candidate_count"], 47)
+        self.assertEqual(catalogue["direct_reader_coverage"]["direct_rom_read_observation_count"], 48)
+        self.assertTrue(catalogue["direct_reader_coverage"]["helper_candidates_are_separate"])
+
+        by_pair = {
+            (row["object_base"], row["element_width_bytes"]): row
+            for row in direct_candidates
+        }
+        self.assertEqual(len(by_pair), 47)
+        xdf_pairs = review["xdf_miss_candidate_pairs"]
+        self.assertEqual(len(xdf_pairs), 46)
+        self.assertEqual(
+            {(row["object_base"], row["element_width_bytes"]) for row in xdf_pairs},
+            {
+                (row["object_base"], row["element_width_bytes"])
+                for row in direct_candidates
+                if row["object_base"] != fixture["interior_reference"]["direct_reader_object_base"]
+            },
+        )
+
+        for base_width, row in by_pair.items():
+            self.assertEqual(row["candidate_kind"], "DIRECT_ROM_READ")
+            self.assertEqual(row["address_space"], "rom_ea_candidate")
+            self.assertEqual(row["catalogue_address_space"], "file_offset")
+            self.assertIn("decoded image coordinate only", row["address_space_basis"])
+            self.assertEqual(row["extent_bytes"], None)
+            self.assertEqual(row["dimensions"], None)
+            self.assertEqual(row["extent_status"], "NOT_PROVEN")
+            self.assertEqual(row["physical_semantics"], "UNRESOLVED")
+            self.assertFalse(row["is_target_proof"])
+
+        group_counts = {
+            name: row["count"]
+            for name, row in review["same_base_width_groups"].items()
+        }
+        self.assertEqual(group_counts["all_donor_cell_offsets_observed"], 5)
+        self.assertEqual(group_counts["donor_extent_end_reached_but_incomplete"], 14)
+        self.assertEqual(group_counts["base_width_only"], 27)
+        self.assertEqual(
+            sum(group_counts.values()),
+            46,
+        )
+        for row in xdf_pairs:
+            target_candidate = by_pair[(row["object_base"], row["element_width_bytes"])]
+            self.assertIsNone(target_candidate["extent_bytes"])
+            self.assertIsNone(target_candidate["dimensions"])
+            self.assertEqual(target_candidate["extent_status"], "NOT_PROVEN")
+
+        no_direct_pairs = review["no_direct_read_pairs"]
+        self.assertEqual(len(no_direct_pairs), 15)
+        for row in no_direct_pairs:
+            self.assertNotIn(
+                (row["object_base"], row["element_width_bytes"]),
+                by_pair,
+            )
+
+        # The donor address 0x0DC97 is an interior read at +5 from 0x0DC92,
+        # not a separate candidate root. The target reader events remain distinct.
+        interior = fixture["interior_reference"]
+        parent_base = interior["direct_reader_object_base"]
+        interior_address = interior["donor_item_address"]
+        self.assertEqual(parent_base, 0x0DC92)
+        self.assertEqual(interior_address, 0x0DC97)
+        self.assertFalse(interior["standalone_candidate_at_donor_item_address"])
+        self.assertIn((parent_base, 1), by_pair)
+        self.assertFalse(any(row["object_base"] == interior_address for row in direct_candidates))
+        interior_reads = [
+            row for row in direct_observations
+            if row.get("object_base") == parent_base
+            and row.get("effective_ea") == interior_address
+            and row.get("byte_offset_from_base") == 5
+        ]
+        self.assertEqual(len(interior_reads), 2)
+        address_index = {row["address"]: row for row in catalogue["unified_address_index"]}
+        self.assertIn(parent_base, address_index)
+        self.assertNotIn(interior_address, address_index)
+        self.assertEqual(catalogue["extent_records"], [])
+        self.assertEqual(catalogue["overlap_relations"], [])
+
+        observation_ids = {row["observation_id"] for row in direct_observations}
+        linked_observation_ids = {
+            observation_id
+            for row in direct_candidates
+            for observation_id in row["observations"]
+        }
+        self.assertEqual(observation_ids, linked_observation_ids)
+
+    def test_xdf_offset_coverage_is_review_metadata_not_target_extent_proof(self):
+        fixture, catalogue = self._catalogue()
+        groups = fixture["post_scan_review"]["same_base_width_groups"]
+        complete_comparison_bases = set(groups["all_donor_cell_offsets_observed"]["addresses"])
+        candidate_by_base = {
+            row["object_base"]: row
+            for row in catalogue["direct_reader_candidates"]
+        }
+        self.assertEqual(len(complete_comparison_bases), 5)
+        for base in complete_comparison_bases:
+            self.assertIn(base, candidate_by_base)
+            self.assertIsNone(candidate_by_base[base]["extent_bytes"])
+            self.assertIsNone(candidate_by_base[base]["dimensions"])
+            self.assertEqual(candidate_by_base[base]["extent_status"], "NOT_PROVEN")
+
+        # Repeated adaptation of the same frozen fixture must remain deterministic.
+        _, repeated = self._catalogue()
+        self.assertEqual(catalogue["deterministic_id"], repeated["deterministic_id"])
+
+
 if __name__ == "__main__":
     unittest.main()
