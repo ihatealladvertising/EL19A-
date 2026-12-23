@@ -1747,3 +1747,17 @@ Added section 8 to EVIDENCE/EL19A_ATUII_CHANNEL8_CLOCK_AND_TP_STATE_INPUT_RECONC
 - sub_2245C call at 0x20F48 copies FFFF9916 -> FFFF9860. Identified sub_21FFC, copy_longwords_by_size, sub_22008 and ADC DMAC2 paths do not target either unresolved cell.
 - No proven selector-4 ADC FFFF17B6 edge into FFFF99AE or FFFF10BC. Both remain unresolved runtime inputs; MAF-to-TP remains OPEN / NOT PROVEN. This is a bounded static/copy/DMAC negative, not a global exclusion of indirect writers.
 - WO90273 remains IN_PROGRESS; integration state remains UNLOCKED. No ROM/LST/A2L/XML/V22/V23/Findings/tool edits or lifecycle transition; no new WO.
+
+
+---
+
+# 2026-12-23 CHECKPOINT — WO90273 TP-state input read/write census correction
+
+Published evidence correction: `EVIDENCE/EL19A_ATUII_CHANNEL8_CLOCK_AND_TP_STATE_INPUT_RECONCILIATION_2026-12-23.md` V2 (main commit `20856bb9662533255c728923139ca5cc472f48e6`). This corrects the earlier incomplete read census without changing the work-order or integration state.
+
+- `FFFF99AE`: two confirmed UWORD readers (`0x37378`, `0xBE1E6)); the second performs `abs(0x37 - value)) and compares with `0x0A`. All 35 indexed STORE forms with base `FFFF9916` resolve to other offsets; no static writer is identified by this bounded pass.
+- `FFFF10BC`: four confirmed UWORD reads (`0x37272`, `0x6891C`, `0x68D18`, `0x76782`). No static writer at `FFFF1054+0x68` is identified, but 724 unresolved indexed STORE forms through base `FFFF1054` remain open.
+- Selector-4 ADC sample `FFFF17B6` still has no proven edge into either input. MAF-to-TP remains OPEN / NOT PROVEN.
+- No calibration XML, ROM/LST/A2L, V22/V23, tool source, Findings or WO lifecycle change. `WO90273` remains IN_PROGRESS.
+
+**State:** UNLOCKED
