@@ -1,4 +1,4 @@
-# EL19A — ATUII channel-8 timer basis and TP-state input reconciliation V1
+# EL19A — ATUII channel-8 timer basis and TP-state input reconciliation V2
 
 **Date:** 2026-12-23  
 **Disposition:** additive target-code / SH7058-hardware-manual reconciliation; RECORD_ONLY  
@@ -121,7 +121,7 @@ This identifies an ADC acquisition sample location, but it does not by itself id
 
 The next narrow code discriminator is to identify the producers/writers for the exact `FFFF1860` and `FFFF855A` fields and test whether a direct target path from the selector-4 sample reaches either field. Stop at the existing dataflow boundary if no such edge is established; do not widen this into new scanner development.
 
-No ROM, LST, A2L, calibration XML, V22/V23, Findings, scanner/tool source or WO lifecycle was changed by this pass. **WO90273 remains IN_PROGRESS.**
+This V2 evidence update corrects the `FFFF99AE` / `FFFF10BC` read census and adds the indexed-store effective-address resolutions above. No ROM, LST, A2L, calibration XML, V22/V23, scanner/tool source or WO lifecycle was changed. **WO90273 remains IN_PROGRESS.**
 
 
 ## 7. Reconciliation with the FFFF993E producer — derived feedback state, not a raw sensor sample
@@ -154,16 +154,19 @@ This is a bounded negative closure across the pinned target LST, including effec
 
 ### FFFF99AE
 
-- The only executable effective-address reference found for `FFFF9916 + 0x98` is the **word read** at PC `0x37378` in `loc_372CA`. This is the already established query input used as `FFFF99AE × 4` for the `0x0F712 / 0x10F8A` transfer pair.
-- No executable store to `FFFF9916 + 0x98` was found in the pinned LST. The only literal `FFFF99AE` string is its RAM reservation in the data map; it is not a writer xref.
+- Two executable effective-address references to UWORD `FFFF9916 + 0x98 = FFFF99AE` are present in the pinned LST: (1) PC `0x37378` in `loc_372CA`, where the value is multiplied by four for the `0x0F712 / 0x10F8A` transfer query; and (2) PC `0xBE1E6` in `sub_BE1B8`, a second word read used by a separate state-gating routine.
+- At `0xBE1E6`, `sub_BE1B8` calculates `0x37 - FFFF99AE` and calls `sub_22494`, which returns the absolute value. The result is compared with `0x0A`; this checks whether the input is within 10 counts of `0x37` (55 decimal) before selecting the subsequent state-update path involving `FFFF3B76` / `FFFF2E3A`. This is target-proven arithmetic, not a physical-unit identification.
+- The target RAM xref contains no resolved store to `FFFF99AE`. In addition, all 35 indexed STORE forms catalogued with base `FFFF9916` in the WO65118 unresolved index were checked against the pinned LST: their effective offsets are constants other than `0x98` (the distinct offsets are `0x80`, `0x81`, `0x83`, `0x8C`, `0x90`, `0x91`, `0x92`, `0x93`, `0x95`, `0x96`, `0xA6`, `0xA8`, `0xAA`, `0xAC`, `0xAD`, `0xAE`, `0xB0`, and `0xB4`). This closes those indexed-store candidates, not unrecognised pointer-copy or external/runtime ingress paths.
 - The `mov #0x98` / effective `base+0x98` audit resolved the apparent same-offset alternatives to other bases: for example, PC `0x29372` and `0x63A38` use base `FFFF1054`, yielding `FFFF10EC); PC `0x60114` uses `FFFF34B3`, yielding `FFFF354B); and the `sub_C1408` dynamic record writes use a stack pointer explicitly set to `FFFF34C1`, yielding `FFFF3559`. None writes `FFFF99AE`.
 - The nearby `sub_C1A24` pointer work uses `FFFF9916 + 0x72` (base `FFFF9988`) and adjacent status fields, not offset `+0x98`. It does not close the `FFFF99AE` producer.
 
 ### FFFF10BC
 
-- The only direct executable references to UWORD `FFFF10BC` found in the pinned LST are reads at PCs `0x6891C`, `0x68D18`, and `0x76782). Each uses GBR=`FFFF1054`; none is a store. These are the known arithmetic/monitor consumers.
+- Four executable UWORD reads of `FFFF10BC` are now accounted for: PCs `0x6891C`, `0x68D18`, and `0x76782` use GBR=`FFFF1054`; PC `0x37272` in `sub_3723C` is an indexed read from `FFFF1054 + 0x68`. The latter is the read inside the normal `FFFF857A` TP-state builder, so it must be included alongside the three already known arithmetic/monitor consumers. No resolved store to this cell is present in the target RAM xref.
 - A whole-listing pass over literal `GBR+0x68` word accesses found other writers at the same displacement but with different GBR bases: `FFFF897C` -> `FFFF89E4` (PC `0x5159E`), `FFFF8A34` -> `FFFF8A9C` (PC `0x55E2E`), `FFFF8B64` -> `FFFF8BCC` (PC `0x57C3E`), `FFFF8D5C` -> `FFFF8DC4` (PC `0x592C4`), `FFFF8E54` -> `FFFF8EBC` (PC `0x6085A`), `FFFF9714` -> `FFFF977C` (PC `0x90F42`), and `FFFFB2E0` -> `FFFFB348` (PC `0x98C3E`). These are not stores to `FFFF1054+0x68`.
-- Other same-displacement candidates use still different block bases, such as `FFFF9916`, `FFFF9424`, `FFFF9694`, and `FFFF2D0C`; they do not alias `FFFF10BC`. Thus the direct `FFFF1054+0x68` field remains read-only within the statically resolved code references in this LST.
+- Other same-displacement candidates use still different block bases, such as `FFFF9916`, `FFFF9424`, `FFFF9694`, and `FFFF2D0C`; they do not alias `FFFF10BC`.
+- A separate indexed-store in the same `sub_3723C` routine at PC `0x37E36` uses `r0 = 0x646` and base `FFFF1054`, so it writes `FFFF169A`, not `FFFF10BC`. A targeted search of literal `mov #0x68,r0` indexed stores also found apparent `FFFF1054`-based writes at `0x4A8E4`, `0x4B2A4`, `0x4B2E6`, `0x4B38E`, `0x4D1BA`, and `0x4D2E4`; each shifts `r0` left twice before the store, making the offset `0x1A0`, not `0x68`.
+- Important residual limit: WO65118's unresolved-index file still lists 724 indexed STORE forms with base `FFFF1054` whose indices were not resolved by that index generator. Those are not proof of a writer to `FFFF10BC`, but they are also not eliminated by the literal-offset search. Therefore `FFFF1054+0x68` remains without an identified static writer, while an unclosed computed-index/runtime writer path remains possible.
 
 ### Copy and acquisition transport checks
 
@@ -175,10 +178,10 @@ This is a bounded negative closure across the pinned target LST, including effec
 
 | Cell | What is proven | What remains open |
 |---|---|---|
-| `FFFF99AE` | One effective code use: UWORD read at `0x37378`; its downstream ×4 / transfer / bias-correction writer into `FFFF993E` is established. | No direct or identified copy writer in this bounded audit; upstream runtime source, external provenance and physical domain are unknown. |
-| `FFFF10BC` | Three direct code uses, all reads; it is shared by P0101-monitor and normal `FFFF857A` state shaping / other bounded arithmetic. | No statically resolved writer at `FFFF1054+0x68`; upstream producer, physical domain and indirect runtime path remain unknown. |
+| `FFFF99AE` | Two confirmed UWORD reads (`0x37378` TP transfer query; `0xBE1E6` range/state gate); all 35 indexed STORE forms using base `FFFF9916` resolve to other offsets. | No resolved or identified copy writer; upstream runtime source, external provenance and physical domain remain unknown. |
+| `FFFF10BC` | Four confirmed UWORD reads (`0x37272`, `0x6891C`, `0x68D18`, `0x76782`), including the normal TP-state builder. | No resolved static writer at `FFFF1054+0x68`; 724 unresolved computed-index store forms through that base remain open, as do upstream producer and physical domain. |
 | Selector-4 sample `FFFF17B6` | ADC0 ADDR4 acquisition and reported-MAF software chain are established independently. | No dataflow to either unresolved cell is established. |
 
-**Conclusion:** the current target evidence does not identify either field as raw MAF, physical airflow, or an airflow-to-load K input. The fields are unresolved runtime inputs to internal transfer/feedback and monitor logic. This is a bounded negative over static literal/effective-address references and the identified copy/DMAC2 routes, not a proof that no indirect, overlay, callback, or external writer exists. Keep both cells and the MAF-to-TP relationship **OPEN / NOT PROVEN**. No new scanner work is justified by this result alone; the next discriminators should come from tracing the scheduler/producer supplying the unresolved source state or from live target observation, not from relabelling the calibration axes.
+**Conclusion:** the current target evidence does not identify either field as raw MAF, physical airflow, or an airflow-to-load K input. The fields are unresolved runtime inputs to internal transfer/feedback and monitor logic. This is a bounded negative over resolved literal/effective-address references and the identified copy/DMAC2 routes. The `FFFF9916` indexed-store candidates are now resolved away from `FFFF99AE`; the `FFFF1054` computed-index store set is not closed, so no absence-of-writer claim is made for `FFFF10BC`. Keep both cells and the MAF-to-TP relationship **OPEN / NOT PROVEN**. No new scanner work is justified by this result alone; the next discriminators should come from tracing the scheduler/producer supplying the unresolved source state or from live target observation, not from relabelling the calibration axes.
 
 No ROM, LST, A2L, calibration XML, V22/V23, Findings, scanner/tool source or WO lifecycle was changed.
