@@ -1824,3 +1824,14 @@ Published an additive evidence / Findings reconciliation. The gate was re-read f
 - No ROM, LST, A2L, XML, V22/V23 baseline, workbook, scanner/tool or WO lifecycle changed. WO90273 remains IN_PROGRESS; no new WO was created or closed.
 
 **State:** UNLOCKED
+
+# 2026-12-23 CHECKPOINT — MAF 64-point donor-curve comparison (RECORD_ONLY)
+
+Added an additive comparison to the existing FND-000086 / REC-000091 MAF finding:
+
+- Pinned V6 and Juke A2Ls both define `mQTBL` as a 64-point UWORD intake-air-quantity conversion curve with a fixed 0.00–5.04 V axis in 0.08 V increments; ordinate conversion is identity, not g/s.
+- Juke A2L↔S19 payload mapping at `0x13984` is verified. The Juke 1TV1B cross-index records Pearson `r=0.999932` against EL19A `0x0FEE0` (shape correlation, not exact payload identity; raw pair calculation is not reproduced). V6 A2L↔HEX pairing remains unverified.
+- `0x0FEE0` is now the strongest current MAF-related 64-point conversion/conditioning candidate when combined with the ADC4/P0102/P0103 target path. Target voltage axis/AVref, g/s units, physical F11-45→AN4 bridge, complete source precedence and normal-fueling join remain open.
+- Updated FND-000086, REC-000091, the MAF/K reconnaissance report, FINDINGS index and project state. No XML, ROM, LST, A2L, calibration inventory or work-order lifecycle change.
+- Integration gate/state marker is not altered by this evidence-only update.
+
