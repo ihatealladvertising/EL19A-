@@ -39,7 +39,7 @@ OUT_DIR = ROOT / "out/19be2a_bridge/curated_base"
 ROM_SHA256 = "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
 XDF_SHA256 = "dbcb2a03a949b65fb68aff3298fa8c57aa62efabf6fdef8d8625921bddf11b96"
 XDF_SHA256_LF = "92b5e0abb4a6659381d431d05c3269f4266c5450801e166de721ee3167e7b40c"
-CURATED_V23_SHA256 = "aaf21889fad0d073f22d691a09e275b7d9435d678741dbab949fd6f4af2ba4f8"
+CURATED_V23_SHA256 = "c2f19196de163e68b426c7eeba2ab97564dfafd3fe4752e107270b89448a9880"
 
 # Structural anchors verified against the pinned EL19A ROM and V23 XML.
 # Every anchor records the XDF source address, EL19A target address, geometry,

@@ -1,16 +1,16 @@
 {
  "source_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
  "xdf_sha256": "dbcb2a03a949b65fb68aff3298fa8c57aa62efabf6fdef8d8625921bddf11b96",
- "base_xml_sha256": "496ec3070bf4e8e0423c35f3d6687142a8198cc27cf66ee20e69c4132c448d7b",
+ "base_xml_sha256": "c2f19196de163e68b426c7eeba2ab97564dfafd3fe4752e107270b89448a9880",
  "validation": {
   "bounds_errors": 0,
   "root_overlaps": 0,
   "overlap_details": [],
-  "roots": 426,
+  "roots": 431,
   "axes": 153,
   "overlap_note": "no root overlaps"
  },
- "count": 426,
+ "count": 431,
  "signatures": [
   {
    "address": "0x8231",
@@ -237,6 +237,34 @@
    "xdf": null
   },
   {
+   "address": "0x868d",
+   "bits": 8,
+   "rows": 1,
+   "cols": 1,
+   "payload_hex": "28",
+   "payload_sha256": "32ebb1abcc1c601ceb9c4e3c4faba0caa5b85bb98c4f1e6612c40faa528a91c9",
+   "min": 40,
+   "max": 40,
+   "mean": 40,
+   "distinct": 1,
+   "axes": [],
+   "xdf": null
+  },
+  {
+   "address": "0x868e",
+   "bits": 8,
+   "rows": 1,
+   "cols": 1,
+   "payload_hex": "1e",
+   "payload_sha256": "9652595f37edd08c51dfa26567e6cd76e6fa2709c3e578478ca398d316837a7a",
+   "min": 30,
+   "max": 30,
+   "mean": 30,
+   "distinct": 1,
+   "axes": [],
+   "xdf": null
+  },
+  {
    "address": "0x86f1",
    "bits": 8,
    "rows": 1,
@@ -372,6 +400,48 @@
    "min": 41,
    "max": 41,
    "mean": 41,
+   "distinct": 1,
+   "axes": [],
+   "xdf": null
+  },
+  {
+   "address": "0x8bd2",
+   "bits": 8,
+   "rows": 24,
+   "cols": 1,
+   "payload_hex": "949694960096009694960096000000000094969496009600",
+   "payload_sha256": "f02eac1fe6ef56425b66cdc40cf7af427e286ee1310fdbcd5a5b8a925a377324",
+   "min": 0,
+   "max": 150,
+   "mean": 87.08,
+   "distinct": 3,
+   "axes": [],
+   "xdf": null
+  },
+  {
+   "address": "0x8bea",
+   "bits": 8,
+   "rows": 1,
+   "cols": 1,
+   "payload_hex": "96",
+   "payload_sha256": "84873854dba02cf6a765a6277a311301b2656a7f770851828fe792ecef9092e3",
+   "min": 150,
+   "max": 150,
+   "mean": 150,
+   "distinct": 1,
+   "axes": [],
+   "xdf": null
+  },
+  {
+   "address": "0x8beb",
+   "bits": 8,
+   "rows": 1,
+   "cols": 1,
+   "payload_hex": "02",
+   "payload_sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+   "min": 2,
+   "max": 2,
+   "mean": 2,
    "distinct": 1,
    "axes": [],
    "xdf": null

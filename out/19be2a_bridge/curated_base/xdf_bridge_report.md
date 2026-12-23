@@ -2,10 +2,10 @@
 
 - XDF: `19BE2A.xdf` SHA-256 `dbcb2a03a949b65fb68aff3298fa8c57aa62efabf6fdef8d8625921bddf11b96` (4358 items: 848 tables, 3189 constants, 321 flags)
 - Target ROM: `VERSA f501.bin` SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`
-- V23 base: `C:\Users\Vivian\wo90351_mainport\CALIBRATIONS\EL19A_8CMCKRN5_curated_v23.xml` SHA-256 `496ec3070bf4e8e0423c35f3d6687142a8198cc27cf66ee20e69c4132c448d7b` (426 roots / 153 child axes, target-verified raw XML)
-- Enriched XML: `EL19A_8CMCKRN5_curated_v23_xdf_enriched.xml` SHA-256 `ea1f9f93fddde3af2228f105138e8be416925726a3e7530e4e29a1029e51f41e`
-- Crosswalk: `xdf_el19a_crosswalk.json` SHA-256 `069bb9da3217df0b10593954614e8685ac5d384ce2030172748abda6d56b87d5`
-- Signature catalog: `signature_catalog.json` (426 root signatures; bounds_errors=0, pre-existing base root_overlaps=0: )
+- V23 base: `C:\Users\Vivian\.config\freebuff-desktop\local-projects\929ab334-1870-4c22-8820-70001e724e35\wo90361_62_worktree\CALIBRATIONS\EL19A_8CMCKRN5_curated_v23.xml` SHA-256 `c2f19196de163e68b426c7eeba2ab97564dfafd3fe4752e107270b89448a9880` (431 roots / 153 child axes, target-verified raw XML)
+- Enriched XML: `EL19A_8CMCKRN5_curated_v23_xdf_enriched.xml` SHA-256 `21570cf3dbf75b65332bcbf833d99274235d816cfacb1fd50c5e058ac5e7001f`
+- Crosswalk: `xdf_el19a_crosswalk.json` SHA-256 `c8ca2ac1f01dd00462641f796076eeb95d4a25df105c3bdfa5f9ebe2d4a556e6`
+- Signature catalog: `signature_catalog.json` (431 root signatures; bounds_errors=0, pre-existing base root_overlaps=0: )
 
 ## Tuning-guide semantics (donor metadata, non-promoting)
 

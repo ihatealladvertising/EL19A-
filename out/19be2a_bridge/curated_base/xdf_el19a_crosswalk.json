@@ -1,10 +1,10 @@
 {
- "xdf_path": "C:\\Users\\Vivian\\wo90351_mainport\\19BE2A.xdf",
+ "xdf_path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\wo90361_62_worktree\\19BE2A.xdf",
  "xdf_sha256": "dbcb2a03a949b65fb68aff3298fa8c57aa62efabf6fdef8d8625921bddf11b96",
- "rom_path": "C:\\Users\\Vivian\\wo90351_mainport\\VERSA f501.bin",
+ "rom_path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\wo90361_62_worktree\\VERSA f501.bin",
  "rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
- "v23_base_xml": "C:\\Users\\Vivian\\wo90351_mainport\\CALIBRATIONS\\EL19A_8CMCKRN5_curated_v23.xml",
- "v23_base_sha256": "496ec3070bf4e8e0423c35f3d6687142a8198cc27cf66ee20e69c4132c448d7b",
+ "v23_base_xml": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\wo90361_62_worktree\\CALIBRATIONS\\EL19A_8CMCKRN5_curated_v23.xml",
+ "v23_base_sha256": "c2f19196de163e68b426c7eeba2ab97564dfafd3fe4752e107270b89448a9880",
  "anchors": [
   {
    "xdf_address": 39249,

@@ -133,7 +133,7 @@ class XdfEl19aBridgeTests(unittest.TestCase):
 
 
 CURATED_BASE = ROOT / "CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml"
-CURATED_SHA256 = "aaf21889fad0d073f22d691a09e275b7d9435d678741dbab949fd6f4af2ba4f8"
+CURATED_SHA256 = "c2f19196de163e68b426c7eeba2ab97564dfafd3fe4752e107270b89448a9880"
 CURATED_OUT = BRIDGE / "curated_base"
 CURATED_ENRICHED = CURATED_OUT / "EL19A_8CMCKRN5_curated_v23_xdf_enriched.xml"
 CURATED_CATALOG = CURATED_OUT / "signature_catalog.json"
