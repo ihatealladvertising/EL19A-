@@ -1761,3 +1761,19 @@ Published evidence correction: `EVIDENCE/EL19A_ATUII_CHANNEL8_CLOCK_AND_TP_STATE
 - No calibration XML, ROM/LST/A2L, V22/V23, tool source, Findings or WO lifecycle change. `WO90273` remains IN_PROGRESS.
 
 **State:** UNLOCKED
+
+
+---
+
+# 2026-12-23 CHECKPOINT — WO90273 FFFF1054 indexed-store narrowing V3
+
+V3 of EVIDENCE/EL19A_ATUII_CHANNEL8_CLOCK_AND_TP_STATE_INPUT_RECONCILIATION_2026-12-23.md narrows the FFFF10BC computed-index writer candidates:
+
+- 615/724 indexed STORE forms using base FFFF1054 have locally resolved effective offsets; none is +0x68. 403 distinct offsets are present in that resolved subset.
+- 109/724 effective indices remain unresolved; therefore the producer of FFFF10BC stays OPEN, without an absence-of-writer claim.
+- FFFF99AE still has two confirmed readers and no resolved writer among the 35 FFFF9916-based indexed stores. FFFF10BC has four confirmed readers including 0x37272 in the TP-state builder.
+- No selector-4 ADC FFFF17B6 edge to either unresolved field is proven. MAF-to-TP remains OPEN / NOT PROVEN.
+
+No XML/ROM/LST/A2L/V22/V23/tool/Findings or work-order lifecycle changes. WO90273 remains IN_PROGRESS; integration state remains UNLOCKED.
+
+**State:** UNLOCKED
