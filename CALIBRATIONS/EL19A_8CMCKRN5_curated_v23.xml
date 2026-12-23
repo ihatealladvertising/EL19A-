@@ -2602,6 +2602,21 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       </table>
       <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 16pt uint16 u=15/16 range=[0..64008] monotonic_inc [0,5728,7879,13061..64008,64008].</description>
     </table>
+    <table name="[P] EVAP Leak-Test Curve Axis (0x10498)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UWORD" storageaddress="0x10498" storagetype="uint16" endian="big" sizey="8">
+      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+      <table name="Ordinal index (0..7; EVAP curve query binding unconfirmed)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
+        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <data>0</data>
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+        <data>4</data>
+        <data>5</data>
+        <data>6</data>
+        <data>7</data>
+      </table>
+      <description>Provisional axis identity from the VQ40 donor XDF cross-reference: donor address 0x10498 is described as the 8-point raw axis for the EVAP leak-test curve at 0x10488. User-supplied cross-reference score: 0.933. EL19A candidate extent is 8 UWORD big-endian points (16 bytes). The donor identifies the associated curve and ordinal length, but this does not establish the EL19A reader, query source, curve semantics, or physical unit. Keep Raw_UWORD and an ordinal 0..7 display; do not transfer a physical scale or assert target-side EVAP behavior as verified.</description>
+    </table>
     <table name="mTENBRTH — Engine-brake region accelerator ratio threshold curve [M4R-HYP] (0x104EC)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x104EC" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Y Axis query: U16[FFFF84EA] (`FFFF84D4+0x16`) (raw; physical unit unresolved) @ 0x0f932" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0F932" storagetype="uint16" endian="big" sizey="8">
