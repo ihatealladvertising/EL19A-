@@ -11,6 +11,7 @@ This file is the curated entry point for the evidence library. It is intentional
 - [V7 PA0/TI0A input-path refinement](EL19A_QUERY_RAM_PRODUCER_TRACE_V7.md) — retained because current work-order records cite this specific refinement.
 - [Remaining active calibration surfaces](EL19A_REMAINING_ACTIVE_SURFACES_V1.md) — current sink-first EL19A/EL13A diff triage.
 - [Throttle-table pattern-match register, 2026-12-22](EL19A_THROTTLE_TABLE_PATTERN_MATCH_REGISTER_2026-12-22.md) — bounded candidate-family matching and elimination for pedal progression, QH0/flow, TVO conversion/limits, and ETC throttle-target conditioning; record-only, no XML or calibration edits.
+- [Throttle / fuel-cut / VVT investigation sync, 2026-12-23](EL19A_THROTTLE_FUELCUT_VVT_INVESTIGATION_2026-12-23.md) — exact `mEXNFC` / `mEXNRC` scalar identification and provisional display scaling; D/N idle-air hypotheses for `0x0EE08/0x0EE28`; single-intake-cam VVT candidate review; record-only except the curated V23 symbol-title correction.
 - [Axis completion evidence](EL19A_AXIS_COMPLETION/) — reader query registers, map/curve axes, vectors and crosswalks; consult the highest numbered register version and its companion manifest.
 - [Access-pattern coverage](EL19A_ACCESS_PATTERN_COVERAGE/) — target-side access classifications and coverage evidence.
 - [Targeted map consumers](EL19A_TARGETED_MAP_CONSUMERS/) — consumer traces and map-specific sink evidence.
