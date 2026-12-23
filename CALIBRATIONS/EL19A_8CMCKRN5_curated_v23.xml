@@ -2298,7 +2298,7 @@
       </table>
       <description>ROM Pattern: 16x16 uint16 u=149/256 range=[32182..34434] (non-mono-surface). Preserved from best_guess (non-overlapping extent; parked in Other until target reader proof closes).</description>
     </table>
-    <table name="2D IMPL uint8 8x1 [M4R-HYPOTHESIS:Ctp ajs etc coup clos] (0x0E634)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E634" storagetype="uint8" endian="big" sizey="8">
+    <table name="Ctp_ajs_etc_coup_clos — 2D IMPL uint8 8x1 [M4R-HYPOTHESIS:Ctp ajs etc coup clos] (0x0E634)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E634" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Engine Load (%) [P; U8 FFFF849A]" type="Static Y Axis" scaling="Axis_Load_Pct_0p78125_Static" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Axis_Load_Pct_0p78125_Static" units="%" expression="x*0.78125" to_byte="x/0.78125" format="0.0" fineincrement="0.78125" coarseincrement="7.8125" storagetype="uint16" endian="big" />
@@ -2313,7 +2313,7 @@
       </table>
       <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 8pt uint8 u=8/8 range=[0..227] monotonic_inc [0,32,65,97..195,227].</description>
     </table>
-    <table name="2D IMPL uint8 8x1 [M4R-HYPOTHESIS:Ctp owe toil] (0x0E6F8)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E6F8" storagetype="uint8" endian="big" sizey="8">
+    <table name="Ctp_owe_toil — 2D IMPL uint8 8x1 [M4R-HYPOTHESIS:Ctp owe toil] (0x0E6F8)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E6F8" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -2343,7 +2343,7 @@
       </table>
       <description>Use (mTDWLVB): Ignition coil dwell compensation vs battery voltage. Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] [SH7058-TARGET / RAW] Separate sub_22DF8@0x452EE lookup on fixed raw grid 0..224 step32. Query FFFF11BC is not written by the bounded caller; result at FFFF11BD is never read (WO65203/WO65290). Keep raw; not a paired calibration. ROM Pattern: 8pt uint8 u=5/8 range=[79..255] monotonic_dec [255,255,255,255..127,79].</description>
     </table>
-    <table name="2D IMPL uint8 8x1 [M4R-HYPOTHESIS:ip pwm cor] (0x0E898)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E898" storagetype="uint8" endian="big" sizey="8">
+    <table name="ip_pwm_cor — 2D IMPL uint8 8x1 [M4R-HYPOTHESIS:ip pwm cor] (0x0E898)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E898" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Coolant Temperature (ECT, degC) [SH7058-TARGET; AN27 U8 FFFF84B8]" type="Static Y Axis" scaling="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" units="Celsius" expression="x*0.625-40" to_byte="x*1.6+64" format="0.0" fineincrement="0.625" coarseincrement="6.25" storagetype="uint16" endian="big" />
@@ -2365,21 +2365,21 @@
       </table>
       <description>Use (mTHPAMB): Atmospheric/ambient pressure compensation factor. Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 16pt uint8 u=13/16 range=[83..136] monotonic_inc [83,84,85,90..136,136].</description>
     </table>
-    <table name="2D AXIS uint8 8x1 [M4R-HYPOTHESIS:Ctp owe toil] (0x0EC08)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EC08" storagetype="uint8" endian="big" sizey="8">
+    <table name="Ctp_owe_toil — 2D AXIS uint8 8x1 [M4R-HYPOTHESIS:Ctp owe toil] (0x0EC08)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EC08" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Y Axis Raw @ 0x0F0CE" type="Y Axis" scaling="Axis_Raw" storageaddress="0x0F0CE" storagetype="uint8" endian="big" sizey="8">
         <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
       <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 8pt uint8 u=8/8 range=[59..122] monotonic_inc [59,64,73,81..109,122].</description>
     </table>
-    <table name="2D AXIS uint8 8x1 [M4R-HYPOTHESIS:Ctp sta off ofs] (0x0EC30)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EC30" storagetype="uint8" endian="big" sizey="8">
+    <table name="Ctp_sta_off_ofs — 2D AXIS uint8 8x1 [M4R-HYPOTHESIS:Ctp sta off ofs] (0x0EC30)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EC30" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="AXIS_0x0F0D6" type="Y Axis" scaling="Raw_UBYTE" storageaddress="0x0F0D6" storagetype="uint8" endian="big" sizey="8">
         <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
       <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 8pt uint8 u=8/8 range=[77..146] monotonic_inc [77,87,99,108..137,146].</description>
     </table>
-    <table name="2D IMPL uint8 8x1 [M4R-HYPOTHESIS:Ctp is ast ofs] (0x0EF94)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EF94" storagetype="uint8" endian="big" sizey="8">
+    <table name="Ctp_is_ast_ofs — 2D IMPL uint8 8x1 [M4R-HYPOTHESIS:Ctp is ast ofs] (0x0EF94)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EF94" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -2394,7 +2394,7 @@
       </table>
       <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 8pt uint8 u=8/8 range=[21..93] monotonic_inc [21,52,68,76..91,93].</description>
     </table>
-    <table name="2D IMPL uint8 8x1 [M4R-HYPOTHESIS:Ctp ajs etc coup clos] (0x0EFDC)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EFDC" storagetype="uint8" endian="big" sizey="8">
+    <table name="Ctp_ajs_etc_coup_clos — 2D IMPL uint8 8x1 [M4R-HYPOTHESIS:Ctp ajs etc coup clos] (0x0EFDC)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EFDC" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -2409,7 +2409,7 @@
       </table>
       <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 8pt uint8 u=8/8 range=[0..56] monotonic_inc [0,8,16,24..48,56].</description>
     </table>
-    <table name="2D IMPL uint8 16x1 [M4R-HYPOTHESIS:Ctp eal l ti i cor lpg] (0x0F072)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F072" storagetype="uint8" endian="big" sizey="16">
+    <table name="Ctp_eal_l_ti_i_cor — 2D IMPL uint8 16x1 [M4R-HYPOTHESIS:Ctp eal l ti i cor lpg] (0x0F072)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F072" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [16 points; 0..240 step 16; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -2432,7 +2432,7 @@
       </table>
       <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 16pt uint8 u=13/16 range=[27..255] monotonic_inc [27,46,65,84..255,255].</description>
     </table>
-    <table name="2D IMPL uint8 8x1 [M4R-HYPOTHESIS:Ctp is d err fac] (0x0F0FE)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F0FE" storagetype="uint8" endian="big" sizey="8">
+    <table name="Ctp_is_d_err_fac — 2D IMPL uint8 8x1 [M4R-HYPOTHESIS:Ctp is d err fac] (0x0F0FE)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F0FE" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Coolant Temperature (ECT, degC) [SH7058-TARGET; AN27 U8 FFFF84B8]" type="Static Y Axis" scaling="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" units="Celsius" expression="x*0.625-40" to_byte="x*1.6+64" format="0.0" fineincrement="0.625" coarseincrement="6.25" storagetype="uint16" endian="big" />
@@ -2462,14 +2462,14 @@
       </table>
       <description>Use (mTTAMBHK): WOT volumetric efficiency intake-air temperature correction. Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 8pt uint8 u=8/8 range=[108..154] monotonic_dec [154,145,137,130..113,108].</description>
     </table>
-    <table name="2D AXIS uint8 8x1 [M4R-HYPOTHESIS:Ctp raw p d fac] (0x0F21E)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F21E" storagetype="uint8" endian="big" sizey="8">
+    <table name="Ctp_raw_p_d_fac — 2D AXIS uint8 8x1 [M4R-HYPOTHESIS:Ctp raw p d fac] (0x0F21E)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F21E" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Y Axis Raw @ 0x0EBB8" type="Y Axis" scaling="Axis_Raw" storageaddress="0x0EBB8" storagetype="uint8" endian="big" sizey="8">
         <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
       <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 8pt uint8 u=4/8 range=[64..88] monotonic_inc [64,64,64,77..88,88].</description>
     </table>
-    <table name="2D IMPL uint8 16x1 [M4R-HYPOTHESIS:ip tia mes] (0x0F38E)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F38E" storagetype="uint8" endian="big" sizey="16">
+    <table name="ip_tia_mes — 2D IMPL uint8 16x1 [M4R-HYPOTHESIS:ip tia mes] (0x0F38E)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F38E" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [16 points; 0..240 step 16; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -2492,7 +2492,7 @@
       </table>
       <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 16pt uint8 u=16/16 range=[32..125] monotonic_dec [125,124,118,110..38,32].</description>
     </table>
-    <table name="2D IMPL uint8 8x1 [M4R-HYPOTHESIS:Ctp sta off ofs] (0x0F48E)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F48E" storagetype="uint8" endian="big" sizey="8">
+    <table name="Ctp_sta_off_ofs — 2D IMPL uint8 8x1 [M4R-HYPOTHESIS:Ctp sta off ofs] (0x0F48E)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F48E" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Coolant Temperature (ECT, degC) [SH7058-TARGET; AN27 U8 FFFF84B8]" type="Static Y Axis" scaling="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" units="Celsius" expression="x*0.625-40" to_byte="x*1.6+64" format="0.0" fineincrement="0.625" coarseincrement="6.25" storagetype="uint16" endian="big" />
@@ -2507,14 +2507,14 @@
       </table>
       <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 8pt uint8 u=8/8 range=[72..131] monotonic_inc [72,80,87,96..113,131].</description>
     </table>
-    <table name="2D AXIS uint16 8x1 [M4R-HYPOTHESIS:Ctp sta off ofs] (0x1003E)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x1003E" storagetype="uint16" endian="big" sizey="8">
+    <table name="Ctp_sta_off_ofs — 2D AXIS uint16 8x1 [M4R-HYPOTHESIS:Ctp sta off ofs] (0x1003E)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x1003E" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Y Axis Raw @ 0x0FBA8" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0FBA8" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
       <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 8pt uint16 u=8/8 range=[255..342] monotonic_inc [255,272,282,299..324,342].</description>
     </table>
-    <table name="2D IMPL uint16 16x1 [M4R-HYPOTHESIS:Ctp tco clos it t] (0x100BE)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x100BE" storagetype="uint16" endian="big" sizey="16">
+    <table name="Ctp_tco_clos_it_t — 2D IMPL uint16 16x1 [M4R-HYPOTHESIS:Ctp tco clos it t] (0x100BE)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x100BE" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Coolant Temperature (ECT, degC) [SH7058-TARGET; AN27 U8 FFFF84B8 &lt;&lt; 8]" type="Static Y Axis" scaling="Axis_Temp_C_from_AN27_ECT_u16_shll8" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Axis_Temp_C_from_AN27_ECT_u16_shll8" units="Celsius" expression="x*0.00244140625-40" to_byte="(x+40)*409.6" format="0.0" fineincrement="0.625" coarseincrement="6.25" storagetype="uint16" endian="big" />
@@ -2537,7 +2537,7 @@
       </table>
       <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 16pt uint16 u=7/16 range=[503..973] monotonic_dec [973,906,836,721..503,503].</description>
     </table>
-    <table name="2D AXIS uint16 16x1 [M4R-HYPOTHESIS:Ctp eal l ti i cor lpg] (0x1031C)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x1031C" storagetype="uint16" endian="big" sizey="16">
+    <table name="Ctp_eal_l_ti_i_cor — 2D AXIS uint16 16x1 [M4R-HYPOTHESIS:Ctp eal l ti i cor lpg] (0x1031C)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x1031C" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Y Axis Raw @ 0x0F962" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0F962" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -2551,35 +2551,35 @@
       </table>
       <description>Use (mTENBRTH): Engine-brake region accelerator ratio threshold curve. Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 8pt uint16 u=8/8 range=[0..320] monotonic_inc [0,40,80,120..240,320].</description>
     </table>
-    <table name="2D AXIS uint16 16x1 [M4R-HYPOTHESIS:Ctp eal l ti i cor] (0x105FC)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x105FC" storagetype="uint16" endian="big" sizey="16">
+    <table name="Ctp_eal_l_ti_i_cor — 2D AXIS uint16 16x1 [M4R-HYPOTHESIS:Ctp eal l ti i cor] (0x105FC)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x105FC" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Y Axis Raw @ 0x0FA42" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0FA42" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
       <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 16pt uint16 u=10/16 range=[2888..29819] monotonic_inc [2888,2888,5309,10465..29819,29819].</description>
     </table>
-    <table name="2D AXIS uint16 16x1 [M4R-HYPOTHESIS:Ctp tco dec sta fim] (0x10AF4)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x10AF4" storagetype="uint16" endian="big" sizey="16">
+    <table name="Ctp_tco_dec_sta_fim — 2D AXIS uint16 16x1 [M4R-HYPOTHESIS:Ctp tco dec sta fim] (0x10AF4)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x10AF4" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Y Axis Raw @ 0x0FC10" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0FC10" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
       <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 16pt uint16 u=6/16 range=[192..768] monotonic_dec [768,349,240,213..192,192].</description>
     </table>
-    <table name="2D AXIS uint16 16x1 [M4R-HYPOTHESIS:Ctp tco dec sta fim] (0x10B14)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x10B14" storagetype="uint16" endian="big" sizey="16">
+    <table name="Ctp_tco_dec_sta_fim — 2D AXIS uint16 16x1 [M4R-HYPOTHESIS:Ctp tco dec sta fim] (0x10B14)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x10B14" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Y Axis Raw @ 0x0FC10" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0FC10" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
       <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 16pt uint16 u=6/16 range=[192..768] monotonic_dec [768,349,240,213..192,192].</description>
     </table>
-    <table name="2D AXIS uint16 8x1 [M4R-HYPOTHESIS:Ctp sta off ofs] (0x10B34)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x10B34" storagetype="uint16" endian="big" sizey="8">
+    <table name="Ctp_sta_off_ofs — 2D AXIS uint16 8x1 [M4R-HYPOTHESIS:Ctp sta off ofs] (0x10B34)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x10B34" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Y Axis Raw @ 0x0FC30" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0FC30" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
       <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 8pt uint16 u=8/8 range=[9600..44400] monotonic_inc [9600,14640,19680,24720..39840,44400].</description>
     </table>
-    <table name="2D AXIS uint16 8x1 [M4R-HYPOTHESIS:Ctp sta off ofs] (0x10B44)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x10B44" storagetype="uint16" endian="big" sizey="8">
+    <table name="Ctp_sta_off_ofs — 2D AXIS uint16 8x1 [M4R-HYPOTHESIS:Ctp sta off ofs] (0x10B44)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x10B44" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Y Axis Raw @ 0x0FC30" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0FC30" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -2616,14 +2616,14 @@
       </table>
       <description>Use (mTTRQRT_S): Torque converter torque-ratio / multiplication curve. Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 16pt uint16 u=16/16 range=[1024..2048] monotonic_dec [2048,1998,1949,1894..1065,1024].</description>
     </table>
-    <table name="2D AXIS uint16 8x1 [M4R-HYPOTHESIS:Ctp sta off ofs] (0x110DA)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x110DA" storagetype="uint16" endian="big" sizey="8">
+    <table name="Ctp_sta_off_ofs — 2D AXIS uint16 8x1 [M4R-HYPOTHESIS:Ctp sta off ofs] (0x110DA)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x110DA" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Y Axis Raw @ 0x0FC40" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0FC40" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
       <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 8pt uint16 u=8/8 range=[2212..4506] monotonic_inc [2212,2589,2949,3293..4014,4506].</description>
     </table>
-    <table name="2D IMPL uint16 16x1 [M4R-HYPOTHESIS:Ctp tco clos it t] (0x12A0E)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x12A0E" storagetype="uint16" endian="big" sizey="16">
+    <table name="Ctp_tco_clos_it_t — 2D IMPL uint16 16x1 [M4R-HYPOTHESIS:Ctp tco clos it t] (0x12A0E)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x12A0E" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Coolant Temperature (ECT, degC) [SH7058-TARGET; AN27 U8 FFFF84B8 &lt;&lt; 8]" type="Static Y Axis" scaling="Axis_Temp_C_from_AN27_ECT_u16_shll8" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Axis_Temp_C_from_AN27_ECT_u16_shll8" units="Celsius" expression="x*0.00244140625-40" to_byte="(x+40)*409.6" format="0.0" fineincrement="0.625" coarseincrement="6.25" storagetype="uint16" endian="big" />
@@ -2676,7 +2676,7 @@
       </table>
       <description>Use (mTTRQRT_S): Torque converter torque-ratio / multiplication curve. Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 16pt uint16 u=16/16 range=[1024..2048] monotonic_dec [2048,1998,1949,1894..1065,1024].</description>
     </table>
-    <table name="2D IMPL uint16 8x1 [M4R-HYPOTHESIS:Ctd inj efy dz] (0x1501C)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x1501C" storagetype="uint16" endian="big" sizey="8">
+    <table name="Ctd_inj_efy_dz — 2D IMPL uint16 8x1 [M4R-HYPOTHESIS:Ctd inj efy dz] (0x1501C)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x1501C" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Static raw UWORD grid [8 points; 0x0000..0xE000 step 0x2000; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
