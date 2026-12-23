@@ -58,13 +58,13 @@ Thirty-one titles were revised in this pass. The edits put donor symbol text at 
 
 | Current title/evidence status | Roots |
 |---|---:|
-| M4R symbol hypotheses retained as title prefixes | 19 |
+| M4R symbol hypotheses retained as title prefixes | 20 |
 | M4R shape-only hypotheses with explicit unresolved marker | 4 |
-| V6/SH7058 donor symbol candidates moved to title front | 26 |
+| V6/SH7058 donor symbol candidates moved to title front | 30 |
 | Target-consumer-supported V6 symbol candidate (0x10FEA) | 1 |
 | Pre-existing project symbol prefixes from other evidence | 63 |
-| M4R ranked candidates, no title symbol assigned | 36 |
-| No current symbol candidate | 282 |
+| M4R ranked candidates, no title symbol assigned | 35 |
+| No current symbol candidate | 278 |
 | **Total V23 roots** | **431** |
 
 Four old M4R prefixes were specifically downgraded to unresolved hypotheses because the master symbol index did not support the target-address mapping: 0x0F072, 0x0F38E, 0x1031C and 0x105FC. The LPG suffix in the 0x0F072 hypothesis is not present as an exact symbol in the master index. The other three remain shape-only alternatives, not exact address assignments.
@@ -106,6 +106,30 @@ The later V23 ETC batch solve and RPM-axis correction pass provide the target-si
 This rejects the M4R blow-by label because its own axes are RPM × MAP (hPa) and its function is blow-by counter decrement; EL19A is RPM × Q(TVO) within the ETC diagnostic path. The donor's RPM-axis similarity explains the candidate score but does not establish functional equivalence.
 
 **Current naming boundary:** retain the existing ETC diagnostic threshold titles, but do not assign `Cmp_blow_ctr_dec` or another M4R symbol. The software role is now supported; the physical threshold units and final downstream physical effect remain unresolved, as recorded in FND-000040 / REC-000042. The two target maps remain separate objects because their query-1 sources and result RAM cells differ, despite identical payloads.
+
+
+
+## V6 paired-family symbol leads
+
+Two existing EL19A pairs now carry deliberately provisional V6 donor-family prefixes. These are useful names for search and elimination; they are not a transfer of V6 calibration semantics or scaling.
+
+### 0x0A342 / 0x0A382 — `mMITANDA?` / `mMITANDD?`
+
+WO65135 and WO65141 identify a V6 paired 8×8 UBYTE MAP family: `mMITANDA` at V6 0x9E2E and `mMITANDD` at V6 0x9E6E, in KF7-304.2[21]. Both declare output conversion COMP_0009 = 0.78125%/count and axes `mITANDNE` (50 RPM/count) and `mITANDQH` (1/256 per count).
+
+The EL19A objects are also paired 8×8 UBYTE maps. Their constituent axes are target `0x0DFF2` (RPM, x50; raw 8..128) and `0x0DFFA` (raw query U8[FFFF857A]; raw 0..224). This produces a plausible paired-family geometry and axis-scale relationship. It does **not** prove that the target raw query is the donor's normalized air quantity or that the XML X/Y orientation should be copied from the donor.
+
+EL19A selects the two roots through target-side state: the bit-7 branch of `FFFF85FB` chooses 0x0A342 versus 0x0A382; the separate query-1 field is `U8[FFFF860D] & 0x08` (0 or 8). Existing first-consumer work records result staging at FFFF1852/FFFF185A and FFFF189C/FFFF18C4, but no throttle-actuator endpoint or donor A/D branch correspondence has been established.
+
+For that reason both titles list `mMITANDA?` and `mMITANDD?` as alternatives. The names are not assigned one-to-one to the two EL19A banks.
+
+### 0x0B756 / 0x0B7D6 — `mMABFSFT?` / `mMABFSFT2?`
+
+WO65141 identifies the V6 pair `mMABFSFT` at V6 0xB172 and `mMABFSFT2` at V6 0xB1F2, both 8×8 UWORD MAPs in KF7-313C.1[36] “Interface”. The donor A2L declares `COMP_0483_S = (raw−32768)×0.002`, an RPM axis at 12.5 RPM/count, and a second axis at 1/2048 ms/count.
+
+EL19A 0x0B756/0x0B7D6 are paired 8×8 UWORD BE roots read by `sub_22CF8`, with shared target axes at 0x0FCFC and 0x0FD3C. The RPM breakpoints 96..320 map to 1200..4000 RPM at 12.5 RPM/count. The second target axis raw values 6144..26624 would span 3..13 ms under the donor conversion, a plausible scale analogue but not an EL19A-confirmed physical timebase. The 0x0B756 payload is centered near 0x8000; 0x0B7D6 is exactly 0x8000 in all 64 cells and may be a neutral/disabled companion.
+
+This is a good paired UWORD family lead under relaxed standards, but the V6 donor payload/axis bytes are not available for byte-value validation and the EL19A query/output semantics remain incomplete. The `mMABFSFT?` / `mMABFSFT2?` member assignment is therefore provisional; in particular, the constant 0x0B7D6 surface is not evidence that its active software role matches the donor’s second map.
 
 ## Interpretation rules
 
