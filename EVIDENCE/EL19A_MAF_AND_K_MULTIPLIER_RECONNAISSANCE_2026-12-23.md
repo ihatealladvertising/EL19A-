@@ -131,7 +131,7 @@ Reuse the existing WO90233 / WO90272 / WO90366 evidence. Do not repeat their com
 
 ### 7.1 Physical connector evidence and the exact assumption
 
-The 2007 and 2010 Nissan Versa C11 MR18DE service-manual material checked for this review identifies ECM connector terminal **F11-45** as the MAF sensor signal. The 2010 wiring path also identifies sensor connector F31-4 to ECM F11-45. These are same-platform / same-engine-family references around the target 2008 Versa; they are corroborating documentation, not a direct 2008 target-harness continuity test.
+The 2007 Nissan Versa MR18DE service manual identifies ECM connector terminal **F11-45** as the MAF sensor signal. This is same-platform evidence around the target 2008 Versa, not a direct 2008 target-harness continuity test. A separate later Versa connector reference associates sensor connector F31-4 with ECM F11-45, but its engine-variant applicability to this MR18DE target is not established here.
 
 The current hypothesis is therefore explicitly conditional:
 
@@ -161,15 +161,15 @@ Target structure and mechanics:
 - The 64 values are monotonic nondecreasing (59 distinct values), from 0 to 62,195.
 - Query path: U16[FFFF184C] << 4 → sub_22E98(0x0FEE0) → FFFF84A6 → clamp into FFFF1840 → first-order lag into FFFF1810.
 - sub_22E98 uses the bounded table helper contract, including a 0x3F00 threshold and a saturated endpoint read at the last UWORD. Do not publish a physical voltage axis or exact breakpoint grid: the complete interpolation-grid derivation remains unresolved.
-- sub_36E02 compares filtered FFFF1810 with FFFF1820, the actual-TPS feedback value, in the ETC loop. That proves an ETC target/feedback consumer for the transformed output.
+- sub_36E02 compares filtered FFFF1810 with FFFF1820 in the ETC loop. This proves an ETC target/feedback comparison consumer; FFFF1820's physical signal identity remains unresolved.
 
-The ETC consumer does **not**, by itself, identify the physical source on ADC0 channel 4. If F11-45 really reaches AN4, the same conversion path is MAF-sourced and is a strong candidate for a MAF-related control/air-quantity conditioning function. It is not yet proven to be a direct voltage-to-g/s sensor transfer: the output is used in the ETC target-vs-actual-TPS loop, the table's engineering unit is unknown, and FFFF848E has an additional source/copy issue to reconcile.
+The ETC consumer does **not**, by itself, identify the physical source on ADC0 channel 4. If F11-45 really reaches AN4, the same conversion path is MAF-sourced and is a strong candidate for a MAF-related control/air-quantity conditioning function. It is not yet proven to be a direct voltage-to-g/s sensor transfer: the output is used in the ETC target-vs-feedback comparison, FFFF1820's physical identity and the table's engineering unit are unknown, and FFFF848E has an additional source/copy precedence question.
 
 The separate reported-MAF result FFFF84A8 is calculated by the active target branch as Q=floor((A+D+X)/2), where A=FFFF1840, D=FFFF1CD4 and X=FFFF1822. A conditional +1 is applied when Q==X and A+D>Q; the result is UWORD-saturated, then ROM[0x96A0]=0 is subtracted with a zero floor. PID 0x10 serialization applies the byte read at ROM address 0x8438 (0x5C). The units of D and X and the physical meaning of the resulting internal value remain unresolved, so this is not proof of a direct table g/s scale.
 
 The P0101 monitor sub_76736 remains a separate branch using FFFF9888, FFFF84FA, FFFF10BC and its own lookup family; it does not directly read 0x0FEE0 or FFFF84A8.
 
-**Current 0x0FEE0 disposition:** strong *conditional* MAF-input / MAF-related conditioning candidate if F11-45→AN4 is confirmed; ETC output consumer is established; physical source, complete query grid, output unit and direct g/s meaning remain unverified. Do not promote a MAF g/s title, scaling or physical voltage axis in V23 on this evidence alone.
+**Current 0x0FEE0 disposition:** strong *conditional* MAF-input / MAF-related conditioning candidate if F11-45→AN4 is confirmed; the effective software query grid is now established, but the physical source bridge, voltage axis / AVref, output unit and direct g/s meaning remain unverified. Do not promote a MAF g/s title, scaling or physical voltage axis in V23 on this evidence alone.
 
 ### 7.4 Fuel and K separation
 
