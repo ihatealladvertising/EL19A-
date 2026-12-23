@@ -1695,3 +1695,16 @@ No ROM/LST/A2L/XML/workbook/Findings/tool path changed. WO90278 remains IN_PROGR
 **Publication:** added the V2 report and appended its checkpoint to `CONTROL/WO90273.md`; WO90273 remains IN_PROGRESS. No ROM/LST/A2L/XML/V22/V23/Findings changes. The pre-publication gate was UNLOCKED.
 
 **State:** UNLOCKED
+
+
+## 2026-12-23 — WO90273 TP initial-value / fuel-correction reconciliation
+
+**Purpose:** additive RECORD_ONLY checkpoint using the pinned target LST and M4R A2L comparative evidence. No work-order lifecycle transition.
+
+**Technical result:** the target-side equation is now explicit: the 0x10FEA AN27-indexed UWORD result is multiplied by the 0x0A552 UBYTE correction; the fixed-point result feeds FFFF84AC and the four-times/clamped FFFF8496 working word. M4R A2L identifies the corresponding strong structural/function candidate mTTPINT (“TP initial value table”) in the “Pulse width equivalent to cylinder air quantity / TP” function with COMP_0052 = 1/2048 ms. EL19A timer scale/prescaler remains to be independently proven. sub_5425C then combines FFFF8494 with distinct FFFF1C9A and dynamic FFFF1471 operands, generates FFFF1D66 per-channel base and FFFF119C signed delta, then sub_4A784/sub_543CC/sub_28794 feed ATUII DCNT8 scheduling.
+
+**Publication:** added EVIDENCE/EL19A_TP_INITIAL_VALUE_FUEL_CORRECTION_RECONCILIATION_2026-12-23.md; appended checkpoints to CONTROL/WO90273.md and PROJECT_STATE.md. WO90273 remains IN_PROGRESS. The prior shorthand identifying FFFF1C9A as PID-0x44 “lambda” is explicitly qualified: its physical identity/scale are unresolved. 0x0A552 is now target-confirmed as a multiplicative TP correction, not BFS/global K. Physical MAF transfer and global airflow-to-load K remain NOT LOCATED.
+
+**Boundary:** no ROM, LST, A2L, calibration XML, V22/V23, Findings, scanner/tool source or work-order lifecycle change. No new WO created.
+
+**State:** UNLOCKED
