@@ -1,4 +1,4 @@
-# EL19A — ATUII channel-8 timer basis and TP-state input reconciliation V3
+# EL19A — ATUII channel-8 timer basis and TP-state input reconciliation V4
 
 **Date:** 2026-12-23  
 **Disposition:** additive target-code / SH7058-hardware-manual reconciliation; RECORD_ONLY  
@@ -198,3 +198,32 @@ A target-side straight-line effective-index pass was applied to the 724 indexed 
 - 109/724 store indices remain unresolved by this pass. They remain candidates until their reaching definitions / effective addresses are established. No conclusion is made that these remaining stores do or do not write `FFFF10BC`.
 
 **Updated decision:** the resolved candidate pool has narrowed from 724 to 109 unresolved effective-index stores, but the `FFFF10BC` producer remains OPEN. The four confirmed readers (including `0x37272` in the TP-state builder) remain unchanged. No MAF-to-TP edge is proven.
+
+
+## 10. Corrected denominator and complete resolution of FFFF1054 indexed STORE candidates
+
+This section supersedes the indexed-store counts in section 9. The earlier 615/724 figure used the total 615-PC straight-line result set as though all 615 PCs belonged to WO65118's 724-row unresolved candidate pool. They did not. Reconciliation against the exact index rows gives the following corrected denominator:
+
+- WO65118's unresolved index contains **724** indexed STORE rows with the base register proven as `FFFF1054` and the `r0` index unresolved.
+- The earlier straight-line parser resolved 615 stores across the complete listing. Exact PC reconciliation shows that **527** of those 615 belong to this specific 724-row unresolved pool; the remaining 88 are outside this pool and are not counted as resolutions of its candidates.
+- Therefore **197** candidate rows remained in the correctly matched pool (724 − 527), not 109 or 196.
+
+All 197 residual candidate effective offsets have now been resolved:
+
+- **194/197** were recovered by straight-line `r0` provenance at the candidate PC, using the pinned listing's literal or annotated ROM-word loads, register moves, zero/sign extensions, shifts, and simple immediate arithmetic. This additional pass records only the index register value; it uses the WO65118 row's already-proven `FFFF1054` base.
+- The remaining **3/197** required control-flow / delay-slot reconciliation:
+  - PC `0x4A47E`: both incoming paths load offset `0x22A` before the store; effective destination `FFFF127E`.
+  - PC `0x5713C`: the only incoming branch to `loc_57136` is `0x57130`; it carries the `0x3EF` value loaded at `0x5712E`; effective destination `FFFF1443`.
+  - PC `0x665B2`: the only incoming branch to `loc_665B0` is `0x6656A`; it carries the `0x317` offset loaded at `0x66568`; effective destination `FFFF136B`.
+- The newly accounted row at PC `0x9EEE8` resolves to offset `0x5D4`, effective destination `FFFF1628`.
+- Across all 197 residual rows, the resolved offsets contain **142 distinct values** and **zero instances of offset `0x68`**.
+
+Combined result: all **724/724** indexed STORE candidates in the WO65118 unresolved pool that use base `FFFF1054` now have an effective index offset. None writes `FFFF1054 + 0x68 = FFFF10BC`. This closes the previously open computed-index STORE pool for that exact base/operand form. It does not exclude pointer-based copy helpers with runtime-supplied destinations, the generic receive-parser ingress window, or external/runtime updates for which no target-specific request or destination has been observed.
+
+### Corrected disposition
+
+- `FFFF10BC`: four confirmed UWORD readers remain (`0x37272`, `0x6891C`, `0x68D18`, `0x76782`). No direct, literal GBR+0x68, or indexed STORE to this cell is identified in the pinned static listing after the 724-row candidate pool is resolved. Its actual upstream/runtime writer and physical meaning remain unproven.
+- `FFFF99AE`: two confirmed UWORD readers remain (`0x37378`, `0xBE1E6)); the 35 indexed STORE forms with base `FFFF9916` resolve to other offsets. No static writer is identified by the bounded audit.
+- Selector-4 sample `FFFF17B6` still has no demonstrated dataflow edge into either field. MAF-to-TP remains **OPEN / NOT PROVEN**.
+
+**Correction note:** section 9's statement that 615/724 candidates were resolved and 109 remained is superseded. The reconciled sequence is 527 previously resolved within the 724-row unresolved pool, followed by 197/197 residual rows resolved in this section. No calibration XML, ROM, LST, A2L, V22/V23, tooling, or work-order lifecycle is changed. **WO90273 remains IN_PROGRESS.**
