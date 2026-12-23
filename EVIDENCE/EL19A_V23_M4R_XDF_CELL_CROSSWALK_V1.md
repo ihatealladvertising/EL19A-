@@ -1,56 +1,95 @@
-# EL19A V23 M4R A2L + XDF cell cross-reference
+# EL19A V23 — full M4R, V6 A2L and XDF cross-reference
 
-Generated from the pinned EL19A target ROM, V23 XML, both M4R relational A2L exports, and the existing 19BE2A XDF-to-EL19A bridge.
+This is a relaxed candidate-elimination pass over the pinned EL19A ROM. Nissan symbols are moved to the start of titles where a useful donor symbol or symbol family is present, but donor identity, target function, and target scaling are kept as separate evidence questions.
 
-## Scope and source identity
+## Pinned sources
 
-- Target ROM: `VERSA f501.bin`, SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`, decoded size 1,048,576 bytes.
-- V23 XML: `CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml`, 431 root tables decoded from the binary.
-- M4R-746 A2L: `RD9A0200_INV.A2L`, SHA-256 `bc75cb58146b52508ddad08726b5007975713df193877a338553af391ce3833d`.
-- M4R-712 A2L: `RD96C000_INV.A2L`, SHA-256 `46d3b72236c23df8b49da74d399d0c75e52abb7f9c4ae57e66d4073262dedb8c`.
-- M4R relational export: 12,405 characteristics and 574 AXIS_PTS across both A2Ls; raw payload and each characteristic's own axis references are retained in the ledger.
-- XDF: `19BE2A.xdf` donor bridge, Git blob SHA `ec96ed721a49d6d100cf9f5fbc0f9c8273914119`; the existing bridge contributes 7 target-address anchors.
+- Target: `VERSA f501.bin`, FID `8CMCKRN5`, SH7058/SH705822N, big-endian, 1,048,576 bytes; SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`.
+- Target definition: `CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml`, 431 root objects.
+- M4R-746 A2L: `RD9A0200_INV.A2L`; SHA-256 `bc75cb58146b52508ddad08726b5007975713df193877a338553af391ce3833d`.
+- M4R-712 A2L: `RD96C000_INV.A2L`; SHA-256 `46d3b72236c23df8b49da74d399d0c75e52abb7f9c4ae57e66d4073262dedb8c`.
+- Relational export: `EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_relational_a2l_v1.jsonl.gz`. It carries 12,405 characteristic declarations and 574 AXIS_PTS declarations; the current numeric payload sweep uses 1,469 characteristics and 557 AXIS_PTS with usable decoded vectors.
+- M4R master index: `CALIBRATIONS/EL19A_M4R_master_symbol_tree_index.tsv`, 7,121 Nissan symbol records.
+- V6/CF48D donor index: `v19_a2l_compu_candidates.tsv`; kept separately from M4R evidence because it is a different donor calibration.
+- Cross-family lead set: `EVIDENCE/STAGE3_EL19A_UNIFIED_LEADS.tsv`.
+- XDF: `19BE2A.xdf`, a VQ40/SH7058 donor, not the EL19A target; Git blob `ec96ed721a49d6d100cf9f5fbc0f9c8273914119`.
 
-## What was decoded
+## Binary extraction and candidate search
 
-Every V23 root object has its entire raw cell vector decoded from the 1 MiB target binary using the XML's storage address, element width, and big-endian byte order. The ledger also stores each table's declared axes and their raw target-ROM breakpoint values. No XML scaling was applied to the stored raw vectors; formula/conversion evidence remains separate.
+All 431 V23 roots have their complete raw cell vector decoded from the target binary using the XML storage address, element width, and big-endian byte order. The corresponding declared target axes and address-backed raw breakpoints are also carried in the ledger. The stored cell values are not converted by RomRaider scaling during extraction.
 
-The M4R relational ranking includes 11,207 target/donor candidate rows over 280 target addresses. Each table row carries the top three ranked M4R candidates, donor raw values, donor physical values, source variant, conversion, function references, and the candidate's own A2L axis points. The donor byte order is retained rather than compared as literal byte strings to the target.
+The earlier M4R relational rank file contributes 11,207 target/donor rows over 280 target addresses. The ledger retains its top three donor candidates and adds a second, broader search against all 1,469 M4R characteristic vectors. This broad pass requires the same table kind (MAP/CURVE), same element width, and same point count before comparing values. It stores the top five distinct donor symbols, donor values/conversions/functions, and that characteristic's own A2L axes.
 
-## Candidate elimination counts
+| Broad full-inventory measure | Result |
+|---|---:|
+| V23 2D/3D roots examined | 379 |
+| Flat 2D/3D roots in the current ROM | 109 |
+| Non-flat 2D/3D roots | 270 |
+| Non-flat roots with at least one candidate under the relaxed cell/axis screen | 149 |
+| Roots with at least one semantically compatible target/donor axis candidate | 22 |
+| Target roots with a same-width/length M4R AXIS_PTS value candidate | 60 |
+
+The 149 are candidate-bearing tables, not 149 identified maps. A value-shape hit is deliberately easy to obtain: curves with smooth ramps, shelves, or monotonic breakpoints can correlate well even when the underlying physical quantities are unrelated. The stronger axis subset is still a lead, not proof; the axis check compares only the characteristic's own declared A2L axis references and broad domain labels, not arbitrary nearby donor axes.
+
+The older 280-address relational screen remains useful as a higher-context crosswalk:
 
 | Measure | Result |
 |---|---:|
-| V23 root tables decoded | 431 |
-| Root objects with M4R ranking rows | 280 |
-| M4R target/donor rank rows | 11,207 |
-| Rank rows: geometry only | 7,608 |
-| Rank rows: geometry + payload available | 3,555 |
-| Rank rows: Pearson ≥ 0.990 | 43 |
-| Rank rows: normalized 16-bin exact | 1 |
-| Best candidate per target: T4 value-shape only | 31 |
-| Best candidate per target: T2 donor conflict | 2 |
-| Best candidate per target: weak/unresolved | 247 |
+| M4R rank rows | 11,207 |
+| Geometry only | 7,608 |
+| Geometry + payload available | 3,555 |
+| Pearson >= 0.990 | 43 |
+| Normalized 16-bin exact | 1 |
+| Best candidate tier: T4 value-shape only | 31 addresses |
+| Best candidate tier: T2 donor conflict | 2 addresses |
+| Best candidate tier: T5 weak/unresolved | 247 addresses |
 
-The existing relational triage identifies 44 strong value-shape rows across 14 addresses, but none had an exact compatible raw-axis match or a high axis-shape-only match to the same characteristic's own declared axis. Several apparent matches are therefore process-of-elimination leads rather than symbol identities. In particular, monotonic 8-cell vectors can correlate above 0.99 with unrelated M4R curves; datatype width, physical axis, and target query context must be considered before promoting them.
+These figures describe candidate ranking, not confirmed equivalence. In the full ledger, every candidate keeps its source variant, datatype/width, unit, conversion, cell vector, function membership and own axis data. The M4R-712 and M4R-746 files are related M4R lineage and are not treated as independent target-side proofs.
 
-## XDF coverage
+## XDF and cross-family evidence
 
-The seven target anchors are carried in the ledger. One is the exact 0x0A552 main fuel-compensation scaling equivalence; three are ignition trim structural leads; and three retain the unresolved misfire-threshold versus knock-slice naming conflict. The XDF contains many more donor definitions, but without its paired donor ROM image only these existing target crosswalk anchors are currently usable for target-side comparisons. No new XDF value transfer was inferred here.
+The XDF bridge still provides seven explicitly curated target anchors: three ignition-trim structural leads, the 0x0A552 main fuel-compensation scaling equivalence, and three unresolved misfire-threshold-versus-knock-slice comparisons. The XDF contains 848 XDFTABLEs, but this repo does not contain its paired donor calibration binary for a full payload-to-payload comparison. The two exact target-address overlaps found by direct address search (0x0FEC0 and 0x0E9AC) are geometry/role mismatches, so no extra XDF value transfer was made.
 
-## Title-prefix normalization
+The new ledger attaches 122 V6/CF48D address-index rows, M4R master-index address alternatives for 50 target roots, and 289 Stage 3 cross-family lead records. These are kept as separate donor/evidence sources; a V6 structural-single symbol is not relabelled as an M4R symbol.
 
-The V23 XML already contained 31 M4R-hypothesis title tags. For 23 of those, the title text maps unambiguously to an exact symbol spelling in the M4R A2L index. The XML edit prefixes those exact symbols (for example, `Ctp_...`) ahead of the unchanged existing title and hypothesis marker. The ledger carries the full M4R-712 and M4R-746 characteristic record, raw values, conversions, description, function references, and own axis values for each prefixed symbol. At this pass, the 431 titles divide into 23 prefixed exact M4R symbols, 63 pre-existing symbol-style prefixes from other evidence sources, and 345 objects still without a defensible symbol prefix; the latter are kept unmapped rather than assigned arbitrary A2L names. Across the 280 ranked target addresses, the best candidate tier is T5 weak/unresolved for 247 addresses, T4 value-shape-only for 31, and T2 donor-conflict for 2. Two additional T3 rows appear among alternatives but are not the top-ranked result for a target. This is a title-format normalization only: it does not promote confidence, change a table description, transfer donor units/scalings, or modify axes/cell values. Existing Nissan-style symbols from other evidence sources and unresolved candidates were left intact.
+## Title-prefix changes and confidence
+
+Thirty-one titles were revised in this pass. The edits put donor symbol text at the literal beginning of the title and retain the [P], [SH7058-CONSENSUS], M4R hypothesis, or competing-candidate qualifiers. A symbol at the front is a searchable candidate label; it does not by itself promote a table to confirmed status.
+
+| Current title/evidence status | Roots |
+|---|---:|
+| M4R symbol hypotheses retained as title prefixes | 19 |
+| M4R shape-only hypotheses with explicit unresolved marker | 4 |
+| V6/SH7058 donor symbol candidates moved to title front | 26 |
+| Target-consumer-supported V6 symbol candidate (0x10FEA) | 1 |
+| Pre-existing project symbol prefixes from other evidence | 63 |
+| M4R ranked candidates, no title symbol assigned | 36 |
+| No current symbol candidate | 282 |
+| **Total V23 roots** | **431** |
+
+Four old M4R prefixes were specifically downgraded to unresolved hypotheses because the master symbol index did not support the target-address mapping: 0x0F072, 0x0F38E, 0x1031C and 0x105FC. The LPG suffix in the 0x0F072 hypothesis is not present as an exact symbol in the master index. The other three remain shape-only alternatives, not exact address assignments.
+
+### Important example: 0x10FEA
+
+The target-side reconciliation in `EVIDENCE/EL19A_TP_INITIAL_VALUE_FUEL_CORRECTION_RECONCILIATION_2026-12-23.md` and `CONTROL/WO90273.md` supports 0x10FEA as an AN27-indexed initial TP-like value curve. The two callers derive the query from AN27 temperature RAM fields and stage the interpolated word at FFFF1848. The result then combines with the 0x0A552 multiplier; the corrected TP-like value is written to FFFF84AC / FFFF8496. This is why the title now begins `mTTPINT` with a [P] marker.
+
+The mTTPINT name and 1/2048 ms conversion are V6/CF48D A2L donor evidence; the EL19A target trace supports the initial TP-like function, but it does not independently prove a physical injector on-time or target timebase calibration. M4R shape alternatives such as `Ctp_tco_ini_i_sta` and `Ctp_tco_pinj_fim_alco` remain donor comparisons, not substitutes for the target consumer path.
+
+### Two deliberately unresolved examples
+
+- **0x110DA / `Ctp_sta_off_ofs`:** the M4R donor vector is a strong shape match, but its own axis is coolant temperature. The EL19A target uses a separate target axis vector and the reader query is U8[FFFF84BE], whose source/domain remain unresolved. Do not transfer the donor RPM/Celsius semantics.
+- **0x1501C / `Ctd_inj_efy_dz`:** both M4R variants produce a strong value-shape hit, but the donor's own axis is cylinder count 0..7 while the target currently has a static UWORD grid. That remains a value-pattern hypothesis, not a semantic match.
 
 ## Interpretation rules
 
-1. An A2L characteristic's own `AXIS_PTS_REF` is compared to the target table's declared axis; no unrelated donor axis is borrowed.
-2. M4R-712 and M4R-746 corroboration is recorded as two variants of related M4R calibration lineage, not as independent target proof.
-3. Raw target cells are big-endian; M4R source cells use the source byte order declared by the relational export (little-endian for these donor binaries). Numeric values, data widths, conversions, and axes are compared separately.
-4. Pearson correlation and normalized 16-bin similarity are candidate-ranking signals. They are not sufficient alone to assign a Nissan symbol.
-5. All unresolved/weak rows remain in the ledger; no missing symbol is invented.
+1. Compare an M4R characteristic only with its own declared `AXIS_PTS_REF`; do not borrow a similar axis from another characteristic.
+2. Keep target big-endian data separate from M4R donor byte order, conversion formulas and physical values.
+3. M4R index links, V6/CF48D A2L links, XDF anchors and Stage 3 target-side leads are separate evidence layers; they are not merged into a fictitious single confidence score.
+4. Pearson correlation and normalized 16-bin similarity are ranking tools. Exact/near patterns are not enough when target query inputs or donor axes conflict.
+5. Flat target payloads do not provide useful cell-pattern discrimination. They remain in the ledger, with alternatives and other evidence, but are not forced into symbols.
+6. No table values, axes, scaling definitions, or target calibration data were changed by this title/evidence update.
 
 ## Files
 
-- `EL19A_V23_M4R_XDF_CELL_CROSSWALK_V1.tsv`: one row per V23 root object, with full target cell arrays, target axes, XDF anchor (where available), top three M4R candidates including donor cell/axis values, and source A2L payloads for every symbol prefix already attached to a title.
-- `EL19A_8CMCKRN5_curated_v23.xml`: only the exact M4R Nissan symbol prefixes described above were added to the beginning of those existing hypothesis titles.
+- `EL19A_V23_M4R_XDF_CELL_CROSSWALK_V1.tsv`: 431 rows with complete EL19A raw cell vectors/target axes, prior relational top-three candidates, full-pool M4R characteristic candidates, M4R AXIS_PTS candidates, V6/CF48D candidate mappings, M4R index address candidates, Stage 3 evidence, and symbol-prefix provenance.
+- `EL19A_8CMCKRN5_curated_v23.xml`: title-prefix changes only. Candidate markers and unresolved states remain visible.
