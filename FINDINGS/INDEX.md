@@ -352,3 +352,10 @@ Every material change to calibration interpretation must create or update a find
 - 0x0FEE0: see FND-000086 / REC-000091. P0102/P0103 directly test the ADC4-derived FFFF8484 word; the 0x0FEE0 effective query grid is now closed at FFFF184C = 0,16,…,1008. The ETC consumer and PID-10 reporting equation are established; physical F11-45-to-AN4 continuity, Z units, voltage axis, direct g/s and normal-fuel join remain open.
 - FFFF1C9A: supplemental evidence in EVIDENCE/EL19A_MAF_AND_K_MULTIPLIER_RECONNAISSANCE_2026-12-23.md identifies a runtime Q14 injector-calculation operand, not a ROM airflow-to-load K.
 - 0x0A552 remains a main fuel-compensation map candidate. Global airflow-to-load K and injector-flow constant remain NOT LOCATED.
+
+## 2026-12-23 additive MAF donor comparison — `0x0FEE0`
+
+- The V6 and Juke A2Ls each declare `mQTBL` as a 64-point UWORD intake-air-quantity conversion curve with a fixed 0.00–5.04 V axis at 0.08 V spacing. The Juke A2L↔S19 table mapping is verified; the V6 A2L↔HEX pairing remains unverified.
+- The Juke 1TV1B cross-index records Pearson `r=0.999932` between Juke `mQTBL` and EL19A `0x0FEE0`. This is a strong shape correlation, not exact payload identity; raw pair calculations are not included in that artifact.
+- This makes `0x0FEE0` the strongest current MAF-related 64-point conversion/conditioning candidate when combined with the ADC4/P0102/P0103 target trace. It does not establish a target 0.08 V axis, g/s output or direct physical MAF-to-fuel link. Keep the XML object raw/provisional; see FND-000086 / REC-000091 and §7.7 of the reconnaissance report.
+
