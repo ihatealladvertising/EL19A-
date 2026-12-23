@@ -1,0 +1,92 @@
+# EL19A knock-count surface candidate register — 2026-12-22
+
+## Purpose and disposition
+
+Bounded pattern-match/elimination record for the three EL19A 16×16 UBYTE surfaces at `0x0B012`, `0x0B112`, and `0x0B212`.
+
+**Current disposition: strongest candidate family is Nissan knock-count/protection qualification (`mMKNKCPRT`), but semantic identity remains CONFLICTED with donor XDF misfire-detection-threshold labels.** Do not rename or promote the EL19A XML objects on this evidence alone. Keep the current neutral/provisional labels and raw UBYTE treatment.
+
+This is an evidence update, not a new work order. No XML, ROM, calibration values, or existing finding records are changed.
+
+## Target facts (reused, not re-traced)
+
+From [FND-000025](../FINDINGS/records/FND-000025.md), [WO64830](../CONTROL/WO64830.md), [WO65824](../CONTROL/ARCHIVE/2026-12-13/WO65824.md), and [WO90234 V2](EL19A_WO90234_KNOCK_AND_CORRECTION_SINK_GRAPH_V2.md):
+
+- `0x0B012`, `0x0B112`, `0x0B212` are contiguous 256-byte 16×16 UBYTE surfaces.
+- Shared axes: row/Y `0x0E0BE`, column/X `0x0E0E2`; exact raw vectors:
+  - `0x0E0BE`: `08 10 14 18 20 28 30 38 40 48 50 58 60 68 70 78`
+  - `0x0E0E2`: `10 14 18 1C 20 28 30 38 40 48 50 58 60 68 70 78`
+- Query coordinates are `U8[FFFF85A4]` for rows and `U16[FFFF8494] >> 8` for columns. Their physical domains are not established by this record.
+- `0x0B012` and `0x0B112` are mutually exclusive alternatives selected by `FFFF35BD.bit1`; both write `FFFF2871`. `0x0B212` is unconditional and writes `FFFF2870`.
+- Target output is an unsigned byte used in sentinel/threshold comparisons and internal status/counter updates. The traced path does not decode the map value into degrees, timing, dwell, or another physical retard quantity. This establishes threshold/qualification-like use, not whether the protected event class is knock or misfire.
+- The three payloads differ from one another; they share their first three rows and diverge from row 3. The B012 payload has a saturating `0x80` ramp in its upper-left region.
+
+## Donor comparison A — Nissan SH7058 A2L knock family
+
+Repository donor crosswalk `EVIDENCE/WO70027_TABLE_MAP.tsv` identifies donor `mMKNKCPRT` at `0xAA9E` as a 16×16 `REC_UBYTE_C` map with axes `mTKNKCPN` (`0x1216C`) and `mTKNKCPI` (`0x1215C`). The donor caller is listed at `0x54264`.
+
+The corresponding axis payload hashes in `EVIDENCE/WO70027_AXIS_MAP.tsv` are:
+
+- `mTKNKCPN`: `683e61ed4a4f4c638c660beb64dc537b434b7c0433b943577accab1fb96e4fe6`
+- `mTKNKCPI`: `b4659863dfd1e6291bda2e627ffebe6e654d610980c73c4373cfc0c019765365`
+
+The EL19A axis hashes are different:
+
+- `0x0E0BE`: `a1f317ba81b92fc64506c6cac43b8180f69ae2e18dd8cf545ef738380f1d5e22`
+- `0x0E0E2`: `34525846900966a554698151c2c4f7f61934d90410e5aa24c374cd62fa29d4b2`
+
+Therefore the match is geometry and donor-family naming, **not exact axis payload identity**.
+
+### Important donor payload caveat
+
+`EVIDENCE/WO70027_PAYLOAD_COMPARE.tsv` reports the donor `mMKNKCPRT` payload hash as `5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1`, identical across its two donor ROM comparisons. However, the same file reports the exact same 256-byte payload hash for donor `mMMBTCPRT` (MBT correction protection family). This makes the donor payload itself **non-discriminating between those two donor labels**. It is not evidence that EL19A's payload equals either donor payload.
+
+WO65319's family summary places `mMKNKCPRT` in a broader knock-control family, but explicitly classifies the EL19A B-family correspondence as unresolved because target geometry/output differs from donor knock-retard tables. The A2L label is useful vocabulary, not target proof.
+
+## Donor comparison B — VQ40DE SH7058 XDF misfire-threshold trio
+
+The pinned `19BE2A.xdf` bridge evidence maps:
+
+| XDF donor | EL19A target | Delta | Donor label |
+|---|---|---:|---|
+| `0xB191` | `0x0B012` | `-0x17F` | Misfire detection threshold (A) [?] |
+| `0xB291` | `0x0B112` | `-0x17F` | Misfire detection threshold (B) [?] |
+| `0xB391` | `0x0B212` | `-0x17F` | Misfire detection threshold (D) [?] |
+
+All are 16×16 UBYTE structures. The donor's own `[?]` confidence marker explicitly means the semantic role is unproven. The XDF guide's roughness-threshold/RPM/load description is donor-side only and cannot be assigned to EL19A.
+
+The target's common geometry, contiguous 0x100-byte spacing, and shared first-row motif support a related table family. They do not distinguish knock-count qualification from misfire roughness thresholds. The donor is VQ40DE, not an EL19A engine definition; transfer remains structural only.
+
+## Elimination and confidence
+
+| Candidate interpretation | Assessment | Reason |
+|---|---|---|
+| Direct knock-retard degrees / timing correction | **Eliminated for this reader path** | Target output remains UBYTE threshold/status data; no degree conversion or timing sink in the traced consumers. |
+| Knock-count / knock-protection qualification surfaces | **Strong candidate; unconfirmed** | Nissan donor A2L has a same-geometry UBYTE `mMKNKCPRT` knock-count-protection map; target behavior is threshold/counter-like. Axis vectors do not match exactly and donor payload is shared with a non-knock donor label. |
+| Misfire-detection threshold surfaces | **Live competing candidate; unconfirmed** | Three-way XDF structural alignment with explicit misfire-threshold labels; XDF labels carry [?], and no target misfire endpoint has been proven. |
+| Generic threshold/index maps unrelated to knock or misfire | **Not eliminated** | Target evidence establishes threshold/qualification behavior but not the event source. |
+
+**Confidence:** HIGH in target geometry, queries, selector, and output behavior; MEDIUM-LOW in knock-count family correspondence; MEDIUM-LOW in misfire-threshold correspondence; LOW in final physical identity.
+
+## Next bounded discriminator
+
+Do not repeat the completed `sub_77608` reader/sink trace. The useful next step is to resolve the producer/domain and consumer meaning of the already-known target RAM fields:
+
+1. Identify the producer and physical/event domain of `FFFF85A4` and the high byte of `FFFF8494` (the two table query coordinates).
+2. Search existing target evidence for where `FFFF2870` / `FFFF2871` are consumed after this lookup, especially diagnostic misfire counters/status versus knock-event counters/protection state.
+3. Reconcile `FFFF35BD.bit1` with the mode/state that selects the B012 versus B112 alternative.
+4. Only if existing target evidence cannot distinguish the event class, inspect donor function membership around the Juke `mMKNKCPRT` caller and the VQ40DE XDF's A/B/D selection metadata. Do not infer target identity from a donor label alone.
+
+A positive target-side misfire endpoint would favor the XDF interpretation; a positive knock-event counter/protection endpoint would favor `mMKNKCPRT`. Until then, preserve both hypotheses.
+
+## Sources
+
+- [FND-000025](../FINDINGS/records/FND-000025.md)
+- [WO64830](../CONTROL/WO64830.md)
+- [WO65824](../CONTROL/ARCHIVE/2026-12-13/WO65824.md)
+- [WO65319](../CONTROL/WO65319.md)
+- [WO70027 table map](WO70027_TABLE_MAP.tsv)
+- [WO70027 axis map](WO70027_AXIS_MAP.tsv)
+- [WO70027 payload comparison](WO70027_PAYLOAD_COMPARE.tsv)
+- [V23 + XDF bridge evidence](EL19A_V23_XDF_BRIDGE_EVIDENCE_V1.md)
+- [WO90234 V2 knock/correction sink graph](EL19A_WO90234_KNOCK_AND_CORRECTION_SINK_GRAPH_V2.md)
