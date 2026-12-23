@@ -886,10 +886,10 @@
       </table>
       <description>[SH7058-TARGET / RAW] sub_22DF8@0x452DA reads 8 UBYTE values on fixed raw query grid 0..224 step32. Query is caller-computed UBYTE FFFF11B8; result is consumed in a multiply/sub_21AC0 path, but the input physical domain and Z units remain unresolved. Keep axis and Z raw.</description>
     </table>
-<table name="ADC0-Derived Query Response Curve [physical role unresolved]" category="Unknown" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E708" description="Reader sub_22DF8 at 0x452EE; query U8[FFFF11BC] = max(U8[FFFF852A], ROM[0x85B3]=1). U8[FFFF852A] mirrors U8[FFFF858A] = min(U16[FFFF17BA] >> 2, 255); U16[FFFF17BA] derives from ADC0 data register FFFF F800 shifted right 5. ADC0 external signal and physical units are unresolved. Lookup result participates in internal product/divide staging to FFFF1D4D; no coil, dwell-time, alternator or spark endpoint is proven. M4R ip_cur_ad_sp uses an n_32 RPM axis and is not a target query-domain match." storagetype="uint8" endian="big" sizey="8">
+<table name="Control Module Voltage Query Response Curve [Z units unresolved]" category="Unknown" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E708" description="Reader sub_22DF8 at 0x452EE; query U8[FFFF11BC] = max(U8[FFFF852A],1). FFFF852A snapshots FFFF858A, whose producer is min(U16[ADDR0] >> 7,255); ADDR0 is AN0. The OBD Mode 01 PID 0x42 serializer reads FFFF858A and emits 80 times this byte; the PID formula (256*A+B)/1000 gives 0.08 V per query count. This establishes the control-module-voltage query domain. Board net, connector pin and divider ratio remain unverified. Lookup Z output remains raw; no terminal coil, dwell-time, alternator or spark endpoint is proven." storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Raw Query Coordinate [ADC0-derived byte; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
-        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+      <table name="Control Module Voltage (V) [0.08 V per query count; raw knots 0..224]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
+        <scaling name="Axis_Control_Module_Voltage_0p08V_per_count" units="V" expression="x*0.08" to_byte="x*12.5" format="0.00" fineincrement="0.08" coarseincrement="1.00" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>32</data>
         <data>64</data>
@@ -899,7 +899,7 @@
         <data>192</data>
         <data>224</data>
       </table>
-      <description>M4R comparison reviewed and not assigned: donor ip_cur_ad_sp uses an n_32 engine-speed axis under IGRE_Dwell_time_ad_appl_inci; the EL19A query is ADC0-derived and has unresolved physical identity. No amperes, RPM scale, dwell-time unit or donor symbol is transferred to this target object.</description>
+      <description>[SH7058-TARGET] This input axis is control-module voltage via AN0/ADDR0. PID 0x42 serializes the same FFFF858A byte as 80 × byte, yielding 0.08 V per count under the PID voltage formula. Raw axis knots 0..224 therefore display as 0.00..17.92 V in 2.56 V steps; the runtime query floor max(sample,1) makes the effective minimum 0.08 V. This establishes only the query/input domain. Z/output units and terminal use remain unresolved; no donor axis or scaling is transferred.</description>
     </table>
 <table name="RAW_0x0E730_2D_IMPL_uint8_16x1 [CONST]" category="System//Static or Constant Data (Tunability Unproven)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E730" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
