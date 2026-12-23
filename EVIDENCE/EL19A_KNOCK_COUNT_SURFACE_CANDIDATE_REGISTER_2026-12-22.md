@@ -113,3 +113,27 @@ The next useful bounded target task is not another map-reader trace. It is a foc
 Existing WO65845 records a bounded indexed negative for the selector bit: the only confirmed access at `0x77CB4` is a read of `FFFF35BD` under the `sub_77608` GBR context (`FFFF34C1`), followed by `tst #2`; no producer/set/clear row was found in the inspected indexes. The later consumer block uses a different carried GBR context (`FFFF2D2C`) for its status fields. WO65845 explicitly leaves those bases unreconciled for the selector question. Therefore the B012/B112 alternative cannot currently be named as fuel, octane, knock/misfire mode, or any other operating mode.
 
 This closes the cheap existing-evidence check: **selector origin remains external-or-unresolved in the bounded index, not a missing fact that can safely be inferred from the donor maps.** No new selector trace is justified without a concrete new target-side reference.
+
+
+## Target misfire-monitor cross-check — existing DTC evidence
+
+A search of the current target DTC artifacts found a real, separately classified ignition/misfire monitor:
+
+- `EVIDENCE/EL19A_DTC_SCALAR_ENDPOINTS_V1.tsv` identifies P0300 (slot 10, status bytes `FFFFA092..FFFFA094`) with a call path `sub_79776` → `sub_71F74` at `0x79A44` / `0x79A54`; the delay-slot argument is `r4=0x0A` (slot 10). The row's evidence level is `CALLSITE_ARGUMENT_VERIFIED`, not numeric-threshold proof.
+- The same row records P0301–P0304 cylinder-specific slots 9..6 in the adjacent monitor family. The monitor workspace includes `FFFF3454`, `FFFFB5E6` and `FFFF859C`; the paired `sub_5F5A8` reader inspects those DTC slots and reads ATU-II timer-capture input `FFFFF4AB` (`ATUII_TIOR3A_B`).
+- `INDEX/dtc_198_crosswalk.tsv` / `INDEX/dtc_198_and_writers.tsv` record additional P0300–P0304 status-slot accesses inside `sub_77608` (for example P0300 at `0x786C8/0x786D0`, `0x78B18/0x78B20`, and `0x78CB2/0x78CBA`; corresponding cylinder-slot accesses occur in the same blocks).
+- The B-family reader is also called by `sub_77608`, so the two functions' work is co-located in the wider engine-state routine. **That is only a co-location / shared-scheduling observation.** The available DTC records do not show a dataflow edge from `FFFF2870/FFFF2871`, `FFFF2834..FFFF2839`, or `FFFF27CA..FFFF27CE` into P0300–P0304 status slots or into the `sub_5F5A8` misfire-monitor input path.
+- Conversely, WO90240 records the B-family's eight first-consequential sinks as the derived fields `FFFF2834`, `FFFF2839`, `FFFF27CB`, `FFFF27CA`, `FFFF2876`, `FFFF27CC`, `FFFF27CD` and `FFFF27CE`; WO64830/WO65824 then trace these into unsigned threshold comparisons, state bits and counter maintenance. The P0300 monitor artifacts do not identify those fields as its numeric thresholds.
+- OBD Mode $06 cannot bridge this gap: [WO65242](../CONTROL/ARCHIVE/2026-12-13/WO65242.md) records an explicit unsupported-service response (`7F 06 11`) in the bounded service dispatcher. This is not a claim that no internal monitor data exist; it means a Mode $06 result/limit record cannot be used as the missing cross-reference on that path.
+
+### Effect on candidate ranking
+
+This check **weakens, but does not falsify,** the VQ40DE XDF's misfire-threshold interpretation. The target does implement P0300–P0304 monitor logic, but the currently documented monitor has its own timer-capture/status-slot path, and no bridge from the B-family outputs to that monitor has been demonstrated.
+
+The Nissan Juke `mMKNKCPRT` knock-count-protection analogue therefore remains the leading family-name clue, while still only a donor analogy. I would now rank the live interpretations:
+
+1. **Knock-count / knock-protection qualification — leading candidate, still unconfirmed.** Supported by the Nissan `mMKNKCPRT` 16×16 UBYTE family match and target threshold/counter-style processing. Not supported by exact axis or payload identity, nor by a target knock-event source endpoint.
+2. **Misfire-detection threshold maps — secondary competing candidate.** Supported by the VQ40DE XDF's three-map structural alignment and the existence of a target P0300–P0304 monitor, but the XDF label itself is `[?]` and the target DTC path has no demonstrated dependency on the B-family results.
+3. **Generic internal event/qualification thresholds — still possible.** The target-side sink trace identifies qualification and counter state, not the event class.
+
+The distinction remains open. Do not rename the tables, convert their UBYTE values, or update V23 XML from this ranking. The immediate missing discriminator is a target-side edge from the B-derived threshold fields/counters to a verified knock-event state or a verified P030x monitor decision. Without such an edge, stop at family-level hypothesis.
