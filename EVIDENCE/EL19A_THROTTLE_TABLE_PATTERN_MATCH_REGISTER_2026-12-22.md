@@ -214,6 +214,7 @@ This synthesis reuses existing repository evidence; no new broad scan or instruc
 - [FND-000021 — 0FEE0 64-entry correction](../FINDINGS/records/FND-000021.md)
 - [REC-000024 — 0FEE0 geometry and donor-match correction](../FINDINGS/reconciliations/REC-000024.md)
 - [REC-000038 — A0E2/A272 consumer separation](../FINDINGS/reconciliations/REC-000038.md)
+- [FND-000059 — D456/D656 normal-bank X-axis clamp](../FINDINGS/records/FND-000059.md)
 - [WO65305 — pedal family target path](../CONTROL/WO65305.md)
 - [WO65140 — rejected 0FEE0/mTATVO semantic match](../CONTROL/WO65140.md)
 
