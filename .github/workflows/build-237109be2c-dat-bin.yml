@@ -1,0 +1,39 @@
+name: One-off 237109BE2C DAT to BIN extraction
+
+on:
+  push:
+    branches:
+      - work/build-237109be2c-dat-bin-20261223
+    paths:
+      - ".github/workflows/build-237109be2c-dat-bin.yml"
+      - "tools/build_237109be2c_bin.py"
+
+permissions:
+  contents: read
+
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository DAT and workbench loader source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Decode DAT and validate the resulting image
+        run: |
+          python tools/build_237109be2c_bin.py \
+            --input 237109BE2C.dat \
+            --output dist/237109BE2C.bin \
+            --metadata dist/237109BE2C.build.json
+      - name: Upload decoded BIN and validation metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: 237109BE2C-decoded-BIN
+          path: |
+            dist/237109BE2C.bin
+            dist/237109BE2C.build.json
+          if-no-files-found: error
+          retention-days: 30
