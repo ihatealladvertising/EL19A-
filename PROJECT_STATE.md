@@ -106,3 +106,11 @@ The GitHub register now records WO64832–WO64838 as technical scopes complete; 
 
 ## Migration boundary
 Historical V55 checkpoint: GitHub contains the V55 Master Workbook binary and text control records / CSV supplement. V54 and V53 are retained as historical predecessors. V55 presence and Git blob/commit identity were verified; its local content hashes are recorded in the integration summary. The former OneDrive Control Notebook is superseded and intentionally unchanged. The old `active_work_orders.md` authority statement in this checkpoint is historical and no longer governs live work.
+
+
+## 2026-12-23 throttle / fuel-cut / VVT investigation sync
+
+- Added `EVIDENCE/EL19A_THROTTLE_FUELCUT_VVT_INVESTIGATION_2026-12-23.md` as an additive RECORD_ONLY synthesis of the current bounded candidate-pool work. It distinguishes verified target mechanics from semantic hypotheses and donor-only names/conversions.
+- Curated V23's existing fuel-cut scalar pair at `0x868D/0x868E` now uses the exact selected titles `mEXNFC` / `mEXNRC`; 50 RPM/count remains provisional.
+- `0x0F3D6/0x0F3DE` remain RPM-indexed throttle-opening upper-limit schedules, not actuator motor-rate limits. `0x0EE08/0x0EE28` remain raw; D/N idle/basic-air-quantity references are leading hypotheses, with L/min scaling unpromoted. QH0/TVO vector families remain structurally corroborated with target scaling caveats. `0x0EEDE` remains a VVT-context lead, not a confirmed cam table.
+- No new WO was created, no scanner/tool development was started, and no other V23 semantic promotions were made.
