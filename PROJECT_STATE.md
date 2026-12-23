@@ -180,3 +180,10 @@ V4 of EVIDENCE/EL19A_ATUII_CHANNEL8_CLOCK_AND_TP_STATE_INPUT_RECONCILIATION_2026
 - PC 0x9EEE8: offset 0x5D4 -> FFFF1628.
 
 The result closes the precise indexed STORE pool using base FFFF1054; it does not exclude generic pointer-copy/parser ingress or external/runtime writes. FFFF10BC has four confirmed UWORD readers (0x37272, 0x6891C, 0x68D18, 0x76782). FFFF99AE has two (0x37378, 0xBE1E6); no static writer is identified in the bounded candidate audit. No selector-4 FFFF17B6 edge into either field is proven; MAF-to-TP remains OPEN / NOT PROVEN. No XML promotion, new WO, or lifecycle transition. WO90273 remains IN_PROGRESS; integration gate remains UNLOCKED.
+
+
+## 2026-12-23 follow-up — APC PULS selector and Timer11 sequence
+
+Added `EVIDENCE/EL19A_APC_PULS_SELECTOR_TIMER11_SEQUENCE_TRACE_2026-12-23.md` as a bounded RECORD_ONLY reconciliation. It separates the bounded `FFFF1146` selector index, the multiply-written `FFFF1154` Timer11 source byte, the conditional `FFFF133A` mirror, and the `FFFF1151` one-hot PULS mask. The trace records the two `INT_ATU11_IMI11A` remapping modes selected by `FFFF8684.bit7`, the direct/mirror source gate `FFFF8680.bit7`, Timer11B's `1→4→8→2→1` transition check and mismatch flag, and the `FFFF8695.bit7` Timer5 A/B pending-mask split. Qualified Timer5 handlers schedule Timer11 GR11A/GR11B at the observed `TCNT11+2` offset and update APC output-control state after PDDR pin-state qualification.
+
+This is an additive evidence note only: no new work order was created, WO65106/WO90278/WO90320 were not rewritten or reopened, and no XML, ROM, LST, A2L, workbook, or tool changed. Chronological first-writer order, runtime predicates for the `FFFF8684.bit7` latch, cylinder-to-PULS assignment, external wiring, physical time units, and exact APC byte/edge attribution remain unresolved.
