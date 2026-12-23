@@ -2267,7 +2267,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       </table>
       <description>ROM Pattern: CONST uint16[64] all=32768 (0x8000). Preserved from v17 (non-overlapping extent; parked in Other until target reader proof closes).</description>
     </table>
-    <table name="[P] Engine Operating Correction Map (0D8D6) [Legacy-best_guess]" category="Other//Legacy Preserved Candidates (v17 &amp; Best-Guess)//3D Surfaces" storageaddress="0x0D8D6" type="3D" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16" sizey="16">
+    <table name="[P] Torque_Model_Operating_Correction_Surface_0D8D6" category="Other//Legacy Preserved Candidates (v17 &amp; Best-Guess)//3D Surfaces" storageaddress="0x0D8D6" type="3D" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="10" storagetype="uint16" endian="big" />
       <table name="X axis (index placeholder; provisional)" type="Static X Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="10" storagetype="uint16" endian="big" />
@@ -2307,7 +2307,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
         <data>14</data>
         <data>15</data>
       </table>
-      <description>ROM Pattern: 16x16 uint16 u=149/256 range=[32182..34434] (non-mono-surface). Preserved from best_guess (non-overlapping extent; parked in Other until target reader proof closes).</description>
+      <description>ROM Pattern: 16x16 UWORD BE, 149 distinct values, range 32182..34434. Target lookup uses sub_22AFC and subtracts 0x8000 from the interpolated UWORD; both query domains and the final physical function remain unresolved. Strong donor-shape analogue: 19BE2A.xdf 0xD8AC, "Torque model - interpolation surface (C)" (16x16 UWORD BE, X-32768), same orientation, Pearson r=0.99603; target_centered ~= 0.4382 * donor_centered - 7.1 (R2=0.99208). Supporting but weaker M4R-746 analogy: Cmp_n_prs_tco_ti_fac, an RPM x EAL K-offset correction surface, r~=0.940 after index-based row resampling only. These are donor hypotheses, not EL19A semantic proof; no physical torque, injector, spark or actuator endpoint is confirmed. Retain Raw_UWORD and the provisional index-placeholder axes; do not transfer donor units. Structural overlap hold remains: the nominal 0x0D8D6-0x0DAD5 extent overlaps the held 0x0DAB6 candidate by 32 bytes. This entry remains parked in Other/Legacy and is not independently safe to tune.</description>
     </table>
     <table name="Ctp_ajs_etc_coup_clos — 2D IMPL uint8 8x1 [M4R-HYPOTHESIS:Ctp ajs etc coup clos] (0x0E634)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E634" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
