@@ -80,6 +80,23 @@ The mTTPINT name and 1/2048 ms conversion are V6/CF48D A2L donor evidence; the E
 - **0x110DA / `Ctp_sta_off_ofs`:** the M4R donor vector is a strong shape match, but its own axis is coolant temperature. The EL19A target uses a separate target axis vector and the reader query is U8[FFFF84BE], whose source/domain remain unresolved. Do not transfer the donor RPM/Celsius semantics.
 - **0x1501C / `Ctd_inj_efy_dz`:** both M4R variants produce a strong value-shape hit, but the donor's own axis is cylinder count 0..7 while the target currently has a static UWORD grid. That remains a value-pattern hypothesis, not a semantic match.
 
+
+
+## Target-side elimination: 0x0AB62 / 0x0AB72
+
+The broader value/axis search surfaced M4R `Cmp_blow_ctr_dec` against both of these byte-identical 4×4 UBYTE tables (Pearson (r\approx0.912)). That is a false positive, not a Nissan symbol assignment.
+
+The later V23 ETC batch solve and RPM-axis correction pass provide the target-side discriminator:
+
+- Both are called by `sub_6E3CC` through `sub_22B7C` and are part of the ETC diagnostic threshold/gating path.
+- Their axes are X `0x0F552=[0,23,40,45]`, the Q(TVO)/16 lookup grid, and Y `0x0F54E=[0,44,70,80]`, the provisional RPM breakpoints.
+- Q(TVO) is generated from `U16[FFFF14C8]` through `0x10F8A`, with the result written to `U16[FFFF33EC]`; the table query is clamped from `U16[FFFF33EC] >> 2`.
+- Map A, `0x0AB62`, has query-1 `UBYTE[FFFF33E6+8]` and stages its result at `FFFF2B4B`. Map B, `0x0AB72`, has query-1 `UBYTE[FFFF859C+8]` and stages its result at `FFFF2BF7`.
+
+This rejects the M4R blow-by label because its own axes are RPM × MAP (hPa) and its function is blow-by counter decrement; EL19A is RPM × Q(TVO) within the ETC diagnostic path. The donor's RPM-axis similarity explains the candidate score but does not establish functional equivalence.
+
+**Current naming boundary:** retain the existing ETC diagnostic threshold titles, but do not assign `Cmp_blow_ctr_dec` or another M4R symbol. The software role is now supported; the physical threshold units and final downstream physical effect remain unresolved, as recorded in FND-000040 / REC-000042. The two target maps remain separate objects because their query-1 sources and result RAM cells differ, despite identical payloads.
+
 ## Interpretation rules
 
 1. Compare an M4R characteristic only with its own declared `AXIS_PTS_REF`; do not borrow a similar axis from another characteristic.
