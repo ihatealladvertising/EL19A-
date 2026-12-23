@@ -1,0 +1,34 @@
+name: 237109BE2C automatic scan versus 19BE2A XDF
+
+on:
+  push:
+    branches:
+      - work/build-237109be2c-dat-bin-20261223
+    paths:
+      - ".github/workflows/analyze-237109be2c-xdf.yml"
+      - "tools/analyze_237109be2c_xdf.py"
+
+permissions:
+  contents: read
+
+jobs:
+  scan-and-compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository inputs and scanner tools
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run workbench, context-aware hybrid scan, auto-definition and XDF comparison
+        run: python tools/analyze_237109be2c_xdf.py
+      - name: Upload scan and XDF comparison package
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 237109BE2C-auto-scan-vs-19BE2A-XDF
+          path: dist/237109BE2C_xdf_comparison/
+          if-no-files-found: warn
+          retention-days: 30
