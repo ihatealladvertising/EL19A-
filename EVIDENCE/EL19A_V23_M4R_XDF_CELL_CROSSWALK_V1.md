@@ -29,7 +29,7 @@ The earlier M4R relational rank file contributes 11,207 target/donor rows over 2
 | Roots with at least one semantically compatible target/donor axis candidate | 22 |
 | Target roots with a same-width/length M4R AXIS_PTS value candidate | 60 |
 
-The 149 are candidate-bearing tables, not 149 identified maps. A value-shape hit is deliberately easy to obtain: curves with smooth ramps, shelves, or monotonic breakpoints can correlate well even when the underlying physical quantities are unrelated. The stronger axis subset is still a lead, not proof; the axis check compares only the characteristic's own declared A2L axis references and broad domain labels, not arbitrary nearby donor axes.
+The 149 are candidate-bearing tables, not 149 identified maps. A value-shape hit is deliberately easy to obtain: curves with smooth ramps, shelves, or monotonic breakpoints can correlate well even when the underlying physical quantities are unrelated. The 22-axis subset requires a same-length donor axis with a shared broad domain token (for example, RPM or temperature); this is deliberately relaxed and is still only a lead. It does not establish axis index order, physical conversion equivalence, or a matching downstream consumer.
 
 The older 280-address relational screen remains useful as a higher-context crosswalk:
 
