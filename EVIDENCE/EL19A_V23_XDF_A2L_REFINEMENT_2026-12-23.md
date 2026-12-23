@@ -64,6 +64,12 @@ XDF block relationships are structural offsets, not literal target-address parit
 4. Knock Slice Maps 1–3: the XDF misfire-threshold labels are retained as alternatives, not promoted over the target-side knock-slice evidence.
 5. MAF transfer function and global K multiplier: not solved by this XDF/A2L pass; do not infer either from `0x0FEE0`, the XDF donors, or these compensation curves.
 
+## QDSPT donor-label correction — 0x0924E
+
+The previous V23 title `mDDPAPO — QDSPT Enable Factor` incorrectly attached a donor A2L symbol to this target address. WO65817's target-side trace identifies `0x0924E` as a UWORD binary enable factor read in `sub_403D8`: zero disables the QDSPT factor and `0x00FF` enables it; the value is applied to the QDSPT table result. The donor `mDDPAPO` is a separate UWORD scalar at donor address `0x90EA`; its EL19A target address remains unknown, and the donor crosswalk candidates `0x9258` / `0x9290` are disputed. The XML now uses the target-supported title `QDSPT Enable Factor (0x0924E)` and explicitly rejects the donor-symbol assignment.
+
+This correction does **not** identify the screenshot's single `Throttle Reduction Rate = 52.34%` item. That screenshot item remains unresolved; `mDDPAPO` remains donor-only.
+
 ## Sources used
 
 - `19BE2A.xdf` and `EVIDENCE/EL19A_V23_XDF_BRIDGE_EVIDENCE_V1.md` (pinned XDF block crosswalk and confidence flags).
