@@ -886,10 +886,10 @@
       </table>
       <description>[SH7058-TARGET / RAW] sub_22DF8@0x452DA reads 8 UBYTE values on fixed raw query grid 0..224 step32. Query is caller-computed UBYTE FFFF11B8; result is consumed in a multiply/sub_21AC0 path, but the input physical domain and Z units remain unresolved. Keep axis and Z raw.</description>
     </table>
-<table name="Alternator Current Target Curve [M4R A2L hypothesis]" category="Engine Control//Electrical//Alternator Current Target" type="2D" scaling="Current_A_U8_x1over799p219" storageaddress="0x0E708" storagetype="uint8" endian="big" sizey="8">
-      <scaling name="Current_A_U8_x1over799p219" units="A" expression="x/799.219512" to_byte="x*799.219512" format="0.000" fineincrement="0.001" coarseincrement="0.05" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [M4R A2L n_32 hypothesis]" type="Static Y Axis" scaling="Axis_RPM_x32" storagetype="uint16" endian="big" sizey="8">
-        <scaling name="Axis_RPM_x32" units="RPM" expression="x*32" to_byte="x/32" format="0" fineincrement="32" coarseincrement="256" storagetype="uint16" endian="big" />
+<table name="ADC0-Derived Query Response Curve [physical role unresolved]" category="Unknown" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E708" description="Reader sub_22DF8 at 0x452EE; query U8[FFFF11BC] = max(U8[FFFF852A], ROM[0x85B3]=1). U8[FFFF852A] mirrors U8[FFFF858A] = min(U16[FFFF17BA] >> 2, 255); U16[FFFF17BA] derives from ADC0 data register FFFF F800 shifted right 5. ADC0 external signal and physical units are unresolved. Lookup result participates in internal product/divide staging to FFFF1D4D; no coil, dwell-time, alternator or spark endpoint is proven. M4R ip_cur_ad_sp uses an n_32 RPM axis and is not a target query-domain match." storagetype="uint8" endian="big" sizey="8">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="Raw Query Coordinate [ADC0-derived byte; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
+        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>32</data>
         <data>64</data>
