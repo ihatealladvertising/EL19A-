@@ -147,3 +147,76 @@ The lookup result is staged at `FFFF11BD`, but it is also held in a register and
 The review preview now presents `0x0E708` as **ADC0-Derived Query Response Curve [physical role unresolved]**, with raw UBYTE values and a raw `0..224` query grid at 32-count intervals. The unsupported amp conversion and RPM axis are removed. No donor symbol is assigned.
 
 **Review-only:** edited preview blob is recorded by the branch commit; no merge, PR or change to `main` was made.
+
+## Follow-up: wider consumers of the ADC0-derived query byte — 2026-12-23
+
+**Disposition:** RECORD_ONLY / REVIEW-BRANCH EVIDENCE ADDENDUM. No XML, ROM, LST, A2L, calibration payload, work-order lifecycle or `main` change. This follow-up asks whether the additional consumers narrow the physical identity of the ADC0-derived input.
+
+### 1. Source chain retained
+
+The target-side chain remains:
+
+```text
+U16[FFFFF800] (ADDR0)
+  -> INT_TRAPA62: >> 5 -> U16[FFFF17BA]
+  -> sub_35A02: >> 2, saturate to UBYTE -> U8[FFFF858A]
+  -> 96-byte snapshot FFFF8534 -> FFFF84D4 (+0x56)
+  -> U8[FFFF852A]
+```
+
+Combined expression:
+
+```text
+U8[FFFF858A] = min(U16[FFFFF800] >> 7, 0xFF)
+U8[FFFF852A] = snapshot(U8[FFFF858A])
+```
+
+This is the target's ADDR0 result register, not a physical pin name. The existing A2L label on FFFF17BA (`vSTBICN`) is not adopted: A2L declares UBYTE storage while the target producer/consumer chain reads FFFF17BA as UWORD.
+
+### 2. Independent consumer evidence
+
+**Snapshot byte FFFF852A**
+
+- The WO65118 exact-address index contains 81 byte-width reads and zero indexed writes for FFFF852A. Representative reader functions include `sub_38592`, `sub_3C590`, `sub_45160`, `sub_772D6`, `sub_7D006`, `sub_839BC`, `sub_952EC` and `sub_9881E`.
+- The zero-write index result is not a producer contradiction: that index does not model the 96-byte structure-copy transport. The subsequently verified source is FFFF858A, copied to FFFF852A at offset +0x56.
+- In the P1715 callback paths, FFFF852A is required to be at least 0x64 (100). The source report explicitly leaves this as a raw threshold, not a temperature, pressure, speed or load test.
+- In the separate 0x110DA eligibility path, `sub_90EA4` passes FFFF852A as R6 to `sub_91802`. The callee emits a composite Boolean result through the caller's FFFF97D0 output pointer. Its other inputs include FFFF84BE, FFFF84C1 (the separately identified AN27/F406 NTC-derived byte), FFFF1CD8, and multiple state/threshold fields. The report calls FFFF852A an auxiliary byte; it does not assign an individual physical meaning or establish which predicate test, if any, uniquely identifies it.
+
+**Source byte FFFF858A before the snapshot**
+
+The P1715 source-lineage addendum also records three other consumers reading the source-bank byte directly:
+
+- `sub_34A90`, PC 0x34AAE: unsigned comparison against 0x64, with a separate U16[FFFF85DA] > 0x18 condition.
+- `sub_34B10`, PC 0x34B26: corresponding 0x64 / FFFF85DA threshold pair under a separate mode branch.
+- `sub_B7890`, PC 0xB79DE: unsigned comparison U8[FFFF858A] >= ROM[0x8F22] (0x83), with additional guards on FFFF99F1, FFFF860D, FFFF1D48 and FFFF8602; passing sets bit 5 in FFFF3F3F.
+
+These are real threshold/state consumers, but the evidence does not establish a voltage-specific fault code, sensor type or engineering unit. The two 0x64 checks and the 0x83 check are not, by themselves, a voltage window.
+
+### 3. ADC-register distinction
+
+Do not conflate the ADC0 peripheral bank with result register ADDR0:
+
+- The FFFF852A source chain reads U16[FFFFF800], i.e. ADDR0.
+- The separately documented polled helper `sub_2AA64` uses selector 0x07 to select ADC0-bank channel 7 and read ADDR7 at FFFFF80E; selector 0x16 selects ADC1-bank channel 10 / ADDR22 at FFFFF834. Those callsites do not identify the physical source of ADDR0.
+- The static descriptor-like ROM records beginning at 0x13B50 were independently found to have no code consumer in this calibration. They cannot supply a channel-to-pin mapping for this input.
+- The currently inspected evidence does not resolve the board net/pin, ADC configuration or acquisition contract responsible for the ADDR0 sample consumed by INT_TRAPA62.
+
+### 4. Assessment
+
+The added consumers strengthen the functional description from “a byte used in one timer-offset calculation” to **an ADC0/ADDR0-derived internal byte reused by timer-offset arithmetic and multiple threshold/eligibility gates**.
+
+The decreasing timer-offset formula is directionally compatible with a voltage-dependent compensation input: a larger raw sample produces a smaller offset term. That is only a compatibility observation, not a unique signature. The separate threshold and eligibility consumers do not discriminate battery voltage from another analog input or scaled state variable. The input's physical identity, board net, engineering units and fault interpretation therefore remain **UNRESOLVED**. Battery voltage remains a candidate hypothesis, not a verified label.
+
+### 5. Next discriminating evidence
+
+The next useful target-side discriminator is the acquisition/configuration provenance for ADDR0 itself: establish whether/how channel 0 is selected or continuously converted, which routine/configuration owns the ADC0 control state, and whether the conversion is refreshed independently of the periodic INT_TRAPA62 reader. If the firmware does not encode that mapping, a board schematic or measured pin-to-ADDR0 correlation will be required. Repeating the M4R A2L name comparison or importing a voltage scale from another ECU would not resolve this boundary.
+
+### 6. Reused evidence
+
+- `EVIDENCE/EL19A_WO90228_INJECTOR_OFFSET_PRODUCER_V11.md`
+- `EVIDENCE/EL19A_WO90232_P1715_QUERY_SOURCE_LINEAGE_V1.md` and `EVIDENCE/EL19A_WO90232_P1715_QUERY_SOURCE_MATRIX_V1.tsv`
+- `EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/EL19A_110DA_TARGET_ROLE_V1.md`
+- `CONTROL/ARCHIVE/2026-12-13/WO65329.md` and `CONTROL/ARCHIVE/2026-12-13/WO65170.md`
+- `EVIDENCE/ARCHIVE/2026-12-13/EL19A_WO104_SUB_2AA64_SELECTOR_MAP_V1.md`
+
+No new WO was created. No merge or PR was opened. This branch remains a review-only branch.
