@@ -2795,7 +2795,7 @@
     },
     {
       "address": "0xaf72",
-      "name": "3D AXIS uint8 8x8 [TARGET QUERY-VERIFIED; RAW Z] (0x0AF72)",
+      "name": "[P] Fuel_Charge_Correction_Factor_RPM_Load_0AF72",
       "category": "Other//Unknown-Use & Unconfirmed Candidates//3D Surfaces",
       "type": "3D",
       "scaling": "Raw_UBYTE",
