@@ -106,3 +106,10 @@ A follow-up review of the existing producer/consumer records narrows the next st
 ### Refined next action
 
 The next useful bounded target task is not another map-reader trace. It is a focused semantic search from the already traced internal status/counter fields (including `FFFF39F0/FFFF39F1`, `FFFF2D44/FFFF2D46/FFFF2D48`, and the `FFFFA378` / `FFFF2150+0x704/+0x706/+0x708` counter slots) to any already documented diagnostic monitor or knock-control consumer. In parallel, only if the repository already contains a relevant listing/callgraph extract, reconcile the selector `FFFF35BD.bit1` with its producer. Stop if these paths terminate in generic internal state again; do not open a broad global trace or create a new WO without authorization.
+
+
+### Selector producer check
+
+Existing WO65845 records a bounded indexed negative for the selector bit: the only confirmed access at `0x77CB4` is a read of `FFFF35BD` under the `sub_77608` GBR context (`FFFF34C1`), followed by `tst #2`; no producer/set/clear row was found in the inspected indexes. The later consumer block uses a different carried GBR context (`FFFF2D2C`) for its status fields. WO65845 explicitly leaves those bases unreconciled for the selector question. Therefore the B012/B112 alternative cannot currently be named as fuel, octane, knock/misfire mode, or any other operating mode.
+
+This closes the cheap existing-evidence check: **selector origin remains external-or-unresolved in the bounded index, not a missing fact that can safely be inferred from the donor maps.** No new selector trace is justified without a concrete new target-side reference.
