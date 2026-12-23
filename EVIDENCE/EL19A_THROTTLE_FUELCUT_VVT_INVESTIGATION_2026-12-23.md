@@ -1,6 +1,6 @@
 # EL19A throttle, fuel-cut and VVT investigation sync — 2026-12-23
 
-**Disposition:** RECORD_ONLY for newly interpreted throttle/VVT candidates; narrow V23 symbol-name correction for the already-added fuel-cut scalar pair. No new work order created.  
+**Disposition:** V23 updated with bounded, target-supported corrections to fuel-cut RPM display scaling, TVO upper-opening schedules, and conditional air-quantity candidate titles/descriptions. Other throttle and VVT candidates remain provisional or record-only as stated below. No new work order created.  
 **Target:** `VERSA f501.bin`, FID `8CMCKRN5`, SH7058/SH705822N, 1 MiB, big-endian.  
 **Target SHA-256:** `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`.  
 **Scope:** Consolidates the current bounded candidate-pool investigation. It does not claim exhaustive reverse engineering or full final-consumer proof for every candidate.
@@ -11,20 +11,23 @@ The existing V23 additions at ROM bytes `0x868D` and `0x868E` are retained and t
 
 | Address | Exact symbol/title | Target observation | Interpretation |
 |---|---|---|---|
-| `0x868D` | `mEXNFC` | Raw UBYTE `0x28` (40); higher-threshold comparison in `sub_480A4` | Fuel-cut cut-in / enable threshold; high-confidence function identification, RPM display conversion provisional |
-| `0x868E` | `mEXNRC` | Raw UBYTE `0x1E` (30); lower-threshold comparison in the same stateful routine | Fuel-cut recovery / resume threshold; high-confidence function identification, RPM display conversion provisional |
+| `0x868D` | `mEXNFC` | Raw UBYTE `0x28` (40); higher-threshold comparison in `sub_480A4` | Fuel-cut cut-in / enable threshold; high-confidence function identification; target-backed display 2,000 RPM |
+| `0x868E` | `mEXNRC` | Raw UBYTE `0x1E` (30); lower-threshold comparison in the same stateful routine | Fuel-cut recovery / resume threshold; high-confidence function identification; target-backed display 1,500 RPM |
 
-The M4R A2L supplies the matching symbol descriptions (“Continuous NO. Load cut-in speed” / “Continuous NO. Load cut recover speed”) and donor `COMP_0020` conversion of 50 RPM/count. This gives candidate displays of 2,000 RPM and 1,500 RPM. The target comparison mechanics establish the paired hysteresis thresholds; the target-side producer/physical scale of `U8[FFFF85A4]` is not independently closed here, so retain the 50-RPM/count display as provisional. Do not describe these scalars as final injector commands or claim that the donor wording proves every moving-vehicle deceleration-fuel-cut condition.
+The M4R A2L supplies matching symbol descriptions (“Continuous NO. Load cut-in speed” / “Continuous NO. Load cut recover speed”), assigns both to `KF7-312.6[34]` (“Fuel cut”), and uses `COMP_0020 = 50 RPM/count`. Independently, `EVIDENCE/EL19A_V19_RPM_AXIS_BATCH_V1.md` records the target RPM bank from Action C (`sub_3470C` / `sub_21FFC`) and explicitly establishes `U8[FFFF85A4] = 50 RPM/LSB`. The resulting target-backed displays are therefore `40 × 50 = 2,000 RPM` at `0x868D` and `30 × 50 = 1,500 RPM` at `0x868E`; the scale is no longer merely a donor-derived provisional display. Target code compares the shared live byte against the high and low constants in one stateful hysteresis routine (higher leg around `0x481F4–0x48204`, lower leg around `0x481DE–0x481E8`). Earlier gates and the routine's inverted return polarity still matter: the routine's returned status is not the internal state bit itself, and neither scalar nor return value is a final injector command. Donor wording supports a continuous no-load fuel-cut family; equivalence to every moving-vehicle deceleration/overrun condition is not separately resolved.
+
+**Address-crosswalk conflict retained:** the legacy `EVIDENCE/EL19A_scalar_alignment.tsv` and `EVIDENCE/EL19A_scalar_alignment_v2.tsv` rows 593–594 bracket donor `mEXNFC` at target `0x868E` and `mEXNRC` at target `0x868F`. That historical value/payload-alignment candidate does not agree with the direct target hysteresis pair selected here (`0x868D` high / `0x868E` low). Those generated TSVs are preserved unchanged; the V23 labels follow the target-side high/low hysteresis roles and the user's selected names. Keep `[P]` on the V23 titles as a visible reminder that exact donor-to-target address correspondence remains conflicted, even though the `U8[FFFF85A4]` display scaling is target-backed.
 
 ## 2. ETC throttle-opening upper-limit schedules — established, not motor-rate limits
 
 The separate pair `0x0F3D6` / `0x0F3DE` remains under existing `FND-000002` / `REC-000002`:
 
 - Two 8-point UBYTE TVO upper-limit schedules with separate target reader paths.
-- Axes `0x0F3C6` / `0x0F3CE`, queried from `U8[FFFF85A9]` at 25 RPM/count.
+- Axes `0x0F3C6` / `0x0F3CE`, queried from target `U8[FFFF85A9]`; Action C / V19 establishes this RPM-bank byte at 25 RPM/count.
 - Breakpoints: 0, 25, 50, 700, 2200, 2600, 2800 and 3200 RPM.
-- Their role is an RPM-indexed throttle-opening ceiling/limit schedule. This is not a limit on how quickly the throttle motor moves and must not be merged with an ETCS motor slew/rate table.
-- The pair stops at 3200 RPM; it does not establish high-RPM TVO ceiling coverage.
+- Both target curves are 8-point UBYTE schedules. Their lookup outputs are multiplied by 13 and clamped: F3D6 uses dynamic bounds `4×FFFF9866..4×FFFF9868`, while F3DE uses fixed bounds 908..2908. Both contribute to the target TVO upper-opening ceiling calculation.
+- These are RPM-indexed throttle-opening / commanded-TVO upper-limit schedules, not limits on how quickly the throttle motor moves and not ETCS motor slew/rate tables.
+- The pair's explicit breakpoint coverage ends at 3200 RPM; it does not establish high-RPM TVO ceiling coverage. The donor `TVO_Degrees_Ref` conversion (`raw × 0.3575°`) is not executed by target code, so the V23 cell values are now `Raw_UBYTE`; only the breakpoint axis is scaled to RPM. Donor `mTTVOULM` / `mTTVOULMS` labels remain analogues rather than exact target symbol declarations.
 
 No duplicate finding is created; this note records the explicit semantic boundary for future throttle-family work.
 
@@ -35,10 +38,10 @@ Both are separate 16-point UBYTE curves. Their target lookup paths use the fixed
 Current ranked interpretation:
 
 1. **Leading hypothesis:** `0x0EE08` is a D-range NSET0 idle/basic-air-quantity reference, donor candidate `mTNQD1`; `0x0EE28` is the N-range counterpart, donor candidate `mTNQN1`. The two payloads are identical except at points 7–8: A has 63, 71; B has 47, 55. This is directionally consistent with separate D/N basic-airflow references.
-2. **Alternatives retained:** `mTNQNCN` is a weaker candidate for the second curve; `mTNQND` is associated with the separate zero-valued `0x0EE48) object; `mTQENST` is a separate engine-deceleration air-compensation candidate; `mTREC` is a fuel-cut recovery candidate.
+2. **Alternatives retained:** `mTNQNCN` is a weaker candidate for the second curve; `mTNQND` is associated with the separate zero-valued `0x0EE48` object; `mTQENST` is a separate engine-deceleration air-compensation candidate; `mTREC` is a fuel-cut recovery candidate.
 3. **Not established:** the D/N semantics, direct NSET0 axis, exact output endpoint, and physical units. Donor A2L indicates an L/min family and a 4-unit/count conversion candidate, but neither the L/min unit nor that multiplier is promoted to the EL19A XML.
 
-A Nissan patent describing distinct D/N basic-airflow QD/QN tables indexed by NSET0 provides independent architectural plausibility, not proof that these exact EL19A addresses implement those tables. Keep both ROM curves raw and provisional. In particular, do not call them throttle actuator motor-rate limits merely because an older working alias used “Throttle Correction Rate Curve”.
+A Nissan patent describing distinct D/N basic-airflow QD/QN tables indexed by NSET0 provides independent architectural plausibility, not proof that these exact EL19A addresses implement those tables. The V23 titles now read `Conditional Air-Quantity Correction Candidate A [mTNQD1 hypothesis; P]` and `Conditional Air-Quantity Correction Candidate B [mTNQN1 hypothesis; P]`. Both remain `Raw_UBYTE`; neither donor L/min nor the donor ×4 conversion is transferred. The exact D/N mode identity, direct NSET0 query and physical endpoint are still unresolved. In particular, do not call them throttle actuator motor-rate limits merely because the older working alias used “Throttle Correction Rate Curve”.
 
 ## 4. Other throttle / airflow candidates retained as a bounded register
 
@@ -72,11 +75,23 @@ The best current VVT-context lead is `0x0EEDE`:
 - No confirmed APS-to-TVO target map or ETCS motor movement-rate/slew-limit table has been identified in this pass.
 - Do not conflate throttle-opening ceiling (`0x0F3D6/0x0F3DE`), throttle/airflow conversion (QH0/TVO vectors), D/N air-quantity reference candidates (`0x0EE08/0x0EE28`), and actuator motor rate.
 - The true MAF voltage-to-g/s transfer, high-RPM TVO ceiling, and single-intake-cam VVT target remain open candidate searches.
-- No broad scanner/tool development, new WO assignment, ROM-byte edit, or unreviewed XML semantic promotion is part of this update.
+- No broad scanner/tool development, new WO assignment, or ROM-byte edit is part of this update. The bounded V23 XML edits are limited to the target-supported fuel-cut scale, the target-supported TVO-axis / raw-cell distinction, and provisional descriptions for the conditional air-quantity pair. The VVT lookup remains unresolved and no VVT function, unit or table identity is promoted.
 
 ## 7. Repository disposition
 
-- V23 retains the provisional fuel-cut pair and now titles the two entries with the exact user-selected symbols `mEXNFC` and `mEXNRC`.
-- The `0x0EE08/0x0EE28` curves remain raw in V23; this report does not promote the L/min conversion or donor labels into the XML.
-- No VVT table is promoted by this report.
-- Existing QH0/TVO vector work and `FND-000002` remain authoritative for their respective evidence; this note is an additive investigation synthesis, not a replacement finding or work order.
+- V23 titles `0x868D` / `0x868E` with the exact user-selected symbols `mEXNFC` / `mEXNRC`. Their ×50 RPM display is now target-backed by the `U8[FFFF85A4]` RPM-bank trace; `[P]` is retained solely as a caution about the conflicting historical donor-to-target address alignment and remaining no-load/decel terminology boundary.
+- V23 defines `0x0F3D6` / `0x0F3DE` as two separate TVO upper-opening limit schedules with target-backed 25-RPM/count breakpoint axes and `Raw_UBYTE` cells. Their ×13/clamp behavior is documented; donor degree scaling is not applied. They are not throttle motor slew/rate limits, and no physical actuator endpoint or degree unit is claimed.
+- V23 renames `0x0EE08` / `0x0EE28` as conditional air-quantity correction candidates A/B with `mTNQD1` / `mTNQN1` only as ranked donor hypotheses; both remain raw, and exact D/N/NSET0 identity is unresolved.
+- No VVT table is promoted. `0x0EEDE` remains a raw VTC-context lookup lead with unresolved query meaning and first consequential consumer under open `WO90375`.
+- Existing QH0/TVO vector work, the throttle pattern-match register, and `FND-000002` remain authoritative for their respective evidence; this note is an additive investigation synthesis, not a replacement finding or work order.
+
+
+## 8. Cross-references and source boundary
+
+- `EVIDENCE/EL19A_V19_RPM_AXIS_BATCH_V1.md` — Action C RPM bank; target scales for `U8[FFFF85A4]` and `U8[FFFF85A9]`.
+- `EVIDENCE/EL19A_0x65XXX_0x6FXXX_ETC_BATCH_SOLVE_V1.md` and `EVIDENCE/EL19A_THROTTLE_TABLE_PATTERN_MATCH_REGISTER_2026-12-22.md` — QH0/TVO reciprocal vectors, `0x0F3D6/0x0F3DE` ×13/clamp behavior, `0x0FEE0`, pedal and ETC family dispositions.
+- `FINDINGS/records/FND-000002.md` and `CONTROL/WO65181.md` — bounded F3D6/F3DE reader/query/clamp history and later RPM-axis reconciliation.
+- `EVIDENCE/EL19A_WO90228_VECTOR_TRACE_V6_ROOT_REGISTER_AND_MAP_ERRATA.md` and `EVIDENCE/EL19A_V20_COMPU_AUDIT/v20_candidate_callsite_dispositions_remaining73_v1.tsv` — target-side conditional `0x0EE08/0x0EE28` lookup contexts and donor candidate limits.
+- `EVIDENCE/EL19A_scalar_alignment.tsv` / `EVIDENCE/EL19A_scalar_alignment_v2.tsv` — retained legacy scalar address brackets that conflict with the adopted V23 high/low hysteresis placement.
+- `EVIDENCE/EL19A_VVT_CANDIDATE_VALUE_PATTERN_REVIEW_2026-12-22.md`, `EVIDENCE/EL19A_VVT_XML_GOV_CROSSCHECK_2026-12-22.md`, `EVIDENCE/EL19A_WO90223_VTC_MAF_CVT_REVIEW_V1.md`, and open `CONTROL/WO90375.md` — unresolved single-intake-cam VVT candidate scope and no-promotion boundary.
+- Canonical definitions: `CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml`. Target-specific conclusions are not transferred from 350Z/CF48D/CF49A architecture; M4R references remain donor analogues unless the target itself supports the mapping.
