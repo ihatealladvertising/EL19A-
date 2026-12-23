@@ -109,7 +109,7 @@ Contradicted or weak donor matches remain raw or explicitly provisional; example
 
 ### Target-side query source
 
-The `0x0E708` reader is `sub_22DF8` at PC `0x452EE`. Its query byte is written to `FFFF11BC` at PC `0x4521A:
+The `0x0E708` reader is `sub_22DF8` at PC `0x452EE`. Its query byte is written to `FFFF11BC` at PC `0x4521A`:
 
 - `FFFF852A` is read at `0x451FE`.
 - `FFFF852A` is a snapshot of `FFFF858A`, copied in the 96-byte `FFFF8534 -> FFFF84D4` snapshot.
