@@ -1734,3 +1734,16 @@ The current TP/timer report's section 7 reuses WO90232/WO65098/WO90355 evidence 
 - `FFFF855A) remains RPM-seeded; `FFFF10BC) and `FFFF99AE) physical domains/producers remain unresolved. No proven `FFFF17B6) selector-4 ADC edge into these query terms exists.
 - **MAF-to-TP remains OPEN / NOT PROVEN.** Do not label `0x0A552), `0x0F712/0x10F8A), `FFFF993E), `FFFF99AE) or `FFFF10BC) as physical MAF/airflow without the missing upstream source.
 - WO90273 remains IN_PROGRESS; gate remains UNLOCKED. No XML/ROM/LST/A2L/calibration change or lifecycle transition.
+
+
+---
+
+# 2026-12-23 CHECKPOINT — WO90273 unresolved TP-state input writer audit
+
+Added section 8 to EVIDENCE/EL19A_ATUII_CHANNEL8_CLOCK_AND_TP_STATE_INPUT_RECONCILIATION_2026-12-23.md.
+
+- FFFF99AE: one effective executable use, a UWORD read at 0x37378. No direct store to FFFF9916+0x98 found in pinned LST; dynamic +0x98 writes inspected resolve to other bases (including FFFF1054, FFFF34B3 and FFFF34C1).
+- FFFF10BC: direct code references at 0x6891C, 0x68D18 and 0x76782 are all reads with GBR=FFFF1054. Other GBR+0x68 writers have different bases.
+- sub_2245C call at 0x20F48 copies FFFF9916 -> FFFF9860. Identified sub_21FFC, copy_longwords_by_size, sub_22008 and ADC DMAC2 paths do not target either unresolved cell.
+- No proven selector-4 ADC FFFF17B6 edge into FFFF99AE or FFFF10BC. Both remain unresolved runtime inputs; MAF-to-TP remains OPEN / NOT PROVEN. This is a bounded static/copy/DMAC negative, not a global exclusion of indirect writers.
+- WO90273 remains IN_PROGRESS; integration state remains UNLOCKED. No ROM/LST/A2L/XML/V22/V23/Findings/tool edits or lifecycle transition; no new WO.
