@@ -1,5 +1,7 @@
 # EL19A 0x0AB22 — fuel-control role and XDF/M4R symbol adjudication V1
 
+> **Superseded in part by V2 (2026-12-23):** The provisional direct-AFR / varying fuel-correction interpretation and the asserted numerical link from 0x0AB22 into the normal per-channel injector-pulse path are withdrawn. The pinned target instructions and binary show that the 0x0EBB0 multiplier vector is all 128, the 129/130 hysteresis neutralizes every non-neutral current map cell, and FFFF1302 is 128 for all 64 cells. See EVIDENCE/EL19A_0AB22_MODE_FLAG_ARITHMETIC_ADJUDICATION_V2.md. V1's XDF/M4R no-match results remain valid; the broader state/flag semantics remain unresolved.
+
 **Date:** 2026-12-23  
 **Disposition:** Additive evidence record and bounded V23 XML label update. No donor symbol or donor scaling promoted.  
 **Target:** VERSA f501.bin, FID 8CMCKRN5, SH7058/SH705822N, big-endian, 1 MiB  
