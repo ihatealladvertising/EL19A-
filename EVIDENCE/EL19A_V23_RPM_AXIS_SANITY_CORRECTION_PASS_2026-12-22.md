@@ -86,7 +86,7 @@ A2L-guided conversions added where target vectors, queries, and storage geometry
 - After-start fuel-mass decrement: `0x10AF4`, `0x10B14`, displayed in mg/stroke.
 - Oil-temperature conversion curves: `0x0E6F8`, `0x0EC08`, `0x104EC`, `0x12B0E`.
 - Idle start/after-start offset candidates: `0x0F48E`, `0x0EF94`, `0x0EC30`.
-- Additional candidate scalings: `0x0E708` current target, `0x0F21E` P/D share factor, `0x0F12E` initial integral power, and `0x1501C` injector-cut dead-zone factor.
+- Additional candidate scalings: `0x0E708` ADC0-derived query response (physical role unresolved; see follow-up below), `0x0F21E` P/D share factor, `0x0F12E` initial integral power, and `0x1501C` injector-cut dead-zone factor.
 
 Contradicted or weak donor matches remain raw or explicitly provisional; examples include `0x0E634`, `0x0E898`, `0x0F0FE`, `0x0F12E` axis context, `0x1003E`, `0x10B34`, `0x10B44`, and `0x110DA`. The XML does not claim all 31 have verified target semantics.
 
@@ -102,3 +102,48 @@ Contradicted or weak donor matches remain raw or explicitly provisional; example
 - No `Axis_RPM_x400_P` or `Axis_RPM_x200_plus3200_Static` assignments remain.
 - The review branch remains separate from `main`; no PR has been opened.
 - These are review-branch hypotheses and definitions; no RomRaider application import/regression run has been performed.
+
+## Follow-up: 0x0E708 query provenance and M4R comparison — 2026-12-23
+
+**Disposition:** REVIEW-BRANCH XML UPDATE ONLY. `main`, the V22 baseline, ROM, LST and calibration payloads are unchanged.
+
+### Target-side query source
+
+The `0x0E708` reader is `sub_22DF8` at PC `0x452EE`. Its query byte is written to `FFFF11BC` at PC `0x4521A:
+
+- `FFFF852A` is read at `0x451FE`.
+- `FFFF852A` is a snapshot of `FFFF858A`, copied in the 96-byte `FFFF8534 -> FFFF84D4` snapshot.
+- `FFFF858A` is written at `0x35A2C` as `min(U16[FFFF17BA] >> 2, 0xFF)`.
+- `FFFF17BA` is written by `INT_TRAPA62` from the SH7058 ADC0 data register `FFFFF800`, with a right shift of five. Combined source expression: `U8[FFFF852A] = min(U16[FFFFF800] >> 7, 0xFF)`.
+
+The physical signal connected to ADC0, and its engineering units, are **not established**. The A2L calls `FFFF17BA` a UBYTE measurement, while the target reads it as a UWORD; its A2L conversion must not be transferred to the target operation.
+
+### Exact 0x85B3 clamp direction
+
+Pinned LST lines 115168–115183 show:
+
+- `0x451FE`: `mov.b @(r0,r2), r7` reads `FFFF852A`.
+- `0x45200`: `mov.b @(6,r10), r0` reads ROM `0x85B3`.
+- `0x45206`: `cmp/ge r6,r7`; `0x45208`: `bt loc_4520E`.
+- When the sample is below the ROM byte, `0x4520A/0x4520C` replace it with the ROM byte; otherwise the sample is retained.
+- ROM `0x85B3 = 1`. Therefore `U8[FFFF11BC] = max(U8[FFFF852A], 1)`.
+
+This establishes a floor of one, **not** the upper cap of one stated in the older WO65302 correction summary. The V4 static query-register formula is consistent with the instruction sequence. The corrected formula is used in the V23 preview description.
+
+### Why the M4R names do not transfer
+
+The M4R-712/-746 A2Ls declare:
+
+- `ip_cur_ad_sp` under `IGRE_Dwell_time_ad_appl_inci`, with its own `n_32` engine-speed axis.
+- `ip_td` as a battery-voltage × engine-speed dwell-correction map.
+- `ip_td_fac` as a dwell boost factor, also with battery-voltage and engine-speed axes.
+
+EL19A `0x0E708` is an 8-point UBYTE curve queried by an ADC0-derived byte. Its one-dimensional input contract does not match M4R's RPM-only `ip_cur_ad_sp` axis or the two-dimensional battery-voltage × RPM `ip_td` contract. The CF48D V6 `mTDWLVB` payload resemblance remains morphology-only. No target-side evidence proves alternator current, amperes, dwell time, battery voltage, or a coil endpoint.
+
+### Result path and XML disposition
+
+The lookup result is staged at `FFFF11BD`, but it is also held in a register and used in the product with the `0x0E700` result and a ROM-selected multiplier. The product passes through the `/0x14000` helper path, is clamped and contributes to internal byte `FFFF1D4D`. The bounded trace does not reach a coil command, dwell accumulator, timer compare or alternator-control output. The stored `FFFF11BD` cell itself has no indexed reader; this does not make the in-register result unused.
+
+The review preview now presents `0x0E708` as **ADC0-Derived Query Response Curve [physical role unresolved]**, with raw UBYTE values and a raw `0..224` query grid at 32-count intervals. The unsupported amp conversion and RPM axis are removed. No donor symbol is assigned.
+
+**Review-only:** edited preview blob is recorded by the branch commit; no merge, PR or change to `main` was made.
