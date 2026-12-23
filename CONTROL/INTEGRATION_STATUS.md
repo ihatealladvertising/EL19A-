@@ -1708,3 +1708,16 @@ No ROM/LST/A2L/XML/workbook/Findings/tool path changed. WO90278 remains IN_PROGR
 **Boundary:** no ROM, LST, A2L, calibration XML, V22/V23, Findings, scanner/tool source or work-order lifecycle change. No new WO created.
 
 **State:** UNLOCKED
+
+
+---
+
+# 2026-12-23 CHECKPOINT — WO90273 ATUII channel-8 clock and TP-state input boundary
+
+**Execution:** additive target/LST plus Renesas SH7058 hardware-manual reconciliation (RECORD_ONLY). New report: EVIDENCE/EL19A_ATUII_CHANNEL8_CLOCK_AND_TP_STATE_INPUT_RECONCILIATION_2026-12-23.md.
+
+- Target startup writes PSCR1=0x01 (FFFFF404) and TCR8=0x55 (FFFFF668). For channel 8A–H this selects Pφ/2 followed by /32, so f_DCNT=EXTAL/32 and T_tick=32/EXTAL seconds. Actual target EXTAL is not identified.
+- The sub_28794 accepted-value branch multiplies the qualified FFFF1276 input by 0x0320, extracts >>8, and adds floor(value×25/8) counts to the current channel-8 down-counter. Conditional time contribution is 100/EXTAL seconds per accepted input unit. This is not a direct conversion of 0x10FEA or proof of final electrical injector-on-time.
+- FFFF857A is generated from FFFF1860, FFFF855A, FFFF10BC, and two piecewise curve lookups (0x10AA4/0x10A84); it is the internal X query used by 0x0A552, not the raw ADC sample.
+- Selector-4 ADC acquisition reads ADC0 ADDR4 and stores the scaled sample at FFFF17B6. A target dataflow edge from that sample to the FFFF857A producer inputs has not been established. MAF-to-TP remains OPEN / NOT PROVEN; do not label 0x0A552 as MAF transfer/global K.
+- WO90273 remains IN_PROGRESS; integration state remains UNLOCKED. No ROM, LST, A2L, calibration XML, V22/V23, Findings, scanner/tool source or WO lifecycle was changed. No new WO created.
