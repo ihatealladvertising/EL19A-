@@ -539,7 +539,7 @@
       </table>
       <description>Use (mTTGTVO): Target throttle opening (Q(TVO)) vs opening area conversion. ROM Pattern: 32pt uint16 u=32/32 range=[0..3172] monotonic_inc [0,8,16,28..2680,3172].</description>
     </table>
-    <table name="Temperature Compensation Table [SH7058-CONSENSUS] (0x0A342)" category="Main//Engine Temperature &amp; Sensors//Coolant, NTC &amp; Warm-Up" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A342" storagetype="uint8" endian="big" sizex="8" sizey="8">
+    <table name="mMITANDA? / mMITANDD? — [P] Temperature Compensation Table [V6 paired transient fresh-air map family analogue; A/D member mapping and target physical role unresolved] (0x0A342)" category="Main//Engine Temperature &amp; Sensors//Coolant, NTC &amp; Warm-Up" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A342" storagetype="uint8" endian="big" sizex="8" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Raw Query [U8 FFFF857A] @ 0x0DFFA" type="X Axis" scaling="Raw_UBYTE" storageaddress="0x0DFFA" storagetype="uint8" endian="big" sizex="8">
         <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -1004,7 +1004,7 @@
       </table>
       <description>Evidence: [SH7058-TARGET / P] sub_22CE0: Static X = U8[FFFF84A4]&lt;&lt;1 Load %; Static Y = U8[FFFF85D1] = min(U16[FFFF8596]&gt;&gt;7, 255) = 25 RPM/LSB (0..5600 RPM step 800, sub_346E0@0x346F8). ROM Pattern: 8x8 uint8 u=28/64 range=[116..172] (rows_inc, bit7_set=58/64).</description>
     </table>
-    <table name="Accumulator Correction Surface [SH7058-CONSENSUS] (0x0B756)" category="Main//Torque &amp; Corrections//Active 3D &amp; 2D Correction Surfaces" type="3D" scaling="Raw_UWORD" storageaddress="0x0B756" storagetype="uint16" endian="big" sizex="8" sizey="8">
+    <table name="mMABFSFT? — [P] Accumulator Correction Surface [V6 paired UWORD family/axis-scale analogue; individual member/function unresolved] (0x0B756)" category="Main//Torque &amp; Corrections//Active 3D &amp; 2D Correction Surfaces" type="3D" scaling="Raw_UWORD" storageaddress="0x0B756" storagetype="uint16" endian="big" sizex="8" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Raw UWORD Query X [U16 FFFF8494; physical domain unresolved]" type="X Axis" scaling="Raw_UWORD" storageaddress="0x0FD3C" storagetype="uint16" endian="big" sizex="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -2098,7 +2098,7 @@
       </table>
       <description>ROM Pattern: 9x5 uint8 u=2/45 range=[0..255] (non-mono-surface, bit7_set=18/45). Preserved from v17 (non-overlapping extent; parked in Other until target reader proof closes).</description>
     </table>
-    <table name="[P] Temperature Compensation Table (Selected Default Bank 0A382) [Legacy-v17]" category="Other//Legacy Preserved Candidates (v17 &amp; Best-Guess)//3D Surfaces" storageaddress="0x0A382" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="8" sizey="8">
+    <table name="mMITANDA? / mMITANDD? — [P] Temperature Compensation Table (Selected Default Bank) [V6 paired transient fresh-air map family analogue; A/D member mapping unresolved] (0x0A382)" category="Other//Legacy Preserved Candidates (v17 &amp; Best-Guess)//3D Surfaces" storageaddress="0x0A382" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="8" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Engine Speed (RPM) [U8; x50] @ 0x0DFF2" type="X Axis" storageaddress="0x0DFF2" scaling="Axis_RPM_x50" storagetype="uint8" endian="big" sizex="8">
         <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
@@ -2246,7 +2246,7 @@
       </table>
       <description>ROM Pattern: 9x5 uint16 u=3/45 range=[46405..55970] (non-mono-surface). Preserved from v17 (non-overlapping extent; parked in Other until target reader proof closes).</description>
     </table>
-    <table name="[P] Constant Additive Accumulator Lookup Surface (0B7D6; all cells 0x8000) [Legacy-v17]" category="Other//Legacy Preserved Candidates (v17 &amp; Best-Guess)//3D Surfaces" storageaddress="0x0B7D6" type="3D" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="8" sizey="8">
+    <table name="mMABFSFT2? — [P] Constant Neutral Accumulator Lookup Surface [all cells 0x8000; V6 paired UWORD family analogue; member/function unresolved] (0x0B7D6)" category="Other//Legacy Preserved Candidates (v17 &amp; Best-Guess)//3D Surfaces" storageaddress="0x0B7D6" type="3D" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="8" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="10" storagetype="uint16" endian="big" />
       <table name="Engine Speed (RPM) [U16 FFFF85B2; x12.5] @ 0x0FCFC" type="X Axis" storageaddress="0x0FCFC" scaling="Axis_RPM_x12p5" storagetype="uint16" endian="big" sizex="8">
         <scaling name="Axis_RPM_x12p5" units="RPM" expression="x*12.5" to_byte="x/12.5" format="0" fineincrement="12.5" coarseincrement="100" storagetype="uint16" endian="big" />
