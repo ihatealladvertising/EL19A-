@@ -1,5 +1,5 @@
 {
-  "base_commit": "5ae96d32bd8a8aa95b3f2aa1cbd443bbd0ad68b4",
+  "base_commit": "28758bb45b43f81c97f88c397c2dd12cf4956915",
   "ems3110_decoded_images": {
     "EVIDENCE/renault new/m4r.zip!m4r712/D96C002553_B_ED_BMS.ULP": {
       "a2l_source_path": "EVIDENCE/renault new/m4r.zip!m4r712/RD96C000_INV.A2L",
@@ -2745,7 +2745,7 @@
     },
     "run_summary.json": {
       "bytes": 212639,
-      "sha256": "7eba60e95420de3df3625224d37284c319b288255b658dfdcb1d679e85bd02c6"
+      "sha256": "cd42b5f7b3f7f11bf5042bc8ffba3c1e633d39d4b288490f1c7d1d43f0a7dacb"
     },
     "xml_document_source_independence_2026-12-02.json": {
       "bytes": 419521,
