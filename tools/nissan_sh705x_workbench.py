@@ -1566,6 +1566,34 @@ def cmd_export_xml(args):
     )
 
 
+def cmd_xml_to_xdf(args):
+    root_dir = Path(__file__).resolve().parents[1]
+    if str(root_dir) not in sys.path:
+        sys.path.insert(0, str(root_dir))
+    from lib.romtool.romraider_xml_to_xdf import convert_xml_to_xdf
+
+    rom_bytes = load_any_rom(Path(args.rom)) if args.rom else None
+    res = convert_xml_to_xdf(Path(args.xml), Path(args.out), rom_bytes=rom_bytes)
+    if args.json_out:
+        out_path = Path(args.json_out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_bytes((json.dumps(res, indent=2, sort_keys=True) + "\n").encode("utf-8"))
+    if args.json:
+        print(json.dumps(res, indent=2, sort_keys=True))
+    else:
+        print(
+            f"Converted {res['tables']} tables ({res['tables_2d']} 2D, {res['tables_3d']} 3D) + "
+            f"{res['constants']} constants ({res['axes']} axes: {res['axes_address_backed']} address-backed, "
+            f"{res['axes_static']} static) -> {res['output_path']} "
+            f"(sha256 {res['output_sha256']})"
+        )
+        if res.get("rom"):
+            print(
+                f"ROM extent check: {res['rom']['extents_checked']} extents within "
+                f"{res['rom']['size_bytes']} bytes (sha256 {res['rom']['sha256']})"
+            )
+
+
 def cmd_auto_define(args):
     from auto_define_rom import auto_define_rom
 
@@ -2026,6 +2054,17 @@ def main():
     p_exp.add_argument("--index-dir", help="Optional hash-validated prebuilt EL19A INDEX directory")
     p_exp.add_argument("--expected-el19a-sha256", default=EL19A_PINNED_SHA256)
     p_exp.set_defaults(func=cmd_export_xml)
+
+    p_xdf = sub.add_parser(
+        "xml-to-xdf",
+        help="Convert a RomRaider XML definition to a TunerPro XDF definition",
+    )
+    p_xdf.add_argument("--xml", required=True, help="RomRaider XML definition to convert")
+    p_xdf.add_argument("--out", required=True, help="Output XDF path")
+    p_xdf.add_argument("--rom", help="Optional target ROM for extent validation")
+    p_xdf.add_argument("--json", action="store_true", help="Print full JSON result summary")
+    p_xdf.add_argument("--json-out", help="Optional deterministic JSON conversion summary path")
+    p_xdf.set_defaults(func=cmd_xml_to_xdf)
 
     p_auto = sub.add_parser("auto-define", help="Turnkey Nissan SH705x automatic RomRaider calibration table definer")
     p_auto.add_argument("rom", help="Target ROM path (.bin/.dat/.s19/.hex/.OsirisROM or .zip!member)")

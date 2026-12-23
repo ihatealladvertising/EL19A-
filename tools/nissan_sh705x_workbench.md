@@ -179,6 +179,21 @@ Exit status: `0` when no structural error is present (warnings and unavailable e
 
 ---
 
+## RomRaider XML to TunerPro XDF (`xml-to-xdf`)
+
+`xml-to-xdf` converts a RomRaider XML definition to a TunerPro XDF 1.60 definition without reading or changing a ROM. Root `1D` scalar tables become `XDFCONSTANT` items; `2D` curves become one-row `XDFTABLE` items with the source Y axis mapped to the XDF x axis; `3D` maps keep their X and Y axes. Address-backed axes become `EMBEDDEDDATA` axes; static axes become label-only axes whose labels are computed from the raw `<data>` values with the inline axis scaling. Scaling expressions must be plain arithmetic; `x` is emitted as TunerPro `X`. Signedness comes from the source `storagetype`; big-endian sources use the XDF defaults (`lsbfirst="0"`). Categories use the 1-based `CATEGORYMEM` numbering that TunerPro writes. Every emitted root and address-backed axis is bounds-checked when `--rom` is supplied.
+
+```bash
+python tools/nissan_sh705x_workbench.py xml-to-xdf \
+  --xml CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml \
+  --out CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xdf \
+  --rom "VERSA f501.bin"
+```
+
+Optional `--json` prints the full conversion summary and `--json-out PATH` writes the same deterministic summary JSON.
+
+---
+
 ## Span semantics (half-open byte extents)
 
 Every table and axis extent in workbench, scanner and catalogue output is a half-open byte range
