@@ -105,7 +105,7 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 
 | `0x0F0B2` (8×1 UBYTE; VSS query `U8[FFFF8531]`; threshold `FFFF1472`; state `FFFF1E12.bit3`) | `FND-000085` | `REC-000090` | `sub_49558` converts cells to RPM×25 and updates a VSS-indexed threshold state; gated clear-state branch sets its boolean return, which caller `sub_47B54` ORs into R14 and `sub_48876` maps to `0x0F`; V14 proves the shared request reaches the injector-firing mask. Polarity is lower-side and feature identity remains unresolved; not a proven VSL/high-side limiter. |
 
-| 0x0FEE0–0x0FF5F (64×1 UWORD_BE); query U16[FFFF184C]<<4; input candidate ADC0 ADDR4 | FND-000086 | REC-000091 | sub_2AA64(4) establishes ADC0 ADDR4 → FFFF17B6; if ECM F11-45 reaches MCU AN4, the path is conditionally MAF-sourced. The filtered result is consumed in ETC target-vs-actual-TPS control. Board pin bridge, exact query grid, Z units, direct g/s scaling and normal-fuel join remain unresolved; retain raw/provisional. |
+| 0x0FEE0–0x0FF5F (64×1 UWORD_BE); query U16[FFFF184C]<<4; ADC4 diagnostic bridge | FND-000086 | REC-000091 | sub_2AA64(4) → ADC0 ADDR4 → FFFF17B6 → FFFF848E → 10B snapshot FFFF848A→FFFF8480 → FFFF8484; P0102/P0103 test that same ADC4-derived word. sub_22E98 grid is floor(FFFF184C/16), knots 0,16,…,1008; endpoint saturation at 1008. ETC consumer and PID-10 calculation traced; F11-45→AN4 board bridge, table Z units/voltage axis, direct g/s and normal-fuel join remain unresolved. Keep raw/provisional. |
 
 ## Current priority migrations
 
@@ -135,8 +135,8 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 
 ## Record locations
 
-- Findings: `FINDINGS/records/FND-000001.md` … `FND-000085.md` (all 85 IDs are present on disk; historical index collision noted between `0x10C28–0x10C37` and `0x0E848`/`0x0E858` on `FND-000045` is preserved without overwriting records).
-- Reconciliations: `FINDINGS/reconciliations/REC-000001.md` … `REC-000013.md`, `REC-000016.md` … `REC-000040.md`, and `REC-000045.md` … `REC-000090.md` are all present in `FINDINGS/reconciliations/` (reconciled 2026-12-22: `REC-000069`, `REC-000075` … `REC-000088`, and `REC-000079` verified on disk); `REC-000041.md` … `REC-000044.md` remain in `FINDINGS/records/` (`REC-000014/015` remain absent from the canonical tree).
+- Findings: `FINDINGS/records/FND-000001.md` … `FND-000086.md` (all 86 IDs are present on disk; historical index collision noted between `0x10C28–0x10C37` and `0x0E848`/`0x0E858` on `FND-000045` is preserved without overwriting records).
+- Reconciliations: `FINDINGS/reconciliations/REC-000001.md` … `REC-000013.md`, `REC-000016.md` … `REC-000040.md`, and `REC-000045.md` … `REC-000091.md` are all present in `FINDINGS/reconciliations/` (reconciled 2026-12-22: `REC-000069`, `REC-000075` … `REC-000088`, and `REC-000079` verified on disk); `REC-000041.md` … `REC-000044.md` remain in `FINDINGS/records/` (`REC-000014/015` remain absent from the canonical tree).
 - Evidence references: `FINDINGS/evidence/EVD-xxxxxx.md` (schema reserved; no EVD records created in this revision)
 
 ## Migration coverage and cross-links
@@ -349,6 +349,6 @@ Every material change to calibration interpretation must create or update a find
 
 ## 2026-12-23 conditional MAF-source / injector-multiplier update
 
-- 0x0FEE0: see FND-000086 / REC-000091. The target selector-4 ADC path and ETC consumer are established; the physical signal is conditionally MAF only if the target board connects ECM F11-45 to MCU AN4. No direct g/s scale or physical voltage axis is promoted.
+- 0x0FEE0: see FND-000086 / REC-000091. P0102/P0103 directly test the ADC4-derived FFFF8484 word; the 0x0FEE0 effective query grid is now closed at FFFF184C = 0,16,…,1008. The ETC consumer and PID-10 reporting equation are established; physical F11-45-to-AN4 continuity, Z units, voltage axis, direct g/s and normal-fuel join remain open.
 - FFFF1C9A: supplemental evidence in EVIDENCE/EL19A_MAF_AND_K_MULTIPLIER_RECONNAISSANCE_2026-12-23.md identifies a runtime Q14 injector-calculation operand, not a ROM airflow-to-load K.
 - 0x0A552 remains a main fuel-compensation map candidate. Global airflow-to-load K and injector-flow constant remain NOT LOCATED.
