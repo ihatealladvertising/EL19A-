@@ -378,26 +378,33 @@
       </table>
       <description>Evidence: [TARGET CONDITIONAL LOOKUP; AIR-QUANTITY FAMILY HYPOTHESIS; RAW Z] Target sub_22E10 reads this 16-point UBYTE curve on the fixed index grid 0, 16, ..., 240. In sub_3BC70 (calls at 0x03BEAC, 0x03BEB8, 0x03BEC6 and 0x03BED6), the query is composed from U8[FFFF8490], U8[FFFF1C71], state/mode gates and preceding lookup arithmetic; results enter further correction arithmetic. In the separate sub_3F390 path at 0x03F3C8, FFFF85FF.bit6 set selects 0x0EE28; the query is min(255, 2 x U8[FFFF1C71]), the returned byte is doubled and stored at FFFF1420. Donor candidate mTNQN1 supports an N-range / NSET0 basic-air-quantity hypothesis, but target D/N mode identity, direct NSET0 query and physical endpoint are not established. Donor L/min and x4 conversion are not transferred. Weaker donor brackets remain alternatives; no exact donor symbol is adopted. Keep UBYTE cells raw. This is not a throttle-motor movement-rate map. ROM Pattern: 16pt uint8 u=11/16 range=[31..114] monotonic_inc.</description>
     </table>
-    <table name="mTBASPDL1? — Base Pedal Progressivity Curve 1A (Primary [EL13A-DIFF]) (0x10206)" category="Main//Electronic Throttle Control//Pedal Progressivity &amp; Ratio" type="2D" scaling="Raw_UWORD" storageaddress="0x10206" storagetype="uint16" endian="big" sizey="16">
+    <table name="mTBASPDL1? — Base Pedal Progressivity Curve 1A (Primary [EL13A-DIFF]; donor analogue: Accelerator Pedal Map −0 / soft-progressive) (0x10206)" category="Main//Electronic Throttle Control//Pedal Progressivity &amp; Ratio" type="2D" scaling="Raw_UWORD" storageaddress="0x10206" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Normalized APS input (internal count; U16[FFFF9878]) @ 0x109B4" type="Y Axis" scaling="Axis_APS_Internal_Count" storageaddress="0x109B4" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Axis_APS_Internal_Count" units="APS counts" expression="x" to_byte="x" format="0" fineincrement="8" coarseincrement="56" storagetype="uint16" endian="big" />
+        <description>EL19A target shared APS-count axis (0..840) for the progressivity family, queried from U16[FFFF9878]. Donor cross-reference: 19BE2A/VQ40 XDF axis 0x10890 is labelled as 16-point pedal degrees at x0.1; that donor physical scale and address are not valid for this EL19A axis.</description>
       </table>
       <description>Use (mTBASPDL1): Base pedal progressivity demand curve 1 (Normalized APS -&gt; demand). Evidence: [WO90303 AUDITED; FFFF9878 COHORT MEMBER; SEMANTICS EL13A-DIFF PROVISIONAL (is_target_proof=false)] Queried by UWORD U16[FFFF9878] (snapshot from FFFF992E) in sub_6F69E using APS internal-count axis 0x109B4 when selector U8[FFFF1E13].bit3 is clear; output staged at FFFF2B4E. Keep raw U16 scaling. ROM Pattern: 16pt uint16 u=14/16 range=[0..840] monotonic_inc [0,42,90,148..840,840].
-UpRev Rev2 correspondence: Acc. Throttle Request low-speed / first curve is a relaxed upstream pedal-demand analogue. The mTBASPDL1 donor symbol is plausible, but EL19A output is an internal pedal-progressivity demand, not a proven throttle-opening-degree request. Keep raw UWORD values and target APS-count axis.</description>
+UpRev Rev2 correspondence: Acc. Throttle Request low-speed / first curve is a relaxed upstream pedal-demand analogue. The mTBASPDL1 donor symbol is plausible, but EL19A output is an internal pedal-progressivity demand, not a proven throttle-opening-degree request. Keep raw UWORD values and target APS-count axis.
+
+Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101B8 as “Accelerator pedal map - 0 (blend weight 0)” (soft/progressive). This is a function-family analogue only: the EL19A object is 0x10206, queried through U16[FFFF9878] on target axis 0x109B4. Do not transfer the donor address or its throttle-equivalent degree output scaling.</description>
     </table>
-    <table name="mTBASPDL2? — [SH7058-CONSENSUS] Pedal Progressivity Curve B (0x10226)" category="Main//Electronic Throttle Control//Pedal Progressivity &amp; Ratio" type="2D" scaling="Raw_UWORD" storageaddress="0x10226" storagetype="uint16" endian="big" sizey="16">
+    <table name="mTBASPDL2? — [SH7058-CONSENSUS] Pedal Progressivity Curve B (donor analogue: Accelerator Pedal Map −1; linear 1:1 semantics unconfirmed) (0x10226)" category="Main//Electronic Throttle Control//Pedal Progressivity &amp; Ratio" type="2D" scaling="Raw_UWORD" storageaddress="0x10226" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Normalized APS input (internal count; U16[FFFF9878]) @ 0x109B4" type="Y Axis" scaling="Axis_APS_Internal_Count" storageaddress="0x109B4" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Axis_APS_Internal_Count" units="APS counts" expression="x" to_byte="x" format="0" fineincrement="8" coarseincrement="56" storagetype="uint16" endian="big" />
+        <description>EL19A target shared APS-count axis (0..840) for the progressivity family, queried from U16[FFFF9878]. Donor cross-reference: 19BE2A/VQ40 XDF axis 0x10890 is labelled as 16-point pedal degrees at x0.1; that donor physical scale and address are not valid for this EL19A axis.</description>
       </table>
       <description>Use (mTBASPDL2): Base pedal progressivity demand curve 2 (Normalized APS -&gt; demand). ROM Pattern: 16pt uint16 u=14/16 range=[0..840] monotonic_inc [0,28,70,137..840,840].
-UpRev Rev2 correspondence: Acc. Throttle Request second curve is a relaxed upstream pedal-demand analogue. The mTBASPDL2 donor symbol is plausible, but EL19A output is an internal pedal-progressivity demand, not a proven throttle-opening-degree request. Keep raw UWORD values and target APS-count axis.</description>
+UpRev Rev2 correspondence: Acc. Throttle Request second curve is a relaxed upstream pedal-demand analogue. The mTBASPDL2 donor symbol is plausible, but EL19A output is an internal pedal-progressivity demand, not a proven throttle-opening-degree request. Keep raw UWORD values and target APS-count axis.
+
+Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101D8 as “Accelerator pedal map - 1 (blend weight 1)” and describes it as linear 1:1. EL19A 0x10226 is the second progressivity curve; a linear 1:1 transfer is not established by its target payload or consumer path. Use EL19A axis 0x109B4 and internal APS counts, not donor axis 0x10890.</description>
     </table>
     <table name="mTBASPDL1 — Base Pedal Progressivity Curve 1B (Alternate [EL13A-DIFF]) (0x10CC2)" category="Main//Electronic Throttle Control//Pedal Progressivity &amp; Ratio" type="2D" scaling="Raw_UWORD" storageaddress="0x10CC2" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Normalized APS input (internal count; U16[FFFF9878]) @ 0x109B4" type="Y Axis" scaling="Axis_APS_Internal_Count" storageaddress="0x109B4" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Axis_APS_Internal_Count" units="APS counts" expression="x" to_byte="x" format="0" fineincrement="8" coarseincrement="56" storagetype="uint16" endian="big" />
+        <description>EL19A target shared APS-count axis (0..840) for the progressivity family, queried from U16[FFFF9878]. Donor cross-reference: 19BE2A/VQ40 XDF axis 0x10890 is labelled as 16-point pedal degrees at x0.1; that donor physical scale and address are not valid for this EL19A axis.</description>
       </table>
       <description>Use (mTBASPDL1): Base pedal progressivity demand curve 1 (Normalized APS -&gt; demand). Evidence: [WO90303 AUDITED; FFFF9878 COHORT MEMBER; SEMANTICS EL13A-DIFF PROVISIONAL (is_target_proof=false)] Queried by UWORD U16[FFFF9878] (snapshot from FFFF992E) in sub_6F69E using APS internal-count axis 0x109B4 when selector U8[FFFF1E13].bit3 is set; output staged at FFFF2B4E. Keep raw U16 scaling. ROM Pattern: 16pt uint16 u=14/16 range=[0..840] monotonic_inc [0,42,90,148..840,840].</description>
     </table>
@@ -405,6 +412,7 @@ UpRev Rev2 correspondence: Acc. Throttle Request second curve is a relaxed upstr
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Normalized APS input (internal count; U16[FFFF9878]) @ 0x109B4" type="Y Axis" scaling="Axis_APS_Internal_Count" storageaddress="0x109B4" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Axis_APS_Internal_Count" units="APS counts" expression="x" to_byte="x" format="0" fineincrement="8" coarseincrement="56" storagetype="uint16" endian="big" />
+        <description>EL19A target shared APS-count axis (0..840) for the progressivity family, queried from U16[FFFF9878]. Donor cross-reference: 19BE2A/VQ40 XDF axis 0x10890 is labelled as 16-point pedal degrees at x0.1; that donor physical scale and address are not valid for this EL19A axis.</description>
       </table>
       <description>Use (mTBASPDL2): Base pedal progressivity demand curve 2 (Normalized APS -&gt; demand). ROM Pattern: 16pt uint16 u=14/16 range=[0..840] monotonic_inc [0,28,70,137..840,840].</description>
     </table>
@@ -4154,12 +4162,15 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       </table>
       <description>ROM Pattern: CONST uint16[16] all=0 (0x0).</description>
     </table>
-    <table name="[PROVEN] APS Progressivity Q15 Multiplier (0x10246)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Coeff_Q15_Unitless" storageaddress="0x10246" storagetype="uint16" endian="big" sizey="16">
+    <table name="[PROVEN] APS Progressivity Q15 Multiplier (donor analogue: Accelerator Pedal Map post-blend gain) (0x10246)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Coeff_Q15_Unitless" storageaddress="0x10246" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Coeff_Q15_Unitless" units="fraction" expression="x/32768" to_byte="x*32768" format="0.00000" fineincrement="0.000030517578125" coarseincrement="0.00030517578125" storagetype="uint16" endian="big" />
       <table name="Normalized APS input (internal count; U16[FFFF9878]) @ 0x109B4" type="Y Axis" scaling="Axis_APS_Internal_Count" storageaddress="0x109B4" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Axis_APS_Internal_Count" units="APS counts" expression="x" to_byte="x" format="0" fineincrement="8" coarseincrement="56" storagetype="uint16" endian="big" />
+        <description>EL19A target shared APS-count axis (0..840) for the progressivity family, queried from U16[FFFF9878]. Donor cross-reference: 19BE2A/VQ40 XDF axis 0x10890 is labelled as 16-point pedal degrees at x0.1; that donor physical scale and address are not valid for this EL19A axis.</description>
       </table>
-      <description>Evidence: Target arithmetic proves Q15 multiplier: unity 0x8000 when FFFF8613+4.bit3 is unset; Q15 product staged at FFFF29AC and applied to FFFF2286, then FFFF28F8 &gt;&gt; 15 feeds FFFF1000. Dimensionless fraction x/32768; current values are unity. [Batch role: Q15 pedal multiplier; unity 0x8000 when FFFF8613+4.bit3 is clear; applied to FFFF2286 then FFFF28F8&gt;&gt;15 to... ROM Pattern: CONST uint16[16] all=32768 (0x8000).</description>
+      <description>Evidence: Target arithmetic proves Q15 multiplier: unity 0x8000 when FFFF8613+4.bit3 is unset; Q15 product staged at FFFF29AC and applied to FFFF2286, then FFFF28F8 &gt;&gt; 15 feeds FFFF1000. Dimensionless fraction x/32768; current values are unity. [Batch role: Q15 pedal multiplier; unity 0x8000 when FFFF8613+4.bit3 is clear; applied to FFFF2286 then FFFF28F8&gt;&gt;15 to... ROM Pattern: CONST uint16[16] all=32768 (0x8000).
+
+Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerator pedal map - post-blend gain”. The corresponding EL19A object is 0x10246, where target arithmetic proves a Q15 multiplier. Retain EL19A x/32768 scaling and target address; donor address/scaling are not imported.</description>
     </table>
     <table name="2D IMPL uint16 8x1 [CONST] (0x102E6)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UWORD" storageaddress="0x102E6" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -4235,6 +4246,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Normalized APS input (internal count; U16[FFFF9878]) @ 0x109B4" type="Y Axis" scaling="Axis_APS_Internal_Count" storageaddress="0x109B4" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Axis_APS_Internal_Count" units="APS counts" expression="x" to_byte="x" format="0" fineincrement="8" coarseincrement="56" storagetype="uint16" endian="big" />
+        <description>EL19A target shared APS-count axis (0..840) for the progressivity family, queried from U16[FFFF9878]. Donor cross-reference: 19BE2A/VQ40 XDF axis 0x10890 is labelled as 16-point pedal degrees at x0.1; that donor physical scale and address are not valid for this EL19A axis.</description>
       </table>
       <description>ROM Pattern: CONST uint16[16] all=32768 (0x8000).</description>
     </table>
