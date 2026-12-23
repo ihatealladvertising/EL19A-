@@ -122,3 +122,27 @@ This identifies an ADC acquisition sample location, but it does not by itself id
 The next narrow code discriminator is to identify the producers/writers for the exact `FFFF1860` and `FFFF855A` fields and test whether a direct target path from the selector-4 sample reaches either field. Stop at the existing dataflow boundary if no such edge is established; do not widen this into new scanner development.
 
 No ROM, LST, A2L, calibration XML, V22/V23, Findings, scanner/tool source or WO lifecycle was changed by this pass. **WO90273 remains IN_PROGRESS.**
+
+
+## 7. Reconciliation with the FFFF993E producer — derived feedback state, not a raw sensor sample
+
+A second look at the ordered update sequence and existing bounded WO65098/WO90232 evidence resolves the source of the RAM alternative selected into FFFF1860:
+
+- The ordered sequence at `loc_3719C` calls `sub_371B2`, `sub_371DC`, `sub_3720E`, and `sub_3723C), then continues into `loc_372CA`.
+- In `loc_372CA`, the routine uses the 32-point UWORD transfer family `0x0F712` / `0x10F8A`. It reads UWORD `FFFF99AE` from `FFFF9916+0x98`, multiplies that query by four, and calls `sub_22FAC` with values `0x0F712`, axis `0x10F8A`, and the transformed query.
+- The returned UWORD is reduced by the bias word at `FFFFB374+0x118 = FFFFB48C`, clamped to the nonnegative UWORD range, and written to both `FFFF9916+0x26 = FFFF993C` and `FFFF9916+0x28 = FFFF993E` at `0x373C4/0x373C8`.
+- `sub_3720E` later selects `FFFF993E` or ROM word `0x9362` into `FFFF1860` according to the mode/status bits already recorded above. The `FFFF993E` alternative is therefore an internal 32-point-transfer-derived state with an offset/bias, not a direct selector-4 ADC sample.
+- The source producer and physical unit of `FFFF99AE` remain unresolved. Existing bounded search found no direct code writer to this source field. Do not call `FFFF99AE`, `FFFF993E`, `0x0F712` or `0x10F8A` a physical MAF/airflow value on this evidence alone.
+
+This closes the immediate producer of the `FFFF993E` branch, but not the external or physical identity of its input. It is also consistent with WO90355's distinction between the reported-MAF ADC path (`FFFF17B6 -> 0x0FEE0 -> FFFF84A8`) and the separate P0101/normal-control transfer path sharing `FFFF10BC`, `0x10A84/0x10AA4` and `sub_22E7C`. No complete dataflow from selector-4 sample `FFFF17B6` into `FFFF99AE`, `FFFF10BC`, `FFFF1860` or `FFFF855A` has been demonstrated.
+
+### Refined disposition
+
+- `FFFF855A`: RPM-seeded normalized word, from `FFFF85DA × ROM[0x8F67]` then `sub_21BE4(…,0x00DC1D00)`; target-confirmed producer, physical scale unresolved.
+- `FFFF1860`: initial RPM/coefficient product is subsequently overwritten by a mode-selected `FFFF993E` feedback state or ROM `0x9362`; target-confirmed selector.
+- `FFFF993E`: derived from `FFFF99AE × 4` through the `0x0F712/0x10F8A` transfer and the `FFFFB48C` bias; target-confirmed writer. `FFFF99AE` producer / engineering domain remain unresolved.
+- `FFFF10BC`: common runtime input to both the P0101 monitor anchor and normal `FFFF857A) generation, with additional reads in transfer-pair processing. Its physical meaning and full writer lineage remain unresolved.
+- `FFFF857A`: computed, curve-shaped internal byte state, not a raw sensor coordinate.
+- MAF-to-TP: remains **OPEN / NOT PROVEN**. The data now points to internal feedback/transfer-state composition; it neither proves nor disproves an indirect physical MAF influence upstream of the unresolved `FFFF99AE` / `FFFF10BC` inputs.
+
+**Evidence reuse:** `EVIDENCE/EL19A_WO90232_FFFF857A_PRODUCER_TRACE_V3.md`, `CONTROL/WO65098.md`, and `WO90355_scratch/WO90355_MAF_TRACE.md`. This checkpoint adds the interpretation needed to reconcile their producers with the current TP/timer trace; it does not repeat the prior bounded scans.
