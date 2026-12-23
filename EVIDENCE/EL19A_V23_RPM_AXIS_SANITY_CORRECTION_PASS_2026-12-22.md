@@ -433,15 +433,41 @@ Combined evidence:
 2. The payload `FF FF FF FF B2 8F 7F 4F` is a high/flat low-voltage region followed by descending correction at higher voltage.
 3. The lookup result is live in the composite multiplier, copied by `sub_20DCE` from `FFFF1D4D` to `FFFF1CE3), and read by `INT_ATU11_IMI11B` in Timer5 GR5A/GR5B interval computation.
 4. Timer5 A/B handlers schedule Timer11 and conditionally enable APC PULS SOE bits.
-5. Target PDCRH explicitly assigns PD8–PD11 to PULS0–PULS3.
+5. Target sub_258A4 writes PDCRH=0x0055, selecting PD8/PULS0, PD9/PULS1, PD10/PULS2 and PD11/PULS3.
 6. Normal ignition `sub_470CC → sub_27720` uses the same Timer11 compare/APC_POPCR subsystem.
 7. The target curve is an exact payload/geometry match to V6 `mTDWLVB`, whose donor description is “Dwell battery (-2/3) power table”.
 
 **Best current identification:** **Ignition APC pulse/charge timing compensation factor vs control-module voltage [dwell-family hypothesis]**.
 
 **Confidence:** Strong/medium-high functional hypothesis, not a fully proven exact calibration symbol:
-- **High:** voltage query; live target lookup and timer interval path; APC output-control usage; PD8/PULS0, PD9/PULS1 and PD11/PULS3 muxing; PD10/PULS2 not muxed by the observed value; normal ignition scheduler also uses Timer11/APC.
+- **High:** voltage query; live target lookup and timer interval path; APC output-control usage; all four Port D APC pulse muxes PD8/PULS0, PD9/PULS1, PD10/PULS2 and PD11/PULS3; runtime ROE-to-SOE mask handoff with PDDR pin-state qualification; normal ignition scheduler also uses Timer11/APC.
 - **Medium-high:** this is a battery-voltage-dependent ignition coil dwell/charge compensation factor, supported by the exact V6 dwell-battery donor match plus shared target ignition/APC subsystem.
-- **Still unproven:** that the E708-derived interval is specifically coil dwell rather than another ignition-synchronous APC pulse timing correction; which dynamic PULS channel mask is used by this branch; cylinder assignment; external driver/harness destination; dwell time in milliseconds or any physical Z-axis conversion.
+- **Still unproven:** that the E708-derived interval is specifically coil dwell rather than another ignition-synchronous APC pulse timing correction; the mapping of the four PULS channel masks to cylinders; external driver/harness destination; dwell time in milliseconds or any physical Z-axis conversion.
 
-The XML preview now reflects the corrected three-pin APC mux (PULS0/PULS1/PULS3), keeps Z raw, and qualifies the exact dwell semantics. No new WO created; historical closed WOs were not edited. No merge/PR and no `main` changes. RomRaider import remains untested.
+The XML preview reflects all four Port D APC pulse muxes (PULS0/PULS1/PULS2/PULS3), keeps Z raw, and qualifies the exact dwell semantics. No new WO created; historical closed WOs were not edited. No merge/PR and no `main` changes. RomRaider import remains untested.
+
+### 6. Dynamic APC channel-mask trace and Port D pin-mux correction (2026-12-23)
+
+This section supersedes the earlier three-channel-only pin-mux interpretation in this report. The earlier reading assigned 0x30EF to PDCRH; instruction-level effective-address reconstruction shows that value belongs to PDIOR, while PDCRH receives 0x0055.
+
+**Register-value audit — sub_258A4 at ROM PC 0x258A4:**
+- r2 is set to FFFFF730 (the Port B/C/D register block base).
+- PC 0x258E6 loads 0x0055; PC 0x258E8 stores it at r2+0x0C = FFFFF73C: PCCR=0x0055 (Port C).
+- PC 0x258EA–0x258EC loads/stores 0x0F02 at r2+0x16 = FFFFF746: PDDR=0x0F02.
+- PC 0x258EE–0x258F0 loads/stores 0x30EF at r2+0x10 = FFFFF740: PDIOR=0x30EF.
+- PC 0x258F2–0x258F4 loads/stores 0x0055 at r2+0x12 = FFFFF742: PDCRH=0x0055.
+- PC 0x258F6–0x258FA produces/stores 0x0104 at r2+0x14 = FFFFF744: PDCRL=0x0104.
+
+In PDCRH=0x0055, selector bits 6, 4, 2 and 0 are all one. Per the SH7058 PDCRH definitions, these select PD11/PULS3, PD10/PULS2, PD9/PULS1 and PD8/PULS0 respectively. The PD8–PD11 nibble of PDIOR=0x30EF is zero. In this alternate-function configuration, reading PDDR returns the live pin states for those pins, rather than a direction setting or an ordinary output latch.
+
+**Dynamic channel selection and edge handoff:**
+- The five-byte selector sequence at ROM 0x13C2D is [0x00, 0x04, 0x01, 0x08, 0x02]. The four nonzero values are one-hot PULS masks: bit 2=PULS2, bit 0=PULS0, bit 3=PULS3, bit 1=PULS1. This is a four-channel selection sequence; it does not identify cylinder numbering or wiring.
+- The scheduler path sub_27720 uses the current FFFF1151 channel mask when programming the upper byte of APC_POPCR at FFFFF700 (ROE).
+- In the Timer11 interrupt path around 0x27DB0–0x27DBE, the upper byte of APC_POPCR is extracted and saved as FFFF114E, then the ROE half is cleared while the lower SOE half is preserved.
+- The same Timer11 path copies that captured mask into FFFF114F or FFFF1150 at PC 0x27F32 / 0x27FA4, according to the bit-7 state of FFFF868C+9. These are dynamic per-phase copies, not fixed compile-time masks.
+- INT_ATU51_IMI5A consumes FFFF114F; INT_ATU51_IMI5B consumes FFFF1150. Each aligns the mask with PDDR bits 11:8, tests it against the live PDDR pin-state bits at FFFFF746, and, when qualified, ORs the unshifted channel mask into the lower byte of APC_POPCR (SOE). The handlers also schedule Timer11 compare events.
+- The SH7058 APC register definition distinguishes upper-byte ROE from lower-byte SOE: ROE controls the reset/low output edge on the GR11B compare; SOE controls the set/high output edge on the GR11A compare. Thus the target code shows a dynamic per-channel APC pulse edge/enable handoff, gated by observed Port D pin state.
+
+**Revised semantic assessment:** the E708-derived voltage-dependent result is demonstrably in a Timer5/Timer11/APC pulse-timing path with all four PULS channels configured. This strengthens the ignition pulse/charge timing interpretation and remains consistent with a dwell-battery compensation family. It still does not prove that the correction is coil dwell specifically, assign a particular channel to a cylinder, identify the board driver/harness destination, or establish milliseconds / a physical Z-axis scale. Keep Z raw.
+
+No historical closed WO text was edited. This correction is in the V23 evidence report and staging XML only; no new WO was created, main was not changed, and no merge/PR was created.
