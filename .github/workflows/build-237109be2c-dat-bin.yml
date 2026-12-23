@@ -16,8 +16,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Check out repository DAT and workbench loader source
+      - name: Check out only the DAT and standalone decoder
         uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            237109BE2C.dat
+            tools/build_237109be2c_bin.py
+          sparse-checkout-cone-mode: false
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
