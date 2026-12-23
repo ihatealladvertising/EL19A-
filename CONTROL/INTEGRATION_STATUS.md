@@ -1721,3 +1721,16 @@ No ROM/LST/A2L/XML/workbook/Findings/tool path changed. WO90278 remains IN_PROGR
 - FFFF857A is generated from FFFF1860, FFFF855A, FFFF10BC, and two piecewise curve lookups (0x10AA4/0x10A84); it is the internal X query used by 0x0A552, not the raw ADC sample.
 - Selector-4 ADC acquisition reads ADC0 ADDR4 and stores the scaled sample at FFFF17B6. A target dataflow edge from that sample to the FFFF857A producer inputs has not been established. MAF-to-TP remains OPEN / NOT PROVEN; do not label 0x0A552 as MAF transfer/global K.
 - WO90273 remains IN_PROGRESS; integration state remains UNLOCKED. No ROM, LST, A2L, calibration XML, V22/V23, Findings, scanner/tool source or WO lifecycle was changed. No new WO created.
+
+
+---
+
+# 2026-12-23 ADDENDUM — FFFF993E feedback-state source reconciled
+
+The current TP/timer report's section 7 reuses WO90232/WO65098/WO90355 evidence and joins it to the new timer/TP boundary:
+
+- `loc_372CA` writes `FFFF993C/FFFF993E): UWORD `FFFF99AE×4` -> `sub_22FAC` using values `0x0F712), axis `0x10F8A` -> subtract `FFFFB48C` -> nonnegative UWORD clamp.
+- `sub_3720E) can select this computed `FFFF993E` state or ROM `0x9362` into `FFFF1860`. The selected word is then one of the inputs to `sub_3723C)'s `FFFF857A) curve-shaped output.
+- `FFFF855A) remains RPM-seeded; `FFFF10BC) and `FFFF99AE) physical domains/producers remain unresolved. No proven `FFFF17B6) selector-4 ADC edge into these query terms exists.
+- **MAF-to-TP remains OPEN / NOT PROVEN.** Do not label `0x0A552), `0x0F712/0x10F8A), `FFFF993E), `FFFF99AE) or `FFFF10BC) as physical MAF/airflow without the missing upstream source.
+- WO90273 remains IN_PROGRESS; gate remains UNLOCKED. No XML/ROM/LST/A2L/calibration change or lifecycle transition.
