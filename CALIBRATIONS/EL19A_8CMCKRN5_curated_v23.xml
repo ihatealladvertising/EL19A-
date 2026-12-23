@@ -465,6 +465,45 @@ UpRev Rev2 correspondence: Acc. Throttle Request second curve is a relaxed upstr
       <description>Use (mATGTVO): Target throttle opening area (ADNV) reference vector paired with mTTGTVO. ROM Pattern: 32pt uint16 u=32/32 range=[48..34516] monotonic_inc [48,59,71,90..27338,34516]. A2L linkage: donor mATGTVO is the opening-area reference vector paired with mTTGTVO; exact EL19A mirror payloads and target reciprocal lookup calls support the vector relationship. Target physical scale remains unresolved.
 UpRev Rev2 correspondence: Throttle Opening Area / Throttle Valve Opening conversion family. The existing mATGTVO candidate is supported by the paired mTTGTVO vector, reciprocal target lookup roles, and exact target mirror payload. This is a family-level match; donor physical area units and degree conversions are not imported.</description>
     </table>
+    <table name="[P] Low-Range Throttle Flow Potential Vector (0x106EC)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UWORD" storageaddress="0x106EC" storagetype="uint16" endian="big" sizey="32">
+      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+      <table name="Ordinal index (0..31; target query/axis binding unconfirmed)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="32">
+        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <data>0</data>
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+        <data>4</data>
+        <data>5</data>
+        <data>6</data>
+        <data>7</data>
+        <data>8</data>
+        <data>9</data>
+        <data>10</data>
+        <data>11</data>
+        <data>12</data>
+        <data>13</data>
+        <data>14</data>
+        <data>15</data>
+        <data>16</data>
+        <data>17</data>
+        <data>18</data>
+        <data>19</data>
+        <data>20</data>
+        <data>21</data>
+        <data>22</data>
+        <data>23</data>
+        <data>24</data>
+        <data>25</data>
+        <data>26</data>
+        <data>27</data>
+        <data>28</data>
+        <data>29</data>
+        <data>30</data>
+        <data>31</data>
+      </table>
+      <description>Provisional identity from exact payload-family correlation. Target extent: 32 UWORD big-endian values (64 bytes), SHA-256 1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc; values are strictly increasing from 0 to 45187. This payload is byte-identical to EL19A 0x10EEA and 0x12BDE, the existing low-flow throttle-flow-potential vector family. VQ40 donor cross-reference: donor 0x10E7E is described as a 32-point "% throttle area per 1000 rpm" axis for the low-range torque-model air-charge-vs-throttle-area surface at 0x10FCE. This supports a normalized throttle-area / air-charge model association, but donor axis units and map semantics are not transferred to EL19A. EL19A WO70012's bounded reference review found no reader for 0x106EC itself; the bytes sit within the larger 0x106CC data block, and adjacent vector readers do not prove use of this subrange. The 64-byte candidate extent [0x106EC,0x1072C) ends immediately before the separate 0x1072C object. Ordinal index only; keep Raw_UWORD. No target query binding, runtime use, physical unit, or terminal consumer is established.</description>
+    </table>
     <table name="mTTGADNV — [P] [SH7058-CONSENSUS] Throttle Flow Potential Vector (reciprocal data/axis use; 32×1) (0x10EEA)" category="Main//Electronic Throttle Control//Throttle Flow (QH0) &amp; TVO Conversion" type="2D" scaling="P_ThrottleFlowPerRev_x3p90625e_11" storageaddress="0x10EEA" storagetype="uint16" endian="big" sizey="32">
       <scaling name="P_ThrottleFlowPerRev_x3p90625e_11" units="cm2/rev [P]" expression="x*3.90625e-11" to_byte="x/3.90625e-11" format="0.000000" fineincrement="0.00001" coarseincrement="0.0001" storagetype="uint16" endian="big" />
       <table name="mTTQH0ST — Throttle Flow Potential (%) @ 0x1100A" type="Y Axis" scaling="P_ThrottleFlowPotential_Percent_x0p001525879" storageaddress="0x1100A" storagetype="uint16" endian="big" sizey="32" category="Airflow//Throttle Flow Potential (SH7058 Consensus; Provisional)">
