@@ -1808,4 +1808,19 @@ Published an additive RECORD_ONLY evidence update under the user's explicit inst
 - FFFF84A8 / PID 0x10 and the P0101 monitor remain separate from the proven normal-fuel input path. No 0x0FEE0 g/s conversion, physical voltage axis, XML promotion or ROM/calibration edit was made.
 - WO90272 and WO90273 remain IN_PROGRESS; no WO was closed, created or reassigned. No protected input, LST, A2L, XML, V22/V23 baseline, workbook, tool or work-order lifecycle file was changed.
 
+
+
+---
+
+# 2026-12-23 CHECKPOINT — ADC4 diagnostic bridge, 0x0FEE0 query grid and PID-10 equation
+
+Published an additive evidence / Findings reconciliation. The gate was re-read from current main and remained **UNLOCKED**.
+
+- FND-000086 and REC-000091 now record the direct P0102/P0103 bridge: ADC4-derived U16 FFFF848E is copied into FFFF8484 by the 10-byte FFFF848A → FFFF8480 snapshot; P0102 sub_76448/sub_7652C and P0103 sub_7631A test that same UWORD on opposite low/high sides. Thresholds remain ROM-indirect.
+- The 0x0FEE0 effective query grid is closed: q=FFFF184C<<4, table element=floor(FFFF184C/16), breakpoints 0,16,…,1008, terminal saturation at q>=0x3F00.
+- The PID-10 calculation is recorded as Q=floor((FFFF1840+FFFF1CD4+FFFF1822)/2), with the observed conditional +1 case, UWORD saturation and zero floor from ROM[0x96A0]. Serializer multiplier byte at 0x8438 is 0x5C. Physical units and direct 0x0FEE0 g/s conversion remain unresolved.
+- Corrected EVIDENCE/EL19A_DTC_SIGNAL_ACTUATOR_ENDPOINT_PATHS_V1.tsv so FFFF17B6 is attributed to sub_2AA64(selector 4) / ADC0 ADDR4, not sub_253C0/ADCR2_B. P0101 remains a separate monitor.
+- The board bridge ECM F11-45 → PCB net → MCU AN4 remains open; FFFF1820 is only called the ETC feedback/comparison operand; no normal-fuel join or XML promotion is claimed.
+- No ROM, LST, A2L, XML, V22/V23 baseline, workbook, scanner/tool or WO lifecycle changed. WO90273 remains IN_PROGRESS; no new WO was created or closed.
+
 **State:** UNLOCKED
