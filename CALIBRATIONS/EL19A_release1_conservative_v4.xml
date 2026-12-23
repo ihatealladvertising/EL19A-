@@ -1999,27 +1999,30 @@
 		<table name="[P] Engine Operating Correction Curve (0F2A6)" category="SPEC//Engine Control//Curves" storageaddress="0x0F2A6" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8">
 			<table name="Y Axis Raw @ 0x0E108" type="Y Axis" storageaddress="0x0E108" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="8" />
 		</table>
-		<!-- Release 1 RAW/PROVISIONAL; row 179, 0x0F2DA; physical meaning unresolved. -->
-		<table name="[P] Engine Operating Correction Curve (0F2DA)" category="SPEC//Engine Control//Curves" storageaddress="0x0F2DA" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
+		<!-- Release 1 WORKING LABEL [P]: RPM-indexed upper ceiling on A552-derived fuel-trim state; OEM symbol/output units unresolved. -->
+		<table name="[P] Fuel-Trim State Upper Limit vs RPM (0x0F2DA)" category="SPEC//Fuel Delivery//Fuel-Trim Supervision" storageaddress="0x0F2DA" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
 			
-			<!-- WO70081 target query evidence: curve-query row IDs 142; reader call PCs 0x03782c; 0,16,...,240; raw query coordinates only, physical units unresolved. --><table name="Y Raw Query Grid 0..240 step 16" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="16">
+			<!-- WO70081 target query evidence: reader call PC 0x03782C; fixed query grid 0,16,...,240. Target query U8[FFFF85A9] is RPM-derived (25 RPM/count); displayed axis points therefore 0..6000 RPM in 400-RPM steps. -->
+			<table name="Engine Speed (RPM) [U8 FFFF85A9; x25]" type="Y Axis" scaling="Axis_RPM_x25" storagetype="uint8" endian="big" sizey="16">
+				<scaling name="Axis_RPM_x25" units="RPM" expression="x*25" to_byte="x/25" format="0" fineincrement="25" coarseincrement="100" storagetype="uint8" endian="big"/>
 				<data>0</data>
-				<data>16</data>
-				<data>32</data>
-				<data>48</data>
-				<data>64</data>
-				<data>80</data>
-				<data>96</data>
-				<data>112</data>
-				<data>128</data>
-				<data>144</data>
-				<data>160</data>
-				<data>176</data>
-				<data>192</data>
-				<data>208</data>
-				<data>224</data>
-				<data>240</data>
+				<data>400</data>
+				<data>800</data>
+				<data>1200</data>
+				<data>1600</data>
+				<data>2000</data>
+				<data>2400</data>
+				<data>2800</data>
+				<data>3200</data>
+				<data>3600</data>
+				<data>4000</data>
+				<data>4400</data>
+				<data>4800</data>
+				<data>5200</data>
+				<data>5600</data>
+				<data>6000</data>
 			</table>
+			<description>[WORKING LABEL / PROVISIONAL FUNCTION; RAW UBYTE Z]. loc_37424 queries this 16-point curve with U8[FFFF85A9] through sub_22E10 at 0x3782C. The returned UBYTE is shifted left 8 and applied as an upper ceiling to U16[FFFF8496], which is A552-derived state: the callback stores the lower of the current intermediate and (lookup result &lt;&lt; 8). Best working interpretation: an RPM-indexed upper ceiling on the A552 fuel-trim/fuel-state calculation. This is not the hard rev limiter and is not an ETC/throttle cut; loc_37424 does not write the ETC target-conditioning state FFFF1840 or its filtered state FFFF1810. The physical unit/output conversion of U16[FFFF8496] remains unresolved. M4R/XDF symbol and shape matches are non-promoting donor hypotheses; no OEM symbol or donor scaling is transferred. Raw UBYTE Z scaling is retained.</description>
 		</table>
 		<!-- Release 1 RAW/PROVISIONAL; row 180, 0x0F2F2; physical meaning unresolved. -->
 		<table name="[P] Engine Operating Correction Curve (0F2F2)" category="SPEC//Engine Control//Curves" storageaddress="0x0F2F2" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
