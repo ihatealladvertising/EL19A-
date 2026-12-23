@@ -82,6 +82,16 @@ The mTTPINT name and 1/2048 ms conversion are V6/CF48D A2L donor evidence; the E
 
 
 
+
+
+## Knock-family lead: 0x14EE2 / M4R `ip_itc_knk[0]`
+
+The target table at `0x14EE2` is a confirmed 8×1 UBYTE vector `[20,10,5,3,3,2,2,1]`. Its reader `sub_22EFC` at `0x55546` queries from U16 `FFFF85B2` (an alias of `FFFF85DA`, the RPM mirror) after a right shift; the target axis `0x14EDA` is `[0,24,48,72,96,120,144,240]` at 25 RPM/count. The result is stored to `FFFF8ACA`, with `sub_55518` recorded as the first downstream consumer, but that consumer's physical role remains untraced (WO90217 / WO65239).
+
+Both M4R A2L variants contain `ip_itc_knk[0]` under `C_6_KNCK` / `KNCK_Detection`, described as an integration-time-constant curve for a knock sensor. Its own axis is also RPM, with physical breakpoints approximately 992–6016 RPM. This makes it a useful knock-family candidate under relaxed elimination standards. However, the M4R vectors rise (M4R-712: `[0,4,4,6,8,8,12,14]`; M4R-746: `[0,4,4,6,8,14,14,14]`) while EL19A falls; their Pearson correlations with the target vector are approximately −0.816 and −0.802. The breakpoints are not identical either.
+
+The title therefore uses `ip_itc_knk[0]?` as a **low-confidence candidate prefix**, not as a verified definition. No donor unit, scaling or physical knock algorithm is transferred. This is not yet one of the knock-count surfaces: it is an RPM-indexed one-dimensional curve with an unresolved downstream role.
+
 ## Target-side elimination: 0x0AB62 / 0x0AB72
 
 The broader value/axis search surfaced M4R `Cmp_blow_ctr_dec` against both of these byte-identical 4×4 UBYTE tables (Pearson (r\approx0.912)). That is a false positive, not a Nissan symbol assignment.
