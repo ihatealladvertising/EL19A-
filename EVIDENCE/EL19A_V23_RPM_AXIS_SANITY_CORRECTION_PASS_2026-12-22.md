@@ -220,3 +220,88 @@ The next useful target-side discriminator is the acquisition/configuration prove
 - `EVIDENCE/ARCHIVE/2026-12-13/EL19A_WO104_SUB_2AA64_SELECTOR_MAP_V1.md`
 
 No new WO was created. No merge or PR was opened. This branch remains a review-only branch.
+
+
+## Follow-up: AN0 acquisition, scan setup and PID 0x42 scaling — 2026-12-23
+
+**Disposition:** REVIEW-BRANCH EVIDENCE ADDENDUM. This supersedes the earlier statement in the 2026-12-23 wider-consumer follow-up that the ADC0 physical role was wholly unresolved. Firmware-level meaning is now strongly established as the control-module-voltage measurement used by OBD PID 0x42. Board-net/pin conditioning remains unresolved. No ROM, LST, A2L or work-order lifecycle change.
+
+### 1. SH7058 hardware register semantics (Renesas manual)
+
+The SH7058 Hardware Manual, Rev. 3.00, §17.2.1 / page 625 and Table 17.3, establishes:
+
+- ADDR0..ADDR31 are 16-bit read-only conversion-result registers corresponding one-to-one to analog inputs AN0..AN31; specifically **AN0 → ADDR0**.
+- The A/D converter result is 10-bit. Its upper eight bits occupy the upper byte of ADDR; the lower two result bits occupy bits 7..6 of the lower byte. The other six lower-byte bits are invalid.
+- Therefore, for the 10-bit conversion code `C0`, the register representation is `U16[ADDR0] = C0 << 6`, and `U16[ADDR0] >> 6 = C0`.
+
+Section 17.4.2 / page 640 describes scan mode: ADCSR ADM1:ADM0 selects 4-, 8- or 12-channel scans; channel selection is in low-to-high AN order. ADCR.ADCS=0 with ADST=1 performs one scan cycle; ADCS=1 with ADST=1 performs continuous scanning. ADST clears automatically after the single cycle.
+
+Reference: [Renesas SH-2E SH7058 Hardware Manual](https://www.renesas.com/en/document/mah/sh-2e-sh7058-f-ztat-tm-hardware-manual), §17.2 and §17.4, printed pages 625–640.
+
+### 2. Target-side ADC0 selection and conversion path
+
+Pinned listing SHA-256 remains `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`.
+
+**`sub_2AA64` selector 0 (AN0 single conversion):**
+
+- Selector 0 enters the helper's ADC0 branch. The routine constructs result base `FFFFF800`, ADCR0 pointer `FFFFF819`, ADCSR0 pointer `FFFFF818), and channel-select byte 0.
+- It clears ADCR0.ADST, writes selector 0 to ADCSR0, clears the stale ADCSR0.ADF flag, sets ADCR0.ADST, polls ADCSR0.ADF until conversion completes, clears ADF/ADST, and reads the UWORD at `FFFFF800 + 2×0 = FFFFF800` (ADDR0).
+- The helper then writes `0x13` to ADCSR0 and sets ADCR0.ADST again. `0x13` is ADM1:ADM0 = `01` (4-channel scan) plus channel field `0011`, selecting the AN0–AN3 group. This is a code-proven scan-group setup, not an inferred register name.
+- The helper leaves ADCR0.ADCS (bit 4) unchanged. Its reset value is `0x0F`, where ADCS=0; on that reset-default state, the initiated group scan is single-cycle. The code examined does not set ADCS to 1, so **continuous AN0–AN3 scanning is not established**. A separate/aliased writer to that control bit outside the reviewed access path is not globally excluded.
+
+**Four-sample AN0 averaging path:**
+
+- `sub_25732` initializes selector R4=0, calls `sub_2AA64` four times, accumulates each UWORD result after `>>5`, then shifts the sum right four and returns the low byte.
+- With the SH7058 ADDR layout above, each `ADDR0 >> 5` is twice the 10-bit code. Four samples summed and divided by 16 yield approximately the average 10-bit AN0 code divided by two (integer truncation).
+- `sub_AA460` calls `sub_25732` in its selector/state branches (including call PCs `0xAA52E`, `0xAA618` and `0xAA712`) and stores the returned byte in its internal status structure. The wider application-specific function of that comparator remains outside this trace.
+
+**Periodic snapshot path:**
+
+- `INT_TRAPA62`'s `loc_25220` reads ADDR0, ADDR1, ADDR2 and ADDR3 at offsets 0, 2, 4 and 6 from `FFFFF800`. ADDR0 is shifted right seven and stored to UWORD `FFFF17BA).
+- `sub_35A02` then reads that UWORD, shifts right another two, caps at 255 and writes `FFFF858A). Thus the exact byte is `min(ADDR0 >> 7, 255) = min(C0 >> 1, 255)`.
+- The subsequent 96-byte snapshot maps `FFFF858A` to `FFFF852A` (+0x56).
+
+The fixed ADDR0..ADDR3 reader itself does not select a channel; the explicit selector-0 path above proves that AN0 is also sampled on demand by the shared ADC helper. The post-conversion `0x13` write explains how the same helper configures the AN0–AN3 scan group used by the fixed result-register reader. The exact trigger cadence of every scan cycle is not claimed.
+
+### 3. OBD PID 0x42 provides the physical-domain discriminator
+
+The repository's `INDEX/obd_mode01_pid_map.tsv` identifies PID `0x42` as **Control module voltage**, unit V, formula `(256*A+B)/1000`, and records the source read at `0xB9A94` from `FFFF858A`.
+
+The pinned target listing at `sub_B89FE` / PC `0xB9A94` confirms the source and serializer:
+
+- It reads `U8[FFFF858A]`.
+- It forms `r4 = 80 × sample` using the shift/add sequence (`×5`, then `×4), splits that UWORD into high byte A and low byte B, and writes those two bytes to the PID response buffer.
+- Therefore `256×A+B = 80×U8[FFFF858A]`, and the emitted OBD voltage is exactly `0.08 × U8[FFFF858A]` volts.
+
+Combining the target producer and the SH7058 register layout:
+
+```text
+C0 = U16[ADDR0] >> 6                 ; 10-bit AN0 conversion
+sample = min(C0 >> 1, 255)           ; FFFF858A
+PID42_raw = 80 × sample
+PID42_voltage_V = PID42_raw / 1000
+               = 0.08 × sample
+               = 0.04 × min(C0, 510) V
+```
+
+**Verdict:** AN0/ADDR0 is the ECU's firmware input for the OBD control-module-voltage measurement. This is strong target evidence for an ECU/module supply-voltage sense channel (commonly the vehicle supply/battery monitor), not an arbitrary temperature, MAF or RPM input. The upper clamp means the PID value saturates at 20.4 V.
+
+This OBD contract resolves the software measurement domain; it does not identify the physical board net, connector pin, resistor-divider ratio, analog reference voltage or exact point at which the supply is sensed. Those remain unverified without schematic/board tracing or measurement.
+
+### 4. V23 object 0x0E708 axis-domain consequence
+
+`0x0E708` is queried with `max(U8[FFFF852A],1)`; FFFF852A is the snapshot of the same FFFF858A byte used by PID 0x42. Its input axis is therefore now supportable as **control-module voltage**, at 0.08 V per raw query count. The eight stored query knots `0,32,64,96,128,160,192,224` correspond to `0.00,2.56,5.12,7.68,10.24,12.80,15.36,17.92 V`. The runtime floor of one makes the effective minimum query 0.08 V.
+
+This does not resolve the table's Z/output unit or terminal function. Keep the table category conservative and the Z scaling raw pending its consumer path; do not transfer an M4R dwell/alternator meaning.
+
+### 5. Evidence files reused
+
+- `EVIDENCE/EL19A_WO90228_INJECTOR_OFFSET_PRODUCER_V11.md`
+- `EVIDENCE/EL19A_WO90232_P1715_QUERY_SOURCE_LINEAGE_V1.md`
+- `EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/EL19A_110DA_TARGET_ROLE_V1.md`
+- `EVIDENCE/EL19A_SNAPSHOT_AND_QUERY_DOMAIN_MAP_V1.json`
+- `INDEX/obd_mode01_pid_map.tsv`
+- `EVIDENCE/EL19A_WO104_SUB_2AA64_SELECTOR_MAP_V1.md`
+- `CONTROL/ARCHIVE/2026-12-13/WO65170.md`
+
+No new work order was created. No change to `main`, no merge or PR, and no ROM/LST/A2L edits.
