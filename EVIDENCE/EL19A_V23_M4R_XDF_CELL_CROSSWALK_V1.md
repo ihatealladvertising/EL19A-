@@ -147,6 +147,57 @@ EL19A 0x0B756/0x0B7D6 are paired 8×8 UWORD BE roots read by `sub_22CF8`, with s
 
 This is a good paired UWORD family lead under relaxed standards, but the V6 donor payload/axis bytes are not available for byte-value validation and the EL19A query/output semantics remain incomplete. The `mMABFSFT?` / `mMABFSFT2?` member assignment is therefore provisional; in particular, the constant 0x0B7D6 surface is not evidence that its active software role matches the donor’s second map.
 
+## Full-pool elimination pass: 35 M4R-ranked roots without new symbol prefixes (2026-12-23)
+
+This pass reviewed all 35 rows whose status was `M4R_RANKED_CANDIDATE_ONLY_NO_TITLE_ASSIGNMENT`. It compared each target payload and its declared target axis against the **same characteristic's own M4R AXIS_PTS_REF**, the broader M4R AXIS_PTS candidate pool, master-index address leads, and the available target-side/Stage 3 evidence. It did not use Pearson correlation alone as an assignment rule.
+
+**Outcome:** no new M4R symbol prefix was justified in these 35 roots. This is an intentional elimination result, not a failed naming pass. Existing target-side identifications and the already-provisional V6 `mTFNCRADV?` lead are retained. The detailed decisions, candidate names, confidence and reasons are embedded under `target_side_adjudications_json.candidate_elimination_pass` in the TSV.
+
+| EL19A root | Strongest M4R/donor lead(s) reviewed | Adjudication |
+|---|---|---|
+| `0x1007E` | `Ctp_is_out_sta_dly`, `Ctp_tco_sta_is_trs_dly` | Reject: high value-shape similarity, but donor coolant-temperature axis does not match target breakpoints. |
+| `0x100DE` | `Ctp_toil_is_n_ofs` | Reject: oil-temperature donor axis conflicts with the target RPM query. |
+| `0x10146` | `Ctd_inj_efy_dz` | Reject: all cells are `0xFFFF`; weak geometry-only lead. |
+| `0x10186` | `Cmp_n_prs_alco_ad_fac_down/up`, alcohol thresholds | Reject: all-zero payload; no target consumer or axis support. |
+| `0x10266` | `Ctb_tco`, `Ctb_ac_forb_is_n`, `Ctb_toil`, `Ctb_eal` | Reject: linear ramp correlates at 0.99885 with several unrelated donor axes; domain is not identifiable. |
+| `0x102E6` | `Ctd_inj_efy_dz` | Reject: all cells are `0xFFFF`. |
+| `0x1033C` | `Ctp_tco_dec_sta_fim` | Keep target PID 0x04 engine-load identification; M4R start fuel-mass decrement is a different role. |
+| `0x1037C` | `id_maf_dif_tra_knk` | Reject: four constant UWORD cells; donor datatype/function does not fit. |
+| `0x103AC` | `Ctd_inj_efy_dz` | Reject: eight constant cells; no active pattern or consumer match. |
+| `0x1040C` | `Ctb_is_n_d_dif`, `Ctp_owe_toil`, AJS curves | Reject: the high AXIS_PTS correlation has an incompatible signed RPM-difference raw domain; other hits are shape-only. |
+| `0x1061C` | `Ctp_toil_is_n_ofs` | Reject: target monotonic vector/axis does not establish an oil-temperature-indexed idle offset. |
+| `0x1063C` | `Ctd_inj_efy_dz` | Unresolved constant 256 surface; Stage 3 lead is not a semantic identification. |
+| `0x1064C` | Existing `mTFNCRADV?` | Keep existing provisional V6/CF48D start-up ignition lead; no M4R corroboration added. |
+| `0x10974` | `Ctp_tco_out_inj_sta_n_thd`, `Ctp_acel_pdl_lih_n_sp` | Keep SH7058 consensus Airflow / Load Compensation label; donor axes/functions conflict. |
+| `0x10984` | `Ctp_owe_dil`, `Ctb_owe_oil_dil`, `Ctb_n_alt` | Reject prefix: target query is RPM; oil-dilution and alternator axis hits are competing shape correlations, not function matches. |
+| `0x10A34` | `Cmp_n_prs_alco_ad_fac_down` | Reject: all 16 cells are neutral `0x8000`; no target role. |
+| `0x10A54` | `Ctd_inj_efy_dz`, `Ctp_alt_pow_fil_fac` | Reject: injector dead-zone donor requires cylinder-count axis; target uses a different raw axis. |
+| `0x10A64` | Same as `0x10A54` | Same payload/axis conflict; no symbol prefix. |
+| `0x10A84` | `Ctp_ac_forb_is_n`, AGB idle/torque entries | Keep target P0101 / Load Query Conditioning label; donor RPM and gearbox roles are not target-supported. |
+| `0x10AE4` | `Ctd_inj_efy_dz` | Reject: all cells are `0xFFFF`. |
+| `0x10B64` | `Cmp_n_prs_alco_ad_fac_down` | Reject: all-zero payload; no active target support. |
+| `0x10BC8` | `Ctp_owe_toil`, `Ctb_cur_spd`, `Ctb_owe_toil` | Keep effective-zero/raw-only status; centered target values and unresolved query defeat the oil-temperature shape hit. |
+| `0x10C08` | `Ctd_inj_efy_dz` | Reject: all-zero axis vector. |
+| `0x10D02` | `Ctd_inj_efy_dz` | Reject: all-zero axis vector. |
+| `0x10D42` | `Ctb_tco`, `Ctb_ac_forb_is_n`, `Ctb_toil`, `Ctb_eal` | Reject: duplicates the ambiguous linear ramp at 0x10266. |
+| `0x10E6A` | `Ctp_owe_toil`, `Ctb_cur_spd`, `Ctb_owe_toil` | Keep SH7058 consensus Speed-Dependent Operating Correction label; donor oil-temperature purpose/axis is not matched. |
+| `0x10E8A` | `Ctd_inj_efy_dz` | Reject: all-zero axis vector. |
+| `0x10F6A` | `Ctp_raw_p_d_fac`, `Ctp_cut_decl_dly`, `Ctp_max_ftc_dyn_is_sp` | Reject: candidate donor axes are static-error RPM difference or gear index; target axis vector is neither. |
+| `0x10FFA` | `Ctp_tco_sta_is_trs_dly`, `Ctp_is_out_sta_dly` | Reject: one sentinel followed by a flat plateau; donor coolant-temperature curves are shape-only. |
+| `0x11944` | `Cmp_is_p_err_gear_fac`, canister maps | Keep unresolved neutral 8x8 surface; 63 of 64 cells are `0x8000`, no matching M4R payload/axis. |
+| `0x12A2E` | `Ctp_toil_is_n_ofs` | Reject: duplicate of 0x100DE with the same RPM-vs-oil-temperature mismatch. |
+| `0x14FDC` | `Ctp_ajs_gear_rat`, `Ctb_ajs_aux_tql` | Reject: power-of-two axis values do not match donor gear-ratio values or Nm breakpoints. |
+| `0x14FFC` | Same as `0x14FDC` | Same power-of-two vector and donor mismatch. |
+| `0x154D0` | `ip_itc_knk[0]`, `id_maf_min_ad_1_knk`, `id_n_grd_max_knk` | Keep knock-family alternatives only: target axis domain and values do not match donor RPM/raw domain; target consumer unresolved. |
+| `0x154D8` | `ip_itc_knk[0]`, `id_maf_min_ad_1_knk` | Keep knock-family alternatives only: paired half-scale curve is interesting but no axis/consumer match; no knock-count claim. |
+
+### Consequences
+
+- No V23 table title, payload, axis, storage definition or scaling was changed by this elimination pass.
+- The M4R candidate pool remains available in the TSV for later cross-checks; rejected names are not deleted from evidence.
+- `0x154D0` / `0x154D8` remain worth a separate target-side consumer trace because their UBYTE vectors share the same raw static axis and are approximately half-scale companions. Their M4R knock-family hits are **not** sufficient to label them as knock integration or knock-count surfaces.
+- The high-rank constant/sentinel candidates remain recorded rather than silently discarded. Any future semantic upgrade should come from target query/call-path evidence or a target-family calibration match.
+
 ## Interpretation rules
 
 1. Compare an M4R characteristic only with its own declared `AXIS_PTS_REF`; do not borrow a similar axis from another characteristic.
