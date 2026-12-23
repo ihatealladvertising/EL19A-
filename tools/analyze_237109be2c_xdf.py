@@ -1,3 +1,4 @@
+# Re-run trigger after staging the exact main-branch 237109BE2C.bin blob.
 #!/usr/bin/env python3
 """Run SH705x automatic scanners on 237109BE2C and compare their output to 19BE2A.xdf."""
 from __future__ import annotations
