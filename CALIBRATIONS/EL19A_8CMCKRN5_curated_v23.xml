@@ -5571,5 +5571,44 @@
       </table>
       <description>Evidence: [2026-12-22 RPM SANITY PASS; PROVISIONAL] Replaced implausible 400 RPM/bin (or raw static RPM) display with plausible 50 RPM/point (or 25 RPM/point) provisional presentation; final U8[FFFF85A4] physical scaling remains provisional. [SH7058-TARGET / RAW Z] sub_22C00@0xAE928: Y/R5=0x0F4AE is queried by U8[FFFF85A4] (400 RPM/bin on known writer/snapshot path... ROM Pattern: 8x8 uint8 u=7/64 range=[128..188] (non-mono-surface, bit7_set=64/64).</description>
     </table>
+      <table name="Radiator Fan Switching Table — 24 coolant-temperature entries [P; mRFTW1–mRFTW24 A2L-aligned group] (0x08BD2)" category="Main//Cooling//Radiator Fan Control" type="2D" scaling="Raw_UBYTE" storageaddress="0x08BD2" storagetype="uint8" endian="big" sizey="24">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="Target address-order index (0..23; not mRFTW suffix order)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint16" endian="big" sizey="24">
+        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <data>0</data>
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+        <data>4</data>
+        <data>5</data>
+        <data>6</data>
+        <data>7</data>
+        <data>8</data>
+        <data>9</data>
+        <data>10</data>
+        <data>11</data>
+        <data>12</data>
+        <data>13</data>
+        <data>14</data>
+        <data>15</data>
+        <data>16</data>
+        <data>17</data>
+        <data>18</data>
+        <data>19</data>
+        <data>20</data>
+        <data>21</data>
+        <data>22</data>
+        <data>23</data>
+      </table>
+      <description>RomRaider tree screenshot shows one tunable item, "Radiator Fan Switching Table". EL19A scalar alignment v2 maps the contiguous UBYTE extent 0x08BD2–0x08BE9 to V6 donor values mRFTW1 through mRFTW24, all in FUNCTION_LIST KF7-377.1A[19] (Tier A in EVIDENCE/EL19A_scalar_alignment_v2.tsv). The donor suffix order is not ascending target-address order (mRFTW10–24 are placed immediately after mRFTW1, followed by mRFTW2–9), so the static index is only target byte order 0..23, not an inferred fan-state sequence. The donor COMPU_METHOD COMP_0035 / generated fragment formula differs in sign presentation (A2L metadata description "X-50" vs COEFFS/formula materialized as +50); no physical Celsius conversion is transferred. Keep raw UBYTE cells and an ordinal raw index until the target conversion/reader is reconciled. The grouping of 24 adjacent donor VALUE entries into the screenshot's one table is a provisional RomRaider presentation candidate, not target runtime proof.</description>
+    </table>
+    <table name="Radiator Fan High Coolant (Celsius) — mRFTWHI [P; A2L-aligned candidate, scale unresolved] (0x08BEA)" category="Main//Cooling//Radiator Fan Control" type="1D" scaling="Raw_UBYTE" storageaddress="0x08BEA" storagetype="uint8" endian="big" sizex="1" sizey="1">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <description>RomRaider tree screenshot shows "Radiator Fan High Coolant (Celsius)". Scalar alignment v2 maps target byte 0x08BEA (value 150) to V6 mRFTWHI, "Radiator fan High requirement coolant temperature", in FUNCTION_LIST KF7-377.1A[19] (Tier A). Donor characteristic uses COMP_0035; however the donor method's "X-50" description conflicts with COEFFS / generated formula materialization (offset +50), so no donor Celsius conversion is imported. Keep Raw_UBYTE and candidate confidence until target reader and display formula are reconciled.</description>
+    </table>
+    <table name="Radiator Fan Coolant Temperature Hysteresis — mRFTWHYS [P; A2L-aligned candidate] (0x08BEB)" category="Main//Cooling//Radiator Fan Control" type="1D" scaling="Raw_UBYTE" storageaddress="0x08BEB" storagetype="uint8" endian="big" sizex="1" sizey="1">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <description>RomRaider tree screenshot shows "Radiator Fan Coolant Temperature Hysteresis". Scalar alignment v2 maps target byte 0x08BEB (value 2) to V6 mRFTWHYS, "Radiator fan coolant temperature hysteresis", in FUNCTION_LIST KF7-377.1A[19] (Tier A). The donor COMP_0003 conversion is raw x1, but target runtime reader / comparison domain is not included in this alignment record; keep raw and provisional rather than assuming degrees Celsius.</description>
+    </table>
   </rom>
 </roms>
