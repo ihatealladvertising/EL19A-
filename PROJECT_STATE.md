@@ -136,3 +136,8 @@ Historical V55 checkpoint: GitHub contains the V55 Master Workbook binary and te
 ## 2026-12-23 technical checkpoint — channel-8 timer and TP-state query
 
 See EVIDENCE/EL19A_ATUII_CHANNEL8_CLOCK_AND_TP_STATE_INPUT_RECONCILIATION_2026-12-23.md. Target startup writes PSCR1=0x01 and TCR8=0x55, making the channel-8A–H clock Pφ/64 = EXTAL/32. sub_28794 scales its accepted FFFF1276 input by 0x0320 and >>8, adding floor(value×25/8) counts to the DCNT bank; conditional time contribution is 100/EXTAL seconds per input unit. Actual board EXTAL and final physical injector-on-time remain unverified. FFFF857A is generated from FFFF1860, FFFF855A, FFFF10BC, and 0x10AA4/0x10A84; selector-4 ADC0 sample is separately stored at FFFF17B6, with no target-proven edge into the TP-state inputs. MAF-to-TP remains OPEN / NOT PROVEN. WO90273 remains IN_PROGRESS; no calibration XML or lifecycle change.
+
+
+## 2026-12-23 follow-up — TP query feedback-state source
+
+The new section 7 in EVIDENCE/EL19A_ATUII_CHANNEL8_CLOCK_AND_TP_STATE_INPUT_RECONCILIATION_2026-12-23.md reconciles `FFFF993E`: `loc_372CA` computes it from `FFFF99AE×4) through the `0x0F712/0x10F8A` transfer, subtracts `FFFFB48C), clamps nonnegative and writes `FFFF993C/FFFF993E`. `sub_3720E` can subsequently select this derived state into `FFFF1860` instead of ROM `0x9362`. `FFFF855A` remains RPM-seeded and normalized; `FFFF10BC) and the source/domain of `FFFF99AE) remain unresolved. This strengthens the interpretation of `FFFF857A` as a shaped internal transfer/feedback state, not a raw MAF coordinate. The selector-4 ADC path remains separate unless a future upstream edge is proven. MAF-to-TP remains OPEN / NOT PROVEN; WO90273 remains IN_PROGRESS.
