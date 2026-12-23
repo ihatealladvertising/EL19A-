@@ -157,3 +157,14 @@ The V2 update to `EVIDENCE/EL19A_ATUII_CHANNEL8_CLOCK_AND_TP_STATE_INPUT_RECONCI
 - `FFFF10BC` has four confirmed UWORD reads: `0x37272`, `0x6891C`, `0x68D18`, and `0x76782`. PC `0x37272` is in `sub_3723C`, which uses the word in the normal `FFFF857A) TP-state path.
 - No writer to `FFFF1054+0x68` is identified. The unresolved index still contains 724 indexed STORE forms with base `FFFF1054` and unproven indices; therefore the producer gap remains open rather than globally excluded.
 - MAF-to-TP remains OPEN / NOT PROVEN. No V23/XML promotion, new WO, or WO lifecycle transition. `WO90273` remains IN_PROGRESS; integration gate remains UNLOCKED.
+
+
+## 2026-12-23 follow-up — TP-state indexed-store narrowing (report V3)
+
+V3 of EVIDENCE/EL19A_ATUII_CHANNEL8_CLOCK_AND_TP_STATE_INPUT_RECONCILIATION_2026-12-23.md adds a bounded straight-line effective-index pass over the FFFF1054-based indexed stores.
+
+- Of 724 indexed STORE forms with base FFFF1054 in the WO65118 unresolved index, 615 now have locally resolved effective r0 offsets; none resolves to +0x68. These span 403 distinct offsets.
+- Five apparent #0x68 stores (0x4A8E4, 0x4B2A4, 0x4B2E6, 0x4D1BA, 0x4D2E4) shift the offset left twice first, so each writes at +0x1A0, not +0x68.
+- 109 indexed stores remain with unresolved effective indices. No absence-of-writer claim is made for FFFF10BC; its producer remains open.
+- FFFF99AE retains two confirmed readers and no resolved writer from the 35 FFFF9916-based indexed-store forms. FFFF10BC retains four confirmed word readers, including 0x37272 in the TP-state builder.
+- No MAF-to-TP edge is proven. No XML promotion, new WO, or WO lifecycle transition. WO90273 remains IN_PROGRESS; integration gate remains UNLOCKED.
