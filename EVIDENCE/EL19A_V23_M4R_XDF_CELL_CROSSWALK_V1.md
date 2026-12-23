@@ -109,6 +109,22 @@ This rejects the M4R blow-by label because its own axes are RPM × MAP (hPa) and
 
 
 
+
+
+## Additional rejected/unresolved leads: 0x0FC90 and 0x0F4C2
+
+### 0x0FC90 — M4R `Ctp_owe_toil` remains an alternative, not a prefix
+
+The target is an 8×1 UWORD BE curve read by `sub_22F54` in `sub_969C2`. Its query is `U8[FFFF84BA] << 8`, with the ROM axis at `0x111EA`; the result is stored at `FFFF27DC`. WO90188 reports no downstream consumers in the pinned LST and explicitly disposes the work as RECORD_ONLY. The axis caption displays `x/256−50 °C`, but AN27's physical sensor/channel identity is not established by the table itself.
+
+The full M4R pool finds `Ctp_owe_toil` in both donor variants. Its own axis is a temperature-like `Ctb_owe_toil` vector (axis Pearson about 0.972 for M4R-712 and 0.914 for M4R-746), but its curve values correlate negatively with EL19A (about −0.604 / −0.728). The M4R symbol index already points `Ctp_owe_toil` to other EL19A candidate roots, and its donor description/function is a PWM-to-oil-temperature conversion. Therefore the symbol is retained as a cross-reference alternative but **not** placed in the V23 title for 0x0FC90.
+
+### 0x0F4C2 — knock-family donor names retained as alternatives only
+
+The target curve is 8×1 UBYTE, queried by `U8[FFFF85A4]` through `sub_22EFC`; its axis `0x0F49E` is RPM at 50 RPM/count (1200–5200 RPM). The result is stored at `FFFF16F6`, but WO90184 found no downstream consumers and is RECORD_ONLY.
+
+M4R offers two knock-family alternatives with the same broad RPM domain: `ip_itc_knk[0]` (Integration Time Constant; KNCK_Detection) and `id_maf_min_ad_1_knk` (air-mass threshold for knock adaptation; KNCK_Activation_cond). The first gives only moderate value-pattern similarity (Pearson about 0.62–0.69 across variants); the second donor vector is flat at 255. This is a useful knock-related search lead but does not justify selecting either symbol or calling the target a confirmed knock integration/MAF threshold surface.
+
 ## V6 paired-family symbol leads
 
 Two existing EL19A pairs now carry deliberately provisional V6 donor-family prefixes. These are useful names for search and elimination; they are not a transfer of V6 calibration semantics or scaling.
