@@ -54,7 +54,7 @@ The new ledger attaches 122 V6/CF48D address-index rows, M4R master-index addres
 
 ## Title-prefix changes and confidence
 
-Thirty-one titles were revised in this pass. The edits put donor symbol text at the literal beginning of the title and retain the [P], [SH7058-CONSENSUS], M4R hypothesis, or competing-candidate qualifiers. A symbol at the front is a searchable candidate label; it does not by itself promote a table to confirmed status.
+Fifty-five root titles were revised in this PR branch relative to the original main baseline. The count includes initial symbol-prefix normalization, later candidate additions, and four explicit downgrades to unresolved M4R hypotheses. The edits put donor symbol text at the literal beginning of the title and retain the [P], [SH7058-CONSENSUS], M4R hypothesis, or competing-candidate qualifiers. A symbol at the front is a searchable candidate label; it does not by itself promote a table to confirmed status.
 
 | Current title/evidence status | Roots |
 |---|---:|
