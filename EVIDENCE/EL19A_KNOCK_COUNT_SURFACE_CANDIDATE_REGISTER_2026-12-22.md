@@ -137,3 +137,25 @@ The Nissan Juke `mMKNKCPRT` knock-count-protection analogue therefore remains th
 3. **Generic internal event/qualification thresholds — still possible.** The target-side sink trace identifies qualification and counter state, not the event class.
 
 The distinction remains open. Do not rename the tables, convert their UBYTE values, or update V23 XML from this ranking. The immediate missing discriminator is a target-side edge from the B-derived threshold fields/counters to a verified knock-event state or a verified P030x monitor decision. Without such an edge, stop at family-level hypothesis.
+
+
+## Target P0327/P0328 monitor cross-check — circuit-diagnostic path
+
+The target DTC index also contains a P0327/P0328 pair, providing a second knock-related diagnostic reference separate from the P0300–P0304 misfire monitor:
+
+- `INDEX/dtc_198_crosswalk.tsv` assigns P0327 to slot 127 (`FFFFA1F1..FFFFA1F3`, ROM record `0x1342C`) and P0328 to slot 128 (`FFFFA1F4..FFFFA1F6`, ROM record `0x13438`).
+- `INDEX/dtc_198_and_writers.tsv` maps both through `sub_9580C`: P0327 fault-trip/pass-clear calls at `0x9587A`/`0x95886`, and P0328 at `0x958FC`/`0x9590A`. Their slot status bits are read via `sub_2270A` at `0x95932` and `0x9593E`.
+- `EVIDENCE/WO65120_function_call_summary.tsv` records `sub_9580C` called from `sub_9595C`; `INDEX/function_gbr_map.tsv` records a local GBR setup to `FFFF371E` at `0x95812` and a later switch to `FFFF34B2` at `0x9592E`.
+- [WO65050](../CONTROL/WO65050.md) says `sub_9595C` calls `sub_9580C`; the reviewed code uses `FFFF84D4`, `FFFF99F0`, `FFFF860B` and status/output bytes. It did not find a write/transfer into the separate `FFFF84B4` structure in that bounded predecessor group. The work order does not identify the B-family tables as inputs.
+
+**Comparison with the B-family:** the latter's known lookup queries are `U8[FFFF85A4]` and `U16[FFFF8494] >> 8`, with table outputs then transformed into `FFFF2834..FFFF2839` and `FFFF27CA..FFFF27CE`. The indexed P0327/P0328 trace does not list any of those map outputs or derived fields as operands. The known P0327/P0328 monitor gate set is therefore distinct in the evidence currently available.
+
+**Interpretation limit:** this is a diagnostic-path comparison only. The DTC index proves slot associations and helper calls; WO65050 provides a bounded group-level description, not a complete instruction-by-instruction semantic trace of `sub_9580C`. Do not infer a complete knock-sensor circuit monitor specification from the abbreviated DTC row, and do not equate a circuit-diagnostic P-code with combustion-knock event counting. No target-side edge from P0327/P0328 logic to B-family outputs, or vice versa, is established.
+
+### Updated candidate ranking
+
+1. **Knock-count / knock-protection qualification — leading candidate, unconfirmed.** The Juke `mMKNKCPRT` remains the closest Nissan family-name/geometry analogue, and the target's B-family processing is threshold/counter-like. No target knock-event source endpoint has been joined.
+2. **Misfire-detection threshold surfaces — secondary competing candidate.** VQ40DE XDF alignment remains structural-only and its labels are explicitly `[?]`; the target P0300–P0304 monitor has a distinct recorded timer-capture/status path without a demonstrated B-family dependency.
+3. **Generic internal event/qualification thresholds — still possible.** Current target evidence establishes qualification-state use, not the event class.
+
+The P0327/P0328 path adds useful separation from generic misfire diagnostics, but it does not establish that the B-family maps are knock-count tables. Keep the current provisional symbols/raw values; no V23 XML promotion.
