@@ -1,5 +1,5 @@
 {
-  "base_commit": "28758bb45b43f81c97f88c397c2dd12cf4956915",
+  "base_commit": "0c53b46a84d89f05850a8038ad634387e4aed6dd",
   "ems3110_decoded_images": {
     "EVIDENCE/renault new/m4r.zip!m4r712/D96C002553_B_ED_BMS.ULP": {
       "a2l_source_path": "EVIDENCE/renault new/m4r.zip!m4r712/RD96C000_INV.A2L",
@@ -2744,8 +2744,8 @@
       "sha256": "f1f64c58b5fb41672c507b2cb1b054d807be56586754831e5c6a67615a0cef9a"
     },
     "run_summary.json": {
-      "bytes": 212639,
-      "sha256": "cd42b5f7b3f7f11bf5042bc8ffba3c1e633d39d4b288490f1c7d1d43f0a7dacb"
+      "bytes": 212640,
+      "sha256": "de382faf8dda8e466a50aeb4601fc08a765e77808e203879123037f788ac458d"
     },
     "xml_document_source_independence_2026-12-02.json": {
       "bytes": 419521,
@@ -4705,11 +4705,11 @@
       "sha256": "40d4c8ecae964a794eda958a63d7a85dddda4a0e24096c1c1f95bafb299f5b39"
     },
     "workbench": {
-      "bytes": 98867,
+      "bytes": 104778,
       "exists": true,
-      "git_blob_sha256": "551be42aa18a4749aa96b63af92de62af0a63ede",
+      "git_blob_sha256": "d60de6cc77ce757c69cf529848f59b14e3723f4e",
       "path": "/home/runner/work/EL19A-/EL19A-/tools/nissan_sh705x_workbench.py",
-      "sha256": "802c9610627791402a2f00f9e5ce620b751db12b54b568d850c12453dfa2285f"
+      "sha256": "c1ba095f25528218054c074c8596d1662601cf84e92beabfbdaa04a59ae4c0d8"
     }
   }
 }
