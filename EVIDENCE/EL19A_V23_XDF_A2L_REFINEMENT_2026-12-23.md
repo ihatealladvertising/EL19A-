@@ -73,3 +73,48 @@ XDF block relationships are structural offsets, not literal target-address parit
 - `EVIDENCE/EL19A_WO90192_TRACE_V1.md`, `EVIDENCE/EL19A_WO90185_TRACE_V1.md`, `EVIDENCE/EL19A_WO90223_VTC_MAF_CVT_REVIEW_V1.md`, `EVIDENCE/EL19A_WO90228_RESIDUAL_TRACE_V2.md`, `CONTROL/WO70009.md`, `CONTROL/WO90220.md`, and `EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md`.
 
 No work order was created, closed, or altered by this refinement.
+
+
+## Definitive RomRaider tree screenshots — EL19A tree reconciliation (2026-12-23)
+
+### Source identity and what is visibly present
+
+Reviewed both native screenshots in the Library and their repository copies:
+- `EVIDENCE/EL19A.PNG`: RomRaider v1.0.0, window title identifies `VERSA_EL19A_8CMCKRN5_SH705822N_Stock.bin`; tree subtitle shows `EL19A, 08 Nissan Versa/Sentra C11X, MT`.
+- `EVIDENCE/Rev Hang.PNG`: same ECU definition/window, with `Electronic Throttle Control → Dashpot (Rev Hang) → Throttle Control Decel` expanded.
+
+The visible tree includes named entries under Cooling (radiator fan coolant hysteresis, radiator fan high coolant, radiator fan switching), Electronic Throttle Control (Dashpot/Rev Hang and Limiters/Degree Based), Fuel (Fuel Compensation, Fuel Injector Latency Adder, Fuel Target, Individual Cylinder Fuel Trims, Injector Latency at 14V, K-Value, Load Base Fuel Schedule, Minimum Injector Pulse Width), Ignition Timing (Knock Control/Main), Misfire Detection, Starting, Torque Management, Transmission (Final Drive and five-speed/reverse gear-ratio tables), and Variable Cam Timing.
+
+### Screenshot-to-V23 disposition
+
+| Screenshot item | V23 correspondence | Current conclusion |
+|---|---|---|
+| Rev Hang Airflow | `0x0E678`, member A of the 16-point UBYTE QDSPT pair | Strong screenshot/display match: raw cells ×2 produce every displayed L/min value. Implicit helper grid `0,16,...,240` displayed ×25 produces the screenshot's 0–6000 RPM grid in 400-RPM steps. Which screenshot title belongs to this ROM address is not established. |
+| Rev Hang Airflow Alt | `0x0E688`, member B of the same pair | Same full display-value and geometry match. Target arrays at E678/E688 are byte-identical but separately selected by code. Primary/Alt order and V6 Drive/Neutral branch mapping remain unproven. XML retains raw target query behavior and explicitly provisional family labels. |
+| Coolant Temp Min for Rev Hang = `-40 °C` | `0x08550` candidate | EL19A byte `0x0A` and existing `x-50` display scaling produce -40°C, consistent with the V6 `mDSHCUT` lead. Target reader / gate writer are not closed, so label remains candidate, not verified. V6 donor address `0x84C4` is not imported. |
+| Throttle Reduction Rate = `52.34 %` | No confirmed V23 address | Still unresolved. The screenshot shows one scalar. Do not assign the paired target bytes `0x0848A/0x0848B`; their donor D/N leads are separate hypotheses and their previous percent display conversion was withdrawn in this pass. `mDDPAPO` also remains donor-only. |
+| TVO Upper Limit Table | `0x0F3D6` with axis `0x0F3C6` | Exact RomRaider display fingerprint: raw cells ×0.3575 yield the displayed degrees, and axis cells ×25 yield the displayed RPM values. XML now uses explicitly named `TVO_Degrees_x0p3575_RR` scaling to reproduce the tree display. This is a UI/display conversion; target runtime instead multiplies the interpolant by 13 and applies clamps / downstream comparison. |
+| TVO Upper Limit Table 2 | `0x0F3DE` with axis `0x0F3CE` | Same exact display fingerprint; arrays are byte-identical to the first table/axis but have separate readers and downstream paths. XML uses the same display-only conversion and does not assign an operating-mode meaning to “Table 2”. |
+| Fuel Compensation | `0x0A552` | Already supported by the XDF [OK] “Fuel compensation - main” donor entry and exact target scale equivalence. The screenshot folder/item name provides independent tree-level context. |
+| Fuel Cut | `0x0868D/0x0868E` | Already represented as `mEXNFC/mEXNRC` cut-in and resume thresholds. Screenshot shows the Decel Fuel Cut category; it does not add new address/scale evidence. |
+| Ignition Timing → Knock Control / Main | Existing V23 ignition and knock groups | Tree hierarchy is consistent with the existing category split. It does not settle the XDF's separate “Misfire detection threshold” alternative for `0x0B012/0x0B112/0x0B212`; keep that conflict open. |
+| Cooling/radiator fan entries | No new address mapping from screenshots | Record as search vocabulary only; no Fan switching/hysteresis address is assigned from folder text. |
+| Fuel Injector Latency Adder; Injector Latency at 14V; Minimum Injector Pulse Width | No new address mapping from screenshots | Retain as distinct target-definition names to reconcile against the known injector timer path. Do not attach them to `0x093DA` piecewise shaping or the ADC0 offset path without direct target match. |
+| Fuel Target; Individual Cylinder Fuel Trims; K-Value; Load Base Fuel Schedule | No confirmed V23 name/address assignments from screenshots | These are priority vocabulary/search leads. Current evidence explicitly does not establish global K or direct MAF transfer. `0x08438` is PID-10 reporting scale, `0x0FEE0` is ETC conditioning, `0x0A552` is a fuel correction surface, and `0x883A` is a VSS-conditioned correction-blend weight—not a proven K item. |
+| Transmission → Final Drive / Gear Ratio tables | No new address mapping from screenshots | Keep as named tunable candidates only; five-speed/reverse labels are consistent with the manual-transmission tree but no table address is assigned here. |
+| Variable Cam Timing | No new target assignment | The folder name alone is not target proof. EL19A is single-intake-cam; existing VTC-context candidates remain provisional and donor dual-cam schedules are not transferred. |
+
+### XML changes made for this screenshot pass
+
+- Renamed `0x0E678` and `0x0E688` to the two Rev Hang Airflow pair candidates, retaining unresolved primary/Alt and Drive/Neutral ordering.
+- Renamed `0x08550` to the provisional Coolant Temp Min for Rev Hang / mDSHCUT candidate.
+- Renamed `0x0F3D6` and `0x0F3DE` to the screenshot's TVO Upper Limit Table and Table 2 labels and added the named display scaling `TVO_Degrees_x0p3575_RR`. Axes remain x25 and target algorithm caveats remain in descriptions.
+- Demoted `0x0848A` and `0x0848B` from percent display to Raw_UBYTE and relabeled them as paired QDSPT reduction-rate donor candidates, not the single screenshot scalar.
+- No screenshot-only labels were assigned to radiator fan, the remaining fuel items, transmission gear ratios, or Variable Cam Timing.
+
+### Validation boundary
+
+- The updated XML still has 428 parent calibration objects (106 Main / 322 Other), 873 table nodes, 873 scaling nodes, and 436 axis nodes.
+- XML table tag stack is balanced; no XML tag errors were detected.
+- The screenshot pass modified seven root objects: `0x0E678`, `0x0E688`, `0x08550`, `0x0F3D6`, `0x0F3DE`, `0x0848A`, and `0x0848B`. The five existing axes and all storage dimensions remain unchanged.
+- No ROM, LST, A2L, workbook, or work-order lifecycle status was changed.
