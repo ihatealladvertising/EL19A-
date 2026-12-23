@@ -1777,3 +1777,19 @@ V3 of EVIDENCE/EL19A_ATUII_CHANNEL8_CLOCK_AND_TP_STATE_INPUT_RECONCILIATION_2026
 No XML/ROM/LST/A2L/V22/V23/tool/Findings or work-order lifecycle changes. WO90273 remains IN_PROGRESS; integration state remains UNLOCKED.
 
 **State:** UNLOCKED
+
+
+---
+
+# 2026-12-23 CHECKPOINT — WO90273 FFFF1054 indexed-store pool resolution V4
+
+V4 of EVIDENCE/EL19A_ATUII_CHANNEL8_CLOCK_AND_TP_STATE_INPUT_RECONCILIATION_2026-12-23.md corrects the earlier V3 denominator and closes the exact unresolved indexed STORE pool:
+
+- Of the 615 whole-listing straight-line hits, 527 overlap the WO65118 candidate pool of 724 indexed stores through base FFFF1054; 197 candidate rows remained. All 197 are now resolved (194 straight-line plus 3 branch/delay-slot reconstructions).
+- Across all 724 candidates, no effective destination is FFFF1054+0x68 / FFFF10BC. The 3 branch reconstructions write FFFF127E, FFFF1443, and FFFF136B; PC 0x9EEE8 writes FFFF1628.
+- FFFF10BC has four confirmed readers; no static writer is identified in this bounded listing census. FFFF99AE has two confirmed readers and no static writer identified in the bounded candidate audit.
+- Runtime pointer-copy/parser ingress and external writes are not excluded. No selector-4 ADC FFFF17B6 edge into either field is proven; MAF-to-TP remains OPEN / NOT PROVEN.
+
+No XML/ROM/LST/A2L/V22/V23/tool/Findings or work-order lifecycle change. WO90273 remains IN_PROGRESS; integration state remains UNLOCKED.
+
+**State:** UNLOCKED
