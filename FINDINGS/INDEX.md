@@ -2,7 +2,7 @@
 
 **Status:** SEEDED — TWO A2L SYNTHESIS BATCHES MIGRATED; ONGOING  
 **Authority:** This index is the entry point for calibration interpretation. See [README](README.md) for the full schemas and the mandatory XML build gate.  
-**Index revision:** FND-000085 / REC-000090 — includes REC-000086 V9 ignition/fuel-label correction, REC-000087 signed-offset display, REC-000088 donor-only fuel/cranking label correction, and REC-000089 FFFF84BE NTC query-source correction.
+**Index revision:** FND-000086 / REC-000091 — adds the conditional selector-4 ADC / 0x0FEE0 MAF-source reconciliation; prior records remain historical.
 
 ## Record schema
 
@@ -104,6 +104,8 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 | `0x09661–0x09663` (UNM_082; full object `0x09660–0x09663`) | `FND-000079` | `REC-000081` | Two UWORD_BE thresholds `0x0038/0x0038` (donor `0x0046/0x0046`), shifted left 16 and compared with `U32[FFFFA6DC]`; four actual reads in sub_A0946/sub_A1090. |
 
 | `0x0F0B2` (8×1 UBYTE; VSS query `U8[FFFF8531]`; threshold `FFFF1472`; state `FFFF1E12.bit3`) | `FND-000085` | `REC-000090` | `sub_49558` converts cells to RPM×25 and updates a VSS-indexed threshold state; gated clear-state branch sets its boolean return, which caller `sub_47B54` ORs into R14 and `sub_48876` maps to `0x0F`; V14 proves the shared request reaches the injector-firing mask. Polarity is lower-side and feature identity remains unresolved; not a proven VSL/high-side limiter. |
+
+| 0x0FEE0–0x0FF5F (64×1 UWORD_BE); query U16[FFFF184C]<<4; input candidate ADC0 ADDR4 | FND-000086 | REC-000091 | sub_2AA64(4) establishes ADC0 ADDR4 → FFFF17B6; if ECM F11-45 reaches MCU AN4, the path is conditionally MAF-sourced. The filtered result is consumed in ETC target-vs-actual-TPS control. Board pin bridge, exact query grid, Z units, direct g/s scaling and normal-fuel join remain unresolved; retain raw/provisional. |
 
 ## Current priority migrations
 
@@ -343,3 +345,10 @@ Every material change to calibration interpretation must create or update a find
 - This establishes a conditional contributor to injector-cut request aggregation, **not** a conventional VSL or high-side overspeed cut. The state-return branch has lower-side polarity, and mode/status gates plus the other return conditions remain relevant.
 - V16 XML/manifest/reader-source remain immutable. Their “no consequential consumer” wording is superseded by REC-000090; a future targeted definition increment should update only the explanatory description while retaining the verified VSS axis and RPM×25 conversion.
 - See `EVIDENCE/EL19A_WO90228_0F0B2_CUT_AGGREGATE_PATH_V22.md`, `FINDINGS/records/FND-000085.md`, and `FINDINGS/reconciliations/REC-000090.md`. No calibration inventory row was updated because the current canonical coverage inventory has no row for `0x0F0B2` and no stable finding-ID column in the relevant inventory schema.
+
+
+## 2026-12-23 conditional MAF-source / injector-multiplier update
+
+- 0x0FEE0: see FND-000086 / REC-000091. The target selector-4 ADC path and ETC consumer are established; the physical signal is conditionally MAF only if the target board connects ECM F11-45 to MCU AN4. No direct g/s scale or physical voltage axis is promoted.
+- FFFF1C9A: supplemental evidence in EVIDENCE/EL19A_MAF_AND_K_MULTIPLIER_RECONNAISSANCE_2026-12-23.md identifies a runtime Q14 injector-calculation operand, not a ROM airflow-to-load K.
+- 0x0A552 remains a main fuel-compensation map candidate. Global airflow-to-load K and injector-flow constant remain NOT LOCATED.

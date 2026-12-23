@@ -7,6 +7,8 @@
 **Target ROM SHA-256:** `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`  
 **Pinned annotated LST SHA-256:** `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`
 
+> **Additive reassessment — 2026-12-23:** The Section 4 conclusion that 0x0FEE0 should be excluded from the MAF candidate set is superseded as a categorical physical-source conclusion. The better-supported target acquisition is sub_2AA64(selector=4) → ADC0 ADDR4 (FFFFF808) → FFFF17B6 after >>6. Same-family 2007/2010 Versa MR18DE service material identifies ECM terminal F11-45 as the MAF signal; if the target board connects F11-45 to MCU AN4, the path is conditionally MAF-sourced. The ETC target-vs-actual-TPS consumer remains proven, while the F11-45→AN4 board bridge, table output units, exact helper grid and normal-fuel connection remain unresolved. See the dated Section 7 addendum in EL19A_MAF_AND_K_MULTIPLIER_RECONNAISSANCE_2026-12-23.md and FND-000086 / REC-000091. This does not promote a voltage-to-g/s definition.
+
 ## 1. What the injector trace now pins down
 
 The normal-control per-channel loop processes four channels (`ch = 0..3`). The timer sink is the ATUII `DCNT8A` compare bank at `FFFFF640 + 2*ch`, written by `sub_28794`. The values reaching that bank are built through `sub_4A784` and `sub_543CC`, staged at `FFFF126E + 2*ch` and `FFFF1276 + 2*ch`, then passed to `sub_28794`.

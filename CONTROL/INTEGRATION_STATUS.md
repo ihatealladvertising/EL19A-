@@ -1793,3 +1793,19 @@ V4 of EVIDENCE/EL19A_ATUII_CHANNEL8_CLOCK_AND_TP_STATE_INPUT_RECONCILIATION_2026
 No XML/ROM/LST/A2L/V22/V23/tool/Findings or work-order lifecycle change. WO90273 remains IN_PROGRESS; integration state remains UNLOCKED.
 
 **State:** UNLOCKED
+
+
+---
+
+# 2026-12-23 CHECKPOINT — conditional MAF ADC4 reassessment and injector K separation
+
+Published an additive RECORD_ONLY evidence update under the user's explicit instruction. The integration gate was refreshed from current main and read **UNLOCKED**.
+
+- Updated EVIDENCE/EL19A_MAF_AND_K_MULTIPLIER_RECONNAISSANCE_2026-12-23.md with the conditional F11-45→AN4 assessment, corrected selector-4 acquisition attribution, 0x0FEE0 table mechanics and ETC consumer boundary, the still-unresolved physical output/grid, and the MAF-to-normal-fuel gap.
+- Added FND-000086 / REC-000091: earlier categorical MAF rejection is now **OPEN / CONDITIONAL**, not a confirmed MAF promotion. Same-family 2007/2010 MR18DE service material identifies ECM F11-45 as MAF; target PCB continuity from F11-45 to MCU AN4 is still not proven. The ETC target-vs-actual-TPS consumer remains established.
+- Corrected the detailed V2 report's current-reading pointer without deleting its historical analysis. The better-supported ADC acquisition is sub_2AA64(selector=4) → ADC0 ADDR4 at FFFFF808 → FFFF17B6 after >>6; the competing sub_253C0 / ADCR2_B attribution is not supported for this selector-4 path.
+- Recorded FFFF1C9A as a runtime Q14 operand consumed by sub_5425C, FFFF1471 as the observed Q7-unity auxiliary factor, and 0x0A552 as the strongest main fuel-compensation surface. None is the missing global airflow-to-load K; injector-flow constant and global K remain NOT LOCATED.
+- FFFF84A8 / PID 0x10 and the P0101 monitor remain separate from the proven normal-fuel input path. No 0x0FEE0 g/s conversion, physical voltage axis, XML promotion or ROM/calibration edit was made.
+- WO90272 and WO90273 remain IN_PROGRESS; no WO was closed, created or reassigned. No protected input, LST, A2L, XML, V22/V23 baseline, workbook, tool or work-order lifecycle file was changed.
+
+**State:** UNLOCKED
