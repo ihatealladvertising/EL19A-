@@ -187,3 +187,18 @@ The result closes the precise indexed STORE pool using base FFFF1054; it does no
 Added `EVIDENCE/EL19A_APC_PULS_SELECTOR_TIMER11_SEQUENCE_TRACE_2026-12-23.md` as a bounded RECORD_ONLY reconciliation. It separates the bounded `FFFF1146` selector index, the multiply-written `FFFF1154` Timer11 source byte, the conditional `FFFF133A` mirror, and the `FFFF1151` one-hot PULS mask. The trace records the two `INT_ATU11_IMI11A` remapping modes selected by `FFFF8684.bit7`, the direct/mirror source gate `FFFF8680.bit7`, Timer11B's `1→4→8→2→1` transition check and mismatch flag, and the `FFFF8695.bit7` Timer5 A/B pending-mask split. Qualified Timer5 handlers schedule Timer11 GR11A/GR11B at the observed `TCNT11+2` offset and update APC output-control state after PDDR pin-state qualification.
 
 This is an additive evidence note only: no new work order was created, WO65106/WO90278/WO90320 were not rewritten or reopened, and no XML, ROM, LST, A2L, workbook, or tool changed. Chronological first-writer order, runtime predicates for the `FFFF8684.bit7` latch, cylinder-to-PULS assignment, external wiring, physical time units, and exact APC byte/edge attribution remain unresolved.
+
+
+## 2026-12-23 MAF diagnostic / 0x0FEE0 query and PID-10 reconciliation
+
+The ADC4 acquisition and diagnostic path are now tied together on the pinned EL19A target:
+
+- `loc_252A0` calls `sub_2AA64(4)`, selecting ADC0 ADDR4 at `FFFFF808`; three SHLR2 operations normalize the sample by >>6 and store U16 `FFFF17B6` at `0x252B4).
+- `loc_37E18` stages the word at `FFFF848E). The 10-byte `sub_20DCE` copy runs from `FFFF848A` to `FFFF8480`, mapping `FFFF848E` to `FFFF8484`.
+- P0102 monitor arms `sub_76448` and `sub_7652C), and P0103 monitor `sub_7631A`, all test U16 `FFFF8484` on opposing low/high sides using ROM UWORD thresholds `0x914E`, `0x9150), `0x9146). Numeric thresholds remain unclaimed; additional enable/status/debounce gates remain part of the monitors. P0101's `sub_76736` path is separate.
+- `sub_22E98(0x0FEE0)` receives q=`U16[FFFF184C]<<4`, uses element index `floor(FFFF184C/16)`, and saturates at q>=`0x3F00`; effective input knots are `0,16,…,1008`. Extent is 64×1 UWORD_BE, `0x0FEE0–0x0FF5F`.
+- The active PID-10 writer has A=`FFFF1840), D=`FFFF1CD4), X=`FFFF1822); for target `ROM[0x8B60]=1), it computes `floor((A+D+X)/2)`, conditionally increments by one on the equality/greater-than case, UWORD-saturates and subtracts the zero floor at `0x96A0). The result is written to `FFFF84A8); the serializer multiplies by the byte read at `0x8438` (0x5C). Units of D, X and the internal ordinate remain unresolved.
+
+This strengthens the software identity of ADC4 as the MAF-circuit diagnostic input. The physical connector/board bridge ECM F11-45 → PCB net → MCU AN4 remains unverified; the 2007 MR18DE service manual's F11-45 MAF label is supporting platform documentation, not target board continuity proof. The ETC comparison against FFFF1820 remains a software consumer only; FFFF1820 physical identity is not established. Do not promote a voltage axis or direct g/s scale for 0x0FEE0 and do not infer a join to FFFF8494/FFFF1024 normal fueling.
+
+Findings: FND-000086 / REC-000091 updated additively; endpoint path TSV corrected. No XML, ROM, LST, A2L, V22/V23, calibration inventory or work-order lifecycle change. WO90273 remains IN_PROGRESS; integration gate remains UNLOCKED.
