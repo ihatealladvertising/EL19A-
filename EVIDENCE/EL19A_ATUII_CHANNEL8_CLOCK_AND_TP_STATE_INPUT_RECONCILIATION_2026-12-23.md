@@ -1,4 +1,4 @@
-# EL19A — ATUII channel-8 timer basis and TP-state input reconciliation V2
+# EL19A — ATUII channel-8 timer basis and TP-state input reconciliation V3
 
 **Date:** 2026-12-23  
 **Disposition:** additive target-code / SH7058-hardware-manual reconciliation; RECORD_ONLY  
@@ -166,7 +166,8 @@ This is a bounded negative closure across the pinned target LST, including effec
 - A whole-listing pass over literal `GBR+0x68` word accesses found other writers at the same displacement but with different GBR bases: `FFFF897C` -> `FFFF89E4` (PC `0x5159E`), `FFFF8A34` -> `FFFF8A9C` (PC `0x55E2E`), `FFFF8B64` -> `FFFF8BCC` (PC `0x57C3E`), `FFFF8D5C` -> `FFFF8DC4` (PC `0x592C4`), `FFFF8E54` -> `FFFF8EBC` (PC `0x6085A`), `FFFF9714` -> `FFFF977C` (PC `0x90F42`), and `FFFFB2E0` -> `FFFFB348` (PC `0x98C3E`). These are not stores to `FFFF1054+0x68`.
 - Other same-displacement candidates use still different block bases, such as `FFFF9916`, `FFFF9424`, `FFFF9694`, and `FFFF2D0C`; they do not alias `FFFF10BC`.
 - A separate indexed-store in the same `sub_3723C` routine at PC `0x37E36` uses `r0 = 0x646` and base `FFFF1054`, so it writes `FFFF169A`, not `FFFF10BC`. A targeted search of literal `mov #0x68,r0` indexed stores also found apparent `FFFF1054`-based writes at `0x4A8E4`, `0x4B2A4`, `0x4B2E6`, `0x4B38E`, `0x4D1BA`, and `0x4D2E4`; each shifts `r0` left twice before the store, making the offset `0x1A0`, not `0x68`.
-- Important residual limit: WO65118's unresolved-index file still lists 724 indexed STORE forms with base `FFFF1054` whose indices were not resolved by that index generator. Those are not proof of a writer to `FFFF10BC`, but they are also not eliminated by the literal-offset search. Therefore `FFFF1054+0x68` remains without an identified static writer, while an unclosed computed-index/runtime writer path remains possible.
+- Supplemental straight-line effective-index pass: WO65118's unresolved-index file contains 724 indexed STORE forms with base `FFFF1054`. A local forward register-provenance pass over the pinned LST resolves the effective `r0` offset for 615 of those stores using annotated literal/ROM-word loads, register copies, zero/sign extensions, shifts, and simple immediate arithmetic; register state is reset at annotated labels, so this is not a complete cross-basic-block CFG proof. None of those 615 resolved stores lands at offset `0x68` (403 distinct effective offsets were observed). The five apparent `mov #0x68,r0` cases at `0x4A8E4`, `0x4B2A4`, `0x4B2E6`, `0x4D1BA`, and `0x4D2E4` all shift the index left twice before the store, giving effective offset `0x1A0`, not `0x68`.
+- Residual limit: 109 of the 724 indexed STORE forms still have unresolved effective indices in this straight-line pass. They are neither proven writes to `FFFF10BC` nor eliminated candidates. Therefore `FFFF1054+0x68` remains without an identified static writer, while a computed-index/runtime writer path remains possible.
 
 ### Copy and acquisition transport checks
 
@@ -179,9 +180,21 @@ This is a bounded negative closure across the pinned target LST, including effec
 | Cell | What is proven | What remains open |
 |---|---|---|
 | `FFFF99AE` | Two confirmed UWORD reads (`0x37378` TP transfer query; `0xBE1E6` range/state gate); all 35 indexed STORE forms using base `FFFF9916` resolve to other offsets. | No resolved or identified copy writer; upstream runtime source, external provenance and physical domain remain unknown. |
-| `FFFF10BC` | Four confirmed UWORD reads (`0x37272`, `0x6891C`, `0x68D18`, `0x76782`), including the normal TP-state builder. | No resolved static writer at `FFFF1054+0x68`; 724 unresolved computed-index store forms through that base remain open, as do upstream producer and physical domain. |
+| `FFFF10BC` | Four confirmed UWORD reads (`0x37272`, `0x6891C`, `0x68D18`, `0x76782`), including the normal TP-state builder. | No resolved static writer at `FFFF1054+0x68`; 615 of 724 indexed stores through that base resolve to other offsets, while 109 effective indices remain unresolved. Upstream producer and physical domain remain open. |
 | Selector-4 sample `FFFF17B6` | ADC0 ADDR4 acquisition and reported-MAF software chain are established independently. | No dataflow to either unresolved cell is established. |
 
-**Conclusion:** the current target evidence does not identify either field as raw MAF, physical airflow, or an airflow-to-load K input. The fields are unresolved runtime inputs to internal transfer/feedback and monitor logic. This is a bounded negative over resolved literal/effective-address references and the identified copy/DMAC2 routes. The `FFFF9916` indexed-store candidates are now resolved away from `FFFF99AE`; the `FFFF1054` computed-index store set is not closed, so no absence-of-writer claim is made for `FFFF10BC`. Keep both cells and the MAF-to-TP relationship **OPEN / NOT PROVEN**. No new scanner work is justified by this result alone; the next discriminators should come from tracing the scheduler/producer supplying the unresolved source state or from live target observation, not from relabelling the calibration axes.
+**Conclusion:** the current target evidence does not identify either field as raw MAF, physical airflow, or an airflow-to-load K input. The fields are unresolved runtime inputs to internal transfer/feedback and monitor logic. This is a bounded negative over resolved literal/effective-address references and the identified copy/DMAC2 routes. The `FFFF9916` indexed-store candidates are now resolved away from `FFFF99AE`; 615 of 724 `FFFF1054` indexed STORE candidates resolve to other offsets; the remaining 109 are still unresolved, so no absence-of-writer claim is made for `FFFF10BC`. Keep both cells and the MAF-to-TP relationship **OPEN / NOT PROVEN**. No new scanner work is justified by this result alone; the next discriminators should come from tracing the scheduler/producer supplying the unresolved source state or from live target observation, not from relabelling the calibration axes.
 
 No ROM, LST, A2L, calibration XML, V22/V23, Findings, scanner/tool source or WO lifecycle was changed.
+
+
+## 9. Supplemental indexed-store narrowing for FFFF10BC
+
+A target-side straight-line effective-index pass was applied to the 724 indexed STORE forms with proven base register value `FFFF1054` listed as `index_not_provable` in WO65118's unresolved RAM xref:
+
+- 615/724 stores have their `r0` effective offset resolved by local register-value propagation (annotated literal/ROM-word loads, register copies, sign/zero extension, shifts and simple immediate arithmetic). The pass resets register provenance at annotated labels; it is a local straight-line pass, not a full CFG/reaching-definition analysis.
+- None of the 615 resolved effective offsets is `0x68`; the set contains 403 distinct offsets.
+- Five nearby-looking stores at `0x4A8E4`, `0x4B2A4`, `0x4B2E6`, `0x4D1BA`, and `0x4D2E4` load `0x68` into `r0) but execute `shll2 r0` before the store. Their actual offset is `0x1A0`, not `0x68`.
+- 109/724 store indices remain unresolved by this pass. They remain candidates until their reaching definitions / effective addresses are established. No conclusion is made that these remaining stores do or do not write `FFFF10BC`.
+
+**Updated decision:** the resolved candidate pool has narrowed from 724 to 109 unresolved effective-index stores, but the `FFFF10BC` producer remains OPEN. The four confirmed readers (including `0x37272` in the TP-state builder) remain unchanged. No MAF-to-TP edge is proven.
