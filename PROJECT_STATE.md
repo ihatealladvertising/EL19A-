@@ -114,3 +114,12 @@ Historical V55 checkpoint: GitHub contains the V55 Master Workbook binary and te
 - Curated V23's existing fuel-cut scalar pair at `0x868D/0x868E` now uses the exact selected titles `mEXNFC` / `mEXNRC`; 50 RPM/count remains provisional.
 - `0x0F3D6/0x0F3DE` remain RPM-indexed throttle-opening upper-limit schedules, not actuator motor-rate limits. `0x0EE08/0x0EE28` remain raw; D/N idle/basic-air-quantity references are leading hypotheses, with L/min scaling unpromoted. QH0/TVO vector families remain structurally corroborated with target scaling caveats. `0x0EEDE` remains a VVT-context lead, not a confirmed cam table.
 - No new WO was created, no scanner/tool development was started, and no other V23 semantic promotions were made.
+
+
+## 2026-12-23 MAF transfer / K multiplier priority sync
+
+- Added `EVIDENCE/EL19A_MAF_AND_K_MULTIPLIER_RECONNAISSANCE_2026-12-23.md` as a RECORD_ONLY research checkpoint. No V23 XML promotion and no existing WO lifecycle changes.
+- Donor `19BE2A.xdf` provides distinct SH7058 examples: a 64×1 UWORD MAF voltage-to-g/s curve at donor `0xFD42), a global airflow-to-load K scalar at donor `0x9382` plus a secondary factor at `0x8A73`, and a separate 16×16 main fuel-compensation map at donor `0xA2D1`. These are donor patterns only, not transferred to EL19A.
+- EL19A `0x0FEE0` remains excluded from the MAF-transfer slot because current target ETC evidence places it in the throttle target/feedback path. The target PID 0x10 reported-MAF software path exists, but the physical input identity and sensor-to-g/s transfer are not closed; the `FFFF17B6` acquisition artifacts also need reconciliation.
+- EL19A `0x0A552` is retained as the strongest main fuel-compensation-map candidate (16×16 UBYTE, neutral raw 128, result contributes to FFFF8496/FFFF8494 and the fuel calculation). It is not yet the global airflow-to-load K scalar. `FFFF134E` remains a distinct injector-timer coefficient candidate with unresolved units/role; `0x883A/mKAPPA` is rejected as a fuel-K interpretation.
+- Priority is to resolve FFFF17B6 acquisition/pin identity, trace airflow into normal load calculation, and locate K by target arithmetic role; no broad scanner-development task is introduced.
