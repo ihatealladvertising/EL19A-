@@ -202,3 +202,10 @@ The ADC4 acquisition and diagnostic path are now tied together on the pinned EL1
 This strengthens the software identity of ADC4 as the MAF-circuit diagnostic input. The physical connector/board bridge ECM F11-45 → PCB net → MCU AN4 remains unverified; the 2007 MR18DE service manual's F11-45 MAF label is supporting platform documentation, not target board continuity proof. The ETC comparison against FFFF1820 remains a software consumer only; FFFF1820 physical identity is not established. Do not promote a voltage axis or direct g/s scale for 0x0FEE0 and do not infer a join to FFFF8494/FFFF1024 normal fueling.
 
 Findings: FND-000086 / REC-000091 updated additively; endpoint path TSV corrected. No XML, ROM, LST, A2L, V22/V23, calibration inventory or work-order lifecycle change. WO90273 remains IN_PROGRESS; integration gate remains UNLOCKED.
+
+## 2026-12-23 EL19A MAF donor-curve comparison update
+
+- `0x0FEE0` now has a strong donor-side MAF comparison: V6 and Juke A2Ls both declare `mQTBL` as a 64-point UWORD intake-air-quantity conversion curve with a fixed 0.00–5.04 V axis at 0.08 V spacing. Juke A2L↔S19 mapping is verified; V6 A2L↔HEX pairing remains unverified.
+- The Juke 1TV1B cross-index records Pearson `r=0.999932` for Juke `mQTBL` versus EL19A `0x0FEE0`; this is a documented shape correlation, not exact payload identity, and its raw pair calculation is not present in that artifact.
+- Combined with the target ADC4/P0102/P0103 trace and 64-entry lookup, `0x0FEE0` is the strongest current MAF-related conversion/conditioning candidate. The target voltage axis/AVref, direct g/s units, F11-45→AN4 board bridge, complete source precedence and normal-fuel join remain unresolved. No V23 XML promotion or donor scale transfer.
+
