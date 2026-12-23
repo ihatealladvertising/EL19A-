@@ -124,7 +124,6 @@ class DirectReaderCatalogueTests(unittest.TestCase):
             )
 
 
-
 import gzip
 import json
 from pathlib import Path
