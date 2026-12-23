@@ -90,3 +90,19 @@ A positive target-side misfire endpoint would favor the XDF interpretation; a po
 - [WO70027 payload comparison](WO70027_PAYLOAD_COMPARE.tsv)
 - [V23 + XDF bridge evidence](EL19A_V23_XDF_BRIDGE_EVIDENCE_V1.md)
 - [WO90234 V2 knock/correction sink graph](EL19A_WO90234_KNOCK_AND_CORRECTION_SINK_GRAPH_V2.md)
+
+
+## Target-side discriminator check — existing RAM provenance records
+
+A follow-up review of the existing producer/consumer records narrows the next step but does **not** resolve knock versus misfire:
+
+- `FFFF85A4` (the row query) is a snapshot byte copied from `FFFF85CC` by `sub_20DCE`. WO90260 traces `FFFF85CC = min((U16[FFFF8596] >> 8), 0xFF)` through its intermediate calculation and mirror path, but explicitly leaves the physical/event meaning unresolved. WO90245 found no alternate direct writer to `FFFF85A4` in its bounded listing scan. Thus the row coordinate is a derived state byte, not a proven RPM/load axis.
+- `FFFF8494` (the source of the column high byte) is rolled in from `FFFF8496` by `sub_20DCE`. WO90261 traces `FFFF8496` to `sub_28C36`'s clamped derived value and identifies an A552 caller; its physical units remain unresolved. This does not prove the B-family column is load, RPM, or roughness.
+- WO64830 and WO65824 already carry the B-family values through their bounded consumers. Their outputs feed unsigned threshold comparisons, status bits and internal counter/state maintenance. The documented endpoint remains internal state; no misfire diagnostic endpoint, knock-event sensor endpoint, or physical ignition-retard sink is identified. This reinforces the earlier exclusion of direct retard-degree maps but cannot decide the event class.
+- `FFFF35BD.bit1` remains an unexplained selector. No mode label is inferred from the mutually exclusive B012/B112 selection.
+
+**Result of this discriminator pass:** neither donor hypothesis wins. The A2L `mMKNKCPRT` match remains a plausible Nissan knock-count-protection family analogue, but its donor axes do not hash-match and its payload is identical to donor `mMMBTCPRT`; the VQ40DE XDF's misfire labels remain explicitly [?] and donor-only. Target RAM provenance currently supplies no physical/event discriminator.
+
+### Refined next action
+
+The next useful bounded target task is not another map-reader trace. It is a focused semantic search from the already traced internal status/counter fields (including `FFFF39F0/FFFF39F1`, `FFFF2D44/FFFF2D46/FFFF2D48`, and the `FFFFA378` / `FFFF2150+0x704/+0x706/+0x708` counter slots) to any already documented diagnostic monitor or knock-control consumer. In parallel, only if the repository already contains a relevant listing/callgraph extract, reconcile the selector `FFFF35BD.bit1` with its producer. Stop if these paths terminate in generic internal state again; do not open a broad global trace or create a new WO without authorization.
