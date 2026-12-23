@@ -269,9 +269,9 @@
       </table>
       <description>ROM Pattern: 16pt uint8 u=16/16 range=[0..166] monotonic_inc [0,3,15,29..162,166].</description>
     </table>
-    <table name="mDDPAPO — QDSPT Enable Factor [SH7058-CONSENSUS] (0x0924E)" category="Main//Electronic Throttle Control//Dashpot" type="1D" scaling="Raw_UWORD" storageaddress="0x0924E" storagetype="uint16" endian="big" sizex="1" sizey="1">
+    <table name="QDSPT Enable Factor (0x0924E)" category="Main//Electronic Throttle Control//Dashpot" type="1D" scaling="Raw_UWORD" storageaddress="0x0924E" storagetype="uint16" endian="big" sizex="1" sizey="1">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-      <description>Use (mDDPAPO): Dashpot (QDSPT) accelerator-pedal opening threshold. ROM Pattern: Scalar uint16=255 (0xFF).</description>
+      <description>Target trace: sub_403D8 uses this UWORD as a binary enable factor in the QDSPT calculation (0 disables; 0x00FF enables). Not the donor mDDPAPO scalar; its EL19A target address remains unknown. ROM Pattern: Scalar uint16=255 (0x00FF).</description>
     </table>
     <table name="QDSPT APO Compensation Threshold [SH7058-CONSENSUS] (0x092C4)" category="Main//Electronic Throttle Control//Dashpot" type="1D" scaling="Raw_UWORD" storageaddress="0x092C4" storagetype="uint16" endian="big" sizex="1" sizey="1">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
