@@ -359,3 +359,11 @@ Every material change to calibration interpretation must create or update a find
 - The Juke 1TV1B cross-index records Pearson `r=0.999932` between Juke `mQTBL` and EL19A `0x0FEE0`. This is a strong shape correlation, not exact payload identity; raw pair calculations are not included in that artifact.
 - This makes `0x0FEE0` the strongest current MAF-related 64-point conversion/conditioning candidate when combined with the ADC4/P0102/P0103 target trace. It does not establish a target 0.08 V axis, g/s output or direct physical MAF-to-fuel link. Keep the XML object raw/provisional; see FND-000086 / REC-000091 and §7.7 of the reconnaissance report.
 
+
+
+## 2026-12-23 ignition correction-input reconciliation — FND-000087 / REC-000092
+
+- `0x0A0F2` is a target-proven 8×8 UBYTE lookup whose `−128)-centered output is read at `FFFF1088` by `sub_46E42`. That routine writes `FFFF1992`, which is consumed by `sub_470CC` and the ATU-II timer-scheduling path. The contribution is conditional and bounded; MBT identity, degree units and physical trim meaning remain unresolved.
+- **Branch-polarity correction:** `tst #4` followed by `bt/s loc_46EA0` means bit2 clear branches after the delay-slot addition of `FFFFB374`, skipping the optional `FFFF9B22` block. Bit2 set falls through the optional block. This supersedes the inverted predicate in WO65293 and archived WO65099. The `FFFFB374` addition itself occurs on both paths.
+- WO65103 proves a `0x134)-byte copy from `FFFFB4A8` to `FFFFB374` at `0x21254`. WO65173's `0x5217A` word-writer and `0x741E2` word-reader entries are xref-only and flagged for re-evaluation by WO65803; neither is promoted to opcode-verified status.
+- Keep `0x0A0F2` provisional; no XML, ROM, LST, A2L or workbook edit. WO90274 remains IN_PROGRESS. See FND-000087, REC-000092 and WO90274's 2026-12-23 checkpoint.
