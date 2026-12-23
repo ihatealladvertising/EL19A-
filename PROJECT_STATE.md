@@ -168,3 +168,15 @@ V3 of EVIDENCE/EL19A_ATUII_CHANNEL8_CLOCK_AND_TP_STATE_INPUT_RECONCILIATION_2026
 - 109 indexed stores remain with unresolved effective indices. No absence-of-writer claim is made for FFFF10BC; its producer remains open.
 - FFFF99AE retains two confirmed readers and no resolved writer from the 35 FFFF9916-based indexed-store forms. FFFF10BC retains four confirmed word readers, including 0x37272 in the TP-state builder.
 - No MAF-to-TP edge is proven. No XML promotion, new WO, or WO lifecycle transition. WO90273 remains IN_PROGRESS; integration gate remains UNLOCKED.
+
+
+## 2026-12-23 follow-up — corrected FFFF1054 indexed-store census (report V4)
+
+V4 of EVIDENCE/EL19A_ATUII_CHANNEL8_CLOCK_AND_TP_STATE_INPUT_RECONCILIATION_2026-12-23.md supersedes the incorrect 615/724 and 109-remaining figures in V3. The correct denominator reconciliation is 527 of the 615 whole-listing straight-line hits overlapping the exact WO65118 724-row unresolved-index candidate pool, leaving 197 residual rows. All 197 have now been resolved: 194 by straight-line r0 provenance and three by branch/delay-slot reconstruction. Across all 724 candidates, no effective offset is +0x68 and none writes FFFF10BC.
+
+- PC 0x4A47E: offset 0x22A -> FFFF127E.
+- PC 0x5713C: offset 0x3EF -> FFFF1443.
+- PC 0x665B2: offset 0x317 -> FFFF136B.
+- PC 0x9EEE8: offset 0x5D4 -> FFFF1628.
+
+The result closes the precise indexed STORE pool using base FFFF1054; it does not exclude generic pointer-copy/parser ingress or external/runtime writes. FFFF10BC has four confirmed UWORD readers (0x37272, 0x6891C, 0x68D18, 0x76782). FFFF99AE has two (0x37378, 0xBE1E6); no static writer is identified in the bounded candidate audit. No selector-4 FFFF17B6 edge into either field is proven; MAF-to-TP remains OPEN / NOT PROVEN. No XML promotion, new WO, or lifecycle transition. WO90273 remains IN_PROGRESS; integration gate remains UNLOCKED.
