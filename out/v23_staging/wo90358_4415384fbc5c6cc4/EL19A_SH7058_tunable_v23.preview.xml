@@ -899,7 +899,7 @@
         <data>192</data>
         <data>224</data>
       </table>
-      <description>[SH7058-TARGET] Input axis is control-module voltage through AN0/ADDR0. PID 0x42 gives 0.08 V per FFFF858A count. Raw knots 0..224 display as 0.00..17.92 V in 2.56 V steps; runtime query floor is 0.08 V. Z remains raw. Target consumer evidence proves a multiplicative correction in the Timer5→Timer11→APC PULS0–PULS3 pulse-timing path; the same APC hardware is used by the normal ignition scheduler. Exact V6 mTDWLVB payload/description supports a dwell/charge-voltage-compensation hypothesis, but coil-channel assignment and physical output load are unverified. No Z time unit or donor scaling transferred.</description>
+      <description>[SH7058-TARGET] Input axis is control-module voltage through AN0/ADDR0. PID 0x42 gives 0.08 V per FFFF858A count. Raw knots 0..224 display as 0.00..17.92 V in 2.56 V steps; runtime query floor is 0.08 V. Z remains raw. Target consumer evidence proves a multiplicative correction in the Timer5→Timer11→APC PULS0/PULS1/PULS3 pulse-timing path; the same APC hardware is used by the normal ignition scheduler. Exact V6 mTDWLVB payload/description supports a dwell/charge-voltage-compensation hypothesis, but coil-channel assignment and physical output load are unverified. No Z time unit or donor scaling transferred.</description>
     </table>
 <table name="RAW_0x0E730_2D_IMPL_uint8_16x1 [CONST]" category="System//Static or Constant Data (Tunability Unproven)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E730" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
