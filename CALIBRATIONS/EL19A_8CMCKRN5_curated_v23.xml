@@ -5490,7 +5490,7 @@
       </table>
       <description>Use (mTTFDMIN): Minimum driving-force / torque-ratio limit curve. ROM Pattern: 16pt uint16 u=14/16 range=[32108..33208] non-monotonic [33208,33058,32818,32518..32328,32378].</description>
     </table>
-    <table name="2D AXIS uint8 8x1 [RAW] (0x14EE2)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UBYTE" storageaddress="0x14EE2" storagetype="uint8" endian="big" sizey="8">
+    <table name="ip_itc_knk[0]? — [P] RPM-Indexed Knock Integration Time Constant Candidate [M4R A2L semantic lead; target consumer unresolved; donor value trend opposite] (0x14EE2)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UBYTE" storageaddress="0x14EE2" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Engine Speed (RPM) [SH7058-TARGET; U16 FFFF85B2 &gt;&gt; 1; 0..6000]" type="Y Axis" scaling="Axis_RPM_x25" storageaddress="0x14EDA" storagetype="uint8" endian="big" sizey="8">
         <scaling name="Axis_RPM_x25" units="RPM" expression="x*25" to_byte="x/25" format="0" fineincrement="25" coarseincrement="100" storagetype="uint8" endian="big" />
