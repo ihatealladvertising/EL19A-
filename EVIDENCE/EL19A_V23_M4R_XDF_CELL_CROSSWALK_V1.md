@@ -9,7 +9,7 @@ Generated from the pinned EL19A target ROM, V23 XML, both M4R relational A2L exp
 - M4R-746 A2L: `RD9A0200_INV.A2L`, SHA-256 `bc75cb58146b52508ddad08726b5007975713df193877a338553af391ce3833d`.
 - M4R-712 A2L: `RD96C000_INV.A2L`, SHA-256 `46d3b72236c23df8b49da74d399d0c75e52abb7f9c4ae57e66d4073262dedb8c`.
 - M4R relational export: 12,405 characteristics and 574 AXIS_PTS across both A2Ls; raw payload and each characteristic's own axis references are retained in the ledger.
-- XDF: `19BE2A.xdf` donor bridge, XDF SHA-256 `dbcb2a03a949b65fb68aff3298fa8c57aa62efabf6fdef8d8625921bddf11b96`; the existing bridge contributes 7 target-address anchors.
+- XDF: `19BE2A.xdf` donor bridge, Git blob SHA `ec96ed721a49d6d100cf9f5fbc0f9c8273914119`; the existing bridge contributes 7 target-address anchors.
 
 ## What was decoded
 
@@ -40,7 +40,7 @@ The seven target anchors are carried in the ledger. One is the exact 0x0A552 mai
 
 ## Title-prefix normalization
 
-The V23 XML already contained 31 M4R-hypothesis title tags. For 23 of those, the title text maps unambiguously to an exact symbol spelling in the M4R A2L index. The XML edit prefixes those exact symbols (for example, `Ctp_...`) ahead of the unchanged existing title and hypothesis marker. This is a title-format normalization only: it does not promote confidence, change a table description, transfer donor units/scalings, or modify axes/cell values. Existing Nissan-style symbols from other evidence sources and unresolved candidates were left intact.
+The V23 XML already contained 31 M4R-hypothesis title tags. For 23 of those, the title text maps unambiguously to an exact symbol spelling in the M4R A2L index. The XML edit prefixes those exact symbols (for example, `Ctp_...`) ahead of the unchanged existing title and hypothesis marker. The ledger carries the full M4R-712 and M4R-746 characteristic record, raw values, conversions, description, function references, and own axis values for each prefixed symbol. At this pass, the 431 titles divide into 23 prefixed exact M4R symbols, 63 pre-existing symbol-style prefixes from other evidence sources, and 345 objects still without a defensible symbol prefix; the latter are kept unmapped rather than assigned arbitrary A2L names. The ledger separately marks 31 roots with top-ranked M4R candidates (including 2 donor-conflict T2 leads and 31 T4 value-shape-only leads). This is a title-format normalization only: it does not promote confidence, change a table description, transfer donor units/scalings, or modify axes/cell values. Existing Nissan-style symbols from other evidence sources and unresolved candidates were left intact.
 
 ## Interpretation rules
 
@@ -52,5 +52,5 @@ The V23 XML already contained 31 M4R-hypothesis title tags. For 23 of those, the
 
 ## Files
 
-- `EL19A_V23_M4R_XDF_CELL_CROSSWALK_V1.tsv`: one row per V23 root object, with full target cell arrays, target axes, XDF anchor (where available), and top three M4R candidates including donor cell/axis values.
+- `EL19A_V23_M4R_XDF_CELL_CROSSWALK_V1.tsv`: one row per V23 root object, with full target cell arrays, target axes, XDF anchor (where available), top three M4R candidates including donor cell/axis values, and source A2L payloads for every symbol prefix already attached to a title.
 - `EL19A_8CMCKRN5_curated_v23.xml`: only the exact M4R Nissan symbol prefixes described above were added to the beginning of those existing hypothesis titles.
