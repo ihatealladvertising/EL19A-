@@ -377,11 +377,14 @@ This is a target-proven, alias-mediated contribution from the E708 result to a T
 
 Pinned LST: `EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS.lst`, SHA-256 `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`.
 
-The target calls `sub_258A4` from initialization at `0x2470C` (and again in later service paths). The routine writes:
-- `PDCRH` at `FFFFF742` = `0x0055` (`0x258F2–0x258F4`).
-- `PDCRL` at `FFFFF744` = `0x0104` (`0x258F6–0x258FA`).
-- `PDIOR` at `FFFFF740` = `0x30EF` (`0x258EE–0x258F0`).
-- `PDDR` at `FFFFF746` = `0x0F02` (`0x258EA–0x258EC`).
+The target calls `sub_258A4` from initialization at `0x2470C` (and again at `0x24F4C` and `0x31126`). Its actual stores, resolved from the base pointer `R2=FFFFF730`, are:
+- `PCCR` at `FFFFF73C` = `0x0055` (store at `0x258E8`). This is a **Port C** control register, not Port D.
+- `PDIOR` at `FFFFF740` = `0x30EF` (store at `0x258F0`).
+- `PDCRH` at `FFFFF742` = `0x30EF` (store at `0x258F2`).
+- `PDCRL` at `FFFFF744` = `0x0104` (store at `0x258FA`).
+- `PDDR` at `FFFFF746` = `0x0F02` (store at `0x258EC`).
+
+An earlier `sub_258C` setup writes `PDCRH=0` at `0x25D4`; the later `sub_258A4` PFC write sets the mux value to `0x30EF`. The static MMIO census lists exactly these two PDCRH write sites.
 
 Renesas SH7058 Hardware Manual Rev. 3.00, §21.3.9, Table 21.3 (printed pp. 760–761), defines PDCRH function-select bits:
 - PD11MD=1 → APC pulse output `PULS3`.
@@ -389,7 +392,7 @@ Renesas SH7058 Hardware Manual Rev. 3.00, §21.3.9, Table 21.3 (printed pp. 760�
 - PD9MD=1 → APC pulse output `PULS1`.
 - PD8MD=1 → APC pulse output `PULS0`.
 
-Thus `PDCRH=0x55` selects **PD8/PULS0, PD9/PULS1, PD10/PULS2, and PD11/PULS3**. These are SH7058 package pins E4, D3, C2 and C3 respectively (manual Table 1.3); package pin identity is not a vehicle harness connector assignment.
+The defined PDCRH selector bits relevant to these pins are bits 6/4/2/0 (PD11/PD10/PD9/PD8). Decoding `PDCRH=0x30EF` gives PD11MD=1, PD10MD=0, PD9MD=1, PD8MD=1. Therefore the selected APC outputs are **PD8/PULS0, PD9/PULS1 and PD11/PULS3**; PD10 remains general I/O and is **not** PULS2. Their SH7058 package pins are E4, D3 and C3 respectively (manual Table 1.3); package pin identity is not a vehicle harness connector assignment.
 
 ### 2. Correct Port D register semantics and Timer5 gate
 
@@ -410,7 +413,7 @@ The APC manual section (§12, printed p. 430) defines `FFFFF700` / APC_POPCR: lo
 Independent target report `WO90357_IGNITION_TRACE.md` and follow-up `EVIDENCE/WO90366_OPEN_EDGE_RESOLUTION_V1.md` establish:
 - `sub_470CC` computes the final ignition advance byte and calls `sub_27720` at `0x47180`.
 - `sub_27720` programs Timer11 compare registers `GR11A/GR11B` (`FFFFF5C2/FFFFF5C4`) and updates the same `APC_POPCR` word at `FFFFF700).
-- Thus the normal spark-firing scheduler and the E708→Timer5→Timer11 pulse-timing path converge on the same SH7058 Timer11/APC pulse-output hardware. The target has explicitly muxed PULS0–PULS3 to PD8–PD11.
+- Thus the normal spark-firing scheduler and the E708→Timer5→Timer11 pulse-timing path converge on the same SH7058 Timer11/APC pulse-output hardware. The target's `sub_258A4` Port D control write selects PULS0, PULS1 and PULS3 on PD8, PD9 and PD11; PD10/PULS2 is not selected by the observed PDCRH value.
 
 This closes the MCU-side pin-function boundary. It does **not** prove that the particular dynamic masks used by the E708 Timer5 branch select all four PULS outputs, nor provide a cylinder-to-channel mapping or the PCB driver/harness destination. The E708 path and normal ignition path share the same timer/APC peripheral subsystem; the exact output-channel relationship is still to be resolved.
 
@@ -437,8 +440,8 @@ Combined evidence:
 **Best current identification:** **Ignition APC pulse/charge timing compensation factor vs control-module voltage [dwell-family hypothesis]**.
 
 **Confidence:** Strong/medium-high functional hypothesis, not a fully proven exact calibration symbol:
-- **High:** voltage query; live target lookup and timer interval path; APC output-control usage; PD8–PD11 pinmux to PULS0–PULS3; normal ignition scheduler also uses Timer11/APC.
+- **High:** voltage query; live target lookup and timer interval path; APC output-control usage; PD8/PULS0, PD9/PULS1 and PD11/PULS3 muxing; PD10/PULS2 not muxed by the observed value; normal ignition scheduler also uses Timer11/APC.
 - **Medium-high:** this is a battery-voltage-dependent ignition coil dwell/charge compensation factor, supported by the exact V6 dwell-battery donor match plus shared target ignition/APC subsystem.
 - **Still unproven:** that the E708-derived interval is specifically coil dwell rather than another ignition-synchronous APC pulse timing correction; which dynamic PULS channel mask is used by this branch; cylinder assignment; external driver/harness destination; dwell time in milliseconds or any physical Z-axis conversion.
 
-The XML preview now reflects the stronger target evidence while keeping Z raw and the exact dwell semantics qualified. No new WO created; historical closed WOs were not edited. No merge/PR and no `main` changes. RomRaider import remains untested.
+The XML preview now reflects the corrected three-pin APC mux (PULS0/PULS1/PULS3), keeps Z raw, and qualifies the exact dwell semantics. No new WO created; historical closed WOs were not edited. No merge/PR and no `main` changes. RomRaider import remains untested.
