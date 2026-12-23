@@ -1851,3 +1851,44 @@ Added an additive comparison to the existing FND-000086 / REC-000091 MAF finding
 No ROM, LST, A2L, workbook, V22 baseline, tuning values, tools or work-order lifecycle/status were changed. The integration gate remains **UNLOCKED**.
 
 **State:** UNLOCKED
+
+---
+
+# 2026-12-23 CHECKPOINT — cross-workstream evidence sync after WO90228 V31
+
+**Purpose:** Reconcile the additive evidence already published on current `main` since the previous integration-ledger entry. This checkpoint indexes those results; it does not replace their source records or change any work-order lifecycle.
+
+## Ignition correction input — WO90274 / FND-000087 / REC-000092
+
+- The target `0x0A0F2` object is an 8×8 UBYTE lookup. Its query inputs are `U8[FFFF85D1]` and `min(2 × U8[FFFF84A4], 255)`; the returned cell is centered by subtracting `0x80` into signed `FFFF1088`.
+- `sub_46E42` combines that signed term with `FFFFB374` and state/mode terms before writing `FFFF1992`. The `FFFFB374` addition is in the `bt/s` delay slot and therefore occurs on both branch outcomes. The optional `FFFF9B22` contribution is on the `FFFF9BC0.bit2=1` fall-through path, subject to its internal guards; bit2 clear branches around it. REC-000092 supersedes the inverted predicate in WO65293 / archived WO65099.
+- `FFFF1992` is consumed by `sub_470CC`, staged as `FFFF85CB`, and proceeds through `sub_27720` into the ATU-II timer-scheduling path. This establishes a conditional, bounded timing-state contribution, **not** MBT identity, ignition degrees, dwell units, or a named physical trim strategy. `FFFFB374` has a proven 0x134-byte copy source at PC `0x21254`; older WO65173 writer/reader xref rows remain unverified pending opcode revalidation.
+- Keep `0x0A0F2` provisional and raw. WO90274 remains **IN_PROGRESS**. No XML, ROM, LST, A2L, calibration-byte or tuning-value change was made by this reconciliation.
+
+References: `CONTROL/WO90274.md`, `FINDINGS/records/FND-000087.md`, `FINDINGS/reconciliations/REC-000092.md` (commit `60ac5e58597f9cdba78bec5107f176bf7522f670`).
+
+## V23 throttle / fuel-cut / VVT candidate reconciliation — WO90358
+
+- The curated V23 fuel-cut pair retains the exact selected titles `mEXNFC` at `0x868D` and `mEXNRC` at `0x868E`. The 50 RPM/count display scale remains provisional because the target producer/physical scale for `FFFF85A4` is not closed.
+- `0x0F3D6` / `0x0F3DE` remain target-supported RPM-indexed throttle-opening upper-limit schedules, not actuator motor-rate limits. `0x0EE08` / `0x0EE28` remain raw 16-point UBYTE D/N air-quantity candidates; donor `mTNQD1` / `mTNQN1` and NSET0 associations are hypotheses, with selector identity and L/min conversion unresolved.
+- `0x0EEDE` remains a single-intake-cam VVT-context lead, not a confirmed cam table. Dual-cam CF48D/CF49A and M4R/EMS3110 behaviors are not transferable proof. No traction-control system is present; no physical ETC H-bridge/PWM/pin endpoint or confirmed APS-to-TVO map was established in this bounded pass.
+- WO90358 remains **IN_PROGRESS** with its existing release/acceptance gates outstanding. V22 remains immutable; the V23 edits do not imply full release validation.
+
+Reference: `CONTROL/WO90358.md` and `EVIDENCE/EL19A_THROTTLE_FUELCUT_VVT_INVESTIGATION_2026-12-23.md`.
+
+## Additional evidence-only reconciliations
+
+- **APC / Timer11:** the additive trace separates the `FFFF1146` selector, multiply-written `FFFF1154` Timer11 source, conditional `FFFF133A` mirror and `FFFF1151` one-hot PULS mask. It records the `FFFF8684.bit7` remapping modes, `FFFF8680.bit7` direct/mirror gate, Timer11B `1→4→8→2→1` transition check, and the Timer5 A/B pending-mask split at `FFFF8695.bit7`. Qualified Timer5 handlers schedule Timer11 GR11A/GR11B at the observed `TCNT11+2` offset. Cylinder mapping, chronological first-writer ordering, physical units, external wiring and exact byte/edge attribution remain unresolved. No existing WO was reopened or rewritten.
+- **RAM bit-writer audit:** `FFFF9A0D.mask=0x02` has a resolved set predicate and primary conditional clear predicate, plus a separate `0x38276` code-island clear whose reachability is unknown. Its subsystem/name remains unknown. `FFFF35CB.mask=0x20` and `0x40` have identified writers (the latter is in CAN1 TXACK context); no writer for masks `0x02` or `0x04` is established in the resolved set. PC `0x84D9C` writes `FFFF35D3` at base+8, not `FFFF35CB`. Do not promote either byte into the calibration XML.
+- **Nistune workshop cross-reference:** the SR20DET training material is recorded as conceptual pattern evidence for TP/K, TP bounds, crank enrichment, MAF transfer, injector latency and feedback/knock families. It is not an EL19A map/address/axis/scaling crosswalk; no donor units or names were imported. Global airflow-to-load K, EL19A MAF transfer units and injector latency remain unresolved.
+- **Cross-ROM machine export:** the hash-pinned WO70006 machine-reconciliation export was refreshed to reference the V31 integration snapshot (`dabd57129345d838db00bdafb45480639b637b9f`); the export manifest and summary hashes were updated in commit `7e3252847e49244c5113646b3f907339bea97fc5`.
+
+References: `EVIDENCE/EL19A_APC_PULS_SELECTOR_TIMER11_SEQUENCE_TRACE_2026-12-23.md`, `EVIDENCE/EL19A_RAM_BIT_WRITER_AUDIT_FFFF9A0D_FFFF35CB_2026-12-23.md`, `EVIDENCE/EL19A_NISTUNE_WORKSHOP_TUNING_NOTES_COMPARISON_2026-12-23.md` (Nistune note commit `32a5b208ef9b8c354d2aeea72e0cab785d2128c0`; RAM audit commits `5ff9ce24bbfab34686ad5bf2d21870f3f5953d0c` / `98f32b462dfb4d0e66592bf3e64745b0b9c596ec`).
+
+## Project-control boundary
+
+- WO90228, WO90274 and WO90358 remain **IN_PROGRESS**. No work order was created, closed, reopened or reassigned by this sync.
+- No ROM bytes, source LST, A2L, V22 baseline, scanner/tool, workbook, or calibration tuning values were changed by this ledger entry. The previously recorded V23 edits remain within WO90358's stated bounded scope.
+- The integration gate was read from current `main` before this update as **UNLOCKED**. This entry does not alter the gate.
+
+**State:** UNLOCKED
