@@ -5511,7 +5511,7 @@
       </table>
       <description>ROM Pattern: 8pt uint16 u=8/8 range=[2..256] monotonic_inc [2,4,8,16..128,256].</description>
     </table>
-    <table name="2D IMPL uint8 8x1 [RAW] (0x154D0)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UBYTE" storageaddress="0x154D0" storagetype="uint8" endian="big" sizey="8">
+    <table name="P2138 - Throttle/Pedal Position Sensor D/E Voltage-Correlation Threshold Curve [SH7058-TARGET; RAW UBYTE; channel units unresolved] (0x154D0)" category="Other//Diagnostics &amp; Internal Monitors//Throttle-Pedal Sensor Correlation" type="2D" scaling="Raw_UBYTE" storageaddress="0x154D0" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -5524,9 +5524,9 @@
         <data>192</data>
         <data>224</data>
       </table>
-      <description>ROM Pattern: 8pt uint8 u=5/8 range=[34..160] monotonic_inc [34,47,60,120..160,160].</description>
+      <description>Target consumer trace: sub_22DF8 lookup at 0x98586 is in the P2138 D/E correlation diagnostic path. Caller query is min(2*U8[FFFF987A],255); the helper uses the fixed raw grid 0,32,...,224. Returned UBYTE in R0 is compared at 0x98592 and 0x9859C against two separately derived UWORD sensor-difference values. If a difference exceeds the curve limit and remaining monitor gates pass, the path reaches P2138 fault writer sub_71F74 at 0x9860C (slot 170, argument 0xAA). An alternate early P2138 pass-clear path is at 0x98562 and bypasses this lookup. FFFF987A is only resolved as a snapshot alias of FFFF9930; exact D/E RAM-channel identity and threshold engineering units remain unresolved. Keep Raw_UBYTE and the raw query grid; no knock, voltage or M4R scaling is transferred.</description>
     </table>
-    <table name="2D IMPL uint8 8x1 [RAW] (0x154D8)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UBYTE" storageaddress="0x154D8" storagetype="uint8" endian="big" sizey="8">
+    <table name="P2135 - Throttle/Pedal Position Sensor A/B Voltage-Correlation Threshold Curve [SH7058-TARGET; RAW UBYTE; channel units unresolved] (0x154D8)" category="Other//Diagnostics &amp; Internal Monitors//Throttle-Pedal Sensor Correlation" type="2D" scaling="Raw_UBYTE" storageaddress="0x154D8" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -5539,7 +5539,7 @@
         <data>192</data>
         <data>224</data>
       </table>
-      <description>ROM Pattern: 8pt uint8 u=5/8 range=[22..80] monotonic_inc [22,28,35,60..80,80].</description>
+      <description>Target consumer trace: sub_22DF8 lookup at 0x98948 is in the P2135 A/B correlation diagnostic path. Caller query is min(2*U8[FFFF98FC],255); the helper uses the fixed raw grid 0,32,...,224. Returned UBYTE in R0 is compared at 0x98954 and 0x9895E against two separately derived UWORD sensor-difference values. If a difference exceeds the curve limit and remaining monitor gates pass, the path reaches P2135 fault writer sub_71F74 at 0x989DC (slot 176, argument 0xB0). A separate early P2135 pass-clear path is at 0x98A0C and bypasses this lookup. FFFF98FC is only resolved as a snapshot alias of FFFF99B2; FFFF98FE is a proven TPS1 snapshot, but exact A/B RAM-channel identity and threshold engineering units remain unresolved. Keep Raw_UBYTE and the raw query grid; no knock, voltage or M4R scaling is transferred.</description>
     </table>
     <table name="[P] AN27 NTC-Indexed 8x8 Control Surface (0x0A452)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//3D Surfaces" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A452" storagetype="uint8" endian="big" sizex="8" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
