@@ -1835,3 +1835,19 @@ Added an additive comparison to the existing FND-000086 / REC-000091 MAF finding
 - Updated FND-000086, REC-000091, the MAF/K reconnaissance report, FINDINGS index and project state. No XML, ROM, LST, A2L, calibration inventory or work-order lifecycle change.
 - Integration gate/state marker is not altered by this evidence-only update.
 
+
+
+---
+
+# 2026-12-23 CHECKPOINT — WO90228 V31 and 0x0F2DA working-label sync
+
+**Purpose:** Publish the provisional target-side fuel-trim ceiling label and record the bounded hard-rev-cut / ETC separation result. Gate was refreshed from current `main` and read **UNLOCKED** before this ledger update.
+
+- Updated `CALIBRATIONS/EL19A_release1_conservative_v4.xml` at `0x0F2DA`; final XML blob `6c77f34dd19251510ffc6e2cfcd8a44945646e93`; XML update commit `ecea552f59ac11111aafc4eb81d2a09a0ff1c60e`.
+- Appended WO90228 Checkpoint V31; final WO blob `dc2e84aff6b33ac73b3ec929a0721a79ea2b442b`; WO update commit `610096e6d861b9c62c1e52c47e834a7ca59212f5`.
+- **Readback:** both current-`main` paths fetched after publication. The v4 table retains 16x1 UBYTE/raw Z, query grid 0,16,...,240, and RPM display scaling x25. WO90228 remains `IN_PROGRESS`.
+- **Technical boundary:** confirmed hard rev limiter is injector-cut at 6550/6250 RPM. No direct instruction-proven bridge into the separate ETC target-conditioning path was found in this bounded pass. This is not a global negative for a separate ETC overspeed supervisor; WO90228 remains open.
+
+No ROM, LST, A2L, workbook, V22 baseline, tuning values, tools or work-order lifecycle/status were changed. The integration gate remains **UNLOCKED**.
+
+**State:** UNLOCKED
