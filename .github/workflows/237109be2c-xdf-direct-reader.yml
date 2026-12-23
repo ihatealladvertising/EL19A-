@@ -1,0 +1,34 @@
+name: 237109BE2C XDF unmatched direct-reader census
+
+on:
+  push:
+    branches:
+      - work/build-237109be2c-dat-bin-20261223
+    paths:
+      - ".github/workflows/237109be2c-xdf-direct-reader.yml"
+      - "tools/analyze_237109be2c_xdf_direct.py"
+
+permissions:
+  contents: read
+
+jobs:
+  direct-reader-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out target, XDF and scanner source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run bounded path-aware direct-reader scan and XDF gap reconciliation
+        run: python tools/analyze_237109be2c_xdf_direct.py
+      - name: Upload direct-reader review and scanner upgrade candidates
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 237109BE2C-XDF-unmatched-direct-reader
+          path: dist/237109BE2C_xdf_direct_reader/
+          if-no-files-found: warn
+          retention-days: 30
