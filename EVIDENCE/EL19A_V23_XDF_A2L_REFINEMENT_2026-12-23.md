@@ -6,10 +6,10 @@ This is an additive, deliberately permissive label pass against the existing cur
 
 - Target: Nissan Versa f501 / FID `8CMCKRN5`, SH7058, 1 MiB.
 - Base: `CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml`, prior blob `4041e8c2b6acc48a1ee082d330aef67f9ee1ddad`.
-- Root objects: 428 before and 428 after (unchanged).
-- Generic root-name count under the simple `2D IMPL` / `2D AXIS` / `RAW` naming rule: 184 before, 180 after.
-- This pass changes labels and evidence descriptions only. No ROM bytes, table geometry, table dimensions, axes, storage types, or scaling definitions are changed.
-- Donor units/scalings are not transferred unless the target-specific evidence already proves them. All uncertain cells/axes remain raw.
+- Initial XDF/A2L label pass: 428 roots before and after. The subsequent RomRaider screenshot pass adds three justified radiator-fan candidates; current branch total is 431 roots (109 Main / 322 Other).
+- Generic root-name count under the simple `2D IMPL` / `2D AXIS` / `RAW` naming rule: 184 in the initial base, 180 after the XDF/A2L label pass; the three screenshot-added roots are named candidates and do not increase that generic count.
+- The first XDF/A2L pass changed labels and evidence descriptions. The later screenshot pass additionally added three provisional fan objects, one static ordinal axis, two TVO screenshot-display scales, and withdrew two unsupported QDSPT percent scales. No ROM bytes or existing target storage extents were changed.
+- Donor physical units/scalings are not transferred without target support. Exact RomRaider screenshot display matches are labelled as display-only; unresolved cells and axes remain raw.
 
 ## XDF-derived refinements
 
