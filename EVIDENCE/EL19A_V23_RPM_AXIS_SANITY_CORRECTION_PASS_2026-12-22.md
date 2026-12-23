@@ -367,3 +367,78 @@ This is a target-proven, alias-mediated contribution from the E708 result to a T
 - Updated V23 preview table `0x0E708` to name its control-module-voltage timing-compensation role as a dwell-family hypothesis, retain the volts input axis, and keep Z raw.
 - Evidence sources reused: `CONTROL/WO65106.md`, `CONTROL/ARCHIVE/2026-12-13/WO65257.md`, `CONTROL/ARCHIVE/2026-12-13/WO65839.md`, `CONTROL/ARCHIVE/2026-12-13/WO65851.md`, `CONTROL/WO65290.md`, `EVIDENCE/EL19A_WO90228_INJECTOR_OFFSET_PRODUCER_V11.md`, and `EVIDENCE/EL19A_V20_COMPU_AUDIT/EL19A_WO90262_FINAL_8_ROW_CLOSURE_V1.md`.
 - No new work order created; no main-branch update, merge or PR. No RomRaider import test performed. Board pin and external-device attribution remain open.
+
+
+## Follow-up: Port D APC pinmux, ignition scheduler cross-link and dwell-family confidence update — 2026-12-23
+
+**Disposition:** REVIEW-BRANCH ADDITIVE CORRECTION. This corrects the Port D interpretation inherited from WO65106 and raises the 0x0E708 dwell-family hypothesis from generic APC timing to a strong ignition pulse/charge-timing candidate. No closed WO body is rewritten. No target ROM, LST, A2L, or `main` change.
+
+### 1. Target initialization proves Port D pins PD8–PD11 are APC PULS outputs
+
+Pinned LST: `EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS.lst`, SHA-256 `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`.
+
+The target calls `sub_258A4` from initialization at `0x2470C` (and again in later service paths). The routine writes:
+- `PDCRH` at `FFFFF742` = `0x0055` (`0x258F2–0x258F4`).
+- `PDCRL` at `FFFFF744` = `0x0104` (`0x258F6–0x258FA`).
+- `PDIOR` at `FFFFF740` = `0x30EF` (`0x258EE–0x258F0`).
+- `PDDR` at `FFFFF746` = `0x0F02` (`0x258EA–0x258EC`).
+
+Renesas SH7058 Hardware Manual Rev. 3.00, §21.3.9, Table 21.3 (printed pp. 760–761), defines PDCRH function-select bits:
+- PD11MD=1 → APC pulse output `PULS3`.
+- PD10MD=1 → APC pulse output `PULS2`.
+- PD9MD=1 → APC pulse output `PULS1`.
+- PD8MD=1 → APC pulse output `PULS0`.
+
+Thus `PDCRH=0x55` selects **PD8/PULS0, PD9/PULS1, PD10/PULS2, and PD11/PULS3**. These are SH7058 package pins E4, D3, C2 and C3 respectively (manual Table 1.3); package pin identity is not a vehicle harness connector assignment.
+
+### 2. Correct Port D register semantics and Timer5 gate
+
+**Correction:** `FFFFF746` is the Port D Data Register (`PDDR`), not the direction register. `PDIOR` is at `FFFFF740`; `PDIOR+6` is not a direction register. WO65106's description of the Timer5 gate as testing “Port D direction bits” is incorrect and its statement that the Port D pin-function mux was not established is now superseded by the initialization trace above.
+
+The target Timer5 A/B handlers:
+- Load `PDIOR_W` base `FFFFF740` at `0x2820E` / `0x2834C).
+- Read `PDDR` at `FFFFF746` at `0x28214` / `0x28352`.
+- Load dynamic mask bytes `FFFF114F` / `FFFF1150`, shift them into the upper nibble (`<<8`), and test them against `PDDR & 0x0F00`.
+- On the qualified pin-state path, OR the same selected mask into the low byte of `APC_POPCR` at `FFFFF700` (`0x2824E), `0x28256), `0x2838E), `0x28398), or the associated low-byte update site).
+
+Renesas manual §22 / Table 22.8 (printed p. 812) defines PDDR as a data register whose read/write behavior depends on pin direction and alternate-function selection. In this use it is **not a direction test**: the PD8–PD11 functions have already been selected as APC outputs. Retain the observed test as a Port-D data/pin-state qualification against a dynamic channel mask; do not relabel it as a PDIOR direction check.
+
+The APC manual section (§12, printed p. 430) defines `FFFFF700` / APC_POPCR: low-byte PULSxSOE bits enable output of the logical 1 state on the corresponding PULSx pin at a Timer11 compare match; high-byte ROE bits control the logical 0 state. Therefore the Timer5 ISR's low-byte mask write is an actual APC pulse-output enable operation, not merely a RAM event flag.
+
+### 3. Cross-link to the normal EL19A ignition scheduler
+
+Independent target report `WO90357_IGNITION_TRACE.md` and follow-up `EVIDENCE/WO90366_OPEN_EDGE_RESOLUTION_V1.md` establish:
+- `sub_470CC` computes the final ignition advance byte and calls `sub_27720` at `0x47180`.
+- `sub_27720` programs Timer11 compare registers `GR11A/GR11B` (`FFFFF5C2/FFFFF5C4`) and updates the same `APC_POPCR` word at `FFFFF700).
+- Thus the normal spark-firing scheduler and the E708→Timer5→Timer11 pulse-timing path converge on the same SH7058 Timer11/APC pulse-output hardware. The target has explicitly muxed PULS0–PULS3 to PD8–PD11.
+
+This closes the MCU-side pin-function boundary. It does **not** prove that the particular dynamic masks used by the E708 Timer5 branch select all four PULS outputs, nor provide a cylinder-to-channel mapping or the PCB driver/harness destination. The E708 path and normal ignition path share the same timer/APC peripheral subsystem; the exact output-channel relationship is still to be resolved.
+
+### 4. Bounded `sub_25D36` check: not a dwell-time routine on the normal spark path
+
+The routine called by `sub_27720` at `0x27746` was inspected:
+- `sub_27720` passes R4=final advance, R5=`FFFF1054+0x216`, R6=`FFFF1054+0x218`.
+- `sub_25D36` multiplies the advance by ROM scalar `0x199A`, shifts the product right 16 to obtain an approximately one-tenth quotient, stores that quotient as a UWORD at R5, and stores the remainder (`advance - 10×quotient`) as a UBYTE at R6.
+- This is a quotient/remainder split for the normal compare scheduling representation, **not** a dwell-time calculation or a voltage multiplier.
+
+The prior WO90357 bounded negative remains correct: no separate dwell-time calculation has been proven inside `sub_472DC → sub_470CC → sub_27720`. The voltage curve sits on the separate Timer5/APC timing path, which nevertheless shares the Timer11/APC pulse-output subsystem.
+
+### 5. Updated semantic assessment for 0x0E708
+
+Combined evidence:
+1. AN0/ADDR0 and OBD PID 0x42 establish the input as control-module voltage at 0.08 V per raw query count.
+2. The payload `FF FF FF FF B2 8F 7F 4F` is a high/flat low-voltage region followed by descending correction at higher voltage.
+3. The lookup result is live in the composite multiplier, copied by `sub_20DCE` from `FFFF1D4D` to `FFFF1CE3), and read by `INT_ATU11_IMI11B` in Timer5 GR5A/GR5B interval computation.
+4. Timer5 A/B handlers schedule Timer11 and conditionally enable APC PULS SOE bits.
+5. Target PDCRH explicitly assigns PD8–PD11 to PULS0–PULS3.
+6. Normal ignition `sub_470CC → sub_27720` uses the same Timer11 compare/APC_POPCR subsystem.
+7. The target curve is an exact payload/geometry match to V6 `mTDWLVB`, whose donor description is “Dwell battery (-2/3) power table”.
+
+**Best current identification:** **Ignition APC pulse/charge timing compensation factor vs control-module voltage [dwell-family hypothesis]**.
+
+**Confidence:** Strong/medium-high functional hypothesis, not a fully proven exact calibration symbol:
+- **High:** voltage query; live target lookup and timer interval path; APC output-control usage; PD8–PD11 pinmux to PULS0–PULS3; normal ignition scheduler also uses Timer11/APC.
+- **Medium-high:** this is a battery-voltage-dependent ignition coil dwell/charge compensation factor, supported by the exact V6 dwell-battery donor match plus shared target ignition/APC subsystem.
+- **Still unproven:** that the E708-derived interval is specifically coil dwell rather than another ignition-synchronous APC pulse timing correction; which dynamic PULS channel mask is used by this branch; cylinder assignment; external driver/harness destination; dwell time in milliseconds or any physical Z-axis conversion.
+
+The XML preview now reflects the stronger target evidence while keeping Z raw and the exact dwell semantics qualified. No new WO created; historical closed WOs were not edited. No merge/PR and no `main` changes. RomRaider import remains untested.
