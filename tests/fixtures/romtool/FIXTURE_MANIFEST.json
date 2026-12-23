@@ -1,6 +1,11 @@
 {
   "fixtures": [
     {
+      "bytes": 9294,
+      "path": "237109BE2C_direct_reader_catalogue_regression.json.gz",
+      "sha256": "6b00ee713fa58d2590dbb68db2242ded1f4c9b27b6c3f46a2ff5a5e6d433f8c2"
+    },
+    {
       "bytes": 997,
       "path": "dispositions.json",
       "sha256": "c06f27b8e530f96d77fa51ef69ac4a33d69978a7df1fef3317af2c96961c171c"
