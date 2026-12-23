@@ -15274,8 +15274,8 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x11AB" flags="0x0">
-    <title>3D AXIS uint8 8x8 [TARGET QUERY-VERIFIED; RAW Z] (0x0AF72)</title>
-    <description>Evidence: [2026-12-22 RPM SANITY PASS; PROVISIONAL] Replaced implausible 400 RPM/bin (or raw static RPM) display with plausible 50 RPM/point (or 25 RPM/point) provisional presentation; final U8[FFFF85A4] physical scaling remains provisional. [SH7058-TARGET / RAW Z] sub_22C00@0xAE928: Y/R5=0x0F4AE is queried by U8[FFFF85A4] (400 RPM/bin on known writer/snapshot path... ROM Pattern: 8x8 uint8 u=7/64 range=[128..188] (non-mono-surface, bit7_set=64/64).</description>
+    <title>[P] Fuel_Charge_Correction_Factor_RPM_Load_0AF72</title>
+    <description>Description: [P] Working semantic hypothesis, not a verified output assignment. Target reader sub_22C00 @ 0xAE928 evaluates this 8x8 UBYTE surface using Y query U8[FFFF85A4] against axis 0x0F4AE (RPM-like; 50 RPM/point remains provisional) and X query U16[FFFF8494] >> 8 against axis 0x0F50A (load/air-charge-like; physical units unresolved, with a gated 0xFF query override). The same routine separately evaluates 0x0ADF2; sub_AE9EA then selects/interpolates the two staged results using temperature-derived U8[FFFF84BA]. The 0x80-centred payload morphology and the 19BE2A XDF power-enrichment surface support a fuel/charge-correction lead only; the donor is a pattern analogy, not an address, axis or scaling equivalence. Target-side Z conversion and final output quantity remain unproven, and no injector-pulse or fuel-quantity endpoint has been established. Retain Raw_UBYTE and the Unknown category; do not display the Z values as percent, AFR or fuel mass.</description>
     <CATEGORYMEM index="0" category="33" />
     <XDFAXIS id="x" uniqueid="0x0">
       <EMBEDDEDDATA mmedaddress="0x0F50A" mmedelementsizebits="8" mmedcolcount="8" mmedmajorstridebits="8" mmedminorstridebits="0" />
