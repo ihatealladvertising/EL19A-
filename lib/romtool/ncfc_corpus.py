@@ -1441,3 +1441,441 @@ def load_ncfc_unified_index(path: Path | str) -> dict[str, Any]:
         with gzip.open(p, "rt", encoding="utf-8") as fh:
             return json.loads(fh.read())
     return json.loads(p.read_text(encoding="utf-8"))
+
+
+_DEFAULT_PROBE_GEOMETRIES: Tuple[Tuple[int, int, str], ...] = (
+    (4, 1, "uint8"),
+    (8, 1, "uint8"),
+    (16, 1, "uint8"),
+    (4, 1, "uint16"),
+    (8, 1, "uint16"),
+    (16, 1, "uint16"),
+    (4, 4, "uint8"),
+    (8, 8, "uint8"),
+    (8, 8, "uint16"),
+    (16, 16, "uint8"),
+    (16, 16, "uint16"),
+)
+
+
+def _infer_unhelpered_array_count(
+    elem_width: int,
+    next_fence: Optional[int],
+    addr: int,
+    rom_len: int,
+) -> int:
+    """Estimate conservative 1D element count bounded strictly by adjacent target fences."""
+    max_bytes = min(rom_len - addr, 64 * elem_width)
+    if next_fence is not None and next_fence > addr:
+        max_bytes = min(max_bytes, next_fence - addr)
+    max_elems = max(0, max_bytes // elem_width)
+    if max_elems < 2:
+        return 0
+    for n in (8, 4, 16, 32):
+        if max_elems == n:
+            return n
+    if max_elems >= 8:
+        return 8
+    if max_elems >= 4:
+        return 4
+    return max_elems
+
+
+def discover_ncfc_corpus_placements(
+    index: Mapping[str, Any],
+    rom_bytes: bytes,
+    *,
+    target_rom_sha256: Optional[str] = None,
+    target_processor: str = "SH7058",
+    existing_addrs: Iterable[Any] = (),
+    existing_axis_addrs: Iterable[Any] = (),
+    scalar_candidates: Sequence[Mapping[str, Any]] = (),
+    max_occurrences_per_payload: int = 16,
+    max_total_candidates: int = 512,
+) -> dict[str, Any]:
+    """Generic NCFC + direct-array placement discovery from target ROM bytes.
+
+    Reads every candidate payload strictly from `rom_bytes`, excludes `target_rom_sha256`
+    from all donor hit counts, enforces EM43A quarantine, and never copies donor bytes
+    or promotes donor labels/scalings (`is_target_proof=False`).
+    """
+    t_sha = (target_rom_sha256 or _sha256_bytes(rom_bytes)).lower()
+    proc = _processor_family(target_processor) or "SH7058"
+
+    parts = index.get("partitions") or {}
+    tpl_part = parts.get("template_library") or {}
+    fg_part = parts.get("full_geometry") or {}
+    xw_part = parts.get("xml_crosswalk") or {}
+    leads_part = parts.get("el19a_leads") or {}
+
+    tpl_by_payload = tpl_part.get("by_payload_sha") or {}
+    fg_by_payload = fg_part.get("by_payload_sha") or {}
+    xw_by_payload = xw_part.get("by_payload_sha") or {}
+    xw_by_addr = xw_part.get("by_addr") or {}
+    leads_by_addr = leads_part.get("by_addr") or {}
+
+    existing_set: set[int] = set()
+    for a in existing_addrs:
+        ai = _int_or_none(a)
+        if ai is not None:
+            existing_set.add(ai)
+
+    axis_set: set[int] = set()
+    for a in existing_axis_addrs:
+        ai = _int_or_none(a)
+        if ai is not None:
+            axis_set.add(ai)
+
+    min_cal_addr = 0x4000 if len(rom_bytes) >= 0x40000 else 0
+    seen_new: set[int] = set()
+    candidates: List[dict[str, Any]] = []
+    route_counts: Dict[str, int] = defaultdict(int)
+    exact_payloads_for_siblings: List[Tuple[bytes, int, int, str, str]] = []
+    seen_sibling_keys: set[Tuple[str, int, int, str]] = set()
+
+    def _emit(
+        addr_int: int,
+        d1: int,
+        d2: int,
+        et: str,
+        route_tag: str,
+        evidence: dict[str, Any],
+        ref_pcs: Optional[List[int]] = None,
+    ) -> bool:
+        if len(candidates) >= max_total_candidates or addr_int in seen_new or addr_int < min_cal_addr:
+            return False
+        dec = decode_target_bytes(rom_bytes, addr_int, d1, d2, et)
+        if dec is None:
+            return False
+        seen_new.add(addr_int)
+        addr_hex = _norm_addr_hex(addr_int)
+        route_counts[route_tag] += 1
+        candidates.append({
+            "candidate_id": f"ncfc_placement:{addr_hex}",
+            "base": addr_int,
+            "base_hex": addr_hex,
+            "address_space": "file_offset",
+            "candidate_kind": "ncfc_corpus_placement",
+            "discovery_class": route_tag,
+            "discovery_evidence": {
+                **evidence,
+                "target_payload_sha256": dec["payload_sha256"],
+                "target_processor": proc,
+                "is_target_proof": False,
+                "semantic_equivalence_asserted": False,
+            },
+            "call_pcs": list(ref_pcs or ()),
+            "geometry_variants": [
+                {
+                    "helper_kind": "2D" if (d1 == 1 or d2 == 1) else "3D",
+                    "element_type": et,
+                    "dim1": d1,
+                    "dim2": d2,
+                    "byte_length": dec["byte_length"],
+                    "in_bounds": True,
+                }
+            ],
+            "is_target_proof": False,
+            "semantic_equivalence_asserted": False,
+            "scaling_transfer_applied": False,
+        })
+        return True
+
+    sc_by_addr: Dict[int, Mapping[str, Any]] = {}
+    for sc in scalar_candidates:
+        ai = _int_or_none(sc.get("address"))
+        if ai is not None and ai not in sc_by_addr:
+            sc_by_addr[ai] = sc
+
+    # Route 1: Target scalar/pointer references verified by non-self NCFC exact payloads
+    for addr_int in sorted(sc_by_addr):
+        if len(candidates) >= max_total_candidates:
+            break
+        if addr_int in existing_set or addr_int < min_cal_addr:
+            continue
+        sc = sc_by_addr[addr_int]
+        addr_hex = _norm_addr_hex(addr_int)
+        uclass = str(sc.get("usage_class") or "")
+        widths = set(sc.get("deref_widths") or ())
+        prefer_u8 = bool({"uint8", "uint8_array"} & widths) and not bool({"uint16", "uint16_array"} & widths)
+        prefer_u16 = bool({"uint16", "uint16_array"} & widths) and not bool({"uint8", "uint8_array"} & widths)
+
+        probe_geoms: List[Tuple[int, int, str]] = []
+        for xw in xw_by_addr.get(addr_hex) or ():
+            xd1 = _int_or_none(xw.get("dim1")) or 0
+            xd2 = _int_or_none(xw.get("dim2")) or 1
+            xet = _norm_storage_type(xw.get("element_type"))
+            if xd1 > 0 and xd2 > 0 and xet in ("uint8", "int8", "uint16", "int16"):
+                probe_geoms.append((xd1, xd2, xet))
+        for g in _DEFAULT_PROBE_GEOMETRIES:
+            if g not in probe_geoms:
+                probe_geoms.append(g)
+
+        best_match: Optional[Tuple[int, int, int, str, dict[str, Any], bytes, str]] = None
+        for d1, d2, et in probe_geoms:
+            if d1 * d2 < 4:
+                continue
+            if prefer_u8 and et not in ("uint8", "int8"):
+                continue
+            if prefer_u16 and et not in ("uint16", "int16"):
+                continue
+            dec = decode_target_bytes(rom_bytes, addr_int, d1, d2, et)
+            if dec is None:
+                continue
+            raw_b = rom_bytes[addr_int : addr_int + dec["byte_length"]]
+            dist_b = len(set(raw_b))
+            blen = len(raw_b)
+            psha = dec["payload_sha256"]
+
+            tpl_hits = [
+                h for h in tpl_by_payload.get(psha, ())
+                if any(str(s).lower() != t_sha and not is_em43a_contaminated({"rom_sha256": s}) for s in (h.get("source_rom_shas") or ()))
+                and h.get("dim1") == d1 and h.get("dim2") == d2 and _norm_storage_type(h.get("element_type")) == et
+            ]
+            fg_entry = fg_by_payload.get(psha)
+            fg_donors: List[str] = []
+            if fg_entry and fg_entry.get("dim1") == d1 and fg_entry.get("dim2") == d2 and _norm_storage_type(fg_entry.get("element_type")) == et:
+                fg_donors = [
+                    str(s) for s in (fg_entry.get("rom_shas") or ())
+                    if str(s).lower() != t_sha and not is_em43a_contaminated({"rom_sha256": s})
+                ]
+            xw_hits = [
+                xh for xh in xw_by_payload.get(psha, ())
+                if any(str(s).lower() != t_sha and not is_em43a_contaminated({"rom_sha256": s}) for s in (xh.get("linked_rom_shas") or ()))
+                and xh.get("dim1") == d1 and xh.get("dim2") == d2 and _norm_storage_type(xh.get("element_type")) == et
+            ]
+
+            fg_allowed = bool(fg_donors) and blen >= 8 and (dist_b >= 2 or uclass == "unhelpered_array")
+            xw_allowed = bool(xw_hits) and blen >= 8 and dist_b >= 2
+            if not (tpl_hits or fg_allowed or xw_allowed):
+                continue
+
+            tier_score = (3 if tpl_hits else (2 if fg_allowed else 1)) * 10000 + blen
+            cand_tup = (
+                tier_score, d1, d2, et,
+                {
+                    "route": "scalar_ncfc_exact_payload",
+                    "usage_class": uclass,
+                    "template_hit_count": len(tpl_hits),
+                    "full_geometry_donor_count": len(set(fg_donors)),
+                    "xml_crosswalk_hit_count": len(xw_hits),
+                    "distinct_bytes": dist_b,
+                },
+                raw_b,
+                psha,
+            )
+            if best_match is None or cand_tup[0] > best_match[0]:
+                best_match = cand_tup
+
+        if best_match is not None:
+            _, d1, d2, et, ev, raw_b, psha = best_match
+            ref_pcs = [int(p) for p in (sc.get("ref_pcs") or ())]
+            if _emit(addr_int, d1, d2, et, "NCFC_CORPUS_EXACT_PAYLOAD", ev, ref_pcs):
+                if len(raw_b) >= 8 and len(set(raw_b)) >= 2:
+                    sk = (psha, d1, d2, et)
+                    if sk not in seen_sibling_keys:
+                        seen_sibling_keys.add(sk)
+                        exact_payloads_for_siblings.append((raw_b, d1, d2, et, psha))
+
+    # Route 2: Sibling occurrences in target ROM sharing an NCFC exact payload matched in Route 1
+    for raw_b, d1, d2, et, psha in exact_payloads_for_siblings:
+        if len(candidates) >= max_total_candidates:
+            break
+        elem_w = 2 if et in ("uint16", "int16") else 1
+        hits: List[int] = []
+        pos = min_cal_addr
+        while True:
+            idx_pos = rom_bytes.find(raw_b, pos)
+            if idx_pos < 0:
+                break
+            if elem_w == 1 or (idx_pos % 2 == 0):
+                hits.append(idx_pos)
+            pos = idx_pos + 1
+            if len(hits) > max_occurrences_per_payload:
+                break
+        if 1 <= len(hits) <= max_occurrences_per_payload:
+            for hit_addr in hits:
+                if hit_addr in existing_set or hit_addr in seen_new:
+                    continue
+                _emit(
+                    hit_addr,
+                    d1,
+                    d2,
+                    et,
+                    "NCFC_CORPUS_PAYLOAD_SIBLING",
+                    {
+                        "route": "ncfc_exact_payload_sibling",
+                        "parent_payload_sha256": psha,
+                        "target_occurrence_count": len(hits),
+                    },
+                    ref_pcs=[],
+                )
+
+    # All structural fences (helpered roots + explicit axes + discovered scalars)
+    all_fences = sorted(existing_set | axis_set | seen_new)
+
+    # Route 3: Unhelpered direct-indexed arrays (mov.[bw] @(r0, Rm), Rn)
+    for addr_int in sorted(sc_by_addr):
+        if len(candidates) >= max_total_candidates:
+            break
+        if addr_int in existing_set or addr_int in seen_new or addr_int < min_cal_addr:
+            continue
+        sc = sc_by_addr[addr_int]
+        if sc.get("usage_class") != "unhelpered_array":
+            continue
+        addr_hex = _norm_addr_hex(addr_int)
+        widths = set(sc.get("deref_widths") or ())
+        et = "uint16" if "uint16_array" in widths else "uint8"
+        elem_w = 2 if et == "uint16" else 1
+        next_fence = next((f for f in all_fences if f > addr_int), None)
+
+        # If target payload at this unhelpered array matches a lead SHA at a known element count, use that exact count
+        matched_count = None
+        lead = leads_by_addr.get(addr_hex)
+        lead_sha = str((lead or {}).get("payload_sha256") or "").lower()
+        if lead_sha:
+            for k in (4, 8, 12, 16, 20, 24, 32):
+                end_k = addr_int + k * elem_w
+                if end_k <= len(rom_bytes) and _sha256_bytes(rom_bytes[addr_int:end_k]) == lead_sha:
+                    matched_count = k
+                    break
+        if matched_count is None:
+            matched_count = _infer_unhelpered_array_count(elem_w, next_fence, addr_int, len(rom_bytes))
+        if matched_count < 2:
+            continue
+        raw_slice = rom_bytes[addr_int : addr_int + matched_count * elem_w]
+        if len(set(raw_slice)) < 2:
+            continue
+        ref_pcs = [int(p) for p in (sc.get("ref_pcs") or ())]
+        if _emit(
+            addr_int,
+            matched_count,
+            1,
+            et,
+            "DIRECT_UNHELPERED_ARRAY",
+            {
+                "route": "unhelpered_indexed_array",
+                "fence_gap_bytes": (next_fence - addr_int) if next_fence is not None else None,
+                "lead_sha_confirmed": bool(lead_sha),
+            },
+            ref_pcs=ref_pcs,
+        ):
+            all_fences = sorted(existing_set | axis_set | seen_new)
+
+    # Route 4: Target-hash-verified NCFC corpus leads (e.g. GBR-base or dual-role axis roots)
+    for addr_hex, lead in sorted(leads_by_addr.items()):
+        if len(candidates) >= max_total_candidates:
+            break
+        addr_int = _int_or_none(addr_hex)
+        if addr_int is None or addr_int in existing_set or addr_int in seen_new or addr_int < min_cal_addr:
+            continue
+        if addr_int not in sc_by_addr and addr_int not in axis_set:
+            continue
+        lead_sha = str(lead.get("payload_sha256") or "").lower()
+        if not lead_sha:
+            continue
+        matched_geom: Optional[Tuple[int, int, str]] = None
+        for et, elem_w in (("uint16", 2), ("uint8", 1)):
+            for d1 in (4, 8, 12, 16, 20, 24, 32):
+                end_k = addr_int + d1 * elem_w
+                if end_k <= len(rom_bytes) and _sha256_bytes(rom_bytes[addr_int:end_k]) == lead_sha:
+                    matched_geom = (d1, 1, et)
+                    break
+            if matched_geom is not None:
+                break
+        if matched_geom is None:
+            for et, elem_w in (("uint16", 2), ("uint8", 1)):
+                for d1, d2 in ((4, 4), (8, 8), (16, 16)):
+                    end_k = addr_int + d1 * d2 * elem_w
+                    if end_k <= len(rom_bytes) and _sha256_bytes(rom_bytes[addr_int:end_k]) == lead_sha:
+                        matched_geom = (d1, d2, et)
+                        break
+                if matched_geom is not None:
+                    break
+        if matched_geom is None:
+            continue
+        d1, d2, et = matched_geom
+        sc = sc_by_addr.get(addr_int)
+        ref_pcs = [int(p) for p in ((sc or {}).get("ref_pcs") or ())]
+        _emit(
+            addr_int,
+            d1,
+            d2,
+            et,
+            "NCFC_CORROBORATED_LEAD",
+            {
+                "route": "target_verified_lead_payload_sha",
+                "in_scalar_candidates": addr_int in sc_by_addr,
+                "in_explicit_axes": addr_int in axis_set,
+                "lead_role": lead.get("role"),
+            },
+            ref_pcs=ref_pcs,
+        )
+
+    return {
+        "schema": "sh705x-ncfc-corpus-placements-v1",
+        "target_rom_sha256": t_sha,
+        "target_processor": proc,
+        "summary": {
+            "discovered_candidate_count": len(candidates),
+            "by_route": dict(sorted(route_counts.items())),
+        },
+        "candidates": candidates,
+        "is_target_proof": False,
+        "semantic_equivalence_asserted": False,
+        "scaling_transfer_applied": False,
+    }
+
+
+def summarize_expected_catalog_coverage(
+    expected_catalog: Mapping[str, Any],
+    *,
+    target_rom_sha256: Optional[str] = None,
+    matched_addrs: Iterable[Any] = (),
+    matched_axis_addrs: Iterable[Any] = (),
+    ncfc_report: Optional[Mapping[str, Any]] = None,
+) -> dict[str, Any]:
+    """Summarize expected signature catalog coverage without promoting semantics."""
+    sigs = list(expected_catalog.get("signatures") or expected_catalog.get("entries") or expected_catalog.get("tables") or ())
+    cat_sha = str(expected_catalog.get("source_rom_sha256") or expected_catalog.get("target_rom_sha256") or "").lower() or None
+    t_sha = str(target_rom_sha256 or "").lower() or None
+
+    expected_roots: Dict[str, dict[str, Any]] = {}
+    expected_axes: Dict[str, dict[str, Any]] = {}
+    for row in sigs:
+        r_hex = _norm_addr_hex(row.get("address") or row.get("address_hex") or row.get("storageaddress"))
+        if not r_hex:
+            continue
+        expected_roots.setdefault(r_hex, dict(row))
+        for ax in row.get("axes") or ():
+            a_hex = _norm_addr_hex(ax.get("address") or ax.get("address_hex") or ax.get("storageaddress"))
+            if a_hex:
+                expected_axes.setdefault(a_hex, dict(ax))
+
+    found_roots_norm = {hx for a in matched_addrs if (hx := _norm_addr_hex(a))}
+    found_axes_norm = {hx for a in matched_axis_addrs if (hx := _norm_addr_hex(a))}
+
+    present_roots = sorted(set(expected_roots) & found_roots_norm)
+    missing_roots = sorted(set(expected_roots) - found_roots_norm)
+    present_axes = sorted(set(expected_axes) & found_axes_norm)
+    missing_axes = sorted(set(expected_axes) - found_axes_norm)
+
+    ncfc_summary = dict((ncfc_report or {}).get("summary") or {})
+    return {
+        "schema": "sh705x-expected-catalog-coverage-v1",
+        "expected_rom_sha256": cat_sha,
+        "target_rom_sha256": t_sha,
+        "rom_sha256_matches": bool(cat_sha and t_sha and cat_sha == t_sha),
+        "expected_root_count": len(expected_roots),
+        "found_root_count": len(present_roots),
+        "missing_root_count": len(missing_roots),
+        "missing_root_addresses_sample": missing_roots[:64],
+        "expected_axis_count": len(expected_axes),
+        "found_axis_count": len(present_axes),
+        "missing_axis_count": len(missing_axes),
+        "missing_axis_addresses_sample": missing_axes[:64],
+        "ncfc_summary": ncfc_summary,
+        "is_target_proof": False,
+        "semantic_equivalence_asserted": False,
+        "transfer_applied": False,
+    }

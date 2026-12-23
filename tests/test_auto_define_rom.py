@@ -626,6 +626,92 @@ class NissanAutoDefinerTests(unittest.TestCase):
             self.assertFalse(res["ncfc"]["semantic_equivalence_asserted"])
             self.assertFalse(res["ncfc"]["transfer_applied"])
 
+    def test_definition_mode_integrates_ncfc_audit_expected_catalog_and_workbench_cli(self):
+        from lib.romtool.ncfc_corpus import NCFC_SCHEMA
+        import subprocess
+
+        rom = bytearray(b"\xFF" * (128 * 1024))
+        rom[0x1000:0x1004] = bytes([10, 20, 30, 40])
+        cat_doc = {
+            "source_rom_sha256": hashlib.sha256(bytes(rom)).hexdigest(),
+            "signatures": [
+                {"address": "0x01000", "axes": []},
+            ],
+        }
+        ncfc = {
+            "schema": NCFC_SCHEMA,
+            "deterministic_id": "test_ncfc_expected_v1",
+            "em43a_quarantine": {"enforced": True},
+            "partitions": {
+                "template_library": {"by_payload_sha": {}, "by_geometry": {}, "expected_families_by_cohort": {}, "family_profile_count": 0},
+                "full_geometry": {"by_payload_sha": {}, "by_geometry": {}},
+                "axis_templates": {"by_payload_sha": {}},
+                "value_motifs": {"by_geom_elem": {}},
+                "mr_cfg_context": {"by_callee_pc_rom": {}},
+                "el19a_leads": {"by_address": {}},
+                "xml_crosswalk": {"by_payload_sha": {}},
+            },
+        }
+        kb = {"schema": NISSAN_KB_SCHEMA, "axis_vectors": {}, "exemplar_functions": [], "tables": []}
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            rom_p = tdir / "synth.bin"
+            rom_p.write_bytes(bytes(rom))
+            cat_p = tdir / "expected_cat.json"
+            cat_p.write_text(json.dumps(cat_doc), encoding="utf-8")
+
+            res = auto_define_rom(
+                rom_p,
+                out_dir=tdir / "out_std",
+                kb=kb,
+                ncfc_index=ncfc,
+                ncfc_index_path=None,
+                expected_catalog_path=cat_p,
+                include_scalars=False,
+                flow_mode="bounded",
+                output_type="definition",
+                mode="conservative",
+            )
+            self.assertTrue(res["validation"]["valid"])
+            prov = json.loads(Path(res["outputs"]["provenance_path"]).read_text(encoding="utf-8"))
+            unres = json.loads(Path(res["outputs"]["unresolved_path"]).read_text(encoding="utf-8"))
+            xml_text = Path(res["outputs"]["xml_path"]).read_text(encoding="utf-8")
+            self.assertIn("NCFC CORPUS AUDIT (NON-PROMOTING)", xml_text)
+            self.assertIn("ncfc", prov)
+            self.assertEqual(prov["ncfc"]["expected_catalog_coverage"]["expected_root_count"], 1)
+            self.assertFalse(prov["ncfc"]["is_target_proof"])
+            self.assertIn("expected_catalog_coverage", unres["ncfc"])
+            self.assertEqual(unres["ncfc"]["expected_catalog_coverage"]["expected_root_count"], 1)
+
+            ncfc_file = tdir / "ncfc_idx.json"
+            ncfc_file.write_text(json.dumps(ncfc), encoding="utf-8")
+            audit_out = tdir / "wb_audit.json"
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "tools" / "nissan_sh705x_workbench.py"),
+                    "ncfc-audit",
+                    "--rom",
+                    str(rom_p),
+                    "--ncfc-index",
+                    str(ncfc_file),
+                    "--expected-catalog",
+                    str(cat_p),
+                    "--flow-mode",
+                    "bounded",
+                    "--json-out",
+                    str(audit_out),
+                ],
+                cwd=str(ROOT),
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            wb_rep = json.loads(audit_out.read_text(encoding="utf-8"))
+            self.assertFalse(wb_rep["is_target_proof"])
+            self.assertEqual(wb_rep["expected_catalog_coverage"]["expected_root_count"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -682,5 +682,41 @@ class SemanticContextTests(unittest.TestCase):
 
 
 
+    def test_displaced_read_via_unmodified_base_ptr_extracts_direct_scalar(self) -> None:
+        rom = bytearray(_make_blank_rom(0x30000))
+        _put_u16(rom, 0x09100, 0x1122)
+        _put_u16(rom, 0x09106, 0x04D2)
+        # 0x20400: sts.l pr,@-r15; mov.l @(pool),r2 -> 0x09100; mov.w @(6,r2),r0; rts; nop
+        for pc, w in (
+            (0x20400, 0x4F22),
+            (0x20402, 0xD203),  # (0x20402&~3)+4 + 3*4 = 0x20410
+            (0x20404, 0x8523),  # mov.w @(3*2, r2), r0 -> 0x09106
+            (0x20406, 0x000B),
+            (0x20408, 0x0009),
+        ):
+            _put_u16(rom, pc, w)
+        _put_u32(rom, 0x20410, 0x00009100)
+        ctxs, pools = extract_binary_function_contexts(bytes(rom), scan_start=0x20400, helpers={})
+        raw_scalars = [
+            {"address": 0x09100, "load_forms": ["mov.l"], "deref_hints": ["uint16"], "ref_pcs": [0x20402]},
+        ]
+        res = classify_cal_scalar_candidates(
+            bytes(rom),
+            helpers={},
+            calls=[],
+            func_contexts=ctxs,
+            pool_pcs=pools,
+            raw_scalars=raw_scalars,
+        )
+        by_addr = {s["address"]: s for s in res["scalars"]}
+        self.assertIn(0x09106, by_addr)
+        sc = by_addr[0x09106]
+        self.assertEqual(sc["usage_class"], "scalar_direct_read")
+        self.assertEqual(sc["load_forms"], ["displaced_read"])
+        self.assertEqual(sc["deref_widths"], ["uint16"])
+        self.assertIn("0x09100", sc["derived_from_bases_hex"])
+        self.assertFalse(sc["is_target_proof"])
+
+
 if __name__ == "__main__":
     unittest.main()

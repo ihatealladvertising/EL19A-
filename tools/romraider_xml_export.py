@@ -582,6 +582,8 @@ def generate_romraider_preview(
     protocol_profile: Optional[str] = None,
     skip_trivial: bool = False,
     include_scalars: bool = False,
+    ncfc_report: Optional[dict] = None,
+    expected_catalog_coverage: Optional[dict] = None,
 ) -> Tuple[str, dict, dict, dict]:
     """
     Generate the 4 preview artifacts in memory:
@@ -627,6 +629,63 @@ def generate_romraider_preview(
         f" PREVIEW-ONLY GENERATED DEFINITION ({DATA_MODEL_VERSION}) | "
         f"decoded_sha256={decoded_sha} | NOT A VERIFIED RELEASE BASELINE "
     ))
+
+    ncfc_by_geom: Dict[Tuple[str, int, int, str], dict] = {}
+    ncfc_by_addr: Dict[str, dict] = {}
+    ncfc_meta: Optional[dict] = None
+    if ncfc_report is not None or expected_catalog_coverage is not None:
+        nsum = dict((ncfc_report or {}).get("summary") or {})
+        nexp = dict((ncfc_report or {}).get("expected_set_accounting") or {})
+        nquar = dict((ncfc_report or {}).get("em43a_quarantine") or {})
+        ncfc_meta = {
+            "schema": (ncfc_report or {}).get("schema"),
+            "deterministic_id": (ncfc_report or {}).get("ncfc_deterministic_id") or (ncfc_report or {}).get("deterministic_id"),
+            "summary": nsum,
+            "expected_set_accounting": nexp,
+            "em43a_quarantine": nquar,
+            "expected_catalog_coverage": expected_catalog_coverage,
+            "is_target_proof": False,
+            "semantic_equivalence_asserted": False,
+            "transfer_applied": False,
+        }
+        if ncfc_report is not None:
+            rom_el.append(ET.Comment(
+                f" NCFC CORPUS AUDIT (NON-PROMOTING): candidates={nsum.get('total_target_candidates', 0)} "
+                f"exact={nsum.get('exact_payload_matches', 0)} "
+                f"near={nsum.get('near_pattern_matches', 0)} "
+                f"cfg_lead={nsum.get('cfg_or_lead_matches', 0)} "
+                f"expected_missing={nexp.get('missing_expected_family_count', 0)} "
+                f"em43a_quarantined={bool(nquar.get('enforced'))} "
+                f"is_target_proof=false "
+            ))
+            for nrow in (ncfc_report.get("matches") or ()):
+                raw_na = str(nrow.get("address") or "").strip()
+                if not raw_na:
+                    continue
+                na = ("0x" + raw_na[2:].upper()) if raw_na.lower().startswith("0x") else raw_na.upper()
+                nd1 = int(nrow.get("dim1") or 0)
+                nd2 = int(nrow.get("dim2") or 1)
+                nst = str(nrow.get("element_type") or "").lower()
+                compact = {
+                    "fingerprint_id": nrow.get("fingerprint_id"),
+                    "match_class": nrow.get("match_class"),
+                    "match_confidence": nrow.get("match_confidence"),
+                    "matched_layers": list(nrow.get("matched_layers") or ()),
+                    "contradictions": list(nrow.get("contradictions") or ()),
+                    "template_exact_hit_names": [
+                        h.get("table_name") for h in (nrow.get("template_exact_hits") or ()) if h.get("table_name")
+                    ][:8],
+                    "near_motif_hit_names": [
+                        {"table_name": h.get("table_name"), "pearson_r": h.get("pearson_r")}
+                        for h in (nrow.get("near_motif_hits") or ()) if h.get("table_name")
+                    ][:5],
+                    "xml_crosswalk_hit_count": int(nrow.get("xml_crosswalk_hit_count") or 0),
+                    "is_target_proof": False,
+                    "semantic_equivalence_asserted": False,
+                    "transfer_applied": False,
+                }
+                ncfc_by_geom[(na, nd1, nd2, nst)] = compact
+                ncfc_by_addr.setdefault(na, compact)
 
     # Declare standard raw identity scalings up front
     declared_scalings: Dict[str, dict] = {}
@@ -934,6 +993,9 @@ def generate_romraider_preview(
                 d_el = ET.SubElement(ax_el, "data")
                 d_el.text = str(idx)
 
+        rec_ncfc = ncfc_by_geom.get((
+            addr_hex.upper(), int(geom.get("dim1") or 1), int(geom.get("dim2") or 1), str(etype or "").lower()
+        )) or ncfc_by_addr.get(addr_hex.upper())
         emitted_records.append({
             "xml_name": final_name,
             "address": entry["address"],
@@ -950,6 +1012,8 @@ def generate_romraider_preview(
             "axes_origin": [ax.get("axis_origin") for ax in entry.get("axes", [])],
             "exemplar_match": entry.get("exemplar_match"),
         })
+        if rec_ncfc is not None:
+            emitted_records[-1]["ncfc_match"] = rec_ncfc
         if binding_meta is not None:
             emitted_records[-1]["binding_status"] = binding_status
             emitted_records[-1]["binding_decision_provenance"] = binding_meta
@@ -1038,7 +1102,8 @@ def generate_romraider_preview(
             emitted_addrs.add(sc_hex_u)
             if sc_addr is not None:
                 emitted_spans.append((sc_addr, sc_addr + w))
-            emitted_records.append({
+            sc_ncfc = ncfc_by_geom.get((sc_hex_u, 1, 1, str(stype).lower())) or ncfc_by_addr.get(sc_hex_u)
+            sc_rec = {
                 "xml_name": sc_final_name,
                 "address": sc_addr,
                 "address_hex": sc_hex,
@@ -1052,7 +1117,10 @@ def generate_romraider_preview(
                 "semantic_confidence": sc_sem_conf,
                 "export_eligibility": "eligible_scalar",
                 "axes_origin": [],
-            })
+            }
+            if sc_ncfc is not None:
+                sc_rec["ncfc_match"] = sc_ncfc
+            emitted_records.append(sc_rec)
         unpromoted_scalars = kept_unpromoted
 
     # Include unresolved call observations & scalar candidates in the unresolved report
@@ -1065,6 +1133,12 @@ def generate_romraider_preview(
                 "helper_hex": obs.get("helper_hex"),
                 "helper_kind": obs.get("helper_kind"),
             })
+
+    if ncfc_by_addr:
+        for uo in unresolved_objects:
+            uhex = str(uo.get("address_hex") or "").upper()
+            if uhex and uhex in ncfc_by_addr:
+                uo["ncfc_match"] = ncfc_by_addr[uhex]
 
     _indent_xml(root)
     xml_text = '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root, encoding="unicode") + "\n"
@@ -1082,6 +1156,8 @@ def generate_romraider_preview(
     }
     if resolution.get("table_binding_decisions"):
         provenance_report["table_binding_decisions"] = resolution["table_binding_decisions"]
+    if ncfc_meta is not None:
+        provenance_report["ncfc"] = ncfc_meta
     unresolved_report = {
         "schema": SCHEMA_UNRESOLVED_V1,
         "output_schema_version": DATA_MODEL_VERSION,
@@ -1090,6 +1166,11 @@ def generate_romraider_preview(
         "unresolved_items": unresolved_objects,
         "unpromoted_scalar_candidates": unpromoted_scalars,
     }
+    if ncfc_meta is not None:
+        unresolved_report["ncfc"] = ncfc_meta
+        unresolved_report["missing_expected_families_sample"] = list(
+            (ncfc_meta.get("expected_set_accounting") or {}).get("missing_expected_families_sample") or []
+        )
     validation_report = validate_romraider_xml(
         xml_text,
         rom_size=decoded_size or None,
@@ -1681,6 +1762,8 @@ def write_preview_bundle(
     protocol_profile: Optional[str] = None,
     skip_trivial: bool = False,
     include_scalars: bool = False,
+    ncfc_report: Optional[dict] = None,
+    expected_catalog_coverage: Optional[dict] = None,
     strict: bool = True,
 ) -> dict:
     """Build and validate in memory, then atomically write all 4 preview artifacts."""
@@ -1697,6 +1780,8 @@ def write_preview_bundle(
         protocol_profile=protocol_profile,
         skip_trivial=skip_trivial,
         include_scalars=include_scalars,
+        ncfc_report=ncfc_report,
+        expected_catalog_coverage=expected_catalog_coverage,
     )
     if strict and not val["valid"]:
         raise ValueError(f"Preview XML failed strict validation: {val['errors']}")

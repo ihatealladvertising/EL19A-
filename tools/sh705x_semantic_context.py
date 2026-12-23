@@ -1474,9 +1474,11 @@ def _trace_scalar_usage_window(
 ) -> dict:
     """Inspect instructions after a PC-relative calibration load to classify true scalar usage."""
     ptr_regs: Set[int] = {reg}
+    base_ptr_regs: Set[int] = {reg}
     val_regs: Set[int] = set()
     deref_widths: Set[str] = set()
     deref_pcs: List[int] = []
+    displaced_reads: List[dict] = []
     compare_ops: List[dict] = []
     bitmask_ops: List[dict] = []
     arith_ops: List[dict] = []
@@ -1495,6 +1497,7 @@ def _trace_scalar_usage_window(
         # Overwrite checks
         if top in (0xD, 0x9, 0xE):
             ptr_regs.discard(n)
+            base_ptr_regs.discard(n)
             val_regs.discard(n)
             if not ptr_regs and not val_regs:
                 break
@@ -1506,6 +1509,10 @@ def _trace_scalar_usage_window(
                 ptr_regs.add(n)
             else:
                 ptr_regs.discard(n)
+            if m in base_ptr_regs:
+                base_ptr_regs.add(n)
+            else:
+                base_ptr_regs.discard(n)
             if m in val_regs:
                 val_regs.add(n)
             else:
@@ -1518,6 +1525,7 @@ def _trace_scalar_usage_window(
             wname = {0xC: "uint8_array", 0xD: "uint16_array", 0xE: "uint32_array"}[w & 0xF]
             deref_widths.add(wname)
             deref_pcs.append(pc)
+            base_ptr_regs.discard(n)
             val_regs.add(n)
             continue
 
@@ -1526,14 +1534,24 @@ def _trace_scalar_usage_window(
             wname = {0: "uint8", 1: "uint16", 2: "uint32"}[w & 0xF]
             deref_widths.add(wname)
             deref_pcs.append(pc)
+            base_ptr_regs.discard(n)
             val_regs.add(n)
             continue
 
         # Displaced read: mov.b/w @(d, Rm), r0
         if (w & 0xFF00) in (0x8400, 0x8500) and m in ptr_regs:
             wname = "uint8" if (w & 0xFF00) == 0x8400 else "uint16"
+            elem_w = 1 if wname == "uint8" else 2
+            disp_idx = w & 0xF
+            if disp_idx > 0 and m in base_ptr_regs:
+                displaced_reads.append({
+                    "pc": pc,
+                    "disp_bytes": disp_idx * elem_w,
+                    "storage": wname,
+                })
             deref_widths.add(wname)
             deref_pcs.append(pc)
+            base_ptr_regs.discard(0)
             val_regs.add(0)
             continue
 
@@ -1541,11 +1559,17 @@ def _trace_scalar_usage_window(
         if top == 0x5 and m in ptr_regs:
             deref_widths.add("uint32")
             deref_pcs.append(pc)
+            base_ptr_regs.discard(n)
             val_regs.add(n)
             continue
 
+        # Track pointer mutations so base_ptr_regs stays exact
+        if top == 0x7 or (w & 0xF00F) in (0x3008, 0x300C, 0x300E, 0x300F, 0x6004, 0x6005, 0x6006):
+            base_ptr_regs.discard(n)
+
         # Value register extension preserving val_regs
         if (w & 0xF00F) in (0x600C, 0x600D, 0x600E, 0x600F) and m in val_regs:
+            base_ptr_regs.discard(n)
             val_regs.add(n)
             arith_ops.append({"pc": pc, "op": {0xC: "extu.b", 0xD: "extu.w", 0xE: "exts.b", 0xF: "exts.w"}[w & 0xF]})
             continue
@@ -1581,6 +1605,7 @@ def _trace_scalar_usage_window(
     return {
         "deref_widths": sorted(deref_widths),
         "deref_pcs": deref_pcs,
+        "displaced_reads": displaced_reads,
         "indexed_array": indexed_array,
         "bitmask_ops": bitmask_ops,
         "compare_ops": compare_ops,
@@ -1609,6 +1634,7 @@ def classify_cal_scalar_candidates(
     kept: List[dict] = []
     filtered = Counter()
     class_counts = Counter()
+    displaced_accum: Dict[int, dict] = {}
 
     for raw in raw_scalars:
         addr = int(raw["address"])
@@ -1659,6 +1685,31 @@ def classify_cal_scalar_candidates(
                     if 0 <= wr["pc"] - pc <= 64:
                         nearby_ram_writes.add(wr["ram_ea"])
 
+            if "mov.l" in load_forms:
+                for dr in u.get("displaced_reads") or ():
+                    d_addr = addr + int(dr["disp_bytes"])
+                    elem_w = 1 if dr["storage"] == "uint8" else 2
+                    if min_cal_addr <= d_addr and d_addr + elem_w <= len(rom):
+                        d_ent = displaced_accum.setdefault(d_addr, {
+                            "widths": set(),
+                            "ref_pcs": [],
+                            "funcs": set(),
+                            "ram_reads": set(),
+                            "ram_writes": set(),
+                            "bases": set(),
+                        })
+                        d_ent["widths"].add(dr["storage"])
+                        d_ent["ref_pcs"].append(int(dr["pc"]))
+                        d_ent["bases"].add(_hex(addr))
+                        if fc:
+                            d_ent["funcs"].add(fc["func_ea"])
+                            for r in fc["ram_reads"]:
+                                if abs(r["pc"] - dr["pc"]) <= 48:
+                                    d_ent["ram_reads"].add(r["ram_ea"])
+                            for wr in fc["ram_writes"]:
+                                if 0 <= wr["pc"] - dr["pc"] <= 64:
+                                    d_ent["ram_writes"].add(wr["ram_ea"])
+
         all_widths = sorted(deref_widths := (set(deref_hints) | usage_widths))
         if indexed_array or any(w.endswith("_array") for w in all_widths):
             usage_class = "unhelpered_array"
@@ -1706,6 +1757,48 @@ def classify_cal_scalar_candidates(
             "u8_preview": raw.get("u8_preview"),
             "u16_preview": raw.get("u16_preview"),
             "u32_preview": raw.get("u32_preview"),
+            "index_joins": idx_join,
+            "evidence_class": "binary_scalar_classification",
+            "is_target_proof": False,
+        })
+
+    existing_addrs = {int(r["address"]) for r in kept}
+    for d_addr, d_ent in sorted(displaced_accum.items()):
+        if d_addr in existing_addrs:
+            continue
+        widths = sorted(d_ent["widths"])
+        inferred_width = widths[0] if len(widths) == 1 else "mixed"
+        funcs = sorted(d_ent["funcs"])
+        idx_join = join_index_semantics(
+            index_tables=index_tables,
+            ram_reads=sorted(d_ent["ram_reads"]),
+            ram_writes=sorted(d_ent["ram_writes"]),
+            func_ea=funcs[0] if funcs else None,
+            rom_ea=d_addr,
+            ram_snapshot_aliases=ram_snapshot_aliases,
+        )
+        ref_pcs = sorted(set(d_ent["ref_pcs"]))
+        class_counts["scalar_direct_read"] += 1
+        kept.append({
+            "address": d_addr,
+            "address_hex": _hex(d_addr),
+            "address_space": "rom_ea",
+            "usage_class": "scalar_direct_read",
+            "inferred_storage": inferred_width,
+            "deref_widths": widths,
+            "load_forms": ["displaced_read"],
+            "derived_from_bases_hex": sorted(d_ent["bases"]),
+            "ref_pcs": ref_pcs,
+            "ref_pcs_hex": [_hex(p) for p in ref_pcs],
+            "enclosing_funcs_hex": sorted({_hex(f) for f in funcs}),
+            "bitmask_ops": [],
+            "compare_ops": [],
+            "arith_ops": [],
+            "nearby_ram_reads_hex": [_hex(ea, 8) for ea in sorted(d_ent["ram_reads"])],
+            "nearby_ram_writes_hex": [_hex(ea, 8) for ea in sorted(d_ent["ram_writes"])],
+            "u8_preview": rom[d_addr] if d_addr < len(rom) else None,
+            "u16_preview": u16(rom, d_addr) if d_addr + 2 <= len(rom) else None,
+            "u32_preview": struct.unpack_from(">I", rom, d_addr)[0] if d_addr + 4 <= len(rom) else None,
             "index_joins": idx_join,
             "evidence_class": "binary_scalar_classification",
             "is_target_proof": False,

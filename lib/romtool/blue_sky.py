@@ -621,6 +621,7 @@ def build_blue_sky_hypothesis_report(
                 "distinct_byte_values": distinct_bytes,
                 "call_pcs": list(geom.get("call_pcs") or []),
                 "call_ids": list(geom.get("call_ids") or []),
+                "target_axes": list(geom.get("axes") or []),
                 "axes": [],
                 "table_name_hypotheses": _label_hypotheses(kb_matches, exemplar_matches, template_report, addr_hex),
                 "function_role_hypotheses": [],
@@ -1301,13 +1302,22 @@ def generate_blue_sky_xml(
                 _append_inline_scaling(table_el, attrs["scaling"], declared_scalings)
 
                 has_x, has_y = False, False
-                for axis in geom.get("axes") or []:
+                target_axes_list = geom.get("target_axes")
+                if target_axes_list is None:
+                    target_axes_list = geom.get("axes") or []
+                for axis in target_axes_list:
                     if not axis.get("in_bounds") or axis.get("storage") not in RAW_SCALINGS:
                         continue
                     role = str(axis.get("role") or "")
                     if role == "axis1" and t_type == "3D":
+                        if has_x:
+                            continue
                         has_x = True
                     else:
+                        if t_type == "2D" and has_y:
+                            continue
+                        if t_type == "3D" and has_y:
+                            continue
                         has_y = True
                     _add_raw_axis(
                         table_el,
@@ -2295,6 +2305,7 @@ def write_blue_sky_bundle(
     reader_index_window_candidate_options: Optional[dict] = None,
     reader_index_window_report: Optional[dict] = None,
     ncfc_report: Optional[dict] = None,
+    ncfc_index: Optional[dict] = None,
     strict: bool = True,
 ) -> dict:
     """Write exploratory XML and a diagnostic-only trace of known-positive discovery."""
@@ -2372,6 +2383,85 @@ def write_blue_sky_bundle(
     )
     reader_index_candidates_added = list(reader_index_discovery.get("candidates") or [])
 
+    ncfc_placement_candidates_added: list[dict] = []
+    ncfc_placement_discovery: dict = {
+        "schema": "sh705x-ncfc-corpus-placements-v1",
+        "enabled": bool(ncfc_index is not None),
+        "summary": {"discovered_candidate_count": 0, "by_route": {}},
+        "is_target_proof": False,
+    }
+    effective_ncfc_report = ncfc_report
+    if ncfc_index is not None:
+        from lib.romtool.ncfc_corpus import (
+            build_ncfc_target_candidates_from_catalogue,
+            discover_ncfc_corpus_placements,
+            match_target_to_ncfc,
+        )
+
+        target_sha = str(
+            ((catalogue.get("manifest") or {}).get("input") or {}).get("decoded_rom_sha256") or _sha256(rom_bytes)
+        ).lower()
+        target_id = catalogue.get("target_identity") or {}
+        target_proc = _proc_family(target_id.get("fid_cpu") or metadata.get("fid_cpu") or "SH7058")
+        pre_ncfc_cands = (
+            list(catalogue.get("candidates") or [])
+            + direct_reader_candidates_added
+            + list(duplicate_discovery.get("candidates") or [])
+            + reader_sample_candidates_added
+            + reader_index_candidates_added
+        )
+        existing_bases = {c.get("base") for c in pre_ncfc_cands if c.get("base") is not None}
+        existing_axes = {
+            ax.get("address")
+            for ax in (catalogue.get("axes") or [])
+            if ax.get("address") is not None
+        }
+        ncfc_placement_discovery = discover_ncfc_corpus_placements(
+            ncfc_index,
+            rom_bytes,
+            target_rom_sha256=target_sha,
+            target_processor=target_proc,
+            existing_addrs=existing_bases,
+            existing_axis_addrs=existing_axes,
+            scalar_candidates=scalar_candidates if scalar_candidates is not None else (catalogue.get("scalar_candidates") or ()),
+        )
+        ncfc_placement_candidates_added = list(ncfc_placement_discovery.get("candidates") or [])
+        if ncfc_placement_candidates_added:
+            extra_ncfc_cands = build_ncfc_target_candidates_from_catalogue(
+                {"candidates": ncfc_placement_candidates_added},
+                include_scalars=False,
+            )
+            extra_rep = match_target_to_ncfc(
+                ncfc_index,
+                extra_ncfc_cands,
+                rom_bytes=rom_bytes,
+                target_rom_sha256=target_sha,
+                target_processor=target_proc,
+                target_fid=metadata.get("fid"),
+                target_aspiration=str((kb_matches or {}).get("target_aspiration") or "na"),
+            )
+            if effective_ncfc_report is not None:
+                merged_rep = dict(effective_ncfc_report)
+                merged_matches = list(effective_ncfc_report.get("matches") or [])
+                seen_m = {
+                    (str(m.get("address") or "").upper(), int(m.get("dim1") or 0), int(m.get("dim2") or 1), str(m.get("element_type") or "").lower(), str(m.get("role") or "ROOT").upper())
+                    for m in merged_matches
+                }
+                for m in extra_rep.get("matches") or []:
+                    mk = (str(m.get("address") or "").upper(), int(m.get("dim1") or 0), int(m.get("dim2") or 1), str(m.get("element_type") or "").lower(), str(m.get("role") or "ROOT").upper())
+                    if mk not in seen_m:
+                        seen_m.add(mk)
+                        merged_matches.append(m)
+                merged_rep["matches"] = merged_matches
+                merged_summary = dict(effective_ncfc_report.get("summary") or {})
+                merged_summary["total_target_candidates"] = len(merged_matches)
+                merged_summary["ncfc_placement_discovered_count"] = len(ncfc_placement_candidates_added)
+                merged_rep["summary"] = merged_summary
+                effective_ncfc_report = merged_rep
+            else:
+                extra_rep["ncfc_deterministic_id"] = ncfc_index.get("deterministic_id")
+                effective_ncfc_report = extra_rep
+
     blue_sky_catalogue = dict(catalogue)
     blue_sky_catalogue["candidates"] = (
         list(catalogue.get("candidates") or [])
@@ -2379,11 +2469,13 @@ def write_blue_sky_bundle(
         + list(duplicate_discovery.get("candidates") or [])
         + reader_sample_candidates_added
         + reader_index_candidates_added
+        + ncfc_placement_candidates_added
     )
     report = build_blue_sky_hypothesis_report(
         blue_sky_catalogue, kb, rom_bytes, kb_matches,
-        exemplar_matches=exemplar_matches, ncfc_report=ncfc_report,
+        exemplar_matches=exemplar_matches, ncfc_report=effective_ncfc_report,
     )
+    ncfc_report = effective_ncfc_report
     report["payload_duplicate_discovery"] = {
         key: value for key, value in duplicate_discovery.items() if key != "candidates"
     }
@@ -2399,6 +2491,10 @@ def write_blue_sky_bundle(
         **{key: value for key, value in reader_index_discovery.items() if key != "candidates"},
         "formed_candidate_ids": [str(row.get("candidate_id") or "") for row in reader_index_candidates_added],
     }
+    report["ncfc_corpus_placement_discovery"] = {
+        **{key: value for key, value in ncfc_placement_discovery.items() if key != "candidates"},
+        "formed_candidate_ids": [str(row.get("candidate_id") or "") for row in ncfc_placement_candidates_added],
+    }
     report["summary"]["source_scanner_candidate_count"] = len(catalogue.get("candidates") or [])
     report["summary"]["direct_reader_candidate_count"] = len(direct_reader_candidates_added)
     report["summary"]["direct_reader_root_count"] = len(direct_reader_discovery.get("roots") or [])
@@ -2408,6 +2504,7 @@ def write_blue_sky_bundle(
     report["summary"]["reader_sample_candidate_discovery_enabled"] = reader_sample_enabled
     report["summary"]["reader_index_window_candidate_count"] = len(reader_index_candidates_added)
     report["summary"]["reader_index_window_candidate_discovery_enabled"] = reader_index_enabled
+    report["summary"]["ncfc_corpus_placement_candidate_count"] = len(ncfc_placement_candidates_added)
     report["summary"]["blue_sky_candidate_count_after_expansion"] = len(blue_sky_catalogue.get("candidates") or [])
     report["summary"]["payload_duplicate_expansion_enabled"] = duplicate_enabled
     calibration_anchors = list(calibration_anchors or [])

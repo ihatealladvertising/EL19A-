@@ -38,7 +38,8 @@ OUT_DIR = ROOT / "out/19be2a_bridge/curated_base"
 
 ROM_SHA256 = "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
 XDF_SHA256 = "dbcb2a03a949b65fb68aff3298fa8c57aa62efabf6fdef8d8625921bddf11b96"
-CURATED_V23_SHA256 = "496ec3070bf4e8e0423c35f3d6687142a8198cc27cf66ee20e69c4132c448d7b"
+XDF_SHA256_LF = "92b5e0abb4a6659381d431d05c3269f4266c5450801e166de721ee3167e7b40c"
+CURATED_V23_SHA256 = "aaf21889fad0d073f22d691a09e275b7d9435d678741dbab949fd6f4af2ba4f8"
 
 # Structural anchors verified against the pinned EL19A ROM and V23 XML.
 # Every anchor records the XDF source address, EL19A target address, geometry,
@@ -217,14 +218,14 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
     base_xml = args.base_xml if args.base_xml.is_absolute() else ROOT / args.base_xml
     base_bytes = base_xml.read_bytes()
-    assert sha256(base_bytes) == CURATED_V23_SHA256, f"curated V23 base pin mismatch: {base_xml}"
+    assert sha256(base_bytes.replace(b"\r\n", b"\n")) == CURATED_V23_SHA256, f"curated V23 base pin mismatch: {base_xml}"
     enriched_name = args.enriched_name or f"{base_xml.stem}_xdf_enriched.xml"
 
     xdf_path = out / "19BE2A.xdf" if (out / "19BE2A.xdf").is_file() else XDF_PATH
     xdf_bytes = xdf_path.read_bytes()
     rom = ROM_PATH.read_bytes()
     assert sha256(rom) == ROM_SHA256, "EL19A ROM pin mismatch"
-    assert sha256(xdf_bytes) == XDF_SHA256, "19BE2A.xdf pin mismatch"
+    assert sha256(xdf_bytes) in {XDF_SHA256, XDF_SHA256_LF}, "19BE2A.xdf pin mismatch"
     xdf = parse_xdf(xdf_path)
     items: list[XdfItem] = xdf["items"]
     tree, v23_roots, v23_axes = read_v23(base_xml)

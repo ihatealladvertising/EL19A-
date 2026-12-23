@@ -1113,6 +1113,111 @@ class Em43aUpRevXmlDyeTests(unittest.TestCase):
             self.assertIn(trace_name, manifest["files"])
             self.assertEqual(manifest["files"][trace_name]["sha256"], sha(Path(result["calibration_trace_path"]).read_bytes()))
 
+    def test_target_axes_emit_explicit_storage_addresses_and_ncfc_discovery(self):
+        from lib.romtool.ncfc_corpus import NCFC_SCHEMA
+
+        rom = bytearray([0xFF]) * 0x10000
+        # 4x4 uint8 table at 0x09000 with explicit uint8 X axis at 0x09040 and Y axis at 0x09050
+        rom[0x09000:0x09010] = bytes(range(16))
+        rom[0x09040:0x09044] = bytes([10, 20, 30, 40])
+        rom[0x09050:0x09054] = bytes([5, 15, 25, 35])
+        # Unhelpered array at 0x09200 discovered via NCFC index
+        arr_bytes = bytes([2, 4, 6, 8, 10, 12, 14, 16])
+        rom[0x09200:0x09208] = arr_bytes
+        arr_sha = sha(arr_bytes)
+
+        catalogue = {
+            "manifest": {"input": {"decoded_rom_sha256": sha(bytes(rom))}},
+            "target_identity": {"fid_cpu": "SH705822N"},
+            "candidates": [{
+                "candidate_id": "root-9000",
+                "base": 0x09000,
+                "base_hex": "0x09000",
+                "address_space": "file_offset",
+                "call_pcs": [0x20000],
+                "helper_kinds": ["3D_AXIS"],
+                "axis_links": [
+                    {"role": "axis1", "axis_id": "ax-x", "address": 0x09040, "axis_type": "uint8", "count": 4},
+                    {"role": "axis2", "axis_id": "ax-y", "address": 0x09050, "axis_type": "uint8", "count": 4},
+                ],
+                "geometry_variants": [{
+                    "helper_kind": "3D_AXIS",
+                    "element_type": "uint8",
+                    "dim1": 4,
+                    "dim2": 4,
+                    "byte_length": 16,
+                    "end_exclusive": 0x09010,
+                    "in_bounds": True,
+                }],
+            }],
+            "observations": [{
+                "base": 0x09000,
+                "call_pc": 0x20000,
+                "call_id": "call-9000",
+                "helper_kind": "3D_AXIS",
+                "element_type": "uint8",
+                "dim1": 4,
+                "dim2": 4,
+                "axis1": 0x09040,
+                "axis2": 0x09050,
+                "axis1_type": "uint8",
+                "axis2_type": "uint8",
+                "table_span": {
+                    "byte_length": 16,
+                    "end_exclusive": 0x09010,
+                    "in_bounds": True,
+                    "sha256": sha(bytes(range(16))),
+                    "distinct_byte_values": 16,
+                },
+                "axis1_span": {"count": 4, "in_bounds": True},
+                "axis2_span": {"count": 4, "in_bounds": True},
+            }],
+            "axes": [
+                {"axis_id": "ax-x", "address": 0x09040, "address_hex": "0x09040", "axis_type": "uint8", "count": 4},
+                {"axis_id": "ax-y", "address": 0x09050, "address_hex": "0x09050", "axis_type": "uint8", "count": 4},
+            ],
+            "scalar_candidates": [
+                {"address": 0x09200, "address_hex": "0x09200", "usage_class": "scalar_compare", "deref_widths": ["uint8"], "ref_pcs": [0x20010]},
+            ],
+            "direct_reader_candidates": [],
+            "direct_reader_observations": [],
+        }
+        kb = {
+            "schema": "nissan-sh705x-kb-v1", "version": "1.5.0",
+            "tables": [], "axis_vectors": {}, "exemplar_functions": [], "exemplar_source_profiles": [],
+        }
+        ncfc_idx = {
+            "schema": NCFC_SCHEMA,
+            "deterministic_id": "test_bsky_ncfc",
+            "partitions": {
+                "template_library": {
+                    "by_payload_sha": {arr_sha: [{"family_key": "UnhelperedTest", "dim1": 8, "dim2": 1, "element_type": "uint8", "source_rom_shas": ["11" * 32]}]},
+                    "by_geometry": {}, "expected_families_by_cohort": {}, "family_profile_count": 0,
+                },
+                "full_geometry": {"by_payload_sha": {}, "by_geometry": {}},
+                "axis_templates": {"by_payload_sha": {}},
+                "value_motifs": {"by_geom_elem": {}},
+                "mr_cfg_context": {"by_callee_pc_rom": {}},
+                "el19a_leads": {"by_address": {}},
+                "xml_crosswalk": {"by_payload_sha": {}, "by_addr": {}},
+            },
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            res = write_blue_sky_bundle(
+                Path(tmp), "axis_and_ncfc", catalogue, kb, bytes(rom),
+                {"fid": "TEST", "fid_cpu": "SH705822N"},
+                scalar_candidates=catalogue["scalar_candidates"],
+                ncfc_index=ncfc_idx,
+                include_scalars=False,
+            )
+            self.assertTrue(res["validation"]["valid"], res["validation"]["errors"])
+            self.assertEqual(res["summary"]["ncfc_corpus_placement_candidate_count"], 1)
+            xml_root = ET.fromstring(Path(res["xml_path"]).read_text(encoding="utf-8"))
+            tbl_map = {t.attrib["storageaddress"].upper(): t for t in xml_root.findall("./rom/table")}
+            self.assertIn("0X09000", tbl_map)
+            self.assertIn("0X09200", tbl_map)
+            axis_addrs = {ax.attrib.get("storageaddress", "").upper() for ax in tbl_map["0X09000"].findall("./table")}
+            self.assertEqual(axis_addrs, {"0X09040", "0X09050"})
 
 
 if __name__ == "__main__":

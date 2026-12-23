@@ -1,6 +1,6 @@
 # SH705x Tool Rollout Status (`tools/ROLLOUT_STATUS.md`)
 
-**Authoritative Progress Tracker** — Last updated: `2026-11-27`  
+**Authoritative Progress Tracker** — Last updated: `2026-12-23`  
 **Controlling Plans:** `CONTROL/SH705X_ROM_TOOL_PLAN.md`, `CONTROL/SH705X_DATA_MODEL_SPEC.md`, `CONTROL/WO70020.md`–`WO70023.md`, plus Manager Refinements (A–E + Checkpoint Protocol).  
 **Environment Note:** Workspace is a direct snapshot without `.git` history; source state is tracked via exact SHA-256 hashes below. Runtime verified on `Python 3.11.2`.
 
@@ -140,3 +140,8 @@ Per `CONTROL/DEFINITION_PROGRESS_POLICY.md` **§9** and `CONTROL/CROSS_ROM_CALIB
 - **V23 Reconciler, Normalizer & Staging Preview (`tools/reconcile_wo90358_v23.py`, `tools/v23_candidate_normalizer.py`, `tools/v23_staging_preview.py`):** Fixed reconciler syntax/braces and normalizer `is_raw_scalar` regression; regenerated `out/wo90358_v23_reconciliation.json` (SHA-256 `3885eed5...`), `out/v23_staging/el19a_repro_v1/` (`1,128` candidates, `0` silent drops), and `out/v23_staging/wo90358_v2/` (`378` roots / `385` axes, `281` refinement updates, `0` errors, preview XML SHA-256 `ee8aae9d...`).
 - **Web Workbench (`server.ts`, `src/`):** Switched WO parser to `WO_META_START` JSON, fixed `/api/work-orders` status filtering, exposed `v22Baseline` + latest `v23Staging` XMLs, replaced hardcoded WO counts, and corrected swapped ignition axis bindings (`Y = 0xE4BC`, `X = 0xE4AC`).
 - **Verification:** `python3 -m unittest discover -s tests -p "test_*.py" -v` passed (**705 tests**, `OK`, `skipped=6`); `CALIBRATIONS/EL19A_SH7058_tunable_v22.xml` unchanged (`82a279ca...`).
+
+### 2026-12-23 WO90351 Closure — First-Class NCFC, Direct-Read Discovery & Explicit Axis Emission
+- **Direct-read & NCFC Placement Discovery (`tools/sh705x_semantic_context.py`, `lib/romtool/ncfc_corpus.py`, `lib/romtool/blue_sky.py`):** Added unmodified-base displaced scalar extraction (`scalar_direct_read`), 4 target-byte-verified NCFC/unhelpered placement routes (`discover_ncfc_corpus_placements()`), explicit/shared `target_axes` emission in exploratory XML, and `summarize_expected_catalog_coverage()`.
+- **Standard Definition & Workbench Integration (`tools/romraider_xml_export.py`, `tools/auto_define_rom.py`, `tools/nissan_sh705x_workbench.py`, `tools/curated_v23_coverage_report.py`):** Embedded non-promoting NCFC audit comments, provenance/unresolved blocks, per-table `ncfc_match` annotations, `--expected-catalog` coverage auditing across all modes, and `workbench ncfc-audit`.
+- **EL19A & 9-ROM MR18–MR20 Cohort Verified:** Exploratory XML recovers `152/152` V22 explicit axes (`59/59` positive reference axes), `373/374` V22 roots (`99.7%`), and `423/431` curated V23 roots / `152/153` axes; `9/9` MR18/MR20 ROMs pass `run_exploratory_rom_cohort.py` (`valid=True`, `0` failures, `3HN8A` excluded, `EM43A` and `M4R` quarantined); focused suites **50/50 OK** and `tools/` CI suites **77/77 OK**. `CONTROL/WO90351.md` marked **CLOSED**.

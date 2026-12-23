@@ -1576,12 +1576,15 @@ def cmd_auto_define(args):
         kb_path=args.kb,
         rebuild_kb=args.rebuild_kb,
         mode=args.mode,
+        output_type=args.output_type,
         flow_mode=args.flow_mode,
         include_scalars=not args.no_scalars,
         skip_trivial=args.skip_trivial,
         exemplar_index_path=args.exemplar_index,
         aspiration=args.aspiration,
         strict=not args.no_strict,
+        ncfc_index_path=args.ncfc_index,
+        expected_catalog_path=args.expected_catalog,
     )
     if args.json:
         print(json.dumps(res, indent=2, sort_keys=True))
@@ -1603,6 +1606,67 @@ def cmd_auto_define(args):
             f"valid={res['validation']['valid']} ({res['elapsed_seconds']}s)"
         )
         print(f"XML: {res['outputs']['xml_path']}")
+
+
+def cmd_ncfc_audit(args):
+    from auto_define_rom import DEFAULT_NCFC_INDEX_PATH
+    from lib.romtool.ncfc_corpus import (
+        audit_ncfc_sources,
+        build_ncfc_target_candidates_from_catalogue,
+        build_ncfc_unified_index,
+        load_ncfc_unified_index,
+        match_target_to_ncfc,
+        summarize_expected_catalog_coverage,
+    )
+
+    repo_root = Path(args.repo_root).resolve()
+    source_audit = audit_ncfc_sources(repo_root)
+    idx_path = Path(args.ncfc_index) if args.ncfc_index else DEFAULT_NCFC_INDEX_PATH
+    if not idx_path.is_absolute():
+        idx_path = repo_root / idx_path
+    ncfc_idx = load_ncfc_unified_index(idx_path) if idx_path.is_file() else build_ncfc_unified_index(repo_root)
+
+    out_doc: dict = {
+        "schema": "sh705x-workbench-ncfc-audit-v1",
+        "source_audit": source_audit,
+        "ncfc_deterministic_id": ncfc_idx.get("deterministic_id"),
+        "em43a_quarantine": ncfc_idx.get("em43a_quarantine"),
+        "is_target_proof": False,
+        "semantic_equivalence_asserted": False,
+        "transfer_applied": False,
+    }
+    if args.rom:
+        rom_bytes = load_any_rom(Path(args.rom))
+        meta = parse_nissan_metadata(rom_bytes)
+        helpers = discover_helpers(rom_bytes)
+        calls = extract_calls(rom_bytes, helpers, flow_mode=args.flow_mode)
+        scan_doc = build_scan_export(args.rom, rom_bytes, helpers, calls)
+        catalogue = to_per_address_catalogue(scan_doc)
+        cands = build_ncfc_target_candidates_from_catalogue(catalogue, include_scalars=False)
+        rep = match_target_to_ncfc(
+            ncfc_idx,
+            cands,
+            rom_bytes=rom_bytes,
+            target_processor=str(meta.get("fid_cpu") or "SH7058"),
+            target_fid=meta.get("fid"),
+        )
+        out_doc["target_match_summary"] = rep.get("summary")
+        out_doc["expected_set_accounting"] = rep.get("expected_set_accounting")
+        if args.expected_catalog:
+            exp_cat = json.loads(Path(args.expected_catalog).read_text(encoding="utf-8"))
+            out_doc["expected_catalog_coverage"] = summarize_expected_catalog_coverage(
+                exp_cat,
+                target_rom_sha256=rep.get("target_rom_sha256"),
+                matched_addrs=[c.get("address_hex") for c in cands if c.get("role") == "ROOT"],
+                matched_axis_addrs=[c.get("address_hex") for c in cands if c.get("role") == "AXIS"],
+                ncfc_report=rep,
+            )
+
+    if args.json_out:
+        atomic_write_json(Path(args.json_out), out_doc)
+        print(f"Wrote NCFC audit JSON -> {args.json_out}")
+    else:
+        print(json.dumps(out_doc, indent=2, sort_keys=True))
 
 
 def cmd_xml_audit(args):
@@ -1969,8 +2033,10 @@ def main():
     p_auto.add_argument("--stem", help="Output filename stem (default <FID>_<sha8>)")
     p_auto.add_argument("--kb", default="out/nissan_sh705x_kb.json.gz", help="Compiled Nissan KB path (.json or .json.gz)")
     p_auto.add_argument("--rebuild-kb", action="store_true", help="Force rebuild of the Nissan KB before scanning")
-    p_auto.add_argument("--mode", choices=["conservative", "consensus", "full"], default="consensus",
+    p_auto.add_argument("--mode", choices=["conservative", "consensus", "full", "blue-sky"], default="consensus",
                         help="Semantic promotion tier (default: consensus)")
+    p_auto.add_argument("--output-type", choices=["definition", "exploratory"], default=None,
+                        help="Output contract independent of definition mode")
     p_auto.add_argument("--flow-mode", choices=["bounded", "cfg"], default="cfg",
                         help="Call extraction flow mode (default: cfg)")
     p_auto.add_argument("--no-scalars", action="store_true", help="Omit classified 1D scalar tables")
@@ -1979,8 +2045,20 @@ def main():
     p_auto.add_argument("--aspiration", choices=["auto", "na", "fi"], default="auto",
                         help="Target ROM aspiration profile for NA/FI donor separation (default: auto)")
     p_auto.add_argument("--no-strict", action="store_true", help="Write bundle even if XML validation reports errors")
+    p_auto.add_argument("--ncfc-index", default="out/ncfc/ncfc_unified_index_v1.json.gz",
+                        help="Optional unified NCFC index (.json or .json.gz)")
+    p_auto.add_argument("--expected-catalog", help="Optional expected signature catalog JSON (non-promoting audit)")
     p_auto.add_argument("--json", action="store_true", help="Print full JSON result summary")
     p_auto.set_defaults(func=cmd_auto_define)
+
+    p_ncfc = sub.add_parser("ncfc-audit", help="Read-only non-promoting NCFC corpus audit and optional target coverage check")
+    p_ncfc.add_argument("--repo-root", default=".", help="Repository root for NCFC source audit")
+    p_ncfc.add_argument("--ncfc-index", default="out/ncfc/ncfc_unified_index_v1.json.gz", help="Unified NCFC index path")
+    p_ncfc.add_argument("--rom", help="Optional target ROM to scan and match against NCFC (non-promoting)")
+    p_ncfc.add_argument("--flow-mode", choices=["bounded", "cfg"], default="cfg")
+    p_ncfc.add_argument("--expected-catalog", help="Optional expected signature catalog JSON")
+    p_ncfc.add_argument("--json-out", help="Optional deterministic JSON output path")
+    p_ncfc.set_defaults(func=cmd_ncfc_audit)
 
     p_xml_audit = sub.add_parser(
         "xml-audit",

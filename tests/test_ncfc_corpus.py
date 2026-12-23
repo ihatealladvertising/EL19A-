@@ -358,6 +358,89 @@ class NcfcCorpusBridgeTests(unittest.TestCase):
             self.assertEqual(rep["matches"][1]["xml_crosswalk_hit_count"], 0)
             self.assertFalse(rep["is_target_proof"])
 
+    def test_discover_ncfc_corpus_placements_and_expected_catalog_coverage(self):
+        from lib.romtool.ncfc_corpus import (
+            NCFC_SCHEMA,
+            discover_ncfc_corpus_placements,
+            summarize_expected_catalog_coverage,
+        )
+
+        rom = bytearray(b"\xFF" * 0x12000)
+        # Route 1 payload (8x1 uint8) + Route 2 sibling in target ROM
+        route1_bytes = bytes([10, 20, 30, 40, 50, 60, 70, 80])
+        rom[0x09000:0x09008] = route1_bytes
+        rom[0x09100:0x09108] = route1_bytes
+        route1_sha = hashlib.sha256(route1_bytes).hexdigest()
+
+        # Route 1 EM43A-only donor payload (must NOT be used!)
+        em43a_only = bytes([11, 22, 33, 44, 55, 66, 77, 88])
+        rom[0x09200:0x09208] = em43a_only
+        em43a_only_sha = hashlib.sha256(em43a_only).hexdigest()
+
+        # Route 3 unhelpered_array bounded by next fence at 0x09304
+        rom[0x09300:0x09304] = bytes([0x12, 0x18, 0x22, 0x30])
+        rom[0x09304:0x09308] = bytes([0x01, 0x02, 0x03, 0x04])
+
+        # Route 4 target-verified lead at an existing explicit axis address
+        lead_bytes = bytes([1, 3, 5, 7])
+        rom[0x09400:0x09404] = lead_bytes
+        lead_sha = hashlib.sha256(lead_bytes).hexdigest()
+
+        idx = {
+            "schema": NCFC_SCHEMA,
+            "deterministic_id": "test_disc_v1",
+            "partitions": {
+                "template_library": {
+                    "by_payload_sha": {
+                        route1_sha: [{"family_key": "TestTbl", "dim1": 8, "dim2": 1, "element_type": "uint8", "source_rom_shas": ["11" * 32]}],
+                        em43a_only_sha: [{"family_key": "BlockedEM43A", "dim1": 8, "dim2": 1, "element_type": "uint8", "source_rom_shas": [EM43A_UPREV_ROM_SHA256]}],
+                    },
+                },
+                "full_geometry": {"by_payload_sha": {}},
+                "xml_crosswalk": {"by_payload_sha": {}, "by_addr": {}},
+                "el19a_leads": {"by_addr": {"0x09400": {"payload_sha256": lead_sha, "role": "ROOT"}}},
+            },
+        }
+        disc = discover_ncfc_corpus_placements(
+            idx,
+            bytes(rom),
+            existing_addrs=[0x09304],
+            existing_axis_addrs=[0x09400],
+            scalar_candidates=[
+                {"address": 0x09000, "usage_class": "scalar_compare", "deref_widths": ["uint8"], "ref_pcs": [0x20000]},
+                {"address": 0x09200, "usage_class": "scalar_compare", "deref_widths": ["uint8"], "ref_pcs": [0x20010]},
+                {"address": 0x09300, "usage_class": "unhelpered_array", "deref_widths": ["uint8_array"], "ref_pcs": [0x20020]},
+            ],
+        )
+        by_addr = {c["base_hex"]: c for c in disc["candidates"]}
+        self.assertEqual(by_addr["0x09000"]["discovery_class"], "NCFC_CORPUS_EXACT_PAYLOAD")
+        self.assertEqual(by_addr["0x09100"]["discovery_class"], "NCFC_CORPUS_PAYLOAD_SIBLING")
+        self.assertNotIn("0x09200", by_addr)
+        self.assertEqual(by_addr["0x09300"]["discovery_class"], "DIRECT_UNHELPERED_ARRAY")
+        self.assertEqual(by_addr["0x09300"]["geometry_variants"][0]["dim1"], 4)
+        self.assertEqual(by_addr["0x09400"]["discovery_class"], "NCFC_CORROBORATED_LEAD")
+        self.assertFalse(disc["is_target_proof"])
+
+        cov = summarize_expected_catalog_coverage(
+            {
+                "source_rom_sha256": hashlib.sha256(bytes(rom)).hexdigest(),
+                "signatures": [
+                    {"address": "0x09000", "axes": [{"address": "0x09400"}]},
+                    {"address": "0x09999", "axes": [{"address": "0x09AAA"}]},
+                ],
+            },
+            target_rom_sha256=hashlib.sha256(bytes(rom)).hexdigest(),
+            matched_addrs=list(by_addr),
+            matched_axis_addrs=["0x09400"],
+        )
+        self.assertEqual(cov["expected_root_count"], 2)
+        self.assertEqual(cov["found_root_count"], 1)
+        self.assertEqual(cov["missing_root_addresses_sample"], ["0x09999"])
+        self.assertEqual(cov["expected_axis_count"], 2)
+        self.assertEqual(cov["found_axis_count"], 1)
+        self.assertEqual(cov["missing_axis_addresses_sample"], ["0x09AAA"])
+        self.assertFalse(cov["is_target_proof"])
+
 
 if __name__ == "__main__":
     unittest.main()

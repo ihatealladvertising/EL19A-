@@ -60,6 +60,7 @@ from lib.romtool.ncfc_corpus import (  # noqa: E402
     build_ncfc_target_candidates_from_catalogue,
     load_ncfc_unified_index,
     match_target_to_ncfc,
+    summarize_expected_catalog_coverage,
 )
 from auto_define_scan import resolve_scan_alias_map  # noqa: E402
 from sh7058_cross_rom_scanner import (  # noqa: E402
@@ -115,6 +116,7 @@ def auto_define_rom(
     table_binding_decisions: Optional[Path | str] = None,
     ncfc_index_path: Optional[Path | str] = DEFAULT_NCFC_INDEX_PATH,
     ncfc_index: Optional[dict] = None,
+    expected_catalog_path: Optional[Path | str] = None,
 ) -> dict:
     """
     Run full end-to-end auto-definition on a Nissan SH705x ROM image and write a
@@ -401,6 +403,7 @@ def auto_define_rom(
             exemplar_matches=ext_exemplar_matches, scalar_candidates=scalar_candidates,
             include_scalars=include_scalars, calibration_anchors=uprev_calibration_anchors,
             ncfc_report=ncfc_report,
+            ncfc_index=active_ncfc,
             calibration_context={
                 "expected_target_rom_sha256": EM43A_UPREV_TARGET_ROM_SHA256 if uprev_calibration_anchors else rom_sha,
                 "scan_type": scan_type,
@@ -548,11 +551,61 @@ def auto_define_rom(
             }
         atomic_write_json(manifest_path, blue_manifest)
 
+        expected_catalog_coverage = None
+        if expected_catalog_path is not None:
+            import xml.etree.ElementTree as ET  # noqa: E402
+
+            resolved_cat = Path(expected_catalog_path)
+            if not resolved_cat.is_absolute():
+                resolved_cat = root_p / resolved_cat
+            if not resolved_cat.is_file():
+                raise FileNotFoundError(f"Expected signature catalog not found: {resolved_cat}")
+            exp_cat = json.loads(resolved_cat.read_text(encoding="utf-8"))
+            root_el = ET.fromstring(blue_xml.read_text(encoding="utf-8"))
+            emitted_root_addrs = set()
+            emitted_axis_addrs = {
+                ax.get("address_hex")
+                for ax in (catalogue.get("axes") or [])
+                if ax.get("address_hex")
+            }
+            tbl_nodes = root_el.findall("./rom/table") or root_el.findall("./table")
+            for tbl_el in tbl_nodes:
+                sa = (tbl_el.attrib.get("storageaddress") or "").strip()
+                if sa:
+                    emitted_root_addrs.add(sa)
+                for ax_el in tbl_el.findall("./table"):
+                    ax_sa = (ax_el.attrib.get("storageaddress") or "").strip()
+                    if ax_sa:
+                        emitted_axis_addrs.add(ax_sa)
+            expected_catalog_coverage = summarize_expected_catalog_coverage(
+                exp_cat,
+                target_rom_sha256=rom_sha,
+                matched_addrs=sorted(emitted_root_addrs),
+                matched_axis_addrs=sorted(emitted_axis_addrs),
+                ncfc_report=ncfc_report,
+            )
+            hypotheses["expected_catalog_coverage"] = expected_catalog_coverage
+            atomic_write_json(hypotheses_path, hypotheses)
+            blue_manifest["expected_catalog_coverage"] = expected_catalog_coverage
+            blue_manifest["files"][hypotheses_path.name] = {
+                "sha256": hashlib.sha256(hypotheses_path.read_bytes()).hexdigest(),
+                "bytes": hypotheses_path.stat().st_size,
+            }
+
         blue_summary = dict(blue_bundle.get("summary") or {})
         blue_summary["candidate_corpus_matches"] = corpus_matches.get("summary") or {}
         blue_summary["full_definition_raw_backdrop_object_count"] = len(backdrop_additions)
         blue_manifest["summary"] = blue_summary
         atomic_write_json(manifest_path, blue_manifest)
+        ncfc_payload = dict(blue_bundle.get("ncfc") or {}) if blue_bundle.get("ncfc") is not None else None
+        if expected_catalog_coverage is not None:
+            if ncfc_payload is None:
+                ncfc_payload = {
+                    "is_target_proof": False,
+                    "semantic_equivalence_asserted": False,
+                    "transfer_applied": False,
+                }
+            ncfc_payload["expected_catalog_coverage"] = expected_catalog_coverage
         bundle = {
             "xml_path": blue_bundle["xml_path"],
             "provenance_path": str(manifest_path),
@@ -563,7 +616,7 @@ def auto_define_rom(
             "feedback_template_path": blue_bundle["feedback_template_path"],
             "calibration_trace_path": blue_bundle.get("calibration_trace_path"),
             "ncfc_matches_path": blue_bundle.get("ncfc_matches_path"),
-            "ncfc": blue_bundle.get("ncfc"),
+            "ncfc": ncfc_payload,
             "validation": merged_validation,
             "hypotheses_summary": {
                 "candidate_count": blue_summary.get("candidate_count_with_valid_geometry", 0),
@@ -591,6 +644,39 @@ def auto_define_rom(
             },
         }
     else:
+        expected_catalog_coverage = None
+        if expected_catalog_path is not None:
+            resolved_cat = Path(expected_catalog_path)
+            if not resolved_cat.is_absolute():
+                resolved_cat = root_p / resolved_cat
+            if not resolved_cat.is_file():
+                raise FileNotFoundError(f"Expected signature catalog not found: {resolved_cat}")
+            exp_cat = json.loads(resolved_cat.read_text(encoding="utf-8"))
+            pre_roots = {
+                entry.get("address_hex")
+                for entry in (resolution.get("resolved_candidates") or [])
+                if entry.get("export_eligibility") not in ("excluded_invalid_span", "hold_for_conflict")
+                and entry.get("primary_geometry") is not None
+                and entry.get("address_hex")
+            }
+            if include_scalars:
+                scalar_cls = {"scalar_compare", "scalar_bitmask", "scalar_arith", "scalar_direct_read"}
+                for sc in (resolution.get("resolved_scalars") or scalar_candidates or []):
+                    if sc.get("usage_class") in scalar_cls and sc.get("address_hex"):
+                        pre_roots.add(sc["address_hex"])
+            pre_axes = {
+                ax.get("address_hex")
+                for ax in (catalogue.get("axes") or [])
+                if ax.get("address_hex")
+            }
+            expected_catalog_coverage = summarize_expected_catalog_coverage(
+                exp_cat,
+                target_rom_sha256=rom_sha,
+                matched_addrs=sorted(pre_roots),
+                matched_axis_addrs=sorted(pre_axes),
+                ncfc_report=ncfc_report,
+            )
+
         bundle = write_preview_bundle(
             target_out,
             effective_stem,
@@ -604,6 +690,8 @@ def auto_define_rom(
             protocol_profile=proto,
             skip_trivial=skip_trivial,
             include_scalars=include_scalars,
+            ncfc_report=ncfc_report,
+            expected_catalog_coverage=expected_catalog_coverage,
             strict=strict,
         )
         if ncfc_report is not None:
@@ -616,6 +704,14 @@ def auto_define_rom(
                 "summary": ncfc_report.get("summary"),
                 "expected_set_accounting": ncfc_report.get("expected_set_accounting"),
                 "em43a_quarantine": ncfc_report.get("em43a_quarantine"),
+                "expected_catalog_coverage": expected_catalog_coverage,
+                "is_target_proof": False,
+                "semantic_equivalence_asserted": False,
+                "transfer_applied": False,
+            }
+        elif expected_catalog_coverage is not None:
+            bundle["ncfc"] = {
+                "expected_catalog_coverage": expected_catalog_coverage,
                 "is_target_proof": False,
                 "semantic_equivalence_asserted": False,
                 "transfer_applied": False,
@@ -787,6 +883,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     )
     ap.add_argument("--no-strict", action="store_true", help="Write bundle even if XML validation reports errors")
     ap.add_argument("--ncfc-index", default=str(DEFAULT_NCFC_INDEX_PATH), help="Optional unified NCFC index (.json or .json.gz)")
+    ap.add_argument("--expected-catalog", help="Optional expected signature catalog JSON (non-promoting coverage audit)")
     ap.add_argument("--json", action="store_true", help="Print full JSON result summary")
     args = ap.parse_args(argv)
 
@@ -816,6 +913,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         axis_isolation_jsonl=args.axis_isolation_jsonl,
         table_binding_decisions=args.table_binding_decisions,
         ncfc_index_path=args.ncfc_index,
+        expected_catalog_path=args.expected_catalog,
     )
     if args.json:
         print(json.dumps(res, indent=2, sort_keys=True))

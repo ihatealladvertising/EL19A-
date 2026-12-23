@@ -84,7 +84,10 @@ def plausible(vals: list[int], sig: dict[str, Any]) -> bool:
 
 def discover_axes(rom: bytes, lo: int, hi: int, max_report: int = 2000) -> dict[str, Any]:
     """Catalog-independent XDF-axis-domain scan on any ROM (non-promoting leads)."""
-    import numpy as np
+    try:
+        import numpy as np  # type: ignore
+    except ModuleNotFoundError:
+        np = None
 
     # XDF-derived axis equations and their raw integer domains.
     domains = [
@@ -96,27 +99,54 @@ def discover_axes(rom: bytes, lo: int, hi: int, max_report: int = 2000) -> dict[
         ("X*102.4 (load/pressure)", 0, 640),
     ]
     found: list[dict[str, Any]] = []
+    slice_bytes = rom[lo:hi]
     for bits, dtype in ((8, ">u1"), (16, ">u2")):
-        arr = np.frombuffer(rom[lo:hi], dtype=dtype)
-        for length in (8, 16):
-            if len(arr) < length:
-                continue
-            win = np.lib.stride_tricks.sliding_window_view(arr, length).astype(np.int64)
-            dif = np.diff(win, axis=1)
-            # Strictly increasing with consistent calibration-axis spacing (no random ramp noise).
-            mask = np.all(dif > 0, axis=1) & ((np.max(dif, axis=1) - np.min(dif, axis=1)) <= 1)
-            for i in np.flatnonzero(mask):
-                vals = [int(x) for x in win[i]]
-                tags = [name for name, dlo, dhi in domains
-                        if dlo <= vals[0] and vals[-1] <= dhi and (bits == 16 or "u16" not in name)]
-                if not tags:
+        step_bytes = bits // 8
+        if np is not None:
+            arr = np.frombuffer(slice_bytes, dtype=dtype)
+            for length in (8, 16):
+                if len(arr) < length:
                     continue
-                addr = lo + int(i) * (bits // 8)
-                found.append({
-                    "address": hex(addr), "bits": bits, "length": length,
-                    "raw": vals, "axis_domains": tags,
-                    "is_target_proof": False, "semantic_equivalence_asserted": False,
-                })
+                win = np.lib.stride_tricks.sliding_window_view(arr, length).astype(np.int64)
+                dif = np.diff(win, axis=1)
+                # Strictly increasing with consistent calibration-axis spacing (no random ramp noise).
+                mask = np.all(dif > 0, axis=1) & ((np.max(dif, axis=1) - np.min(dif, axis=1)) <= 1)
+                for i in np.flatnonzero(mask):
+                    vals = [int(x) for x in win[i]]
+                    tags = [name for name, dlo, dhi in domains
+                            if dlo <= vals[0] and vals[-1] <= dhi and (bits == 16 or "u16" not in name)]
+                    if not tags:
+                        continue
+                    addr = lo + int(i) * step_bytes
+                    found.append({
+                        "address": hex(addr), "bits": bits, "length": length,
+                        "raw": vals, "axis_domains": tags,
+                        "is_target_proof": False, "semantic_equivalence_asserted": False,
+                    })
+        else:
+            if bits == 8:
+                seq = list(slice_bytes)
+            else:
+                usable = len(slice_bytes) - (len(slice_bytes) % 2)
+                seq = [int.from_bytes(slice_bytes[i:i + 2], "big") for i in range(0, usable, 2)]
+            for length in (8, 16):
+                if len(seq) < length:
+                    continue
+                for i in range(len(seq) - length + 1):
+                    vals = seq[i:i + length]
+                    diffs = [vals[j + 1] - vals[j] for j in range(length - 1)]
+                    if min(diffs) <= 0 or (max(diffs) - min(diffs)) > 1:
+                        continue
+                    tags = [name for name, dlo, dhi in domains
+                            if dlo <= vals[0] and vals[-1] <= dhi and (bits == 16 or "u16" not in name)]
+                    if not tags:
+                        continue
+                    addr = lo + i * step_bytes
+                    found.append({
+                        "address": hex(addr), "bits": bits, "length": length,
+                        "raw": vals, "axis_domains": tags,
+                        "is_target_proof": False, "semantic_equivalence_asserted": False,
+                    })
     # Collapse shorter windows fully contained inside a longer accepted axis of the same width/step.
     found.sort(key=lambda r: (-r["length"], int(r["address"], 16)))
     kept: list[dict[str, Any]] = []
