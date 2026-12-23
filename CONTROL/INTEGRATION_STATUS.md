@@ -1685,3 +1685,13 @@ No ROM/LST/A2L/XML/workbook/Findings/tool path changed. WO90278 remains IN_PROGR
 
 
 **Post-publication tree audit correction:** the first commit was constructed from an older base tree and unintentionally reverted three unrelated generated cross-ROM manifest/summary files to their prior pinned-commit values. This was detected in the commit diff immediately after publication. The follow-up correction restores those three files exactly to the state on parent `1991aca92f33ea19c4ba253944729185d9021ff8`, while retaining only the two intended WO90284/integration-log updates. No generated payload or evidence interpretation is being changed.
+
+## 2026-12-22 — WO90273 injector / MAF / K V2 checkpoint published
+
+**Purpose:** additive evidence continuation under the existing WO90273 assignment; no work-order lifecycle transition.
+
+**Technical update:** `EVIDENCE/EL19A_INJECTOR_MAF_K_BACKTRACE_V2.md` adds the fuel-path/timer-builder input reconciliation, retains `0x0A552` as a main fuel-compensation candidate rather than global K, and keeps the reported-MAF/ETC branch separate from normal fuel calculation. The exact register-transfer expression at `0x5433E..0x5436A`, physical injector timebase, MAF transfer and global airflow-to-load K remain unresolved.
+
+**Publication:** added the V2 report and appended its checkpoint to `CONTROL/WO90273.md`; WO90273 remains IN_PROGRESS. No ROM/LST/A2L/XML/V22/V23/Findings changes. The pre-publication gate was UNLOCKED.
+
+**State:** UNLOCKED
