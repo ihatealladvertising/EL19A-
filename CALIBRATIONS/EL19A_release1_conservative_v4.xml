@@ -2005,23 +2005,7 @@
 			<!-- WO70081 target query evidence: reader call PC 0x03782C; fixed query grid 0,16,...,240. Target query U8[FFFF85A9] is RPM-derived (25 RPM/count); displayed axis points therefore 0..6000 RPM in 400-RPM steps. -->
 			<table name="Engine Speed (RPM) [U8 FFFF85A9; x25]" type="Y Axis" scaling="Axis_RPM_x25" storagetype="uint8" endian="big" sizey="16">
 				<scaling name="Axis_RPM_x25" units="RPM" expression="x*25" to_byte="x/25" format="0" fineincrement="25" coarseincrement="100" storagetype="uint8" endian="big"/>
-				
-				
-				
-				
-				
-				
-				
-				
-				
-				
-				
-				
-				
-				
-				
-				
-							<data>0</data>
+				<data>0</data>
 				<data>16</data>
 				<data>32</data>
 				<data>48</data>
