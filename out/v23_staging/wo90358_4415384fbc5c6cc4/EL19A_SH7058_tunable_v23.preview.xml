@@ -899,7 +899,7 @@
         <data>192</data>
         <data>224</data>
       </table>
-      <description>M4R-746 RD9A0200_INV.A2L candidate ip_cur_ad_sp: Current target curve. M4R A2L candidate: raw = 799.219512*amp; input grid uses n_32, so 32 RPM per grid count. Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
+      <description>M4R comparison reviewed and not assigned: donor ip_cur_ad_sp uses an n_32 engine-speed axis under IGRE_Dwell_time_ad_appl_inci; the EL19A query is ADC0-derived and has unresolved physical identity. No amperes, RPM scale, dwell-time unit or donor symbol is transferred to this target object.</description>
     </table>
 <table name="RAW_0x0E730_2D_IMPL_uint8_16x1 [CONST]" category="System//Static or Constant Data (Tunability Unproven)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E730" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
