@@ -159,3 +159,26 @@ The target DTC index also contains a P0327/P0328 pair, providing a second knock-
 3. **Generic internal event/qualification thresholds — still possible.** Current target evidence establishes qualification-state use, not the event class.
 
 The P0327/P0328 path adds useful separation from generic misfire diagnostics, but it does not establish that the B-family maps are knock-count tables. Keep the current provisional symbols/raw values; no V23 XML promotion.
+
+
+## Instruction-level check inside `sub_77608` — B-family vs P0300–P0304 status writes
+
+This check resolves the co-location caveat using the pinned annotated LST directly (the exact `sub_77608` GBR base, `FFFF34C1`, is established in FND-000025):
+
+### B-family numeric path
+
+- B212/B012/B112 outputs are stored at `FFFF2150+0x720` / `+0x721` (`FFFF2870/FFFF2871`) at PCs `0x77CB2`, `0x77CD2`, and `0x77CEA`.
+- Their in-function numeric consumers are in the early block: `0x77CEC` reads `FFFF2870`, then coefficient `0x8880` and `sub_223FC` produce `FFFF2834`; `0x77E90` onwards reads `FFFF2871` and uses coefficients `0x887C/0x887D/0x887E` plus `sub_223FC` to form `FFFF27CC/FFFF27CD/FFFF27CE`. Further `FFFF2870` coefficient consumers at `0x77E24`, `0x77E44`, `0x77E6A`, `0x77EF4`, and `0x77F16` remain within this early block.
+- A bounded exact-displacement check in the same function found only the two reads of `GBR+0x41` at `0x785CA` and `0x786A8`; no write to that selector/status byte occurs in `sub_77608`. `GBR+0x1E`, `+0x2F`, `+0x42`, and `+0x45` also appear in the P030x block as gates, not as B-map result destinations.
+
+### P0300–P0304 status path
+
+- At `0x786A8`–`0x786C2`, the P030x update block tests `GBR+0x41.bit5` (`FFFF3502.bit5`), requires `U8[FFFFA378+0x474] >= 1`, and tests `GBR+0x1E.bit1` (`FFFF34DF.bit1`). It then ORs `0x04` into the `+1` status byte of DTC slots 10 through 6: `FFFFA093` (P0300), `FFFFA090` (P0301), `FFFFA08D` (P0302), `FFFFA08A` (P0303), and `FFFFA087` (P0304).
+- The other indexed P030x status-update blocks at `0x78AF6`–`0x78B40` and `0x78C8A`–`0x78CDA` are also gated by separate `GBR+0x42`, `GBR+0x2F`, `GBR+0x1E`, or `GBR+0x45` bits, ROM UWORD `0x9220`, and the independent `FFFFA378+0x476` counter.
+- These status-update instruction windows do not load `FFFF2870/FFFF2871`, `FFFF2834..FFFF2839`, or `FFFF27CA..FFFF27CE`; they use their separate flag/counter/threshold inputs. The B-family derived-value block and P030x status-bit block are therefore co-located within `sub_77608`, but no direct local dataflow edge from the maps into those P030x DTC status writes is present in the inspected instructions.
+
+### Revised interpretation
+
+This is a meaningful discriminator against the XDF's misfire-threshold label: the target's P0300–P0304 status handling has a separate local gate/counter/threshold structure, whereas the B-family has its own early coefficient-derived threshold fields and later generic qualification/counter consumers. It **lowers** the misfire-threshold hypothesis; it does not strictly falsify it, because this bounded pass does not prove that no indirect/shared state relationship exists outside the inspected local paths.
+
+The leading candidate remains **knock-count / knock-protection qualification**, but still without a target knock-event source endpoint or target-side semantic label. Keep the three tables provisional and raw.
