@@ -53,14 +53,16 @@ Source: `19BE2A.xdf` (repository root).
 - The serializer multiplies it by ROM byte `0x8438 = 0x5C` before formatting the PID response.
 - That `0x5C` is a diagnostic-response formatting factor. It is **not** the sensor transfer multiplier, a g/s conversion proven for the upstream table, or the global K scalar.
 
-The acquisition/input identity behind the software MAF report remains open. Current artifacts describe `FFFF17B6` as ADC-derived, but disagree on the exact acquisition instruction/peripheral path: the WO90355 scratch trace records `sub_2AA64` / ADC0 `FFFFF808`, while a later endpoint-path register row lists `sub_253C0` / ADCR2_B `FFFFF859`. Keep the source/pin identity unresolved until the writer set and hardware channel mapping are reconciled.
+The corrected target attribution is `loc_252A0 -> sub_2AA64(selector 0x04) -> ADC0 ADDR4 (FFFFF808) -> >>6 -> U16[FFFF17B6]` at `0x252B4`. That sample is staged at `FFFF848E), then copied by the 10-byte `sub_20DCE` snapshot from source `FFFF848A` to destination `FFFF8480`, mapping `FFFF848E` to `FFFF8484`. P0102 (`sub_76448` / `sub_7652C`) and P0103 (`sub_7631A`) directly test `U16[FFFF8484]` on opposite low/high sides using ROM-indirect thresholds. The earlier `sub_253C0` / ADCR2_B attribution is incorrect for this selector-4 path; that helper's traced selectors 0x1B and 0x1F belong to the separate AN27/AN31 temperature paths. The ECU connector / PCB net to MCU AN4 remains a physical-hardware question.
 
-### The 64-point EL19A object `0x0FEE0) is not presently a MAF transfer promotion
+### The 64-point EL19A object `0x0FEE0` is a conditional MAF-source control-conversion candidate
 
-- Geometry: 64×1 UWORD BE.
-- Target lookup: `FFFF184C << 4` → `sub_22E98(0x0FEE0)` → `FFFF84A6` → `FFFF1840` → first-order lag `FFFF1810`.
-- The target ETC batch evidence places this path in the throttle target/feedback loop: `FFFF1810) is the filtered target-side state consumed by `sub_36E02` against `FFFF1820). It is therefore **not safe to label `0x0FEE0` as the MAF voltage-to-g/s transfer curve** merely because it shares the donor's 64×1 UWORD geometry and sits in the reported-MAF software path.
-- The physical source identity of the ADC-derived query and the units of the curve remain unresolved. The target ETC role is strong enough to keep this object out of the MAF-transfer slot absent new contradictory target evidence.
+- Geometry: 64×1 UWORD BE, extent `0x0FEE0–0x0FF5F`.
+- Query: `q = U16[FFFF184C] << 4` into `sub_22E98(0x0FEE0)`; the helper's index is `floor(q/256) = floor(FFFF184C/16)`, giving effective FFFF184C breakpoints `0,16,…,1008`. At q >= `0x3F00` (FFFF184C >= 1008), the helper returns element 63.
+- The result stages through `FFFF84A6`, clamps into `FFFF1840), and enters the first-order filter at `FFFF1810`.
+- The same transformed output is consumed in the ETC target/feedback comparison path. That consumer is established, but `FFFF1820` is only proven as the comparison operand; its physical signal identity is not established.
+- P0102/P0103 independently diagnose the ADC4 sample: the snapshot maps `FFFF848E` to `FFFF8484`; `sub_76448`/`sub_7652C` (P0102) use low-side comparisons, and `sub_7631A` (P0103) uses a high-side comparison on that same UWORD. This strongly supports an ECU MAF-circuit diagnostic input while not proving the connector/PCB net from F11-45 to MCU AN4.
+- This makes `0x0FEE0` a strong *conditional MAF-source control-conversion candidate*, not a proven standalone sensor-voltage-to-g/s curve. Output units, exact physical voltage scaling and direct airflow units remain unresolved.
 
 The P0101/AFM monitor uses a separate branch with `0x10A84/0x10AA4`, `0x0F712/0x10F8A`, `0x0E9FC`, `0x0F12E` and `0x0EE96`. Its shared normal-control counterpart updates `FFFF857A`; those curves are not established as the physical MAF transfer either.
 
@@ -163,7 +165,7 @@ Target structure and mechanics:
 
 The ETC consumer does **not**, by itself, identify the physical source on ADC0 channel 4. If F11-45 really reaches AN4, the same conversion path is MAF-sourced and is a strong candidate for a MAF-related control/air-quantity conditioning function. It is not yet proven to be a direct voltage-to-g/s sensor transfer: the output is used in the ETC target-vs-actual-TPS loop, the table's engineering unit is unknown, and FFFF848E has an additional source/copy issue to reconcile.
 
-The separate reported-MAF result FFFF84A8 is calculated from the FFFF1840 path with further adjustment using FFFF1CD4 and helper arithmetic. PID 0x10 serialization then applies ROM[0x8438] = 0x5C. That serializer factor is not, by itself, a physical table scale. No direct g/s conversion is promoted from it.
+The separate reported-MAF result FFFF84A8 is calculated by the active target branch as Q=floor((A+D+X)/2), where A=FFFF1840, D=FFFF1CD4 and X=FFFF1822. A conditional +1 is applied when Q==X and A+D>Q; the result is UWORD-saturated, then ROM[0x96A0]=0 is subtracted with a zero floor. PID 0x10 serialization applies the byte read at ROM address 0x8438 (0x5C). The units of D and X and the physical meaning of the resulting internal value remain unresolved, so this is not proof of a direct table g/s scale.
 
 The P0101 monitor sub_76736 remains a separate branch using FFFF9888, FFFF84FA, FFFF10BC and its own lookup family; it does not directly read 0x0FEE0 or FFFF84A8.
 
@@ -186,9 +188,29 @@ What is now established on the fuel side:
 ### 7.5 Remaining bounded proof steps
 
 1. Verify the target harness/PCB net from ECM F11-45 to MCU AN4 (or document a different destination). Connector numbering alone is not the MCU channel map.
-2. Reconcile all writers and timing for FFFF17B6, FFFF848E and FFFF184C, including the FFFF35C6.bit7 alternate branch.
-3. Close the sub_22E98 breakpoint grid and the physical meaning of the 0x0FEE0 output before any g/s or voltage-axis promotion.
+2. Reconcile remaining writers/timing for FFFF848E and FFFF184C, including the FFFF35C6.bit7 alternate branch; the selector-4 acquisition and P0102/P0103 diagnostic bridge are now traced.
+3. The software breakpoint grid for 0x0FEE0 is closed at effective FFFF184C knots 0,16,…,1008. The physical input voltage scale and table output units remain open.
 4. Trace any proposed join from this MAF-related path to FFFF8494/FFFF1024 at the target instructions; otherwise keep the reporting/ETC and normal-fuel branches separate.
 5. Continue global-K identification from the actual airflow × coefficient ÷ RPM calculation and its load consumer, not from donor names, address matches or a runtime injector operand.
 
 No ROM, LST, A2L, XML, V22/V23 calibration, workbook, scanner/tool, or work-order lifecycle status was changed by this reassessment. This section supersedes the earlier blanket statement that the 0x0FEE0 MAF hypothesis was rejected; it does **not** supersede the established ETC target/feedback consumer or promote a physical MAF transfer.
+
+
+### 7.6 2026-12-23 follow-up — P0102/P0103 bridge, exact 0x0FEE0 grid and PID-10 equation
+
+The selector-4 ADC path now has a direct diagnostic bridge in addition to the target MAF-reporting path:
+
+- `loc_37E18` copies the ADC4-normalized word from `FFFF17B6` to `FFFF848E`.
+- The 10-byte `sub_20DCE` copy uses source `FFFF848A` and destination `FFFF8480`; the byte/word at source offset +4 (`FFFF848E`) becomes destination `FFFF8484`.
+- P0102 slot 133 is evaluated by `sub_76448` and `sub_7652C`. Both read `U16[FFFF8484]` and take low-side paths against ROM UWORD thresholds at `0x914E) and `0x9150`.
+- P0103 slot 134 is evaluated by `sub_7631A), which reads the same `U16[FFFF8484]` and takes its high-side path against ROM UWORD threshold at `0x9146).
+- Other status, presence, enable, debounce and operating-state conditions remain part of these monitor decisions. The values of the three ROM-indirect thresholds are not stated here.
+- P0101's `sub_76736` monitor is separate; it does not directly read `0x0FEE0` or `FFFF84A8).
+
+For the active PID-10 calculation path, the target ROM contains `ROM[0x8B60] = 1` and `U16[0x96A0] = 0). At `loc_3709C`, with A=`U16[FFFF1840]`, D=`U16[FFFF1CD4]` and X=`U16[FFFF1822]`, the two `sub_220C0` lookups return 2 for this branch and `sub_21BE4` divides by 2:
+
+`Q = floor((A + D + X) / 2)`.
+
+The code increments Q by one only when Q equals X and A+D is greater than Q, then UWORD-saturates it. It subtracts the zero floor at `0x96A0` and writes the final value to `FFFF84A8). The Mode 01 PID 0x10 serializer multiplies that value by the byte read at `0x8438` (0x5C) before emitting the PID payload. This does not make the `0x0FEE0` ordinates directly g/s: D, X and the internal output units remain unresolved.
+
+**Current disposition:** ADC4 is the target software input used by the P0102/P0103 MAF-circuit diagnostic pair. Its same-family connector identity remains conditional on the unverified F11-45 → PCB net → MCU AN4 bridge. The 0x0FEE0 effective query grid is now closed, but the physical voltage axis, Z engineering unit and normal-fuel join remain OPEN. Keep the object raw/provisional; no voltage or g/s XML scaling is justified.
