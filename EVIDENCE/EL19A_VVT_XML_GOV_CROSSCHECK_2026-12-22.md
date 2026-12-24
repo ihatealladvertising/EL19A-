@@ -79,3 +79,38 @@ Accordingly:
 - For further pattern work, prioritize MR18DE/MR20DE single-intake-cam sources and same-family ROM/XML evidence. Use 350Z material only for clearly marked generic Nissan terminology, not target pattern transfer.
 
 This correction changes the comparative interpretation only. No target XML definition, scaling, address or ROM content was modified.
+
+## 7. GOV investigation checkpoint and donor-comparison rule — 2026-12-24
+
+**Status:** unresolved target-side integration; research interpretation updated. No calibration definitions or ROM bytes changed.
+
+### 7.1 CF48D / 350Z evidence is a related implementation, not the target
+
+Most anecdotal SH705x tuning information available to us is expected to originate from 350Z sources. Treat those sources as useful for Nissan terminology and functional hypotheses, not as direct EL19A calibration documentation.
+
+The matched CF48D material is the appropriate next reference implementation to inspect as a coherent package: CF48D binary, CF48D XML, V6 A2L, and corresponding hex/disassembly evidence. Establish how that CF48D implementation actually stores, selects, scales, queries, and consumes its GOV-related objects, then compare those mechanisms against EL19A independently.
+
+Use a layered comparison:
+
+1. Function correspondence — whether both ECUs implement the same control purpose.
+2. Data structure — dimensions, element types, axes, neighbouring objects and payload patterns.
+3. Implementation — lookup callers, query transformations, interpolation, fixed-point arithmetic, RAM signals and branch/selection logic.
+4. Calibration differences — values, breakpoints, limits, table counts and operating conditions.
+5. Physical interpretation — whether the function has the same real-world meaning in the MR18DE target context.
+
+A CF48D match increases confidence in a hypothesis but does not prove EL19A equivalence. A mismatch may be a genuine implementation difference and does not, by itself, invalidate a target-side identification. Do not transfer CF48D names, addresses, scalings, axes, RAM symbols or behavior without EL19A confirmation.
+
+### 7.2 Current EL19A GOV boundary
+
+- `0x0E828` remains the strongest GOV-family candidate from donor-symbol correlation, but its target trace is bounded: reader `sub_22DF8` at `0x4B16C`, with a clamped U8 query derived from `FFFF849A`; the lookup result is first combined at `0x4B176`. That query is not established as RPM, and the consequential downstream consumer / physical role remains unresolved.
+- `0x0E840`, `0x0E848`, and `0x0E858` are separate branch-selected target vectors/cases around the shared helper at `0x44268`. Their correction contributions reach internal staging fields `FFFF1237`, `FFFF1239`, and `FFFF1D38`, but no physical spark-angle or coil-driver endpoint has been demonstrated. Do not label these as GOV/GOV3 solely from CF48D or 350Z naming.
+- The donor A2L's `vGOVIDL` address `FFFF23D8` is not a target symbol match. EL19A instruction `0x56BE8` writes a word to `FFFF23D8` as a structure field (`FFFF2150+0x288`), so the numeric address collision is not evidence of equivalent variable semantics.
+- No target equivalent of donor `afGOV` at `FFFF1C10` has been identified. The exact EL19A equivalents of the GOV-enable flag and GOV-idle value remain unknown.
+- No target-side dataflow has demonstrated that GOV deceleration timing bypasses the normal MBT-relative ignition correction path. Donor descriptions of GOV/GOV3/GOVL, coolant additions, Drive/Neutral selection, or limiter behavior remain hypotheses until the matched implementation comparison and EL19A traces support them.
+
+### 7.3 Disposition and next discriminating comparison
+
+Keep all GOV-family labels provisional. Do not change a limiter or claim a normal-ignition-path bypass based on donor evidence alone. The next useful work is a bounded CF48D package comparison (binary + XML + V6 A2L + hex), followed by target-side correspondence checks for the GOV lookup inputs, enable/idle state, branch selection, correction composition and final spark consumers.
+
+**No XML, ROM, work-order, or repository calibration changes were made in this investigation pass.** This section records the current evidence boundary and comparison method only.
+
