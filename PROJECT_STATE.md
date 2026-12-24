@@ -1,5 +1,15 @@
 # EL19A Project State
 
+## Technical checkpoint — 2026-12-24: FFFF10BC producer boundary
+
+- The 724-row indexed-store candidate pool is fully reconciled against effective offsets; all 724 resolve and none writes `FFFF10BC`. This supersedes the earlier provisional 109-unresolved figure.
+- Fixed block-copy routes and reviewed ADC-DMA transport do not target the cell. The bounded callback parser `loc_1D64 → sub_1C5C` cannot target it because its accepted destination interval is `FFFF8500..FFFFBD00`; do not generalize that bound to other receive paths.
+- A separate command-`0x34` path (`sub_2C574 → sub_2BD74 → sub_2BDA6`, documented in `CONTROL/WO90266.md`) assembles a caller-dependent 32-bit destination pointer and copies payload without a destination-range check. It is a **verified potential writer** to `FFFF10BC) if the message pointer resolves there and count is at least two bytes; no actual message/runtime write is established.
+- The `0x80/0x08` conditional reinitialization path also zero-fills `[FFFF1000, FFFF3B86)`, which includes `FFFF10BC). This is a conditional bulk-clear effect, not proof of a normal runtime producer.
+- Next bounded step: resolve the caller context supplying incoming `R4) for command `0x34`, then the source/transport of `FFFF8005..FFFF800A). Keep `FFFF10BC)'s physical domain and semantic identity unresolved.
+- Evidence note: `EVIDENCE/EL19A_FFFF10BC_COMMAND_34_POTENTIAL_WRITER_CHECK_V1.md`. No WO lifecycle or calibration-definition changes.
+
+
 ## Current-state synchronization — 2026-12-22
 - **Live Calibration & Staging:** Immutable baseline `CALIBRATIONS/EL19A_SH7058_tunable_v22.xml` (`374` roots / `384` axes, SHA-256 `82a279ca...`) and regenerated V23 staging `out/v23_staging/wo90358_v2/EL19A_SH7058_tunable_v23.preview.xml` (`378` roots / `385` axes, `281` refinement updates, `0` errors, SHA-256 `ee8aae9d...`). Unified NCFC index `out/ncfc/ncfc_unified_index_v1.json.gz` (`cdf2df760f9e3d5c`, SHA-256 `c742d642...`).
 - **Live Work Pool (`646` root `CONTROL/WO*.md`):** `289` `CLOSED`, `24` `IN_PROGRESS` (`WO90351`, `WO90358`, etc.), `15` `OPEN` (`WO90373`–`WO90376`, etc.), `4` `BLOCKED` (`WO90247`, `WO90326`, `WO90327`, `WO90359`), `1` `CLAIMED` (`WO70130`), `313` legacy `NO_META`.
