@@ -1,0 +1,94 @@
+What is still missing from CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml
+
+Bottom line: V23 is a well-verified scalars + pedal/ETC + generic correction-surface map, not a complete powertrain calibration. It has no active VVT/cam timing map, no misfire-diagnosis map, no AFR target/correction map, no EVAP/purge curve, no transmission/anti-jerk map, and no injector latency/max-pulsewidth table. Against the SH7058 Nissan/MR-series contextual catalogs, 31 of 68 strict expected families are absent, and 51 distinct EL19A addresses from the VQ40DE XDF surface crosswalk are still undefined. The Rectangular Payload/Axis Scan supplies concrete unmapped EL19A address/axis triples for almost every gap — but all donor-derived identities remain evidence_class=donor, is_target_proof=False. V23 was not modified.
+
+1. Shape of V23 today (why the gaps are structural)
+
+Measure	Value
+Top-level roots / total <table> (incl. child axes)	433 / 881
+Main// roots vs Other// roots	109 vs 324
+3D roots	62 (31 Main, 31 Other)
+Roots in "Unknown-Use / Legacy / M4R-Hypothesis / Constant-Blob" categories	324 (largest bucket: 116 constant/binary-step blobs; 89 unknown-use 2D curves; 37 legacy best-guess; 31 M4R cross-arch hypotheses)
+Roots with explicit generic/provisional name markers	138
+3D AXIS/IMPL [CONST] placeholders in Other// 3D	14
+
+Keyword census on table names (not descriptions): Torque/ETC/pedal 66 (49 roots), Thermal/cooling 52 (26 roots), MAF/load/sensors 30 (18 roots), Idle/start/revlim/fuelcut 24, Fuel/AFR/inject 17 (15 roots), Ignition/spark/knock 16, Misfire/DTC/diag 5, EVAP/purge 2 (1 root), VVT/cam 1, Transmission/AT 1 (0 roots).
+
+The only VVT/cam root is 0x0ADF2 Cold Intake Cam Timing Map [CONST 0x80 Neutral] (all-neutral), and the only EVAP root is 0x10498 [P] EVAP Leak-Test Curve Axis (a provisional 8-point UWORD axis with no curve). Target AFR / AFR Correction / AFR Conversion / lambda: 0 hits.
+
+2. Missing families by contextual catalog
+
+2.1 NCFC strict SH7058 expected set — 31 of 68 missing (EL19A_CURATED_V23_COVERAGE_V1.json)
+
+Family group	Missing strict families
+Fuel & transient	Acceleration Fuel Compensation Map, Fuel Compensation, Fuel Compensation Map (16x16), Cylinder Fresh Air Rate Map, Maximum Injector Pulsewidth Table
+Ignition / MBT	Cold Ignition Trim, High Octane Ignition Trim, Regular Ignition Trim, MBT Flame Speed, MBT Flame Speed Map, MSATH, MSATHA, MSATHB, Coolant-Temperature MBT companions
+VVT	Intake Cam Timing (8x8), Exhaust Cam Timing, Exhaust Cam Timing Map
+Torque / ETC	Engine torque value map, TTEPTD torque compensation map, Torque Request 1, Torque Request 2, Torque Request 3, mMTFDD, mMTFDDS, mMTFDD_S
+Misfire / closed-loop / fuel cut	Misfire Diagnosis Basic Map, Misfire Diagnosis Map A, Misfire Diagnosis Map B, P-Gain Computed Map (Bank 1), Steady State Judgement Smoothing Coefficient Map, Fuel Cut Extreme Short Rest Time Map, Fuel Cut Suspension Time:Operation Time Ratio Map
+
+Note that Cold/High-Octane/Regular Ignition Trim are present as [P] XDF-donor hypotheses at 0x09B2E/0x09C2E/0x09DAE ("bit7 and x-minus-64 unresolved") — named but not strict-verified, which is why the strict expected-set accounting still marks them missing.
+
+2.2 VQ40DE (19BE2A.xdf, 848 tables → 61 deduped surface matches → 53 distinct EL19A addresses)
+
+Against the current V23: Tier A 1/1 covered (0x106EC), Tier B 1/5 covered (0x10498), Tier C 0/55 covered → 51 distinct addresses missing. Missing functional categories from the 848-table donor catalog (after excluding [flat]/inactive entries): Ignition/knock 36 [OK]/[~] leads, Fuel/load/MAF 70, Idle/start 37, Torque/ETC/pedal 48, Cooling/fan 44, Misfire/diagnostics 5, Cam/VVT 6, Vehicle/options 16. The bulk of VQ40's cam/VVT and misfire content is [flat]/inactive on that V6 calibration, so geometry alone cannot separate active EL19A equivalents.
+
+2.3 V6 SH7058 catalogs (CF48D.xml 197 tables, CF49A.xml 135 tables) and M4R/MR20 A2L (12,317 characteristics / 496 MAP / 992 CURVE / 310 unique MAP descriptions)
+
+Concrete families with no V23 counterpart:
+
+- Fuel/air: Target AFR Map (8x8), AFR Correction Map (Bank 1/2), AFR Conversion Table, Acceleration Fuel Compensation Map, Deceleration Fuel Compensation Map, High Temperature Fuel Compensation Map, Cranking Base Fuel Schedule Table, Fuel Injector Latency at 14V, Fuel Injector Latency Adder, Minimum Injector Pulse Width, Individual Cylinder Fuel Trims, MAF Table, MAF Factor, Injector Magnification Reciprocal Number.
+- Ignition/dwell/MBT: Cold/High Octane/High Detonation Ignition Timing Map (16x16) + knock windows, Coolant Temperature MBT Compensation Table 1&2, Target AFR MBT Compensation Table 1&2, Dwell Battery Table, Dwell RPM Table, Dwell Limits, Dwell TIM/VB Coefficient, Initial Retard Quantity Table (×4 variants), Ignition Timing Change Rate Limiter, K1/K2Y, JAR Sound Compensation.
+- Cam/VVT: Intake Cam Timing Map (16x16), Cold Intake Cam Timing Map (8x8), High Detonation Intake Cam Timing Map (4x4), Exhaust Cam Timing Map (CF49A), VVT MBT Compensation Quantity Table, VVT Drive Abnormality Diagnosis Judgement Delay Map, VVT NK Threshold TP Table; M4R Cmp_n_tq_vvtc_in_angl, Cmp_n_eal_vvtc_on_iga, Cmp_n_tq_cwup_vvtc_in_angl, Cmp_vvt_fill_efv_cor_fac1.
+- Torque/ETC/transmission: Engine Torque Map, QH0/ Torque Conversion Map (+Trustful), TTEPTD Torque Compensation Map, Target Throttle Valve Opening Table (+Trustful), Throttle Flow Potential Table (4 variants), Throttle Body Opening Area Calibration Table, TVO Upper Limit Table 1&2, Rev Limit (Fuel Cut - 3D), Speed Limiter (3 variants), Throttle Rev Limiter; M4R anti-jerk AJCOR/AJMOD families (Cmp_ajs_*, 99 hits) and gear-shift torque Cmp_gear_cge_tgt_tqe.
+- Diagnostics/misfire/OBD: Misfire Diagnosis Basic/A/B, CID1100…CID1500 Supmask, DTC 1..N flags; M4R Cmp_mis_tq_dif_fac_1_2, Cmp_mis_tq_dif_fac_1_4, Cmp_det_thd_tlz_dif, Cmp_mis_cata_degr.
+- EVAP/catalyst: A Hand-Operated Purge Cut Flag, M4R ip_fac_cl_mmv (canister load correction), Cmp_prs_n_pwm_cp, Cmp_cata_wup_eng.
+
+3. Best unmapped EL19A address/axis triples per gap
+
+All bytes and axes below are from VERSA f501.bin; is_target_proof=False throughout. "Whittle 240" means a target-read instruction overlaps the window, not that the whole surface identity is confirmed — several overlapping windows share one reader site, so geometry remains unresolved.
+
+Tier 1 — VQ40 Tier-B analogue + shared known axes (strongest donor leads)
+
+Missing family	EL19A address / geometry	Axes	Evidence
+Pedal progressivity / blend-weight matrix (Accelerator pedal map - 0)	0x101B8 — 32 B; VQ40-declared 1×16 UWORD_BE (3148→16836, strictly monotonic), Stage-B 4×8 UBYTE view	0xDFFA (8 UBYTE 0..224 ×32) × 0xE002 (4 UBYTE 16,48,80,112)	VQ40 0x101B8 sim 0.9833, [OK]; exact in EL13A / 14ME6B / 11KE6C; roughness 0.00. V23 defines pedal curves at 0x10206/0x10226 on 0x109B4 and mentions 0x101B8 only in a description, not as a table
+(Val) cross-check copy of pedal map	0x1269C — 32 B (1×16 UWORD_BE / 4×8 UBYTE)	0xDFFA × 0xE002	VQ40 0x1269C sim 0.9375, (Val) P0605/VDC cross-check copy; no whittle evidence
+rpm×8 lookup axes for closed-loop/fuel-enable and idle/cam curves	0xF7B6, 0xFAD6 (also 0xFB32, 0xFAD6 as 4×4 UBYTE blocks)	0xE002×0xE002 (matrix view), 0xF796 (8 UWORD 96..320 = rpm×8)	VQ40 Axis @0xF7B6 - rpm x8 sim 0.9833 (axis of 0xC12C closed-loop/fuel-enable map); Axis @0xFAD6 - rpm x8 sim 0.9333; 3/3 cross-ROM exact
+
+Tier 2 — Target-read evidence in VERSA f501.bin (identity unresolved)
+
+Candidate region	Geometry / axes	Target-read evidence
+0x12844 reader cluster (0x1265D..0x1285D, 25 overlapping Stage-B windows incl. 0x1281E)	Tightest compact lead 0x1281E 1×32 UWORD_BE (roughness 0.26) on global-fallback 0x1104A; 0x1281E 8×4 UWORD_BE on 0x1128A×0xF796; 0x1265D 16×32 UBYTE on 0x154E0×0xE4AC	252 reader sites / 478 obs / span 84 B at 0x12844 (whittle 240). Strongest unmapped target-read region; one reader backs many geometries, so extent is unresolved
+0x4E67 / 0x4E6B	0x4E67 8×16 UWORD_BE (roughness 0.10), 0x4E6B 4×32 UWORD_BE (roughness 0.06); shared axes 0x1005E (16 UWORD 10..160, 11 known-map refs) × 0xF796	whittle 149/1 site at 0x4F22; 3/3 cross-ROM exact. Best axis-consistent lead for torque/ignition/MBT/fuel-comp families
+0x883C–0x8889	0x883C 8×5 UWORD_BE on 0x109B4×0xF796; 0x8842 1×32 UWORD_BE on 0x1104A; 0x87EE 1×8 UWORD_BE on 0xF796; 0x8884 1×4 UBYTE on 0xE002	whittle 209/12 (0x8841), 174/4 (0x8861), 164/1 (0x87EE), 161/1 (0x8884). Pedal/ETC & rpm-load geometry
+0xDF41–0xDF46, 0xDE9B	0xDF41 2×8 UWORD_BE on 0xF796; 0xDE9B 1×4 UWORD_BE on 0xE086	whittle 203/10 (0xDF46), 182/3 (0xDE9E)
+0xE215, 0x113A9	0xE215 8×3 UWORD_BE on 0xF796; 0x113A9 1×4 UWORD_BE on 0x1128A	whittle 183/5 (0xE21A), 164/3 (0x113AC/0x113A3)
+0x103A4, 0x11696	1×8 UBYTE on 0xDFFA	VQ40 Tier-C misfire curves (0x10370, 0x10368); 0x103A4 whittle 20, 2/3 cross-ROM exact; 0x11696 3/3
+
+Tier 3 — Structural / cross-ROM-preserved geometry matches (no target reader; do not promote)
+
+Geometry (shared known axes)	Top unmapped addresses	Candidate missing families
+16×16 UBYTE on 0xE4AC×0xE4AC	0x14A4F, 0x14AF7, 0x126FF, 0xCBBB, 0x12657	Cold/high-octane/regular ignition trim, Fuel Compensation 16×16, Misfire Diagnosis A/B, MSATH family, Torque Request 1–3, Exhaust Cam Timing
+8×8 UBYTE on 0xDFFA×0xDFFA	0x101A9, 0x14A54, 0x14A97, 0x14ACD, 0x14A2A, 0x57BD, 0x5B59	Acceleration Fuel Compensation, P-Gain Computed Map (Bank 1), Intake Cam Timing (8x8)
+16×16 UWORD_BE on 0x1005E×0x1005E	0x14A55, 0x5837, 0xCFD3, 0x5019	Engine torque value map, Fuel Compensation (UWORD variant)
+8×16 UWORD_BE on 0x1005E×0xF796	0x14A97, 0x585B, 0x5B45, 0xD009	TTEPTD torque compensation, MBT/fuel-comp UWORD surfaces
+8×8 UWORD_BE on 0xF796×0xF796	0x4E6B, 0x585D, 0xD00D, 0x14BCF, 0x14AF0	TTEPTD torque compensation, MBT Flame Speed
+4×4 UBYTE on 0xE002×0xE002	0xF7B6, 0xFB32, 0xFAD6, 0x1289E, 0xF030, 0x105CC, 0xEB11, 0xBE96, 0xF823	Cylinder Fresh Air Rate, MBT Flame Speed, Fuel Cut Rest/Suspension Ratio, Steady State Judgement, P-Gain Bank 1, Intake/Exhaust Cam Timing 4×4
+
+Other notable VQ40 Tier-C leads still absent: 0x1289E (1×16 UBYTE, VQ40 Axis @0xE039 - throttle load % x16, axis of 0xA2D1 Fuel compensation - main), 0xDBAC (Warm-up enrichment blend target vs coolant, sim 0.9), 0x4E2B (Axis @0xF0D3 - rpm x8, axis of 0xF0E3 Throttle target - ceiling vs rpm), 0xDEC8, 0xE072, 0xE222, 0xE22D, 0x103A4, 0x11696.
+
+Critical structural caveat on Tier 3: the entire 0x14xxx block (0x14A4F, 0x14A54, 0x14A55, 0x14A97, 0x14AF0, 0x14AF7, 0x14BCF) is absent from V23 (0 declared addresses), has 0 whittle target reads, and 0 VQ40 xrefs, yet is byte-identical in all three related ROMs (EL13A / 14ME6B / 11KE6C). That pattern fits an alternate/unreferenced calibration bank or mirrored data rather than an active EL19A map, so it is a hypothesis generator, not a promotion source.
+
+4. Blind spots in the search itself
+
+1. Target-read evidence is heavily concentrated: 1,937 of 2,040 whittle rows fall in 0x08000 (1,474) and 0x09000 (463); V23 has only 34 + 26 roots there. Conversely 0x05000 (244 novel addresses), 0x14000 (122), 0x15000 (41), 0x13000 (21), and 0x0C000 (76) have 0 whittle-backed candidates — any missing maps in those bands cannot be confirmed by the current reader evidence.
+2. Shared-reader inflation: the single 0x12844 reader (252 sites) overlaps 25 distinct Stage-B windows, including 32×32 UWORD_BE high-entropy winners that were excluded as code/library noise; the 0x4F22 reader (1 site) similarly backs 0x4E67, 0x4E6B, 0x4EC7. Reader score therefore locates a region, not a map boundary.
+3. Architectural coverage gap: discover_helpers() finds 0 helpers on SH705927N (1EK8A blind holdout: 0/0/0), so none of these methods transfer to that ECU family without new helper idioms (~2–5 d full structural support, ~1–2 d minimal).
+
+5. What promotion would require
+
+- No semantic promotion from donor name similarity, payload smoothness, or cross-ROM duplication alone. Every item above stays evidence_class=donor, is_target_proof=False.
+- To promote a Tier 1/2 lead into V23: resolve the EL19A reader address + query/index source + axis basis (not the 0x1104A global fallback), confirm byte extent against neighboring known tables, and verify the physical scaling/units. For 0x101B8, specifically disambiguate it from V23's 0x10206/0x10226 pedal curves on 0x109B4.
+- To close Tier 3: find target-side indexed reads into 0x14xxx / 0x05000 / 0x0C000, or an exact donor-anchored target-read chain.
+
+The gap is therefore semantic, not merely volumetric: Stage B already returned 49/49 non-trivial V23 3D tables and 1,880 novel candidates (1,799 after ramp-noise filtering); what is missing is target-read proof tying those windows to the NCFC/VQ40/V6/M4R functional families above.

@@ -89,7 +89,7 @@
         <data>62</data>
         <data>63</data>
       </table>
-      <description>Use (mQTBL): MAF sensor / internal airflow conditioning table (64-pt UWORD lookup). Evidence: [WO90366 ANNOTATION; RAW 64x1 UWORD GEOMETRY CONFIRMED; NOT A PROVEN PHYSICAL MAF TRANSFER] Target lookup path: ADC selector 0x04 -&gt; FFFF17B6 -&gt; FFFF848E -&gt; query FFFF184C&lt;&lt;4 -&gt; sub_22E98 lookup 0x0FEE0 -&gt; FFFF84A6 -&gt; FFFF1840 -&gt; sub_36A26 filter -&gt; FFFF1810. Internal level/target-shaping contribution; PID 0x10 serializer independently reads FFFF84A8 and... ROM Pattern: 64pt uint16 u=59/64 range=[0..62195] monotonic_inc [0,257,257,257..59039,62195].</description>
+      <description>Use (mQTBL): MAF sensor / internal airflow conditioning table (64-pt UWORD lookup). Evidence: [WO90366 ANNOTATION; RAW 64x1 UWORD GEOMETRY CONFIRMED; NOT A PROVEN PHYSICAL MAF TRANSFER] Target lookup path: ADC selector 0x04 -&gt; FFFF17B6 -&gt; FFFF848E -&gt; query FFFF184C&lt;&lt;4 -&gt; sub_22E98 lookup 0x0FEE0 -&gt; FFFF84A6 -&gt; FFFF1840 -&gt; sub_36A26 filter -&gt; FFFF1810. Internal level/target-shaping contribution; PID 0x10 serializer independently reads FFFF84A8 and... ROM Pattern: 64pt uint16 u=59/64 range=[0..62195] monotonic_inc [0,257,257,257..59039,62195]. Target consumer update: sub_36A26 -&gt; U32[FFFF183C] is multiplied by KCONST 0x094EE * 0x08B83 / (RPM * 0x08A0A) in sub_37438@0x374D4 to produce raw base pulsewidth TP.</description>
     </table>
     <table name="Load Query Conditioning Lookup A (16x1 UWORD; P0101 / normal) (0x10A84)" category="Main//Airflow &amp; MAF//Conditioning &amp; Filtering" type="2D" scaling="Raw_UWORD" storageaddress="0x10A84" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -112,7 +112,7 @@
         <data>57344</data>
         <data>61440</data>
       </table>
-      <description>Evidence: [WO90366 ANNOTATION; BRANCH-SELECTED SIBLING OF NEW RAW 16x1 UWORD 0x10AA4] sub_22E7C lookup: query &lt; 0x3C00 uses 0x10AA4 with query&lt;&lt;2; query &gt;= 0x3C00 uses 0x10A84 with query-0x3C00. Callers: normal update sub_3723C (0x372A8) and P0101 sub_76736 (0x76786-0x767C8). Physical domain of transformed query/ordinates unresolved; keep raw. ROM Pattern: 16pt uint16 u=13/16 range=[52479..57344] monotonic_inc [52479,53247,54271,55039..57344,57344].</description>
+      <description>Evidence: [WO90366 ANNOTATION; BRANCH-SELECTED SIBLING OF NEW RAW 16x1 UWORD 0x10AA4] sub_22E7C lookup: query &lt; 0x3C00 uses 0x10AA4 with query&lt;&lt;2; query &gt;= 0x3C00 uses 0x10A84 with query-0x3C00. Callers: normal update sub_3723C (0x372A8) and P0101 sub_76736 (0x76786-0x767C8). Physical domain of transformed query/ordinates unresolved; keep raw. ROM Pattern: 16pt uint16 u=13/16 range=[52479..57344] monotonic_inc [52479,53247,54271,55039..57344,57344]. Feeds U8[FFFF857A] load/air-charge query consumed by 0x0A552 TP compensation.</description>
     </table>
     <table name="Load Query Conditioning Sibling 0x10AA4 (16x1 UWORD; branch pair with 0x10A84)" category="Main//Airflow &amp; MAF//Conditioning &amp; Filtering" type="2D" scaling="Raw_UWORD" storageaddress="0x10AA4" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -135,7 +135,7 @@
         <data>57344</data>
         <data>61440</data>
       </table>
-      <description>Evidence: [WO90366 TARGET-VERIFIED RAW PLACEMENT; WO90358 V23 NEW CANDIDATE; PHYSICAL DOMAIN AND TUNABILITY UNRESOLVED] Target bytes at 0x10AA4: UWORD BE 16x1 (32 bytes, 0x10AA4-0x10AC3). Shared branch-selected sub_22E7C lookup curve: query &lt; 0x3C00 uses 0x10AA4 with query&lt;&lt;2; query &gt;= 0x3C00 uses 0x10A84 with query-0x3C00. Used by normal update sub_3723C (call... ROM Pattern: 16pt uint16 u=15/16 range=[1279..52479] monotonic_inc [1279,16383,27903,36351..52479,52479].</description>
+      <description>Evidence: [WO90366 TARGET-VERIFIED RAW PLACEMENT; WO90358 V23 NEW CANDIDATE; PHYSICAL DOMAIN AND TUNABILITY UNRESOLVED] Target bytes at 0x10AA4: UWORD BE 16x1 (32 bytes, 0x10AA4-0x10AC3). Shared branch-selected sub_22E7C lookup curve: query &lt; 0x3C00 uses 0x10AA4 with query&lt;&lt;2; query &gt;= 0x3C00 uses 0x10A84 with query-0x3C00. Used by normal update sub_3723C (call... ROM Pattern: 16pt uint16 u=15/16 range=[1279..52479] monotonic_inc [1279,16383,27903,36351..52479,52479]. Feeds U8[FFFF857A] load/air-charge query consumed by 0x0A552 TP compensation.</description>
     </table>
     <table name="OBD PID 0x10 MAF Reporting Scale Multiplier [SH7058-TARGET] (0x08438)" category="Main//Airflow &amp; MAF//Conditioning &amp; Filtering" type="1D" scaling="Raw_UBYTE" storageaddress="0x08438" storagetype="uint8" endian="big" sizex="1" sizey="1">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -144,6 +144,18 @@
     <table name="MAF Internal-Level Filter Coefficient K=26/256 (0x087C6)" category="Main//Airflow &amp; MAF//Conditioning &amp; Filtering" type="1D" scaling="Raw_UBYTE" storageaddress="0x87C6" storagetype="uint8" endian="not_applicable" sizex="1" sizey="1">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <description>Evidence: [WO90366 TARGET-VERIFIED RAW SCALAR; V23 NEW CANDIDATE; PHYSICAL UNITS UNRESOLVED] Target byte 0x87C6 = 0x1A (26). One-pole filter coefficient used by sub_36A26: state = (command * 26 + old_state * (256 - 26)) &gt;&gt; 8 into U16[FFFF1810] from FFFF1840, with +/-1 endpoint-change rule; gate U8[FFFF861A+2].bit0 bypasses the filter. Raw UBYTE presentation only... ROM Pattern: Scalar uint8=26 (0x1A).</description>
+    </table>
+    <table name="MAF-to-TP Air-Flow Conversion Multiplier (0x08B83)" category="Main//Airflow &amp; MAF//Conditioning &amp; Filtering" type="1D" scaling="Raw_UBYTE" storageaddress="0x08B83" storagetype="uint8" endian="big" sizex="1" sizey="1">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <description>Target-verified 8-bit multiplier (mov.b at 0x374E2) scaling mQTBL filtered flow U32[FFFF183C] alongside KCONST 0x094EE into raw TP. ROM Pattern: Scalar uint8=130 (0x82).</description>
+    </table>
+    <table name="RPM Displacement / Air-Capacity Denominator Factor (0x08F67)" category="Main//Airflow &amp; MAF//Conditioning &amp; Filtering" type="1D" scaling="Raw_UBYTE" storageaddress="0x08F67" storagetype="uint8" endian="big" sizex="1" sizey="1">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <description>Target-verified 8-bit constant read via mov.b at 0x371B2 (U16[FFFF85DA] * 72 -&gt; FFFF18EE -&gt; 0x00DC1D00 / FFFF18EE -&gt; FFFF855A) and 0x37346 (QH0 * RPM * 72). ROM Pattern: Scalar uint8=72 (0x48).</description>
+    </table>
+    <table name="Engine Air-Capacity / Theoretical Load Numerator Constant (0x09362)" category="Main//Airflow &amp; MAF//Conditioning &amp; Filtering" type="1D" scaling="Raw_UWORD" storageaddress="0x09362" storagetype="uint16" endian="big" sizex="1" sizey="1">
+      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+      <description>Target-verified 16-bit air-capacity numerator in sub_37196@0x3720E -&gt; U16[FFFF1860] -&gt; U16[FFFF1862] -&gt; 0x10A84/0x10AA4 -&gt; U8[FFFF857A] (X query of 0x0A552). ROM Pattern: Scalar uint16=463 (0x1CF).</description>
     </table>
     <table name="Intake-Air Temperature Compensation Map [SH7058-CONSENSUS] (0x0A8A2)" category="Main//Airflow &amp; MAF//IAT, Pressure &amp; Corrections" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A8A2" storagetype="uint8" endian="big" sizex="8" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -199,6 +211,45 @@
         <data>57344</data>
       </table>
       <description>ROM Pattern: 8pt uint16 u=4/8 range=[19661..36045] monotonic_dec [36045,36045,32768,23593..19661,19661].</description>
+    </table>
+    <table name="mRFTW1–mRFTW24 — Radiator Fan Switching Table — 24 coolant-temperature entries [P; A2L-aligned group] (0x08BD2)" category="Main//Cooling//Radiator Fan Control" type="2D" scaling="Raw_UBYTE" storageaddress="0x08BD2" storagetype="uint8" endian="big" sizey="24">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="Target address-order index (0..23; not mRFTW suffix order)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="24">
+        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <data>0</data>
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+        <data>4</data>
+        <data>5</data>
+        <data>6</data>
+        <data>7</data>
+        <data>8</data>
+        <data>9</data>
+        <data>10</data>
+        <data>11</data>
+        <data>12</data>
+        <data>13</data>
+        <data>14</data>
+        <data>15</data>
+        <data>16</data>
+        <data>17</data>
+        <data>18</data>
+        <data>19</data>
+        <data>20</data>
+        <data>21</data>
+        <data>22</data>
+        <data>23</data>
+      </table>
+      <description>RomRaider tree screenshot shows one tunable item, "Radiator Fan Switching Table". EL19A scalar alignment v2 maps the contiguous UBYTE extent 0x08BD2–0x08BE9 to V6 donor values mRFTW1 through mRFTW24, all in FUNCTION_LIST KF7-377.1A[19] (Tier A in EVIDENCE/EL19A_scalar_alignment_v2.tsv). The donor suffix order is not ascending target-address order (mRFTW10–24 are placed immediately after mRFTW1, followed by mRFTW2–9), so the static index is only target byte order 0..23, not an inferred fan-state sequence. The donor COMPU_METHOD COMP_0035 / generated fragment formula differs in sign presentation (A2L metadata description "X-50" vs COEFFS/formula materialized as +50); no physical Celsius conversion is transferred. Keep raw UBYTE cells and an ordinal raw index until the target conversion/reader is reconciled. The grouping of 24 adjacent donor VALUE entries into the screenshot's one table is a provisional RomRaider presentation candidate, not target runtime proof.</description>
+    </table>
+    <table name="mRFTWHI — Radiator Fan High Coolant (Celsius) [P; A2L-aligned candidate, scale unresolved] (0x08BEA)" category="Main//Cooling//Radiator Fan Control" type="1D" scaling="Raw_UBYTE" storageaddress="0x08BEA" storagetype="uint8" endian="big" sizex="1" sizey="1">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <description>RomRaider tree screenshot shows "Radiator Fan High Coolant (Celsius)". Scalar alignment v2 maps target byte 0x08BEA (value 150) to V6 mRFTWHI, "Radiator fan High requirement coolant temperature", in FUNCTION_LIST KF7-377.1A[19] (Tier A). Donor characteristic uses COMP_0035; however the donor method's "X-50" description conflicts with COEFFS / generated formula materialization (offset +50), so no donor Celsius conversion is imported. Keep Raw_UBYTE and candidate confidence until target reader and display formula are reconciled.</description>
+    </table>
+    <table name="mRFTWHYS — Radiator Fan Coolant Temperature Hysteresis [P; A2L-aligned candidate] (0x08BEB)" category="Main//Cooling//Radiator Fan Control" type="1D" scaling="Raw_UBYTE" storageaddress="0x08BEB" storagetype="uint8" endian="big" sizex="1" sizey="1">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <description>RomRaider tree screenshot shows "Radiator Fan Coolant Temperature Hysteresis". Scalar alignment v2 maps target byte 0x08BEB (value 2) to V6 mRFTWHYS, "Radiator fan coolant temperature hysteresis", in FUNCTION_LIST KF7-377.1A[19] (Tier A). The donor COMP_0003 conversion is raw x1, but target runtime reader / comparison domain is not included in this alignment record; keep raw and provisional rather than assuming degrees Celsius.</description>
     </table>
     <table name="Rev Hang Airflow / Rev Hang Airflow Alt — QDSPT Pair Candidate A [P; primary/Alt and Drive/Neutral assignment unresolved] (0x0E678)" category="Main//Electronic Throttle Control//Dashpot" type="2D" scaling="Airflow_LitersPerMin" storageaddress="0x0E678" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Airflow_LitersPerMin" units="liter/min" expression="x*2" to_byte="x/2" format="0" fineincrement="2" coarseincrement="10" storagetype="uint8" endian="big" />
@@ -267,7 +318,7 @@
         <data>224</data>
         <data>240</data>
       </table>
-      <description> [P] Target-side trace (WO70097/FND-000038): query is min(U16[FFFF85AE] >> 1, 255), with an implicit 0..240 grid in steps of 16, linear interpolation, and last-cell saturation above the final breakpoint. The lookup is in the common QDSPT/dashpot tail after the E678/E688 selection or bypass; its UBYTE result is stored at FFFF13EA, multiplied by 4 in sub_4110C, and used as an upper limit on an intermediate UWORD calculation before the downstream FFFF1014 handoff. This is therefore a calculation ceiling, not a direct airflow, torque, throttle, or additive command. Raw values: [0,3,15,29,40,52,65,74,85,106,121,133,146,156,162,166]. Physical units and the timer-derived input’s engine-operating meaning are unresolved; do not label the axis as RPM. M4R A2L/XDF comparison found no exact payload/equivalent, and donor axis units are not transferable. Structural confidence HIGH; QDSPT/dashpot-family interpretation MEDIUM; practical tuning confidence LOW.</description>
+      <description> [P] Target-side trace (WO70097/FND-000038): query is min(U16[FFFF85AE] &gt;&gt; 1, 255), with an implicit 0..240 grid in steps of 16, linear interpolation, and last-cell saturation above the final breakpoint. The lookup is in the common QDSPT/dashpot tail after the E678/E688 selection or bypass; its UBYTE result is stored at FFFF13EA, multiplied by 4 in sub_4110C, and used as an upper limit on an intermediate UWORD calculation before the downstream FFFF1014 handoff. This is therefore a calculation ceiling, not a direct airflow, torque, throttle, or additive command. Raw values: [0,3,15,29,40,52,65,74,85,106,121,133,146,156,162,166]. Physical units and the timer-derived input’s engine-operating meaning are unresolved; do not label the axis as RPM. M4R A2L/XDF comparison found no exact payload/equivalent, and donor axis units are not transferable. Structural confidence HIGH; QDSPT/dashpot-family interpretation MEDIUM; practical tuning confidence LOW.</description>
     </table>
     <table name="QDSPT Enable Factor (0x0924E)" category="Main//Electronic Throttle Control//Dashpot" type="1D" scaling="Raw_UWORD" storageaddress="0x0924E" storagetype="uint16" endian="big" sizex="1" sizey="1">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -288,26 +339,6 @@
     <table name="mDSHCUT — Coolant Temp Min for Rev Hang Candidate [P; target reader/consumer unresolved] (0x08550)" category="Main//Electronic Throttle Control//Decel &amp; Dashpot Rates" type="1D" scaling="Temp_Coolant_Min" storageaddress="0x08550" storagetype="uint8" endian="big" sizex="1" sizey="1">
       <scaling name="Temp_Coolant_Min" units="Celsius" expression="x-50" to_byte="x+50" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <description>Use (mDSHCUT): Dashpot prohibition coolant temperature threshold. ROM Pattern: Scalar uint8=10 (0xA). RomRaider tree context (Rev Hang.PNG): the displayed scalar is 'Coolant Temp Min for Rev Hang' = -40 Celsius. This target byte is 0x0A; the existing x-50 display conversion yields -40, consistent with the V6 mDSHCUT donor conversion. This is a credible screenshot/name/value match, but the EL19A reader that applies this threshold and the writer of the QDSPT gate have not been proven. Keep it provisional; donor address 0x84C4 is not transferred.</description>
-    </table>
-    <table name="[P] Burn Model — Flame Speed vs Absolute Load × RPM — Map A (4×4) (0x0A0E2)" category="Main//Ignition Timing//Burn Model" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A0E2" storagetype="uint8" endian="big" sizex="4" sizey="4">
-      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Absolute Engine Load (%) [U8 FFFF849A]" type="X Axis" scaling="Axis_Load_Pct_0p78125" storageaddress="0x0E002" storagetype="uint8" endian="big" sizex="4">
-        <scaling name="Axis_Load_Pct_0p78125" units="%" expression="x*0.78125" to_byte="x/0.78125" format="0.0" fineincrement="0.78125" coarseincrement="7.8125" storagetype="uint8" endian="big" />
-      </table>
-      <table name="Engine Speed Coarse (RPM)" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0E006" storagetype="uint8" endian="big" sizey="4">
-        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
-      </table>
-      <description>Evidence: [P; strong VQ40 XDF cross-donor correspondence; target lookup and multiplier chain verified]. Target sub_22B44@0x43F02 looks up this 4x4 UBYTE surface using U8[FFFF849A] (absolute-load-associated input) and U8[FFFF85A4] (engine-speed query; axis 0x0E006 uses the corrected x50 RPM scale). Its raw result is staged at FFFF1207, multiplied by two 8-point modifiers from 0x0E7D8 and 0x0E7C8, and combined as min(255,(raw*g1*g2)>>14) into FFFF1206. VQ40 XDF 19BE2A.xdf labels the strongly correlated 4x4 donor surface at 0x9EA1 as "Burn model - flame speed (rpm x load)" (Pearson r≈0.963; Spearman rho≈0.982); this is a semantic analogue, not a target scaling or breakpoint equivalence. Keep target Z as Raw_UBYTE: do not import donor cc/ms units or Z conversion. Downstream dataflow joins the broader ignition-correction/spark-timer path, but target final spark angle and degrees remain unproven. ROM Pattern: 4x4 uint8 values [24,49,67,83; 28,56,78,96; 32,64,89,110; 36,73,101,125].</description>
-    </table>
-    <table name="[P] Burn Model — Flame Speed vs Absolute Load × RPM — Map B (4×4; paired variant) (0x0A272)" category="Main//Ignition Timing//Burn Model" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A272" storagetype="uint8" endian="big" sizex="4" sizey="4">
-      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Load / Base Fuel Schedule (%)" type="X Axis" scaling="Axis_Load_Pct_0p78125" storageaddress="0x0E002" storagetype="uint8" endian="big" sizex="4">
-        <scaling name="Axis_Load_Pct_0p78125" units="%" expression="x*0.78125" to_byte="x/0.78125" format="0.0" fineincrement="0.78125" coarseincrement="7.8125" storagetype="uint8" endian="big" />
-      </table>
-      <table name="Engine Speed Coarse (RPM)" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0E006" storagetype="uint8" endian="big" sizey="4">
-        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
-      </table>
-      <description>Evidence: [P; paired Map B assignment from the EL19A A/B map grouping; independent selector semantics unresolved]. This is the companion 4x4 UBYTE surface to Map A at 0x0A0E2, sharing load axis 0x0E002 and RPM axis 0x0E006. The A/B pairing places it in the same provisional burn-model family, but this Map B payload has not been independently matched to the VQ40 0x9EA1 donor surface and its branch/mode selection has not been separately closed. Keep target Z as Raw_UBYTE; do not transfer donor units or scaling. ROM Pattern: 4x4 uint8 u=15/16 range=[93..128] (non-mono-surface, bit7_set=1/16).</description>
     </table>
     <table name="Correction Chain Enable Gate (low-input detect) [SH7058-CONSENSUS] (0x0E974)" category="Main//Electronic Throttle Control//Main &amp; Coefficients" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E974" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -377,6 +408,10 @@
         <data>240</data>
       </table>
       <description>Evidence: [TARGET CONDITIONAL LOOKUP; AIR-QUANTITY FAMILY HYPOTHESIS; RAW Z] Target sub_22E10 reads this 16-point UBYTE curve on the fixed index grid 0, 16, ..., 240. In sub_3BC70 (calls at 0x03BEAC, 0x03BEB8, 0x03BEC6 and 0x03BED6), the query is composed from U8[FFFF8490], U8[FFFF1C71], state/mode gates and preceding lookup arithmetic; results enter further correction arithmetic. In the separate sub_3F390 path at 0x03F3C8, FFFF85FF.bit6 set selects 0x0EE28; the query is min(255, 2 x U8[FFFF1C71]), the returned byte is doubled and stored at FFFF1420. Donor candidate mTNQN1 supports an N-range / NSET0 basic-air-quantity hypothesis, but target D/N mode identity, direct NSET0 query and physical endpoint are not established. Donor L/min and x4 conversion are not transferred. Weaker donor brackets remain alternatives; no exact donor symbol is adopted. Keep UBYTE cells raw. This is not a throttle-motor movement-rate map. ROM Pattern: 16pt uint8 u=11/16 range=[31..114] monotonic_inc.</description>
+    </table>
+    <table name="ETC Torque-Request 100% Ceiling Scalar (0x090CC)" category="Main//Electronic Throttle Control//Main &amp; Coefficients" type="1D" scaling="Raw_UWORD" storageaddress="0x090CC" storagetype="uint16" endian="big" sizex="1" sizey="1">
+      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+      <description>Target-verified 16-bit 100% ceiling (0x7FFF = 32767) clamping ETC torque-request ceilings across 0x6763C (RPM torque-ceiling curve 0x102E6), 0x6774A, and 0x67D0C before MIN() arbitration into U16[FFFF2B8C]. ROM Pattern: Scalar uint16=32767 (0x7FFF).</description>
     </table>
     <table name="mTBASPDL1? — Base Pedal Progressivity Curve 1A (Primary [EL13A-DIFF]; donor analogue: Accelerator Pedal Map −0 / soft-progressive) (0x10206)" category="Main//Electronic Throttle Control//Pedal Progressivity &amp; Ratio" type="2D" scaling="Raw_UWORD" storageaddress="0x10206" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -465,6 +500,10 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101D8 as “Accelerato
       </table>
       <description>Evidence: [TARGET RPM-INDEXED TVO UPPER-LIMIT SCHEDULE; RAW Z] sub_22EFC reads 0x0F3DE with axis 0x0F3CE at 0x68238. Query U8[FFFF85A9] is target-verified at 25 RPM/count by Action C and the V19 RPM-axis batch; axis values [0,1,2,28,88,104,112,128] display as [0,25,50,700,2200,2600,2800,3200] RPM. The interpolant is multiplied by 13 and clamped to 908..2908 (ROM values 0x1172C/0x1172E multiplied by four), then staged at FFFF2BDA and used in the target TVO ceiling calculation. This is an RPM-indexed throttle-opening / commanded-TVO upper limit, not a limit on throttle-motor movement rate. Target code does not apply the donor raw x 0.3575 degree conversion; keep cells Raw_UBYTE. Donor mTTVOULMS is a naming analogue only; exact physical units, mode identity and actuator endpoint remain unresolved. ROM Pattern: 8pt uint8 u=5/8 range=[67..255] non-monotonic. RomRaider tree context (EL19A.PNG): this target curve reproduces the displayed 'TVO Upper Limit Table 2' window exactly. Its raw cells are byte-identical to 0x0F3D6 and display through x0.3575 as [91.1625,91.1625,23.9525,23.9525,60.0600,70.0700,80.0800,91.1625] degrees; its axis bytes are byte-identical to 0x0F3C6 and display through x25 as [0,25,50,700,2200,2600,2800,3200] RPM. Keep the display scaling separate from target runtime arithmetic, which multiplies the interpolant by 13 and clamps it before internal compare/event processing. Do not infer a distinct operating mode from 'Table 2'.</description>
     </table>
+    <table name="ETC Target Throttle Opening Upper Safety Limit (0x0957E)" category="Main//Electronic Throttle Control//TVO &amp; Pulsation Limiters" type="1D" scaling="Raw_UWORD" storageaddress="0x0957E" storagetype="uint16" endian="big" sizex="1" sizey="1">
+      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+      <description>Target-verified 16-bit upper clamp read at 0x658F6 limiting final target throttle opening U16[FFFF33EA] (FFFF33E6+4). ROM Pattern: Scalar uint16=545 (0x221).</description>
+    </table>
     <table name="mATGTVO — Opening Area Vector (Primary, 32x1 UWORD reciprocal with 0x10F8A) (0x0F712)" category="Main//Electronic Throttle Control//Throttle Flow (QH0) &amp; TVO Conversion" type="2D" scaling="Raw_UWORD" storageaddress="0x0F712" storagetype="uint16" endian="big" sizey="32">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="10" storagetype="uint16" endian="big" />
       <table name="mTTGTVO — Target Throttle Opening Q(TVO) (Raw UWORD) @ 0x10F8A" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x10F8A" storagetype="uint16" endian="big" sizey="32">
@@ -472,45 +511,6 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101D8 as “Accelerato
       </table>
       <description>Use (mATGTVO): Target throttle opening area (ADNV) reference vector paired with mTTGTVO. ROM Pattern: 32pt uint16 u=32/32 range=[48..34516] monotonic_inc [48,59,71,90..27338,34516]. A2L linkage: donor mATGTVO is the opening-area reference vector paired with mTTGTVO; exact EL19A mirror payloads and target reciprocal lookup calls support the vector relationship. Target physical scale remains unresolved.
 UpRev Rev2 correspondence: Throttle Opening Area / Throttle Valve Opening conversion family. The existing mATGTVO candidate is supported by the paired mTTGTVO vector, reciprocal target lookup roles, and exact target mirror payload. This is a family-level match; donor physical area units and degree conversions are not imported.</description>
-    </table>
-    <table name="[P] Low-Range Throttle Flow Potential Vector (0x106EC)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UWORD" storageaddress="0x106EC" storagetype="uint16" endian="big" sizey="32">
-      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-      <table name="Ordinal index (0..31; target query/axis binding unconfirmed)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="32">
-        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-        <data>0</data>
-        <data>1</data>
-        <data>2</data>
-        <data>3</data>
-        <data>4</data>
-        <data>5</data>
-        <data>6</data>
-        <data>7</data>
-        <data>8</data>
-        <data>9</data>
-        <data>10</data>
-        <data>11</data>
-        <data>12</data>
-        <data>13</data>
-        <data>14</data>
-        <data>15</data>
-        <data>16</data>
-        <data>17</data>
-        <data>18</data>
-        <data>19</data>
-        <data>20</data>
-        <data>21</data>
-        <data>22</data>
-        <data>23</data>
-        <data>24</data>
-        <data>25</data>
-        <data>26</data>
-        <data>27</data>
-        <data>28</data>
-        <data>29</data>
-        <data>30</data>
-        <data>31</data>
-      </table>
-      <description>Provisional identity from exact payload-family correlation. Target extent: 32 UWORD big-endian values (64 bytes), SHA-256 1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc; values are strictly increasing from 0 to 45187. This payload is byte-identical to EL19A 0x10EEA and 0x12BDE, the existing low-flow throttle-flow-potential vector family. VQ40 donor cross-reference: donor 0x10E7E is described as a 32-point "% throttle area per 1000 rpm" axis for the low-range torque-model air-charge-vs-throttle-area surface at 0x10FCE. This supports a normalized throttle-area / air-charge model association, but donor axis units and map semantics are not transferred to EL19A. EL19A WO70012's bounded reference review found no reader for 0x106EC itself; the bytes sit within the larger 0x106CC data block, and adjacent vector readers do not prove use of this subrange. The 64-byte candidate extent [0x106EC,0x1072C) ends immediately before the separate 0x1072C object. Ordinal index only; keep Raw_UWORD. No target query binding, runtime use, physical unit, or terminal consumer is established.</description>
     </table>
     <table name="mTTGADNV — [P] [SH7058-CONSENSUS] Throttle Flow Potential Vector (reciprocal data/axis use; 32×1) (0x10EEA)" category="Main//Electronic Throttle Control//Throttle Flow (QH0) &amp; TVO Conversion" type="2D" scaling="P_ThrottleFlowPerRev_x3p90625e_11" storageaddress="0x10EEA" storagetype="uint16" endian="big" sizey="32">
       <scaling name="P_ThrottleFlowPerRev_x3p90625e_11" units="cm2/rev [P]" expression="x*3.90625e-11" to_byte="x/3.90625e-11" format="0.000000" fineincrement="0.00001" coarseincrement="0.0001" storagetype="uint16" endian="big" />
@@ -702,6 +702,24 @@ UpRev Rev2 correspondence: High-flow Throttle Flow Potential for Fuel Compensati
       <description>ROM Pattern: 8pt uint16 u=8/8 range=[17531..26624] monotonic_dec [26624,25006,23654,22323..18514,17531].
 UpRev Rev2 correspondence: Cranking Enrichment Initial Value is the closest initial-fueling analogue. Nissan symbol mTTPINT is a donor-family candidate; target code confirms an ECT-indexed initial TP-like / pulse-width-equivalent cylinder-air quantity. Do not equate this stored UWORD directly with final injector on-time or import the donor 1/2048 ms conversion.</description>
     </table>
+    <table name="mEXNFC — Fuel Cut Enable / Cut-in Speed [P] (0x868D)" category="Main//Fuel Delivery//Fuel Cut &amp; Deceleration" type="1D" scaling="Fuel_Cut_RPM_x50" storageaddress="0x868D" storagetype="uint8" endian="not_applicable" sizex="1" sizey="1">
+      <scaling name="Fuel_Cut_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
+      <description>Evidence: [SH7058-TARGET SCALAR; HIGH-CONFIDENCE FUEL-CUT CUT-IN ROLE; RPM SCALE TARGET-VERIFIED; USER-SELECTED SYMBOL] Target ROM byte is 0x28 (40). sub_480A4 directly compares U8[FFFF85A4] against 0x868D on the higher-threshold leg (0x481F4..0x48204); 0x868E is the paired lower threshold in the same stateful hysteresis routine. Action C / V19 RPM-axis evidence establishes U8[FFFF85A4] = 50 RPM/count, so this threshold is 2,000 RPM. Donor cross-reference: M4R A2L mEXNFC ("Continuous NO. Load cut-in speed"), assigned to KF7-312.6[34] ("Fuel cut") with COMP_0020 = 50 rpm/count. Donor wording supports continuous no-load fuel cut; equivalence to every moving-vehicle deceleration fuel-cut condition is not separately resolved. sub_480A4 returns an inverted status relative to internal state bit 5; this scalar is not itself a final injector command. The historical scalar_alignment TSV address bracket differs and is recorded in the investigation sync note; the V23 address assignment follows the target high/low hysteresis pair. ROM Pattern: Scalar uint8=40 (0x28).</description>
+    </table>
+    <table name="mEXNRC — Fuel Cut Resume / Recovery Speed [P] (0x868E)" category="Main//Fuel Delivery//Fuel Cut &amp; Deceleration" type="1D" scaling="Fuel_Cut_RPM_x50" storageaddress="0x868E" storagetype="uint8" endian="not_applicable" sizex="1" sizey="1">
+      <scaling name="Fuel_Cut_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
+      <description>Evidence: [SH7058-TARGET SCALAR; HIGH-CONFIDENCE FUEL-CUT RECOVERY ROLE; RPM SCALE TARGET-VERIFIED; USER-SELECTED SYMBOL] Target ROM byte is 0x1E (30). sub_480A4 directly compares U8[FFFF85A4] against 0x868E on the lower-threshold leg (0x481DE..0x481E8); 0x868D is the paired higher threshold in the same stateful hysteresis routine. Action C / V19 RPM-axis evidence establishes U8[FFFF85A4] = 50 RPM/count, so this threshold is 1,500 RPM. Donor cross-reference: M4R A2L mEXNRC ("Continuous NO. Load cut recover speed"), assigned to KF7-312.6[34] ("Fuel cut") with COMP_0020 = 50 rpm/count. Donor wording supports continuous no-load fuel cut; equivalence to every moving-vehicle deceleration fuel-cut condition is not separately resolved. sub_480A4 returns an inverted status relative to internal state bit 5; this scalar is not itself a final injector command. The historical scalar_alignment TSV address bracket differs and is recorded in the investigation sync note; the V23 address assignment follows the target high/low hysteresis pair. ROM Pattern: Scalar uint8=30 (0x1E).</description>
+    </table>
+    <table name="High Coolant Temp Fuel Enrichment Weight Map (0x09B1E)" category="Main//Fuel Delivery//Main &amp; Enrichment" type="3D" scaling="Raw_UBYTE" storageaddress="0x09B1E" storagetype="uint8" endian="big" sizex="4" sizey="4">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="Engine Speed (RPM) [U8 FFFF85A4; 50 RPM/point, provisional]" type="Y Axis" scaling="Axis_RPM_x50_P" storageaddress="0x0E062" storagetype="uint8" endian="big" sizey="4">
+        <scaling name="Axis_RPM_x50_P" units="RPM (P; 50 RPM/point)" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
+      </table>
+      <table name="Engine Load [U8 FFFF849A; x0.78125] (%)" type="X Axis" scaling="Axis_Load_Pct_0p78125" storageaddress="0x0E066" storagetype="uint8" endian="big" sizex="4">
+        <scaling name="Axis_Load_Pct_0p78125" units="%" expression="x*0.78125" to_byte="x/0.78125" format="0.0" fineincrement="0.78125" coarseincrement="7.8125" storagetype="uint8" endian="big" />
+      </table>
+      <description>Target-verified 4x4 stepwise weight map evaluated in sub_4DDEC (0x4DED8..0x4DF30): Y=0x0E062 [32,56,80,104] (RPM query U8[FFFF85A4]); X=0x0E066 [32,64,96,128] (Load query U8[FFFF849A]). Multiplies 0x0EA90 (mTKHTTW1 high-ECT enrichment) -&gt; slew-limited (0x09272) &amp; capped (0x0950A) -&gt; U16[FFFF12FA] -&gt; U16[FFFF1C9E] -&gt; U16[FFFF1C9A] -&gt; sub_5425C final fuel PW. ROM Pattern: 4x4 uint8 u=2/16 range=[0..128].</description>
+    </table>
     <table name="mMKTR_RSA? — Fuel Compensation - Main / Target Fuel Enrichment Compensation Map (16x16) [SH7058-CONSENSUS] (0A552)" category="Main//Fuel Delivery//Main &amp; Enrichment" type="3D" scaling="Data_Pct_x0p78125" storageaddress="0x0A552" storagetype="uint8" endian="big" sizex="16" sizey="16">
       <scaling name="Data_Pct_x0p78125" units="%" expression="x*0.78125" to_byte="x/0.78125" format="0.0" fineincrement="0.78125" coarseincrement="7.8125" storagetype="uint8" endian="big" />
       <table name="Engine Speed (RPM) [SH7058-TARGET]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0E291" storagetype="uint8" endian="big" sizey="16">
@@ -711,7 +729,81 @@ UpRev Rev2 correspondence: Cranking Enrichment Initial Value is the closest init
         <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
       <description>ROM Pattern: 16x16 uint8 u=18/256 range=[112..138] (non-mono-surface, bit7_set=108/256). XDF bridge confirmation: 19BE2A.xdf entry 0xA2D1 maps by the pinned block translation to EL19A 0x0A552 and is labelled 'Fuel compensation - main' [OK]. The XDF formula X/128*100 is exactly equivalent to target Data_Pct_x0p78125 (x times 0.78125 percent). This is a confirmed scaling/role correspondence; retain the existing target axes and scaling.
-UpRev Nissan Tuning Guide Rev2 correspondence: Fuel Compensation Main family (guide example is a 16x16 RPM by Volumetric Flow Ratio table). Candidate Nissan SH7058 symbol mMKTR_RSA is a donor-family label, not a verified EL19A symbol identity. The XDF anchor and EL19A target arithmetic support the fuel-compensation role, but target X query U8[FFFF857A] still has an unresolved physical domain; do not relabel it as QH0/BFS or import donor X-axis conversion.</description>
+UpRev Nissan Tuning Guide Rev2 correspondence: Fuel Compensation Main family (guide example is a 16x16 RPM by Volumetric Flow Ratio table). Candidate Nissan SH7058 symbol mMKTR_RSA is a donor-family label, not a verified EL19A symbol identity. The XDF anchor and EL19A target arithmetic support the fuel-compensation role, but target X query U8[FFFF857A] still has an unresolved physical domain; do not relabel it as QH0/BFS or import donor X-axis conversion. Target consumer update: sub_379B0@0x37CC6 writes U8[FFFF18DC] (128 = 1.00), which directly multiplies raw TP at 0x375AA (TP_raw * FFFF18DC &gt;&gt; 7 -&gt; U16[FFFF84AC] -&gt; TP), proving X query U8[FFFF857A] from 0x10A84/0x10AA4 scales base TP directly.</description>
+    </table>
+    <table name="Warm Fuel Enrichment Multiplier Map [Target Fuel Schedule] (0x0A652)" category="Main//Fuel Delivery//Main &amp; Enrichment" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A652" storagetype="uint8" endian="big" sizex="4" sizey="4">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="Engine Speed (RPM) [U8 FFFF85A4; 50 RPM/point, provisional]" type="Y Axis" scaling="Axis_RPM_x50_P" storageaddress="0x0E2A1" storagetype="uint8" endian="big" sizey="4">
+        <scaling name="Axis_RPM_x50_P" units="RPM (P; 50 RPM/point)" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
+      </table>
+      <table name="Engine Load [U8 FFFF849A; x2] (%)" type="X Axis" scaling="Axis_Load_Pct_x0p390625_U8_P" storageaddress="0x0E0A2" storagetype="uint8" endian="big" sizex="4">
+        <scaling name="Axis_Load_Pct_x0p390625_U8_P" units="%" expression="x*0.390625" to_byte="x/0.390625" format="0.000" fineincrement="0.390625" coarseincrement="3.90625" storagetype="uint8" endian="big" />
+      </table>
+      <description>Target-verified 4x4 UBYTE warm fuel enrichment map read via sub_22B44 at 0x4DB74 (sub_4DAB0): Y=0x0E2A1 [16,24,56,64] RPM query U8[FFFF85A4]; X=0x0E0A2 [64,102,153,205] 2*Load query min(255, U8[FFFF849A]&lt;&lt;1). Feeds U16[FFFF1C8C] -&gt; U16[FFFF1C9E] (sub_4E034) -&gt; U16[FFFF1C9A] (sub_4E144) -&gt; sub_5425C final fuel pulsewidth (corrected from earlier Idle Speed mislabeling). ROM Pattern: 4x4 uint8 u=13/16 range=[21..57] (rows_dec).</description>
+    </table>
+    <table name="mTKHTTW1 — High coolant temperature fuel enrichment compensation [P] (0x0EA90)" category="Main//Fuel Delivery//Main &amp; Enrichment" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EA90" storagetype="uint8" endian="big" sizey="8">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="Coolant Temperature Zoomed +80..+115 degC [SH7058-TARGET; (AN27-192)x4]" type="Static Y Axis" scaling="Axis_Temp_C_from_AN27_ECT_x0p15625_plus80" storagetype="uint16" endian="big" sizey="8">
+        <scaling name="Axis_Temp_C_from_AN27_ECT_x0p15625_plus80" units="Celsius" expression="x*0.15625+80" to_byte="(x-80)*6.4" format="0.0" fineincrement="0.15625" coarseincrement="1.5625" storagetype="uint16" endian="big" />
+        <data>0</data>
+        <data>32</data>
+        <data>64</data>
+        <data>96</data>
+        <data>128</data>
+        <data>160</data>
+        <data>192</data>
+        <data>224</data>
+      </table>
+      <description>Use (mTKHTTW1): High coolant temperature fuel enrichment compensation. ROM Pattern: 8pt uint8 u=6/8 range=[0..16] monotonic_inc [0,0,0,4..13,16]. A2L corroboration: donor mTKHTTW1 describes high-coolant-temperature fuel-enrichment compensation (payload/helper match). EL19A target lookup includes ECT U8 FFFF84B8, matching the coolant-temperature domain. The donor coefficient is not target-verified; retain Raw_UBYTE Z scaling. Target consumer closure: sub_4DDEC@0x4DECA evaluates 0x0EA90(ECT) * 0x09B1E(4x4 Load x RPM weight) -&gt; U16[FFFF12FA] (FFFF1054+0x2A6, slew-limited by 0x09272=5, capped by 0x0950A=7799) -&gt; U16[FFFF1C9E] (sub_4E034) -&gt; U16[FFFF1C9A] -&gt; sub_5425C final fuel PW.</description>
+    </table>
+    <table name="2D IMPL uint8 8x1 [AN27 ECT QUERY; STACK-LOCAL RESULT] (0x0EBC8)" category="Main//Fuel Delivery//Main &amp; Enrichment" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EBC8" storagetype="uint8" endian="big" sizey="8">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="AN27 ECT (degC) [U8 FFFF84B8 rescaled; 0..224 step 32]" type="Static Y Axis" scaling="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" storagetype="uint16" endian="big" sizey="8">
+        <scaling name="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" units="Celsius" expression="x*0.625-40" to_byte="x*1.6+64" format="0.0" fineincrement="0.625" coarseincrement="6.25" storagetype="uint16" endian="big" />
+        <data>0</data>
+        <data>32</data>
+        <data>64</data>
+        <data>96</data>
+        <data>128</data>
+        <data>160</data>
+        <data>192</data>
+        <data>224</data>
+      </table>
+      <description>Evidence: [SH7058-TARGET QUERY AXIS / BOUNDED RESULT] sub_22DF8@0x4DACE passes U8[FFFF84B8] as the curve query; adjacent 0x0EBD8 is a separate lookup queried by U8[FFFF849A]. FFFF84B8 is rescaled AN27 ECT (Celsius=raw*0.625-40). The 0x0EBC8 return is stack-local; keep Z Raw_UBYTE. ROM Pattern: 8pt uint8 u=5/8 range=[0..58] monotonic_dec [58,51,38,27..0,0]. Target consumer closure: sub_4DAB0 multiplies 0x0EBC8(ECT) * 0x0EBD8(Load) * 0x0EBE8(U8[FFFF85A9]) &gt;&gt; 12 into cold-load enrichment -&gt; U16[FFFF1C8C] -&gt; U16[FFFF1C9E] -&gt; U16[FFFF1C9A] -&gt; sub_5425C final fuel PW.</description>
+    </table>
+    <table name="2D AXIS uint8 8x1 [RAW] (0x0EBD8)" category="Main//Fuel Delivery//Main &amp; Enrichment" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EBD8" storagetype="uint8" endian="big" sizey="8">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="Engine Load [U8 FFFF849A; x0.78125] (%) @ 0x0E092" type="Y Axis" scaling="Axis_Load_Pct_0p78125" storageaddress="0x0E092" storagetype="uint8" endian="big" sizey="8">
+        <scaling name="Axis_Load_Pct_0p78125" units="%" expression="x*0.78125" to_byte="x/0.78125" format="0.0" fineincrement="0.78125" coarseincrement="7.8125" storagetype="uint8" endian="big" />
+      </table>
+      <description>Target consumer closure: sub_4DAB0@0x4DB06 evaluates 0x0EBD8 against Load axis 0x0E092 (query U8[FFFF849A], 0..87.5%) and multiplies 0x0EBC8(ECT) * 0x0EBE8(U8[FFFF85A9]) into U16[FFFF1C8C] -&gt; U16[FFFF1C9E] -&gt; sub_5425C final fuel PW. ROM Pattern: 8pt uint8 u=4/8 range=[0..64] monotonic_inc [0,0,21,42..64,64].</description>
+    </table>
+    <table name="[P] Cold-Load Fuel Enrichment Taper Curve (0x0EBE8)" category="Main//Fuel Delivery//Main &amp; Enrichment" storageaddress="0x0EBE8" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="Y Axis Raw [U8 FFFF85A9] @ 0x0E09A" type="Y Axis" storageaddress="0x0E09A" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8">
+        <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      </table>
+      <description>Target consumer closure: sub_4DAB0@0x4DB12 evaluates 0x0EBE8 against 0x0E09A [0,32,64,96,128,160,192,224] using query U8[FFFF85A9], multiplying 0x0EBC8(ECT) * 0x0EBD8(Load) -&gt; U16[FFFF1C8C] -&gt; U16[FFFF1C9E] -&gt; sub_5425C final fuel PW. ROM Pattern: 8pt uint8 u=3/8 range=[0..64] monotonic_dec [64,64,64,64..0,0].</description>
+    </table>
+    <table name="Half-Cylinder / Firing-Events-Per-Rev Divisor (0x08A0A)" category="Main//Fuel Delivery//Main &amp; Enrichment" type="1D" scaling="Raw_UBYTE" storageaddress="0x08A0A" storagetype="uint8" endian="big" sizex="1" sizey="1">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <description>Target-verified 8-bit constant (raw=2 = 4 cylinders / 2 firing events per rev) paired with KCONST 0x094EE in both forward MAF-&gt;TP (0x374F6 denominator RPM * 0x08A0A) and reverse TP-&gt;airmass (0x56C9A numerator TP * RPM * 0x08A0A). ROM Pattern: Scalar uint8=2 (0x2).</description>
+    </table>
+    <table name="High-ECT Fuel Enrichment Slew Rate Step Limit (0x09272)" category="Main//Fuel Delivery//Main &amp; Enrichment" type="1D" scaling="Raw_UWORD" storageaddress="0x09272" storagetype="uint16" endian="big" sizex="1" sizey="1">
+      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+      <description>Target-verified 16-bit slew-rate step limit read at 0x4DF5C and 0x4DF7C (sub_4DDEC) smoothing U16[FFFF12FA] (0x0EA90 * 0x09B1E). ROM Pattern: Scalar uint16=5 (0x5).</description>
+    </table>
+    <table name="Base Target Equivalence Ratio Fallback (Q14 Unity) (0x092F2)" category="Main//Fuel Delivery//Main &amp; Enrichment" type="1D" scaling="Raw_UWORD" storageaddress="0x092F2" storagetype="uint16" endian="big" sizex="1" sizey="1">
+      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+      <description>Target-verified 16-bit Q14 unity constant (16384 = 0x4000 = 1.000) referenced in sub_4E0E4@0x4E0F4 for U16[FFFF1C9C]. With ROM[0x08CD6]=0xE0 stock, U16[FFFF1C9C] tracks U8[FFFF8506]&lt;&lt;7 clamped [0x1000..0x6000] and multiplies U16[FFFF1C9E] in sub_4E144 -&gt; U16[FFFF1C9A] -&gt; sub_5425C fuel PW. ROM Pattern: Scalar uint16=16384 (0x4000).</description>
+    </table>
+    <table name="KCONST — Base MAF-to-TP Fuel Constant (0x094EE)" category="Main//Fuel Delivery//Main &amp; Enrichment" type="1D" scaling="Raw_UWORD" storageaddress="0x094EE" storagetype="uint16" endian="big" sizex="1" sizey="1">
+      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+      <description>Target-verified Nissan K constant (raw=27891 / 0x6CF3). Forward-used in sub_37438@0x374D4 ((U32[FFFF183C] * 0x094EE * 0x08B83) / (RPM * 0x08A0A) * 9163 &gt;&gt; 16 -&gt; U16[FFFF84AC] -&gt; U16[FFFF8496] -&gt; TP), and inverted in 0x56C9A ((TP * RPM * 0x08A0A * 6250) / ((0x094EE * 39455) &gt;&gt; 15) -&gt; U16[FFFF1D42]). Scaling this value directly scales base fueling across the map. ROM Pattern: Scalar uint16=27891 (0x6CF3).</description>
+    </table>
+    <table name="Total Combined Fuel + High-ECT Enrichment Ceiling Offset (0x0950A)" category="Main//Fuel Delivery//Main &amp; Enrichment" type="1D" scaling="Raw_UWORD" storageaddress="0x0950A" storagetype="uint16" endian="big" sizex="1" sizey="1">
+      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+      <description>Target-verified 16-bit cap constant read at 0x4DFDC (sub_4DDEC): caps U16[FFFF12FA] (0x0EA90 * 0x09B1E) at 0x4000 + 7799 - U16[FFFF1C9C]. ROM Pattern: Scalar uint16=7799 (0x1E77).</description>
     </table>
     <table name="Fueling Pulsewidth Piecewise Shaping Parameters (4x1 UWORD) [SH7058-TARGET] (0x093DA)" category="Main//Fuel Delivery//Pulsewidth Shaping &amp; Injector Cut" type="2D" scaling="Raw_UWORD" storageaddress="0x093DA" storagetype="uint16" endian="big" sizey="4">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -724,17 +816,17 @@ UpRev Nissan Tuning Guide Rev2 correspondence: Fuel Compensation Main family (gu
       </table>
       <description>Evidence: Target-verified 4x1 UWORD_BE vector ([0x3614, 0x2B8E, 0x0F7A, 0x1D46]) loaded as GBR in sub_543CC (0x543D2..0x54450) called by sub_4A784 -&gt; U16[FFFF1276+2*ch] -&gt; sub_4A876 -&gt; sub_28794 (ATUII_DCNT8A..D). Evaluates two linear shaping branches (w0*x + 100*w2)&gt;&gt;14 and (w1*x + 100*w3)&gt;&gt;14 on base pulsewidth x. ROM Pattern: 4pt uint16 u=4/4 range=[3962..13844] non-monotonic [13844,11150,3962,7494].</description>
     </table>
+    <table name="Injector Latency Battery Voltage Slope Adder (0x08578)" category="Main//Fuel Delivery//Pulsewidth Shaping &amp; Injector Cut" type="1D" scaling="Raw_UBYTE" storageaddress="0x08578" storagetype="uint8" endian="big" sizex="1" sizey="1">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <description>Target-verified 8-bit slope constant (mov.b @r5,r6 at 0x5009E in sub_50088). Computes ((175 - U8[FFFF852A]) * 92) / 128 added to base latency 0x08E64 -&gt; U16[FFFF1D6E] (0.08V/LSB around 14.0V). ROM Pattern: Scalar uint8=92 (0x5C).</description>
+    </table>
     <table name="Per-Channel Injector Fire/Skip Threshold (0x08 &lt;&lt; 7 = 0x0400) (0x088CE)" category="Main//Fuel Delivery//Pulsewidth Shaping &amp; Injector Cut" type="1D" scaling="Raw_UBYTE" storageaddress="0x88CE" storagetype="uint8" endian="not_applicable" sizex="1" sizey="1">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <description>Evidence: [WO90366 TARGET-VERIFIED RAW SCALAR; V23 NEW CANDIDATE; UNITS/PRODUCER UNRESOLVED] Target byte 0x88CE = 0x08 (8). sub_4A912 reads it at 0x4A922, zero-extends and shifts left 7 -&gt; comparison threshold 0x0400; at 0x4A942 compares against signed per-channel word U16[FFFF119C+2*ch], participating in FFFF100E fire/skip state. Corrected WO90356 edge: sub_5425C... ROM Pattern: Scalar uint8=8 (0x8).</description>
     </table>
-    <table name="mEXNFC — Fuel Cut Enable / Cut-in Speed [P] (0x868D)" category="Main//Fuel Delivery//Fuel Cut &amp; Deceleration" type="1D" scaling="Fuel_Cut_RPM_x50" storageaddress="0x868D" storagetype="uint8" endian="not_applicable" sizex="1" sizey="1">
-      <scaling name="Fuel_Cut_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
-      <description>Evidence: [SH7058-TARGET SCALAR; HIGH-CONFIDENCE FUEL-CUT CUT-IN ROLE; RPM SCALE TARGET-VERIFIED; USER-SELECTED SYMBOL] Target ROM byte is 0x28 (40). sub_480A4 directly compares U8[FFFF85A4] against 0x868D on the higher-threshold leg (0x481F4..0x48204); 0x868E is the paired lower threshold in the same stateful hysteresis routine. Action C / V19 RPM-axis evidence establishes U8[FFFF85A4] = 50 RPM/count, so this threshold is 2,000 RPM. Donor cross-reference: M4R A2L mEXNFC ("Continuous NO. Load cut-in speed"), assigned to KF7-312.6[34] ("Fuel cut") with COMP_0020 = 50 rpm/count. Donor wording supports continuous no-load fuel cut; equivalence to every moving-vehicle deceleration fuel-cut condition is not separately resolved. sub_480A4 returns an inverted status relative to internal state bit 5; this scalar is not itself a final injector command. The historical scalar_alignment TSV address bracket differs and is recorded in the investigation sync note; the V23 address assignment follows the target high/low hysteresis pair. ROM Pattern: Scalar uint8=40 (0x28).</description>
-    </table>
-    <table name="mEXNRC — Fuel Cut Resume / Recovery Speed [P] (0x868E)" category="Main//Fuel Delivery//Fuel Cut &amp; Deceleration" type="1D" scaling="Fuel_Cut_RPM_x50" storageaddress="0x868E" storagetype="uint8" endian="not_applicable" sizex="1" sizey="1">
-      <scaling name="Fuel_Cut_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
-      <description>Evidence: [SH7058-TARGET SCALAR; HIGH-CONFIDENCE FUEL-CUT RECOVERY ROLE; RPM SCALE TARGET-VERIFIED; USER-SELECTED SYMBOL] Target ROM byte is 0x1E (30). sub_480A4 directly compares U8[FFFF85A4] against 0x868E on the lower-threshold leg (0x481DE..0x481E8); 0x868D is the paired higher threshold in the same stateful hysteresis routine. Action C / V19 RPM-axis evidence establishes U8[FFFF85A4] = 50 RPM/count, so this threshold is 1,500 RPM. Donor cross-reference: M4R A2L mEXNRC ("Continuous NO. Load cut recover speed"), assigned to KF7-312.6[34] ("Fuel cut") with COMP_0020 = 50 rpm/count. Donor wording supports continuous no-load fuel cut; equivalence to every moving-vehicle deceleration fuel-cut condition is not separately resolved. sub_480A4 returns an inverted status relative to internal state bit 5; this scalar is not itself a final injector command. The historical scalar_alignment TSV address bracket differs and is recorded in the investigation sync note; the V23 address assignment follows the target high/low hysteresis pair. ROM Pattern: Scalar uint8=30 (0x1E).</description>
+    <table name="Injector Latency / Dead-Time at 14.0V (0x08E64)" category="Main//Fuel Delivery//Pulsewidth Shaping &amp; Injector Cut" type="1D" scaling="Raw_UBYTE" storageaddress="0x08E64" storagetype="uint8" endian="big" sizex="1" sizey="1">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <description>Target-verified 8-bit base injector dead-time/latency at 14.0V (mov.b @r5,r14 at 0x500A6 in sub_50088): U16[FFFF1D6E] = max(0, 75 + ((175 - U8[FFFF852A]) * ROM[0x08578]) / 128). Retain raw timer counts until tick-to-ms period is finalized. ROM Pattern: Scalar uint8=75 (0x4B).</description>
     </table>
     <table name="Fuel Compensation Map (Transient Throttle) 1A [SH7058-CONSENSUS] (0x0AC62)" category="Main//Fuel Delivery//Transient &amp; Wall-Wetting" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AC62" storagetype="uint8" endian="big" sizex="8" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -790,26 +882,6 @@ UpRev Nissan Tuning Guide Rev2 correspondence: Fuel Compensation Main family (gu
         <data>224</data>
       </table>
       <description>Use (mTFLTSP): TWF transient wall-wetting change filter time constant. ROM Pattern: 8pt uint8 u=8/8 range=[5..12] monotonic_inc [5,6,7,8..11,12].</description>
-    </table>
-    <table name="Idle Speed Correction Map 2 [SH7058-CONSENSUS] (0x0A652)" category="Main//Idle Speed Control//PID Control &amp; Corrections" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A652" storagetype="uint8" endian="big" sizex="4" sizey="4">
-      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; 50 RPM/point, provisional]" type="Y Axis" scaling="Axis_RPM_x50_P" storageaddress="0x0E2A1" storagetype="uint8" endian="big" sizey="4">
-        <scaling name="Axis_RPM_x50_P" units="RPM (P; 50 RPM/point)" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
-      </table>
-      <table name="Engine Load [U8 FFFF849A; x2] (%)" type="X Axis" scaling="Axis_Load_Pct_x0p390625_U8_P" storageaddress="0x0E0A2" storagetype="uint8" endian="big" sizex="4">
-        <scaling name="Axis_Load_Pct_x0p390625_U8_P" units="%" expression="x*0.390625" to_byte="x/0.390625" format="0.000" fineincrement="0.390625" coarseincrement="3.90625" storagetype="uint8" endian="big" />
-      </table>
-      <description>Evidence: [2026-12-22 RPM SANITY PASS; PROVISIONAL] Replaced implausible 400 RPM/bin (or raw static RPM) display with plausible 50 RPM/point (or 25 RPM/point) provisional presentation; final U8[FFFF85A4] physical scaling remains provisional. [SH7058-TARGET AXIS] sub_22B44@0x4DB74: Y=0x0E2A1 [16,24,56,64] -&gt; 6400,9600,22400,25600 RPM via U8[FFFF85A4] (floor RPM/400 on... ROM Pattern: 4x4 uint8 u=13/16 range=[21..57] (rows_dec).</description>
-    </table>
-    <table name="Idle Speed Correction Map 1 [SH7058-CONSENSUS] (0x0AC12)" category="Main//Idle Speed Control//PID Control &amp; Corrections" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AC12" storagetype="uint8" endian="big" sizex="4" sizey="4">
-      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; 50 RPM/point, provisional]" type="Y Axis" scaling="Axis_RPM_x50_P" storageaddress="0x0E2A1" storagetype="uint8" endian="big" sizey="4">
-        <scaling name="Axis_RPM_x50_P" units="RPM (P; 50 RPM/point)" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
-      </table>
-      <table name="Engine Load [U8 FFFF849A; x2] (%)" type="X Axis" scaling="Axis_Load_Pct_x0p390625_U8_P" storageaddress="0x0E0A2" storagetype="uint8" endian="big" sizex="4">
-        <scaling name="Axis_Load_Pct_x0p390625_U8_P" units="%" expression="x*0.390625" to_byte="x/0.390625" format="0.000" fineincrement="0.390625" coarseincrement="3.90625" storagetype="uint8" endian="big" />
-      </table>
-      <description>Evidence: [2026-12-22 RPM SANITY PASS; PROVISIONAL] Replaced implausible 400 RPM/bin (or raw static RPM) display with plausible 50 RPM/point (or 25 RPM/point) provisional presentation; final U8[FFFF85A4] physical scaling remains provisional. [SH7058-TARGET AXIS] sub_22B44@0x4B606: Y=0x0E2A1 [16,24,56,64] -&gt; 6400,9600,22400,25600 RPM via U8[FFFF85A4] (floor RPM/400 on... ROM Pattern: 4x4 uint8 u=13/16 range=[21..57] (rows_dec).</description>
     </table>
     <table name="mTAFMRCGH — Idle Operating Correction Gain Curve [SH7058-CONSENSUS] (0x0E4D4)" category="Main//Idle Speed Control//PID Control &amp; Corrections" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E4D4" storagetype="uint8" endian="big" sizey="4">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -891,6 +963,16 @@ UpRev Nissan Tuning Guide Rev2 correspondence: Fuel Compensation Main family (gu
       </table>
       <description>ROM Pattern: 16pt uint8 u=4/16 range=[0..63] monotonic_dec [63,63,53,41..0,0].</description>
     </table>
+    <table name="Ignition Timing Clamp / Trim Threshold Map [Target Ignition Path] (0x0AC12)" category="Main//Ignition Timing//Advance, Output Limits &amp; IAT Comp" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AC12" storagetype="uint8" endian="big" sizex="4" sizey="4">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="Engine Speed (RPM) [U8 FFFF85A4; 50 RPM/point, provisional]" type="Y Axis" scaling="Axis_RPM_x50_P" storageaddress="0x0E2A1" storagetype="uint8" endian="big" sizey="4">
+        <scaling name="Axis_RPM_x50_P" units="RPM (P; 50 RPM/point)" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
+      </table>
+      <table name="Engine Load [U8 FFFF849A; x2] (%)" type="X Axis" scaling="Axis_Load_Pct_x0p390625_U8_P" storageaddress="0x0E0A2" storagetype="uint8" endian="big" sizex="4">
+        <scaling name="Axis_Load_Pct_x0p390625_U8_P" units="%" expression="x*0.390625" to_byte="x/0.390625" format="0.000" fineincrement="0.390625" coarseincrement="3.90625" storagetype="uint8" endian="big" />
+      </table>
+      <description>Target-verified 4x4 UBYTE threshold map read via sub_22B44 at 0x4B606 (sub_4B5B0): Y=0x0E2A1 RPM query U8[FFFF85A4]; X=0x0E0A2 2*Load query U8[FFFF849A]&lt;&lt;1. Writes U16[FFFF1314] (FFFF1054+0x2C0), gating ignition timing clamp in sub_50888@0x508B4 -&gt; U16[FFFF1C82+2*cyl] (corrected from earlier Idle Speed mislabeling). ROM Pattern: 4x4 uint8 u=13/16 range=[21..57] (rows_dec).</description>
+    </table>
     <table name="mADVPIAT / mPIADVAT — [SH7058-CONSENSUS] Reciprocal data/axis vector candidate (0x0DE6E)" category="Main//Ignition Timing//Advance, Output Limits &amp; IAT Comp" type="2D" scaling="Raw_UBYTE" storageaddress="0x0DE6E" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="AXIS_0x0E2ED" type="Y Axis" scaling="Raw_UBYTE" storageaddress="0x0E2ED" storagetype="uint8" endian="big" sizey="16">
@@ -951,6 +1033,56 @@ UpRev Rev2 correspondence: high-octane Ignition Timing Trim. Candidate symbol mM
       <description>Evidence: [WO90366/WO90358 x-64 IGNITION DEGREE SCALING FLAG: UNPROVEN; RAW UBYTE PRESENTED IN V23 STAGING] V22 presented expression x-64 (P_Ign_Degrees_RawMinus64_Bit7Preserving) as provisional degrees. WO90366 shows the reader/scheduler path (sub_472DC -&gt; sub_22CB8 -&gt; sub_4410E -&gt; sub_470CC -&gt; sub_27720; default map when mode bit 5 clear) participates in ignition... ROM Pattern: 16x16 uint8 u=45/256 range=[46..198] (non-mono-surface, bit7_set=154/256). XDF bridge: 19BE2A.xdf 0x9B51 maps to target 0x09DAE (16x16 U8; block delta +0x25D) and is labelled 'Ignition timing trim - warm, regular fuel' [~]. Keep Raw_UBYTE; target x-minus-64 and bit7 conversion are not established.
 UpRev Rev2 correspondence: regular-fuel Ignition Timing Trim. Candidate symbol mMADVTRMR is from a Nissan/V6 SH7058 donor A2L and agrees with the XDF regular-fuel label; exact EL19A donor identity is not proven. Keep Raw_UBYTE; degree conversion, bit-7 handling, and x-minus-64 remain unresolved.</description>
     </table>
+    <table name="[P] Burn Model — Flame Speed vs Absolute Load × RPM — Map A (4×4) (0x0A0E2)" category="Main//Ignition Timing//Burn Model" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A0E2" storagetype="uint8" endian="big" sizex="4" sizey="4">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="Absolute Engine Load (%) [U8 FFFF849A]" type="X Axis" scaling="Axis_Load_Pct_0p78125" storageaddress="0x0E002" storagetype="uint8" endian="big" sizex="4">
+        <scaling name="Axis_Load_Pct_0p78125" units="%" expression="x*0.78125" to_byte="x/0.78125" format="0.0" fineincrement="0.78125" coarseincrement="7.8125" storagetype="uint8" endian="big" />
+      </table>
+      <table name="Engine Speed Coarse (RPM)" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0E006" storagetype="uint8" endian="big" sizey="4">
+        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
+      </table>
+      <description>Evidence: [P; strong VQ40 XDF cross-donor correspondence; target lookup and multiplier chain verified]. Target sub_22B44@0x43F02 looks up this 4x4 UBYTE surface using U8[FFFF849A] (absolute-load-associated input) and U8[FFFF85A4] (engine-speed query; axis 0x0E006 uses the corrected x50 RPM scale). Its raw result is staged at FFFF1207, multiplied by two 8-point modifiers from 0x0E7D8 and 0x0E7C8, and combined as min(255,(raw*g1*g2)&gt;&gt;14) into FFFF1206. VQ40 XDF 19BE2A.xdf labels the strongly correlated 4x4 donor surface at 0x9EA1 as "Burn model - flame speed (rpm x load)" (Pearson r≈0.963; Spearman rho≈0.982); this is a semantic analogue, not a target scaling or breakpoint equivalence. Keep target Z as Raw_UBYTE: do not import donor cc/ms units or Z conversion. Downstream dataflow joins the broader ignition-correction/spark-timer path, but target final spark angle and degrees remain unproven. ROM Pattern: 4x4 uint8 values [24,49,67,83; 28,56,78,96; 32,64,89,110; 36,73,101,125].</description>
+    </table>
+    <table name="[P] Burn Model — Flame Speed vs Absolute Load × RPM — Map B (4×4; paired variant) (0x0A272)" category="Main//Ignition Timing//Burn Model" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A272" storagetype="uint8" endian="big" sizex="4" sizey="4">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="Engine Load / Base Fuel Schedule (%)" type="X Axis" scaling="Axis_Load_Pct_0p78125" storageaddress="0x0E002" storagetype="uint8" endian="big" sizex="4">
+        <scaling name="Axis_Load_Pct_0p78125" units="%" expression="x*0.78125" to_byte="x/0.78125" format="0.0" fineincrement="0.78125" coarseincrement="7.8125" storagetype="uint8" endian="big" />
+      </table>
+      <table name="Engine Speed Coarse (RPM)" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0E006" storagetype="uint8" endian="big" sizey="4">
+        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
+      </table>
+      <description>Evidence: [P; paired Map B assignment from the EL19A A/B map grouping; independent selector semantics unresolved]. This is the companion 4x4 UBYTE surface to Map A at 0x0A0E2, sharing load axis 0x0E002 and RPM axis 0x0E006. The A/B pairing places it in the same provisional burn-model family, but this Map B payload has not been independently matched to the VQ40 0x9EA1 donor surface and its branch/mode selection has not been separately closed. Keep target Z as Raw_UBYTE; do not transfer donor units or scaling. ROM Pattern: 4x4 uint8 u=15/16 range=[93..128] (non-mono-surface, bit7_set=1/16).</description>
+    </table>
+    <table name="[P] Burn Model — Burning-Speed Correction vs Mixture Strength (8×1; neutral stock vector) (0x0E7C8)" category="Main//Ignition Timing//Burn Model" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E7C8" storagetype="uint8" endian="big" sizey="8">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="Mixture Strength Factor (dimensionless; 1.0 = stoichiometric) [query U16 FFFF11BE]" type="Static Y Axis" scaling="Axis_MixtureStrength_From_QueryQ14" storagetype="uint16" endian="big" sizey="8">
+        <scaling name="Axis_MixtureStrength_From_QueryQ14" units="factor" expression="x/256+0.5" to_byte="(x-0.5)*256" format="0.000" fineincrement="0.125" coarseincrement="0.25" storagetype="uint16" endian="big" />
+        <data>0</data>
+        <data>32</data>
+        <data>64</data>
+        <data>96</data>
+        <data>128</data>
+        <data>160</data>
+        <data>192</data>
+        <data>224</data>
+      </table>
+      <description>Evidence: [P; target lookup and query transformation verified; semantic identity supported by close VQ40 XDF correspondence]. At sub_22DF8@0x43EF0 this curve is indexed by a transformed U16[FFFF11BE]: values below 0x2000 clamp to query 0; 0x2000..0x5FFF are transformed as (word-0x2000)&gt;&gt;6; values at/above 0x6000 clamp to 255 (the lookup saturates at its final breakpoint 224). The resulting 0..224 grid corresponds to mixture-strength factors 0.5..1.375 in 0.125 steps, matching the XDF axis for VQ40 19BE2A.xdf 0xE487, "Burn model - burning speed vs mixture strength". EL19A payload is [128,128,128,128,128,128,128,128], exactly matching the donor's flat stock vector; 128 is neutral in the target multiplier arithmetic, so this modifier has no stock effect. The FFFF11BE producer and whether the value represents commanded, measured, or otherwise modeled mixture strength remain unresolved. Keep Z as Raw_UBYTE; do not infer a non-neutral tuning effect from the stock data. ROM Pattern: 8pt uint8 CONST 128.</description>
+    </table>
+    <table name="[P] Burn Model — Burning-Speed Correction vs Coolant Temperature (8×1) (0x0E7D8)" category="Main//Ignition Timing//Burn Model" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E7D8" storagetype="uint8" endian="big" sizey="8">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="Coolant Temperature (ECT, degC) [SH7058-TARGET; AN27 U8 FFFF84B8]" type="Static Y Axis" scaling="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" storagetype="uint16" endian="big" sizey="8">
+        <scaling name="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" units="Celsius" expression="x*0.625-40" to_byte="x*1.6+64" format="0.0" fineincrement="0.625" coarseincrement="6.25" storagetype="uint16" endian="big" />
+        <data>0</data>
+        <data>32</data>
+        <data>64</data>
+        <data>96</data>
+        <data>128</data>
+        <data>160</data>
+        <data>192</data>
+        <data>224</data>
+      </table>
+      <description>Evidence: [P; target lookup call and ECT query confirmed; strong VQ40 XDF donor correspondence]. Target sub_22DF8@0x43E74 reads this 8-point UBYTE curve using AN27 ECT input U8[FFFF84B8]. The vector [104,108,113,117,121,124,128,128] closely matches VQ40 XDF 19BE2A.xdf 0xE497, named "Burn model - burning speed vs coolant" (MAE 1.375 raw counts; maximum difference 5). The donor indicates a coolant-dependent burning-speed factor below unity when cold, reaching unity at 80°C; that meaning is a strong semantic lead, not a transfer of donor scaling. Retain target Z as Raw_UBYTE; value 128 is the neutral factor in the target multiply chain. This modifier contributes to the internal burn-model result, not a proven direct spark-angle or degree value. ROM Pattern: 8pt uint8 values [104,108,113,117,121,124,128,128].</description>
+    </table>
     <table name="Knock Slice Map 1 (16x16) [SH7058-TARGET] (0B012)" category="Main//Knock Control//Slice Maps" type="3D" scaling="Raw_UBYTE" storageaddress="0x0B012" storagetype="uint8" endian="big" sizex="16" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Raw Query Index (U16[FFFF8494] &gt;&gt; 8) @ 0x0E0E2" type="X Axis" scaling="Axis_Raw" storageaddress="0x0E0E2" storagetype="uint8" endian="big" sizex="16">
@@ -980,6 +1112,21 @@ UpRev Rev2 correspondence: regular-fuel Ignition Timing Trim. Candidate symbol m
         <scaling name="Axis_RPM_x50_P" units="RPM (P; 50 RPM/point)" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
       </table>
       <description>Evidence: [2026-12-22 RPM SANITY PASS; PROVISIONAL] Replaced implausible 400 RPM/bin (or raw static RPM) display with plausible 50 RPM/point (or 25 RPM/point) provisional presentation; final U8[FFFF85A4] physical scaling remains provisional. [SH7058-TARGET] sub_22DA8@0x77CAA: Y=0x0E0BE [8,16,20,24,32,40,48,56,64,72,80,88,96,104,112,120] -&gt; 3200..48000 RPM (400... ROM Pattern: 16x16 uint8 u=27/256 range=[13..44] (non-mono-surface). XDF semantic alternative retained, not promoted: 19BE2A.xdf 0xB391 maps to target 0x0B212 and calls it 'Misfire detection threshold (D)' [?]. This conflicts with the EL19A target-side Knock Slice Map 3 reader/axis evidence; preserve the target-side title and record misfire-threshold as an unresolved donor alternative.</description>
+    </table>
+    <table name="RPM-Indexed ETC Torque Ceiling / Soft Rev-Limiter Curve [Disabled 0xFFFF Stock] (0x102E6)" category="Main//Speed &amp; RPM Limiters//Rev Limiters" type="2D" scaling="Raw_UWORD" storageaddress="0x102E6" storagetype="uint16" endian="big" sizey="8">
+      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+      <table name="Static Engine Speed (RPM) [(U16[FFFF85DA]-32)&lt;&lt;8 -&gt; 400..3200 RPM]" type="Static Y Axis" scaling="Axis_RPM_x12p5" storagetype="uint16" endian="big" sizey="8">
+        <scaling name="Axis_RPM_x12p5" units="RPM" expression="x*12.5" to_byte="x/12.5" format="0" fineincrement="12.5" coarseincrement="100" storagetype="uint16" endian="big" />
+        <data>32</data>
+        <data>64</data>
+        <data>96</data>
+        <data>128</data>
+        <data>160</data>
+        <data>192</data>
+        <data>224</data>
+        <data>256</data>
+      </table>
+      <description>Target-verified 8x1 UWORD curve evaluated via sub_22E60 at 0x67670 when RPM torque-ceiling gate bit FFFF1E67.bit5 is active: query = (U16[FFFF85DA] - 32) &lt;&lt; 8 (400..3200 RPM step 400). Result + 0x8000 (signed offset binary: 0xFFFF -&gt; 0x7FFF = 100%, 0x8000 -&gt; 0%) is clamped by 0x090CC (32767) and written to U16[FFFF2B8C] in ETC torque-limit arbitration. ROM Pattern: CONST uint16[8] all=65535 (0xFFFF, disabled stock).</description>
     </table>
     <table name="Hard Rev Limiter Entry Delay Scalar [SH7058-TARGET] (0x08E1E)" category="Main//Speed &amp; RPM Limiters//Rev Limiters" type="1D" scaling="Raw_UBYTE" storageaddress="0x08E1E" storagetype="uint8" endian="big" sizex="1" sizey="1">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -1304,6 +1451,10 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
         <data>57344</data>
       </table>
       <description>ROM Pattern: 8pt uint16 u=8/8 range=[285..586] monotonic_inc [285,287,317,346..541,586].</description>
+    </table>
+    <table name="[P] Diagnostic / Emissions Monitor Eligibility Profile — Config Block Base (0x12844)" category="Other//Diagnostics &amp; Emissions//Eligibility" type="1D" scaling="Raw_UBYTE" storageaddress="0x12844" storagetype="uint8" endian="big" sizex="1" sizey="1">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <description>Provisional semantic label for the structured ROM eligibility/configuration block beginning at 0x12844. This 1-byte RomRaider entry is only a base-byte anchor, NOT a definition of the full block or a tunable calibration value. Target routines sub_B878C and sub_B87BC test multiple independent bit fields in this block and return compact status/failure masks; caller loc_73072 stores those masks in runtime record FFFFB4A8 at offsets +0x4D and +0x42. Evidence supports diagnostic/operating eligibility logic; emissions-monitor prerequisite logic is a leading hypothesis, but individual flags and OBD readiness mapping are not established. Confirmed block extent is at least 0x12844–0x12891; exact end boundary unknown. Keep raw UBYTE and [P] confidence; do not tune.</description>
     </table>
     <table name="ETC Diagnostic Threshold Map A (4x4; threshold units unresolved) [SH7058-TARGET AXES] (0x0AB62)" category="Other//Diagnostics &amp; Internal Monitors//ETC Diagnostic Maps" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AB62" storagetype="uint8" endian="big" sizex="4" sizey="4">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -1672,13 +1823,6 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
         <data>240</data>
       </table>
       <description>ROM Pattern: 16pt uint8 u=13/16 range=[0..255] monotonic_dec [255,255,255,210..26,0]. Preserved from v17 (non-overlapping extent; parked in Other until target reader proof closes).</description>
-    </table>
-    <table name="[P] Engine Operating Correction Curve (0EBE8) [Legacy-v17]" category="Other//Legacy Preserved Candidates (v17 &amp; Best-Guess)//2D Curves" storageaddress="0x0EBE8" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8">
-      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Y Axis Raw @ 0x0E09A" type="Y Axis" storageaddress="0x0E09A" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8">
-        <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      </table>
-      <description>ROM Pattern: 8pt uint8 u=3/8 range=[0..64] monotonic_dec [64,64,64,64..0,0]. Preserved from v17 (non-overlapping extent; parked in Other until target reader proof closes).</description>
     </table>
     <table name="[P] Idle Coolant Compensation Curve Rise [S] (ECCE) [Legacy-v17]" category="Other//Legacy Preserved Candidates (v17 &amp; Best-Guess)//2D Curves" storageaddress="0x0ECCE" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -2601,21 +2745,6 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
       <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 16pt uint16 u=15/16 range=[0..64008] monotonic_inc [0,5728,7879,13061..64008,64008].</description>
-    </table>
-    <table name="[P] EVAP Leak-Test Curve Axis (0x10498)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UWORD" storageaddress="0x10498" storagetype="uint16" endian="big" sizey="8">
-      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-      <table name="Ordinal index (0..7; EVAP curve query binding unconfirmed)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
-        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-        <data>0</data>
-        <data>1</data>
-        <data>2</data>
-        <data>3</data>
-        <data>4</data>
-        <data>5</data>
-        <data>6</data>
-        <data>7</data>
-      </table>
-      <description>Provisional axis identity from the VQ40 donor XDF cross-reference: donor address 0x10498 is described as the 8-point raw axis for the EVAP leak-test curve at 0x10488. User-supplied cross-reference score: 0.933. EL19A candidate extent is 8 UWORD big-endian points (16 bytes). The donor identifies the associated curve and ordinal length, but this does not establish the EL19A reader, query source, curve semantics, or physical unit. Keep Raw_UWORD and an ordinal 0..7 display; do not transfer a physical scale or assert target-side EVAP behavior as verified.</description>
     </table>
     <table name="mTENBRTH — Engine-brake region accelerator ratio threshold curve [M4R-HYP] (0x104EC)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x104EC" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -4187,21 +4316,6 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
 
 Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerator pedal map - post-blend gain”. The corresponding EL19A object is 0x10246, where target arithmetic proves a Q15 multiplier. Retain EL19A x/32768 scaling and target address; donor address/scaling are not imported.</description>
     </table>
-    <table name="2D IMPL uint16 8x1 [CONST] (0x102E6)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UWORD" storageaddress="0x102E6" storagetype="uint16" endian="big" sizey="8">
-      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-      <table name="Static raw UWORD grid [8 points; 0x0000..0xE000 step 0x2000; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
-        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-        <data>0</data>
-        <data>8192</data>
-        <data>16384</data>
-        <data>24576</data>
-        <data>32768</data>
-        <data>40960</data>
-        <data>49152</data>
-        <data>57344</data>
-      </table>
-      <description>ROM Pattern: CONST uint16[8] all=65535 (0xFFFF).</description>
-    </table>
     <table name="2D IMPL uint16 4x1 [CONST] (0x1037C)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UWORD" storageaddress="0x1037C" storagetype="uint16" endian="big" sizey="4">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Static raw UWORD grid [4 points; 0x0000..0xC000 step 0x4000; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="4">
@@ -4609,36 +4723,6 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
       </table>
       <description>ROM Pattern: 8pt uint8 u=6/8 range=[30..70] non-monotonic [70,69,64,39..70,70].</description>
     </table>
-        <table name="[P] Burn Model — Burning-Speed Correction vs Mixture Strength (8×1; neutral stock vector) (0x0E7C8)" category="Main//Ignition Timing//Burn Model" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E7C8" storagetype="uint8" endian="big" sizey="8">
-      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Mixture Strength Factor (dimensionless; 1.0 = stoichiometric) [query U16 FFFF11BE]" type="Static Y Axis" scaling="Axis_MixtureStrength_From_QueryQ14" storagetype="uint16" endian="big" sizey="8">
-        <scaling name="Axis_MixtureStrength_From_QueryQ14" units="factor" expression="x/256+0.5" to_byte="(x-0.5)*256" format="0.000" fineincrement="0.125" coarseincrement="0.25" storagetype="uint16" endian="big" />
-        <data>0</data>
-        <data>32</data>
-        <data>64</data>
-        <data>96</data>
-        <data>128</data>
-        <data>160</data>
-        <data>192</data>
-        <data>224</data>
-      </table>
-      <description>Evidence: [P; target lookup and query transformation verified; semantic identity supported by close VQ40 XDF correspondence]. At sub_22DF8@0x43EF0 this curve is indexed by a transformed U16[FFFF11BE]: values below 0x2000 clamp to query 0; 0x2000..0x5FFF are transformed as (word-0x2000)&gt;&gt;6; values at/above 0x6000 clamp to 255 (the lookup saturates at its final breakpoint 224). The resulting 0..224 grid corresponds to mixture-strength factors 0.5..1.375 in 0.125 steps, matching the XDF axis for VQ40 19BE2A.xdf 0xE487, "Burn model - burning speed vs mixture strength". EL19A payload is [128,128,128,128,128,128,128,128], exactly matching the donor's flat stock vector; 128 is neutral in the target multiplier arithmetic, so this modifier has no stock effect. The FFFF11BE producer and whether the value represents commanded, measured, or otherwise modeled mixture strength remain unresolved. Keep Z as Raw_UBYTE; do not infer a non-neutral tuning effect from the stock data. ROM Pattern: 8pt uint8 CONST 128.</description>
-    </table>
-<table name="[P] Burn Model — Burning-Speed Correction vs Coolant Temperature (8×1) (0x0E7D8)" category="Main//Ignition Timing//Burn Model" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E7D8" storagetype="uint8" endian="big" sizey="8">
-      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Coolant Temperature (ECT, degC) [SH7058-TARGET; AN27 U8 FFFF84B8]" type="Static Y Axis" scaling="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" storagetype="uint16" endian="big" sizey="8">
-        <scaling name="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" units="Celsius" expression="x*0.625-40" to_byte="x*1.6+64" format="0.0" fineincrement="0.625" coarseincrement="6.25" storagetype="uint16" endian="big" />
-        <data>0</data>
-        <data>32</data>
-        <data>64</data>
-        <data>96</data>
-        <data>128</data>
-        <data>160</data>
-        <data>192</data>
-        <data>224</data>
-      </table>
-      <description>Evidence: [P; target lookup call and ECT query confirmed; strong VQ40 XDF donor correspondence]. Target sub_22DF8@0x43E74 reads this 8-point UBYTE curve using AN27 ECT input U8[FFFF84B8]. The vector [104,108,113,117,121,124,128,128] closely matches VQ40 XDF 19BE2A.xdf 0xE497, named "Burn model - burning speed vs coolant" (MAE 1.375 raw counts; maximum difference 5). The donor indicates a coolant-dependent burning-speed factor below unity when cold, reaching unity at 80°C; that meaning is a strong semantic lead, not a transfer of donor scaling. Retain target Z as Raw_UBYTE; value 128 is the neutral factor in the target multiply chain. This modifier contributes to the internal burn-model result, not a proven direct spark-angle or degree value. ROM Pattern: 8pt uint8 values [104,108,113,117,121,124,128,128].</description>
-    </table>
     <table name="mTFPON — Fuel-rise waiting-time table [A2L payload-helper candidate] (0x0E7E0)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E7E0" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Coolant Temperature (ECT, degC) [SH7058-TARGET; AN27 U8 FFFF84B8]" type="Static Y Axis" scaling="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" storagetype="uint16" endian="big" sizey="8">
@@ -4864,21 +4948,6 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
       </table>
       <description>ROM Pattern: 8pt uint8 u=8/8 range=[97..128] non-monotonic [97,104,111,128..110,105].</description>
     </table>
-    <table name="mTKHTTW1 — High coolant temperature fuel enrichment compensation [P] (0x0EA90)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EA90" storagetype="uint8" endian="big" sizey="8">
-      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Coolant Temperature Zoomed +80..+115 degC [SH7058-TARGET; (AN27-192)x4]" type="Static Y Axis" scaling="Axis_Temp_C_from_AN27_ECT_x0p15625_plus80" storagetype="uint16" endian="big" sizey="8">
-        <scaling name="Axis_Temp_C_from_AN27_ECT_x0p15625_plus80" units="Celsius" expression="x*0.15625+80" to_byte="(x-80)*6.4" format="0.0" fineincrement="0.15625" coarseincrement="1.5625" storagetype="uint16" endian="big" />
-        <data>0</data>
-        <data>32</data>
-        <data>64</data>
-        <data>96</data>
-        <data>128</data>
-        <data>160</data>
-        <data>192</data>
-        <data>224</data>
-      </table>
-      <description>Use (mTKHTTW1): High coolant temperature fuel enrichment compensation. ROM Pattern: 8pt uint8 u=6/8 range=[0..16] monotonic_inc [0,0,0,4..13,16]. A2L corroboration: donor mTKHTTW1 describes high-coolant-temperature fuel-enrichment compensation (payload/helper match). EL19A target lookup includes ECT U8 FFFF84B8, matching the coolant-temperature domain. The donor coefficient is not target-verified; retain Raw_UBYTE Z scaling.</description>
-    </table>
     <table name="2D IMPL uint8 16x1 [RAW] (0x0EB30)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EB30" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [16 points; 0..240 step 16; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
@@ -4915,28 +4984,6 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
         <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
       <description>ROM Pattern: 8pt uint8 u=8/8 range=[0..40] monotonic_inc [0,4,12,22..38,40].</description>
-    </table>
-    <table name="2D IMPL uint8 8x1 [AN27 ECT QUERY; STACK-LOCAL RESULT] (0x0EBC8)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EBC8" storagetype="uint8" endian="big" sizey="8">
-      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="AN27 ECT (degC) [U8 FFFF84B8 rescaled; 0..224 step 32]" type="Static Y Axis" scaling="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" storagetype="uint16" endian="big" sizey="8">
-        <scaling name="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" units="Celsius" expression="x*0.625-40" to_byte="x*1.6+64" format="0.0" fineincrement="0.625" coarseincrement="6.25" storagetype="uint16" endian="big" />
-        <data>0</data>
-        <data>32</data>
-        <data>64</data>
-        <data>96</data>
-        <data>128</data>
-        <data>160</data>
-        <data>192</data>
-        <data>224</data>
-      </table>
-      <description>Evidence: [SH7058-TARGET QUERY AXIS / BOUNDED RESULT] sub_22DF8@0x4DACE passes U8[FFFF84B8] as the curve query; adjacent 0x0EBD8 is a separate lookup queried by U8[FFFF849A]. FFFF84B8 is rescaled AN27 ECT (Celsius=raw*0.625-40). The 0x0EBC8 return is stack-local; keep Z Raw_UBYTE. ROM Pattern: 8pt uint8 u=5/8 range=[0..58] monotonic_dec [58,51,38,27..0,0].</description>
-    </table>
-    <table name="2D AXIS uint8 8x1 [RAW] (0x0EBD8)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EBD8" storagetype="uint8" endian="big" sizey="8">
-      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Y Axis Raw @ 0x0E092" type="Y Axis" scaling="Axis_Raw" storageaddress="0x0E092" storagetype="uint8" endian="big" sizey="8">
-        <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      </table>
-      <description>ROM Pattern: 8pt uint8 u=4/8 range=[0..64] monotonic_inc [0,0,21,42..64,64].</description>
     </table>
     <table name="2D IMPL uint8 16x1 [RAW] (0x0EDF0)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EDF0" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -5382,6 +5429,21 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
       </table>
       <description>ROM Pattern: 8pt uint16 u=7/8 range=[500..1550] monotonic_inc [500,500,700,800..1200,1550].</description>
     </table>
+    <table name="[P] EVAP Leak-Test Curve Axis (0x10498)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UWORD" storageaddress="0x10498" storagetype="uint16" endian="big" sizey="8">
+      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+      <table name="Ordinal index (0..7; EVAP curve query binding unconfirmed)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
+        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <data>0</data>
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+        <data>4</data>
+        <data>5</data>
+        <data>6</data>
+        <data>7</data>
+      </table>
+      <description>Provisional axis identity from the VQ40 donor XDF cross-reference: donor address 0x10498 is described as the 8-point raw axis for the EVAP leak-test curve at 0x10488. User-supplied cross-reference score: 0.933. EL19A candidate extent is 8 UWORD big-endian points (16 bytes). The donor identifies the associated curve and ordinal length, but this does not establish the EL19A reader, query source, curve semantics, or physical unit. Keep Raw_UWORD and an ordinal 0..7 display; do not transfer a physical scale or assert target-side EVAP behavior as verified.</description>
+    </table>
     <table name="2D AXIS uint16 16x1 [RAW] (0x1061C)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UWORD" storageaddress="0x1061C" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Y Axis Raw @ 0x0F982" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0F982" storagetype="uint16" endian="big" sizey="16">
@@ -5411,6 +5473,45 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
         <data>61440</data>
       </table>
       <description>ROM Pattern: 16pt uint16 u=4/16 range=[0..256] monotonic_inc [0,114,228,256..256,256]. A2L structural-single lead: mTFNCRADV is the donor 'at the time of the start, ignition timing rotation compensation value table' (16-point UWORD, donor RPM axis 0–3000). EL19A reader context combines FFFF84B8 and FFFF84F8; their relation to the donor RPM axis and final consumer has not been proven. Add as a provisional symbol candidate only; retain Raw_UWORD.</description>
+    </table>
+    <table name="[P] Low-Range Throttle Flow Potential Vector (0x106EC)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UWORD" storageaddress="0x106EC" storagetype="uint16" endian="big" sizey="32">
+      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+      <table name="Ordinal index (0..31; target query/axis binding unconfirmed)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="32">
+        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <data>0</data>
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+        <data>4</data>
+        <data>5</data>
+        <data>6</data>
+        <data>7</data>
+        <data>8</data>
+        <data>9</data>
+        <data>10</data>
+        <data>11</data>
+        <data>12</data>
+        <data>13</data>
+        <data>14</data>
+        <data>15</data>
+        <data>16</data>
+        <data>17</data>
+        <data>18</data>
+        <data>19</data>
+        <data>20</data>
+        <data>21</data>
+        <data>22</data>
+        <data>23</data>
+        <data>24</data>
+        <data>25</data>
+        <data>26</data>
+        <data>27</data>
+        <data>28</data>
+        <data>29</data>
+        <data>30</data>
+        <data>31</data>
+      </table>
+      <description>Provisional identity from exact payload-family correlation. Target extent: 32 UWORD big-endian values (64 bytes), SHA-256 1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc; values are strictly increasing from 0 to 45187. This payload is byte-identical to EL19A 0x10EEA and 0x12BDE, the existing low-flow throttle-flow-potential vector family. VQ40 donor cross-reference: donor 0x10E7E is described as a 32-point "% throttle area per 1000 rpm" axis for the low-range torque-model air-charge-vs-throttle-area surface at 0x10FCE. This supports a normalized throttle-area / air-charge model association, but donor axis units and map semantics are not transferred to EL19A. EL19A WO70012's bounded reference review found no reader for 0x106EC itself; the bytes sit within the larger 0x106CC data block, and adjacent vector readers do not prove use of this subrange. The 64-byte candidate extent [0x106EC,0x1072C) ends immediately before the separate 0x1072C object. Ordinal index only; keep Raw_UWORD. No target query binding, runtime use, physical unit, or terminal consumer is established.</description>
     </table>
     <table name="mTMAXPTQ — Maximum engine output torque curve candidate [P] (0x10954)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UWORD" storageaddress="0x10954" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -5658,53 +5759,10 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
       <table name="Raw Query X [U16 FFFF8494 &gt;&gt; 8] @ 0x0F50A" type="X Axis" scaling="Axis_Raw" storageaddress="0x0F50A" storagetype="uint8" endian="big" sizex="8">
         <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; 50 RPM/point, provisional]" type="Y Axis" scaling="Axis_RPM_x50_P" storageaddress="0x0F4AE" storagetype="uint8" endian="big" sizey="8">
+      <table name="Engine Speed (RPM) [U8 FFFF85A4; 50 RPM/point, provisional] @ 0x0F49E" type="Y Axis" scaling="Axis_RPM_x50_P" storageaddress="0x0F49E" storagetype="uint8" endian="big" sizey="8">
         <scaling name="Axis_RPM_x50_P" units="RPM (P; 50 RPM/point)" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
       </table>
-      <description>Evidence: [P] Working semantic hypothesis, not a verified output assignment. Target reader sub_22C00 @ 0xAE928 evaluates this 8x8 UBYTE surface using Y query U8[FFFF85A4] against axis 0x0F4AE (RPM-like; 50 RPM/point remains provisional) and X query U16[FFFF8494] >> 8 against axis 0x0F50A (load/air-charge-like; physical units unresolved, with a gated 0xFF query override). The same routine separately evaluates 0x0ADF2; sub_AE9EA then selects/interpolates the two staged results using temperature-derived U8[FFFF84BA]. The 0x80-centred payload morphology and the 19BE2A XDF power-enrichment surface support a fuel/charge-correction lead only; the donor is a pattern analogy, not an address, axis or scaling equivalence. Target-side Z conversion and final output quantity remain unproven, and no injector-pulse or fuel-quantity endpoint has been established. Retain Raw_UBYTE and the Unknown category; do not display the Z values as percent, AFR or fuel mass.</description>
-    </table>
-      <table name="mRFTW1–mRFTW24 — Radiator Fan Switching Table — 24 coolant-temperature entries [P; A2L-aligned group] (0x08BD2)" category="Main//Cooling//Radiator Fan Control" type="2D" scaling="Raw_UBYTE" storageaddress="0x08BD2" storagetype="uint8" endian="big" sizey="24">
-      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Target address-order index (0..23; not mRFTW suffix order)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="24">
-        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-        <data>0</data>
-        <data>1</data>
-        <data>2</data>
-        <data>3</data>
-        <data>4</data>
-        <data>5</data>
-        <data>6</data>
-        <data>7</data>
-        <data>8</data>
-        <data>9</data>
-        <data>10</data>
-        <data>11</data>
-        <data>12</data>
-        <data>13</data>
-        <data>14</data>
-        <data>15</data>
-        <data>16</data>
-        <data>17</data>
-        <data>18</data>
-        <data>19</data>
-        <data>20</data>
-        <data>21</data>
-        <data>22</data>
-        <data>23</data>
-      </table>
-      <description>RomRaider tree screenshot shows one tunable item, "Radiator Fan Switching Table". EL19A scalar alignment v2 maps the contiguous UBYTE extent 0x08BD2–0x08BE9 to V6 donor values mRFTW1 through mRFTW24, all in FUNCTION_LIST KF7-377.1A[19] (Tier A in EVIDENCE/EL19A_scalar_alignment_v2.tsv). The donor suffix order is not ascending target-address order (mRFTW10–24 are placed immediately after mRFTW1, followed by mRFTW2–9), so the static index is only target byte order 0..23, not an inferred fan-state sequence. The donor COMPU_METHOD COMP_0035 / generated fragment formula differs in sign presentation (A2L metadata description "X-50" vs COEFFS/formula materialized as +50); no physical Celsius conversion is transferred. Keep raw UBYTE cells and an ordinal raw index until the target conversion/reader is reconciled. The grouping of 24 adjacent donor VALUE entries into the screenshot's one table is a provisional RomRaider presentation candidate, not target runtime proof.</description>
-    </table>
-    <table name="mRFTWHI — Radiator Fan High Coolant (Celsius) [P; A2L-aligned candidate, scale unresolved] (0x08BEA)" category="Main//Cooling//Radiator Fan Control" type="1D" scaling="Raw_UBYTE" storageaddress="0x08BEA" storagetype="uint8" endian="big" sizex="1" sizey="1">
-      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <description>RomRaider tree screenshot shows "Radiator Fan High Coolant (Celsius)". Scalar alignment v2 maps target byte 0x08BEA (value 150) to V6 mRFTWHI, "Radiator fan High requirement coolant temperature", in FUNCTION_LIST KF7-377.1A[19] (Tier A). Donor characteristic uses COMP_0035; however the donor method's "X-50" description conflicts with COEFFS / generated formula materialization (offset +50), so no donor Celsius conversion is imported. Keep Raw_UBYTE and candidate confidence until target reader and display formula are reconciled.</description>
-    </table>
-    <table name="mRFTWHYS — Radiator Fan Coolant Temperature Hysteresis [P; A2L-aligned candidate] (0x08BEB)" category="Main//Cooling//Radiator Fan Control" type="1D" scaling="Raw_UBYTE" storageaddress="0x08BEB" storagetype="uint8" endian="big" sizex="1" sizey="1">
-      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <description>RomRaider tree screenshot shows "Radiator Fan Coolant Temperature Hysteresis". Scalar alignment v2 maps target byte 0x08BEB (value 2) to V6 mRFTWHYS, "Radiator fan coolant temperature hysteresis", in FUNCTION_LIST KF7-377.1A[19] (Tier A). The donor COMP_0003 conversion is raw x1, but target runtime reader / comparison domain is not included in this alignment record; keep raw and provisional rather than assuming degrees Celsius.</description>
-    </table>
-    <table name="[P] Diagnostic / Emissions Monitor Eligibility Profile — Config Block Base (0x12844)" category="Other//Diagnostics &amp; Emissions//Eligibility" type="1D" scaling="Raw_UBYTE" storageaddress="0x12844" storagetype="uint8" endian="big" sizex="1" sizey="1">
-      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <description>Provisional semantic label for the structured ROM eligibility/configuration block beginning at 0x12844. This 1-byte RomRaider entry is only a base-byte anchor, NOT a definition of the full block or a tunable calibration value. Target routines sub_B878C and sub_B87BC test multiple independent bit fields in this block and return compact status/failure masks; caller loc_73072 stores those masks in runtime record FFFFB4A8 at offsets +0x4D and +0x42. Evidence supports diagnostic/operating eligibility logic; emissions-monitor prerequisite logic is a leading hypothesis, but individual flags and OBD readiness mapping are not established. Confirmed block extent is at least 0x12844–0x12891; exact end boundary unknown. Keep raw UBYTE and [P] confidence; do not tune.</description>
+      <description>Evidence: [P] Working semantic hypothesis, not a verified output assignment. Target reader sub_22C00 @ 0xAE928 evaluates this 8x8 UBYTE surface using Y query U8[FFFF85A4] against axis 0x0F4AE (RPM-like; 50 RPM/point remains provisional) and X query U16[FFFF8494] &gt;&gt; 8 against axis 0x0F50A (load/air-charge-like; physical units unresolved, with a gated 0xFF query override). The same routine separately evaluates 0x0ADF2; sub_AE9EA then selects/interpolates the two staged results using temperature-derived U8[FFFF84BA]. The 0x80-centred payload morphology and the 19BE2A XDF power-enrichment surface support a fuel/charge-correction lead only; the donor is a pattern analogy, not an address, axis or scaling equivalence. Target-side Z conversion and final output quantity remain unproven, and no injector-pulse or fuel-quantity endpoint has been established. Retain Raw_UBYTE and the Unknown category; do not display the Z values as percent, AFR or fuel mass. Target trace update: 0xAE926 sets GBR=0x0000F49E as exact target Y-axis base (identical bytes to 0x0ADF2 Y-axis 0x0F4AE). sub_AE942 outputs blended cold/warm byte U8[FFFF1CA5], which drives closed-loop O2 lambda bias U8[FFFF1012] at 0xAEC4A (128 = 1.00 lambda), feeds U8[FFFF12FE] at 0x4AF70, and gates 128-stoich checks at 0x81E78/0x855E4; it does not directly enter sub_5425C open-loop fuel PW.</description>
     </table>
   </rom>
 </roms>
