@@ -70,7 +70,7 @@ sub_4DAB0 adds the active warm term to the cold term and stores the U16 result a
 
 FFFF1C9E = clamp_U16(0x4000 + U32[FFFF1054+0x2BC] + U16[FFFF1C8C] + U16[FFFF1054+0x2A6]),
 
-with the target routine also enforcing its nonnegative bound. FFFF1054+0x2A6 is the slew-limited 0x09B1E×0x0EA90 branch output.
+if the intermediate is negative, the routine substitutes the I VECT1 sentinel (0xFF80) before writing; positive overflow saturates to 0xFFFF. Do not reinterpret that sentinel as zero. FFFF1054+0x2A6 is the slew-limited 0x09B1E×0x0EA90 branch output.
 
 sub_4E144 adds U16[FFFF1054+0x4F4] to FFFF1C9E, multiplies by U16[FFFF1C9C], shifts right 14, applies the flag-selected 0x83DC correction/limits, and stores U16[FFFF1C9A]. This is a runtime calculation result, not a direct ROM calibration value.
 
