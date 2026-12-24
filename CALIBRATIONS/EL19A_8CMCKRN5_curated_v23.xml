@@ -5702,5 +5702,9 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <description>RomRaider tree screenshot shows "Radiator Fan Coolant Temperature Hysteresis". Scalar alignment v2 maps target byte 0x08BEB (value 2) to V6 mRFTWHYS, "Radiator fan coolant temperature hysteresis", in FUNCTION_LIST KF7-377.1A[19] (Tier A). The donor COMP_0003 conversion is raw x1, but target runtime reader / comparison domain is not included in this alignment record; keep raw and provisional rather than assuming degrees Celsius.</description>
     </table>
+    <table name="[P] Diagnostic / Emissions Monitor Eligibility Profile — Config Block Base (0x12844)" category="Other//Diagnostics &amp; Emissions//Eligibility" type="1D" scaling="Raw_UBYTE" storageaddress="0x12844" storagetype="uint8" endian="big" sizex="1" sizey="1">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <description>Provisional semantic label for the structured ROM eligibility/configuration block beginning at 0x12844. This 1-byte RomRaider entry is only a base-byte anchor, NOT a definition of the full block or a tunable calibration value. Target routines sub_B878C and sub_B87BC test multiple independent bit fields in this block and return compact status/failure masks; caller loc_73072 stores those masks in runtime record FFFFB4A8 at offsets +0x4D and +0x42. Evidence supports diagnostic/operating eligibility logic; emissions-monitor prerequisite logic is a leading hypothesis, but individual flags and OBD readiness mapping are not established. Confirmed block extent is at least 0x12844–0x12891; exact end boundary unknown. Keep raw UBYTE and [P] confidence; do not tune.</description>
+    </table>
   </rom>
 </roms>
