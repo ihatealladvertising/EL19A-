@@ -120,3 +120,51 @@ The input remains a raw byte. Although FFFF852A is in the copied sensor snapshot
 - EVIDENCE/WO90366_OPEN_EDGE_RESOLUTION_V1.md — exact sub_5425C writes to both FFFF15C8 and signed FFFF119C delta.
 - EVIDENCE/EL19A_WO90233_FUEL_TIMER_SINK_TRACE_V1.md — hardware timer compare endpoint.
 - EVIDENCE/WO90366_FINAL_CONSUMER_BACKSLICE_REPORT.md — earlier provisional operand statement, superseded for the corrections recorded in REC-000095.
+
+
+## 2026-12-24 follow-up: exact latency shift, ADC0 provenance and timer shaping
+
+### Correction to the first V1 equation
+
+The pinned listing at 0x223FC–0x2240A contains **seven** arithmetic-right shifts, not six: one at 0x223FC, five at 0x223FE–0x22406, and the RTS delay-slot shift at 0x2240A. Therefore the exact callback expression is:
+
+D = max(0, 0x4B + ASR7((0xAF − U8[FFFF852A]) × 0x5C)).
+
+The result is clamped to U16 and stored at FFFF1D6E. The earlier ASR6 expression in this report and its prior publication is superseded. This is an instruction-count correction, not an inference from an assumed divisor.
+
+### Input provenance
+
+WO90228 V11 and the WO90252 source reconciliation document the target software chain:
+
+U16[FFFFF800 / ADC0 ADDR0] >> 5 -> U16[FFFF17BA];
+then >> 2 and truncate -> U8[FFFF858A];
+the 0x60-byte snapshot copy from FFFF8534 to FFFF84D4 maps FFFF858A to U8[FFFF852A];
+loc_50088 consumes that snapshot.
+
+Combined, the sample staging is U8[FFFF858A] = U8(U16[FFFFF800] >> 7). The actual external board net, sensor identity, voltage conversion and physical units are not identified. ADC0 is confirmed as the peripheral channel, not a named physical sensor.
+
+### Shared FFFF1D6E use and historical conflict
+
+loc_50088 is the verified software writer of FFFF1D6E in the cited listing. sub_4A784 reads that shared word and adds it after its channel correction/multiply path. The same word is copied by the 0x6A-byte FFFF1D12 -> FFFF1CA8 block copy into FFFF1D04, where sub_28794 uses it as a timer threshold/offset operand. Earlier records that called FFFF1D6E simply an ADC0 offset were describing its source chain and mirror consumer; they did not establish a different direct producer. No second direct writer to FFFF1D6E is established in the current bounded evidence. Keep the shared roles explicit: ADC0-derived software correction word; additive in sub_4A784; mirrored as FFFF1D04 for the sub_28794 threshold path. Do not assert battery-voltage dead time or milliseconds.
+
+### Exact sub_543CC output transform
+
+The target listing at 0x543CC–0x54462 and ROM words gives:
+A=U16[0x93DA]=0x3614; B=U16[0x93DE]=0x0F7A; C=U16[0x93DC]=0x2B8E; D=U16[0x93E0]=0x1D46.
+For input x=U16(R4), the routine forms:
+F1 = min(0xFFFF, floor((x*A + B*100) / 2^14));
+F2 = min(0xFFFF, floor((x*C + D*100) / 2^14));
+and returns max(x, F1, F2) as U16.
+The products are accumulated in MACL and reduced by SHLR8 plus three SHLR2 instructions (14 bits total). The comparisons at 0x543FA–0x54400 and 0x54432–0x54448 saturate the respective candidates; the final comparisons at 0x5444A–0x54458 select the maximum of the input and both candidates. This is a floor/raise transform, not the previously loose “minimum selection” wording. The local DCNT conversion remains downstream and still has mode/status/threshold qualifications.
+
+### Timer timebase
+
+The separately published V4 reconciliation proves PSCR1=0x01 and TCR8=0x55, hence DCNT8A–H clock = EXTAL/32. sub_28794 converts an accepted FFFF1276 value v to floor(v*0x0320/256)=floor(25v/8) counts, then adds it to the channel down-counter. Nominal added time is therefore 100v/EXTAL seconds. Actual board EXTAL frequency is not established, and the resulting timer compare is not proven equal to electrical injector-on duration at the pin.
+
+### Confidence update
+
+- ADC0 ADDR0 -> FFFF17BA -> FFFF858A -> FFFF852A -> loc_50088: high confidence in the static software path; external signal identity/units unresolved.
+- 0x8578/0x8E64 arithmetic: high confidence after correcting to ASR7.
+- FFFF1D6E shared additive/threshold roles: high confidence in the documented software consumers; physical semantic label remains provisional.
+- sub_543CC exact ROM-parameterized max transform: high confidence.
+- DCNT8 clock and local conversion: high confidence; actual EXTAL and pin-level pulse duration unresolved.

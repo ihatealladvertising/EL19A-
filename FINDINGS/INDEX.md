@@ -393,3 +393,17 @@ Every material change to calibration interpretation must create or update a find
 - The combined calculation reaches FFFF1C9A, sub_5425C, signed FFFF119C+2*ch, sub_4A784 and the ATUII DCNT8 compare bank. WO90366_OPEN_EDGE_RESOLUTION_V1 supersedes the earlier statement that sub_5425C did not write FFFF119C.
 - **0x8578 = 0x5C (92), 0x8E64 = 0x4B (75):** sub_50088 computes max(0, ASR6((0xAF−U8[FFFF852A])×92)+75), stores U16 FFFF1D6E, and sub_4A784 adds it on its normal gated path. This is an additive duration-domain correction, not a proven millisecond value or battery-voltage dead-time map.
 - See FND-000088, FND-000089, REC-000094, REC-000095 and EVIDENCE/EL19A_FUEL_ENRICHMENT_LATENCY_TARGET_TRACE_V1.md. No XML/ROM/scaling/unit edits. WO90233, WO90356 and WO90366 lifecycle statuses unchanged.
+
+
+## 2026-12-24 correction: latency shift and timer conversion
+
+The 0x8578/0x8E64 helper equation is corrected from ASR6 to ASR7 (seven SHAR instructions including RTS delay slot):
+D=max(0,0x4B+ASR7((0xAF−U8[FFFF852A])×0x5C)).
+FFFF852A is statically sourced from ADC0 ADDR0 through FFFF17BA and FFFF858A, then the snapshot copy. External signal identity remains unknown.
+
+sub_543CC is now algebraically normalized using ROM words 0x93DA=0x3614, 0x93DE=0x0F7A, 0x93DC=0x2B8E, 0x93E0=0x1D46:
+F1=min(0xFFFF,floor((x*0x3614+0x0F7A*100)/2^14));
+F2=min(0xFFFF,floor((x*0x2B8E+0x1D46*100)/2^14));
+output=max(x,F1,F2).
+
+Timer local conversion is independently established: PSCR1=1, TCR8=0x55 => f=EXTAL/32; accepted v contributes floor(25v/8) counts, or 100v/EXTAL seconds. Board EXTAL and pin-level electrical on-time are unresolved.
