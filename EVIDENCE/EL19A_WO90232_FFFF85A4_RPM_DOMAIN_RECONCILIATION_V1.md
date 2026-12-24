@@ -88,3 +88,22 @@ Updated only the seven listed map views that actually query `FFFF85A4` to `Axis_
 - `CALIBRATIONS/EL19A_SH7058_tunable_v22_reader_source.json`
 
 **Scope:** bounded producer/axis reconciliation for the eight requested placements; not a global FFFF85A4 consumer census or whole-ECU axis closure.
+
+
+## Superseding physical-axis interpretation — 2026-12-24
+
+The prior 400 RPM/bin conclusion is withdrawn as a physical calibration interpretation. It follows arithmetically from the traced producer/PID representation, but applying it to the stored breakpoints produces implausible engine-speed domains (for example, 6,400–48,000 RPM for the 0x0A0E2 view). That arithmetic alone does not establish the lookup's physical axis conversion. The seven direct-FFFF85A4 map views are therefore returned to a **provisional ×50 RPM presentation** because it yields contextually plausible engine-speed ranges. This is a working calibration hypothesis, not a closed target-side proof; the lookup comparison/interpolation convention and the apparent producer/PID discrepancy remain unresolved.
+
+| Map | Y axis | Stored breakpoints | Provisional ×50 display |
+|---|---|---|---|
+| 0x0A0E2 | 0x0E006 | 16, 32, 64, 120 | 800–6,000 RPM |
+| 0x0A652 | 0x0E2A1 | 16, 24, 56, 64 | 800–3,200 RPM |
+| 0x0AC12 | 0x0E2A1 | 16, 24, 56, 64 | 800–3,200 RPM |
+| 0x0AB72 | 0x0F54E | 0, 44, 70, 80 | 0–4,000 RPM |
+| 0x0B012 | 0x0E0BE | 8, 16, 20, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120 | 400–6,000 RPM |
+| 0x0B112 | 0x0E0BE | same | 400–6,000 RPM |
+| 0x0B212 | 0x0E0BE | same | 400–6,000 RPM |
+
+0x0AB62 remains raw/unresolved: it queries FFFF33EE, not FFFF85A4, despite sharing axis storage 0x0F54E with 0x0AB72. 0x0A272 remains ×50 for its distinct UWORD FFFF85DA query convention; it was not changed by this correction.
+
+The 400-RPM producer/PID arithmetic is retained above as evidence of the unresolved discrepancy, not as authority for the physical axis labels. No table payloads, geometries, X axes, Z scalings, or function hypotheses were changed. This correction does not close WO90232 or the global consumer census.
