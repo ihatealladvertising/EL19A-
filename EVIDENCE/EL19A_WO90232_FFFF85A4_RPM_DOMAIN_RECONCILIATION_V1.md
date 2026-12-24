@@ -1,0 +1,90 @@
+# EL19A — FFFF85A4 RPM-domain and V23 axis reconciliation
+
+**Date:** 2026-12-24  
+**Target:** `VERSA f501.bin`, FID `8CMCKRN5`, SH7058, big-endian, 1 MiB  
+**Target ROM SHA-256:** `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`  
+**Disposition:** RECONCILE — corrects the 2026-12-22 range-only 50-RPM interpretation for direct `FFFF85A4` consumers; preserves the V23 report as historical review evidence.
+
+## Result
+
+The effective target-side relationship is:
+
+```
+U16[FFFF85CE] = U16[FFFF8596] >> 3
+U16[FFFF85DA] = U16[FFFF8596] >> 3
+U8 [FFFF85CC] = min(U16[FFFF85CE] >> 5, 0xFF)
+U8 [FFFF85A4] = snapshot(U8[FFFF85CC])
+             = min(U16[FFFF85DA] >> 5, 0xFF)
+             = min(U16[FFFF8596] >> 8, 0xFF)
+```
+
+Target PID 0x0C encodes `U16[FFFF85DA] * 50`; SAE PID 0x0C decodes each payload count as 0.25 RPM. Therefore `FFFF85DA` is 12.5 RPM/count in the ECU's diagnostic RPM representation, and the direct `FFFF85A4` query is a floored, saturated **400 RPM/bin** representation.
+
+`Axis_RPM_x400_P` is the correct working XML scaling for a ROM axis whose actual runtime query is `U8[FFFF85A4]`. The `P` qualifier remains appropriate for snapshot freshness and bounded alternate-writer coverage; it does not mean the 400-RPM arithmetic is merely a range guess.
+
+## Producer and copy path
+
+1. `sub_257AC` forms the timer/capture interval from current `U32[FFFF14E0]` and previous `U32[FFFF8650]`, including unsigned borrow correction and a right shift by five, into `U32[FFFF85E4]`. Validity gates include `FFFF1E64.bit0`; `FFFF20C4` can cause the invalid marker `0xFFFFFFFF`.
+2. `sub_34476` uses the unsigned division helper `sub_21BE4` with numerator `0x02DC6C00 = 48,000,000`, producing the capped UWORD `FFFF8596` on its reciprocal path. Status/fallback and zero-divisor paths are retained as documented in WO65092/WO65181; the absolute timer clock calibration is not inferred from the numerator.
+3. `loc_3470C` establishes GBR=`FFFF8594`. At `0x3471A` it reads UWORD `FFFF8596`; the shift sequence at `0x34722–0x34724` forms `R13 = U16[FFFF8596] >> 3`. It stores this intermediate to `FFFF85CE` at `0x3472C`.
+4. The BSR delay slot at `0x3477A` stores the pre-call `R0=R13` value to `GBR+0x46 = FFFF85DA`. This is not the return value of `sub_34680`.
+5. At `0x34780–0x3478C`, the routine reads `FFFF85CE` and shifts right five. The comparison at `0x3478E` is followed by opcode `8B 00` at `0x34790`: **BF, not BF/S**. BF has no delay slot. If the candidate is <=255, the branch skips `0x34792`; if it is >255, execution falls through and `mov r5,r6` at `0x34792` clamps it to 255. Both paths reach `0x34794` with the correctly capped value.
+6. `0x34796` is BSR `sub_3459C`; its actual delay-slot store at `0x34798` executes before callee entry. With GBR=`FFFF8594`, `mov.b r0,@(0x38,gbr)` writes `FFFF85CC`. The helper's later return value does not determine this byte.
+7. `sub_20DCE` / `sub_21FFC` at `0x20F08` copies 0x28 bytes from `FFFF85C4` to `FFFF859C`; source offset +8 (`FFFF85CC`) becomes destination offset +8 (`FFFF85A4`).
+
+### Branch evidence and correction
+
+The pinned bytes at `0x34780–0x34799` are:
+
+```
+C5 1D E5 FF 65 5C 66 0D 46 09 46 09 46 01 36 56
+8B 00 66 53 60 63 BF 01 C0 38
+```
+
+The older WO65638 claim that `0x34792` is a delay slot of `BF` is architecturally incorrect: `BF` has no delay slot. Its opcode is `8B 00`, not the delayed `BF/S` form. WO90260's later instruction-level description of the clamp is correct, but its physical-unit paragraph stopped short of joining the PID 0x0C scale. The V18/V19/V21 records supply that diagnostic scale and query relationship.
+
+## Requested map dispositions
+
+| Map | Axis | Query actually used | Axis bytes | Correct disposition |
+|---|---|---|---|---|
+| `0x0A0E2` | Y `0x0E006` | U8 `FFFF85A4` | 16, 32, 64, 120 | RPM ×400 |
+| `0x0A652` | Y `0x0E2A1` | U8 `FFFF85A4` | 16, 24, 56, 64 | RPM ×400 |
+| `0x0AC12` | Y `0x0E2A1` | U8 `FFFF85A4` | 16, 24, 56, 64 | RPM ×400 |
+| `0x0AB62` | Y `0x0F54E` | U8 `FFFF33E6+8 = FFFF33EE` | 0, 44, 70, 80 | **Raw; physical domain unresolved** |
+| `0x0AB72` | Y `0x0F54E` | U8 `FFFF859C+8 = FFFF85A4` | 0, 44, 70, 80 | RPM ×400 |
+| `0x0B012` | Y `0x0E0BE` | U8 `FFFF85A4` | 8,16,20,24,32,40,48,56,64,72,80,88,96,104,112,120 | RPM ×400 |
+| `0x0B112` | Y `0x0E0BE` | U8 `FFFF85A4` | same | RPM ×400 |
+| `0x0B212` | Y `0x0E0BE` | U8 `FFFF85A4` | same | RPM ×400 |
+
+**Critical exception — 0x0AB62:** It shares the ROM axis vector and payload with 0x0AB72, but it does not share the first query source. Its query is `FFFF33EE`, copied from `FFFF33E6`; it is not the `FFFF85A4` query. Do not assign RPM ×400 to 0x0AB62 merely because 0x0AB72 shares its ROM axis.
+
+The second/X query of 0x0AB62 and 0x0AB72 is caller-stack supplied; the separate X vector `0x0F552` remains raw as documented in FND-000040 / REC-000042.
+
+## Per-view warning
+
+ROM axis storage is not itself a physical-domain key. Map `0x0A272` also uses vector `0x0E006`, but its query is UWORD `FFFF85DA` and its reader compares against four-times breakpoint values. Its effective axis presentation remains ×50 for that different query convention. Do not change it to ×400.
+
+## Writer, freshness and physical-calibration boundaries
+
+- The known `FFFF85CC` writer is `loc_3470C@0x34798`; the known `FFFF85A4` propagation is the 40-byte `sub_20DCE` snapshot copy at `0x20F08`.
+- WO90245/WO90260's alternate-writer scans are bounded to the recorded GBR/displacement/copy forms. They do not mathematically exclude every computed-pointer or alternate callback writer.
+- Producer callback and snapshot-copy invocation order is not globally established. `FFFF85A4` represents the last copied producer byte, not a guaranteed same-cycle live sample.
+- PID 0x0C establishes the ECU's diagnostic RPM encoding relationship. The absolute timer/capture clock calibration and independent external tachometer correlation remain outside this proof.
+- No table Z-unit or semantic function is inferred from this axis correction.
+
+## V23 integration
+
+Updated only the seven listed map views that actually query `FFFF85A4` to `Axis_RPM_x400_P`; changed `0x0AB62` back to a raw Y axis because it queries `FFFF33EE`. Preserved map payloads, geometry, X axes, categories, descriptions of unresolved function semantics, and all unrelated V23 work. Did not edit the 2026-12-22 review report or any prior V1–V22 XML.
+
+## Evidence reused
+
+- `CONTROL/WO65092.md`, `CONTROL/WO65181.md`, `CONTROL/WO65245.md`, `CONTROL/WO90228.md`
+- `CONTROL/WO90245.md`, `CONTROL/WO90260.md`
+- `EVIDENCE/EL19A_WO90260_FFFF85CC_SOURCE_VALUE_RECONCILIATION_V1.md`
+- `EVIDENCE/EL19A_V18_ACTION_A_TO_C_AND_AXIS_CONSOLIDATION_V1.md`
+- `EVIDENCE/EL19A_V19_RPM_AXIS_BATCH_V1.md`
+- `EVIDENCE/EL19A_V23_RPM_AXIS_SANITY_CORRECTION_PASS_2026-12-22.md`
+- `FINDINGS/records/FND-000040.md`, `FINDINGS/reconciliations/REC-000042.md`
+- `CALIBRATIONS/EL19A_SH7058_tunable_v22_reader_source.json`
+
+**Scope:** bounded producer/axis reconciliation for the eight requested placements; not a global FFFF85A4 consumer census or whole-ECU axis closure.
