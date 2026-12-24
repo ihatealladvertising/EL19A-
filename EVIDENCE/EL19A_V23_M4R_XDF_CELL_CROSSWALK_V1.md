@@ -198,6 +198,42 @@ This pass reviewed all 35 rows whose status was `M4R_RANKED_CANDIDATE_ONLY_NO_TI
 - `0x154D0` / `0x154D8` remain worth a separate target-side consumer trace because their UBYTE vectors share the same raw static axis and are approximately half-scale companions. Their M4R knock-family hits are **not** sufficient to label them as knock integration or knock-count surfaces.
 - The high-rank constant/sentinel candidates remain recorded rather than silently discarded. Any future semantic upgrade should come from target query/call-path evidence or a target-family calibration match.
 
+## Target consumer follow-through: 0x154D0 / P2138 and 0x154D8 / P2135
+
+This target-side call-path follow-through supersedes the earlier “knock-family search alternatives only” disposition for these two roots. The M4R `ip_itc_knk[0]` value-shape hits are false positives. The EL19A tables are **throttle/pedal sensor-correlation diagnostic thresholds**, not knock-control surfaces.
+
+### 0x154D0 — P2138 D/E correlation threshold
+
+- Target payload: UBYTE `[34,47,60,120,160,160,160,160]`.
+- Reader: `sub_22DF8` at `0x98586`; table pointer literal at `0x985CC` = `0x154D0`.
+- Caller query: `U8[FFFF987A]` is doubled and saturated to 255 before the helper call (`0x98570–0x98580`). `sub_22DF8` uses its implicit fixed raw query grid `[0,32,64,96,128,160,192,224]`, with upper bound `0xE0`; no explicit ROM axis is expected.
+- Result: returned UBYTE in `R0`, extended into `R6` at `0x9858E`. It is compared at `0x98592` and `0x9859C` against two separately derived UWORD sensor-difference candidates in `R4` and stack-local `R7`. Exact physical channel ownership for those difference inputs is not fully established.
+- Additional gates include `FFFF99F0.bit6`, UBYTE `FFFF84D4+0x56` (snapshot `FFFF852A`) compared against `0x64`, `FFFF3628+6.bit7`, and a bit test on `byte_12844+0x3A`; the routine tracks state in `FFFF35CE.bit4`.
+- Threshold-exceed fault path: `0x9860C` calls `sub_71F74` with argument `0xAA`, DTC slot 170 / P2138. A separate early pass-clear path is `0x98562` via `sub_80334(0xAA)`; that branch bypasses the lookup.
+
+The standard P2138 description is Throttle/Pedal Position Sensor/Switch D/E Voltage Correlation. The target call path supports this DTC-level role. However, `FFFF987A` is only linked by snapshot alias to `FFFF9930`; that does not prove the exact physical D/E RAM-channel assignment. Threshold engineering units remain unresolved.
+
+### 0x154D8 — P2135 A/B correlation threshold
+
+- Target payload: UBYTE `[22,28,35,60,80,80,80,80]`.
+- Reader: `sub_22DF8` at `0x98948`; table pointer literal at `0x989AC` = `0x154D8`.
+- Caller query: `U8[FFFF98FC]` is doubled and saturated to 255 before the helper call (`0x98932–0x98942`); the same fixed raw query grid `[0,32,64,96,128,160,192,224]` applies.
+- Result: returned UBYTE in `R0`, extended into `R6` at `0x9894C`. It is compared at `0x98954` and `0x9895E` against two separately derived UWORD sensor-difference candidates in `R4` and stack-local `R7`. Exact physical channel ownership remains unresolved.
+- `FFFF98FE` is independently established as a snapshot mirror of `FFFF99B4`, Absolute Throttle Position / OBD PID 0x11. The query byte `FFFF98FC` is only linked to `FFFF99B2` by the snapshot alias; it is not enough to map all A/B channels.
+- Additional gates include `FFFF99F0.bit6`, `FFFF84D4+0x56` / snapshot `FFFF852A >= 0x64`, `FFFF3628+6.bit7`, `byte_12844+0x3B.bit3`, and monitor state/cooldown checks. Status byte `FFFF3605` (`FFFF35CB+0x3A`) carries the relevant bit 1.
+- Threshold-exceed fault path: `0x989DC` calls `sub_71F74` with argument `0xB0`, DTC slot 176 / P2135. Separate pass-clear path `0x98A0C` calls `sub_80334(0xB0)` on an alternate branch.
+
+The standard P2135 description is Throttle/Pedal Position Sensor/Switch A/B Voltage Correlation. The target call path supports this DTC-level role, but the full A/B RAM-channel assignment and threshold engineering units remain unresolved.
+
+### XML and evidence consequences
+
+- Both XML roots now use target-supported P-code functional titles and a Diagnostics / Throttle-Pedal Sensor Correlation category.
+- Both remain `Raw_UBYTE`, with the fixed helper query grid retained as raw coordinates. Caller-side `×2` and saturation behaviour is documented, but the table output is not assigned volts or another physical unit.
+- No M4R knock symbol, knock-count identity, knock-integration identity or donor scaling is transferred. The prior `ip_itc_knk[0]` hits are retained only as rejected candidate history in the crosswalk.
+- Historical WO90218 / WO90219 RECORD_ONLY reports remain unchanged; this is the later target-side follow-through that extends them through the DTC decision sites.
+
+Focused register-level record: `EVIDENCE/EL19A_V23_0x154D0_0x154D8_DTC_CONSUMER_FOLLOWTHROUGH_V1.md`.
+
 ## Interpretation rules
 
 1. Compare an M4R characteristic only with its own declared `AXIS_PTS_REF`; do not borrow a similar axis from another characteristic.
