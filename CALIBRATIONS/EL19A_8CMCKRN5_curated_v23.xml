@@ -20,7 +20,7 @@
       </table>
       <description>Use (mTRPAMB): Atmospheric pressure reference lookup curve. Evidence: [WO90301/WO90302 AUDITED; TARGET QUERY/SINK VERIFIED; DONOR NAME PROVISIONAL (is_target_proof=false)] Target sub_22F28 at 0xAAAF0 indexes Y axis 0x0E0CE (uint8) using high byte of U16[FFFFA338] (conditionally copied by sub_20DCE from Mode 01 PID 0x32 mailbox U16[FFFFA360]); result U8[FFFF2998] acts as divisor/rescale input in Mode 01 PID 0x04... ROM Pattern: 16pt uint8 u=12/16 range=[0..141] monotonic_inc [0,0,70,75..141,141].</description>
     </table>
-    <table name="mQTBL — MAF Internal-Level Conditioning Lookup (64x1 UWORD) (0x0FEE0)" category="Main//Airflow &amp; MAF//Conditioning &amp; Filtering" type="2D" scaling="Raw_UWORD" storageaddress="0x0FEE0" storagetype="uint16" endian="big" sizey="64">
+    <table name="[P] mQTBL — MAF Sensor Voltage-to-Air-Quantity Conversion Curve (0x0FEE0)" category="Main//Airflow &amp; MAF//Conditioning &amp; Filtering" type="2D" scaling="Raw_UWORD" storageaddress="0x0FEE0" storagetype="uint16" endian="big" sizey="64">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Static presentation index [64 points; 0..63; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="64">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
