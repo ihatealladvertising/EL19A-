@@ -1913,3 +1913,12 @@ References: CONTROL/WO90274.md, FINDINGS/reconciliations/REC-000093.md, FINDINGS
 - WO90228 remains **IN_PROGRESS**. Evidence-only note; no XML, ROM, LST, A2L, calibration values, tools, or lifecycle changes. Integration gate/state is unchanged.
 
 Reference: `CONTROL/WO90228.md`, Checkpoint V33.
+
+
+### 2026-12-24 follow-through — FFFF2EDC producer localized
+
+- V34 localizes the `U32[FFFF2EDC]` producer to `sub_36A80` (writes at `0x36CFE`, `0x36D62`, or `0x36D6E`). Its calculation depends on `U8[FFFF2F51]`, ROM threshold bytes at `0x82EA`, `FFFF35C6+1/+2` state, and `FFFF371E+0x164` status, plus fixed-point constants/data. No explicit RPM source/comparison is present in the inspected calculation.
+- The remaining bounded input questions are the producer/meaning of `U16[FFFF848E]`, the producer/meaning of `U8[FFFF2F51]`, and the meaning of the `FFFF371E+0x164` qualification byte. No independent ETC rev intervention is proven.
+- WO90228 remains **IN_PROGRESS**; evidence-only. No calibration or binary/tool changes; integration gate/state not modified.
+
+Reference: `CONTROL/WO90228.md`, Checkpoint V34.
