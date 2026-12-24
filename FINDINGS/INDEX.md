@@ -2,7 +2,7 @@
 
 **Status:** SEEDED — TWO A2L SYNTHESIS BATCHES MIGRATED; ONGOING  
 **Authority:** This index is the entry point for calibration interpretation. See [README](README.md) for the full schemas and the mandatory XML build gate.  
-**Index revision:** FND-000086 / REC-000091 — adds the conditional selector-4 ADC / 0x0FEE0 MAF-source reconciliation; prior records remain historical.
+**Index revision:** FND-000089 / REC-000095 — adds the conditional selector-4 ADC / 0x0FEE0 MAF-source reconciliation; prior records remain historical.
 
 ## Record schema
 
@@ -383,3 +383,13 @@ Every material change to calibration interpretation must create or update a find
 - FFFF85D1 remains timer-capture/delta-derived with unresolved physical units; FFFF84A4 is load-derived. Keep the table raw and do not use donor x−64 scaling.
 - 0x09B2E/0x09C2E/0x09DAE remain internal staging/selector candidates; 0x0E708/0x0E700 remain a separate likely dwell/pulse-compensation family. The MBT baseline, target angular scale and other true trim maps remain unresolved.
 - See FINDINGS/reconciliations/REC-000093.md and the 2026-12-24 checkpoint in CONTROL/WO90274.md. WO90274 remains IN_PROGRESS; no XML/ROM/LST/A2L/workbook or calibration changes.
+
+
+## 2026-12-24 fuel-enrichment and injector-duration reconciliation — FND-000088/089, REC-000094/095
+
+- **0x09B1E + 0x0EA90:** 4×4 UBYTE high-ECT weighting table multiplied by an ECT-indexed 8-point UBYTE curve. The product is slew/step-limited into FFFF12FA and joins the other enrichment calculation at FFFF1C9E. The weight is not the enrichment quantity.
+- **0x0A652:** 4×4 UBYTE two-axis lookup; target consumer proves a multiplicative warm-enrichment contribution in sub_4DAB0, not an idle-speed-control consumer. Retain raw axes.
+- **0x0EBC8 / 0x0EBD8 / 0x0EBE8:** three 8-point UBYTE lookups that multiply on the active cold-enrichment branch; bypass gates remain material.
+- The combined calculation reaches FFFF1C9A, sub_5425C, signed FFFF119C+2*ch, sub_4A784 and the ATUII DCNT8 compare bank. WO90366_OPEN_EDGE_RESOLUTION_V1 supersedes the earlier statement that sub_5425C did not write FFFF119C.
+- **0x8578 = 0x5C (92), 0x8E64 = 0x4B (75):** sub_50088 computes max(0, ASR6((0xAF−U8[FFFF852A])×92)+75), stores U16 FFFF1D6E, and sub_4A784 adds it on its normal gated path. This is an additive duration-domain correction, not a proven millisecond value or battery-voltage dead-time map.
+- See FND-000088, FND-000089, REC-000094, REC-000095 and EVIDENCE/EL19A_FUEL_ENRICHMENT_LATENCY_TARGET_TRACE_V1.md. No XML/ROM/scaling/unit edits. WO90233, WO90356 and WO90366 lifecycle statuses unchanged.

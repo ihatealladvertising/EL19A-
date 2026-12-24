@@ -32,3 +32,13 @@
 4. **Provisional Operands Retained Outside XML (`0x8307`, `0x830B`, `0x8578`, `0x8E64`):**
    - `0x8307` (`0xB3`), `0x830B` (`0x2D`): AFM-labelled provisional operands; `FFFF1820` writer unmapped.
    - `0x8578` (`0x5C`), `0x8E64` (`0x4B`): observed in `((0xAF - U8[FFFF852A]) * 92) / 75 + 75` (`sub_50088`); architectural constant vs tunable calibration scalar unproven.
+
+
+## Post-report supersession note — 2026-12-24
+
+Two statements in this report are superseded by later instruction-level evidence and reconciliation:
+
+1. The statement that sub_5425C writes FFFF15C8 but not FFFF119C is superseded by EVIDENCE/WO90366_OPEN_EDGE_RESOLUTION_V1.md. sub_5425C writes the gated baseline to FFFF15C8+2*ch and the signed/clamped difference to FFFF119C+2*ch.
+2. The 0x8578/0x8E64 arithmetic shorthand is corrected by REC-000095: sub_223FC executes six SHAR instructions, so the calculation is ASR6((0xAF−U8[FFFF852A])×92)+75, floored at zero. The result is stored at FFFF1D6E and added by sub_4A784.
+
+See FND-000088/089, REC-000094/095 and EVIDENCE/EL19A_FUEL_ENRICHMENT_LATENCY_TARGET_TRACE_V1.md. This note is additive; the original bounded work-order status remains CLOSED.
