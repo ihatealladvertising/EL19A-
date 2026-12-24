@@ -1474,7 +1474,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       <table name="X Axis query: min(U16[FFFF33EC]&gt;&gt;2, 255) (raw; physical unit unresolved) @ 0x0f552" type="X Axis" scaling="Axis_Raw" storageaddress="0x0F552" storagetype="uint8" endian="big" sizex="4">
         <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
-      <description>Evidence: [2026-12-22 FOLLOW-UP] Paired ETC diagnostic threshold map B (query1 U8[FFFF859C+8] -&gt; FFFF2BF7; Y=0x0F54E 50 RPM/pt provisional). [2026-12-22 RPM SANITY PASS; PROVISIONAL] Replaced implausible 400 RPM/bin (or raw static RPM) display with plausible 50 RPM/point (or 25 RPM/point) provisional presentation; final U8[FFFF85A4] physical scaling remains... ROM Pattern: 4x4 uint8 u=6/16 range=[20..60] (rows_inc). </description>
+      <description>[2026-12-24 TARGET-SIDE RECONCILIATION] Paired ETC diagnostic threshold map B: query-1 U8[FFFF859C+8]=U8[FFFF85A4]; Y=0x0F54E uses 400 RPM/bin from the target producer and PID 0x0C diagnostic scaling. Query-2 is caller-stack supplied; physical meaning of the threshold data remains unresolved. ROM Pattern: 4x4 uint8 u=6/16 range=[20..60] (rows_inc). </description>
     </table>
     <table name="Timer-Capture Interval Threshold Ladder (3x1, Raw Counts) [SH7058-TARGET] (0x097F6)" category="Other//Diagnostics &amp; Internal Monitors//Internal Gates &amp; Control Limits" type="2D" scaling="Raw_UWORD" storageaddress="0x097F6" storagetype="uint16" endian="big" sizey="3">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
