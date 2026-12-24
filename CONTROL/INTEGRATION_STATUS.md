@@ -1922,3 +1922,14 @@ Reference: `CONTROL/WO90228.md`, Checkpoint V33.
 - WO90228 remains **IN_PROGRESS**; evidence-only. No calibration or binary/tool changes; integration gate/state not modified.
 
 Reference: `CONTROL/WO90228.md`, Checkpoint V34.
+
+
+### 2026-12-24 correction — ADC4 provenance and next ETC RPM×TVO candidate
+
+- Reconciled WO90228 V33/V34 with FND-000086 / REC-000091: `FFFF848E` is copied from selector-4 ADC0 ADDR4 sample `FFFF17B6`, normalized `>>6`; the snapshot copies it to `FFFF8484), which feeds P0102/P0103 MAF-circuit diagnostic tests. It is ADC4-derived, not an RPM query. Physical F11-45 -> PCB -> MCU AN4 continuity remains conditional.
+- `0x0FEE0) is a 64-UWORD lookup queried by `floor(FFFF184C/16)`; existing target and donor evidence supports a MAF-related conversion/conditioning candidate. Its output still enters the software ETC target/feedback comparison path, but it is not itself an RPM-indexed limiter. `FFFF2EDC) is produced by `sub_36A80); `FFFF2F51) and `FFFF371E+0x164) remain unresolved state/input sources. No explicit RPM compare is present in the inspected `sub_36A80) / `sub_36D80) path.
+- Corrected the semantic boundary: `FFFF1840) is the raw software target operand in the ETC-loop trace, not a physical actuator output; `FFFF1810) is filtered; `FFFF1820) remains an unresolved comparison/feedback operand.
+- Next bounded candidate: `0x0AB72) / `0x0AB62) are RPM×TVO lookups at `0x6E6B8) / `0x6E6FE`, with query inputs `U8[FFFF85A4]) (RPM/400-derived) and a value derived from `U16[FFFF33EC]) (TVO state). Outputs enter state/lower-bound arbitration; their effect on `FFFF1840) or the final servo command remains unproven.
+- WO90228 remains **IN_PROGRESS**. Evidence-only correction; no XML, ROM, LST, A2L, tuning values, tools, or lifecycle changes. Integration gate/state not modified.
+
+Reference: `CONTROL/WO90228.md`, Checkpoint V35; `FINDINGS/records/FND-000086.md`; `FINDINGS/reconciliations/REC-000091.md`.
