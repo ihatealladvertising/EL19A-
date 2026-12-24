@@ -1892,3 +1892,13 @@ References: `EVIDENCE/EL19A_APC_PULS_SELECTOR_TIMER11_SEQUENCE_TRACE_2026-12-23.
 - The integration gate was read from current `main` before this update as **UNLOCKED**. This entry does not alter the gate.
 
 **State:** UNLOCKED
+
+
+## 2026-12-24 MBT-relative ignition interpretation — WO90274 / REC-000093
+
+- Added an explicit MBT-relative Nissan interpretation framework: MBT is the optimum-torque spark reference; applicable ignition trims are signed angular deltas (positive advance, negative retard). This is a working strategy model, not proof that EL19A has a located MBT producer or that any specific target map stores degrees.
+- Re-ranked 0x0A0F2 as the strongest current target-side timing-correction-path candidate: its −0x80-centered signed output enters sub_46E42, combines with FFFFB374 and conditional state terms, writes FFFF1992, and reaches sub_470CC / ATU-II Timer11 scheduling. Direct MBT-relative semantics and degrees-per-count remain unproven.
+- FFFF85D1 is timer-capture/delta-derived with unresolved physical units; FFFF84A4 is load-derived. No donor x−64 conversion is imported. The 0x09B2E/0x09C2E/0x09DAE family remains internal staging/selector candidates; 0x0E708/0x0E700 remains separate likely dwell/pulse compensation.
+- WO90274 remains **IN_PROGRESS**. No XML, ROM, LST, A2L, workbook, calibration values or lifecycle changes.
+
+References: CONTROL/WO90274.md, FINDINGS/reconciliations/REC-000093.md, FINDINGS/INDEX.md.

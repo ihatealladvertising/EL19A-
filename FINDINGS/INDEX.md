@@ -374,3 +374,12 @@ Every material change to calibration interpretation must create or update a find
 - `EVIDENCE/EL19A_11370_OPERATING_CONTROL_TRACE_SYNTHESIS_2026-12-24.md` consolidates the Trustful callback path, the `loc_67D94` reads of `0x11370/0x11384`, `0x113C4/0x113C6`, and `0x11738`, the dual-status synchronization with `FFFF3589.bit7`, and the separate twin threshold reader at `0x091EE/0x091F0`.
 - Current software-role conclusion: Trustful correction post-processing with dual-path operating-state qualification. Physical subsystem and final consumers of `FFFF1730` / `FFFF10EC` remain unresolved. The normal and Trustful callbacks are separate sequential dispatcher entries, not a proven exclusive mode selector.
 - Existing semantic records remain authoritative: FND-000060 / REC-000061 and FND-000072 / REC-000074. WO65097 remains the bounded normal-vs-Trustful consumer trace. No XML/ROM/LST/A2L/workbook change or WO status change.
+
+
+## WO90274 / REC-000093 — MBT-relative Nissan ignition model and EL19A candidate boundary
+
+- Apply MBT (Minimum spark advance for Best Torque) as the working Nissan strategy model: signed trim values represent angular corrections relative to an MBT reference. This is an interpretation framework, not target proof of an EL19A MBT producer or any map's degree scale.
+- 0x0A0F2 is the strongest current target-side timing-correction-path candidate: its −0x80-centered result reaches FFFF1088, is combined with FFFFB374 and conditional state terms in sub_46E42, writes FFFF1992, and proceeds through sub_470CC to ATU-II Timer11 scheduling. It is not yet proven to be a direct MBT-relative degree trim.
+- FFFF85D1 remains timer-capture/delta-derived with unresolved physical units; FFFF84A4 is load-derived. Keep the table raw and do not use donor x−64 scaling.
+- 0x09B2E/0x09C2E/0x09DAE remain internal staging/selector candidates; 0x0E708/0x0E700 remain a separate likely dwell/pulse-compensation family. The MBT baseline, target angular scale and other true trim maps remain unresolved.
+- See FINDINGS/reconciliations/REC-000093.md and the 2026-12-24 checkpoint in CONTROL/WO90274.md. WO90274 remains IN_PROGRESS; no XML/ROM/LST/A2L/workbook or calibration changes.
