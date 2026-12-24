@@ -367,3 +367,10 @@ Every material change to calibration interpretation must create or update a find
 - **Branch-polarity correction:** `tst #4` followed by `bt/s loc_46EA0` means bit2 clear branches after the delay-slot addition of `FFFFB374`, skipping the optional `FFFF9B22` block. Bit2 set falls through the optional block. This supersedes the inverted predicate in WO65293 and archived WO65099. The `FFFFB374` addition itself occurs on both paths.
 - WO65103 proves a `0x134)-byte copy from `FFFFB4A8` to `FFFFB374` at `0x21254`. WO65173's `0x5217A` word-writer and `0x741E2` word-reader entries are xref-only and flagged for re-evaluation by WO65803; neither is promoted to opcode-verified status.
 - Keep `0x0A0F2` provisional; no XML, ROM, LST, A2L or workbook edit. WO90274 remains IN_PROGRESS. See FND-000087, REC-000092 and WO90274's 2026-12-23 checkpoint.
+
+
+## 2026-12-24 operating-control trace synthesis — 0x11370
+
+- `EVIDENCE/EL19A_11370_OPERATING_CONTROL_TRACE_SYNTHESIS_2026-12-24.md` consolidates the Trustful callback path, the `loc_67D94` reads of `0x11370/0x11384`, `0x113C4/0x113C6`, and `0x11738`, the dual-status synchronization with `FFFF3589.bit7`, and the separate twin threshold reader at `0x091EE/0x091F0`.
+- Current software-role conclusion: Trustful correction post-processing with dual-path operating-state qualification. Physical subsystem and final consumers of `FFFF1730` / `FFFF10EC` remain unresolved. The normal and Trustful callbacks are separate sequential dispatcher entries, not a proven exclusive mode selector.
+- Existing semantic records remain authoritative: FND-000060 / REC-000061 and FND-000072 / REC-000074. WO65097 remains the bounded normal-vs-Trustful consumer trace. No XML/ROM/LST/A2L/workbook change or WO status change.
