@@ -209,3 +209,18 @@ Findings: FND-000086 / REC-000091 updated additively; endpoint path TSV correcte
 - The Juke 1TV1B cross-index records Pearson `r=0.999932` for Juke `mQTBL` versus EL19A `0x0FEE0`; this is a documented shape correlation, not exact payload identity, and its raw pair calculation is not present in that artifact.
 - Combined with the target ADC4/P0102/P0103 trace and 64-entry lookup, `0x0FEE0` is the strongest current MAF-related conversion/conditioning candidate. The target voltage axis/AVref, direct g/s units, F11-45→AN4 board bridge, complete source precedence and normal-fuel join remain unresolved. No V23 XML promotion or donor scale transfer.
 
+
+
+## 2026-12-24 — DTC navigation layer / MAF consumer census
+
+Added `EVIDENCE/EL19A_DTC_NAVIGATION_LAYER_MAF_CONSUMER_CENSUS_2026-12-24.md` and indexed it in `EVIDENCE/README.md`. This is a RECORD_ONLY synthesis; no new work order was created, no existing WO lifecycle changed, and no ROM/LST/A2L/XML/calibration/tool was modified.
+
+- Reframed DTC work as a navigation layer: distinguish diagnostic signal use, normal operational use, and fault-response effects rather than treating a monitor reference as proof of control authority.
+- Reconciled ADC4 selector 4 → ADC0 ADDR4 / `FFFFF808` → >>6 → `FFFF17B6` → `FFFF848E` → snapshot `FFFF8484`; P0102 slots 133 and P0103 slot 134 consume that copied sample through their low/high diagnostic monitor paths.
+- Preserved the physical-source boundary: ADC4 is strongly supported as the ECU's MAF-circuit diagnostic input, but the target ECU connector F11-45 → PCB net → MCU AN4 bridge is unverified. The 0x0FEE0 64-point table remains a conditional MAF-source control-conversion candidate, not a proven voltage-to-g/s transfer.
+- Distinguished the 0x0FEE0 operational ETC path (`FFFF1840` → filtered `FFFF1810` compared with `FFFF1820`) and PID 0x10 reporting (`FFFF84A8`, serializer factor `0x5C)) from the separate P0101 monitor.
+- P0101 slot 132 / `sub_76736` uses `FFFF9888`, `FFFF84FA`, `FFFF10BC`, and `0x10A84/0x10AA4` plus the `0x0F712/0x10F8A` branch; it does not directly read ADC4, `FFFF84A8`, or `0x0FEE0`.
+- Identified a shared normal-control counterpart `sub_3723C`: same helper, `0x10A84/0x10AA4) pair and `FFFF10BC`, but different query construction and outputs `FFFF857A` / `FFFF8548`. This is a strong next navigation lead, not proof of MAF physical semantics or a fuel/ignition join.
+- No proven ADC4/`0x0FEE0` edge into normal-fuel inputs `FFFF8494` / `FFFF1024`; global airflow-to-load K remains NOT LOCATED. `0x0A552` retains its TP-like multiplicative correction interpretation.
+
+Next bounded work: trace ETC feedback/command consumers around `FFFF1820`, `FFFF1838`, `FFFF8548), `FFFF857A`; then ETC/pedal plausibility and fault-dependent throttle authority. Keep physical sensor identities, units, fallback behavior and actuator endpoints open until target code or hardware evidence establishes them. WO90273 remains IN_PROGRESS.
