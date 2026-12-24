@@ -26,6 +26,7 @@ This file is the curated entry point for the evidence library. It is intentional
 - [Canonical 377-call reconciliation](CANONICAL_377_RECONCILIATION/) — production reader-trace reconciliation and per-call provenance.
 - [V6 first-class donor package](V6_FIRST_CLASS_DONOR_2026-11-27/) — pinned V6 donor export and associated evidence.
 
+- [Runtime data-block investigation: `0x16678`, 2026-12-24](EL19A_RUNTIME_DATA_BLOCK_16678_INVESTIGATION_2026-12-24.md) — confirms executable consumers and distinct indexed access patterns around `0x16678`/`0x16728`; records the 17-entry `0x16D94` RAM-pointer array and adjacent mixed sequences, while explicitly leaving record stride, field meanings, and ID-to-consumer mapping unresolved.
 - [DTC navigation layer / MAF consumer census, 2026-12-24](EL19A_DTC_NAVIGATION_LAYER_MAF_CONSUMER_CENSUS_2026-12-24.md) — additive synthesis separating ADC4/P0102-P0103, the distinct P0101 monitor and its shared normal-control lookup path, ETC consumers, PID 0x10 reporting, and the unproven MAF-to-normal-fuel edge.
 
 ## Reader-trace working set
