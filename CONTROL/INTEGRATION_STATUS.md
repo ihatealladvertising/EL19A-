@@ -1902,3 +1902,14 @@ References: `EVIDENCE/EL19A_APC_PULS_SELECTOR_TIMER11_SEQUENCE_TRACE_2026-12-23.
 - WO90274 remains **IN_PROGRESS**. No XML, ROM, LST, A2L, workbook, calibration values or lifecycle changes.
 
 References: CONTROL/WO90274.md, FINDINGS/reconciliations/REC-000093.md, FINDINGS/INDEX.md.
+
+
+## 2026-12-24 CHECKPOINT — WO90228 V33 bounded ETC target-index trace
+
+- Continued the target-side trace through `loc_369D0` / `sub_36D80`: `U16[FFFF184C]` conditions the query into the raw 64-entry UWORD curve at `0x0FEE0`, whose result reaches `FFFF84A4+2` and the `FFFF1840` target write.
+- `FFFF35C6.bit7` selects an initial seed path (copy `U16[FFFF848E]` to `FFFF184C` and set the bit) versus a subsequent correction path using prior `FFFF184C`, `0x9886`, `U32[FFFF2EDC]`, `U16[0x9880]`, and `sub_21BE4`. It is not demonstrated as an RPM threshold or independent rev-mode gate.
+- No explicit RPM read, RPM comparison, or RPM-indexed curve was found in the inspected `sub_36A80` / `sub_36D80` bodies. The downstream `sub_36E02` mode/qualification checks affect conditioning after `FFFF1840`, around `FFFF1810`, rather than gating the target write.
+- **Bounded conclusion:** no target-proven RPM-dependent ETC rev ceiling/mask affecting `FFFF1840` has been located in this route. `FFFF848E` and `FFFF2EDC` remain unresolved inputs; an indirect RPM dependency through them is not excluded. The 6550/6250 RPM injector cut remains separate and proven.
+- WO90228 remains **IN_PROGRESS**. Evidence-only note; no XML, ROM, LST, A2L, calibration values, tools, or lifecycle changes. Integration gate/state is unchanged.
+
+Reference: `CONTROL/WO90228.md`, Checkpoint V33.
