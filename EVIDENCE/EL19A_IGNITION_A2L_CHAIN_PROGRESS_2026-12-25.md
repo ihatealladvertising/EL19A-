@@ -150,13 +150,19 @@ The V6 A2L predicts four sibling 8-point UWORD curves in `R301.23.ADV_calculatio
 
 The bounded V23/target review did not find a convincing four-curve grouping with the expected common function/call relationship. `0x10BAE` is not accepted as a candidate: although it is an 8-point UWORD direct-index vector, its selector is `U8[FFFF84AE]` and its Q15-style coefficient calculation feeds the separate `FFFF287E` status/threshold path in `sub_5C91A`, not an identified advance/retard rate limiter. Temperature-interpolated, RPM-interpolated, diagnostic retard-monitor and constant UWORD vectors likewise do not meet the predicted quartet contract. No Nissan symbol was assigned; keep the four donor symbols unresolved pending a better target reader/branch match.
 
-## 10. mTFNCRADV candidate boundary and next donor correction
+## 10. mTFNCRADV — target structural family match, query and effect unresolved
 
-`mTFNCRADV` is a 16-point UWORD donor curve in `KF7-320A.19[7]`, with a 0..3000 RPM fixed axis in 200-RPM steps and donor `COMP_0063 = 1/256` scaling. Target `0x1064C` has matching 16×1 UWORD geometry and is called in the same `sub_44FDA` region as `0x0E590`, but the query `U16[FFFF84F8]` physical domain remains unproven. More importantly, the target caller's companion `0x1063C` lookup returns the constant `0x0100`, and the caller takes `max(0x1064C,0x0100)`; the candidate's values (0..256) are therefore dominated on the traced path. Keep `0x1064C` as an unresolved structural lead; do not promote its RPM axis or donor Z scale, and do not claim it supplies a live engine-speed factor.
+The donor V6 A2L declares `mTFNCRADV` as a 16-point UWORD curve in `KF7-320A.19[7]`, with a fixed 0..3000 RPM axis in 200-RPM steps and donor `COMP_0063 = 1/256` Z scaling. The VQ40 `19BE2A.xdf` independently describes a 16-point cranking engine-speed factor and an 8-point coolant upper-limit factor, where the smaller factor is used. This is useful structural/function corroboration only; its physical conversions are not automatically transferable.
 
-**A2L extraction erratum:** the source A2L declares `mTSCKRET` at donor `0xF13E` as an **8-point UWORD** curve (`REC_UWORD_C`), not UBYTE as the older summary in `CONTROL/WO65312.md` states. Its fixed axis uses `COMP_0314_S` (0..49.28 degrees in 7.04-degree steps). Treat the raw A2L declaration as authoritative for the next target search. Its donor 1-degree Z conversion remains metadata only.
+**Target structure:** `0x1064C` is a 16×1 UWORD_BE curve. In `sub_44FDA`, the target's only confirmed root call is `sub_22E7C(0x1064C, U16[FFFF84F8] << 8)` at `0x450C8). The branch also requires `U16[FFFF84F8] < ROM[0x8413] = 0x10`; outside the accepted range the root is bypassed. The alias proposal linking `FFFF84F8` to `FFFF85DA` is resolver-only and was rejected by WO90197: `FFFF84F8` has no proven writer and no target-supported RPM identity. Therefore **do not display an RPM axis** and do not claim the 0..3000 RPM donor domain on this target.
 
-**Next clue:** search the target for the `mTSCKRET` re-acceleration shock-retard contract (8-point UWORD on the fixed 0..49.28° donor axis), then follow its reader and branch relationship. If no target match meets the shape/query/call-context expectation, leave it unlabelled and proceed to the next characteristic in the same advance-calculation group.
+**Companion structure:** `0x1063C` is a separate 8×1 UWORD_BE lookup called through `sub_22E60` using ECT byte `U8[FFFF84B8]`. Its implicit target grid maps through the established AN27 conversion to -40..+100 °C in 20 °C steps, matching the VQ XDF's coolant-factor structure. Its eight stock cells are all `0x0100` (256), a neutral unity-like fixed-point value in the paired calculation.
+
+**Important target/donor behavior mismatch:** the inspected target branch computes `R6 = max(result_0x1064C, result_0x1063C)`. Since the 0x1063C result is always 256 for accepted ECT indices and every 0x1064C row value is ≤256, the 0x1064C cell value never wins this `max()` on that branch. This conflicts with the donor XDF's “smaller of the two factors” description and means the target payload is numerically inert there. Do not quietly rewrite target `max()` as donor `min()`, and do not assert an active cranking RPM correction.
+
+The paired value is multiplied with the `0x0E590` lookup and `U16[FFFF12F2]`, then clamped and written through the caller's internal output/state path (including `FFFF14BD`); no final `FFFF85CB` / ATU-II timing / coil join is established by this trace.
+
+**Disposition:** keep the provisional symbol `Nissan [P] mTFNCRADV — Cranking Spark Rotation-Factor Curve (0x1064C)` because the donor function, 16×1 UWORD geometry, paired coolant-factor structure and location in the cranking calculation fit the expected object. Keep its axis raw and its cells `Raw_UWORD`; do not import the donor RPM axis or 1/256 display scaling as target-confirmed. Label `0x1063C` as `Nissan [P] Cranking Spark Advance — Coolant Upper-Limit Factor`, with its target-supported AN27 ECT axis and raw UWORD cells. Both V23 files are synchronized. The trace source `CONTROL/WO90197.md` and `EVIDENCE/EL19A_WO90197_TRACE_V1.md` remain the controlling target evidence; the earlier paragraph suggesting a `FFFF85DA` alias/RPM query is superseded.
 
 
 ## 11. Mid-range coolant-temperature retard trio — target family match
@@ -218,3 +224,16 @@ Likewise, `0x10C08` is an 8-point constant UWORD axis-backed object queried thro
 ### Next A2L clue
 
 Continue within the same coolant-compensation calculation sequence with `mTMKAVN` and `mTMKAVP` in `KF7-320A.14[1]`: an 8-point UBYTE rotation-indexed advance-rate curve (400..3200 RPM, 400-RPM steps) and an 8-point UBYTE basic/TP-indexed advance-rate curve (0,2,...,14). Treat donor Z conversions only as predictions; target query, function grouping and sibling calculation determine whether and how to label them.
+
+
+## 13. mTFNCRADV target-side reconciliation (2026-12-25)
+
+V23 now prefixes the `0x1064C` and `0x1063C` titles with `Nissan [P]` and synchronizes their descriptions/category in XML and XDF. `0x1063C` also now displays the target-proven AN27 coolant axis (-40..+100 °C, 20 °C steps). Both Z domains remain raw UWORD.
+
+Current V23 blobs:
+- XML: `934301ea82d6d9f862862621700491961e8e5a78` (commit `ca6c1f66e3b9e66a552be2d1f944e85d357f1029`).
+- XDF: `75546be9d941dffd00a34b5b7b9b1fbe3b723d83` (commit `ff5911bc92be21ef4a356664f79b23842fd16339`).
+
+The XDF category mapping for both roots was corrected to category index 30 (Main / Ignition Timing / Cranking & Start-Up), rather than the prior 31 (Dwell & APC Pulse Timing).
+
+**Next donor clue remains `mTMKAVN/mTMKAVP`**, but the nearby `0x0EA98/0x0EAA0` pair is explicitly not accepted: both are constant (0x40 and 0x80 respectively), the first helper call has a fixed 0xFF query after the R4 delay-slot increment, and the crosswalk has competing donor associations (`mTKMFAS/mTKMFN/mTKMRTQ`). No Nissan labels are assigned to those two roots.
