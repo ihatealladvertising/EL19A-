@@ -241,3 +241,10 @@ Added `EVIDENCE/EL19A_DTC_NAVIGATION_LAYER_MAF_CONSUMER_CENSUS_2026-12-24.md` an
 - No proven ADC4/`0x0FEE0` edge into normal-fuel inputs `FFFF8494` / `FFFF1024`; global airflow-to-load K remains NOT LOCATED. `0x0A552` retains its TP-like multiplicative correction interpretation.
 
 Next bounded work: trace ETC feedback/command consumers around `FFFF1820`, `FFFF1838`, `FFFF8548`, `FFFF857A`; then ETC/pedal plausibility and fault-dependent throttle authority. Keep physical sensor identities, units, fallback behavior and actuator endpoints open until target code or hardware evidence establishes them. WO90273 remains IN_PROGRESS.
+
+
+## 2026-12-24 follow-up — OBD Mode $06 result records
+
+The `0x16750` record family inside the larger `0x16678` region is now identified with high confidence as the OBD Mode $06 monitor/test-result definition table: dispatch selector `0x46` reaches `loc_BAE96`, which walks 32-byte records and generates scaled response values from three memory-source descriptors per row. Corrected the row-zero base from the earlier tentative `0x1674E` to `0x16750`. `0x16748` is an alternate helper base shifted eight bytes before row zero, not the record start. The first two row bytes are consistent with MID/TID identifiers, but individual monitor/test names, the three output-field ordering, units, scaling meaning, trailing control fields and full table extent remain unresolved. Keep `0x16728` and `0x166F4/0x166F8` consumer paths separate unless a direct join is established.
+
+Detailed instruction-level trace and remaining bounded work are recorded in `EVIDENCE/EL19A_RUNTIME_DATA_BLOCK_16678_INVESTIGATION_2026-12-24.md`. Record-only evidence update: no ROM/XML/scanner changes and no work order created or transitioned.
