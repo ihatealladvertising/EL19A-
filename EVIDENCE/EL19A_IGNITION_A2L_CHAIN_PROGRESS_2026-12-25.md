@@ -329,3 +329,16 @@ The V6 A2L declares `mTTINJDTW` as a 1D UBYTE curve in `KF7-311.1A[21]`, descrip
 **V23 disposition:** provisionally label `0x0F276` `Nissan [P] mTTINJDTW`. Display its explicit axis using the independently proven `RPM_x12_5` conversion; keep target Z as `Raw_UBYTE` (the donor is also identity-scaled). Keep the all-zero stock values, paired `0x0F326` object, state outputs and competing donor alternatives in the description. This is a provisional symbol attribution, not proof of an active nonzero retard effect or final spark timing contribution.
 
 Sources: `CONTROL/WO65312.md`, `CONTROL/WO65315.md`, `FINDINGS/records/FND-000058.md`, `EVIDENCE/EL19A_UNM143_146_ZERO_AXIS_AND_SINK_TRACE_V1.md`, `EVIDENCE/EL19A_WO90228_VECTOR_TRACE_V6_ROOT_REGISTER_AND_MAP_ERRATA.md`, `CONTROL/WO90232.md`, `EVIDENCE/MR_CORPUS_A2L_XML_BIN_RAIL_BRACKETS_V1.tsv`.
+
+
+## mTFPON — provisional target match at 0x0E7E0
+
+The V6 A2L places `mTFPON` (“Fuel-rise waiting-time table”) in `KF7-311.1A[21]`. The target correspondence is structurally persuasive:
+- Target `0x0E7E0` is an 8×1 UBYTE curve with bytes `14 14 14 14 14 0A 00 00` (20,20,20,20,20,10,0,0).
+- Target `sub_4FF82` calls `sub_22DF8` at `0x50014` with this table and query `U8[FFFF84B8]` (AN27 ECT). The helper's implicit eight-point grid `0,32,…,224` gives -40..100°C in 20°C steps under the independently proven AN27 conversion.
+- The result is stored at `FFFF120E` at `0x50020`; the routine later writes the adjacent control-state byte `FFFF1E71` at `0x5003A`.
+- The later byte `FFFF1E71` has multiple readers and read/modify/write users, including `sub_48D2E`, `sub_5A48C`, `sub_5BD7C`, `sub_68C28` and other state routines. Some later paths consume individual bits as gates for separate lookups. The xref has no literal read of `FFFF120E`, so it does not demonstrate a millisecond conversion or a direct timer/spark consumer for this curve.
+
+**Disposition:** V23 XML/XDF now labels `0x0E7E0` `Nissan [P] mTFPON`. The ECT display axis remains the target-supported -40..100°C grid; data remain `Raw_UBYTE`. Do not transfer the donor ms unit. Keep it in the unconfirmed-candidate folder because the A2L symbol/payload/helper match is strong but downstream target semantics are not closed. This is a provisional symbol attribution, not proof of actual fuel-rise timing or a final ignition contribution.
+
+Sources: `CONTROL/WO65312.md`, `EVIDENCE/EL19A_V23_XDF_A2L_REFINEMENT_2026-12-23.md`, `EVIDENCE/EL19A_WO90158_TRACE_V1.md`, `CONTROL/WO90158.md`, `EVIDENCE/WO65118_ram_byte_bit_xref.tsv`, `CONTROL/WO65131.md`, `CONTROL/WO90209.md`.
