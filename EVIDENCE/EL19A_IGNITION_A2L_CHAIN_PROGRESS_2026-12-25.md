@@ -62,12 +62,38 @@ The three A2L maps are 16×16 UBYTE objects in `KF7-320A.9[9]`. This reaffirms t
 
 ## 5. Next A2L clue and unresolved families
 
-Continue in the donor ignition-chain order with `mPIADVAT` (DUETTE torque-control coefficient curve, `KF7-385.2[18]`). Its donor UBYTE/1⁄256 representation is metadata only; find a target curve with matching caller, query, and output role before assigning it.
+Completed in the current A2L sequence:
+- `mPIADVAT/mADVPIAT`: provisional target-family match to the reciprocal pair `0x0E2ED/0x0DE6E`; retain raw UBYTE scaling and linked/edit-coupled treatment.
+- `mTADVC1/mTADVC2`: paired target query/axis match at `0x0E46C/0x0E47C`; details in §6 below. The earlier same-size candidates at `0x0E43C–0x0E45C` are not assigned to this pair.
 
 Still unresolved:
-- `mTADVC1/2`: coolant- and RPM-indexed jar/splashing-noise compensation pair; no unique target assignment established.
 - `mTVTCNK`: four-point VTC knock-retard curve; no target assignment established.
-- Five `mTTRADV*` curves: family shape match found, individual branch/suffix mapping pending.
+- Five `mTTRADV*` curves: family shape match exists, but individual branch/suffix mapping remains open.
+
+**Next A2L clue:** proceed to `mTVTCNK` using its expected four-point UBYTE VTC-knock-retard curve/function contract; do not force the existing UWORD or ETC candidates into that role.
+
+## 6. Paired `mTADVC1/mTADVC2` target match
+
+### Donor-side prediction
+
+Both characteristics are 16-point UBYTE curves in `KF7-320A.23[N]` (function: ignition timing control for splashing-noise correction). The donor fixed axes are:
+- `mTADVC1`: `COMP_0280_S` = 10 raw units per step with -40 degC offset, giving -40..110 degC in 10 degC increments.
+- `mTADVC2`: `COMP_0271_S` = 400 RPM per step, giving 0..6000 RPM in 400 RPM increments.
+- `COMP_0017` is a donor identity conversion described as 1 deg per count; this is **not** transferred to the EL19A Z cells.
+
+### Target-side correspondence
+
+- `0x0E46C` (16x1 UBYTE, all zero) is read by `sub_22E10` at `0x44C70` from `sub_44C60`, with query `U8[FFFF84B8]` (AN27 ECT). The helper uses a 16-point implicit raw grid 0..240, step 16; combined with the target AN27 conversion (0.625 degC/raw count, -40 degC offset), this is exactly the donor -40..110 degC / 10 degC axis.
+- `0x0E47C` (16x1 UBYTE, all zero) is read by `sub_22E10` at `0x44C7E` in the same routine, with query `U8[FFFF859C+0x0D] = U8[FFFF85A9]` (25 RPM/count). The same implicit grid therefore yields 0..6000 RPM, step 400 RPM.
+- The routine is called by periodic `sub_46744` at `0x4683E`. It subtracts the ECT lookup result from the RPM lookup result, applies a nonnegative guard, and stores the result at `FFFF1054+0x38 = FFFF108C`.
+- The pair's query domains, helper geometry, adjacency, common target caller and A2L function group jointly support the mapping. The stock payloads are flat zero, so the lookup pair is numerically inert in `f501.bin`; this does not erase the calibration identity.
+
+### Definition disposition
+
+- `0x0E46C` is labelled `mTADVC1` family — coolant-indexed splashing-noise correction.
+- `0x0E47C` is labelled `mTADVC2` family — RPM-indexed splashing-noise correction.
+- Both remain `Raw_UBYTE`; the donor 1-deg conversion is not imported. Their axes are shown in target-supported degC and RPM, respectively.
+- The comparison result at `FFFF108C` is an internal state byte. Its downstream consumer and any join to `FFFF85CB`/ATU-II timing remain unproven; this is not a final spark-advance claim.
 
 ## Evidence discipline / release impact
 
