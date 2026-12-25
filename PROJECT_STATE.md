@@ -302,3 +302,13 @@ Added `EVIDENCE/EL19A_FFFF13D5_SERIAL_INGRESS_COPY_AND_ZERO_FILL_PROVENANCE_2026
 The updated WO90258 consumer-input matrix now records both static mutator paths and the runtime-observation boundary. These findings do not establish a normal control/fueling producer, a physical meaning, or an actual runtime write. Keep `FFFF13D5` as raw runtime/protocol veto state; do not call it a proven injector-cut cause.
 
 WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecycle are unchanged. No ROM, LST, A2L, XDF, calibration XML, ROM values, scanner or tool source changed.
+
+
+## 2026-12-25 per-cylinder misfire attribution follow-up — WO90377 IN_PROGRESS
+
+- Shifted the misfire investigation from the shared B-family qualification/history state to a candidate per-cylinder attribution path.
+- The current target trace identifies a candidate selector byte at FFFF3382 (writer path around sub_25D5A / PC 0x262E4), selector-indexed UWORD series under GBR=FFFF2D2C (bases FFFF2CEE, FFFF2CF8, FFFF2CD0, FFFF2CDA and FFFF2CE4), and a separate interval consumer in sub_7B5B8 that branches on selector values 1, 3, 4 and 2 while consuming FFFF17D0-associated interval state.
+- These are intermediate state candidates, not yet proven Mode $06 counter sources. The A2–A5 diagnostic endpoints remain TID 0C current-cycle at FFFFB464/466/468/46A and TID 0B ten-cycle EWMA at FFFFB46E/470/472/474.
+- Correction/caveat: target bytes at ROM 0x13C0F–0x13C12 are 00 00 00 3D. They do not directly explain a 1–4 selector domain; the candidate FFFF85C4 / 0x13C0F provenance must be reconciled against the FFFF3382 write and all alternate writers.
+- Separate P0300–P0304 DTC status slots, the four-bit O2 monitor mask, timer service code and donor M4R phase-capture RAM are not treated as the per-cylinder Mode $06 result producer.
+- Evidence: EVIDENCE/EL19A_PER_CYLINDER_MISFIRE_ATTRIBUTION_TRACE_2026-12-25.md. WO90377 is IN_PROGRESS. No ROM, LST, A2L, XDF, XML, calibration, workbook, scanner or tool changes.
