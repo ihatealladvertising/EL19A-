@@ -139,3 +139,12 @@ Sources: pinned Stage-16 LST SHA-256 `148385bbec91f6a491dcaa403962836f709c2f273d
 **Current disposition:** `FFFF10CE` is not orphaned. It is consumed by `sub_5B29C` and participates in a state-update routine that reads/writes `FFFF1DCA`; that byte gates `sub_5AACA` and is also inspected in `sub_B263C`. The target-proven path still ends at internal state/correction logic in the evidence reviewed here. No connection to `FFFF1992 -> FFFF85CB -> ATU-II timer` is established. Preserve existing V23 names and raw scaling; do not downgrade or promote spark semantics.
 
 **Sources:** `EVIDENCE/WO65118_ram_byte_bit_xref.tsv` (blob `2665ee62669ddcc141c1f659c0a1d4ac2cdaf423`); `EVIDENCE/WO65116_function_gbr_map.tsv`; `EVIDENCE/WO65120_function_call_summary.tsv`; `EVIDENCE/EL19A_WO90228_0DE6E_RECIPROCAL_QUERY_AND_STATE_FOLLOWTHROUGH_V1.md`; FND-000074 / REC-000076; pinned Stage-16 LST SHA-256 `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`.
+
+
+### FFFF1DCA's second reader — ISR observation boundary
+
+- The second effective-address reader at `0xB271A` belongs to `sub_B263C`. The function's GBR is independently established as `FFFF2F00` by WO65116; it is called by `sub_B05B4`, which is an ISR entry from vector `0x2183C` (WO65120 ISR dispatch map).
+- WO65118 records the `FFFF1DCA` read/test at `0xB271A/0xB271E` (mask `0x10`) and a byte write by the same function to `FFFF2F9F` at `0xB27B8`. This is an interrupt-context observation/state-record branch, not a direct timer or coil-register access.
+- The exact data/control dependence between the bit test and the `FFFF2F9F` write is not asserted from the xref alone. `FFFF2F9F` also has separate writer/reader history in WO65238; do not collapse those paths or infer its physical meaning.
+
+This second reader strengthens the conclusion that `FFFF1DCA` is shared state observed outside the reciprocal routine. It does not establish a final spark path. The remaining high-value trace is the instruction-level formula/guard analysis of `sub_5B29C` from `FFFF10CE` to its `FFFF1DCA` update, then a bounded first-sink check of the ISR record path if it adds causal information.
