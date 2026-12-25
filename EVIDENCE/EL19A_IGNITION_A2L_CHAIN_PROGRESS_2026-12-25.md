@@ -311,3 +311,21 @@ The target has a matching paired reader sequence in `sub_48440`:
 **Next expected A2L clue:** `mTTXNEL`, the fuel-cut prohibition-speed curve in `KF7-410.12[2]`. Predict a UBYTE curve indexed by an RPM-like query, then inspect its target reader and neighboring control flow before promotion.
 
 Sources: `CONTROL/WO65315.md`, `CONTROL/WO65306.md`, `CONTROL/WO65285.md`, `CONTROL/ARCHIVE/2026-12-13/WO64956.md`, `EVIDENCE/EL19A_WO90258_PRECALL_QUERY_COHORT_ARGUMENT_AUDIT_V1.md`, `CONTROL/WO90258.md`, `EVIDENCE/EL19A_JOINT_1TV1B_V6_RAIL_BRACKETS_V1.tsv`.
+
+
+## Follow-up — mTTINJDTW provisional target match at 0x0F276
+
+### A2L expectation
+
+The V6 A2L declares `mTTINJDTW` as a 1D UBYTE curve in `KF7-311.1A[21]`, description “Retard maintenance coolant temperature rise quantity computed table”, with identity Z conversion (`COMP_0003`). The donor extraction does not preserve the fixed-axis breakpoint values or curve point count in its summary.
+
+### Target match
+
+- `0x0F276–0x0F27D` is an 8-point UBYTE curve. It is read by `sub_40790` through `sub_22EFC` at `0x40B60`; R4 is table data `0x0F276`, R5 is the explicit axis `0x0E2C1`, and R6 is the query `U8[FFFF85A8]`.
+- The axis bytes are `3C 44 4C 54 5C 64 6C 74` (60,68,76,84,92,100,108,116). The source/query lineage is target-proven: `U8[FFFF85A8] = min(U16[FFFF8596] >> 6,255)`, 12.5 RPM/count. Thus the eight axis points display as 750, 850, 950, 1050, 1150, 1250, 1350 and 1450 RPM.
+- Stock `f501.bin` data are all zero; the EL13A sister payload is `0E 0D 0C 0A 0A 09 08 08`, a descending curve. A zero table result is stored at `FFFF15B7` and `FFFF2056`; the later state path uses the persisted zero to clear `FFFF1D99+0x47.bit4` and zero `FFFF1626`. A paired zero lookup at `0x0F326` also contributes to the signed difference stored at `FFFF147A`.
+- The target is structurally consistent with a low-speed, RPM-indexed retard-maintenance correction. However, the crosswalk lists `mTTISSL` (transient-state compensation time) and `mTTKTDN` (D→N switching delay) as competing donor hypotheses for the same target neighbourhood. The local state sinks do not uniquely distinguish these alternatives, and no final spark/coil consumer is proven.
+
+**V23 disposition:** provisionally label `0x0F276` `Nissan [P] mTTINJDTW`. Display its explicit axis using the independently proven `RPM_x12_5` conversion; keep target Z as `Raw_UBYTE` (the donor is also identity-scaled). Keep the all-zero stock values, paired `0x0F326` object, state outputs and competing donor alternatives in the description. This is a provisional symbol attribution, not proof of an active nonzero retard effect or final spark timing contribution.
+
+Sources: `CONTROL/WO65312.md`, `CONTROL/WO65315.md`, `FINDINGS/records/FND-000058.md`, `EVIDENCE/EL19A_UNM143_146_ZERO_AXIS_AND_SINK_TRACE_V1.md`, `EVIDENCE/EL19A_WO90228_VECTOR_TRACE_V6_ROOT_REGISTER_AND_MAP_ERRATA.md`, `CONTROL/WO90232.md`, `EVIDENCE/MR_CORPUS_A2L_XML_BIN_RAIL_BRACKETS_V1.tsv`.
