@@ -5278,7 +5278,18 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
       </table>
       <description>Evidence: [SH7058-TARGET + 19BE2A EXACT] Read at 0x36CDE via sub_22EFC inside the 0x35Cxx..0x36Dxx hot-wire MAF airflow module (RAM struct FFFF2EC0; stages FFFF2EDA). Exact byte-for-byte match to 19BE2A 0x0EFA3 (MAF sensor start-up correction - weight). Corrects earlier speculative O2/element-heater note; keep Raw_UBYTE.</description>
     </table>
-    <table name="[P] Raw UBYTE Direct-Index Vector (0x0F316)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F316" storagetype="uint8" endian="big" sizex="1" sizey="8">
+    <table name="Nissan [P] mTTRADV Family — Initial-Retard Lookup Window 1 of 5 (suffix unresolved) (0x0F312)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F312" storagetype="uint8" endian="big" sizex="1" sizey="4">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="Static sample index [0..3; physical axis unconfirmed]" type="Static Y Axis" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="4">
+        <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+        <data>0</data>
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+      </table>
+      <description>Target-side family match: one of five branch-selected four-byte UBYTE lookup windows in sub_45AB6, corresponding at family level to A2L mTTRADV1/mTTRADV2/mTTRADV22/mTTRADV3/mTTRADV4 in KF7-320A.15[4] (Initial Retard Calculation). R7 is formed from the conditioned U8[FFFF84B6]-U8[FFFF8527] difference, then the table index is min(R7>>2,3). Individual donor suffix, physical 1.4-deg axis, and degree Z conversion are not assigned; keep Raw_UBYTE and sample-index axis. Result is stored at FFFF1054+0x5C9 = FFFF161D (PC 0x45C94). Reader PC 0x45BA4. ROM payload: 7, 10, 15, 15 (UBYTE); raw scaling retained.</description>
+    </table>
+    <table name="Nissan [P] mTTRADV Family — Packed 4+4 Initial-Retard Windows 2 and 3 of 5 (suffix unresolved) (0x0F316)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F316" storagetype="uint8" endian="big" sizex="1" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static sample index [0..7; not a physical axis]" type="Static Y Axis" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8">
         <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -5291,9 +5302,20 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
         <data>6</data>
         <data>7</data>
       </table>
-      <description>Evidence: Eight-entry direct-index UBYTE vector. In traced sub_45AB6 path selector clamps to 0..3; preserve full 8-byte storage extent. Sample index is not a physical axis. ROM Pattern: 8pt uint8 u=4/8 range=[4..15] non-monotonic [4,7,10,15..10,15].</description>
+      <description>Target-side mTTRADV-family storage root. sub_45AB6 reads two distinct four-byte branch windows from this eight-byte extent: 0x0F316-0x0F319 at PC 0x45C02 and 0x0F31A-0x0F31D at PC 0x45C1A. Both use min(R7>>2,3) and converge on the store to FFFF161D. The five mTTRADV suffixes are not individually mapped; preserve the eight-byte packed root, sample indices 0..7, and Raw_UBYTE values. ROM bytes: 04 07 0A 0F 07 07 0A 0F.</description>
     </table>
-    <table name="[P] Raw UBYTE Direct-Index Vector (0x0F322)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F322" storagetype="uint8" endian="big" sizex="1" sizey="4">
+    <table name="Nissan [P] mTTRADV Family — Initial-Retard Lookup Window 4 of 5 (suffix unresolved) (0x0F31E)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F31E" storagetype="uint8" endian="big" sizex="1" sizey="4">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="Static sample index [0..3; physical axis unconfirmed]" type="Static Y Axis" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="4">
+        <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+        <data>0</data>
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+      </table>
+      <description>Target-side family match: one of five branch-selected four-byte UBYTE lookup windows in sub_45AB6, corresponding at family level to A2L mTTRADV1/mTTRADV2/mTTRADV22/mTTRADV3/mTTRADV4 in KF7-320A.15[4] (Initial Retard Calculation). R7 is formed from the conditioned U8[FFFF84B6]-U8[FFFF8527] difference, then the table index is min(R7>>2,3). Individual donor suffix, physical 1.4-deg axis, and degree Z conversion are not assigned; keep Raw_UBYTE and sample-index axis. Result is stored at FFFF1054+0x5C9 = FFFF161D (PC 0x45C94). Reader PC 0x45C7A. ROM payload: 7, 7, 10, 15 (UBYTE); raw scaling retained.</description>
+    </table>
+    <table name="Nissan [P] mTTRADV Family — Initial-Retard Lookup Window 5 of 5 (suffix unresolved) (0x0F322)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F322" storagetype="uint8" endian="big" sizex="1" sizey="4">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static sample index [0..3; not a physical axis]" type="Static Y Axis" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="4">
         <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -5302,7 +5324,7 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
         <data>2</data>
         <data>3</data>
       </table>
-      <description>Evidence: Separate four-entry direct-index UBYTE vector. Values equal reachable prefix of 0x0F316 but ROM placements are distinct and are not merged. ROM Pattern: 4pt uint8 u=4/4 range=[4..15] monotonic_inc [4,7,10,15].</description>
+      <description>Target-side family match: one of five branch-selected four-byte UBYTE lookup windows in sub_45AB6, corresponding at family level to A2L mTTRADV1/mTTRADV2/mTTRADV22/mTTRADV3/mTTRADV4 in KF7-320A.15[4] (Initial Retard Calculation). R7 is formed from the conditioned U8[FFFF84B6]-U8[FFFF8527] difference, then the table index is min(R7>>2,3). Individual donor suffix, physical 1.4-deg axis, and degree Z conversion are not assigned; keep Raw_UBYTE and sample-index axis. Result is stored at FFFF1054+0x5C9 = FFFF161D (PC 0x45C94). Reader PC 0x45C8C. This is a separate ROM placement from the similar four-byte prefix at 0x0F316; keep the root distinct. ROM bytes: 04 07 0A 0F.</description>
     </table>
     <table name="mTTVBHOS — MAF Sensor Start-Up Correction Curve (0x0F39E)" category="Main//Airflow &amp; MAF//Conditioning &amp; Filtering" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F39E" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
