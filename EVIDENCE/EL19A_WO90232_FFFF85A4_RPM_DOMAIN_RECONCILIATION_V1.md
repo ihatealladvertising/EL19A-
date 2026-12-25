@@ -122,3 +122,30 @@ Therefore, **the lookup helpers themselves cannot explain ×50**. The ×50 inter
 This creates a real unresolved contradiction, not a lookup-helper multiplier waiting to be discovered. Applying ×400 to the stored axes gives implausible domains for several maps; applying ×50 is contextually plausible but conflicts with the currently known producer path. The historical V19 ×50 promotion is not sufficient to resolve this: later `WO90089` withdrew the fixed-query RPM promotion, `WO90260` corrected the producer's SH-2 branch/delay-slot interpretation, and `FND-000040` corrected the `0x0AB62` query source. Those later target-side corrections supersede the earlier V19 batch where they conflict.
 
 **Disposition:** keep the current XML's ×50 labels explicitly provisional as the user's contextual working hypothesis; do not call them target-verified. Do not promote ×400 as a practical engine-speed axis merely from the producer/PID arithmetic while the map-domain contradiction remains. For an evidence-grade final definition, the honest alternatives are (a) prove a second/alternate writer or call-time value path that makes `FFFF85A4` a 50-RPM coordinate, or (b) retain the affected axes as raw/unresolved. The helper audit is complete; the next discriminator is a broader effective-address writer/precedence audit of `FFFF85CC`/`FFFF85A4` and a call-time freshness/path check. No XML, map payload, geometry, or axis bytes were changed in this re-audit.
+
+
+## 2026-12-24 six-entry producer-dispatch callback root audit (read-only)
+
+**Input correction:** the exact pinned annotated listing `EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS.lst` is available in the user's Library (27,045,080 bytes; MD5 `99635224d16ab7705445e27bf233e549`; SHA-256 `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`). It is not present as a directly readable text file in the repository tree, but it was located and read from Library for this bounded root-level pass. This supersedes the preceding checkpoint's broader statement that the pinned listing was unavailable for inspection; no different listing was substituted.
+
+### Dispatcher and exact six roots
+
+WO65021/WO65092 establish the six-entry table `off_21858` at `0x21858..0x2186F`, dispatched in ascending index order by `sub_209A6` when its status gates select this group. The exact targets and root-level outcomes are:
+
+| Index | Target | Root-level effective write/read | Relevance to 85CC/85A4 |
+|---:|---|---|---|
+| 0 | `loc_253A2` | Calls `sub_2AA64`; root's RTS delay-slot `mov.w r2,@(r0,r6)` at `0x253BA` uses R6=`FFFF1798`, R0=`0x2A`, so writes UWORD `FFFF17C2`. `sub_2AA64` is a bounded peripheral/ADC-register exchange helper; its register-derived peripheral addresses are not the 85xx source-bank addresses. | No root-level 85CC/85A4 write identified. The helper's full indirect/peripheral effect is not generalized into a global alias exclusion. |
+| 1 | `loc_3470C` | Known producer: GBR=`FFFF8594`; BSR delay-slot store at `0x34798` writes UBYTE `FFFF85CC`. | **Known writer retained.** |
+| 2 | `loc_347C4` | Computes and stores UWORD `FFFF85EA` at `0x347FE` using base `FFFF85C4 + 0x26`; it is called after index 1 in this loop. | Adjacent source-bank field, not 85CC or 85A4. Later snapshot maps it to 85C2, not 85A4. |
+| 3 | `locret_43C40` | Entry is a sequence of RTS/NOP pairs (`0x43C40..0x43C4E`); no stores or calls in this root stub. | No root-level writer. |
+| 4 | `loc_5337E` | Reads UWORD `FFFF9916`, doubles/caps it, and stores UWORD to `FFFF99D2` at `0x53394` (RTS delay slot). | No root-level 85CC/85A4 write identified. |
+| 5 | `loc_70C4C` | Sets GBR=`FFFF9A16`, calls `sub_90EA4`, then updates byte `FFFF9A16` at `0x70C6C`. Within `sub_90EA4`, GBR becomes `FFFF9714`; it reads UWORD `FFFF85DA` at `0x90F44` via R10=`FFFF85C4` plus `0x16`, then performs calculations and writes its own `FFFF9714` state and other separately based destinations. | This is a **consumer** of the adjacent RPM-derived UWORD 85DA, not evidence of a 85CC/85A4 write. |
+
+### Root-level result and limits
+
+- All six root entries are now individually accounted for from the pinned listing. No second root-level writer to UBYTE `FFFF85CC` or UBYTE `FFFF85A4` was found. The known writer remains index 1 / `0x34798`; the only established 85A4 propagation remains the separate `sub_20DCE` 40-byte snapshot copy at `0x20F08`.
+- The order inside this selected group is index 0 → 1 → 2 → 3 → 4 → 5. Thus, if the complete six-entry loop executes, index 2's 85EA computation and index 5's 85DA read occur after index 1's 85CC update in that same loop. This does **not** establish that the later 85A4 snapshot runs after this callback group, nor that map consumers see that snapshot before another refresh.
+- Index 5's `sub_90EA4` has nested calls to `sub_21BE4`, `sub_22F54`, `sub_91802`, `sub_915A4`, and `sub_91510`. Their full descendant store/effective-address closures were not completed in this bounded pass. Likewise, `sub_2AA64`'s peripheral register interactions were not elevated into a whole-firmware computed-pointer proof. Stack aliases, interrupt re-entry and other callback groups remain outside this six-root review.
+- Therefore this is **six-root disposition**, not a whole-descendant or global single-writer proof. It narrows the likely alternate-writer search but does not eliminate computed-pointer, alternate-base, callback-descendant, DMA/peripheral or stack-alias possibilities across the complete firmware.
+
+**Disposition:** no XML changes. Keep the seven direct-`FFFF85A4` ×50 labels provisional; keep `0x0AB62` raw and `0x0A272` separate. The next discriminator is to close the descendant store/effective-address paths of `sub_90EA4` and `sub_2AA64`, then join those results against the existing callback/copy/indexed writer matrices and prove or bound the interrupt ordering between `INT_ATU31_IMI3A` and the `INT_TRAPA62` snapshot. WO90232 remains `IN_PROGRESS`.
