@@ -440,3 +440,24 @@ All four stores write the same `ROM[0x8DC5] = 0x64` to `FFFF38DF+0x113 = FFFF39F
 - No link to FFFF1992, FFFF85CB, sub_27720, ATU-II, spark advance or coil output. The 10.0 ms A2L scaling is not applied in this path; the raw 0x64 acts as a nonzero enable value in the observed logic. Do not relabel this as a 10 ms timer or downgrade any existing ignition/GOV classifications.
 
 **Evidence:** pinned Stage-16 LST SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549; sub_79A78 PCs 0x79BB0–0x79CF6; sub_7A204 PCs 0x7A204–0x7A47C; WO64830 sibling-slot evidence; WO90274.
+
+
+## 2026-12-25 — FFFFA378 accumulator family: saturation gate and bounded consumers
+
+**Disposition:** the FFFF39F2-gated helper's FFFFA378 writes are now resolved as a small saturating accumulator family. Direct literal-offset references in the pinned listing are confined to sub_79A78 and sub_7A204; no independent reader or physical diagnostic/actuator sink is established. Dynamic/indirect consumers remain outside this bounded result. WO90274 remains IN_PROGRESS.
+
+### Accumulator group and update behavior
+
+- The nine U32 slots are `FFFFA378+0xCB8`, `+0xCBC`, `+0xCC0`, `+0xCC4`, `+0xCC8`, `+0xCCC`, `+0xCD0`, `+0xCD4`, and `+0xCD8`.
+- In sub_79A78, when FFFF864A.bit6 is clear, the routine checks all nine slots against `0xFFFFFFFF`. Any already-saturated slot branches to the common FFFF39F2 gate at 0x79C84. If none is saturated, it calculates the step from `U16[FFFF859C+0xA] * 0x19` through sub_21BE4 with divisor argument 0x60, and saturating-adds that step to the +0xCB8 slot (0x79C6A–0x79C82). FFFF864A.bit6 set bypasses this preflight/update and proceeds to the same FFFF39F2 gate.
+- The nonzero FFFF39F2 branch at 0x79C84–0x79C94 calls sub_7A204. That helper updates the remaining slots in selector/temperature-gated groups, with each add clamped to `0xFFFFFFFF` on overflow. The repeated pairings are CB8/CCC, CBC/CD0, CC0, CC4, CD4, CD8/CC8, with group selection also influenced by U8[FFFF34C1+0x8F] and U8[FFFF84B4+6] compared against 0x32. The exact per-branch slot sequence remains as shown in the pinned listing; do not assign physical meanings to individual slots.
+- The shared increment source remains `sub_21BE4(25 * U16[FFFF859C+0xA], 0x60)`. The `mTMFD2` raw value 0x64 is not used as an increment, multiplier, divisor or elapsed-time quantity; it only gates the call from sub_79A78.
+
+### Consumer search and boundary
+
+- A targeted exact-literal scan for the nine offsets (CB8, CBC, CC0, CC4, CC8, CCC, CD0, CD4, CD8) finds the code references in sub_79A78 and sub_7A204. Other matches are data words/tables or the associated offset literals. No additional instruction-level direct reader of this exact counter family was found in the pinned Stage-16 listing.
+- This does **not** prove the slots have no consumers: accesses through copied structures, pointer arithmetic, block transfers, or dynamic indices may not appear as those exact literals. The global FFFFA378 base is used widely elsewhere, but that fact alone does not identify these nine slots as consumers.
+- Current supported interpretation: internal saturating accumulators with a group-completion/saturation gate. Their units, semantic names, persistence/reporting destination, and physical/diagnostic meaning remain unknown. Do not call them milliseconds, misfire counts, or ignition retard accumulators without independent evidence.
+- No direct join to FFFF1992, FFFF85CB, sub_27720, ATU-II, spark advance or coil output. No XML or calibration label changes.
+
+**Evidence:** pinned Stage-16 LST SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549; sub_79A78 0x79BE0–0x79CF6; sub_7A204 0x7A204–0x7A47C; exact-offset search for CB8/CBC/CC0/CC4/CC8/CCC/CD0/CD4/CD8; WO90274.
