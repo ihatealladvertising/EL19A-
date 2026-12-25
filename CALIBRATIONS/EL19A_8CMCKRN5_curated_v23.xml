@@ -3364,9 +3364,9 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       </table>
       <description>ROM Pattern: CONST uint8[16] all=255 (0xFF).</description>
     </table>
-    <table name="2D IMPL uint8 16x1 [CONST] (0x0E788)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E788" storagetype="uint8" endian="big" sizey="16">
+    <table name="Nissan [P] mTFCRD — Fuel-Cut Retard Delay Curve (0x0E788)" category="Main//Fuel Delivery//Fuel Cut &amp; Deceleration" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E788" storagetype="uint8" endian="big" sizey="16" description="Target 16x1 UBYTE candidate for V6 A2L mTFCRD (Fuel cut retard delay time table; KF7-390.3A[15]). Reader: sub_22E10 at 0x48C98 within sub_48C1E. This routine is conditionally called at 0x47BF0 after the sub_488BA coolant/threshold verdict is nonzero and FFFF11F3 is zero. Its UWORD result is published to FFFFB644 and mirrored to FFFF11F0, then consumed by the internal enum/state path. The register/query source and physical delay unit remain unresolved; V6 COMP_0008 100 ms/count is donor metadata only and is not applied.">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Static raw UWORD grid [16 points; 0..240 step 16; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
+      <table name="Implicit helper query grid [0..240 step 16; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>16</data>
