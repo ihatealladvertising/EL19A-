@@ -9073,9 +9073,9 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x1102" flags="0x0">
-    <title>2D IMPL uint8 16x1 [CONST] (0x0E788)</title>
-    <description>ROM Pattern: 16pt uint8 u=2/16 range=[75..90] monotonic_dec [90,90,90,90..75,75].</description>
-    <CATEGORYMEM index="0" category="51" />
+    <title>Nissan [P] mTFCRD — Fuel-Cut Retard Delay Curve (0x0E788)</title>
+    <description>Provisional target match to V6 A2L mTFCRD (Fuel cut retard delay time table; KF7-390.3A[15]). Target reader sub_22E10 at 0x48C98 inside sub_48C1E; called at 0x47BF0 only after the sub_488BA coolant/threshold verdict is nonzero and FFFF11F3 is zero. Result feeds UWORD FFFFB644 / U16 FFFF11F0 and an internal enum/state path. 16pt UBYTE; helper query grid 0..240 step 16. Query source and physical delay unit unresolved. Donor COMP_0008 100 ms/count not transferred; Z remains Raw_UBYTE.</description>
+    <CATEGORYMEM index="0" category="0x13" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>16</indexcount>
       <units>raw</units>
