@@ -256,3 +256,13 @@ Detailed instruction-level trace and remaining bounded work are recorded in `EVI
 - `0x0EEDE` remains an unclassified live lookup with possible VTC context only. No EL19A VVT map has met the target-side identity threshold; stock-flat candidates remain constant, and stronger airflow/flow or computed-state matches are not promoted to VVT.
 - `0x1109A` is no longer presented as an M4R torque-ratio identity; `0x10266/0x10D42` are explicitly not VVT candidates on present query evidence.
 - Evidence note: `EVIDENCE/EL19A_VVT_DN_AIR_QUANTITY_CLASSIFICATION_2026-12-25.md`. No ROM, A2L, LST or tool changes; no work order lifecycle change. WO90375 remains OPEN and WO90358 remains IN_PROGRESS.
+
+
+## 2026-12-25 350Z intake-cam schedule pattern comparison
+
+- New evidence: EVIDENCE/EL19A_350Z_INTAKE_CAM_MAP_CORRELATION_2026-12-25.md. The 350Z screenshot's 2D RPM × BFS-load Intake Cam Timing map prompted a recheck of EL19A 0x0ADF2/0x0AF72.
+- 0x0AF72 is now the strongest 2D intake-cam schedule pattern candidate: 8×8 UBYTE, raw values 128–188, with shared Y-axis vector 0x0F4AE and its own X-axis 0x0F50A. 0x0ADF2 is all 0x80 and is the neutral companion in the same paired lookup/interpolation path.
+- Target calls use Y query U8[FFFF85A4] (= U8[FFFF859C+8]) and X query U16[FFFF8494] >> 8; neither physical domain is proven. The paired result flows through FFFF1707/FFFF1708, temperature-indexed interpolation, FFFF1CA5, and further internal correction state, but no cam-solenoid or TCNT7A endpoint is joined.
+- The visual/range resemblance to the 350Z screenshot is a useful candidate nomination, not value identity. (raw-128)×0.5 would yield 0–30, but no such target Z conversion exists in the traced path; keep raw values and axes.
+- This supersedes the earlier statement that the only VVT-related shortlist item was 0x0EEDE: 0x0EEDE remains a separate scalar VTC-context lead, while 0x0ADF2/0x0AF72 form a stronger 2D schedule-pattern candidate pair. No confirmed EL19A VVT table is declared.
+- WO90375 remains OPEN; WO90358 remains IN_PROGRESS. No XML, calibration, ROM, LST, A2L, tool or scanner changes; no work-order lifecycle change.

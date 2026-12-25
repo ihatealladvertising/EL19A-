@@ -1965,3 +1965,12 @@ Reference: `CONTROL/WO90228.md`, Checkpoint V36; `CONTROL/WO90064.md`; `CONTROL/
 - No ROM bytes, A2L, LST, donor assets, tool/scanner, or calibration values changed. No work order was created or transitioned. WO90375 remains OPEN; WO90358 remains IN_PROGRESS; integration gate/state is unchanged.
 
 References: `EVIDENCE/EL19A_VVT_DN_AIR_QUANTITY_CLASSIFICATION_2026-12-25.md`, `EVIDENCE/EL19A_VVT_CANDIDATE_VALUE_PATTERN_REVIEW_2026-12-22.md`, `EVIDENCE/EL19A_THROTTLE_FUELCUT_VVT_INVESTIGATION_2026-12-23.md`, `CONTROL/WO90375.md`, `CONTROL/WO90358.md`.
+
+
+## 2026-12-25 350Z intake-cam schedule pattern candidate — WO90375
+
+- Added EVIDENCE/EL19A_350Z_INTAKE_CAM_MAP_CORRELATION_2026-12-25.md and indexed it in EVIDENCE/README.md.
+- The 350Z screenshot nominates EL19A 0x0AF72 as the strongest 2D intake-cam schedule pattern candidate, with 0x0ADF2 as its all-0x80 neutral companion. Both are queried through sub_22C00 with common Y axis 0x0F4AE, distinct X axes, and shared query inputs.
+- Target evidence proves the lookup calls and temperature-indexed pair interpolation into FFFF1CA5, but does not establish the physical meaning of FFFF85A4 / FFFF85CC, the high byte of FFFF8494, Z scaling in degrees, or a cam-solenoid / TCNT7A output connection. The possible (raw-128)×0.5 conversion is pattern-only and not applied.
+- This is a new candidate, not a semantic promotion. 0x0EEDE remains a separate scalar VTC-context lead. V23 XML is unchanged because WO90375 §8 prohibits XML/calibration edits and target-side functional closure is incomplete.
+- No ROM/LST/A2L/calibration values/tools changed. WO90375 remains OPEN; WO90358 remains IN_PROGRESS; no new work order or lifecycle transition.
