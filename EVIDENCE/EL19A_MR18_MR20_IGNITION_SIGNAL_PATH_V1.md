@@ -301,3 +301,31 @@ The bit4 family has consequential effects on internal defaults, state flags, a t
 - This gives bit1 an internal state-gating role within sub_5BA8A, not an independently identified calibration input or terminal timing sink.
 
 **Boundary:** The current evidence extends the internal state/control graph, but no new terminal timing join is established. Preserve all existing XML labels and classifications. Sources: pinned Stage-16 LST SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549; WO65118 unresolved xref blob 9561c1abb75e213815a2efaab115e1ecf945930b; WO65803 corrected xref blob 2e7771338842e6700874ca00bfafea5fe8f1ceee; WO90274.
+
+
+## 2026-12-25 — FFFF1DB6.bit3 downstream reader found in sub_79A78
+
+**Disposition:** bounded target instruction trace; additive correction to the earlier “bit3 consumer not located” stop. WO90274 remains IN_PROGRESS. No XML, ROM, LST, A2L, calibration, or closed-WO changes.
+
+### Effective address and branch
+
+- WO65118 contains a register-indexed read at PC 0x79B7A in sub_79A78: `mov.b @(r0,r6),r0`, base FFFF1D99. The pinned listing resolves the index: PC 0x79B76 loads FFFF1D99 into r6 and PC 0x79B78 loads 0x1D into r0. Therefore the effective read at 0x79B7A is exactly FFFF1D99+0x1D = FFFF1DB6.
+- PC 0x79B7C tests mask 0x08, i.e. FFFF1DB6.bit3. SH-2 T semantics matter: T=1 when the masked result is zero, and the following `BT loc_79B90` at 0x79B7E branches on T=1. Thus **bit3 clear** skips the conditional block; **bit3 set** falls through it.
+- sub_79A78 establishes GBR=FFFF34B0 at 0x79A84. On the bit3-set path, it loads ROM byte 0x8DC5 and stores it at FFFF38DF+0x113 = FFFF39F2 (0x79B80–0x79B88), then sets mask 0x01 at GBR+0xA0 = FFFF3550.bit0 (0x79B8A–0x79B8E).
+- The earlier independent branch at 0x79B66–0x79B74 can also write ROM[0x8DC5] to the same FFFF39F2 slot and set FFFF3550.bit1, under its own FFFF99E7.bit5 gate. Do not attribute that bit1 write to FFFF1DB6.bit3; the bit3-controlled write is the later, distinct bit0 path.
+
+### First consequential continuation
+
+- The same routine later reads FFFF39F2 again at 0x79CEC and tests it at 0x79CEE. A nonzero value branches to loc_79CF8; zero falls through loc_79CF2, which ANDs 0xF0 into FFFF3550, clearing its low nibble while preserving the high nibble.
+- Therefore FFFF1DB6.bit3 is not an isolated status flag: when set, it causes a ROM-byte seed into a record slot and sets FFFF3550.bit0; that record slot is then tested later in the same routine to select the final local state/flag path. The byte's exact runtime payload and any cross-function consumers of FFFF39F2 / FFFF3550.bit0 are not established here.
+- WO65118's other resolved FFFF3550 reads at 0x78D34 and 0x790AE test masks 0x20 and 0x10, respectively; they are not bit0 consumers. No terminal timing sink is identified by this continuation.
+
+### Updated chain and boundary
+
+The previously established `U16[FFFF1D18] != 0 -> FFFF1DB6.bit3=1` writer at sub_5AD0E now has a direct target reader: `FFFF1DB6.bit3 -> sub_79A78 -> conditional FFFF39F2 seed / FFFF3550.bit0 -> same-routine FFFF39F2 test`. This supersedes the earlier bounded stop that no bit3 consumer had been located. The WO65118 xref did contain the 0x79B7A indexed row; its bit dependency was not apparent until the pinned instructions resolved the index and following TST.
+
+The 0x092DC=0xFFFF threshold still forces zero on its enabled subtraction path, but earlier gates can bypass that threshold path and an alternate ROM-derived fallback exists. Do not infer that FFFF1DB6.bit3 is globally forced clear in the target.
+
+This closes the first bit3 consumer gap only. The cross-function use of FFFF39F2 and FFFF3550.bit0, and any relationship to FFFF1992 / FFFF85CB / ATU-II timing, remain open. Preserve all current XML labels and calibration classifications.
+
+**Sources:** pinned Stage-16 LST SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549; WO65118 RAM xref; WO65116 GBR map (sub_79A78 GBR=FFFF34B0); WO65120 call summary; WO90274.
