@@ -5,7 +5,7 @@
 **Original V23 preview blob:** `f28730250c752c9d5db3a9749fc63178b5ae7be7`.  
 **Edited preview:** `out/v23_staging/wo90358_4415384fbc5c6cc4/EL19A_SH7058_tunable_v23.preview.xml`.  
 **Branch:** `review/v23-rpm-axis-corrections-20261222`.  
-**Latest preview blob:** `084b1c781c9954976dca24a4e6f5dfb4a1be6817`.  
+**Latest preview blob:** `ea8256073bf9bd2480216c25e4b2137f6837ce3f` (GOV/GOV3 working-definition promotion to main, 2026-12-25).  
 **Target ROM:** `VERSA f501.bin`, SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`.
 
 ## Summary
@@ -484,3 +484,12 @@ The Port D/APC mux discrepancy was rechecked against the pinned target disassemb
 Therefore `PDCRH=0x0055` selects PD8/PULS0, PD9/PULS1, PD10/PULS2 and PD11/PULS3. The earlier three-channel interpretation resulted from assigning the PDIOR value `0x30EF` to PDCRH; that interpretation is withdrawn. The preview XML's main table description and nested description now both state PULS0/PULS1/PULS2/PULS3. The E708 Z axis remains raw; the dwell/charge interpretation remains a strong functional hypothesis, not a verified millisecond quantity or cylinder mapping.
 
 This merge reconciliation preserves the current `main`-branch evidence while carrying forward the review-branch follow-up material. It does not modify historical closed WOs, create a new WO, or claim a RomRaider import test.
+
+
+## GOV/GOV3 working definitions promoted to main — 2026-12-25
+
+The GOV/GOV3 working-definition update has now been selectively applied to the current `main` version of the V23 staging preview (not by merging the stale review branch). Main commit: `14028ba166e88a8a605947c19af82f08abe2dce9`; resulting XML blob: `ea8256073bf9bd2480216c25e4b2137f6837ce3f`.
+
+The promotion preserves the newer main-branch PULS0/PULS1/PULS2/PULS3 APC reconciliation. It retains the EL13A sister-ROM-difference category on `0x0E840` and separately defines `0x0E848` as mTGOV3, `0x0E858` as a dormant constant override, and `0x875D-0x8760` as the working GOV selector scalars. `0x0E828` remains a separate load-indexed GOV-family correction candidate. See [EL19A_GOV_WORKING_DEFINITIONS_2026-12-25.md](EL19A_GOV_WORKING_DEFINITIONS_2026-12-25.md).
+
+This was a selective file-level promotion because the older review branch is 296 commits behind main and its previous PR was closed as superseded by the reconciled PR #92. No stale branch history or unrelated preview changes were merged. The XML remains marked STAGING PREVIEW ONLY / DO NOT RELEASE; no production/release calibration was changed.
