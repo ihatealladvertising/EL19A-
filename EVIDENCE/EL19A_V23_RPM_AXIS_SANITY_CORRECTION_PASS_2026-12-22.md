@@ -5,7 +5,7 @@
 **Original V23 preview blob:** `f28730250c752c9d5db3a9749fc63178b5ae7be7`.  
 **Edited preview:** `out/v23_staging/wo90358_4415384fbc5c6cc4/EL19A_SH7058_tunable_v23.preview.xml`.  
 **Branch:** `review/v23-rpm-axis-corrections-20261222`.  
-**Latest preview blob:** `084b1c781c9954976dca24a4e6f5dfb4a1be6817`.  
+**Latest preview blob:** `447fb35533e4b5d133ca08488e57362515b45e0c` (after GOV working-definition update, 2026-12-25).  
 **Target ROM:** `VERSA f501.bin`, SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`.
 
 ## Summary
@@ -471,3 +471,7 @@ In PDCRH=0x0055, selector bits 6, 4, 2 and 0 are all one. Per the SH7058 PDCRH d
 **Revised semantic assessment:** the E708-derived voltage-dependent result is demonstrably in a Timer5/Timer11/APC pulse-timing path with all four PULS channels configured. This strengthens the ignition pulse/charge timing interpretation and remains consistent with a dwell-battery compensation family. It still does not prove that the correction is coil dwell specifically, assign a particular channel to a cylinder, identify the board driver/harness destination, or establish milliseconds / a physical Z-axis scale. Keep Z raw.
 
 No historical closed WO text was edited. This correction is in the V23 evidence report and staging XML only; no new WO was created, main was not changed, and no merge/PR was created.
+
+## Follow-up: GOV/GOV3 working definitions (2026-12-25)
+
+The V23 preview was subsequently extended with target-side working definitions for the RPM-indexed GOV family and adjacent selector scalars. See [EL19A_GOV_WORKING_DEFINITIONS_2026-12-25.md](EL19A_GOV_WORKING_DEFINITIONS_2026-12-25.md). The updated preview remains review/staging-only and is not released for tuning use. The XML now presents 0x0E840 as mTGOV and 0x0E848 as mTGOV3 using the shared 0..2800 RPM axis and UBYTE raw-128 degree conversion; it separately identifies 0x0E858 as a dormant constant override and 0x875D-0x8760 as mGOV4/mGOVCTL/mGOVDLY/mGOVTW. This is a calibration-identification working definition, not a physical validation claim.
