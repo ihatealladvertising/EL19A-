@@ -11749,22 +11749,13 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x1149" flags="0x0">
-    <title>Cranking Spark Advance — Coolant Factor [Constant 256 Stock] (0x1063C)</title>
-    <description>ROM Pattern: CONST uint16[8] all=256 (0x100). Target SH-2 reader at 0x450A2 via sub_22E60 (ECT U8[FFFF84B8]&lt;&lt;8), taking min() with 0x1064C at 0x450CE; exact match to 19BE2A 0x10578.</description>
-    <CATEGORYMEM index="0" category="31" />
+    <title>Nissan [P] Cranking Spark Advance — Coolant Upper-Limit Factor (0x1063C)</title>
+    <description>Target-supported provisional companion to the 16-point cranking rotation-factor lookup 0x1064C. The VQ40 19BE2A XDF independently describes this 8-point UWORD structure as the coolant-temperature upper-limit factor on the cranking engine-speed factor, with fixed coolant knots -40..+100 °C in 20 °C steps. EL19A sub_44FDA calls sub_22E60 with table 0x1063C using U8[FFFF84B8] (AN27 ECT)<<8; the helper grid 0,0x2000,...,0xE000 plus the target AN27 conversion (0.625 °C/count, -40 °C offset) yields the same -40..+100 °C domain. All eight stock cells are 0x0100 (256), a neutral unity-factor value in the paired fixed-point calculation. The target then takes max(0x1064C result, 0x0100); this is a target-specific behavior and differs from the donor XDF's stated smaller-of-two rule. Keep Raw_UWORD cells; display only the target-supported ECT axis. The companion is part of the cranking-factor calculation, but no final spark/coil timing join is established.</description>
+    <CATEGORYMEM index="0" category="30" />
     <XDFAXIS id="x" uniqueid="0x0">
-      <indexcount>8</indexcount>
-      <units>raw</units>
-      <outputtype>4</outputtype>
-      <DALINK index="0" />
-      <LABEL index="0" value="0" />
-      <LABEL index="1" value="8192" />
-      <LABEL index="2" value="16384" />
-      <LABEL index="3" value="24576" />
-      <LABEL index="4" value="32768" />
-      <LABEL index="5" value="40960" />
-      <LABEL index="6" value="49152" />
-      <LABEL index="7" value="57344" />
+      <indexcount>8</indexcount><units>degC</units><outputtype>4</outputtype><DALINK index="0" />
+      <LABEL index="0" value="-40" /><LABEL index="1" value="-20" /><LABEL index="2" value="0" /><LABEL index="3" value="20" />
+      <LABEL index="4" value="40" /><LABEL index="5" value="60" /><LABEL index="6" value="80" /><LABEL index="7" value="100" />
     </XDFAXIS>
     <XDFAXIS id="y" uniqueid="0x0">
       <indexcount>1</indexcount>
@@ -14908,9 +14899,9 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x11A7" flags="0x0">
-    <title>mTFNCRADV — Cranking Spark Advance — Engine Speed Factor (0x1064C)</title>
-    <description>ROM Pattern: 16pt uint16 u=4/16 range=[0..256] monotonic_inc [0,114,228,256..256,256]. A2L structural-single lead: mTFNCRADV is the donor 'at the time of the start, ignition timing rotation compensation value table' (16-point UWORD, donor RPM axis 0–3000). EL19A reader context combines FFFF84B8 and FFFF84F8; their relation to the donor RPM axis and final consumer has not been proven. Add as a provisional symbol candidate only; retain Raw_UWORD. Target SH-2 reader at 0x450C4 via sub_22E7C (RPM U16[FFFF85DA]&lt;&lt;8), taking min() with coolant factor 0x1063C; exact slot match to 19BE2A 0x10588.</description>
-    <CATEGORYMEM index="0" category="31" />
+    <title>Nissan [P] mTFNCRADV — Cranking Spark Rotation-Factor Curve (0x1064C)</title>
+    <description>Target-supported provisional mTFNCRADV family candidate. V6 A2L declares a 16-point UWORD rotation-compensation curve in KF7-320A.19[7], with donor fixed RPM axis 0..3000 in 200-RPM steps and donor Z factor 1/256. The VQ40 19BE2A XDF independently shows the same 16-point cranking engine-speed factor paired with an 8-point coolant upper-limit factor; that donor structure is corroborative, not EL19A proof. EL19A sub_44FDA calls sub_22E7C with table 0x1064C at 0x450C8; the actual query is U16[FFFF84F8]<<8, gated by U16[FFFF84F8]<ROM[0x8413]=0x10. FFFF84F8 has no proven writer or RPM alias, so do not display an RPM axis or import the donor 0..3000 domain. The sibling 0x1063C coolant lookup returns 0x0100 for every accepted ECT index; target code takes max(0x1064C result, 0x0100), so the 0x1064C cell value does not change this branch's returned factor. It remains a useful structural symbol match, not a demonstrated active RPM correction. Keep Raw_UWORD cells and a raw target query axis. Composite output proceeds through 0x0E590 and U16[FFFF12F2] to internal state FFFF14BD; no final spark/coil timing join is established.</description>
+    <CATEGORYMEM index="0" category="30" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>16</indexcount>
       <units>raw</units>
