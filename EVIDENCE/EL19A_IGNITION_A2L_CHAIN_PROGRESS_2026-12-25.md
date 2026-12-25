@@ -121,3 +121,39 @@ A further bounded check was made against the state predicates sampled inside `su
 **Disposition:** retain the four target storage roots and the family-level `mTTRADV` labels exactly as recorded in §3. Keep all target values `Raw_UBYTE`, all sample-index axes raw, and all five individual suffix assignments unresolved. In particular, do not assign `mTTRADV22` to the current/previous bit-3 transition branch merely because the donor description mentions stepping from idle. The common selected-byte destination remains `FFFF161D`; its downstream consumer and any `FFFF85CB`/ATU-II timing join remain open.
 
 **Sources:** `CONTROL/WO90274.md` (2026-12-25 snapshot-transition evidence); `CONTROL/WO65059.md` (bit-3 producer audit); `CONTROL/WO65062.md` (branch-bit reader PCs); `CALIBRATIONS/EL19A_SH7058_tunable_v13_manifest.md` (target `0x08570` / vehicle-speed-threshold latch mapping); `EVIDENCE/WO65118_ram_byte_bit_xref.tsv` and `EVIDENCE/WO65118_ram_byte_bit_xref_unresolved.tsv` (target reader/boundary cross-checks).
+
+
+## 8. mTCRADV — coolant-indexed CRADV curve
+
+### Donor-side prediction
+
+The V6 A2L declaration for `mTCRADV` is an 8-point `REC_UBYTE_C` curve in `KF7-320A.19[7]`, described as **“CRADV table”**. Its fixed coolant axis is -40..+100 °C in 20 °C steps (`COMP_0278_S`). The donor output method is identity/1-degree metadata (`COMP_0017`), but this conversion is not transferred to EL19A.
+
+The separate VQ40 `19BE2A.xdf` contains a structurally compatible **“Cranking spark advance vs coolant”** curve: eight coolant points at -40,-20,...,+100 °C, with companion coolant and engine-speed factor curves. This is a functional cross-reference, not direct proof that the XDF and V6 A2L symbols are byte-identical or share all branch semantics.
+
+### Target-side match
+
+- `0x0E590` is an 8×1 UBYTE ROM curve with stock bytes `0F 0F 0F 0F 0F 0A 00 00`.
+- In `sub_44FDA`, PC `0x44FE8` loads query `U8[FFFF84B8]` (AN27 ECT); `0x44FEA` loads table pointer `0x0E590`; `0x44FEE` calls `sub_22DF8`.
+- The target helper uses the implicit 8-point query grid `0,32,...,224`. The AN27 conversion already established in the target gives exactly -40..+100 °C at 20 °C intervals for these query points.
+- The helper return is incorporated into a multiplied/clamped caller result and stored at `U16[FFFF1054+0x29E] = FFFF12F2` (store path `0x450DE..0x45104`). It is not stored as an unmodified degree value; therefore neither the donor identity Z conversion nor a direct physical spark-angle unit is justified.
+- Existing trace `EVIDENCE/EL19A_WO90154_TRACE_V1.md` supplies the call, helper and local result-path details; `EVIDENCE/STAGE2_RELEASE2_15TABLE_TRIAGE.md` independently records the 8-point query and composite sink.
+
+**Disposition:** promote the family label at V23 as **`Nissan [P] mTCRADV — Cranking Spark Advance vs Coolant (0x0E590)`**, category `Main//Ignition Timing//Cranking & Start-Up`. Keep `Raw_UBYTE` cells and the existing AN27 ECT axis. The `[P]` caveat remains: the A2L symbol and query/geometry match are persuasive, while exact CRADV expansion, exclusive cranking-state gating, result units and downstream final-timing/actuator join are not proven. V23 XML and XDF titles/descriptions/category were synchronized; no data bytes, extents, axes or scalings were changed.
+
+## 9. Advance/retard rate-limit quartet — no target family match in this pass
+
+The V6 A2L predicts four sibling 8-point UWORD curves in `R301.23.ADV_calculation_1_1_2`:
+- `mTADLM21` and `mTADLM22`: advance-side maximum-change curves 1 and 2.
+- `mTRELM21` and `mTRELM22`: retard-side maximum-change curves 1 and 2.
+- All four use a fixed ordinal 0..7 axis and donor-side `COMP_0081 = 1/256` value scaling. The donor conversion is not transferable.
+
+The bounded V23/target review did not find a convincing four-curve grouping with the expected common function/call relationship. `0x10BAE` is not accepted as a candidate: although it is an 8-point UWORD direct-index vector, its selector is `U8[FFFF84AE]` and its Q15-style coefficient calculation feeds the separate `FFFF287E` status/threshold path in `sub_5C91A`, not an identified advance/retard rate limiter. Temperature-interpolated, RPM-interpolated, diagnostic retard-monitor and constant UWORD vectors likewise do not meet the predicted quartet contract. No Nissan symbol was assigned; keep the four donor symbols unresolved pending a better target reader/branch match.
+
+## 10. mTFNCRADV candidate boundary and next donor correction
+
+`mTFNCRADV` is a 16-point UWORD donor curve in `KF7-320A.19[7]`, with a 0..3000 RPM fixed axis in 200-RPM steps and donor `COMP_0063 = 1/256` scaling. Target `0x1064C` has matching 16×1 UWORD geometry and is called in the same `sub_44FDA` region as `0x0E590`, but the query `U16[FFFF84F8]` physical domain remains unproven. More importantly, the target caller's companion `0x1063C` lookup returns the constant `0x0100`, and the caller takes `max(0x1064C,0x0100)`; the candidate's values (0..256) are therefore dominated on the traced path. Keep `0x1064C` as an unresolved structural lead; do not promote its RPM axis or donor Z scale, and do not claim it supplies a live engine-speed factor.
+
+**A2L extraction erratum:** the source A2L declares `mTSCKRET` at donor `0xF13E` as an **8-point UWORD** curve (`REC_UWORD_C`), not UBYTE as the older summary in `CONTROL/WO65312.md` states. Its fixed axis uses `COMP_0314_S` (0..49.28 degrees in 7.04-degree steps). Treat the raw A2L declaration as authoritative for the next target search. Its donor 1-degree Z conversion remains metadata only.
+
+**Next clue:** search the target for the `mTSCKRET` re-acceleration shock-retard contract (8-point UWORD on the fixed 0..49.28° donor axis), then follow its reader and branch relationship. If no target match meets the shape/query/call-context expectation, leave it unlabelled and proceed to the next characteristic in the same advance-calculation group.
