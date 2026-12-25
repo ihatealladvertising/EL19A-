@@ -4700,7 +4700,7 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
       </table>
       <description>ROM Pattern: 8pt uint8 u=6/8 range=[126..140] non-monotonic [140,136,132,129..128,129].</description>
     </table>
-    <table name="mTCRADV — CRADV table [A2L structural-single candidate; target ECT query] (0x0E590)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E590" storagetype="uint8" endian="big" sizey="8">
+    <table name="Nissan [P] mTCRADV — Cranking Spark Advance vs Coolant (0x0E590)" category="Main//Ignition Timing//Cranking &amp; Start-Up" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E590" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Coolant Temperature (ECT, degC) [SH7058-TARGET; AN27 U8 FFFF84B8]" type="Static Y Axis" scaling="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" units="Celsius" expression="x*0.625-40" to_byte="x*1.6+64" format="0.0" fineincrement="0.625" coarseincrement="6.25" storagetype="uint16" endian="big" />
@@ -4713,7 +4713,7 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
         <data>192</data>
         <data>224</data>
       </table>
-      <description>ROM Pattern: 8pt uint8 u=3/8 range=[0..15] monotonic_dec [15,15,15,15..0,0]. A2L donor lead: mTCRADV is an 8-point UBYTE CRADV curve with a -40 to 100 Celsius donor axis. EL19A query is U8 FFFF84B8 (AN27 ECT), and the target static axis already uses the matching AN27 Celsius conversion. This is a strong identity/domain alignment; CRADV expansion and Z conversion remain unknown, so keep Raw_UBYTE cells.</description>
+      <description>Target-supported mTCRADV family candidate. The V6 A2L declares an 8-point UBYTE “CRADV table” in KF7-320A.19[7] on a fixed -40..100 °C coolant axis in 20 °C steps. The VQ40 19BE2A XDF independently documents a structurally compatible cranking-spark-advance-vs-coolant relationship. EL19A sub_44FDA reads this 8-point UBYTE table through sub_22DF8 using U8[FFFF84B8] (AN27 ECT); the target grid 0,32,...,224 maps to -40..100 °C. Stock bytes are 0F 0F 0F 0F 0F 0A 00 00. The lookup is multiplied into a caller-composed/clamped result stored at U16[FFFF1054+0x29E] = FFFF12F2; it is not proven to be a direct degree-valued spark term or exclusively active during cranking. Keep target Z values Raw_UBYTE; do not import the donor 1-degree/count conversion. Exact CRADV expansion, downstream final-timing join and actuator contribution remain unresolved.</description>
     </table>
     <table name="[P] Companion APC pulse-interval factor (0x0E700)" category="Main//Ignition Timing//Dwell &amp; APC Pulse Timing (Provisional)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E700" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
