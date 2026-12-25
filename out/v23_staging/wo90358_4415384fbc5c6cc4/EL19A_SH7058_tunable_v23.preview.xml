@@ -12,7 +12,7 @@
       <memmodel>SH705822N</memmodel>
       <endian>Big</endian>
       <filesize>1024kb</filesize>
-    <notes>STAGING PREVIEW ONLY (WO90358/WO90366) — NOT FOR RELEASE OR TUNING USE. Baseline V22 untouched; includes WO90366 target-local missing placement 0x10AA4, raw scalars 0x87C6/0x8811/0x88CE, raw UBYTE presentation with x-64 ignition degree scaling flagged unproven, and WO90301-WO90303 description updates. EL91A benchmark deferred.</notes></romid>
+    <notes>STAGING PREVIEW ONLY (WO90358/WO90366) — NOT FOR RELEASE OR TUNING USE. Baseline V22 untouched; includes WO90366 target-local missing placement 0x10AA4, raw scalars 0x87C6/0x8811/0x88CE, WO90301-WO90303 description updates, and provisional GOV/GOV3 working definitions at 0x0E840/0x0E848 with target-local scalars at 0x875D-0x8760. Still STAGING PREVIEW ONLY. EL91A benchmark deferred.</notes></romid>
     <table name="Raw One-Pole Filter Coefficient Scalar (0x87C6) [WO90366 RAW]" category="Airflow//MAF Internal-Level Filtering" type="1D" scaling="Raw_UBYTE" storageaddress="0x87C6" storagetype="uint8" endian="not_applicable" sizex="1" sizey="1"><scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <description>[WO90366 TARGET-VERIFIED RAW SCALAR; V23 NEW CANDIDATE; PHYSICAL UNITS UNRESOLVED] Target byte 0x87C6 = 0x1A (26). One-pole filter coefficient used by sub_36A26: state = (command * 26 + old_state * (256 - 26)) &gt;&gt; 8 into U16[FFFF1810] from FFFF1840, with +/-1 endpoint-change rule; gate U8[FFFF861A+2].bit0 bypasses the filter. Coefficient 26/256 is unitless; physical domain of the filtered internal level is unresolved. Raw UBYTE presentation only; tunability not established.</description>
     </table><table name="Raw Weighted-Update Selector Scalar (0x8811) [WO90366 RAW]" category="Control Strategy//Weighted State Update" type="1D" scaling="Raw_UBYTE" storageaddress="0x8811" storagetype="uint8" endian="not_applicable" sizex="1" sizey="1"><scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -1052,19 +1052,13 @@
         <data>240</data>
       </table>
     </table>
-<table name="RAW_0x0E828_2D_IMPL_uint8_8x1 [RAW]" category="Unknown" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E828" storagetype="uint8" endian="big" sizey="8">
+<table name="GOV-family Load Correction Candidate (0x0E828) [P]" category="Unknown" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E828" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Engine Load (%) [P; U8 FFFF849A x2]" type="Static Y Axis" scaling="Axis_Load_Pct_x0p390625_P" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Axis_Load_Pct_x0p390625_P" units="%" expression="x*0.390625" to_byte="x/0.390625" format="0.000" fineincrement="0.390625" coarseincrement="3.90625" storagetype="uint16" endian="big" />
-        <data>0</data>
-        <data>32</data>
-        <data>64</data>
-        <data>96</data>
-        <data>128</data>
-        <data>160</data>
-        <data>192</data>
-        <data>224</data>
+        <data>0</data><data>32</data><data>64</data><data>96</data><data>128</data><data>160</data><data>192</data><data>224</data>
       </table>
+      <description>[WORKING FAMILY CANDIDATE; NOT mTGOV/mTGOV3] Target reader sub_22DF8@0x4B16C uses a clamped load-derived query U8[FFFF849A] x2 (0..87.5% on this axis). Target payload is 4B 4B 4B 58 5D 5D 5D 5D (75,75,75,88,93,93,93,93). At 0x4B176 the result is combined with U8[FFFF1054+0x1DE]. This is kept separate from the RPM-indexed GOV/GOV3 curves; the consequential downstream consumer and physical meaning remain unresolved.</description>
     </table>
 <table name="RAW_0x0E830_2D_IMPL_uint8_8x1 [CONST]" category="System//Static or Constant Data (Tunability Unproven)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E830" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -1094,35 +1088,21 @@
         <data>224</data>
       </table>
     </table>
-<table name="RAW_0x0E840_2D_IMPL_uint8_8x1 [EL13A-DIFF]" category="EL13A Sister-ROM Differences (Tuning Status Unproven)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E840" storagetype="uint8" endian="big" sizey="8">
-      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [P; U8 FFFF85A8; 0..2800 step 400]" type="Static Y Axis" scaling="Axis_RPM_x12p5" storagetype="uint16" endian="big" sizey="8">
+<table name="mTGOV - GOV Base/Default Idle-Deceleration Ignition Curve (0x0E840) [P]" category="Ignition//Idle and Deceleration GOV" type="2D" scaling="Ignition_Degrees_U8_XMinus128" storageaddress="0x0E840" storagetype="uint8" endian="big" sizey="8">
+      <scaling name="Ignition_Degrees_U8_XMinus128" units="deg" expression="x-128" to_byte="x+128" format="0.0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="Engine Speed (RPM) [target query U8 FFFF85A8; 0..2800 step 400]" type="Static Y Axis" scaling="Axis_RPM_x12p5" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Axis_RPM_x12p5" units="RPM" expression="x*12.5" to_byte="x/12.5" format="0" fineincrement="12.5" coarseincrement="100" storagetype="uint16" endian="big" />
-        <data>0</data>
-        <data>32</data>
-        <data>64</data>
-        <data>96</data>
-        <data>128</data>
-        <data>160</data>
-        <data>192</data>
-        <data>224</data>
+        <data>0</data><data>32</data><data>64</data><data>96</data><data>128</data><data>160</data><data>192</data><data>224</data>
       </table>
-      <description>[SH7058-TARGET AXIS] sub_22DF8@0x44260: Static Y grid 0..224 step 32 queried by U8[FFFF85A8] = min(U16[FFFF8596]&gt;&gt;6,255) = 12.5 RPM/LSB (0..2800 RPM step 400; paired branch with 0x0E848).</description>
+      <description>[WORKING DEFINITION; TARGET READER + DONOR A2L CORRESPONDENCE] Best-fit identity: mTGOV, the base/default GOV idle-deceleration ignition curve. Target bytes: 80 85 85 86 8C 90 94 97; displayed values: 0, 5, 5, 6, 12, 16, 20, 23 deg using target-confirmed raw-128 conversion. In sub_441B0 the 0x0E840 root is the fallback curve when the conditional 0x0E848 GOV3 path is not selected, subject to the separate third-gear scalar branch. The lookup uses U8[FFFF85A8] = min(U16[FFFF8596]>>6,255), hence 12.5 RPM/count and breakpoints 0..2800 RPM. The helper result is sign-extended and reduced by 128 before staging at FFFF1237. Semantic label is a working definition, not a claim of physical actuator verification.</description>
     </table>
-<table name="RAW_0x0E848_2D_IMPL_uint8_8x1 [P: TARGET READER; RAW QUERY FFFF85A8]" category="Unknown" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E848" storagetype="uint8" endian="big" sizey="8">
-      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [P; U8 FFFF85A8; 0..2800 step 400]" type="Static Y Axis" scaling="Axis_RPM_x12p5" storagetype="uint16" endian="big" sizey="8">
+<table name="mTGOV3 - Conditional GOV3 Idle-Deceleration Ignition Curve (0x0E848) [P]" category="Ignition//Idle and Deceleration GOV" type="2D" scaling="Ignition_Degrees_U8_XMinus128" storageaddress="0x0E848" storagetype="uint8" endian="big" sizey="8">
+      <scaling name="Ignition_Degrees_U8_XMinus128" units="deg" expression="x-128" to_byte="x+128" format="0.0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="Engine Speed (RPM) [target query U8 FFFF85A8; 0..2800 step 400]" type="Static Y Axis" scaling="Axis_RPM_x12p5" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Axis_RPM_x12p5" units="RPM" expression="x*12.5" to_byte="x/12.5" format="0" fineincrement="12.5" coarseincrement="100" storagetype="uint16" endian="big" />
-        <data>0</data>
-        <data>32</data>
-        <data>64</data>
-        <data>96</data>
-        <data>128</data>
-        <data>160</data>
-        <data>192</data>
-        <data>224</data>
+        <data>0</data><data>32</data><data>64</data><data>96</data><data>128</data><data>160</data><data>192</data><data>224</data>
       </table>
-      <description>[SH7058-TARGET / P] sub_22DF8@0x44268 family: Static Y grid 0..224 step 32 queried by U8[FFFF85A8] = U8[FFFF85D0] = min(U16[FFFF8596]&gt;&gt;6, 255) = 12.5 RPM/LSB (0..2800 RPM step 400, sub_34680@0x346CA -&gt; sub_21FFC@0x20F08).</description>
+      <description>[WORKING DEFINITION; TARGET SELECTOR TRACE + DONOR A2L CORRESPONDENCE] Best-fit identity: mTGOV3, the conditional GOV3 idle-deceleration ignition curve. Target bytes: 7B 81 81 88 98 9E A1 A6; displayed values: -5, 1, 1, 8, 24, 30, 33, 38 deg using raw-128 conversion. sub_441B0 selects this root only through its guarded GOV3 path: target-observed guards include the setup-delay/status bit, the mGOVCTL-derived enable byte at FFFF1F9A+0x4C, and additional mode/state checks. Working selector model: warm coolant at/above mGOVTW, idle switch on, setup delay complete, and in-gear; this path is not selected in Neutral. Exact upstream source identity for every RAM guard remains provisional. The query is U8[FFFF85A8], 12.5 RPM/count (0..2800 RPM). The result is sign-extended and reduced by 128 before staging at FFFF1237.</description>
     </table>
 <table name="RAW_0x0E850_2D_IMPL_uint8_8x1 [CONST]" category="System//Static or Constant Data (Tunability Unproven)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E850" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -1138,21 +1118,31 @@
         <data>224</data>
       </table>
     </table>
-<table name="RAW_0x0E858_2D_IMPL_uint8_8x1 [P: TARGET READER; RAW QUERY FFFF85A8]" category="Unknown" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E858" storagetype="uint8" endian="big" sizey="8">
-      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [P; U8 FFFF85A8; 0..2800 step 400]" type="Static Y Axis" scaling="Axis_RPM_x12p5" storagetype="uint16" endian="big" sizey="8">
+<table name="Dormant GOV Feature-Override Curve (0x0E858) [P; NOT ACTIVE IN f501]" category="System//Dormant Conditional Calibration Paths" type="2D" scaling="Ignition_Degrees_U8_XMinus128" storageaddress="0x0E858" storagetype="uint8" endian="big" sizey="8">
+      <scaling name="Ignition_Degrees_U8_XMinus128" units="deg" expression="x-128" to_byte="x+128" format="0.0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="Engine Speed (RPM) [shared target query U8 FFFF85A8; 0..2800 step 400]" type="Static Y Axis" scaling="Axis_RPM_x12p5" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Axis_RPM_x12p5" units="RPM" expression="x*12.5" to_byte="x/12.5" format="0" fineincrement="12.5" coarseincrement="100" storagetype="uint16" endian="big" />
-        <data>0</data>
-        <data>32</data>
-        <data>64</data>
-        <data>96</data>
-        <data>128</data>
-        <data>160</data>
-        <data>192</data>
-        <data>224</data>
+        <data>0</data><data>32</data><data>64</data><data>96</data><data>128</data><data>160</data><data>192</data><data>224</data>
       </table>
-      <description>[SH7058-TARGET / P] sub_22DF8@0x44268 family: Static Y grid 0..224 step 32 queried by U8[FFFF85A8] = U8[FFFF85D0] = min(U16[FFFF8596]&gt;&gt;6, 255) = 12.5 RPM/LSB (0..2800 RPM step 400, sub_34680@0x346CA -&gt; sub_21FFC@0x20F08).</description>
+      <description>[DORMANT SPECIAL CASE; NOT mGOV4] Payload is eight 0x40 bytes, which the common raw-128 conversion displays as -64 deg at every RPM breakpoint. sub_441B0 reaches this root only when ROM feature bit0 at 0x87C7 is set and U16[FFFF1C98] is below 0x4000. Target f501 has bit0 at 0x87C7 clear, so this path is dormant in the target image. Retained as a separate constant override; do not tune or rename it mGOV4. Its shared lookup query is U8[FFFF85A8] at 12.5 RPM/count.</description>
     </table>
+    <table name="mGOV4 - Third-Gear Special GOV Advance Scalar (0x875D) [P]" category="Ignition//Idle and Deceleration GOV" type="1D" scaling="Ignition_Degrees_U8_XMinus128" storageaddress="0x875D" storagetype="uint8" endian="big" sizex="1" sizey="1">
+      <scaling name="Ignition_Degrees_U8_XMinus128" units="deg" expression="x-128" to_byte="x+128" format="0.0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <description>[WORKING DEFINITION; TARGET CONTROL-FLOW + DONOR A2L ALIGNMENT] Donor symbol mGOV4: third-gear low/upshift slowdown advance. Target byte 0x875D = 0x94 (148), displayed as +20 deg by the same raw-128 conversion used by the GOV curves. In sub_441B0 this scalar is read on the gear-position == 3 branch when bit7 of U8[FFFF85FF+0x0C] is set; it bypasses the normal RPM-curve lookup. The mode is A/C-associated in the donor/user working model, but the exact live A/C source identity for this bit remains provisional. Scalar, not a curve.</description>
+    </table>
+    <table name="mGOVCTL - GOV Map Enable / Inclusion Parameter (0x875E) [P]" category="Ignition//Idle and Deceleration GOV" type="1D" scaling="Raw_UBYTE" storageaddress="0x875E" storagetype="uint8" endian="big" sizex="1" sizey="1">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <description>[WORKING DEFINITION; TARGET RAM-SHADOW TRACE + DONOR A2L ALIGNMENT] Donor symbol mGOVCTL / GOV map switch. Target byte 0x875E = 100 (raw). sub_441B0 conditionally copies this ROM byte into FFFF1F9A+0x4C; the later nonzero RAM shadow is one of the guards for selecting the 0x0E848 GOV3 curve. Kept raw because the target value is 100 rather than a boolean 0/1; do not interpret it as a simple on/off bit.</description>
+    </table>
+    <table name="mGOVDLY - GOV3 Setup Delay (0x875F) [P]" category="Ignition//Idle and Deceleration GOV" type="1D" scaling="GOV_SetupDelay_ms_x10" storageaddress="0x875F" storagetype="uint8" endian="big" sizex="1" sizey="1">
+      <scaling name="GOV_SetupDelay_ms_x10" units="ms" expression="x*10" to_byte="x/10" format="0" fineincrement="10" coarseincrement="50" storagetype="uint8" endian="big" />
+      <description>[WORKING DEFINITION; TARGET TIMER COMPARISON + DONOR A2L ALIGNMENT] Donor symbol mGOVDLY: GOV3 setup time. Target byte 0x875F = 94, displayed as 940 ms (10 ms/count). sub_441B0 reads this value and compares it with a counter derived from U8[FFFF84BA] (with a state-conditioned adjustment); the comparison sets/clears a status bit that gates the GOV3 branch. The exact higher-level idle-switch source is not fully isolated, so retain the timer name as a working definition.</description>
+    </table>
+    <table name="mGOVTW - GOV Switching Coolant Temperature (0x8760) [P]" category="Ignition//Idle and Deceleration GOV" type="1D" scaling="GOV_CoolantTemp_C_xMinus50" storageaddress="0x8760" storagetype="uint8" endian="big" sizex="1" sizey="1">
+      <scaling name="GOV_CoolantTemp_C_xMinus50" units="C" expression="x-50" to_byte="x+50" format="0.0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <description>[WORKING DEFINITION; DONOR A2L + TARGET SCALAR ALIGNMENT] Donor symbol mGOVTW: GOV switching coolant temperature. Target byte 0x8760 = 128; with X-50 conversion this is 78 C. Use as the warm-coolant threshold in the working mTGOV3 selector model. The threshold is donor-labelled and target-address-aligned; a separate target-side compare chain for the live coolant input is not yet documented in this trace.</description>
+    </table>
+
 <table name="M4R A2L function hypothesis: ip_pwm_cor (0x0E898)" category="Engine Control//M4R Donor Hypotheses (Non-Target-Proof)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E898" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
         <description>M4R-746 RD9A0200_INV.A2L candidate ip_pwm_cor: Battery-voltage PWM correction curve. Target query is FFFF84B8 (ECT-derived), not a demonstrated battery-voltage input. Keep raw; likely false friend. Source-local donor hypothesis only: processor profile EMS3110; evidence class cross-architecture donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false. No donor RAM layout or execution behavior is transferred to SH7058.</description>
