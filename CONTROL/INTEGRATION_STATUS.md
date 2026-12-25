@@ -1933,3 +1933,14 @@ Reference: `CONTROL/WO90228.md`, Checkpoint V34.
 - WO90228 remains **IN_PROGRESS**. Evidence-only correction; no XML, ROM, LST, A2L, tuning values, tools, or lifecycle changes. Integration gate/state not modified.
 
 Reference: `CONTROL/WO90228.md`, Checkpoint V35; `FINDINGS/records/FND-000086.md`; `FINDINGS/reconciliations/REC-000091.md`.
+
+
+## 2026-12-25 ETC threshold-arbitration pivot — WO90228 V36
+
+- Reconciled the adjacent 4×4 maps as **distinct query domains**: 0x0AB72 uses RPM-derived U8[FFFF85A4] × a TVO-derived stack query; 0x0AB62 uses U8[FFFF33EE] from the commanded-equivalence-ratio/lambda snapshot × that same TVO-derived query. The prior V35 shorthand calling both RPM×TVO is corrected. Both retain raw shared axes and identical payloads; no physical scale or threshold unit is promoted.
+- Reconciled the older sub_6E83C dual-reader claim: the cited 0x6E820/0x6E828 locations are pointer-pool data entries, not the claimed executable MOV.L instructions; current call-graph evidence does not establish the claimed sub_22E10 reader route. Do not count it as a second confirmed table reader.
+- The distinct result bytes FFFF2BF7 / FFFF2B4B still have no instruction-anchored first consequential consumer. Neighbouring FFFF2B48 / FFFF2B4A state accesses are not those results. No bridge to FFFF1840 / FFFF1810 or a final ETC actuator command was proven.
+- 0x102E6 is eight UWORD 0xFFFF values; its lookup always returns the maximum and stages signed +32767 at FFFF2B8C, matching the firmware's maximum/no-limit-compatible initializer. It is query-inert on the traced path; its final consumer remains unresolved.
+- **Pivot boundary:** pause this ETC threshold-arbitration avenue. The 6550/6250 RPM injector-cut limiter remains separate and unchanged. WO90228 remains **IN_PROGRESS**; no successor was assigned and no queue/lifecycle, XML, ROM, LST, A2L, calibration-value, tooling, or integration-gate change was made.
+
+Reference: `CONTROL/WO90228.md`, Checkpoint V36; `CONTROL/WO90064.md`; `CONTROL/WO90232.md`; `CONTROL/WO90260.md`; `CONTROL/ARCHIVE/2026-12-13/WO65419.md`; `CONTROL/ARCHIVE/2026-12-13/WO65431.md`; `CONTROL/WO65733.md`; `FINDINGS/records/FND-000040.md`.
