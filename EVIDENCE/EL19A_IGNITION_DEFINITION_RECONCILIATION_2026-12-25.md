@@ -60,3 +60,18 @@ WO90274 remains IN_PROGRESS. No ROM bytes, A2L source, historical closed WO repo
 - `EVIDENCE/EL19A_V23_RPM_AXIS_SANITY_CORRECTION_PASS_2026-12-22.md` (2026-12-23 follow-ups on ADDR0/PID 0x42, E708 live result, Timer5/Timer11/APC, PD8–PD11).
 - `EVIDENCE/EL19A_VVT_XML_GOV_CROSSCHECK_2026-12-22.md` (2026-12-24 GOV boundary).
 - `CONTROL/WO65203.md`, `CONTROL/WO65290.md`, `EVIDENCE/EL19A_MR18_MR20_IGNITION_SIGNAL_PATH_V1.md`.
+
+
+## 6. User-directed ignition-map label freeze — 2026-12-25
+
+The V23 display labels are frozen as follows:
+
+- `0x09B2E`: **Ignition Timing Trim — Cold Engine** (donor-family analogue `mMADVTRMC`).
+- `0x09C2E`: **Ignition Timing Trim — Warm / High-Octane** (donor-family analogue `mMADVTRMH`; selected when mode bit 5 is set in the inspected target branch).
+- `0x09DAE`: **Ignition Timing Trim — Warm / Regular Fuel** (donor-family analogue `mMADVTRMR`; default placement when mode bit 5 is clear in the inspected target branch).
+
+The freeze applies to display labels and selector-role naming only. It does **not** promote cells to degrees, apply an `x-64` conversion, prove a direct MBT-relative delta, or resolve bit 7. All three remain raw UBYTE maps with the established target axes.
+
+Cell-value boundary: `0x09B2E` is the distinct payload; `0x09C2E` and `0x09DAE` are byte-for-byte identical. The cell values distinguish the first payload from the shared pair, but cannot distinguish the two members of that pair. Their separate frozen labels are supported by the target's selector/call-path evidence, not by different stored cell values. The supplied `sentra_RR.jpg` was reviewed as a reference presentation; its source-side “low/high detonation” wording is not imported as a direct EL19A physical-mode claim.
+
+No ROM bytes, table extents, axes, scalings, or work-order lifecycle fields were changed. WO90274 remains IN_PROGRESS.
