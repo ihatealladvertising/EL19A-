@@ -1983,3 +1983,15 @@ References: `EVIDENCE/EL19A_VVT_DN_AIR_QUANTITY_CLASSIFICATION_2026-12-25.md`, `
 - Corrected effective write: sub_AF538 writes UWORD FFFFF592 = ATUII_BFR7B_W, not TCNT7A at FFFFF580. Hardware manual says Channel 7 TIO7A-D are PWM outputs; no target PFC mux, board route or IVT/VVT use is confirmed.
 - No operand-level link from the paired map results or 0x0EEDE to BFR7B. 0x0EEDE remains a separate VTC-context lead, still unconfirmed.
 - WO90375 OPEN; WO90358 IN_PROGRESS. No XML/calibration changes (WO90375 §8), no ROM/LST/A2L/tool/scanner changes.
+
+
+## 2026-12-25 stock-flat runtime-effect / alternate rev-limiter reconciliation — WO90358
+
+- Added `EVIDENCE/EL19A_STATIC_FLAT_OBJECT_RUNTIME_DISPOSITIONS_2026-12-25.md` and indexed it in `EVIDENCE/README.md`; added `FND-000090` / `REC-000096` and linked them in `FINDINGS/INDEX.md`.
+- Corrected the evidence interpretation for alternate hard rev-limiter thresholds `0x095DC` / `0x095E4`: `sub_48024` reads these fields when `FFFF1D7C.bit5` is set. Their stock `0xFFFE` payloads disable the alternate threshold intervention, but do not make the locations dead or prove the branch unreachable. A conditional state-update path for bit 5 is present; the selector's physical meaning and upstream input provenance remain unresolved.
+- Recorded target-consumer examples where flat payloads still matter: `0x0A412` constant multiplier; `0x0F3EE` constant lookup result later read as part of the `FFFF2778` UWORD parameter; `0x0ADF2/0x0AF72` paired downstream interpolation; Q12 unity path `0x0C2D6/0x10D7A`; flat correction inputs `0x0D856`, `0x0BB56`, and `0x11744`. VVT-looking constants remain without target VVT identity, and `0x1063C` is described only as value-inert on its bounded path.
+- The generic V23 builder's singleton-`0xFFFE` heuristic is recorded as too broad without a target-consumer exception. Future V23 work should retain raw sentinel display but represent the two threshold fields in the Rev Limiters functional group.
+- **Publication boundary:** additive documentation/Findings only. No XML, builder/tool source, ROM, LST, A2L, reader-source, calibration-value, workbook, or worker-queue changes. WO90358 remains **IN_PROGRESS**; V22 and existing V23 staging outputs remain unchanged. Integration gate remains **UNLOCKED**.
+
+References: `EVIDENCE/EL19A_STATIC_FLAT_OBJECT_RUNTIME_DISPOSITIONS_2026-12-25.md`, `FINDINGS/records/FND-000090.md`, `FINDINGS/reconciliations/REC-000096.md`.
+**State:** UNLOCKED

@@ -5,6 +5,7 @@ Target: Nissan VERSA f501.bin, FID 8CMCKRN5, SH7058 / SH705822N.
 This file is the curated entry point for the evidence library. It is intentionally not a duplicate inventory of every historical output. Use the linked authoritative artifacts and their local manifests for current work; use the archive index for superseded snapshots.
 
 ## Current EL19A evidence
+- [Stock-flat calibration runtime-effect dispositions, 2026-12-25](EL19A_STATIC_FLAT_OBJECT_RUNTIME_DISPOSITIONS_2026-12-25.md) — distinguishes active stock-flat arithmetic inputs, unity/zero contributions, bounded value-inert paths and branch-selected disabled sentinels; corrects the blanket `0xFFFE` classification for alternate rev-limiter thresholds `0x095DC/0x095E4`.
 
 - [Snapshot alias and query physical-domain map](EL19A_SNAPSHOT_AND_QUERY_DOMAIN_MAP_V1.md) — RAM snapshot aliases, diagnostic/query chains and physical-domain conclusions.
 - [Current ATU-II / timer / PA0-TI0A trace V8](EL19A_QUERY_RAM_PRODUCER_TRACE_V8.md) — latest additive hardware/software refinement.
