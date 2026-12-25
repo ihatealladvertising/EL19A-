@@ -413,3 +413,30 @@ All four stores write the same `ROM[0x8DC5] = 0x64` to `FFFF38DF+0x113 = FFFF39F
 - The four writes and local zero/nonzero feedback are proven. Cross-function/dynamic use of FFFF39F2, the downstream meaning of FFFF3550 low-nibble flags, and any join to FFFF1992 / FFFF85CB / ATU-II timing remain open. No ignition/GOV classification is downgraded.
 
 **Evidence:** pinned Stage-16 LST SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549 (especially 0x8DC4–0x8DC6, 0x8938–0x8940, 0x8ED7, 0x784E0–0x784F8, 0x79A78–0x79CF6, 0x7AA20 and 0x7AADA); `EVIDENCE/EL19A_scalar_alignment.tsv` SHA 0862519bb733b5cd287d46560ccc8631f1449e18; `EVIDENCE/EL19A_scalars_A2L_aligned_v2_fragment.xml` SHA 0470fdf4aa7be2022843c345013c9a84918d185f; WO65118; WO65116; WO65803 corrected xref blob 2e7771338842e6700874ca00bfafea5fe8f1ceee; WO90274.
+
+
+## 2026-12-25 — FFFF39F2 call gate into sub_7A204 and counter-state processing
+
+**Disposition:** the FFFF39F2 consumer trace advances beyond the final cleanup test. A nonzero FFFF39F2 value gates a call to sub_7A204, which updates bounded internal counters in FFFFA378. The scalar is still not used as a numeric delay/count. WO90274 remains IN_PROGRESS.
+
+### Newly resolved FFFF39F2 read at 0x79C84
+
+- After the preceding internal threshold/counter work in sub_79A78, PC 0x79C84 reloads base FFFF38DF and PC 0x79C86 loads index 0x113; PC 0x79C88 reads **FFFF39F2**.
+- PC 0x79C8A tests the byte. Zero takes the delayed branch to 0x79CAA, clears bit4 of the local r12-derived status byte and stores it at GBR+7 (0x79CAC). Nonzero falls through, executes `or #0x10,r0` at 0x79C90, calls **sub_7A204** at 0x79C92, and stores the helper's returned r0 to GBR+7 in the call delay slot at 0x79C94.
+- Important argument caveat: sub_7A204 overwrites r0 immediately at entry (0x7A20C–0x7A210) by loading FFFF34C1+0x8F before it uses the register. The caller's `or #0x10,r0` is therefore not demonstrated to be a consumed helper argument. The proven effect is the **nonzero-gated call** and the helper's returned byte being stored at GBR+7, not a proven transfer of that bit into the helper.
+
+### sub_7A204 bounded effect
+
+- The helper reads U8[FFFF34C1+0x8F], tests bit3 at 0x7A212, and uses that byte as a local selector for its counter-update groups.
+- It updates longword counter slots under base FFFFA378, including offsets 0xCB8, 0xCBC, 0xCCC, 0xCD0, 0xCC0, 0xCD4 and 0xCC4; additional branches update 0xCD8 and 0xCC8. These are saturating additions: it computes a step through sub_21BE4 using U16[FFFF859C+0xA] multiplied by 25 and divisor argument 0x60, adds the resulting value when the unsigned addition will not overflow, otherwise stores 0xFFFFFFFF.
+- The update groups are separately gated by the saved selector byte and by U8[FFFF84B4+6] compared with 0x32 (50). The helper is therefore a bounded internal counter/rate-state updater, not a direct timing-register writer. The physical meanings/units of these counters and the helper's returned status byte are not assigned here.
+- sub_79A78's later 0x79CEC–0x79CF6 read remains a second FFFF39F2 zero/nonzero test; zero clears FFFF3550 low nibble. The nonzero call gate and final nibble-clear test are distinct uses.
+
+### Sibling-slot comparison and stop boundary
+
+- In sub_79A78, FFFF39F1 (offset 0x112) is tested at 0x79BB4–0x79BB8 and FFFF39F0 (offset 0x111) at 0x79BBE–0x79BC4. A nonzero sibling byte exits to loc_79CCA; both zero are required to proceed through the later record/counter qualification. These checks are separate from the FFFF39F2 call gate at 0x79C84.
+- Elsewhere, sub_780xx has zero/nonzero checks of offsets 0x111 and 0x112 at 0x780CC, 0x780DC and further related windows; this supports status-gate use for the sibling slots only. It does not establish a cross-function read of offset 0x113.
+- The current pinned-LST pass establishes FFFF39F2 reads at 0x79C84 and 0x79CEC, both inside sub_79A78. No separate cross-function FFFF39F2 read or direct FFFF3550.bit0 consumer is established. The new consequence is a **cross-function call triggered by the same-routine read**, not a direct helper read of FFFF39F2.
+- No link to FFFF1992, FFFF85CB, sub_27720, ATU-II, spark advance or coil output. The 10.0 ms A2L scaling is not applied in this path; the raw 0x64 acts as a nonzero enable value in the observed logic. Do not relabel this as a 10 ms timer or downgrade any existing ignition/GOV classifications.
+
+**Evidence:** pinned Stage-16 LST SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549; sub_79A78 PCs 0x79BB0–0x79CF6; sub_7A204 PCs 0x7A204–0x7A47C; WO64830 sibling-slot evidence; WO90274.
