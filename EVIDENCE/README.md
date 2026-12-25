@@ -5,6 +5,7 @@ Target: Nissan VERSA f501.bin, FID 8CMCKRN5, SH7058 / SH705822N.
 This file is the curated entry point for the evidence library. It is intentionally not a duplicate inventory of every historical output. Use the linked authoritative artifacts and their local manifests for current work; use the archive index for superseded snapshots.
 
 ## Current EL19A evidence
+- [OBD Mode $06 descriptor crosswalk and result-source map, 2026-12-25](EL19A_OBD_MODE06_CROSSWALK_AND_RESULT_SOURCE_MAP_2026-12-25.md) — identifies the 43-row `0x16750` result descriptor table, maps A2–A5 per-cylinder misfire counters (TID 0B ten-cycle EWMA; TID 0C current-cycle count), groups the remaining monitor families with explicit OEM/UDS caveats, and records the target-side MID 81 TID 80 percentage calculation. Diagnostic-only; no XML or work-order changes.
 - [Stock-flat calibration runtime-effect dispositions, 2026-12-25](EL19A_STATIC_FLAT_OBJECT_RUNTIME_DISPOSITIONS_2026-12-25.md) — distinguishes active stock-flat arithmetic inputs, unity/zero contributions, bounded value-inert paths and branch-selected disabled sentinels; corrects the blanket `0xFFFE` classification for alternate rev-limiter thresholds `0x095DC/0x095E4`.
 
 - [Snapshot alias and query physical-domain map](EL19A_SNAPSHOT_AND_QUERY_DOMAIN_MAP_V1.md) — RAM snapshot aliases, diagnostic/query chains and physical-domain conclusions.
