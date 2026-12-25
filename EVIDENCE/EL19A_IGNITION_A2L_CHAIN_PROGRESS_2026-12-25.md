@@ -34,22 +34,24 @@ The two-stage dependency, dimensions and A2L function grouping support the K2Y-t
 
 **Disposition:** strong structural candidate labels; raw scaling; do not claim final timing closure.
 
-## 3. Initial-retard family — five-way shape match, individual mapping open
+## 3. Initial-retard family — five target branch windows
 
-The A2L lists five four-point UBYTE curves in `KF7-320A.15[4]`:
+The V6 A2L declares five 4-point UBYTE curves in `KF7-320A.15[4]` (Initial Retard Calculation): `mTTRADV1`, `mTTRADV2`, `mTTRADV22` (special “when step from idle”), `mTTRADV3`, and `mTTRADV4`. Their donor fixed axis is 0, 1.4, 2.8, 4.2 deg; donor Z conversion is 1 deg/count. Neither physical conversion is transferred to EL19A.
 
-- `mTTRADV1`
-- `mTTRADV2`
-- `mTTRADV22` (the description specifically mentions stepping away from idle)
-- `mTTRADV3`
-- `mTTRADV4`
+Target `sub_45AB6` contains five branch-selected 4-byte UBYTE lookup windows:
+- `0x0F312` @ `0x45BA4`: `07 0A 0F 0F`
+- `0x0F316` @ `0x45C02`: `04 07 0A 0F`
+- `0x0F31A` @ `0x45C1A`: `07 07 0A 0F`
+- `0x0F31E` @ `0x45C7A`: `07 07 0A 0F`
+- `0x0F322` @ `0x45C8C`: `04 07 0A 0F`
 
-Target `sub_45AB6` contains five branch-selected four-byte lookup windows at `0x0F312`, `0x0F316`, `0x0F31A`, `0x0F31E`, and `0x0F322`, converging on `FFFF15BD`.
+The selector forms a conditioned UBYTE difference from `U8[FFFF84B6]` and `U8[FFFF8527]` (zero when its enable/ordering conditions are not met), then indexes each window with `min(R7 >> 2, 3)`. The five lookups share the `sub_45AB6` initial-retard routine and common result store. This is a strong target/A2L **family-level** match. Do not assign the individual donor suffixes by address order: the exact branch-to-`mTTRADV1/2/22/3/4` mapping remains open.
 
-The five-to-five shape and common function grouping are a strong family-level match. The individual branch-to-symbol correspondence has not yet been established. Do not arbitrarily assign the five suffixes to addresses or import donor Z scaling.
+**Storage representation:** the current curated definition now includes `0x0F312` and `0x0F31E` as separate 4-point roots; `0x0F316` remains one 8-byte root whose first and second four-byte halves are the separate windows at `0x0F316` and `0x0F31A`; `0x0F322` remains a distinct 4-point root. This preserves the packed storage without overlapping XML entries.
 
-**Disposition:** promote the five-object family association as a candidate; leave per-object suffix assignments provisional pending branch condition mapping.
+**Sink correction:** the instruction at `0x45C94` stores the selected byte using base `FFFF1054` plus `0x5C9`, i.e. `FFFF161D`. The prior sidecar text that named `FFFF15BD` is not supported by this store; the inspected listing contains `FFFF15BD` only as a RAM declaration in this area. The downstream consumer of `FFFF161D` and a join to `FFFF85CB`/ATU-II timing remain unproven.
 
+All target values remain `Raw_UBYTE`; sample-index axes are used. No degree-scale or suffix-specific labels are asserted.
 ## 4. Existing ignition-trim maps — A2L cross-reference reaffirmed, labels remain frozen
 
 | EL19A address | A2L symbol | A2L role |
@@ -62,15 +64,14 @@ The three A2L maps are 16×16 UBYTE objects in `KF7-320A.9[9]`. This reaffirms t
 
 ## 5. Next A2L clue and unresolved families
 
-Completed in the current A2L sequence:
-- `mPIADVAT/mADVPIAT`: provisional target-family match to the reciprocal pair `0x0E2ED/0x0DE6E`; retain raw UBYTE scaling and linked/edit-coupled treatment.
-- `mTADVC1/mTADVC2`: paired target query/axis match at `0x0E46C/0x0E47C`; details in §6 below. The earlier same-size candidates at `0x0E43C–0x0E45C` are not assigned to this pair.
+Completed in the current sequence:
+- `mPIADVAT/mADVPIAT`: provisional target-family match to reciprocal pair `0x0E2ED/0x0DE6E`; raw UBYTE and edit-coupled treatment retained.
+- `mTADVC1/mTADVC2`: paired target query/axis match at `0x0E46C/0x0E47C`; see §6.
+- `mTTRADV*`: five branch-selected target windows now carry a family-level `mTTRADV` label in V23; individual branch suffix mapping remains open; see §3.
 
-Still unresolved:
-- `mTVTCNK`: four-point VTC knock-retard curve; no target assignment established.
-- Five `mTTRADV*` curves: family shape match exists, but individual branch/suffix mapping remains open.
+**No target match for `mTVTCNK`:** the donor expects a four-point UBYTE curve on a VTC cam-angle axis. Target `0x0E4D4` is already supported as the `mTAFMRCGH`/AFM-diagnosis family (not VTC); `0x0F4BE` is an ETC active-window correction; `0x1037C` and `0x10D12` are UWORD objects and do not meet the donor storage contract. No VTC-angle query/domain was established, so no VTC label is applied.
 
-**Next A2L clue:** proceed to `mTVTCNK` using its expected four-point UBYTE VTC-knock-retard curve/function contract; do not force the existing UWORD or ETC candidates into that role.
+**Next A2L work:** resolve the branch conditions for the five `mTTRADV*` windows if the individual suffix names can be distinguished. Do not repeat the target window census or force the idle-step suffix onto a branch without a matching state condition.
 
 ## 6. Paired `mTADVC1/mTADVC2` target match
 
@@ -95,6 +96,7 @@ Both characteristics are 16-point UBYTE curves in `KF7-320A.23[N]` (function: ig
 - Both remain `Raw_UBYTE`; the donor 1-deg conversion is not imported. Their axes are shown in target-supported degC and RPM, respectively.
 - The comparison result at `FFFF108C` is an internal state byte. Its downstream consumer and any join to `FFFF85CB`/ATU-II timing remain unproven; this is not a final spark-advance claim.
 - The curated V23 XML and matching XDF were updated in-place on `main`; the XDF table labels and explicit physical axis points now mirror the XML. The 2026-12-23 XDF export manifest is a pre-update record and must be refreshed by a deterministic export/validation pass before release packaging.
+- The mTTRADV family label and two missing 4-point roots were also added in this update; the packed `0x0F316` 8-byte root is retained to avoid an overlapping `0x0F31A` root.
 
 ## Evidence discipline / release impact
 
