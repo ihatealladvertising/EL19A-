@@ -6,7 +6,7 @@
     <deftitle>EL19A_8CMCKRN5_CURATED_V23 - Nissan EL19A (SH705822N)</deftitle>
     <description>Curated RomRaider definition for EL19A (VERSA f501.bin / FID 8CMCKRN5). Organized into Main (active 3D/2D &amp; commonly tuned items) and Other (unconfirmed, constant/non-tunable, diagnostics, M4R hypotheses, and preserved legacy candidates). Reconciles QH0/TVO/0x0FEC0/0x109B4 vector scalings and annotates direct ROM cell patterns.
 
-Converted from RomRaider XML 'EL19A_8CMCKRN5_curated_v23.xml' (SHA-256 32240f8c3ee13fdf9a5afaabb370dc93d8efb7cb5635dd6c33724d919fd1ca67) by tools/nissan_sh705x_workbench.py xml-to-xdf.</description>
+Converted from RomRaider XML 'EL19A_8CMCKRN5_curated_v23.xml' (SHA-256 f50750761d7ba18516cc75e2af13f81d6ff3e182c152fa6361850be34a711b3c) by tools/nissan_sh705x_workbench.py xml-to-xdf.</description>
     <BASEOFFSET offset="0" subtract="0" />
     <DEFAULTS datasizeinbits="8" sigdigits="0" outputtype="1" signed="0" lsbfirst="0" float="0" />
     <REGION type="0xFFFFFFFF" startaddress="0x0" size="0x100000" regionflags="0x0" name="Binary File" desc="1 MB ROM image" />
@@ -15,7 +15,7 @@ Converted from RomRaider XML 'EL19A_8CMCKRN5_curated_v23.xml' (SHA-256 32240f8c3
     <CATEGORY index="0x2" name="Main / Airflow &amp; MAF / IAT, Pressure &amp; Corrections" />
     <CATEGORY index="0x3" name="Main / Cooling / Radiator Fan Control" />
     <CATEGORY index="0x4" name="Main / Cruise Control / Cruise Model &amp; Road Load" />
-    <CATEGORY index="0x5" name="Main / Electronic Throttle Control / Computed Gain Maps" />
+    <CATEGORY index="0x5" name="Main / Variable Valve Timing / PID Control" />
     <CATEGORY index="0x6" name="Main / Electronic Throttle Control / Dashpot" />
     <CATEGORY index="0x7" name="Main / Electronic Throttle Control / Decel &amp; Dashpot Rates" />
     <CATEGORY index="0x8" name="Main / Electronic Throttle Control / Main &amp; Coefficients" />
@@ -1745,8 +1745,8 @@ UpRev Rev2 correspondence: High-flow Throttle Flow Potential for Fuel Compensati
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x1034" flags="0x0">
-    <title>P-Gain Computed Map - Bank 1 (8x8) (0x0A342)</title>
-    <description>ROM Pattern: 8x8 uint8 u=24/64 range=[90..145] (rows_inc, bit7_set=17/64). CF48D wiki-method transfer (assumed correct): CF48D 0x092B1 - P-Gain Computed Map (Bank 1); accepted as the assumed bank-1 counterpart.</description>
+    <title>[P] VTC PID P-Gain Computed Map - Bank 1 (8x8) (0x0A342)</title>
+    <description>EL19A target provisional identity: VTC PID P-gain computed map; CF48D family counterpart 0x092B1, identified as P-Gain Computed Map (Bank 1); A2L family symbol mMKPVTCL. Target trace: shared 8x8 UBYTE reader sub_22C38@0x37BF8; X=0x0DFFA (raw U8[FFFF857A]), Y=0x0DFF2 (RPM x50); FFFF85FB.bit7 clear selects this map, while bit7 set selects 0x0A382. The lookup result is staged at FFFF1852 and edge-published at FFFF185A; derived UWORD results are stored at FFFF189C and FFFF18C4. This confirms target selection and result staging, not the downstream VTC actuator/control-loop semantics. Bank numbering is retained from donor nomenclature and does not establish two physical cylinder banks on EL19A. Keep Raw_UBYTE Z scaling and provisional target identity.</description>
     <CATEGORYMEM index="0" category="6" />
     <XDFAXIS id="x" uniqueid="0x0">
       <EMBEDDEDDATA mmedaddress="0x0DFFA" mmedelementsizebits="8" mmedcolcount="8" mmedmajorstridebits="8" mmedminorstridebits="0" />
@@ -6288,21 +6288,10 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x10BA" flags="0x0">
-    <title>P-Gain Computed Map - Bank 2 (8x8) (0x0A382)</title>
-    <description>ROM Pattern: 8x8 uint8 u=26/64 range=[99..143] (rows_inc, bit7_set=28/64). Preserved from v17 (non-overlapping extent; parked in Other until target reader proof closes). CF48D wiki-method transfer (assumed correct): CF48D 0x09271 - P-Gain Computed Map (Bank 2); accepted as the assumed bank-2 counterpart.</description>
+    <title>[P] VTC PID P-Gain Computed Map - Bank 2 (8x8) (0x0A382)</title>
+    <description>EL19A target provisional identity: VTC PID P-gain computed map; CF48D family counterpart 0x09271, identified as P-Gain Computed Map (Bank 2); A2L family symbol mMKPVTC. Target trace: this is the paired 8x8 UBYTE lookup at sub_22C38@0x37BF8; X=0x0DFFA (raw U8[FFFF857A]), Y=0x0DFF2 (RPM x50); FFFF85FB.bit7 set selects this map, while bit7 clear selects 0x0A342. The lookup result is staged at FFFF1852 and edge-published at FFFF185A; derived UWORD results are stored at FFFF189C and FFFF18C4. This confirms target selection and result staging, not the downstream VTC actuator/control-loop semantics. Bank numbering is retained from donor nomenclature and does not establish two physical cylinder banks on EL19A. Keep Raw_UBYTE Z scaling and provisional target identity.</description>
     <CATEGORYMEM index="0" category="6" />
     <XDFAXIS id="x" uniqueid="0x0">
-      <EMBEDDEDDATA mmedaddress="0x0DFF2" mmedelementsizebits="8" mmedcolcount="8" mmedmajorstridebits="8" mmedminorstridebits="0" />
-      <indexcount>8</indexcount>
-      <units>RPM</units>
-      <embedinfo type="1" />
-      <outputtype>1</outputtype>
-      <DALINK index="0" />
-      <MATH equation="X*50">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="y" uniqueid="0x0">
       <EMBEDDEDDATA mmedaddress="0x0DFFA" mmedelementsizebits="8" mmedcolcount="8" mmedmajorstridebits="8" mmedminorstridebits="0" />
       <indexcount>8</indexcount>
       <units>raw</units>
@@ -6310,6 +6299,17 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       <outputtype>1</outputtype>
       <DALINK index="0" />
       <MATH equation="X">
+        <VAR id="X" />
+      </MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x0DFF2" mmedelementsizebits="8" mmedcolcount="8" mmedmajorstridebits="8" mmedminorstridebits="0" />
+      <indexcount>8</indexcount>
+      <units>RPM</units>
+      <embedinfo type="1" />
+      <outputtype>1</outputtype>
+      <DALINK index="0" />
+      <MATH equation="X*50">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>
