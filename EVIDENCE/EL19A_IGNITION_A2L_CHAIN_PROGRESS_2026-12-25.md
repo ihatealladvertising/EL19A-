@@ -380,3 +380,31 @@ The VQ40 XDF's `Warm-up part-load spark retard` calculation predicts a three-fac
 **Next XDF sequence:** continue to the warm-up / closed-pedal / idle correction families only when a concrete target reader cluster supplies the expected curve count, shared query domains and branch relationship. Keep the current target labels/raw scalings unchanged in the absence of that match.
 
 Sources: `19BE2A.xdf` (VQ40DE SH7058 donor XDF; function descriptions and table structures); `CONTROL/WO90228.md`; `EVIDENCE/EL19A_WO90228_0DE6E_RECIPROCAL_QUERY_AND_STATE_FOLLOWTHROUGH_V1.md`; `FINDINGS/records/FND-000022.md`; `FINDINGS/reconciliations/REC-000025.md`; `CONTROL/ARCHIVE/2026-12-13/WO65302.md`; `EVIDENCE/EL19A_IGNITION_A2L_CHAIN_PROGRESS_2026-12-25.md` §11.
+
+
+## XDF RPM/coolant retard-family cross-check — 2026-12-25
+
+The VQ40 `19BE2A.xdf` adds one related prediction: a group of 16-point UBYTE ignition-retard curves indexed by RPM (generic, high-octane A/B and regular-fuel A/B), plus a 16-point coolant-indexed retard curve. Donor addresses are `0xE1CB`, `0xE78B`, `0xE7B3`, `0xE79B`, `0xE7C3` and `0xE1BB`; these are not EL19A addresses. The donor descriptions claim 400-RPM steps from 0..6000, and -40..110°C in 10°C steps for the coolant curve, with donor 1-degree Z semantics. No donor values or conversions are transferred.
+
+**Target structural convergence already present:** EL19A `0x0E47C` and `0x0E46C` are both 16×1 UBYTE curves read by `sub_22E10) from the same target routine `sub_44C60):
+- `0x0E47C`: query `U8[FFFF85A9]`, target grid 0,16,…,240 -> 0..6000 RPM at 25 RPM/query-count.
+- `0x0E46C`: query `U8[FFFF84B8]` (AN27 ECT), same implicit grid -> -40..110°C at 10°C/query-step.
+- The routine compares the RPM and coolant lookup results and stores a nonnegative internal byte at `FFFF108C). Both stock payloads are zero.
+- These are already labelled `mTADVC2` and `mTADVC1` respectively based on the V6 A2L's `KF7-320A.23[N]` function and matching target query/axis evidence. The VQ40 XDF therefore supplies an independent geometry/domain analogy for an RPM/coolant retard-correction pair, but it does not change the target A2L identity or establish the XDF's separate high-octane/regular A/B curve set.
+
+**Candidate elimination:** two other target 16-point RPM-query curves are poor matches for the XDF's ignition-retard quartet:
+- `0x0F2DA) is the existing `mTTPMAX) candidate. Its result feeds the TP working-value limit/control path, not a proven spark-retard path.
+- `0x0F082) is queried by `FFFF85A9), but is paired in `sub_4BCEE) with a separate `0x0F072) query derived from `FFFF8494); their results are added/clamped and stored into `FFFF28F4) for a state path whose physical meaning is unresolved. The routine's gate does not establish ignition or octane selection. Do not rename either candidate as an ignition-retard map.
+- The other target candidates using `FFFF85A9) in the current reader catalogue are different width/geometry or have separate state/threshold consumers; no four-curve common caller/selector grouping equivalent to the VQ40 A/B quartet was found in this bounded check.
+
+**Disposition:** keep `mTADVC1/mTADVC2` labels and their current raw-Z treatment. Do not add four extra RPM-retard labels, and do not transfer donor degree semantics. Record the XDF family as a useful supporting analogy only; the VQ40 quartet remains **no separate EL19A target match**.
+
+### XDF condition-indexed final-spark clamps — no matching target vector roots
+
+The VQ40 XDF also describes an 8-entry condition-indexed final spark advance clamp set at donor `0x8298` and a 14-entry condition-indexed final spark advance limit set at donor `0x821E). The EL19A direct-read reconciliation lists target `0x08298` and `0x0821E` as not represented as calibration roots; `0x0821E` also appears as a ROM GBR base in `sub_46E3E`, not proof of a 14-byte indexed data vector. EL19A's final calculation instead uses separate byte operands `0x0841D` (baseline 112), `0x08E5B` (advance offset), `0x08435` (retard offset) and `0x086F1` (ceiling) in `sub_470CC`. No 8-entry or 14-entry condition-indexed UBYTE vector with the donor XDF's reader/selector contract has been found. **No Nissan label is assigned** to those donor clamp arrays.
+
+### XDF idle/low-speed retard A/B maps — no target pair match
+
+The VQ40 XDF's idle/low-speed spark-retard A/B maps are two 8×8 UBYTE surfaces with the same RPM and coolant axes and an engine-state selector. EL19A `0x0A452` is a superficially similar 8×8 ECT/RPM surface, but its target reader path feeds generic scheduler state and no matching companion A/B map with the same axes/selector was found. EL19A `0x0A8A2) uses ECT plus a separate unresolved `FFFF851A` query and an LPF consumer; `0x0A0F2) uses different load/timer queries and a signed internal timing-correction sink. These are not an A/B idle-spark pair. Preserve current titles; no XDF idle-map symbol is transferred.
+
+**Sources:** `19BE2A.xdf`; `CONTROL/WO70088.md`; `EVIDENCE/EL19A_WO90179_TRACE_V1.md`; `EVIDENCE/EL19A_WO90228_RESIDUAL_TRACE_V2.md`; `CONTROL/WO90179.md); `CONTROL/WO90232.md`; `EVIDENCE/EL19A_DIRECT_READ_V22_RECONCILIATION_V1.tsv`; `EVIDENCE/EL19A_IGNITION_DEFINITION_RECONCILIATION_2026-12-25.md`.
