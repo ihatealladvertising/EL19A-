@@ -647,3 +647,27 @@ All four stores write the same `ROM[0x8DC5] = 0x64` to `FFFF38DF+0x113 = FFFF39F
 - FFFF3039's callback-dispatch read path is resolved, but its upstream producer and physical meaning are not.
 - The nine FFFFA378+0xCB8..+0xCD8 accumulators remain unjoined to the Mode 22 output and P030x DTC slots (+0x474/+0x476).
 - No causal edge from this filtered latch, its source record, or the accumulator family to FFFF1992 -> FFFF85CB -> sub_27720 / ATU-II timer is established. Do not fold this branch into the base/final spark calculation.
+
+
+## 2026-12-25 — `sub_441B0` selector hierarchy and signed-byte result
+
+**Disposition:** RECORD_ONLY / pinned-target static trace. WO90274 remains IN_PROGRESS. No XML, ROM, LST, A2L or calibration edits.
+
+### Table selection and priority
+
+- `off_443BC` at `0x443BC` points to `0x0E858`, selected at `0x4421E` only if `ROM[0x87C7].bit0=1` and `U16[FFFF1C98] < 0x4000`. f501's ROM bit is clear, so this eight-byte `0x40` / −64 override is dormant.
+- If that feature override is not selected, `0x0E848` (pointer `off_443C0`, selected at `0x44244`) requires `FFFF8600.bit7=0`, `FFFF3538.bit6=1`, `FFFF860B.bit3=1`, and nonzero shadow `FFFF1F9A+0x4C`. The status bit is updated from the progress byte at `FFFF84BA` and `mGOVDLY` at `0x875F`; the shadow is conditionally copied from `mGOVCTL` at `0x875E`.
+- When the GOV3 vector is not selected, the routine tests `FFFF1C7F==3` and `FFFF860B.bit7=1`. If both are true, it loads `mGOV4` at `0x875D` (`0x94`) at `0x44258`, bypassing the RPM curve. If either is false, it selects `0x0E840` at `0x44260`. The `FFFF8600.bit7` set path also bypasses the GOV3 selection tests and reaches this third-gear check.
+- In f501, the selection priority is therefore: dormant feature override if its ROM/runtime gates become true; otherwise conditional GOV3 curve; otherwise third-gear `mGOV4` scalar when its two gates pass; otherwise base/default `0x0E840` curve.
+
+### Signed-byte conversion
+
+At `0x44274–0x4427E`, the selected helper/scalar result is sign-extended with `EXTS.B`, adjusted by `-128`, and stored as a byte at `FFFF1237`. For a returned `0xFE`, the signed intermediate is `-2`; after subtracting 128, the byte store retains `0x7E` (126), equivalent to the raw UBYTE value minus 128 modulo 256. The dormant override's `0x40) entries yield `64-128=-64`, stored as `0xC0` and subsequently interpreted as signed `-64`. `mGOV4=0x94` follows the same transform to +20.
+
+### Result and final-timing boundary
+
+The selected value enters `FFFF1237`, is combined locally into `FFFF1239` and `FFFF1D38`, and then enters the two previously traced consumer branches: conditional `sub_44E74 -> FFFF14BC -> FFFF1D4C` correction/state processing, and mode-5 `sub_59F1A -> FFFF1D36) state processing. This proves participation in a broader, mode-dependent correction/state network. It does **not** prove that the network is part of base/final spark timing: no def-use join to `FFFF1992`, `FFFF85CB` or `sub_27720` / ATU-II is established. Equally, the evidence does not justify calling `sub_441B0` exclusively idle-deceleration timing.
+
+**Conclusion:** selector, table/scalar priority, signed-byte conversion and local downstream paths are traced to their current evidence boundary. Base/final spark-timing participation remains unresolved; do not infer it from the GOV labels or donor description.
+
+**Source:** pinned Stage-16 LST SHA-256 `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`, especially `0x441B0–0x4427E), `0x444BE–0x4454E); FND-000045; WO90043 (historical selector evidence, with superseded byte attribution); WO90274.
