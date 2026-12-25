@@ -14226,9 +14226,40 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
       </MATH>
     </XDFAXIS>
   </XDFTABLE>
+  <XDFTABLE uniqueid="0x11CE" flags="0x0">
+    <title>Nissan [P] mTTRADV Family — Initial-Retard Lookup Window 1 of 5 (suffix unresolved) (0x0F312)</title>
+    <description>Target-side family match: one of five branch-selected four-byte UBYTE lookup windows in sub_45AB6, corresponding at family level to A2L mTTRADV1/mTTRADV2/mTTRADV22/mTTRADV3/mTTRADV4 in KF7-320A.15[4] (Initial Retard Calculation). R7 is formed from the conditioned U8[FFFF84B6]-U8[FFFF8527] difference, then the table index is min(R7>>2,3). Individual donor suffix, physical 1.4-deg axis, and degree Z conversion are not assigned; keep Raw_UBYTE and sample-index axis. Result is stored at FFFF1054+0x5C9 = FFFF161D (PC 0x45C94). Reader PC 0x45BA4. Values: 7, 10, 15, 15; raw UBYTE.</description>
+    <CATEGORYMEM index="0" category="54" />
+    <XDFAXIS id="x" uniqueid="0x0">
+      <indexcount>4</indexcount>
+      <units>raw</units>
+      <outputtype>4</outputtype>
+      <DALINK index="0" />
+      <LABEL index="0" value="0" />
+      <LABEL index="1" value="1" />
+      <LABEL index="2" value="2" />
+      <LABEL index="3" value="3" />
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0">
+      <indexcount>1</indexcount>
+      <units />
+      <outputtype>4</outputtype>
+      <DALINK index="0" />
+      <LABEL index="0" value="0" />
+    </XDFAXIS>
+    <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedaddress="0x0F312" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="4" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>raw</units>
+      <decimalpl>0</decimalpl>
+      <min>0</min>
+      <max>255</max>
+      <outputtype>1</outputtype>
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+  </XDFTABLE>
   <XDFTABLE uniqueid="0x1196" flags="0x0">
-    <title>[P] Raw UBYTE Direct-Index Vector (0x0F316)</title>
-    <description>Evidence: Eight-entry direct-index UBYTE vector. In traced sub_45AB6 path selector clamps to 0..3; preserve full 8-byte storage extent. Sample index is not a physical axis. ROM Pattern: 8pt uint8 u=4/8 range=[4..15] non-monotonic [4,7,10,15..10,15].</description>
+    <title>Nissan [P] mTTRADV Family — Packed 4+4 Initial-Retard Windows 2 and 3 of 5 (suffix unresolved) (0x0F316)</title>
+    <description>Target-side mTTRADV-family storage root. sub_45AB6 reads two distinct four-byte branch windows from this eight-byte extent: 0x0F316-0x0F319 at PC 0x45C02 and 0x0F31A-0x0F31D at PC 0x45C1A. Both use min(R7>>2,3) and converge on the store to FFFF161D. The five mTTRADV suffixes are not individually mapped; preserve the eight-byte packed root, sample indices 0..7, and Raw_UBYTE values. ROM bytes: 04 07 0A 0F 07 07 0A 0F.</description>
     <CATEGORYMEM index="0" category="54" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>8</indexcount>
@@ -14263,9 +14294,40 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
       </MATH>
     </XDFAXIS>
   </XDFTABLE>
+  <XDFTABLE uniqueid="0x11CF" flags="0x0">
+    <title>Nissan [P] mTTRADV Family — Initial-Retard Lookup Window 4 of 5 (suffix unresolved) (0x0F31E)</title>
+    <description>Target-side family match: one of five branch-selected four-byte UBYTE lookup windows in sub_45AB6, corresponding at family level to A2L mTTRADV1/mTTRADV2/mTTRADV22/mTTRADV3/mTTRADV4 in KF7-320A.15[4] (Initial Retard Calculation). R7 is formed from the conditioned U8[FFFF84B6]-U8[FFFF8527] difference, then the table index is min(R7>>2,3). Individual donor suffix, physical 1.4-deg axis, and degree Z conversion are not assigned; keep Raw_UBYTE and sample-index axis. Result is stored at FFFF1054+0x5C9 = FFFF161D (PC 0x45C94). Reader PC 0x45C7A. Values: 7, 7, 10, 15; raw UBYTE.</description>
+    <CATEGORYMEM index="0" category="54" />
+    <XDFAXIS id="x" uniqueid="0x0">
+      <indexcount>4</indexcount>
+      <units>raw</units>
+      <outputtype>4</outputtype>
+      <DALINK index="0" />
+      <LABEL index="0" value="0" />
+      <LABEL index="1" value="1" />
+      <LABEL index="2" value="2" />
+      <LABEL index="3" value="3" />
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0">
+      <indexcount>1</indexcount>
+      <units />
+      <outputtype>4</outputtype>
+      <DALINK index="0" />
+      <LABEL index="0" value="0" />
+    </XDFAXIS>
+    <XDFAXIS id="z">
+            <EMBEDDEDDATA mmedaddress="0x0F31E" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="4" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>raw</units>
+      <decimalpl>0</decimalpl>
+      <min>0</min>
+      <max>255</max>
+      <outputtype>1</outputtype>
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+  </XDFTABLE>
   <XDFTABLE uniqueid="0x1197" flags="0x0">
-    <title>[P] Raw UBYTE Direct-Index Vector (0x0F322)</title>
-    <description>Evidence: Separate four-entry direct-index UBYTE vector. Values equal reachable prefix of 0x0F316 but ROM placements are distinct and are not merged. ROM Pattern: 4pt uint8 u=4/4 range=[4..15] monotonic_inc [4,7,10,15].</description>
+    <title>Nissan [P] mTTRADV Family — Initial-Retard Lookup Window 5 of 5 (suffix unresolved) (0x0F322)</title>
+    <description>Target-side family match: one of five branch-selected four-byte UBYTE lookup windows in sub_45AB6, corresponding at family level to A2L mTTRADV1/mTTRADV2/mTTRADV22/mTTRADV3/mTTRADV4 in KF7-320A.15[4] (Initial Retard Calculation). R7 is formed from the conditioned U8[FFFF84B6]-U8[FFFF8527] difference, then the table index is min(R7>>2,3). Individual donor suffix, physical 1.4-deg axis, and degree Z conversion are not assigned; keep Raw_UBYTE and sample-index axis. Result is stored at FFFF1054+0x5C9 = FFFF161D (PC 0x45C94). Reader PC 0x45C8C. This is a separate ROM placement from the similar four-byte prefix at 0x0F316; keep the root distinct. ROM bytes: 04 07 0A 0F.</description>
     <CATEGORYMEM index="0" category="54" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>4</indexcount>
