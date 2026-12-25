@@ -329,3 +329,27 @@ The 0x092DC=0xFFFF threshold still forces zero on its enabled subtraction path, 
 This closes the first bit3 consumer gap only. The cross-function use of FFFF39F2 and FFFF3550.bit0, and any relationship to FFFF1992 / FFFF85CB / ATU-II timing, remain open. Preserve all current XML labels and calibration classifications.
 
 **Sources:** pinned Stage-16 LST SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549; WO65118 RAM xref; WO65116 GBR map (sub_79A78 GBR=FFFF34B0); WO65120 call summary; WO90274.
+
+
+## 2026-12-25 — FFFF39F2 / FFFF3550.bit0 cross-function consumer check
+
+**Disposition:** bounded indexed-xref follow-through; no effective-address promotion. WO90274 remains IN_PROGRESS. No XML, ROM, LST, A2L, calibration, or closed-WO changes.
+
+### FFFF39F2 — one cross-function indexed-read candidate, not yet resolved
+
+- The WO65118 unresolved-access inventory contains a read at PC 0x83550 in sub_831DC: `mov.b @(r0,r7), r2`, with base FFFF38DF and an unresolved register index. This is a plausible read of the FFFF38DF record region, but the current evidence does **not** resolve r0 to 0x113. Therefore it is not yet a proven read of FFFF39F2 and must not be counted as a confirmed consumer.
+- The same function has other unresolved indexed reads through base FFFF38DF at 0x83260, 0x8348A, 0x834AC and 0x8352C. The 0x83550 candidate sits in the same sub_831DC routine already known from WO90224 to process indexed endpoint/state data and update FFFF9994 / FFFF18FC; that broader context does not prove this specific record slot is read.
+- WO65118 and the corrected WO65803 resolved xref contain no fixed/effective-address read of FFFF39F2. The 0x83550 candidate remains the concrete next instruction window to resolve; inspect the live values/definitions of r0 and r7 immediately before it and follow the loaded r2 value to its first branch/store/return consumer.
+- Related-family caution: WO64830 documents FFFF39F0/FFFF39F1 zero/nonzero checks and further state/counter effects. Those are adjacent record slots, not proof that FFFF39F2 has the same semantics or that its payload is consumed by the same routines.
+
+### FFFF3550.bit0 — no proven downstream reader yet
+
+- The corrected WO65803 fixed/effective xref lists two reads of FFFF3550, both in sub_77608: PC 0x78D34 tests mask 0x20 and PC 0x790AE tests mask 0x10. Neither reads/tests bit0. The previously established sub_79A78 write sets bit0; no fixed/effective bit0 consumer is established by this xref.
+- The unresolved index inventory has many computed accesses based on FFFF34C1, but none has been resolved here to effective address FFFF3550. Those candidates are not evidence of bit0 use until the index and tested mask are proven.
+- Consequently, the current supported chain stops at: FFFF1DB6.bit3 -> sub_79A78 -> conditional FFFF39F2 seed and FFFF3550.bit0 set -> same-routine FFFF39F2 test. Cross-function FFFF39F2 use and downstream FFFF3550.bit0 use remain OPEN.
+
+### Timing boundary
+
+No new edge reaches FFFF1992, FFFF85CB, sub_27720, or ATU-II timer programming. This branch remains an internal record/status path of unresolved physical purpose; do not classify it as spark timing or downgrade any existing ignition/GOV definition.
+
+**Sources:** pinned Stage-16 LST SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549; WO65118 unresolved xref blob 9561c1abb75e213815a2efaab115e1ecf945930b; WO65803 corrected xref blob 2e7771338842e6700874ca00bfafea5fe8f1ceee; WO90224; WO64830; WO65116; WO90274.
