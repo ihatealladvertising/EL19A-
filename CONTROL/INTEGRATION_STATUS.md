@@ -1953,3 +1953,15 @@ Reference: `CONTROL/WO90228.md`, Checkpoint V36; `CONTROL/WO90064.md`; `CONTROL/
 - `0x0E828` is now explicitly a provisional GOV-family candidate only. Competing donor candidates and its unclosed downstream consumer remain visible; no GOV/GOV3 equivalence or bypass of the normal ignition path is claimed.
 - `0x0E700/0x0E708` are now described as a provisional ignition APC pulse/charge-timing family. `0x0E700` has a stock-ROM query fixed at raw 8, not RPM. `0x0E708` is indexed by control-module voltage at 0.08 V/query count; its live result reaches Timer5 GR5A/GR5B interval calculation and Timer11/APC pulse-output control. Coil dwell specifically, physical milliseconds, cylinder mapping and external driver/harness remain unresolved.
 - WO90274 remains **IN_PROGRESS**. No work-order lifecycle, ROM-byte, A2L or historical closed-WO changes were made.
+
+
+## 2026-12-25 VVT / conditional air-quantity candidate classification
+
+- Added `EVIDENCE/EL19A_VVT_DN_AIR_QUANTITY_CLASSIFICATION_2026-12-25.md` and indexed it in `EVIDENCE/README.md`.
+- V23 now treats `0x0EEDE` as an unclassified live lookup with possible VTC context only; query domain and first consequential consumer remain unresolved. Flat VVT-looking vectors remain constant in the stock target; other apparent matches are classified as airflow/flow, generic computed-state, or unresolved objects rather than VVT maps.
+- `0x0EE08/0x0EE28` are now conditional sibling air-quantity correction candidates A/B. The target selector is `FFFF85FF.bit6` (clear selects A, set selects B); its physical meaning is unproven, so Drive/Neutral and direct NSET0 semantics are not asserted. Donor `mTNQD1/mTNQN1` remain analogues only.
+- Both air-quantity curves retain raw UBYTE cells and raw index grid. Donor L/min and ×4 conversion are not transferred. These are not classified as throttle motor movement-rate limits.
+- `0x1109A` is now a raw computed-state lookup, not an adopted M4R torque-ratio table; `0x10266/0x10D42` remain computed-state vectors with no demonstrated VVT input/consumer.
+- No ROM bytes, A2L, LST, donor assets, tool/scanner, or calibration values changed. No work order was created or transitioned. WO90375 remains OPEN; WO90358 remains IN_PROGRESS; integration gate/state is unchanged.
+
+References: `EVIDENCE/EL19A_VVT_DN_AIR_QUANTITY_CLASSIFICATION_2026-12-25.md`, `EVIDENCE/EL19A_VVT_CANDIDATE_VALUE_PATTERN_REVIEW_2026-12-22.md`, `EVIDENCE/EL19A_THROTTLE_FUELCUT_VVT_INVESTIGATION_2026-12-23.md`, `CONTROL/WO90375.md`, `CONTROL/WO90358.md`.
