@@ -172,3 +172,16 @@ Source: pinned Stage-16 annotated listing (SHA-256 `148385bbec91f6a491dcaa403962
 - The full target dataflow is now: `sub_5B1F4 -> FFFF10CE -> sub_5B29C`; `sub_5B29C` conditionally sets or clears `FFFF1DCA.bit4` using the guards and thresholds above.
 - This makes the bit4 state a gated threshold/result flag, not a direct copy of `FFFF10CE`. It remains an internal correction/state gate consumed by `sub_5AACA`, with a separate ISR-context reader in `sub_B263C`.
 - No new edge to `FFFF1992 -> FFFF85CB -> ATU-II timer` or the proven terminal spark path is established. No ignition semantic label, ROM/XML change, or calibration change follows from this trace.
+
+
+### 2026-12-25 — ISR reader resolves to a bit-preserving mirror at FFFF3030
+
+Pinned Stage-16 listing, with GBR map and the existing bounded dynamic-slot reader audit WO65172:
+
+- `sub_B263C` is entered only after its local option gates pass: `U8[0x08CD3].bit7` set at `0xB2648–0xB2650`, then `U8[0x87C8].bit7` set at `0xB2654–0xB2660`. Otherwise it exits via `loc_B299A`.
+- The function establishes GBR=`FFFF2F00` at `0xB2644–0xB2646`, then sets `r13=FFFF1D99` at `0xB2664` and `r4=0x12F` at `0xB2668`.
+- At `0xB271A`, `r13+0x31` reads `FFFF1DCA`; `0xB271E` tests mask `0x10`. Meanwhile `r6=GBR+r4=FFFF302F`; `0xB2720` reads `@(1,r6)=FFFF3030`. The conditional `AND #0xEF` / `OR #0x10` at `0xB2722–0xB2726`, followed by the store at `0xB2728`, copies `FFFF1DCA.bit4` into `FFFF3030.bit4`, preserving the other bits.
+- This is the first consequential sink of the ISR reader: a bit-for-bit state mirror into a byte in the dynamic `FFFF2F00+0x12F` record slot. It is not the later `FFFF2F9F` store at `0xB27B8`; that is a distinct field in the same function and has no demonstrated dependency on this bit test.
+- Reused WO65172 bounded reader evidence shows later read/modify/write activity on `FFFF3030` by `sub_B263C` and `sub_B3258`, but the listed later operations update masks `0x20`, `0x80`, and `0x04`; `sub_B3258` updates bit7. Those operations preserve bit4 and do not demonstrate a downstream test/use of bit4. WO65172 explicitly leaves exhaustive readers and physical semantics open.
+
+**Disposition:** the second `FFFF1DCA.bit4` reader is no longer an unresolved xref-only boundary. It mirrors the bit into `FFFF3030.bit4` under the ISR routine's option gates. The destination belongs to a dynamic record slot also populated by `sub_B2300` through a separate source-selection path; do not infer that the slot is exclusively ignition-derived. No final timing/coil sink or physical semantics are established.
