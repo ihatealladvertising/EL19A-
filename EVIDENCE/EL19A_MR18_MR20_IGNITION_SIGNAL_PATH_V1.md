@@ -353,3 +353,34 @@ This closes the first bit3 consumer gap only. The cross-function use of FFFF39F2
 No new edge reaches FFFF1992, FFFF85CB, sub_27720, or ATU-II timer programming. This branch remains an internal record/status path of unresolved physical purpose; do not classify it as spark timing or downgrade any existing ignition/GOV definition.
 
 **Sources:** pinned Stage-16 LST SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549; WO65118 unresolved xref blob 9561c1abb75e213815a2efaab115e1ecf945930b; WO65803 corrected xref blob 2e7771338842e6700874ca00bfafea5fe8f1ceee; WO90224; WO64830; WO65116; WO90274.
+
+
+## 2026-12-25 correction and completed local trace — FFFF39F2 / FFFF3550.bit0
+
+### Correction: the sub_831DC@0x83550 candidate is definitively NOT FFFF39F2
+
+The pinned Stage-16 listing resolves the instruction sequence directly:
+
+- 0x8354A loads r7 = FFFF38DF.
+- 0x8354C loads r0 = -20 (0xEC); 0x8354E executes EXTU.B r0,r0, making r0 = 0xEC.
+- 0x83550 reads FFFF38DF + 0xEC = **FFFF39CB**, not FFFF39F2 (which would require offset 0x113).
+- 0x83552 tests that FFFF39CB byte and 0x83554 branches on nonzero. This is a local gate; r2 is not the FFFF39F2 payload.
+
+Therefore the prior IGN-GOV-39F2-INDEXED-CANDIDATE interpretation at 0x83550 is superseded. Do not carry it as a possible FFFF39F2 consumer. The other indexed reads in sub_831DC remain separate offsets: 0x8352C uses 0xF5 -> FFFF39D4; 0x83572 uses 0x17 -> FFFF38F6.
+
+### Actual FFFF39F2 write/read behavior inside sub_79A78
+
+- FFFF39F2 is the byte at FFFF38DF + 0x113.
+- sub_79A78 writes ROM byte 0x8DC5 to that exact slot at 0x79B0E, 0x79B3E, 0x79B6E and 0x79B88 under separate state conditions. These writes also set distinct bits 3, 2, 1 or 0 in the local GBR byte at FFFF3550 (GBR=FFFF34B0, offset 0xA0).
+- The bit0 write is specifically at 0x79B8E, following the FFFF1DB6.bit3 test at 0x79B7A–0x79B7E. With bit3 set, the routine writes ROM[0x8DC5] to FFFF39F2 and ORs bit0 into FFFF3550.
+- Later in the same routine, 0x79CE8–0x79CF6 reads FFFF39F2 using offset 0x113. If that byte is zero, it ANDs FFFF3550 with 0xF0, clearing the low nibble (including bit0). If nonzero, the branch skips that clear.
+
+Thus FFFF39F2 is a same-routine state byte whose zero/nonzero value gates preservation of the low nibble of FFFF3550. FFFF3550.bit0 is set by the FFFF1DB6.bit3-conditioned branch, but can be cleared by the later FFFF39F2 zero check. This is a proven local feedback relationship, not a separate downstream consumer in another function.
+
+### Cross-function boundary and timing
+
+- The corrected WO65803 fixed/effective xref shows FFFF3550 reads at 0x78D34 (bit5) and 0x790AE (bit4) only; neither is a bit0 read. No separate fixed/effective FFFF39F2 reader is established.
+- The 0x83550 sub_831DC read is FFFF39CB and is removed from the FFFF39F2 candidate list. Dynamic/copy/indirect access coverage is still bounded by the existing xref methodology; no claim of absolute absence is made.
+- No edge from this local state relationship reaches FFFF1992, FFFF85CB, sub_27720 or ATU-II timer programming. Physical purpose remains unresolved. No ignition/GOV classification is downgraded; no XML, ROM, LST, A2L, calibration or closed-WO changes.
+
+**Evidence:** pinned Stage-16 listing SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549, especially 0x79B04–0x79B8E, 0x79CE8–0x79CF6 and 0x8354A–0x83554; WO65803 corrected xref blob 2e7771338842e6700874ca00bfafea5fe8f1ceee; WO90274.
