@@ -185,3 +185,17 @@ Pinned Stage-16 listing, with GBR map and the existing bounded dynamic-slot read
 - Reused WO65172 bounded reader evidence shows later read/modify/write activity on `FFFF3030` by `sub_B263C` and `sub_B3258`, but the listed later operations update masks `0x20`, `0x80`, and `0x04`; `sub_B3258` updates bit7. Those operations preserve bit4 and do not demonstrate a downstream test/use of bit4. WO65172 explicitly leaves exhaustive readers and physical semantics open.
 
 **Disposition:** the second `FFFF1DCA.bit4` reader is no longer an unresolved xref-only boundary. It mirrors the bit into `FFFF3030.bit4` under the ISR routine's option gates. The destination belongs to a dynamic record slot also populated by `sub_B2300` through a separate source-selection path; do not infer that the slot is exclusively ignition-derived. No final timing/coil sink or physical semantics are established.
+
+
+### 2026-12-25 — `FFFF1DCA.bit4` selects reciprocal-query preparation in `sub_5AACA`
+
+The prior description “correction branch gate” is now refined: bit4 does not simply disable the reciprocal lookup.
+
+- `sub_5BD7C` calls `sub_5B29C` at `0x5BF00` in the `loc_5BEF8` branch. The normal continuation then calls `sub_5AACA` at `0x5BF40`, followed by `sub_5ACE0` and `sub_5AD0E` (`0x5BF44–0x5BF4C`). A separate parent branch calls `sub_5AACA` at `0x5BF60`; do not assume that alternate caller has just executed `sub_5B29C`.
+- In `sub_5AACA`, the preliminary status gates at `0x5AAE4–0x5AAF0` either skip to the common exit or enter the query path at `0x5AB20`.
+- `0x5AB20–0x5AB26` computes the signed byte delta `FFFF1D3B - FFFF1D4C`. `0x5AB28–0x5AB2C` tests `FFFF1DCA.bit4`: if bit4 is clear, execution follows the primary query-preparation path; if bit4 is set, it branches to the alternate path at `loc_5ABAA`.
+- The alternate path uses additional state/status tests (`FFFF1D91.bit3`, `FFFF1D86.bit3`, and fields under `FFFF85FF`) and may source a fallback value from ROM `0x8E56`. The primary and alternate paths reconverge at `loc_5ABDA`.
+- Both paths then share the reciprocal lookup setup at `0x5ABEE–0x5ABFA`: data `0x0E2ED`, axis `0x0DE6E`, and helper `sub_22F28`. Thus bit4 selects how the query/intermediate is prepared; it does not, by itself, bypass the common reciprocal lookup.
+- The routine writes its result/state through `FFFF1D18` and related intermediate fields. The target `0x092DC=0xFFFF` threshold can force the enabled-path result to zero; the zero path at `0x5ACC8` clears `FFFF1DCA.bit4`. The parent then calls `sub_5AD0E`, which consumes `FFFF1D18` and updates `FFFF1DB6.bit3`.
+
+**Updated interpretation boundary:** the proven loop is now `sub_5B1F4 -> FFFF10CE -> sub_5B29C -> FFFF1DCA.bit4 -> sub_5AACA query-mode selection -> common reciprocal lookup -> FFFF1D18 -> threshold/flag-state updates`. This is a conditional internal correction/state loop with feedback. It is not a proven base ignition timing or terminal coil-timer input; no edge to `FFFF1992/FFFF85CB/ATU-II` has been established.
