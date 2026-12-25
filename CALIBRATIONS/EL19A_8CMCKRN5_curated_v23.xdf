@@ -12890,8 +12890,8 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x1173" flags="0x0">
-    <title>mTFPON — Fuel-rise waiting-time table [A2L payload-helper candidate] (0x0E7E0)</title>
-    <description>ROM Pattern: 8pt uint8 u=3/8 range=[0..20] monotonic_dec [20,20,20,20..0,0]. A2L donor lead: mTFPON is described as the fuel-rise waiting-time table (donor unit ms); crosswalk basis is a2l_payload_helper_match. EL19A query includes AN27 ECT U8 FFFF84B8 and writes the result to FFFF1E71. No target consumer has yet established the result's time conversion; keep Raw_UBYTE Z scaling.</description>
+    <title>Nissan [P] mTFPON — Fuel-Rise Waiting-Time Curve vs ECT (0x0E7E0)</title>
+    <description>Provisional target match to V6 A2L mTFPON (fuel-rise waiting-time table), KF7-311.1A[21]. Target sub_4FF82 calls sub_22DF8 at 0x50014 with curve data 0x0E7E0 and query U8[FFFF84B8] (AN27 ECT). The implicit 8-point query grid 0,32,...,224, combined with target AN27 conversion 0.625 degC/count and -40 degC offset, displays -40..100 degC in 20 degC steps. Target payload is 14 14 14 14 14 0A 00 00 (20,20,20,20,20,10,0,0). Result byte is stored at FFFF120E (0x50020); a later state-byte write to FFFF1E71 occurs at 0x5003A. FFFF1E71 is subsequently read/modified by multiple routines, including independent bit-level gates; no direct read of FFFF120E or target-side time-unit calculation is established. V6 donor millisecond unit is not transferred. Keep Z Raw_UBYTE; fuel-rise/waiting-time function remains a provisional A2L symbol attribution.</description>
     <CATEGORYMEM index="0" category="54" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>8</indexcount>
