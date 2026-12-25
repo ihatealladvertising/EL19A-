@@ -10937,17 +10937,17 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x1134" flags="0x0">
-    <title>2D AXIS uint8 8x1 [EL13A-DIFF] (0x0F276)</title>
-    <description>ROM Pattern: CONST uint8[8] all=0 (0x0).</description>
-    <CATEGORYMEM index="0" category="51" />
+    <title>Nissan [P] mTTINJDTW — Retard-Maintenance Coolant-Temperature-Rise Curve vs RPM (0x0F276)</title>
+    <description>Provisional V6 A2L match to mTTINJDTW (Retard maintenance coolant temperature-rise quantity table), KF7-311.1A[21]. Target is an 8x1 UBYTE curve read by sub_40790 via sub_22EFC at 0x40B60; R4=data 0x0F276, R5=explicit breakpoint vector 0x0E2C1, R6=U8[FFFF85A8]. The target RPM source is U8[FFFF85A8] = min(U16[FFFF8596] >> 6, 255), 12.5 RPM/count; the eight breakpoints 0x3C..0x74 therefore display 750..1450 RPM. Stock f501.bin data are all zero; EL13A counterpart is 0E 0D 0C 0A 0A 09 08 08. The zero result is persisted at FFFF2056/FFFF15B7 and the paired lookup contributes to FFFF1626/FFFF147A state calculation. Competing crosswalk suggestions mTTISSL and mTTKTDN remain donor-only alternatives; assignment to mTTINJDTW is provisional. Donor COMP_0003 is identity, target Z stays Raw_UBYTE. No final spark/coil consumer is established.</description>
+    <CATEGORYMEM index="0" category="29" />
     <XDFAXIS id="x" uniqueid="0x0">
       <EMBEDDEDDATA mmedaddress="0x0E2C1" mmedelementsizebits="8" mmedcolcount="8" mmedmajorstridebits="8" mmedminorstridebits="0" />
       <indexcount>8</indexcount>
-      <units>raw</units>
+      <units>RPM</units>
       <embedinfo type="1" />
       <outputtype>1</outputtype>
       <DALINK index="0" />
-      <MATH equation="X">
+      <MATH equation="X*12.5">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>
