@@ -522,3 +522,29 @@ All four stores write the same `ROM[0x8DC5] = 0x64` to `FFFF38DF+0x113 = FFFF39F
 - No XML/ROM/LST/A2L/calibration edits and no closed-WO changes.
 
 **Evidence:** pinned Stage-16 LST SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549; sub_33F66 0x33F66–0x341F6; sub_34200 0x34200–0x34244; sub_20DCE 0x20DCE–0x20F48; sub_2245C; WO65173; WO90316; WO90248; WO90274.
+
+
+## 2026-12-25 — FFFF860B/860F comparisons are snapshot-transition gates
+
+### Exact snapshot order
+
+- In sub_20DCE, 0x20FC4 loads base FFFF860B and 0x20FC8 loads FFFF860F. The routine reads the old byte FFFF860B at 0x20FCC and old adjacent FFFF860C at 0x20FCE, then writes them to FFFF860F and FFFF8610 at 0x20FD0/0x20FD2.
+- It then loads FFFF860D at 0x20FD4, reads FFFF860D/FFFF860E at 0x20FD8/0x20FDA, and writes those bytes into FFFF860B/FFFF860C at 0x20FDC/0x20FE0.
+- Thus after the refresh: **FFFF860F is the previous FFFF860B snapshot; FFFF860B is refreshed from FFFF860D.** This is a whole-byte snapshot/refresh sequence, not independent bit writers.
+
+### Effect on the two selector producers
+
+- **FFFF3550.bit2 (producer 0x79B3E):** the routine compares the boolean bit3 values of refreshed FFFF860B and previous-snapshot FFFF860F. It sets bit2 on a mismatch. In the context of the copy order, this is a bit3 transition/change detector between the incoming FFFF860D state and the prior FFFF860B state. WO65059's bounded audit found no independent ROM bit3 writer for FFFF860D/860B; this does not exclude an external or indirect dynamic source.
+- **FFFF3550.bit1 (producer 0x79B6E):** it sets bit1 when the refreshed and previous-snapshot bit7 values differ, or when they match and FFFF99E8.bit5 is set. Thus bit1 is a bit7 transition gate with an additional status-bit inhibit condition.
+- In sub_7A204, set bit2 skips counter group2; set bit1 skips counter group3. Both are therefore update-suppression conditions based on the snapshot comparison/status logic.
+- Existing WO65062/WO65059 boundaries remain: the byte copy is proven, but the physical meaning and dynamic origin of source bits (especially FFFF860D.bit3/bit7), and the meaning of FFFF99E8.bit5, are not established. Do not label them transmission range, neutral, coolant, or a particular actuator mode.
+
+### Combined selector status
+
+- bit3: current TPS byte versus conditionally refreshed TPS snapshot; magnitude threshold >=14 counts except signed -128 special endpoint.
+- bit2: FFFF860D.bit3 versus previous FFFF860B.bit3 snapshot mismatch.
+- bit1: FFFF860D.bit7 versus previous FFFF860B.bit7 mismatch, or equal with FFFF99E8.bit5 set.
+- bit0: FFFF1DB6.bit3 internal correction-state flag.
+- All four set bits suppress their corresponding sub_7A204 counter-update group. This establishes the four-way update mask, not the physical meaning of the counters or a terminal spark/timing endpoint.
+
+**Evidence:** pinned Stage-16 LST SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549; sub_20DCE 0x20FC4–0x20FE0; sub_79A78 0x79B18–0x79B8E; sub_7A204 0x7A20A–0x7A476; WO65059; WO65062; WO90274.
