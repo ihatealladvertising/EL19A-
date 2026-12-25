@@ -583,3 +583,13 @@ All four stores write the same `ROM[0x8DC5] = 0x64` to `FFFF38DF+0x113 = FFFF39F
 - FFFF99EA.bit5 source writer and software/physical meaning remain unresolved. Do not label it a misfire flag solely from mTMFD2/A2L naming or the Mode 22 association.
 
 **Evidence:** pinned Stage-16 LST SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549; sub_20DCE 0x2109E–0x210B2; sub_684DE 0x68520–0x6859A; sub_2ABE0 0x2AC44–0x2AC78; sub_2B054 0x2B054–0x2B05C; `INDEX/consult_mode22_pid_map.tsv` SHA 0a0fe8fd5616fe7535d3bdac2c368cddce77bfa8; WO64830; WO90274.
+
+
+## 2026-12-25 correction — 0xBE196 word-store candidate resolves outside FFFF99EA
+
+- The apparent word-store at PC 0xBE196 is the RTS delay-slot instruction of `sub_BE166`, but the live base register is **R1=FFFFB2C4**, loaded from `word_BE22E=0xB2C4` at 0xBE166. Therefore `mov.w r0,@(6,r1)` at 0xBE196 writes U16 at **FFFFB2CA**, not FFFF99EA.
+- The adjacent `word_BE232=0x99E4` load and GBR=FFFF99E4 setup occur later in the separate routine `loc_BE19C` at 0xBE19E–0xBE1A0; that later base must not be retroactively applied to R1 in sub_BE166.
+- The value written at 0xBE196 is the bitwise complement of the lower of U16[FFFF2D2C+0x14A] and U16[ROM 0x959A], after the branch-specific moves at 0xBE186/0xBE18C or 0xBE18E/0xBE192. That value construction belongs to FFFFB2CA and does not establish a source for FFFF99EA.bit5.
+- This candidate is excluded. The current bounded source audit still has no demonstrated bit5 writer for FFFF99EA. The confirmed FFFF99EA byte RMW at sub_684DE@0x6859A changes bit4 only, preserving bit5; other dynamic/indirect/external writers remain possible.
+
+**Evidence:** pinned Stage-16 LST SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549; sub_BE166 0xBE166–0xBE198; separate GBR setup at loc_BE19C 0xBE19C–0xBE1A0; WO90274.
