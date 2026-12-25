@@ -148,3 +148,27 @@ Sources: pinned Stage-16 LST SHA-256 `148385bbec91f6a491dcaa403962836f709c2f273d
 - The exact data/control dependence between the bit test and the `FFFF2F9F` write is not asserted from the xref alone. `FFFF2F9F` also has separate writer/reader history in WO65238; do not collapse those paths or infer its physical meaning.
 
 This second reader strengthens the conclusion that `FFFF1DCA` is shared state observed outside the reciprocal routine. It does not establish a final spark path. The remaining high-value trace is the instruction-level formula/guard analysis of `sub_5B29C` from `FFFF10CE` to its `FFFF1DCA` update, then a bounded first-sink check of the ISR record path if it adds causal information.
+
+
+### 2026-12-25 — `sub_5B29C` instruction-level `FFFF1DCA.bit4` update reconstructed
+
+Source: pinned Stage-16 annotated listing (SHA-256 `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`), with effective-address cross-check against WO65118 and GBR confirmation from WO65116. This replaces the prior “arithmetic/guards open” boundary for this function.
+
+**Entry and early guard**
+- `0x5B2A8` reads the old `FFFF1DCA` byte under GBR=`FFFF1D99`; `0x5B2AC` saves it in `r13`.
+- `0x5B2AE–0x5B2B2` tests ROM byte `0x08CD3.bit4`. If set, execution branches directly to the calculation block at `0x5B2C2`.
+- If that option bit is clear, the function tests `FFFF8606.bit3` (`0x5B2B6–0x5B2BA`). If set, it also proceeds to `0x5B2C2`. Otherwise it tests `FFFF8600.bit3` (`0x5B2BC–0x5B2C0`): if set, it branches to the clear-bit path at `0x5B326`; if clear, it proceeds to the calculation.
+- Thus the early proceed condition is `08CD3.bit4 OR FFFF8606.bit3 OR NOT FFFF8600.bit3`. The byte/bit mechanics are established; the physical meaning of these gates is not.
+
+**Calculation and threshold gates**
+- At `0x5B2C6–0x5B2D2`, the function reads `U8[FFFF1054+0x491] = U8[FFFF14E5]`, zero-extends it, sets `r0=255`, and passes `r1=4*U8[FFFF14E5]` (the `SHLL2` is the JSR delay-slot instruction) to `sub_21AC0`. The helper is the shared signed/fixed-point division routine; no physical unit is assigned to this intermediate.
+- On return, `0x5B2D6–0x5B2E6` forms `r14=4-r0`, then writes `3*low8(r14)` as a byte to `FFFF1054+0x19B = FFFF11EF`. This is an intermediate state value, not a calibration-table write.
+- First acceptance gate: pass if `U16[FFFF33EC] > U16[0x91D4]` (`0x5B2E8–0x5B2EE`); otherwise the fallback must pass `U8[FFFF85A9] > U8[0x835B]` (`0x5B2F0–0x5B2FA`). Failure goes to the clear-bit path.
+- Second gate: if `FFFF3544.bit7` is set (`0x5B2FC–0x5B306`), the `0x8956` comparison is bypassed. If it is clear, the computed byte in `r5` must be greater than or equal to `U8[0x8956]` (`0x5B308–0x5B312`); otherwise bit4 is cleared.
+- Final gate: `U8[FFFF10CE] < U8[0x828F]` is required. The code reads the threshold at `0x5B314–0x5B318`, reads the indexed `FFFF1054+0x7A` byte at `0x5B31A`, and uses `cmp/ge` / `bt` at `0x5B31C–0x5B31E` to clear bit4 when the runtime byte is greater than or equal to the threshold.
+- If all applicable gates pass, `0x5B320–0x5B324` sets bit4 in the saved old byte. Every failure/early reject reaches `0x5B326–0x5B328`, which clears bit4 while preserving the other saved bits. `0x5B32A` writes the resulting byte to `FFFF1DCA`.
+
+**Disposition**
+- The full target dataflow is now: `sub_5B1F4 -> FFFF10CE -> sub_5B29C`; `sub_5B29C` conditionally sets or clears `FFFF1DCA.bit4` using the guards and thresholds above.
+- This makes the bit4 state a gated threshold/result flag, not a direct copy of `FFFF10CE`. It remains an internal correction/state gate consumed by `sub_5AACA`, with a separate ISR-context reader in `sub_B263C`.
+- No new edge to `FFFF1992 -> FFFF85CB -> ATU-II timer` or the proven terminal spark path is established. No ignition semantic label, ROM/XML change, or calibration change follows from this trace.
