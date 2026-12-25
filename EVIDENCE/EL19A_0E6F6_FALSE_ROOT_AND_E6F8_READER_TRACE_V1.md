@@ -84,7 +84,7 @@ These independently confirm that `0x0E700` and `0x0E708` are separate eight-byte
 
 The current curated V23 XML contains separate entries at `0x0E6F8`, `0x0E700` and `0x0E708`; it contains no table entry at `0x0E6F6`. Keep those existing definitions and their existing confidence labels unchanged. In particular, the M4R-derived label on `0x0E6F8` remains a hypothesis, not target-proven physical semantics.
 
-For the previously reported exact-table-start residual pair `0x0E6F6` / `0x10C32`, mark `0x0E6F6` **REJECTED_AS_INDEPENDENT_ROOT / SCANNER_CALLSITE_CONFLICT**. `0x10C32` remains the other item from that pair for separate review.
+For the previously reported exact-table-start residual pair `0x0E6F6` / `0x10C32`, the dispositions are now closed independently: `0x0E6F6` is **REJECTED_AS_INDEPENDENT_ROOT / SCANNER_CALLSITE_CONFLICT**; `0x10C32` is a **READER_ALIAS / OVERLAPPING_ZERO_WINDOW**, not an independent root, under `REC-000048`. Preserve only the existing non-tunable `0x10C28` XML object; do not add a second editable object for `0x10C32`.
 
 No ROM, XML, A2L, XDF, scanner source, work-order lifecycle record or calibration value was changed. No new work order is created by this record.
 
