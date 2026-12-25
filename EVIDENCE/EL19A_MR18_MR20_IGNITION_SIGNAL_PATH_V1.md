@@ -109,3 +109,17 @@ Sources: pinned Stage-16 LST SHA-256 `148385bbec91f6a491dcaa403962836f709c2f273d
 **Coverage limit:** this is a pinned-listing direct-symbol/GBR-path result, not a proof against every indirect or callback consumer. The unresolved `FFFF10CE` indexed/computed/callback boundary and the broader `sub_46E42` composition work remain under WO90274 / WO90228 as applicable.
 
 Sources: pinned Stage-16 LST SHA-256 `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`; FND-000045; WO90043; WO64849 (older candidate attribution superseded as noted above); WO90197; WO90228 reciprocal-query report; WO90366 terminal timing trace; WO90274.
+
+
+## 2026-12-25 FFFF10CE indirect-reader boundary reconciliation
+
+**Disposition:** RECORD_ONLY / cross-work-order scope reconciliation. WO90274 remains IN_PROGRESS. No XML, ROM, LST, A2L, calibration or lifecycle change.
+
+- Rechecked the unresolved `FFFF10CE` boundary against the target reciprocal-query trace, WO90228 V30 and the WO90265 indexed/computed writer audit.
+- `FFFF10CE` is the byte at `FFFF1054+0x7A`. The WO90265 V1 audit is a writer-side census of effective writes rooted at `FFFF1000` / `FFFF1054`; its callback-parent overlap is a screening set. It does not enumerate read-side consumers of `FFFF10CE` and cannot close this reader question.
+- WO90228 V30 independently retains external indirect/computed/callback readers of `FFFF10CE` as open. The 0xDE6E reciprocal-query report is explicit that its fixed-symbol search found only the RAM declaration and that `GBR+0x7A` cannot be resolved by displacement alone because multiple distinct GBR bases use that offset.
+- Therefore neither the 215-row indexed-writer audit nor the callback-parent inventory is evidence that `FFFF10CE` is consumed, ignored, copied, or routed into timing. No target-proven reader or terminal timing join is added by this reconciliation.
+
+**Next discriminator:** a reader-side, effective-address trace for loads/copies/callbacks resolving specifically to `FFFF1054+0x7A` (or an alias of `FFFF10CE`), then follow only any resulting value into the already-proven `FFFF1992 -> FFFF85CB -> ATU-II timer` path. Until that is done, preserve the current internal-state-only classification as provisional at the indirect-reader boundary; do not downgrade the GOV path or promote it to final spark timing.
+
+**Sources:** `EVIDENCE/EL19A_WO90228_0DE6E_RECIPROCAL_QUERY_AND_STATE_FOLLOWTHROUGH_V1.md`; `EVIDENCE/EL19A_WO90228_43_ROOT_RECONCILIATION_V30.tsv`; `CONTROL/WO90228.md`; `CONTROL/WO90265.md`; `EVIDENCE/EL19A_WO90265_SLOT36_V8_V17_STORE_PC_UNION_V18.tsv`; pinned Stage-16 LST SHA-256 `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`.
