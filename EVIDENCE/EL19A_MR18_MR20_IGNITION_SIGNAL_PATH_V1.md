@@ -216,3 +216,34 @@ The `FFFF1DB6` byte must not be treated as a single-purpose correction flag.
 - Within this bounded xref, no separate bit3 test/read consumer is identified. This is not a claim that every computed, copied, DMA, or unindexed access across the entire ROM has been exhaustively excluded.
 
 **Updated stop boundary:** `FFFF1D18 -> sub_5AD0E -> FFFF1DB6.bit3` is a proven internal status write. Its downstream bit3 consumer is presently unlocated. The adjacent bit4 family has its own consumers and must remain separate. Neither bit family currently supplies a demonstrated edge into `FFFF1992/FFFF85CB/ATU-II` or final coil timing.
+
+
+## 2026-12-25 FFFF1DB6.bit4 consumer follow-through — separate state branches
+
+**Disposition:** RECORD_ONLY / bounded pinned Stage-16 instruction trace. WO90274 remains IN_PROGRESS. No XML, ROM, LST, A2L, calibration, or closed-WO changes.
+
+### sub_5AD68 — FFFF1DD1 is local to this routine
+
+- With GBR=FFFF1D99, sub_5AD68 reads FFFF1DD1 and tests FFFF1DB6.bit4.
+- If bit4 is clear, it initializes FFFF1E7C+0x2C to IVECT1. If bit4 is set, the routine may copy ROM byte 0x8DB2 into FFFF1E7C+0x2C when FFFF3628+6.bit2 is set and FFFF1E0B.bit0 is clear; otherwise it clears FFFFDD1.bit2 in the working byte.
+- It then conditionally sets/clears bit3 based on FFFF3628+6.bit2, and reconciles bit4 against the selected FFFF1E7C+0x2C value. It writes FFFF1DD1 within the same routine.
+- The pinned listing's code references to FFFF1DD1 are confined to this routine (reads/writes at 0x5AD6E, 0x5ADA8, 0x5ADC2, 0x5ADC8, 0x5ADE2). No external reader is established. Do not treat FFFF1DD1 as a demonstrated spark/timer hand-off.
+
+### sub_5A3BA -> FFFF1D7C.bit5 -> sub_48024
+
+- sub_5A3BA runs in the sub_5BD7C state pass at 0x5BF34. It conditionally sets or clears only mask 0x20 in FFFF1D7C after checking 0x8CCC+7.bit7, 0x8B0E.bit0, 0x87C8 bits7/6, FFFF861A+4.bit3, FFFF35CB+4.bit3, FFFF3628+6.bit2, and FFFF1DB6.bit4. The bit5 result is therefore a gated state flag, not a direct timing value.
+- sub_48024 tests FFFF1D7C.bit5 at 0x48032. The flag selects between two pairs of UWORD thresholds from ROM 0x95D6 (offsets 0/8 versus 6/0xE); subsequent comparisons update FFFF1DFD bits and return a Boolean derived from FFFF1DFD.bit6.
+- Its caller sub_47B5C at 0x47B8A ORs that Boolean into an aggregate status byte/register (r14), alongside results from several sibling subroutines. This is a validation/status aggregation path. It is not a demonstrated write into FFFF1992, FFFF85CB, or ATU-II timer programming.
+- Thus FFFF1D7C.bit5 has a real downstream consumer, but the traced consumer is a threshold/status check. The flag's physical meaning remains unresolved.
+
+### Other bit4 consumers — bounded outcomes
+
+- sub_5A160: when FFFF1DB6.bit4 is clear, it copies ROM UWORD 0x97D2 into FFFF20D0 (base FFFF20CA + 6); when bit4 is set, that default write is skipped. No direct code reader of FFFF20D0 was found in the bounded literal search, so its later use remains open.
+- sub_5A2B4: when bit4 is set and its additional FFFF3628+6.bit2 / FFFF1E0C.bit7 gates pass, it sets FFFF1D7C.bit6 and writes ROM byte 0x8F15 to FFFF1F9A+0xF2. Its subsequent local logic tests that slot and can set/clear bit5 in FFFF1DE3. This is distinct from FFFF1D7C.bit5. The FFFF1F9A+0xF2 slot is also read by sub_48B9C under a FFFF1D7C.bit6 gate, where it participates in a bounded local threshold adjustment; no terminal timing sink is shown.
+- sub_5AD68: the FFFF1DD1 / FFFF1E7C+0x2C state behavior above is confined to that routine on the direct-symbol references examined.
+
+### Stop boundary
+
+The bit4 family has consequential effects on internal defaults, state flags, a table-like RAM slot and a status-aggregation routine. These traces do not establish that any of those outputs feed the proven FFFF1992 -> FFFF85CB -> sub_27720 -> ATU-II timer path. Keep the FFFF1DB6.bit3 consumer gap separate and open. Preserve the existing calibration labels and classifications; no downgrade or semantic promotion is justified.
+
+**Sources:** pinned Stage-16 LST SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549; WO65118 RAM xref; WO65120 call summary; WO65116 GBR map; existing WO90274 target-path ledger.
