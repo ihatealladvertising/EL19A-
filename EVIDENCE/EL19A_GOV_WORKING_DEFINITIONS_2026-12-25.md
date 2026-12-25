@@ -56,7 +56,7 @@ The A2L cross-reference around `0x87C7` includes an ISC/A-C compensation flag ca
 
 ## 4. Evidence correction: 0x0E858 payload attribution
 
-An older statement in `FINDINGS/records/FND-000045.md` and the associated `WO90043` material incorrectly attributed the `80 85 85 86 8C 90 94 97` vector to `0x0E858`. The target disassembly data area shows the correct layout:
+An earlier version of `FINDINGS/records/FND-000045.md` and the immutable historical paragraph in closed `CONTROL/WO90043.md` incorrectly attributed the `80 85 85 86 8C 90 94 97` vector to `0x0E858`. FND-000045 has now been corrected; WO90043 remains read-only. The target disassembly data area shows the correct layout:
 
 - `0x0E840`: `80 85 85 86 8C 90 94 97`
 - `0x0E848`: `7B 81 81 88 98 9E A1 A6`
@@ -80,3 +80,17 @@ This is the intended working-definition threshold: use the best-fit semantic lab
 ## Main-branch promotion note
 
 This working-definition record is now present on `main`. The XML promotion was applied against the current main-branch preview after checking for newer merged work; specifically, the main-branch PULS0/PULS1/PULS2/PULS3 APC reconciliation was retained. The older review branch was not merged wholesale.
+
+
+## 6. 2026-12-25 full `sub_441B0` branch and byte-semantics trace
+
+The pinned Stage-16 listing resolves the branch hierarchy beyond the pointer labels:
+
+- `0x44206–0x44220`: the override pointer `off_443BC` selects `0x0E858` only when `ROM[0x87C7].bit0=1` and `U16[FFFF1C98] < 0x4000`. Since f501 has `ROM[0x87C7].bit0=0`, this override is dormant.
+- If the override is not selected, the conditional `mTGOV3` path reaches pointer `off_443C0` at `0x44244` only when `FFFF8600.bit7=0`, `FFFF3538.bit6=1`, `FFFF860B.bit3=1`, and the shadow byte `FFFF1F9A+0x4C` is nonzero. The status bit6 is the result of the `mGOVDLY` comparison against the progress byte read from `FFFF84BA`; `mGOVCTL` at `0x875E` is conditionally copied to that shadow.
+- If the GOV3 branch is not taken (or the `FFFF8600.bit7` bypass takes the third-gear check), the selector tests `U8[FFFF1C7F] == 3` at `0x4424E`. It then tests `FFFF860B.bit7` at `0x44254`. Only when both are true does it load `mGOV4` from `0x875D` at `0x44258`; otherwise it selects the normal/default curve `0x0E840` at `0x44260`. Thus mGOV4 is a gated third-gear scalar alternative, not the `0x0E858` table.
+- The selected curve/scalar is passed through the common `0x44274–0x4427E` conversion: `EXTS.B`, add `-128`, byte store to `FFFF1237`. A returned `0xFE` is signed as `-2`; `-2-128=-130`, stored low byte `0x7E` (126). This is the byte-level equivalent of raw-byte minus 128 modulo 256. The dormant `0x40` override produces `+64-128=-64`, stored as `0xC0` and subsequently read as signed `-64`. The `mGOV4` byte `0x94` similarly becomes `+20` in the byte staging representation.
+
+The local consumer chain remains `FFFF1237 -> FFFF1239 -> FFFF1D38`. Its two identified consumers lead to conditional `FFFF14BC/FFFF1D4C) correction/state processing and a separate mode-5 `FFFF1D36` state path. The reviewed graph does not connect these values to `FFFF1992 -> FFFF85CB -> sub_27720 / ATU-II`. Accordingly, the target evidence establishes a wider, mode-dependent correction/state network, but does not establish base/final spark-timing participation and does not justify describing the routine as exclusively idle-deceleration timing.
+
+**Coverage:** pinned Stage-16 target LST instruction trace; donor/user A/C association for mGOV4 remains provisional. No XML, ROM, LST, A2L or calibration changes.
