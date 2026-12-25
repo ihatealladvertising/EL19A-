@@ -3095,10 +3095,10 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       </table>
       <description>ROM Pattern: CONST uint8[8] all=0 (0x0).</description>
     </table>
-    <table name="2D IMPL uint8 16x1 [CONST] (0x0E43C)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E43C" storagetype="uint8" endian="big" sizey="16">
+    <table name="Nissan [P] mTA5TW — Mid-Range Coolant Retard Correction vs ECT (0x0E43C)" category="Main//Ignition Timing//Correction Inputs (Provisional)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E43C" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Static raw UWORD grid [16 points; 0..240 step 16; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
-        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+      <table name="Coolant Temperature (ECT, degC) [AN27 U8 FFFF84B8]" type="Static Y Axis" scaling="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" storagetype="uint16" endian="big" sizey="16">
+        <scaling name="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" units="Celsius" expression="x*0.625-40" to_byte="x*1.6+64" format="0.0" fineincrement="0.625" coarseincrement="6.25" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>16</data>
         <data>32</data>
@@ -3116,7 +3116,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
         <data>224</data>
         <data>240</data>
       </table>
-      <description>ROM Pattern: 16pt uint8 u=2/16 range=[0..255] non-monotonic [0,0,0,0..0,0].</description>
+      <description>Target-supported mTA5TW family member. The V6 A2L declares a 16-point UBYTE intermediate coolant-temperature retard coolant-compensation curve in KF7-320A.13[N], on a fixed -40..110 °C axis in 10 °C steps, with donor Z factor 1/256. EL19A sub_449C2 reads AN27 ECT byte U8[FFFF84B8] and calls sub_22E10 with table 0x0E43C at 0x44A0E; the target helper grid 0,16,...,240 combined with AN27 conversion 0.625 °C/count and -40 °C offset yields the same -40..110 °C / 10 °C axis. Its lookup result is stored at FFFF105F and contributes with mTA5N and mTA5TP to the FFFF1C78 composite. Keep target Z Raw_UBYTE; donor 1/256 is not imported. The composite is internal mid-range retard-calculation state; a direct final spark/coil join is not established.</description>
     </table>
     <table name="2D IMPL uint8 16x1 [CONST] (0x0E44C)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E44C" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -4640,7 +4640,7 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
       </table>
       <description>ROM Pattern: 16pt uint8 u=15/16 range=[0..255] monotonic_inc [0,1,5,12..255,255].</description>
     </table>
-    <table name="mTA5N — [P] Raw 16-Point UBYTE Lookup Candidate (0x0E424)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E424" storagetype="uint8" endian="big" sizey="16">
+    <table name="Nissan [P] mTA5N — Mid-Range Coolant Retard Rotation Factor vs RPM (0x0E424)" category="Main//Ignition Timing//Correction Inputs (Provisional)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E424" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Engine Speed (RPM) [U8 FFFF85A9; 0..6000 step 400]" type="Static Y Axis" scaling="Axis_RPM_x25_Static" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Axis_RPM_x25_Static" units="RPM" expression="x*25" to_byte="x/25" format="0" fineincrement="25" coarseincrement="100" storagetype="uint16" endian="big" />
@@ -4661,9 +4661,9 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
         <data>224</data>
         <data>240</data>
       </table>
-      <description>Use (mTA5N): Mid-coolant-temperature timing/control compensation vs RPM. Evidence: [SH7058-TARGET AXIS / P] sub_22E10@0x44A00: Static Y grid 0..240 step 16 queried by U8[FFFF85A9] = min(U16[FFFF8596]&gt;&gt;7, 255) = 25 RPM/LSB (0..6000 RPM step 400). Feeds FFFF1C78 composite product. ROM Pattern: 16pt uint8 u=4/16 range=[0..225] non-monotonic [0,0,0,82..0,0].</description>
+      <description>Target-supported mTA5N family member. The V6 A2L declares a 16-point UBYTE intermediate coolant-temperature retard rotation-compensation curve in KF7-320A.13[N], on a fixed 0..6000 RPM axis in 400 RPM steps, with donor Z factor 1/256. EL19A sub_449C2 calls sub_22E10 at 0x44A00 with U8[FFFF85A9]; target lineage proves 25 RPM/count and the helper grid 0,16,...,240, giving the same 0..6000 RPM / 400 RPM axis. The lookup result is stored at FFFF105D and contributes with the sibling 0x0E434 and 0x0E43C outputs to the bounded product published at FFFF1C78. Keep target Z Raw_UBYTE; donor 1/256 is not imported. This is an intermediate retard-calculation input, not proof of a direct degree value or final spark-timer contribution.</description>
     </table>
-    <table name="mTA5TP — Intermediate coolant-temperature retard basic-value table [A2L structural-consensus candidate] (0x0E434)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E434" storagetype="uint8" endian="big" sizey="8">
+    <table name="Nissan [P] mTA5TP — Mid-Range Coolant Retard Basic Value Curve (0x0E434)" category="Main//Ignition Timing//Correction Inputs (Provisional)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E434" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -4676,7 +4676,7 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
         <data>192</data>
         <data>224</data>
       </table>
-      <description>ROM Pattern: 8pt uint8 u=5/8 range=[0..15] non-monotonic [0,4,15,9..0,0]. A2L donor lead: V6 characteristic mTA5TP is described as the intermediate coolant-temperature retard basic-value table (8-point UBYTE; donor unit deg). The candidate crosswalk classifies this as a2l_structural_consensus. EL19A target reader uses U16 FFFF8494 and stages the result at FFFF105E. The target query's physical domain is not yet reconciled to the donor axis; retain the target fixed raw grid and Raw_UBYTE Z scaling.</description>
+      <description>Target-supported mTA5TP family member. The V6 A2L declares an 8-point UBYTE intermediate coolant-temperature retard basic-value curve in KF7-320A.13[N], with a donor fixed axis 0,2,...,14 (COMP_0122_S = x*2). EL19A sub_449C2 passes U16[FFFF8494]>>7 to sub_22DF8 at 0x449F2 using the target helper grid 0,32,...,224; the lookup result is stored at FFFF105E and multiplied with the sibling mTA5N and mTA5TW results in the common FFFF1C78 composite. The physical domain of FFFF8494 is unresolved, so retain the target query axis as raw 0,32,...,224 rather than importing donor TP units. Keep Z Raw_UBYTE; no donor degree scaling or final spark contribution is claimed.</description>
     </table>
     <table name="2D IMPL uint8 8x1 [RAW] (0x0E4CC)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E4CC" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
