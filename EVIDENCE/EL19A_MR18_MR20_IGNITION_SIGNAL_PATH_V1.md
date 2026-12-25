@@ -461,3 +461,35 @@ All four stores write the same `ROM[0x8DC5] = 0x64` to `FFFF38DF+0x113 = FFFF39F
 - No direct join to FFFF1992, FFFF85CB, sub_27720, ATU-II, spark advance or coil output. No XML or calibration label changes.
 
 **Evidence:** pinned Stage-16 LST SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549; sub_79A78 0x79BE0–0x79CF6; sub_7A204 0x7A204–0x7A47C; exact-offset search for CB8/CBC/CC0/CC4/CC8/CCC/CD0/CD4/CD8; WO90274.
+
+
+## 2026-12-25 correction — FFFF3550 selector is consumed by sub_7A204
+
+**This supersedes the earlier bounded conclusion that FFFF3550.bit0 had no downstream reader.** The earlier WO65803 fixed/effective xref found only the bit5/bit4 readers in sub_77608; it did not capture this computed indexed read through FFFF34C1.
+
+### Effective address and direct bit consumers
+
+- At sub_7A204 entry, 0x7A20A loads base FFFF34C1; 0x7A20C–0x7A20E forms index 0x8F; 0x7A210 reads the byte at FFFF34C1+0x8F = **FFFF3550** and saves it to the stack.
+- The helper then tests each low-nibble bit as a branch mask:
+  - 0x7A212 tests bit3; set branches to 0x7A2A0, skipping update group 1.
+  - 0x7A2A2 tests bit2; set branches to 0x7A342, skipping update group 2.
+  - 0x7A344 tests bit1; set branches to 0x7A3E8, skipping update group 3.
+  - 0x7A3EA tests bit0; set branches to 0x7A476, skipping update group 4.
+- Therefore **all four FFFF3550 low-nibble bits are direct consumers** in sub_7A204. Each set bit suppresses its corresponding counter-update group. This is a cross-function producer/consumer relationship: sub_79A78 sets bits3..0 under the four distinct gates, and the nonzero FFFF39F2 branch calls sub_7A204, which reads and uses those same bits.
+
+### Group correspondence
+
+- Bit3 clear permits group 1: depending on U8[FFFF84B4+6] versus 0x32, update CCC (with CB8 precheck) or CBC (with CB8 precheck).
+- Bit2 clear permits group 2: depending on the same threshold, update CC0 or CD0 (with CB8 precheck).
+- Bit1 clear permits group 3: update CD4 or CC4 (with CB8 precheck).
+- Bit0 clear permits group 4: update CC8 or CD8 (with CB8 precheck).
+- The independent sub_79A78 path can also increment CB8 after its all-nine saturation preflight. These are U32 saturating accumulator slots; no physical semantics or units are established.
+
+### Corrected interpretation and boundary
+
+- FFFF3550 is not merely local feedback. It is a four-bit update-suppression selector consumed by sub_7A204. The FFFF39F2 nonzero test gates whether the helper is called; FFFF3550 bits then select which of its four update groups execute.
+- This resolves the bit0-consumer gap and supersedes the earlier statements in this report/WO that no downstream FFFF3550.bit0 consumer was established. The fixed/effective xref's bit5/bit4 results remain valid but were incomplete for the computed FFFF34C1+0x8F access.
+- The selector/accumulator path still does not establish what the four originating conditions mean physically, what the accumulators measure, or a path to FFFF1992 / FFFF85CB / sub_27720 / ATU-II / spark or coil output. Do not relabel these as misfire counts, elapsed milliseconds, or ignition-retard values.
+- The caller's `or #0x10,r0` caveat remains: sub_7A204 overwrites r0 at entry; the actual selector is loaded independently from FFFF3550.
+
+**Evidence:** pinned Stage-16 LST SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549; sub_79A78 0x79B10–0x79CF6; sub_7A204 0x7A20A–0x7A476; WO65118/WO65803 prior bounded xref; WO90274.
