@@ -276,3 +276,28 @@ The bit4 family has consequential effects on internal defaults, state flags, a t
 - None of these traced consumers or outputs establishes an edge to FFFF1992, FFFF85CB, or ATU-II timer programming. Keep this state network separate from the proven terminal timing path.
 
 **Coverage boundary:** the corrected WO65803 xref is used for fixed/effective RAM accesses; dynamic/indexed/callback reads beyond those resolved rows remain open. Sources: pinned Stage-16 LST SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549; WO65803 corrected xref blob 2e7771338842e6700874ca00bfafea5fe8f1ceee; WO65116 GBR map; WO65120 call summary.
+
+
+## 2026-12-25 FFFF1690 / FFFF1D86.bit3 / FFFF1DE0.bit1 follow-through
+
+**Disposition:** RECORD_ONLY / bounded Stage-16 instruction and RAM-xref reconciliation. WO90274 remains IN_PROGRESS. No calibration/XML/ROM changes.
+
+### FFFF1690 — effective writer address resolved; consumer still open
+
+- sub_47DBC loads UWORD 0x063C at PC 0x47DE2, computes r6 = ROM[0x8F15] - U8[FFFF1F9A+0xED], loads base FFFF1054 at 0x47DE8, and stores byte r6 at 0x47DEA. Therefore the actual destination is FFFF1054+0x063C = FFFF1690.
+- WO65118 unresolved xref row for PC 0x47DEA is index_not_provable with base FFFF1054. The pinned instruction window resolves the index operand directly to 0x063C, so the writer EA is now proven despite the older unresolved label.
+- Neither WO65803 corrected fixed/effective xref nor the WO65118 unresolved-site index identifies a read of FFFF1690. This is a bounded index inventory result, not a global negative against DMA/copy/callback or other unindexed accesses. No consumer, unit, or physical meaning is assigned. Keep FFFF1690 OPEN.
+
+### FFFF1D86.bit3 — producer and state-machine consumer
+
+- sub_5AFF2 reads the FFFF1D86 byte at 0x5B016, derives its candidate status from the bit3 test at 0x5B01A–0x5B01C plus other local gates, and writes the byte back at 0x5B112. The bit3 set path is 0x5B108–0x5B10C; the clear path is 0x5B10E–0x5B110.
+- sub_5AACA reads FFFF1D86 at 0x5ABB0 and tests mask 0x08 at 0x5ABB2. This bit participates in selecting the alternate query-preparation branch alongside FFFF1D91.bit3. The paths reconverge before the common reciprocal lookup pair already traced (0x0E2ED/0x0DE6E), with downstream internal state including FFFF1D18 and the FFFF1DB6.bit3 update chain.
+- Thus FFFF1D86.bit3 is a genuine control input to the internal reciprocal/state routine. This still does not establish a direct write into FFFF1992, FFFF85CB, or ATU-II timer programming. Keep separate from base/final spark timing.
+
+### FFFF1DE0.bit1 — same-routine state gate; other byte bits are distinct
+
+- sub_5BA8A updates FFFF1DE0 at 0x5BC0E, sets or clears mask 0x02 at 0x5BC32/0x5BC38, then tests that same bit at 0x5BC3E. If bit1 is set, the routine continues into the FFFF1D52 / FFFF1054-based bounded word calculation; if clear, it exits that branch at 0x5BCA4.
+- Other xref entries for FFFF1DE0 must not be mistaken for bit1 consumers: sub_40790 tests mask 0x10, sub_A8736 tests mask 0x20, and sub_68C28 has a computed byte access. Their exact bit1 dependence is not established by the cited accesses. The downstream consumer set for bit1 beyond sub_5BA8A remains open.
+- This gives bit1 an internal state-gating role within sub_5BA8A, not an independently identified calibration input or terminal timing sink.
+
+**Boundary:** The current evidence extends the internal state/control graph, but no new terminal timing join is established. Preserve all existing XML labels and classifications. Sources: pinned Stage-16 LST SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549; WO65118 unresolved xref blob 9561c1abb75e213815a2efaab115e1ecf945930b; WO65803 corrected xref blob 2e7771338842e6700874ca00bfafea5fe8f1ceee; WO90274.
