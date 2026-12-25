@@ -493,3 +493,32 @@ All four stores write the same `ROM[0x8DC5] = 0x64` to `FFFF38DF+0x113 = FFFF39F
 - The caller's `or #0x10,r0` caveat remains: sub_7A204 overwrites r0 at entry; the actual selector is loaded independently from FFFF3550.
 
 **Evidence:** pinned Stage-16 LST SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549; sub_79A78 0x79B10–0x79CF6; sub_7A204 0x7A20A–0x7A476; WO65118/WO65803 prior bounded xref; WO90274.
+
+
+## 2026-12-25 — bit3 gate resolved to throttle-position snapshot delta
+
+**Correction:** the second input in sub_34200 is **FFFF8587**, not FFFF8547. The GBR-relative operand at 0x34216 is `dword_8574+0x13-0x8534 = 0x53`; with GBR=FFFF8534 the effective address is FFFF8587.
+
+### Source and snapshot identity
+
+- `U8[FFFF84BD]` is a direct Call-B-derived byte written by sub_65548 at 0x65590. Existing WO65173/WO90316 evidence joins it byte-for-byte to diagnostic PID 0x11 (Throttle Position) and PID 0x45 (Relative Throttle Position). Do not infer an engineering scaling from the raw byte alone.
+- At sub_33F66's conditional snapshot path, 0x341CC loads `U8[FFFF84B0+0x0D] = U8[FFFF84BD]`; 0x341E4 writes it to `U8[FFFF8534+0x53] = U8[FFFF8587]`. The same byte is also mirrored to FFFF84B1 and FFFF1957–FFFF195C.
+- Snapshot refresh is conditional. In the path through loc_33FF8, the code branches to loc_341CC if `U8[FFFF1E44+0x0D] & 0x14 != 0x14`; otherwise it also branches there if `U8[FFFF3628+6].bit1` is set. Other branches continue through the separate calculation path. This is a conditionally refreshed TPS snapshot, not a second independent sensor input.
+- The service body at loc_33F58 calls sub_33F66 and then sub_34200 (0x33F5E), so the delta calculation follows the snapshot/update logic in the same body.
+
+### Delta encoding and selector threshold
+
+- sub_34200 loads `U8[FFFF84BD]` at 0x34212 and `U8[FFFF8587]` at 0x34216, computes current-minus-snapshot at 0x3421C, sign-extends and clamps the signed difference to [-128,+127] at 0x3421E–0x34236, then biases it by -128 and writes the byte to `U8[FFFF9916+0x5E]` at 0x34244.
+- sub_20DCE initializes r12=0xF0 at 0x20DEA and later passes r0=r12, r2=FFFF9916, r1=FFFF9860 to sub_2245C at 0x20F46–0x20F48. sub_2245C copies the requested byte range from source r2 to destination r1. Therefore the copied field at `FFFF9860+0x5E` is the encoded delta from `FFFF9916+0x5E`.
+- sub_79A78 decodes that byte into q: u>=0x80 => q=u; 1<=u<0x80 => q=0x100-u; u=0 => q=1. For ordinary signed deltas this is `q=0x80+abs(delta)`; the clamped -128 endpoint encodes as zero and takes the special q=1 case.
+- The target's selected threshold bytes ROM[0x893F] and ROM[0x8940] are both 0x8E. Consequently the FFFF3550.bit3 producer at 0x79B10 is set when the magnitude of the current-vs-snapshot TPS byte delta is **at least 14 counts**, except for the special -128 endpoint. When set, sub_7A204 treats bit3 as a skip mask and suppresses counter-update group 1.
+- This is a **TPS-byte change threshold**, not a rate-per-time calculation: no elapsed-time normalization is applied in this path. Do not label it TPS rate or percentage points.
+
+### Updated interpretation
+
+- The first of the four FFFF3550 suppression bits is now explained as a throttle-position snapshot-delta gate. The other three bit producers remain as previously documented (two FFFF860B/FFFF860F state comparisons and FFFF1DB6.bit3); their physical meanings remain open.
+- The temperature selector U8[FFFF84BA] is separately sourced from the AN27/NTC curve/filter/mirror path (WO90248). It is not the same as FFFF84B8, and physical ECT-versus-IAT wiring plus absolute units remain unresolved. sub_7A204 compares this byte against 0x32 to choose the paired counter slot within each enabled group.
+- The A2L identity of ROM[0x8DC5] as mTMFD2 (“Misfire judgement cancellation delay”) remains a source-calibration identity. Its raw nonzero value gates the counter helper, which then consumes the TPS-delta selector and AN27-derived NTC byte. This is consistent with a misfire-judgement qualification/cancellation context, but the counter meanings, diagnostic endpoint and final actuator/timing join remain unproven.
+- No XML/ROM/LST/A2L/calibration edits and no closed-WO changes.
+
+**Evidence:** pinned Stage-16 LST SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549; sub_33F66 0x33F66–0x341F6; sub_34200 0x34200–0x34244; sub_20DCE 0x20DCE–0x20F48; sub_2245C; WO65173; WO90316; WO90248; WO90274.
