@@ -6,7 +6,7 @@
     <deftitle>EL19A_8CMCKRN5_CURATED_V23 - Nissan EL19A (SH705822N)</deftitle>
     <description>Curated RomRaider definition for EL19A (VERSA f501.bin / FID 8CMCKRN5). Organized into Main (active 3D/2D &amp; commonly tuned items) and Other (unconfirmed, constant/non-tunable, diagnostics, M4R hypotheses, and preserved legacy candidates). Reconciles QH0/TVO/0x0FEC0/0x109B4 vector scalings and annotates direct ROM cell patterns.
 
-Converted from RomRaider XML 'EL19A_8CMCKRN5_curated_v23.xml' (SHA-256 f50750761d7ba18516cc75e2af13f81d6ff3e182c152fa6361850be34a711b3c) by tools/nissan_sh705x_workbench.py xml-to-xdf.</description>
+Converted from RomRaider XML 'EL19A_8CMCKRN5_curated_v23.xml' (SHA-256 19b39ac54d6eb8c42d286b7bf144c3896bbdee710caf5f1226b0961ff7f261a1) by tools/nissan_sh705x_workbench.py xml-to-xdf.</description>
     <BASEOFFSET offset="0" subtract="0" />
     <DEFAULTS datasizeinbits="8" sigdigits="0" outputtype="1" signed="0" lsbfirst="0" float="0" />
     <REGION type="0xFFFFFFFF" startaddress="0x0" size="0x100000" regionflags="0x0" name="Binary File" desc="1 MB ROM image" />
