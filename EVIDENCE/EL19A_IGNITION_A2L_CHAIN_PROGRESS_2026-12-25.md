@@ -94,6 +94,7 @@ Both characteristics are 16-point UBYTE curves in `KF7-320A.23[N]` (function: ig
 - `0x0E47C` is labelled `mTADVC2` family — RPM-indexed splashing-noise correction.
 - Both remain `Raw_UBYTE`; the donor 1-deg conversion is not imported. Their axes are shown in target-supported degC and RPM, respectively.
 - The comparison result at `FFFF108C` is an internal state byte. Its downstream consumer and any join to `FFFF85CB`/ATU-II timing remain unproven; this is not a final spark-advance claim.
+- The curated V23 XML and matching XDF were updated in-place on `main`; the XDF table labels and explicit physical axis points now mirror the XML. The 2026-12-23 XDF export manifest is a pre-update record and must be refreshed by a deterministic export/validation pass before release packaging.
 
 ## Evidence discipline / release impact
 
