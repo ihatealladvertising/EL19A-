@@ -9118,9 +9118,9 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x1103" flags="0x0">
-    <title>2D AXIS uint8 8x1 [CONST] (0x0E7B8)</title>
-    <description>ROM Pattern: CONST uint8[8] all=0 (0x0).</description>
-    <CATEGORYMEM index="0" category="51" />
+    <title>Nissan [P] mTFCSOKTP — Catalyst-Protection Fuel-Cut Region Judgement Curve (0x0E7B8)</title>
+    <description>Target 8x1 UBYTE curve provisionally matched to V6 A2L mTFCSOKTP (catalyst-protection fuel-cut region judgement table), KF7-312.6[34]. Target sub_48440 calls sub_22EFC at 0x4845C with R4=0x0E7B8 (data), R5=0x0E27D (8-point UBYTE breakpoints), R6=U8[FFFF85A9]. The curve is paired in the same routine with 0x0F014 using the same query and a separate axis. Stock target payload is all zero. Donor COMP_0001 (0.125 ms/count) is not transferred; data and query/axis remain Raw_UBYTE. The target raw payload is flat zero; Z and breakpoint axes remain unscaled.</description>
+    <CATEGORYMEM index="0" category="0x13" />
     <XDFAXIS id="x" uniqueid="0x0">
       <EMBEDDEDDATA mmedaddress="0x0E27D" mmedelementsizebits="8" mmedcolcount="8" mmedmajorstridebits="8" mmedminorstridebits="0" />
       <indexcount>8</indexcount>
@@ -10412,9 +10412,9 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x1125" flags="0x0">
-    <title>2D AXIS uint8 8x1 [CONST] (0x0F014)</title>
-    <description>ROM Pattern: CONST uint8[8] all=0 (0x0).</description>
-    <CATEGORYMEM index="0" category="51" />
+    <title>Nissan [P] mTRCSOKTP — Catalyst-Protection Fuel-Cut Recovery Region Judgement Curve (0x0F014)</title>
+    <description>Target 8x1 UBYTE curve provisionally matched to V6 A2L mTRCSOKTP (catalyst-protection fuel-cut recovery region judgement table), KF7-312.6[34]. Target sub_48440 calls sub_22EFC at 0x4846A with R4=0x0F014 (data), R5=0x0E285 (8-point UBYTE breakpoints), R6=U8[FFFF85A9]. The curve is paired in the same routine with 0x0E7B8 using the same query and a separate axis. Stock target payload is all zero. Donor COMP_0001 (0.125 ms/count) is not transferred; data and query/axis remain Raw_UBYTE. The target raw payload is flat zero; Z and breakpoint axes remain unscaled.</description>
+    <CATEGORYMEM index="0" category="0x13" />
     <XDFAXIS id="x" uniqueid="0x0">
       <EMBEDDEDDATA mmedaddress="0x0E285" mmedelementsizebits="8" mmedcolcount="8" mmedmajorstridebits="8" mmedminorstridebits="0" />
       <indexcount>8</indexcount>
