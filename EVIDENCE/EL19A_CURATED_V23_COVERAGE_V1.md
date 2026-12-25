@@ -33,6 +33,8 @@
 - Missing V22 roots: ['0x10c32']
 - Missing V22 axis addresses: none
 
+**Subsequent disposition:** `0x10C32` is not a missing independent calibration object. `REC-000048` resolves it as an 8×1 UWORD all-zero reader window beginning five UWORDs into the existing `0x10C28` zero vector and overlapping that object by six bytes. The current curated V23 XML deliberately contains only the single non-tunable `0x10C28` representation; `0x10C32` must not be added as a separate table.
+
 ## V22→curated scaling diffs (13)
 
 | Address | V22 scaling | Curated scaling | Name |
