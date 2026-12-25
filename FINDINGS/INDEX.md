@@ -32,7 +32,7 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 | `0x848A`, `0x848B`; donor `0x90EA` | `FND-000004` | `REC-000004`, `REC-000029`, `REC-000030` | ROM UBYTE pair selection and user-approved ×0.78125 display survive; `FFFF848A` RAM reads are a different address space and `FFFF848B` is unreferenced; D/N donor assignment UNSUPPORTED; `mDDPAPO` donor-only and separate from the screenshot scalar. |
 | `0x8550` | `FND-000029` | `REC-000029`, `REC-000031` | Included as raw UBYTE with `mDSHCUT` candidate title only; reported reader/compare mechanics survive without `FFFF1DB4`; no `FFFF1018` gate, dashpot endpoint, Celsius conversion or donor `0x84C4` claim; true `0x4044A` store destination unresolved. |
 | `0x0E904`; axis `0x0FA62` | `FND-000005` | `REC-000005` | XML v3 static `0–240` axis is wrong; future build uses explicit UWORD axis at `0x0FA62`; no XML edit in this revision. |
-| `0x0F406` | `FND-000006` | `REC-000006` | Strong `mTTWN` donor candidate by geometry/output/context; `20 mV/count` is conditional on unknown board AVref; physical identity MED-LOW and unpromoted. |
+| `0x0F406` | `FND-000006` | `REC-000006` | Target-proven NTC curve (`°C+50` output); AN27/ADC2 ch `0x1B` is the ECT software input path (CAN PID `0x05`); separate `FFFF17B0` path feeds IAT PID `0x0F`; AN31 role and physical harness continuity unresolved; donor mV grid remains conditional on unknown AVref. |
 | `0x0B756`, `0x0B7D6`; axes `0x0FCFC`/`0x0FD3C` | `FND-000007`, `FND-000036`, `FND-000041` | `REC-000007`, `REC-000038`, `REC-000044` | B756 X=0x0FCFC uses U16 FFFF85B2 and PID 0x0C RPM ×12.5; Y=0x0FD3C uses raw U16 FFFF8494. B7D6 remains a separate constant-neutral parallel path; physical output identity unresolved. |
 | `0x0E904`, `0x0E914`, `0x0E934` | `FND-000008` | `REC-000008` | No V6 counterpart established among bounded candidates; withdrawn raw-vs-converted range contradictions retained only as history. |
 | `0x0A272`; axes `0x0E006`/`0x0E002` | `FND-000009`, `FND-000036` | `REC-000009`, `REC-000038` | Target caller gives Y=`E006`/X=`E002` and matches XML; workbook “Not established” superseded; A0E2 remains a separate object. |
@@ -148,7 +148,7 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 | `FND-000003` | WO64970, WO64968, WO64848 closeout, WO65109, WO64913 | `candidate_register.csv` 9C2E/9DAE; provisional XML lines 134/139/144 and 889–909 |
 | `FND-000004` | WO64831 §§3–4/§9, WO65014 user correction, WO65112 errata, WO65141 | provisional XML lines 80/83 |
 | `FND-000005` | WO65124 §6, WO65058, WO65162 I-04, catalogue row `0x0E904` | `discovered_tables_catalog.csv` `0x0E904`; provisional XML lines 319/918 |
-| `FND-000006` | WO65134 §§1–5 and scale erratum, WO65141 §1/§4/erratum, WO65182, WO65056/65057 reused | `discovered_tables_catalog.csv` `0x0F406`; no XML edit |
+| `FND-000006` | WO65134 §§1–5 and scale erratum, WO65141 §1/§4/erratum, WO65182, WO65056/65057, WO90228 V14 §3 | `discovered_tables_catalog.csv` `0x0F406`; V14 XML target label already present |
 | `FND-000007` | WO65137 §§2–5 and callsite erratum, WO65180, WO65141 §§1/3/4/5/refresh, WO65060/64940 reused | `discovered_tables_catalog.csv` `0x0B756`; paired `0x0B7D6`; no XML edit |
 | `FND-000008` | WO65127 §§1–6, WO65139 §§3–4 and coordinator erratum, WO65141 §§1/3/4, WO65124 §6 | `discovered_tables_catalog.csv` `0x0E904`; provisional XML lines 319/918 as history/build context; no XML edit |
 | `FND-000009` | WO64913 §Closeout/register corrections, WO64966, WO65162 X026/X027, WO65548 remaining list | provisional XML X026/X027 (`0xA0E2`/`0xA272`); workbook crosswalk as superseded source; no edit |
@@ -192,7 +192,7 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 - 0x848A/B, mDDPAPO and the single 52.34% screenshot scalar: kept as three distinct roles (`REC-000004`).
 - ROM `0x848A`/`0x848B` selection versus WO65847's RAM `FFFF848A` reads and unrefuted ROM mechanics: address spaces separated additively; ROM pair and display preserved, donor D/N assignment downgraded to UNSUPPORTED (`REC-000030`).
 - E904 static inline axis versus verified explicit `0x0FA62` axis and interpolation (`REC-000005`).
-- `0x0F406` exact nominal-5-V `20/160 mV` claim versus external AVref and conditional compatibility (`REC-000006`).
+- `0x0F406` exact nominal-5-V `20/160 mV` claim versus external AVref and conditional compatibility; additive AN27 ECT PID05 software-role refinement (`REC-000006`).
 - `0x0B756/0x0B7D6` compact callsite/“query unavailable” summary versus corrected calls, staged results and parallel first consumers, with physical units still open (`REC-000007`).
 - E904/E914/E934 raw-versus-converted range contradictions versus NOT ESTABLISHED disposition (`REC-000008`).
 - A272 workbook “Not established” axes versus caller/XML `E006`/`E002`, with A0E2 kept separate (`REC-000009`).
