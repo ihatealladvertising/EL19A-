@@ -342,3 +342,41 @@ The V6 A2L places `mTFPON` (“Fuel-rise waiting-time table”) in `KF7-311.1A[2
 **Disposition:** V23 XML/XDF now labels `0x0E7E0` `Nissan [P] mTFPON`. The ECT display axis remains the target-supported -40..100°C grid; data remain `Raw_UBYTE`. Do not transfer the donor ms unit. Keep it in the unconfirmed-candidate folder because the A2L symbol/payload/helper match is strong but downstream target semantics are not closed. This is a provisional symbol attribution, not proof of actual fuel-rise timing or a final ignition contribution.
 
 Sources: `CONTROL/WO65312.md`, `EVIDENCE/EL19A_V23_XDF_A2L_REFINEMENT_2026-12-23.md`, `EVIDENCE/EL19A_WO90158_TRACE_V1.md`, `CONTROL/WO90158.md`, `EVIDENCE/WO65118_ram_byte_bit_xref.tsv`, `CONTROL/WO65131.md`, `CONTROL/WO90209.md`.
+
+
+## XDF-derived ignition calculation cross-checks — 2026-12-25
+
+The VQ40DE SH7058 `19BE2A.xdf` provides additional function-level clues beyond the V6 A2L inventory. These are cross-platform structural references; donor addresses and units are not transferred.
+
+### Reciprocal torque/retard relationship — useful analogy, no symbol rewrite
+
+The XDF contains:
+- `Torque model - torque vs spark retard`: 16-point UBYTE curve at donor `0xF0AB`, indexed by degrees below MBT, output described as percent of MBT torque.
+- `Torque model - torque vs spark retard (Val)`: a second 16-point copy at donor `0x1244C`.
+- `Idle spark feedback - retard for a torque cut`: 16-point UBYTE curve at donor `0xED5B`, indexed by requested torque cut, output described as degrees retard. The XDF explicitly describes this as the inverse relationship used with the torque model curve to convert an idle torque request into spark retard.
+
+EL19A has a mathematically related reciprocal pair at `0x0E2ED` / `0x0DE6E`: both are 16-point UBYTE vectors and target code uses them in both R4=data/R5=axis orientations. The first lookup result is used to construct the query for the reciprocal lookup. The target values are monotonic and the pair is edit-coupled. This makes the target calculation a credible structural analogue of an inverse torque/retard relationship.
+
+**Limit:** EL19A's actual first query is `clamp(s8(FFFF1D3B)-s8(FFFF1D4C),0,255)`; subsequent query coordinates are constructed with `0xFF00)-centred fixed-point arithmetic and state bytes. The outputs currently trace to `FFFF10CE`, `FFFF1D18`, `FFFF1DB6.bit3`, `FFFF11F2) and `FFFF26A8), not a proven final spark/coil consumer. The target path does not prove that either RAM input is torque, that the outputs are degrees, or that this is specifically idle spark feedback. Preserve the current provisional `mPIADVAT/mADVPIAT` cross-reference and raw/edit-coupled treatment; do not replace it with the VQ40 English labels or import degrees/% torque conversions.
+
+### Idle-spark retard-limit curves — no target match yet
+
+The VQ40 XDF defines two 8-point coolant-indexed curves: `Idle spark feedback - retard limit vs coolant` and a separate start-up limit curve. The donor XDF addresses (`0xECB1` / `0xECB9`) are not EL19A target addresses. Target searches did not establish a matching pair of 8-point ECT curves with a caller/consumer relationship to the normal spark timing path. Existing target review `CONTROL/ARCHIVE/2026-12-13/WO65302.md` also records no verified advance/retard-limit map match. **Disposition: no EL19A Nissan symbol assignment at this stage.** Revisit only if a target-side pair appears in a connected spark/idle correction caller.
+
+### Closed-pedal timing family — donor prediction lacks target correspondence
+
+The same XDF contains:
+- closed-pedal base timing vs coolant (8-point curve);
+- closed-pedal RPM adder (8-point curve);
+- separate after-pedal-lift RPM adder (8-point curve, selected for about 0.8 s);
+- a conditional 8×8 closed-pedal timing map versus RPM and intake-cam advance.
+
+The XDF donor addresses `0xE243`, `0xE24B`, `0xE4F7`, `0xE4EF`, and `0x9F31` were not treated as EL19A addresses. The bounded target search found no matching target reader/caller cluster tying a coolant curve, normal RPM adder, after-lift RPM adder and conditional cam/RPM surface together. The target's existing RPM-indexed correction/state paths are not enough by themselves to label them as this family. **Disposition: no Nissan labels applied; target correspondence remains open.**
+
+### Warm-up part-load spark-retard factor triple — structural comparison only
+
+The VQ40 XDF's `Warm-up part-load spark retard` calculation predicts a three-factor structure: an 8-point load-sized retard curve, a 16-point RPM factor, and a 16-point coolant factor, multiplied with a phase-in ramp. EL19A's already-labelled `mTA5N/mTA5TP/mTA5TW` trio has the same broad 16/8/16 factor-product geometry and a common result calculation in `sub_449C2`. The A2L names and target-side query roles remain the controlling identification: `mTA5N` is the RPM factor, `mTA5TP` the basic-value curve, and `mTA5TW` the ECT factor. The XDF comparison is a useful strategy analogue only; it does not relabel `mTA5TP` as load, because its target query `U16[FFFF8494] >> 7` is not yet physically identified, and it does not establish a final spark output.
+
+**Next XDF sequence:** continue to the warm-up / closed-pedal / idle correction families only when a concrete target reader cluster supplies the expected curve count, shared query domains and branch relationship. Keep the current target labels/raw scalings unchanged in the absence of that match.
+
+Sources: `19BE2A.xdf` (VQ40DE SH7058 donor XDF; function descriptions and table structures); `CONTROL/WO90228.md`; `EVIDENCE/EL19A_WO90228_0DE6E_RECIPROCAL_QUERY_AND_STATE_FOLLOWTHROUGH_V1.md`; `FINDINGS/records/FND-000022.md`; `FINDINGS/reconciliations/REC-000025.md`; `CONTROL/ARCHIVE/2026-12-13/WO65302.md`; `EVIDENCE/EL19A_IGNITION_A2L_CHAIN_PROGRESS_2026-12-25.md` §11.
