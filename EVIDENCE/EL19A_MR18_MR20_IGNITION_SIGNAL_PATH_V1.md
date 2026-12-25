@@ -238,7 +238,7 @@ The `FFFF1DB6` byte must not be treated as a single-purpose correction flag.
 
 ### Other bit4 consumers — bounded outcomes
 
-- sub_5A160: when FFFF1DB6.bit4 is clear, it copies ROM UWORD 0x97D2 into FFFF20D0 (base FFFF20CA + 6); when bit4 is set, that default write is skipped. No direct code reader of FFFF20D0 was found in the bounded literal search, so its later use remains open.
+- sub_5A160: FFFF1DB6.bit4 gates the ROM UWORD 0x97D2 write to FFFF20D0 (FFFF20CA+6), then the same routine reads that word at 0x5A1E6. Its conditional effect on FFFF1DCB.bit5 is resolved in the 2026-12-25 follow-through below; a separate initialization/record-preparation write to the same slot occurs at 0x28F0A.
 - sub_5A2B4: when bit4 is set and its additional FFFF3628+6.bit2 / FFFF1E0C.bit7 gates pass, it sets FFFF1D7C.bit6 and writes ROM byte 0x8F15 to FFFF1F9A+0xF2. Its subsequent local logic tests that slot and can set/clear bit5 in FFFF1DE3. This is distinct from FFFF1D7C.bit5. The FFFF1F9A+0xF2 slot is also read by sub_48B9C under a FFFF1D7C.bit6 gate, where it participates in a bounded local threshold adjustment; no terminal timing sink is shown.
 - sub_5AD68: the FFFF1DD1 / FFFF1E7C+0x2C state behavior above is confined to that routine on the direct-symbol references examined.
 
@@ -247,3 +247,32 @@ The `FFFF1DB6` byte must not be treated as a single-purpose correction flag.
 The bit4 family has consequential effects on internal defaults, state flags, a table-like RAM slot and a status-aggregation routine. These traces do not establish that any of those outputs feed the proven FFFF1992 -> FFFF85CB -> sub_27720 -> ATU-II timer path. Keep the FFFF1DB6.bit3 consumer gap separate and open. Preserve the existing calibration labels and classifications; no downgrade or semantic promotion is justified.
 
 **Sources:** pinned Stage-16 LST SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549; WO65118 RAM xref; WO65120 call summary; WO65116 GBR map; existing WO90274 target-path ledger.
+
+
+## 2026-12-25 FFFF1DE3.bit5 and FFFF20D0 consumer trace
+
+**Disposition:** RECORD_ONLY / bounded target trace using the pinned Stage-16 listing and corrected WO65803 RAM xref. WO90274 remains IN_PROGRESS. No XML, ROM, LST, A2L, calibration, or closed-WO changes.
+
+### FFFF1DE3.bit5 — sub_47DBC consumer found
+
+- The corrected WO65803 xref confirms the direct access sequence: sub_5A2B4 reads/writes/tests FFFF1DE3 at 0x5A2C0/0x5A32E/0x5A330; sub_47DBC reads it at 0x47DC2 and can clear bit5 at 0x47DF0. sub_47B5C calls sub_47DBC at 0x47B6A.
+- In sub_47DBC, bit5 set returns immediately. With bit5 clear, the calculation proceeds only when FFFF1D91.bit1 is set and FFFF1D86.bit1 is clear; the opposite states return without the calculation.
+- On the calculation path, it reads ROM byte 0x8F15 and U8[FFFF1F9A+0xED] (= U8[FFFF2087]), subtracts the latter from the former, then writes the low byte through base FFFF1054 at offset 0x63C: destination FFFF1690. It then clears FFFF1DE3.bit5 while preserving the other bits.
+- sub_5A2B4's set branch can seed FFFF1F9A+0xED with ROM byte 0x8F15 when it sets FFFF1DE3.bit5; that same bit5 then suppresses the sub_47DBC calculation. The clear-bit branch can therefore represent the alternate calculation path, but the actual runtime/history of the RAM slot is not established.
+- FFFF1690 has no direct-symbol reader in the pinned listing. The unresolved/indexed xref does not resolve a consumer for this exact computed destination. Leave its next reader and all physical units/semantics OPEN; do not identify the result as spark advance or a timing trim.
+
+### FFFF20D0 — conditional input to FFFF1DCB.bit5
+
+- The corrected WO65803 xref confirms two UWORD writes to FFFF20D0: PC 0x5A17A in sub_5A160, and PC 0x28F0A in the larger sub_28C36/record-preparation block. Both source ROM UWORD 0x97D2. The only corrected-xref read is PC 0x5A1E6 in sub_5A160.
+- In sub_5A160, FFFF1DB6.bit4 is copied into r4 (mask value 0 or 0x10). If bit4 is clear, the routine writes ROM[0x97D2] to FFFF20D0 and r4 remains zero; the later r4==0 test rejects the FFFF1DCB.bit5 set path regardless of the word value. If bit4 is set, r4 is nonzero; when FFFF8613+2.bit4 is set, the 20D0 read is bypassed, and when that status bit is clear the word is read. A nonzero FFFF20D0 takes the clear path; zero permits the remaining enable gates to decide whether FFFF1DCB.bit5 is set.
+- Therefore FFFF20D0 is a conditional suppressor of the FFFF1DCB.bit5 set path only for the combination FFFF1DB6.bit4=1 and FFFF8613+2.bit4=0. It is not a general-purpose or unconditional timing input. The target ROM value at 0x97D2 has not been promoted to a named calibration/threshold semantic here.
+
+### FFFF1DCB.bit5 — downstream status consumers
+
+- The corrected WO65803 xref shows the target-side access set: sub_5A160 reads/writes it; sub_5BA8A reads/writes it; sub_5ACE0, sub_5AFF2, sub_5B772, sub_B2300, sub_B263C, and sub_B360A read/test it.
+- sub_5AFF2 uses bit5 to gate whether FFFF1D86.bit3 may be set; when bit5 is set it takes the clear-bit3 path. sub_5B772 branches on bit5 and updates other status fields plus local FFFF1054-based words (including offsets 0x494/0x496 and nearby fields). sub_5BA8A re-evaluates/writes bit5 and uses the resulting state to select later FFFF1DE0.bit1 and local word-update paths. These are consequential internal state/record effects, but their outputs have not been joined to the final timing scheduler.
+- sub_5ACE0 also tests bit5, but the conditional branches reconverge on the same fixed zero store to FFFF1C78+5 (= FFFF1C7D); bit5 does not change that routine's stored result on the traced paths.
+- ISR-side paths copy the source status into other record flags: sub_B2300 uses FFFF1DCB.bit5 to set/clear FFFF302F.bit7; sub_B263C uses it to set/clear FFFF302F.bit0. sub_B360A has another bit5 test in a dynamic record-processing path; its downstream field is not assigned here. FFFF302F remains a shared record byte, not exclusive ignition provenance.
+- None of these traced consumers or outputs establishes an edge to FFFF1992, FFFF85CB, or ATU-II timer programming. Keep this state network separate from the proven terminal timing path.
+
+**Coverage boundary:** the corrected WO65803 xref is used for fixed/effective RAM accesses; dynamic/indexed/callback reads beyond those resolved rows remain open. Sources: pinned Stage-16 LST SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549; WO65803 corrected xref blob 2e7771338842e6700874ca00bfafea5fe8f1ceee; WO65116 GBR map; WO65120 call summary.
