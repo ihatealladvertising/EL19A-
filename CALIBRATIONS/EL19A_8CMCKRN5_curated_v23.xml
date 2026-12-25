@@ -2522,7 +2522,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       </table>
       <description>ROM Pattern: 16x16 UWORD BE, 149 distinct values, range 32182..34434. Target lookup uses sub_22AFC and subtracts 0x8000 from the interpolated UWORD; both query domains and the final physical function remain unresolved. Strong donor-shape analogue: 19BE2A.xdf 0xD8AC, "Torque model - interpolation surface (C)" (16x16 UWORD BE, X-32768), same orientation, Pearson r=0.99603; target_centered ~= 0.4382 * donor_centered - 7.1 (R2=0.99208). Supporting but weaker M4R-746 analogy: Cmp_n_prs_tco_ti_fac, an RPM x EAL K-offset correction surface, r~=0.940 after index-based row resampling only. These are donor hypotheses, not EL19A semantic proof; no physical torque, injector, spark or actuator endpoint is confirmed. Retain Raw_UWORD and the provisional index-placeholder axes; do not transfer donor units. Structural overlap hold remains: the nominal 0x0D8D6-0x0DAD5 extent overlaps the held 0x0DAB6 candidate by 32 bytes. This entry remains parked in Other/Legacy and is not independently safe to tune. CF48D wiki-method transfer (assumed correct): CF48D 0x0AF0C - Engine Torque Map; payload r=0.997, rank r=0.993; target lookup subtracts 0x8000, so signed-offset-binary display is applied from target arithmetic.</description>
     </table>
-    <table name="Ctp_ajs_etc_coup_clos — 2D IMPL uint8 8x1 [M4R-HYPOTHESIS:Ctp ajs etc coup clos] (0x0E634)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E634" storagetype="uint8" endian="big" sizey="8">
+    <table name="Ctp_ajs_etc_coup_clos? — M4R-746 value-shape lead only; donor gear-ratio axis conflicts with EL19A load axis (0x0E634)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E634" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Engine Load (%) [P; U8 FFFF849A]" type="Static Y Axis" scaling="Axis_Load_Pct_0p78125_Static" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Axis_Load_Pct_0p78125_Static" units="%" expression="x*0.78125" to_byte="x/0.78125" format="0.0" fineincrement="0.78125" coarseincrement="7.8125" storagetype="uint16" endian="big" />
@@ -2535,9 +2535,9 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
         <data>192</data>
         <data>224</data>
       </table>
-      <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 8pt uint8 u=8/8 range=[0..227] monotonic_inc [0,32,65,97..195,227].</description>
+      <description>Evidence: [M4R A2L HYPOTHESIS; source=M4R-746; processor_profile=EMS3110; evidence_class=cross_arch_donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] Eight-point value-shape lead only. Donor characteristic is UWORD on Ctb_ajs_gear_rat / Vxx_ajs_gear_rat_n with unitless V/N-ratio conversion; EL19A is UBYTE and its target axis is Engine Load. Width, axis and query-context differences block semantic transfer.</description>
     </table>
-    <table name="Ctp_owe_toil — 2D IMPL uint8 8x1 [M4R-HYPOTHESIS:Ctp owe toil] (0x0E6F8)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E6F8" storagetype="uint8" endian="big" sizey="8">
+    <table name="Ctp_owe_toil? — M4R UWORD/°C donor-shape lead; EL19A query and grid are not oil-temperature proof (0x0E6F8)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E6F8" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -2550,7 +2550,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
         <data>192</data>
         <data>224</data>
       </table>
-      <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 8pt uint8 u=8/8 range=[43..109] monotonic_inc [43,44,55,66..98,109].</description>
+      <description>Evidence: [M4R A2L HYPOTHESIS; source=M4R-712/M4R-746; processor_profile=EMS3110; evidence_class=cross_arch_donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] Value-shape lead to donor Ctp_owe_toil, a UWORD oil-temperature conversion characteristic on Ctb_owe_toil / Vxx_toil. EL19A reader query is U16[FFFF8494] shifted right by 7 and uses a raw 0..224 grid; this does not establish an oil-temperature input or the donor conversion.</description>
     </table>
     <table name="[P] Ignition APC pulse/charge-timing compensation vs control-module voltage [dwell-family hypothesis] (0x0E708)" category="Main//Ignition Timing//Dwell &amp; APC Pulse Timing (Provisional)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E708" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -2567,7 +2567,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       </table>
       <description>Target-side evidence: query U8[FFFF11BC] = max(U8[FFFF852A],1), where FFFF852A snapshots the AN0/ADDR0-derived control-module voltage byte used by OBD PID 0x42. PID 0x42 establishes 0.08 V per query count; the fixed raw knots 0,32,...,224 therefore display as 0.00, 2.56, 5.12, 7.68, 10.24, 12.80, 15.36 and 17.92 V (runtime query floor 1 = 0.08 V). The lookup result is live in the register even though its RAM copy FFFF11BD is not read: it multiplies the companion 0x0E700 result and a ROM-derived factor, contributes to FFFF1D4D, is copied to FFFF1CE3, then read by INT_ATU11_IMI11B in Timer5 GR5A/GR5B interval calculation. Timer5 schedules Timer11 and APC pulse-output control; initialization selects all four PD8/PULS0 through PD11/PULS3 outputs. The normal spark scheduler also uses Timer11/APC. Exact V6 mTDWLVB payload correspondence and this target path support a strong dwell/coil-charge-family hypothesis. Still unresolved: whether the interval is specifically coil dwell rather than another ignition-synchronous APC pulse-timing correction; dwell milliseconds or physical Z units; PULS channel-to-cylinder mapping; external driver/harness destination; and board voltage-sense conditioning. Keep Z raw UBYTE. Do not import M4R units or claim an exact coil-dwell symbol. ROM Pattern: 8pt uint8 u=5/8 range=[79..255] monotonic_dec [255,255,255,255,178,143,127,79].</description>
     </table>
-    <table name="ip_pwm_cor — 2D IMPL uint8 8x1 [M4R-HYPOTHESIS:ip pwm cor] (0x0E898)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E898" storagetype="uint8" endian="big" sizey="8">
+    <table name="ip_pwm_cor? — M4R percent/voltage donor-shape lead; EL19A uses AN27 ECT domain (0x0E898)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E898" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Coolant Temperature (ECT, degC) [SH7058-TARGET; AN27 U8 FFFF84B8]" type="Static Y Axis" scaling="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" units="Celsius" expression="x*0.625-40" to_byte="x*1.6+64" format="0.0" fineincrement="0.625" coarseincrement="6.25" storagetype="uint16" endian="big" />
@@ -2580,28 +2580,28 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
         <data>192</data>
         <data>224</data>
       </table>
-      <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 8pt uint8 u=7/8 range=[9..90] monotonic_dec [90,64,50,32..9,9].</description>
+      <description>Evidence: [M4R A2L HYPOTHESIS; source=M4R-712/M4R-746; processor_profile=EMS3110; evidence_class=cross_arch_donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] Donor ip_pwm_cor is a UWORD percent curve on ldp_vb__pwm_cor, a battery-voltage axis. EL19A storage is UBYTE and its query/axis is AN27 coolant temperature. The value-shape correlation is not an axis or function match.</description>
     </table>
-    <table name="mTHPAMB — Atmospheric/ambient pressure compensation factor [M4R-HYP] (0x0E934)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E934" storagetype="uint8" endian="big" sizey="16">
+    <table name="M4R air-load / preventive-knock alternatives — shape leads only; V6 mTHPAMB is a separate donor (0x0E934)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E934" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Y Axis Raw @ 0x0E082" type="Y Axis" scaling="Axis_Raw" storageaddress="0x0E082" storagetype="uint8" endian="big" sizey="16">
         <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
-      <description>Use (mTHPAMB): Atmospheric/ambient pressure compensation factor. Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 16pt uint8 u=13/16 range=[83..136] monotonic_inc [83,84,85,90..136,136].</description>
+      <description>Evidence: [M4R A2L HYPOTHESIS; source=M4R-712; processor_profile=EMS3110; evidence_class=cross_arch_donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] M4R value-shape leads include Ctp_eal_l_ti_i_cor_lpg and Ctp_eal_ol_knk_iga_cor_fac; the exact LPG symbol is absent, and the nearest Ctp_eal_l_ti_i_cor_lean_lpg is a 20-point curve on Ctb_eal, unlike this 16-point target. V6 mTHPAMB is a separate V6/CF48D pressure-correction donor with its own voltage axis; it is not an M4R symbol and is not established for this target. No pressure, air-load or knock semantics are assigned.</description>
     </table>
-    <table name="Ctp_owe_toil — 2D AXIS uint8 8x1 [M4R-HYPOTHESIS:Ctp owe toil] (0x0EC08)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EC08" storagetype="uint8" endian="big" sizey="8">
+    <table name="Ctp_owe_toil? — M4R oil-temperature donor shape only; target query domain unresolved (0x0EC08)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EC08" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Y Axis Raw @ 0x0F0CE" type="Y Axis" scaling="Axis_Raw" storageaddress="0x0F0CE" storagetype="uint8" endian="big" sizey="8">
         <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
-      <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 8pt uint8 u=8/8 range=[59..122] monotonic_inc [59,64,73,81..109,122].</description>
+      <description>Evidence: [M4R A2L HYPOTHESIS; source=M4R-712/M4R-746; processor_profile=EMS3110; evidence_class=cross_arch_donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] Donor Ctp_owe_toil is a UWORD temperature-conversion curve with a declared Ctb_owe_toil / Vxx_toil axis. EL19A is an 8-point UBYTE object queried from FFFF98E8; the target query's physical domain and output effect remain unresolved. Keep as a source-local shape lead only.</description>
     </table>
-    <table name="Ctp_sta_off_ofs — 2D AXIS uint8 8x1 [M4R-HYPOTHESIS:Ctp sta off ofs] (0x0EC30)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EC30" storagetype="uint8" endian="big" sizey="8">
+    <table name="M4R Ctp_sta_off_ofs? — unranked shape hypothesis; target query and consumer unresolved (0x0EC30)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EC30" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="AXIS_0x0F0D6" type="Y Axis" scaling="Raw_UBYTE" storageaddress="0x0F0D6" storagetype="uint8" endian="big" sizey="8">
         <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
-      <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 8pt uint8 u=8/8 range=[77..146] monotonic_inc [77,87,99,108..137,146].</description>
+      <description>Evidence: [M4R A2L HYPOTHESIS; source=M4R-712/M4R-746; processor_profile=EMS3110; evidence_class=cross_arch_donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] Ctp_sta_off_ofs is retained only as a donor search hypothesis. The target-side reader is known, but this bounded trace does not establish a physical query domain or meaningful result consumer. No RPM or coolant-temperature conversion is transferred.</description>
     </table>
     <table name="Idle Air — Control Output vs Idle Target (0x0EF94)" category="Main//Idle Speed Control//PID Control &amp; Corrections" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EF94" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -2633,7 +2633,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       </table>
       <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 8pt uint8 u=8/8 range=[0..56] monotonic_inc [0,8,16,24..48,56]. Target SH-2 reader at 0x3F280 inside idle air feedback module; matches 19BE2A 0x0EC1D.</description>
     </table>
-    <table name="2D IMPL uint8 16x1 [M4R-HYPOTHESIS:Ctp eal l ti i cor lpg; exact LPG symbol/address mapping unresolved] (0x0F072)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F072" storagetype="uint8" endian="big" sizey="16">
+    <table name="Ctp_eal_l_ti_i_cor_lean_lpg? — near-name only; donor 20 points vs target 16 (0x0F072)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F072" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [16 points; 0..240 step 16; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -2654,7 +2654,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
         <data>224</data>
         <data>240</data>
       </table>
-      <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 16pt uint8 u=13/16 range=[27..255] monotonic_inc [27,46,65,84..255,255].</description>
+      <description>Evidence: [M4R A2L HYPOTHESIS; source=M4R-712; processor_profile=EMS3110; evidence_class=cross_arch_donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] The exact proposed Ctp_eal_l_ti_i_cor_lpg symbol is not present in the pinned M4R A2L. The near-name Ctp_eal_l_ti_i_cor_lean_lpg is a 20-point UBYTE engine-air-load correction curve; this target is 16 points. The old exact-prefix/address implication is withdrawn. Shape/functional-neighborhood lead only.</description>
     </table>
     <table name="[P] Warm-Up Enrichment — Amount vs Coolant (0x0F0FE)" category="Main//Fuel Delivery//Main &amp; Enrichment" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F0FE" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -2671,7 +2671,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       </table>
       <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 8pt uint8 u=5/8 range=[0..58] monotonic_dec [58,45,30,14..0,0]. Target SH-2 reader at 0x4B5CE (ECT U8[FFFF84B8] -&gt; FFFF1319); r=0.998 match to 19BE2A 0x0EDDB (Warm-up enrichment - amount vs coolant).</description>
     </table>
-    <table name="mTTAMBHK — WOT volumetric efficiency intake-air temperature correction [M4R-HYP] (0x0F12E)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F12E" storagetype="uint8" endian="big" sizey="8">
+    <table name="mTTAMBHK — V6/CF48D UBYTE donor-shape reference only; target query domain unresolved (0x0F12E)" category="Other//Donor Hypotheses (Non-Target-Proof)//V6-Only Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F12E" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -2684,14 +2684,14 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
         <data>192</data>
         <data>224</data>
       </table>
-      <description>Use (mTTAMBHK): WOT volumetric efficiency intake-air temperature correction. Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 8pt uint8 u=8/8 range=[108..154] monotonic_dec [154,145,137,130..113,108].</description>
+      <description>Evidence: [V6/CF48D A2L DONOR HYPOTHESIS; donor_source=V6/CF48D; evidence_class=cross_arch_donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] mTTAMBHK is a V6/CF48D donor symbol, not an M4R symbol. The target is an 8-point UBYTE reader with query FFFF851E and an internal result path; the physical input and target function remain unresolved. Donor intake-air-temperature semantics are not transferred.</description>
     </table>
-    <table name="Ctp_raw_p_d_fac — 2D AXIS uint8 8x1 [M4R-HYPOTHESIS:Ctp raw p d fac] (0x0F21E)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F21E" storagetype="uint8" endian="big" sizey="8">
+    <table name="Ctp_raw_p_d_fac? — weak M4R shape lead; target role unresolved (0x0F21E)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F21E" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Y Axis Raw @ 0x0EBB8" type="Y Axis" scaling="Axis_Raw" storageaddress="0x0EBB8" storagetype="uint8" endian="big" sizey="8">
         <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
-      <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 8pt uint8 u=4/8 range=[64..88] monotonic_inc [64,64,64,77..88,88].</description>
+      <description>Evidence: [M4R A2L HYPOTHESIS; source=M4R-712/M4R-746; processor_profile=EMS3110; evidence_class=cross_arch_donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] Ctp_raw_p_d_fac is a source-local idle-control characteristic and remains a weak shape alternative here. The M4R index links stronger candidates to other EL19A addresses; this target's query FFFF8520 does not provide a unique P/D-control mapping, and the bounded reader census found no meaningful downstream read.</description>
     </table>
     <table name="Torque Model — Torque vs Spark Retard (0x0F38E)" category="Main//Torque &amp; Corrections//Active 3D &amp; 2D Correction Surfaces" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F38E" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -2716,7 +2716,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       </table>
       <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 16pt uint8 u=16/16 range=[32..125] monotonic_dec [125,124,118,110..38,32]. Target SH-2 reader at 0x59A36 inside spark-torque module alongside 0x0F092; r=0.999 match to 19BE2A 0x0F0AB (Torque model - torque vs spark retard). Corrects prior M4R ip_tia_mes hypothesis.</description>
     </table>
-    <table name="Ctp_sta_off_ofs — 2D IMPL uint8 8x1 [M4R-HYPOTHESIS:Ctp sta off ofs] (0x0F48E)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F48E" storagetype="uint8" endian="big" sizey="8">
+    <table name="Ctp_sta_off_ofs? — M4R value-shape lead only; donor and target axes are not aligned (0x0F48E)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F48E" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Coolant Temperature (ECT, degC) [SH7058-TARGET; AN27 U8 FFFF84B8]" type="Static Y Axis" scaling="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" units="Celsius" expression="x*0.625-40" to_byte="x*1.6+64" format="0.0" fineincrement="0.625" coarseincrement="6.25" storagetype="uint16" endian="big" />
@@ -2729,7 +2729,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
         <data>192</data>
         <data>224</data>
       </table>
-      <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 8pt uint8 u=8/8 range=[72..131] monotonic_inc [72,80,87,96..113,131].</description>
+      <description>Evidence: [M4R A2L HYPOTHESIS; source=M4R-746; processor_profile=EMS3110; evidence_class=cross_arch_donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] Donor Ctp_sta_off_ofs is a UWORD RPM-offset curve indexed by coolant temperature. EL19A is an 8-point UBYTE object with an AN27 ECT-derived axis/query. The normalized value shape is not sufficient to transfer RPM units, start-state logic or the donor axis.</description>
     </table>
     <table name="Retard Monitor Model — Curve vs Advance Gap (0x1003E)" category="Main//Ignition Timing//Advance, Output Limits &amp; IAT Comp" type="2D" scaling="Raw_UWORD" storageaddress="0x1003E" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -2775,12 +2775,12 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       </table>
       <description>Use (mTENBRTH): Engine-brake region accelerator ratio threshold curve. Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 8pt uint16 u=8/8 range=[0..320] monotonic_inc [0,40,80,120..240,320]. Target SH-2 reader at 0x703DA; exact byte-for-byte match to 19BE2A 0x104C8 and mirror 0x12B0E (M4R mTENBRTH).</description>
     </table>
-    <table name="Ctp_eal_l_ti_i_cor? — 2D AXIS uint16 16x1 [M4R-HYPOTHESIS; master index address mapping unresolved] (0x105FC)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x105FC" storagetype="uint16" endian="big" sizey="16">
+    <table name="M4R donor alternatives unresolved — remove unsupported Ctp_eal_l_ti_i_cor address prefix (0x105FC)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x105FC" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Y Axis Raw @ 0x0FA42" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0FA42" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
-      <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 16pt uint16 u=10/16 range=[2888..29819] monotonic_inc [2888,2888,5309,10465..29819,29819].</description>
+      <description>Evidence: [M4R A2L HYPOTHESES; source=M4R-712/M4R-746; processor_profile=EMS3110; evidence_class=cross_arch_donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] The earlier Ctp_eal_l_ti_i_cor address prefix is not supported by the M4R master symbol index and is withdrawn. The index contains multiple competing same-size M4R characteristics around this target, including transmission torque-loss and coolant-dependent idle-setpoint families; none is uniquely mapped to this target. Preserve the raw axis vector without a semantic label.</description>
     </table>
     <table name="[P] P0101 MAF Rationality — Throttle-Load Ceiling vs RPM A (0x10AF4)" category="Main//Airflow &amp; MAF//Conditioning &amp; Filtering" type="2D" scaling="Raw_UWORD" storageaddress="0x10AF4" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -2796,26 +2796,26 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       </table>
       <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 16pt uint16 u=6/16 range=[192..768] monotonic_dec [768,349,240,213..192,192]. Target SH-2 reads at 0x8E168/0x8E2A0; correlates r=0.962 with 19BE2A 0x107D0 (P0101 MAF rationality - throttle-load ceiling vs rpm).</description>
     </table>
-    <table name="Ctp_sta_off_ofs — 2D AXIS uint16 8x1 [M4R-HYPOTHESIS:Ctp sta off ofs] (0x10B34)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x10B34" storagetype="uint16" endian="big" sizey="8">
+    <table name="M4R donor alternatives unresolved — competing A2L candidates; identical payload to 0x10B44 (0x10B34)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x10B34" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Y Axis Raw @ 0x0FC30" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0FC30" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
-      <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 8pt uint16 u=8/8 range=[9600..44400] monotonic_inc [9600,14640,19680,24720..39840,44400].</description>
+      <description>Evidence: [M4R A2L HYPOTHESES; source=M4R-712/M4R-746; processor_profile=EMS3110; evidence_class=cross_arch_donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] The previous Ctp_sta_off_ofs title is not a unique master-index mapping for this address. The M4R index returns multiple competing candidates, including ETC coupler/gear-ratio, injection-cut delay, initial injection-mass and knock-threshold families. This vector is byte-for-byte identical to 0x10B44 but has a distinct target reader call. No single donor function or unit is selected.</description>
     </table>
-    <table name="Ctp_sta_off_ofs — 2D AXIS uint16 8x1 [M4R-HYPOTHESIS:Ctp sta off ofs] (0x10B44)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x10B44" storagetype="uint16" endian="big" sizey="8">
+    <table name="M4R donor alternatives unresolved — competing A2L candidates; identical payload to 0x10B34 (0x10B44)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x10B44" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Y Axis Raw @ 0x0FC30" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0FC30" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
-      <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 8pt uint16 u=8/8 range=[9600..44400] monotonic_inc [9600,14640,19680,24720..39840,44400].</description>
+      <description>Evidence: [M4R A2L HYPOTHESES; source=M4R-712/M4R-746; processor_profile=EMS3110; evidence_class=cross_arch_donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] The previous Ctp_sta_off_ofs title is not a unique master-index mapping for this address. The exact index candidate set is broader than one semantic family, and the target query/consumer contract remains open. This vector is byte-for-byte identical to 0x10B34 but has a distinct target reader call. No donor function or unit is transferred.</description>
     </table>
-    <table name="mTFDMAX_S — Maximum driving-force / torque-ratio limit curve [M4R-HYP] (0x10EAA)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x10EAA" storagetype="uint16" endian="big" sizey="16">
+    <table name="mTFDMAX_S — Juke 1TV1B donor-shape lead only; not M4R (0x10EAA)" category="Other//Donor Hypotheses (Non-Target-Proof)//Juke 1TV1B Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x10EAA" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Y Axis query: U16[FFFF854A] (snap FFFF8534+0x16 = FFFF84EA) (raw; physical unit unresolved) @ 0x105dc" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x105DC" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
-      <description>Use (mTFDMAX_S): Maximum driving-force / torque-ratio limit curve. Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 16pt uint16 u=16/16 range=[34858..49188] monotonic_dec [49188,48368,47768,46478..35798,34858].</description>
+      <description>Evidence: [Juke 1TV1B DAMOS DONOR HYPOTHESIS; donor_source=Juke_1TV1B; evidence_class=cross_arch_donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] mTFDMAX_S is a Juke 1TV1B donor symbol with a strong 16-point UWORD value-shape lead; it is not an M4R symbol. The target query is U16[FFFF854A], while its physical domain and consumer function remain unresolved. The older M4R ip_tco_mes suggestion is not a declared typed target match and is not adopted.</description>
     </table>
     <table name="mTTRQRT_S — Torque Converter Torque vs Speed Ratio (AT) (0x1109A)" category="Main//Transmission &amp; Drivetrain//Torque Converter (AT)" type="2D" scaling="Raw_UWORD" storageaddress="0x1109A" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -2840,12 +2840,12 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       </table>
       <description>Evidence: [TARGET COMPUTED-STATE QUERY; RAW UWORD; NO VVT IDENTITY] Target sub_22E7C reads this 16-point UWORD vector at call 0x6AF50. Its query is a computed UWORD formed in callback loc_6AEC8 from U16[FFFF13D8], U16[FFFF8502] and U16[FFFF1288], bounded arithmetic through sub_21BE4, and ROM U16[0x93F4], followed by UWORD saturation. The numeric query lineage is known; the upstream physical meaning of those inputs and the table's final physical role remain unresolved. No cam-phase, cam-angle, VVT setpoint or actuator signal is established in this query chain. The M4R mTTRQRT_S torque-ratio name is a cross-architecture structural hypothesis only and is not adopted as the EL19A identity. Keep raw UWORD cells and raw index grid; no donor conversion or unit is transferred. Target SH-2 reader at 0x6AF4A; r=1.000 match to 19BE2A 0x1105E, ZG59B 0x0BD3C, and trustful mirror 0x12D98.</description>
     </table>
-    <table name="Ctp_sta_off_ofs — 2D AXIS uint16 8x1 [M4R-HYPOTHESIS:Ctp sta off ofs] (0x110DA)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x110DA" storagetype="uint16" endian="big" sizey="8">
+    <table name="M4R donor alternatives — Ctp_sta_off_ofs / Ctp_raw_p_d_fac / Ctp_is_d_err_fac shape leads only (0x110DA)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x110DA" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Y Axis Raw @ 0x0FC40" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0FC40" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
-      <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 8pt uint16 u=8/8 range=[2212..4506] monotonic_inc [2212,2589,2949,3293..4014,4506].</description>
+      <description>Evidence: [M4R A2L HYPOTHESES; source=M4R-712/M4R-746; processor_profile=EMS3110; evidence_class=cross_arch_donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] Several M4R candidates compete. Ctp_sta_off_ofs is only a value-shape lead and its donor axis is coolant temperature; Ctp_raw_p_d_fac and Ctp_is_d_err_fac have different source-local control contexts and axis contracts. EL19A queries U8[FFFF84BE] and uses target axis 0x0FC40; the upstream query domain remains unresolved. Do not transfer donor RPM, temperature or idle-control semantics.</description>
     </table>
     <table name="Base Throttle Area (ISC Opening Area) vs Coolant — Mirror (0x12A0E)" category="Main//Idle Speed Control//PID Control &amp; Corrections" type="2D" scaling="Raw_UWORD" storageaddress="0x12A0E" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -2900,7 +2900,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       </table>
       <description>Use (mTTRQRT_S): Torque converter torque-ratio / multiplication curve. Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 16pt uint16 u=16/16 range=[1024..2048] monotonic_dec [2048,1998,1949,1894..1065,1024]. Target SH-2 reader at 0x6A09A (mirror of 0x1109A); r=1.000 match to 19BE2A 0x12976 and ZG59B 0x0C986.</description>
     </table>
-    <table name="Ctd_inj_efy_dz — 2D IMPL uint16 8x1 [M4R-HYPOTHESIS:Ctd inj efy dz] (0x1501C)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x1501C" storagetype="uint16" endian="big" sizey="8">
+    <table name="Ctd_inj_efy_dz? — T4 value-shape lead; donor Ntb_cyl axis conflicts with target fixed grid (0x1501C)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x1501C" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Static raw UWORD grid [8 points; 0x0000..0xE000 step 0x2000; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -2913,7 +2913,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
         <data>49152</data>
         <data>57344</data>
       </table>
-      <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 8pt uint16 u=5/8 range=[34..160] monotonic_inc [34,50,91,159..160,160].</description>
+      <description>Evidence: [M4R A2L HYPOTHESIS; source=M4R-712/M4R-746; processor_profile=EMS3110; evidence_class=cross_arch_donor; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] Strong value-shape lead (T4; Pearson r about 0.991) to M4R Ctd_inj_efy_dz in both related variants. The donor's own Ntb_cyl axis is cylinder count 0..7; the EL19A object is indexed on a fixed raw UWORD grid 0..57344 and queried from a different target field. The own-axis mapping is unknown and the consumer does not establish an injector-efficiency role. Keep raw; do not promote to fuel/injector semantics.</description>
     </table>
     <table name="3D AXIS uint8 4x4 [CONST] (0x09F7E)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="3D" scaling="Raw_UBYTE" storageaddress="0x09F7E" storagetype="uint8" endian="big" sizex="4" sizey="4">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
