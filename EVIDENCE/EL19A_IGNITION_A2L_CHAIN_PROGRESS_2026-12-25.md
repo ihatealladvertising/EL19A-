@@ -237,3 +237,25 @@ Current V23 blobs:
 The XDF category mapping for both roots was corrected to category index 30 (Main / Ignition Timing / Cranking & Start-Up), rather than the prior 31 (Dwell & APC Pulse Timing).
 
 **Next donor clue remains `mTMKAVN/mTMKAVP`**, but the nearby `0x0EA98/0x0EAA0` pair is explicitly not accepted: both are constant (0x40 and 0x80 respectively), the first helper call has a fixed 0xFF query after the R4 delay-slot increment, and the crosswalk has competing donor associations (`mTKMFAS/mTKMFN/mTKMRTQ`). No Nissan labels are assigned to those two roots.
+
+
+## 14. RFCC mTMBTCP — no target cam-angle match at 0x0EC38
+
+### Donor-side prediction
+
+RFCC mTMBTCP is a 16-point UBYTE curve described as the basic MBT compensation value table for intake/exhaust VTC condition. It uses a fixed cam-angle axis mTMBTCA at donor address 0x12274, with COMP_0266 = raw × 0.5 deg (0..127.5 deg range); donor Z COMP_0365_S = raw × 0.25 deg. This predicts a table whose reader query should be a live cam-angle/VTC-condition coordinate, with 16 points on an angle axis.
+
+### Target-side candidate test: 0x0EC38 / 0x0E0A6
+
+The crosswalk listed 0x0EC38 as one donor hypothesis among many. It is a real 16-byte UBYTE curve-shaped object and is read with the 16-byte vector at 0x0E0A6 as its axis by sub_22F28 at PC 0xA4982. However, the local reader-call evidence rejects the expected dynamic cam-angle relationship:
+
+- Immediately before the indirect call (call setup at 0xA497E, JSR at 0xA4982), the recovered register tuple is R4=0x0EC38 (data), R5=0x0E0A6 (axis), and R6=0x00B1 (query).
+- The target axis bytes are 00 05 0A 0F 14 19 1E 23 28 2D 32 37 3C 41 46 4B, i.e. raw 0,5,...,75. Under the donor 0.5 deg/count prediction this would span only 0..37.5 deg, not the donor axis's 0..127.5 deg range. Target-side axis conversion is not independently proven, so do not import the donor scale.
+- The query is a fixed immediate 0xB1 (177), not a live VTC/cam-angle signal; it lies beyond the final raw target breakpoint 75.
+- The target data bytes at 0x0EC38 are flat 0x16 across all 16 cells.
+
+The shared 16-point shape and explicit axis object therefore do not meet the functional contract. The candidate crosswalk's broad donor association list was not target evidence.
+
+**Disposition:** no mTMBTCP label is applied to 0x0EC38; no degree axis/Z conversion is imported. Retain its current raw/constant classification and continue to the next A2L/XDF clue. This is a rejected candidate mapping, not a claim that EL19A has no MBT/VTC compensation anywhere.
+
+**Evidence sources:** RFCC EVIDENCE/RFCC_2XHK19BDF1.a2l (mTMBTCP, mTMBTCA, COMP_0266, COMP_0365_S); EVIDENCE/EL19A_CFG_1074_CONTEXT_SWEEP_V1.tsv (R4/R5/R6 call tuple); EVIDENCE/EL19A_V22_CFG_QUERY_SINK_JOIN_V1.tsv; EVIDENCE/EL19A_WO90228_129_TABLE_COHORT_V1.tsv; CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml (target raw contents and current classification).
