@@ -371,7 +371,7 @@ Therefore the prior IGN-GOV-39F2-INDEXED-CANDIDATE interpretation at 0x83550 is 
 ### Actual FFFF39F2 write/read behavior inside sub_79A78
 
 - FFFF39F2 is the byte at FFFF38DF + 0x113.
-- sub_79A78 writes ROM byte 0x8DC5 to that exact slot at 0x79B0E, 0x79B3E, 0x79B6E and 0x79B88 under separate state conditions. These writes also set distinct bits 3, 2, 1 or 0 in the local GBR byte at FFFF3550 (GBR=FFFF34B0, offset 0xA0).
+- sub_79A78 writes ROM byte 0x8DC5 to that exact slot at 0x79B10, 0x79B3E, 0x79B6E and 0x79B88 under separate state conditions. These writes also set distinct bits 3, 2, 1 or 0 in the local GBR byte at FFFF3550 (GBR=FFFF34B0, offset 0xA0).
 - The bit0 write is specifically at 0x79B8E, following the FFFF1DB6.bit3 test at 0x79B7A–0x79B7E. With bit3 set, the routine writes ROM[0x8DC5] to FFFF39F2 and ORs bit0 into FFFF3550.
 - Later in the same routine, 0x79CE8–0x79CF6 reads FFFF39F2 using offset 0x113. If that byte is zero, it ANDs FFFF3550 with 0xF0, clearing the low nibble (including bit0). If nonzero, the branch skips that clear.
 
@@ -384,3 +384,32 @@ Thus FFFF39F2 is a same-routine state byte whose zero/nonzero value gates preser
 - No edge from this local state relationship reaches FFFF1992, FFFF85CB, sub_27720 or ATU-II timer programming. Physical purpose remains unresolved. No ignition/GOV classification is downgraded; no XML, ROM, LST, A2L, calibration or closed-WO changes.
 
 **Evidence:** pinned Stage-16 listing SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549, especially 0x79B04–0x79B8E, 0x79CE8–0x79CF6 and 0x8354A–0x83554; WO65803 corrected xref blob 2e7771338842e6700874ca00bfafea5fe8f1ceee; WO90274.
+
+
+## 2026-12-25 — ROM[0x8DC5] source identity and four FFFF39F2 seeding gates
+
+**Disposition:** target-byte identity and all four local store conditions resolved from the pinned Stage-16 listing. WO90274 remains IN_PROGRESS. No XML, ROM, LST, A2L, calibration, or closed-WO changes.
+
+### Source byte and its A2L identity
+
+- `off_79D1C` at 0x79D1C contains pointer value 0x00008DC5 and is annotated `byte_8DC4+1`. The target listing data at `byte_8DC4` is `FF 64 00`; therefore **ROM[0x8DC5] = 0x64 = 100**.
+- `EVIDENCE/EL19A_scalar_alignment.tsv` maps `mTMFD2` (donor address 0x8C46) to EL19A address 0x8DC5, with EL19A raw value 100 and donor value 100, Tier A. The aligned A2L fragment names it **“Misfire judgement cancellation delay”**, uint8, units ms, expression `x*0.1`; its decoded scalar value is therefore 10.0 ms.
+- The same byte is also used as a seed for related record slots: sub_784E0 stores it at FFFF38DF+0x100 (=FFFF39DF), +0x112 (=FFFF39F1), and +0x111 (=FFFF39F0) before calling sub_79A78; other paths at 0x7AA20 and 0x7AADA seed FFFF39F1 and FFFF39F0.
+- **Scope qualification:** the A2L identity describes the source calibration scalar. In sub_79A78, the byte is copied unchanged into FFFF39F2; the later local use at 0x79CEC is only a zero/nonzero test. No 10 ms countdown, elapsed-time arithmetic, or physical misfire endpoint is demonstrated by this local path. Do not infer that the whole sub_79A78 routine is a misfire-timer routine from the scalar name alone.
+
+### The four FFFF39F2 write gates
+
+All four stores write the same `ROM[0x8DC5] = 0x64` to `FFFF38DF+0x113 = FFFF39F2`. Each then ORs a different bit into `GBR+0xA0 = FFFF3550` (GBR is FFFF34B0).
+
+1. **0x79B10 — bit3 / FFFF3550.bit3.** The preceding code forms `q` from `u = U8[FFFF9860+0x5E]`: if u >= 0x80, q=u; if 1 <= u <= 0x7F, q=0x100-u; if u=0, q=1. The store is reached when q >= r6. The selected r6 comes from ROM[0x893F] or ROM[0x8940]. On this target both bytes are 0x8E, so the numeric condition is simply **q >= 0x8E**. Selection still has side effects: FFFF99F0.bit6 set writes ROM[0x84D9] to FFFF363C+0x12 (=FFFF364E) and selects the fallback; otherwise a nonzero FFFF364E or FFFF84BA < ROM[0x8ED7] (0x46) also selects the fallback. The alternate path selects 0x893F, but the two threshold bytes are equal at 0x8E.
+2. **0x79B3E — bit2 / FFFF3550.bit2.** Writes when **FFFF860B.bit3 differs from FFFF860F.bit3**. These are the two bit3 tests from the bytes loaded at 0x79B1A and 0x79B26.
+3. **0x79B6E — bit1 / FFFF3550.bit1.** Writes when **FFFF860B.bit7 differs from FFFF860F.bit7**, or when those bit7 states are equal and **FFFF99E8.bit5 is set**. The FFFF99E8 read is the byte at offset +1 from the FFFF99E7 base loaded at 0x79B5E.
+4. **0x79B88 — bit0 / FFFF3550.bit0.** Writes when **FFFF1DB6.bit3 is set**. The preceding TST #8 / BT sequence at 0x79B7C–0x79B7E branches around this store when bit3 is clear.
+
+### Local consequence and boundary
+
+- After the four conditional writes, 0x79CEC reads FFFF39F2 and tests only zero/nonzero. A zero value reaches 0x79CF2–0x79CF6 and clears the low nibble of FFFF3550 with mask 0xF0; a nonzero value skips that clear. Since every identified seed writes 0x64, a seed is nonzero; this local branch does not evaluate the 10.0 ms scaled value.
+- **PC correction:** 0x79B0E loads the word offset 0x113; the actual first `mov.b r2,@(r0,r4)` store is at **0x79B10**. The other store PCs are 0x79B3E, 0x79B6E, and 0x79B88.
+- The four writes and local zero/nonzero feedback are proven. Cross-function/dynamic use of FFFF39F2, the downstream meaning of FFFF3550 low-nibble flags, and any join to FFFF1992 / FFFF85CB / ATU-II timing remain open. No ignition/GOV classification is downgraded.
+
+**Evidence:** pinned Stage-16 LST SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549 (especially 0x8DC4–0x8DC6, 0x8938–0x8940, 0x8ED7, 0x784E0–0x784F8, 0x79A78–0x79CF6, 0x7AA20 and 0x7AADA); `EVIDENCE/EL19A_scalar_alignment.tsv` SHA 0862519bb733b5cd287d46560ccc8631f1449e18; `EVIDENCE/EL19A_scalars_A2L_aligned_v2_fragment.xml` SHA 0470fdf4aa7be2022843c345013c9a84918d185f; WO65118; WO65116; WO65803 corrected xref blob 2e7771338842e6700874ca00bfafea5fe8f1ceee; WO90274.
