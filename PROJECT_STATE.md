@@ -286,3 +286,19 @@ Detailed instruction-level trace and remaining bounded work are recorded in `EVI
 - Corrected the timer endpoint: sub_AF538 writes UWORD FFFFF592, alias ATUII_BFR7B_W (Channel 7 B buffer register), not TCNT7A/FFFFF580. The value is selected from FFFF1D0A or ROM[0x8F2C] on one path, with an alternate 0x0339/zero path. Renesas documents Channel 7 TIO7A–D PWM output pins, but TIO7B mux, board route and IVT function remain unproven.
 - No operand-level dataflow joins the 0xADF2/0xAF72 or 0x0EEDE lookup results to BFR7B. The VVT question therefore remains open.
 - Evidence: EVIDENCE/EL19A_CHANNEL7_BFR7B_STATE_PATH_TRACE_2026-12-25.md and amended EVIDENCE/EL19A_350Z_INTAKE_CAM_MAP_CORRELATION_2026-12-25.md. WO90375 remains OPEN; WO90358 remains IN_PROGRESS. No XML/calibration, ROM, LST or tool changed.
+
+
+## 2026-12-25 follow-up — FFFF13D5 writer-path provenance
+
+Added `EVIDENCE/EL19A_FFFF13D5_SERIAL_INGRESS_COPY_AND_ZERO_FILL_PROVENANCE_2026-12-25.md` as an additive RECORD_ONLY checkpoint under the existing WO90258 / PA-SINK-0001 dependency trail.
+
+- Retained the consumer contract: `sub_4A912` tests `U8[FFFF13D5]` as a per-channel veto bit against R7; a matching bit suppresses the corresponding bit in the `FFFF100E` fire mask. Physical cause and meaning remain unresolved.
+- Narrowed the ordinary-writer search: none of the 724 resolved `FFFF1054`-based indexed STORE candidates covers offset `+0x381`; nearby `+0x380` stores write `FFFF13D4` only. The corrected fixed-address byte/bit xref has no direct writer to `FFFF13D5`.
+- Identified a destination-controlled command `0x34` copy path: dispatch reaches `sub_2C574`, destination bytes `FFFF8005..FFFF8008` are assembled big-endian by `sub_2BD74`, length comes from `FFFF8009`, and `sub_2BDA6` copies payload from `FFFF800A` without a destination-range check. Header destination `FF FF 13 D5` with nonzero length would make the first payload byte write `FFFF13D5`.
+- Traced conditional serial ingress: SCI1 RXI1 at `0x2B82C` reaches `sub_2B9A4` under receive/state gates; the receive routine writes into the `FFFF8000` command buffer and advances `FFFF8109` via `sub_2B8FC`. Exact accepted framing through bytes `8005..8009` and a real command-0x34 packet remain unobserved.
+- Identified a second mutator: command `0x80/0x08` reaches `loc_2C634`; only when `FFFF860D.bit5` is set does the broad zero-fill loop run across the `FFFF1000` region containing `FFFF13D5`. With bit 5 clear, the alternate `sub_2C6DA` path does not perform that broad clear.
+- The separate callback parser's accepted destination window (`FFFF8500–FFFFBD00`) and startup `FFFF1000 -> FFFF102A` snapshot copy do not target this byte.
+
+The updated WO90258 consumer-input matrix now records both static mutator paths and the runtime-observation boundary. These findings do not establish a normal control/fueling producer, a physical meaning, or an actual runtime write. Keep `FFFF13D5` as raw runtime/protocol veto state; do not call it a proven injector-cut cause.
+
+WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecycle are unchanged. No ROM, LST, A2L, XDF, calibration XML, ROM values, scanner or tool source changed.
