@@ -2300,6 +2300,24 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       </table>
       <description>ROM Pattern: 9x5 uint8 u=2/45 range=[0..255] (non-mono-surface, bit7_set=18/45). Preserved from v17 (non-overlapping extent; parked in Other until target reader proof closes).</description>
     </table>
+    <table name="[P] Alternate TP Working-Value Selection Map (4×4; State-Banded) (0x09A5A)" category="Main//Fuel Delivery//TP Calculation &amp; Limits" type="3D" scaling="Raw_UBYTE" storageaddress="0x09A5A" storagetype="uint8" endian="big" sizex="4" sizey="4">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="FFFF84BD Operating-State Band [0..3; thresholds 7/15/22]" type="Static X Axis" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="4">
+        <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+        <data>0</data>
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+      </table>
+      <table name="FFFF85D0 Operating-State Band [1..4; 64-count bins]" type="Static Y Axis" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="4">
+        <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+        <data>4</data>
+      </table>
+      <description>Target path in ISR loc_37424, selected when U8[FFFF85F6].bit7 is set: FFFF85D0 is bucketed into bands 1..4 at 64/128/192; FFFF84BD is bucketed into bands 0..3 at 7/15/22. The flattened cell index is 4*(FFFF85D0 band - 1) + FFFF84BD band; the byte is read from 0x09A5A at 0x378BE..0x378C4, shifted left eight at 0x378C8, and converges on the same FFFF8496 store at 0x378D0 as the RPM-bound branch. This is an alternate state-selected source for the same 16-bit TP-like working value, not a demonstrated TPMIN or mTTPMAX curve. Static axes show selector-band indices only; physical meanings of both source states remain unresolved. Raw payload: [48, 64, 74, 88, 35, 50, 69, 82, 16, 28, 46, 74, 5, 0, 0, 0]. Keep Raw_UBYTE Z scaling.</description>
+    </table>
     <table name="mMITANDA? / mMITANDD? — [P] Temperature Compensation Table (Selected Default Bank) [V6 paired transient fresh-air map family analogue; A/D member mapping unresolved] (0x0A382)" category="Other//Legacy Preserved Candidates (v17 &amp; Best-Guess)//3D Surfaces" storageaddress="0x0A382" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="8" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Engine Speed (RPM) [U8; x50] @ 0x0DFF2" type="X Axis" storageaddress="0x0DFF2" scaling="Axis_RPM_x50" storagetype="uint8" endian="big" sizex="8">
@@ -4061,10 +4079,10 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       </table>
       <description>ROM Pattern: CONST uint8[8] all=15 (0xF).</description>
     </table>
-    <table name="2D IMPL uint8 16x1 [CONST] (0x0F2DA)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F2DA" storagetype="uint8" endian="big" sizey="16">
+    <table name="[P] TP Working-Value Upper Limit vs Engine Speed — mTTPMAX Candidate (0x0F2DA)" category="Main//Fuel Delivery//TP Calculation &amp; Limits" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F2DA" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Static raw UWORD grid [16 points; 0..240 step 16; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
-        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+      <table name="Engine Speed (RPM) [U8 FFFF85A9; x25]" type="Y Axis" scaling="Axis_RPM_x25" storagetype="uint8" endian="big" sizey="16">
+        <scaling name="Axis_RPM_x25" units="RPM" expression="x*25" to_byte="x/25" format="0" fineincrement="25" coarseincrement="100" storagetype="uint8" endian="big" />
         <data>0</data>
         <data>16</data>
         <data>32</data>
@@ -4082,7 +4100,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
         <data>224</data>
         <data>240</data>
       </table>
-      <description>ROM Pattern: 16pt uint8 u=2/16 range=[113..255] monotonic_inc [113,113,255,255..255,255].</description>
+      <description>Evidence: [P; TARGET LOOKUP AND UPPER-BOUND OPERATION VERIFIED; TPMAX DONOR CORRESPONDENCE PROVISIONAL] In ISR loc_37424, when U8[FFFF85F6].bit7 is clear, the routine reads this 16-point UBYTE curve through sub_22E10 at 0x3782C using U8[FFFF85A9], whose target conversion is 25 RPM/count. The returned byte is staged at U8[FFFF184A] (GBR=FFFF180C), shifted left eight, and compared with the current 16-bit intermediate; the branch selects the lower value. The common tail at 0x378CA writes the selected UWORD to FFFF8496 at 0x378D0 (r8=FFFF8494). This RPM-scheduled upper bound is on a TP-like working value; exact physical units and its conversion to theoretical injector pulsewidth remain unresolved. The V6 A2L mTTPMAX is the leading functional donor correspondence (16-point UBYTE RPM curve), but exact OEM symbol identity and donor Z scaling are not transferred. When bit7 is set, the alternate state-selected branch uses 0x09A5A and converges on the same output word. Raw payload: [113, 113, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255]. Keep Raw_UBYTE Z scaling.</description>
     </table>
     <table name="2D AXIS uint8 8x1 [EL13A-DIFF] (0x0F326)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F326" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
