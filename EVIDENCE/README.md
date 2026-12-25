@@ -69,3 +69,5 @@ Older caller-entry diagnostic snapshots V2–V21 were relocated byte-for-byte to
 - Git history remains the recovery path; the manifest makes file-level restoration deterministic.
 
 See [ARCHIVE](ARCHIVE/) for dated archival batches.
+
+- [`sub_480A4` fuel-cut state-machine polarity correction, 2026-12-25](EL19A_SUB_480A4_FUELCUT_POLARITY_CORRECTION_2026-12-25.md) — target-listing erratum for entry `TST` branch predicates, the `0x0EB30`-derived bit-4 enable, bit-5 hysteresis, and exact routine return polarity.
