@@ -4038,10 +4038,10 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       </table>
       <description>Evidence: [2026-12-22 RPM SANITY PASS; PROVISIONAL] Replaced implausible 400 RPM/bin (or raw static RPM) display with plausible 50 RPM/point (or 25 RPM/point) provisional presentation; final U8[FFFF85A4] physical scaling remains provisional. [SH7058-TARGET / CONST; CONDITIONAL FAMILY] sub_5ADE8 selects among 0x0F16E/0x0F176/0x0F17E/0x0F18E/0x0F196/0x0F19E using... ROM Pattern: CONST uint8[8] all=77 (0x4D).</description>
     </table>
-    <table name="2D AXIS uint8 8x1 [EL13A-DIFF] (0x0F276)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F276" storagetype="uint8" endian="big" sizey="8">
+    <table name="Nissan [P] mTTINJDTW — Retard-Maintenance Coolant-Temperature-Rise Curve vs RPM (0x0F276)" category="Main//Ignition Timing//Correction Inputs (Provisional)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F276" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="AXIS_0x0E2C1" type="Y Axis" scaling="Raw_UBYTE" storageaddress="0x0E2C1" storagetype="uint8" endian="big" sizey="8">
-        <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="Engine Speed (RPM; U8[FFFF85A8] query axis)" type="Y Axis" scaling="RPM_x12_5" storageaddress="0x0E2C1" storagetype="uint8" endian="big" sizey="8">
+        <scaling name="RPM_x12_5" units="RPM" expression="x*12.5" to_byte="x/12.5" format="0.0" fineincrement="12.5" coarseincrement="100" storagetype="uint8" endian="big" />
       </table>
       <description>ROM Pattern: CONST uint8[8] all=0 (0x0).</description>
     </table>
