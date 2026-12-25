@@ -4738,7 +4738,7 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
       </table>
       <description>ROM Pattern: 8pt uint8 u=6/8 range=[30..70] non-monotonic [70,69,64,39..70,70].</description>
     </table>
-    <table name="mTFPON — Fuel-rise waiting-time table [A2L payload-helper candidate] (0x0E7E0)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E7E0" storagetype="uint8" endian="big" sizey="8">
+    <table name="Nissan [P] mTFPON — Fuel-Rise Waiting-Time Curve vs ECT (0x0E7E0)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E7E0" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Coolant Temperature (ECT, degC) [SH7058-TARGET; AN27 U8 FFFF84B8]" type="Static Y Axis" scaling="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" units="Celsius" expression="x*0.625-40" to_byte="x*1.6+64" format="0.0" fineincrement="0.625" coarseincrement="6.25" storagetype="uint16" endian="big" />
