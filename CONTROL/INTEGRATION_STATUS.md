@@ -1974,3 +1974,12 @@ References: `EVIDENCE/EL19A_VVT_DN_AIR_QUANTITY_CLASSIFICATION_2026-12-25.md`, `
 - Target evidence proves the lookup calls and temperature-indexed pair interpolation into FFFF1CA5, but does not establish the physical meaning of FFFF85A4 / FFFF85CC, the high byte of FFFF8494, Z scaling in degrees, or a cam-solenoid / TCNT7A output connection. The possible (raw-128)×0.5 conversion is pattern-only and not applied.
 - This is a new candidate, not a semantic promotion. 0x0EEDE remains a separate scalar VTC-context lead. V23 XML is unchanged because WO90375 §8 prohibits XML/calibration edits and target-side functional closure is incomplete.
 - No ROM/LST/A2L/calibration values/tools changed. WO90375 remains OPEN; WO90358 remains IN_PROGRESS; no new work order or lifecycle transition.
+
+
+## 2026-12-25 VVT candidate downgrade / Channel 7 BFR7B correction — WO90375
+
+- Amended the 350Z screenshot review after resolving the target query coordinates: FFFF85A4 is RPM/400 on the traced producer path, so the 0x0F4AE axis 24–104 cannot be read as a conventional RPM grid; FFFF8494 is an A552-derived internal state, not proven load. 0x0ADF2/0x0AF72 remain raw paired state-dependent lookup candidates, not an identified intake-cam map.
+- New EVIDENCE/EL19A_CHANNEL7_BFR7B_STATE_PATH_TRACE_2026-12-25.md traces callback 83 sub_AE670, indexed FFFF1D74/75 writer, post-sweep FFFF1D12→FFFF1CA8 snapshot, and selected FFFF1D0A→BFR7B branch.
+- Corrected effective write: sub_AF538 writes UWORD FFFFF592 = ATUII_BFR7B_W, not TCNT7A at FFFFF580. Hardware manual says Channel 7 TIO7A-D are PWM outputs; no target PFC mux, board route or IVT/VVT use is confirmed.
+- No operand-level link from the paired map results or 0x0EEDE to BFR7B. 0x0EEDE remains a separate VTC-context lead, still unconfirmed.
+- WO90375 OPEN; WO90358 IN_PROGRESS. No XML/calibration changes (WO90375 §8), no ROM/LST/A2L/tool/scanner changes.

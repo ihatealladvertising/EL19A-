@@ -266,3 +266,12 @@ Detailed instruction-level trace and remaining bounded work are recorded in `EVI
 - The visual/range resemblance to the 350Z screenshot is a useful candidate nomination, not value identity. (raw-128)×0.5 would yield 0–30, but no such target Z conversion exists in the traced path; keep raw values and axes.
 - This supersedes the earlier statement that the only VVT-related shortlist item was 0x0EEDE: 0x0EEDE remains a separate scalar VTC-context lead, while 0x0ADF2/0x0AF72 form a stronger 2D schedule-pattern candidate pair. No confirmed EL19A VVT table is declared.
 - WO90375 remains OPEN; WO90358 remains IN_PROGRESS. No XML, calibration, ROM, LST, A2L, tool or scanner changes; no work-order lifecycle change.
+
+
+## 2026-12-25 VVT candidate downgrade and Channel 7 BFR7B trace
+
+- Corrected the 350Z screenshot comparison: 0x0ADF2/0x0AF72 remain paired 8×8 state-dependent lookups, but the known FFFF85A4 producer path yields RPM/400; the shared Y breakpoints 24–104 imply 9,600–41,600 RPM on that path. The X query is A552-derived FFFF8496/FFFF8494 working state, not proven engine load. These objects are not identified as a VVT map, fuel map or RPM×load schedule.
+- FFFF1D74 is an indexed state slot written by sub_AF17A during callback sub_AE670 (83rd entry in the 122-entry sub_20DCE sweep). After the callback loop, sub_20DCE copies FFFF1D12 to FFFF1CA8, making FFFF1D0A the previous-sweep snapshot of FFFF1D74.
+- Corrected the timer endpoint: sub_AF538 writes UWORD FFFFF592, alias ATUII_BFR7B_W (Channel 7 B buffer register), not TCNT7A/FFFFF580. The value is selected from FFFF1D0A or ROM[0x8F2C] on one path, with an alternate 0x0339/zero path. Renesas documents Channel 7 TIO7A–D PWM output pins, but TIO7B mux, board route and IVT function remain unproven.
+- No operand-level dataflow joins the 0xADF2/0xAF72 or 0x0EEDE lookup results to BFR7B. The VVT question therefore remains open.
+- Evidence: EVIDENCE/EL19A_CHANNEL7_BFR7B_STATE_PATH_TRACE_2026-12-25.md and amended EVIDENCE/EL19A_350Z_INTAKE_CAM_MAP_CORRELATION_2026-12-25.md. WO90375 remains OPEN; WO90358 remains IN_PROGRESS. No XML/calibration, ROM, LST or tool changed.
