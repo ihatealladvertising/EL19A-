@@ -591,7 +591,7 @@ UpRev Rev2 correspondence: High-flow Throttle Flow Potential for Fuel Compensati
       </table>
       <description>Use (mTTGTVO): Target throttle opening (Q(TVO)) vs opening area conversion. ROM Pattern: 32pt uint16 u=32/32 range=[0..3172] monotonic_inc [0,8,16,28..2680,3172].</description>
     </table>
-    <table name="P-Gain Computed Map - Bank 1 (8x8) (0x0A342)" category="Main//Electronic Throttle Control//Computed Gain Maps" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A342" storagetype="uint8" endian="big" sizex="8" sizey="8">
+    <table name="[P] VTC PID P-Gain Computed Map - Bank 1 (8x8) (0x0A342)" category="Main//Variable Valve Timing//PID Control" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A342" storagetype="uint8" endian="big" sizex="8" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Raw Query [U8 FFFF857A] @ 0x0DFFA" type="X Axis" scaling="Raw_UBYTE" storageaddress="0x0DFFA" storagetype="uint8" endian="big" sizex="8">
         <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -599,7 +599,7 @@ UpRev Rev2 correspondence: High-flow Throttle Flow Potential for Fuel Compensati
       <table name="Engine Speed (RPM) [U8; x50] @ 0x0DFF2" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0DFF2" storagetype="uint8" endian="big" sizey="8">
         <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
       </table>
-      <description>ROM Pattern: 8x8 uint8 u=24/64 range=[90..145] (rows_inc, bit7_set=17/64). CF48D wiki-method transfer (assumed correct): CF48D 0x092B1 - P-Gain Computed Map (Bank 1); accepted as the assumed bank-1 counterpart.</description>
+      <description>EL19A target provisional identity: VTC PID P-gain computed map; CF48D family counterpart 0x092B1, identified as P-Gain Computed Map (Bank 1); A2L family symbol mMKPVTCL. Target trace: shared 8x8 UBYTE reader sub_22C38@0x37BF8; X=0x0DFFA (raw U8[FFFF857A]), Y=0x0DFF2 (RPM x50); FFFF85FB.bit7 clear selects this map, while bit7 set selects 0x0A382. The lookup result is staged at FFFF1852 and edge-published at FFFF185A; derived UWORD results are stored at FFFF189C and FFFF18C4. This confirms target selection and result staging, not the downstream VTC actuator/control-loop semantics. Bank numbering is retained from donor nomenclature and does not establish two physical cylinder banks on EL19A. Keep Raw_UBYTE Z scaling and provisional target identity.</description>
     </table>
     <table name="Companion Coolant-Temperature-Indexed Curve [SH7058-CONSENSUS] (0x0EE68)" category="Main//Engine Temperature &amp; Sensors//Coolant, NTC &amp; Warm-Up" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EE68" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -2322,15 +2322,15 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       </table>
       <description>Target path in ISR loc_37424, selected when U8[FFFF85F6].bit7 is set: FFFF85D0 is bucketed into bands 1..4 at 64/128/192; FFFF84BD is bucketed into bands 0..3 at 7/15/22. The flattened cell index is 4*(FFFF85D0 band - 1) + FFFF84BD band; the byte is read from 0x09A5A at 0x378BE..0x378C4, shifted left eight at 0x378C8, and converges on the same FFFF8496 store at 0x378D0 as the RPM-bound branch. This is an alternate state-selected source for the same 16-bit TP-like working value, not a demonstrated TPMIN or mTTPMAX curve. Static axes show selector-band indices only; physical meanings of both source states remain unresolved. Raw payload: [48, 64, 74, 88, 35, 50, 69, 82, 16, 28, 46, 74, 5, 0, 0, 0]. Keep Raw_UBYTE Z scaling.</description>
     </table>
-    <table name="P-Gain Computed Map - Bank 2 (8x8) (0x0A382)" category="Main//Electronic Throttle Control//Computed Gain Maps" storageaddress="0x0A382" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="8" sizey="8">
+    <table name="[P] VTC PID P-Gain Computed Map - Bank 2 (8x8) (0x0A382)" category="Main//Electronic Throttle Control//Computed Gain Maps" storageaddress="0x0A382" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="8" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [U8; x50] @ 0x0DFF2" type="X Axis" storageaddress="0x0DFF2" scaling="Axis_RPM_x50" storagetype="uint8" endian="big" sizex="8">
-        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
-      </table>
-      <table name="Raw Query [U8 FFFF857A] @ 0x0DFFA" type="Y Axis" storageaddress="0x0DFFA" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8">
+      <table name="Raw Query [U8 FFFF857A] @ 0x0DFFA" type="X Axis" storageaddress="0x0DFFA" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8">
         <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
-      <description>ROM Pattern: 8x8 uint8 u=26/64 range=[99..143] (rows_inc, bit7_set=28/64). Preserved from v17 (non-overlapping extent; parked in Other until target reader proof closes). CF48D wiki-method transfer (assumed correct): CF48D 0x09271 - P-Gain Computed Map (Bank 2); accepted as the assumed bank-2 counterpart.</description>
+      <table name="Engine Speed (RPM) [U8; x50] @ 0x0DFF2" type="Y Axis" storageaddress="0x0DFF2" scaling="Axis_RPM_x50" storagetype="uint8" endian="big" sizex="8">
+        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
+      </table>
+      <description>EL19A target provisional identity: VTC PID P-gain computed map; CF48D family counterpart 0x09271, identified as P-Gain Computed Map (Bank 2); A2L family symbol mMKPVTC. Target trace: this is the paired 8x8 UBYTE lookup at sub_22C38@0x37BF8; X=0x0DFFA (raw U8[FFFF857A]), Y=0x0DFF2 (RPM x50); FFFF85FB.bit7 set selects this map, while bit7 clear selects 0x0A342. The lookup result is staged at FFFF1852 and edge-published at FFFF185A; derived UWORD results are stored at FFFF189C and FFFF18C4. This confirms target selection and result staging, not the downstream VTC actuator/control-loop semantics. Bank numbering is retained from donor nomenclature and does not establish two physical cylinder banks on EL19A. Keep Raw_UBYTE Z scaling and provisional target identity.</description>
     </table>
     <table name="[P] Inline Indexed 4x4 UBYTE Map (0B002) [Legacy-v17]" category="Other//Legacy Preserved Candidates (v17 &amp; Best-Guess)//3D Surfaces" storageaddress="0x0B002" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="4" sizey="4">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
