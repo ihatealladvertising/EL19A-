@@ -48,7 +48,7 @@ The pinned target ROM bytes are:
 
 The annotated listing labels the surrounding data as `dword_E6EC` at `0x0E6EC`, followed by `dword_E730` at `0x0E730`. That label establishes the listing's data boundary, not the semantic type of every byte in the region. Do **not** promote `0x0E6EC` or the constant run at `0x0E6F0` to a calibration definition solely from this observation.
 
-A full scan of the pinned ROM for big-endian absolute 32-bit pointer literals found no `0x0000E6F6) literal. It did find the three neighbouring child pointers documented below. This is a bounded negative for literal absolute pointers, not a claim that every possible computed-address path has been exhaustively excluded.
+A full scan of the pinned ROM for big-endian absolute 32-bit pointer literals found no `0x0000E6F6` literal. It did find the three neighbouring child pointers documented below. This is a bounded negative for literal absolute pointers, not a claim that every possible computed-address path has been exhaustively excluded.
 
 ## 3. The independently proven `0x0E6F8` reader
 
