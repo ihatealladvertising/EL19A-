@@ -123,3 +123,19 @@ Sources: pinned Stage-16 LST SHA-256 `148385bbec91f6a491dcaa403962836f709c2f273d
 **Next discriminator:** a reader-side, effective-address trace for loads/copies/callbacks resolving specifically to `FFFF1054+0x7A` (or an alias of `FFFF10CE`), then follow only any resulting value into the already-proven `FFFF1992 -> FFFF85CB -> ATU-II timer` path. Until that is done, preserve the current internal-state-only classification as provisional at the indirect-reader boundary; do not downgrade the GOV path or promote it to final spark timing.
 
 **Sources:** `EVIDENCE/EL19A_WO90228_0DE6E_RECIPROCAL_QUERY_AND_STATE_FOLLOWTHROUGH_V1.md`; `EVIDENCE/EL19A_WO90228_43_ROOT_RECONCILIATION_V30.tsv`; `CONTROL/WO90228.md`; `CONTROL/WO90265.md`; `EVIDENCE/EL19A_WO90265_SLOT36_V8_V17_STORE_PC_UNION_V18.tsv`; pinned Stage-16 LST SHA-256 `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`.
+
+
+## 2026-12-25 FFFF10CE indexed reader found — sub_5B29C
+
+**Disposition:** RECORD_ONLY / target RAM-xref reconciliation. WO90274 remains IN_PROGRESS. No XML, ROM, LST, A2L, calibration or lifecycle change.
+
+- The global `EVIDENCE/WO65118_ram_byte_bit_xref.tsv` contains a unique effective-address read row for `FFFF10CE`: PC `0x5B31A`, `sub_5B29C`, `mov.b @(r0,r7),r2`, classified as a register-indexed byte read with base `FFFF1054`. This resolves the prior indirect-reader uncertainty for at least one concrete reader; it is not a textual fixed-symbol reference.
+- The same xref records the producer at `0x5B28C` (`sub_5B1F4`, byte write through base `FFFF1054`) and the reader at `0x5B31A` at the same effective byte. The access pair is therefore target-proven: `sub_5B1F4 -> FFFF10CE -> sub_5B29C`.
+- `sub_5B29C` establishes GBR=`FFFF1D99` at `0x5B2A6`; its xref rows also show a read of `FFFF1DCA` at `0x5B2A8` and a byte write to `FFFF1DCA` at `0x5B32A` (`GBR+0x31`). Thus the function both consumes the 10CE byte and updates the 1DCA state byte. The full arithmetic and exact bit-level transfer from 10CE to 1DCA have not yet been instruction-by-instruction reconstructed.
+- `sub_5AACA` separately reads `FFFF1DCA` at `0x5AB28` and tests bit `0x10`. Its two direct callers are `0x5BF40` and `0x5BF60` in the same parent `sub_5BD7C` that calls `sub_5B29C`. This gives a real continuation from the 10CE reader into a state byte used as a gate on the reciprocal correction routine; it is not yet a join to final spark timing.
+- Reused FND-000074 / REC-000076: on its enabled threshold path, `sub_5AACA` can clear `FFFF1DCA.bit4` when its result is zero; target ROM threshold `0x092DC=0xFFFF` forces zero for every UWORD input on that path. Do not collapse this later clear into the earlier `sub_5B29C` update or assume every branch executes.
+- A second xref reader of `FFFF1DCA` exists at `0xB271A` in `sub_B263C`, with bit-4 test at `0xB271E`. Its function-level role and any downstream relationship to ignition remain untraced.
+
+**Current disposition:** `FFFF10CE` is not orphaned. It is consumed by `sub_5B29C` and participates in a state-update routine that reads/writes `FFFF1DCA`; that byte gates `sub_5AACA` and is also inspected in `sub_B263C`. The target-proven path still ends at internal state/correction logic in the evidence reviewed here. No connection to `FFFF1992 -> FFFF85CB -> ATU-II timer` is established. Preserve existing V23 names and raw scaling; do not downgrade or promote spark semantics.
+
+**Sources:** `EVIDENCE/WO65118_ram_byte_bit_xref.tsv` (blob `2665ee62669ddcc141c1f659c0a1d4ac2cdaf423`); `EVIDENCE/WO65116_function_gbr_map.tsv`; `EVIDENCE/WO65120_function_call_summary.tsv`; `EVIDENCE/EL19A_WO90228_0DE6E_RECIPROCAL_QUERY_AND_STATE_FOLLOWTHROUGH_V1.md`; FND-000074 / REC-000076; pinned Stage-16 LST SHA-256 `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`.
