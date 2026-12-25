@@ -8464,30 +8464,30 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x10F3" flags="0x0">
-    <title>2D IMPL uint8 16x1 [CONST] (0x0E43C)</title>
-    <description>ROM Pattern: 16pt uint8 u=2/16 range=[0..255] non-monotonic [0,0,0,0..0,0].</description>
-    <CATEGORYMEM index="0" category="51" />
+    <title>Nissan [P] mTA5TW — Mid-Range Coolant Retard Correction vs ECT (0x0E43C)</title>
+    <description>Target-supported mTA5TW family member. The V6 A2L declares a 16-point UBYTE intermediate coolant-temperature retard coolant-compensation curve in KF7-320A.13[N], on a fixed -40..110 °C axis in 10 °C steps, with donor Z factor 1/256. EL19A sub_449C2 reads AN27 ECT byte U8[FFFF84B8] and calls sub_22E10 with table 0x0E43C at 0x44A0E; the target helper grid 0,16,...,240 combined with AN27 conversion 0.625 °C/count and -40 °C offset yields the same -40..110 °C / 10 °C axis. Its lookup result is stored at FFFF105F and contributes with mTA5N and mTA5TP to the FFFF1C78 composite. Keep target Z Raw_UBYTE; donor 1/256 is not imported. The composite is internal mid-range retard-calculation state; a direct final spark/coil join is not established.</description>
+    <CATEGORYMEM index="0" category="29" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>16</indexcount>
-      <units>raw</units>
+      <units>degC</units>
       <outputtype>4</outputtype>
       <DALINK index="0" />
-      <LABEL index="0" value="0" />
-      <LABEL index="1" value="16" />
-      <LABEL index="2" value="32" />
-      <LABEL index="3" value="48" />
-      <LABEL index="4" value="64" />
-      <LABEL index="5" value="80" />
-      <LABEL index="6" value="96" />
-      <LABEL index="7" value="112" />
-      <LABEL index="8" value="128" />
-      <LABEL index="9" value="144" />
-      <LABEL index="10" value="160" />
-      <LABEL index="11" value="176" />
-      <LABEL index="12" value="192" />
-      <LABEL index="13" value="208" />
-      <LABEL index="14" value="224" />
-      <LABEL index="15" value="240" />
+      <LABEL index="0" value="-40" />
+      <LABEL index="1" value="-30" />
+      <LABEL index="2" value="-20" />
+      <LABEL index="3" value="-10" />
+      <LABEL index="4" value="0" />
+      <LABEL index="5" value="10" />
+      <LABEL index="6" value="20" />
+      <LABEL index="7" value="30" />
+      <LABEL index="8" value="40" />
+      <LABEL index="9" value="50" />
+      <LABEL index="10" value="60" />
+      <LABEL index="11" value="70" />
+      <LABEL index="12" value="80" />
+      <LABEL index="13" value="90" />
+      <LABEL index="14" value="100" />
+      <LABEL index="15" value="110" />
     </XDFAXIS>
     <XDFAXIS id="y" uniqueid="0x0">
       <indexcount>1</indexcount>
@@ -12635,9 +12635,9 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x116C" flags="0x0">
-    <title>mTA5N — [P] Raw 16-Point UBYTE Lookup Candidate (0x0E424)</title>
-    <description>Use (mTA5N): Mid-coolant-temperature timing/control compensation vs RPM. Evidence: [SH7058-TARGET AXIS / P] sub_22E10@0x44A00: Static Y grid 0..240 step 16 queried by U8[FFFF85A9] = min(U16[FFFF8596]&gt;&gt;7, 255) = 25 RPM/LSB (0..6000 RPM step 400). Feeds FFFF1C78 composite product. ROM Pattern: 16pt uint8 u=4/16 range=[0..225] non-monotonic [0,0,0,82..0,0].</description>
-    <CATEGORYMEM index="0" category="54" />
+    <title>Nissan [P] mTA5N — Mid-Range Coolant Retard Rotation Factor vs RPM (0x0E424)</title>
+    <description>Target-supported mTA5N family member. The V6 A2L declares a 16-point UBYTE intermediate coolant-temperature retard rotation-compensation curve in KF7-320A.13[N], on a fixed 0..6000 RPM axis in 400 RPM steps, with donor Z factor 1/256. EL19A sub_449C2 calls sub_22E10 at 0x44A00 with U8[FFFF85A9]; target lineage proves 25 RPM/count and the helper grid 0,16,...,240, giving the same 0..6000 RPM / 400 RPM axis. The lookup result is stored at FFFF105D and contributes with the sibling 0x0E434 and 0x0E43C outputs to the bounded product published at FFFF1C78. Keep target Z Raw_UBYTE; donor 1/256 is not imported. This is an intermediate retard-calculation input, not proof of a direct degree value or final spark-timer contribution.</description>
+    <CATEGORYMEM index="0" category="29" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>16</indexcount>
       <units>RPM</units>
@@ -12680,9 +12680,9 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x116D" flags="0x0">
-    <title>mTA5TP — Intermediate coolant-temperature retard basic-value table [A2L structural-consensus candidate] (0x0E434)</title>
-    <description>ROM Pattern: 8pt uint8 u=5/8 range=[0..15] non-monotonic [0,4,15,9..0,0]. A2L donor lead: V6 characteristic mTA5TP is described as the intermediate coolant-temperature retard basic-value table (8-point UBYTE; donor unit deg). The candidate crosswalk classifies this as a2l_structural_consensus. EL19A target reader uses U16 FFFF8494 and stages the result at FFFF105E. The target query's physical domain is not yet reconciled to the donor axis; retain the target fixed raw grid and Raw_UBYTE Z scaling.</description>
-    <CATEGORYMEM index="0" category="54" />
+    <title>Nissan [P] mTA5TP — Mid-Range Coolant Retard Basic Value Curve (0x0E434)</title>
+    <description>Target-supported mTA5TP family member. The V6 A2L declares an 8-point UBYTE intermediate coolant-temperature retard basic-value curve in KF7-320A.13[N], with a donor fixed axis 0,2,...,14 (COMP_0122_S = x*2). EL19A sub_449C2 passes U16[FFFF8494]>>7 to sub_22DF8 at 0x449F2 using the target helper grid 0,32,...,224; the lookup result is stored at FFFF105E and multiplied with the sibling mTA5N and mTA5TW results in the common FFFF1C78 composite. The physical domain of FFFF8494 is unresolved, so retain the target query axis as raw 0,32,...,224 rather than importing donor TP units. Keep Z Raw_UBYTE; no donor degree scaling or final spark contribution is claimed.</description>
+    <CATEGORYMEM index="0" category="29" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>8</indexcount>
       <units>raw</units>
