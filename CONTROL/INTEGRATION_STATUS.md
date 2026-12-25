@@ -1944,3 +1944,12 @@ Reference: `CONTROL/WO90228.md`, Checkpoint V35; `FINDINGS/records/FND-000086.md
 - **Pivot boundary:** pause this ETC threshold-arbitration avenue. The 6550/6250 RPM injector-cut limiter remains separate and unchanged. WO90228 remains **IN_PROGRESS**; no successor was assigned and no queue/lifecycle, XML, ROM, LST, A2L, calibration-value, tooling, or integration-gate change was made.
 
 Reference: `CONTROL/WO90228.md`, Checkpoint V36; `CONTROL/WO90064.md`; `CONTROL/WO90232.md`; `CONTROL/WO90260.md`; `CONTROL/ARCHIVE/2026-12-13/WO65419.md`; `CONTROL/ARCHIVE/2026-12-13/WO65431.md`; `CONTROL/WO65733.md`; `FINDINGS/records/FND-000040.md`.
+
+
+## 2026-12-25 MBT / GOV / dwell definition reconciliation
+
+- Added `EVIDENCE/EL19A_IGNITION_DEFINITION_RECONCILIATION_2026-12-25.md` and synchronized the curated V23 XML.
+- MBT strategy remains a working signed-trim framework; the target MBT reference producer and direct angular scaling are not located. `0x0A0F2` is documented as a conditional timing-state correction input, and its `FFFF85D1` Y query axis is now raw timer-capture/delta coordinates rather than mislabeled RPM. `0x09B2E/0x09C2E/0x09DAE` remain raw ignition trim candidates; x−64 and bit-7 physical semantics are not promoted.
+- `0x0E828` is now explicitly a provisional GOV-family candidate only. Competing donor candidates and its unclosed downstream consumer remain visible; no GOV/GOV3 equivalence or bypass of the normal ignition path is claimed.
+- `0x0E700/0x0E708` are now described as a provisional ignition APC pulse/charge-timing family. `0x0E700` has a stock-ROM query fixed at raw 8, not RPM. `0x0E708` is indexed by control-module voltage at 0.08 V/query count; its live result reaches Timer5 GR5A/GR5B interval calculation and Timer11/APC pulse-output control. Coil dwell specifically, physical milliseconds, cylinder mapping and external driver/harness remain unresolved.
+- WO90274 remains **IN_PROGRESS**. No work-order lifecycle, ROM-byte, A2L or historical closed-WO changes were made.
