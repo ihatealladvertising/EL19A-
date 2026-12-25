@@ -110,3 +110,82 @@ No record stride, semantic field label, or XML name is promoted by this note.
 - No RomRaider XML modification.
 - No work order created, claimed, or closed.
 - No scanner/tool development undertaken.
+
+
+## 8. Follow-up — OBD Mode $06 result-record table identified
+
+A later consumer trace resolves the purpose of one important subregion of the larger `0x16678` data block. The record family beginning at `0x16750` is, with high confidence, the target's OBD Mode $06 monitor/test-result definition table. This identification supersedes the earlier generic descriptor-registry hypothesis for this particular record family. It does **not** identify every object in the surrounding `0x16678` block.
+
+### 8.1 Dispatch evidence
+
+The dispatch data around `0x16578–0x1659C` associates command/response selector `0x46` with handler `loc_BAE96`. OBD service $06's positive response is $46. The handler is therefore on the Mode $06 response path, rather than being a generic event callback. The neighboring `0x43`, `0x44`, and `0x47` entries are consistent with the adjacent OBD service response family.
+
+### 8.2 Correct record base and stride
+
+`loc_BAE96` loads `0x16750` into GBR as its table base. The walker computes an index multiplied by `0x20` and uses that to address fields inside each row. This establishes a 32-byte stride for this record family.
+
+The first rows begin at:
+
+| Record start | First two bytes |
+|---:|---:|
+| `0x16750` | `01 83` |
+| `0x16770` | `01 84` |
+| `0x16790` | `01 85` |
+| `0x167B0` | `01 86` |
+| `0x167D0` | `01 87` |
+| `0x167F0` | `01 88` |
+| `0x16810` | `01 89` |
+| `0x16830` | `01 8A` |
+| `0x16850` | `01 8B` |
+
+**Address correction:** the earlier tentative record start `0x1674E` was wrong by two bytes. The table base and first record start are `0x16750`. `0x16748` is not the row-zero start: `sub_BADE4` temporarily uses it as an alternate base, eight bytes before the row base, so its accesses at `+0x1C`, `+0x1E`, and `+0x20` address row fields `+0x14`, `+0x16`, and `+0x18` respectively.
+
+### 8.3 Record access contract
+
+The response builder accesses three repeated memory-source descriptors in each 32-byte row. The instruction-level pattern is:
+
+| Row offset | Observed use |
+|---:|---|
+| `+0x03` | Width/type selector for source 1 |
+| `+0x04` | UWORD multiplier for source 1 |
+| `+0x08` | 32-bit source address for source 1 |
+| `+0x0C` | Width/type selector for source 2 |
+| `+0x0E` | UWORD multiplier for source 2 |
+| `+0x10` | 32-bit source address for source 2 |
+| `+0x14` | Width/type selector for source 3 |
+| `+0x16` | UWORD multiplier for source 3 |
+| `+0x18` | 32-bit source address for source 3 |
+| `+0x1C` / `+0x1E` | Additional per-row selection/control metadata read by the walker |
+
+The helper `sub_BADE4` confirms the third descriptor contract directly: it reads the type byte, obtains the source address, performs a byte or word read according to the type (codes `2` and `3` take the word path), multiplies by the row's UWORD multiplier, and clamps the result to an unsigned 16-bit value. The main response builder performs corresponding reads for the first and second descriptors and serializes the generated values into its output buffer.
+
+The first two row bytes (`01 83`, `01 84`, etc.) are consistent with Mode $06 Monitor ID / Test ID fields (MID/TID). Treat that field interpretation as high confidence at the protocol level, but do not yet assign individual monitor/test names. The remaining header byte(s), control fields at `+0x1C/+0x1E`, and exact scaling/unit semantics are not fully named.
+
+The three memory-source results are candidates for the Mode $06 test result and its limits, but the exact ordering and per-record meanings have not yet been proven. Do not label them as minimum/maximum/result individually until the response serialization and representative record values are reconciled.
+
+### 8.4 Updated interpretation and remaining boundaries
+
+Working identification for the row family at `0x16750`:
+
+**`OBD_Mode06_Monitor_Test_Result_Table [V]`** — high-confidence functional identification from the `0x46` dispatch path, the handler's record traversal, and its scaled RAM/ROM source reads.
+
+This finding is local to the `0x16750` record family. The earlier `0x16728` consumers and the separate `0x166F4` / `0x166F8` paths have not been mapped onto these records and remain separate unresolved structures. Do not infer that the whole `0x16678` block is a single Mode $06 table.
+
+Still open:
+- exact count and complete end boundary of the Mode $06 row family;
+- precise meaning of the third header byte and the `+0x1C/+0x1E` control fields;
+- exact relationship/order of the three source results to Mode $06 test value and limit fields;
+- per-record MID/TID semantics and OEM monitor/test labels;
+- source units, scaling interpretation, and any per-test special cases;
+- whether any other adjacent structures share code or data ownership.
+
+### 8.5 Next bounded pass
+
+1. Trace the response serialization from `loc_BAE96` through its output-buffer caller and identify the exact byte layout returned for service $06.
+2. Decode the three source descriptors on a few representative rows, comparing raw bytes, source object widths, multipliers, and the serialized values.
+3. Reconcile `+0x1C/+0x1E` with the row-selection helper and determine whether those fields are availability, limit-type, or other metadata.
+4. Only then map individual MID/TID pairs to named monitor tests. Do not infer monitor names solely from the numeric IDs.
+
+### 8.6 Change control
+
+This is an additive evidence correction. The 32-byte stride and `0x16750` row base are now established for the Mode $06 family; full field semantics remain partial. No ROM bytes, RomRaider XML, work-order lifecycle, or scanner/tool code changed.
