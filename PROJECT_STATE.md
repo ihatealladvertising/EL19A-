@@ -1,5 +1,16 @@
 # EL19A Project State
 
+## Technical checkpoint — 2026-12-25: OBD Mode $06 descriptor crosswalk
+
+- Completed a broad decode of the target's Mode $06 descriptor family at `0x16750`: **43 records**, `0x20` stride, last row `0x16C90`. The earlier `0x16678` note remains intact; this checkpoint supersedes its then-open semantic inventory only for the `0x16750` subregion.
+- Highest-confidence individual mapping: MIDs A2–A5 are per-cylinder misfire counters. TID `0B` is the EWMA over the last ten driving cycles; TID `0C` is the current-cycle count. The four RAM-source pairs are recorded in the new evidence note.
+- Family-level crosswalks now group MID 01/02 (upstream A/F and downstream O2), 21 (catalyst), 39/3B/3C/3D (EVAP), 41/42 (sensor heaters), 81 (fuel system), and A1–A5 (misfire). Individual manufacturer-specific TIDs remain provisional where no exact Nissan target proof exists.
+- MID 02 TIDs 07/08 are strong generic minimum/maximum sensor-voltage test matches. MID 81 TID 80 is traced to a percent result using UASID 2F; TID 81 remains an unresolved count-based companion.
+- `0x0E9AC` is an active target threshold-curve lookup, but its misfire/knock role is not established; do not transfer the weak M4R `id_knks_thd_add` name to the target. CF48D misfire maps remain cross-architecture references only.
+- Evidence: `EVIDENCE/EL19A_OBD_MODE06_CROSSWALK_AND_RESULT_SOURCE_MAP_2026-12-25.md`. **Record-only:** no ROM, disassembly, XML/XDF, scanner/tool, or work-order lifecycle changes.
+- Next work, only if needed: producer-side sampling of the descriptor-indirected RAM fields and targeted resolution of the residual manufacturer-specific TIDs; do not repeat the inventory or launch a new scanner.
+
+
 ## Technical checkpoint — 2026-12-24: FFFF10BC producer boundary
 
 - The 724-row indexed-store candidate pool is fully reconciled against effective offsets; all 724 resolve and none writes `FFFF10BC`. This supersedes the earlier provisional 109-unresolved figure.
