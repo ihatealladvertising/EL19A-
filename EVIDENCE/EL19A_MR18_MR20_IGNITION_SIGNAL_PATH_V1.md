@@ -34,3 +34,78 @@ Two existing target candidates now have image-specific CFG rows in the linked co
 **`0x0E2ED` (16x1 UBYTE):** the exact-payload cohort already recorded in V1 has donor table addresses Qashqai `0x0F191`, BB13D/9AH3E `0x0F39D`, and 9SA1A `0x103BE`. The linked context shows their callsite families, one-byte axes (`0x0ED3A`, `0x0EF52`, `0x0FFB4`), signed/unsigned RAM-difference queries, branch gates and downstream helper consumers (`0x2309C`, `0x2314C`, `0x23100`). These are not the same raw query RAMs as EL19A's `FFFF1D3B - FFFF1D4C` path; donor units and functional role remain unresolved.
 
 Seven donor-only rows were added to the ignition TSV. The exact-payload links are retained as calibration correspondence only. None of these rows establishes a def-use join to EL19A's proven `FFFF85CB` timing byte or `FFFFF5C0` coil timer, nor does it identify a physical ignition sensor, temperature domain or timing correction.
+
+## 2026-12-25 EL19A GOV correction-to-timing join audit
+
+**Disposition:** RECORD_ONLY / bounded static target trace. WO90274 remains IN_PROGRESS. No XML, ROM, LST, A2L, calibration or lifecycle change.
+
+### Target-proven route from sub_441B0
+
+- The selected 8-point curve/scalar path in `sub_441B0` produces `FFFF1237`, then the local signed-clamped correction composition writes `FFFF1239` and `FFFF1D38`. The query is `U8[FFFF85A8] = min(U16[FFFF8596] >> 6, 255)` (12.5 RPM/count), and the curve helper uses the implicit 0,32,...,224 grid. The `0x0E858` override is dormant in f501 because ROM `0x87C7.bit0=0`; the normal/default and conditional curve branches remain separate.
+- The pinned listing has two code reads of `FFFF1D38`: `0x44ECE` and `0x59F74`. They are distinct consumers and must not be collapsed.
+
+### First consumer A — conditional FFFF14BC correction
+
+- `sub_44E74` reads `FFFF1D38` at `0x44ECE` on the branch where `U8[FFFF860B].bit3=1` (the `tst #8` / `bf loc_44EBE` polarity is verified from SH-2 T-bit semantics). That branch contributes to the bounded byte written at `FFFF1054+0x468 = FFFF14BC`.
+- `FFFF14BC` is not always the selected candidate. `sub_45114` selects `FFFF14BC` when `U8[FFFF101F]` is 1 or 2; otherwise it selects `FFFF14BD` when `FFFF99F0.bit6` is set, or when `FFFF860B.bit3` is set. On the remaining path it selects `FFFF14BC`.
+- Therefore a target dataflow exists from the `sub_441B0` result through `FFFF1D38 -> FFFF14BC -> FFFF1D4C` only under the relevant branch combination (notably `FFFF860B.bit3=1` and `FFFF101F` equal to 1 or 2). The meanings and reachability of these mode/state values are not assigned here.
+
+### First consumer B — separate FFFF1D36 state path
+
+- The mode-5 branch at `0x59F1A-0x59F3A` reaches `0x59F46`, reads `FFFF1D38` at `0x59F74`, and stores a UWORD at `FFFF1D36` at `0x59FF2`.
+- In the complete pinned listing, the only code references to `FFFF1D36` are reads at `0x59FAA` / `0x59FC4` and the write at `0x59FF2`, all inside this dispatcher routine. This is a mode/state accumulator path; it is not the writer of `FFFF14BD` and no route from `FFFF1D36` to the final timing byte is demonstrated.
+
+### FFFF14BD is an independent candidate
+
+- The actual `FFFF14BD` writer is `sub_44FDA` at `0x45106`, after the `0x1063C/0x1064C` lookup/scale calculation. Its inputs include `U8[FFFF84B8]`, `U8[FFFF84B7]`, `U16[FFFF84F8]` and `FFFF12F2`; it does not read `FFFF1D36` or `FFFF1D38`.
+- Thus the older statement that the `0x59F46` path produces `FFFF14BD` is superseded by this pinned-listing check: that path writes `FFFF1D36`; `FFFF14BD` is written at `0x45106` by `sub_44FDA`.
+
+### FFFF1D4C downstream and terminal timing boundary
+
+- `sub_45114` stores the selected `FFFF14BC/FFFF14BD` byte into `FFFF1D4C` at `0x4515A`. Its two direct readers are `sub_5AACA` at `0x5AB24` and `sub_5B1F4` at `0x5B222`; both form a signed `FFFF1D3B - FFFF1D4C` delta and feed reciprocal lookups using `0x0E2ED/0x0DE6E`.
+- The reviewed downstream outputs are internal state/record fields (`FFFF1D18`, `FFFF1DB6.bit3`, `FFFF11F2`, `FFFF26A8`) and `FFFF10CE`. The bounded search for `FFFF10CE` has no direct-symbol reader, but indexed/computed-pointer/copy/callback readers remain explicitly open.
+- The proven terminal timing route remains distinct: `sub_46E42` writes `FFFF1992` (`0x470B6`), `sub_470CC` consumes it and stages `FFFF85CB`, then `sub_27720` programs the ATU-II timer path. This audit establishes no def-use edge from `FFFF1D38`, `FFFF1D4C`, the reciprocal outputs, or `FFFF1D36` into `FFFF1992` / `FFFF85CB` / the timer programming.
+
+**Conclusion:** the GOV-family routine is not proven to be exclusively idle-deceleration timing; its result can enter a wider, mode-dependent correction/state network. However, the traced branch terminates in `FFFF1D4C` and reciprocal state calculations, not in the proven base/final spark-timing scheduler. Do not describe it as part of the base-ignition calculation without a further causal consumer. Do not downgrade or rename the existing V23 objects on this evidence.
+
+**Coverage limit:** this is a pinned-listing direct-symbol/GBR-path result, not a proof against every indirect or callback consumer. The unresolved `FFFF10CE` indexed/computed/callback boundary and the broader `sub_46E42` composition work remain under WO90274 / WO90228 as applicable.
+
+Sources: pinned Stage-16 LST SHA-256 `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`; FND-000045; WO90043; WO64849 (older candidate attribution superseded as noted above); WO90197; WO90228 reciprocal-query report; WO90366 terminal timing trace; WO90274.
+
+
+## 2026-12-25 EL19A GOV correction-to-timing join audit
+
+**Disposition:** RECORD_ONLY / bounded static target trace. WO90274 remains IN_PROGRESS. No XML, ROM, LST, A2L, calibration or lifecycle change.
+
+### Target-proven route from sub_441B0
+
+- The selected 8-point curve/scalar path in `sub_441B0` produces `FFFF1237`, then the local signed-clamped correction composition writes `FFFF1239` and `FFFF1D38`. The query is `U8[FFFF85A8] = min(U16[FFFF8596] >> 6, 255)` (12.5 RPM/count), and the curve helper uses the implicit 0,32,...,224 grid. The `0x0E858` override is dormant in f501 because ROM `0x87C7.bit0=0`; the normal/default and conditional curve branches remain separate.
+- The pinned listing has two code reads of `FFFF1D38`: `0x44ECE` and `0x59F74`. They are distinct consumers and must not be collapsed.
+
+### First consumer A — conditional FFFF14BC correction
+
+- `sub_44E74` reads `FFFF1D38` at `0x44ECE` on the branch where `U8[FFFF860B].bit3=1` (the `tst #8` / `bf loc_44EBE` polarity is verified from SH-2 T-bit semantics). That branch contributes to the bounded byte written at `FFFF1054+0x468 = FFFF14BC`.
+- `FFFF14BC` is not always the selected candidate. `sub_45114` selects `FFFF14BC` when `U8[FFFF101F]` is 1 or 2; otherwise it selects `FFFF14BD` when `FFFF99F0.bit6` is set, or when `FFFF860B.bit3` is set. On the remaining path it selects `FFFF14BC`.
+- Therefore a target dataflow exists from the `sub_441B0` result through `FFFF1D38 -> FFFF14BC -> FFFF1D4C` only under the relevant branch combination (notably `FFFF860B.bit3=1` and `FFFF101F` equal to 1 or 2). The meanings and reachability of these mode/state values are not assigned here.
+
+### First consumer B — separate FFFF1D36 state path
+
+- The mode-5 branch at `0x59F1A-0x59F3A` reaches `0x59F46`, reads `FFFF1D38` at `0x59F74`, and stores a UWORD at `FFFF1D36` at `0x59FF2`.
+- In the complete pinned listing, the only code references to `FFFF1D36` are reads at `0x59FAA` / `0x59FC4` and the write at `0x59FF2`, all inside this dispatcher routine. This is a mode/state accumulator path; it is not the writer of `FFFF14BD` and no route from `FFFF1D36` to the final timing byte is demonstrated.
+
+### FFFF14BD is an independent candidate
+
+- The actual `FFFF14BD` writer is `sub_44FDA` at `0x45106`, after the `0x1063C/0x1064C` lookup/scale calculation. Its inputs include `U8[FFFF84B8]`, `U8[FFFF84B7]`, `U16[FFFF84F8]` and `FFFF12F2`; it does not read `FFFF1D36` or `FFFF1D38`.
+- Thus the older statement that the `0x59F46` path produces `FFFF14BD` is superseded by this pinned-listing check: that path writes `FFFF1D36`; `FFFF14BD` is written at `0x45106` by `sub_44FDA`.
+
+### FFFF1D4C downstream and terminal timing boundary
+
+- `sub_45114` stores the selected `FFFF14BC/FFFF14BD` byte into `FFFF1D4C` at `0x4515A`. Its two direct readers are `sub_5AACA` at `0x5AB24` and `sub_5B1F4` at `0x5B222`; both form a signed `FFFF1D3B - FFFF1D4C` delta and feed reciprocal lookups using `0x0E2ED/0x0DE6E`.
+- The reviewed downstream outputs are internal state/record fields (`FFFF1D18`, `FFFF1DB6.bit3`, `FFFF11F2`, `FFFF26A8`) and `FFFF10CE`. The bounded search for `FFFF10CE` has no direct-symbol reader, but indexed/computed-pointer/copy/callback readers remain explicitly open.
+- The proven terminal timing route remains distinct: `sub_46E42` writes `FFFF1992` (`0x470B6`), `sub_470CC` consumes it and stages `FFFF85CB`, then `sub_27720` programs the ATU-II timer path. This audit establishes no def-use edge from `FFFF1D38`, `FFFF1D4C`, the reciprocal outputs, or `FFFF1D36` into `FFFF1992` / `FFFF85CB` / the timer programming.
+
+**Conclusion:** the GOV-family routine is not proven to be exclusively idle-deceleration timing; its result can enter a wider, mode-dependent correction/state network. However, the traced branch terminates in `FFFF1D4C` and reciprocal state calculations, not in the proven base/final spark-timing scheduler. Do not describe it as part of the base-ignition calculation without a further causal consumer. Do not downgrade or rename the existing V23 objects on this evidence.
+
+**Coverage limit:** this is a pinned-listing direct-symbol/GBR-path result, not a proof against every indirect or callback consumer. The unresolved `FFFF10CE` indexed/computed/callback boundary and the broader `sub_46E42` composition work remain under WO90274 / WO90228 as applicable.
+
+Sources: pinned Stage-16 LST SHA-256 `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`; FND-000045; WO90043; WO64849 (older candidate attribution superseded as noted above); WO90197; WO90228 reciprocal-query report; WO90366 terminal timing trace; WO90274.
