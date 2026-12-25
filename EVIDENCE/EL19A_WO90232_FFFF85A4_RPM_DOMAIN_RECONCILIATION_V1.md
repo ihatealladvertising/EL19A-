@@ -201,3 +201,31 @@ Pinned listing: EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANN
 **Freshness is not unconditional:** bit 0 is driven by the FFFFB62A == 10 event-count condition, while loc_3470C is driven by the independent bit-3 dispatcher gate (plus the bit-1 entry/re-entry gate). The counter's first-use value remains unknown, and a bit-0 release can snapshot an older source value if the six-entry producer group has not run recently. The later sub_31070 IPR-clear path can also clear IPRF; its runtime reachability relative to the continuing Path B loop remains unresolved. This is event-level serialization, not a guarantee of one fresh producer update per snapshot and not a firmware-wide single-writer proof.
 
 No XML definition is changed by this result. It does not resolve the x50-versus-x400 axis-domain contradiction.
+
+
+## 2026-12-25 frozen disposition — direct U8 FFFF85A4 map axes
+
+**Freeze scope:** the seven V23 map views whose target readers use UBYTE `FFFF85A4`. This freezes the present definition policy; it does not close WO90232, establish every writer in the firmware, or identify the functions of the seven maps.
+
+### Frozen finding
+
+1. **Secure query representation:** these readers pass `U8[FFFF85A4]` directly into their target lookup helpers. The relevant `sub_22B44`, `sub_22B7C`, and `sub_22DA8` paths compare the byte against stored UBYTE breakpoints; no hidden ×50, ×4, or ×8 query conversion was found. The byte-query coordinate itself is therefore verified as raw UBYTE.
+
+2. **Known producer arithmetic:** the pinned target listing establishes `U16[FFFF85CE] = U16[FFFF8596] >> 3`; `U16[FFFF85DA]` receives the same shifted source in the BSR delay slot at `0x3477A`. The `BF` at `0x34790` is not `BF/S`, so its following instruction performs the saturating clamp only on the fall-through path. At `0x34798`, the BSR delay slot writes `min(U16[FFFF85CE] >> 5, 0xFF)` to `FFFF85CC` before `sub_3459C` begins. That callee's return value is not the stored byte. The known snapshot copy then maps `FFFF85CC` to `FFFF85A4`.
+
+3. **Why ×400 is not adopted:** PID 0x0C serialization and SAE decoding make the known `FFFF85DA` producer representation 12.5 diagnostic RPM per count. Combining that with the known right-shift relation yields a mathematically coherent 400-RPM-per-`FFFF85A4` count on that producer path (subject to the snapshot carrying that producer value). This arithmetic is retained as evidence; it is **not** by itself proof that the seven ROM breakpoint vectors are intended as physical RPM axes. Applying ×400 to those vectors gives ranges such as 6,400–48,000 RPM for `0x0A0E2`, 6,400–25,600 RPM for `0x0A652/0x0AC12`, 0–32,000 RPM for `0x0AB72`, and 3,200–48,000 RPM for the `0x0B012/0x0B112/0x0B212` family. Those outcomes are not a credible basis for promoting ×400 as the practical map-axis definition without independent evidence of the maps' operating domains.
+
+4. **Why ×50 is not verified:** ×50 produces contextually plausible display ranges, but the examined query helpers contain no ×50 conversion and the currently known producer/mirror chain does not produce a 50-RPM-per-count byte. The ×50 presentation remains a user-approved working hypothesis only; it is not target-verified and must not be described as a resolved physical scale.
+
+5. **Freshness boundary:** the recent interrupt trace proves conditional producer-before-snapshot ordering when the bit-3-gated `0x21858` callback group executes. The release bit-0 event does not force that group to run. Therefore a snapshot can copy an older `FFFF85CC` value, and unconditional per-snapshot freshness is not established. The known-path arithmetic does not eliminate the bounded alternate-writer, IPRF-lifecycle, or runtime-cadence boundaries already recorded above.
+
+### Frozen V23 policy
+
+- Canonical evidence-grade disposition for these seven views: **raw UBYTE query coordinate; physical RPM mapping unresolved**.
+- Do **not** promote or restore `Axis_RPM_x400` for these map views on the strength of the diagnostic arithmetic alone.
+- Preserve the current V23 `Axis_RPM_x50` views only as explicitly **provisional/contextual presentation**. Do not call ×50 verified.
+- Keep `0x0AB62` separate and raw: its first query is `FFFF33EE`, not `FFFF85A4`, even though it shares ROM axis storage `0x0F54E` with `0x0AB72`.
+- Keep `0x0A272` separate: it shares ROM axis storage `0x0E006` with `0x0A0E2`, but its query is UWORD `FFFF85DA` and its target lookup uses a different breakpoint-comparison convention. This freeze does not alter its separate ×50 view.
+- No XML, ROM, LST, A2L, map payload, geometry, or axis bytes are changed by this freeze.
+
+**Disposition:** FROZEN AS ABOVE. Reopen only if independent target evidence resolves the producer/query discrepancy—for example, a proven alternate runtime value path, call-time capture, or independently established physical operating domain. Further repetition of the existing helper arithmetic is not a sufficient reopening trigger. WO90232 remains **IN_PROGRESS**; this bounded axis disposition is not a work-order closure.
