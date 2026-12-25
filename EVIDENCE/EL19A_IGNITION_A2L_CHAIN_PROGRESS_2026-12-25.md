@@ -49,7 +49,7 @@ The selector forms a conditioned UBYTE difference from `U8[FFFF84B6]` and `U8[FF
 
 **Storage representation:** the current curated definition now includes `0x0F312` and `0x0F31E` as separate 4-point roots; `0x0F316` remains one 8-byte root whose first and second four-byte halves are the separate windows at `0x0F316` and `0x0F31A`; `0x0F322` remains a distinct 4-point root. This preserves the packed storage without overlapping XML entries.
 
-**Sink correction:** the instruction at `0x45C94` stores the selected byte using base `FFFF1054` plus `0x5C9`, i.e. `FFFF161D`. The prior sidecar text that named `FFFF15BD` is not supported by this store; the inspected listing contains `FFFF15BD` only as a RAM declaration in this area. The downstream consumer of `FFFF161D` and a join to `FFFF85CB`/ATU-II timing remain unproven.
+**Sink correction:** the instruction at `0x45C94` stores the selected byte using base `FFFF1054` plus `0x5C9`, i.e. `FFFF161D`. The earlier `FFFF15BD` sink label was incorrect. Rows AX-008 through AX-012 in `EVIDENCE/EL19A_SCALAR_ARRAY_COMPLETION/array_extent_register_v1.tsv` have been corrected to the common store at `FFFF1054+0x5C9 = FFFF161D` (PC `0x45C94`). `FFFF15BD` remains a RAM declaration in the inspected listing, not the destination of these five lookup branches. The downstream consumer of `FFFF161D` and a join to `FFFF85CB`/ATU-II timing remain unproven.
 
 All target values remain `Raw_UBYTE`; sample-index axes are used. No degree-scale or suffix-specific labels are asserted.
 ## 4. Existing ignition-trim maps — A2L cross-reference reaffirmed, labels remain frozen
@@ -69,7 +69,7 @@ Completed in the current sequence:
 - `mTADVC1/mTADVC2`: paired target query/axis match at `0x0E46C/0x0E47C`; see §6.
 - `mTTRADV*`: five branch-selected target windows now carry a family-level `mTTRADV` label in V23; individual branch suffix mapping remains open; see §3.
 
-**No target match for `mTVTCNK`:** the donor expects a four-point UBYTE curve on a VTC cam-angle axis. Target `0x0E4D4` is already supported as the `mTAFMRCGH`/AFM-diagnosis family (not VTC); `0x0F4BE` is an ETC active-window correction; `0x1037C` and `0x10D12` are UWORD objects and do not meet the donor storage contract. No VTC-angle query/domain was established, so no VTC label is applied.
+**No target match for `mTVTCNK`:** the donor expects a four-point UBYTE curve on a VTC cam-angle axis. Target `0x0E4D4` is currently titled `mTAFMRCGH` in V23, but its joint crosswalk still marks that donor association `DONOR_HYPOTHESIS_ONLY`; it is a competing non-VTC lead, not target-proven AFM diagnosis. `0x0F4BE` is an ETC active-window correction, while `0x1037C` and `0x10D12` are UWORD objects and do not meet the donor storage contract. No target VTC-angle query/domain was established, so no VTC label is applied.
 
 **Next A2L work:** resolve the branch conditions for the five `mTTRADV*` windows if the individual suffix names can be distinguished. Do not repeat the target window census or force the idle-step suffix onto a branch without a matching state condition.
 
