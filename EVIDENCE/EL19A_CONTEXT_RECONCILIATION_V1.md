@@ -56,3 +56,12 @@ The current generated files are under `out/context_reconciliation/multimodal_v2/
 ## Completeness boundary
 
 The current V22 definition inventory is countable (374 roots and 384 axis children), but it is **not a complete inventory of all reader-backed EL19A curves**: `0x0EBE8` alone disproves that stronger claim, and the source-only register exposes 36 more external addresses with reader calls. The evidence supports a defensible V22 membership list plus a separately ranked external-candidate cohort; it does not yet support saying that every calibration table in the entire ROM has been found or semantically identified.
+
+
+## Subsequent adjudication — 2026-12-25
+
+The earlier `0x0E6F6` hold above is superseded by `EVIDENCE/EL19A_0E6F6_FALSE_ROOT_AND_E6F8_READER_TRACE_V1.md`: the scanner's call-PC association at `0x434FE` conflicts with the target CFG pointer calculation, which selects the `0x0DAB6` bank. Bytes at `0x0E6F6–0x0E6F7` are the tail of an eight-byte `0x05` constant run; reject `0x0E6F6` as an independent root.
+
+The paired `0x10C32` residual is resolved by `FINDINGS/reconciliations/REC-000048.md`: it is an all-zero 8×1 UWORD reader window beginning five UWORDs into the existing `0x10C28` vector, overlapping it by six bytes. Preserve the one non-tunable `0x10C28` XML object; `0x10C32` and `0x10C42` are reader aliases/windows, not separate calibration objects.
+
+These are object-boundary dispositions only. No physical semantic label or tunable function is assigned to either address.
