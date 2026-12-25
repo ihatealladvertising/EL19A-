@@ -157,3 +157,64 @@ The bounded V23/target review did not find a convincing four-curve grouping with
 **A2L extraction erratum:** the source A2L declares `mTSCKRET` at donor `0xF13E` as an **8-point UWORD** curve (`REC_UWORD_C`), not UBYTE as the older summary in `CONTROL/WO65312.md` states. Its fixed axis uses `COMP_0314_S` (0..49.28 degrees in 7.04-degree steps). Treat the raw A2L declaration as authoritative for the next target search. Its donor 1-degree Z conversion remains metadata only.
 
 **Next clue:** search the target for the `mTSCKRET` re-acceleration shock-retard contract (8-point UWORD on the fixed 0..49.28° donor axis), then follow its reader and branch relationship. If no target match meets the shape/query/call-context expectation, leave it unlabelled and proceed to the next characteristic in the same advance-calculation group.
+
+
+## 11. Mid-range coolant-temperature retard trio — target family match
+
+### Donor-side prediction
+
+The V6 A2L groups three curves in `KF7-320A.13[N]`, function description **“Calculation of mid-range coolant temperature retard volume”**:
+
+- `mTA5N`: 16-point UBYTE RPM factor; fixed 0..6000 RPM axis in 400-RPM steps; donor `COMP_0032 = 1/256`.
+- `mTA5TP`: 8-point UBYTE basic-value curve; fixed axis 0,2,...,14 using `COMP_0122_S = x*2`; donor `COMP_0017) identity Z.
+- `mTA5TW`: 16-point UBYTE coolant factor; fixed -40..+110 °C axis in 10 °C steps; donor `COMP_0032 = 1/256`.
+
+This predicts a three-term family: an RPM-dependent factor, a basic value, and an ECT-dependent factor feeding one intermediate retard-volume calculation. No donor Z conversion is transferred.
+
+### Target-side match
+
+The target has a direct three-lookup cluster in `sub_449C2`; the calls share the caller's arithmetic and the three selected results are multiplied with a separate byte at `FFFF105C) and a coefficient in the `FFFF1D99) state block. The bounded product is published at `FFFF1C78).
+
+| Target root | A2L member | Target reader/query | Result |
+|---|---|---|---|
+| `0x0E424` | `mTA5N` | `sub_22E10) at `0x44A00`; query `U8[FFFF85A9]`; helper grid 0,16,...,240 | `FFFF105D) |
+| `0x0E434` | `mTA5TP` | `sub_22DF8) at `0x449F2`; query `U16[FFFF8494] >> 7); helper grid 0,32,...,224 | `FFFF105E) |
+| `0x0E43C` | `mTA5TW` | `sub_22E10) at `0x44A0E); query `U8[FFFF84B8]` (AN27 ECT); helper grid 0,16,...,240 | `FFFF105F) |
+
+For `mTA5N`, the target producer lineage establishes `U8[FFFF85A9] = min(U16[FFFF8596] >> 7,255)`, 25 RPM/count. The target 16-point helper grid therefore matches 0..6000 RPM in 400-RPM steps exactly.
+
+For `mTA5TW`, target AN27 conversion is 0.625 °C/count with -40 °C offset. The 16-point helper grid therefore matches -40..+110 °C in 10 °C steps exactly.
+
+For `mTA5TP`, the donor fixed-axis values are 0,2,...,14, while the target helper samples raw query grid 0,32,...,224. The caller source `FFFF8494) is not physically identified, so preserve the raw target grid; do not rename it as throttle position or apply the donor `x*2` axis without further source proof.
+
+The same function cluster, sibling storage types and lengths, matching RPM and ECT domains, distinct result staging bytes, and common multiply/composite path jointly support a strong family mapping. The target's final output remains an internal bounded value at `FFFF1C78); this establishes the intermediate retard calculation family, not a direct degree-valued spark term or final spark/coil consumer.
+
+### V23 disposition
+
+Updated both `CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml` and the matching XDF:
+
+- `0x0E424`: `Nissan [P] mTA5N — Mid-Range Coolant Retard Rotation Factor vs RPM`; target RPM axis retained.
+- `0x0E434`: `Nissan [P] mTA5TP — Mid-Range Coolant Retard Basic Value Curve`; target raw 0..224 query axis retained.
+- `0x0E43C`: `Nissan [P] mTA5TW — Mid-Range Coolant Retard Correction vs ECT`; implicit target query axis now displays as -40..+110 °C using the proven AN27 conversion.
+
+All three Z domains remain `Raw_UBYTE`. No donor 1/256, 1-degree or TP engineering conversion was imported. Category is `Main//Ignition Timing//Correction Inputs (Provisional)`.
+
+Current V23 blobs:
+- XML: `bf94a477b4217caf747f0f3408980fb2f4d57b6d` (update commit `cd74db0e3310614c10f95a9a7aec4dfde72c4297`).
+- XDF: `b38fb8d35be761833e365f82f29ceaa40e266ae6` (update commit `6ea88d69dd9329c6b45e792550501ea89caed359`).
+
+Source records: `EVIDENCE/EL19A_WO90228_VECTOR_TRACE_V6_ROOT_REGISTER_AND_MAP_ERRATA.md` §2; `CONTROL/WO90228.md` Action C RPM provenance; `CONTROL/WO65312.md` A2L inventory (with the source A2L declarations used for exact axis/storage corrections); `EVIDENCE/EL19A_IGNITION_DEFINITION_RECONCILIATION_2026-12-25.md` for the wider ignition boundary.
+
+## 12. Advance/retard rate and shock-retard candidates — no target family match
+
+The `mTADLM21/22) and `mTRELM21/22) donor quartet predicts four 8-point UWORD curves in `R301.23.ADV_calculation_1_1_2`, with a shared fixed index 0..7 and donor `COMP_0081 = 1/256` Z conversion. The bounded V23/reader search did not reveal a target four-curve grouping with the expected common call/function relationship. The tempting `0x10BAE` vector is rejected: it is a selector-indexed Q15 coefficient feeding the separate `FFFF287E` threshold/status path, not an identified advance/retard rate limiter. No Nissan labels are assigned to the quartet.
+
+The donor `mTSCKRET` source A2L actually declares an 8-point **UWORD** curve (the older summary in `CONTROL/WO65312.md` incorrectly lists UBYTE). Target lookalikes do not satisfy its function/query contract:
+- `0x0F13E` is an 8-byte UBYTE zero lookup that persists as a flag in the `FFFF2F04` state machine (FND-000054 / REC-000055).
+- `0x10BC8` is an 8-point UWORD curve with a separate increasing UWORD breakpoint vector at `0x10BD8` and interpolated readers in unrelated routines; the query/axis and consumer context do not match the donor fixed 8-point shock-retard curve.
+- `0x10C28` is an all-zero UWORD control vector; `0x10C32) and `0x10C42` are overlapping/adjacent reader windows, not additional editable roots (REC-000048).
+Likewise, `0x10C08` is an 8-point constant UWORD axis-backed object queried through `sub_22F54` using explicit axis `0x1131A` in `sub_588BA`; it does not establish an ignition-side `mTSCKONC` retard-timing adjustment curve. No Nissan symbols are assigned to `mTSCKRET` or `mTSCKONC`.
+
+### Next A2L clue
+
+Continue within the same coolant-compensation calculation sequence with `mTMKAVN` and `mTMKAVP` in `KF7-320A.14[1]`: an 8-point UBYTE rotation-indexed advance-rate curve (400..3200 RPM, 400-RPM steps) and an 8-point UBYTE basic/TP-indexed advance-rate curve (0,2,...,14). Treat donor Z conversions only as predictions; target query, function grouping and sibling calculation determine whether and how to label them.
