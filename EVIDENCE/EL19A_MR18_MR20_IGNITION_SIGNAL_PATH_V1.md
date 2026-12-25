@@ -199,3 +199,20 @@ The prior description “correction branch gate” is now refined: bit4 does not
 - The routine writes its result/state through `FFFF1D18` and related intermediate fields. The target `0x092DC=0xFFFF` threshold can force the enabled-path result to zero; the zero path at `0x5ACC8` clears `FFFF1DCA.bit4`. The parent then calls `sub_5AD0E`, which consumes `FFFF1D18` and updates `FFFF1DB6.bit3`.
 
 **Updated interpretation boundary:** the proven loop is now `sub_5B1F4 -> FFFF10CE -> sub_5B29C -> FFFF1DCA.bit4 -> sub_5AACA query-mode selection -> common reciprocal lookup -> FFFF1D18 -> threshold/flag-state updates`. This is a conditional internal correction/state loop with feedback. It is not a proven base ignition timing or terminal coil-timer input; no edge to `FFFF1992/FFFF85CB/ATU-II` has been established.
+
+
+### 2026-12-25 — Separate `FFFF1DB6.bit3` from the neighboring bit4 status family
+
+The `FFFF1DB6` byte must not be treated as a single-purpose correction flag.
+
+**Bit 3 writer**
+- `sub_5AD0E` is called once in the indexed call summary: `sub_5BD7C -> sub_5AD0E` at `0x5BF4C`.
+- It reads UWORD `FFFF1D18` at `0x5AD14`, reads the existing `FFFF1DB6` byte at `0x5AD18`, tests the word for zero at `0x5AD1A`, then clears only mask `0x08` when zero or sets only mask `0x08` when nonzero. It stores the preserved byte at `0x5AD22`.
+- This is an explicit `FFFF1D18 != 0 -> FFFF1DB6.bit3=1` state encoding, not a direct copy of any physical sensor or timing value.
+
+**Other identified accesses are not bit3 consumers**
+- The bounded WO65118 fixed-offset/GBR xref has the following other `FFFF1DB6` accesses: `sub_45354` reads/writes the byte while modifying a separate `0x04` flag; `sub_5A020` reads/writes it while setting or clearing `0x10`; `sub_5A160`, `sub_5A2B4`, `sub_5A3BA`, and `sub_5AD68` explicitly test or clear `0x10`.
+- These routines therefore concern bit2/bit4 or preserve the whole byte; they do not establish a read/test/use of bit3. In particular, the apparent downstream consumers previously listed from the same byte are **not** proven consumers of the bit3 written by `sub_5AD0E`.
+- Within this bounded xref, no separate bit3 test/read consumer is identified. This is not a claim that every computed, copied, DMA, or unindexed access across the entire ROM has been exhaustively excluded.
+
+**Updated stop boundary:** `FFFF1D18 -> sub_5AD0E -> FFFF1DB6.bit3` is a proven internal status write. Its downstream bit3 consumer is presently unlocated. The adjacent bit4 family has its own consumers and must remain separate. Neither bit family currently supplies a demonstrated edge into `FFFF1992/FFFF85CB/ATU-II` or final coil timing.
