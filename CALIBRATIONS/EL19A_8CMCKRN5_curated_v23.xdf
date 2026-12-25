@@ -8599,30 +8599,30 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x10F6" flags="0x0">
-    <title>2D IMPL uint8 16x1 [CONST] (0x0E46C)</title>
-    <description>ROM Pattern: CONST uint8[16] all=0 (0x0).</description>
+    <title>Nissan mTADVC1 — Splashing-Noise Compensation vs Coolant Temperature [Target A2L/query match; Raw UBYTE] (0x0E46C)</title>
+    <description>Target A2L family/query-axis match: sub_44C60 / sub_22E10 at 0x44C70; U8[FFFF84B8] AN27 ECT; 10 degC per point. Raw UBYTE cells are all zero in f501.bin; no final spark-timer join claimed.</description>
     <CATEGORYMEM index="0" category="51" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>16</indexcount>
-      <units>raw</units>
+      <units>degC</units>
       <outputtype>4</outputtype>
       <DALINK index="0" />
-      <LABEL index="0" value="0" />
-      <LABEL index="1" value="16" />
-      <LABEL index="2" value="32" />
-      <LABEL index="3" value="48" />
-      <LABEL index="4" value="64" />
-      <LABEL index="5" value="80" />
-      <LABEL index="6" value="96" />
-      <LABEL index="7" value="112" />
-      <LABEL index="8" value="128" />
-      <LABEL index="9" value="144" />
-      <LABEL index="10" value="160" />
-      <LABEL index="11" value="176" />
-      <LABEL index="12" value="192" />
-      <LABEL index="13" value="208" />
-      <LABEL index="14" value="224" />
-      <LABEL index="15" value="240" />
+      <LABEL index="0" value="-40" />
+      <LABEL index="1" value="-30" />
+      <LABEL index="2" value="-20" />
+      <LABEL index="3" value="-10" />
+      <LABEL index="4" value="0" />
+      <LABEL index="5" value="10" />
+      <LABEL index="6" value="20" />
+      <LABEL index="7" value="30" />
+      <LABEL index="8" value="40" />
+      <LABEL index="9" value="50" />
+      <LABEL index="10" value="60" />
+      <LABEL index="11" value="70" />
+      <LABEL index="12" value="80" />
+      <LABEL index="13" value="90" />
+      <LABEL index="14" value="100" />
+      <LABEL index="15" value="110" />
     </XDFAXIS>
     <XDFAXIS id="y" uniqueid="0x0">
       <indexcount>1</indexcount>
@@ -8644,30 +8644,30 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x10F7" flags="0x0">
-    <title>2D IMPL uint8 16x1 [CONST] (0x0E47C)</title>
-    <description>ROM Pattern: CONST uint8[16] all=0 (0x0).</description>
+    <title>Nissan mTADVC2 — Splashing-Noise Compensation vs Engine Speed [Target A2L/query match; Raw UBYTE] (0x0E47C)</title>
+    <description>Target A2L family/query-axis match: sub_44C60 / sub_22E10 at 0x44C7E; U8[FFFF85A9], 25 RPM/count; 400 RPM per point. Raw UBYTE cells are all zero in f501.bin; no final spark-timer join claimed.</description>
     <CATEGORYMEM index="0" category="51" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>16</indexcount>
-      <units>raw</units>
+      <units>RPM</units>
       <outputtype>4</outputtype>
       <DALINK index="0" />
       <LABEL index="0" value="0" />
-      <LABEL index="1" value="16" />
-      <LABEL index="2" value="32" />
-      <LABEL index="3" value="48" />
-      <LABEL index="4" value="64" />
-      <LABEL index="5" value="80" />
-      <LABEL index="6" value="96" />
-      <LABEL index="7" value="112" />
-      <LABEL index="8" value="128" />
-      <LABEL index="9" value="144" />
-      <LABEL index="10" value="160" />
-      <LABEL index="11" value="176" />
-      <LABEL index="12" value="192" />
-      <LABEL index="13" value="208" />
-      <LABEL index="14" value="224" />
-      <LABEL index="15" value="240" />
+      <LABEL index="1" value="400" />
+      <LABEL index="2" value="800" />
+      <LABEL index="3" value="1200" />
+      <LABEL index="4" value="1600" />
+      <LABEL index="5" value="2000" />
+      <LABEL index="6" value="2400" />
+      <LABEL index="7" value="2800" />
+      <LABEL index="8" value="3200" />
+      <LABEL index="9" value="3600" />
+      <LABEL index="10" value="4000" />
+      <LABEL index="11" value="4400" />
+      <LABEL index="12" value="4800" />
+      <LABEL index="13" value="5200" />
+      <LABEL index="14" value="5600" />
+      <LABEL index="15" value="6000" />
     </XDFAXIS>
     <XDFAXIS id="y" uniqueid="0x0">
       <indexcount>1</indexcount>
