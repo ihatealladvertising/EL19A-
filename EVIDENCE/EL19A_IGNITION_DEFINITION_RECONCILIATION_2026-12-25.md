@@ -17,7 +17,7 @@ Positive trim advances; negative trim retards. This is the owner's strategy inte
 - `0x0A0F2` is the strongest current EL19A timing-state correction input. It is an 8×8 UBYTE lookup queried by load-derived `U8[FFFF84A4]` and timer-capture/delta-derived `U8[FFFF85D1]`. The latter's physical coordinate remains unresolved, so its XML axis is now raw rather than RPM.
 - The result is centered by subtracting `0x80` into signed `FFFF1088`. `sub_46E42` combines that with `FFFFB374` and conditional state terms, then writes `FFFF1992`; `sub_470CC` stages the result at `FFFF85CB` and passes it into the ATU-II Timer11 scheduling path.
 - This proves a conditional contribution to timing state, not a direct MBT-relative trim, not the MBT baseline, and not a degrees-per-count scale.
-- `0x09B2E`, `0x09C2E` and `0x09DAE` remain ignition timing trim candidates. The XDF/donor crosswalk supports cold-engine, warm high-octane and warm regular-fuel labels; target inspection shows internal staging and 7-bit masking, with mode bit 5 selecting `0x09C2E` and the default inspected branch using `0x09DAE`. The candidate family is not proven to encode direct MBT deltas or degrees. The high-bit marker semantics and x−64 donor conversion are not established.
+- `0x09B2E`, `0x09C2E` and `0x09DAE` remain ignition timing trim candidates, with the frozen cold-engine / warm-high-octane / warm-regular-fuel labels retained as XDF/donor cross-references rather than fully proven target operating semantics. The selector audit in FND-000031 / WO70084 supersedes the older shorthand: `FFFF1D7D.bit7` is the pointer chooser (`0` → `0x09C2E`, `1` → `0x09DAE`), and its initializer copies ROM `0x87CB.bit7`; the pinned byte is `0x01`, so the post-initialization bit is clear and `0x09C2E` is selected. These two 256-byte payloads are identical, so the pointer choice is numerically neutral. `FFFF1D81.bit5` is not the map selector: it gates 2-read versus 3-read lookup-path shape. It is `1` at reset and no writer to bit 5 was found in the pinned image; ROM `0x8CD1.bit1` is also `1`, enabling the three-read variants. `0x09B2E` is conditionally read under the separate `FFFF84BA` threshold branches (constants `0x78` and `0x6E`). No target-side octane/fuel input has been tied to a selector that changes the calibration payload. The candidate family is not proven to encode direct MBT deltas or degrees; high-bit marker semantics and x−64 donor conversion remain unresolved.
 - Accordingly, all four objects remain raw UBYTE. No MBT reference producer or physical angular conversion is claimed.
 
 ## 2. GOV / GOV3 family
@@ -75,3 +75,15 @@ The freeze applies to display labels and selector-role naming only. It does **no
 Cell-value boundary: `0x09B2E` is the distinct payload; `0x09C2E` and `0x09DAE` are byte-for-byte identical. The cell values distinguish the first payload from the shared pair, but cannot distinguish the two members of that pair. Their separate frozen labels are supported by the target's selector/call-path evidence, not by different stored cell values. The supplied `sentra_RR.jpg` was reviewed as a reference presentation; its source-side “low/high detonation” wording is not imported as a direct EL19A physical-mode claim.
 
 No ROM bytes, table extents, axes, scalings, or work-order lifecycle fields were changed. WO90274 remains IN_PROGRESS.
+
+
+## 7. Selector-process correction — 2026-12-25
+
+The detailed caller/selector audit in `FINDINGS/records/FND-000031.md` and `CONTROL/WO70084.md` supersedes the earlier shorthand that mode bit 5 selects the high-octane map.
+
+- `FFFF1D7D.bit7` is the actual `0x09C2E` / `0x09DAE` map-pointer chooser. Its initializer at PC `0x29164` takes the bit from ROM `0x87CB.bit7`; pinned ROM byte `0x87CB=0x01` clears the bit. Thus `0x09C2E` is selected after initialization. The two target payloads are byte-identical, so this choice does not change lookup values.
+- `FFFF1D81.bit5` is a 2-read / 3-read path-shape gate within `sub_472DC`; it is not an octane-map selector. The full symbolic-reference scan found no writer to bit 5; the RAM mirror is `0xFF` at reset, so the bit is 1 in the pinned image. The only writes to this byte set or clear bit 7.
+- ROM `0x8CD1=0x86` has bit 1 set and is the second gate, so the three-read path variants are active in the pinned build. The separate threshold input `FFFF84BA` chooses which sub-path is taken against ROM bounds `0x8F09=0x78` and `0x8F0A=0x6E`; its producer/physical meaning is not located.
+- No target-side fuel/octane input or runtime process has been shown to switch between numerically distinct high-octane and regular-fuel payloads. Do not tune `0x09C2E` under the assumption that the current firmware selects it conditionally for high-octane fuel.
+
+This correction supersedes the prior sentence in §1 that attributed `0x09C2E` selection to mode bit 5. No WOs were reopened or changed.
