@@ -168,3 +168,36 @@ The SHA-pinned annotated listing above was used to inspect the nested descendant
 - The callback root then scales the returned sample and its RTS delay-slot store at 0x253BA writes UWORD FFFF17C2 (FFFF1798 + 0x2A). The helper's computed peripheral addresses therefore do not provide an alternate 85CC/85A4 writer in this call.
 
 **Updated bounded disposition:** no 85CC/85A4 alias was found in the inspected sub_90EA4 descendant stores or the sub_2AA64 peripheral access path. This closes those two specific callback-descendant questions to the extent of the pinned listing and traced call arguments. It does not prove global single-writer status: other callback groups, interrupt re-entry, DMA/other hardware agents, stack corruption/aliasing outside this call path, and all possible computed writers elsewhere remain outside scope. The FFFF85A4 producer/snapshot ordering question is still open. No XML change; ×50 remains a contextual working hypothesis only, not target-verified. WO90232 remains IN_PROGRESS.
+
+## 2026-12-24 interrupt-entry/exit and producer-to-snapshot ordering (bounded)
+
+Pinned listing: EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS.lst; SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549.
+
+### 1. TRAPA service and priority eligibility
+
+- ROM vector word 0x200FC points to INT_TRAPA62 at 0x25004. INT_TRAPA62 calls sub_24D98 at 0x2508A; sub_246EC invokes sub_259C4, which writes 0x6FFF to IPRF at FFFFED0A. The IPRF[15:12] assignment gives ATU31 IMI3A priority 6 under the target setup documented in EVIDENCE/EL19A_ATU_IPR_LIFECYCLE_V15.md.
+- word_250E4 is bytes FF 0F (0xFFFFFF0F). At 0x25090-0x25094, SR &= 0xFFFFFF0F clears IMASK[3:0]. The wait loop at 0x25098-0x2509C therefore runs with IMASK=0; ATU31 priority 6 is eligible while IPRF=6 remains active.
+- On release, the handler calls sub_20DCE at 0x250A8, then branches back to its wait loop at 0x250C8. This is a software-trap service loop, not a fixed-rate hardware scheduler.
+
+### 2. ATU31 setter and callback dispatch
+
+- Vector entry 0x201E4 targets INT_ATU31_IMI3A at 0x2040C.
+- The handler increments UWORD FFFFB62A; when the incremented value equals 0x0A, 0x2048C-0x2048E writes FFFF8641 | 0x11, setting release bit 0 and status bit 4. It also sets bit 7 at 0x20458-0x2045A, and conditionally sets bits 6 and 5 from the adjacent counter.
+- The handler unconditionally reaches sub_209A6 at 0x20854 and returns with RTE at 0x20874.
+- sub_209A6 is a status-driven multi-pass dispatcher. It checks bit 1 on entry, sets bit 1 as its in-progress flag, processes bit-7/bit-6/bit-5 stages, and loops back to re-read status while bit 1 remains set. The six-entry 0x21858 table is reached when bits 7/6/5 have been cleared and bit 3 is set; if bit 3 is clear, the branch at 0x20BCA skips this group.
+- The second table entry (0x2185C) is loc_3470C. It writes UWORD FFFF85DA at 0x3477A and UBYTE FFFF85CC at 0x34798. Status bit 3 is independent of release bit 0; sub_2088C sets it at 0x208C6-0x208C8. Thus this producer is available in the same ISR/dispatcher pass, but it is not forced by the bit-0 counter threshold.
+
+### 3. Snapshot masking and copy
+
+- The trap cannot resume until the ATU31 ISR has completed its dispatcher and executed RTE. This supplies a single-core ordering boundary for any producer work completed inside that ISR.
+- sub_20DCE raises IMASK to 15 at 0x20DF2, clears FFFF8641.bit0 at 0x20E0E, and copies 0x28 bytes from FFFF85C4 to FFFF859C at 0x20F08.
+- At offset +8, that copy propagates FFFF85CC to FFFF85A4; at offset +0x16 it propagates UWORD FFFF85DA to FFFF85B2. sub_2245C, copy_longwords_by_size, sub_21FFC, and the selected unrolled longword-copy stub contain no SR load that lowers the mask before the target copy. The first local lowering is at 0x21108, after the copy.
+- Therefore the snapshot cannot race a maskable interrupt updating the source bank during the copy. Any nested higher-priority ISR within the ATU31 dispatcher must return before the outer ISR's RTE, so it also completes before the trap proceeds.
+
+### 4. Bounded conclusion
+
+**Conditional producer-before-snapshot ordering is proven:** if the 0x21858 group is selected in an ATU31 dispatcher pass, the loc_3470C stores to FFFF85DA and FFFF85CC complete before the ISR returns; the subsequent trap snapshot copies their current values to FFFF85B2 and FFFF85A4 under IMASK=15.
+
+**Freshness is not unconditional:** bit 0 is driven by the FFFFB62A == 10 event-count condition, while loc_3470C is driven by the independent bit-3 dispatcher gate (plus the bit-1 entry/re-entry gate). The counter's first-use value remains unknown, and a bit-0 release can snapshot an older source value if the six-entry producer group has not run recently. The later sub_31070 IPR-clear path can also clear IPRF; its runtime reachability relative to the continuing Path B loop remains unresolved. This is event-level serialization, not a guarantee of one fresh producer update per snapshot and not a firmware-wide single-writer proof.
+
+No XML definition is changed by this result. It does not resolve the x50-versus-x400 axis-domain contradiction.
