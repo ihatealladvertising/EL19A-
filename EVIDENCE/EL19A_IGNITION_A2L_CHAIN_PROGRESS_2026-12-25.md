@@ -259,3 +259,29 @@ The shared 16-point shape and explicit axis object therefore do not meet the fun
 **Disposition:** no mTMBTCP label is applied to 0x0EC38; no degree axis/Z conversion is imported. Retain its current raw/constant classification and continue to the next A2L/XDF clue. This is a rejected candidate mapping, not a claim that EL19A has no MBT/VTC compensation anywhere.
 
 **Evidence sources:** RFCC EVIDENCE/RFCC_2XHK19BDF1.a2l (mTMBTCP, mTMBTCA, COMP_0266, COMP_0365_S); EVIDENCE/EL19A_CFG_1074_CONTEXT_SWEEP_V1.tsv (R4/R5/R6 call tuple); EVIDENCE/EL19A_V22_CFG_QUERY_SINK_JOIN_V1.tsv; EVIDENCE/EL19A_WO90228_129_TABLE_COHORT_V1.tsv; CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml (target raw contents and current classification).
+
+
+## 8. mTMKAVN/mTMKAVP rejection and mTFCRD provisional target match
+
+### mTMKAVN / mTMKAVP — no target promotion
+
+The donor V6 A2L predicts two 8-point UBYTE curves in `KF7-320A.14[1]`: `mTMKAVN` (RPM/rotation input) and `mTMKAVP` (TP input). The two target candidates that initially looked closest do not satisfy the expected live dual-input calculation:
+
+- `0x0EC08` is 8×1 UBYTE read by `sub_22EFC` at `0xA3D82`, but the query is `U16[FFFF98E8]`; no RPM identity or ignition correction role is established, and its result reaches the separate `FFFF271E` state path.
+- `0x0EC30` is 8×1 UBYTE read by `sub_22EFC` at `0xA3E56`, but the query is derived from ROM word `U16[0xECB2]`, not a live TP input; no relevant target consumer is established.
+- Legacy scalar-alignment leads `mMKADV` at `0x8959` and `mMKCNG3` at `0x895B` are inferred address matches only. The addresses have no verified target reader/caller in the current code evidence and are absent from the production V23 table set.
+
+**Disposition:** no Nissan symbol label for `mTMKAVN`, `mTMKAVP`, `mMKADV` or `mMKCNG3`; retain the leads for future discriminating evidence.
+
+### mTFCRD — provisional target match at `0x0E788`
+
+The V6 A2L declares `mTFCRD` as a UBYTE curve in `KF7-390.3A[15]`, described as the fuel-cut retard-delay table. Its COMPU_METHOD is `COMP_0008` (donor scale 100 ms/count). The target correspondence is not based on address alignment alone:
+
+- Target `0x0E788` is a 16×1 UBYTE curve with raw values in the 75–90 range, monotonic non-increasing; its helper grid is `0,16,…,240`, exactly the 16-knot fixed-grid geometry expected for a one-dimensional 16-point curve.
+- It is read by `sub_22E10` at `0x48C98` inside `sub_48C1E`.
+- `sub_48C1E` is conditionally called at `0x47BF0` only after `sub_488BA` returns a nonzero coolant/threshold verdict and the existing state byte `FFFF11F3` is zero. Its 16-bit result is written to `FFFFB644`, mirrored to `FFFF11F0`, then consumed by the internal state/enum path. The same routine reads the AN27-derived `FFFF84BA` byte, but the query register passed to the `0x0E788` helper call is not resolved in the current evidence.
+- The neighbouring 16-point candidate `0x0E730` is a poor match: its call at `0x358E6` uses immediate query `0x5A`, and its 16-byte payload is constant with no consequential reader/consumer established. It is not selected as the mTFCRD candidate.
+
+**Disposition:** V23 XML/XDF now label `0x0E788` `Nissan [P] mTFCRD — Fuel-Cut Retard Delay Curve`. Target cells remain `Raw_UBYTE`; the helper query coordinates remain raw 0..240 step 16. The donor 100 ms/count scale is **not** transferred. This is a provisional family identification supported by matching point count/storage, the target reader and the related conditional fuel-cut/torque-correction state path; the physical delay unit, query source and any final spark-timing effect remain unresolved.
+
+Sources: `CONTROL/WO65312.md`, `CONTROL/WO65315.md`, `FINDINGS/records/FND-000018.md`, `CONTROL/WO66048.md`, `CONTROL/WO70005.md`, `INDEX/catalog_179_consumer_summary.tsv`, `EVIDENCE/READER_TRACE_BATCH/index_joins.tsv`, `EVIDENCE/MR_CORPUS_A2L_XML_BIN_RAIL_BRACKETS_V1.tsv`, and the pinned target reader evidence for `sub_48C1E`.
