@@ -106,3 +106,18 @@ Both characteristics are 16-point UBYTE curves in `KF7-320A.23[N]` (function: ig
 - The target structures and branch/query evidence above justify continuing the A2L sequence without waiting for complete final-spark/actuator closure.
 - Source donor inventory: `CONTROL/WO65312.md`.
 - Target disassembly source used for the trace: `EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS.lst` (pinned evidence previously retrieved in this investigation).
+
+
+## 7. mTTRADV suffix-discriminator follow-up
+
+A further bounded check was made against the state predicates sampled inside `sub_45AB6`. It does not identify an individual donor suffix, but it narrows the interpretation of several branch inputs:
+
+- At `0x45B62` and `0x45B6E`, `sub_45AB6` reads/tests `FFFF860B.bit3` and `FFFF860F.bit3`. The 2026-12-25 snapshot trace in `CONTROL/WO90274.md` establishes that `sub_20DCE` copies the prior `FFFF860B` value into `FFFF860F`, then refreshes `FFFF860B` from `FFFF860D`. These are therefore current-versus-previous snapshot values of bit 3. This makes the pair a state-transition discriminator; it does **not** establish that bit 3 means idle, or that either polarity uniquely selects `mTTRADV22`. WO65059 still leaves the original bit-3 writer/meaning unresolved.
+- The `FFFF1D82.bit6` test at `0x45B08` is not an idle marker: this bit is the vehicle-speed-threshold latch, and target scalar `0x08570=0xFF` represents the disabled/high threshold of 510 km/h in the existing target definition. Its presence in this branch is not sufficient to label a curve as an idle-step curve.
+- The byte read at `0x45BA8` is `FFFF8480+6 = FFFF8486`. The reviewed xref records reads in this routine but supplies no independent physical identity for this byte; it remains a generic state/input discriminator.
+- The additional `FFFF8613.bit4` read at `0x45E7C` remains a separate unresolved gate. No proven mapping from it to idle status or to one particular lookup window was found.
+- The indexed state access around `0x45B82` remains register/base-dependent in the xref; it is not used here as proof of a fixed `FFFF1D99+0x85` field without a local base/CFG proof.
+
+**Disposition:** retain the four target storage roots and the family-level `mTTRADV` labels exactly as recorded in §3. Keep all target values `Raw_UBYTE`, all sample-index axes raw, and all five individual suffix assignments unresolved. In particular, do not assign `mTTRADV22` to the current/previous bit-3 transition branch merely because the donor description mentions stepping from idle. The common selected-byte destination remains `FFFF161D`; its downstream consumer and any `FFFF85CB`/ATU-II timing join remain open.
+
+**Sources:** `CONTROL/WO90274.md` (2026-12-25 snapshot-transition evidence); `CONTROL/WO65059.md` (bit-3 producer audit); `CONTROL/WO65062.md` (branch-bit reader PCs); `CALIBRATIONS/EL19A_SH7058_tunable_v13_manifest.md` (target `0x08570` / vehicle-speed-threshold latch mapping); `EVIDENCE/WO65118_ram_byte_bit_xref.tsv` and `EVIDENCE/WO65118_ram_byte_bit_xref_unresolved.tsv` (target reader/boundary cross-checks).
