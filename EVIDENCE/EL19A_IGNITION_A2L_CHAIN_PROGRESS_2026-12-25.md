@@ -285,3 +285,29 @@ The V6 A2L declares `mTFCRD` as a UBYTE curve in `KF7-390.3A[15]`, described as 
 **Disposition:** V23 XML/XDF now label `0x0E788` `Nissan [P] mTFCRD — Fuel-Cut Retard Delay Curve`. Target cells remain `Raw_UBYTE`; the helper query coordinates remain raw 0..240 step 16. The donor 100 ms/count scale is **not** transferred. This is a provisional family identification supported by matching point count/storage, the target reader and the related conditional fuel-cut/torque-correction state path; the physical delay unit, query source and any final spark-timing effect remain unresolved.
 
 Sources: `CONTROL/WO65312.md`, `CONTROL/WO65315.md`, `FINDINGS/records/FND-000018.md`, `CONTROL/WO66048.md`, `CONTROL/WO70005.md`, `INDEX/catalog_179_consumer_summary.tsv`, `EVIDENCE/READER_TRACE_BATCH/index_joins.tsv`, `EVIDENCE/MR_CORPUS_A2L_XML_BIN_RAIL_BRACKETS_V1.tsv`, and the pinned target reader evidence for `sub_48C1E`.
+
+
+## 9. mTFCSOKTP / mTRCSOKTP — paired catalyst fuel-cut curves provisionally matched
+
+### A2L prediction
+
+The V6 A2L inventory places two separate 8-point UBYTE CURVEs in `KF7-312.6[34]`:
+- `mTFCSOKTP` — catalyst-protection fuel-cut region judgement table (donor `0xD0B6`).
+- `mTRCSOKTP` — catalyst-protection fuel-cut recovery region judgement table (donor `0xD7DC`).
+
+Both use donor `COMP_0001` (0.125 ms/count). This conversion is donor metadata only. The extracted A2L uses fixed-axis CURVEs; the exact donor breakpoint values/domain were not recovered in WO65315, so target axes must be judged on their own evidence.
+
+### Target correspondence
+
+The target has a matching paired reader sequence in `sub_48440`:
+- `0x0E7B8` is passed as R4 (curve data) to `sub_22EFC` at `0x4845C`; R5 is explicit 8-point UBYTE axis `0x0E27D`; R6 is `U8[FFFF85A9]`.
+- `0x0F014` is passed as R4 (curve data) to `sub_22EFC` at `0x4846A`; R5 is explicit 8-point UBYTE axis `0x0E285`; R6 is again `U8[FFFF85A9]`.
+- The helper contract from WO64956 establishes R4=data pointer, R5=8-point UBYTE breakpoint pointer, R6=the query byte. These are two data curves, not axis arrays. This corrects the older V23 representation that called the roots “2D AXIS”.
+- Both target data payloads are all zero in `f501.bin`. Their outputs are therefore flat zero in the stock calibration; the pair can still be structurally present/selected without producing a nonzero result.
+- The V6/A2L crosswalk associates `0x0E7B8` with the `mTFCSOKTP` candidate set and `0x0F014` with the `mTRCSOKTP` candidate set. The same routine, shared query, matching 8-point UBYTE storage and donor function grouping support the cut/recovery pair. This remains a provisional cross-platform symbol attribution, not target-proven subsystem semantics.
+
+**V23 disposition:** both roots have been relabelled with Nissan provisional symbols in XML/XDF and moved from the static/constant bucket into Fuel Delivery / Fuel Cut & Deceleration. They remain `Raw_UBYTE`; axes `0x0E27D` and `0x0E285` remain raw; query `FFFF85A9` remains raw; no donor 0.125 ms/count conversion is applied. Their all-zero stock payload and unresolved physical query/threshold interpretation are explicitly documented.
+
+**Next expected A2L clue:** `mTTXNEL`, the fuel-cut prohibition-speed curve in `KF7-410.12[2]`. Predict a UBYTE curve indexed by an RPM-like query, then inspect its target reader and neighboring control flow before promotion.
+
+Sources: `CONTROL/WO65315.md`, `CONTROL/WO65306.md`, `CONTROL/WO65285.md`, `CONTROL/ARCHIVE/2026-12-13/WO64956.md`, `EVIDENCE/EL19A_WO90258_PRECALL_QUERY_COHORT_ARGUMENT_AUDIT_V1.md`, `CONTROL/WO90258.md`, `EVIDENCE/EL19A_JOINT_1TV1B_V6_RAIL_BRACKETS_V1.tsv`.
