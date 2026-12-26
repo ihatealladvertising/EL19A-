@@ -105,7 +105,7 @@ The recalculated values read back from those stored fields match the calculated 
 
 ### What remains before the staging definition is promoted
 
-The XML and algorithm-level tests passed, but the actual RomRaider GUI load/save path has **not** been exercised in this environment. That is the remaining desktop integration gate: load the staged XML with `f501_MOD.bin`, confirm four checksums validate, save a no-edit copy and compare SHA-256/bytes, then perform a disposable single-cell edit and compare the four changed checksum locations. Keep the ALTCKS pair validated afterward. Only after that should the checksum node be considered for promotion into production V23.
+The staged XML structural checks and algorithm-level tests passed, but the actual RomRaider GUI load/save path has **not** been exercised in this environment. That is the remaining desktop integration gate: load the staged XML with `f501_MOD.bin`, confirm four checksums validate, save a no-edit copy and compare SHA-256/bytes, then perform a disposable single-cell edit and compare the four changed checksum locations. Keep the ALTCKS pair validated afterward. Only after that should the checksum node be considered for promotion into production V23.
 
 ## Tooling and release boundary
 
