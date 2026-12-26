@@ -163,7 +163,7 @@ The routine creates a one-bit channel selector (R2 = 1 << index) and tests it ag
 2. **Selector bit set — adjusted candidate path.** The branch at 0x479B2 enters the calculation at loc_47A0C. It combines per-index RAM inputs with the existing word at FFFF1D6E, calls sub_223FC and then sub_543CC, and stores the returned UWORD at 0x47A68 using the same effective address:
    U16[FFFF1C6C + 0xB8 + 2×index] = adjusted_result.
 
-In both cases the following common tail at 0x47A6A–0x47A76 also stores the original FFFF1D6E word to FFFF1C6C + 0xB0 + 2×index (the companion slots FFFF1D1C/1D1E/1D20/1D22). This is separate from the minimum-bound array.
+Both paths converge at the common tail 0x47A6A–0x47A76, which stores the saved R6 value to FFFF1C6C + 0xB0 + 2×index (the companion slots FFFF1D1C/1D1E/1D20/1D22). The saved value is branch-specific: the direct path carries U16[FFFF1D6E], while the adjusted path carries the capped intermediate produced at loc_47A0C–0x47A52. It is therefore incorrect to describe the companion bank as a simple copy of FFFF1D6E in every mode.
 
 Since FFFF1C6C + 0xB8 = FFFF1D24, the four array destinations are:
 
@@ -190,3 +190,12 @@ The other indexed word stores in this local routine window do not alias the four
 **Functional label: provisional.** These are four-channel runtime bound/correction words consumed as a minimum by loc_4AA7C. The target uses FFFF1C70 to select direct versus adjusted per-channel computation, and a separate path establishes that this status byte participates in ATU-II compare-state arithmetic. That is useful architectural context, but it does not prove that these four words are per-cylinder injector limits, timer compare values, or any other specific physical quantity. Do not attach a timer, injector, spark or dwell unit.
 
 The remaining question is now the meaning and ultimate effect of the per-channel adjusted bound, not whether the four slots have a producer. No XML, XDF, ROM, or calibration bytes were changed.
+### Companion-bank value correction / adjusted-path inputs
+
+The companion-bank note above is deliberately branch-specific. On the selector-set path, loc_47A0C forms an intermediate from U16[FFFF1598] (read as FFFF1054+0x544), U16[FFFF1106 + 2×index], and U16[FFFF11CC + 2×index]. The arithmetic first forms the signed difference:
+
+`delta = U16[FFFF1598] + U16[FFFF1106 + 2×index] − U16[FFFF11CC + 2×index]`.
+
+For non-positive delta, R6 is set to zero. For a positive delta, the routine multiplies it by U8[0xF050 + index], passes the product through sub_223FC, applies a UWORD cap, then passes that result as the R4 input to sub_543CC. The returned R0 is the adjusted value stored in the selected FFFF1D24..FFFF1D2A slot; the pre-transform R6 intermediate is what reaches the companion FFFF1D1C..FFFF1D22 slot. The precise sub_223FC argument contract for this callsite and the semantic identity/units of these input words remain open.
+
+`FFFF11CC + 2×index` is also independently known as an output written by sub_4B498 in the fuel-related per-channel processing path. This establishes a cross-reference from that per-channel result into the adjusted-bound calculation; it does not by itself prove that the four bound words are injector pulsewidths or that sub_4B498's output has a particular physical unit.
