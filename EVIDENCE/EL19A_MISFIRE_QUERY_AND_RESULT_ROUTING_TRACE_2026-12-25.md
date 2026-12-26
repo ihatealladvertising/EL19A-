@@ -76,3 +76,18 @@ For the conditional pair's `FFFF2392` slot, the annotated listing's explicit off
 ### Remaining boundary
 
 The next useful target trace is the downstream reader/aggregator chain for `FFFF2D38` and `FFFF2D3C`, alongside a targeted alias/pointer consumer check for `FFFF2392`. Do not assign the `FFFF3501` bit meanings or any idle/coolant/ignition/torque function until that evidence is found.
+
+
+## Accumulator consumer follow-through (target listing)
+
+The accumulator writers in `sub_7A4D8` are not the entire observed use of the shared block:
+
+- **`FFFF2D38` / base +0x0C:** external direct-pointer reads occur in the same diagnostic code region.
+  - At PC `0x7855C`, `R14=FFFF2D2C` and `mov.l @(0x0C,R14)` reads the full UDWORD `FFFF2D38`. The value is shifted right by 8 at `0x7855E` and compared with the UWORD at `FFFF2DEE` (read through `R14+0xC2` at `0x78558`). The comparison sets a local qualification flag used by subsequent branch/gate logic; exact diagnostic meaning is unresolved.
+  - At PC `0x787BC`, `R7=FFFF2D2C` and `mov.l @(0x0C,R7)` reads the full UDWORD again. It is written at `0x787D2` to `FFFFB4A8+0x90 = FFFFB538`. The annotated memory listing marks `FFFFB538` as currently undefined; no absolute-address reader was found in the bounded search. Do not assign it a Mode $06 or cylinder meaning.
+- **`FFFF2D3C` / base +0x10:** the matching `mov.l @(0x10,GBR)` read is at `0x7AB54` inside `sub_7A4D8` itself, immediately before its independent table-value addition and writeback at `0x7AB64`. No external direct read of `FFFF2D3C` was found in the scanned target listing. Pointer aliases, copied snapshots, or consumers outside the searched instruction patterns remain possible.
+- The explicit writer path remains: `FFFF38DF+0x112 == 0` gates the `FFFF234A -> ROM 0xDEDA` addition to `FFFF2D38`; separate `FFFF38DF+0x111 == 0` gates the same lookup into `FFFF2D3C`. The routine has a reset block at `0x7AB94–0x7AB98` that writes `IVECT1` to both accumulators. Do not infer reset conditions beyond the branch paths in the listing.
+
+### Current semantic boundary
+
+The five-level classifier has a confirmed downstream numeric dataflow and one threshold-test/copy consumer for `FFFF2D38`; the paired `FFFF2D3C` accumulator still lacks an external direct consumer. Neither accumulator is yet proven to represent a misfire count, elapsed-time value, cylinder-specific metric, or Mode $06 result. The next useful step is to trace the consumer routine around PCs `0x78536–0x787DE` to identify what the `FFFF2D38)-dependent local gate controls, then check copy/alias paths for `FFFF2D3C`.
