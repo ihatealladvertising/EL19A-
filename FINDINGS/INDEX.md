@@ -2,7 +2,7 @@
 
 **Status:** SEEDED — TWO A2L SYNTHESIS BATCHES MIGRATED; ONGOING  
 **Authority:** This index is the entry point for calibration interpretation. See [README](README.md) for the full schemas and the mandatory XML build gate.  
-**Index revision:** FND-000090 / REC-000096 — adds the alternate rev-limiter threshold / stock-sentinel reconciliation and stock-flat runtime-effect dispositions; prior records remain historical.
+**Index revision:** FND-000092 / REC-000097 — adds the target-read 0x09ADE constant lookup, the branch-selected 4×4 UBYTE lookup family, and the DAD6 selector/overlap reconciliation; prior records remain historical.
 
 ## Record schema
 
@@ -409,3 +409,13 @@ F2=min(0xFFFF,floor((x*0x2B8E+0x1D46*100)/2^14));
 output=max(x,F1,F2).
 
 Timer local conversion is independently established: PSCR1=1, TCR8=0x55 => f=EXTAL/32; accepted v contributes floor(25v/8) counts, or 100v/EXTAL seconds. Board EXTAL and pin-level electrical on-time are unresolved.
+
+
+## 2026-12-26 — WO90381 Gemini-path residual and V23-gap adjudication
+
+- **FND-000091 — `0x09ADE–0x09B1D`:** target-read 8×8 UBYTE threshold-binned constant lookup. The vectors at `0x0DEC8` and `0x0DED0` are discrete ascending threshold bins; all 64 matrix cells are `0x64`. The routine conditionally stages the selected byte at `FFFF118E`. Physical monitor/VVT identity is unresolved; it is not a varying calibration map. See `EVIDENCE/EL19A_GEMINI_PATH_RESIDUAL_AND_V23_GAP_ADJUDICATION_2026-12-26.md`.
+- **FND-000092 — `0x0AFC2/0x0AFD2/0x0AFE2`:** three branch-selected 4×4 UBYTE helper lookup windows passed to `sub_22B44`; all three stock payloads are zero-filled. `0x0AFC2` is already represented in V23; `0x0AFD2` and `0x0AFE2` are missing roots. The separate `0x0AFF2` reader/object is not part of this pointer-selected family. Physical function/tunability remain unassigned.
+- **REC-000097 — `0x0D8D6/0x0DAB6/0x0DAD6`:** D8D6 remains a 16×16 UWORD_BE surface ending exactly at DAD6; computed DAD6 row addressing has selector-zero bypass in the known caller; DAB6 is physically nested in D8D6's final row and is not a separate XML root. The DAD6 4×16 storage window is retained, but its current “4 Cyl × 16 RPM / Knock Slice” physical label is not target-proven. Reuse FND-000017 and the controlling WO90278 V3/V9 records.
+- Reuse **FND-000037** for the 84-byte static group/subcode SupMask at `0x12844–0x12897`; the distinct runtime/request DTC status mask remains unresolved. Reuse **FND-000081 / REC-000083** for `0x0F426`; no duplicate finding is created. Preserve `0x0E1D2` at eight points.
+- Residuals `0x0CF56`, `0x0C456`, `0x0BD56`, and `0x11DC4` remain unpromoted because no EL19A target reader/axis proof is established. Donor same-address matches are not target evidence.
+- V23 remains unchanged at 472 roots / 462 axes, XML SHA-256 `b4651b7787f11d70450c632a15416846feb16ac56e4659befa4a55c847dce3cf`. The builder, workflow and tests still carry incompatible older V23 pins/counts; a V24 build/release reconciliation is required before XML/XDF generation.
