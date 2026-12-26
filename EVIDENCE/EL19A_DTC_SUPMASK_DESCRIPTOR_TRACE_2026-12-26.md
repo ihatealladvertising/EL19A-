@@ -8,7 +8,7 @@ Target: pinned VERSA f501 / FID 8CMCKRN5, SH7058, 1 MiB ROM. This is a bounded t
 - The DTC record family is 198 × 12 bytes at `0x12E38–0x1377F`.
 - The adjacent object at `0x13780–0x13A97` is a 198-entry big-endian pointer list. Its entries point to distinct, even-aligned UWORD option/descriptor words in ROM data at `0x113CC–0x116F4`. This is not an executable handler table.
 - Several option-word bits have proven target-side consumers, especially `0x20`, `0x40`, `0x80`, and some secondary bits. The meanings are only partially classified.
-- **No separate EL19A DTC SupMask equivalent to the M4R A2L `vDTCMASK` has been identified.** The record flags, descriptor option word, DTC status bytes, OBD Mode $01 PID masks, and the working enumeration counter are separate objects.
+- **Static DTC group/subcode SupMask found:** `byte_12844`, a 84-byte ROM vector at `0x12844–0x12897`, indexed by each DTC record's `+0` group byte and `+1` subcode bit. `sub_331E8` applies it before its status/descriptor filters; 127 of 198 records pass this specific selector-7 filter. **A separate runtime/request status mask** analogous to M4R A2L `vDTCMASK` remains unlocated.
 
 No ROM bytes, calibration XML, or XDF definitions were changed.
 
@@ -106,9 +106,42 @@ In `sub_71F74`, after the record `+8` test and special code comparisons, the cur
 - `sub_70B62` checks bit `0x2000` after DTC status-byte `+1` checks; it changes a boolean result.
 - `sub_8081C` tests bit `0x0010`, but no current descriptor UWORD in the 198-entry pointer list has that bit set.
 
-## 3. SupMask question and false leads
+## 3. Static DTC group/subcode SupMask found; runtime status mask remains open
 
-No separate EL19A one-byte DTC status mask analogous to M4R A2L `vDTCMASK` has been traced into the DTC enumeration paths.
+A distinct **static ROM SupMask-like vector** is consumed directly by the selector-7 DTC list builder. Its base is `byte_12844 = 0x12844`; the indexed byte range is `0x12844–0x12897` inclusive (84 bytes, group indices `0x00–0x53`). It is separate from the per-slot descriptor UWORDs at pointer targets and from the three-byte runtime status slots.
+
+The target instruction sequence in `sub_331E8` establishes the lookup contract:
+
+1. At `0x3321A–0x3322A`, compute `record = 0x12E38 + 12*slot`; load `record[+1]` into `r6` and `record[+0]` into `r14`.
+2. If `record[+1] == 0`, use one-hot mask `0x01` (`0x33230–0x33236`). Otherwise call `sub_220C0` at `0x3323C`; `r0=1` and `r1=record[+1]` in the delay slot, and the helper returns `1 << record[+1]` (`sub_220C0`, `0x220C0–0x2210C`).
+3. At `0x33242–0x33248`, zero-extend `record[+0]`, read `U8[0x12844 + record[+0]]`, and test it against the one-hot mask. `bt loc_332A0` skips the DTC when the selected bit is clear.
+4. Only after this mask passes does the routine test `U8[FFFFA074 + 3*slot + 2].bit3` (`0x3324C–0x3325A`) and descriptor option UWORD bit `0x80` through `U32[0x13780 + 4*slot]` (`0x3325C–0x3326A`).
+
+Thus this is a **static DTC group/subcode eligibility mask**: record byte `+0` is a group index; record byte `+1` is a bit index; the mask byte at `0x12844 + group` must contain `1 << subcode`. The name `DTC group/subcode SupMask` is appropriate as a provisional semantic label for this selector-7 filter. Do not extend it to all diagnostic services or general DTC monitor enablement.
+
+The independently re-parsed pinned listing contains all 84 vector bytes and all 198 record pairs. Applying the exact target predicate yields **127 eligible / 71 filtered** for this selector-7 list path, with no out-of-range group or subcode values. Examples: P0031 slot 186 has group `0x3D`, subcode `3`, mask `0x0C`, and passes; P0032 slot 187 has group `0x3D`, subcode `2`, mask `0x0C`, and passes; P0447 slot 41 has group `0x10`, subcode `7`, mask `0x00`, and is filtered by this list path. That last result does not mean P0447 is globally unsupported or cannot be diagnosed: its independent DTC monitor/status paths exist.
+
+Raw vector, indexed by group:
+
+```text
+00–07: 10 01 02 00 00 0F C0 00
+08–0F: 01 20 00 00 00 3F 00 07
+10–17: 00 00 00 10 00 00 00 30
+18–1F: 3F 00 00 FF 00 00 00 10
+20–27: BB 0F 20 20 E6 CF 90 00
+28–2F: 00 00 00 F4 00 00 00 00
+30–37: 00 03 AA AC 1C CF FF C8
+38–3F: 0F A0 F9 FB D0 0C C0 00
+40–47: 00 00 00 01 00 00 01 00
+48–4F: 00 00 00 04 00 00 00 00
+50–53: 00 00 00 08
+```
+
+`0x12898–0x1289B` are four zero alignment bytes before `dword_1289C`; the maximum observed DTC group is `0x53`, so the vector's indexed length is exactly 84 bytes.
+
+**Do not confuse this with M4R A2L `vDTCMASK`.** In the M4R A2L, `vDTCLEV` and `vDTCMASK` are RAM `UBYTE` measurements at `FFFF3C12` and `FFFF3C13`, described as sub-function and DTC status mask “for Read DTC Information.” Those are M4R-only addresses. In the EL19A listing, `FFFF3C12/FFFF3C13` are only present as `.res.b` declarations, with no proven target-side request producer or consumer. Therefore the static ROM group/subcode SupMask is now found, but a separate runtime/caller-supplied status mask equivalent to M4R `vDTCMASK` remains unresolved.
+
+## 3.1 SupMask false leads and distinct objects
 
 Keep these objects distinct:
 
@@ -135,7 +168,7 @@ This proves target DTC enumeration/filter behavior, but it does not yet prove an
 
 ## 5. Next unresolved boundary
 
-The remaining focused task is to trace the producer/input side of the selector-3/selector-7 response path: identify the receive/request bytes or higher-level state that select these branches, then test whether a separate request status-mask byte is passed into an enumeration routine. Until that is resolved, the EL19A DTC SupMask remains **not identified**, rather than absent.
+The remaining focused task is narrower: trace whether any independent runtime/request status-mask byte is supplied to the DTC status/enumeration machinery. The static group/subcode SupMask at `0x12844` is identified; only the separate M4R-style `vDTCMASK` equivalent remains **unresolved**, not proven absent.
 
 ## Provenance
 
