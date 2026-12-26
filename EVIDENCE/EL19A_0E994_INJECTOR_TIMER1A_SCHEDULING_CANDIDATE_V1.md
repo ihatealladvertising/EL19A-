@@ -52,3 +52,15 @@ Trace the writers/readers and branch role of the five bound words `FFFF1D24..FFF
 ## Decision
 
 **Keep the provisional label and move on from the Timer-1A hypothesis.** Confidence is high for the RPM query, selector, result destination and bounded downstream calculation; moderate for the descriptive “control limit/correction” role; low/unassigned for the higher-level feature and physical units.
+
+
+## Additive follow-through — bound input at FFFF1D60
+
+The downstream bound used by `loc_4AA7C` is not an isolated scalar. The global RAM xref identifies two writer paths to `U16[FFFF1D60]`:
+
+- `sub_4F6DE`, store at PC `0x4FBAA`;
+- `sub_4FBC2`, store at PC `0x4FCA2`.
+
+These routines also populate the neighbouring `FFFF1D58/1D5A/1D5C/1D5E` words. In `sub_4FBC2`, the sequence uses four separate 16-point UBYTE lookups at ROM `0x0F33E`, `0x0F34E`, `0x0F35E`, and `0x0F36E`, all queried from `U8[FFFF84B8]` via `sub_22E10`; each lookup is combined with a shared UWORD at `FFFF1054+0x2FA` and fixed-point arithmetic before the state stores. The sibling `sub_4F6DE` also writes the same five-word group by a separate path, including an RPM-query lookup at `0x0E4CC`.
+
+This makes the `0x0E994`-derived bound part of a wider multi-input, state-dependent calculation. It does not prove an injector or ignition output. The nearest unresolved discriminator remains the four-word min-array read at `FFFF1D24..FFFF1D2A` (its dynamic writer path is not represented in the current global xref) and the eventual readers of output bytes `FFFF1D15` / `FFFF1D3A`.
