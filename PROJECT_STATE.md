@@ -1,5 +1,14 @@
 # EL19A Project State
 
+## Technical checkpoint — 2026-12-25: V23 provisional A2L family labels
+
+- Applied five provisional KF7-312.3A[27] family labels in the curated V23 RomRaider XML and synchronized TunerPro XDF: `0x0DE5E → mTMKTW`, `0x0ED44 → mTMKN`, `0x0EBC8 → mTKUBAS`, `0x0EBD8 → mTKUBIC2`, and `0x0EBE8 → mTKUBN2`.
+- The target-side reader/query and fuel-enrichment relationships support the family assignments; exact donor-symbol identity remains **[P] provisional**. Raw Z scaling is retained on all five tables.
+- `0x0DE5E) now uses the target-backed AN27 ECT axis: raw query breakpoints 0,16,…,240 rendered as −40…+110°C in 10°C steps. Its data remains signed raw SBYTE.
+- `0x0ED44) retains a raw sample-index axis; no donor RPM breakpoints/conversion were transferred. `0x0EBE8) also retains its raw query axis because `FFFF85A9)'s physical unit conversion is not imported.
+- Explicit exclusions: `0x0ED4C) remains unnamed beyond its generic provisional curve label (do not assign `mTMKTP)); `0x10FEA) was already labelled `mTTPINT) and is unchanged; `0x0A552) and `0x0AF72) are unchanged.
+- Evidence: `EVIDENCE/EL19A_V23_KF7_312_3A27_PROVISIONAL_LABEL_APPLICATION_2026-12-25.md`. Definition files updated: `CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml` and matching `.xdf`. No ROM/LST/A2L or calibration payload changes; no WO lifecycle changes.
+
 ## Technical reconciliation — 2026-12-25: FFFF85CE callback-set review
 
 - Reviewed all nine fixed callback entries dispatched by `sub_2088C` for direct `FFFF85C4` structure access and a writer to offset `+0x0A = FFFF85CE`. No new writer was found in those bounded callback-entry / directly-followed paths.
