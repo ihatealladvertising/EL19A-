@@ -377,3 +377,11 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - R22 broad class corrected from VECTOR to MIXED_STRUCTURED_DATA / DATA; no interrupt vector table is established there. The report records the state-gated lookup bases 0x154E0/0x15529 with unknown extents, CAN1 receive pointer 0x163A8→FFFF3DBC, and response selector 0x46 in the 0x16578 neighborhood routing to loc_BAE96.
 - Cross-zone relationships are recorded without inferring peer identity, security meaning, physical sensor/actuator meaning, or engineering units.
 - RECORD_ONLY. No ROM, LST, A2L, XDF, XML, calibration scaling, scanner/tool source or existing work-order lifecycle changed.
+
+
+## 2026-12-26 — V5 R22 SCI2 sequence lookup trace
+
+- Added EVIDENCE/EL19A_ROM_CARTOGRAPHY_V5_R22_SCI2_SEQUENCE_TRACE_2026-12-26.md. The 0x154E0/0x15529 reader bases now resolve as two byte-indexed phases selected by FFFF3514.bit6 and FFFF2900: phase A accepts indices 0x00–0x48, resets the counter and sets bit6 after exhaustion; phase B accepts 0x00–0x62.
+- Entered sub_5CD8C: the selected lookup byte is saved as a helper argument and contributes to an SCI2 transmit transaction. The helper configures the SCI2 context, calls the routine that writes 0x06 to FFFFF013, performs the SCI2 data/status sequence and calls the 0x04 cleanup helper. External protocol, peer and attached-device semantics remain unknown.
+- Refined logical overlays L26/L27 to record the 73-byte and 99-byte guarded reader windows. A second caller around 0x99AF4/0x99B00 uses a dynamic index ceiling sourced from FFFF9F16; its producer and reachable range remain unresolved, so the windows are not claimed as complete global table extents and 0x1558C–0x155C4 is not separated as a new object.
+- Updated EVIDENCE/README.md. Physical R20–R22 boundaries and R22 MIXED_STRUCTURED_DATA classification are unchanged. RECORD_ONLY; no ROM, LST, A2L, XML/XDF, calibration scaling, scanner/tool source or work-order lifecycle changed.
