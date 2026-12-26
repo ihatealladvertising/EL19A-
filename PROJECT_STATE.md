@@ -478,3 +478,15 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - Clarifies that repeated use of FFFF2150, FFFF34C1, FFFF34B3, FFFF84D4, FFFF3628, FFFFA378 and shared helpers indicates state convergence, not one owner or one physical signal. The 62-entry Z01 ATU31 task list remains separate from Z02's 122-entry TRAPA62 callback list.
 - Highest-value next hops are Z13 source/query-transform provenance; Z17 `sub_A6B30` task partitioning and `sub_ABD58` mask-to-slot polarity; and continued endpoint-inward source resolution for open snapshot fields. No broad scanner was run.
 - RECORD_ONLY. No ROM, LST, A2L, XML/XDF, calibration cells/scalings, scanner/tool source, CI scripts, zone/region boundaries or work-order lifecycle changed.
+
+
+## 2026-12-26 — V14 detailed inspection of all 22 functional zones
+
+- Added `EVIDENCE/EL19A_ROM_CARTOGRAPHY_V14_DETAILED_ZONE_INSPECTION_2026-12-26.md` and companion `EVIDENCE/EL19A_ROM_CARTOGRAPHY_V14_DETAILED_ZONE_REGISTER_2026-12-26.tsv`.
+- Conducted a second-pass review across Z01–Z22, identifying key routine/interrupt entries, RAM/ROM/peripheral dependencies, cross-zone edges and unresolved physical semantics. Kept all existing zone and physical-region boundaries unchanged.
+- Corrected V13's Z01/Z02 attribution: `INT_TRAPA62` is in Z02 but calls `sub_20DCE` in Z01; the FFFF9916→FFFF9860 snapshot copy and 122-entry callback list at `0x2187C` are implemented in Z01. Z01's separate ATU31 `sub_209A6` 62-entry group remains distinct.
+- Corrected V13's `0x0FEE0` lookup attribution: the lookup caller is the Z05 tail at `0x369D0–0x36A04`, which reads FFFF182C+0x20 and calls Z02 interpolation helper `sub_22E98`; Z06 performs subsequent staging/conditioning/feedback.
+- Corrected the Z08 ignition label/callgraph claim: the pinned LST contains `sub_471D4`, `sub_470CC` and descriptive correction entries, but no named `sub_472DC` or `sub_46E42` function entry. Existing target ignition map/trim evidence is not withdrawn; only unsupported entry-name/call-edge wording is.
+- Deepened each zone including Z13's `0x0EEDE/0x0E04A` 8-point UBYTE 1D query, Z17's SCI2/DTC/task-fanout/threshold-monitor clusters, Z15's shared 3-byte DTC slot writer, Z16's status/extrema monitor paths, and the Z20/Z21 HCAN1 transmit/receive branches.
+- Reaffirmed that DTC record rows, descriptor pointer index, option words, static group/subcode mask, runtime slot state and Mode $06 report formatting are separate objects/roles. No universal global DTC-disable switch is inferred.
+- RECORD_ONLY. No ROM/LST, A2L, XML/XDF, calibration cells/scalings, scanner/tool source, CI scripts, zone/region boundaries or work-order lifecycle changed.
