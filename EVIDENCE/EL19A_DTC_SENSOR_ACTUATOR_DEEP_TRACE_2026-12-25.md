@@ -31,6 +31,18 @@ Consequential aliases:
 
 This is a scheduled mirrored snapshot between the `FFFF9916` and `FFFF9860` blocks. It does not yet prove the physical sensor identity, the individual source-field writers, or the time lag relative to a particular ADC event. Producer tracing must continue from the source-side addresses, not from the snapshot aliases.
 
+### Normal-control APS signal inside the same periodic snapshot
+
+The APP interpretation is strengthened by an independently established operational consumer, while keeping its field separate from the P212x diagnostic pair operands:
+
+- `sub_65174` runs from `loc_64CC4` at PC `0x64CDE`. It reads the prior UWORD state at `FFFF9858`, reference/limit UWORD `ROM[0x942E]`, mode flags `FFFF1E47` and `FFFF35CE/FFFF361B`, and calibration/limit data around `0x8380`, `0x071A`, `0x09196`, and `0x0918E`. It forms a bounded normalized value and writes UWORD `FFFF9916+0x18 = FFFF992E` at PC `0x65226`; it writes a related threshold/range value at `FFFF9916+0x16 = FFFF992C` at PC `0x65240`. No volts or percent conversion is assigned here.
+- At the start of `sub_20DCE`, `R12` is initialized to `0xF0` at `0x20DEA`. The `0x20F48` call to `sub_2245C` receives `R0 = R12 - 0x3A = 0xB6` (delay slot at `0x20F4A`). `sub_2245C` copies through the inclusive end pointer, so it copies `0xB7` bytes from `FFFF9916..FFFF99CC` to `FFFF9860..FFFF9916`, same offset.
+- Therefore `FFFF9860+0x18 = FFFF9878` is the periodic snapshot of `FFFF9916+0x18 = FFFF992E`, the normalized APS output produced by `sub_65174`.
+- That query is consumed by the pedal-progression path: ROM 16×U16 curves `0x10206` and `0x10CC2` are called at PCs `0x6F778` and `0x6F6FE` through `sub_22F80`, axis `0x109B4`. Branch state `FFFF1D99+0x7A.bit3` selects bypass/blend handling; the non-bypass path applies Q15 weighting with map `0x0C3D6`. Results stage through `FFFF2150` and form internal pedal demand at `FFFF1000`. This is an operational APP-to-pedal-demand path, not a proven motor drive.
+- This operational field is at offset `+0x18`; it is **not** one of the P2122/P2123 field at `+0x06`, P2127/P2128 field at `+0x0A`, or P2135 correlation fields at `+0x10..+0x1A`. The broad block relationship supports the APP-family interpretation, but no direct equality or shared sensor-track mapping between those diagnostic operands and the normalized APS query is asserted.
+
+The earlier `sub_20DCE` copy-length interpretation is confirmed: it is the full `0xB7`-byte block copy. A five-byte interpretation would incorrectly carry `R12` from the preceding routine across the `sub_20DCE` function boundary.
+
 ### Dual-track accelerator-pedal candidate from P212x / P2135
 
 The DTC pattern supports a dual redundant analog-input interpretation more strongly than any one code in isolation:
@@ -130,7 +142,7 @@ The two confirmed flag producers are in `loc_9D054`:
 
 ## Current disposition
 
-**Stronger target evidence:** paired P2122/23 and P2127/28 monitors bracket two separate snapshot UWORD fields and P2135 performs a multi-field correlation check, supporting a provisional dual-APP-track label; ADC0 channel group 0–4 is sampled by the P2103 diagnostic family; a separate ADC0 channel 5 pressure-sensor candidate feeds a raw conditioning/filter chain and matches the P0106/7/8 + A2L absolute-pressure hypothesis; that family has an immediately following PFDR PF10 data-latch update. P2122/23 and P2127/28 inspect two separate words in the FFFF9860 sensor block, while P2135 compares a wider set of words. P0107 and P0108 have confirmed monitor-flag producers tied to distinct low-side/high-side tests of FFFF852C; P0106's flag set path is still missing. P0121 has one indexed slot; P0122 and P0123 each have duplicate slots. P0032 has a concrete writer in `sub_86900`.
+**Stronger target evidence:** paired P2122/23 and P2127/28 monitors bracket two separate snapshot UWORD fields and P2135 performs a multi-field correlation check, supporting a provisional dual-APP-track label; a distinct `FFFF9878` normalized APS snapshot value is read by the proven 0x10206/0x10CC2 pedal-progression and blend path into internal pedal demand; ADC0 channel group 0–4 is sampled by the P2103 diagnostic family; a separate ADC0 channel 5 pressure-sensor candidate feeds a raw conditioning/filter chain and matches the P0106/7/8 + A2L absolute-pressure hypothesis; that family has an immediately following PFDR PF10 data-latch update. P2122/23 and P2127/28 inspect two separate words in the FFFF9860 sensor block, while P2135 compares a wider set of words. P0107 and P0108 have confirmed monitor-flag producers tied to distinct low-side/high-side tests of FFFF852C; P0106's flag set path is still missing. P0121 has one indexed slot; P0122 and P0123 each have duplicate slots. P0032 has a concrete writer in `sub_86900`.
 
 **Still open:** FFFF852C writer and its relationship, if any, to the separate ADC5/FFFF858C chain; P0106 flag producer; pressure engineering scale/physical pin; writers and physical identity for source fields FFFF991C/FFFF9920/FFFF9926/FFFF9928/FFFF992A/FFFF992C/FFFF9930; ADC0 channels 0–3 connector mapping; PF10 direction/mux/board route; purge/vent command output; O2 heater command output; raw knock acquisition and its spark response; exact sensor-to-fuel correction data path.
 
