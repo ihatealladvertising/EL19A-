@@ -422,3 +422,22 @@ The bounded provenance trace now resolves the semantics of two previously open b
 Full instruction/provenance details, source PCs, limitations and next step: `EVIDENCE/EL19A_INITIAL_RETARD_BRANCH_PROVENANCE_2026-12-25.md`.
 
 **Disposition:** RECORD_ONLY. No XML/XDF/ROM/LST/A2L/table/axis/scaling edits. Keep WO90274 IN_PROGRESS; no work-order lifecycle transition.
+
+
+## 15. mTTRADV initial-retard curve suffix crosswalk (2026-12-25)
+
+The five donor curves in KF7-320A.15[4] (mTTRADV1/2/22/3/4, addresses 0xDB3E/DB42/DB46/DB4A/DB4E) are now provisionally mapped by ordinal order to the five target windows in sub_45AB6:
+
+- 0x0F312 @ 0x45BA4 → Nissan [P] mTTRADV1.
+- 0x0F316–0x0F319 @ 0x45C02 → Nissan [P] mTTRADV2.
+- 0x0F31A–0x0F31D @ 0x45C1A → Nissan [P] mTTRADV22.
+- 0x0F31E @ 0x45C7A → Nissan [P] mTTRADV3.
+- 0x0F322 @ 0x45C8C → Nissan [P] mTTRADV4.
+
+This assignment is supported by five consecutive four-point UBYTE donor curves in one A2L function group, five ordered four-byte target windows in one target routine, matching query/index mechanics, a branch-selected role for each window, and one common output at FFFF161D. The selector is i=min(max(U8[FFFF84B6]-U8[FFFF8527],0)>>2,3).
+
+**Packed storage:** 0x0F316 remains one eight-byte XML/XDF root to preserve the non-overlapping storage representation; its lower half is mTTRADV2, upper half mTTRADV22. No separate overlapping root was created.
+
+**Branch matrix:** FFFF1E1E.bit2 clear + FFFF1D82.bit6 set selects 0x0F312; bit2 clear + bit6 clear selects 0x0F316 or the additional state/speed-qualified 0x0F31A half; bit2 set + bit6 set selects 0x0F31E; bit2 set + bit6 clear selects 0x0F322. The mTTRADV22 ordinal assignment is now made; the donor “when it steps from the idle” description is retained as provisional source intent, while target bit-3/idle semantics remain unproven.
+
+Both V23 definitions were updated on main: XML commit ccd1b29bb15ae58c8be6df7b6e2d97d677c1bfaa; XDF commit a4e7af85c6786347a4da0ffd9d893648c8e1adda. The XDF header's source XML SHA-256 was refreshed to 1d212c33c107a3de47d88b4ac744d97507022840d822ec84ed1bf62d179a7a86. Raw values/scalings and sample-index axes remain unchanged; no donor degree metadata was transferred.
