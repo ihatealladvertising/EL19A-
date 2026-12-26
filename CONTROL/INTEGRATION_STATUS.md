@@ -2063,3 +2063,16 @@ References: CONTROL/WO90377.md, EVIDENCE/EL19A_PER_CYLINDER_MISFIRE_ATTRIBUTION_
 References: `CONTROL/WO90377.md`, `EVIDENCE/EL19A_WO90377_PHASE_SYNC_SELECTOR_MODE06_FOLLOWUP_2026-12-26.md`, `EVIDENCE/EL19A_PER_CYLINDER_MISFIRE_ATTRIBUTION_TRACE_2026-12-25.md`, `EVIDENCE/EL19A_PHASE_REFERENCE_IGNITION_OUTPUT_CROSSWALK_2026-12-25.md`.
 
 **State:** UNLOCKED
+
+
+## 2026-12-26 — WO90381 Gemini-path residual and V23-gap adjudication
+
+- Published target-side report `EVIDENCE/EL19A_GEMINI_PATH_RESIDUAL_AND_V23_GAP_ADJUDICATION_2026-12-26.md` and address-level TSV `EVIDENCE/EL19A_GEMINI_PATH_ROM_OBJECT_ADJUDICATION_2026-12-26.tsv`.
+- Added `FND-000091` (`0x09ADE` threshold-binned constant 8×8 UBYTE lookup), `FND-000092` (branch-selected 4×4 UBYTE family at `0x0AFC2/0x0AFD2/0x0AFE2`), and `REC-000097` (DAD6 selector-zero / D8D6–DAB6 nested extent and physical-label correction).
+- Reused FND-000037 for the 84-byte static DTC group/subcode SupMask; runtime/request status mask remains unlocated. Reused FND-000081/REC-000083 for the raw internal qualification lookup at 0x0F426. No repeated or duplicate findings for settled work.
+- Large residuals `0x0CF56`, `0x0C456`, `0x0BD56` and `0x11DC4` remain unpromoted: no EL19A target reader/axis proof. No direct pointer hit is not treated as global no-use evidence.
+- Current V23 source remains `CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml`, SHA-256 `b4651b7787f11d70450c632a15416846feb16ac56e4659befa4a55c847dce3cf`, 472 roots / 462 axes. V23/XDF and all build scripts, workflow pins and tests are unchanged. The builder/workflow/test baselines are incompatible with the current V23 hash/count and require a separate V24 release-integration pass before regeneration.
+- RECORD_ONLY. No ROM, LST, A2L, XML/XDF, calibration values, scanner/tool source, scripts, CI workflow or tests changed. Publication gate remains UNLOCKED.
+
+
+**State:** UNLOCKED
