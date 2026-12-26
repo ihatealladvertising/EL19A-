@@ -120,7 +120,7 @@ The branch matrix confirms that all five windows are real alternatives rather th
 | FFFF1E1E.bit2 = 1, FFFF1D82.bit6 = 1 | 0x0F31E |
 | FFFF1E1E.bit2 = 1, FFFF1D82.bit6 = 0 | 0x0F322 |
 
-For the 2/22 pair, the special split uses the current/previous FFFF860B/FFFF860F.bit3 snapshots, the state byte FFFF3920, and the local speed-threshold/hysteresis bit 4. The exact physical meaning of bit 3 and an EL19A “idle” interpretation have not been independently proven. Nevertheless, the ordered five-object A2L declaration, matching target count/type/length, same routine, same index construction, common sink, and branch-selected 4+4 storage support the provisional ordinal suffix mapping, including the third/special window to mTTRADV22. Retain the donor's step-from-idle description as A2L provenance, not as independently confirmed target operating-state semantics.
+For the 2/22 pair, the special split uses the current/previous FFFF860B/FFFF860F.bit3 snapshots, the state byte FFFF3A20, and the local speed-threshold/hysteresis bit 4. The exact physical meaning of bit 3 and an EL19A “idle” interpretation have not been independently proven. Nevertheless, the ordered five-object A2L declaration, matching target count/type/length, same routine, same index construction, common sink, and branch-selected 4+4 storage support the provisional ordinal suffix mapping, including the third/special window to mTTRADV22. Retain the donor's step-from-idle description as A2L provenance, not as independently confirmed target operating-state semantics.
 
 ### Definition changes
 
@@ -134,3 +134,58 @@ The V23 RomRaider XML and matching TunerPro XDF now carry these provisional name
 All four roots are categorized under Main//Ignition Timing//Correction Inputs (Provisional). XDF category index is 29. All data remain Raw_UBYTE; each logical four-point curve retains the sample index 0..3 (the packed root stores the second curve in positions 4..7). Donor axis and donor degree Z conversions remain unapplied.
 
 **Disposition:** PROMOTE PROVISIONAL DONOR-SUFFIX LABELS BY ORDERED FUNCTION-GROUP CORRESPONDENCE. This is stronger than a family-only association, but not a target-proven physical degree map. Keep [P] on the four logical curve names and preserve the exact idle-trigger caveat for mTTRADV22.
+
+
+## 7. Corrected sentinel address and exact `0x0F31A` reachability gate (2026-12-26)
+
+### Address correction
+
+The prior §6 reference to `FFFF3920` is an arithmetic error. In `sub_45AB6`, PC `0x45B76` loads base `FFFF38DF`, PC `0x45B7A` loads offset `0x0141`, and PC `0x45B7C` stores the byte from ROM `0x8E5A` to the effective address:
+
+```
+FFFF38DF + 0x0141 = FFFF3A20
+```
+
+The later read at `0x45BDC` uses the same effective address. The latch is therefore **`FFFF3A20`**, not `FFFF3920`. ROM byte `0x8E5A` is `0x14`.
+
+### Reset seed and first two snapshot states
+
+The `sub_275C` power-on fill at PC `0x27F2` writes U32 `0x0000264C` into the longword array beginning at `FFFF8500`. The longword at `FFFF8608` supplies `FFFF860B=0x4C`; the next at `FFFF860C` supplies `FFFF860D=0x00`, `FFFF860E=0x26`, and `FFFF860F=0x4C`. Thus the source bit `FFFF860D.bit3` is initially clear, while the first current/previous snapshots are not both clear.
+
+The `sub_20DCE` snapshot sequence copies old `FFFF860B` to `FFFF860F` before copying `FFFF860D` to `FFFF860B`. Its resulting states are:
+
+| Snapshot pass | `FFFF860B.bit3` current | `FFFF860F.bit3` previous |
+|---|---:|---:|
+| First | 0 | 1 |
+| Second, if another dispatcher pass occurs | 0 | 0 |
+
+The 122-entry callback loop invokes `loc_467CE` at table address `0x21980` (zero-based slot 65 / one-based slot 66); that callback calls `sub_45AB6` at `0x46838`. Therefore `sub_45AB6` observes the post-snapshot values on each dispatcher pass.
+
+### Exact selection logic: the stable-clear latch suppresses the special curve
+
+At `0x45B62–0x45B72`, the routine tests current `FFFF860B.bit3`, copies that masked result into R2, and checks previous `FFFF860F.bit3` only when the current bit is clear. When both are clear, it writes `0x14` to `FFFF3A20` at `0x45B7C`.
+
+The later logic at `0x45BD2–0x45C1A` makes the polarity important:
+
+- If current `FFFF860B.bit3` is set, R2 is nonzero and the routine bypasses the `FFFF3A20` test; the speed/hysteresis bit-4 decision can select `0x0F31A`.
+- If current bit 3 is clear, R2 is zero. The routine reads `FFFF3A20` at `0x45BDC`. A nonzero latch branches to the ordinary `0x0F316` arm at `0x45BEC`; a zero latch allows the bit-4 test to select `0x0F31A` at `0x45C1A`.
+- Consequently, when the previous and current bit-3 samples are both clear, the routine sets the latch to `0x14`, and that nonzero latch **suppresses**, rather than enables, selection of `0x0F31A` on that invocation.
+
+The exact target condition for `0x0F31A` is therefore: `FFFF1E1E.bit2=0`, `FFFF1D82.bit6=0`, the speed/hysteresis bit `FFFF1E1E.bit4=1`, and either current `FFFF860B.bit3=1` or (current bit 3 clear with `FFFF3A20=0`). This is not a simple bit-3 edge detector and not a “two clear samples enable” condition.
+
+### Initialization and writer boundaries
+
+- `FFFF3A20` is not covered by the ordinary `sub_275C` startup fill. Its identified fixed-code writer in this selector is `0x45B7C`; `0x45BDC` reads it. The command `0x80/0x08` path can zero-fill the containing `FFFF1000–FFFF3B85` interval, but only under its separate `FFFF860D.bit5` gate. The command `0x34` payload-copy path can also write a caller-supplied destination; no actual message targeting this byte is established.
+- `FFFF207E = FFFF1F9A + 0xE4` is also outside the ordinary `sub_275C` fill. The selector writes `0x23` at `0x45B36` only when `FFFF1C70==0x0F`; otherwise it reads the existing byte at `0x45B3E`. No normal-path clear of this byte is established. The same conditional command zero-fill and destination-copy capabilities apply.
+- `FFFF1D82.bit6` is read at `0x45B08` through base `FFFF1D80+2`. The reviewed fixed-base references to `FFFF1D80` resolve to other offsets; no ordinary fixed-code bit-6 writer or power-on initialization for this byte has been established. The conditional command zero-fill can clear it, and the command `0x34` path is a potential external write route. Do not assume its cold-start value or polarity semantics beyond the tested mask.
+
+### Runtime reachability disposition
+
+The control-flow path is executable when its RAM-state and speed gates are met, but deterministic stock-operation reachability of `0x0F31A` is **not proven**:
+
+1. The normal reset seed makes the first post-snapshot current bit 3 clear and previous bit 3 set. That first pass does not set `FFFF3A20`; whether it is zero at that point is unresolved because ordinary startup does not initialize it.
+2. A second `sub_20DCE` dispatcher pass would make both snapshots clear and set `FFFF3A20=0x14`, suppressing `0x0F31A` on that pass and subsequent passes while the latch remains nonzero.
+3. The annotated call graph establishes `sub_20DCE` under `INT_TRAPA62`; the work-order trace of the `TRAPA #0x3E` sites does not establish a repeating normal-runtime cadence. The startup route and an alternate reset trampoline are confirmed; other vector contexts are unresolved. Do not assume that a second dispatcher pass occurs during normal driving.
+4. The source bit `FFFF860D.bit3` is initialized clear and the identified normal bit-composition writers preserve it. A set current bit could still bypass the latch test only through an unreviewed/indirect or externally supplied write; no normal software setter is established.
+
+**Final disposition:** the third curve remains a valid provisional ordinal `mTTRADV22` correspondence, but the target-side “step from idle” meaning is unproven. The precise special-curve selector is a speed/hysteresis gate combined with current status and an initially unresolved latch. Keep the provisional label and raw encoding; do not describe the stable-clear path as enabling `0x0F31A`.
