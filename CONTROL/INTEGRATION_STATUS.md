@@ -1994,4 +1994,14 @@ References: `EVIDENCE/EL19A_VVT_DN_AIR_QUANTITY_CLASSIFICATION_2026-12-25.md`, `
 - **Publication boundary:** additive documentation/Findings only. No XML, builder/tool source, ROM, LST, A2L, reader-source, calibration-value, workbook, or worker-queue changes. WO90358 remains **IN_PROGRESS**; V22 and existing V23 staging outputs remain unchanged. Integration gate remains **UNLOCKED**.
 
 References: `EVIDENCE/EL19A_STATIC_FLAT_OBJECT_RUNTIME_DISPOSITIONS_2026-12-25.md`, `FINDINGS/records/FND-000090.md`, `FINDINGS/reconciliations/REC-000096.md`.
+## 2026-12-25 NATS / BCM authorization trace opened — WO90378
+
+- Published `CONTROL/WO90378.md` and claimed it as **IN_PROGRESS**. Scope is a separate read-only diagnostic/immobilizer investigation, outside the V23 calibration release.
+- Initial target-side checkpoint: the generic Nissan template profile supplies NATS/NATS-DTC leads only; no target NATS authorization routine or target NATS-address link is established.
+- The donor-aligned `mTMATSCAR → 0x8D9C` candidate has a matching target byte value (100) and a real code reader/use path around `0x3D2DC–0x3D4D6`, copying the value into `FFFF1EBD+0x6E/+0x6F`. Its exact timing role and NATS/BCM relationship remain unproven. `mTMATTSKR → 0x8D9F` remains an unverified secret-key lead.
+- Donor-aligned BCM CAN-ID destinations `0x948A/0x948C` are not accepted as target data addresses because the pinned EL19A listing decodes them as executable instructions. The actual target CAN receive/message-dispatch path remains to be found.
+- **Publication boundary:** RECORD_ONLY. No ROM, LST, A2L, XDF, XML, calibration, workbook, tooling, scanner or Findings changes; no formal FND/REC. No live vehicle/ECU/CAN interaction or immobilizer modification.
+
+References: `CONTROL/WO90378.md`, `EVIDENCE/EL19A_scalar_alignment_v2.tsv`, `EVIDENCE/NISSAN_TEMPLATE_LIBRARY_V0_1/output/nissan_table_family_profiles_v0_1.tsv`, pinned EL19A annotated listing SHA-256 `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`.
+
 **State:** UNLOCKED
