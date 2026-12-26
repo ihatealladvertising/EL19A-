@@ -1,5 +1,10 @@
 # EL19A Project State
 
+## Technical checkpoint — 2026-12-26: V23 Other donor-context register
+
+Published `EVIDENCE/EL19A_V23_OTHER_DONOR_CONTEXT_REGISTER_2026-12-26.md` and its companion TSV. The register covers all 184 root objects currently categorized under `Other//` in the V23 XML. It records address-specific A2L/VQ40 XDF/M4R comparisons, donor-only hypotheses, target-side conflicts, rejected shape matches, confidence in donor correspondence and next discriminators. The seven evidence-gated VQ40 XDF bridge anchors remain outside Other; contextual non-anchor references at `0x10498`, `0x106EC` and `0x10A34` are separately qualified. No ROM, XML, XDF, table values, axes, scalings or category memberships changed.
+
+
 ## Cartography checkpoint — 2026-12-26: refined whole-ROM / application-zone taxonomy
 
 - Added `EVIDENCE/EL19A_ROM_CARTOGRAPHY_V2_2026-12-26.md`, with machine-readable companion files `EL19A_ROM_CARTOGRAPHY_V2_REGIONS.tsv`, `EL19A_ROM_CARTOGRAPHY_V2_ZONES.tsv`, and `EL19A_ROM_CARTOGRAPHY_V2_2026-12-26.json`.
