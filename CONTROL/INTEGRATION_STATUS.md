@@ -2048,3 +2048,18 @@ References: `CONTROL/WO90380.md`, `EVIDENCE/EL19A_MAIN_APP_FUNCTIONAL_ZONES_V1.m
 References: CONTROL/WO90377.md, EVIDENCE/EL19A_PER_CYLINDER_MISFIRE_ATTRIBUTION_TRACE_2026-12-25.md, EVIDENCE/EL19A_PHASE_REFERENCE_IGNITION_OUTPUT_CROSSWALK_2026-12-25.md, EVIDENCE/EL19A_OBD_MODE06_CROSSWALK_AND_RESULT_SOURCE_MAP_2026-12-25.md, [2008 Versa EC FSM](https://www.nicoclub.com/service-manual?fsm=Versa%2F2008%2Fec.pdf).
 
 **State:** UNLOCKED
+
+
+## 2026-12-26 — WO90377 phase-sync / selector / Mode $06 producer follow-up
+
+- Added `EVIDENCE/EL19A_WO90377_PHASE_SYNC_SELECTOR_MODE06_FOLLOWUP_2026-12-26.md` and indexed it in `EVIDENCE/README.md`.
+- Established Path-B startup zero-fill values for the relevant phase state; first ATU02 and ATU12 transitions do not set the shared latch. This still does not identify the physical cylinder-1 reference event.
+- Reconciled the selector chain into `FFFF3382`: the byte at `FFFF85C4` participates in an indexed read at `0x262DA`, which supplies the index for ROM table `0x13C0F) at `0x262DE`; the table byte is stored to `FFFF3382` at `0x262E4`. Destination is `FFFF3370+0x12`. Correct bytes `0x13C0F–0x13C13` are `00 04 03 02 01`. The prior `00 00 00 3D` assertion is withdrawn as a base64 offset-decoding error.
+- The dynamic query input/domain, alternate selector writers, and first-cylinder synchronization remain open; the 1→3→4→2 vs MR18DE firing order supports the existing MEDIUM-confidence selector/cylinder hypothesis only.
+- The corrected 22,333-row fixed-EA xref returns no resolved rows for the eight A2–A5 Mode $06 result endpoints. This is bounded, not a global no-writer claim. Descriptor parser/formatter functions do not establish the actual per-cylinder result writers or current-to-EWMA fold.
+- Updated `CONTROL/WO90377.md`, the per-cylinder misfire trace, the physical ignition crosswalk, and `PROJECT_STATE.md`. WO90377 remains IN_PROGRESS; integration gate remains UNLOCKED.
+- RECORD_ONLY. No ROM, LST, A2L, XDF, XML, calibration, workbook, scanner/tool, or live-ECU changes; no formal FND/REC created.
+
+References: `CONTROL/WO90377.md`, `EVIDENCE/EL19A_WO90377_PHASE_SYNC_SELECTOR_MODE06_FOLLOWUP_2026-12-26.md`, `EVIDENCE/EL19A_PER_CYLINDER_MISFIRE_ATTRIBUTION_TRACE_2026-12-25.md`, `EVIDENCE/EL19A_PHASE_REFERENCE_IGNITION_OUTPUT_CROSSWALK_2026-12-25.md`.
+
+**State:** UNLOCKED

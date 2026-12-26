@@ -326,7 +326,7 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - Shifted the misfire investigation from the shared B-family qualification/history state to a candidate per-cylinder attribution path.
 - The current target trace identifies a candidate selector byte at FFFF3382 (writer path around sub_25D5A / PC 0x262E4), selector-indexed UWORD series under GBR=FFFF2D2C (bases FFFF2CEE, FFFF2CF8, FFFF2CD0, FFFF2CDA and FFFF2CE4), and a separate interval consumer in sub_7B5B8 that branches on selector values 1, 3, 4 and 2 while consuming FFFF17D0-associated interval state.
 - These are intermediate state candidates, not yet proven Mode $06 counter sources. The A2–A5 diagnostic endpoints remain TID 0C current-cycle at FFFFB464/466/468/46A and TID 0B ten-cycle EWMA at FFFFB46E/470/472/474.
-- Correction/caveat: target bytes at ROM 0x13C0F–0x13C12 are 00 00 00 3D. They do not directly explain a 1–4 selector domain; the candidate FFFF85C4 / 0x13C0F provenance must be reconciled against the FFFF3382 write and all alternate writers.
+- 2026-12-26 correction: the first five bytes at ROM 0x13C0F are 00 04 03 02 01; the old 00 00 00 3D statement was a base64 offset-decoding error. One local chain now connects U8[FFFF85C4] through an indexed RAM read at 0x262DA and ROM[0x13C0F+query] at 0x262DE to the FFFF3382 store at 0x262E4. Incoming R0/query provenance, complete alternate-writer set, and physical first-cylinder sync remain open.
 - Separate P0300–P0304 DTC status slots, the four-bit O2 monitor mask, timer service code and donor M4R phase-capture RAM are not treated as the per-cylinder Mode $06 result producer.
 - Evidence: EVIDENCE/EL19A_PER_CYLINDER_MISFIRE_ATTRIBUTION_TRACE_2026-12-25.md. WO90377 is IN_PROGRESS. No ROM, LST, A2L, XDF, XML, calibration, workbook, scanner or tool changes.
 
@@ -337,3 +337,12 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - Synchronized XDF title, description and category membership for all 466 XML root items and refreshed source XML SHA-256 provenance. Axis definitions, data addresses, dimensions, storage widths, raw cell payloads and scaling expressions were retained.
 - Refreshed the XDF export manifest: 466 items, 393 2D/3D tables, 73 1D constants, 458 axes and 56 categories. All 682 root/address-backed-axis extents fit within the 1 MiB ROM address range.
 - No ROM bytes, LST, A2L, table axes, raw calibration cells or scaling expressions changed. The 3 provisional entries remain explicitly caveated; unresolved candidates stay in Other.
+
+## 2026-12-26 — WO90377 phase / selector / Mode $06 follow-up
+
+- Selected Path-B startup explicitly zero-fills `FFFF85C4`, `FFFF866D`, `FFFF866F`, `FFFF8684`, `FFFF1101`, `FFFF1132`, and `FFFF1146`. First ATU02 and ATU12 branch outcomes are statically constrained by this initial state; neither first branch sets the shared latch `FFFF8684.bit7`. This is an initial software phase state, not the physical cylinder-1 anchor.
+- The target selector path is locally joined: `U8[FFFF85C4]` participates in indexed RAM read PC `0x262DA`; its result indexes ROM bytes at `0x13C0F) (PC `0x262DE`); the returned byte is written to `FFFF3382` at `0x262E4`. Destination is verified as `FFFF3370+0x12). Correct ROM bytes `0x13C0F–0x13C13 = 00 04 03 02 01`; old `00 00 00 3D` text withdrawn as a base64 line-break decoding error.
+- The 1→3→4→2 selector consumer sequence still matches MR18DE firing order, retaining MEDIUM confidence for values 1–4 as physical cylinder numbers. Query index R0 provenance/domain, alternate selector writers, and first-cylinder phase anchoring remain open.
+- The 22,333-row corrected fixed-EA RAM xref has zero resolved rows at exact Mode $06 endpoints `FFFFB464/466/468/46A` and `FFFFB46E/470/472/474`. This is bounded only; dynamic descriptor/index/copy paths remain possible. Mode $06 descriptor parser/formatter routines are not the producer. Current-to-EWMA update and cycle boundary remain open.
+- New evidence: `EVIDENCE/EL19A_WO90377_PHASE_SYNC_SELECTOR_MODE06_FOLLOWUP_2026-12-26.md`. WO90377 remains IN_PROGRESS / RECORD_ONLY. No ROM/calibration/XML/XDF/workbook/scanner/tool changes.
+

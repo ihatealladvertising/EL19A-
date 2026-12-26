@@ -14,7 +14,7 @@ The investigation has moved from the shared B-family qualification path to a can
 3. sub_7B5B8 has separate branches for selector values 1, 3, 4 and 2, consumes captured interval state associated with FFFF17D0, and stores derived results at FFFF2D64, FFFF2D68 and FFFF2D6C.
 4. These structures are plausible intermediate per-cylinder attribution state. They are not yet proven to be the A2–A5 Mode $06 result counters.
 
-A material caveat was found while checking the selector source: raw target ROM bytes at 0x13C0F–0x13C12 are 00 00 00 3D. That four-byte sequence is not a direct, obvious mapping to selector values 1–4. The previously associated FFFF85C4 / 0x13C0F lookup path therefore remains to be reconciled against the exact store at 0x262E4 and all other FFFF3382 writers. Do not promote the lookup to a proven 1–4 cylinder map.
+The 2026-12-26 follow-up resolves one local selector lookup-to-store chain: `FFFF85C4` participates in an indexed RAM read at `0x262DA`; the returned byte indexes ROM table `0x13C0F` at `0x262DE`; the table byte is stored to `FFFF3382` at `0x262E4`. The corrected first five ROM bytes are `00 04 03 02 01`. The former `00 00 00 3D` byte claim is withdrawn because the initial base64 decoder did not strip line breaks. The dynamic query input to `0x262DA`, the valid lookup domain, and other possible writers are still unresolved.
 
 ## 1. Mode $06 result endpoints already established
 
@@ -37,11 +37,15 @@ The Mode $06 formatter reads live RAM result fields and constructs the diagnosti
 
 The working target trace associates sub_25D5A and the code region around PC 0x262E4 with a byte store to FFFF3382. A nearby path in the same general region reads FFFF85C4 and uses a value as a lookup index involving ROM 0x13C0F.
 
-That association is not yet sufficient to assert that FFFF85C4 -> ROM[0x13C0F + index] -> FFFF3382 is one proven end-to-end dataflow edge. The observed target bytes at 0x13C0F–0x13C12 are:
+That path is now locally joined at the instruction level:
 
-00 00 00 3D
+- `0x262D2` loads `R3=FFFF85C4`; `0x262D6` reads the byte into `R2`.
+- `0x262D8` loads `R6=0x13C0F`.
+- `0x262DA` reads a byte from `[R2+R0]` into `R0`; therefore the query byte is a second indexed RAM read using the `FFFF85C4` value and the incoming R0.
+- `0x262DE` reads `ROM[0x13C0F+R0]` into R2.
+- `0x262DC` supplies `R1=FFFF3370`; `0x262E0` sets `R0=0x12`; `0x262E4` stores R2 at `FFFF3370+0x12 = FFFF3382`.
 
-This does not directly explain live selector branches for values 1–4. The next pass must verify the exact operand width, index register, selected lookup entry, store instruction and any alternate or later writers to FFFF3382. FFFF85C4 also has multiple independent reader/writer paths in the bounded WO65062 slice, so it must not be assigned one global semantic meaning from adjacency alone.
+The corrected ROM bytes beginning at `0x13C0F` are `00 04 03 02 01`; indices 0–4 return 0,4,3,2,1. The incoming R0 used by the first indexed read and the resulting query range remain to be traced. This is a resolved local lookup-to-store chain, not proof of a direct `U8[FFFF85C4]` table index or a complete global writer census. FFFF85C4 has multiple independent reader/writer paths in WO65062 and must not be assigned one global meaning from adjacency alone.
 
 ### 2.2 Selector-indexed intermediate word series
 
@@ -84,7 +88,7 @@ The separate selector-2 handling in sub_7B22E is further evidence that value 2 i
 | sub_7A4D8 performs selector-indexed UWORD updates in several FFFF2D2C-relative series | Target-side indexed-update path identified |
 | sub_7B5B8 consumes interval state and distinguishes selector values 1, 3, 4 and 2 | Target-side consumer structure identified |
 | FFFF3382 is definitively the current cylinder number | Provisional; all writers and exact source mapping still need reconciliation |
-| ROM 0x13C0F directly maps a captured value to cylinders 1–4 | Not established; observed raw bytes do not show a direct 1–4 mapping |
+| ROM 0x13C0F is part of the FFFF3382 writer path | Local lookup-to-store chain established; table bytes 00/04/03/02/01 for indices 0–4, but query provenance/domain and physical interpretation remain provisional |
 | Intermediate arrays map one-to-one to A2–A5 current-cycle Mode $06 counters | Not established |
 | Current-cycle counters are reset/renewed at a specific engine-cycle boundary | Not established |
 | Current-cycle values are folded into the ten-cycle EWMA by a specific target update | Not established |
@@ -94,7 +98,7 @@ The separate selector-2 handling in sub_7B22E is further evidence that value 2 i
 
 WO90377 continues the exact unresolved path:
 
-1. Enumerate every writer to FFFF3382, including literal stores, GBR aliases, base+index writes, byte-copy helpers and block-copy paths. Establish the runtime value domain and resolve the 0x13C0F discrepancy.
+1. Trace the incoming R0 provenance/domain at PC 0x262DA, determine which 0x13C0F entry is selected on each phase event, and complete the alternate writer/initializer/copy census for FFFF3382.
 2. Trace the complete selector provenance from the captured interval/cam/crank event, keeping FFFF85C4, FFFF17D0 and any separate phase/reference state distinct until a real dataflow edge joins them.
 3. For each series at FFFF2CEE, FFFF2CF8, FFFF2CD0, FFFF2CDA and FFFF2CE4, identify increment predicates, reset/clear sites, readers and cycle cadence. Do not assign event-class names from array shape alone.
 4. Trace FFFF2D64/FFFF2D68/FFFF2D6C consumers and determine whether these are intermediates, thresholds, diagnostic values or another state class.
@@ -122,3 +126,13 @@ The TIER1A.bit4 audit identifies FFFFF462.bit4 as IME1E. Reset clears the releva
 RAM label correction: FFFF1133 is incremented at 0x25F24–0x25F3E, so use [P] PHASE_EVENT_COUNTER rather than “current capture sample”. The four history bytes FFFF1113–FFFF1116 are best labelled [P] PHASE_INPUT_CRANK_COUNTER_SNAPSHOT_0..3. The A2L clue is Renault TK_X91_EUR_VC SH7058RFCC, not M4R; vCMTMP_R#1–#4 is a functional analogy only.
 
 Conditional Mode $06 crosswalk (if the selector hypothesis is correct): 1/C1→A2 FFFFB464/FFFFB46E; 2/C2→A3 FFFFB466/FFFFB470; 3/C3→A4 FFFFB468/FFFFB472; 4/C4→A5 FFFFB46A/FFFFB474. No producer dataflow bridge is asserted. P0300–P0304 remain separate DTC slots.
+
+## 2026-12-26 follow-up — startup baseline and corrected selector chain
+
+See [WO90377 phase-sync, selector lookup, and Mode $06 producer bridge](EL19A_WO90377_PHASE_SYNC_SELECTOR_MODE06_FOLLOWUP_2026-12-26.md).
+
+- Path-B startup through `sub_24EA8` zero-fills `FFFF85C4=0`, `FFFF866D=0`, `FFFF866F=0`, `FFFF8684=0`, `FFFF1101=0`, `FFFF1132=0), and `FFFF1146=0`. The first ATU02 branch increments `FFFF1132` to 1; the first ATU12 branch arms bit6 and increments `FFFF1101` to 1. Neither sets `FFFF8684.bit7`. This is the software startup baseline, not a physical cylinder-1 synchronization point.
+- Corrected target table bytes `ROM[0x13C0F..0x13C13] = 00 04 03 02 01`. The former `00 00 00 3D` claim is withdrawn as a base64 offset-decoding error.
+- One statically resolved `FFFF3382` writer is present at `0x262E4`; source data comes from `ROM[0x13C0F + R0]` at `0x262DE`, with R0 generated by the indexed RAM read at `0x262DA) using the `FFFF85C4` byte. The incoming R0 source and valid domain remain open.
+- A2–A5 endpoint addresses remain descriptor-identified. The corrected fixed-EA xref has zero resolved rows at all eight exact endpoint addresses. The formatter/descriptor parser is not the result producer, and no edge to the intermediate selector arrays or current-to-EWMA writer has been proven.
+

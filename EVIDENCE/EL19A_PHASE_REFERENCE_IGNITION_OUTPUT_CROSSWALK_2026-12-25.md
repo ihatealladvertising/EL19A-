@@ -87,9 +87,9 @@ The four-byte vCMTMP_R#1–#4 family belongs to the Renault TK_X91_EUR_VC SH7058
 
 ## 5. Unresolved synchronization and producer boundary
 
-1. Enumerate all direct and indirect writers/initializers to FFFF3382, including the source value at the candidate store around PC 0x262E4.
-2. Reconcile the exact relationship among FFFF85C4, ROM lookup 0x13C0F and the runtime selector. Preserve the known raw-byte discrepancy; do not claim the lookup mapping is complete.
-3. Identify the phase/cam/crank input event that anchors the first selector value to physical cylinder 1.
+1. Trace incoming R0 provenance and the valid query range at `0x262DA`; determine which `0x13C0F` byte is selected for each phase event.
+2. Complete the alternate writer/initializer/copy census for FFFF3382; one resolved local writer is at `0x262E4`.
+3. Identify the phase/cam/crank input event that anchors the first selector value to physical cylinder 1; the Path-B zero-fill baseline does not supply this physical reference.
 4. Determine whether any alternate path refreshes FFFF1113–FFFF1116 while IME1E is not resolved as enabled.
 5. Trace the producer bridge from FFFF3382 / the selector-indexed arrays to A2–A5 Mode $06 current-cycle and EWMA fields.
 
@@ -100,3 +100,12 @@ The four-byte vCMTMP_R#1–#4 family belongs to the Renault TK_X91_EUR_VC SH7058
 - No live-vehicle or ECU interaction.
 - No formal FND/REC; disposition RECORD_ONLY.
 - Follow-on work remains CONTROL/WO90377.md (IN_PROGRESS).
+
+## 2026-12-26 follow-up — phase baseline and lookup-to-selector correction
+
+The selected Path-B startup sequence zero-fills `FFFF85C4`, `FFFF866D`, `FFFF866F`, `FFFF8684`, `FFFF1101`, `FFFF1132), and `FFFF1146`. The first ATU02 event advances `FFFF1132` to 1; the first ATU12 event arms bit6 and advances `FFFF1101` to 1. Neither first branch sets `FFFF8684.bit7`. This defines startup RAM state but not a physical cylinder-1 sync event.
+
+The selector-source path is locally resolved: `FFFF85C4` is read at `0x262D6`; an indexed RAM read at `0x262DA` supplies the query to ROM table `0x13C0F); the table result is stored to `FFFF3382` at `0x262E4`. The corrected table bytes `0x13C0F–0x13C13` are `00 04 03 02 01`. The prior `00 00 00 3D` statement is withdrawn because the original decoder did not remove base64 line breaks. The query input/domain and alternate writers remain open.
+
+The corrected fixed-EA xref has zero resolved access rows for the eight A2–A5 Mode $06 endpoints. This is only a bounded negative. `sub_BAE82/sub_BADE4/sub_BACF2` describe and report descriptor-selected values but do not establish the calculation writers. The per-cylinder Mode $06 producer and current-to-EWMA bridge remain unproven. See [the 2026-12-26 WO90377 follow-up](EL19A_WO90377_PHASE_SYNC_SELECTOR_MODE06_FOLLOWUP_2026-12-26.md).
+
