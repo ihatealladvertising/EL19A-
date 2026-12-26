@@ -429,3 +429,12 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - sub_5D2AC doubles the table byte, performs two passes using consecutive values 2x and 2x+1, transmits each through SCI2 register FFFFF013, receives one byte per pass via FFFFF015, combines the response bytes into a word and writes it through the r5 pointer argument.
 - sub_5D2AC uses sub_5D79E for SCI2 setup and sub_5D828 for cleanup. Exact external protocol, peer, response meaning and the concrete R22 callsite destination pointer remain unresolved.
 - Updated V4 logical overlays L26/L27 to record both SCI2 helper routes. V7 counter/phase window and stale-entry/residual-tail caveats remain unchanged. RECORD_ONLY; no physical boundaries, calibration objects or work-order lifecycle changes.
+
+
+## 2026-12-26 — V9 R21 RAM-extrema pointer-array trace
+
+- Added EVIDENCE/EL19A_ROM_CARTOGRAPHY_V9_R21_RAM_EXTREMA_ARRAY_TRACE_2026-12-26.md after decoding the complete loc_815B0 reader at 0x815B0–0x816B8.
+- Resolved 0x150A0 as 16 active UBYTE pointers feeding a minimum accumulator at FFFFA69A–FFFFA6A9; 0x150E0 as 16 active UWORD pointers feeding a maximum accumulator at FFFFA6DA–FFFFA6F9; and 0x15120 as 9 active UWORD pointers plus a zero terminator feeding a minimum accumulator at FFFFA6BA–FFFFA6CB.
+- Found a companion list at 0x15060 in R20: three active UBYTE pointers plus a zero terminator, feeding a maximum accumulator at FFFFA6AA–FFFFA6AC. All four lists use a 16-slot loop and validate pointer targets against FFFF0000–FFFFBFFF; word-pointer paths clear bit 0 before dereference.
+- Updated L22 to the full [0x15060,0x15160) cross-region logical object spanning R20/R21. Updated R20/R21 region summaries and README index. The [0x15160,0x154D0) residual and R21 tail curves are unchanged.
+- loc_815B0 updates RAM min/max extrema but does not initialize the accumulator vectors itself. Their reset cadence, physical signal meanings and complete downstream consumers remain unresolved. HIGH confidence for mechanics, LOW for physical semantics. RECORD_ONLY; no ROM, LST, A2L, XML/XDF, calibration or tool source changed.
