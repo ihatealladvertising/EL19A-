@@ -3358,12 +3358,12 @@ UpRev Nissan Tuning Guide Rev2 correspondence: Fuel Compensation Main family (gu
     </MATH>
   </XDFCONSTANT>
   <XDFTABLE uniqueid="0x1069" flags="0x0">
-    <title>[P] Knock Zone Boundary A — Upper (0x0ECEE)</title>
-    <description>Target evidence identifies this as boundary A (upper) in a four-curve, 16-point UBYTE ordered-threshold family. The four curves are evaluated against a common RPM-derived query and a shared TP-like input; together they classify operation into five ordered bands. The resulting category code is written to absolute address 0x000001FA. Working knock-zone interpretation is supported by the target classifier and donor context, but exact donor-table equivalence is not established. Physical units of the compared input, downstream meaning/consumer of the category code, and any ignition-retard or torque action remain unresolved. Preserve raw UBYTE cells and the existing query representation. ROM Pattern: 16pt uint8 u=13/16 range=[0..255] non-monotonic [255,255,255,255..22,0].</description>
-    <CATEGORYMEM index="0" category="34" />
+    <title>Nissan [P] mTMFPC1 — Misfire RPM Reference Curve (0x0ECEE)</title>
+    <description>[P] EL19A target mapping to M4R A2L symbol mTMFPC1 (donor address 0x0D52A; function group KF7-500.26[17], “All range misfiring diagnosis”). Target structure: a 16-point UBYTE vector, one member of the six consecutive 0x10-spaced curves at 0x0ECCE–0x0ED1E, read by sub_77608 at SH-2 PC 0x77F70 through the 16-point UBYTE lookup helper. The A2L describes all six donor curves on a fixed 400–6400 RPM axis (400 RPM steps); the target family has the matching geometry and an RPM-derived query. This is a relaxed, provisional symbol correspondence based on function group, ordering, geometry, and target reader—not a claim that donor and target cell values are identical. Keep cell scaling Raw UBYTE. Donor conversion 0–31.875 is not applied to EL19A pending target arithmetic proof.</description>
+    <CATEGORYMEM index="0" category="14" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>16</indexcount>
-      <units>RPM (P)</units>
+      <units>RPM (P; M4R A2L 400–6400)</units>
       <outputtype>4</outputtype>
       <DALINK index="0" />
       <LABEL index="0" value="400" />
@@ -5197,30 +5197,30 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x109F" flags="0x0">
-    <title>[P] Idle Coolant Compensation Curve Rise [S] (ECCE) [Legacy-v17]</title>
-    <description>ROM Pattern: 16pt uint8 u=8/16 range=[16..255] monotonic_inc [16,24,32,56..255,255]. Preserved from v17 (non-overlapping extent; parked in Other until target reader proof closes).</description>
-    <CATEGORYMEM index="0" category="48" />
+    <title>Nissan [P] mTMFPA1 — Misfire RPM Reference Curve (0x0ECCE)</title>
+    <description>[P] EL19A target mapping to M4R A2L symbol mTMFPA1 (donor address 0x0D50A; function group KF7-500.26[17], “All range misfiring diagnosis”). Target structure: a 16-point UBYTE vector, one member of the six consecutive 0x10-spaced curves at 0x0ECCE–0x0ED1E, read by sub_77608 at SH-2 PC 0x78378 through the 16-point UBYTE lookup helper. The A2L describes all six donor curves on a fixed 400–6400 RPM axis (400 RPM steps); the target family has the matching geometry and an RPM-derived query. This is a relaxed, provisional symbol correspondence based on function group, ordering, geometry, and target reader—not a claim that donor and target cell values are identical. Keep cell scaling Raw UBYTE. Donor conversion 0–31.875 is not applied to EL19A pending target arithmetic proof.</description>
+    <CATEGORYMEM index="0" category="14" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>16</indexcount>
-      <units>raw</units>
+      <units>RPM (P; M4R A2L 400–6400)</units>
       <outputtype>4</outputtype>
       <DALINK index="0" />
-      <LABEL index="0" value="0" />
-      <LABEL index="1" value="16" />
-      <LABEL index="2" value="32" />
-      <LABEL index="3" value="48" />
-      <LABEL index="4" value="64" />
-      <LABEL index="5" value="80" />
-      <LABEL index="6" value="96" />
-      <LABEL index="7" value="112" />
-      <LABEL index="8" value="128" />
-      <LABEL index="9" value="144" />
-      <LABEL index="10" value="160" />
-      <LABEL index="11" value="176" />
-      <LABEL index="12" value="192" />
-      <LABEL index="13" value="208" />
-      <LABEL index="14" value="224" />
-      <LABEL index="15" value="240" />
+      <LABEL index="0" value="400" />
+      <LABEL index="1" value="800" />
+      <LABEL index="2" value="1200" />
+      <LABEL index="3" value="1600" />
+      <LABEL index="4" value="2000" />
+      <LABEL index="5" value="2400" />
+      <LABEL index="6" value="2800" />
+      <LABEL index="7" value="3200" />
+      <LABEL index="8" value="3600" />
+      <LABEL index="9" value="4000" />
+      <LABEL index="10" value="4400" />
+      <LABEL index="11" value="4800" />
+      <LABEL index="12" value="5200" />
+      <LABEL index="13" value="5600" />
+      <LABEL index="14" value="6000" />
+      <LABEL index="15" value="6400" />
     </XDFAXIS>
     <XDFAXIS id="y" uniqueid="0x0">
       <indexcount>1</indexcount>
@@ -5242,30 +5242,30 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x10A0" flags="0x0">
-    <title>Nissan [P] Misfire Diagnosis Curve B — 16-point event-qualification vector (0x0ECDE)</title>
-    <description>[P] Target-confirmed misfire-monitor curve B. A 16-point UBYTE vector is read at SH-2 PC 0x7837C within the same misfire-monitor routine as curves A and C. Cross-reference: strong value-shape correlation (r≈0.994) to 19BE2A 0x0F007. The sample/query domain is not yet established; retain the display index only and raw UBYTE data. This is no longer parked as an unreferenced v17 carry-over.</description>
+    <title>Nissan [P] mTMFPA3 — Misfire RPM Reference Curve (0x0ECDE)</title>
+    <description>[P] EL19A target mapping to M4R A2L symbol mTMFPA3 (donor address 0x0D51A; function group KF7-500.26[17], “All range misfiring diagnosis”). Target structure: a 16-point UBYTE vector, one member of the six consecutive 0x10-spaced curves at 0x0ECCE–0x0ED1E, read by sub_77608 at SH-2 PC 0x78380 through the 16-point UBYTE lookup helper. The A2L describes all six donor curves on a fixed 400–6400 RPM axis (400 RPM steps); the target family has the matching geometry and an RPM-derived query. This is a relaxed, provisional symbol correspondence based on function group, ordering, geometry, and target reader—not a claim that donor and target cell values are identical. Keep cell scaling Raw UBYTE. Donor conversion 0–31.875 is not applied to EL19A pending target arithmetic proof.</description>
     <CATEGORYMEM index="0" category="14" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>16</indexcount>
-      <units>raw</units>
+      <units>RPM (P; M4R A2L 400–6400)</units>
       <outputtype>4</outputtype>
       <DALINK index="0" />
-      <LABEL index="0" value="0" />
-      <LABEL index="1" value="16" />
-      <LABEL index="2" value="32" />
-      <LABEL index="3" value="48" />
-      <LABEL index="4" value="64" />
-      <LABEL index="5" value="80" />
-      <LABEL index="6" value="96" />
-      <LABEL index="7" value="112" />
-      <LABEL index="8" value="128" />
-      <LABEL index="9" value="144" />
-      <LABEL index="10" value="160" />
-      <LABEL index="11" value="176" />
-      <LABEL index="12" value="192" />
-      <LABEL index="13" value="208" />
-      <LABEL index="14" value="224" />
-      <LABEL index="15" value="240" />
+      <LABEL index="0" value="400" />
+      <LABEL index="1" value="800" />
+      <LABEL index="2" value="1200" />
+      <LABEL index="3" value="1600" />
+      <LABEL index="4" value="2000" />
+      <LABEL index="5" value="2400" />
+      <LABEL index="6" value="2800" />
+      <LABEL index="7" value="3200" />
+      <LABEL index="8" value="3600" />
+      <LABEL index="9" value="4000" />
+      <LABEL index="10" value="4400" />
+      <LABEL index="11" value="4800" />
+      <LABEL index="12" value="5200" />
+      <LABEL index="13" value="5600" />
+      <LABEL index="14" value="6000" />
+      <LABEL index="15" value="6400" />
     </XDFAXIS>
     <XDFAXIS id="y" uniqueid="0x0">
       <indexcount>1</indexcount>
@@ -5287,30 +5287,30 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x10A1" flags="0x0">
-    <title>[P] Knock Zone Boundary B (0x0ECFE)</title>
-    <description>Target evidence identifies this as boundary B in a four-curve, 16-point UBYTE ordered-threshold family. The four curves are evaluated against a common RPM-derived query and a shared TP-like input; together they classify operation into five ordered bands. Boundary B separates category 1 (input below A and at/above B) from category 2 (input below B and at/above C). The resulting category code is written to absolute address 0x000001FA. Working knock-zone interpretation is supported by the target classifier and donor context, but exact donor-table equivalence is not established. Physical units of the compared input, downstream meaning/consumer of the category code, and any ignition-retard or torque action remain unresolved. Preserve raw UBYTE cells and the existing query representation. ROM Pattern: 16pt uint8 u=11/16 range=[0..255] monotonic_dec [255,255,95,78..0,0].</description>
-    <CATEGORYMEM index="0" category="34" />
+    <title>Nissan [P] mTMFPC2 — Misfire RPM Reference Curve (0x0ECFE)</title>
+    <description>[P] EL19A target mapping to M4R A2L symbol mTMFPC2 (donor address 0x0D53A; function group KF7-500.26[17], “All range misfiring diagnosis”). Target structure: a 16-point UBYTE vector, one member of the six consecutive 0x10-spaced curves at 0x0ECCE–0x0ED1E, read by sub_77608 at SH-2 PC 0x77F78 through the 16-point UBYTE lookup helper. The A2L describes all six donor curves on a fixed 400–6400 RPM axis (400 RPM steps); the target family has the matching geometry and an RPM-derived query. This is a relaxed, provisional symbol correspondence based on function group, ordering, geometry, and target reader—not a claim that donor and target cell values are identical. Keep cell scaling Raw UBYTE. Donor conversion 0–31.875 is not applied to EL19A pending target arithmetic proof.</description>
+    <CATEGORYMEM index="0" category="14" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>16</indexcount>
-      <units>raw</units>
+      <units>RPM (P; M4R A2L 400–6400)</units>
       <outputtype>4</outputtype>
       <DALINK index="0" />
-      <LABEL index="0" value="0" />
-      <LABEL index="1" value="16" />
-      <LABEL index="2" value="32" />
-      <LABEL index="3" value="48" />
-      <LABEL index="4" value="64" />
-      <LABEL index="5" value="80" />
-      <LABEL index="6" value="96" />
-      <LABEL index="7" value="112" />
-      <LABEL index="8" value="128" />
-      <LABEL index="9" value="144" />
-      <LABEL index="10" value="160" />
-      <LABEL index="11" value="176" />
-      <LABEL index="12" value="192" />
-      <LABEL index="13" value="208" />
-      <LABEL index="14" value="224" />
-      <LABEL index="15" value="240" />
+      <LABEL index="0" value="400" />
+      <LABEL index="1" value="800" />
+      <LABEL index="2" value="1200" />
+      <LABEL index="3" value="1600" />
+      <LABEL index="4" value="2000" />
+      <LABEL index="5" value="2400" />
+      <LABEL index="6" value="2800" />
+      <LABEL index="7" value="3200" />
+      <LABEL index="8" value="3600" />
+      <LABEL index="9" value="4000" />
+      <LABEL index="10" value="4400" />
+      <LABEL index="11" value="4800" />
+      <LABEL index="12" value="5200" />
+      <LABEL index="13" value="5600" />
+      <LABEL index="14" value="6000" />
+      <LABEL index="15" value="6400" />
     </XDFAXIS>
     <XDFAXIS id="y" uniqueid="0x0">
       <indexcount>1</indexcount>
@@ -5332,30 +5332,30 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x10A2" flags="0x0">
-    <title>[P] Knock Zone Boundary C (0x0ED0E)</title>
-    <description>Target evidence identifies this as boundary C in a four-curve, 16-point UBYTE ordered-threshold family. The four curves are evaluated against a common RPM-derived query and a shared TP-like input; together they classify operation into five ordered bands. Boundary C separates category 2 (input below B and at/above C) from category 3 (input below C and at/above D). The resulting category code is written to absolute address 0x000001FA. Working knock-zone interpretation is supported by the target classifier and donor context, but exact donor-table equivalence is not established. Physical units of the compared input, downstream meaning/consumer of the category code, and any ignition-retard or torque action remain unresolved. Preserve raw UBYTE cells and the existing query representation. ROM Pattern: 16pt uint8 u=8/16 range=[0..255] monotonic_dec [255,255,81,69..0,0].</description>
-    <CATEGORYMEM index="0" category="34" />
+    <title>Nissan [P] mTMFPC3 — Misfire RPM Reference Curve (0x0ED0E)</title>
+    <description>[P] EL19A target mapping to M4R A2L symbol mTMFPC3 (donor address 0x0D54A; function group KF7-500.26[17], “All range misfiring diagnosis”). Target structure: a 16-point UBYTE vector, one member of the six consecutive 0x10-spaced curves at 0x0ECCE–0x0ED1E, read by sub_77608 at SH-2 PC 0x77F80 through the 16-point UBYTE lookup helper. The A2L describes all six donor curves on a fixed 400–6400 RPM axis (400 RPM steps); the target family has the matching geometry and an RPM-derived query. This is a relaxed, provisional symbol correspondence based on function group, ordering, geometry, and target reader—not a claim that donor and target cell values are identical. Keep cell scaling Raw UBYTE. Donor conversion 0–31.875 is not applied to EL19A pending target arithmetic proof.</description>
+    <CATEGORYMEM index="0" category="14" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>16</indexcount>
-      <units>raw</units>
+      <units>RPM (P; M4R A2L 400–6400)</units>
       <outputtype>4</outputtype>
       <DALINK index="0" />
-      <LABEL index="0" value="0" />
-      <LABEL index="1" value="16" />
-      <LABEL index="2" value="32" />
-      <LABEL index="3" value="48" />
-      <LABEL index="4" value="64" />
-      <LABEL index="5" value="80" />
-      <LABEL index="6" value="96" />
-      <LABEL index="7" value="112" />
-      <LABEL index="8" value="128" />
-      <LABEL index="9" value="144" />
-      <LABEL index="10" value="160" />
-      <LABEL index="11" value="176" />
-      <LABEL index="12" value="192" />
-      <LABEL index="13" value="208" />
-      <LABEL index="14" value="224" />
-      <LABEL index="15" value="240" />
+      <LABEL index="0" value="400" />
+      <LABEL index="1" value="800" />
+      <LABEL index="2" value="1200" />
+      <LABEL index="3" value="1600" />
+      <LABEL index="4" value="2000" />
+      <LABEL index="5" value="2400" />
+      <LABEL index="6" value="2800" />
+      <LABEL index="7" value="3200" />
+      <LABEL index="8" value="3600" />
+      <LABEL index="9" value="4000" />
+      <LABEL index="10" value="4400" />
+      <LABEL index="11" value="4800" />
+      <LABEL index="12" value="5200" />
+      <LABEL index="13" value="5600" />
+      <LABEL index="14" value="6000" />
+      <LABEL index="15" value="6400" />
     </XDFAXIS>
     <XDFAXIS id="y" uniqueid="0x0">
       <indexcount>1</indexcount>
@@ -5377,30 +5377,30 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x10A3" flags="0x0">
-    <title>[P] Knock Zone Boundary D — Lower (0x0ED1E)</title>
-    <description>Target evidence identifies this as boundary D (lower) in a four-curve, 16-point UBYTE ordered-threshold family. The four curves are evaluated against a common RPM-derived query and a shared TP-like input; together they classify operation into five ordered bands. Boundary D separates category 3 (input below C and at/above D) from category 4 (input below D). The resulting category code is written to absolute address 0x000001FA. Working knock-zone interpretation is supported by the target classifier and donor context, but exact donor-table equivalence is not established. Physical units of the compared input, downstream meaning/consumer of the category code, and any ignition-retard or torque action remain unresolved. Preserve raw UBYTE cells and the existing query representation. ROM Pattern: 16pt uint8 u=7/16 range=[0..255] monotonic_dec [255,88,73,62..0,0].</description>
-    <CATEGORYMEM index="0" category="34" />
+    <title>Nissan [P] mTMFPC4 — Misfire RPM Reference Curve (0x0ED1E)</title>
+    <description>[P] EL19A target mapping to M4R A2L symbol mTMFPC4 (donor address 0x0D55A; function group KF7-500.26[17], “All range misfiring diagnosis”). Target structure: a 16-point UBYTE vector, one member of the six consecutive 0x10-spaced curves at 0x0ECCE–0x0ED1E, read by sub_77608 at SH-2 PC 0x77F8A through the 16-point UBYTE lookup helper. The A2L describes all six donor curves on a fixed 400–6400 RPM axis (400 RPM steps); the target family has the matching geometry and an RPM-derived query. This is a relaxed, provisional symbol correspondence based on function group, ordering, geometry, and target reader—not a claim that donor and target cell values are identical. Keep cell scaling Raw UBYTE. Donor conversion 0–31.875 is not applied to EL19A pending target arithmetic proof.</description>
+    <CATEGORYMEM index="0" category="14" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>16</indexcount>
-      <units>raw</units>
+      <units>RPM (P; M4R A2L 400–6400)</units>
       <outputtype>4</outputtype>
       <DALINK index="0" />
-      <LABEL index="0" value="0" />
-      <LABEL index="1" value="16" />
-      <LABEL index="2" value="32" />
-      <LABEL index="3" value="48" />
-      <LABEL index="4" value="64" />
-      <LABEL index="5" value="80" />
-      <LABEL index="6" value="96" />
-      <LABEL index="7" value="112" />
-      <LABEL index="8" value="128" />
-      <LABEL index="9" value="144" />
-      <LABEL index="10" value="160" />
-      <LABEL index="11" value="176" />
-      <LABEL index="12" value="192" />
-      <LABEL index="13" value="208" />
-      <LABEL index="14" value="224" />
-      <LABEL index="15" value="240" />
+      <LABEL index="0" value="400" />
+      <LABEL index="1" value="800" />
+      <LABEL index="2" value="1200" />
+      <LABEL index="3" value="1600" />
+      <LABEL index="4" value="2000" />
+      <LABEL index="5" value="2400" />
+      <LABEL index="6" value="2800" />
+      <LABEL index="7" value="3200" />
+      <LABEL index="8" value="3600" />
+      <LABEL index="9" value="4000" />
+      <LABEL index="10" value="4400" />
+      <LABEL index="11" value="4800" />
+      <LABEL index="12" value="5200" />
+      <LABEL index="13" value="5600" />
+      <LABEL index="14" value="6000" />
+      <LABEL index="15" value="6400" />
     </XDFAXIS>
     <XDFAXIS id="y" uniqueid="0x0">
       <indexcount>1</indexcount>
