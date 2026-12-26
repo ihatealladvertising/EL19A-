@@ -58,3 +58,21 @@ The V23 XML and XDF were updated with provisional names/descriptions, corrected 
 Updated definitions:
 - `CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml`
 - `CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xdf`
+
+
+## Bounded downstream follow-through
+
+The earlier completed trace `CONTROL/WO64900.md` follows the four-curve state byte further:
+
+- `FFFF234A` is used by `sub_7A4D8` as an index into ROM table `0xDEDA`.
+- Under gate `U8[FFFF38DF+0x112]==0`, the indexed value is added to UDWORD `FFFF2D38`.
+- Under the separate gate `U8[FFFF38DF+0x111]==0`, the same state indexes `0xDEDA` and its value is added to UDWORD `FFFF2D3C`.
+- This establishes two internal accumulator inputs, but not the meaning of the indexed values, the accumulators' ultimate consumers, or any physical/actuator endpoint.
+
+For the `FFFF3501` byte, the bounded direct same-byte reader review in WO64900 covered `sub_C2754` and `sub_C2814`. Those routines inspect/update other status bits (bit 0 and bit 1 paths) and preserve bits `0x08` and `0x04`; they do not explicitly test the mTMFPA-generated bits 3/2. This is a bounded search, not a global proof that no indirect consumer exists.
+
+For the conditional pair's `FFFF2392` slot, the annotated listing's explicit offset-`0x242` references under the `R8=FFFF2150` base in `sub_77608` are the selector-dependent writes at PCs `0x78076`, `0x7808A`, and `0x780AA`. The routine continues after these writes; no later direct read of this same slot is present in the inspected `sub_77608` range. The listing search for literal `h'242` yields other occurrences with different base registers (e.g. `FFFF1054`, `FFFFA378`, `FFFF2F00`), which are not references to `FFFF2392`. This does not rule out alias, pointer-based, block-copy, or indirect access elsewhere.
+
+### Remaining boundary
+
+The next useful target trace is the downstream reader/aggregator chain for `FFFF2D38` and `FFFF2D3C`, alongside a targeted alias/pointer consumer check for `FFFF2392`. Do not assign the `FFFF3501` bit meanings or any idle/coolant/ignition/torque function until that evidence is found.
