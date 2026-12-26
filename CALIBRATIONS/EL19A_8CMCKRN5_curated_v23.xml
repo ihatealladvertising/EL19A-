@@ -5874,7 +5874,7 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
         <data>224</data>
         <data>240</data>
       </table>
-      <description>[P] Target reader: sub_77608 calls sub_22E10 at 0x78082 with direct U8[FFFF84B9]. If (FFFF350E &amp; 0xC0)==0, the result is stored at FFFF2392. If both status bits are set, this lookup is skipped and zero is stored; if exactly one bit is set, neither conditional curve is called. The separate 0x0E5A8 lookup at 0x780A2 is selected only when FFFF350E bits 7 and 6 are both set; it is not gated by this curve's return. FFFF84B9 mirrors a current-or-held normalized thermal byte from the AN27/channel 0x1B NTC path, with FFFF9B20 as an alternate source; ECT/IAT identity remains unresolved. Raw UBYTE values/query coordinates retained; all-zero stock is not proof of dead data.</description>
+      <description>[P] Target reader: sub_77608 calls sub_22E10 at 0x78082 with direct U8[FFFF84B9]. Lookup selection is by the two-bit selector FFFF350E &amp; 0xC0: 0x00 selects this 0x0E598 result for FFFF2392; 0x40 selects 0x0E5A8 instead; 0x80 selects neither; 0xC0 skips both and explicitly writes zero to FFFF2392. The 0x0E5A8 branch is therefore bit6=1 with bit7=0, not both bits set; the returned value of this curve does not gate it. FFFF84B9 mirrors a current-or-held normalized thermal byte from the AN27/channel 0x1B NTC path, with FFFF9B20 as an alternate source; ECT/IAT identity remains unresolved. Raw UBYTE values/query coordinates retained; all-zero stock is not proof of dead data.</description>
     </table>
     <table name="Nissan [P] Misfire Diagnosis Conditional Lookup/Gate Vector B (0x0E5A8)" category="Main//Engine Diagnostics//Misfire" storageaddress="0x0E5A8" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -5897,7 +5897,7 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
         <data>224</data>
         <data>240</data>
       </table>
-      <description>[P] Target conditional secondary reader: sub_77608 calls sub_22E10 at 0x780A2 with direct U8[FFFF84B9] only when FFFF350E bits 7 and 6 are both set. Its return is written to the same state slot FFFF2392. Selection comes from FFFF350E, not from the preceding 0x0E598 result; that first lookup is used when both status bits are clear, while a one-bit state skips both curves. FFFF84B9 mirrors a current-or-held normalized thermal byte from the AN27/channel 0x1B NTC path, with FFFF9B20 as an alternate source; ECT/IAT identity remains unresolved. Raw UBYTE values/query coordinates retained; all-zero stock is not proof of dead data.</description>
+      <description>[P] Target conditional secondary reader: sub_77608 calls sub_22E10 at 0x780A2 with direct U8[FFFF84B9] only when (FFFF350E &amp; 0xC0)==0x40 (bit 6 set, bit 7 clear). Its return is written to the same state slot FFFF2392. Selection comes from FFFF350E, not from the preceding 0x0E598 result: 0x00 selects 0x0E598; 0x40 selects 0x0E5A8; 0x80 selects neither; 0xC0 skips both and writes zero. FFFF84B9 mirrors a current-or-held normalized thermal byte from the AN27/channel 0x1B NTC path, with FFFF9B20 as an alternate source; ECT/IAT identity remains unresolved. Raw UBYTE values/query coordinates retained; all-zero stock is not proof of dead data.</description>
     </table>
   </rom>
 </roms>
