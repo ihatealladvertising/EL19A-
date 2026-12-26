@@ -1,0 +1,60 @@
+# EL19A misfire query and result-routing trace — 2026-12-25
+
+## Scope
+
+Target: VERSA `f501.bin`, FID `8CMCKRN5`, SH7058. This note records the target-side query and result routing for the conditional lookup curves at `0x0E598`, `0x0E5A8`, `0x0E64C`, `0x0F3FE`, and the six A2L-guided RPM-reference curves at `0x0ECCE–0x0ED1E`.
+
+Primary target source: `EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS.lst`, function `sub_77608`, especially PCs `0x77E22–0x780AA` and `0x78230–0x783BA`. Relevant producer work: `CONTROL/WO65056.md` and `EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/EL19A_FFFF84BE_WRITER_TRACE_V1.md`. Donor symbol guidance: M4R A2L group `KF7-500.26[17]`, “All range misfiring diagnosis”.
+
+## Normalized thermal query provenance
+
+- `sub_77608` reads `U8[FFFF84B9]` directly for the `0x0E598`, `0x0E5A8`, and `0x0E64C` lookups.
+- The `0x20ECC` mirror copies `FFFF84BB..FFFF84C1` to `FFFF84B4..FFFF84BA`; therefore `FFFF84B9` is the mirrored `FFFF84C0` byte (+5).
+- Callback #22 maintains `FFFF84C0` from current `FFFF84BF` on the active path or from prior-cycle `FFFF84C7` on the hold path.
+- `FFFF84BF` is derived by `sub_35570` from `FFFF84C1`, with clamp/rescale arithmetic. The primary `FFFF84C1` source is the AN27 / channel `0x1B` NTC path through `0x0F406`; the callback also has an alternate `FFFF9B20` source path.
+- The precise physical sensor identity (ECT versus IAT) is not established. The mirrored byte is a normalized thermal-domain input, not a proven Celsius value. The maps retain raw cell and query values; no temperature conversion is imposed.
+
+## Conditional lookup pair: `0x0E598` and `0x0E5A8`
+
+Both are 16-point UBYTE lookups via `sub_22E10`, using direct `U8[FFFF84B9]`. Both can write their returned value to `FFFF2150+0x242 = FFFF2392`. Selection is controlled by `FFFF350E & 0xC0`, not by the first curve’s returned byte:
+
+| `FFFF350E & 0xC0` | Target path |
+|---:|---|
+| `0x00` | Call `0x0E598` at PC `0x78082`; store its result at `FFFF2392`. |
+| `0x40` | Skip `0x0E598`; call `0x0E5A8` at PC `0x780A2`; store its result at `FFFF2392`. |
+| `0x80` | Skip both lookups; no new value is written by these branches. |
+| `0xC0` | Skip both lookups and explicitly write zero to `FFFF2392`. |
+
+The initial and secondary tests make the polarity important: `0x0E5A8` is selected for bit 6 set / bit 7 clear (`0x40)), not when both bits are set. Earlier descriptions that said the result of `0x0E598` gated `0x0E5A8`, or that `0xE5A8` required both bits, are superseded by this branch-level trace. Both stock vectors are all-zero; active reader evidence means they are not discarded as dead data.
+
+## Other thermal-dependent curves
+
+- `0x0E64C`: 8-point UBYTE lookup by `sub_22DF8` at PC `0x78238), direct query `U8[FFFF84B9]`. Return is retained in R13; a later gated path stages either this return or ROM byte `0x850E` into `FFFF363C+0x86` for subsequent status qualification. Exact named calibration function remains unresolved. The 8 stock bytes are zero, but the runtime read/use is target-confirmed.
+- `0x0F3FE`: 8-point UBYTE lookup by `sub_22DF8` at PC `0x7830C). Query is `q=min(2*U8[FFFF84B9],255)`. The returned R11 value participates in threshold checks with `U8[FFFF84BA]`, ROM bytes `0x8ED6/0x8ED8`, and other state before status-bit handling. Exact physical condition remains unassigned. The 8-point axis remains a raw sample index; no Celsius conversion is applied.
+
+## Six M4R A2L-guided RPM curves and target result routing
+
+The donor function group `KF7-500.26[17]` contains `mTMFPA1`, `mTMFPA3`, and `mTMFPC1–4`, each declared as a 16-point curve on a 400–6400 RPM axis in 400-RPM steps. Target mapping remains provisional ([P]) based on the function group, ordering, matching 16-point UBYTE geometry, and target reader/call sequence. Do not import donor cell conversion.
+
+All six target lookups use the RPM-derived query:
+`q=min(2*max(U8[FFFF85A4]-8,0),255)`.
+Combined with the target-side `FFFF85A4` 50-RPM-per-count working interpretation, the query points are consistent with the donor 400–6400 RPM grid. Keep the donor correspondence/axis marked provisional, and retain raw UBYTE cell scaling.
+
+| Target ROM address | Provisional A2L symbol | Reader PC | Target result path |
+|---|---|---:|---|
+| `0x0ECCE` | `mTMFPA1` | `0x78378` | Participates in setting/clearing bits 3/2 of `FFFF3501` based on `H=U8(U16[FFFF8494]>>8)` and `mTMFPA3`. |
+| `0x0ECDE` | `mTMFPA3` | `0x78380` | Lower boundary in the same `FFFF3501` bits-3/2 classifier. |
+| `0x0ECEE` | `mTMFPC1` | `0x77F70` | First of four ordered threshold curves. |
+| `0x0ECFE` | `mTMFPC2` | `0x77F78` | Second threshold curve. |
+| `0x0ED0E` | `mTMFPC3` | `0x77F80` | Third threshold curve. |
+| `0x0ED1E` | `mTMFPC4` | `0x77F8A` | Fourth/final threshold curve. |
+
+The four PC curves compare their results with `H=U8(U16[FFFF8494]>>8)` and write a five-level state (0–4) to `R8+0x1FA). Both routes entering this classifier set `R8=FFFF2150` (at `0x77E22` or `0x77E42`), so the actual byte is `FFFF234A`, not absolute address `0x000001FA`. The state’s downstream semantic meaning and actuator consequence remain unassigned. The `FFFF3501` flag meaning is also unresolved.
+
+## Calibration disposition and limits
+
+The V23 XML and XDF were updated with provisional names/descriptions, corrected conditional selector logic, and target result destinations. Raw UBYTE cells and raw query axes were retained; no unproven donor conversion or Celsius scaling was added. The target readers, branch selection and RAM destinations are supported by the listing; the final diagnostic meaning of these flags/states and any direct Mode $06/P030x/ignition/torque consequence is not proven here.
+
+Updated definitions:
+- `CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml`
+- `CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xdf`
