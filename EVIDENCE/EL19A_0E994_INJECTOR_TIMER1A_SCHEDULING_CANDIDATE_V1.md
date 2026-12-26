@@ -206,13 +206,13 @@ The helper contracts now permit a more explicit equation for the selector-set pa
 
 `delta_i = U16[FFFF1598] + U16[FFFF1106 + 2*i] - U16[FFFF11CC + 2*i]`.
 
-`scaled_i = 0` when delta_i is non-positive; otherwise `scaled_i = min(0xFFFF, floor(delta_i * U8[0xF050 + i] / 128))`.
+`scaled_i = min(0xFFFF, floor(delta_i * U8[0xF050 + i] / 128))` when delta_i is positive; `scaled_i = 0` when delta_i is exactly zero; `scaled_i = 0xFFFF` when delta_i is negative.
 
 The value passed to sub_543CC is scaled_i. Its established ROM-parameterized transform uses A=0x3614, B=0x0F7A, C=0x2B8E, D=0x1D46 (ROM UWORDs at 0x93DA/0x93DE/0x93DC/0x93E0) and returns:
 
 `max(scaled_i, min(0xFFFF,floor((scaled_i*A + B*100)/2^14)), min(0xFFFF,floor((scaled_i*C + D*100)/2^14)))`.
 
-This makes the selector-set path a **per-channel scaled-difference followed by a floor/raise transform**, not a literal pass-through of the ADC0-derived word. The common consumer still takes the minimum across the four transformed channel candidates and the separate FFFF1D60 bound. The source semantics/units of FFFF1598, FFFF1106+2*i and U8[F050+i] are still not assigned.
+This makes the selector-set path a **signed per-channel difference followed by a positive-only scaling path and a floor/raise transform**. Negative differences become a `0xFFFF` candidate, consistent with a non-limiting sentinel in the subsequent minimum operation; the exact intended sentinel semantics remain provisional. The common consumer still takes the minimum across the four transformed channel candidates and the separate FFFF1D60 bound. The source semantics/units of FFFF1598, FFFF1106+2*i and U8[F050+i] are still not assigned.
 
 **Cross-system input link:** U16[FFFF11CC+2*i] is written by sub_4B498, which reads a channel-selected U16 from the fuel-loop state and performs separate multiply/round/clamp arithmetic. This now proves that one input to the adjusted-bound calculation is derived from the per-channel fuel-processing path. It does not identify the adjusted-bound output as injector pulsewidth: loc_4AA7C consumes the min-selected result for its separate qualification calculation, and the later physical sink of FFFF1D15/FFFF1D3A remains unproven.
 ### FFFF11CC provenance strengthened — per-channel accumulator
@@ -225,7 +225,7 @@ The local writer body at sub_4B498 (0x4B498–0x4B582) resolves the role of one 
 
 Thus FFFF11CC+2×channel is a **per-channel signed accumulator / filtered state** updated from the fuel-loop channel quantity and other factors. It feeds the selector-set adjusted-bound calculation as a subtractive term. Its engineering meaning and unit remain unresolved. The adjacent transfer at 0x4B55E–0x4B566 is separate: it copies FFFF1D66+2×channel to FFFF15C8+2×channel.
 
-**Still open:** the other per-channel operand FFFF1106+2×channel (base FFFF1054+0xB2) and the common word FFFF1598 (base +0x544) have now been resolved as reads at 0x47A22/0x47A26/0x47A16, but their upstream writers/meaning have not been identified. Do not conflate FFFF1106 with FFFF11CC; they are distinct four-word banks.
+**Historical status at this checkpoint:** the reads of FFFF1106+2×channel and FFFF1598 had been found, but their writers were still open. The next section supersedes that producer-open status. FFFF1106 and FFFF11CC are distinct four-word banks.
 ### Remaining adjusted-path input — FFFF1106+2×channel writer unresolved
 
 The adjusted branch's second channel-specific input is now confirmed at the instruction/effective-address level, but its producer is not yet identified.
@@ -236,7 +236,7 @@ The adjusted branch's second channel-specific input is now confirmed at the inst
 - The currently reviewed indexed-store candidate groups do not supply a writer: the timer/ATU ISR stores adjudicated in the prior pass target offsets such as 0x216, 0x23C, 0x348 and 0x46A; sub_28C36's inspected indexed stores target its separate 0x480–0x48A block; sub_388B4 targets 0x64A–0x65C; sub_51E48 and sub_5B772 target other state fields (including 0x182, 0x2CC/0x366/0x37C and 0x3EA–0x496). These are candidate-cluster exclusions, not a whole-program negative.
 - No matching writer was found by literal-reference search for FFFF1106, and the current unresolved-index inventories do not independently recover this computed +0xB2 address as a store.
 
-**Disposition: LIVE READ / PRODUCER OPEN.** The four-channel loop definitely reads one UWORD per channel from FFFF1106..FFFF110C. It is not safe to call the array zero-initialized, dead, constant, or a specific physical quantity. The remaining search boundary is computed-pointer/register-derived stores, block-copy/fill/overlay paths, and callback transports not already resolved by the pinned xref inventories. The adjusted-bound functional label remains provisional; no actuator/unit promotion follows from the fact that one of its inputs is also consumed in the separate fuel-loop processing path.
+**Historical disposition (superseded below): LIVE READ / PRODUCER OPEN.** At this point the four-channel loop was confirmed to read one UWORD per channel from FFFF1106..FFFF110C, but its writer had not yet been identified. The following instruction-level trace closes that gap.
 ### Exact-displacement audit — all literal GBR+0xB2 candidates rejected
 
 A second pass searched the pinned annotated listing for every code reference using a literal GBR displacement of 0xB2 / 0x00B2, rather than only searching for a literal `mov #0xB2` offset construction. The only literal GBR+0xB2 stores encountered are not writers to FFFF1106:
@@ -246,3 +246,79 @@ A second pass searched the pinned annotated listing for every code reference usi
 - **0x6ECA0** (`sub_6EBF8`) is a read, not a writer. At this PC GBR is still FFFFA074 (established at 0x6EBFE); the later switch to FFFF2150 occurs at 0x6F198. Its effective address is FFFFA126, not FFFF1106.
 
 Therefore there is no identified literal GBR+0xB2 writer to the FFFF1054 block. This strengthens the bounded negative for fixed-displacement writes, but it does not close the computed-index, register-derived-pointer, copy/fill, DMA or callback transport cases. The exact producer for U16[FFFF1106+2×channel] remains OPEN.
+
+## Additive follow-through — sub_4765C is the four-channel FFFF1106 producer
+
+The prior producer-open disposition for FFFF1106+2×channel is superseded. A direct register/GBR trace through the existing per-channel caller sequence identifies the writer at PC 0x4772A inside sub_4765C. This is a computed GBR-plus-offset destination followed by a runtime channel index, which explains why the earlier literal-displacement and conservative xref passes did not identify it as FFFF1106.
+
+### Caller placement and channel contract
+
+The four-channel loop at 0x4ACF4–0x4AD3A passes the numeric channel index (0..3) and a one-hot mask to sub_4765C at 0x4AD1A/0x4AD1C. The same loop then proceeds through sub_4A9C8, sub_4A3C4 and sub_4A784. sub_4765C is therefore a per-channel calculation in the established normal fuel / injector scheduling pass, not an unrelated background writer.
+
+### Inputs, selection, signed arithmetic and gates
+
+sub_4765C establishes GBR=FFFF1054 at 0x47664–0x47666. It converts the numeric channel index R4 to a doubled UWORD-array offset in R14 at 0x4767E–0x47682.
+
+1. **Two channel gates.** It obtains the one-hot bit for the channel via sub_220C0 (0x47670–0x47674), then tests that bit against UBYTE FFFF100E at 0x4767A–0x47684 and against UBYTE FFFF1C70 at 0x47688–0x4768E. If either gate fails, the routine takes the inactive path and stores 0xFFFF to that channel's FFFF1106 slot (see below).
+
+2. **Signed per-channel delta.** When both gates pass, it reads S16[FFFF119C+2×channel] at 0x4769C. Effective address: R2=FFFF1054+(0x52<<2)=FFFF119C and R0=R14=2×channel. The SH-2 `mov.w` load sign-extends the value into R4.
+
+3. **Sign-selected coefficient.** The sign of that delta selects one of two UBYTE coefficients:
+   - delta >= 0: UBYTE[FFFF1054+0x1FE] = UBYTE[FFFF1252], read at 0x476A6;
+   - delta < 0: UBYTE[FFFF1054+0x1FC] = UBYTE[FFFF1250], read at 0x476AC.
+   The selected coefficient is stored to UBYTE[FFFF1054+0x1FA] = FFFF124E at 0x476B4.
+
+4. **Direction-dependent offset.** The routine reads FFFF1DD2.bit7 through the FFFF1D99-relative byte at 0x476B8–0x476BA, and reads UBYTE FFFF12F8 at 0x476C0. With bit7 clear it subtracts FFFF12F8 from the selected coefficient (0x476C6, delay slot); with bit7 set it adds FFFF12F8 (0x476C8–0x476CA). The resulting coefficient is clamped to zero if negative at 0x476CC–0x476D0.
+
+5. **Two signed fixed-point products.** The nonnegative coefficient is multiplied by the signed FFFF119C delta at 0x476D4. The first product is divided by 2^10 using sub_2240C at 0x476E8; the caller adds 0x3FF before the helper for negative products (0x476E2–0x476EA), so this stage truncates toward zero. The result is multiplied by U16[FFFF1054+0x2FA] = U16[FFFF134E] at 0x476EE. The second product is divided by 2^13 using sub_22448 at 0x476FC; the caller adds 0x1FFF before the helper for negative products (0x476F6–0x476FE), again giving truncation toward zero. sub_2240C and sub_22448 are pure register transforms at these callsites; neither writes persistent RAM.
+
+6. **Signed clamp.** The second result is clamped to [-32768,+32767] at 0x47704–0x47712.
+
+The active-path result is therefore:
+
+`d_i = S16[FFFF119C + 2i]`
+
+`c_i = (d_i >= 0) ? U8[FFFF1252] : U8[FFFF1250]`
+
+`f_i = max(0, c_i + (FFFF1DD2.bit7 ? U8[FFFF12F8] : -U8[FFFF12F8]))`
+
+`q_i = trunc0(d_i × f_i / 1024)`
+
+`v_i = sat_s16(trunc0(q_i × U16[FFFF134E] / 8192))`
+
+where `trunc0` means truncation toward zero and `sat_s16` clamps to signed 16-bit range. The fixed-point helper sequences and caller-side negative biases implement those two truncation stages.
+
+### Exact destination and inactive sentinel
+
+At 0x47714–0x4771C the routine constructs destination base FFFF1054+0xB2 = FFFF1106 from GBR. R14 still carries 2×channel. At 0x4772A, `mov.w r6,@(r0,r2)` writes the result:
+
+`S16[FFFF1106 + 2×channel] = v_i`
+
+The alternate inactive path at 0x4771E–0x47726 constructs the same destination base and places R6=0xFFFF before reaching the common store at 0x4772A. Because the consumer reads this bank with a sign-extending `mov.w`, that inactive value is S16(-1), not an unsigned 65535 engineering value.
+
+This closes all four slots:
+| Channel | Effective store | Active value | Inactive value |
+|---:|---|---|---|
+| 0 | FFFF1106 | computed signed correction | -1 sentinel |
+| 1 | FFFF1108 | computed signed correction | -1 sentinel |
+| 2 | FFFF110A | computed signed correction | -1 sentinel |
+| 3 | FFFF110C | computed signed correction | -1 sentinel |
+
+### Signed consumer join in sub_47988
+
+The selector-set adjusted branch in sub_47988 reads these values at 0x47A22. The instruction is `mov.w @(r0,r2),r5`, with no subsequent `extu.w`; therefore the value is consumed sign-extended as S16. The next channel word, FFFF11CC+2×channel, is also loaded by `mov.w` at 0x47A26 and consumed sign-extended. The reference UWORD FFFF1598 is separately zero-extended at 0x47A1C.
+
+The exact signed difference is therefore:
+
+`delta_i = U16[FFFF1598] + S16[FFFF1106 + 2i] - S16[FFFF11CC + 2i]`
+
+The branch at 0x47A2C–0x47A2E separates positive from zero/negative values. Positive deltas are multiplied by UBYTE[ROM 0xF050+i], passed through sub_223FC and capped to UWORD before sub_543CC. Exactly zero passes zero to sub_543CC. A negative delta takes the 0x47A4E branch, substitutes R6=0xFFFF at 0x47A52, and zero-extends that word into R4 at 0x47A56 before sub_543CC. Thus the negative case feeds a maximum-UWORD sentinel into sub_543CC; it does **not** feed zero. The returned UWORD is written to the corresponding FFFF1D24+2i bound slot at 0x47A68.
+
+Given that loc_4AA7C later selects the minimum across the four FFFF1D24..FFFF1D2A words, a 0xFFFF candidate behaves as a non-limiting/high sentinel in that minimum. This is a strong arithmetic interpretation of the sentinel's effect, but its formal feature meaning remains unlabelled.
+
+### Updated disposition
+
+- **FFFF1106+2×channel producer: RESOLVED — HIGH confidence.** Exact GBR base, constant 0xB2, doubled channel index, two gating branches, calculation and common UWORD store at 0x4772A are instruction-verified.
+- **Functional description: provisional / medium confidence.** Best-supported description is a *per-channel signed, fuel-loop-derived scaled-delta correction term*. It depends on the signed channel delta FFFF119C, sign-selected coefficients FFFF1250/FFFF1252, direction state FFFF1DD2.bit7, offset FFFF12F8 and shared scale FFFF134E. It is subsequently combined with shared reference FFFF1598 and signed accumulator FFFF11CC before shaping the FFFF1D24 candidate.
+- **Not established:** physical units, cylinder-to-channel mapping, whether any quantity is milliseconds, injector pulsewidth, airflow/fuel mass, spark or dwell. The actual four-channel hardware timer command path remains the separate FFFF1276 -> sub_28794 -> ATUII DCNT8x chain.
+- No XML, XDF, ROM calibration bytes or pinned listing were modified. The earlier literal GBR+0xB2 audit remains valid as a bounded statement: no instruction writes using a literal GBR displacement of +0xB2; the confirmed writer forms the destination by adding 0xB2 to the GBR value and then applying the runtime 2×channel index.
