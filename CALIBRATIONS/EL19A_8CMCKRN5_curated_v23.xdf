@@ -6,7 +6,7 @@
     <deftitle>EL19A_8CMCKRN5_CURATED_V23 - Nissan EL19A (SH705822N)</deftitle>
     <description>Curated RomRaider definition for EL19A (VERSA f501.bin / FID 8CMCKRN5). Organized into Main (active 3D/2D &amp; commonly tuned items) and Other (unconfirmed, constant/non-tunable, diagnostics, M4R hypotheses, and preserved legacy candidates). Reconciles QH0/TVO/0x0FEC0/0x109B4 vector scalings and annotates direct ROM cell patterns.
 
-Converted from RomRaider XML 'EL19A_8CMCKRN5_curated_v23.xml' (SHA-256 19b39ac54d6eb8c42d286b7bf144c3896bbdee710caf5f1226b0961ff7f261a1) by tools/nissan_sh705x_workbench.py xml-to-xdf.</description>
+Converted from RomRaider XML 'EL19A_8CMCKRN5_curated_v23.xml' (SHA-256 1d212c33c107a3de47d88b4ac744d97507022840d822ec84ed1bf62d179a7a86) by tools/nissan_sh705x_workbench.py xml-to-xdf.</description>
     <BASEOFFSET offset="0" subtract="0" />
     <DEFAULTS datasizeinbits="8" sigdigits="0" outputtype="1" signed="0" lsbfirst="0" float="0" />
     <REGION type="0xFFFFFFFF" startaddress="0x0" size="0x100000" regionflags="0x0" name="Binary File" desc="1 MB ROM image" />
@@ -14218,9 +14218,9 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x11CE" flags="0x0">
-    <title>Nissan [P] mTTRADV Family — Initial-Retard Lookup Window 1 of 5 (suffix unresolved) (0x0F312)</title>
-    <description>Target-side family match: one of five branch-selected four-byte UBYTE lookup windows in sub_45AB6, corresponding at family level to A2L mTTRADV1/mTTRADV2/mTTRADV22/mTTRADV3/mTTRADV4 in KF7-320A.15[4] (Initial Retard Calculation). R7 is formed from the conditioned U8[FFFF84B6]-U8[FFFF8527] difference, then the table index is min(R7>>2,3). Individual donor suffix, physical 1.4-deg axis, and degree Z conversion are not assigned; keep Raw_UBYTE and sample-index axis. Result is stored at FFFF1054+0x5C9 = FFFF161D (PC 0x45C94). Reader PC 0x45BA4. Values: 7, 10, 15, 15; raw UBYTE.</description>
-    <CATEGORYMEM index="0" category="54" />
+    <title>Nissan [P] mTTRADV1 — Initial-Retard Quantity Curve 1 (0x0F312)</title>
+    <description>A2L-order target correspondence [P]: V6 A2L mTTRADV1 (KF7-320A.15[4], donor address 0xDB3E; first of five four-point UBYTE curves in the Initial Retard Calculation group). EL19A sub_45AB6 reads this four-byte window at PC 0x45BA4 when local selector FFFF1E1E.bit2 is clear and FFFF1D82.bit6 is set. Common index: min(floor(max(U8[FFFF84B6]-U8[FFFF8527],0)/4),3); the chosen byte joins the common FFFF161D store at PC 0x45C94. Ordinal identity is supported by the five-object A2L group, matching five four-point UBYTE target windows, ordered storage/reader use, and one shared target routine/output. Keep Raw_UBYTE and sample index 0..3; the donor 0/1.4/2.8/4.2-degree X axis and 1-degree/count Z conversion are not transferred. Branch-state meaning remains provisional.</description>
+    <CATEGORYMEM index="0" category="29" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>4</indexcount>
       <units>raw</units>
@@ -14249,9 +14249,9 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x1196" flags="0x0">
-    <title>Nissan [P] mTTRADV Family — Packed 4+4 Initial-Retard Windows 2 and 3 of 5 (suffix unresolved) (0x0F316)</title>
-    <description>Target-side mTTRADV-family storage root. sub_45AB6 reads two distinct four-byte branch windows from this eight-byte extent: 0x0F316-0x0F319 at PC 0x45C02 and 0x0F31A-0x0F31D at PC 0x45C1A. Both use min(R7>>2,3) and converge on the store to FFFF161D. The five mTTRADV suffixes are not individually mapped; preserve the eight-byte packed root, sample indices 0..7, and Raw_UBYTE values. ROM bytes: 04 07 0A 0F 07 07 0A 0F.</description>
-    <CATEGORYMEM index="0" category="54" />
+    <title>Nissan [P] mTTRADV2 + mTTRADV22 — Packed Initial-Retard Quantity Curves 2 and 22 (0x0F316)</title>
+    <description>Packed target storage root for two logically distinct A2L-order curves [P]: bytes 0x0F316-0x0F319 correspond provisionally to V6 A2L mTTRADV2 (donor 0xDB42), and bytes 0x0F31A-0x0F31D correspond provisionally to mTTRADV22 (donor 0xDB46), both in KF7-320A.15[4] (Initial Retard Calculation). Target sub_45AB6 reads the first half at PC 0x45C02 and the second half at PC 0x45C1A; each is a four-entry UBYTE lookup using the common index min(floor(max(U8[FFFF84B6]-U8[FFFF8527],0)/4),3), and both converge on FFFF161D at PC 0x45C94. The ordinal crosswalk is supported by matching five-curve count/order, UBYTE type, four-point window geometry, function group and common target consumer. The donor description for mTTRADV22 is 'when it steps from the idle'; the second half is a distinct, additional state-qualified branch, but the precise EL19A idle-state trigger is not independently proven. Preserve this eight-byte root as two packed four-byte windows; use raw sample positions 0..3 within each half (stored indices 0..3 and 4..7). Do not import donor degree axis or Z conversion; retain Raw_UBYTE.</description>
+    <CATEGORYMEM index="0" category="29" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>8</indexcount>
       <units>raw</units>
@@ -14286,9 +14286,9 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x11CF" flags="0x0">
-    <title>Nissan [P] mTTRADV Family — Initial-Retard Lookup Window 4 of 5 (suffix unresolved) (0x0F31E)</title>
-    <description>Target-side family match: one of five branch-selected four-byte UBYTE lookup windows in sub_45AB6, corresponding at family level to A2L mTTRADV1/mTTRADV2/mTTRADV22/mTTRADV3/mTTRADV4 in KF7-320A.15[4] (Initial Retard Calculation). R7 is formed from the conditioned U8[FFFF84B6]-U8[FFFF8527] difference, then the table index is min(R7>>2,3). Individual donor suffix, physical 1.4-deg axis, and degree Z conversion are not assigned; keep Raw_UBYTE and sample-index axis. Result is stored at FFFF1054+0x5C9 = FFFF161D (PC 0x45C94). Reader PC 0x45C7A. Values: 7, 7, 10, 15; raw UBYTE.</description>
-    <CATEGORYMEM index="0" category="54" />
+    <title>Nissan [P] mTTRADV3 — Initial-Retard Quantity Curve 3 (0x0F31E)</title>
+    <description>A2L-order target correspondence [P]: V6 A2L mTTRADV3 (KF7-320A.15[4], donor address 0xDB4A; fourth of five four-point UBYTE curves in the Initial Retard Calculation group). EL19A sub_45AB6 reads this four-byte window at PC 0x45C7A when local selector FFFF1E1E.bit2 is set and FFFF1D82.bit6 is set. Common index: min(floor(max(U8[FFFF84B6]-U8[FFFF8527],0)/4),3); the chosen byte joins the common FFFF161D store at PC 0x45C94. Ordinal identity is supported by the five-object A2L group, matching five four-point UBYTE target windows, ordered storage/reader use, and one shared target routine/output. Keep Raw_UBYTE and sample index 0..3; the donor 0/1.4/2.8/4.2-degree X axis and 1-degree/count Z conversion are not transferred. Branch-state meaning remains provisional.</description>
+    <CATEGORYMEM index="0" category="29" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>4</indexcount>
       <units>raw</units>
@@ -14317,9 +14317,9 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x1197" flags="0x0">
-    <title>Nissan [P] mTTRADV Family — Initial-Retard Lookup Window 5 of 5 (suffix unresolved) (0x0F322)</title>
-    <description>Target-side family match: one of five branch-selected four-byte UBYTE lookup windows in sub_45AB6, corresponding at family level to A2L mTTRADV1/mTTRADV2/mTTRADV22/mTTRADV3/mTTRADV4 in KF7-320A.15[4] (Initial Retard Calculation). R7 is formed from the conditioned U8[FFFF84B6]-U8[FFFF8527] difference, then the table index is min(R7>>2,3). Individual donor suffix, physical 1.4-deg axis, and degree Z conversion are not assigned; keep Raw_UBYTE and sample-index axis. Result is stored at FFFF1054+0x5C9 = FFFF161D (PC 0x45C94). Reader PC 0x45C8C. This is a separate ROM placement from the similar four-byte prefix at 0x0F316; keep the root distinct. ROM bytes: 04 07 0A 0F.</description>
-    <CATEGORYMEM index="0" category="54" />
+    <title>Nissan [P] mTTRADV4 — Initial-Retard Quantity Curve 4 (0x0F322)</title>
+    <description>A2L-order target correspondence [P]: V6 A2L mTTRADV4 (KF7-320A.15[4], donor address 0xDB4E; fifth of five four-point UBYTE curves in the Initial Retard Calculation group). EL19A sub_45AB6 reads this four-byte window at PC 0x45C8C when local selector FFFF1E1E.bit2 is set and FFFF1D82.bit6 is clear. Common index: min(floor(max(U8[FFFF84B6]-U8[FFFF8527],0)/4),3); the chosen byte joins the common FFFF161D store at PC 0x45C94. Ordinal identity is supported by the five-object A2L group, matching five four-point UBYTE target windows, ordered storage/reader use, and one shared target routine/output. Keep Raw_UBYTE and sample index 0..3; the donor 0/1.4/2.8/4.2-degree X axis and 1-degree/count Z conversion are not transferred. Branch-state meaning remains provisional.</description>
+    <CATEGORYMEM index="0" category="29" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>4</indexcount>
       <units>raw</units>
