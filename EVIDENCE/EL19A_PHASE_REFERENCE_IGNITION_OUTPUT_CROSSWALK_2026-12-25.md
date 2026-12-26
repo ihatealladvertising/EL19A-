@@ -1,0 +1,102 @@
+# EL19A phase-reference and physical ignition-output crosswalk — 2026-12-25
+
+**Disposition:** ADDITIVE / RECORD_ONLY. This note records the external MR18DE physical firing/output reference and its best-fit relationship to the target's phase-derived selector. It does not close the selector's producer provenance or Mode $06 result-writer bridge.
+
+**Target:** Nissan VERSA f501.bin, 1 MiB, FID 8CMCKRN5, SH7058 / SH705822N, big-endian.
+**ROM SHA-256:** bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f9d5f64fd6a.
+**Annotated listing SHA-256:** 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549.
+
+## 1. Physical MR18DE firing and coil-output reference
+
+The 2008 Versa MR18DE factory information gives firing order **1–3–4–2**. The ignition outputs and coil harness assignments are:
+
+| Physical cylinder | ECM ignition output | Wire colour |
+|---|---:|---|
+| 1 | 17 | Red |
+| 2 | 18 | Light green |
+| 3 | 22 | Sky blue |
+| 4 | 21 | Green |
+
+The corresponding firing-output sequence is **ECM 17 → 22 → 21 → 18**. At each coil connector, terminal 1 is the ECM ignition trigger, terminal 2 is ground, and terminal 3 is ignition power.
+
+Sources: [NICOclub — 2008 Versa EC factory service information](https://www.nicoclub.com/service-manual?fsm=Versa%2F2008%2Fec.pdf); [2008 Versa owner-manual specifications](https://owners.nissanusa.com/content/techpub/ManualsAndGuides/VersaHatchback/2008/2008-VersaHatchback-owner-manual.pdf#page=275).
+
+## 2. Target phase/cylinder selector cross-reference
+
+The target trace identifies a candidate byte selector at FFFF3382, selector-indexed UWORD series under GBR=FFFF2D2C, and downstream consumer branches for selector values 1, 3, 4 and 2. Those branches consume interval-related state associated with FFFF17D0 and write derived intermediate values at FFFF2D64, FFFF2D68 and FFFF2D6C.
+
+The downstream branch sequence **1 → 3 → 4 → 2** exactly matches the physical MR18DE firing order. The best-fit working interpretation is therefore:
+
+| Selector value | Best-fit physical cylinder | Firing position | ECM output |
+|---:|---:|---:|---:|
+| 1 | Cylinder 1 | 1st | 17 |
+| 3 | Cylinder 3 | 2nd | 22 |
+| 4 | Cylinder 4 | 3rd | 21 |
+| 2 | Cylinder 2 | 4th | 18 |
+
+**Confidence: MEDIUM / PROVISIONAL.** This non-numeric branch ordering is meaningful target-to-vehicle correlation and supports treating selector values 1–4 as physical cylinder numbers rather than arbitrary event slots. It does not establish that the selector producer is synchronized to physical cylinder 1.
+
+## 3. Conditional Mode $06 diagnostic crosswalk
+
+The separately established A2–A5 Mode $06 endpoint map is:
+
+| Provisional selector/cylinder | Mode $06 group | TID 0C current-cycle count | TID 0B ten-cycle EWMA |
+|---:|---|---|---|
+| 1 / cylinder 1 | A2 | FFFFB464 | FFFFB46E |
+| 2 / cylinder 2 | A3 | FFFFB466 | FFFFB470 |
+| 3 / cylinder 3 | A4 | FFFFB468 | FFFFB472 |
+| 4 / cylinder 4 | A5 | FFFFB46A | FFFFB474 |
+
+These are diagnostic result fields, not calibration values. This is a cross-reference hypothesis only: no target-side dataflow from FFFF3382 or the selector-indexed intermediate series to these eight Mode $06 result locations has been proven.
+
+## 4. Target phase-history labels
+
+Both INT_ATU02_ICI0A and INT_ATU12_IMI1AE establish GBR=FFFF1054. Current working labels:
+
+| Target object | Working label | Qualification |
+|---|---|---|
+| Vector 0x20194 | INT_ATU12_IMI1AE_VECTOR_ENTRY | Vector presence only; enable not implied |
+| Handler 0x26F46 | [P] ISR_ATU12_IMI1AE_PHASE_HISTORY_SERVICE | Code present; runtime activation unproven / likely inactive |
+| INT_ATU02_ICI0A | [P] ISR_ATU02_ICI0A_PHASE_EVENT_CLASSIFIER | Main supported phase-classification path |
+| FFFF1113 | [P] PHASE_INPUT_CRANK_COUNTER_SNAPSHOT_0 | First byte in four-byte history; donor analogy only |
+| FFFF1114 | [P] PHASE_INPUT_CRANK_COUNTER_SNAPSHOT_1 | Second retained byte |
+| FFFF1115 | [P] PHASE_INPUT_CRANK_COUNTER_SNAPSHOT_2 | Third retained byte |
+| FFFF1116 | [P] PHASE_INPUT_CRANK_COUNTER_SNAPSHOT_3 | Fourth retained byte |
+| FFFF1132 | [P] PHASE_EVENT_SEQUENCE_COUNTER | Incremented byte; unit/rollover role unresolved |
+| FFFF1133 | [P] PHASE_EVENT_COUNTER | Explicitly incremented; not established as a timer sample |
+| FFFF1101 | [P] PHASE_REFERENCE_RENEWAL_COUNTER | Incremented in IMI1AE before gated history shift |
+| FFFF8682.bit7 | [P] PHASE_CLASSIFICATION_HISTORY_LATCH | Gates phase history/classification behavior |
+| FFFF8687.bit7 | [P] PHASE_CAPTURE_SERVICE_REARM_STATE | Exact busy/re-arm semantics unresolved |
+| FFFF85C4 | [P] PHASE_CLASSIFICATION_CODE | Intermediate phase class/state |
+| FFFF3382 | [P] PHASE_DERIVED_CYLINDER_NUMBER_SELECTOR | Values 1–4 provisionally correspond to physical cylinders 1–4 |
+| FFFFF462.bit4 | TIER1A_IME1E | ATU1 channel 1E interrupt-enable bit; no resolved setter |
+
+### FFFF1133 naming correction
+
+Target code at 0x25F24–0x25F3E explicitly increments FFFF1133. The earlier chat label “current crank-phase capture sample” was too strong. Use [P] PHASE_EVENT_COUNTER until its unit and exact event semantics are established.
+
+### TIER1A.bit4 / IME1E qualification
+
+The hardware register TIER1A at FFFFF462 has IME1E at bit 4. The reset/setup path sub_2898 clears the relevant TIER1A state. Resolved ICI0A paths set and clear bit 0 (IME1A); another path sets bit 0. The path around 0x5025C–0x50264 sets bit 2 (IME1C), not bit 4. The apparent sub_5CF44 path's OR #0x10 applies to I/O-port configuration after r12 is repurposed as an SR mask; it does not set TIER1A.bit4.
+
+No resolved direct or pointer-mediated target path sets IME1E. Therefore INT_ATU12_IMI1AE is present in the vector/handler layout but runtime activation is **unproven and likely inactive in this firmware build**. Do not treat its queue-shift code as proof that history is being refreshed at runtime; an unresolved alternate path is still possible.
+
+### Donor A2L analogy
+
+The four-byte vCMTMP_R#1–#4 family belongs to the Renault TK_X91_EUR_VC SH7058RFCC A2L, not an M4R A2L and not the Versa application. Its descriptions refer to crank-angle-counter snapshots preserved at phase input for first-cylinder distinction. This is a strong functional naming analogy for FFFF1113–FFFF1116, but donor addresses around FFFF11E9–FFFF11EC and donor implementation details must not be transferred.
+
+## 5. Unresolved synchronization and producer boundary
+
+1. Enumerate all direct and indirect writers/initializers to FFFF3382, including the source value at the candidate store around PC 0x262E4.
+2. Reconcile the exact relationship among FFFF85C4, ROM lookup 0x13C0F and the runtime selector. Preserve the known raw-byte discrepancy; do not claim the lookup mapping is complete.
+3. Identify the phase/cam/crank input event that anchors the first selector value to physical cylinder 1.
+4. Determine whether any alternate path refreshes FFFF1113–FFFF1116 while IME1E is not resolved as enabled.
+5. Trace the producer bridge from FFFF3382 / the selector-indexed arrays to A2–A5 Mode $06 current-cycle and EWMA fields.
+
+## 6. Change boundary
+
+- Evidence and work-order documentation only.
+- No ROM bytes, annotated listing, A2L, XDF, RomRaider XML, tuning values, workbook, scanner or tool code changed.
+- No live-vehicle or ECU interaction.
+- No formal FND/REC; disposition RECORD_ONLY.
+- Follow-on work remains CONTROL/WO90377.md (IN_PROGRESS).

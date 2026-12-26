@@ -63,7 +63,7 @@ The 2*selector indexing also means selector zero addresses the base element itse
 
 sub_7B5B8 contains explicit branches for selector values 1, 3, 4 and 2. The branches consume captured interval data in the FFFF17D0 monitor/capture state and write derived values into FFFF2D64, FFFF2D68 and FFFF2D6C.
 
-The branch order 1 -> 3 -> 4 -> 2 is consistent with a four-cylinder firing-order pass, but this pattern alone does not prove the firmware's numeric selector convention or establish which intermediate array represents the final cylinder misfire count. The mapping must be proved through the selector producer and its complete writer set, not inferred solely from the familiar order.
+The branch order 1 -> 3 -> 4 -> 2 exactly matches the MR18DE physical firing order independently identified from 2008 Versa factory documentation. This supports a MEDIUM-confidence working interpretation that selector values 1–4 mean physical cylinders 1–4. The selector's absolute phase-to-cylinder-1 synchronization anchor, complete writer set, and connection to the final Mode $06 producer are still unproven; do not treat this as a closed end-to-end mapping.
 
 The separate selector-2 handling in sub_7B22E is further evidence that value 2 is a live state, but it does not close the selector's source mapping.
 
@@ -73,7 +73,7 @@ The separate selector-2 handling in sub_7B22E is further evidence that value 2 i
 - **P0300–P0304 DTC status path:** DTC status slots around FFFFA086–FFFFA094 are separately indexed by DTC ID and read by diagnostic status code. They are not the A2–A5 Mode $06 count slots.
 - **Four-bit mask at FFFF3579/FFFF357A:** its observed writer/consumer chain belongs to an oxygen-sensor monitor state path, not a proven cylinder assignment.
 - **ATU-II timer service:** sub_5F5A8 is the Timer/compare service routine. Its timer operation is not itself the per-cylinder phase attribution algorithm.
-- **M4R donor phase-capture RAM:** donor symbols at FFFF11E9–FFFF11F0 describe crank-angle snapshots for first-cylinder distinction in that donor implementation. These are not EL19A addresses and are functional vocabulary only, not a transferable target layout.
+- **Renault SH7058RFCC donor phase-capture A2L:** the TK_X91_EUR_VC donor's vCMTMP_R#1–#4 symbols around FFFF11E9–FFFF11EC describe crank-angle-counter snapshots preserved at phase input for first-cylinder distinction. These are not EL19A addresses and are functional vocabulary only, not a transferable target layout.
 - **Four-item slice/copy loops:** a four-element loop or four-word copy is not a cylinder map unless its selector, event source and indexed destinations are joined to cylinder semantics.
 
 ## 4. Confidence and unresolved boundary
@@ -109,3 +109,16 @@ WO90377 continues the exact unresolved path:
 - No XML, XDF, calibration, ROM, LST, A2L, workbook, script or scanner changes.
 - No promotion of intermediate RAM state into calibration definitions.
 - Findings disposition: RECORD_ONLY pending completion of the Mode $06 writer/EWMA bridge.
+
+
+## 6. 2026-12-25 follow-up — interrupt eligibility and physical ignition crosswalk
+
+The 2008 MR18DE reference gives firing order 1–3–4–2 and coil ECM terminals C1=17/red, C2=18/light green, C3=22/sky blue, C4=21/green. Coil-side terminal 1 is ignition trigger, terminal 2 ground and terminal 3 ignition power. The firing-output sequence is therefore ECM 17→22→21→18. See the companion EL19A phase-reference/physical ignition-output crosswalk.
+
+This exact match between the target selector consumer branch sequence 1→3→4→2 and the MR18DE firing order raises the best-fit selector interpretation to MEDIUM confidence: FFFF3382 values 1–4 likely denote physical cylinders 1–4. It does not close the phase-to-cylinder-1 synchronization anchor, selector writer census, 0x13C0F table/source discrepancy, or bridge into A2–A5 Mode $06 result producers.
+
+The TIER1A.bit4 audit identifies FFFFF462.bit4 as IME1E. Reset clears the relevant TIER1A state; resolved paths set/clear bit 0 (IME1A) and set bit 2 (IME1C), but no resolved path sets bit 4. The apparent sub_5CF44 OR #0x10 is I/O-port configuration, not TIER1A. IMI1AE handler/vector presence therefore does not prove runtime activation; the handler is present, activation unproven and likely inactive in this firmware build.
+
+RAM label correction: FFFF1133 is incremented at 0x25F24–0x25F3E, so use [P] PHASE_EVENT_COUNTER rather than “current capture sample”. The four history bytes FFFF1113–FFFF1116 are best labelled [P] PHASE_INPUT_CRANK_COUNTER_SNAPSHOT_0..3. The A2L clue is Renault TK_X91_EUR_VC SH7058RFCC, not M4R; vCMTMP_R#1–#4 is a functional analogy only.
+
+Conditional Mode $06 crosswalk (if the selector hypothesis is correct): 1/C1→A2 FFFFB464/FFFFB46E; 2/C2→A3 FFFFB466/FFFFB470; 3/C3→A4 FFFFB468/FFFFB472; 4/C4→A5 FFFFB46A/FFFFB474. No producer dataflow bridge is asserted. P0300–P0304 remain separate DTC slots.

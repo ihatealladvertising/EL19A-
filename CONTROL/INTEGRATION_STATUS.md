@@ -2032,3 +2032,19 @@ References: `CONTROL/WO90379.md`, `EVIDENCE/EL19A_ROM_LOGIC_DATA_MAP_V1.md`, `EV
 References: `CONTROL/WO90380.md`, `EVIDENCE/EL19A_MAIN_APP_FUNCTIONAL_ZONES_V1.md`, `EVIDENCE/EL19A_MAIN_APP_FUNCTIONAL_ZONES_V1.tsv`, `EVIDENCE/EL19A_MAIN_APP_FUNCTIONAL_ZONES_V1.json`, `EVIDENCE/EL19A_ROM_LOGIC_DATA_MAP_V1.md`, `CONTROL/WO90265.md`, `CONTROL/WO90375.md`, `CONTROL/WO90377.md`, `CONTROL/WO90378.md`.
 
 **State:** UNLOCKED
+
+
+## 2026-12-25 per-cylinder phase / physical ignition crosswalk — WO90377
+
+- Added EVIDENCE/EL19A_PHASE_REFERENCE_IGNITION_OUTPUT_CROSSWALK_2026-12-25.md and indexed it in EVIDENCE/README.md.
+- Added the phase-reference checkpoint to CONTROL/WO90377.md and the existing per-cylinder misfire attribution trace.
+- Physical MR18DE reference: firing order 1–3–4–2; cylinder-to-ECM ignition outputs C1→17 (red), C2→18 (light green), C3→22 (sky blue), C4→21 (green); coil terminal 1 is trigger, 2 ground, 3 power. Firing-output sequence: 17→22→21→18.
+- Target-side refinement: downstream selector branches 1→3→4→2, matching the MR18DE firing order. Best-fit working label for FFFF3382 is [P] PHASE_DERIVED_CYLINDER_NUMBER_SELECTOR, with MEDIUM confidence that values 1–4 correspond to physical cylinders 1–4. First-cylinder phase synchronization anchor and exact 0x13C0F selector source remain unresolved.
+- TIER1A.bit4 at FFFFF462 is IME1E; no resolved target path sets it. INT_ATU12_IMI1AE is present but runtime activation is unproven / likely inactive. Do not treat its queue shift as proof of live history refresh.
+- FFFF1133 is incremented in target code and is labelled [P] PHASE_EVENT_COUNTER, not “current capture sample”. FFFF1113–FFFF1116 remain provisional phase-input crank-counter snapshots, guided by a Renault SH7058RFCC donor A2L analogy only.
+- Conditional Mode $06 crosswalk to A2–A5 current/EWMA slots is documented, but the result-producer bridge remains open. P0300–P0304 DTC status remains separate.
+- RECORD_ONLY. No ROM, LST, A2L, XDF, XML, calibration, workbook, scanner/tool, live-ECU or Findings changes. WO90377 remains IN_PROGRESS. Integration gate UNLOCKED.
+
+References: CONTROL/WO90377.md, EVIDENCE/EL19A_PER_CYLINDER_MISFIRE_ATTRIBUTION_TRACE_2026-12-25.md, EVIDENCE/EL19A_PHASE_REFERENCE_IGNITION_OUTPUT_CROSSWALK_2026-12-25.md, EVIDENCE/EL19A_OBD_MODE06_CROSSWALK_AND_RESULT_SOURCE_MAP_2026-12-25.md, [2008 Versa EC FSM](https://www.nicoclub.com/service-manual?fsm=Versa%2F2008%2Fec.pdf).
+
+**State:** UNLOCKED
