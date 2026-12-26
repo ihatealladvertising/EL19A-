@@ -438,3 +438,11 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - Found a companion list at 0x15060 in R20: three active UBYTE pointers plus a zero terminator, feeding a maximum accumulator at FFFFA6AA–FFFFA6AC. All four lists use a 16-slot loop and validate pointer targets against FFFF0000–FFFFBFFF; word-pointer paths clear bit 0 before dereference.
 - Updated L22 to the full [0x15060,0x15160) cross-region logical object spanning R20/R21. Updated R20/R21 region summaries and README index. The [0x15160,0x154D0) residual and R21 tail curves are unchanged.
 - loc_815B0 updates RAM min/max extrema but does not initialize the accumulator vectors itself. Their reset cadence, physical signal meanings and complete downstream consumers remain unresolved. HIGH confidence for mechanics, LOW for physical semantics. RECORD_ONLY; no ROM, LST, A2L, XML/XDF, calibration or tool source changed.
+
+
+## 2026-12-26 — V10 ROM cartography orientation atlas
+
+- Published EVIDENCE/EL19A_ROM_CARTOGRAPHY_V10_ORIENTATION_ATLAS_2026-12-26.md as a broad RECORD_ONLY synthesis of the existing physical, functional and logical maps.
+- Organizes the 31 physical regions into broad neighborhoods, the 22 functional zones into six illustrative operating districts, and summarizes the main arterial pathways: scheduler/callbacks, acquisition/snapshots, APS→pedal/torque/ETC, fuel→timer, spark→timer, monitor/DTC/reporting, CAN1, SCI2 and R24 initialization.
+- Makes cross-region logical structures visible, including Main/Mirror, the DTC slot graph, Mode $06 reporting definitions, CAN receive staging, SCI2 lookup sequences and the R20/R21 RAM-extrema sampler.
+- Explicitly preserves uncertain districts, especially Z17, Z13, the R20/R21/R22 residual data, and untraced external CAN/SCI2 semantics. No new scan or boundary changes; no ROM, listing, calibration, tooling or work-order lifecycle modifications.
