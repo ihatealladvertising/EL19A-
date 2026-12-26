@@ -64,3 +64,42 @@ The downstream bound used by `loc_4AA7C` is not an isolated scalar. The global R
 These routines also populate the neighbouring `FFFF1D58/1D5A/1D5C/1D5E` words. In `sub_4FBC2`, the sequence uses four separate 16-point UBYTE lookups at ROM `0x0F33E`, `0x0F34E`, `0x0F35E`, and `0x0F36E`, all queried from `U8[FFFF84B8]` via `sub_22E10`; each lookup is combined with a shared UWORD at `FFFF1054+0x2FA` and fixed-point arithmetic before the state stores. The sibling `sub_4F6DE` also writes the same five-word group by a separate path, including an RPM-query lookup at `0x0E4CC`.
 
 This makes the `0x0E994`-derived bound part of a wider multi-input, state-dependent calculation. It does not prove an injector or ignition output. The nearest unresolved discriminator remains the four-word min-array read at `FFFF1D24..FFFF1D2A` (its dynamic writer path is not represented in the current global xref) and the eventual readers of output bytes `FFFF1D15` / `FFFF1D3A`.
+
+
+## Additive follow-through — four-word minimum array and result bytes
+
+### Four-word input array: `FFFF1D24..FFFF1D2A`
+
+At the consumer in `loc_4AA7C`, GBR is explicitly set to `FFFF1D12` (PCs `0x4AA84–0x4AA86`). The code then forms a pointer from that GBR base, adds `0x12`, and loops exactly four times:
+
+- `R4 = GBR + 0x12 = FFFF1D24` at the loop setup.
+- Four UWORD loads at `0x4AAB6`, pointer step `+2) between loads.
+- The running minimum is retained in R14.
+- A fifth UWORD bound, `FFFF1D60`, is compared against that minimum immediately afterward (PCs `0x4AAC6–0x4AACE`).
+
+This confirms four consecutive runtime UWORD bounds followed by a separate fifth bound. It does **not** prove that the four entries are cylinder-specific, injector-specific, or ROM calibration cells.
+
+### Producer disposition
+
+The pinned Stage-16 listing and the WO65118 global RAM xref do not expose a direct fixed-address writer for `FFFF1D24/26/28/2A`. The addresses appear as BSS/reserved bytes in the listing, with no dedicated symbol or direct static xref rows. The consumer uses a computed pointer, so a writer may still be reached through an indexed store, pointer table, block copy, or other transport that WO65118 explicitly does not model. Do not classify these four slots as dead, constant, or non-tunable. Their producer remains unresolved.
+
+The known writers of `FFFF1D60` remain distinct: `sub_4F6DE` at `0x4FBAA` and `sub_4FBC2` at `0x4FCA2`. These write the neighbouring five-word group `FFFF1D58..FFFF1D60`; they are not demonstrated writers of the four-word minimum array.
+
+### Meaning of the two result bytes
+
+The same routine writes two outputs under GBR=`FFFF1D12`:
+
+- `FFFF1D15` at PC `0x4AB50` receives the second signed-division helper result after it is clamped to 4..176 and arithmetically shifted right twice. This establishes a bounded derived byte, not its physical unit.
+- `FFFF1D3A` at PC `0x4AB5E` receives the first division-helper result saved on the stack. If `bit 3` of `FFFF3628+0x0A` is clear, the routine substitutes the literal value 3 before the store.
+
+The helpers `sub_21AC0` and `sub_21D18` implement signed division using the SH-2 `div1` sequence. The divisor passed to each call is `0xB4`; the sequence and range checks establish arithmetic normalization/limiting, but no physical conversion or feature identity.
+
+### Consumer check and false-positive exclusion
+
+No additional in-ROM reader of `FFFF1D15` or `FFFF1D3A` is established by the static xref/listing pass. The apparent `GBR+0x28` read at PC `0x23CF4` is unrelated: its enclosing `sub_23B50` sets GBR to `FFFFB5E6`, making that effective address `FFFFB60E`, not `FFFF1D3A`. Likewise, `sub_45DC` sets GBR to `FFFF7218`; its `GBR+0x28` read is not a consumer of `FFFF1D3A`.
+
+The branch thunk `loc_4AB6C` is an entry in the function-pointer table at ROM `0x21980`. This establishes table-dispatch membership, but not a particular timer, ISR, or injector task identity.
+
+### Bounded conclusion
+
+The four-word array is a runtime minimum-bound input to a conditional RPM-indexed calculation. Its producer and physical/function identity are still open. `FFFF1D15` and `FFFF1D3A` are derived state outputs; their downstream consumers are not established by the reviewed static references. Keep `0x0E994` as a provisional RPM-indexed control-limit/correction curve, with raw UBYTE values and no Timer-1A, injector pulsewidth, or dwell attribution.
