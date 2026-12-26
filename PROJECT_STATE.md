@@ -355,3 +355,13 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - The 22,333-row corrected fixed-EA RAM xref has zero resolved rows at exact Mode $06 endpoints `FFFFB464/466/468/46A` and `FFFFB46E/470/472/474`. This is bounded only; dynamic descriptor/index/copy paths remain possible. Mode $06 descriptor parser/formatter routines are not the producer. Current-to-EWMA update and cycle boundary remain open.
 - New evidence: `EVIDENCE/EL19A_WO90377_PHASE_SYNC_SELECTOR_MODE06_FOLLOWUP_2026-12-26.md`. WO90377 remains IN_PROGRESS / RECORD_ONLY. No ROM/calibration/XML/XDF/workbook/scanner/tool changes.
 
+
+
+## 2026-12-26 — V3 physical/logical ROM cartography refinement
+
+- Added `EVIDENCE/EL19A_ROM_CARTOGRAPHY_V3_2026-12-26.md` and `EVIDENCE/EL19A_ROM_CARTOGRAPHY_V3_LOGICAL_OVERLAYS.tsv`.
+- Preserved the 31-row R01–R31 physical partition and the 22 Z01–Z22 functional envelopes; corrected the nesting description: Z01 is R28, Z02–Z22 subdivide R29, so all zones cover R28+R29.
+- Added logical overlays for the primary calibration bank, secondary/Trustful mirror envelope crossing R13/R14, DTC option-word target window, 198×12 DTC record array, 198-entry descriptor index, runtime status slots, Mode $22/CID structures, Mode $06 descriptor table, and R24 initialization source / 17-pointer subarray.
+- Corrected R15/R16 interpretation: R15 is DTC slot 0; R16 contains slots 1–197. The full logical record array is [0x12E38,0x13780), 198×12 bytes.
+- Deepened three structures: (1) Main/Trustful calibration relationships with 27/27 tested payload pairs equal, without claiming an exhaustive bank census; (2) DTC record/option/status separation and partial descriptor-bit consumers, while keeping a separate EL19A SupMask NOT IDENTIFIED; (3) the 43×32-byte Mode $06 table and distinct R24 274-longword copy source, including the nested 17-entry RAM-pointer array.
+- This is RECORD_ONLY. No ROM, LST, A2L, XDF, XML, calibration payload/scaling, scanner or tool source changed; no work-order lifecycle changed.
