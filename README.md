@@ -11,6 +11,7 @@ Private repository for the Nissan EL19A / SH7058 ECU reverse-engineering project
 - ROM base: `0x00000000`
 
 ## Current project pointers
+- [V15 Z17 task-bundle and Z13 producer trace](EVIDENCE/EL19A_ROM_CARTOGRAPHY_V15_Z17_TASK_AND_Z13_PRODUCER_TRACE_2026-12-26.md) — latest bounded cartography progression; includes companion pathway register.
 - [Evidence library index](EVIDENCE/README.md)
 - [Project state](PROJECT_STATE.md)
 - [Work-order execution protocol and lifecycle authority](CONTROL/WORKER_PROTOCOL.md)
