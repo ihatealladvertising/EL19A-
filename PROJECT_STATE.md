@@ -1,5 +1,15 @@
 # EL19A Project State
 
+## Key-on ignition versus NATS authorization — 2026-12-26
+
+- Clarified that "ignition" in this branch of the investigation means ignition-switch ON/key-on state, not spark timing or ignition-coil drive.
+- Added the 2008 Versa factory distinction between `IGN ON SW`, `KEY ON SW` and `ACC ON SW`; for conventional mechanical-key models, key insertion is a distinct BCM input from rotating the switch to ON.
+- Factory documentation confirms the NATS architecture comprises the transponder antenna amplifier, BCM, ECM and security indicator, with BCM↔ECM communication over CAN and key IDs registered in both BCM and ECM. This corroborates the target's CAN1 NATS communications cluster but does not identify the target key-on input reader or final authorization consumer.
+- Recorded the supported recovery boundary: factory automatic ECM re-communication is only for a brand-new ECM never energized onboard; otherwise use the exact vehicle's CONSULT-III NATS initialization / all-key registration procedure. Preserve all keys before initialization.
+- The direct target key-on state reader remains OPEN. M4R/donor A2L switch labels/addresses are not imported into f501 without target-side proof.
+- RECORD_ONLY; no ROM, LST, A2L, XML/XDF, calibration or tooling changes.
+
+
 ## NATS / IMMU CAN1 path checkpoint — 2026-12-26
 
 - Added `EVIDENCE/EL19A_NATS_IMMU_CAN1_PATH_AND_IGNITION_LINK_STATUS_2026-12-26.md`.
