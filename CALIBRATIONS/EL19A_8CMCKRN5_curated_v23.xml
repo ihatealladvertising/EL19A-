@@ -5853,5 +5853,51 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <description>Evidence: [SH7058-TARGET GBR] Read inside 0x6ABxx/0x6ADxx transmission ratio block (value 327 = 0x0147, cf. 19BE2A 0x09600/0x1167C=0x0147).</description>
     </table>
+    <table name="Nissan [P] Misfire Diagnosis Conditional Lookup/Gate Vector A (0x0E598)" category="Main//Engine Diagnostics//Misfire" storageaddress="0x0E598" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="Raw Query Index [U8 FFFF84B9; 0..240 step 16; physical domain unresolved]" type="Static Y Axis" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
+        <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+        <data>0</data>
+        <data>16</data>
+        <data>32</data>
+        <data>48</data>
+        <data>64</data>
+        <data>80</data>
+        <data>96</data>
+        <data>112</data>
+        <data>128</data>
+        <data>144</data>
+        <data>160</data>
+        <data>176</data>
+        <data>192</data>
+        <data>208</data>
+        <data>224</data>
+        <data>240</data>
+      </table>
+      <description>[P] Target evidence: sub_77608 reads this 16-point UBYTE vector at SH-2 PC 0x78082 via sub_22E10, using U8[FFFF84B9] as the query. The target stock vector is all zero. Its returned byte is stored in the misfire routine state and then tested for bits 7 and 6 before the secondary vector is considered. Physical query domain and calibration meaning are unresolved; do not treat the zero values as proof of dead data.</description>
+    </table>
+    <table name="Nissan [P] Misfire Diagnosis Conditional Lookup/Gate Vector B (0x0E5A8)" category="Main//Engine Diagnostics//Misfire" storageaddress="0x0E5A8" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="Raw Query Index [U8 FFFF84B9; 0..240 step 16; physical domain unresolved]" type="Static Y Axis" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
+        <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+        <data>0</data>
+        <data>16</data>
+        <data>32</data>
+        <data>48</data>
+        <data>64</data>
+        <data>80</data>
+        <data>96</data>
+        <data>112</data>
+        <data>128</data>
+        <data>144</data>
+        <data>160</data>
+        <data>176</data>
+        <data>192</data>
+        <data>208</data>
+        <data>224</data>
+        <data>240</data>
+      </table>
+      <description>[P] Target evidence: sub_77608 reads this 16-point UBYTE vector at SH-2 PC 0x780A2 via sub_22E10, using the same U8[FFFF84B9] query. This is the conditional secondary lookup reached only after the preceding vector returns both bits 7 and 6 set. The target stock vector is all zero. Exact role and physical query domain remain unresolved; retain as an active conditional misfire-path object, not confirmed dead data.</description>
+    </table>
   </rom>
 </roms>
