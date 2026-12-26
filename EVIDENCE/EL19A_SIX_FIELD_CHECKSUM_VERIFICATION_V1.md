@@ -58,6 +58,55 @@ For a general updater that might touch any of these regions, the dependency grap
 
 For the current tuner-modified image, ALTCKS and main16 do not need changed values because their covered bytes are unchanged; the recalculated ALT2 pair and cal16 are the ten checksum bytes that differ.
 
+## V23 staging definition and save-path algorithm tests
+
+A non-production staging copy of the V23 XML was created on branch `staging/el19a-v23-alt2-checksum`:
+
+`CALIBRATIONS/STAGING/EL19A_8CMCKRN5_curated_v23_alt2_checksum_STAGE_ONLY.xml`
+
+The staging XML adds exactly one built-in RomRaider manager node after `</romid>`:
+
+`<checksum type="alt2" start="0x08200" end="0x100000" sumloc="0x099E4" xorloc="0x099DC" skiploc="0x20000" />`
+
+The staged file has one `<rom>`, one `<checksum>`, balanced tag structure, and the expected five attributes. Removing the inserted staging comment and checksum node restores the production V23 XML byte-for-byte. The production V23 XML on `main` remains unchanged and still has no checksum node.
+
+### Code-faithful no-change save test
+
+Using the pinned `f501_MOD.bin` bytes and a direct reproduction of RomRaider `CalculateALT2` / `ChecksumALT2.update()` semantics:
+
+| Field | Existing value | Recalculated value |
+|---|---:|---:|
+| cal16 `0x08200` | `20D6` | `20D6` |
+| main16 `0x20000` | `D433` | `D433` |
+| ALT2 XOR `0x099DC` | `431BD821` | `431BD821` |
+| ALT2 ADD `0x099E4` | `EDBEA527` | `EDBEA527` |
+
+After applying the calculated writes, **zero bytes differ** from the input `f501_MOD.bin`. This verifies no-change byte preservation for the algorithm and parameters; it is not a claim that the RomRaider desktop application itself was launched.
+
+### Sacrificial one-cell edit
+
+In a disposable in-memory copy only, the first cell of the confirmed 16×16 main fuel compensation table at `0x0A552` was changed from `0x7F` to `0x80`. The same update algorithm then produced:
+
+| Field | Before | After recalculation |
+|---|---:|---:|
+| cal16 `0x08200` | `20D6` | `71D6` |
+| main16 `0x20000` | `D433` | `D433` |
+| ALT2 XOR `0x099DC` | `431BD821` | `431B2721` |
+| ALT2 ADD `0x099E4` | `EDBEA527` | `EDBEA627` |
+
+Exactly four byte offsets differ from the original modified image after recalculation:
+
+- `0x0A552`: `7F → 80` (the sacrificial map cell)
+- `0x08200`: `20 → 71` (cal16 high byte)
+- `0x099DE`: `D8 → 27` (ALT2 XOR byte)
+- `0x099E6`: `A5 → A6` (ALT2 ADD byte)
+
+The recalculated values read back from those stored fields match the calculated outputs. Main16 stays unchanged because the edit is below its coverage start. ALTCKS values at `0x20404/0x20408` remain unchanged, as does their covered code region. The sacrificial binary was not saved or committed.
+
+### What remains before the staging definition is promoted
+
+The XML and algorithm-level tests passed, but the actual RomRaider GUI load/save path has **not** been exercised in this environment. That is the remaining desktop integration gate: load the staged XML with `f501_MOD.bin`, confirm four checksums validate, save a no-edit copy and compare SHA-256/bytes, then perform a disposable single-cell edit and compare the four changed checksum locations. Keep the ALTCKS pair validated afterward. Only after that should the checksum node be considered for promotion into production V23.
+
 ## Tooling and release boundary
 
 - The existing `tools/nissan_sh705x_workbench.py::verify_checksums()` documents/checks the 32-bit generic and LOADER80 16-bit/ALT2 cases but does not yet include this separate EL19A ALTCKS check. Its checksum census should be extended before it is treated as the complete EL19A checksum validator.
