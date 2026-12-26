@@ -412,3 +412,12 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - The separate 0x99D50 path uses FFFF3514.bit6 and FFFF2900. It shares the limits and table bases but remains a separate RAM state representation; no alias or atomic linkage is inferred.
 - Direct indexed accesses in the 0x999CA–0x999FC branch do not show the same local FFFF9F16 compare; their upstream index range remains open. The 73/99 phase windows are not promoted to a complete all-reader global extent, and [0x1558C,0x155C4) remains residual.
 - Updated logical overlays L26/L27 and EVIDENCE/README.md. RECORD_ONLY; physical regions and functional zones unchanged. No ROM, LST, A2L, XML/XDF, calibration scaling, scanner/tool source or work-order lifecycle changed.
+
+
+## 2026-12-26 — V7 R22 direct-index limit trace
+
+- Added EVIDENCE/EL19A_ROM_CARTOGRAPHY_V7_R22_DIRECT_INDEX_LIMIT_TRACE_2026-12-26.md. The 0x999CA–0x999FC direct reader is inside sub_9908A, where r12 is explicitly based at FFFF34C1; its 0x390 progress byte is FFFF3851, not FFFF2150+0x390.
+- The direct index formulas are FFFF9F15 + ((C-2)>>1) when FFFF34C1+0xB18 equals 2, otherwise FFFF9F15 + ((C-4)>>1), with FFFF9F17 selecting 0x154E0 or 0x15529. Its result goes to sub_5D2AC, distinct from the sub_5CD8C lookup helper.
+- With a valid base-zero/counter-zero phase state and no external writes, the +2 counter progression reaches the phase maximum (0x48 or 0x62), then transitions/resets. However, the direct fetch precedes the maximum comparison at 0x99B62; the separate 0x99AB0 comparison protects the later sub_5CD8C lookup, not this initial direct fetch.
+- sub_9908A does not clear FFFF3851 at entry. A stale C=0xFF and base zero can index 0x155A6/0x155A7 in the residual interval beyond the 99-byte phase-B window. This is static reachability under invalid/stale state, not evidence of normal runtime occurrence. Existing command-0x34 arbitrary-destination copy is a possible external mutator; the conditional broad zero-fill includes FFFF3851 but is not proven to run before every entry.
+- L26/L27 remain normal phase windows of 73/99 bytes. [0x1558C,0x155C4) remains residual; complete global extents and initial counter validity are unresolved. R22 physical classification and boundaries unchanged. RECORD_ONLY; no ROM, LST, A2L, XML/XDF, calibration, scanner/tool or work-order lifecycle changed.
