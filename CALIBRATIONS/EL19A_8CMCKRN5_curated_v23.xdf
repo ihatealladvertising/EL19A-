@@ -3165,8 +3165,8 @@ UpRev Nissan Tuning Guide Rev2 correspondence: Fuel Compensation Main family (gu
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x1062" flags="0x0">
-    <title>Misfire Diagnosis Map A (16x16) (0x0B012)</title>
-    <description>Evidence: [2026-12-24 TARGET-SIDE RECONCILIATION] U8[FFFF85A4]=min(U16[FFFF85DA]&gt;&gt;5,255); Y breakpoints provisionally displayed at 50 RPM/bin; target query conversion remains unreconciled. [SH7058-TARGET] sub_22DA8@0x77CC8: Y=0x0E0BE [8,16,20,24,32,40,48,56,64,72,80,88,96,104,112,120] -&gt; 3200..48000 RPM (400... ROM Pattern: 16x16 uint8 u=69/256 range=[13..128] (rows_inc, bit7_set=52/256). XDF semantic alternative retained, not promoted: 19BE2A.xdf 0xB191 maps to target 0x0B012 and calls it 'Misfire detection threshold (A)' [?]. This conflicts with the EL19A target-side Knock Slice Map 1 reader/axis evidence; preserve the target-side title and record misfire-threshold as an unresolved donor alternative.  CF48D wiki-method transfer (assumed correct): CF48D 0x09CF1 - Misfire Diagnosis Map A; target rotational-interval and rolling-event-history path supports the misfire family.</description>
+    <title>Nissan [P] Misfire Diagnosis / Rotational-Roughness Threshold Map A (16×16) (0x0B012)</title>
+    <description>[P] Working target classification: misfire / rotational-roughness threshold surface A. Target evidence: the misfire monitor consumes captured crank-period history at FFFF17D0, runs selector-dependent phase/interval qualification in sub_7A4D8/sub_7B5B8, and treats the B-family values as threshold operands rather than spark-retard values. Donor cross-checks: 19BE2A XDF 'Misfire detection threshold (A)' and CF48D 'Misfire Diagnosis Map A'. A/B selection is controlled by FFFF35BD.bit1; bit polarity is not assigned here. Basic map is a separate branch. Axes: X=0x0E0E2 from U16[FFFF8494]>>8; Y=0x0E0BE queried through U8[FFFF85A4]=min(U16[FFFF85DA]>>5,255). The working 50 RPM/bin interpretation is retained provisionally; an alternate reader-derived 400 RPM/bin interpretation gives an implausible 48,000 RPM endpoint and is not applied. Cell data remains raw UBYTE. This does not yet prove a direct P030x or Mode $06 result-writer link.</description>
     <CATEGORYMEM index="0" category="14" />
     <XDFAXIS id="x" uniqueid="0x0">
       <EMBEDDEDDATA mmedaddress="0x0E0E2" mmedelementsizebits="8" mmedcolcount="16" mmedmajorstridebits="8" mmedminorstridebits="0" />
@@ -3203,8 +3203,8 @@ UpRev Nissan Tuning Guide Rev2 correspondence: Fuel Compensation Main family (gu
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x1063" flags="0x0">
-    <title>Misfire Diagnosis Map B (16x16) (0x0B112)</title>
-    <description>Evidence: [2026-12-24 TARGET-SIDE RECONCILIATION] U8[FFFF85A4]=min(U16[FFFF85DA]&gt;&gt;5,255); Y breakpoints provisionally displayed at 50 RPM/bin; target query conversion remains unreconciled. [SH7058-TARGET] sub_22DA8@0x77CE2: Y=0x0E0BE [8,16,20,24,32,40,48,56,64,72,80,88,96,104,112,120] -&gt; 3200..48000 RPM (400... ROM Pattern: 16x16 uint8 u=47/256 range=[13..128] (rows_inc, bit7_set=1/256). XDF semantic alternative retained, not promoted: 19BE2A.xdf 0xB291 maps to target 0x0B112 and calls it 'Misfire detection threshold (B)' [?]. This conflicts with the EL19A target-side Knock Slice Map 2 reader/axis evidence; preserve the target-side title and record misfire-threshold as an unresolved donor alternative.  CF48D wiki-method transfer (assumed correct): CF48D 0x09DF1 - Misfire Diagnosis Map B; target selector-exclusive branch retained.</description>
+    <title>Nissan [P] Misfire Diagnosis / Rotational-Roughness Threshold Map B (16×16) (0x0B112)</title>
+    <description>[P] Working target classification: misfire / rotational-roughness threshold surface B. Target evidence: the same captured crank-period / rolling-event monitor family consumes this alternative threshold surface through the selector-controlled B-family path. Donor cross-checks: 19BE2A XDF 'Misfire detection threshold (B)' and CF48D 'Misfire Diagnosis Map B'. A/B selection is controlled by FFFF35BD.bit1; bit polarity is not assigned here. Axes: X=0x0E0E2 from U16[FFFF8494]>>8; Y=0x0E0BE through the U8[FFFF85A4] query. The working 50 RPM/bin interpretation remains provisional; an alternate 400 RPM/bin interpretation is not applied. Cell data remains raw UBYTE. No direct P030x/Mode $06 result-writer link is asserted.</description>
     <CATEGORYMEM index="0" category="14" />
     <XDFAXIS id="x" uniqueid="0x0">
       <EMBEDDEDDATA mmedaddress="0x0E0E2" mmedelementsizebits="8" mmedcolcount="16" mmedmajorstridebits="8" mmedminorstridebits="0" />
@@ -3241,8 +3241,8 @@ UpRev Nissan Tuning Guide Rev2 correspondence: Fuel Compensation Main family (gu
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x1064" flags="0x0">
-    <title>Misfire Diagnosis Basic Map (16x16) (0x0B212)</title>
-    <description>Evidence: [2026-12-24 TARGET-SIDE RECONCILIATION] U8[FFFF85A4]=min(U16[FFFF85DA]&gt;&gt;5,255); Y breakpoints provisionally displayed at 50 RPM/bin; target query conversion remains unreconciled. [SH7058-TARGET] sub_22DA8@0x77CAA: Y=0x0E0BE [8,16,20,24,32,40,48,56,64,72,80,88,96,104,112,120] -&gt; 3200..48000 RPM (400... ROM Pattern: 16x16 uint8 u=27/256 range=[13..44] (non-mono-surface). XDF semantic alternative retained, not promoted: 19BE2A.xdf 0xB391 maps to target 0x0B212 and calls it 'Misfire detection threshold (D)' [?]. This conflicts with the EL19A target-side Knock Slice Map 3 reader/axis evidence; preserve the target-side title and record misfire-threshold as an unresolved donor alternative.  CF48D wiki-method transfer (assumed correct): CF48D 0x09EF1 - Misfire Diagnosis Basic Map; target unconditional branch retained.</description>
+    <title>Nissan [P] Misfire Diagnosis Basic / Baseline Map (16×16) (0x0B212)</title>
+    <description>[P] Working target classification: basic / baseline misfire-qualification threshold surface. Target control flow retains this as the separate Basic branch alongside selector-controlled A and B surfaces. Donor cross-checks: 19BE2A XDF 'Misfire detection threshold (D)' and CF48D 'Misfire Diagnosis Basic Map'. Axes: X=0x0E0E2 from U16[FFFF8494]>>8; Y=0x0E0BE via U8[FFFF85A4]. The working 50 RPM/bin interpretation remains provisional; the competing 400 RPM/bin endpoint is not applied. Cell data remains raw UBYTE. Exact Nissan criterion and direct P030x/Mode $06 writer remain unresolved.</description>
     <CATEGORYMEM index="0" category="14" />
     <XDFAXIS id="x" uniqueid="0x0">
       <EMBEDDEDDATA mmedaddress="0x0E0E2" mmedelementsizebits="8" mmedcolcount="16" mmedmajorstridebits="8" mmedminorstridebits="0" />
@@ -5242,8 +5242,8 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x10A0" flags="0x0">
-    <title>Misfire Diagnosis Curve B (0x0ECDE)</title>
-    <description>ROM Pattern: 16pt uint8 u=13/16 range=[14..36] non-monotonic [17,17,14,15..34,36]. Preserved from v17 (non-overlapping extent; parked in Other until target reader proof closes). Target SH-2 reader at 0x7837C inside same 0x783xx misfire module as 0x0F2F2/0x0F3FE; r=0.994 match to 19BE2A 0x0F007.</description>
+    <title>Nissan [P] Misfire Diagnosis Curve B — 16-point event-qualification vector (0x0ECDE)</title>
+    <description>[P] Target-confirmed misfire-monitor curve B. A 16-point UBYTE vector is read at SH-2 PC 0x7837C within the same misfire-monitor routine as curves A and C. Cross-reference: strong value-shape correlation (r≈0.994) to 19BE2A 0x0F007. The sample/query domain is not yet established; retain the display index only and raw UBYTE data. This is no longer parked as an unreferenced v17 carry-over.</description>
     <CATEGORYMEM index="0" category="14" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>16</indexcount>
@@ -5742,8 +5742,8 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x10AC" flags="0x0">
-    <title>Misfire Diagnosis Curve A (0x0F2F2)</title>
-    <description>ROM Pattern: 16pt uint8 u=13/16 range=[14..36] non-monotonic [17,17,14,15..34,36]. Preserved from v17 (non-overlapping extent; parked in Other until target reader proof closes). Target SH-2 reader at 0x783E6 inside misfire module; r=0.994 match to 19BE2A 0x0F007 (Misfire curve).</description>
+    <title>Nissan [P] Misfire Diagnosis Curve A — 16-point event-qualification vector (0x0F2F2)</title>
+    <description>[P] Target-confirmed misfire-monitor curve A. A 16-point UBYTE vector is read at SH-2 PC 0x783E6 within the misfire-monitor routine. Cross-reference: strong value-shape correlation (r≈0.994) to 19BE2A 0x0F007. The sample/query domain is not yet established; retain the display index only and raw UBYTE data.</description>
     <CATEGORYMEM index="0" category="14" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>16</indexcount>
@@ -5959,8 +5959,8 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x10B1" flags="0x0">
-    <title>Misfire Diagnosis Curve C (0x0F3FE)</title>
-    <description>ROM Pattern: 8pt uint8 u=2/8 range=[43..70] monotonic_dec [70,70,70,43..43,43]. Preserved from v17 (non-overlapping extent; parked in Other until target reader proof closes). Target SH-2 reader at 0x7830A inside misfire module; exact byte-for-byte match to 19BE2A 0x0F10B (Misfire curve).</description>
+    <title>Nissan [P] Misfire Diagnosis Curve C — 8-point event-qualification vector (0x0F3FE)</title>
+    <description>[P] Target-confirmed misfire-monitor curve C. An 8-point UBYTE vector is read at SH-2 PC 0x7830A within the misfire-monitor routine. Cross-reference: exact byte-vector match to 19BE2A 0x0F10B. The sample/query domain is not yet established; retain the display index only and raw UBYTE data.</description>
     <CATEGORYMEM index="0" category="14" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>8</indexcount>
