@@ -446,3 +446,13 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - Organizes the 31 physical regions into broad neighborhoods, the 22 functional zones into six illustrative operating districts, and summarizes the main arterial pathways: scheduler/callbacks, acquisition/snapshots, APS→pedal/torque/ETC, fuel→timer, spark→timer, monitor/DTC/reporting, CAN1, SCI2 and R24 initialization.
 - Makes cross-region logical structures visible, including Main/Mirror, the DTC slot graph, Mode $06 reporting definitions, CAN receive staging, SCI2 lookup sequences and the R20/R21 RAM-extrema sampler.
 - Explicitly preserves uncertain districts, especially Z17, Z13, the R20/R21/R22 residual data, and untraced external CAN/SCI2 semantics. No new scan or boundary changes; no ROM, listing, calibration, tooling or work-order lifecycle modifications.
+
+
+## 2026-12-26 — V11 endpoint-inward progression map
+
+- Published EVIDENCE/EL19A_ROM_CARTOGRAPHY_V11_ENDPOINT_INWARD_PROGRESSION_2026-12-26.md and companion endpoint hop register TSV.
+- Sets the next-stage method: start at known actuator, diagnostic, reporting and serial/CAN endpoints; move one proven edge upstream per hop; merge branches only where callsites/effective addresses/register transfers establish a real shared node.
+- Records seed routes for injector Timer8 output, ignition Timer5/11 output, DTC status and descriptor graph, FFFF9916→FFFF9860 snapshots, Mode 01/06 reporting, CAN1 receive, SCI1 and SCI2.
+- Elevates sub_71F74, sub_20DCE, Z02 callback dispatch, FFFF1054/FFFF2150 state neighborhoods, sub_28794, sub_27720 and sub_B89FE as distinct hub candidates with explicit limits.
+- Notes the supersession of older FFFF119C unresolved-producer text: sub_5425C's later FFFF119C store is documented by WO90366_OPEN_EDGE_RESOLUTION_V1 and the fuel-enrichment/injector trace.
+- First recommended progression: trace source-side FFFF9916 offsets used by P212x/P2135 and the independent APS pedal-demand path; then join shared source producers to acquisition and scheduler callbacks. RECORD_ONLY; no ROM, listing, calibration, tooling, region/zone boundaries or work-order lifecycle changed.
