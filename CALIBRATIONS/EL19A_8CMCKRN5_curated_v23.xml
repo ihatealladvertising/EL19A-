@@ -1138,7 +1138,7 @@ UpRev Nissan Tuning Guide Rev2 correspondence: Fuel Compensation Main family (gu
       <description>Evidence: Target-verified 1D UWORD_BE (0x01F4 = 500 -&gt; 6,250.0 RPM). Recovery hysteresis threshold paired with 0x095D6 in sub_48024 (0x48040..0x4805A) comparing U16[FFFF85B2] (12.5 RPM/LSB) to clear U8[FFFF1DFD].bit6 and restore ATUII_DCNT8A..D injection. ROM Pattern: Scalar uint16=500 (0x1F4).</description>
     </table>
     <table name="Nissan [P] mTMFPC1 — Misfire RPM Reference Curve (0x0ECEE)" category="Main//Engine Diagnostics//Misfire" type="2D" scaling="Raw_UBYTE" storageaddress="0x0ECEE" storagetype="uint8" endian="big" sizey="16">
-      <scaling name="Axis_RPM_x25_plus400_Static" units="RPM (P)" expression="x*25+400" to_byte="(x-400)/25" format="0" fineincrement="25" coarseincrement="200" storagetype="uint16" endian="big" />
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Engine Speed (RPM) [M4R A2L axis lead; 400–6400; provisional]" type="Static Y Axis" scaling="Axis_RPM_x25_plus400_Static" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Axis_RPM_x25_plus400_Static" units="RPM (P)" expression="x*25+400" to_byte="(x-400)/25" format="0" fineincrement="25" coarseincrement="200" storagetype="uint16" endian="big" />
         <data>0</data>
@@ -1829,9 +1829,9 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       <description>ROM Pattern: 16pt uint8 u=13/16 range=[0..255] monotonic_dec [255,255,255,210..26,0]. Preserved from v17 (non-overlapping extent; parked in Other until target reader proof closes). Target SH-2 reader at 0x4F908 in cranking fuel routine (cranking RPM FFFF84D4+36); r=0.983 match to 19BE2A 0x0E7F3.</description>
     </table>
     <table name="Nissan [P] mTMFPA1 — Misfire RPM Reference Curve (0x0ECCE)" category="Main//Engine Diagnostics//Misfire" storageaddress="0x0ECCE" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
-      <scaling name="Axis_RPM_x25_plus400_Static" units="RPM (P)" expression="x*25+400" to_byte="(x-400)/25" format="0" fineincrement="25" coarseincrement="200" storagetype="uint16" endian="big" />
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Engine Speed (RPM) [M4R A2L axis lead; 400–6400; provisional]" type="Static Y Axis" scaling="Axis_RPM_x25_plus400_Static" storagetype="uint16" endian="big" sizey="16">
-        <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+        <scaling name="Axis_RPM_x25_plus400_Static" units="RPM (P)" expression="x*25+400" to_byte="(x-400)/25" format="0" fineincrement="25" coarseincrement="200" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>16</data>
         <data>32</data>
@@ -1852,9 +1852,9 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       <description>ROM Pattern: 16pt uint8 u=8/16 range=[16..255] monotonic_inc [16,24,32,56..255,255]. Preserved from v17 (non-overlapping extent; parked in Other until target reader proof closes).</description>
     </table>
     <table name="Nissan [P] mTMFPA3 — Misfire RPM Reference Curve (0x0ECDE)" category="Main//Engine Diagnostics//Misfire" storageaddress="0x0ECDE" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
-      <scaling name="Axis_RPM_x25_plus400_Static" units="RPM (P)" expression="x*25+400" to_byte="(x-400)/25" format="0" fineincrement="25" coarseincrement="200" storagetype="uint16" endian="big" />
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Engine Speed (RPM) [M4R A2L axis lead; 400–6400; provisional]" type="Static Y Axis" scaling="Axis_RPM_x25_plus400_Static" storagetype="uint16" endian="big" sizey="16">
-        <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+        <scaling name="Axis_RPM_x25_plus400_Static" units="RPM (P)" expression="x*25+400" to_byte="(x-400)/25" format="0" fineincrement="25" coarseincrement="200" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>16</data>
         <data>32</data>
@@ -1875,9 +1875,9 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       <description>ROM Pattern: 16pt uint8 u=13/16 range=[14..36] non-monotonic [17,17,14,15..34,36]. Preserved from v17 (non-overlapping extent; parked in Other until target reader proof closes). Target SH-2 reader at 0x7837C inside same 0x783xx misfire module as 0x0F2F2/0x0F3FE; r=0.994 match to 19BE2A 0x0F007.</description>
     </table>
     <table name="Nissan [P] mTMFPC2 — Misfire RPM Reference Curve (0x0ECFE)" category="Main//Engine Diagnostics//Misfire" storageaddress="0x0ECFE" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
-      <scaling name="Axis_RPM_x25_plus400_Static" units="RPM (P)" expression="x*25+400" to_byte="(x-400)/25" format="0" fineincrement="25" coarseincrement="200" storagetype="uint16" endian="big" />
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Engine Speed (RPM) [M4R A2L axis lead; 400–6400; provisional]" type="Static Y Axis" scaling="Axis_RPM_x25_plus400_Static" storagetype="uint16" endian="big" sizey="16">
-        <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+        <scaling name="Axis_RPM_x25_plus400_Static" units="RPM (P)" expression="x*25+400" to_byte="(x-400)/25" format="0" fineincrement="25" coarseincrement="200" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>16</data>
         <data>32</data>
@@ -1898,9 +1898,9 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       <description>Target evidence identifies this as boundary B in a four-curve, 16-point UBYTE ordered-threshold family. The four curves are evaluated against a common RPM-derived query and a shared TP-like input; together they classify operation into five ordered bands. Boundary B separates category 1 (input below A and at/above B) from category 2 (input below B and at/above C). The resulting category code is written to absolute address 0x000001FA. Working knock-zone interpretation is supported by the target classifier and donor context, but exact donor-table equivalence is not established. Physical units of the compared input, downstream meaning/consumer of the category code, and any ignition-retard or torque action remain unresolved. Preserve raw UBYTE cells and the existing query representation. ROM Pattern: 16pt uint8 u=11/16 range=[0..255] monotonic_dec [255,255,95,78..0,0].</description>
     </table>
     <table name="Nissan [P] mTMFPC3 — Misfire RPM Reference Curve (0x0ED0E)" category="Main//Engine Diagnostics//Misfire" storageaddress="0x0ED0E" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
-      <scaling name="Axis_RPM_x25_plus400_Static" units="RPM (P)" expression="x*25+400" to_byte="(x-400)/25" format="0" fineincrement="25" coarseincrement="200" storagetype="uint16" endian="big" />
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Engine Speed (RPM) [M4R A2L axis lead; 400–6400; provisional]" type="Static Y Axis" scaling="Axis_RPM_x25_plus400_Static" storagetype="uint16" endian="big" sizey="16">
-        <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+        <scaling name="Axis_RPM_x25_plus400_Static" units="RPM (P)" expression="x*25+400" to_byte="(x-400)/25" format="0" fineincrement="25" coarseincrement="200" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>16</data>
         <data>32</data>
@@ -1921,9 +1921,9 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       <description>Target evidence identifies this as boundary C in a four-curve, 16-point UBYTE ordered-threshold family. The four curves are evaluated against a common RPM-derived query and a shared TP-like input; together they classify operation into five ordered bands. Boundary C separates category 2 (input below B and at/above C) from category 3 (input below C and at/above D). The resulting category code is written to absolute address 0x000001FA. Working knock-zone interpretation is supported by the target classifier and donor context, but exact donor-table equivalence is not established. Physical units of the compared input, downstream meaning/consumer of the category code, and any ignition-retard or torque action remain unresolved. Preserve raw UBYTE cells and the existing query representation. ROM Pattern: 16pt uint8 u=8/16 range=[0..255] monotonic_dec [255,255,81,69..0,0].</description>
     </table>
     <table name="Nissan [P] mTMFPC4 — Misfire RPM Reference Curve (0x0ED1E)" category="Main//Engine Diagnostics//Misfire" storageaddress="0x0ED1E" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
-      <scaling name="Axis_RPM_x25_plus400_Static" units="RPM (P)" expression="x*25+400" to_byte="(x-400)/25" format="0" fineincrement="25" coarseincrement="200" storagetype="uint16" endian="big" />
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Engine Speed (RPM) [M4R A2L axis lead; 400–6400; provisional]" type="Static Y Axis" scaling="Axis_RPM_x25_plus400_Static" storagetype="uint16" endian="big" sizey="16">
-        <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+        <scaling name="Axis_RPM_x25_plus400_Static" units="RPM (P)" expression="x*25+400" to_byte="(x-400)/25" format="0" fineincrement="25" coarseincrement="200" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>16</data>
         <data>32</data>
