@@ -8,7 +8,7 @@ Target: pinned VERSA f501 / FID 8CMCKRN5, SH7058, 1 MiB ROM. This is a bounded t
 - The DTC record family is 198 × 12 bytes at `0x12E38–0x1377F`.
 - The adjacent object at `0x13780–0x13A97` is a 198-entry big-endian pointer list. Its entries point to distinct, even-aligned UWORD option/descriptor words in ROM data at `0x113CC–0x116F4`. This is not an executable handler table.
 - Several option-word bits have proven target-side consumers, especially `0x20`, `0x40`, `0x80`, and some secondary bits. The meanings are only partially classified.
-- **Static DTC group/subcode SupMask found:** `byte_12844`, a 84-byte ROM vector at `0x12844–0x12897`, indexed by each DTC record's `+0` group byte and `+1` subcode bit. `sub_331E8` applies it before its status/descriptor filters; 127 of 198 records pass this specific selector-7 filter. **A separate runtime/request status mask** analogous to M4R A2L `vDTCMASK` remains unlocated.
+- **Static DTC group/subcode SupMask found:** `byte_12844`, an 84-byte ROM vector at `0x12844–0x12897`, indexed by each DTC record's `+0` group byte and `+1` subcode bit. `sub_331E8` applies it before its status/descriptor filters; 127 of 198 records pass this specific selector-7 filter. **A separate runtime/request status mask** analogous to M4R A2L `vDTCMASK` remains unlocated.
 
 No ROM bytes, calibration XML, or XDF definitions were changed.
 
