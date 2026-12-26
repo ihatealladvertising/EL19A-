@@ -237,3 +237,12 @@ The adjusted branch's second channel-specific input is now confirmed at the inst
 - No matching writer was found by literal-reference search for FFFF1106, and the current unresolved-index inventories do not independently recover this computed +0xB2 address as a store.
 
 **Disposition: LIVE READ / PRODUCER OPEN.** The four-channel loop definitely reads one UWORD per channel from FFFF1106..FFFF110C. It is not safe to call the array zero-initialized, dead, constant, or a specific physical quantity. The remaining search boundary is computed-pointer/register-derived stores, block-copy/fill/overlay paths, and callback transports not already resolved by the pinned xref inventories. The adjusted-bound functional label remains provisional; no actuator/unit promotion follows from the fact that one of its inputs is also consumed in the separate fuel-loop processing path.
+### Exact-displacement audit — all literal GBR+0xB2 candidates rejected
+
+A second pass searched the pinned annotated listing for every code reference using a literal GBR displacement of 0xB2 / 0x00B2, rather than only searching for a literal `mov #0xB2` offset construction. The only literal GBR+0xB2 stores encountered are not writers to FFFF1106:
+
+- **0x567A6** (`sub_5667C`): GBR=FFFF8A88 from 0x5668E, so the byte store targets FFFF8B3A.
+- **0x2959E** (`sub_28C36`): the function's GBR map contains only FFFF1E54 and FFFF3614 phases; neither can resolve the store to FFFF1106. The function does not establish GBR=FFFF1054.
+- **0x6ECA0** (`sub_6EBF8`) is a read, not a writer. At this PC GBR is still FFFFA074 (established at 0x6EBFE); the later switch to FFFF2150 occurs at 0x6F198. Its effective address is FFFFA126, not FFFF1106.
+
+Therefore there is no identified literal GBR+0xB2 writer to the FFFF1054 block. This strengthens the bounded negative for fixed-displacement writes, but it does not close the computed-index, register-derived-pointer, copy/fill, DMA or callback transport cases. The exact producer for U16[FFFF1106+2×channel] remains OPEN.
