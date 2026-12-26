@@ -135,3 +135,58 @@ It is not a read of `FFFF1D24..FFFF1D2A`.
 All explicitly based unresolved indexed accesses in WO65118 that could have hidden a writer through `GBR=FFFF1D12` have now been resolved to other addresses. Together with the corrected static xref, this leaves **no identified direct, GBR-indexed, or register-indexed writer** to the four-word minimum array in the examined access inventories.
 
 This is a materially stronger negative than the earlier “unknown producer” statement, but it is still bounded: WO65118 documents that computed-pointer roots, pointer-table transports, block-copy and `movca.l` paths are not modeled. Those mechanisms remain the only unclosed writer classes in this pass. Keep the four UWORD slots live/unknown rather than calling them dead or constant.
+
+## Additive follow-through — computed-index producer found for FFFF1D24..FFFF1D2A
+
+The earlier bounded negative for direct/GBR/register-indexed xref rows is superseded by this positive resolution of the computed-index path. The WO65118 unresolved inventory had the relevant instructions, but could not assign their effective address without carrying the routine's register state.
+
+### Four-slot caller loop
+
+At 0x47B18–0x47B28, the wrapper code establishes:
+- R14 = 0 and R13 = 4 (0x47B1A, 0x47B1C);
+- R4 = R14 at 0x47B1E;
+- increments the loop counter at 0x47B20;
+- calls sub_47988 at 0x47B22;
+- compares the incremented counter against 4 at 0x47B26 and repeats while less than 4.
+
+Therefore, the call supplies channel indices 0, 1, 2, 3 exactly once each in this loop. This is a four-channel software loop; the index order alone does not establish physical cylinder numbering or firing order.
+
+### Effective address and both value paths
+
+sub_47988 establishes GBR = FFFF1C6C at 0x47990–0x47992. Its input R4 is zero-extended into R7 (0x47996) and copied to R14, then shifted left once (0x47998–0x4799A), so the byte offset is 2 × channel_index.
+
+The routine creates a one-bit channel selector (R2 = 1 << index) and tests it against U8[FFFF1C70] (0x4799C–0x479B2). It then has two paths into the same UWORD destination:
+
+1. **Selector bit clear — direct candidate path.** At 0x479B6, load U16[FFFF1D6E] using the established GBR base. The routine adds 0xB8 to GBR, moves the doubled index into R0, then stores R6 at 0x479C2:
+   U16[FFFF1C6C + 0xB8 + 2×index] = U16[FFFF1D6E].
+
+2. **Selector bit set — adjusted candidate path.** The branch at 0x479B2 enters the calculation at loc_47A0C. It combines per-index RAM inputs with the existing word at FFFF1D6E, calls sub_223FC and then sub_543CC, and stores the returned UWORD at 0x47A68 using the same effective address:
+   U16[FFFF1C6C + 0xB8 + 2×index] = adjusted_result.
+
+In both cases the following common tail at 0x47A6A–0x47A76 also stores the original FFFF1D6E word to FFFF1C6C + 0xB0 + 2×index (the companion slots FFFF1D1C/1D1E/1D20/1D22). This is separate from the minimum-bound array.
+
+Since FFFF1C6C + 0xB8 = FFFF1D24, the four array destinations are:
+
+| Channel loop index | Effective UWORD destination | Source path |
+|---:|---|---|
+| 0 | FFFF1D24 | FFFF1D6E or adjusted result |
+| 1 | FFFF1D26 | FFFF1D6E or adjusted result |
+| 2 | FFFF1D28 | FFFF1D6E or adjusted result |
+| 3 | FFFF1D2A | FFFF1D6E or adjusted result |
+
+### Nearby indexed stores excluded from the four-slot array
+
+The other indexed word stores in this local routine window do not alias the four-slot range:
+- 0x47A68 is the second branch's writer to the same FFFF1D24 + 2×index slot (not a separate array).
+- 0x47A76 writes the companion bank at FFFF1D1C + 2×index.
+- 0x47AD4 uses R14 = FFFF1054 and offset 0x542, not the target array.
+- 0x47B0A uses R14 = FFFF1054 and offset 0x54C, not the target array.
+- 0x47B14 uses R13 = FFFF1D12 and offset 0x44, landing at FFFF1D56, not the target array.
+
+### Updated disposition
+
+**Producer: RESOLVED — HIGH confidence.** The pinned listing establishes the four-iteration caller, the zero-based channel index, the doubled UWORD stride, the GBR base, and both mutually exclusive stores into all four expected addresses. The corrected xref's 0x479C2 row is the direct-path writer; the previously missed 0x47A68 indexed store is the alternate-path writer.
+
+**Functional label: provisional.** These are four-channel runtime bound/correction words consumed as a minimum by loc_4AA7C. The target uses FFFF1C70 to select direct versus adjusted per-channel computation, and a separate path establishes that this status byte participates in ATU-II compare-state arithmetic. That is useful architectural context, but it does not prove that these four words are per-cylinder injector limits, timer compare values, or any other specific physical quantity. Do not attach a timer, injector, spark or dwell unit.
+
+The remaining question is now the meaning and ultimate effect of the per-channel adjusted bound, not whether the four slots have a producer. No XML, XDF, ROM, or calibration bytes were changed.
