@@ -453,7 +453,7 @@ A follow-up to §15 corrects both an address calculation and the interpretation 
 - `0x0F31A` additionally requires `FFFF1E1E.bit2=0`, `FFFF1D82.bit6=0`, and speed/hysteresis bit 4 set; the last decision is permitted when current `FFFF860B.bit3` is set or when the current bit is clear and `FFFF3A20` is zero.
 - `FFFF3A20`, `FFFF207E`, and `FFFF1D82` are not initialized by the ordinary `sub_275C` fill. The only identified fixed selector writer for `FFFF207E` stores `0x23` when `FFFF1C70==0x0F`; otherwise it reads the existing value. The fixed selector writer for `FFFF3A20` stores `0x14` on stable-clear. No normal fixed-code writer for `FFFF1D82.bit6` was established.
 - A conditional command zero-fill over `FFFF1000–FFFF3B85` can clear all three cells; the command `0x34` destination-copy handler is a possible external write route, not evidence of an actual received write.
-- `sub_45AB6` is invoked by callback `loc_467CE` at one-based callback slot 66 (pointer at `0x21980)); this proves per-dispatch execution, not repeated normal-runtime dispatch. `INT_TRAPA62` calls `sub_20DCE`, but the confirmed trap route is reset/startup and the other VBR contexts do not prove a repeating cadence.
+- `sub_45AB6` is invoked by callback `loc_467CE` at one-based callback slot 73 (pointer at `0x2199C`); this proves per-dispatch execution, not repeated normal-runtime dispatch. `INT_TRAPA62` calls `sub_20DCE`, but the confirmed trap route is reset/startup and the other VBR contexts do not prove a repeating cadence.
 
 Detailed branch equations and PC evidence are in `EVIDENCE/EL19A_INITIAL_RETARD_BRANCH_PROVENANCE_2026-12-25.md §7`. Keep the provisional `mTTRADV22` ordinal label; its donor “when it steps from the idle” wording remains unverified on EL19A.
 
