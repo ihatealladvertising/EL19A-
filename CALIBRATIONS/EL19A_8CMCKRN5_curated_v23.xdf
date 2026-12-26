@@ -6,7 +6,7 @@
     <deftitle>EL19A_8CMCKRN5_CURATED_V23 - Nissan EL19A (SH705822N)</deftitle>
     <description>Curated RomRaider definition for EL19A (VERSA f501.bin / FID 8CMCKRN5). Organized into Main (active 3D/2D &amp; commonly tuned items) and Other (unconfirmed, constant/non-tunable, diagnostics, M4R hypotheses, and preserved legacy candidates). Reconciles QH0/TVO/0x0FEC0/0x109B4 vector scalings and annotates direct ROM cell patterns.
 
-Converted from RomRaider XML 'EL19A_8CMCKRN5_curated_v23.xml' (SHA-256 0a929815337c24e9c5fe189c5ba14114e7066531172e0cfaaf3b7163392720b8) by tools/nissan_sh705x_workbench.py xml-to-xdf.</description>
+Converted from RomRaider XML 'EL19A_8CMCKRN5_curated_v23.xml' (SHA-256 b4651b7787f11d70450c632a15416846feb16ac56e4659befa4a55c847dce3cf) by tools/nissan_sh705x_workbench.py xml-to-xdf.</description>
     <BASEOFFSET offset="0" subtract="0" />
     <DEFAULTS datasizeinbits="8" sigdigits="0" outputtype="1" signed="0" lsbfirst="0" float="0" />
     <REGION type="0xFFFFFFFF" startaddress="0x0" size="0x100000" regionflags="0x0" name="Binary File" desc="1 MB ROM image" />
@@ -103,77 +103,77 @@ Converted from RomRaider XML 'EL19A_8CMCKRN5_curated_v23.xml' (SHA-256 0a9298153
   </XDFTABLE>
   <XDFTABLE uniqueid="0x1001" flags="0x0">
     <title>[P] mQTBL — MAF Sensor Voltage-to-Air-Quantity Conversion Curve (0x0FEE0)</title>
-    <description>Target 64-entry UWORD_BE internal conditioning lookup; retain raw UWORD cells and the 0..63 presentation index. Query q=U16[FFFF184C] &lt;&lt; 4 is passed to sub_22E98(0x0FEE0); the effective software query knots are FFFF184C=0,16,...,1008, and terminal saturation reaches element 63. The lookup result reaches FFFF84A6, is clamped/staged through FFFF1840, then first-order filtered by sub_36A26 into FFFF1810. sub_36E02 compares filtered FFFF1810 with FFFF1820 in the ETC target/feedback path; the physical identity of FFFF1820 remains unresolved. ADC selector 0x04/ADC4 diagnostic evidence and same-family mQTBL donor similarity make a MAF-input/control-conversion relationship a conditional candidate only if the F11-45 -&gt; PCB net -&gt; MCU AN4 bridge is established. The physical connector-to-MCU bridge, input-voltage/reference scale, ordinate engineering units, direct g/s transfer and normal-fuelling join remain unresolved. Keep the donor mQTBL label/comparison provisional; do not apply donor scaling or assign a physical voltage/g/s axis. ROM Pattern: 64pt uint16 u=59/64 range=[0..62195] monotonic_inc [0,257,257,257..59039,62195]. Target consumer update: sub_36A26 output contributes to U32[FFFF183C], which is used by sub_37438@0x374D4 with constants 0x094EE, 0x08B83 and RPM/0x08A0A in the raw base-pulsewidth TP calculation.</description>
+    <description>Target 64-entry UWORD_BE internal conditioning lookup; retain raw UWORD cells and the 0..63 presentation index. Query q=U16[FFFF184C] &lt;&lt; 4 is passed to sub_22E98(0x0FEE0); the effective software query knots are FFFF184C=0,16,...,1008, and terminal saturation reaches element 63. The lookup result reaches FFFF84A6, is clamped/staged through FFFF1840, then first-order filtered by sub_36A26 into FFFF1810. sub_36E02 compares filtered FFFF1810 with FFFF1820 in the ETC target/feedback path; the physical identity of FFFF1820 remains unresolved. ADC selector 0x04/ADC4 diagnostic evidence and same-family mQTBL donor similarity make a MAF-input/control-conversion relationship a conditional candidate only if the F11-45 -&gt; PCB net -&gt; MCU AN4 bridge is established. The physical connector-to-MCU bridge, input-voltage/reference scale, ordinate engineering units, direct g/s transfer and normal-fuelling join remain unresolved. Keep the donor mQTBL label/comparison provisional; do not apply donor scaling or assign a physical voltage/g/s axis. ROM Pattern: 64pt uint16 u=59/64 range=[0..62195] monotonic_inc [0,257,257,257..59039,62195]. Target consumer update: sub_36A26 output contributes to U32[FFFF183C], which is used by sub_37438@0x374D4 with constants 0x094EE, 0x08B83 and RPM/0x08A0A in the raw base-pulsewidth TP calculation. SH-2 proven (0x369DE sub_22E98 -&gt; 0x37152 - 0x096A0(0) -&gt; OBD PID 0x10 * U8[0x08438](92) / 25600): x * 0.00359375 g/s (0.00..223.51 g/s). Static Y index 0..63 = 0.000..4.922 V (0.078125 V/step via ADC&lt;&lt;4).</description>
     <CATEGORYMEM index="0" category="1" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>64</indexcount>
-      <units>raw</units>
+      <units>V</units>
       <outputtype>4</outputtype>
       <DALINK index="0" />
       <LABEL index="0" value="0" />
-      <LABEL index="1" value="1" />
-      <LABEL index="2" value="2" />
-      <LABEL index="3" value="3" />
-      <LABEL index="4" value="4" />
-      <LABEL index="5" value="5" />
-      <LABEL index="6" value="6" />
-      <LABEL index="7" value="7" />
-      <LABEL index="8" value="8" />
-      <LABEL index="9" value="9" />
-      <LABEL index="10" value="10" />
-      <LABEL index="11" value="11" />
-      <LABEL index="12" value="12" />
-      <LABEL index="13" value="13" />
-      <LABEL index="14" value="14" />
-      <LABEL index="15" value="15" />
-      <LABEL index="16" value="16" />
-      <LABEL index="17" value="17" />
-      <LABEL index="18" value="18" />
-      <LABEL index="19" value="19" />
-      <LABEL index="20" value="20" />
-      <LABEL index="21" value="21" />
-      <LABEL index="22" value="22" />
-      <LABEL index="23" value="23" />
-      <LABEL index="24" value="24" />
-      <LABEL index="25" value="25" />
-      <LABEL index="26" value="26" />
-      <LABEL index="27" value="27" />
-      <LABEL index="28" value="28" />
-      <LABEL index="29" value="29" />
-      <LABEL index="30" value="30" />
-      <LABEL index="31" value="31" />
-      <LABEL index="32" value="32" />
-      <LABEL index="33" value="33" />
-      <LABEL index="34" value="34" />
-      <LABEL index="35" value="35" />
-      <LABEL index="36" value="36" />
-      <LABEL index="37" value="37" />
-      <LABEL index="38" value="38" />
-      <LABEL index="39" value="39" />
-      <LABEL index="40" value="40" />
-      <LABEL index="41" value="41" />
-      <LABEL index="42" value="42" />
-      <LABEL index="43" value="43" />
-      <LABEL index="44" value="44" />
-      <LABEL index="45" value="45" />
-      <LABEL index="46" value="46" />
-      <LABEL index="47" value="47" />
-      <LABEL index="48" value="48" />
-      <LABEL index="49" value="49" />
-      <LABEL index="50" value="50" />
-      <LABEL index="51" value="51" />
-      <LABEL index="52" value="52" />
-      <LABEL index="53" value="53" />
-      <LABEL index="54" value="54" />
-      <LABEL index="55" value="55" />
-      <LABEL index="56" value="56" />
-      <LABEL index="57" value="57" />
-      <LABEL index="58" value="58" />
-      <LABEL index="59" value="59" />
-      <LABEL index="60" value="60" />
-      <LABEL index="61" value="61" />
-      <LABEL index="62" value="62" />
-      <LABEL index="63" value="63" />
+      <LABEL index="1" value="0.078" />
+      <LABEL index="2" value="0.156" />
+      <LABEL index="3" value="0.234" />
+      <LABEL index="4" value="0.312" />
+      <LABEL index="5" value="0.391" />
+      <LABEL index="6" value="0.469" />
+      <LABEL index="7" value="0.547" />
+      <LABEL index="8" value="0.625" />
+      <LABEL index="9" value="0.703" />
+      <LABEL index="10" value="0.781" />
+      <LABEL index="11" value="0.859" />
+      <LABEL index="12" value="0.938" />
+      <LABEL index="13" value="1.016" />
+      <LABEL index="14" value="1.094" />
+      <LABEL index="15" value="1.172" />
+      <LABEL index="16" value="1.25" />
+      <LABEL index="17" value="1.328" />
+      <LABEL index="18" value="1.406" />
+      <LABEL index="19" value="1.484" />
+      <LABEL index="20" value="1.562" />
+      <LABEL index="21" value="1.641" />
+      <LABEL index="22" value="1.719" />
+      <LABEL index="23" value="1.797" />
+      <LABEL index="24" value="1.875" />
+      <LABEL index="25" value="1.953" />
+      <LABEL index="26" value="2.031" />
+      <LABEL index="27" value="2.109" />
+      <LABEL index="28" value="2.188" />
+      <LABEL index="29" value="2.266" />
+      <LABEL index="30" value="2.344" />
+      <LABEL index="31" value="2.422" />
+      <LABEL index="32" value="2.5" />
+      <LABEL index="33" value="2.578" />
+      <LABEL index="34" value="2.656" />
+      <LABEL index="35" value="2.734" />
+      <LABEL index="36" value="2.812" />
+      <LABEL index="37" value="2.891" />
+      <LABEL index="38" value="2.969" />
+      <LABEL index="39" value="3.047" />
+      <LABEL index="40" value="3.125" />
+      <LABEL index="41" value="3.203" />
+      <LABEL index="42" value="3.281" />
+      <LABEL index="43" value="3.359" />
+      <LABEL index="44" value="3.438" />
+      <LABEL index="45" value="3.516" />
+      <LABEL index="46" value="3.594" />
+      <LABEL index="47" value="3.672" />
+      <LABEL index="48" value="3.75" />
+      <LABEL index="49" value="3.828" />
+      <LABEL index="50" value="3.906" />
+      <LABEL index="51" value="3.984" />
+      <LABEL index="52" value="4.062" />
+      <LABEL index="53" value="4.141" />
+      <LABEL index="54" value="4.219" />
+      <LABEL index="55" value="4.297" />
+      <LABEL index="56" value="4.375" />
+      <LABEL index="57" value="4.453" />
+      <LABEL index="58" value="4.531" />
+      <LABEL index="59" value="4.609" />
+      <LABEL index="60" value="4.688" />
+      <LABEL index="61" value="4.766" />
+      <LABEL index="62" value="4.844" />
+      <LABEL index="63" value="4.922" />
     </XDFAXIS>
     <XDFAXIS id="y" uniqueid="0x0">
       <indexcount>1</indexcount>
@@ -184,12 +184,12 @@ Converted from RomRaider XML 'EL19A_8CMCKRN5_curated_v23.xml' (SHA-256 0a9298153
     </XDFAXIS>
     <XDFAXIS id="z">
       <EMBEDDEDDATA mmedaddress="0x0FEE0" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="64" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>raw</units>
-      <decimalpl>0</decimalpl>
+      <units>g/s</units>
+      <decimalpl>2</decimalpl>
       <min>0</min>
-      <max>65535</max>
+      <max>235.516406</max>
       <outputtype>1</outputtype>
-      <MATH equation="X">
+      <MATH equation="X*0.00359375">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>
@@ -505,7 +505,7 @@ Converted from RomRaider XML 'EL19A_8CMCKRN5_curated_v23.xml' (SHA-256 0a9298153
   </XDFTABLE>
   <XDFTABLE uniqueid="0x100D" flags="0x0">
     <title>mRFTW1–mRFTW24 — Radiator Fan Switching Table — 24 coolant-temperature entries [P; A2L-aligned group] (0x08BD2)</title>
-    <description>RomRaider tree screenshot shows one tunable item, "Radiator Fan Switching Table". EL19A scalar alignment v2 maps the contiguous UBYTE extent 0x08BD2–0x08BE9 to V6 donor values mRFTW1 through mRFTW24, all in FUNCTION_LIST KF7-377.1A[19] (Tier A in EVIDENCE/EL19A_scalar_alignment_v2.tsv). The donor suffix order is not ascending target-address order (mRFTW10–24 are placed immediately after mRFTW1, followed by mRFTW2–9), so the static index is only target byte order 0..23, not an inferred fan-state sequence. The donor COMPU_METHOD COMP_0035 / generated fragment formula differs in sign presentation (A2L metadata description "X-50" vs COEFFS/formula materialized as +50); no physical Celsius conversion is transferred. Keep raw UBYTE cells and an ordinal raw index until the target conversion/reader is reconciled. The grouping of 24 adjacent donor VALUE entries into the screenshot's one table is a provisional RomRaider presentation candidate, not target runtime proof.</description>
+    <description>RomRaider tree screenshot shows one tunable item, "Radiator Fan Switching Table". EL19A scalar alignment v2 maps the contiguous UBYTE extent 0x08BD2–0x08BE9 to V6 donor values mRFTW1 through mRFTW24, all in FUNCTION_LIST KF7-377.1A[19] (Tier A in EVIDENCE/EL19A_scalar_alignment_v2.tsv). The donor suffix order is not ascending target-address order (mRFTW10–24 are placed immediately after mRFTW1, followed by mRFTW2–9), so the static index is only target byte order 0..23, not an inferred fan-state sequence. The donor COMPU_METHOD COMP_0035 / generated fragment formula differs in sign presentation (A2L metadata description "X-50" vs COEFFS/formula materialized as +50); no physical Celsius conversion is transferred. Keep raw UBYTE cells and an ordinal raw index until the target conversion/reader is reconciled. The grouping of 24 adjacent donor VALUE entries into the screenshot's one table is a provisional RomRaider presentation candidate, not target runtime proof. SH-2 proven (AN27/NTC x-50 degC): e.g. 148-&gt;98 C, 150-&gt;100 C.</description>
     <CATEGORYMEM index="0" category="4" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>24</indexcount>
@@ -546,36 +546,36 @@ Converted from RomRaider XML 'EL19A_8CMCKRN5_curated_v23.xml' (SHA-256 0a9298153
     </XDFAXIS>
     <XDFAXIS id="z">
       <EMBEDDEDDATA mmedaddress="0x08BD2" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="24" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>raw</units>
+      <units>Celsius</units>
       <decimalpl>0</decimalpl>
-      <min>0</min>
-      <max>255</max>
+      <min>-50</min>
+      <max>205</max>
       <outputtype>1</outputtype>
-      <MATH equation="X">
+      <MATH equation="X-50">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>
   </XDFTABLE>
   <XDFCONSTANT uniqueid="0x100E" flags="0x0">
     <title>mRFTWHI — Radiator Fan High Coolant (Celsius) [P; A2L-aligned candidate, scale unresolved] (0x08BEA)</title>
-    <description>RomRaider tree screenshot shows "Radiator Fan High Coolant (Celsius)". Scalar alignment v2 maps target byte 0x08BEA (value 150) to V6 mRFTWHI, "Radiator fan High requirement coolant temperature", in FUNCTION_LIST KF7-377.1A[19] (Tier A). Donor characteristic uses COMP_0035; however the donor method's "X-50" description conflicts with COEFFS / generated formula materialization (offset +50), so no donor Celsius conversion is imported. Keep Raw_UBYTE and candidate confidence until target reader and display formula are reconciled.</description>
+    <description>RomRaider tree screenshot shows "Radiator Fan High Coolant (Celsius)". Scalar alignment v2 maps target byte 0x08BEA (value 150) to V6 mRFTWHI, "Radiator fan High requirement coolant temperature", in FUNCTION_LIST KF7-377.1A[19] (Tier A). Donor characteristic uses COMP_0035; however the donor method's "X-50" description conflicts with COEFFS / generated formula materialization (offset +50), so no donor Celsius conversion is imported. Keep Raw_UBYTE and candidate confidence until target reader and display formula are reconciled. SH-2 proven (AN27/NTC x-50 degC): 150 = 100 degC.</description>
     <CATEGORYMEM index="0" category="4" />
     <EMBEDDEDDATA mmedaddress="0x08BEA" mmedelementsizebits="8" mmedmajorstridebits="0" mmedminorstridebits="0" />
-    <units>raw</units>
-    <rangelow>0</rangelow>
-    <rangehigh>255</rangehigh>
+    <units>Celsius</units>
+    <rangelow>-50</rangelow>
+    <rangehigh>205</rangehigh>
     <outputtype>1</outputtype>
     <decimalpl>0</decimalpl>
-    <MATH equation="X">
+    <MATH equation="X-50">
       <VAR id="X" />
     </MATH>
   </XDFCONSTANT>
   <XDFCONSTANT uniqueid="0x100F" flags="0x0">
     <title>mRFTWHYS — Radiator Fan Coolant Temperature Hysteresis [P; A2L-aligned candidate] (0x08BEB)</title>
-    <description>RomRaider tree screenshot shows "Radiator Fan Coolant Temperature Hysteresis". Scalar alignment v2 maps target byte 0x08BEB (value 2) to V6 mRFTWHYS, "Radiator fan coolant temperature hysteresis", in FUNCTION_LIST KF7-377.1A[19] (Tier A). The donor COMP_0003 conversion is raw x1, but target runtime reader / comparison domain is not included in this alignment record; keep raw and provisional rather than assuming degrees Celsius.</description>
+    <description>RomRaider tree screenshot shows "Radiator Fan Coolant Temperature Hysteresis". Scalar alignment v2 maps target byte 0x08BEB (value 2) to V6 mRFTWHYS, "Radiator fan coolant temperature hysteresis", in FUNCTION_LIST KF7-377.1A[19] (Tier A). The donor COMP_0003 conversion is raw x1, but target runtime reader / comparison domain is not included in this alignment record; keep raw and provisional rather than assuming degrees Celsius. SH-2 proven delta vs 0x08BEA: 2 = 2 degC hysteresis.</description>
     <CATEGORYMEM index="0" category="4" />
     <EMBEDDEDDATA mmedaddress="0x08BEB" mmedelementsizebits="8" mmedmajorstridebits="0" mmedminorstridebits="0" />
-    <units>raw</units>
+    <units>Celsius</units>
     <rangelow>0</rangelow>
     <rangehigh>255</rangehigh>
     <outputtype>1</outputtype>
@@ -1744,7 +1744,7 @@ UpRev Rev2 correspondence: High-flow Throttle Flow Potential for Fuel Compensati
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x1034" flags="0x0">
-    <title>[P] VTC PID P-Gain Computed Map - Bank 1 (8x8) (0x0A342)</title>
+    <title>[P] Intake Cam / VTC Map A (FFFF85FB.bit7 Clear) (8x8) (0x0A342)</title>
     <description>EL19A target provisional identity: VTC PID P-gain computed map; CF48D family counterpart 0x092B1, identified as P-Gain Computed Map (Bank 1); A2L family symbol mMKPVTCL. Target trace: shared 8x8 UBYTE reader sub_22C38@0x37BF8; X=0x0DFFA (raw U8[FFFF857A]), Y=0x0DFF2 (RPM x50); FFFF85FB.bit7 clear selects this map, while bit7 set selects 0x0A382. The lookup result is staged at FFFF1852 and edge-published at FFFF185A; derived UWORD results are stored at FFFF189C and FFFF18C4. This confirms target selection and result staging, not the downstream VTC actuator/control-loop semantics. Bank numbering is retained from donor nomenclature and does not establish two physical cylinder banks on EL19A. Keep Raw_UBYTE Z scaling and provisional target identity.</description>
     <CATEGORYMEM index="0" category="43" />
     <XDFAXIS id="x" uniqueid="0x0">
@@ -2285,15 +2285,15 @@ UpRev Nissan Tuning Guide Rev2 correspondence: Fuel Compensation Main family (gu
   </XDFCONSTANT>
   <XDFCONSTANT uniqueid="0x1044" flags="0x0">
     <title>Base Target Equivalence Ratio Fallback (Q14 Unity) (0x092F2)</title>
-    <description>Target-verified 16-bit Q14 unity constant (16384 = 0x4000 = 1.000) referenced in sub_4E0E4@0x4E0F4 for U16[FFFF1C9C]. With ROM[0x08CD6]=0xE0 stock, U16[FFFF1C9C] tracks U8[FFFF8506]&lt;&lt;7 clamped [0x1000..0x6000] and multiplies U16[FFFF1C9E] in sub_4E144 -&gt; U16[FFFF1C9A] -&gt; sub_5425C fuel PW. ROM Pattern: Scalar uint16=16384 (0x4000).</description>
+    <description>Target-verified 16-bit Q14 unity constant (16384 = 0x4000 = 1.000) referenced in sub_4E0E4@0x4E0F4 for U16[FFFF1C9C]. With ROM[0x08CD6]=0xE0 stock, U16[FFFF1C9C] tracks U8[FFFF8506]&lt;&lt;7 clamped [0x1000..0x6000] and multiplies U16[FFFF1C9E] in sub_4E144 -&gt; U16[FFFF1C9A] -&gt; sub_5425C fuel PW. ROM Pattern: Scalar uint16=16384 (0x4000). SH-2 proven Q14 unity (16384 = 1.0000).</description>
     <CATEGORYMEM index="0" category="20" />
     <EMBEDDEDDATA mmedaddress="0x092F2" mmedelementsizebits="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
-    <units>raw</units>
+    <units>fraction</units>
     <rangelow>0</rangelow>
-    <rangehigh>65535</rangehigh>
+    <rangehigh>3.999939</rangehigh>
     <outputtype>1</outputtype>
-    <decimalpl>0</decimalpl>
-    <MATH equation="X">
+    <decimalpl>4</decimalpl>
+    <MATH equation="X/16384">
       <VAR id="X" />
     </MATH>
   </XDFCONSTANT>
@@ -2313,15 +2313,15 @@ UpRev Nissan Tuning Guide Rev2 correspondence: Fuel Compensation Main family (gu
   </XDFCONSTANT>
   <XDFCONSTANT uniqueid="0x1046" flags="0x0">
     <title>Total Combined Fuel + High-ECT Enrichment Ceiling Offset (0x0950A)</title>
-    <description>Target-verified 16-bit cap constant read at 0x4DFDC (sub_4DDEC): caps U16[FFFF12FA] (0x0EA90 * 0x09B1E) at 0x4000 + 7799 - U16[FFFF1C9C]. ROM Pattern: Scalar uint16=7799 (0x1E77).</description>
+    <description>Target-verified 16-bit cap constant read at 0x4DFDC (sub_4DDEC): caps U16[FFFF12FA] (0x0EA90 * 0x09B1E) at 0x4000 + 7799 - U16[FFFF1C9C]. ROM Pattern: Scalar uint16=7799 (0x1E77). SH-2 proven (0x4DFDC + 0x4000 Q14): x / 16384 fraction (+0.4760 over 1.0000).</description>
     <CATEGORYMEM index="0" category="20" />
     <EMBEDDEDDATA mmedaddress="0x0950A" mmedelementsizebits="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
-    <units>raw</units>
+    <units>fraction</units>
     <rangelow>0</rangelow>
-    <rangehigh>65535</rangehigh>
+    <rangehigh>3.999939</rangehigh>
     <outputtype>1</outputtype>
-    <decimalpl>0</decimalpl>
-    <MATH equation="X">
+    <decimalpl>4</decimalpl>
+    <MATH equation="X/16384">
       <VAR id="X" />
     </MATH>
   </XDFCONSTANT>
@@ -3091,7 +3091,7 @@ UpRev Nissan Tuning Guide Rev2 correspondence: Fuel Compensation Main family (gu
   </XDFTABLE>
   <XDFTABLE uniqueid="0x1060" flags="0x0">
     <title>[P] Burn Model — Burning-Speed Correction vs Mixture Strength (8×1; neutral stock vector) (0x0E7C8)</title>
-    <description>Evidence: [P; target lookup and query transformation verified; semantic identity supported by close VQ40 XDF correspondence]. At sub_22DF8@0x43EF0 this curve is indexed by a transformed U16[FFFF11BE]: values below 0x2000 clamp to query 0; 0x2000..0x5FFF are transformed as (word-0x2000)&gt;&gt;6; values at/above 0x6000 clamp to 255 (the lookup saturates at its final breakpoint 224). The resulting 0..224 grid corresponds to mixture-strength factors 0.5..1.375 in 0.125 steps, matching the XDF axis for VQ40 19BE2A.xdf 0xE487, "Burn model - burning speed vs mixture strength". EL19A payload is [128,128,128,128,128,128,128,128], exactly matching the donor's flat stock vector; 128 is neutral in the target multiplier arithmetic, so this modifier has no stock effect. The FFFF11BE producer and whether the value represents commanded, measured, or otherwise modeled mixture strength remain unresolved. Keep Z as Raw_UBYTE; do not infer a non-neutral tuning effect from the stock data. ROM Pattern: 8pt uint8 CONST 128.</description>
+    <description>Evidence: [P; target lookup and query transformation verified; semantic identity supported by close VQ40 XDF correspondence]. At sub_22DF8@0x43EF0 this curve is indexed by a transformed U16[FFFF11BE]: values below 0x2000 clamp to query 0; 0x2000..0x5FFF are transformed as (word-0x2000)&gt;&gt;6; values at/above 0x6000 clamp to 255 (the lookup saturates at its final breakpoint 224). The resulting 0..224 grid corresponds to mixture-strength factors 0.5..1.375 in 0.125 steps, matching the XDF axis for VQ40 19BE2A.xdf 0xE487, "Burn model - burning speed vs mixture strength". EL19A payload is [128,128,128,128,128,128,128,128], exactly matching the donor's flat stock vector; 128 is neutral in the target multiplier arithmetic, so this modifier has no stock effect. The FFFF11BE producer and whether the value represents commanded, measured, or otherwise modeled mixture strength remain unresolved. Keep Z as Raw_UBYTE; do not infer a non-neutral tuning effect from the stock data. ROM Pattern: 8pt uint8 CONST 128. Neutral burn-speed multiplier (128 = 1.000x).</description>
     <CATEGORYMEM index="0" category="29" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>8</indexcount>
@@ -3116,19 +3116,19 @@ UpRev Nissan Tuning Guide Rev2 correspondence: Fuel Compensation Main family (gu
     </XDFAXIS>
     <XDFAXIS id="z">
       <EMBEDDEDDATA mmedaddress="0x0E7C8" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="8" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>raw</units>
-      <decimalpl>0</decimalpl>
+      <units>factor (1.00 = 128)</units>
+      <decimalpl>3</decimalpl>
       <min>0</min>
-      <max>255</max>
+      <max>1.992188</max>
       <outputtype>1</outputtype>
-      <MATH equation="X">
+      <MATH equation="X/128">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x1061" flags="0x0">
     <title>[P] Burn Model — Burning-Speed Correction vs Coolant Temperature (8×1) (0x0E7D8)</title>
-    <description>Evidence: [P; target lookup call and ECT query confirmed; strong VQ40 XDF donor correspondence]. Target sub_22DF8@0x43E74 reads this 8-point UBYTE curve using AN27 ECT input U8[FFFF84B8]. The vector [104,108,113,117,121,124,128,128] closely matches VQ40 XDF 19BE2A.xdf 0xE497, named "Burn model - burning speed vs coolant" (MAE 1.375 raw counts; maximum difference 5). The donor indicates a coolant-dependent burning-speed factor below unity when cold, reaching unity at 80°C; that meaning is a strong semantic lead, not a transfer of donor scaling. Retain target Z as Raw_UBYTE; value 128 is the neutral factor in the target multiply chain. This modifier contributes to the internal burn-model result, not a proven direct spark-angle or degree value. ROM Pattern: 8pt uint8 values [104,108,113,117,121,124,128,128].</description>
+    <description>Evidence: [P; target lookup call and ECT query confirmed; strong VQ40 XDF donor correspondence]. Target sub_22DF8@0x43E74 reads this 8-point UBYTE curve using AN27 ECT input U8[FFFF84B8]. The vector [104,108,113,117,121,124,128,128] closely matches VQ40 XDF 19BE2A.xdf 0xE497, named "Burn model - burning speed vs coolant" (MAE 1.375 raw counts; maximum difference 5). The donor indicates a coolant-dependent burning-speed factor below unity when cold, reaching unity at 80°C; that meaning is a strong semantic lead, not a transfer of donor scaling. Retain target Z as Raw_UBYTE; value 128 is the neutral factor in the target multiply chain. This modifier contributes to the internal burn-model result, not a proven direct spark-angle or degree value. ROM Pattern: 8pt uint8 values [104,108,113,117,121,124,128,128]. Neutral burn-speed coolant multiplier (128 = 1.000x).</description>
     <CATEGORYMEM index="0" category="29" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>8</indexcount>
@@ -3153,12 +3153,12 @@ UpRev Nissan Tuning Guide Rev2 correspondence: Fuel Compensation Main family (gu
     </XDFAXIS>
     <XDFAXIS id="z">
       <EMBEDDEDDATA mmedaddress="0x0E7D8" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="8" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>raw</units>
-      <decimalpl>0</decimalpl>
+      <units>factor (1.00 = 128)</units>
+      <decimalpl>3</decimalpl>
       <min>0</min>
-      <max>255</max>
+      <max>1.992188</max>
       <outputtype>1</outputtype>
-      <MATH equation="X">
+      <MATH equation="X/128">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>
@@ -3498,7 +3498,7 @@ UpRev Nissan Tuning Guide Rev2 correspondence: Fuel Compensation Main family (gu
   </XDFTABLE>
   <XDFTABLE uniqueid="0x106D" flags="0x0">
     <title>AFR Correction Map - Bank 1 (8x8) (0x0B756)</title>
-    <description>ROM Pattern: 8x8 uint16 u=31/64 range=[32776..32868] (non-mono-surface). CF48D wiki-method transfer (assumed correct): CF48D 0x0A08C - AFR Correction Map (Bank 1); assumed bank-family transfer.</description>
+    <description>ROM Pattern: 8x8 uint16 u=31/64 range=[32776..32868] (non-mono-surface). CF48D wiki-method transfer (assumed correct): CF48D 0x0A08C - AFR Correction Map (Bank 1); assumed bank-family transfer. SH-2 proven 32768-centered signed offset binary (0x39FD2, sub_22CF8).</description>
     <CATEGORYMEM index="0" category="16" />
     <XDFAXIS id="x" uniqueid="0x0">
       <EMBEDDEDDATA mmedaddress="0x0FD3C" mmedelementsizebits="16" mmedcolcount="8" mmedmajorstridebits="16" mmedminorstridebits="0" />
@@ -3524,12 +3524,12 @@ UpRev Nissan Tuning Guide Rev2 correspondence: Fuel Compensation Main family (gu
     </XDFAXIS>
     <XDFAXIS id="z">
       <EMBEDDEDDATA mmedaddress="0x0B756" mmedelementsizebits="16" mmedrowcount="8" mmedcolcount="8" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>raw</units>
+      <units>signed raw</units>
       <decimalpl>0</decimalpl>
-      <min>0</min>
-      <max>65535</max>
+      <min>-32768</min>
+      <max>32767</max>
       <outputtype>1</outputtype>
-      <MATH equation="X">
+      <MATH equation="X-32768">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>
@@ -3613,7 +3613,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
   </XDFTABLE>
   <XDFTABLE uniqueid="0x1070" flags="0x0">
     <title>Correction Surface A [SH7058-CONSENSUS] (0x0C756)</title>
-    <description>ROM Pattern: 16x16 uint16 u=242/256 range=[32639..45475] (rows_inc).</description>
+    <description>ROM Pattern: 16x16 uint16 u=242/256 range=[32639..45475] (rows_inc). SH-2 proven 32768-centered surface (paired with 0x0CB56 in sub_6C7F0..0x6C9A0).</description>
     <CATEGORYMEM index="0" category="37" />
     <XDFAXIS id="x" uniqueid="0x0">
       <EMBEDDEDDATA mmedaddress="0x0FCDC" mmedelementsizebits="16" mmedcolcount="16" mmedmajorstridebits="16" mmedminorstridebits="0" />
@@ -3639,19 +3639,19 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
     <XDFAXIS id="z">
       <EMBEDDEDDATA mmedaddress="0x0C756" mmedelementsizebits="16" mmedrowcount="16" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>raw</units>
+      <units>signed raw</units>
       <decimalpl>0</decimalpl>
-      <min>0</min>
-      <max>65535</max>
+      <min>-32768</min>
+      <max>32767</max>
       <outputtype>1</outputtype>
-      <MATH equation="X">
+      <MATH equation="X-32768">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x1071" flags="0x0">
     <title>Correction Surface B [SH7058-CONSENSUS] (0x0C956)</title>
-    <description>ROM Pattern: 16x16 uint16 u=242/256 range=[32639..45475] (rows_inc).</description>
+    <description>ROM Pattern: 16x16 uint16 u=242/256 range=[32639..45475] (rows_inc). SH-2 proven 32768-centered surface ([32639..45475]).</description>
     <CATEGORYMEM index="0" category="37" />
     <XDFAXIS id="x" uniqueid="0x0">
       <EMBEDDEDDATA mmedaddress="0x0FCDC" mmedelementsizebits="16" mmedcolcount="16" mmedmajorstridebits="16" mmedminorstridebits="0" />
@@ -3677,12 +3677,12 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
     <XDFAXIS id="z">
       <EMBEDDEDDATA mmedaddress="0x0C956" mmedelementsizebits="16" mmedrowcount="16" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>raw</units>
+      <units>signed raw</units>
       <decimalpl>0</decimalpl>
-      <min>0</min>
-      <max>65535</max>
+      <min>-32768</min>
+      <max>32767</max>
       <outputtype>1</outputtype>
-      <MATH equation="X">
+      <MATH equation="X-32768">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>
@@ -3803,7 +3803,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
   </XDFTABLE>
   <XDFTABLE uniqueid="0x1075" flags="0x0">
     <title>Correction Surface A Mirror [SH7058-CONSENSUS] (0x119C4)</title>
-    <description>ROM Pattern: 16x16 uint16 u=242/256 range=[32639..45475] (rows_inc).</description>
+    <description>ROM Pattern: 16x16 uint16 u=242/256 range=[32639..45475] (rows_inc). SH-2 proven 32768-centered mirror of 0x0C756.</description>
     <CATEGORYMEM index="0" category="37" />
     <XDFAXIS id="x" uniqueid="0x0">
       <EMBEDDEDDATA mmedaddress="0x129AE" mmedelementsizebits="16" mmedcolcount="16" mmedmajorstridebits="16" mmedminorstridebits="0" />
@@ -3829,19 +3829,19 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
     <XDFAXIS id="z">
       <EMBEDDEDDATA mmedaddress="0x119C4" mmedelementsizebits="16" mmedrowcount="16" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>raw</units>
+      <units>signed raw</units>
       <decimalpl>0</decimalpl>
-      <min>0</min>
-      <max>65535</max>
+      <min>-32768</min>
+      <max>32767</max>
       <outputtype>1</outputtype>
-      <MATH equation="X">
+      <MATH equation="X-32768">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x1076" flags="0x0">
     <title>Correction Surface B Mirror [SH7058-CONSENSUS] (0x11BC4)</title>
-    <description>ROM Pattern: 16x16 uint16 u=242/256 range=[32639..45475] (rows_inc). CF48D wiki-method transfer (assumed correct): CF48D 0x0A38C and 0x0D9CA - duplicate 16x16 UWORD payload/axis family; transferred as an assumed correction-surface counterpart without inventing a donor symbol name.</description>
+    <description>ROM Pattern: 16x16 uint16 u=242/256 range=[32639..45475] (rows_inc). CF48D wiki-method transfer (assumed correct): CF48D 0x0A38C and 0x0D9CA - duplicate 16x16 UWORD payload/axis family; transferred as an assumed correction-surface counterpart without inventing a donor symbol name. SH-2 proven 32768-centered mirror of 0x0C956.</description>
     <CATEGORYMEM index="0" category="37" />
     <XDFAXIS id="x" uniqueid="0x0">
       <EMBEDDEDDATA mmedaddress="0x129AE" mmedelementsizebits="16" mmedcolcount="16" mmedmajorstridebits="16" mmedminorstridebits="0" />
@@ -3867,19 +3867,19 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
     <XDFAXIS id="z">
       <EMBEDDEDDATA mmedaddress="0x11BC4" mmedelementsizebits="16" mmedrowcount="16" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>raw</units>
+      <units>signed raw</units>
       <decimalpl>0</decimalpl>
-      <min>0</min>
-      <max>65535</max>
+      <min>-32768</min>
+      <max>32767</max>
       <outputtype>1</outputtype>
-      <MATH equation="X">
+      <MATH equation="X-32768">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x1077" flags="0x0">
     <title>QH0 / Torque Conversion Map - Trustful Placement (16x16) (0x11FC4)</title>
-    <description>ROM Pattern: 16x16 uint16 u=222/256 range=[32478..34434] (non-mono-surface). CF48D wiki-method transfer (assumed correct): CF48D 0x0DBCA - QH0 / Torque Conversion Map Trustful; target output remains Raw_UWORD because its own consumer chain differs from 0x0CD56.</description>
+    <description>ROM Pattern: 16x16 uint16 u=222/256 range=[32478..34434] (non-mono-surface). CF48D wiki-method transfer (assumed correct): CF48D 0x0DBCA - QH0 / Torque Conversion Map Trustful; target output remains Raw_UWORD because its own consumer chain differs from 0x0CD56. SH-2 proven 32768-centered QH0/Torque map ([32478..34434]).</description>
     <CATEGORYMEM index="0" category="39" />
     <XDFAXIS id="x" uniqueid="0x0">
       <EMBEDDEDDATA mmedaddress="0x129EE" mmedelementsizebits="16" mmedcolcount="16" mmedmajorstridebits="16" mmedminorstridebits="0" />
@@ -3905,12 +3905,12 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
     <XDFAXIS id="z">
       <EMBEDDEDDATA mmedaddress="0x11FC4" mmedelementsizebits="16" mmedrowcount="16" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>raw</units>
+      <units>signed raw</units>
       <decimalpl>0</decimalpl>
-      <min>0</min>
-      <max>65535</max>
+      <min>-32768</min>
+      <max>32767</max>
       <outputtype>1</outputtype>
-      <MATH equation="X">
+      <MATH equation="X-32768">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>
@@ -6033,7 +6033,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
   </XDFTABLE>
   <XDFTABLE uniqueid="0x10B3" flags="0x0">
     <title>A/F Feedback Target AFR Curve B (0x0F6B2)</title>
-    <description>ROM Pattern: 16pt uint16 u=2/16 range=[7290..7330] monotonic_dec [7330,7330,7330,7330..7290,7290]. Preserved from v17 (non-overlapping extent; parked in Other until target reader proof closes). Target SH-2 verified inside 0x58F38..0x59008 closed-loop A/F feedback scheduler alongside axis 0x1128A and fixed target scalar 0x09106 (7350).</description>
+    <description>ROM Pattern: 16pt uint16 u=2/16 range=[7290..7330] monotonic_dec [7330,7330,7330,7330..7290,7290]. Preserved from v17 (non-overlapping extent; parked in Other until target reader proof closes). Target SH-2 verified inside 0x58F38..0x59008 closed-loop A/F feedback scheduler alongside axis 0x1128A and fixed target scalar 0x09106 (7350). SH-2 proven (sub_58F28): x * 0.002 AFR (7330 = 14.66 AFR).</description>
     <CATEGORYMEM index="0" category="17" />
     <XDFAXIS id="x" uniqueid="0x0">
       <EMBEDDEDDATA mmedaddress="0x1128A" mmedelementsizebits="16" mmedcolcount="16" mmedmajorstridebits="16" mmedminorstridebits="0" />
@@ -6055,19 +6055,19 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
     <XDFAXIS id="z">
       <EMBEDDEDDATA mmedaddress="0x0F6B2" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>raw</units>
-      <decimalpl>0</decimalpl>
+      <units>AFR</units>
+      <decimalpl>2</decimalpl>
       <min>0</min>
-      <max>65535</max>
+      <max>131.07</max>
       <outputtype>1</outputtype>
-      <MATH equation="X">
+      <MATH equation="X*0.002">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x10B4" flags="0x0">
     <title>A/F Feedback Target Trim / Offset Curve (0x0F7F2)</title>
-    <description>ROM Pattern: 16pt uint16 u=2/16 range=[0..34] monotonic_dec [34,34,34,34..0,0]. Preserved from v17 (non-overlapping extent; parked in Other until target reader proof closes). Target SH-2 verified inside 0x58F38..0x59008 closed-loop A/F feedback scheduler alongside axis 0x1128A and fixed target scalar 0x09106 (7350).</description>
+    <description>ROM Pattern: 16pt uint16 u=2/16 range=[0..34] monotonic_dec [34,34,34,34..0,0]. Preserved from v17 (non-overlapping extent; parked in Other until target reader proof closes). Target SH-2 verified inside 0x58F38..0x59008 closed-loop A/F feedback scheduler alongside axis 0x1128A and fixed target scalar 0x09106 (7350). SH-2 proven (sub_58F28 additive trim vs 0x0F692): x * 0.002 AFR (34 = +0.068 AFR).</description>
     <CATEGORYMEM index="0" category="17" />
     <XDFAXIS id="x" uniqueid="0x0">
       <EMBEDDEDDATA mmedaddress="0x1128A" mmedelementsizebits="16" mmedcolcount="16" mmedmajorstridebits="16" mmedminorstridebits="0" />
@@ -6089,12 +6089,12 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
     <XDFAXIS id="z">
       <EMBEDDEDDATA mmedaddress="0x0F7F2" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>raw</units>
-      <decimalpl>0</decimalpl>
+      <units>AFR</units>
+      <decimalpl>3</decimalpl>
       <min>0</min>
-      <max>65535</max>
+      <max>131.07</max>
       <outputtype>1</outputtype>
-      <MATH equation="X">
+      <MATH equation="X*0.002">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>
@@ -6287,7 +6287,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x10BA" flags="0x0">
-    <title>[P] VTC PID P-Gain Computed Map - Bank 2 (8x8) (0x0A382)</title>
+    <title>[P] Intake Cam / VTC Map B (FFFF85FB.bit7 Set) (8x8) (0x0A382)</title>
     <description>EL19A target provisional identity: VTC PID P-gain computed map; CF48D family counterpart 0x09271, identified as P-Gain Computed Map (Bank 2); A2L family symbol mMKPVTC. Target trace: this is the paired 8x8 UBYTE lookup at sub_22C38@0x37BF8; X=0x0DFFA (raw U8[FFFF857A]), Y=0x0DFF2 (RPM x50); FFFF85FB.bit7 set selects this map, while bit7 clear selects 0x0A342. The lookup result is staged at FFFF1852 and edge-published at FFFF185A; derived UWORD results are stored at FFFF189C and FFFF18C4. This confirms target selection and result staging, not the downstream VTC actuator/control-loop semantics. Bank numbering is retained from donor nomenclature and does not establish two physical cylinder banks on EL19A. Keep Raw_UBYTE Z scaling and provisional target identity.</description>
     <CATEGORYMEM index="0" category="43" />
     <XDFAXIS id="x" uniqueid="0x0">
@@ -6598,7 +6598,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
   </XDFTABLE>
   <XDFTABLE uniqueid="0x10C2" flags="0x0">
     <title>AFR Correction Map - Bank 2 (neutral stock payload) (8x8) (0x0B7D6)</title>
-    <description>ROM Pattern: CONST uint16[64] all=32768 (0x8000). Preserved from v17 (non-overlapping extent; parked in Other until target reader proof closes). CF48D wiki-method transfer (assumed correct): CF48D 0x0A10C - AFR Correction Map (Bank 2); target stock payload remains all 0x8000.</description>
+    <description>ROM Pattern: CONST uint16[64] all=32768 (0x8000). Preserved from v17 (non-overlapping extent; parked in Other until target reader proof closes). CF48D wiki-method transfer (assumed correct): CF48D 0x0A10C - AFR Correction Map (Bank 2); target stock payload remains all 0x8000. SH-2 proven 32768-centered neutral bank companion (all 32768 = 0).</description>
     <CATEGORYMEM index="0" category="16" />
     <XDFAXIS id="x" uniqueid="0x0">
       <EMBEDDEDDATA mmedaddress="0x0FCFC" mmedelementsizebits="16" mmedcolcount="8" mmedmajorstridebits="16" mmedminorstridebits="0" />
@@ -6624,12 +6624,12 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
     <XDFAXIS id="z">
       <EMBEDDEDDATA mmedaddress="0x0B7D6" mmedelementsizebits="16" mmedrowcount="8" mmedcolcount="8" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>raw</units>
+      <units>signed raw</units>
       <decimalpl>0</decimalpl>
-      <min>0</min>
-      <max>65535</max>
+      <min>-32768</min>
+      <max>32767</max>
       <outputtype>1</outputtype>
-      <MATH equation="X">
+      <MATH equation="X-32768">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>
@@ -7102,8 +7102,8 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
   </XDFTABLE>
   <XDFTABLE uniqueid="0x10CF" flags="0x0">
     <title>mTTAMBHK — WOT volumetric efficiency intake-air temperature correction [M4R-HYP] (0x0F12E)</title>
-    <description>Use (mTTAMBHK): WOT volumetric efficiency intake-air temperature correction. Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 8pt uint8 u=8/8 range=[108..154] monotonic_dec [154,145,137,130..113,108].</description>
-    <CATEGORYMEM index="0" category="51" />
+    <description>Use (mTTAMBHK): WOT volumetric efficiency intake-air temperature correction. Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 8pt uint8 u=8/8 range=[108..154] monotonic_dec [154,145,137,130..113,108]. SH-2 verified at 0x7689A (sub_22DF8 with IAT U8[FFFF851E] in P0101 MAF diagnostic path, paired with 0x0EE96).</description>
+    <CATEGORYMEM index="0" category="48" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>8</indexcount>
       <units>raw</units>
@@ -9863,7 +9863,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
   </XDFTABLE>
   <XDFTABLE uniqueid="0x1117" flags="0x0">
     <title>2D IMPL uint8 8x1 [CONST] (0x0EBB0)</title>
-    <description>ROM Pattern: CONST uint8[8] all=128 (0x80).</description>
+    <description>ROM Pattern: CONST uint8[8] all=128 (0x80). SH-2 verified (0x4E2C0): 8-byte active multiplier (128x8) on Target AFR delta (0x0AB22 - 128) * val / 64 + 128.</description>
     <CATEGORYMEM index="0" category="52" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>8</indexcount>
@@ -11444,7 +11444,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
   </XDFTABLE>
   <XDFTABLE uniqueid="0x1141" flags="0x0">
     <title>A/F Feedback Target AFR Curve A [Constant 7290 Stock] (0x0F692)</title>
-    <description>ROM Pattern: CONST uint16[16] all=7290 (0x1C7A). Target SH-2 verified inside 0x58F38..0x59008 closed-loop A/F feedback scheduler alongside axis 0x1128A and fixed target scalar 0x09106 (7350).</description>
+    <description>ROM Pattern: CONST uint16[16] all=7290 (0x1C7A). Target SH-2 verified inside 0x58F38..0x59008 closed-loop A/F feedback scheduler alongside axis 0x1128A and fixed target scalar 0x09106 (7350). SH-2 proven (sub_58F28): x * 0.002 AFR (7290 = 14.58 AFR).</description>
     <CATEGORYMEM index="0" category="17" />
     <XDFAXIS id="x" uniqueid="0x0">
       <EMBEDDEDDATA mmedaddress="0x1128A" mmedelementsizebits="16" mmedcolcount="16" mmedmajorstridebits="16" mmedminorstridebits="0" />
@@ -11466,12 +11466,12 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
     <XDFAXIS id="z">
       <EMBEDDEDDATA mmedaddress="0x0F692" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>raw</units>
-      <decimalpl>0</decimalpl>
+      <units>AFR</units>
+      <decimalpl>2</decimalpl>
       <min>0</min>
-      <max>65535</max>
+      <max>131.07</max>
       <outputtype>1</outputtype>
-      <MATH equation="X">
+      <MATH equation="X*0.002">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>
@@ -11874,7 +11874,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
   </XDFTABLE>
   <XDFTABLE uniqueid="0x114D" flags="0x0">
     <title>Nissan QH0 Throttle-Flow Potential Upper Limit [target active; stock constant] (0x10AC4)</title>
-    <description>Target use: sub_68D94 reads this 16-point UWORD vector as the QH0 throttle-flow potential upper limit. All stock cells are 64848 (0xFD50). Keep Raw_UWORD and the static presentation index; target functional use is established, but physical units and tunability of this stock-constant vector are not.</description>
+    <description>Target use: sub_68D94 reads this 16-point UWORD vector as the QH0 throttle-flow potential upper limit. All stock cells are 64848 (0xFD50). Keep Raw_UWORD and the static presentation index; target functional use is established, but physical units and tunability of this stock-constant vector are not. SH-2 Q16 % (64848 = 98.95%).</description>
     <CATEGORYMEM index="0" category="11" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>16</indexcount>
@@ -11907,19 +11907,19 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
     <XDFAXIS id="z">
       <EMBEDDEDDATA mmedaddress="0x10AC4" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>raw</units>
-      <decimalpl>0</decimalpl>
+      <units>% [P]</units>
+      <decimalpl>2</decimalpl>
       <min>0</min>
-      <max>65535</max>
+      <max>99.99848</max>
       <outputtype>1</outputtype>
-      <MATH equation="X">
+      <MATH equation="X*0.001525879">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x114E" flags="0x0">
     <title>Nissan QH0 Upper-Limit Multiplier [target active; stock constant] (0x10AE4)</title>
-    <description>Target use: sub_68D94 reads this 8-point UWORD vector as the QH0 upper-limit multiplier alongside 0x10AC4. All stock cells are 65535 (0xFFFF); the Q16-rounded product is staged at FFFF1404 and controls FFFF1DD9.bit4. Keep Raw_UWORD; the physical unit and tuning authority of this constant vector are not established.</description>
+    <description>Target use: sub_68D94 reads this 8-point UWORD vector as the QH0 upper-limit multiplier alongside 0x10AC4. All stock cells are 65535 (0xFFFF); the Q16-rounded product is staged at FFFF1404 and controls FFFF1DD9.bit4. Keep Raw_UWORD; the physical unit and tuning authority of this constant vector are not established. SH-2 Q16 % companion.</description>
     <CATEGORYMEM index="0" category="11" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>8</indexcount>
@@ -11944,12 +11944,12 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
     <XDFAXIS id="z">
       <EMBEDDEDDATA mmedaddress="0x10AE4" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="8" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>raw</units>
-      <decimalpl>0</decimalpl>
+      <units>% [P]</units>
+      <decimalpl>2</decimalpl>
       <min>0</min>
-      <max>65535</max>
+      <max>99.99848</max>
       <outputtype>1</outputtype>
-      <MATH equation="X">
+      <MATH equation="X*0.001525879">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>
@@ -12774,7 +12774,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
   </XDFTABLE>
   <XDFTABLE uniqueid="0x1170" flags="0x0">
     <title>Nissan [P] mTCRADV — Cranking Spark Advance vs Coolant (0x0E590)</title>
-    <description>Target-supported mTCRADV family candidate. The V6 A2L declares an 8-point UBYTE “CRADV table” in KF7-320A.19[7] on a fixed -40..100 °C coolant axis in 20 °C steps. The VQ40 19BE2A XDF independently documents a structurally compatible cranking-spark-advance-vs-coolant relationship. EL19A sub_44FDA reads this 8-point UBYTE table through sub_22DF8 using U8[FFFF84B8] (AN27 ECT); the target grid 0,32,...,224 maps to -40..100 °C. Stock bytes are 0F 0F 0F 0F 0F 0A 00 00. The lookup is multiplied into a caller-composed/clamped result stored at U16[FFFF1054+0x29E] = FFFF12F2; it is not proven to be a direct degree-valued spark term or exclusively active during cranking. Keep target Z values Raw_UBYTE; do not import the donor 1-degree/count conversion. Exact CRADV expansion, downstream final-timing join and actuator contribution remain unresolved.</description>
+    <description>Target-supported mTCRADV family candidate. The V6 A2L declares an 8-point UBYTE “CRADV table” in KF7-320A.19[7] on a fixed -40..100 °C coolant axis in 20 °C steps. The VQ40 19BE2A XDF independently documents a structurally compatible cranking-spark-advance-vs-coolant relationship. EL19A sub_44FDA reads this 8-point UBYTE table through sub_22DF8 using U8[FFFF84B8] (AN27 ECT); the target grid 0,32,...,224 maps to -40..100 °C. Stock bytes are 0F 0F 0F 0F 0F 0A 00 00. The lookup is multiplied into a caller-composed/clamped result stored at U16[FFFF1054+0x29E] = FFFF12F2; it is not proven to be a direct degree-valued spark term or exclusively active during cranking. Keep target Z values Raw_UBYTE; do not import the donor 1-degree/count conversion. Exact CRADV expansion, downstream final-timing join and actuator contribution remain unresolved. SH-2 proven (0x44FEA -&gt; 0x45036): 1 deg BTDC/LSB ([15..10..0 deg]).</description>
     <CATEGORYMEM index="0" category="31" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>8</indexcount>
@@ -12799,7 +12799,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
     <XDFAXIS id="z">
       <EMBEDDEDDATA mmedaddress="0x0E590" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="8" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>raw</units>
+      <units>deg BTDC</units>
       <decimalpl>0</decimalpl>
       <min>0</min>
       <max>255</max>
@@ -12884,9 +12884,9 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x1173" flags="0x0">
-    <title>Nissan [P] mTFPON — Fuel-Rise Waiting-Time Curve vs ECT (0x0E7E0)</title>
-    <description>ROM Pattern: 8pt uint8 u=3/8 range=[0..20] monotonic_dec [20,20,20,20..0,0]. A2L donor lead: mTFPON is described as the fuel-rise waiting-time table (donor unit ms); crosswalk basis is a2l_payload_helper_match. EL19A query includes AN27 ECT U8 FFFF84B8 and writes the result to FFFF1E71. No target consumer has yet established the result's time conversion; keep Raw_UBYTE Z scaling.</description>
-    <CATEGORYMEM index="0" category="55" />
+    <title>Fuel-Rise Waiting Time vs Coolant (mTFPON) (0x0E7E0)</title>
+    <description>ROM Pattern: 8pt uint8 u=3/8 range=[0..20] monotonic_dec [20,20,20,20..0,0]. A2L donor lead: mTFPON is described as the fuel-rise waiting-time table (donor unit ms); crosswalk basis is a2l_payload_helper_match. EL19A query includes AN27 ECT U8 FFFF84B8 and writes the result to FFFF1E71. No target consumer has yet established the result's time conversion; keep Raw_UBYTE Z scaling. SH-2 proven (0x5000E: sub_22DF8(0x0E7E0, U8[FFFF84B8]) compared against timer FFFFA378+0xEB0 in injector scheduling module).</description>
+    <CATEGORYMEM index="0" category="21" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>8</indexcount>
       <units>Celsius</units>
@@ -13143,9 +13143,9 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x117A" flags="0x0">
-    <title>mTINWFT — TWF initial-value / wall-wetting factor vs IAT [P] (0x0E9BC)</title>
-    <description>Use (mTINWFT): TWF wall-wetting initial factor vs AN31 IAT query. Evidence: [SH7058-TARGET QUERY AXIS / DEAD OUTPUT] Readers at 0x28BBC family pass U8[FFFF84BF] to sub_22DF8. FFFF84BF is rescaled AN31/IAT NTC: Celsius=raw*0.625-40. Curve results at FFFF18CE/FFFF1854 have no external readers (WO65200); keep Z Raw_UBYTE and do not transfer donor result scaling. ROM Pattern: 8pt uint8 u=8/8 range=[64..224] monotonic_inc [64,80,96,112..200,224]. A2L corroboration: the V6 donor characteristic mTINWFT is the TWF initial-value table (payload/helper match). This agrees with the target IAT-indexed reader already recorded above. Donor units and conversion are not transferred; target result remains dead/unconsumed in the recorded path and Z stays Raw_UBYTE.</description>
-    <CATEGORYMEM index="0" category="55" />
+    <title>Wall-Wetting Initial Factor (mTINWFT) (0x0E9BC)</title>
+    <description>Use (mTINWFT): TWF wall-wetting initial factor vs AN31 IAT query. Evidence: [SH7058-TARGET QUERY AXIS / DEAD OUTPUT] Readers at 0x28BBC family pass U8[FFFF84BF] to sub_22DF8. FFFF84BF is rescaled AN31/IAT NTC: Celsius=raw*0.625-40. Curve results at FFFF18CE/FFFF1854 have no external readers (WO65200); keep Z Raw_UBYTE and do not transfer donor result scaling. ROM Pattern: 8pt uint8 u=8/8 range=[64..224] monotonic_inc [64,80,96,112..200,224]. A2L corroboration: the V6 donor characteristic mTINWFT is the TWF initial-value table (payload/helper match). This agrees with the target IAT-indexed reader already recorded above. Donor units and conversion are not transferred; target result remains dead/unconsumed in the recorded path and Z stays Raw_UBYTE. SH-2 proven (0x28BB6 &amp; 0x37F28: sub_22DF8(0x0E9BC, U8[FFFF84BF]) -&gt; FFFF18CE &amp; FFFF1854&lt;&lt;8; 128 = 1.000x [64..224]).</description>
+    <CATEGORYMEM index="0" category="24" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>8</indexcount>
       <units>Celsius (P)</units>
@@ -13169,20 +13169,20 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
     <XDFAXIS id="z">
       <EMBEDDEDDATA mmedaddress="0x0E9BC" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="8" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>raw</units>
-      <decimalpl>0</decimalpl>
+      <units>factor (1.00 = 128)</units>
+      <decimalpl>3</decimalpl>
       <min>0</min>
-      <max>255</max>
+      <max>1.992188</max>
       <outputtype>1</outputtype>
-      <MATH equation="X">
+      <MATH equation="X/128">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x117B" flags="0x0">
-    <title>mTISCPAMB — Idle speed control ambient pressure compensation [P] (0x0E9C4)</title>
-    <description>Use (mTISCPAMB): Idle speed control ambient pressure compensation. ROM Pattern: 8pt uint8 u=6/8 range=[128..189] monotonic_dec [189,189,179,163..128,128]. A2L corroboration: V6 donor mTISCPAMB describes idle-speed-control atmospheric-pressure compensation (payload/helper match plus structural consensus). The candidate crosswalk records target RAMs FFFF3517 and FFFFA338, with result at FFFF3517. The target physical inputs are not independently resolved; donor percent scaling is not transferred and Z remains Raw_UBYTE.</description>
-    <CATEGORYMEM index="0" category="55" />
+    <title>ISC Barometric Pressure Compensation (mTISCPAMB) (0x0E9C4)</title>
+    <description>Use (mTISCPAMB): Idle speed control ambient pressure compensation. ROM Pattern: 8pt uint8 u=6/8 range=[128..189] monotonic_dec [189,189,179,163..128,128]. A2L corroboration: V6 donor mTISCPAMB describes idle-speed-control atmospheric-pressure compensation (payload/helper match plus structural consensus). The candidate crosswalk records target RAMs FFFF3517 and FFFFA338, with result at FFFF3517. The target physical inputs are not independently resolved; donor percent scaling is not transferred and Z remains Raw_UBYTE. SH-2 proven (0x40F90: sub_22EFC(0x0E9C4, 0x0E8DC) -&gt; FFFF2150+0x5F0, fallback 128 = 1.000x).</description>
+    <CATEGORYMEM index="0" category="25" />
     <XDFAXIS id="x" uniqueid="0x0">
       <EMBEDDEDDATA mmedaddress="0x0E8DC" mmedelementsizebits="8" mmedcolcount="8" mmedmajorstridebits="8" mmedminorstridebits="0" />
       <indexcount>8</indexcount>
@@ -13203,12 +13203,12 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
     <XDFAXIS id="z">
       <EMBEDDEDDATA mmedaddress="0x0E9C4" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="8" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>raw</units>
-      <decimalpl>0</decimalpl>
+      <units>factor (1.00 = 128)</units>
+      <decimalpl>3</decimalpl>
       <min>0</min>
-      <max>255</max>
+      <max>1.992188</max>
       <outputtype>1</outputtype>
-      <MATH equation="X">
+      <MATH equation="X/128">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>
@@ -13251,9 +13251,9 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x117D" flags="0x0">
-    <title>mTISCTA — Idle speed control intake-air temperature compensation [P] (0x0E9EC)</title>
-    <description>Use (mTISCTA): Idle speed control intake-air temperature compensation. ROM Pattern: 8pt uint8 u=5/8 range=[128..154] monotonic_inc [128,128,128,128..145,154]. A2L corroboration: V6 donor mTISCTA describes idle-speed-control intake-air-temperature compensation (payload/helper match plus structural consensus). The candidate crosswalk currently records the same target RAM inputs FFFF3517 and FFFFA338 as the adjacent mTISCPAMB candidate; that shared query evidence does not independently prove the two meanings. Keep the symbol provisional and retain Raw_UBYTE Z scaling.</description>
-    <CATEGORYMEM index="0" category="55" />
+    <title>ISC Intake Air Temp Compensation (mTISCTA) (0x0E9EC)</title>
+    <description>Use (mTISCTA): Idle speed control intake-air temperature compensation. ROM Pattern: 8pt uint8 u=5/8 range=[128..154] monotonic_inc [128,128,128,128..145,154]. A2L corroboration: V6 donor mTISCTA describes idle-speed-control intake-air-temperature compensation (payload/helper match plus structural consensus). The candidate crosswalk currently records the same target RAM inputs FFFF3517 and FFFFA338 as the adjacent mTISCPAMB candidate; that shared query evidence does not independently prove the two meanings. Keep the symbol provisional and retain Raw_UBYTE Z scaling. SH-2 proven (0x40FCA: sub_22DF8(0x0E9EC, IAT U8[FFFF851E]) -&gt; FFFF2150+0x5F1; 128 = 1.000x).</description>
+    <CATEGORYMEM index="0" category="25" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>8</indexcount>
       <units>raw</units>
@@ -13277,12 +13277,12 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
     <XDFAXIS id="z">
       <EMBEDDEDDATA mmedaddress="0x0E9EC" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="8" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>raw</units>
-      <decimalpl>0</decimalpl>
+      <units>factor (1.00 = 128)</units>
+      <decimalpl>3</decimalpl>
       <min>0</min>
-      <max>255</max>
+      <max>1.992188</max>
       <outputtype>1</outputtype>
-      <MATH equation="X">
+      <MATH equation="X/128">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>
@@ -13558,7 +13558,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
   </XDFTABLE>
   <XDFTABLE uniqueid="0x1185" flags="0x0">
     <title>Idle Speed Target Curve vs Coolant (0x0EDF0)</title>
-    <description>ROM Pattern: 16pt uint8 u=10/16 range=[56..100] non-monotonic [100,100,99,99..56,60]. Target SH-2 reader at 0x3C770 inside idle target module; matches 19BE2A 0x0EA29/0x0EA39 slot.</description>
+    <description>ROM Pattern: 16pt uint8 u=10/16 range=[56..100] non-monotonic [100,100,99,99..56,60]. Target SH-2 reader at 0x3C770 inside idle target module; matches 19BE2A 0x0EA29/0x0EA39 slot. SH-2 proven (0x3C770 &amp; OBD PID 0x0C): x * 12.5 RPM (100 = 1250 RPM cold -&gt; 56 = 700 RPM hot).</description>
     <CATEGORYMEM index="0" category="26" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>16</indexcount>
@@ -13591,20 +13591,20 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
     <XDFAXIS id="z">
       <EMBEDDEDDATA mmedaddress="0x0EDF0" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>raw</units>
+      <units>RPM</units>
       <decimalpl>0</decimalpl>
       <min>0</min>
-      <max>255</max>
+      <max>3187.5</max>
       <outputtype>1</outputtype>
-      <MATH equation="X">
+      <MATH equation="X*12.5">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x1186" flags="0x0">
     <title>mTPAMBHK — WOT volumetric efficiency barometric pressure correction [P] (0x0EE96)</title>
-    <description>Use (mTPAMBHK): WOT volumetric efficiency barometric pressure correction. ROM Pattern: 8pt uint8 u=5/8 range=[56..148] monotonic_inc [56,56,56,56..124,148]. A2L donor mTPAMBHK describes the WOT filling-efficiency atmospheric-pressure compensation coefficient (payload/helper match). EL19A target query input is FFFF85A9, but its physical producer/domain is not yet established. Keep this as a semantic candidate only; do not import donor units or conversion, and retain Raw_UBYTE.</description>
-    <CATEGORYMEM index="0" category="55" />
+    <description>Use (mTPAMBHK): WOT volumetric efficiency barometric pressure correction. ROM Pattern: 8pt uint8 u=5/8 range=[56..148] monotonic_inc [56,56,56,56..124,148]. A2L donor mTPAMBHK describes the WOT filling-efficiency atmospheric-pressure compensation coefficient (payload/helper match). EL19A target query input is FFFF85A9, but its physical producer/domain is not yet established. Keep this as a semantic candidate only; do not import donor units or conversion, and retain Raw_UBYTE. SH-2 verified at 0x768AC (sub_22DF8 with FFFFB4A8+0x106 in P0101 MAF diagnostic path; non-WOT fueling).</description>
+    <CATEGORYMEM index="0" category="48" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>8</indexcount>
       <units>raw</units>
@@ -14383,7 +14383,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
   </XDFTABLE>
   <XDFTABLE uniqueid="0x119B" flags="0x0">
     <title>mTTXNEL — Decel Fuel Cut Minimum RPM vs Coolant (0x0F426)</title>
-    <description>Use (mTTXNEL): Fuel-cut prohibition engine speed threshold vs AN27 ECT. ROM Pattern: 16pt uint8 u=11/16 range=[76..102] monotonic_dec [102,102,99,96..76,76]. Strong A2L/target alignment: V6 donor mTTXNEL is explicitly the fuel-cut prohibition speed table (16-point UBYTE; donor output unit RPM and coolant-temperature axis). EL19A target query is AN27 ECT U8 FFFF84B8, and the target axis uses the same ECT conversion. This justifies the role label. The donor 12.5 RPM/count conversion is not target-proven; keep Raw_UBYTE Z scaling until the target consumer proves it. Target SH-2 reader at 0x6E3E0; exact byte-for-byte match to 19BE2A 0x0F133 (Decel fuel cut - minimum rpm vs coolant). Keep Raw_UBYTE Z scaling.</description>
+    <description>Use (mTTXNEL): Fuel-cut prohibition engine speed threshold vs AN27 ECT. ROM Pattern: 16pt uint8 u=11/16 range=[76..102] monotonic_dec [102,102,99,96..76,76]. Strong A2L/target alignment: V6 donor mTTXNEL is explicitly the fuel-cut prohibition speed table (16-point UBYTE; donor output unit RPM and coolant-temperature axis). EL19A target query is AN27 ECT U8 FFFF84B8, and the target axis uses the same ECT conversion. This justifies the role label. The donor 12.5 RPM/count conversion is not target-proven; keep Raw_UBYTE Z scaling until the target consumer proves it. Target SH-2 reader at 0x6E3E0; exact byte-for-byte match to 19BE2A 0x0F133 (Decel fuel cut - minimum rpm vs coolant). Keep Raw_UBYTE Z scaling. SH-2 proven (0x6E3E0 vs U8[FFFF85A8]): x * 25 RPM (102 = 2550 RPM cold -&gt; 76 = 1900 RPM hot).</description>
     <CATEGORYMEM index="0" category="19" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>16</indexcount>
@@ -14416,12 +14416,12 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
     <XDFAXIS id="z">
       <EMBEDDEDDATA mmedaddress="0x0F426" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>raw</units>
+      <units>RPM</units>
       <decimalpl>0</decimalpl>
       <min>0</min>
-      <max>255</max>
+      <max>6375</max>
       <outputtype>1</outputtype>
-      <MATH equation="X">
+      <MATH equation="X*25">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>
@@ -14499,7 +14499,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
   </XDFTABLE>
   <XDFTABLE uniqueid="0x119E" flags="0x0">
     <title>A/F Feedback Target AFR Curve C (0x0F6D2)</title>
-    <description>ROM Pattern: 16pt uint16 u=3/16 range=[7310..7340] monotonic_dec [7340,7340,7340,7340..7310,7310]. Target SH-2 verified inside 0x58F38..0x59008 closed-loop A/F feedback scheduler alongside axis 0x1128A and fixed target scalar 0x09106 (7350).</description>
+    <description>ROM Pattern: 16pt uint16 u=3/16 range=[7310..7340] monotonic_dec [7340,7340,7340,7340..7310,7310]. Target SH-2 verified inside 0x58F38..0x59008 closed-loop A/F feedback scheduler alongside axis 0x1128A and fixed target scalar 0x09106 (7350). SH-2 proven (sub_58F28): x * 0.002 AFR (7340 = 14.68 AFR).</description>
     <CATEGORYMEM index="0" category="17" />
     <XDFAXIS id="x" uniqueid="0x0">
       <EMBEDDEDDATA mmedaddress="0x1128A" mmedelementsizebits="16" mmedcolcount="16" mmedmajorstridebits="16" mmedminorstridebits="0" />
@@ -14521,12 +14521,12 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
     <XDFAXIS id="z">
       <EMBEDDEDDATA mmedaddress="0x0F6D2" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>raw</units>
-      <decimalpl>0</decimalpl>
+      <units>AFR</units>
+      <decimalpl>2</decimalpl>
       <min>0</min>
-      <max>65535</max>
+      <max>131.07</max>
       <outputtype>1</outputtype>
-      <MATH equation="X">
+      <MATH equation="X*0.002">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>
@@ -14759,7 +14759,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
   </XDFTABLE>
   <XDFTABLE uniqueid="0x11A5" flags="0x0">
     <title>mTCALABF — A/F Sensor AFR Conversion Table vs Signal Voltage (0x102FC)</title>
-    <description>Evidence: [SH7058-TARGET + DONOR EXACT] Read at 0x3A060 against axis 0x112CA inside A/F sensor module. Exact byte-for-byte match to 19BE2A 0x102A8 (A/F sensor - air-fuel ratio vs signal voltage) and CF48D 0x0CB40 (mTCALABF). Keep Raw_UWORD Z scaling.</description>
+    <description>Evidence: [SH7058-TARGET + DONOR EXACT] Read at 0x3A060 against axis 0x112CA inside A/F sensor module. Exact byte-for-byte match to 19BE2A 0x102A8 (A/F sensor - air-fuel ratio vs signal voltage) and CF48D 0x0CB40 (mTCALABF). Keep Raw_UWORD Z scaling. SH-2 proven (sub_3A07A, 16-pt wideband curve [5000..30000]): x * 0.002 AFR (10.00..60.00 AFR).</description>
     <CATEGORYMEM index="0" category="17" />
     <XDFAXIS id="x" uniqueid="0x0">
       <EMBEDDEDDATA mmedaddress="0x112CA" mmedelementsizebits="16" mmedcolcount="16" mmedmajorstridebits="16" mmedminorstridebits="0" />
@@ -14781,12 +14781,12 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
     <XDFAXIS id="z">
       <EMBEDDEDDATA mmedaddress="0x102FC" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>raw</units>
-      <decimalpl>0</decimalpl>
+      <units>AFR</units>
+      <decimalpl>2</decimalpl>
       <min>0</min>
-      <max>65535</max>
+      <max>131.07</max>
       <outputtype>1</outputtype>
-      <MATH equation="X">
+      <MATH equation="X*0.002">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>
@@ -15004,7 +15004,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
   </XDFTABLE>
   <XDFTABLE uniqueid="0x11AB" flags="0x0">
     <title>Nissan Maximum Engine-Output Torque Curve [target reader verified; A2L family candidate] (0x10954)</title>
-    <description>Target reader sub_22F80 uses this 16-point UWORD curve with the raw query axis at 0x0F912; sub_6FADC consumes it as a bound in an alternate branch. The Juke/V6 A2L mTMAXPTQ function description is a strong family cross-reference, but its donor Nm conversion is not verified on EL19A. Keep Raw_UWORD cells and axis.</description>
+    <description>Target reader sub_22F80 uses this 16-point UWORD curve with the raw query axis at 0x0F912; sub_6FADC consumes it as a bound in an alternate branch. The Juke/V6 A2L mTMAXPTQ function description is a strong family cross-reference, but its donor Nm conversion is not verified on EL19A. Keep Raw_UWORD cells and axis. 32768-centered Nm offset scaling ((x-32768)*0.1 -&gt; 157.3..224.1 Nm across 16x1 curve).</description>
     <CATEGORYMEM index="0" category="38" />
     <XDFAXIS id="x" uniqueid="0x0">
       <EMBEDDEDDATA mmedaddress="0x0F912" mmedelementsizebits="16" mmedcolcount="16" mmedmajorstridebits="16" mmedminorstridebits="0" />
@@ -15026,12 +15026,12 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
     <XDFAXIS id="z">
       <EMBEDDEDDATA mmedaddress="0x10954" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>raw</units>
-      <decimalpl>0</decimalpl>
-      <min>0</min>
-      <max>65535</max>
+      <units>Nm [P]</units>
+      <decimalpl>1</decimalpl>
+      <min>-3276.8</min>
+      <max>3276.7</max>
       <outputtype>1</outputtype>
-      <MATH equation="X">
+      <MATH equation="(X-32768)*0.1">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>
@@ -15326,9 +15326,9 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x11B4" flags="0x0">
-    <title>mTTALPHA — Throttle / blend alpha weighting curve [P] (0x10D6A)</title>
-    <description>Use (mTTALPHA): Throttle / blend alpha weighting curve. ROM Pattern: 8pt uint16 u=5/8 range=[0..19661] monotonic_inc [0,0,0,4915..19661,19661].</description>
-    <CATEGORYMEM index="0" category="55" />
+    <title>QH0 Blend Alpha Weighting Curve (mTTALPHA) (0x10D6A)</title>
+    <description>Use (mTTALPHA): Throttle / blend alpha weighting curve. ROM Pattern: 8pt uint16 u=5/8 range=[0..19661] monotonic_inc [0,0,0,4915..19661,19661]. SH-2 proven (0x6C246..0x6C266: sub_22F54(0x10D6A, 0x10BB8, U16[FFFF1444]) -&gt; mul + shlr16 = Q16 fraction [0.000..0.300]).</description>
+    <CATEGORYMEM index="0" category="11" />
     <XDFAXIS id="x" uniqueid="0x0">
       <EMBEDDEDDATA mmedaddress="0x10BB8" mmedelementsizebits="16" mmedcolcount="8" mmedmajorstridebits="16" mmedminorstridebits="0" />
       <indexcount>8</indexcount>
@@ -15349,12 +15349,12 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
     <XDFAXIS id="z">
       <EMBEDDEDDATA mmedaddress="0x10D6A" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="8" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>raw</units>
-      <decimalpl>0</decimalpl>
+      <units>fraction</units>
+      <decimalpl>5</decimalpl>
       <min>0</min>
-      <max>65535</max>
+      <max>0.999985</max>
       <outputtype>1</outputtype>
-      <MATH equation="X">
+      <MATH equation="X/65536">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>
@@ -15790,7 +15790,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
   </XDFTABLE>
   <XDFTABLE uniqueid="0x11C1" flags="0x0">
     <title>Target AFR Map (8x8) (0x0AB22)</title>
-    <description>SH7058 target arithmetic adjudication (pinned VERSA f501.bin): the lookup result is centred by subtracting 0x80, multiplied by sub_22DF8(0x0EBB0, U8[FFFF85A9]), shifted arithmetically right six via sub_223FC, then offset by 0x80. The target 8-point vector at 0x0EBB0 is [128,128,128,128,128,128,128,128], so the processed cell is 128 + 2*(raw_cell-128). A one-count hysteresis compares against ROM bytes 0x8D38=130 and 0x8D3C=129 using state bit7 at FFFF1D99+0x7F (FFFF1E18). For the actual 0x0AB22 payload, raw cells are either 128 or 138..158: raw128 leaves bit7 clear and outputs 128; every non-neutral cell sets bit7 and is then forced to output 128. Therefore FFFF1302 (FFFF1054+0x2AE) is 128 for all 64 current cells. The subsequent sub_5C2A4 path bypasses its FFFF1DD2.bit4 correction branch when this byte is &lt;=128. This contradicts a direct Target-AFR-map or continuously varying fuel-multiplier interpretation, despite the superficial 8x8/load×RPM donor resemblance. The broader role of the local hysteretic flag and whether this map is stale, inhibited or used via an unindexed path remain unresolved. Keep Raw_UBYTE; do not import AFR=1881.6/raw, donor scale, or a fuel/AFR symbol. Keep raw UBYTE scaling and the current unknown-use category pending further closure. CF48D wiki-method transfer (assumed correct): CF48D 0x09701 - Target AFR Map; payload r=0.905, rank r=0.916, shared axis rank sequences.</description>
+    <description>SH7058 target arithmetic adjudication (pinned VERSA f501.bin): the lookup result is centred by subtracting 0x80, multiplied by sub_22DF8(0x0EBB0, U8[FFFF85A9]), shifted arithmetically right six via sub_223FC, then offset by 0x80. The target 8-point vector at 0x0EBB0 is [128,128,128,128,128,128,128,128], so the processed cell is 128 + 2*(raw_cell-128). A one-count hysteresis compares against ROM bytes 0x8D38=130 and 0x8D3C=129 using state bit7 at FFFF1D99+0x7F (FFFF1E18). For the actual 0x0AB22 payload, raw cells are either 128 or 138..158: raw128 leaves bit7 clear and outputs 128; every non-neutral cell sets bit7 and is then forced to output 128. Therefore FFFF1302 (FFFF1054+0x2AE) is 128 for all 64 current cells. The subsequent sub_5C2A4 path bypasses its FFFF1DD2.bit4 correction branch when this byte is &lt;=128. This contradicts a direct Target-AFR-map or continuously varying fuel-multiplier interpretation, despite the superficial 8x8/load×RPM donor resemblance. The broader role of the local hysteretic flag and whether this map is stale, inhibited or used via an unindexed path remain unresolved. Keep Raw_UBYTE; do not import AFR=1881.6/raw, donor scale, or a fuel/AFR symbol. Keep raw UBYTE scaling and the current unknown-use category pending further closure. CF48D wiki-method transfer (assumed correct): CF48D 0x09701 - Target AFR Map; payload r=0.905, rank r=0.916, shared axis rank sequences. SH-2 proven (sub_4E2A0 -&gt; loc_4F5B2 shll7): 128 = 1.000 stoich (14.70 AFR); Target AFR = 14.70 / val (e.g. 1.164 -&gt; 12.63 AFR, 1.234 -&gt; 11.91 AFR).</description>
     <CATEGORYMEM index="0" category="23" />
     <XDFAXIS id="x" uniqueid="0x0">
       <EMBEDDEDDATA mmedaddress="0x0E022" mmedelementsizebits="8" mmedcolcount="8" mmedmajorstridebits="8" mmedminorstridebits="0" />
@@ -15816,12 +15816,12 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
     <XDFAXIS id="z">
       <EMBEDDEDDATA mmedaddress="0x0AB22" mmedelementsizebits="8" mmedrowcount="8" mmedcolcount="8" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>raw</units>
-      <decimalpl>0</decimalpl>
+      <units>EQ ratio (1.00 = 14.70 AFR)</units>
+      <decimalpl>3</decimalpl>
       <min>0</min>
-      <max>255</max>
+      <max>1.992188</max>
       <outputtype>1</outputtype>
-      <MATH equation="X">
+      <MATH equation="X/128">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>
@@ -15866,71 +15866,71 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
   </XDFTABLE>
   <XDFCONSTANT uniqueid="0x11C3" flags="0x0">
     <title>A/F Feedback — Fixed Target Air-Fuel Ratio (Raw 7350 = 14.70) (0x09106)</title>
-    <description>Evidence: [SH7058-TARGET + 19BE2A EXACT] Read at 0x58FE0 inside closed-loop A/F feedback target routine (value 7350 = 0x1CB6). Exact match to 19BE2A 0x08FE0.</description>
+    <description>Evidence: [SH7058-TARGET + 19BE2A EXACT] Read at 0x58FE0 inside closed-loop A/F feedback target routine (value 7350 = 0x1CB6). Exact match to 19BE2A 0x08FE0. SH-2 proven (sub_58F28): 7350 * 0.002 = 14.70 AFR.</description>
     <CATEGORYMEM index="0" category="17" />
     <EMBEDDEDDATA mmedaddress="0x09106" mmedelementsizebits="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
-    <units>raw</units>
+    <units>AFR</units>
     <rangelow>0</rangelow>
-    <rangehigh>65535</rangehigh>
+    <rangehigh>131.07</rangehigh>
     <outputtype>1</outputtype>
-    <decimalpl>0</decimalpl>
-    <MATH equation="X">
+    <decimalpl>2</decimalpl>
+    <MATH equation="X*0.002">
       <VAR id="X" />
     </MATH>
   </XDFCONSTANT>
   <XDFCONSTANT uniqueid="0x11C4" flags="0x0">
     <title>A/F Feedback — Correction Upper Limit (0x0917E)</title>
-    <description>Evidence: [SH7058-TARGET + 19BE2A EXACT] Read at 0x57AFC/0x57CA6 in A/F feedback module (value 32000 = 0x7D00). Exact match to 19BE2A 0x0907A.</description>
+    <description>Evidence: [SH7058-TARGET + 19BE2A EXACT] Read at 0x57AFC/0x57CA6 in A/F feedback module (value 32000 = 0x7D00). Exact match to 19BE2A 0x0907A. SH-2 proven (0x57AFA &amp; OBD PID 0x09 /200): 25600 = 100.00% base; 32000 = 125.00% upper clamp.</description>
     <CATEGORYMEM index="0" category="17" />
     <EMBEDDEDDATA mmedaddress="0x0917E" mmedelementsizebits="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
-    <units>raw</units>
+    <units>%</units>
     <rangelow>0</rangelow>
-    <rangehigh>65535</rangehigh>
+    <rangehigh>255.996094</rangehigh>
     <outputtype>1</outputtype>
-    <decimalpl>0</decimalpl>
-    <MATH equation="X">
+    <decimalpl>2</decimalpl>
+    <MATH equation="X/256">
       <VAR id="X" />
     </MATH>
   </XDFCONSTANT>
   <XDFCONSTANT uniqueid="0x11C5" flags="0x0">
     <title>A/F Feedback — Correction Lower Limit (0x09180)</title>
-    <description>Evidence: [SH7058-TARGET + 19BE2A EXACT] Paired with 0x0917E/0x09182 in A/F feedback clamp block (value 19200 = 0x4B00). Exact match to 19BE2A 0x0907E.</description>
+    <description>Evidence: [SH7058-TARGET + 19BE2A EXACT] Paired with 0x0917E/0x09182 in A/F feedback clamp block (value 19200 = 0x4B00). Exact match to 19BE2A 0x0907E. SH-2 proven (0x57B16 &amp; OBD PID 0x09 /200): 25600 = 100.00% base; 19200 = 75.00% lower clamp.</description>
     <CATEGORYMEM index="0" category="17" />
     <EMBEDDEDDATA mmedaddress="0x09180" mmedelementsizebits="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
-    <units>raw</units>
+    <units>%</units>
     <rangelow>0</rangelow>
-    <rangehigh>65535</rangehigh>
+    <rangehigh>255.996094</rangehigh>
     <outputtype>1</outputtype>
-    <decimalpl>0</decimalpl>
-    <MATH equation="X">
+    <decimalpl>2</decimalpl>
+    <MATH equation="X/256">
       <VAR id="X" />
     </MATH>
   </XDFCONSTANT>
   <XDFCONSTANT uniqueid="0x11C6" flags="0x0">
     <title>Fuel Trim — Short-Term Lower Limit (0x09182)</title>
-    <description>Evidence: [SH7058-TARGET + 19BE2A EXACT] Read at 0x54A88/0x55014/0x55E0A in STFT clamp logic (value 19200 = 0x4B00). Exact match to 19BE2A 0x09082.</description>
+    <description>Evidence: [SH7058-TARGET + 19BE2A EXACT] Read at 0x54A88/0x55014/0x55E0A in STFT clamp logic (value 19200 = 0x4B00). Exact match to 19BE2A 0x09082. SH-2 proven (paired with 0x09180): 19200 = 75.00% short-term lower limit.</description>
     <CATEGORYMEM index="0" category="17" />
     <EMBEDDEDDATA mmedaddress="0x09182" mmedelementsizebits="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
-    <units>raw</units>
+    <units>%</units>
     <rangelow>0</rangelow>
-    <rangehigh>65535</rangehigh>
+    <rangehigh>255.996094</rangehigh>
     <outputtype>1</outputtype>
-    <decimalpl>0</decimalpl>
-    <MATH equation="X">
+    <decimalpl>2</decimalpl>
+    <MATH equation="X/256">
       <VAR id="X" />
     </MATH>
   </XDFCONSTANT>
   <XDFCONSTANT uniqueid="0x11C7" flags="0x0">
     <title>Fuel Trim — Short-Term Upper Limit (0x09184)</title>
-    <description>Evidence: [SH7058-TARGET + 19BE2A EXACT] Read at 0x54AA2/0x5502C/0x55DD6 in STFT clamp logic (value 32000 = 0x7D00). Exact match to 19BE2A 0x09084.</description>
+    <description>Evidence: [SH7058-TARGET + 19BE2A EXACT] Read at 0x54AA2/0x5502C/0x55DD6 in STFT clamp logic (value 32000 = 0x7D00). Exact match to 19BE2A 0x09084. SH-2 proven (paired with 0x0917E): 32000 = 125.00% short-term upper limit.</description>
     <CATEGORYMEM index="0" category="17" />
     <EMBEDDEDDATA mmedaddress="0x09184" mmedelementsizebits="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
-    <units>raw</units>
+    <units>%</units>
     <rangelow>0</rangelow>
-    <rangehigh>65535</rangehigh>
+    <rangehigh>255.996094</rangehigh>
     <outputtype>1</outputtype>
-    <decimalpl>0</decimalpl>
-    <MATH equation="X">
+    <decimalpl>2</decimalpl>
+    <MATH equation="X/256">
       <VAR id="X" />
     </MATH>
   </XDFCONSTANT>
@@ -16206,6 +16206,86 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       <max>255</max>
       <outputtype>1</outputtype>
       <MATH equation="X">
+        <VAR id="X" />
+      </MATH>
+    </XDFAXIS>
+  </XDFTABLE>
+  <XDFCONSTANT uniqueid="0x11D4" flags="0x0">
+    <title>Vehicle Speed Limiter — Fuel Cut Entry (0x08F9F)</title>
+    <description>Primary vehicle speed limiter fuel-cut entry threshold. SH-2 proven (0x47FD8..0x47FE2): compares Vehicle Speed U8[FFFF8531] (2 km/h/LSB via OBD PID 0x0D) &gt;= U8[0x08F9F] (stock 103 = 206 km/h) to latch FFFF1E2A.bit4 speed-cut fuel cut in sub_480A4.</description>
+    <CATEGORYMEM index="0" category="36" />
+    <EMBEDDEDDATA mmedaddress="0x08F9F" mmedelementsizebits="8" mmedmajorstridebits="0" mmedminorstridebits="0" />
+    <units>km/h</units>
+    <rangelow>0</rangelow>
+    <rangehigh>510</rangehigh>
+    <outputtype>1</outputtype>
+    <decimalpl>0</decimalpl>
+    <MATH equation="X*2">
+      <VAR id="X" />
+    </MATH>
+  </XDFCONSTANT>
+  <XDFCONSTANT uniqueid="0x11D5" flags="0x0">
+    <title>Vehicle Speed Limiter — Fuel Cut Resume (0x08FB0)</title>
+    <description>Primary vehicle speed limiter fuel-cut hysteresis/resume threshold. SH-2 proven (0x47FC2..0x47FCC): compares Vehicle Speed U8[FFFF8531] (2 km/h/LSB) &gt;= U8[0x08FB0] (stock 101 = 202 km/h) while FFFF1E2A.bit4 active before releasing speed-cut.</description>
+    <CATEGORYMEM index="0" category="36" />
+    <EMBEDDEDDATA mmedaddress="0x08FB0" mmedelementsizebits="8" mmedmajorstridebits="0" mmedminorstridebits="0" />
+    <units>km/h</units>
+    <rangelow>0</rangelow>
+    <rangehigh>510</rangehigh>
+    <outputtype>1</outputtype>
+    <decimalpl>0</decimalpl>
+    <MATH equation="X*2">
+      <VAR id="X" />
+    </MATH>
+  </XDFCONSTANT>
+  <XDFCONSTANT uniqueid="0x11D6" flags="0x0">
+    <title>Vehicle Speed Limiter — Fuel Cut Entry Delay (0x08E7A)</title>
+    <description>Debounce delay counter loaded into FFFF1EBA on speed-limiter entry (0x47FEA..0x47FF2; stock 0).</description>
+    <CATEGORYMEM index="0" category="36" />
+    <EMBEDDEDDATA mmedaddress="0x08E7A" mmedelementsizebits="8" mmedmajorstridebits="0" mmedminorstridebits="0" />
+    <units>raw</units>
+    <rangelow>0</rangelow>
+    <rangehigh>255</rangehigh>
+    <outputtype>1</outputtype>
+    <decimalpl>0</decimalpl>
+    <MATH equation="X">
+      <VAR id="X" />
+    </MATH>
+  </XDFCONSTANT>
+  <XDFTABLE uniqueid="0x11D7" flags="0x0">
+    <title>QH0 / Torque-to-Throttle Inverse Lookup Surface (16x16) (0x0CB56)</title>
+    <description>SH-2 proven active 16x16 U16 inverse-lookup surface at 0x6C88E &amp; 0x6C96A (paired directly with 0x0C756 &amp; 0x0FCBC in sub_6C7F0..0x6C9A0; range [32639..45475] = 32768-centered signed offset binary).</description>
+    <CATEGORYMEM index="0" category="37" />
+    <XDFAXIS id="x" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x0FCDC" mmedelementsizebits="16" mmedcolcount="16" mmedmajorstridebits="16" mmedminorstridebits="0" />
+      <indexcount>16</indexcount>
+      <units>raw</units>
+      <embedinfo type="1" />
+      <outputtype>1</outputtype>
+      <DALINK index="0" />
+      <MATH equation="X">
+        <VAR id="X" />
+      </MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x0FCBC" mmedelementsizebits="16" mmedcolcount="16" mmedmajorstridebits="16" mmedminorstridebits="0" />
+      <indexcount>16</indexcount>
+      <units>curved pedal-demand internal count (not percent)</units>
+      <embedinfo type="1" />
+      <outputtype>1</outputtype>
+      <DALINK index="0" />
+      <MATH equation="X">
+        <VAR id="X" />
+      </MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedaddress="0x0CB56" mmedelementsizebits="16" mmedrowcount="16" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>signed raw</units>
+      <decimalpl>0</decimalpl>
+      <min>-32768</min>
+      <max>32767</max>
+      <outputtype>1</outputtype>
+      <MATH equation="X-32768">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>
