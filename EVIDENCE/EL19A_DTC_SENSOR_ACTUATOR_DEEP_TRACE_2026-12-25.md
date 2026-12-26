@@ -98,7 +98,41 @@ This is a real target-side Port-F data-latch update coupled to the P2103/ETC dia
 - The O2/A/F diagnostic state is read by other monitor/state routines, including callsites that use generic interpolation and status helpers. The current trace does not prove that `sub_5293C` or `sub_543CC` are normal closed-loop fuel-control functions. Raw O2/A/F sensor acquisition → closed-loop correction → injector command remains a separate path to prove.
 - P0031 and P0032 are both written in `sub_86900`: P0031 slot 186 uses `r4=0xBA` at `0x86AAE`; P0032 slot 187 uses `r4=0xBB` at `0x86AF2`. The existing DTC crosswalk's P0032 writer count is therefore stale/under-counted; the writer was missed because the call is reached through a branch to the shared `jsr` site. The routine uses engine/temperature/status gates and ROM thresholds; no heater PWM/timer/driver endpoint has yet been followed from it.
 
+### P0031 / P0032: selected measurement and source boundary
+
+The caller at `0x86718` invokes `sub_86900` with delay-slot `mov #IVECT1,r4` at `0x8671A`, so the only static call uses index zero. The listing has no other static callsite to `sub_86900`.
+
+- `sub_86900` sets `R8=FFFF9860`; the first selected record word at `0x86924` is `U16[FFFF9864 + 2*index]`, therefore `U16[FFFF9864]`.
+- It later adds byte offset `0x30` to that same base at `0x8698E` and reads `U16[FFFF9890 + 2*index]`, therefore `U16[FFFF9890]`.
+- `sub_20DCE` copies the same-offset block from `FFFF9916` to `FFFF9860` (length 0xB7 bytes). Consequently `FFFF9890` is the periodic snapshot of `U16[FFFF9946]`. This is a snapshot-source address only; a direct source-side writer to offset +0x30 has not yet been identified.
+- The reader applies the `0x913C=78` and `0x913A=956` UWORD boundaries to the selected value. Under its temperature and state gates, a value below the active `FFFF84D4+0x56` threshold for index zero reaches `sub_71F74` at `0x86AAE` with `r4=0xBA` (P0031 slot 186). A value at or above 956 reaches the shared `0x86AF2` helper site with `r4=0xBB` (P0032 slot 187). The same PC can also be reached with `r4=0xFF` on a non-DTC branch; the callsite alone is not enough without the register setup.
+- In the qualified in-range branch, the selected UWORD can be stored to `FFFFB536` at `0x86A6A`; a separate status byte at `FFFFB612` has bit `0x10` set at `0x86A7C`. These are monitor/state products, not heater output registers.
+- The M4R A2L provides a plausible functional cross-check: `vAVGAFH` is described as “Heater electric current value A/D value weighted average value” and belongs to `KF7-378.3B[5]`; `vADFHS1` and `vADFHS1ON` are heater-current A/D measurements. Those M4R ECU addresses are not transferred. The EL19A target sample remains a raw UWORD feedback candidate, with no proven amp/current conversion.
+
+**Important xref correction:** `WO65118_ram_byte_bit_xref.tsv` contains three rows labelled `FFFF9946` at PCs `0x65226`, `0x6F0E2` and `0xB34F6`. All three instructions use a MOV.W displacement `h'18`, whose encoded raw displacement is `0x0C` and whose byte effective displacement is `0x18`; they resolve to `FFFF992E`, not `FFFF9946`. They are not writers/readers for the heater field at +0x30. The existing unresolved index file still has 64 base-`FFFF9916` indexed accesses (35 store-form rows); the bounded census does not globally exclude an unproved computed-index writer to +0x30.
+
+**Disposition:** `[P] front A/F heater electrical-feedback monitor candidate at U16 FFFF9890 (snapshot source U16 FFFF9946), raw boundary values 78/956`. This is a stronger diagnosis-side label than before, but sensor ADC producer, current scaling, heater-duty command and physical driver remain open.
+
 ## 4. EVAP, knock, cam/crank and ignition
+
+### EVAP DTC state flow and sampled downstream readers
+
+The EVAP monitor path is now better bounded at the RAM-state level:
+
+- P0443 slot 38 is reached in `sub_9D390` through `sub_9E420`: caller gate is `U8[FFFF12844+0x0F].bit2 == 0` at `0x9D678–0x9D67C`; `sub_9E420` is called at `0x9D682` with `R12=FFFF1D99`. The caller reads `U8[FFFF1D99+0x26] = U8[FFFF1DBF]` at `0x9D688`; when bit `0x10` is clear it calls `sub_71F74` with `r4=0x26` at `0x9D696`. It then clears that bit in the same state byte at `0x9D6C2–0x9D6C8` and updates related monitor status flags.
+- P0447 slot 41 is reached after `sub_9C194` when bit `0x04` in `U8[FFFF1D99+0x16]` is clear; DTC provider call at `0x9D86C` passes `r4=0x29`, then clears the bit at `0x9D874–0x9D87E`.
+- P0448 slot 39 is reached when bit `0x08` in the same `FFFF1D99+0x16` byte is clear; call at `0x9D888` passes `r4=0x27`, then clears that bit at `0x9D890–0x9D898`. A second P0448 provider path is in `sub_9C194` at `0x9CC42`, also passing `r4=0x27`.
+- The inspected `sub_9E420` body updates internal `FFFF1D99`, `FFFF2150`, `FFFF34C1` and related monitor state. Its visible call path does not write ATUII compare/timer registers, GPIO data, output mux or another identified purge-valve driver.
+
+P0443 also has a composite status fan-out outside the direct monitor:
+
+- `sub_5F5A8` reads DTC slot 38 at PCs `0x5F9D6` and `0x5F9E0`, as part of a long conjunction of multiple DTC predicates. It combines those checks into a boolean and writes `U8[FFFF1054+0x1A5] = U8[FFFF11F9]` at `0x5FA08`. It also updates status bits in `FFFF34C1` and calls `sub_5FA70`.
+- That composite flag is read and compared with 1 at `0x60012` and `0x61DEE`. The first read gates a calculation through `sub_644FE` and updates internal RAM such as `FFFF9296`; the second bypasses a further state-calculation branch and stores flags/results in the caller's GBR workspace. These consumers establish diagnostic/state eligibility fan-out, not a purge-specific actuator command. Since `FFFF11F9` summarizes several DTC conditions, it must not be labelled “purge inhibit” from P0443 alone.
+- Other sampled P0443 readers (`sub_7C136`, `sub_896EE`, `sub_91AD0`, `sub_952EC`) are diagnostic or idle-monitor predicates. The bounded sample does not show a purge duty or valve-output write. This is not a claim that every one of the 14 indexed readers has been exhaustively followed.
+
+The M4R A2L further clarifies what a normal purge controller would be expected to contain: `KF7-371.1E[15]` is “Canister purge control (model based)”; its measurements distinguish basis duty (`vEVPS`), model duty (`vEVPSM`), purge output pulse width (`vEVPOUT`), drive period (`vEVOUTT`), coil current (`vEVPION`) and weighted current (`vEVPR`). The separate diagnostic function is `KF7-500.30[8]`. These are semantic road signs only—the M4R addresses do not map onto EL19A RAM, and this target trace has not found corresponding duty/pulse/current fields.
+
+**Disposition:** P0443/P0447/P0448 DTC and diagnostic-state flow is target-confirmed; a composite DTC status flag reaches two internal consumers. Normal canister-purge command, coil-current feedback, timer/GPIO output and fault-response shutdown remain **unresolved**. Do not assign any timer channel, pin or EVAP solenoid from the present monitor evidence.
 
 - EVAP P0443/P0447/P0448 (and neighbouring P0444/P0445/P0452/P0453 monitors) are branches in the long periodic diagnostic routine `sub_9D390`, with helper participation from `sub_9C194` and other state routines. The inspected monitor/helper paths do not write an ATUII compare, timer channel or clear output-register sink. Purge/vent valve command provenance remains open; the DTC writer is not the solenoid driver.
 - Knock P0327/P0328 are separate slots 127/128 in `sub_9580C`. The routine is gated by operating conditions including `FFFF84D4+0x56 >= 0x7D`, `FFFF860B.bit5`, `FFFF1E6F.bit0`, ROM `0x8CD1` and thresholds `0x88A2/0x88A1`; it updates status bytes and calls the DTC provider. A raw knock ADC/pin producer and the normal spark-retard response have not been closed by this DTC trace.
