@@ -114,3 +114,12 @@ The `sub_7A4D8` accumulator handling has both a shared invalid-path reset and in
 - At `0x7AAE4–0x7AB08`, the routine checks `FFFF3628+8` bit 1, `FFFF34C1+0x59` bit 0, `FFFF34C1+0x5A` bit 7, and then `FFFF34C1+0x8E`. If this qualification chain falls through to `0x7AB94`, both accumulators are set to `IVECT1` (`0xFFFFFFFF`) at `0x7AB96` and `0x7AB98`.
 - On the qualified path, byte `FFFF34C1+0x8E` is tested separately: if bit 1 is clear, `0x7AB0A–0x7AB0C` writes zero to `FFFF2D38`; if bit 1 is set, that accumulator is retained. If bit 2 is clear, `0x7AB14–0x7AB16` writes zero to `FFFF2D3C`; if bit 2 is set, it is retained.
 - The subsequent addition gates `FFFF38DF+0x112` (for `FFFF2D38`) and `FFFF38DF+0x111` (for `FFFF2D3C`) are independent of those preceding per-accumulator clear decisions. This is stateful reset/hold behavior; it does not yet name either accumulator's physical meaning.
+
+
+### Important initialization caveat for FFFF2852
+
+The same `sub_77608` entry/setup path initializes the byte later read as `FFFF2852`:
+- `R11=FFFF2150` is loaded at `0x77642`.
+- `R2=IVECT1=0xFFFFFFFF` is loaded at `0x77640`; `0x77664` stores its low byte at `R11+0x702 = FFFF2852`. Adjacent bytes `+0x700`, `+0x701`, and `+0x703` are also initialized to `0xFF`.
+- The later `0x78612–0x78638` increment-and-clamp therefore begins from `0xFF` on this setup path and remains saturated at `0xFF`, unless another path changes that byte. The listing's direct immediate-offset references show the initialization and the later read/write; no other direct store to `FFFF2150+0x702` was identified in the targeted scan.
+- Consequently, describe it as a **preloaded/saturating state byte used in a threshold comparison**, not as a proven runtime count accumulating from zero. The target read of ROM `0x8947` is real; the semantics of both operands and the purpose of this compare remain unresolved.
