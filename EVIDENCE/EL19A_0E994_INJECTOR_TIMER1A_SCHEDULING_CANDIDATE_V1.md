@@ -226,3 +226,14 @@ The local writer body at sub_4B498 (0x4B498–0x4B582) resolves the role of one 
 Thus FFFF11CC+2×channel is a **per-channel signed accumulator / filtered state** updated from the fuel-loop channel quantity and other factors. It feeds the selector-set adjusted-bound calculation as a subtractive term. Its engineering meaning and unit remain unresolved. The adjacent transfer at 0x4B55E–0x4B566 is separate: it copies FFFF1D66+2×channel to FFFF15C8+2×channel.
 
 **Still open:** the other per-channel operand FFFF1106+2×channel (base FFFF1054+0xB2) and the common word FFFF1598 (base +0x544) have now been resolved as reads at 0x47A22/0x47A26/0x47A16, but their upstream writers/meaning have not been identified. Do not conflate FFFF1106 with FFFF11CC; they are distinct four-word banks.
+### Remaining adjusted-path input — FFFF1106+2×channel writer unresolved
+
+The adjusted branch's second channel-specific input is now confirmed at the instruction/effective-address level, but its producer is not yet identified.
+
+- At 0x47A0C, R4 is loaded with FFFF1054 and the signed immediate -0x4E is zero-extended to 0xB2. At 0x47A20, R2 becomes FFFF1054+0xB2 = FFFF1106. At 0x47A22, `mov.w @(r0,r2),r5` reads U16[FFFF1106+2×channel], with R0=R14=2×channel.
+- This is distinct from the immediately following U16[FFFF11CC+2×channel] read at 0x47A26 (base FFFF1054+0x178), and from the shared U16[FFFF1598] reference at 0x47A16 (base FFFF1054+0x544).
+- The apparent direct GBR+0xB2 store at 0x567A6 is rejected: the function map gives sub_5667C GBR=FFFF8A88 at 0x5668E, so that instruction writes FFFF8B3A, not FFFF1106.
+- The currently reviewed indexed-store candidate groups do not supply a writer: the timer/ATU ISR stores adjudicated in the prior pass target offsets such as 0x216, 0x23C, 0x348 and 0x46A; sub_28C36's inspected indexed stores target its separate 0x480–0x48A block; sub_388B4 targets 0x64A–0x65C; sub_51E48 and sub_5B772 target other state fields (including 0x182, 0x2CC/0x366/0x37C and 0x3EA–0x496). These are candidate-cluster exclusions, not a whole-program negative.
+- No matching writer was found by literal-reference search for FFFF1106, and the current unresolved-index inventories do not independently recover this computed +0xB2 address as a store.
+
+**Disposition: LIVE READ / PRODUCER OPEN.** The four-channel loop definitely reads one UWORD per channel from FFFF1106..FFFF110C. It is not safe to call the array zero-initialized, dead, constant, or a specific physical quantity. The remaining search boundary is computed-pointer/register-derived stores, block-copy/fill/overlay paths, and callback transports not already resolved by the pinned xref inventories. The adjusted-bound functional label remains provisional; no actuator/unit promotion follows from the fact that one of its inputs is also consumed in the separate fuel-loop processing path.
