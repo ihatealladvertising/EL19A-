@@ -71,10 +71,29 @@ This is a real target-side Port-F data-latch update coupled to the P2103/ETC dia
 - Cam/crank DTC families P0335/P0340 remain connected to the established synchronization/capture and ignition-scheduling investigation. Normal spark command sinks are already confirmed at TCNT5/TCNT11 compare registers GR5A/B and GR11A/B; physical crank/cam sensor pin identity and coil-channel-to-cylinder mapping remain open.
 - P0350 is a separate ignition-circuit monitor in `sub_95208` / `sub_95268`; it does not itself establish the coil output driver. Injector pulse commands and ignition compare outputs are already confirmed in their existing work orders.
 
+## 5. Absolute-pressure / manifold-pressure sensor candidate
+
+This is a new, bounded target-side sensor lead and should remain provisional.
+
+### Acquisition and derived signal
+
+- `loc_252E4` is referenced by a callback/function pointer at ROM `0x21768`. At PCs `0x252F0–0x2530C` it calls `sub_2AA64` with selector `5`; the helper's selector range 0–0x0B maps to ADC0, so this is ADC0 channel 5 / `ADDR5 = FFFFF80A` (not the MAF channel 4 at `FFFFF808`).
+- The returned UWORD is shifted right three places and stored at `FFFF1798+0x10` and `FFFF1798+0x16`. It is also stored at `FFFF1798+0x14` only when `byte_8A88.bit7` is clear. This is a raw/conditioned ADC sample, not an established volt or pressure scale.
+- `sub_3850E` reads `U16[FFFF17AC]` (the conditional `FFFF1798+0x14` cell) at PC `0x38520`, plus `U16[FFFF1966]` and `U16[FFFF1964]`. It calls `sub_366A4` at `0x38542` with `R7=0x20` and additional stack arguments; the result is transformed by repeated left shifts and stored at `FFFF8534+0x58 = FFFF858C` at `0x3855A`. Keep the formula/result in raw target units; `sub_366A4` is a range/qualification helper rather than a direct engineering-unit conversion proven here.
+- The same callback sequence `loc_38882` calls `sub_3850E` followed by `sub_38592`. The latter filters/slews the value using `FFFF8534+0x58`, `FFFFB2E0+0x56`, ROM byte `0x8367`, ROM data around `0x8AC2`, and mode flags. It writes its smoothed state at `FFFFB2E0+0x56` (PC `0x38632`). Under an additional `FFFF38DF+0x91 == 0` gate, it computes/stages a difference through `sub_22494` and writes `FFFF9916+0x5C` at PC `0x38738`. This gives the candidate path a state/snapshot consequence beyond simple ADC sampling.
+
+### DTC and A2L cross-check
+
+- In `sub_9D390`, P0107 slot 155 is called at PC `0x9D52E` if bit `0x20` is set in `U8[FFFF1E08]`; P0108 slot 156 at `0x9D55A` if bit `0x08` is set; P0106 slot 154 at `0x9D586` if bit `0x10` is set. These branches consume a shared diagnostic flag byte, not the ADC value directly.
+- `sub_9D390` calls `sub_9D230` earlier in the same monitor pass, but the inspected call path does not establish the producer of those three bits. The one direct read of `FFFF1E08` elsewhere in the listing is `sub_415CC@0x4167C`, which tests bit 0 under coolant/temperature/status gates; no clear ADC5→P010x flag edge has been proven.
+- The M4R A2L function group `KF7-500.51[3]` is explicitly “Absolute pressure sensor diagnosis for both intake manifold inner pressure/atmospheric pressure”; `KF7-301.19[8]` is “Absolute pressure sensor voltage”. The A2L also distinguishes a separate “Pd pressure sensor” function group `KF7-301.13[1]`. These names make a MAP/absolute-pressure interpretation a good semantic hypothesis for this ADC5 + P010x cluster, but they do not transfer M4R RAM addresses, scaling, or pin assignments into EL19A.
+
+**Disposition:** `[P] Absolute-pressure / MAP-BARO sensor signal candidate — ADC0 channel 5, raw ADC-derived path.` Evidence is stronger than a code-name-only guess because there is a dedicated ADC0 channel 5 acquisition, a follow-on processed/smoothed signal, and matching P0106/P0107/P0108 monitor slots plus the M4R absolute-pressure function group. Still unproven: physical connector/MCU pin path, engineering transfer curve, whether ADC5 is manifold pressure or atmospheric-pressure input on this exact ECU, and the explicit producer/consumer join from the ADC5 chain to `FFFF1E08` bits.
+
 ## Current disposition
 
-**Stronger target evidence:** ADC0 channel group 0–4 is sampled by the P2103 diagnostic family; that family has an immediately following PFDR PF10 data-latch update. P2122/23 and P2127/28 inspect two separate words in the FFFF9860 sensor block, while P2135 compares a wider set of words. P0121 has one indexed slot; P0122 and P0123 each have duplicate slots. P0032 has a concrete writer in `sub_86900`.
+**Stronger target evidence:** ADC0 channel group 0–4 is sampled by the P2103 diagnostic family; a separate ADC0 channel 5 pressure-sensor candidate feeds a raw conditioning/filter chain and matches the P0106/7/8 + A2L absolute-pressure hypothesis; that family has an immediately following PFDR PF10 data-latch update. P2122/23 and P2127/28 inspect two separate words in the FFFF9860 sensor block, while P2135 compares a wider set of words. P0121 has one indexed slot; P0122 and P0123 each have duplicate slots. P0032 has a concrete writer in `sub_86900`.
 
-**Still open:** writers and physical identity for source fields FFFF991C/FFFF9920/FFFF9926/FFFF9928/FFFF992A/FFFF992C/FFFF9930; ADC0 channels 0–3 connector mapping; PF10 direction/mux/board route; purge/vent command output; O2 heater command output; raw knock acquisition and its spark response; exact sensor-to-fuel correction data path.
+**Still open:** ADC5-to-P010x diagnostic-flag join and pressure engineering scale/physical pin; writers and physical identity for source fields FFFF991C/FFFF9920/FFFF9926/FFFF9928/FFFF992A/FFFF992C/FFFF9930; ADC0 channels 0–3 connector mapping; PF10 direction/mux/board route; purge/vent command output; O2 heater command output; raw knock acquisition and its spark response; exact sensor-to-fuel correction data path.
 
 Next useful bounded work is to trace writers/producers for the FFFF9860 structure and the PF10 direction/mux setup, then continue the EVAP and heater command-side searches. Do not restart broad ADC or MMIO scans; reuse the identified routines and exact callsites.
