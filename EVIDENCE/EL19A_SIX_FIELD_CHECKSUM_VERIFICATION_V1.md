@@ -186,6 +186,6 @@ Caution: the current V23 definition deliberately treats the alternate-gate value
 | ALT2 calibration 16-bit | `0x08200` | `0D03` | `AC85` | `AC85` |
 | ALT2 main 16-bit | `0x20000` | `D433` | `D433` | `D433` |
 
-This is a third, distinct image and the first of the three checksum test images that contains calibration changes relative to stock f501. The result is fully consistent with the four-field RomRaider ALT2 update behavior: ALT2 XOR, ALT2 ADD, and calibration16 changed to the newly calculated values; main16 stayed valid and unchanged. Both independent ALTCKS values also remain valid because the ALTCKS-covered region was untouched.
+This is a third, distinct image and the first tested image that exposes these specific rev-limiter scalar edits against the stock f501 baseline. The result is fully consistent with the four-field RomRaider ALT2 update behavior: ALT2 XOR, ALT2 ADD, and calibration16 changed to the newly calculated values; main16 stayed valid and unchanged. Both independent ALTCKS values also remain valid because the ALTCKS-covered region was untouched.
 
 If this file was produced by loading the stage-only V23 XML and saving through the RomRaider desktop application, it is a successful real save-path test of that XML checksum manager for calibration edits below `0x20000`. The binary itself proves the resulting checksums are correct; the exact GUI procedure is not independently observable from the file alone.
