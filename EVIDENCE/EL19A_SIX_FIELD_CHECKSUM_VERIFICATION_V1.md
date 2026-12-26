@@ -116,3 +116,39 @@ The staged XML structural checks and algorithm-level tests passed, but the actua
 - For a universal updater, recalculate ALTCKS first; then main16 and ALT2 (independent of one another after ALTCKS); then cal16 last. This respects main16/ALT2 inclusion of the ALTCKS pair and cal16 inclusion of ALT2's stored words.
 - This report verifies ROM-internal checksum consistency for the two files. It does not prove J2534/OpenPort write compatibility, ECU acceptance, or safe engine operation.
 - No XML, ROM, or flashing artifact was changed in this verification.
+
+
+## Second verification image: modified calibration baseline
+
+A second repository image, `checksum_verify2.bin` on `main`, was fetched and independently recalculated using the same target-specific ALTCKS range and RomRaider `alt2` calculation order.
+
+- File size: 1,048,576 bytes (1 MiB).
+- FID at `0x13A98`: `8CMCKRN5`.
+- Git blob SHA: `ee9c298ae883d92315b50e786d74f58681c6efde`.
+- This is an exact Git-blob identity match for the known `f501_MOD.bin`; it is not a third, distinct ROM image.
+- Result: all six checksums pass.
+
+| Checksum | Storage | Stored | Independently recalculated |
+|---|---:|---:|---:|
+| ALTCKS ADD | `0x20404` | `BD50288C` | `BD50288C` |
+| ALTCKS XOR | `0x20408` | `73AA5332` | `73AA5332` |
+| ALT2 XOR | `0x099DC` | `431BD821` | `431BD821` |
+| ALT2 ADD | `0x099E4` | `EDBEA527` | `EDBEA527` |
+| ALT2 calibration 16-bit | `0x08200` | `20D6` | `20D6` |
+| ALT2 main 16-bit | `0x20000` | `D433` | `D433` |
+
+### Paired image interpretation
+
+The first verification image, `checksum_verify.bin` on `staging/el19a-v23-alt2-checksum`, has Git blob SHA `3c0b1a261a13801ecd703ba05f8f4e88d8bb4267` and is the exact stock `VERSA f501.bin` baseline. It also passes all six checksums.
+
+Comparing the two checksum-passing images:
+
+- ALTCKS ADD/XOR remain `BD50288C` / `73AA5332`.
+- ALT2 XOR changes from `4A7ADC08` to `431BD821`.
+- ALT2 ADD changes from `73560FFE` to `EDBEA527`.
+- Calibration 16-bit changes from `0D03` to `20D6`.
+- Main 16-bit remains `D433`.
+
+This is the expected outcome for the known calibration-only modification: the four LOADER80/ALT2-managed stored values reflect the calibration change, while the independent ALTCKS pair and main16 remain valid and unchanged. The pair therefore establishes checksum consistency on both the untouched stock baseline and the existing tuned baseline.
+
+**Test boundary:** this is an independent binary-level calculation using the inspected RomRaider source semantics. It is not a claim that the staged XML was loaded and saved by the RomRaider desktop application; that GUI round-trip test remains outstanding. It also does not establish OpenPort/J2534 write compatibility or ECU acceptance.
