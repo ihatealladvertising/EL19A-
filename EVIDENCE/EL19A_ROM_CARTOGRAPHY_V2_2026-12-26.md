@@ -36,7 +36,7 @@ Whole-image accounting remains the validated V1 result: 334,938 in-image listing
 | R13 | `0x01135A–0x0119C4` | Pointer-referenced DTC descriptor payload pool | MEDIUM_HIGH |
 | R14 | `0x0119C4–0x012E38` | Secondary / mirror calibration bank and paired lookup payloads | MEDIUM_HIGH |
 | R15 | `0x012E38–0x012E44` | DTC record-array prefix / boundary fragment | MEDIUM |
-| R16 | `0x012E44–0x013780` | DTC code/status record array, including a reused selector-byte field | HIGH |
+| R16 | `0x012E44–0x013780` | DTC code/status record array (197 × 12-byte records) | HIGH |
 | R17 | `0x013780–0x013A98` | DTC descriptor pointer index | HIGH |
 | R18 | `0x013A98–0x013E94` | ECU identity, database/CPU metadata and static descriptor pointers | HIGH |
 | R19 | `0x013E94–0x0144B0` | Consult Mode $22 CID descriptor directory | HIGH |
@@ -58,7 +58,7 @@ Whole-image accounting remains the validated V1 result: 334,938 in-image listing
 - **R11 is the calibration preface/control pool**, including checksum/identity and scalar/configuration candidates. It is not a homogeneous parameter block.
 - **R12 is the primary calibration/lookup bank**: the densest continuous collection of maps, curves, axes and operational lookups.
 - **R14 is a secondary/mirror bank**, not generic unidentified data. It contains many Main↔Mirror/Trustful table partners. The strongest established pairs include pedal progressivity and Q15 scaling, torque/QH0/TVO families, and their secondary copies. The previous 27/27 byte-identical pair result applies to the tested family set, not every object in R14.
-- **R13 and R15–R18 are diagnostic structure**, especially the DTC descriptor payloads, DTC record array, pointer table and ECU identity/pointer directory. Note that the five-byte sequence at `0x13C0F` inside R16 is also read by the phase-selector path; PC `0x262E4` stores its selected result to `FFFF3382`. R16 therefore contains at least one reused field with a non-DTC consumer.
+- **R13 and R15–R17 are diagnostic structure**, especially the DTC descriptor payloads, DTC record array and descriptor pointer table. **R18 is the ECU identity/database/CPU metadata and pointer directory.** A five-byte sequence at `0x13C0F` inside R18 (`00 04 03 02 01`) is also read by the phase-selector path; PC `0x262E4` stores its selected result to `FFFF3382`. R18 therefore contains a small reused lookup field with a runtime phase-state consumer.
 - **R19–R22 are protocol/service directories and mixed structured data**, not part of the tuneable map bank.
 - **R23 is the Mode $06 definition/result-descriptor family**. The 43 records at `0x16750–0x16CAF` have a `0x20` stride. This is reporting metadata; it is separate from the runtime producers of the monitor values.
 - **R24 is a copy/initialization source block**, including the verified `dword_16CD0` copy-source role.
