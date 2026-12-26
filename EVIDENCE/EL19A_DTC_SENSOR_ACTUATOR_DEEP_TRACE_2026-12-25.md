@@ -17,7 +17,7 @@ No XML/XDF/ROM bytes were changed. Existing work-order ownership remains intact.
 - DTC slots 166/167: P2123 / P2122. `sub_9838C` reads U16 at `FFFF9866` (GBR base `FFFF9860` + 6) and compares it with the two-sided calibration thresholds around ROM `0x91C2` / `0x91C6`. The monitor includes global status, engine/temperature gates and writes the separate DTC slots at PCs `0x983FC` (slot `0xA6`) and `0x9841A` (slot `0xA7`).
 - DTC slots 168/169: P2128 / P2127. `sub_98442` reads U16 at `FFFF986A` (base + 0x0A) and uses the separate threshold pair based at ROM `0x91C4`; writes occur at `0x984B4` (slot `0xA8`) and `0x984D2` (slot `0xA9`).
 - P2135 slot 176 is in the same FFFF9860 sensor-state family. The comparison routine beginning at `0x988DE` reads multiple U16 values from offsets `+0x10,+0x12,+0x14,+0x16,+0x1A`, forms deltas/range comparisons, and calls the DTC provider at `0x989DC` with slot `0xB0`.
-- P0120 has duplicate slots 71/73/74; P0121/22/23 also have duplicate monitor routes. P0222/23 have separate writers in `sub_816FE` and `sub_98758`. These are not one interchangeable “throttle fault” path. The earlier P012x/P022x routines mostly gate on operating state and shared flags; they are not themselves raw ADC acquisition routines.
+- P0120 has duplicate slots 71/73/74; P0121 has one indexed slot (129); P0122 and P0123 each have a second monitor route (slots 175 and 174 respectively). P0222/23 have separate writers in `sub_816FE` and `sub_98758`. These are not one interchangeable “throttle fault” path. The earlier P012x/P022x routines mostly gate on operating state and shared flags; they are not themselves raw ADC acquisition routines.
 - In the M4R A2L the analogous function descriptions include “ETC control APS/TPS diagnosis”, “APO input value mismatch diagnosis”, “TPS1 4 times input signal”, “motor relay diagnosis” and “ETCACTR mechanical failure diagnosis”. These descriptions support the family interpretation only; they do not assign target RAM fields to physical APP/TPS tracks.
 
 ### ADC0 acquisition inside the P2103 monitor
@@ -50,7 +50,7 @@ This is a real target-side Port-F data-latch update coupled to the P2103/ETC dia
 ## 3. MAF and oxygen / A/F sensor branches
 
 - MAF acquisition remains the corrected path: `loc_252A0 -> sub_2AA64(4) -> ADC0 ADDR4 (FFFFF808) -> FFFF17B6 -> FFFF848E`; the snapshot copy makes the corresponding value appear at `FFFF8484`. P0102/P0103 monitor this signal. P0101 remains a distinct model-based monitor path. No direct connection from P0101 to normal fuel/ignition command is asserted.
-- The O2/A/F sensor DTC branches have readers in fuel-control routines such as `sub_5293C` / `sub_543CC`; this is evidence that sensor/diagnostic state is consulted by fuel-control logic, but it is not yet a closed raw-sensor-to-fuel-correction provenance trace.
+- The O2/A/F diagnostic state is read by other monitor/state routines, including callsites that use generic interpolation and status helpers. The current trace does not prove that `sub_5293C` or `sub_543CC` are normal closed-loop fuel-control functions. Raw O2/A/F sensor acquisition → closed-loop correction → injector command remains a separate path to prove.
 - P0031 and P0032 are both written in `sub_86900`: P0031 slot 186 uses `r4=0xBA` at `0x86AAE`; P0032 slot 187 uses `r4=0xBB` at `0x86AF2`. The existing DTC crosswalk's P0032 writer count is therefore stale/under-counted; the writer was missed because the call is reached through a branch to the shared `jsr` site. The routine uses engine/temperature/status gates and ROM thresholds; no heater PWM/timer/driver endpoint has yet been followed from it.
 
 ## 4. EVAP, knock, cam/crank and ignition
@@ -62,7 +62,7 @@ This is a real target-side Port-F data-latch update coupled to the P2103/ETC dia
 
 ## Current disposition
 
-**Stronger target evidence:** ADC0 channel group 0–4 is sampled by the P2103 diagnostic family; that family has an immediately following PFDR PF10 data-latch update. P2122/23 and P2127/28 inspect two separate words in the FFFF9860 sensor block, while P2135 compares a wider set of words. P0032 has a concrete writer in `sub_86900`.
+**Stronger target evidence:** ADC0 channel group 0–4 is sampled by the P2103 diagnostic family; that family has an immediately following PFDR PF10 data-latch update. P2122/23 and P2127/28 inspect two separate words in the FFFF9860 sensor block, while P2135 compares a wider set of words. P0121 has one indexed slot; P0122 and P0123 each have duplicate slots. P0032 has a concrete writer in `sub_86900`.
 
 **Still open:** producers and physical identity for FFFF9860 offsets; ADC0 channels 0–3 connector mapping; PF10 direction/mux/board route; purge/vent command output; O2 heater command output; raw knock acquisition and its spark response; exact sensor-to-fuel correction data path.
 
