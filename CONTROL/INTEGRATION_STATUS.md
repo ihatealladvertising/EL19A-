@@ -2076,3 +2076,13 @@ References: `CONTROL/WO90377.md`, `EVIDENCE/EL19A_WO90377_PHASE_SYNC_SELECTOR_MO
 
 
 **State:** UNLOCKED
+
+
+## 2026-12-26 — WO90381 closeout / evidence package readback
+
+- WO90381 is **CLOSED / RECORD_ONLY**. The residual-ROM report, address adjudication TSV, FND-000091, FND-000092, REC-000097, Findings index, Evidence README and Project State were read back from main.
+- Readback confirms current V23 XML is unchanged at SHA-256 `b4651b7787f11d70450c632a15416846feb16ac56e4659befa4a55c847dce3cf` (472 roots / 462 axes) and current XDF blob remains `4103d35aef965d8826dbf76a8fc548e30e5b23b8`.
+- No ROM/LST/A2L, XML/XDF, calibration, build script, scanner/tool, test or workflow changes. The incompatible historical V23 builder/workflow/test pins remain a separate V24 release-integration task; no XDF regeneration or full release gate was claimed.
+- Gate remains UNLOCKED.
+
+**State:** UNLOCKED
