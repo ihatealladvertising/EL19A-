@@ -196,8 +196,8 @@
       "end_exclusive": "0x013780",
       "length_bytes": 2364,
       "primary_class": "DATA",
-      "category": "DTC code/status record array with a reused selector-byte field",
-      "evidence_anchors": "197 records × 12 bytes; DTC reader/writer/reporting paths; byte sequence 00 04 03 02 01 at 0x13C0F is also used by the phase-selector lookup at PC 0x262DE.",
+      "category": "DTC code/status record array",
+      "evidence_anchors": "197 records × 12 bytes; supported by DTC reader/writer and reporting paths.",
       "confidence": "HIGH",
       "caveat": "Structured diagnostic state, not tuneable calibration payload."
     },
@@ -218,10 +218,10 @@
       "end_exclusive": "0x013E94",
       "length_bytes": 1020,
       "primary_class": "DATA",
-      "category": "ECU identity, database/CPU metadata and static descriptor pointers",
-      "evidence_anchors": "FID, DATABASE and SH705822N identity strings plus FFFFxxxx RAM/ROM references.",
+      "category": "ECU identity, database/CPU metadata and pointer directory with embedded phase-selector lookup",
+      "evidence_anchors": "Contains FID, DATABASE and SH705822N identity strings plus FFFFxxxx RAM/ROM references; bytes 00 04 03 02 01 at 0x13C0F are read by the phase-selector lookup at PC 0x262DE.",
       "confidence": "HIGH",
-      "caveat": "Mixed metadata and pointer directory."
+      "caveat": "The selector-byte use is a secondary consumer within an identity/pointer metadata region, not a calibration table."
     },
     {
       "id": "R19",
