@@ -152,3 +152,40 @@ Comparing the two checksum-passing images:
 This is the expected outcome for the known calibration-only modification: the four LOADER80/ALT2-managed stored values reflect the calibration change, while the independent ALTCKS pair and main16 remain valid and unchanged. The pair therefore establishes checksum consistency on both the untouched stock baseline and the existing tuned baseline.
 
 **Test boundary:** this is an independent binary-level calculation using the inspected RomRaider source semantics. It is not a claim that the staged XML was loaded and saved by the RomRaider desktop application; that GUI round-trip test remains outstanding. It also does not establish OpenPort/J2534 write compatibility or ECU acceptance.
+
+
+## Third saved test: edited calibration cells from original stock f501
+
+The third test image, `modified_cell_checksum.bin` on `main`, was compared against the original stock image `checksum_verify.bin` (Git blob `3c0b1a261a13801ecd703ba05f8f4e88d8bb4267`). It was initially compared against `f501_MOD.bin`; that was the wrong parent image for this test. The correct stock comparison was rerun and supersedes the earlier change-count attribution.
+
+- Test image size: 1,048,576 bytes (1 MiB).
+- FID: `8CMCKRN5`.
+- Test image Git blob SHA: `bf51ab21817719026d8b17f6249ff1fa9672c9ab`.
+- Exact byte differences from stock: 15 bytes total, in five contiguous runs.
+- All 15 differences are below `0x20000`: five calibration-data bytes and ten ALT2 checksum bytes.
+- No byte changed in the ALTCKS-covered range or either ALTCKS stored word; neither main16 byte changed.
+
+### Calibration data differences from stock
+
+| Calibration object | Address | Stock | Test image | Interpretation from current V23 definitions |
+|---|---:|---:|---:|---|
+| Hard Rev Limiter Entry RPM (Normal Mode) | `0x095D6` | `0x020C` (524 × 12.5 = 6,550 RPM) | `0x0230` (560 × 12.5 = 7,000 RPM) | Normal-mode entry raised by 450 RPM |
+| Hard Rev Limiter Entry RPM (Alternate Gate, bit5) | `0x095DC` | `0xFFFE` | `0x1B58` | Replaces the documented disabled sentinel; currently defined as Raw_UWORD |
+| Hard Rev Limiter Recovery RPM (Normal Mode) | `0x095DE` | `0x01F4` (500 × 12.5 = 6,250 RPM) | `0x021C` (540 × 12.5 = 6,750 RPM) | Normal-mode recovery raised by 500 RPM |
+
+Caution: the current V23 definition deliberately treats the alternate-gate values at `0x095DC` and `0x095E4` as Raw_UWORD because stock `0xFFFE` is a disabled sentinel. The test changes the alternate entry at `0x095DC` from that sentinel to `0x1B58`, while the paired alternate recovery value at `0x095E4` remains `0xFFFE`. This makes the alternate entry no longer stock-disabled, but leaves its recovery entry at the disabled sentinel. Do not treat `0x1B58` as a verified 7,000-RPM value or regard this pair as a validated operating calibration without resolving its target comparison units and branch behavior. The normal-mode pair has interpretable x12.5 scaling; the alternate pair does not yet.
+
+### Checksum results
+
+| Checksum | Storage | Stock | Test image stored | Recalculated from test image |
+|---|---:|---:|---:|---:|
+| ALTCKS ADD | `0x20404` | `BD50288C` | `BD50288C` | `BD50288C` |
+| ALTCKS XOR | `0x20408` | `73AA5332` | `73AA5332` | `73AA5332` |
+| ALT2 XOR | `0x099DC` | `4A7ADC08` | `AEDCDFDC` | `AEDCDFDC` |
+| ALT2 ADD | `0x099E4` | `73560FFE` | `8EB0104A` | `8EB0104A` |
+| ALT2 calibration 16-bit | `0x08200` | `0D03` | `AC85` | `AC85` |
+| ALT2 main 16-bit | `0x20000` | `D433` | `D433` | `D433` |
+
+This is a third, distinct image and the first of the three checksum test images that contains calibration changes relative to stock f501. The result is fully consistent with the four-field RomRaider ALT2 update behavior: ALT2 XOR, ALT2 ADD, and calibration16 changed to the newly calculated values; main16 stayed valid and unchanged. Both independent ALTCKS values also remain valid because the ALTCKS-covered region was untouched.
+
+If this file was produced by loading the stage-only V23 XML and saving through the RomRaider desktop application, it is a successful real save-path test of that XML checksum manager for calibration edits below `0x20000`. The binary itself proves the resulting checksums are correct; the exact GUI procedure is not independently observable from the file alone.
