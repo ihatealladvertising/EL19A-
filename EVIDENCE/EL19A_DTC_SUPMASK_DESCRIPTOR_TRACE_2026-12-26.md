@@ -150,6 +150,24 @@ The group/subcode pair census was independently recomputed from all 198 pinned D
 
 A preliminary instruction-level co-occurrence census finds 156 function bodies with a literal load/reference to the `0x12844` base; 69 of those bodies also contain calls to one or more central DTC status helpers (`sub_71F74`, `sub_72A2A`, `sub_802BE`, `sub_80334`, or `sub_A6E1C`). This is a bounded navigation lead, **not** a claim that all 69 use the same bit as a trigger gate. Each routine must be traced from its bit test through its writer call(s), including delay-slot argument setup and bypass paths.
 
+### 3.0.2 Per-slot mask-to-writer matrix (198 slots)
+
+A new row-preserving matrix joins each DTC slot's record pair and static mask bit to the existing indexed writer/helper-writer crosswalk, plus same-function mask-reader/test candidates. File: [`EL19A_DTC_MASK_TO_WRITER_MATRIX_2026-12-26.tsv`](EL19A_DTC_MASK_TO_WRITER_MATRIX_2026-12-26.tsv). Duplicate P-code entries remain separate by slot.
+
+Verified matrix census:
+
+- 198 rows and 198 unique `(group, subcode)` pairs.
+- 127 mask bits set / 71 mask bits clear. The matrix column `selector7_filter_result` describes **only the known selector-7 static enumeration filter**; it is not a global monitor enable/disable verdict.
+- Existing DTC crosswalk contains at least one indexed writer/helper-writer site for 168 slots; 30 slots have no writer site in that crosswalk. The latter is an index boundary, not proof of no writer.
+- Disposition: 2 manually confirmed trigger gates; 90 slots have a same-function exact-bit reader/test and writer candidate requiring branch/callsite review; 76 have a writer indexed but no exact fixed-bit test joined within the same function; 30 have no writer in the crosswalk.
+- The matrix retains 145 distinct exact group/bit reader-test site strings and 175 distinct same-function candidate joins. These are navigation evidence only; the candidate join does not prove control-flow dominance or that the branch protects the specific writer call.
+
+Manually confirmed rows remain P1217 slot 2 (`0x12845.bit0`, `sub_48228` test at `0x48242`, writer call at `0x4839A`) and P1212 slot 5 (`0x12847.bit4`, `sub_6DF26` test at `0x6DF5A`, writer call at `0x6DF60`). These prove positive-enable polarity for those two exact trip paths.
+
+Useful caution from the matrix: P0031/P0032 slots 186/187 have enabled static bits at `0x12881` but their known P0031/P0032 `sub_86900` writers (`0x86AAE`/`0x86AF2`) have no matching exact fixed mask test identified in that writer function. Therefore their set bits must **not** be presented as proof that the monitor call is gated by the vector. P0447 is duplicated: slot 41 and slot 160 have different group/subcode selectors and separate writer dispositions. Preserve slot+P-code, never P-code alone.
+
+**What remains for a per-DTC trigger-disable decision:** manually review every same-function candidate's branch target and delay-slot argument setup; confirm the bit test lies on every path to the writer; search for additional writer/helper paths outside the current indexed crosswalk (especially the 30 zero-writer slots); check alternate monitor roots and indirect/helper routes; and distinguish a fault-trip setter from status maintenance, recovery/clear, reporting, or service-only code. A mask bit is a complete trigger control for a slot only after all writers are accounted for and every relevant write path is shown to be gated by that bit.
+
 **Working interpretation:** for each DTC record `(group, subcode)`, `U8[0x12844+group] & (1<<subcode)` is a static, positive enable bit where the consuming monitor explicitly checks it before the DTC writer. Clearing that bit is a plausible way to inhibit that specific gated trip path, but it is not yet safe to conclude that every writer for that slot is gated by it. A path with no such check, an alternate monitor root, or a shared fixed-index consumer can bypass or broaden the effect.
 
 **Do not confuse this with M4R A2L `vDTCMASK`.** In the M4R A2L, `vDTCLEV` and `vDTCMASK` are RAM `UBYTE` measurements at `FFFF3C12` and `FFFF3C13`, described as sub-function and DTC status mask “for Read DTC Information.” Those are M4R-only addresses. In the EL19A listing, `FFFF3C12/FFFF3C13` are only present as `.res.b` declarations, with no proven target-side request producer or consumer. Therefore the static ROM group/subcode SupMask is now found, but a separate runtime/caller-supplied status mask equivalent to M4R `vDTCMASK` remains unresolved.
