@@ -365,3 +365,15 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - Corrected R15/R16 interpretation: R15 is DTC slot 0; R16 contains slots 1–197. The full logical record array is [0x12E38,0x13780), 198×12 bytes.
 - Deepened three structures: (1) Main/Trustful calibration relationships with 27/27 tested payload pairs equal, without claiming an exhaustive bank census; (2) DTC record/option/status separation and partial descriptor-bit consumers, while keeping a separate EL19A SupMask NOT IDENTIFIED; (3) the 43×32-byte Mode $06 table and distinct R24 274-longword copy source, including the nested 17-entry RAM-pointer array.
 - This is RECORD_ONLY. No ROM, LST, A2L, XDF, XML, calibration payload/scaling, scanner or tool source changed; no work-order lifecycle changed.
+
+
+## 2026-12-26 — V4 R20/R21/R22 cartography refinement
+
+- Added `EVIDENCE/EL19A_ROM_CARTOGRAPHY_V4_R20_R22_2026-12-26.md`, `EVIDENCE/EL19A_ROM_CARTOGRAPHY_V4_LOGICAL_OVERLAYS.tsv` and `EVIDENCE/EL19A_ROM_CARTOGRAPHY_V4_REGIONS.tsv`.
+- Preserved the R20 [0x144B0,0x150A0), R21 [0x150A0,0x154E0) and R22 [0x154E0,0x16678) physical address boundaries.
+- R20 is now described as mixed CID-like records, a separate 9-byte copied buffer and target-read lookup curves. The 144×4 CID-like bank remains separate from the R19 Consult Mode $22 directory and is not treated as a DTC SupMask.
+- R20 target-read lookups refined: 0x14EE2 with its explicit axis and FFFF8ACA output; separate 0x14FDC/0x14FFC power-of-two curves and result bytes; 0x1501C as a TVO-indexed offset contribution, rejecting the donor injector-efficiency label.
+- R21 is refined into the three-base 16-entry RAM inspection group [0x150A0,0x15160), residual [0x15160,0x154D0), and separate tail curves 0x154D0 / 0x154D8. No knock-control semantics transferred.
+- R22 broad class corrected from VECTOR to MIXED_STRUCTURED_DATA / DATA; no interrupt vector table is established there. The report records the state-gated lookup bases 0x154E0/0x15529 with unknown extents, CAN1 receive pointer 0x163A8→FFFF3DBC, and response selector 0x46 in the 0x16578 neighborhood routing to loc_BAE96.
+- Cross-zone relationships are recorded without inferring peer identity, security meaning, physical sensor/actuator meaning, or engineering units.
+- RECORD_ONLY. No ROM, LST, A2L, XDF, XML, calibration scaling, scanner/tool source or existing work-order lifecycle changed.
