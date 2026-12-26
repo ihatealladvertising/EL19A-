@@ -20,6 +20,17 @@ No XML/XDF/ROM bytes were changed. Existing work-order ownership remains intact.
 - P0120 has duplicate slots 71/73/74; P0121 has one indexed slot (129); P0122 and P0123 each have a second monitor route (slots 175 and 174 respectively). P0222/23 have separate writers in `sub_816FE` and `sub_98758`. These are not one interchangeable “throttle fault” path. The earlier P012x/P022x routines mostly gate on operating state and shared flags; they are not themselves raw ADC acquisition routines.
 - In the M4R A2L the analogous function descriptions include “ETC control APS/TPS diagnosis”, “APO input value mismatch diagnosis”, “TPS1 4 times input signal”, “motor relay diagnosis” and “ETCACTR mechanical failure diagnosis”. These descriptions support the family interpretation only; they do not assign target RAM fields to physical APP/TPS tracks.
 
+### FFFF9860 DTC operands are periodic snapshot fields
+
+The monitor-visible FFFF9860 words are not necessarily the live producer cells. In `sub_20DCE`, after the callback sweep, PC `0x20F40` loads source `FFFF9916`, PC `0x20F42` loads destination `FFFF9860`, and PC `0x20F48` calls `sub_2245C`. The delay-slot instruction at `0x20F4A` sets the copy length register to `0xB6`. `sub_2245C` performs a forward byte copy through the inclusive end pointer, so the operation copies `0xB7` bytes, source offsets `0x00..0xB6`, to the matching destination offsets.
+
+Consequential aliases:
+- `FFFF9866` (+0x06), used by P2122/P2123, mirrors source `FFFF991C`.
+- `FFFF986A` (+0x0A), used by P2127/P2128, mirrors source `FFFF9920`.
+- P2135 reads `FFFF9870/+0x10`, `FFFF9872/+0x12`, `FFFF9874/+0x14`, `FFFF9876/+0x16` and `FFFF987A/+0x1A`; corresponding source cells are `FFFF9926`, `FFFF9928`, `FFFF992A`, `FFFF992C` and `FFFF9930`.
+
+This is a scheduled mirrored snapshot between the `FFFF9916` and `FFFF9860` blocks. It does not yet prove the physical sensor identity, the individual source-field writers, or the time lag relative to a particular ADC event. Producer tracing must continue from the source-side addresses, not from the snapshot aliases.
+
 ### ADC0 acquisition inside the P2103 monitor
 
 The `sub_AA824` periodic diagnostic path is called from `sub_70988` at `0x7098A`. It calls `sub_AA36C` / `sub_AA3E8` under a state gate, then `sub_AA460`; the tail branches to `loc_AA78A`.
@@ -64,6 +75,6 @@ This is a real target-side Port-F data-latch update coupled to the P2103/ETC dia
 
 **Stronger target evidence:** ADC0 channel group 0–4 is sampled by the P2103 diagnostic family; that family has an immediately following PFDR PF10 data-latch update. P2122/23 and P2127/28 inspect two separate words in the FFFF9860 sensor block, while P2135 compares a wider set of words. P0121 has one indexed slot; P0122 and P0123 each have duplicate slots. P0032 has a concrete writer in `sub_86900`.
 
-**Still open:** producers and physical identity for FFFF9860 offsets; ADC0 channels 0–3 connector mapping; PF10 direction/mux/board route; purge/vent command output; O2 heater command output; raw knock acquisition and its spark response; exact sensor-to-fuel correction data path.
+**Still open:** writers and physical identity for source fields FFFF991C/FFFF9920/FFFF9926/FFFF9928/FFFF992A/FFFF992C/FFFF9930; ADC0 channels 0–3 connector mapping; PF10 direction/mux/board route; purge/vent command output; O2 heater command output; raw knock acquisition and its spark response; exact sensor-to-fuel correction data path.
 
 Next useful bounded work is to trace writers/producers for the FFFF9860 structure and the PF10 direction/mux setup, then continue the EVAP and heater command-side searches. Do not restart broad ADC or MMIO scans; reuse the identified routines and exact callsites.
