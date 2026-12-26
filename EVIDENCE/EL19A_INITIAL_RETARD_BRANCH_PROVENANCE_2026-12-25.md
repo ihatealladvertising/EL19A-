@@ -159,7 +159,7 @@ The `sub_20DCE` snapshot sequence copies old `FFFF860B` to `FFFF860F` before cop
 | First | 0 | 1 |
 | Second, if another dispatcher pass occurs | 0 | 0 |
 
-The 122-entry callback loop invokes `loc_467CE` at table address `0x21980` (zero-based slot 65 / one-based slot 66); that callback calls `sub_45AB6` at `0x46838`. Therefore `sub_45AB6` observes the post-snapshot values on each dispatcher pass.
+The 122-entry callback loop invokes `loc_467CE` at table address `0x2199C` (zero-based slot 72 / one-based slot 73); that callback calls `sub_45AB6` at `0x46838`. Therefore `sub_45AB6` observes the post-snapshot values on each dispatcher pass.
 
 ### Exact selection logic: the stable-clear latch suppresses the special curve
 
@@ -177,7 +177,7 @@ The exact target condition for `0x0F31A` is therefore: `FFFF1E1E.bit2=0`, `FFFF1
 
 - `FFFF3A20` is not covered by the ordinary `sub_275C` startup fill. Its identified fixed-code writer in this selector is `0x45B7C`; `0x45BDC` reads it. The command `0x80/0x08` path can zero-fill the containing `FFFF1000–FFFF3B85` interval, but only under its separate `FFFF860D.bit5` gate. The command `0x34` payload-copy path can also write a caller-supplied destination; no actual message targeting this byte is established.
 - `FFFF207E = FFFF1F9A + 0xE4` is also outside the ordinary `sub_275C` fill. The selector writes `0x23` at `0x45B36` only when `FFFF1C70==0x0F`; otherwise it reads the existing byte at `0x45B3E`. No normal-path clear of this byte is established. The same conditional command zero-fill and destination-copy capabilities apply.
-- `FFFF1D82.bit6` is read at `0x45B08` through base `FFFF1D80+2`. The reviewed fixed-base references to `FFFF1D80` resolve to other offsets; no ordinary fixed-code bit-6 writer or power-on initialization for this byte has been established. The conditional command zero-fill can clear it, and the command `0x34` path is a potential external write route. Do not assume its cold-start value or polarity semantics beyond the tested mask.
+- `FFFF1D82.bit6` is read at `0x45B08` through base `FFFF1D80+2`. `FFFF1D82.bit6` has a fixed-code producer in `sub_5A382` (store at `0x5A3B8`, in the RTS delay slot; see §8). Ordinary `sub_275C` still does not initialize this byte, so its pre-callback cold-start value is unknown. The conditional command zero-fill can clear it, and the command `0x34` path is a potential external write route.
 
 ### Runtime reachability disposition
 
