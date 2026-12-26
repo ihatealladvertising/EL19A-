@@ -1,5 +1,14 @@
 # EL19A Project State
 
+## Cartography checkpoint — 2026-12-26: refined whole-ROM / application-zone taxonomy
+
+- Added `EVIDENCE/EL19A_ROM_CARTOGRAPHY_V2_2026-12-26.md`, with machine-readable companion files `EL19A_ROM_CARTOGRAPHY_V2_REGIONS.tsv`, `EL19A_ROM_CARTOGRAPHY_V2_ZONES.tsv`, and `EL19A_ROM_CARTOGRAPHY_V2_2026-12-26.json`.
+- Refined the existing 31 whole-image structural regions (R01–R31) and 22 main-application functional zones (Z01–Z22). The exact ranges, lengths and partition coverage are preserved; the V2 adds more specific subsystem roles, evidence anchors, confidence and boundary caveats.
+- Main functional refinements distinguish scheduler/snapshot infrastructure; timer/capture and event scheduling; ADC/serial/diagnostic request services; DTC response; MAF/ETC feedback; ignition calculation; injector calculation/enrichment; per-channel fuel delta shaping; ETC/pedal/torque/QH0/TVO; DTC/P0101 monitoring; misfire event attribution; HCAN1 TX/RX; and OBD Mode 01/Mode $06 reporting.
+- Data-region refinements distinguish the primary calibration bank (R12), secondary/mirror bank (R14), DTC descriptor pool/record array/index (R13/R15–R17), ECU identity/pointer directory (R18), Consult Mode $22 descriptors (R19), protocol/service data (R20–R22), Mode $06 descriptors (R23), and initialization/copy source block (R24).
+- Confidence remains deliberately low for mixed Z13/Z17 and small/unclassified R04/R09/R20/R22/R31. The map explicitly keeps Mode $06 results separate from diagnostic service $06, monitor-side P0101 separate from normal MAF conversion, and Channel-7 BFR7B separate from any unproven IVT/VVT actuator claim.
+- This is documentation-only / RECORD_ONLY: no ROM, LST, calibration values, XML/XDF, tools, workbook, Findings or work-order lifecycle changes. The original V1 partitions remain preserved as the exact structural source.
+
 ## Technical checkpoint — 2026-12-25: V23 provisional A2L family labels
 
 - Applied five provisional KF7-312.3A[27] family labels in the curated V23 RomRaider XML and synchronized TunerPro XDF: `0x0DE5E → mTMKTW`, `0x0ED44 → mTMKN`, `0x0EBC8 → mTKUBAS`, `0x0EBD8 → mTKUBIC2`, and `0x0EBE8 → mTKUBN2`.
