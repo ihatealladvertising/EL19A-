@@ -114,7 +114,7 @@ The mask is a static eligibility/qualification input to this particular path; it
 
 ### 4.3 Ordered internal monitor/state task fanout
 
-The Z17 routine `sub_A6B30` is called from the `sub_9Dxxx` state/monitor path at PC `0x9D598`, after the caller has executed `sub_9CE90` and `sub_9D230` and evaluated state/mask conditions.
+The Z17 routine `sub_A6B30` is called from the Z17 caller path at PC `0x9D598` (the preceding caller block begins around `0x9D4F6`), after the caller has executed `sub_9CE90` and `sub_9D230` and evaluated state/mask conditions.
 
 `sub_A6B30` sets GBR to FFFF34B0. It first checks the static mask byte at `0x12844+0x39` (bit 7) and several runtime gates, including FFFF3628-related state and fields under FFFF9BC4/FFFF9B40. Depending on those gates, it executes an explicit ordered set of internal routines. The confirmed sequence includes:
 
