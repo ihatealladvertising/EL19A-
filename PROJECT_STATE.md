@@ -467,3 +467,14 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - Connected FFFF992E→snapshot FFFF9878 to the existing pedal-progression/blend consumer and internal demand FFFF1000. Confirmed FFFF9928, FFFF992A and FFFF9930 are derived/selected words/bytes, not direct raw inputs.
 - Kept FFFF991C (+0x06, P2122/P2123 source) unresolved. Static/dynamic xref review was bounded and is not proof of no possible computed or bulk-copy writer.
 - No ROM, listing, calibration, XML/XDF, A2L, scanner/tool source, physical/functional boundary or work-order lifecycle changes. RECORD_ONLY.
+
+
+## 2026-12-26 — V13 zone-by-zone functional pathway review
+
+- Added `EVIDENCE/EL19A_ROM_CARTOGRAPHY_V13_ZONE_BY_ZONE_PATHWAY_REVIEW_2026-12-26.md` and companion `EVIDENCE/EL19A_ROM_CARTOGRAPHY_V13_ZONE_PATHWAY_REGISTER_2026-12-26.tsv`.
+- Walked all 22 existing functional zones (Z01–Z22), recording the strongest features and cross-zone pathways while retaining low-confidence mixed envelopes as mixed. No zone or physical-region boundary changed.
+- Deepened Z13: `sub_5FA70` uses a conditional source word (FFFF8E22 or GBR+0xDA) staged at FFFF2150+0x784, followed by indirect transforms and a 0x7F80 bound; it queries an 8-point UBYTE curve at ROM `0x0EEDE` against axis `0x0E04A` through `sub_22EFC`, with the result stored at FFFF2150+0x798. This proves lookup geometry and dataflow, not a physical sensor or VVT/VTC function.
+- Subdivided Z17 into distinct pathways: (1) `sub_9908A` direct-index SCI2 caller to R22/Z12; (2) Z15 caller at `0x70856` to `sub_ABD58`, which combines static mask `0x12844` and FFFF9860 snapshot predicates before invoking Z15 `sub_71F74` for explicit DTC slot IDs; (3) `sub_A6B30` ordered, state-gated internal task fanout reached from the `sub_9Dxxx` path; and (4) individual threshold/predicate examples `sub_A4664` and `sub_A58AE`.
+- Clarifies that repeated use of FFFF2150, FFFF34C1, FFFF34B3, FFFF84D4, FFFF3628, FFFFA378 and shared helpers indicates state convergence, not one owner or one physical signal. The 62-entry Z01 ATU31 task list remains separate from Z02's 122-entry TRAPA62 callback list.
+- Highest-value next hops are Z13 source/query-transform provenance; Z17 `sub_A6B30` task partitioning and `sub_ABD58` mask-to-slot polarity; and continued endpoint-inward source resolution for open snapshot fields. No broad scanner was run.
+- RECORD_ONLY. No ROM, LST, A2L, XML/XDF, calibration cells/scalings, scanner/tool source, CI scripts, zone/region boundaries or work-order lifecycle changed.
