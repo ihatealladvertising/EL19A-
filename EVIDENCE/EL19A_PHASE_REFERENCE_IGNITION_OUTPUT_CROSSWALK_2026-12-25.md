@@ -103,7 +103,7 @@ The four-byte vCMTMP_R#1–#4 family belongs to the Renault TK_X91_EUR_VC SH7058
 
 ## 2026-12-26 follow-up — phase baseline and lookup-to-selector correction
 
-The selected Path-B startup sequence zero-fills `FFFF85C4`, `FFFF866D`, `FFFF866F`, `FFFF8684`, `FFFF1101`, `FFFF1132), and `FFFF1146`. The first ATU02 event advances `FFFF1132` to 1; the first ATU12 event arms bit6 and advances `FFFF1101` to 1. Neither first branch sets `FFFF8684.bit7`. This defines startup RAM state but not a physical cylinder-1 sync event.
+The selected Path-B startup sequence zero-fills `FFFF85C4`, `FFFF866D`, `FFFF866F`, `FFFF8684`, `FFFF1101`, `FFFF1132`, and `FFFF1146`. The first ATU02 event advances `FFFF1132` to 1; the first ATU12 event arms bit6 and advances `FFFF1101` to 1. Neither first branch sets `FFFF8684.bit7`. This defines startup RAM state but not a physical cylinder-1 sync event.
 
 The selector-source path is locally resolved: `FFFF85C4` is read at `0x262D6`; an indexed RAM read at `0x262DA` supplies the query to ROM table `0x13C0F`; the table result is stored to `FFFF3382` at `0x262E4`. The corrected table bytes `0x13C0F–0x13C13` are `00 04 03 02 01`. The prior `00 00 00 3D` statement is withdrawn because the original decoder did not remove base64 line breaks. The query input/domain and alternate writers remain open.
 
