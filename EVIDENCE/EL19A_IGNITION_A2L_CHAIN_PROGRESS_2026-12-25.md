@@ -408,3 +408,17 @@ The VQ40 XDF also describes an 8-entry condition-indexed final spark advance cla
 The VQ40 XDF's idle/low-speed spark-retard A/B maps are two 8×8 UBYTE surfaces with the same RPM and coolant axes and an engine-state selector. EL19A `0x0A452` is a superficially similar 8×8 ECT/RPM surface, but its target reader path feeds generic scheduler state and no matching companion A/B map with the same axes/selector was found. EL19A `0x0A8A2) uses ECT plus a separate unresolved `FFFF851A` query and an LPF consumer; `0x0A0F2) uses different load/timer queries and a signed internal timing-correction sink. These are not an A/B idle-spark pair. Preserve current titles; no XDF idle-map symbol is transferred.
 
 **Sources:** `19BE2A.xdf`; `CONTROL/WO70088.md`; `EVIDENCE/EL19A_WO90179_TRACE_V1.md`; `EVIDENCE/EL19A_WO90228_RESIDUAL_TRACE_V2.md`; `CONTROL/WO90179.md); `CONTROL/WO90232.md`; `EVIDENCE/EL19A_DIRECT_READ_V22_RECONCILIATION_V1.tsv`; `EVIDENCE/EL19A_IGNITION_DEFINITION_RECONCILIATION_2026-12-25.md`.
+
+
+## 14. `sub_45AB6` initial-retard branch provenance refinement (2026-12-25)
+
+The bounded provenance trace now resolves the semantics of two previously open branch inputs without assigning individual `mTTRADV*` donor suffixes:
+
+- `FFFF8486` is not an independently produced byte: `sub_20DCE` copies `FFFF8490–FFFF8499` into `FFFF8480–FFFF8489` at PC `0x20E20`, making `FFFF8486` the +6 snapshot of `FFFF8490`. The live `FFFF8490` value is written by `sub_36166` from filtered `FFFF856A / 20), capped to one byte, and mirrored to `FFFF8591`. The latter also feeds the Mode 01 PID `0x0D` path. This supports **vehicle-speed-associated state**, not raw sensor identity or a proven km/h scale; the underlying input `FFFF854A` remains physically unidentified.
+- In `sub_45AB6`, the copied byte is optionally adjusted by +2 when the previous local bit 4 is set, then compared to ROM threshold `0x8E59`. The result selects `0x0F31A` when bit 4 is set and `0x0F316` when clear. The split is **vehicle-speed-conditioned**, not a proven idle-state selection; the ROM threshold's engineering units remain unknown.
+- `FFFF8613.bit4` is a snapshot of `FFFF861A.bit4` (seven-byte copy at `0x20FE2`). Startup sets the source byte to `0x26` (bit 4 clear); all identified source-byte writer sites update bits 1, 2, 3 or 5 and preserve bit 4. The optional `0x84E3` branch has no established activation path in the bounded writer set. Treat it as apparently inactive under the traced paths, not universally impossible; do not call it idle status or map it to `mTTRADV22`.
+- The five-window family-level mapping remains unchanged. The individual `mTTRADV1/2/22/3/4` address-to-suffix assignments remain unresolved. The `0x0F316` / `0x0F31A` split is now understood; selection of `0x0F312`, `0x0F31E` and `0x0F322` remains the next bounded branch task.
+
+Full instruction/provenance details, source PCs, limitations and next step: `EVIDENCE/EL19A_INITIAL_RETARD_BRANCH_PROVENANCE_2026-12-25.md`.
+
+**Disposition:** RECORD_ONLY. No XML/XDF/ROM/LST/A2L/table/axis/scaling edits. Keep WO90274 IN_PROGRESS; no work-order lifecycle transition.
