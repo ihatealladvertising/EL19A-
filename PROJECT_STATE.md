@@ -329,3 +329,11 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - Correction/caveat: target bytes at ROM 0x13C0F–0x13C12 are 00 00 00 3D. They do not directly explain a 1–4 selector domain; the candidate FFFF85C4 / 0x13C0F provenance must be reconciled against the FFFF3382 write and all alternate writers.
 - Separate P0300–P0304 DTC status slots, the four-bit O2 monitor mask, timer service code and donor M4R phase-capture RAM are not treated as the per-cylinder Mode $06 result producer.
 - Evidence: EVIDENCE/EL19A_PER_CYLINDER_MISFIRE_ATTRIBUTION_TRACE_2026-12-25.md. WO90377 is IN_PROGRESS. No ROM, LST, A2L, XDF, XML, calibration, workbook, scanner or tool changes.
+
+## 2026-12-26 — V23 Other-to-Main promotion batch
+
+- Promoted 11 target-backed functional objects and 3 provisional A2L/query-family matches from Other to Main; per-address basis and exclusions are recorded in `EVIDENCE/EL19A_V23_OTHER_TO_MAIN_PROMOTION_REVIEW_2026-12-26.md`.
+- Main/Other root disposition is now **235 / 231** (466 total). Promoted addresses: `0x10EAA`, `0x10ECA`, `0x12B5E`, `0x10246`, `0x12A8E`, `0x10AC4`, `0x10AE4`, `0x0D856`, `0x0C2D6`, `0x10D7A`, `0x10954`, `0x0ED44`, `0x0E46C`, and `0x0E47C`. Existing Main mirror `0x12B3E` was not counted as a move.
+- Synchronized XDF title, description and category membership for all 466 XML root items and refreshed source XML SHA-256 provenance. Axis definitions, data addresses, dimensions, storage widths, raw cell payloads and scaling expressions were retained.
+- Refreshed the XDF export manifest: 466 items, 393 2D/3D tables, 73 1D constants, 458 axes and 56 categories. All 682 root/address-backed-axis extents fit within the 1 MiB ROM address range.
+- No ROM bytes, LST, A2L, table axes, raw calibration cells or scaling expressions changed. The 3 provisional entries remain explicitly caveated; unresolved candidates stay in Other.
