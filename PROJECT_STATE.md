@@ -20,11 +20,21 @@
 - RECORD_ONLY. No ROM, LST, A2L, XML/XDF, calibration, tooling, or work-order lifecycle changed.
 
 
+## Cartography checkpoint — 2026-12-26: V16 Z17 RAM contracts and corrected Z13/Z14 source trace
+
+- Published `EVIDENCE/EL19A_Z17_CHILD_RAM_CONTRACTS_AND_Z13_R3_0784_RETRACE_V16_2026-12-26.md` and indexed it in `EVIDENCE/README.md`.
+- Extracted separate direct RAM contracts for `sub_A05A4` (one-bit qualification latch), `sub_A0946` (0x09660/0x09662 paired-threshold monitor), `sub_A0CBA` (separate 0x931A/0x9334/0x93E8 threshold/state path), and `sub_A1090` (0x09662 plus separate 0x931C/0x9336 qualification path).
+- Corrected the earlier `sub_A0CBA` threshold attribution: it does not read 0x09660/0x09662. The actual readers are `sub_A0946` and `sub_A1090`, consistent with FND-000079 / REC-000081.
+- Corrected V15's function-boundary error: the `FFFF8E22` transfer at 0x6442A–0x64434 is in the preceding routine, not `sub_644B2`. The actual `sub_644B2` begins at 0x644B2 and uses caller-supplied `r7` record storage.
+- Resolved the preceding routine's `r3+0x784` source to `U16[FFFF28D4]`; tied it to the Z13 `FFFF8E22` stage and the raw lookup at table 0x0F8BE / axis 0x0F9C2, returning to `FFFF1168`. Physical source identity/units remain open.
+- Convergence remains bounded: no direct edge from these new fields to the 198-slot DTC status array or a peripheral actuator register was proven. FFFF84xx/85xx neighboring RAM values were not relabelled by adjacency.
+- RECORD_ONLY. No ROM, LST, calibration, XML/XDF, A2L, axes/scalings, tooling, zone boundaries or work-order lifecycle changed.
+
 ## Cartography checkpoint — 2026-12-26: V15 Z17 orchestration and Z13 input producer
 
 - Published `EVIDENCE/EL19A_ROM_CARTOGRAPHY_V15_Z17_TASK_AND_Z13_PRODUCER_TRACE_2026-12-26.md` and its TSV pathway register.
 - Decomposed `sub_A6B30` as a state-gated, ordered monitor/state orchestration pass. Confirmed its static inhibit gate, runtime qualification fields, child-call order, and concrete RAM effects for `sub_A5090`, `sub_9FE60`, and `sub_A04FE`; remaining children retain separate identities pending their own read/write contracts.
-- Resolved the immediate Z14 `sub_644B2` writer to Z13 `sub_5FA70` reader edge for `FFFF8E22`: a U16 is copied from `[r3+0x784]` into `FFFF8E22`, then consumed and staged at `FFFF2150+0x784`. Physical signal, units, r3 origin and source-object lifecycle remain open.
+- Resolved the immediate `FFFF8E22` staging transfer and Z13 `sub_5FA70` readback; V16 corrects the writer attribution (the store is in the routine preceding `sub_644B2`) and resolves `[r3+0x784]` as `U16[FFFF28D4]`. Physical signal and units remain open.
 - RECORD_ONLY. No ROM, LST, calibration, XML/XDF, axes, scalings, tooling or work-order lifecycle changed.
 
 
