@@ -456,3 +456,14 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - Elevates sub_71F74, sub_20DCE, Z02 callback dispatch, FFFF1054/FFFF2150 state neighborhoods, sub_28794, sub_27720 and sub_B89FE as distinct hub candidates with explicit limits.
 - Notes the supersession of older FFFF119C unresolved-producer text: sub_5425C's later FFFF119C store is documented by WO90366_OPEN_EDGE_RESOLUTION_V1 and the fuel-enrichment/injector trace.
 - First recommended progression: trace source-side FFFF9916 offsets used by P212x/P2135 and the independent APS pedal-demand path; then join shared source producers to acquisition and scheduler callbacks. RECORD_ONLY; no ROM, listing, calibration, tooling, region/zone boundaries or work-order lifecycle changed.
+
+
+## 2026-12-26 — V12 FFFF9916 source-block progression
+
+- Published EVIDENCE/EL19A_ROM_CARTOGRAPHY_V12_FFFF9916_SOURCE_BLOCK_TRACE_2026-12-26.md and companion field register TSV after the bounded first upstream hop from P212x/P2135/APS snapshot consumers.
+- Established that FFFF9916 is a mixed runtime state/handoff block: selected offsets receive selector-addressed byte writes from sub_B0A5C; offsets +0x12..+0x22 are assembled/derived by five adjacent entries (indices 24–28) in the 62-entry callback group at ROM 0x21760 dispatched by sub_209A6.
+- Corrected the scheduling architecture: sub_209A6 is called from INT_ATU31_IMI3A and owns the 62-entry/grouped dispatch; sub_20DCE is separately called from INT_TRAPA62, performs the 0xB7-byte FFFF9916→FFFF9860 snapshot copy and its own 122-entry callback list at 0x2187C. Do not conflate the two.
+- Traced INT_TRAPA62 ADC selectors 7 and 0x16 through sub_2AA64 to ADC0 ADDR7 (FFFFF80E) / ADC1-group ADDR14 (FFFFF824), shifted right six and staged at FFFF2CAC / FFFF2CAE; downstream callback functions derive FFFF9932/34 and FFFF9936/38. Channel/register identity is target-proven; physical sensor/pin/unit meaning is not.
+- Connected FFFF992E→snapshot FFFF9878 to the existing pedal-progression/blend consumer and internal demand FFFF1000. Confirmed FFFF9928, FFFF992A and FFFF9930 are derived/selected words/bytes, not direct raw inputs.
+- Kept FFFF991C (+0x06, P2122/P2123 source) unresolved. Static/dynamic xref review was bounded and is not proof of no possible computed or bulk-copy writer.
+- No ROM, listing, calibration, XML/XDF, A2L, scanner/tool source, physical/functional boundary or work-order lifecycle changes. RECORD_ONLY.
