@@ -1,5 +1,13 @@
 # EL19A Project State
 
+## Cartography checkpoint — 2026-12-26: V15 Z17 orchestration and Z13 input producer
+
+- Published `EVIDENCE/EL19A_ROM_CARTOGRAPHY_V15_Z17_TASK_AND_Z13_PRODUCER_TRACE_2026-12-26.md` and its TSV pathway register.
+- Decomposed `sub_A6B30` as a state-gated, ordered monitor/state orchestration pass. Confirmed its static inhibit gate, runtime qualification fields, child-call order, and concrete RAM effects for `sub_A5090`, `sub_9FE60`, and `sub_A04FE`; remaining children retain separate identities pending their own read/write contracts.
+- Resolved the immediate Z14 `sub_644B2` writer to Z13 `sub_5FA70` reader edge for `FFFF8E22`: a U16 is copied from `[r3+0x784]` into `FFFF8E22`, then consumed and staged at `FFFF2150+0x784`. Physical signal, units, r3 origin and source-object lifecycle remain open.
+- RECORD_ONLY. No ROM, LST, calibration, XML/XDF, axes, scalings, tooling or work-order lifecycle changed.
+
+
 ## Technical checkpoint — 2026-12-26: V23 Other donor-context register
 
 Published `EVIDENCE/EL19A_V23_OTHER_DONOR_CONTEXT_REGISTER_2026-12-26.md` and its companion TSV. The register covers all 184 root objects currently categorized under `Other//` in the V23 XML. It records address-specific A2L/VQ40 XDF/M4R comparisons, donor-only hypotheses, target-side conflicts, rejected shape matches, confidence in donor correspondence and next discriminators. The seven evidence-gated VQ40 XDF bridge anchors remain outside Other; contextual non-anchor references at `0x10498`, `0x106EC` and `0x10A34` are separately qualified. No ROM, XML, XDF, table values, axes, scalings or category memberships changed.
