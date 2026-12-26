@@ -1,0 +1,103 @@
+The primary remaining gaps
+1. VVT / intake-cam control — largest functional gap
+Major gap
+What we have:
+- 0x0A342 and 0x0A382: provisional 8×8 VTC PID P-gain surfaces.
+- 0x0EEDE: an unclassified eight-point lookup with possible VTC context.
+- 0x0ADF2 and 0x0AF72: active paired surfaces, but their VVT interpretation has not survived target-side scrutiny.
+What is missing is a confirmed calibration chain for:
+- Cam target/setpoint versus engine operating conditions.
+- Measured cam position or cam-edge adaptation.
+- Target-versus-measured error and controller response.
+- Actual phaser command or actuator-control relationship.
+- Operating limits and cam-control enable conditions.
+We should not assume that the missing object must be a conventional 16×16 map. It could be a smaller curve, a set of vectors, or a combination of gains and thresholds.
+
+Assessment: VVT is the clearest subsystem where the expected functional payload is not yet established. The targeted investigation remains open in WO90375.
+2. Knock control — insufficiently classified surface family
+Major gap
+We currently have 0x0DAD6, the four-cylinder × 16-RPM knock threshold/slice map.
+
+The more interesting unresolved material is:
+Address	Current status
+0x0B422	Signed 8×8 direct-index surface
+0x0B4A2	Signed 8×8 direct-index surface
+0x0B522	Signed 8×8 direct-index surface
+0x0B5A2	Signed 8×8 direct-index surface
+0x0E9AC	Active threshold lookup; function not established
+These are not random dead candidates. Their readers and initial RAM destinations have been investigated, but their secondary indices, axes and functional roles are not sufficiently resolved.
+
+The expected payload to look for is a coherent collection of knock thresholds, correction/retard contributions, per-cylinder or operating-region adjustments, and recovery behaviour.
+
+We should also keep misfire attribution separate from knock control. The Mode $06 cylinder-counter work does not establish the identity of these calibration surfaces.
+
+Assessment: one identified knock map, with a potentially important group of four additional surfaces still unclassified.
+3. Ignition: dwell, charge and final timing interpretation
+Partially covered
+We already have a substantial ignition family:
+- Three 16×16 ignition trim maps at 0x09B2E, 0x09C2E and 0x09DAE.
+- The 4×4 MBT flame-speed surface at 0x0A0E2.
+- Five initial-retard branch windows around 0x0F312–0x0F322.
+- Cranking, coolant, mixture and burn-speed corrections.
+- Torque-down retard and other provisional correction families.
+The gap is not simply “find the base ignition map.” The target appears to use a model/blend/correction approach, and we have not demonstrated that it contains a conventional absolute spark-advance RPM × load table.
+
+The more concrete missing pieces are:
+- 0x0E700 and 0x0E708: provisional APC pulse-interval and charge-timing compensation family.
+- Battery-voltage-to-dwell/charge relationship and physical time scaling.
+- Exact connection between calculated spark/dwell values, cylinder scheduling and output channels.
+- Final interpretation of several intermediate correction values, including the initial-retard output.
+The coil-command path has been traced substantially, but that does not automatically establish the table units or the complete calibration model.
+
+See the ignition A2L chain progress.
+4. Injector characterization and fuel calculation
+Partially covered
+This is better covered than a conventional table checklist might suggest. V23 already contains:
+- KCONST and MAF-to-TP fuel calculation operands.
+- Target AFR and feedback correction maps.
+- Acceleration/deceleration enrichment surfaces.
+- Warm-up, coolant and after-start enrichment.
+- Cranking fuel curves and correction factors.
+- Fuel-cut thresholds and recovery logic.
+- Injector latency-related operands.
+The remaining gap is a complete, physically interpretable injector model.
+
+In particular, 0x08578 and 0x08E64 are currently represented as raw scalar operands for battery-voltage slope and 14 V injector latency. We still need to establish their exact combined calculation, calibration units and relationship to the final pulse duration.
+
+Also unresolved are pulsewidth units/timebase and complete cylinder/channel attribution. The normal fuel calculation-to-injector output investigation has progressed, but the output trace does not by itself supply those missing calibration conversions.
+
+Important distinction: I do not see a strong reason to expect a conventional standalone VE table. The target's normal airflow/fuel strategy is MAF-based, with KCONST and pulsewidth calculation. A familiar speed-density table should not be invented simply because other Nissan definitions contain one.
+5. ETC and idle: the maps exist; the control endpoints are incomplete
+Partially covered
+The ETC inventory is already broad:
+- Pedal progressivity and ratio curves.
+- QH0/airflow conversion vectors.
+- Target throttle-opening conversion.
+- Throttle-opening upper-limit schedules.
+- Rev-hang/dashpot maps and associated coefficients.
+- Operating corrections and torque-related surfaces.
+The remaining gaps are mostly about the complete operating and actuator relationship:
+- Physical motor-control/PWM endpoint and its calibration relationship.
+- Whether there are separate actuator slew/rate-limit parameters.
+- Full high-RPM upper-opening schedule coverage: the identified 0x0F3D6/0x0F3DE schedules have breakpoints only through 3200 RPM.
+- Exact function of the ETC active-window correction candidates.
+The distinction between throttle-opening limits and actuator movement-rate limits must stay intact. We have not established that the former are the latter.
+
+For idle, the target RPM curve, base throttle-area curves and feedback/catch-up functions are represented. But the 0x0EE08/0x0EE28 conditional air-quantity pair is still unresolved: the FFFF85FF.bit6 selector is known, but its D/N identity, query domain and final physical output are not.
+6. Airflow and torque: physical interpretation is the gap
+The MAF and torque families have good structural coverage.
+
+The important unresolved items are:
+- 0x0FEE0: the 64-point MAF/ETC conditioning lookup is present, but its physical voltage-to-airflow interpretation is not fully established.
+- The normal MAF-to-fuelling relationship is not completely closed.
+- Several torque surfaces have target readers, but their physical units and complete torque-model relationships remain unresolved.
+- 0x10954 is a target-reader-supported maximum engine-output torque curve, but its donor Nm scaling has deliberately not been imported.
+This is not a lack of candidate tables. It is a lack of fully grounded physical interpretation and end-to-end joins.
+7. Rev limiting: one known classification correction
+0x095DC and 0x095E4 are real alternate hard-rev-limiter threshold inputs. They are currently in the verified-sentinel section of Other because their stock values are 0xFFFE.
+
+The target actually reads them under FFFF1D7C.bit5. The values disable the alternate thresholds in the stock ROM, but the fields are not simply unused or non-tunable by definition.
+
+They should eventually be represented in the Rev Limiters category, retaining raw sentinel-aware display rather than applying ordinary RPM scaling.
+
+This is a known definition-disposition correction, not a missing table discovery. See the stock-flat runtime-effect review.
