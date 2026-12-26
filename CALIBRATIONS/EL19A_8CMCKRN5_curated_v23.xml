@@ -756,7 +756,7 @@ UpRev Nissan Tuning Guide Rev2 correspondence: Fuel Compensation Main family (gu
       </table>
       <description>Use (mTKHTTW1): High coolant temperature fuel enrichment compensation. ROM Pattern: 8pt uint8 u=6/8 range=[0..16] monotonic_inc [0,0,0,4..13,16]. A2L corroboration: donor mTKHTTW1 describes high-coolant-temperature fuel-enrichment compensation (payload/helper match). EL19A target lookup includes ECT U8 FFFF84B8, matching the coolant-temperature domain. The donor coefficient is not target-verified; retain Raw_UBYTE Z scaling. Target consumer closure: sub_4DDEC@0x4DECA evaluates 0x0EA90(ECT) * 0x09B1E(4x4 Load x RPM weight) -&gt; U16[FFFF12FA] (FFFF1054+0x2A6, slew-limited by 0x09272=5, capped by 0x0950A=7799) -&gt; U16[FFFF1C9E] (sub_4E034) -&gt; U16[FFFF1C9A] -&gt; sub_5425C final fuel PW.</description>
     </table>
-    <table name="2D IMPL uint8 8x1 [AN27 ECT QUERY; STACK-LOCAL RESULT] (0x0EBC8)" category="Main//Fuel Delivery//Main &amp; Enrichment" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EBC8" storagetype="uint8" endian="big" sizey="8">
+    <table name="Nissan [P] mTKUBAS — Temperature Non-Balance Basic Table (AN27 ECT) (0x0EBC8)" category="Main//Fuel Delivery//Main &amp; Enrichment" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EBC8" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="AN27 ECT (degC) [U8 FFFF84B8 rescaled; 0..224 step 32]" type="Static Y Axis" scaling="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" units="Celsius" expression="x*0.625-40" to_byte="x*1.6+64" format="0.0" fineincrement="0.625" coarseincrement="6.25" storagetype="uint16" endian="big" />
@@ -769,21 +769,21 @@ UpRev Nissan Tuning Guide Rev2 correspondence: Fuel Compensation Main family (gu
         <data>192</data>
         <data>224</data>
       </table>
-      <description>Evidence: [SH7058-TARGET QUERY AXIS / BOUNDED RESULT] sub_22DF8@0x4DACE passes U8[FFFF84B8] as the curve query; adjacent 0x0EBD8 is a separate lookup queried by U8[FFFF849A]. FFFF84B8 is rescaled AN27 ECT (Celsius=raw*0.625-40). The 0x0EBC8 return is stack-local; keep Z Raw_UBYTE. ROM Pattern: 8pt uint8 u=5/8 range=[0..58] monotonic_dec [58,51,38,27..0,0]. Target consumer closure: sub_4DAB0 multiplies 0x0EBC8(ECT) * 0x0EBD8(Load) * 0x0EBE8(U8[FFFF85A9]) &gt;&gt; 12 into cold-load enrichment -&gt; U16[FFFF1C8C] -&gt; U16[FFFF1C9E] -&gt; U16[FFFF1C9A] -&gt; sub_5425C final fuel PW.</description>
+      <description>Target reader: sub_22DF8@0x4DACE uses U8[FFFF84B8], the filtered/rescaled AN27 ECT query. This lookup returns a stack-local UBYTE result; retain Raw_UBYTE Z scaling. A2L KF7-312.3A[27] mTKUBAS (Temperature non-balance basic table) is a provisional family/name match. Target consumer closure in sub_4DAB0 combines this ECT term with the separate load and rotation terms into the cold-load fuel enrichment path.</description>
     </table>
-    <table name="2D AXIS uint8 8x1 [RAW] (0x0EBD8)" category="Main//Fuel Delivery//Main &amp; Enrichment" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EBD8" storagetype="uint8" endian="big" sizey="8">
+    <table name="Nissan [P] mTKUBIC2 — Temperature Non-Balance Load Table (0x0EBD8)" category="Main//Fuel Delivery//Main &amp; Enrichment" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EBD8" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Engine Load [U8 FFFF849A; x0.78125] (%) @ 0x0E092" type="Y Axis" scaling="Axis_Load_Pct_0p78125" storageaddress="0x0E092" storagetype="uint8" endian="big" sizey="8">
         <scaling name="Axis_Load_Pct_0p78125" units="%" expression="x*0.78125" to_byte="x/0.78125" format="0.0" fineincrement="0.78125" coarseincrement="7.8125" storagetype="uint8" endian="big" />
       </table>
-      <description>Target consumer closure: sub_4DAB0@0x4DB06 evaluates 0x0EBD8 against Load axis 0x0E092 (query U8[FFFF849A], 0..87.5%) and multiplies 0x0EBC8(ECT) * 0x0EBE8(U8[FFFF85A9]) into U16[FFFF1C8C] -&gt; U16[FFFF1C9E] -&gt; sub_5425C final fuel PW. ROM Pattern: 8pt uint8 u=4/8 range=[0..64] monotonic_inc [0,0,21,42..64,64].</description>
+      <description>Target reader: sub_22EFC@0x4DB0C evaluates this 8-point UBYTE curve using U8[FFFF849A] against axis 0x0E092. A2L KF7-312.3A[27] mTKUBIC2 (Temperature non-balance load table) is a provisional family/name match. Preserve the existing target-side load-axis definition and Raw_UBYTE Z values; do not import additional donor conversion. sub_4DAB0 combines this load term with the ECT and rotation terms into cold-load fuel enrichment.</description>
     </table>
-    <table name="[P] Cold-Load Fuel Enrichment Taper Curve (0x0EBE8)" category="Main//Fuel Delivery//Main &amp; Enrichment" storageaddress="0x0EBE8" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8">
+    <table name="Nissan [P] mTKUBN2 — Temperature Non-Balance Rotation / Cold-Load Fuel Taper (0x0EBE8)" category="Main//Fuel Delivery//Main &amp; Enrichment" storageaddress="0x0EBE8" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Y Axis Raw [U8 FFFF85A9] @ 0x0E09A" type="Y Axis" storageaddress="0x0E09A" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8">
         <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
-      <description>Target consumer closure: sub_4DAB0@0x4DB12 evaluates 0x0EBE8 against 0x0E09A [0,32,64,96,128,160,192,224] using query U8[FFFF85A9], multiplying 0x0EBC8(ECT) * 0x0EBD8(Load) -&gt; U16[FFFF1C8C] -&gt; U16[FFFF1C9E] -&gt; sub_5425C final fuel PW. ROM Pattern: 8pt uint8 u=3/8 range=[0..64] monotonic_dec [64,64,64,64..0,0].</description>
+      <description>Target reader: sub_22EFC@0x4DB1A evaluates this 8-point UBYTE curve using U8[FFFF85A9] against axis 0x0E09A. A2L KF7-312.3A[27] mTKUBN2 (Temperature non-balance rotation table) is a provisional family/name match. The upstream query is derived state; do not assign donor RPM units or conversion here. Keep the axis raw and Z Raw_UBYTE. sub_4DAB0 combines this rotation term with the ECT and load terms into U16[FFFF1C8C] and the downstream final-fuel-PW calculation.</description>
     </table>
     <table name="Half-Cylinder / Firing-Events-Per-Rev Divisor (0x08A0A)" category="Main//Fuel Delivery//Main &amp; Enrichment" type="1D" scaling="Raw_UBYTE" storageaddress="0x08A0A" storagetype="uint8" endian="big" sizex="1" sizey="1">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -1638,28 +1638,28 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       </table>
       <description>Evidence: [SH7058-TARGET + DONOR CONSENSUS] Read at 0x434EE via sub_22E7C with 1-based cylinder index U8[FFFF85C4] ((cyl-1)*32 + 0x0DAD6) and RPM-derived query ((U16[FFFF85DA]-32)&lt;&lt;25), staged to FFFF1ACE+cyl*2. Exact structural slot match to CF48D 0x0B10C / CF43D 0x0B128 (Knock Slice Map) and 19BE2A 0x0DAAC (6x16; 4-cyl MR18DE populates rows 1..4 at 0x0DAD6..0x0DB55 with 0xFFFF padding at 0x0DB56+). Preserve Raw_UWORD Z scaling.</description>
     </table>
-    <table name="[P] Warm-Up Enrichment — Blend Target vs Coolant (0x0DE5E)" category="Main//Fuel Delivery//Main &amp; Enrichment" storageaddress="0x0DE5E" type="2D" scaling="Raw_SBYTE" storagetype="int8" endian="big" sizey="16">
+    <table name="Nissan [P] mTMKTW — Minus KTW Basic Coolant Compensation (0x0DE5E)" category="Main//Fuel Delivery//Main &amp; Enrichment" storageaddress="0x0DE5E" type="2D" scaling="Raw_SBYTE" storagetype="int8" endian="big" sizey="16">
       <scaling name="Raw_SBYTE" units="raw signed" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="int8" endian="big" />
-      <table name="Y Sample Index 0..15 (physical query unresolved)" type="Static Y Axis" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
-        <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="AN27 ECT (degC) [U8 FFFF84B8; raw 0..240 step 16]" type="Static Y Axis" scaling="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" storagetype="uint16" endian="big" sizey="16">
+        <scaling name="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" units="Celsius" expression="x*0.625-40" to_byte="x*1.6+64" format="0.0" fineincrement="0.625" coarseincrement="6.25" storagetype="uint16" endian="big" />
         <data>0</data>
-        <data>1</data>
-        <data>2</data>
-        <data>3</data>
-        <data>4</data>
-        <data>5</data>
-        <data>6</data>
-        <data>7</data>
-        <data>8</data>
-        <data>9</data>
-        <data>10</data>
-        <data>11</data>
-        <data>12</data>
-        <data>13</data>
-        <data>14</data>
-        <data>15</data>
+        <data>16</data>
+        <data>32</data>
+        <data>48</data>
+        <data>64</data>
+        <data>80</data>
+        <data>96</data>
+        <data>112</data>
+        <data>128</data>
+        <data>144</data>
+        <data>160</data>
+        <data>176</data>
+        <data>192</data>
+        <data>208</data>
+        <data>224</data>
+        <data>240</data>
       </table>
-      <description>ROM Pattern: 16pt int8 u=9/16 range=[-2..35] non-monotonic [35,31,27,24..0,0]. Preserved from v17 (non-overlapping extent; parked in Other until target reader proof closes). Target SH-2 reader at 0x4B8DE (ECT U8[FFFF84B8]) in same 0x4Bxxx routine as 0x0F0FE; r=0.995 match to 19BE2A 0x0DBAC (Warm-up enrichment - blend target vs coolant).</description>
+      <description>Target reader: sub_22EB4@0x4B8E2 in sub_4B5B0 uses U8[FFFF84B8], the filtered/rescaled AN27 ECT query, to select this signed 16-point curve. The helper breakpoint vector is 0,16,...,240; the target query conversion x*0.625-40 therefore gives -40 to +110 degC in 10 degC steps. A2L KF7-312.3A[27] mTMKTW (Minus KTW Basic Value) is the provisional donor-family/name match. Target arithmetic consumes this as a signed coolant-dependent adjustment in the warm-up fuel-blend path. Keep Z Raw_SBYTE; no donor Z compu is imported.</description>
     </table>
     <table name="[P] Engine Operating Correction Curve (0E4E4) [Legacy-v17]" category="Other//Legacy Preserved Candidates (v17 &amp; Best-Guess)//2D Curves" storageaddress="0x0E4E4" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -1943,7 +1943,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       </table>
       <description>Target evidence identifies this as boundary D (lower) in a four-curve, 16-point UBYTE ordered-threshold family. The four curves are evaluated against a common RPM-derived query and a shared TP-like input; together they classify operation into five ordered bands. Boundary D separates category 3 (input below C and at/above D) from category 4 (input below D). The resulting category code is written to absolute address 0x000001FA. Working knock-zone interpretation is supported by the target classifier and donor context, but exact donor-table equivalence is not established. Physical units of the compared input, downstream meaning/consumer of the category code, and any ignition-retard or torque action remain unresolved. Preserve raw UBYTE cells and the existing query representation. ROM Pattern: 16pt uint8 u=7/16 range=[0..255] monotonic_dec [255,88,73,62..0,0]. [P] Fourth/final threshold in the four-curve classifier. Same RPM-derived query and provisional M4R axis; final boundary for the 0–4 state written at FFFF234A. Raw UBYTE; state meaning unresolved.</description>
     </table>
-    <table name="[P] Engine Operating Correction Curve (0ED44) [Legacy-v17]" category="Other//Legacy Preserved Candidates (v17 &amp; Best-Guess)//2D Curves" storageaddress="0x0ED44" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8">
+    <table name="Nissan [P] mTMKN — Minus KTW Rotation Compensation (0x0ED44)" category="Other//Legacy Preserved Candidates (v17 &amp; Best-Guess)//2D Curves" storageaddress="0x0ED44" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Y Sample Index 0..7 (physical query unresolved)" type="Static Y Axis" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8">
         <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -1956,7 +1956,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
         <data>6</data>
         <data>7</data>
       </table>
-      <description>ROM Pattern: 8pt uint8 u=2/8 range=[0..255] monotonic_dec [255,255,255,255..0,0]. Preserved from v17 (non-overlapping extent; parked in Other until target reader proof closes).</description>
+      <description>Target reader: sub_22DF8@0x4B88E in sub_4B5B0 queries this 8-point UBYTE curve with U8[FFFF85A8]. A2L KF7-312.3A[27] mTMKN (Minus KTW rotation compensation value table) is the provisional donor-family/name match. The target query is RPM-related state, but its physical scale is not established here. Keep the Z values Raw_UBYTE and retain the raw 0..7 sample-index axis; do not import donor RPM breakpoints or conversions.</description>
     </table>
     <table name="[P] Engine Operating Correction Curve (0ED4C) [Legacy-v17]" category="Other//Legacy Preserved Candidates (v17 &amp; Best-Guess)//2D Curves" storageaddress="0x0ED4C" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
