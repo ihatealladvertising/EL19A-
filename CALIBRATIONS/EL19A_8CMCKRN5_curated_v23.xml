@@ -1943,7 +1943,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       </table>
       <description>Target evidence identifies this as boundary D (lower) in a four-curve, 16-point UBYTE ordered-threshold family. The four curves are evaluated against a common RPM-derived query and a shared TP-like input; together they classify operation into five ordered bands. Boundary D separates category 3 (input below C and at/above D) from category 4 (input below D). The resulting category code is written to absolute address 0x000001FA. Working knock-zone interpretation is supported by the target classifier and donor context, but exact donor-table equivalence is not established. Physical units of the compared input, downstream meaning/consumer of the category code, and any ignition-retard or torque action remain unresolved. Preserve raw UBYTE cells and the existing query representation. ROM Pattern: 16pt uint8 u=7/16 range=[0..255] monotonic_dec [255,88,73,62..0,0]. [P] Fourth/final threshold in the four-curve classifier. Same RPM-derived query and provisional M4R axis; final boundary for the 0–4 state written at FFFF234A. Raw UBYTE; state meaning unresolved.</description>
     </table>
-    <table name="Nissan [P] mTMKN — Minus KTW Rotation Compensation (0x0ED44)" category="Other//Legacy Preserved Candidates (v17 &amp; Best-Guess)//2D Curves" storageaddress="0x0ED44" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8">
+    <table name="Nissan [P] mTMKN — Minus KTW Rotation Compensation [target reader/query match; raw UBYTE] (0x0ED44)" category="Main//Fuel Delivery//Main &amp; Enrichment" storageaddress="0x0ED44" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Y Sample Index 0..7 (physical query unresolved)" type="Static Y Axis" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8">
         <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -1956,7 +1956,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
         <data>6</data>
         <data>7</data>
       </table>
-      <description>Target reader: sub_22DF8@0x4B88E in sub_4B5B0 queries this 8-point UBYTE curve with U8[FFFF85A8]. A2L KF7-312.3A[27] mTMKN (Minus KTW rotation compensation value table) is the provisional donor-family/name match. The target query is RPM-related state, but its physical scale is not established here. Keep the Z values Raw_UBYTE and retain the raw 0..7 sample-index axis; do not import donor RPM breakpoints or conversions.</description>
+      <description>Target reader sub_22DF8 at 0x4B88E queries this 8-point UBYTE curve with U8[FFFF85A8]. It belongs to the target Minus-KTW / warm-up fuel-enrichment family; A2L KF7-312.3A[27] mTMKN is a provisional family-name match. Keep Z values Raw_UBYTE and the raw 0..7 sample-index axis; do not import donor RPM breakpoints or conversion.</description>
     </table>
     <table name="[P] Engine Operating Correction Curve (0ED4C) [Legacy-v17]" category="Other//Legacy Preserved Candidates (v17 &amp; Best-Guess)//2D Curves" storageaddress="0x0ED4C" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -2810,12 +2810,12 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       </table>
       <description>Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 8pt uint16 u=8/8 range=[9600..44400] monotonic_inc [9600,14640,19680,24720..39840,44400].</description>
     </table>
-    <table name="mTFDMAX_S — Maximum driving-force / torque-ratio limit curve [M4R-HYP] (0x10EAA)" category="Other//M4R Donor Hypotheses (Non-Target-Proof)//Cross-Arch Candidates" type="2D" scaling="Raw_UWORD" storageaddress="0x10EAA" storagetype="uint16" endian="big" sizey="16">
+    <table name="Nissan Pedal-Ratio Upper Envelope [target-confirmed; raw UWORD] (0x10EAA)" category="Main//Electronic Throttle Control//Pedal Progressivity &amp; Ratio" type="2D" scaling="Raw_UWORD" storageaddress="0x10EAA" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Y Axis query: U16[FFFF854A] (snap FFFF8534+0x16 = FFFF84EA) (raw; physical unit unresolved) @ 0x105dc" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x105DC" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
-      <description>Use (mTFDMAX_S): Maximum driving-force / torque-ratio limit curve. Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 16pt uint16 u=16/16 range=[34858..49188] monotonic_dec [49188,48368,47768,46478..35798,34858].</description>
+      <description>Target use: sub_7004E and sub_70168 consume this UWORD curve as the upper envelope in the pedal-ratio normalization path; the normalized result is capped to 0..800. Exact payload twin: 0x12B3E. Query is U16[FFFF854A]; physical units of query and result are unresolved. Keep Raw_UWORD and the raw axis. The previous M4R mTFDMAX_S identity was a donor hypothesis only and is not carried forward.</description>
     </table>
     <table name="mTTRQRT_S — Torque Converter Torque vs Speed Ratio (AT) (0x1109A)" category="Main//Transmission &amp; Drivetrain//Torque Converter (AT)" type="2D" scaling="Raw_UWORD" storageaddress="0x1109A" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -3021,7 +3021,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       </table>
       <description>ROM Pattern: CONST uint16[256] all=32768 (0x8000).</description>
     </table>
-    <table name="3D AXIS uint16 8x8 [CONST] (0x0C2D6)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="3D" scaling="Raw_UWORD" storageaddress="0x0C2D6" storagetype="uint16" endian="big" sizex="8" sizey="8">
+    <table name="Nissan Pressure/Barometric Compensation Surface [target active; Q12 unity 0x1000] (0x0C2D6)" category="Main//Airflow &amp; MAF//IAT, Pressure &amp; Corrections" type="3D" scaling="Raw_UWORD" storageaddress="0x0C2D6" storagetype="uint16" endian="big" sizex="8" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="AXIS_0x0FDF0" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0FDF0" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -3029,7 +3029,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       <table name="AXIS_0x0FE00" type="X Axis" scaling="Raw_UWORD" storageaddress="0x0FE00" storagetype="uint16" endian="big" sizex="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
-      <description>ROM Pattern: CONST uint16[64] all=4096 (0x1000).</description>
+      <description>Target reader: sub_6FADC uses this 8x8 UWORD factor surface in the pressure/barometric correction path with the pressure-derived query at FFFFA338. All stock cells are 4096 (0x1000), the Q12 unity value. Keep the cells and both target axes Raw_UWORD; the precise donor symbol and physical pressure units are not independently established.</description>
     </table>
     <table name="TTEPTD Torque Compensation Map - Placement B (8x8) (0x0C3D6)" category="Main//Torque &amp; Corrections//Torque Compensation" type="3D" scaling="Raw_UWORD" storageaddress="0x0C3D6" storagetype="uint16" endian="big" sizex="8" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -3041,7 +3041,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       </table>
       <description>ROM Pattern: 8x8 uint16 u=2/64 range=[0..32768] (rows_inc). CF48D wiki-method transfer (assumed correct): CF48D 0x0AE8C - TTEPTD Torque Compensation Map; target placement B.</description>
     </table>
-    <table name="mTEHOSMAP — Torque / EHOs Map Surface [CONST 0x8000 Neutral] (0x0D856)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="3D" scaling="Raw_UWORD" storageaddress="0x0D856" storagetype="uint16" endian="big" sizex="8" sizey="8">
+    <table name="Nissan Gated Torque-Correction Surface [target active; neutral 0x8000] (0x0D856)" category="Main//Torque &amp; Corrections//Active 3D &amp; 2D Correction Surfaces" type="3D" scaling="Raw_UWORD" storageaddress="0x0D856" storagetype="uint16" endian="big" sizex="8" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="AXIS_0x104BC" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x104BC" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -3049,7 +3049,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       <table name="AXIS_0x104AC" type="X Axis" scaling="Raw_UWORD" storageaddress="0x104AC" storagetype="uint16" endian="big" sizex="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
-      <description>Use (mTEHOSMAP): Exhaust / torque-model correction surface (constant 0x8000 in stock EL19A). ROM Pattern: CONST uint16[64] all=32768 (0x8000).</description>
+      <description>Target reader: sub_6B160 reads this 8x8 UWORD surface under the UBYTE[0x8B52].bit5 gate; the result is staged at FFFF1638 and blended into FFFF164C. All stock cells are 0x8000, a neutral value. The target correction role is established, but the exact donor subfamily/name is not; retain Raw_UWORD values and target axes.</description>
     </table>
     <table name="3D AXIS uint16 16x16 [CONST] (0x11744)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="3D" scaling="Raw_UWORD" storageaddress="0x11744" storagetype="uint16" endian="big" sizex="16" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -3164,7 +3164,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       </table>
       <description>ROM Pattern: CONST uint8[16] all=0 (0x0).</description>
     </table>
-    <table name="Nissan mTADVC1 — Splashing-Noise Compensation vs Coolant Temperature [Target A2L/query match; Raw UBYTE] (0x0E46C)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E46C" storagetype="uint8" endian="big" sizey="16">
+    <table name="Nissan [P] mTADVC1 — Splashing-Noise Compensation vs Coolant Temperature [target A2L/query match; raw UBYTE; stock zero] (0x0E46C)" category="Main//Ignition Timing//Correction Inputs (Provisional)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E46C" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Coolant Temperature (ECT, degC) [SH7058 target; AN27 U8 FFFF84B8; 10 degC/point]" type="Static Y Axis" scaling="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Axis_Temp_C_from_AN27_ECT_x0p625_minus40" units="Celsius" expression="x*0.625-40" to_byte="x*1.6+64" format="0.0" fineincrement="0.625" coarseincrement="6.25" storagetype="uint16" endian="big" />
@@ -3185,9 +3185,9 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
         <data>224</data>
         <data>240</data>
       </table>
-      <description>Target-family match: V6 A2L mTADVC1 in KF7-320A.23[N] (ignition timing control for splashing-noise correction). sub_44C60 calls sub_22E10 at 0x44C70 using U8[FFFF84B8] (AN27 ECT). The implicit raw query grid 0..240 in steps of 16 matches -40..110 degC in 10 degC steps. Paired with 0x0E47C; their results are compared and stored at FFFF1054+0x38. No final spark-timer join is established. All stock cells are zero; Z scaling remains Raw_UBYTE.</description>
+      <description>Target reader sub_22E10 in sub_44C60 at 0x44C70 uses U8[FFFF84B8] (AN27 ECT); the implicit 0..240 query grid in steps of 16 maps to -40..110 degC in 10 degC steps. Paired with 0x0E47C, the routine compares the two lookup results and stores a nonnegative internal byte at FFFF108C. A2L mTADVC1 / KF7-320A.23[N] is a provisional family match. Stock cells are all zero; no final spark/timer consumer is proven. Keep Raw_UBYTE Z values.</description>
     </table>
-    <table name="Nissan mTADVC2 — Splashing-Noise Compensation vs Engine Speed [Target A2L/query match; Raw UBYTE] (0x0E47C)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E47C" storagetype="uint8" endian="big" sizey="16">
+    <table name="Nissan [P] mTADVC2 — Splashing-Noise Compensation vs Engine Speed [target A2L/query match; raw UBYTE; stock zero] (0x0E47C)" category="Main//Ignition Timing//Correction Inputs (Provisional)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E47C" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Engine Speed (RPM) [SH7058 target; U8 FFFF85A9; 400 RPM/point]" type="Static Y Axis" scaling="Axis_RPM_x25_Static_P" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Axis_RPM_x25_Static_P" units="RPM (P)" expression="x*25" to_byte="x/25" format="0" fineincrement="25" coarseincrement="100" storagetype="uint16" endian="big" />
@@ -3208,7 +3208,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
         <data>224</data>
         <data>240</data>
       </table>
-      <description>Target-family match: V6 A2L mTADVC2 in KF7-320A.23[N] (ignition timing control for splashing-noise correction). sub_44C60 calls sub_22E10 at 0x44C7E using U8[FFFF859C+0x0D] = U8[FFFF85A9] (25 RPM/count). The implicit raw query grid 0..240 in steps of 16 matches 0..6000 RPM in 400 RPM steps. Paired with 0x0E46C; their results are compared and stored at FFFF1054+0x38. No final spark-timer join is established. All stock cells are zero; Z scaling remains Raw_UBYTE.</description>
+      <description>Target reader sub_22E10 in sub_44C60 at 0x44C7E uses U8[FFFF85A9] (25 RPM/query count); the implicit 0..240 query grid in steps of 16 maps to 0..6000 RPM in 400 RPM steps. Paired with 0x0E46C, the routine compares the two lookup results and stores a nonnegative internal byte at FFFF108C. A2L mTADVC2 / KF7-320A.23[N] is a provisional family match. Stock cells are all zero; no final spark/timer consumer is proven. Keep Raw_UBYTE Z values.</description>
     </table>
     <table name="2D IMPL uint8 16x1 [CONST] (0x0E548)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E548" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -4328,15 +4328,13 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       </table>
       <description>ROM Pattern: CONST uint16[16] all=0 (0x0).</description>
     </table>
-    <table name="[PROVEN] APS Progressivity Q15 Multiplier (donor analogue: Accelerator Pedal Map post-blend gain) (0x10246)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Coeff_Q15_Unitless" storageaddress="0x10246" storagetype="uint16" endian="big" sizey="16">
+    <table name="Nissan APS Progressivity Q15 Multiplier [target-confirmed; unity 0x8000] (0x10246)" category="Main//Electronic Throttle Control//Pedal Progressivity &amp; Ratio" type="2D" scaling="Coeff_Q15_Unitless" storageaddress="0x10246" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Coeff_Q15_Unitless" units="fraction" expression="x/32768" to_byte="x*32768" format="0.00000" fineincrement="0.000030517578125" coarseincrement="0.00030517578125" storagetype="uint16" endian="big" />
       <table name="Normalized APS input (internal count; U16[FFFF9878]) @ 0x109B4" type="Y Axis" scaling="Axis_APS_Internal_Count" storageaddress="0x109B4" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Axis_APS_Internal_Count" units="APS counts" expression="x" to_byte="x" format="0" fineincrement="8" coarseincrement="56" storagetype="uint16" endian="big" />
         <description>EL19A target shared APS-count axis (0..840) for the progressivity family, queried from U16[FFFF9878]. Donor cross-reference: 19BE2A/VQ40 XDF axis 0x10890 is labelled as 16-point pedal degrees at x0.1; that donor physical scale and address are not valid for this EL19A axis.</description>
       </table>
-      <description>Evidence: Target arithmetic proves Q15 multiplier: unity 0x8000 when FFFF8613+4.bit3 is unset; Q15 product staged at FFFF29AC and applied to FFFF2286, then FFFF28F8 &gt;&gt; 15 feeds FFFF1000. Dimensionless fraction x/32768; current values are unity. [Batch role: Q15 pedal multiplier; unity 0x8000 when FFFF8613+4.bit3 is clear; applied to FFFF2286 then FFFF28F8&gt;&gt;15 to... ROM Pattern: CONST uint16[16] all=32768 (0x8000).
-
-Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerator pedal map - post-blend gain”. The corresponding EL19A object is 0x10246, where target arithmetic proves a Q15 multiplier. Retain EL19A x/32768 scaling and target address; donor address/scaling are not imported.</description>
+      <description>Target arithmetic proves a Q15 multiplier: unity 0x8000 when FFFF8613+4.bit3 is clear; the Q15 product is staged at FFFF29AC and applied to FFFF2286, with the scaled result feeding FFFF1000. The current stock vector is all 0x8000 (unity). Retain the target Q15 scaling; no donor physical units are imported.</description>
     </table>
     <table name="2D IMPL uint16 4x1 [CONST] (0x1037C)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UWORD" storageaddress="0x1037C" storagetype="uint16" endian="big" sizey="4">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -4394,7 +4392,7 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
       </table>
       <description>ROM Pattern: CONST uint16[16] all=32768 (0x8000).</description>
     </table>
-    <table name="mTQH0LMT — QH0 throttle flow potential upper limit [CONST] (0x10AC4)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UWORD" storageaddress="0x10AC4" storagetype="uint16" endian="big" sizey="16">
+    <table name="Nissan QH0 Throttle-Flow Potential Upper Limit [target active; stock constant] (0x10AC4)" category="Main//Electronic Throttle Control//Throttle Flow (QH0) &amp; TVO Conversion" type="2D" scaling="Raw_UWORD" storageaddress="0x10AC4" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Static raw UWORD grid [16 points; 0x0000..0xF000 step 0x1000; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -4415,9 +4413,9 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
         <data>57344</data>
         <data>61440</data>
       </table>
-      <description>Use (mTQH0LMT): QH0 throttle flow potential upper limit (constant 0xFD50). ROM Pattern: CONST uint16[16] all=64848 (0xFD50).</description>
+      <description>Target use: sub_68D94 reads this 16-point UWORD vector as the QH0 throttle-flow potential upper limit. All stock cells are 64848 (0xFD50). Keep Raw_UWORD and the static presentation index; target functional use is established, but physical units and tunability of this stock-constant vector are not.</description>
     </table>
-    <table name="2D IMPL uint16 8x1 [CONST] (0x10AE4)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UWORD" storageaddress="0x10AE4" storagetype="uint16" endian="big" sizey="8">
+    <table name="Nissan QH0 Upper-Limit Multiplier [target active; stock constant] (0x10AE4)" category="Main//Electronic Throttle Control//Throttle Flow (QH0) &amp; TVO Conversion" type="2D" scaling="Raw_UWORD" storageaddress="0x10AE4" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Static raw UWORD grid [8 points; 0x0000..0xE000 step 0x2000; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -4430,7 +4428,7 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
         <data>49152</data>
         <data>57344</data>
       </table>
-      <description>ROM Pattern: CONST uint16[8] all=65535 (0xFFFF).</description>
+      <description>Target use: sub_68D94 reads this 8-point UWORD vector as the QH0 upper-limit multiplier alongside 0x10AC4. All stock cells are 65535 (0xFFFF); the Q16-rounded product is staged at FFFF1404 and controls FFFF1DD9.bit4. Keep Raw_UWORD; the physical unit and tuning authority of this constant vector are not established.</description>
     </table>
     <table name="2D IMPL uint16 16x1 [CONST] (0x10B64)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UWORD" storageaddress="0x10B64" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -4469,12 +4467,12 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
       </table>
       <description>ROM Pattern: CONST uint16[8] all=0 (0x0).</description>
     </table>
-    <table name="[PROVEN] Q12 Barometric Compensation Factor (paired with mMPAMBFAC) (0x10D7A)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Coeff_Q12_Unitless" storageaddress="0x10D7A" storagetype="uint16" endian="big" sizey="16">
+    <table name="Nissan Pressure/Barometric Compensation Factor Curve [Q12 unity 0x1000] (0x10D7A)" category="Main//Airflow &amp; MAF//IAT, Pressure &amp; Corrections" type="2D" scaling="Coeff_Q12_Unitless" storageaddress="0x10D7A" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Coeff_Q12_Unitless" units="fraction" expression="x/4096" to_byte="x*4096" format="0.0000" fineincrement="0.000244140625" coarseincrement="0.00244140625" storagetype="uint16" endian="big" />
       <table name="FFFFA324-derived query axis (raw) @ 0x1005E" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x1005E" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
-      <description>Use (mMPAMBFAC): Barometric pressure compensation factor (Q12, 4096 = 1.000). ROM Pattern: CONST uint16[16] all=4096 (0x1000).</description>
+      <description>Target reader: sub_6FADC uses this 16-point UWORD factor curve alongside 0x0C2D6; its contribution reaches FFFF3470. All stock cells are 4096 (0x1000), the Q12 unity value. Retain Raw_UWORD cells and the raw target query axis; do not import the donor mMPAMBFAC identity or physical units.</description>
     </table>
     <table name="2D AXIS uint16 8x1 [CONST] (0x10E8A)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UWORD" storageaddress="0x10E8A" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -4498,12 +4496,12 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
       </table>
       <description>Use (mTTRQPIG): Torque model / ignition torque ratio constant (0x7FFF). ROM Pattern: CONST uint16[8] all=32767 (0x7FFF).</description>
     </table>
-    <table name="[PROVEN] Mirror APS Progressivity Q15 Multiplier (0x12A8E)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Coeff_Q15_Unitless" storageaddress="0x12A8E" storagetype="uint16" endian="big" sizey="16">
+    <table name="Nissan Mirror APS Progressivity Q15 Multiplier [target-confirmed; unity 0x8000] (0x12A8E)" category="Main//Electronic Throttle Control//Pedal Progressivity &amp; Ratio" type="2D" scaling="Coeff_Q15_Unitless" storageaddress="0x12A8E" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Coeff_Q15_Unitless" units="fraction" expression="x/32768" to_byte="x*32768" format="0.00000" fineincrement="0.000030517578125" coarseincrement="0.00030517578125" storagetype="uint16" endian="big" />
       <table name="Normalized APS input (internal counts) @ 0x12C3E" type="Y Axis" scaling="Axis_APS_Internal_Count" storageaddress="0x12C3E" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Axis_APS_Internal_Count" units="APS internal count (not percent)" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
-      <description>Evidence: Target arithmetic proves mirror Q15 multiplier: FFFF2C8E is the Q15 product of FFFF2C76 and this curve; final FFFF28F8 scaling feeds FFFF1026. Dimensionless fraction x/32768; current values are unity. [Batch role: Mirror Q15 multiplier -&gt; FFFF2C8E; (FFFF2C76*FFFF2C8E)&gt;&gt;15; final scale to FFFF1026.] ROM Pattern: CONST uint16[16] all=32768 (0x8000).</description>
+      <description>Target arithmetic proves a mirror Q15 multiplier: FFFF2C8E is the Q15 product of FFFF2C76 and this curve; the final scale feeds FFFF1026. The current stock vector is all 0x8000 (unity). Retain the target Q15 scaling and internal-count axis; no donor physical units are imported.</description>
     </table>
     <table name="[PROVEN / NON-TUNABLE] Pedal Auxiliary Zero Curve (0x0FF60)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Verified Non-Tunable &amp; Sentinels" type="2D" scaling="Raw_UWORD" storageaddress="0x0FF60" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -5550,12 +5548,12 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
       </table>
       <description>Provisional identity from exact payload-family correlation. Target extent: 32 UWORD big-endian values (64 bytes), SHA-256 1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc; values are strictly increasing from 0 to 45187. This payload is byte-identical to EL19A 0x10EEA and 0x12BDE, the existing low-flow throttle-flow-potential vector family. VQ40 donor cross-reference: donor 0x10E7E is described as a 32-point "% throttle area per 1000 rpm" axis for the low-range torque-model air-charge-vs-throttle-area surface at 0x10FCE. This supports a normalized throttle-area / air-charge model association, but donor axis units and map semantics are not transferred to EL19A. EL19A WO70012's bounded reference review found no reader for 0x106EC itself; the bytes sit within the larger 0x106CC data block, and adjacent vector readers do not prove use of this subrange. The 64-byte candidate extent [0x106EC,0x1072C) ends immediately before the separate 0x1072C object. Ordinal index only; keep Raw_UWORD. No target query binding, runtime use, physical unit, or terminal consumer is established.</description>
     </table>
-    <table name="mTMAXPTQ — Maximum engine output torque curve candidate [P] (0x10954)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UWORD" storageaddress="0x10954" storagetype="uint16" endian="big" sizey="16">
+    <table name="Nissan Maximum Engine-Output Torque Curve [target reader verified; A2L family candidate] (0x10954)" category="Main//Torque &amp; Corrections//Engine Torque" type="2D" scaling="Raw_UWORD" storageaddress="0x10954" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Y Axis query: sub_6FADC query (raw; physical unit unresolved) @ 0x0f912" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0F912" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
-      <description>Use (mTMAXPTQ): Maximum engine output torque curve candidate. ROM Pattern: 16pt uint16 u=12/16 range=[34341..35009] non-monotonic [34341,34341,34341,34341..34797,34524]. A2L corroboration: donor mTMAXPTQ is the maximum engine-output torque curve (16-point UWORD; donor unit Nm; payload/helper match plus structural consensus). EL19A target reader sub_22F80 uses this curve with raw axis at 0x0F912. Donor Nm conversion is not independently verified on EL19A; keep Raw_UWORD and raw query axis.</description>
+      <description>Target reader sub_22F80 uses this 16-point UWORD curve with the raw query axis at 0x0F912; sub_6FADC consumes it as a bound in an alternate branch. The Juke/V6 A2L mTMAXPTQ function description is a strong family cross-reference, but its donor Nm conversion is not verified on EL19A. Keep Raw_UWORD cells and axis.</description>
     </table>
     <table name="Retard Monitor Model — Curve vs RPM (0x10984)" category="Main//Ignition Timing//Advance, Output Limits &amp; IAT Comp" type="2D" scaling="Raw_UWORD" storageaddress="0x10984" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -5652,12 +5650,12 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
       </table>
       <description>Use (mTTALPHA): Throttle / blend alpha weighting curve. ROM Pattern: 8pt uint16 u=5/8 range=[0..19661] monotonic_inc [0,0,0,4915..19661,19661].</description>
     </table>
-    <table name="mTTFDMIN — Minimum driving-force / torque-ratio limit curve [P] (0x10ECA)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UWORD" storageaddress="0x10ECA" storagetype="uint16" endian="big" sizey="16">
+    <table name="Nissan Pedal-Ratio Lower Baseline [target-confirmed; raw UWORD] (0x10ECA)" category="Main//Electronic Throttle Control//Pedal Progressivity &amp; Ratio" type="2D" scaling="Raw_UWORD" storageaddress="0x10ECA" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Y Axis query: U16[FFFF854A] (snap FFFF84EA) (raw; physical unit unresolved) @ 0x105dc" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x105DC" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
-      <description>Use (mTTFDMIN): Minimum driving-force / torque-ratio limit curve. ROM Pattern: 16pt uint16 u=14/16 range=[32108..33208] non-monotonic [33208,33058,32818,32518..32328,32378].</description>
+      <description>Target use: sub_7004E and sub_70168 consume this UWORD curve as the lower baseline in pedal-ratio normalization. Exact payload twin: 0x12B5E. Query is U16[FFFF854A]; physical units of query and result are unresolved. Keep Raw_UWORD and the raw axis; no donor units are imported.</description>
     </table>
     <table name="2D AXIS uint16 8x1 [RAW] (0x10F6A)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UWORD" storageaddress="0x10F6A" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -5713,12 +5711,12 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
       </table>
       <description>Evidence: [SH7058-TARGET AXIS] sub_22xxx@0x680A2: Static Y grid 0x0000..0xF000 step 0x1000 queried by U8[FFFF85A9]&lt;&lt;8 (25 RPM/LSB -&gt; 0..6000 RPM step 400). ROM Pattern: 16pt uint16 u=7/16 range=[0..488] monotonic_inc [0,0,0,0..360,488]. Target SH-2 reader at 0x6809A (RPM FFFF85A9&lt;&lt;8 -&gt; FFFF1728), mirror of 0x100DE; matches 19BE2A 0x1266C and CF48D 0x0DEE2.</description>
     </table>
-    <table name="mTTFDMIN — Minimum driving-force / torque-ratio limit curve [P] (0x12B5E)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UWORD" storageaddress="0x12B5E" storagetype="uint16" endian="big" sizey="16">
+    <table name="Nissan Mirror Pedal-Ratio Lower Baseline [target-confirmed; raw UWORD] (0x12B5E)" category="Main//Electronic Throttle Control//Pedal Progressivity &amp; Ratio" type="2D" scaling="Raw_UWORD" storageaddress="0x12B5E" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Y Axis query: U16[FFFF854A] (raw; physical unit unresolved) @ 0x12b7e" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x12B7E" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
-      <description>Use (mTTFDMIN): Minimum driving-force / torque-ratio limit curve. ROM Pattern: 16pt uint16 u=14/16 range=[32108..33208] non-monotonic [33208,33058,32818,32518..32328,32378].</description>
+      <description>Target use: sub_70168 consumes this mirror lower-baseline curve with the mirror upper envelope at 0x12B3E. Exact payload twin: 0x10ECA. Query is U16[FFFF854A]; physical units of query and result are unresolved. Keep Raw_UWORD and the target axis as defined.</description>
     </table>
     <table name="ip_itc_knk[0]? — [P] RPM-Indexed Knock Integration Time Constant Candidate [M4R A2L semantic lead; target consumer unresolved; donor value trend opposite] (0x14EE2)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UBYTE" storageaddress="0x14EE2" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
