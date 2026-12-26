@@ -1,0 +1,15 @@
+id	zone	pc_or_range	object	input_or_gate	output_or_effect	evidence_grade	open_question
+Z17-01	Z17	0x9D598	caller -> sub_A6B30	caller control flow	enters ordered monitor/state orchestration	HIGH	caller scheduling cadence
+Z17-02	Z17	0xA6B40-0xA6B4A	static mask 0x12844+0x39 bit7	mask byte	bypasses main body when set	HIGH	meaning/owner of inhibit bit
+Z17-03	Z17	0xA6B4E-0xA6B5A	FFFF362D bit1	FFFF3628+5	gates sub_A5090	HIGH	meaning of state bit
+Z17-04	Z17	0xA6B5C-0xA6BD6	runtime qualification frame	FFFF9BC5, FFFF9B4B, GBR-relative flags	gates branch and normalization	HIGH	physical/mode semantics of flags
+Z17-05	Z17	0xA6C2C	ordered child 1-7	sub_A5090, sub_9FE60, sub_A04FE, sub_A05A4, sub_A0946, sub_A0CBA, sub_A1090	ordered child execution	HIGH	per-child contracts for latter four
+Z17-06	Z17	0xA6C4A-0xA6C62	conditional child branch	GBR+0xB3 bit0	calls sub_A14F0 conditionally	HIGH	meaning of state bit
+Z17-07	Z17	0xA6CA0-0xA6CAA	conditional child branch	GBR+0xB3 bit2	calls sub_A1F70 when clear	HIGH	meaning of state bit
+Z17-08	Z17	0xA6CAC-0xA6D00	ordered child continuation	sub_A1A88, A1D9E, A250A, A2594, A2BB0, A333A, A2E84, A31CC, A3942, A6650, A3A88, A3B98, A4664, A659E, A58AE	sequential orchestration	HIGH	per-child read/write contracts
+Z17-09	Z17	0xA5090	FFFF34FD/FFFF3564 and FFFF2150	state bytes	normalization and status flag updates	MEDIUM	full output set and semantic owner
+Z17-10	Z17	0x9FE60	FFFF864A/FFFF99F0 and state frame	input state and status flags	FFFF2150+0xA6D; may increment FFFFA378+0xC18	HIGH	exact monitor identity of accumulator
+Z17-11	Z17	0xA04FE	FFFF84D4, ROM 0x8484, state flags	threshold comparison	sets FFFF2150+0x534/+0x532 and GBR flags on pass	HIGH	physical meaning of compared quantity
+Z13-01	Z13/Z14	0x6442A-0x64434	sub_644B2 writer	U16[r3+0x784]	U16[FFFF8E22] = source	HIGH	who supplies r3 and source object's origin
+Z13-02	Z13	0x6259C-0x625A4	sub_5FA70 reader	U16[FFFF8E22]	U16[FFFF2150+0x784] = value	HIGH	meaning/unit of word
+Z13-03	Z13/Z14	0x64420-0x64444	neighboring record fields	GBR+0xE8, GBR+0xE4, U16[r3+0x784]	writes FFFF8E26, FFFF8E24, FFFF8E22, FFFF8E20	HIGH	record structure origin and freshness
