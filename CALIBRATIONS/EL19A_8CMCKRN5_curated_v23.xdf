@@ -2154,8 +2154,8 @@ UpRev Nissan Tuning Guide Rev2 correspondence: Fuel Compensation Main family (gu
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x103F" flags="0x0">
-    <title>2D IMPL uint8 8x1 [AN27 ECT QUERY; STACK-LOCAL RESULT] (0x0EBC8)</title>
-    <description>Evidence: [SH7058-TARGET QUERY AXIS / BOUNDED RESULT] sub_22DF8@0x4DACE passes U8[FFFF84B8] as the curve query; adjacent 0x0EBD8 is a separate lookup queried by U8[FFFF849A]. FFFF84B8 is rescaled AN27 ECT (Celsius=raw*0.625-40). The 0x0EBC8 return is stack-local; keep Z Raw_UBYTE. ROM Pattern: 8pt uint8 u=5/8 range=[0..58] monotonic_dec [58,51,38,27..0,0]. Target consumer closure: sub_4DAB0 multiplies 0x0EBC8(ECT) * 0x0EBD8(Load) * 0x0EBE8(U8[FFFF85A9]) &gt;&gt; 12 into cold-load enrichment -&gt; U16[FFFF1C8C] -&gt; U16[FFFF1C9E] -&gt; U16[FFFF1C9A] -&gt; sub_5425C final fuel PW.</description>
+    <title>Nissan [P] mTKUBAS — Temperature Non-Balance Basic Table (AN27 ECT) (0x0EBC8)</title>
+    <description>Target reader: sub_22DF8@0x4DACE uses U8[FFFF84B8], the filtered/rescaled AN27 ECT query. This lookup returns a stack-local UBYTE result; retain Raw_UBYTE Z scaling. A2L KF7-312.3A[27] mTKUBAS (Temperature non-balance basic table) is a provisional family/name match. Target consumer closure in sub_4DAB0 combines this ECT term with the separate load and rotation terms into the cold-load fuel enrichment path.</description>
     <CATEGORYMEM index="0" category="21" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>8</indexcount>
@@ -2191,8 +2191,8 @@ UpRev Nissan Tuning Guide Rev2 correspondence: Fuel Compensation Main family (gu
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x1040" flags="0x0">
-    <title>2D AXIS uint8 8x1 [RAW] (0x0EBD8)</title>
-    <description>Target consumer closure: sub_4DAB0@0x4DB06 evaluates 0x0EBD8 against Load axis 0x0E092 (query U8[FFFF849A], 0..87.5%) and multiplies 0x0EBC8(ECT) * 0x0EBE8(U8[FFFF85A9]) into U16[FFFF1C8C] -&gt; U16[FFFF1C9E] -&gt; sub_5425C final fuel PW. ROM Pattern: 8pt uint8 u=4/8 range=[0..64] monotonic_inc [0,0,21,42..64,64].</description>
+    <title>Nissan [P] mTKUBIC2 — Temperature Non-Balance Load Table (0x0EBD8)</title>
+    <description>Target reader: sub_22EFC@0x4DB0C evaluates this 8-point UBYTE curve using U8[FFFF849A] against axis 0x0E092. A2L KF7-312.3A[27] mTKUBIC2 (Temperature non-balance load table) is a provisional family/name match. Preserve the existing target-side load-axis definition and Raw_UBYTE Z values; do not import additional donor conversion. sub_4DAB0 combines this load term with the ECT and rotation terms into cold-load fuel enrichment.</description>
     <CATEGORYMEM index="0" category="21" />
     <XDFAXIS id="x" uniqueid="0x0">
       <EMBEDDEDDATA mmedaddress="0x0E092" mmedelementsizebits="8" mmedcolcount="8" mmedmajorstridebits="8" mmedminorstridebits="0" />
@@ -2225,8 +2225,8 @@ UpRev Nissan Tuning Guide Rev2 correspondence: Fuel Compensation Main family (gu
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x1041" flags="0x0">
-    <title>[P] Cold-Load Fuel Enrichment Taper Curve (0x0EBE8)</title>
-    <description>Target consumer closure: sub_4DAB0@0x4DB12 evaluates 0x0EBE8 against 0x0E09A [0,32,64,96,128,160,192,224] using query U8[FFFF85A9], multiplying 0x0EBC8(ECT) * 0x0EBD8(Load) -&gt; U16[FFFF1C8C] -&gt; U16[FFFF1C9E] -&gt; sub_5425C final fuel PW. ROM Pattern: 8pt uint8 u=3/8 range=[0..64] monotonic_dec [64,64,64,64..0,0].</description>
+    <title>Nissan [P] mTKUBN2 — Temperature Non-Balance Rotation / Cold-Load Fuel Taper (0x0EBE8)</title>
+    <description>Target reader: sub_22EFC@0x4DB1A evaluates this 8-point UBYTE curve using U8[FFFF85A9] against axis 0x0E09A. A2L KF7-312.3A[27] mTKUBN2 (Temperature non-balance rotation table) is a provisional family/name match. The upstream query is derived state; do not assign donor RPM units or conversion here. Keep the axis raw and Z Raw_UBYTE. sub_4DAB0 combines this rotation term with the ECT and load terms into U16[FFFF1C8C] and the downstream final-fuel-PW calculation.</description>
     <CATEGORYMEM index="0" category="21" />
     <XDFAXIS id="x" uniqueid="0x0">
       <EMBEDDEDDATA mmedaddress="0x0E09A" mmedelementsizebits="8" mmedcolcount="8" mmedmajorstridebits="8" mmedminorstridebits="0" />
@@ -4789,30 +4789,30 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x1095" flags="0x0">
-    <title>[P] Warm-Up Enrichment — Blend Target vs Coolant (0x0DE5E)</title>
-    <description>ROM Pattern: 16pt int8 u=9/16 range=[-2..35] non-monotonic [35,31,27,24..0,0]. Preserved from v17 (non-overlapping extent; parked in Other until target reader proof closes). Target SH-2 reader at 0x4B8DE (ECT U8[FFFF84B8]) in same 0x4Bxxx routine as 0x0F0FE; r=0.995 match to 19BE2A 0x0DBAC (Warm-up enrichment - blend target vs coolant).</description>
+    <title>Nissan [P] mTMKTW — Minus KTW Basic Coolant Compensation (0x0DE5E)</title>
+    <description>Target reader: sub_22EB4@0x4B8E2 in sub_4B5B0 uses U8[FFFF84B8], the filtered/rescaled AN27 ECT query, to select this signed 16-point curve. The helper breakpoint vector is 0,16,...,240; the target query conversion x*0.625-40 therefore gives -40 to +110 degC in 10 degC steps. A2L KF7-312.3A[27] mTMKTW (Minus KTW Basic Value) is the provisional donor-family/name match. Target arithmetic consumes this as a signed coolant-dependent adjustment in the warm-up fuel-blend path. Keep Z Raw_SBYTE; no donor Z compu is imported.</description>
     <CATEGORYMEM index="0" category="21" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>16</indexcount>
-      <units>raw</units>
+      <units>Celsius</units>
       <outputtype>4</outputtype>
       <DALINK index="0" />
-      <LABEL index="0" value="0" />
-      <LABEL index="1" value="1" />
-      <LABEL index="2" value="2" />
-      <LABEL index="3" value="3" />
-      <LABEL index="4" value="4" />
-      <LABEL index="5" value="5" />
-      <LABEL index="6" value="6" />
-      <LABEL index="7" value="7" />
-      <LABEL index="8" value="8" />
-      <LABEL index="9" value="9" />
-      <LABEL index="10" value="10" />
-      <LABEL index="11" value="11" />
-      <LABEL index="12" value="12" />
-      <LABEL index="13" value="13" />
-      <LABEL index="14" value="14" />
-      <LABEL index="15" value="15" />
+      <LABEL index="0" value="-40" />
+      <LABEL index="1" value="-30" />
+      <LABEL index="2" value="-20" />
+      <LABEL index="3" value="-10" />
+      <LABEL index="4" value="0" />
+      <LABEL index="5" value="10" />
+      <LABEL index="6" value="20" />
+      <LABEL index="7" value="30" />
+      <LABEL index="8" value="40" />
+      <LABEL index="9" value="50" />
+      <LABEL index="10" value="60" />
+      <LABEL index="11" value="70" />
+      <LABEL index="12" value="80" />
+      <LABEL index="13" value="90" />
+      <LABEL index="14" value="100" />
+      <LABEL index="15" value="110" />
     </XDFAXIS>
     <XDFAXIS id="y" uniqueid="0x0">
       <indexcount>1</indexcount>
@@ -5424,8 +5424,8 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x10A4" flags="0x0">
-    <title>[P] Engine Operating Correction Curve (0ED44) [Legacy-v17]</title>
-    <description>ROM Pattern: 8pt uint8 u=2/8 range=[0..255] monotonic_dec [255,255,255,255..0,0]. Preserved from v17 (non-overlapping extent; parked in Other until target reader proof closes).</description>
+    <title>Nissan [P] mTMKN — Minus KTW Rotation Compensation (0x0ED44)</title>
+    <description>Target reader: sub_22DF8@0x4B88E in sub_4B5B0 queries this 8-point UBYTE curve with U8[FFFF85A8]. A2L KF7-312.3A[27] mTMKN (Minus KTW rotation compensation value table) is the provisional donor-family/name match. The target query is RPM-related state, but its physical scale is not established here. Keep the Z values Raw_UBYTE and retain the raw 0..7 sample-index axis; do not import donor RPM breakpoints or conversions.</description>
     <CATEGORYMEM index="0" category="48" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>8</indexcount>
