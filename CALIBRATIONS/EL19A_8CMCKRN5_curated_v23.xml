@@ -1158,7 +1158,7 @@ UpRev Nissan Tuning Guide Rev2 correspondence: Fuel Compensation Main family (gu
         <data>224</data>
         <data>240</data>
       </table>
-      <description>Target evidence identifies this as boundary A (upper) in a four-curve, 16-point UBYTE ordered-threshold family. The four curves are evaluated against a common RPM-derived query and a shared TP-like input; together they classify operation into five ordered bands. The resulting category code is written to absolute address 0x000001FA. Working knock-zone interpretation is supported by the target classifier and donor context, but exact donor-table equivalence is not established. Physical units of the compared input, downstream meaning/consumer of the category code, and any ignition-retard or torque action remain unresolved. Preserve raw UBYTE cells and the existing query representation. ROM Pattern: 16pt uint8 u=13/16 range=[0..255] non-monotonic [255,255,255,255..22,0].</description>
+      <description>Target evidence identifies this as boundary A (upper) in a four-curve, 16-point UBYTE ordered-threshold family. The four curves are evaluated against a common RPM-derived query and a shared TP-like input; together they classify operation into five ordered bands. The resulting category code is written to absolute address 0x000001FA. Working knock-zone interpretation is supported by the target classifier and donor context, but exact donor-table equivalence is not established. Physical units of the compared input, downstream meaning/consumer of the category code, and any ignition-retard or torque action remain unresolved. Preserve raw UBYTE cells and the existing query representation. ROM Pattern: 16pt uint8 u=13/16 range=[0..255] non-monotonic [255,255,255,255..22,0]. [P] First of four ordered thresholds. Query q=min(2*max(U8[FFFF85A4]-8,0),255); H=U8(U16[FFFF8494]>>8). Curves classify H into states 0–4, written at R8+0x1FA. All entry paths set R8=FFFF2150, so output state is FFFF234A. M4R axis lead is provisional; raw UBYTE; terminal state meaning unresolved.</description>
     </table>
     <table name="mTSENNRPM — [P] VSS-Indexed RPM Threshold / Conditional Cut-Request State (0x0F0B2)" category="Main//Speed &amp; RPM Limiters//Vehicle Speed &amp; Zone Thresholds" type="2D" scaling="P_Engine_RPM_Threshold_x25" storageaddress="0x0F0B2" storagetype="uint8" endian="big" sizey="8">
       <scaling name="P_Engine_RPM_Threshold_x25" units="RPM (P; 25 RPM/LSB)" expression="x*25" to_byte="x/25" format="0" fineincrement="25" coarseincrement="250" storagetype="uint8" endian="big" />
@@ -1849,7 +1849,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
         <data>224</data>
         <data>240</data>
       </table>
-      <description>ROM Pattern: 16pt uint8 u=8/16 range=[16..255] monotonic_inc [16,24,32,56..255,255]. Preserved from v17 (non-overlapping extent; parked in Other until target reader proof closes).</description>
+      <description>ROM Pattern: 16pt uint8 u=8/16 range=[16..255] monotonic_inc [16,24,32,56..255,255]. Preserved from v17 (non-overlapping extent; parked in Other until target reader proof closes). [P] Consumer: query q=min(2*max(U8[FFFF85A4]-8,0),255), RPM-derived; M4R A2L supplies provisional 400–6400 RPM/400-RPM-step axis. Compared with H=U8(U16[FFFF8494]>>8); branch sets/clears FFFF3501 bits 3 and 2. Raw UBYTE cells; donor conversion not transferred. Exact bit meaning unresolved.</description>
     </table>
     <table name="Nissan [P] mTMFPA3 — Misfire RPM Reference Curve (0x0ECDE)" category="Main//Engine Diagnostics//Misfire" storageaddress="0x0ECDE" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -1872,7 +1872,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
         <data>224</data>
         <data>240</data>
       </table>
-      <description>ROM Pattern: 16pt uint8 u=13/16 range=[14..36] non-monotonic [17,17,14,15..34,36]. Preserved from v17 (non-overlapping extent; parked in Other until target reader proof closes). Target SH-2 reader at 0x7837C inside same 0x783xx misfire module as 0x0F2F2/0x0F3FE; r=0.994 match to 19BE2A 0x0F007.</description>
+      <description>ROM Pattern: 16pt uint8 u=13/16 range=[14..36] non-monotonic [17,17,14,15..34,36]. Preserved from v17 (non-overlapping extent; parked in Other until target reader proof closes). Target SH-2 reader at 0x7837C inside same 0x783xx misfire module as 0x0F2F2/0x0F3FE; r=0.994 match to 19BE2A 0x0F007. [P] Consumer: same RPM-derived query q=min(2*max(U8[FFFF85A4]-8,0),255) and provisional M4R 400–6400 RPM axis. Its return forms the lower boundary in the FFFF3501 bits-3/2 classifier with mTMFPA1; H=U8(U16[FFFF8494]>>8). Raw UBYTE; flag meaning unresolved.</description>
     </table>
     <table name="Nissan [P] mTMFPC2 — Misfire RPM Reference Curve (0x0ECFE)" category="Main//Engine Diagnostics//Misfire" storageaddress="0x0ECFE" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -1895,7 +1895,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
         <data>224</data>
         <data>240</data>
       </table>
-      <description>Target evidence identifies this as boundary B in a four-curve, 16-point UBYTE ordered-threshold family. The four curves are evaluated against a common RPM-derived query and a shared TP-like input; together they classify operation into five ordered bands. Boundary B separates category 1 (input below A and at/above B) from category 2 (input below B and at/above C). The resulting category code is written to absolute address 0x000001FA. Working knock-zone interpretation is supported by the target classifier and donor context, but exact donor-table equivalence is not established. Physical units of the compared input, downstream meaning/consumer of the category code, and any ignition-retard or torque action remain unresolved. Preserve raw UBYTE cells and the existing query representation. ROM Pattern: 16pt uint8 u=11/16 range=[0..255] monotonic_dec [255,255,95,78..0,0].</description>
+      <description>Target evidence identifies this as boundary B in a four-curve, 16-point UBYTE ordered-threshold family. The four curves are evaluated against a common RPM-derived query and a shared TP-like input; together they classify operation into five ordered bands. Boundary B separates category 1 (input below A and at/above B) from category 2 (input below B and at/above C). The resulting category code is written to absolute address 0x000001FA. Working knock-zone interpretation is supported by the target classifier and donor context, but exact donor-table equivalence is not established. Physical units of the compared input, downstream meaning/consumer of the category code, and any ignition-retard or torque action remain unresolved. Preserve raw UBYTE cells and the existing query representation. ROM Pattern: 16pt uint8 u=11/16 range=[0..255] monotonic_dec [255,255,95,78..0,0]. [P] Second ordered threshold in the four-curve classifier. Same RPM-derived query and provisional M4R 400–6400 RPM axis. Its return compares against H=U8(U16[FFFF8494]>>8); result state 0–4 is written at FFFF234A. Raw UBYTE; state meaning unresolved.</description>
     </table>
     <table name="Nissan [P] mTMFPC3 — Misfire RPM Reference Curve (0x0ED0E)" category="Main//Engine Diagnostics//Misfire" storageaddress="0x0ED0E" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -1918,7 +1918,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
         <data>224</data>
         <data>240</data>
       </table>
-      <description>Target evidence identifies this as boundary C in a four-curve, 16-point UBYTE ordered-threshold family. The four curves are evaluated against a common RPM-derived query and a shared TP-like input; together they classify operation into five ordered bands. Boundary C separates category 2 (input below B and at/above C) from category 3 (input below C and at/above D). The resulting category code is written to absolute address 0x000001FA. Working knock-zone interpretation is supported by the target classifier and donor context, but exact donor-table equivalence is not established. Physical units of the compared input, downstream meaning/consumer of the category code, and any ignition-retard or torque action remain unresolved. Preserve raw UBYTE cells and the existing query representation. ROM Pattern: 16pt uint8 u=8/16 range=[0..255] monotonic_dec [255,255,81,69..0,0].</description>
+      <description>Target evidence identifies this as boundary C in a four-curve, 16-point UBYTE ordered-threshold family. The four curves are evaluated against a common RPM-derived query and a shared TP-like input; together they classify operation into five ordered bands. Boundary C separates category 2 (input below B and at/above C) from category 3 (input below C and at/above D). The resulting category code is written to absolute address 0x000001FA. Working knock-zone interpretation is supported by the target classifier and donor context, but exact donor-table equivalence is not established. Physical units of the compared input, downstream meaning/consumer of the category code, and any ignition-retard or torque action remain unresolved. Preserve raw UBYTE cells and the existing query representation. ROM Pattern: 16pt uint8 u=8/16 range=[0..255] monotonic_dec [255,255,81,69..0,0]. [P] Third ordered threshold in the four-curve classifier. Same RPM-derived query and provisional M4R axis; together the four curves classify H=U8(U16[FFFF8494]>>8) into state 0–4 at FFFF234A. Raw UBYTE; state meaning unresolved.</description>
     </table>
     <table name="Nissan [P] mTMFPC4 — Misfire RPM Reference Curve (0x0ED1E)" category="Main//Engine Diagnostics//Misfire" storageaddress="0x0ED1E" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -1941,7 +1941,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
         <data>224</data>
         <data>240</data>
       </table>
-      <description>Target evidence identifies this as boundary D (lower) in a four-curve, 16-point UBYTE ordered-threshold family. The four curves are evaluated against a common RPM-derived query and a shared TP-like input; together they classify operation into five ordered bands. Boundary D separates category 3 (input below C and at/above D) from category 4 (input below D). The resulting category code is written to absolute address 0x000001FA. Working knock-zone interpretation is supported by the target classifier and donor context, but exact donor-table equivalence is not established. Physical units of the compared input, downstream meaning/consumer of the category code, and any ignition-retard or torque action remain unresolved. Preserve raw UBYTE cells and the existing query representation. ROM Pattern: 16pt uint8 u=7/16 range=[0..255] monotonic_dec [255,88,73,62..0,0].</description>
+      <description>Target evidence identifies this as boundary D (lower) in a four-curve, 16-point UBYTE ordered-threshold family. The four curves are evaluated against a common RPM-derived query and a shared TP-like input; together they classify operation into five ordered bands. Boundary D separates category 3 (input below C and at/above D) from category 4 (input below D). The resulting category code is written to absolute address 0x000001FA. Working knock-zone interpretation is supported by the target classifier and donor context, but exact donor-table equivalence is not established. Physical units of the compared input, downstream meaning/consumer of the category code, and any ignition-retard or torque action remain unresolved. Preserve raw UBYTE cells and the existing query representation. ROM Pattern: 16pt uint8 u=7/16 range=[0..255] monotonic_dec [255,88,73,62..0,0]. [P] Fourth/final threshold in the four-curve classifier. Same RPM-derived query and provisional M4R axis; final boundary for the 0–4 state written at FFFF234A. Raw UBYTE; state meaning unresolved.</description>
     </table>
     <table name="[P] Engine Operating Correction Curve (0ED44) [Legacy-v17]" category="Other//Legacy Preserved Candidates (v17 &amp; Best-Guess)//2D Curves" storageaddress="0x0ED44" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -2194,7 +2194,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       </table>
       <description>ROM Pattern: 8pt uint8 u=7/8 range=[104..128] monotonic_inc [104,108,113,116..128,128]. Preserved from v17 (non-overlapping extent; parked in Other until target reader proof closes).</description>
     </table>
-    <table name="Nissan [P] Misfire Diagnosis Curve C — 8-point event-qualification vector (0x0F3FE)" category="Main//Engine Diagnostics//Misfire" storageaddress="0x0F3FE" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8">
+    <table name="Nissan [P] Misfire Diagnosis Curve C — 8-point AN27/NTC-Temperature-Dependent Qualification Vector (0x0F3FE)" category="Main//Engine Diagnostics//Misfire" storageaddress="0x0F3FE" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Y Sample Index 0..7 (physical query unresolved)" type="Static Y Axis" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8">
         <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -2207,7 +2207,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
         <data>6</data>
         <data>7</data>
       </table>
-      <description>ROM Pattern: 8pt uint8 u=2/8 range=[43..70] monotonic_dec [70,70,70,43..43,43]. Preserved from v17 (non-overlapping extent; parked in Other until target reader proof closes). Target SH-2 reader at 0x7830A inside misfire module; exact byte-for-byte match to 19BE2A 0x0F10B (Misfire curve).</description>
+      <description>[P] sub_77608 calls sub_22DF8 at 0x7830C on this 8-point UBYTE vector. Query q=min(2*U8[FFFF84B9],255), twice the current-or-held normalized thermal byte with UBYTE saturation. Return R11 participates in threshold checks with U8[FFFF84BA], ROM bytes 0x8ED6/0x8ED8 and other state before status-bit handling; exact physical condition remains unassigned. FFFF84B9 mirrors normalized AN27/channel 0x1B NTC-derived data with FFFF9B20 alternate-source and previous-cycle hold paths; ECT/IAT remains unresolved. Cells stay raw UBYTE and axis sample index 0..7; no Celsius conversion. Exact match to 19BE2A 0x0F10B is cross-reference only.</description>
     </table>
     <table name="[P] Engine Operating Correction Curve (0F52E) [Legacy-v17]" category="Other//Legacy Preserved Candidates (v17 &amp; Best-Guess)//2D Curves" storageaddress="0x0F52E" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -3293,9 +3293,9 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       </table>
       <description>ROM Pattern: CONST uint8[16] all=0 (0x0).</description>
     </table>
-    <table name="2D IMPL uint8 8x1 [CONST] (0x0E64C)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E64C" storagetype="uint8" endian="big" sizey="8">
+    <table name="Nissan [P] Misfire Diagnosis / NTC-Temperature-Dependent Qualification Curve (8-point UBYTE; 0x0E64C)" category="Main//Engine Diagnostics//Misfire" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E64C" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
+      <table name="AN27/NTC-Derived Normalized Temperature Query Byte [U8 FFFF84B9; raw 0..224 step 32; ECT/IAT unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>32</data>
@@ -3306,7 +3306,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
         <data>192</data>
         <data>224</data>
       </table>
-      <description>ROM Pattern: CONST uint8[8] all=0 (0x0).</description>
+      <description>[P] sub_77608 calls sub_22DF8 at 0x78238 on this 8-point UBYTE curve using U8[FFFF84B9]. The return is retained in R13; later either this return or ROM byte 0x850E is staged into FFFF363C+0x86 for status qualification; exact named role is unassigned. FFFF84B9 mirrors a current-or-held normalized thermal byte sourced primarily from AN27/channel 0x1B NTC, with FFFF9B20 alternate source; ECT/IAT remains unresolved. Keep query and cells raw; no Celsius conversion. All eight stock bytes are zero, but target read/use evidence means not dead data.</description>
     </table>
     <table name="2D IMPL uint8 4x1 [CONST] (0x0E654)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E654" storagetype="uint8" endian="big" sizey="4">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -5855,7 +5855,7 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
     </table>
     <table name="Nissan [P] Misfire Diagnosis Conditional Lookup/Gate Vector A (0x0E598)" category="Main//Engine Diagnostics//Misfire" storageaddress="0x0E598" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Raw Query Index [U8 FFFF84B9; 0..240 step 16; physical domain unresolved]" type="Static Y Axis" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
+      <table name="AN27/NTC-Derived Normalized Temperature Query Byte [U8 FFFF84B9; raw 0..240 step 16; ECT/IAT unresolved]" type="Static Y Axis" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
         <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
         <data>0</data>
         <data>16</data>
@@ -5874,11 +5874,11 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
         <data>224</data>
         <data>240</data>
       </table>
-      <description>[P] Target evidence: sub_77608 reads this 16-point UBYTE vector at SH-2 PC 0x78082 via sub_22E10, using U8[FFFF84B9] as the query. The target stock vector is all zero. Its returned byte is stored in the misfire routine state and then tested for bits 7 and 6 before the secondary vector is considered. Physical query domain and calibration meaning are unresolved; do not treat the zero values as proof of dead data.</description>
+      <description>[P] Target reader: sub_77608 calls sub_22E10 at 0x78082 with direct U8[FFFF84B9]. If (FFFF350E &amp; 0xC0)==0, the result is stored at FFFF2392. If both status bits are set, this lookup is skipped and zero is stored; if exactly one bit is set, neither conditional curve is called. The separate 0x0E5A8 lookup at 0x780A2 is selected only when FFFF350E bits 7 and 6 are both set; it is not gated by this curve's return. FFFF84B9 mirrors a current-or-held normalized thermal byte from the AN27/channel 0x1B NTC path, with FFFF9B20 as an alternate source; ECT/IAT identity remains unresolved. Raw UBYTE values/query coordinates retained; all-zero stock is not proof of dead data.</description>
     </table>
     <table name="Nissan [P] Misfire Diagnosis Conditional Lookup/Gate Vector B (0x0E5A8)" category="Main//Engine Diagnostics//Misfire" storageaddress="0x0E5A8" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Raw Query Index [U8 FFFF84B9; 0..240 step 16; physical domain unresolved]" type="Static Y Axis" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
+      <table name="AN27/NTC-Derived Normalized Temperature Query Byte [U8 FFFF84B9; raw 0..240 step 16; ECT/IAT unresolved]" type="Static Y Axis" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
         <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
         <data>0</data>
         <data>16</data>
@@ -5897,7 +5897,7 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
         <data>224</data>
         <data>240</data>
       </table>
-      <description>[P] Target evidence: sub_77608 reads this 16-point UBYTE vector at SH-2 PC 0x780A2 via sub_22E10, using the same U8[FFFF84B9] query. This is the conditional secondary lookup reached only after the preceding vector returns both bits 7 and 6 set. The target stock vector is all zero. Exact role and physical query domain remain unresolved; retain as an active conditional misfire-path object, not confirmed dead data.</description>
+      <description>[P] Target conditional secondary reader: sub_77608 calls sub_22E10 at 0x780A2 with direct U8[FFFF84B9] only when FFFF350E bits 7 and 6 are both set. Its return is written to the same state slot FFFF2392. Selection comes from FFFF350E, not from the preceding 0x0E598 result; that first lookup is used when both status bits are clear, while a one-bit state skips both curves. FFFF84B9 mirrors a current-or-held normalized thermal byte from the AN27/channel 0x1B NTC path, with FFFF9B20 as an alternate source; ECT/IAT identity remains unresolved. Raw UBYTE values/query coordinates retained; all-zero stock is not proof of dead data.</description>
     </table>
   </rom>
 </roms>
