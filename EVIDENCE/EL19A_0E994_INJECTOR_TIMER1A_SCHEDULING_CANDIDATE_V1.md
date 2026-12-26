@@ -103,3 +103,35 @@ The branch thunk `loc_4AB6C` is an entry in the function-pointer table at ROM `0
 ### Bounded conclusion
 
 The four-word array is a runtime minimum-bound input to a conditional RPM-indexed calculation. Its producer and physical/function identity are still open. `FFFF1D15` and `FFFF1D3A` are derived state outputs; their downstream consumers are not established by the reviewed static references. Keep `0x0E994` as a provisional RPM-indexed control-limit/correction curve, with raw UBYTE values and no Timer-1A, injector pulsewidth, or dwell attribution.
+
+
+## Additive follow-through — adjudication of every unresolved FFFF1D12 indexed access
+
+I checked all 37 rows in `EVIDENCE/WO65118_ram_byte_bit_xref_unresolved.tsv` that explicitly carry `base=ffff1d12`. None resolves to an access within the four-word array offsets `+0x12..+0x18`.
+
+### Indexed byte mutations resolved by their local index construction
+
+| Function / PCs | Resolved index(es) | Effective destination(s) | Operation |
+|---|---:|---|---|
+| `sub_422BA`: `0x422F8, 0x422FC` | `0xFF, 0xFE` | `FFFF1E11, FFFF1E10` | AND masks |
+| `sub_454AE`: `0x454DA, 0x454DE, 0x45582, 0x455AE` | `0xD4, 0xD3` | `FFFF1DE6, FFFF1DE5` | AND/OR flag bits |
+| `sub_5AACA`: `0x5ACC8` | `0xB8` | `FFFF1DCA` | AND flag bit |
+| `sub_5BA8A`: `0x5BB10, 0x5BB12, 0x5BB32, 0x5BB34, 0x5BB4E, 0x5BB90` | `0xA3` | `FFFF1DB5` | AND/OR flag bits |
+| `sub_9C194`: 22 indexed writes | `0x97, 0x98, 0x99, 0x9D, 0xB5` | `FFFF1DA9, FFFF1DAA, FFFF1DAB, FFFF1DAF, FFFF1DC7` | AND/OR flag bits |
+| `sub_9EF84`: `0x9EFA0` | `0xBA` | `FFFF1DCC` | OR flag bit |
+
+For `sub_9C194`, the index sequence is built explicitly from the initial UBYTE `0xB5` (decremented to `0x9D), then `0x97), `0x98), `0xB5), and `0x99`; other branches use the literal offsets listed above. These are state/status flag bytes in the high part of the structure, not the UWORD bound slots.
+
+### Indexed UWORD read candidate resolved
+
+The remaining unresolved `FFFF1D12)-based word access is `sub_969C2` at PC `0x96BEE`. Its local code sets `R3=FFFF1D12` and the unconditional branch delay slot sets `R0=0x30`; therefore the effective read is:
+
+`UWORD[FFFF1D12 + 0x30] = UWORD[FFFF1D42]`
+
+It is not a read of `FFFF1D24..FFFF1D2A`.
+
+### Bounded disposition after the 37-row review
+
+All explicitly based unresolved indexed accesses in WO65118 that could have hidden a writer through `GBR=FFFF1D12` have now been resolved to other addresses. Together with the corrected static xref, this leaves **no identified direct, GBR-indexed, or register-indexed writer** to the four-word minimum array in the examined access inventories.
+
+This is a materially stronger negative than the earlier “unknown producer” statement, but it is still bounded: WO65118 documents that computed-pointer roots, pointer-table transports, block-copy and `movca.l` paths are not modeled. Those mechanisms remain the only unclosed writer classes in this pass. Keep the four UWORD slots live/unknown rather than calling them dead or constant.
