@@ -55,11 +55,11 @@ The local instruction chain preceding that write is now reconciled:
 
 1. PC `0x262D2` loads the `FFFF85C4` base into `R3`; PC `0x262D6` reads `U8[FFFF85C4]` into `R2`.
 2. PC `0x262D8` loads ROM address `0x13C0F` into `R6`.
-3. PC `0x262DA` obtains a byte through indexed read `mov.b @(r0,r2),r0`. This uses the previously read `FFFF85C4` byte as part of the effective address and the incoming `R0) value as the other index component.
+3. PC `0x262DA` obtains a byte through indexed read `mov.b @(r0,r2),r0`. This uses the previously read `FFFF85C4` byte as part of the effective address and the incoming `R0` value as the other index component.
 4. PC `0x262DE` reads `U8[0x13C0F + R0]` into `R2`.
 5. PC `0x262DC` supplies `R1=FFFF3370`; PC `0x262E0` sets `R0=0x12`; PC `0x262E4` writes the table result to `FFFF3382`.
 
-**Important distinction:** this is not a simple direct lookup `ROM[0x13C0F + U8[FFFF85C4]]`. The `FFFF85C4` value participates in a prior indexed RAM read at `0x262DA); the byte returned by that read becomes the `0x13C0F` lookup index. The exact provenance and valid range of the incoming `R0) at `0x262DA`, and therefore the selected table index on each phase event, remain to be proven.
+**Important distinction:** this is not a simple direct lookup `ROM[0x13C0F + U8[FFFF85C4]]`. The `FFFF85C4` value participates in a prior indexed RAM read at `0x262DA); the byte returned by that read becomes the `0x13C0F` lookup index. The exact provenance and valid range of the incoming `R0` at `0x262DA`, and therefore the selected table index on each phase event, remain to be proven.
 
 The earlier “lookup and writer not reconciled” statement is now superseded by this local dataflow chain. The chain identifies a target lookup feeding the resolved `FFFF3382` store, but does **not** prove that all other possible writers/initializers have been found, or that the output is already a physical-cylinder number.
 
@@ -86,7 +86,7 @@ The reporting path is kept separate from the calculation producer:
 - `sub_BAE82` walks the descriptor records; `sub_BADE4` parses a source descriptor.
 - `sub_BACF2` constructs the Mode $06 response/result records at RAM base `FFFFA058`.
 
-These routines explain how the live values are described and reported; they do not yet identify who calculates or stores the per-cylinder counts. No producer edge has been established from `FFFF3382`, the five `FFFF2D2C)-relative UWORD series, or `FFFF2D64/68/6C` into the eight result fields. No current-cycle-to-EWMA update formula or reset/cycle boundary is proven.
+These routines explain how the live values are described and reported; they do not yet identify who calculates or stores the per-cylinder counts. No producer edge has been established from `FFFF3382`, the five `FFFF2D2C`-relative UWORD series, or `FFFF2D64/68/6C` into the eight result fields. No current-cycle-to-EWMA update formula or reset/cycle boundary is proven.
 
 P0300–P0304 DTC status bytes remain a separate reporting/state path and are not substituted for A2–A5 Mode $06 counts.
 
@@ -95,13 +95,13 @@ P0300–P0304 DTC status bytes remain a separate reporting/state path and are no
 | Question | Current disposition |
 |---|---|
 | Is there a known initial phase RAM state? | Yes: Path-B explicitly zero-fills the listed state bytes |
-| Is the `0x13C0F` lookup locally connected to the `FFFF3382` writer? | Yes: the indexed ROM lookup result feeds the resolved store at `0x262E4) |
-| Is the `0x13C0F` query index fully explained? | No: incoming `R0) at `0x262DA` and its valid range remain open |
+| Is the `0x13C0F` lookup locally connected to the `FFFF3382` writer? | Yes: the indexed ROM lookup result feeds the resolved store at `0x262E4` |
+| Is the `0x13C0F` query index fully explained? | No: incoming `R0` at `0x262DA` and its valid range remain open |
 | Is physical cylinder 1 synchronized to the first post-startup selector? | No |
 | Are all `FFFF3382` writers globally enumerated? | No: one static resolved writer row is present; indirect/copy/alternate paths remain bounded caveats |
 | Are the eight A2–A5 result endpoints mapped? | Yes, high confidence from descriptors |
 | Are their target-side producers or EWMA update proven? | No |
 
-Next work should therefore focus on (1) tracing incoming `R0) to `0x262DA` and bounding its query domain; (2) identifying the phase/cam/crank event that anchors selector output to physical cylinder 1; (3) closing alternate `FFFF3382` write/copy paths; and (4) following descriptor-derived result pointers backward to the actual current-cycle and EWMA stores.
+Next work should therefore focus on (1) tracing incoming `R0` to `0x262DA` and bounding its query domain; (2) identifying the phase/cam/crank event that anchors selector output to physical cylinder 1; (3) closing alternate `FFFF3382` write/copy paths; and (4) following descriptor-derived result pointers backward to the actual current-cycle and EWMA stores.
 
 **Change boundary:** read-only ROM, listing, and xref analysis. No ROM, LST, A2L, XDF, XML, calibration, workbook, scanner/tool, or live-ECU changes. No Finding/Recommendation record created. WO90377 remains **IN_PROGRESS / RECORD_ONLY**.
