@@ -456,3 +456,16 @@ A follow-up to §15 corrects both an address calculation and the interpretation 
 - `sub_45AB6` is invoked by callback `loc_467CE` at one-based callback slot 66 (pointer at `0x21980)); this proves per-dispatch execution, not repeated normal-runtime dispatch. `INT_TRAPA62` calls `sub_20DCE`, but the confirmed trap route is reset/startup and the other VBR contexts do not prove a repeating cadence.
 
 Detailed branch equations and PC evidence are in `EVIDENCE/EL19A_INITIAL_RETARD_BRANCH_PROVENANCE_2026-12-25.md §7`. Keep the provisional `mTTRADV22` ordinal label; its donor “when it steps from the idle” wording remains unverified on EL19A.
+
+
+## 17. `FFFF1D82.bit6` callback producer and dispatch ordering (2026-12-26)
+
+The selector input `FFFF1D82.bit6` has a fixed-code producer that the indexed RAM XREF missed because its store is in a return delay slot:
+
+- `sub_5A382` reads `FFFF1D82` at `0x5A384), derives a bit-6 set/clear decision, and stores the updated byte at `0x5A3B8` in the `rts` delay slot (`mov.b r0,@(6,r4)`, with `r4=FFFF1D7C`). The current WO65803 index contains the read at `0x5A384), not the delay-slot write.
+- Bit 6 is set only when `FFFF1D7C.bit6=0`, `FFFF8531 >= 0xFF` (ROM byte `0x8570)), `FFFF860B.bit3=1), and `FFFF85F5.bit7=1). Any failed test clears bit 6. The byte's other bits are preserved.
+- The 122-entry callback dispatcher starts from `0x2187C`. Slot 69 is `loc_5BE56` (pointer at `0x2198C)); its primary path calls `sub_5A382` via `0x5BF2E`, while its alternate path skips it. Slot 73 is `loc_467CE` (pointer at `0x2199C)); it calls `sub_45AB6` at `0x46838`. The producer therefore runs before the consumer in the same pass when its primary branch is taken.
+- Slot 3, `update_state_2F14_and_status_bits` (pointer at `0x21884)), writes `FFFF860B` at `0x248B8` but changes only bit 5; it preserves bit 3. The snapshot at `0x20FD0/0x20FDC` first copies old `FFFF860B` to `FFFF860F`, then copies `FFFF860D` into `FFFF860B`. With reset seed `860D=0), the first current bit 3 is clear, so an executed slot-69 producer clears bit 6 before slot 73 reads it.
+- The slot numbers correct the earlier report's off-by-seven attribution: `loc_467CE` is callback 73 at `0x2199C), not callback 66 at `0x21980). `loc_5BE56` is callback 69 at `0x2198C`.
+
+This improves the branch model but does not establish a periodic callback cadence or the initial value of the `FFFF3A20` latch. The special `0x0F31A` window remains conditionally reachable at first pass only if the initial latch is zero and the low-speed gate is true; on a later stable-clear pass, the `0x14` latch suppresses it. Keep the donor “when it steps from the idle” wording provisional.
