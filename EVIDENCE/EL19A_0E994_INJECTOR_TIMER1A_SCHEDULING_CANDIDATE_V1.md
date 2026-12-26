@@ -215,3 +215,14 @@ The value passed to sub_543CC is scaled_i. Its established ROM-parameterized tra
 This makes the selector-set path a **per-channel scaled-difference followed by a floor/raise transform**, not a literal pass-through of the ADC0-derived word. The common consumer still takes the minimum across the four transformed channel candidates and the separate FFFF1D60 bound. The source semantics/units of FFFF1598, FFFF1106+2*i and U8[F050+i] are still not assigned.
 
 **Cross-system input link:** U16[FFFF11CC+2*i] is written by sub_4B498, which reads a channel-selected U16 from the fuel-loop state and performs separate multiply/round/clamp arithmetic. This now proves that one input to the adjusted-bound calculation is derived from the per-channel fuel-processing path. It does not identify the adjusted-bound output as injector pulsewidth: loc_4AA7C consumes the min-selected result for its separate qualification calculation, and the later physical sink of FFFF1D15/FFFF1D3A remains unproven.
+### FFFF11CC provenance strengthened — per-channel accumulator
+
+The local writer body at sub_4B498 (0x4B498–0x4B582) resolves the role of one adjusted-path input more precisely:
+- GBR is established as FFFF1054; R4 is the numeric channel index and is doubled into R14 (2×channel).
+- It reads U8[FFFF1247] (base +0x1F3), U8[FFFF124C] (+0x1F8), U16[FFFF134E] (+0x2FA), and U8[FFFF85EB]. The signed difference FFFF1247 − FFFF85EB is multiplied by FFFF124C and passed through sub_223FE (the six-bit signed shift path).
+- That result is combined with U16[FFFF119C + 2×channel] at 0x4B4F2, further scaled through sub_2240C and sub_22448 with U16[FFFF134E], then added to the prior U16[FFFF11CC + 2×channel] read at 0x4B524.
+- The sum is bounded to signed 16-bit range (−32768..32767) and written back to FFFF11CC + 2×channel at 0x4B554.
+
+Thus FFFF11CC+2×channel is a **per-channel signed accumulator / filtered state** updated from the fuel-loop channel quantity and other factors. It feeds the selector-set adjusted-bound calculation as a subtractive term. Its engineering meaning and unit remain unresolved. The adjacent transfer at 0x4B55E–0x4B566 is separate: it copies FFFF1D66+2×channel to FFFF15C8+2×channel.
+
+**Still open:** the other per-channel operand FFFF1106+2×channel (base FFFF1054+0xB2) and the common word FFFF1598 (base +0x544) have now been resolved as reads at 0x47A22/0x47A26/0x47A16, but their upstream writers/meaning have not been identified. Do not conflate FFFF1106 with FFFF11CC; they are distinct four-word banks.
