@@ -1,0 +1,144 @@
+# EL19A DTC Descriptor / Option Word / SupMask Trace — 2026-12-26
+
+## Scope and result
+
+Target: pinned VERSA f501 / FID 8CMCKRN5, SH7058, 1 MiB ROM. This is a bounded target-side trace of the DTC record block, the adjacent 198-entry pointer list, its pointed-to option words, and the K-line diagnostic enumeration paths.
+
+**Disposition:**
+- The DTC record family is 198 × 12 bytes at `0x12E38–0x1377F`.
+- The adjacent object at `0x13780–0x13A97` is a 198-entry big-endian pointer list. Its entries point to distinct, even-aligned UWORD option/descriptor words in ROM data at `0x113CC–0x116F4`. This is not an executable handler table.
+- Several option-word bits have proven target-side consumers, especially `0x20`, `0x40`, `0x80`, and some secondary bits. The meanings are only partially classified.
+- **No separate EL19A DTC SupMask equivalent to the M4R A2L `vDTCMASK` has been identified.** The record flags, descriptor option word, DTC status bytes, OBD Mode $01 PID masks, and the working enumeration counter are separate objects.
+
+No ROM bytes, calibration XML, or XDF definitions were changed.
+
+## 1. Three separate per-slot objects
+
+### A. DTC record
+
+For slot `n`, the record begins at:
+
+`record(n) = 0x12E38 + 12*n`
+
+The complete family is `[0x12E38, 0x13780)`, 198 records. The big-endian DTC code is at record offset `+6..+7`. Record offset `+8` is a separate one-byte flag field, with values in this build:
+
+| Value | Count |
+|---|---:|
+| `00` | 165 |
+| `10` | 20 |
+| `20` | 5 |
+| `40` | 5 |
+| `80` | 3 |
+
+`sub_71F74` computes the slot's record address at `0x71FA0–0x71FAC`, reads record byte `+8` at `0x71FAE`, and tests bit `0x40` at `0x71FB0`. When set, execution is redirected to `sub_722FE` at `0x71FBC`. This is a record-metadata flag with a concrete central-writer consumer; it is **not** the pointed-to UWORD option field and is not proof of a complete DTC status mask.
+
+### B. Descriptor/option pointer list
+
+The table begins immediately after the DTC records:
+
+- Base: `0x13780`
+- Extent: `[0x13780, 0x13A98)`
+- Geometry: 198 × 4-byte big-endian pointers
+- Pointer formula: `0x13780 + 4*slot`
+- All 198 pointer values are unique, even-aligned, and resolve to UWORD data in `0x113CC–0x116F4`.
+
+A runtime consumer performs the sequence:
+
+`U32[0x13780 + 4*slot] -> pointer -> U16[pointer]`
+
+Examples:
+- `sub_32678`: pointer fetch at `0x326AA` / `0x326F6`, UWORD dereference at `0x326B0` / `0x326FE`.
+- `sub_331E8`: pointer fetch at `0x3325C–0x33262`, UWORD dereference at `0x33264`.
+- `sub_71F74`: pointer fetch at `0x7201C–0x72022`, UWORD dereference at `0x72024`.
+
+The words are therefore per-slot option/descriptor bitfields. “Descriptor/option pointer list” is the safer label. The older name “code-pointer/handler table” is incorrect: the destinations are data words, not executable code entry points.
+
+### C. Pointed-to UWORD option words
+
+Listing DATA bytes for the 198 targets yield 20 distinct UWORD values. Observed bit populations:
+
+| Descriptor bit | Set entries | Proven/observed use |
+|---|---:|---|
+| `0x0001` | 58 | Together with bit `0x0002`, selects one of four internal descriptor classes in `sub_98A7C`; class ranking is stored at `FFFFB2E0+0x68`. |
+| `0x0002` | 33 | Same two-bit class calculation. |
+| `0x0010` | 0 | Tested by `sub_8081C` at `0x8084C`; no current pointed-to word has this bit set. |
+| `0x0020` | 187 | `sub_80352` scans all 198 descriptors and calls `sub_80334` for entries with this bit; `sub_80334` clears bit `0x80` in that DTC slot's status byte `+1`. |
+| `0x0040` | 67 | Used by `sub_71F74` to choose between DTC status helper paths, including `sub_72884` vs `sub_72A2A` in the resolved branch. |
+| `0x0080` | 164 | Excludes a slot from two enumerated DTC-list paths: `sub_32678` and `sub_331E8`. |
+| `0x0200` | 54 | No complete semantic classification in this pass. |
+| `0x0400` | 4 | Tested by `sub_802BE`; the routine updates diagnostic bookkeeping in `FFFFA378`. Exact option meaning remains open. |
+| `0x2000` | 1 | Tested by `sub_70B62` after DTC status-byte checks; it affects the helper's boolean result. Exact option meaning remains open. |
+
+The words are not homogeneous masks with one global meaning. They contain several independently consumed option bits. Full value frequencies from the pinned listing are:
+
+`0000:6, 0020:8, 0021:10, 0060:2, 0061:8, 0081:3, 00A0:102, 00C2:2, 00E0:2, 00E1:1, 02A0:1, 02E0:9, 02E3:10, 06A0:1, 06E0:3, 22E0:1, 43E0:1, 43E1:7, 43E2:2, 43E3:19`.
+
+Evidence qualification: pointer and target UWORD populations above were extracted from the pinned annotated listing's DATA rows, whose SHA-256 is `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`. The pointer table's extent and runtime instruction uses are directly visible in the listing. This pass did not independently reopen the original ROM file for a second byte-for-byte extraction of the pointed-to words.
+
+## 2. What the descriptor bits do in target code
+
+### Bit `0x80`: enumeration exclusion
+
+`sub_3188C` routes the diagnostic channel's selector 3 to `sub_31B88`; selector value 3 then calls `sub_32678`. In `sub_32678`:
+
+1. It iterates the 198 DTC slots using the 3-byte RAM status stride.
+2. It tests status byte `FFFFA074 + 3*slot + 2`, bit `0x04`.
+3. It fetches the slot's descriptor pointer and tests pointed-to UWORD bit `0x80` at `0x326B0–0x326B6`.
+4. The bit-set case skips the slot; eligible slots contribute to the working count at `FFFF2F00+0x413`.
+5. A second pass applies the same status/descriptor gates, selects up to four entries, obtains the DTC code from the `0x12E38 + 12*slot` record family, and appends the code via `sub_33E18` at `0x3272C–0x32742`.
+
+A second selector path, `sub_331E8` (selector 7), also checks the slot's status byte `+2` bit `0x08` and descriptor bit `0x80` at `0x33256–0x3326A`, then appends selected DTC data through `sub_33E18`. This path additionally uses record byte `+1` and a lookup against `0x12844`.
+
+These are target-proven DTC enumeration/filter paths. The current listing does not establish their external service/subfunction names, so they are not labelled as a standardized UDS `ReadDTCInformation` implementation.
+
+### Bit `0x40`: DTC status-helper routing
+
+In `sub_71F74`, after the record `+8` test and special code comparisons, the current slot indexes `0x13780` and dereferences its UWORD at `0x7201C–0x72028`. Bit `0x40` participates in selecting the downstream status helper route. Other branches test fixed descriptor entries at indices `0x284`, `0x288`, `0x28C`, and `0x290`, also using bit `0x40`.
+
+### Bit `0x20`: status-byte clearing sweep
+
+`sub_80352` iterates all 198 descriptor pointers at `0x8035C–0x80376`. If the pointed-to UWORD has bit `0x20`, it calls `sub_80334(slot)`. That helper masks the slot's RAM status byte `+1` with `0x7F`, clearing bit `0x80`. This establishes a descriptor-controlled status-clear population; the broader Nissan status label remains provisional.
+
+### Secondary option bits
+
+- `sub_98A7C` reads bits `0x0001` and `0x0002`, maps the pair to one of four internal classes, and updates a minimum class byte at `FFFFB2E0+0x68`. This is a priority/classification-like consumer, not an OBD status mask.
+- `sub_802BE` tests bit `0x0400` and bit `0x2000` on the pointed-to word and updates flags at `FFFFA378+0x386/+0x388`.
+- `sub_70B62` checks bit `0x2000` after DTC status-byte `+1` checks; it changes a boolean result.
+- `sub_8081C` tests bit `0x0010`, but no current descriptor UWORD in the 198-entry pointer list has that bit set.
+
+## 3. SupMask question and false leads
+
+No separate EL19A one-byte DTC status mask analogous to M4R A2L `vDTCMASK` has been traced into the DTC enumeration paths.
+
+Keep these objects distinct:
+
+- **Record byte `record+8`:** values `00/10/20/40/80`; central `sub_71F74` tests bit `0x40`.
+- **Descriptor UWORD:** pointed-to per-slot options; multiple routines consume different bits (`0x20/0x40/0x80` and others).
+- **Runtime DTC status slot:** three bytes at `FFFFA074 + 3*slot`; consumers test and update bits per slot.
+- **Working enumeration counter:** `FFFF2F00+0x413 = FFFF3313`; initialized in `sub_31B88`, incremented/decremented in enumeration paths. It is a count, not a mask.
+- **Diagnostic dispatcher selector:** `byte_8469` is a state selector read by `sub_31B88`; its reset-to-zero writes in `sub_33E90` / `sub_33EDA` do not make it a status mask.
+- **OBD Mode $01 PID-support masks:** the `0xDFC0` family and related Mode $01 structures describe supported PIDs, not supported DTC statuses.
+- **CID-like table:** `0x14664–0x148A3` is 144 × 4 bytes of `UWORD_BE + 00 + FF`; no reader or CID-to-mask interpretation is established. The fixed `00 FF` trailer is not a proven SupMask.
+
+M4R A2L `vDTCMASK` (“DTC Status Mask (for Read DTC Information)”) and `vDTCLEV` are useful vocabulary/roadmap clues only. Their M4R RAM addresses and semantics must not be transplanted into EL19A without a target-side producer/consumer match.
+
+## 4. Request-path boundary
+
+The relevant internal K-line diagnostic path is:
+
+- `sub_3188C` dispatches an internal channel selector from `FFFF8466`.
+- Its channel 3 path enters `sub_31B88`.
+- `sub_31B88` dispatches `byte_8469` to different routines. Value 1 calls `sub_31DAA`, which the existing diagnostic extractor identifies as an OBD Mode $01 PID handler. Value 3 calls `sub_32678`; value 7 calls `sub_331E8`.
+- `sub_32678` and `sub_331E8` use the DTC record, descriptor pointer, and per-slot RAM status objects as described above.
+
+This proves target DTC enumeration/filter behavior, but it does not yet prove an external standardized Read-DTC-Information service or a caller-supplied status-mask byte. `sub_31DAA` must not be relabelled as Read-DTC-Information merely because it sits in the same dispatcher family.
+
+## 5. Next unresolved boundary
+
+The remaining focused task is to trace the producer/input side of the selector-3/selector-7 response path: identify the receive/request bytes or higher-level state that select these branches, then test whether a separate request status-mask byte is passed into an enumeration routine. Until that is resolved, the EL19A DTC SupMask remains **not identified**, rather than absent.
+
+## Provenance
+
+- Pinned target: VERSA f501, FID `8CMCKRN5`, ROM MD5 `46991697c502052752a2cabcb84c9e27`, SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`.
+- Pinned annotated listing SHA-256: `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`.
+- Reused structures: `CONTROL/WO90353.md`, `CONTROL/WO70095.md`, `INDEX/dtc_198_crosswalk.tsv`, `INDEX/dtc_198_and_writers.tsv`, `EVIDENCE/EL19A_DOMAIN_DISPOSITION/diagnostic_record_layouts_v1.tsv`.
