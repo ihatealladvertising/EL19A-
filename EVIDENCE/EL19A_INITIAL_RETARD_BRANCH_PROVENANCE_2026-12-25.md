@@ -189,3 +189,46 @@ The control-flow path is executable when its RAM-state and speed gates are met, 
 4. The source bit `FFFF860D.bit3` is initialized clear and the identified normal bit-composition writers preserve it. A set current bit could still bypass the latch test only through an unreviewed/indirect or externally supplied write; no normal software setter is established.
 
 **Final disposition:** the third curve remains a valid provisional ordinal `mTTRADV22` correspondence, but the target-side “step from idle” meaning is unproven. The precise special-curve selector is a speed/hysteresis gate combined with current status and an initially unresolved latch. Keep the provisional label and raw encoding; do not describe the stable-clear path as enabling `0x0F31A`.
+
+
+## 8. `FFFF1D82.bit6` producer, same-pass ordering, and first-pass implication (2026-12-26)
+
+### Writer proof and indexed-XREF limitation
+
+The target disassembly at `sub_5A382` proves a read/modify/write of the byte at `FFFF1D82`:
+
+- `0x5A382`: load base `FFFF1D7C` into R4.
+- `0x5A384`: read byte `FFFF1D82` into R0, preserve it in R1.
+- The routine chooses a value in R0 with bit 6 set or clear while preserving the other bits.
+- `0x5A3B6`: `rts`; its SH delay-slot instruction at `0x5A3B8` is `mov.b r0,@(6,r4)`, which commits the new byte to `FFFF1D82`.
+
+Important evidence hygiene: the current `WO65803_ram_byte_bit_xref_corrected.tsv` has the `0x5A384` read row, but no `0x5A3B8` write row. The delay-slot store is visible in the pinned LST and must be added to any later XREF-generator coverage fix; do not cite the current indexed table as if it catalogued this write.
+
+### Bit-6 logic
+
+The routine sets bit 6 only when all of these tests pass:
+
+1. `FFFF1D7C.bit6 == 0` (the byte at the base address is tested at `0x5A388–0x5A38C`).
+2. `U8[FFFF8531] >= U8[0x8570]` (indexed read from base `FFFF84D4` plus `0x5D`, compared with the first byte at ROM `0x8570`; ROM word `0x8570` is `0xFF34`, so the compared byte is `0xFF`; for an unsigned byte, this gate is true only when `FFFF8531 == 0xFF`).
+3. `FFFF860B.bit3 == 1` (`0x5A39C–0x5A3A2`).
+4. `FFFF85F5.bit7 == 1` (`0x5A3A4–0x5A3AA`).
+
+If any test fails, the routine clears bit 6 with `AND #0xBF`; if all pass, it sets bit 6 with `OR #0x40`. The remaining bits in `FFFF1D82` are preserved. This is an ordinary software-derived status gate, not merely an unknown cold-start flag.
+
+### Dispatcher order: writer precedes the reader
+
+The callback dispatcher at `0x2120C–0x21218` sets R13 to `0x7A` (122 callbacks), loads the table base `0x2187C`, and calls each four-byte entry sequentially.
+
+- Callback slot 3 (one-based) is `update_state_2F14_and_status_bits`, pointer at `0x21884`. It writes `FFFF860B` at `0x248B8`, but only changes bit 5: the preceding `AND #0xDF` / `OR #0x20` operations preserve bit 3.
+- Callback slot 69 is `loc_5BE56`, pointer at `0x2198C`. On its primary `loc_5BF08` path, it calls `sub_5A382` indirectly at `0x5BF2C–0x5BF2E`. Its alternate `loc_5BF5A` path skips `sub_5A382`, so the producer is conditional on that callback's state path.
+- Callback slot 73 is `loc_467CE`, pointer at `0x2199C`; it calls `sub_45AB6` at `0x46838`, where `FFFF1D82.bit6` is consumed at `0x45B08`.
+
+Thus, when the slot-69 primary path executes, it updates bit 6 before slot 73 reads it later in the same dispatcher pass. Correction to earlier notes: `loc_467CE` is slot **73**, with pointer at `0x2199C), not slot 66 at `0x21980`. The pointer at `0x21980` is `loc_4AB6C`; `loc_5BE56` is slot 69 at `0x2198C`.
+
+### Interaction with the reset snapshot
+
+The snapshot code copies the prior `FFFF860B` byte to `FFFF860F` at `0x20FD0), then copies `FFFF860D` to `FFFF860B` at `0x20FDC). The reset fill seeds `FFFF860B=0x4C` and `FFFF860D=0x00). After the first snapshot, current `FFFF860B.bit3` is therefore clear. The earlier slot-3 update-state callback may alter bit 5 but preserves bit 3. Consequently, if slot 69 takes its primary path on that first pass, `sub_5A382` sees bit 3 clear and clears `FFFF1D82.bit6`, irrespective of the other three set gates. Slot 73 then reads the freshly cleared bit in the same pass.
+
+On later passes, the known snapshot source remains bit-3 clear under the identified normal update paths; the stable-clear latch logic separately writes `0x14` to `FFFF3A20` when both current and previous bit 3 are clear. That nonzero latch selects ordinary `0x0F316` rather than special `0x0F31A`. The first-pass value of `FFFF3A20` remains unknown because ordinary `sub_275C` does not initialize it. Thus the special window can be selected only conditionally on that first-pass latch being zero, the low-speed bit-4 gate being set, bit2 being clear, bit6 being zero, and the callback path producing that bit-6 state; this is structural reachability, not proof of normal vehicle-operation frequency.
+
+**Updated disposition:** `FFFF1D82.bit6` is no longer an unproduced selector input. It is conditionally recomputed in callback slot 69 before its callback-slot-73 consumer. Keep the `mTTRADV22` ordinal label provisional; the donor “when it steps from the idle” description remains unproven. Also retain the unresolved cadence and first-pass latch initialization limits.
