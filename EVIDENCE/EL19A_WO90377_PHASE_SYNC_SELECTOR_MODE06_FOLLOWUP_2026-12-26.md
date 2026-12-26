@@ -59,7 +59,7 @@ The local instruction chain preceding that write is now reconciled:
 4. PC `0x262DE` reads `U8[0x13C0F + R0]` into `R2`.
 5. PC `0x262DC` supplies `R1=FFFF3370`; PC `0x262E0` sets `R0=0x12`; PC `0x262E4` writes the table result to `FFFF3382`.
 
-**Important distinction:** this is not a simple direct lookup `ROM[0x13C0F + U8[FFFF85C4]]`. The `FFFF85C4` value participates in a prior indexed RAM read at `0x262DA); the byte returned by that read becomes the `0x13C0F` lookup index. The exact provenance and valid range of the incoming `R0` at `0x262DA`, and therefore the selected table index on each phase event, remain to be proven.
+**Important distinction:** this is not a simple direct lookup `ROM[0x13C0F + U8[FFFF85C4]]`. The `FFFF85C4` value participates in a prior indexed RAM read at `0x262DA`; the byte returned by that read becomes the `0x13C0F` lookup index. The exact provenance and valid range of the incoming `R0` at `0x262DA`, and therefore the selected table index on each phase event, remain to be proven.
 
 The earlier “lookup and writer not reconciled” statement is now superseded by this local dataflow chain. The chain identifies a target lookup feeding the resolved `FFFF3382` store, but does **not** prove that all other possible writers/initializers have been found, or that the output is already a physical-cylinder number.
 
