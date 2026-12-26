@@ -1,5 +1,13 @@
 # EL19A Project State
 
+## Technical reconciliation — 2026-12-25: FFFF85CE callback-set review
+
+- Reviewed all nine fixed callback entries dispatched by `sub_2088C` for direct `FFFF85C4` structure access and a writer to offset `+0x0A = FFFF85CE`. No new writer was found in those bounded callback-entry / directly-followed paths.
+- This negative callback result does **not** mean the producer is unknown. Existing closed `CONTROL/WO65181.md` already resolves the direct writer: `loc_3470C` stores `U16[FFFF8596] >> 3` to `U16[FFFF85CE]` at PC `0x3472C). The prior conversational statement that the producer remained unidentified is superseded.
+- Reused target chain: `sub_257AC` derives `FFFF85E4` from the current/previous capture samples; `sub_34476` and `sub_21BE4` produce `FFFF8596` with the documented gate/sentinel behavior; `sub_346E0` turns `FFFF85CE` into capped UBYTE `FFFF85D1`, subsequently mirrored as the F3D6/F3DE query `FFFF85A9`.
+- The hardware timer frequency, capture channel/pin and physical meaning of the 48 MHz constant remain unresolved in WO65181. This callback review does not reopen or revise the current V23 axis/display decisions, F3D6/F3DE table semantics, or endpoint boundary.
+- Evidence note: `EVIDENCE/EL19A_FFFF85CE_CALLBACK_REVIEW_2026-12-25.md`. **Record-only:** no ROM/LST/A2L/XML/XDF/calibration/workbook/tool changes and no work-order lifecycle change.
+
 ## Technical checkpoint — 2026-12-25: OBD Mode $06 descriptor crosswalk
 
 - Completed a broad decode of the target's Mode $06 descriptor family at `0x16750`: **43 records**, `0x20` stride, last row `0x16C90`. The earlier `0x16678` note remains intact; this checkpoint supersedes its then-open semantic inventory only for the `0x16750` subregion.
