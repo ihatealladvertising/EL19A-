@@ -2018,4 +2018,17 @@ References: `CONTROL/WO90378.md`, `EVIDENCE/EL19A_scalar_alignment_v2.tsv`, `EVI
 
 References: `CONTROL/WO90379.md`, `EVIDENCE/EL19A_ROM_LOGIC_DATA_MAP_V1.md`, `EVIDENCE/EL19A_ROM_LOGIC_DATA_MAP_V1.tsv`, `EVIDENCE/EL19A_ROM_LOGIC_DATA_MAP_V1.json`, `CONTROL/WO90283.md`, archived `CONTROL/ARCHIVE/2026-12-13/WO65177.md`.
 
+
+## 2026-12-25 main application functional-zone cartography — WO90380
+
+- Published a first-pass subdivision of the WO90379 main code body [0x020404,0x0C2CC8) into 22 contiguous, non-overlapping evidence-led envelopes.
+- Pinned Stage-16 listing: 334,938 in-ROM rows fully cover the 1 MiB image. Main application span is 665,796 bytes with 592,392 CODE bytes, 73,404 DATA bytes and 1,694 subroutine labels; zone intervals and CODE/DATA/function counts reconcile exactly.
+- Anchored periodic callback infrastructure (sub_20DCE / 122-entry table 0x2187C), timer/interrupt capture, ignition scheduling, four-channel injector timer output, airflow/throttle-target conditioning, DTC response construction, Mode 01 and Mode $06 result reporting, and remaining mixed engine/monitor/control envelopes.
+- Consolidated a target-proven HCAN1 cross-cut: startup configuration is outside the main app; alternate vectors 0x20398/0x2039C/0x203A0 target OVR1/RM1/SLE1 handlers; sub_AFE5A writes HCAN1_TXPR1/TXPR0; INT_HCAN1_RM1 reads RXPR1 and mailboxes 30/29/27; sub_B437E/sub_B5392 parse received 8-byte frames; sub_B5392 stages seven payload bytes through ROM field 0x163A8 -> RAM FFFF3DBC.
+- HCAN1 transmit-request and receive handling are confirmed. This does not prove BCM peer identity, NATS semantics or a starter/engine authorization edge. WO90378 remains independent and unresolved.
+- VTC/VVT candidates remain unconfirmed under WO90375; per-cylinder misfire/Mode $06 attribution remains under WO90377. Mixed regions remain low confidence where target boundaries do not justify a narrower class.
+- RECORD_ONLY. No ROM/LST/A2L/XDF/XML/calibration/tool/workbook/Findings changes. No formal FND/REC required.
+
+References: `CONTROL/WO90380.md`, `EVIDENCE/EL19A_MAIN_APP_FUNCTIONAL_ZONES_V1.md`, `EVIDENCE/EL19A_MAIN_APP_FUNCTIONAL_ZONES_V1.tsv`, `EVIDENCE/EL19A_MAIN_APP_FUNCTIONAL_ZONES_V1.json`, `EVIDENCE/EL19A_ROM_LOGIC_DATA_MAP_V1.md`, `CONTROL/WO90265.md`, `CONTROL/WO90375.md`, `CONTROL/WO90377.md`, `CONTROL/WO90378.md`.
+
 **State:** UNLOCKED

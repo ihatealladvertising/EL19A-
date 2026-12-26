@@ -1,0 +1,23 @@
+zone	start_inclusive	end_exclusive	length_bytes	code_bytes	data_bytes	undefined_bytes	raw_ff_bytes	raw_non_ff_bytes	subroutine_labels	category	confidence
+Z01	0x020404	0x021A9C	5784	4140	1644	0	193	5591	15	Early interrupt/service routines and embedded constants	MEDIUM
+Z02	0x021A9C	0x025D36	17050	15442	1608	0	236	16814	125	Periodic state dispatcher, callback table, snapshots and common lookup/math helpers	HIGH
+Z03	0x025D36	0x02A000	17098	14388	2710	0	400	16698	12	Timer/interrupt acquisition, capture and event scheduling	MEDIUM_HIGH
+Z04	0x02A000	0x031DAA	32170	29362	2808	0	314	31856	102	ADC/input support, serial transmit and diagnostic request-state services	MEDIUM
+Z05	0x031DAA	0x036A26	19580	17808	1772	0	317	19263	68	DTC/status record readers and diagnostic response construction	HIGH
+Z06	0x036A26	0x03B2B0	18570	16626	1944	0	385	18185	50	Airflow/throttle-target signal conditioning and feedback state	MEDIUM_HIGH
+Z07	0x03B2B0	0x040000	19792	17318	2474	0	451	19341	32	Port/PFC output and mixed service, sensor and system support	MEDIUM_LOW
+Z08	0x040000	0x04A784	42884	37674	5210	0	872	42012	118	Engine signal calculation and ignition correction/scheduling preparation	MEDIUM_HIGH
+Z09	0x04A784	0x04B498	3348	2950	398	0	80	3268	13	Four-channel fuel/injection-duration calculation and timer handoff	HIGH
+Z10	0x04B498	0x052B6E	30422	26858	3564	0	644	29778	59	Mixed engine-state, filtering, sensor and lookup calculations	LOW
+Z11	0x052B6E	0x05D2AC	42814	38632	4182	0	822	41992	77	Timer compare/output, fuel-shaping and mixed channel calculations	MEDIUM
+Z12	0x05D2AC	0x05FA70	10180	9256	924	0	145	10035	29	SCI2 bidirectional serial plus separate timer/event services	MEDIUM
+Z13	0x05FA70	0x0644B2	19010	16568	2442	0	281	18729	1	Large mixed state/control routine with embedded lookup data	LOW
+Z14	0x0644B2	0x070000	47950	41298	6652	0	1087	46863	176	Engine-state and signal-processing lookup consumers	LOW
+Z15	0x070000	0x080000	65536	57806	7730	0	1221	64315	141	DTC fault handling and engine/diagnostic qualification	MEDIUM_HIGH
+Z16	0x080000	0x090000	65536	59606	5930	0	1088	64448	123	Misfire/event-monitor and diagnostic state processing	MEDIUM
+Z17	0x090000	0x0AE670	124528	110540	13988	0	2271	122257	364	Mixed engine, sensor, monitor and control routines	LOW
+Z18	0x0AE670	0x0AFB1A	5290	4698	592	0	113	5177	22	Periodic callback cluster and conditional Channel-7 buffer-output path	MEDIUM
+Z19	0x0AFB1A	0x0AFE5A	832	750	82	0	6	826	4	HCAN1 overrun interrupt and adjacent controller/mailbox maintenance	MEDIUM_HIGH
+Z20	0x0AFE5A	0x0B437E	17700	15964	1736	0	293	17407	62	Service-record dispatcher with HCAN1 mailbox transmit request	MEDIUM_HIGH
+Z21	0x0B437E	0x0B5818	5274	5008	266	0	103	5171	23	HCAN1 receive-message parser, buffer copies and status/ack interrupt handlers	HIGH
+Z22	0x0B5818	0x0C2CC8	54448	49700	4748	0	960	53488	78	Diagnostic/service reporting, Mode 01 and Mode $06 result construction with mixed application state	MEDIUM_HIGH

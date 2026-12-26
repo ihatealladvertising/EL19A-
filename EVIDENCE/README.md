@@ -65,6 +65,9 @@ Older caller-entry diagnostic snapshots V2–V21 were relocated byte-for-byte to
 
 - [EL19A f501 ROM logic/data region map V1](EL19A_ROM_LOGIC_DATA_MAP_V1.md) — first-pass non-overlapping 31-region partition, with boundaries, coarse classes and confidence.
 
+- [EL19A main application functional zones V1](EL19A_MAIN_APP_FUNCTIONAL_ZONES_V1.md) — 22 evidence-led application envelopes, exact CODE/DATA counts and HCAN1 transmit/receive paths.
+- [Functional-zone boundary TSV](EL19A_MAIN_APP_FUNCTIONAL_ZONES_V1.tsv) · [machine-readable summary](EL19A_MAIN_APP_FUNCTIONAL_ZONES_V1.json)
+
 ## Archive policy
 
 - Archive superseded outputs only after checking current code, workflow and active-document references.
