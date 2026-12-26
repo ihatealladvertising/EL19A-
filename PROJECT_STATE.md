@@ -403,3 +403,12 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - Large residuals `0x0CF56`, `0x0C456`, `0x0BD56`, and `0x11DC4` remain unpromoted because no EL19A target reader/axis proof was established. Same-address donor observations are not target proof.
 - Current V23 XML was independently read as **472 unique roots / 462 nested axes** (330 2D, 66 3D, 76 1D), SHA-256 `b4651b7787f11d70450c632a15416846feb16ac56e4659befa4a55c847dce3cf`. It and the existing XDF remain unchanged. The builder pin (`c2f19196...`), workflow pin (`496ec307...`) and bridge test counts remain tied to older, incompatible V23 snapshots; a separate V24/release-integration work order is required to reconcile source XML, manifest, XDF, builder, workflow and tests before regeneration.
 - This package is RECORD_ONLY. No ROM, LST, A2L, XML/XDF, calibration cells, scanner/tool source, build scripts, CI workflow or tests were changed. WO90381 remains IN_PROGRESS pending final path readback and lifecycle closeout.
+
+
+## 2026-12-26 — V6 R22 phase-limit state trace
+
+- Added EVIDENCE/EL19A_ROM_CARTOGRAPHY_V6_R22_PHASE_LIMIT_STATE_TRACE_2026-12-26.md. The shared-table reader's FFFF9F16 ceiling is explicitly set by target code: phase A stores max 0x48 with FFFF9F17 selector 0; phase B stores max 0x62 with selector 1. FFFF9F15 is initialized as the current/base index byte.
+- The 0x99A9C reader computes an indexed offset, compares it against FFFF9F16 and selects 0x154E0 or 0x15529 from FFFF9F17. This closes the phase-limit producer for that guarded reader and supports the same 73/99 windows recorded in V5.
+- The separate 0x99D50 path uses FFFF3514.bit6 and FFFF2900. It shares the limits and table bases but remains a separate RAM state representation; no alias or atomic linkage is inferred.
+- Direct indexed accesses in the 0x999CA–0x999FC branch do not show the same local FFFF9F16 compare; their upstream index range remains open. The 73/99 phase windows are not promoted to a complete all-reader global extent, and [0x1558C,0x155C4) remains residual.
+- Updated logical overlays L26/L27 and EVIDENCE/README.md. RECORD_ONLY; physical regions and functional zones unchanged. No ROM, LST, A2L, XML/XDF, calibration scaling, scanner/tool source or work-order lifecycle changed.
