@@ -160,7 +160,7 @@ Z10 should remain a mixed category. It has active arithmetic/lookup paths but no
 - `sub_4B5B0` is larger and more stateful. It uses FFFF84B4, FFFF1054, FFFF8494, FFFF859C, FFFF84D4, FFFF2150 and FFFF99E4 neighborhoods and applies multiple state/threshold conditions.
 - A Z10 tail calls the first Z11 routine `sub_52B6E` at PC `0x523AE`, giving an explicit handoff at the next zone boundary.
 
-**Pathway:** Z09 channel result/state → Z10 per-channel transform and bounded staging → Z11 fuel shaping/state; independent engine-state predicates also use shared FFFF1054/FFFF84B4/Ffff2150 neighborhoods.
+**Pathway:** Z09 channel result/state → Z10 per-channel transform and bounded staging → Z11 fuel shaping/state; independent engine-state predicates also use shared FFFF1054/FFFF84B4/FFFF2150 neighborhoods.
 
 **Confidence:** LOW for a zone-wide physical label; HIGH only for individual subroutine mechanics where traced.
 
