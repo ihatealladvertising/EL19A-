@@ -1080,7 +1080,7 @@ UpRev Nissan Tuning Guide Rev2 correspondence: Fuel Compensation Main family (gu
       </table>
       <description>Evidence: [P; target lookup call and ECT query confirmed; strong VQ40 XDF donor correspondence]. Target sub_22DF8@0x43E74 reads this 8-point UBYTE curve using AN27 ECT input U8[FFFF84B8]. The vector [104,108,113,117,121,124,128,128] closely matches VQ40 XDF 19BE2A.xdf 0xE497, named "Burn model - burning speed vs coolant" (MAE 1.375 raw counts; maximum difference 5). The donor indicates a coolant-dependent burning-speed factor below unity when cold, reaching unity at 80°C; that meaning is a strong semantic lead, not a transfer of donor scaling. Retain target Z as Raw_UBYTE; value 128 is the neutral factor in the target multiply chain. This modifier contributes to the internal burn-model result, not a proven direct spark-angle or degree value. ROM Pattern: 8pt uint8 values [104,108,113,117,121,124,128,128].</description>
     </table>
-    <table name="Misfire Diagnosis Map A (16x16) (0x0B012)" category="Main//Engine Diagnostics//Misfire" type="3D" scaling="Raw_UBYTE" storageaddress="0x0B012" storagetype="uint8" endian="big" sizex="16" sizey="16">
+    <table name="Nissan [P] Misfire Diagnosis / Rotational-Roughness Threshold Map A (16×16) (0x0B012)" category="Main//Engine Diagnostics//Misfire" type="3D" scaling="Raw_UBYTE" storageaddress="0x0B012" storagetype="uint8" endian="big" sizex="16" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Raw Query Index (U16[FFFF8494] &gt;&gt; 8) @ 0x0E0E2" type="X Axis" scaling="Axis_Raw" storageaddress="0x0E0E2" storagetype="uint8" endian="big" sizex="16">
         <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -1090,7 +1090,7 @@ UpRev Nissan Tuning Guide Rev2 correspondence: Fuel Compensation Main family (gu
       </table>
       <description>Evidence: [2026-12-24 TARGET-SIDE RECONCILIATION] U8[FFFF85A4]=min(U16[FFFF85DA]&gt;&gt;5,255); Y breakpoints provisionally displayed at 50 RPM/bin; target query conversion remains unreconciled. [SH7058-TARGET] sub_22DA8@0x77CC8: Y=0x0E0BE [8,16,20,24,32,40,48,56,64,72,80,88,96,104,112,120] -&gt; 3200..48000 RPM (400... ROM Pattern: 16x16 uint8 u=69/256 range=[13..128] (rows_inc, bit7_set=52/256). XDF semantic alternative retained, not promoted: 19BE2A.xdf 0xB191 maps to target 0x0B012 and calls it 'Misfire detection threshold (A)' [?]. This conflicts with the EL19A target-side Knock Slice Map 1 reader/axis evidence; preserve the target-side title and record misfire-threshold as an unresolved donor alternative.  CF48D wiki-method transfer (assumed correct): CF48D 0x09CF1 - Misfire Diagnosis Map A; target rotational-interval and rolling-event-history path supports the misfire family.</description>
     </table>
-    <table name="Misfire Diagnosis Map B (16x16) (0x0B112)" category="Main//Engine Diagnostics//Misfire" type="3D" scaling="Raw_UBYTE" storageaddress="0x0B112" storagetype="uint8" endian="big" sizex="16" sizey="16">
+    <table name="Nissan [P] Misfire Diagnosis / Rotational-Roughness Threshold Map B (16×16) (0x0B112)" category="Main//Engine Diagnostics//Misfire" type="3D" scaling="Raw_UBYTE" storageaddress="0x0B112" storagetype="uint8" endian="big" sizex="16" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Raw Query Index (U16[FFFF8494] &gt;&gt; 8) @ 0x0E0E2" type="X Axis" scaling="Axis_Raw" storageaddress="0x0E0E2" storagetype="uint8" endian="big" sizex="16">
         <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -1100,7 +1100,7 @@ UpRev Nissan Tuning Guide Rev2 correspondence: Fuel Compensation Main family (gu
       </table>
       <description>Evidence: [2026-12-24 TARGET-SIDE RECONCILIATION] U8[FFFF85A4]=min(U16[FFFF85DA]&gt;&gt;5,255); Y breakpoints provisionally displayed at 50 RPM/bin; target query conversion remains unreconciled. [SH7058-TARGET] sub_22DA8@0x77CE2: Y=0x0E0BE [8,16,20,24,32,40,48,56,64,72,80,88,96,104,112,120] -&gt; 3200..48000 RPM (400... ROM Pattern: 16x16 uint8 u=47/256 range=[13..128] (rows_inc, bit7_set=1/256). XDF semantic alternative retained, not promoted: 19BE2A.xdf 0xB291 maps to target 0x0B112 and calls it 'Misfire detection threshold (B)' [?]. This conflicts with the EL19A target-side Knock Slice Map 2 reader/axis evidence; preserve the target-side title and record misfire-threshold as an unresolved donor alternative.  CF48D wiki-method transfer (assumed correct): CF48D 0x09DF1 - Misfire Diagnosis Map B; target selector-exclusive branch retained.</description>
     </table>
-    <table name="Misfire Diagnosis Basic Map (16x16) (0x0B212)" category="Main//Engine Diagnostics//Misfire" type="3D" scaling="Raw_UBYTE" storageaddress="0x0B212" storagetype="uint8" endian="big" sizex="16" sizey="16">
+    <table name="Nissan [P] Misfire Diagnosis Basic / Baseline Map (16×16) (0x0B212)" category="Main//Engine Diagnostics//Misfire" type="3D" scaling="Raw_UBYTE" storageaddress="0x0B212" storagetype="uint8" endian="big" sizex="16" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Raw Query Index (U16[FFFF8494] &gt;&gt; 8) @ 0x0E0E2" type="X Axis" scaling="Axis_Raw" storageaddress="0x0E0E2" storagetype="uint8" endian="big" sizex="16">
         <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -1851,7 +1851,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       </table>
       <description>ROM Pattern: 16pt uint8 u=8/16 range=[16..255] monotonic_inc [16,24,32,56..255,255]. Preserved from v17 (non-overlapping extent; parked in Other until target reader proof closes).</description>
     </table>
-    <table name="Misfire Diagnosis Curve B (0x0ECDE)" category="Main//Engine Diagnostics//Misfire" storageaddress="0x0ECDE" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
+    <table name="Nissan [P] Misfire Diagnosis Curve B — 16-point event-qualification vector (0x0ECDE)" category="Main//Engine Diagnostics//Misfire" storageaddress="0x0ECDE" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Y Raw Query Grid 0..240" type="Static Y Axis" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
         <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -2087,7 +2087,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       </table>
       <description>Use (mTTNKAS): After-start idle/fuel speed correction vs engine rotations. ROM Pattern: 16pt uint8 u=10/16 range=[0..64] monotonic_dec [64,64,64,64..22,0]. Preserved from v17 (non-overlapping extent; parked in Other until target reader proof closes). Target SH-2 proof at 0x4DD68 multiplying after-start enrichment term at 0x4DD76; r=0.982 match to 19BE2A 0x0EFAF.</description>
     </table>
-    <table name="Misfire Diagnosis Curve A (0x0F2F2)" category="Main//Engine Diagnostics//Misfire" storageaddress="0x0F2F2" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
+    <table name="Nissan [P] Misfire Diagnosis Curve A — 16-point event-qualification vector (0x0F2F2)" category="Main//Engine Diagnostics//Misfire" storageaddress="0x0F2F2" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Y Sample Index 0..15 (physical query unresolved)" type="Static Y Axis" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
         <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -2194,7 +2194,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
       </table>
       <description>ROM Pattern: 8pt uint8 u=7/8 range=[104..128] monotonic_inc [104,108,113,116..128,128]. Preserved from v17 (non-overlapping extent; parked in Other until target reader proof closes).</description>
     </table>
-    <table name="Misfire Diagnosis Curve C (0x0F3FE)" category="Main//Engine Diagnostics//Misfire" storageaddress="0x0F3FE" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8">
+    <table name="Nissan [P] Misfire Diagnosis Curve C — 8-point event-qualification vector (0x0F3FE)" category="Main//Engine Diagnostics//Misfire" storageaddress="0x0F3FE" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Y Sample Index 0..7 (physical query unresolved)" type="Static Y Axis" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8">
         <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
