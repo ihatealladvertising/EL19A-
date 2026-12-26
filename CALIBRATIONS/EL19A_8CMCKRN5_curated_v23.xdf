@@ -3361,7 +3361,7 @@ UpRev Nissan Tuning Guide Rev2 correspondence: Fuel Compensation Main family (gu
   </XDFCONSTANT>
   <XDFTABLE uniqueid="0x1069" flags="0x0">
     <title>Nissan [P] mTMFPC1 — Misfire RPM Reference Curve (0x0ECEE)</title>
-    <description>[P] EL19A target mapping to M4R A2L symbol mTMFPC1 (donor address 0x0D52A; function group KF7-500.26[17], “All range misfiring diagnosis”). Target structure: a 16-point UBYTE vector, one member of the six consecutive 0x10-spaced curves at 0x0ECCE–0x0ED1E, read by sub_77608 at SH-2 PC 0x77F70 through the 16-point UBYTE lookup helper. The A2L describes all six donor curves on a fixed 400–6400 RPM axis (400 RPM steps); the target family has the matching geometry and an RPM-derived query. This is a relaxed, provisional symbol correspondence based on function group, ordering, geometry, and target reader—not a claim that donor and target cell values are identical. Keep cell scaling Raw UBYTE. Donor conversion 0–31.875 is not applied to EL19A pending target arithmetic proof.</description>
+    <description>[P] EL19A target mapping to M4R A2L symbol mTMFPC1 (donor address 0x0D52A; function group KF7-500.26[17], “All range misfiring diagnosis”). Target structure: a 16-point UBYTE vector, one member of the six consecutive 0x10-spaced curves at 0x0ECCE–0x0ED1E, read by sub_77608 at SH-2 PC 0x77F70 through the 16-point UBYTE lookup helper. The A2L describes all six donor curves on a fixed 400–6400 RPM axis (400 RPM steps); the target family has the matching geometry and an RPM-derived query. This is a relaxed, provisional symbol correspondence based on function group, ordering, geometry, and target reader—not a claim that donor and target cell values are identical. Keep cell scaling Raw UBYTE. Donor conversion 0–31.875 is not applied to EL19A pending target arithmetic proof. [P] First of four ordered thresholds; query q=min(2*max(U8[FFFF85A4]-8,0),255), compared against H=U8(U16[FFFF8494]>>8). Four curves classify H into states 0–4 at FFFF234A. R8 is FFFF2150 on every entry path, resolving the output base. M4R 400–6400 RPM axis provisional; raw UBYTE; terminal state meaning unresolved.</description>
     <CATEGORYMEM index="0" category="14" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>16</indexcount>
@@ -5200,7 +5200,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
   </XDFTABLE>
   <XDFTABLE uniqueid="0x109F" flags="0x0">
     <title>Nissan [P] mTMFPA1 — Misfire RPM Reference Curve (0x0ECCE)</title>
-    <description>[P] EL19A target mapping to M4R A2L symbol mTMFPA1 (donor address 0x0D50A; function group KF7-500.26[17], “All range misfiring diagnosis”). Target structure: a 16-point UBYTE vector, one member of the six consecutive 0x10-spaced curves at 0x0ECCE–0x0ED1E, read by sub_77608 at SH-2 PC 0x78378 through the 16-point UBYTE lookup helper. The A2L describes all six donor curves on a fixed 400–6400 RPM axis (400 RPM steps); the target family has the matching geometry and an RPM-derived query. This is a relaxed, provisional symbol correspondence based on function group, ordering, geometry, and target reader—not a claim that donor and target cell values are identical. Keep cell scaling Raw UBYTE. Donor conversion 0–31.875 is not applied to EL19A pending target arithmetic proof.</description>
+    <description>[P] EL19A target mapping to M4R A2L symbol mTMFPA1 (donor address 0x0D50A; function group KF7-500.26[17], “All range misfiring diagnosis”). Target structure: a 16-point UBYTE vector, one member of the six consecutive 0x10-spaced curves at 0x0ECCE–0x0ED1E, read by sub_77608 at SH-2 PC 0x78378 through the 16-point UBYTE lookup helper. The A2L describes all six donor curves on a fixed 400–6400 RPM axis (400 RPM steps); the target family has the matching geometry and an RPM-derived query. This is a relaxed, provisional symbol correspondence based on function group, ordering, geometry, and target reader—not a claim that donor and target cell values are identical. Keep cell scaling Raw UBYTE. Donor conversion 0–31.875 is not applied to EL19A pending target arithmetic proof. [P] Query q=min(2*max(U8[FFFF85A4]-8,0),255); M4R A2L supplies provisional 400–6400 RPM/400-RPM-step axis. Compared with H=U8(U16[FFFF8494]>>8), this curve participates in setting/clearing FFFF3501 bits 3 and 2 with mTMFPA3. Raw UBYTE; donor conversion not transferred; exact flag meaning unresolved.</description>
     <CATEGORYMEM index="0" category="14" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>16</indexcount>
@@ -5245,7 +5245,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
   </XDFTABLE>
   <XDFTABLE uniqueid="0x10A0" flags="0x0">
     <title>Nissan [P] mTMFPA3 — Misfire RPM Reference Curve (0x0ECDE)</title>
-    <description>[P] EL19A target mapping to M4R A2L symbol mTMFPA3 (donor address 0x0D51A; function group KF7-500.26[17], “All range misfiring diagnosis”). Target structure: a 16-point UBYTE vector, one member of the six consecutive 0x10-spaced curves at 0x0ECCE–0x0ED1E, read by sub_77608 at SH-2 PC 0x78380 through the 16-point UBYTE lookup helper. The A2L describes all six donor curves on a fixed 400–6400 RPM axis (400 RPM steps); the target family has the matching geometry and an RPM-derived query. This is a relaxed, provisional symbol correspondence based on function group, ordering, geometry, and target reader—not a claim that donor and target cell values are identical. Keep cell scaling Raw UBYTE. Donor conversion 0–31.875 is not applied to EL19A pending target arithmetic proof.</description>
+    <description>[P] EL19A target mapping to M4R A2L symbol mTMFPA3 (donor address 0x0D51A; function group KF7-500.26[17], “All range misfiring diagnosis”). Target structure: a 16-point UBYTE vector, one member of the six consecutive 0x10-spaced curves at 0x0ECCE–0x0ED1E, read by sub_77608 at SH-2 PC 0x78380 through the 16-point UBYTE lookup helper. The A2L describes all six donor curves on a fixed 400–6400 RPM axis (400 RPM steps); the target family has the matching geometry and an RPM-derived query. This is a relaxed, provisional symbol correspondence based on function group, ordering, geometry, and target reader—not a claim that donor and target cell values are identical. Keep cell scaling Raw UBYTE. Donor conversion 0–31.875 is not applied to EL19A pending target arithmetic proof. [P] Shares RPM-derived q=min(2*max(U8[FFFF85A4]-8,0),255) and provisional M4R 400–6400 RPM axis. Together with mTMFPA1 its result classifies H=U8(U16[FFFF8494]>>8) into FFFF3501 bits 3/2; exact flag meaning unresolved. Raw UBYTE; donor conversion not transferred.</description>
     <CATEGORYMEM index="0" category="14" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>16</indexcount>
@@ -5290,7 +5290,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
   </XDFTABLE>
   <XDFTABLE uniqueid="0x10A1" flags="0x0">
     <title>Nissan [P] mTMFPC2 — Misfire RPM Reference Curve (0x0ECFE)</title>
-    <description>[P] EL19A target mapping to M4R A2L symbol mTMFPC2 (donor address 0x0D53A; function group KF7-500.26[17], “All range misfiring diagnosis”). Target structure: a 16-point UBYTE vector, one member of the six consecutive 0x10-spaced curves at 0x0ECCE–0x0ED1E, read by sub_77608 at SH-2 PC 0x77F78 through the 16-point UBYTE lookup helper. The A2L describes all six donor curves on a fixed 400–6400 RPM axis (400 RPM steps); the target family has the matching geometry and an RPM-derived query. This is a relaxed, provisional symbol correspondence based on function group, ordering, geometry, and target reader—not a claim that donor and target cell values are identical. Keep cell scaling Raw UBYTE. Donor conversion 0–31.875 is not applied to EL19A pending target arithmetic proof.</description>
+    <description>[P] EL19A target mapping to M4R A2L symbol mTMFPC2 (donor address 0x0D53A; function group KF7-500.26[17], “All range misfiring diagnosis”). Target structure: a 16-point UBYTE vector, one member of the six consecutive 0x10-spaced curves at 0x0ECCE–0x0ED1E, read by sub_77608 at SH-2 PC 0x77F78 through the 16-point UBYTE lookup helper. The A2L describes all six donor curves on a fixed 400–6400 RPM axis (400 RPM steps); the target family has the matching geometry and an RPM-derived query. This is a relaxed, provisional symbol correspondence based on function group, ordering, geometry, and target reader—not a claim that donor and target cell values are identical. Keep cell scaling Raw UBYTE. Donor conversion 0–31.875 is not applied to EL19A pending target arithmetic proof. [P] Second ordered threshold in the four-curve classifier. Same RPM-derived query and provisional M4R axis; participates in state 0–4 written at FFFF234A. Raw UBYTE; state meaning unresolved.</description>
     <CATEGORYMEM index="0" category="14" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>16</indexcount>
@@ -5335,7 +5335,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
   </XDFTABLE>
   <XDFTABLE uniqueid="0x10A2" flags="0x0">
     <title>Nissan [P] mTMFPC3 — Misfire RPM Reference Curve (0x0ED0E)</title>
-    <description>[P] EL19A target mapping to M4R A2L symbol mTMFPC3 (donor address 0x0D54A; function group KF7-500.26[17], “All range misfiring diagnosis”). Target structure: a 16-point UBYTE vector, one member of the six consecutive 0x10-spaced curves at 0x0ECCE–0x0ED1E, read by sub_77608 at SH-2 PC 0x77F80 through the 16-point UBYTE lookup helper. The A2L describes all six donor curves on a fixed 400–6400 RPM axis (400 RPM steps); the target family has the matching geometry and an RPM-derived query. This is a relaxed, provisional symbol correspondence based on function group, ordering, geometry, and target reader—not a claim that donor and target cell values are identical. Keep cell scaling Raw UBYTE. Donor conversion 0–31.875 is not applied to EL19A pending target arithmetic proof.</description>
+    <description>[P] EL19A target mapping to M4R A2L symbol mTMFPC3 (donor address 0x0D54A; function group KF7-500.26[17], “All range misfiring diagnosis”). Target structure: a 16-point UBYTE vector, one member of the six consecutive 0x10-spaced curves at 0x0ECCE–0x0ED1E, read by sub_77608 at SH-2 PC 0x77F80 through the 16-point UBYTE lookup helper. The A2L describes all six donor curves on a fixed 400–6400 RPM axis (400 RPM steps); the target family has the matching geometry and an RPM-derived query. This is a relaxed, provisional symbol correspondence based on function group, ordering, geometry, and target reader—not a claim that donor and target cell values are identical. Keep cell scaling Raw UBYTE. Donor conversion 0–31.875 is not applied to EL19A pending target arithmetic proof. [P] Third ordered threshold in the four-curve classifier. Same RPM-derived query and provisional M4R axis; participates in state 0–4 written at FFFF234A. Raw UBYTE; state meaning unresolved.</description>
     <CATEGORYMEM index="0" category="14" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>16</indexcount>
@@ -5380,7 +5380,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
   </XDFTABLE>
   <XDFTABLE uniqueid="0x10A3" flags="0x0">
     <title>Nissan [P] mTMFPC4 — Misfire RPM Reference Curve (0x0ED1E)</title>
-    <description>[P] EL19A target mapping to M4R A2L symbol mTMFPC4 (donor address 0x0D55A; function group KF7-500.26[17], “All range misfiring diagnosis”). Target structure: a 16-point UBYTE vector, one member of the six consecutive 0x10-spaced curves at 0x0ECCE–0x0ED1E, read by sub_77608 at SH-2 PC 0x77F8A through the 16-point UBYTE lookup helper. The A2L describes all six donor curves on a fixed 400–6400 RPM axis (400 RPM steps); the target family has the matching geometry and an RPM-derived query. This is a relaxed, provisional symbol correspondence based on function group, ordering, geometry, and target reader—not a claim that donor and target cell values are identical. Keep cell scaling Raw UBYTE. Donor conversion 0–31.875 is not applied to EL19A pending target arithmetic proof.</description>
+    <description>[P] EL19A target mapping to M4R A2L symbol mTMFPC4 (donor address 0x0D55A; function group KF7-500.26[17], “All range misfiring diagnosis”). Target structure: a 16-point UBYTE vector, one member of the six consecutive 0x10-spaced curves at 0x0ECCE–0x0ED1E, read by sub_77608 at SH-2 PC 0x77F8A through the 16-point UBYTE lookup helper. The A2L describes all six donor curves on a fixed 400–6400 RPM axis (400 RPM steps); the target family has the matching geometry and an RPM-derived query. This is a relaxed, provisional symbol correspondence based on function group, ordering, geometry, and target reader—not a claim that donor and target cell values are identical. Keep cell scaling Raw UBYTE. Donor conversion 0–31.875 is not applied to EL19A pending target arithmetic proof. [P] Fourth/final threshold in the four-curve classifier. Same RPM-derived query and provisional M4R axis; final boundary for state 0–4 written at FFFF234A. Raw UBYTE; state meaning unresolved.</description>
     <CATEGORYMEM index="0" category="14" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>16</indexcount>
@@ -5961,12 +5961,12 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x10B1" flags="0x0">
-    <title>Nissan [P] Misfire Diagnosis Curve C — 8-point event-qualification vector (0x0F3FE)</title>
-    <description>[P] Target-confirmed misfire-monitor curve C. An 8-point UBYTE vector is read at SH-2 PC 0x7830A within the misfire-monitor routine. Cross-reference: exact byte-vector match to 19BE2A 0x0F10B. The sample/query domain is not yet established; retain the display index only and raw UBYTE data.</description>
+    <title>Nissan [P] Misfire Diagnosis Curve C — 8-point AN27/NTC-Temperature-Dependent Qualification Vector (0x0F3FE)</title>
+    <description>[P] sub_77608 calls sub_22DF8 at 0x7830C on this 8-point UBYTE vector. Query q=min(2*U8[FFFF84B9],255), twice the current-or-held normalized thermal byte with UBYTE saturation. Return R11 participates in threshold checks with U8[FFFF84BA], ROM bytes 0x8ED6/0x8ED8 and other state before status-bit handling; exact physical condition remains unassigned. FFFF84B9 mirrors normalized AN27/channel 0x1B NTC-derived data with FFFF9B20 alternate-source and previous-cycle hold paths; ECT/IAT remains unresolved. Cells stay raw UBYTE and axis sample index 0..7; no Celsius conversion. Exact match to 19BE2A 0x0F10B is cross-reference only.</description>
     <CATEGORYMEM index="0" category="14" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>8</indexcount>
-      <units>raw</units>
+      <units>sample index 0..7; query min(2*FFFF84B9,255)</units>
       <outputtype>4</outputtype>
       <DALINK index="0" />
       <LABEL index="0" value="0" />
@@ -8889,12 +8889,12 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x10FD" flags="0x0">
-    <title>2D IMPL uint8 8x1 [CONST] (0x0E64C)</title>
-    <description>ROM Pattern: CONST uint8[8] all=0 (0x0).</description>
-    <CATEGORYMEM index="0" category="51" />
+    <title>Nissan [P] Misfire Diagnosis / NTC-Temperature-Dependent Qualification Curve (8-point UBYTE; 0x0E64C)</title>
+    <description>[P] sub_77608 calls sub_22DF8 at 0x78238 on this 8-point UBYTE curve using U8[FFFF84B9]. The return is retained in R13; later either this return or ROM byte 0x850E is staged into FFFF363C+0x86 for status qualification; exact named role is unassigned. FFFF84B9 mirrors a current-or-held normalized thermal byte sourced primarily from AN27/channel 0x1B NTC, with FFFF9B20 alternate source; ECT/IAT remains unresolved. Keep query and cells raw; no Celsius conversion. All eight stock bytes are zero, but target read/use evidence means not dead data.</description>
+    <CATEGORYMEM index="0" category="14" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>8</indexcount>
-      <units>raw</units>
+      <units>raw normalized thermal query byte (FFFF84B9; ECT/IAT unresolved)</units>
       <outputtype>4</outputtype>
       <DALINK index="0" />
       <LABEL index="0" value="0" />
@@ -16054,11 +16054,11 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
 
 <XDFTABLE uniqueid="0x11D0" flags="0x0">
     <title>Nissan [P] Misfire Diagnosis Conditional Lookup/Gate Vector A (0x0E598)</title>
-    <description>[P] Target-confirmed active conditional lookup in the misfire routine. sub_77608 calls the 16-point UBYTE helper sub_22E10 at PC 0x78082 with U8[FFFF84B9] as query. The target stock vector is all zero. Its result is stored in routine state and bits 7 and 6 are tested before the secondary lookup. Exact physical query domain and semantic role remain unresolved. Raw UBYTE cells retained; all-zero stock data is not treated as proof of dead data.</description>
+    <description>[P] Target reader: sub_77608 calls sub_22E10 at 0x78082 with direct U8[FFFF84B9]. If (FFFF350E &amp; 0xC0)==0, the result is stored at FFFF2392. If both status bits are set, this lookup is skipped and zero is stored; if exactly one bit is set, neither conditional curve is called. The separate 0x0E5A8 lookup at 0x780A2 is selected only when FFFF350E bits 7 and 6 are both set; it is not gated by this curve's return. FFFF84B9 mirrors a current-or-held normalized thermal byte from the AN27/channel 0x1B NTC path, with FFFF9B20 alternate source; ECT/IAT identity unresolved. Raw UBYTE values/query coordinates retained; all-zero stock is not proof of dead data.</description>
     <CATEGORYMEM index="0" category="14" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>16</indexcount>
-      <units>raw query index (FFFF84B9; physical domain unresolved)</units>
+      <units>raw normalized thermal query byte (FFFF84B9; ECT/IAT unresolved)</units>
       <outputtype>4</outputtype>
       <DALINK index="0" />
       <LABEL index="0" value="0" />
@@ -16099,11 +16099,11 @@ Donor cross-reference: the 19BE2A/VQ40 XDF labels donor 0x101F8 as “Accelerato
   </XDFTABLE>
 <XDFTABLE uniqueid="0x11D1" flags="0x0">
     <title>Nissan [P] Misfire Diagnosis Conditional Lookup/Gate Vector B (0x0E5A8)</title>
-    <description>[P] Target-confirmed active conditional secondary lookup in the misfire routine. sub_77608 calls sub_22E10 at PC 0x780A2 with the same U8[FFFF84B9] query, only after the preceding vector's result passes the bit-7/bit-6 gate. The target stock vector is all zero. Exact physical query domain and semantic role remain unresolved. Raw UBYTE cells retained; all-zero stock data is not treated as proof of dead data.</description>
+    <description>[P] Target conditional secondary reader: sub_77608 calls sub_22E10 at 0x780A2 with direct U8[FFFF84B9] only when FFFF350E bits 7 and 6 are both set. Its return is written to the same routine-state slot FFFF2392. Selection comes from FFFF350E, not from the preceding 0x0E598 result; that first lookup is used when both status bits are clear, while a one-bit state skips both curves. FFFF84B9 mirrors a current-or-held normalized thermal byte from the AN27/channel 0x1B NTC path, with FFFF9B20 alternate source; ECT/IAT identity unresolved. Raw UBYTE values/query coordinates retained; all-zero stock is not proof of dead data.</description>
     <CATEGORYMEM index="0" category="14" />
     <XDFAXIS id="x" uniqueid="0x0">
       <indexcount>16</indexcount>
-      <units>raw query index (FFFF84B9; physical domain unresolved)</units>
+      <units>raw normalized thermal query byte (FFFF84B9; ECT/IAT unresolved)</units>
       <outputtype>4</outputtype>
       <DALINK index="0" />
       <LABEL index="0" value="0" />
