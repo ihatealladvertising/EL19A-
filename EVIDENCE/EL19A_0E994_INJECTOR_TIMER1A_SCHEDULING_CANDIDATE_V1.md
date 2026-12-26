@@ -1,34 +1,54 @@
-# EL19A 0x0E994 — Injector Timer-1A Scheduling Candidate
+# EL19A 0x0E994 — RPM-indexed control-limit candidate (corrected)
 
-**Target:** VERSA `f501.bin`, FID `8CMCKRN5`, SH7058/SH705822N, 1 MiB  
+**Target:** VERSA `f501.bin`, FID `8CMCKRN5`, SH7058/SH705822N, big-endian, 1 MiB  
 **ROM SHA-256:** `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`  
-**Disposition:** PROVISIONAL LABEL — promote as an injector Timer-1A scheduling/service-interval curve; raw cells only.
+**Disposition:** PROVISIONAL LABEL — RPM-indexed control-limit/correction input. Retain raw UBYTE cells.
+
+> **Correction:** The earlier “Injector Timer-1A Scheduling Interval Curve” interpretation in this record was incorrect and is withdrawn. The cited `0x4D02C` code is a diagnostic/status routine, not the injector Timer-1A service task. No target evidence in this trace connects `0x0E994` to Timer-1A, the injector Timer-8 compare bank, injector pulse duration, or ignition dwell.
 
 ## Proposed definition label
 
-**Injector Timer-1A Scheduling Interval Curve (0x0E994)**
+**[P] RPM-Indexed Control Limit / Correction Curve (0x0E994)**
 
-- Storage: 8 × UBYTE, big-endian byte order (byte elements).
-- Raw target bytes: `AA AA B4 BE BE BE C8 C8`.
-- Presentation: 8-point curve with static index 0..7; physical axis and engineering units unresolved.
-- Do not scale as milliseconds, crank angle, injector pulsewidth, duty cycle, or dwell time.
+- Storage: 8 × UBYTE, byte elements.
+- Raw target bytes: `AA AA B4 BE BE BE C8 C8` = `[170, 170, 180, 190, 190, 190, 200, 200]`.
+- Query: `U8[FFFF85A9]`, target-defined as engine speed at 25 RPM/count.
+- Lookup helper: `sub_22DF8`; its fixed 8-point query grid is raw `0, 32, 64, 96, 128, 160, 192, 224`, equivalent to 0–5600 RPM in 800-RPM steps.
+- Keep raw UBYTE Z values. Do not import donor scaling or assign milliseconds, crank degrees, injector pulsewidth, duty cycle or dwell units.
 
-## Target-side evidence
+## Target reader and selector
 
-The eight-byte object at ROM `0x0E994` feeds runtime `FFFF15A8`, then `loc_4AA7C`, which updates `FFFF1D15` / `FFFF1D3A`. Shadow copies are maintained at `FFFF1CAB` / `FFFF1CD0`. The scheduled task at `0x4D02C` conditionally schedules Timer-1A through `sub_28400`, using `ATUII_GR1A_W` at `FFFFF444` relative to `TCNT1A` at `FFFFF440`, and reaches `sub_28794`.
+At PC `0x4FEAE`, the selected branch loads `R4=0x0E994` through `off_4FF30`, then branches to `loc_4FED2`. The caller supplies `R5=U8[FFFF859C+0x0D]=U8[FFFF85A9]`; `0x4FED8` calls `sub_22DF8`.
 
-`sub_28794` writes the four-channel compare bank `DCNT8A–D` at `FFFFF640–FFFFF646`. The normal fuel-delivery path independently converges on this same four-channel output bank. The target therefore supports an injector-scheduler association for this interval curve.
+The `0x0E994` branch is conditional:
+- `U8[FFFF34C1+0x57].bit7` must be clear;
+- the GBR-relative status byte at `+0x51` must have bit 5 set and bit 6 clear.
 
-## Donor-map cross-check and limits
+Other selector states choose a different source: `0x0E98C` or the byte at `0x87DC`. The alternative `0x0E98C` vector is eight copies of `0x8C`; this supports a distinct conditional branch rather than treating `0x0E994` as an unconditional RPM schedule.
 
-- The M4R dwell family (`ip_td_fac_max/min`, `ip_td_fac`, `ip_td_st_fac`, `ip_td_temp_fac`, `ip_td`, `ip_td_mpl`) has not been matched to this target object; do not call this dwell.
-- The VQ40/SH7058 XDF has separate injector dead-time and minimum-pulsewidth objects (donor addresses `0x8538`, `0x8D0C`, `0x95DE`). These are useful category references only; they do not establish the meaning or scaling of EL19A `0x0E994`.
-- The current checked-in V23 XML snapshot and M4R/XDF crosswalk do not yet contain an entry for `0x0E994`. This note records the candidate and proposed label without rewriting that older 431-root snapshot.
+## Result destination and downstream use
 
-## Remaining unknowns
+After lookup, the result is clamped to a maximum of `0xE0`, shifted left once, and stored as a UWORD at `FFFF1054+0x554 = FFFF15A8` (store at PC `0x4FEF2`).
 
-Exact timer tick duration, conversion to time units, index-axis meaning, whether the curve schedules event spacing or another service interval, and physical channel-to-cylinder wiring remain unresolved. This is not a direct injector on-time or duty-cycle calibration.
+The separate routine beginning at `loc_4AA7C` reads `U16[FFFF15A8]` at PC `0x4AAE6`. It combines that limit with:
+- an engine-speed-derived term, selected from `U16[FFFF84F8]` or `U16[FFFF85B2]` according to `FFFF99F0.bit6`;
+- the minimum of four words at `FFFF1D24, FFFF1D26, FFFF1D28, FFFF1D2A`;
+- the additional bound at `FFFF1D60`.
+
+The result is clamped, compared against twice the derived value, and passed through `sub_21AC0` and `sub_21D18`. The routine writes derived bytes to `FFFF1D15` and `FFFF1D3A` (GBR=`FFFF1D12`, offsets `+3` and `+0x28`).
+
+This proves the curve is an RPM-indexed input to a conditional bounded-control calculation. It does not yet identify the higher-level feature or prove that the output controls injection, spark, throttle, a physical timer, or a particular actuator.
+
+## Donor-map and release boundaries
+
+- The M4R dwell family (`ip_td`, `ip_td_fac`, `ip_td_fac_max/min`, `ip_td_st_fac`, `ip_td_temp_fac`, `ip_td_mpl`) has not been matched to this target object.
+- The VQ40/SH7058 XDF's injector dead-time and minimum-pulsewidth entries are separate donor objects; they do not establish this curve's function.
+- The current checked-in V23 XML/XDF snapshot has no `0x0E994` entry. This evidence update does not rewrite that older snapshot.
+
+## Next bounded discriminator
+
+Trace the writers/readers and branch role of the five bound words `FFFF1D24..FFFF1D2A` and `FFFF1D60`, then enumerate downstream readers of `FFFF1D15` and `FFFF1D3A`. That is the shortest remaining route to identifying the control feature. Do not repeat the completed injector fuel calculation or infer a Timer-1A relationship from timer register names elsewhere in the ROM.
 
 ## Decision
 
-**Keep the provisional label and move on.** Confidence is high for injector Timer-1A scheduler association, moderate for the narrower “scheduling interval curve” interpretation, and low/unassigned for physical units. Preserve raw UBYTE cells.
+**Keep the provisional label and move on from the Timer-1A hypothesis.** Confidence is high for the RPM query, selector, result destination and bounded downstream calculation; moderate for the descriptive “control limit/correction” role; low/unassigned for the higher-level feature and physical units.
