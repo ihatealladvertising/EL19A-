@@ -1,0 +1,17 @@
+logical_id	logical_name	start_inclusive	end_exclusive	byte_extent	physical_parent_regions	structure	confidence	boundary_or_semantic_caveat
+L01	Primary calibration and operational lookup bank	0x009B00	0x01135A	30810	R12	Maps, curves, axes and operational lookup objects	HIGH	Not every object in this dense bank is a tunable calibration.
+L02	Secondary/Trustful mirror envelope	0x011744	0x012E38	5876	R13 tail + R14	Main/Mirror paired lookup and calibration objects	MEDIUM_HIGH	27/27 tested pair payloads match; not an exhaustive bank census or proof of identical use.
+L03	DTC option-word target window	0x0113CC	0x0116F4	808	R13	198 unique even-aligned UWORD target addresses referenced by R17	HIGH for pointer-target population	The window is not proven to be one dense homogeneous table; internal gaps and target extents remain.
+L04	DTC record array	0x012E38	0x013780	2376	R15 + R16	198 × 12-byte records	HIGH	R15 is slot 0; R16 contains slots 1–197.
+L05	DTC descriptor/option pointer index	0x013780	0x013A98	792	R17	198 × BE32 pointers into L03 target window	HIGH	Per-slot option words, not executable handler pointers.
+L06	DTC runtime status array	FFFFA074	FFFFA2C6	594	RAM, not ROM region	198 × 3-byte status slots	HIGH	Separate runtime RAM object; do not merge with ROM record/option flags.
+L07	Consult Mode $22 CID directory	0x013E94	0x0144B0	1564	R19	4-byte slot geometry; 259 mapped rows across 391 possible slots	HIGH for directory geometry	Sparse unmapped slots; exact meaning of every gap remains unresolved.
+L08	CID-like four-byte record array	0x014664	0x0148A4	576	R20	144 × 4-byte records: UWORD_BE + 00 + FF	HIGH for geometry	No reader or CID-to-DTC-SupMask meaning established; distinct from L07.
+L09	RAM-pointer/threshold structures	0x0150A0	0x0154E0	1088	R21	Tables at 0x150A0, 0x150E0, 0x15120 feed a traced 16-entry RAM inspection/comparison path	MEDIUM	Do not assign one schema to all bytes in R21.
+L10	Mode $06 monitor/test descriptor rows	0x016750	0x016CB0	1376	R23	43 × 0x20-byte records; three typed/scaled source descriptors per row	HIGH for geometry and reporting role	MID/TID and source ordering/units/control semantics are only partially decoded.
+L11	ROM-to-RAM initialization copy source	0x016CD0	0x017118	1096	R24	274 × BE32 longwords copied by sub_24EA8 to FFFFB61C–FFFFBA64	HIGH	The copied block is mixed; not every longword has an identified consumer.
+L12	17-entry RAM-pointer array	0x016D94	0x016DD8	68	R24	17 × BE32 RAM pointers nested in L11	HIGH for structure	No direct runtime consumer of the full array is established.
+L13	Unclassified R13 prefix	0x01135A	0x0113CC	114	R13	Active data before the first proven DTC option-word target	LOW	No semantic owner assigned.
+L14	Unclassified R13 inter-object gap	0x0116F4	0x011744	80	R13	Active data/gap between descriptor target window and mirror object	LOW	Do not absorb into L03 or L02 without exact boundary evidence.
+L15	Mode $06-adjacent runtime data envelope	0x016678	0x016750	216	R23	Separate mixed indexed data referenced from Z22 consumers	LOW	Not part of the 43-row table; full internal object boundaries unresolved.
+L16	Mode $06 row-table trailing bytes	0x016CB0	0x016CD0	32	R23	Unclassified 32-byte tail after final row	LOW	No proven inclusion in the 43 records.
