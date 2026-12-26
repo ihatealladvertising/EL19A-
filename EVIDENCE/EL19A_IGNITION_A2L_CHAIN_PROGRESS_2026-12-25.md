@@ -441,3 +441,18 @@ This assignment is supported by five consecutive four-point UBYTE donor curves i
 **Branch matrix:** FFFF1E1E.bit2 clear + FFFF1D82.bit6 set selects 0x0F312; bit2 clear + bit6 clear selects 0x0F316 or the additional state/speed-qualified 0x0F31A half; bit2 set + bit6 set selects 0x0F31E; bit2 set + bit6 clear selects 0x0F322. The mTTRADV22 ordinal assignment is now made; the donor “when it steps from the idle” description is retained as provisional source intent, while target bit-3/idle semantics remain unproven.
 
 Both V23 definitions were updated on main: XML commit ccd1b29bb15ae58c8be6df7b6e2d97d677c1bfaa; XDF commit a4e7af85c6786347a4da0ffd9d893648c8e1adda. The XDF header's source XML SHA-256 was refreshed to 1d212c33c107a3de47d88b4ac744d97507022840d822ec84ed1bf62d179a7a86. Raw values/scalings and sample-index axes remain unchanged; no donor degree metadata was transferred.
+
+
+## 16. Corrected `sub_45AB6` sentinel polarity and runtime reachability (2026-12-26)
+
+A follow-up to §15 corrects both an address calculation and the interpretation of the third/special curve branch:
+
+- The byte written at `0x45B7C` and read at `0x45BDC` is **`FFFF3A20`** (`FFFF38DF + 0x0141)), not `FFFF3920`. ROM source `0x8E5A` supplies `0x14`.
+- Power-on initialization sets `FFFF860D=0x00`, `FFFF860B=0x4C`, and `FFFF860F=0x4C). One snapshot pass yields current/previous bit 3 = 0/1; a second, if invoked, yields 0/0.
+- The 0/0 condition writes `0x14` to `FFFF3A20`. That nonzero latch sends the later selector to ordinary `0x0F316`, so stable-clear **suppresses** `0x0F31A`; it does not enable it.
+- `0x0F31A` additionally requires `FFFF1E1E.bit2=0`, `FFFF1D82.bit6=0`, and speed/hysteresis bit 4 set; the last decision is permitted when current `FFFF860B.bit3` is set or when the current bit is clear and `FFFF3A20` is zero.
+- `FFFF3A20`, `FFFF207E`, and `FFFF1D82` are not initialized by the ordinary `sub_275C` fill. The only identified fixed selector writer for `FFFF207E` stores `0x23` when `FFFF1C70==0x0F`; otherwise it reads the existing value. The fixed selector writer for `FFFF3A20` stores `0x14` on stable-clear. No normal fixed-code writer for `FFFF1D82.bit6` was established.
+- A conditional command zero-fill over `FFFF1000–FFFF3B85` can clear all three cells; the command `0x34` destination-copy handler is a possible external write route, not evidence of an actual received write.
+- `sub_45AB6` is invoked by callback `loc_467CE` at one-based callback slot 66 (pointer at `0x21980)); this proves per-dispatch execution, not repeated normal-runtime dispatch. `INT_TRAPA62` calls `sub_20DCE`, but the confirmed trap route is reset/startup and the other VBR contexts do not prove a repeating cadence.
+
+Detailed branch equations and PC evidence are in `EVIDENCE/EL19A_INITIAL_RETARD_BRANCH_PROVENANCE_2026-12-25.md §7`. Keep the provisional `mTTRADV22` ordinal label; its donor “when it steps from the idle” wording remains unverified on EL19A.
