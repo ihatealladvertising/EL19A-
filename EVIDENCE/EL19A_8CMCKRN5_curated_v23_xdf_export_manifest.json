@@ -1,25 +1,25 @@
 {
-  "axes": 446,
-  "axes_address_backed": 214,
-  "axes_static": 232,
-  "categories": 33,
-  "constants": 47,
-  "items": 431,
-  "output_bytes": 646076,
-  "output_path": "CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xdf",
-  "output_sha256": "f1ca8ccd311bb982a65d53922fbda70e94c967e22330e5ae4c62f35173fb622f",
-  "rom": {
-    "bounds_ok": true,
-    "extents_checked": 645,
-    "provided": true,
-    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
-    "size_bytes": 1048576
-  },
   "schema": "sh705x-romraider-xml-to-xdf-v1",
-  "tables": 384,
-  "tables_2d": 322,
-  "tables_3d": 62,
-  "xdf_format_version": "1.60",
   "xml_path": "CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml",
-  "xml_sha256": "c2f19196de163e68b426c7eeba2ab97564dfafd3fe4752e107270b89448a9880"
+  "xml_sha256": "5fd9d5bda08b96679f1a3d4600bc3c2db2f6a18b3bfa18496c1b1aa97ca78a47",
+  "output_path": "CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xdf",
+  "output_sha256": "d3ac925866d01ea2a6b70e461d633831c4fcfc804030548956487d3498d762e3",
+  "output_bytes": 727066,
+  "xdf_format_version": "1.60",
+  "items": 466,
+  "tables": 393,
+  "constants": 73,
+  "tables_2d": 328,
+  "tables_3d": 65,
+  "axes": 458,
+  "axes_address_backed": 216,
+  "axes_static": 242,
+  "categories": 56,
+  "rom": {
+    "provided": true,
+    "size_bytes": 1048576,
+    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "bounds_ok": true,
+    "extents_checked": 682
+  }
 }
