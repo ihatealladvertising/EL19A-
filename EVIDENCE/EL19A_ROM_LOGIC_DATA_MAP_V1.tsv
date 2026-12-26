@@ -1,0 +1,32 @@
+region_id	start_inclusive	end_exclusive	length_bytes	primary_class	best_first_pass_guess	confidence
+R01	0x000000	0x0003A0	928	VECTOR	Primary reset / exception vector table	HIGH
+R02	0x0003A0	0x005C94	22772	LOGIC	Low-address startup / boot-support executable block with embedded literals	HIGH
+R03	0x005C94	0x005FE0	844	FILL_OR_PATTERN	0xFF erased / unpopulated gap	HIGH
+R04	0x005FE0	0x006000	32	UNCLASSIFIED_ACTIVE	Small active data island	LOW
+R05	0x006000	0x006EFE	3838	FILL_OR_PATTERN	0xFF erased / unpopulated gap	HIGH
+R06	0x006EFE	0x006F2E	48	DATA	Compact identity / metadata record	HIGH
+R07	0x006F2E	0x008000	4306	FILL_OR_PATTERN	0xFF erased / unpopulated gap	HIGH
+R08	0x008000	0x008080	128	FILL_OR_PATTERN	Short 0xFF fill block	HIGH
+R09	0x008080	0x008100	128	UNCLASSIFIED_ACTIVE	Repeated 0xEE patterned block	HIGH
+R10	0x008100	0x008200	256	FILL_OR_PATTERN	0xFF fill before calibration/header area	HIGH
+R11	0x008200	0x009B00	6400	DATA	Calibration/header metadata, configuration and scalar/threshold candidates	MEDIUM
+R12	0x009B00	0x01135A	30810	DATA	Table/curve/axis-heavy calibration and operational lookup data	HIGH
+R13	0x01135A	0x0119C4	1642	DATA	Pointer-referenced DTC descriptor payload pool	MEDIUM
+R14	0x0119C4	0x012E38	5236	DATA	Unclassified active data / record region	LOW
+R15	0x012E38	0x012E44	12	DATA	12-byte diagnostic record prefix / disputed first-record address	MEDIUM
+R16	0x012E44	0x013780	2364	DATA	DTC code / status record array (197 × 12 bytes)	HIGH
+R17	0x013780	0x013A98	792	DATA	198-entry DTC descriptor pointer table	HIGH
+R18	0x013A98	0x013E94	1020	DATA	FID / database / CPU identity plus static RAM and ROM descriptor pointers	HIGH
+R19	0x013E94	0x0144B0	1564	DATA	Consult / Mode $22 CID descriptor array	HIGH
+R20	0x0144B0	0x0150A0	3056	DATA	Additional protocol / diagnostic lookup and mapping data	LOW
+R21	0x0150A0	0x0154E0	1088	DATA	Static RAM-address and descriptor pointer structures	MEDIUM
+R22	0x0154E0	0x016678	4504	VECTOR	Structured records, lookup vectors and mixed pointer/opcode-like fragments	LOW
+R23	0x016678	0x016CD0	1624	DATA	OBD Mode $06 monitor / test-result definition records and adjacent index data	HIGH
+R24	0x016CD0	0x017118	1096	DATA	Static copy-source / initialization-descriptor block	MEDIUM
+R25	0x017118	0x020000	36584	FILL_OR_PATTERN	0xFF erased gap before alternate vector table	HIGH
+R26	0x020000	0x0203A4	932	VECTOR	Alternate VBR / exception and interrupt vector table	HIGH
+R27	0x0203A4	0x020404	96	VECTOR	Probable continuation of alternate vector table: 24 repeated alt_Poweron_Reset pointers	MEDIUM_HIGH
+R28	0x020404	0x021A9C	5784	LOGIC	Early interrupt/service routines and embedded constants	MEDIUM
+R29	0x021A9C	0x0C2CC8	660012	LOGIC	Main runtime/application executable region with embedded literal pools and tables	HIGH
+R30	0x0C2CC8	0x0FFF80	250552	FILL_OR_PATTERN	Large erased / unpopulated upper ROM tail	HIGH
+R31	0x0FFF80	0x100000	128	DATA	Small ROM trailer / programming metadata candidate	LOW

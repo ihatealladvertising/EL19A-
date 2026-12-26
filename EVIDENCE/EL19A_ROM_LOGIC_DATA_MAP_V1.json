@@ -1,0 +1,35 @@
+{
+  "target": "VERSA f501.bin",
+  "fid": "8CMCKRN5",
+  "processor": "SH705822N",
+  "rom_bytes": 1048576,
+  "rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+  "rom_md5": "46991697c502052752a2cabcb84c9e27",
+  "listing": "EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS.lst",
+  "listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+  "listing_in_image_rows": 334938,
+  "listing_out_of_rom_rows_ignored": 64843,
+  "listing_byte_labels": {
+    "CODE": 613376,
+    "DATA": 435118,
+    "UNDEFINED": 82
+  },
+  "raw_byte_population": {
+    "FF": 314385,
+    "non_FF": 734191
+  },
+  "raw_FF_by_listing_class": {
+    "CODE": 3117,
+    "DATA": 311265,
+    "UNDEFINED": 3
+  },
+  "DATA_non_FF": 123853,
+  "region_count": 31,
+  "region_partition_bytes": 1048576,
+  "primary_application_code_start": "0x020404",
+  "alternate_vector_table_start": "0x020000",
+  "alternate_vector_candidate_slots": "0x0203A4–0x020404",
+  "populated_data_field_end": "0x017118",
+  "cal16_covered_fill_span": "0x017118–0x020000",
+  "map_disposition": "RECORD_ONLY"
+}

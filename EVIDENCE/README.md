@@ -63,6 +63,8 @@ Older caller-entry diagnostic snapshots V2–V21 were relocated byte-for-byte to
 - [SH7058 cross-ROM scans](SH7058_CROSS_ROM_SCANS_V1/)
 - [Toolchain audit](TOOLCHAIN_AUDIT/)
 
+- [EL19A f501 ROM logic/data region map V1](EL19A_ROM_LOGIC_DATA_MAP_V1.md) — first-pass non-overlapping 31-region partition, with boundaries, coarse classes and confidence.
+
 ## Archive policy
 
 - Archive superseded outputs only after checking current code, workflow and active-document references.

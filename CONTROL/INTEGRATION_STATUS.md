@@ -2004,4 +2004,18 @@ References: `EVIDENCE/EL19A_STATIC_FLAT_OBJECT_RUNTIME_DISPOSITIONS_2026-12-25.m
 
 References: `CONTROL/WO90378.md`, `EVIDENCE/EL19A_scalar_alignment_v2.tsv`, `EVIDENCE/NISSAN_TEMPLATE_LIBRARY_V0_1/output/nissan_table_family_profiles_v0_1.tsv`, pinned EL19A annotated listing SHA-256 `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`.
 
+
+## 2026-12-25 first-pass ROM logic/data cartography — WO90379
+
+- Published a read-only top-down partition of the exact 1 MiB EL19A f501 target as a 31-region map, with a 31-row non-overlapping boundary TSV and compact machine-readable summary.
+- Pinned Stage-16 listing: 334,938 in-ROM address rows; their declared extents cover [0x000000,0x100000) with no in-image overlaps/gaps. CODE/DATA/UNDEFINED labels total 613,376 / 435,118 / 82 bytes; raw ROM contains 314,385 0xFF bytes.
+- Broad classes cover primary vectors, early startup/boot support, sparse/fill/identity islands, calibration/header/scalar and map-heavy data, DTC descriptor pointers/records, firmware metadata, Consult Mode $22 descriptors, protocol/diagnostic records, Mode $06 definitions, initialization-copy data, alternate vectors, executable application body and erased upper tail.
+- Corrects generic 0x20000 code-start heuristic: 0x20000 begins an alternate vector table; [0x203A4,0x20404) contains 24 repeated 0x00021A9C words and is a probable default-vector continuation. Main executable instructions begin at 0x20404. The continuation remains an inference pending all vector-consumer checks.
+- Consult Mode $22 span is [0x13E94,0x144B0): 259 mapped CID entries at four-byte stride span 391 possible slots. The 0x12E38 diagnostic-prefix conflict remains open.
+- cal16 coverage [0x08202,0x20000) is distinct from populated data; [0x17118,0x20000) is 36,584 bytes of 0xFF fill inside that checksum span.
+- Active but unclassified data remains visible, notably [0x119C4,0x12E38), [0x144B0,0x150A0), and [0x154E0,0x16678). No whole-firmware semantic completeness claim is made.
+- No ROM, LST, A2L, XDF, XML, calibration values, scanner/tool source, workbook or Findings were modified. RECORD_ONLY; no formal FND/REC required.
+
+References: `CONTROL/WO90379.md`, `EVIDENCE/EL19A_ROM_LOGIC_DATA_MAP_V1.md`, `EVIDENCE/EL19A_ROM_LOGIC_DATA_MAP_V1.tsv`, `EVIDENCE/EL19A_ROM_LOGIC_DATA_MAP_V1.json`, `CONTROL/WO90283.md`, archived `CONTROL/ARCHIVE/2026-12-13/WO65177.md`.
+
 **State:** UNLOCKED
