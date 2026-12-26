@@ -139,6 +139,19 @@ Raw vector, indexed by group:
 
 `0x12898–0x1289B` are four zero alignment bytes before `dword_1289C`; the maximum observed DTC group is `0x53`, so the vector's indexed length is exactly 84 bytes.
 
+### 3.0.1 The same bit vector gates actual DTC trigger calls
+
+The vector is **not merely a selector-7 listing filter**. Independent monitor routines read fixed group-byte offsets from the same `0x12844` base and conditionally reach `sub_71F74`, the central DTC slot writer. Two slot-level examples establish the positive-enable polarity:
+
+- **P1217, slot 2:** record bytes `+0/+1 = 01 00` (group `0x01`, subcode bit 0). `sub_48228` loads `U8[0x12845]` at `0x48240`, tests `0x01` at `0x48242`, and branches into the fault path only when that bit is set. The path can call `sub_71F74(slot=2)` at `0x4839A`. Target byte `0x12845=0x01`, so this gate is currently enabled. The crosswalk contains one indexed writer-helper caller for slot 2: `sub_48228@4839A`.
+- **P1212, slot 5:** record bytes `+0/+1 = 03 04` (group `0x03`, subcode bit 4). `sub_6DF26` reads `U8[0x12847]` at `0x6DF58`, tests `0x10` at `0x6DF5A`, and branches around the `sub_71F74(slot=5)` call at `0x6DF60` when the bit is clear. Target byte `0x12847=0x00`, so this specific trigger gate is currently disabled. The crosswalk contains one indexed writer-helper caller for slot 5: `sub_6DF26@6DF60`.
+
+The group/subcode pair census was independently recomputed from all 198 pinned DTC records: **198 distinct pairs, zero duplicate pairs**, group range `0x00–0x53`, subcode range `0–7`, with no unassigned/out-of-range pair. Reapplying the same bit predicate yields 127 set/eligible pairs and 71 clear/filtered pairs. These counts describe the static enable vector, not a global verdict on every DTC status or on every possible monitor writer.
+
+A preliminary instruction-level co-occurrence census finds 156 function bodies with a literal load/reference to the `0x12844` base; 69 of those bodies also contain calls to one or more central DTC status helpers (`sub_71F74`, `sub_72A2A`, `sub_802BE`, `sub_80334`, or `sub_A6E1C`). This is a bounded navigation lead, **not** a claim that all 69 use the same bit as a trigger gate. Each routine must be traced from its bit test through its writer call(s), including delay-slot argument setup and bypass paths.
+
+**Working interpretation:** for each DTC record `(group, subcode)`, `U8[0x12844+group] & (1<<subcode)` is a static, positive enable bit where the consuming monitor explicitly checks it before the DTC writer. Clearing that bit is a plausible way to inhibit that specific gated trip path, but it is not yet safe to conclude that every writer for that slot is gated by it. A path with no such check, an alternate monitor root, or a shared fixed-index consumer can bypass or broaden the effect.
+
 **Do not confuse this with M4R A2L `vDTCMASK`.** In the M4R A2L, `vDTCLEV` and `vDTCMASK` are RAM `UBYTE` measurements at `FFFF3C12` and `FFFF3C13`, described as sub-function and DTC status mask “for Read DTC Information.” Those are M4R-only addresses. In the EL19A listing, `FFFF3C12/FFFF3C13` are only present as `.res.b` declarations, with no proven target-side request producer or consumer. Therefore the static ROM group/subcode SupMask is now found, but a separate runtime/caller-supplied status mask equivalent to M4R `vDTCMASK` remains unresolved.
 
 ## 3.1 SupMask false leads and distinct objects
