@@ -1,5 +1,15 @@
 # EL19A Project State
 
+## NATS / IMMU CAN1 path checkpoint — 2026-12-26
+
+- Added `EVIDENCE/EL19A_NATS_IMMU_CAN1_PATH_AND_IGNITION_LINK_STATUS_2026-12-26.md`.
+- Identified the target-side CAN1 receive path (`INT_HCAN1_RM1`), frame staging/parser (`sub_B5392`), receive-buffer helper (`sub_B49BE`), table-driven dispatcher (`sub_B49D0`), outbound setup (`sub_B5356`) and initialization entry (`sub_B4B86`) around the `FFFF3DA4–FFFF3DBB` state/buffer region.
+- A2L immobilizer labels corroborate the candidate RAM block, but authentication success/failure semantics and the exact callback representing authorization remain unassigned.
+- Corrected the earlier lead: `0x3D38A–0x3D534` / `0x8D9C` is withdrawn as NATS evidence. Proposed A2L flags at `FFFF432D` are not promoted as target status flags.
+- No direct target edge from the NATS communication subsystem into final spark/coil scheduling has been proven. The ignition link remains OPEN; this checkpoint is diagnostic/cartographic only and does not describe an anti-theft bypass or patch.
+- RECORD_ONLY. No ROM, LST, A2L, XML/XDF, calibration, tooling, or work-order lifecycle changed.
+
+
 ## Cartography checkpoint — 2026-12-26: V15 Z17 orchestration and Z13 input producer
 
 - Published `EVIDENCE/EL19A_ROM_CARTOGRAPHY_V15_Z17_TASK_AND_Z13_PRODUCER_TRACE_2026-12-26.md` and its TSV pathway register.
