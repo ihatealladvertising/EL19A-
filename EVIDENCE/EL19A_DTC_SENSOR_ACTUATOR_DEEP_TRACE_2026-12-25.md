@@ -90,10 +90,26 @@ This is a new, bounded target-side sensor lead and should remain provisional.
 
 **Disposition:** `[P] Absolute-pressure / MAP-BARO sensor signal candidate — ADC0 channel 5, raw ADC-derived path.` Evidence is stronger than a code-name-only guess because there is a dedicated ADC0 channel 5 acquisition, a follow-on processed/smoothed signal, and matching P0106/P0107/P0108 monitor slots plus the M4R absolute-pressure function group. Still unproven: physical connector/MCU pin path, engineering transfer curve, whether ADC5 is manifold pressure or atmospheric-pressure input on this exact ECU, and the explicit producer/consumer join from the ADC5 chain to `FFFF1E08` bits.
 
+### P0106 / P0107 / P0108 pressure-monitor flag production
+
+The three DTCs are not simply threshold comparisons against the ADC5-derived state above. In the long periodic diagnostic path `sub_9D390`, `FFFF1E08` is the flag byte consumed by the individual DTC branches:
+
+- `FFFF1E08.bit5` (mask `0x20`) selects P0107 slot 155 at PC `0x9D52E` (`sub_71F74`, `r4=0x9B`).
+- `FFFF1E08.bit3` (mask `0x08`) selects P0108 slot 156 at PC `0x9D55A` (`r4=0x9C`).
+- `FFFF1E08.bit4` (mask `0x10`) selects P0106 slot 154 at PC `0x9D586` (`r4=0x9A`). The inspected producer `loc_9D054` sets bits 0x20 and 0x08, but not 0x10; the set producer for P0106 remains open.
+
+The two confirmed flag producers are in `loc_9D054`:
+
+- P0107 bit 0x20 is set at PCs `0x9D090–0x9D09E` when all of these are true: `FFFF34C1+0x49.bit3` is set; `FFFF99F0.bit6` is clear; `U8[FFFF12844+0x38].bit6` is clear; `U16[FFFF84D4+0x58]` is below U16 ROM value `0x98A8`; and the counter `U8[FFFF2150+0xA07]` is at least `0x32` (50 decimal). The counter is maintained in a separate branch and may be advanced under additional `FFFF34C1+0xA5.bit7` / `FFFF864A.bit7` state gates.
+- P0108 bit 0x08 is set at PCs `0x9D150–0x9D15E` when `FFFF99F0.bit6` is clear; `U8[FFFF12844+0x38].bit5` is clear; `U16[FFFF84D4+0x58]` is at least `0xFE00`; and counter `U8[FFFF2150+0xA06]` is at least `0x32`. This is a separate high-end/saturation-style condition from the P0107 low-side gate.
+- `sub_9D1E8` resets those monitor bits: its `AND #0xCF` at `0x9D1FA` clears bits 0x10 and 0x20; its `AND #0xF7` at `0x9D210` clears bit 0x08. The reset is called through `sub_9D230` under the `FFFF3628+5.bit1` mode gate.
+
+**Important separation:** the DTC threshold field is `FFFF84D4+0x58 = FFFF852C`. The ADC0 channel-5 path described above produces `FFFF858C` and a smoothed state at `FFFFB2E0+0x56`. These are different addresses and this trace has not proved a dataflow edge between them. The P0107/P0108 monitor-flag production is proven, but the writer/producer of `FFFF852C` and any join to the ADC5 path are still unresolved. Do not claim a confirmed MAP input or transfer function yet.
+
 ## Current disposition
 
-**Stronger target evidence:** ADC0 channel group 0–4 is sampled by the P2103 diagnostic family; a separate ADC0 channel 5 pressure-sensor candidate feeds a raw conditioning/filter chain and matches the P0106/7/8 + A2L absolute-pressure hypothesis; that family has an immediately following PFDR PF10 data-latch update. P2122/23 and P2127/28 inspect two separate words in the FFFF9860 sensor block, while P2135 compares a wider set of words. P0121 has one indexed slot; P0122 and P0123 each have duplicate slots. P0032 has a concrete writer in `sub_86900`.
+**Stronger target evidence:** ADC0 channel group 0–4 is sampled by the P2103 diagnostic family; a separate ADC0 channel 5 pressure-sensor candidate feeds a raw conditioning/filter chain and matches the P0106/7/8 + A2L absolute-pressure hypothesis; that family has an immediately following PFDR PF10 data-latch update. P2122/23 and P2127/28 inspect two separate words in the FFFF9860 sensor block, while P2135 compares a wider set of words. P0107 and P0108 have confirmed monitor-flag producers tied to distinct low-side/high-side tests of FFFF852C; P0106's flag set path is still missing. P0121 has one indexed slot; P0122 and P0123 each have duplicate slots. P0032 has a concrete writer in `sub_86900`.
 
-**Still open:** ADC5-to-P010x diagnostic-flag join and pressure engineering scale/physical pin; writers and physical identity for source fields FFFF991C/FFFF9920/FFFF9926/FFFF9928/FFFF992A/FFFF992C/FFFF9930; ADC0 channels 0–3 connector mapping; PF10 direction/mux/board route; purge/vent command output; O2 heater command output; raw knock acquisition and its spark response; exact sensor-to-fuel correction data path.
+**Still open:** FFFF852C writer and its relationship, if any, to the separate ADC5/FFFF858C chain; P0106 flag producer; pressure engineering scale/physical pin; writers and physical identity for source fields FFFF991C/FFFF9920/FFFF9926/FFFF9928/FFFF992A/FFFF992C/FFFF9930; ADC0 channels 0–3 connector mapping; PF10 direction/mux/board route; purge/vent command output; O2 heater command output; raw knock acquisition and its spark response; exact sensor-to-fuel correction data path.
 
 Next useful bounded work is to trace writers/producers for the FFFF9860 structure and the PF10 direction/mux setup, then continue the EVAP and heater command-side searches. Do not restart broad ADC or MMIO scans; reuse the identified routines and exact callsites.
