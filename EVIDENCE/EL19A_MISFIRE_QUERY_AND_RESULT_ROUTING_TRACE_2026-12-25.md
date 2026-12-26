@@ -91,3 +91,26 @@ The accumulator writers in `sub_7A4D8` are not the entire observed use of the sh
 ### Current semantic boundary
 
 The five-level classifier has a confirmed downstream numeric dataflow and one threshold-test/copy consumer for `FFFF2D38`; the paired `FFFF2D3C` accumulator still lacks an external direct consumer. Neither accumulator is yet proven to represent a misfire count, elapsed-time value, cylinder-specific metric, or Mode $06 result. The next useful step is to trace the consumer routine around PCs `0x78536–0x787DE` to identify what the `FFFF2D38)-dependent local gate controls, then check copy/alias paths for `FFFF2D3C`.
+
+
+## Threshold-gated diagnostic counter path
+
+The local qualification flag created by the `FFFF2D38` comparison has a further target-visible consequence:
+
+- At `0x7855C–0x78566`, the routine compares `(UDWORD FFFF2D38 >> 8)` with `UWORD FFFF2DEE`. When the comparison passes, it sets a local stack flag at `[R15 + 0x78 + var_50]`.
+- That flag participates in branch selection through `0x785B8–0x78604`; it is not itself a DTC or Mode $06 write.
+- At `0x78612`, the routine reads byte `FFFF2150+0x702 = FFFF2852`, increments it (saturating at `0xFF`) and stores it back at `0x78638`.
+- At `0x7863A`, it reads raw ROM UBYTE `0x8947`; at `0x7863E` the incremented counter is compared against that byte. The resulting branch then enters additional status-byte gating using `FFFFB5EF` bits `0x80`, `0x40`, and `0x20`. This proves a threshold-gated diagnostic counter path, but not the counter's official named purpose or an emission-warning/DTC endpoint.
+- The annotated memory map currently calls `FFFF2852` undefined and a bounded absolute-address search found no additional direct reader. The code's effective-address arithmetic is sufficient to establish the increment/compare use; it does not justify naming the byte as a misfire count.
+
+### Donor symbol caution for ROM byte 0x8947
+
+The M4R A2L contains `mMFLOAD` at donor address `0x8847`, exactly one byte before `mMFNACD` at `0x8848`; the target's `0x8947` use and neighbouring `0x8948–0x894B` scalar cluster make the +0x100 correspondence tempting. However, the A2L describes `mMFLOAD` as a TINT-compensation coefficient-learning weighted-average coefficient by cylinder, and its FUNCTION_LIST is empty; it is not assigned to `KF7-500.26[17]`. The target reader treats `0x8947` as a UBYTE threshold compared with an incremented counter. Do **not** transfer the `mMFLOAD` name or assign coefficient scaling based solely on address adjacency. Keep `0x8947` as an unlabelled raw UBYTE threshold operand pending a stronger same-function or target-data relationship.
+
+## Accumulator reset/hold selection refined
+
+The `sub_7A4D8` accumulator handling has both a shared invalid-path reset and independent per-accumulator clears:
+
+- At `0x7AAE4–0x7AB08`, the routine checks `FFFF3628+8` bit 1, `FFFF34C1+0x59` bit 0, `FFFF34C1+0x5A` bit 7, and then `FFFF34C1+0x8E`. If this qualification chain falls through to `0x7AB94`, both accumulators are set to `IVECT1` (`0xFFFFFFFF`) at `0x7AB96` and `0x7AB98`.
+- On the qualified path, byte `FFFF34C1+0x8E` is tested separately: if bit 1 is clear, `0x7AB0A–0x7AB0C` writes zero to `FFFF2D38`; if bit 1 is set, that accumulator is retained. If bit 2 is clear, `0x7AB14–0x7AB16` writes zero to `FFFF2D3C`; if bit 2 is set, it is retained.
+- The subsequent addition gates `FFFF38DF+0x112` (for `FFFF2D38`) and `FFFF38DF+0x111` (for `FFFF2D3C`) are independent of those preceding per-accumulator clear decisions. This is stateful reset/hold behavior; it does not yet name either accumulator's physical meaning.
