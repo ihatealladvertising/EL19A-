@@ -421,3 +421,11 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - With a valid base-zero/counter-zero phase state and no external writes, the +2 counter progression reaches the phase maximum (0x48 or 0x62), then transitions/resets. However, the direct fetch precedes the maximum comparison at 0x99B62; the separate 0x99AB0 comparison protects the later sub_5CD8C lookup, not this initial direct fetch.
 - sub_9908A does not clear FFFF3851 at entry. A stale C=0xFF and base zero can index 0x155A6/0x155A7 in the residual interval beyond the 99-byte phase-B window. This is static reachability under invalid/stale state, not evidence of normal runtime occurrence. Existing command-0x34 arbitrary-destination copy is a possible external mutator; the conditional broad zero-fill includes FFFF3851 but is not proven to run before every entry.
 - L26/L27 remain normal phase windows of 73/99 bytes. [0x1558C,0x155C4) remains residual; complete global extents and initial counter validity are unresolved. R22 physical classification and boundaries unchanged. RECORD_ONLY; no ROM, LST, A2L, XML/XDF, calibration, scanner/tool or work-order lifecycle changed.
+
+
+## 2026-12-26 — V8 R22 second SCI2 helper trace
+
+- Added EVIDENCE/EL19A_ROM_CARTOGRAPHY_V8_R22_SECOND_SCI2_HELPER_TRACE_2026-12-26.md. The direct-index path at 0x99A00 calls sub_5D2AC with the selected lookup byte in r4. This helper is distinct from guarded-path sub_5CD8C.
+- sub_5D2AC doubles the table byte, performs two passes using consecutive values 2x and 2x+1, transmits each through SCI2 register FFFFF013, receives one byte per pass via FFFFF015, combines the response bytes into a word and writes it through the r5 pointer argument.
+- sub_5D2AC uses sub_5D79E for SCI2 setup and sub_5D828 for cleanup. Exact external protocol, peer, response meaning and the concrete R22 callsite destination pointer remain unresolved.
+- Updated V4 logical overlays L26/L27 to record both SCI2 helper routes. V7 counter/phase window and stale-entry/residual-tail caveats remain unchanged. RECORD_ONLY; no physical boundaries, calibration objects or work-order lifecycle changes.
