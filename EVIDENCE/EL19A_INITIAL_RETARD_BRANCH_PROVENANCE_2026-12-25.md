@@ -78,3 +78,59 @@ The speed trace resolves only the `0x0F316` / `0x0F31A` branch split. The remain
 - `EVIDENCE/WO65118_ram_byte_bit_xref.tsv` and `EVIDENCE/WO65118_ram_byte_bit_xref_unresolved.tsv` — fixed and unresolved RAM byte/bit cross-reference; block copies and computed/external paths must not be inferred absent from direct-write rows.
 
 **Next bounded trace:** continue inside `sub_45AB6` with the local gates selecting `0x0F312`, `0x0F31E`, and `0x0F322`. Reuse the now-resolved speed/snapshot facts; do not rerun their provenance or repeat the five-window census.
+
+
+## 6. A2L-order crosswalk: provisional suffix assignments are now made
+
+### Donor-side clue
+
+The V6 A2L inventory in CONTROL/WO65312.md lists five consecutive four-point REC_UBYTE_C curves in the same function group, KF7-320A.15[4] (Initial Retard Calculation):
+
+| Order | A2L symbol | Donor address | A2L description |
+|---:|---|---:|---|
+| 1 | mTTRADV1 | 0xDB3E | Initial retard quantity table 1 |
+| 2 | mTTRADV2 | 0xDB42 | Initial retard quantity table 2 |
+| 3 | mTTRADV22 | 0xDB46 | Initial retard quantity table 22; “When it steps from the idle” |
+| 4 | mTTRADV3 | 0xDB4A | Initial retard quantity table 3 |
+| 5 | mTTRADV4 | 0xDB4E | Initial retard quantity table 4 |
+
+The donor metadata predicts a common four-point axis 0, 1.4, 2.8, 4.2 degrees and identity/1-degree-per-count Z metadata. These are donor definitions only; neither the physical axis nor degree scaling is imported into EL19A.
+
+### Target-side confirmation
+
+The pinned EL19A target contains five ordered four-byte UBYTE lookup windows, read within the same routine sub_45AB6, indexed by the same query-derived four-point selector, and converging on the same output byte FFFF161D. Their target addresses and reader PCs line up in the same ordinal order as the five donor A2L declarations:
+
+| Order | Target window | Reader PC | Stock UBYTE values | Provisional A2L label |
+|---:|---|---:|---|---|
+| 1 | 0x0F312–0x0F315 | 0x45BA4 | 07 0A 0F 0F | mTTRADV1 |
+| 2 | 0x0F316–0x0F319 | 0x45C02 | 04 07 0A 0F | mTTRADV2 |
+| 3 | 0x0F31A–0x0F31D | 0x45C1A | 07 07 0A 0F | mTTRADV22 |
+| 4 | 0x0F31E–0x0F321 | 0x45C7A | 07 07 0A 0F | mTTRADV3 |
+| 5 | 0x0F322–0x0F325 | 0x45C8C | 04 07 0A 0F | mTTRADV4 |
+
+The target selector is q = max(U8[FFFF84B6] - U8[FFFF8527], 0); i = min(q >> 2, 3). The subtraction/underflow clamp is formed at 0x45AEE–0x45B20; the index clamp/divide is repeated for the selected windows. The selected byte is stored at FFFF1054+0x5C9 = FFFF161D at 0x45C94.
+
+The branch matrix confirms that all five windows are real alternatives rather than a mere adjacent-data coincidence:
+
+| Local selector state | Target window |
+|---|---|
+| FFFF1E1E.bit2 = 0, FFFF1D82.bit6 = 1 | 0x0F312 |
+| FFFF1E1E.bit2 = 0, FFFF1D82.bit6 = 0, ordinary arm | 0x0F316 |
+| FFFF1E1E.bit2 = 0, FFFF1D82.bit6 = 0, extra state/speed-qualified arm | 0x0F31A |
+| FFFF1E1E.bit2 = 1, FFFF1D82.bit6 = 1 | 0x0F31E |
+| FFFF1E1E.bit2 = 1, FFFF1D82.bit6 = 0 | 0x0F322 |
+
+For the 2/22 pair, the special split uses the current/previous FFFF860B/FFFF860F.bit3 snapshots, the state byte FFFF3920, and the local speed-threshold/hysteresis bit 4. The exact physical meaning of bit 3 and an EL19A “idle” interpretation have not been independently proven. Nevertheless, the ordered five-object A2L declaration, matching target count/type/length, same routine, same index construction, common sink, and branch-selected 4+4 storage support the provisional ordinal suffix mapping, including the third/special window to mTTRADV22. Retain the donor's step-from-idle description as A2L provenance, not as independently confirmed target operating-state semantics.
+
+### Definition changes
+
+The V23 RomRaider XML and matching TunerPro XDF now carry these provisional names:
+
+- 0x0F312: Nissan [P] mTTRADV1.
+- 0x0F316: one packed eight-byte root titled Nissan [P] mTTRADV2 + mTTRADV22; bytes 0–3 are curve 2 and bytes 4–7 are curve 22. No overlapping root was introduced.
+- 0x0F31E: Nissan [P] mTTRADV3.
+- 0x0F322: Nissan [P] mTTRADV4.
+
+All four roots are categorized under Main//Ignition Timing//Correction Inputs (Provisional). XDF category index is 29. All data remain Raw_UBYTE; each logical four-point curve retains the sample index 0..3 (the packed root stores the second curve in positions 4..7). Donor axis and donor degree Z conversions remain unapplied.
+
+**Disposition:** PROMOTE PROVISIONAL DONOR-SUFFIX LABELS BY ORDERED FUNCTION-GROUP CORRESPONDENCE. This is stronger than a family-only association, but not a target-proven physical degree map. Keep [P] on the four logical curve names and preserve the exact idle-trigger caveat for mTTRADV22.
