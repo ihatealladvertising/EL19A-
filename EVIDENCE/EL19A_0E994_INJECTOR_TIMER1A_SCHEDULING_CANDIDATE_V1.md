@@ -199,3 +199,19 @@ The companion-bank note above is deliberately branch-specific. On the selector-s
 For non-positive delta, R6 is set to zero. For a positive delta, the routine multiplies it by U8[0xF050 + index], passes the product through sub_223FC, applies a UWORD cap, then passes that result as the R4 input to sub_543CC. The returned R0 is the adjusted value stored in the selected FFFF1D24..FFFF1D2A slot; the pre-transform R6 intermediate is what reaches the companion FFFF1D1C..FFFF1D22 slot. The precise sub_223FC argument contract for this callsite and the semantic identity/units of these input words remain open.
 
 `FFFF11CC + 2×index` is also independently known as an output written by sub_4B498 in the fuel-related per-channel processing path. This establishes a cross-reference from that per-channel result into the adjusted-bound calculation; it does not by itself prove that the four bound words are injector pulsewidths or that sub_4B498's output has a particular physical unit.
+
+### Normalized adjusted-candidate arithmetic
+
+The helper contracts now permit a more explicit equation for the selector-set path. For nonnegative product operands, sub_223FC applies a total arithmetic shift of 7 bits (one leading shift plus the six-shift sub_223FE body; see the existing WO64829 helper trace). Thus, for channel i:
+
+`delta_i = U16[FFFF1598] + U16[FFFF1106 + 2*i] - U16[FFFF11CC + 2*i]`.
+
+`scaled_i = 0` when delta_i is non-positive; otherwise `scaled_i = min(0xFFFF, floor(delta_i * U8[0xF050 + i] / 128))`.
+
+The value passed to sub_543CC is scaled_i. Its established ROM-parameterized transform uses A=0x3614, B=0x0F7A, C=0x2B8E, D=0x1D46 (ROM UWORDs at 0x93DA/0x93DE/0x93DC/0x93E0) and returns:
+
+`max(scaled_i, min(0xFFFF,floor((scaled_i*A + B*100)/2^14)), min(0xFFFF,floor((scaled_i*C + D*100)/2^14)))`.
+
+This makes the selector-set path a **per-channel scaled-difference followed by a floor/raise transform**, not a literal pass-through of the ADC0-derived word. The common consumer still takes the minimum across the four transformed channel candidates and the separate FFFF1D60 bound. The source semantics/units of FFFF1598, FFFF1106+2*i and U8[F050+i] are still not assigned.
+
+**Cross-system input link:** U16[FFFF11CC+2*i] is written by sub_4B498, which reads a channel-selected U16 from the fuel-loop state and performs separate multiply/round/clamp arithmetic. This now proves that one input to the adjusted-bound calculation is derived from the per-channel fuel-processing path. It does not identify the adjusted-bound output as injector pulsewidth: loc_4AA7C consumes the min-selected result for its separate qualification calculation, and the later physical sink of FFFF1D15/FFFF1D3A remains unproven.
