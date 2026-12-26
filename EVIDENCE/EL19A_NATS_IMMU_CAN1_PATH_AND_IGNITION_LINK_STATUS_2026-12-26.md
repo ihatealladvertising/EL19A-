@@ -39,3 +39,32 @@ Likewise, A2L bit labels attached to `FFFF432D` must not be promoted as target N
 
 Continue with diagnostic observability: identify target-proven NATS-related DTC/status serialization and the normal service-level authorization result, then compare it with documented key registration / BCM pairing behavior. Keep the actual anti-theft authorization and engine-inhibit implementation separate from calibration work. Do not infer an ignition patch point from the communication dispatcher.
 
+
+## Clarification: key-on state versus NATS authorization (2008 Versa factory reference)
+
+The user's use of "ignition" here means the **ignition-switch ON/key-on state**, not spark timing or coil-drive output.
+
+The 2008 Versa Body/Lock service manual explicitly separates the BCM data-monitor items:
+- `IGN ON SW`: ignition switch in ON position.
+- `KEY ON SW`: key-switch condition.
+- `ACC ON SW`: ignition switch in ACC position.
+
+For the conventional mechanical-key configuration, the manual describes KEY ON SW as the key being inserted into the ignition cylinder; it supplies the BCM key-switch input. This is not the same event as rotating the ignition switch to ON. Keep key insertion, ACC, ON, and START as distinct states. (Factory manual: [2008 Versa BL manual, data monitor](https://manuals.plus/m/67efff26faab939e882ac6395ef534d26460f522fa2fbe5b29650086fbdb2acb); see BL-59 and BL-22.)
+
+The 2008 Versa factory manual defines NATS composition as the mechanical key, NATS antenna amplifier in the ignition cylinder, BCM, ECM, security indicator and (if equipped) Intelligent Key unit. It explicitly states ECM↔BCM / Intelligent Key communication uses CAN and that the key ID must be registered in both BCM and ECM for engine starting. If NATS detects a malfunction, the security indicator illuminates with ignition ON. (Factory manual: [2008 Versa BL manual, NATS system description and composition](https://manuals.plus/m/67efff26faab939e882ac6395ef534d26460f522fa2fbe5b29650086fbdb2acb), BL-210–BL-211.)
+
+This materially strengthens the interpretation of the target `INT_HCAN1_RM1` → `sub_B5392` receive/parser → `FFFF3DAx` buffer/state → `sub_B49D0` callback-dispatch chain as NATS/IMMU communications. It does **not** identify the physical key-on input reader or the final authorization-result consumer. The CAN message path and key-on state remain separate cartography tracks.
+
+### Supported replacement/recovery route
+
+The 2008 Versa factory manual documents automatic ECM re-communication only for a **brand-new ECM that has never been energized onboard**. It specifies using a key already registered to the original vehicle, switching ON for at least five seconds, switching OFF, then attempting to start. If that does not complete the re-communication, the manual directs the technician to NATS initialization using CONSULT-III. If a key, BCM or ECM is replaced, the manual calls for control-unit initialization and re-registration of all mechanical key IDs. (Factory manual: same 2008 Versa BL manual, BL-211–BL-213.)
+
+Therefore:
+- A genuine new/never-onboard-powered ECM may support the factory re-communication route.
+- A previously energized or used replacement ECM should not be assumed to qualify for that route; use the documented CONSULT-III NATS initialization / key-registration procedure for the exact vehicle configuration.
+- Preserve all available keys before initialization; factory procedure requires all keys to be registered again after initialization.
+- Treat NATS bypass as neither the default recovery path nor a substitute for confirming ECM power, key-on state, CAN communication and BCM/NATS health.
+
+The current ROM listing does not establish the target's exact key-on state variable or its hardware input source. A2L donor addresses/names for IGN switch flags must not be imported as f501 target labels without a target-side reader/writer proof.
+
+This clarification is RECORD_ONLY. No ROM, listing, XML/XDF, A2L, calibration values, or tooling changed.
