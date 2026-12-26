@@ -31,6 +31,17 @@ Consequential aliases:
 
 This is a scheduled mirrored snapshot between the `FFFF9916` and `FFFF9860` blocks. It does not yet prove the physical sensor identity, the individual source-field writers, or the time lag relative to a particular ADC event. Producer tracing must continue from the source-side addresses, not from the snapshot aliases.
 
+### Dual-track accelerator-pedal candidate from P212x / P2135
+
+The DTC pattern supports a dual redundant analog-input interpretation more strongly than any one code in isolation:
+
+- `sub_9838C` brackets U16 snapshot field `FFFF9866` between ROM limits at `0x91C2/0x91C6`. Its low/high DTC outcomes are P2122 slot 167 and P2123 slot 166.
+- `sub_98442` similarly brackets the separate U16 field `FFFF986A` against its ROM limit pair based at `0x91C4`. Its low/high outcomes are P2127 slot 169 and P2128 slot 168.
+- `sub_988DE` (P2135 slot 176) examines a related set of U16 words at snapshot offsets `+0x10,+0x12,+0x16,+0x1A`, derives signed/absolute differences, and uses the byte at `+0x14` through a small lookup at ROM `0x154D8`. This is structurally consistent with an inter-track correlation / rationality test rather than a simple one-track electrical threshold.
+- The periodic snapshot copy maps `FFFF9866 <- FFFF991C`, `FFFF986A <- FFFF9920`, and the P2135 vector fields `FFFF9870/72/76/7A <- FFFF9926/28/2C/30` (same source-to-destination offsets). Those source-side cells remain to be traced to acquisition producers.
+
+The M4R A2L uses distinct function/measurement descriptions for accelerator-pedal track 1 voltage, track 2 voltage, filtered track voltages and their supply-failure counters. Combined with the paired low/high P2122/23 and P2127/28 checks and P2135 cross-value test, this is a reasonable relaxed-threshold label: `[P] redundant APP/accelerator-pedal tracks (two raw/snapshot UWORD channels)`. Do not yet call the fields TPS1/TPS2, assign the D/E sensor circuits to track 1/2, or transfer the donor's units/scaling.
+
 ### ADC0 acquisition inside the P2103 monitor
 
 The `sub_AA824` periodic diagnostic path is called from `sub_70988` at `0x7098A`. It calls `sub_AA36C` / `sub_AA3E8` under a state gate, then `sub_AA460`; the tail branches to `loc_AA78A`.
@@ -47,9 +58,20 @@ At `0xAA846`, `sub_AA824` branches directly to `loc_AA78A`. That tail:
 
 - derives `FFFF360C.bit4` from `FFFF360C.bit3` and `FFFF3638.bit1`;
 - loads the pointer labelled `PFIOR_W` at `FFFFF748`, but reads/writes offset +6, effective address `PFDR_W=FFFFF74E`;
-- masks then conditionally sets Port-F data bit `0x0400` (PF10DR), and commits the PFDR word only when `FFFF3632.bit3` is set.
+- masks then conditionally sets Port-F data bit `0x0400` (PF10DR), and commits the PFDR word only when `FFFF3632.bit3` is clear. (The SH `tst #8` followed by `bf` skips the store when the bit is set.)
 
 This is a real target-side Port-F data-latch update coupled to the P2103/ETC diagnostic routine; it is the strongest present candidate for a motor-relay / throttle-actuator enable-state output. It is **not yet a proven external actuator drive**: this listing pass finds no PF10 direction bit setup in PFIOR and no PFCRH/PFCRL configuration reference; the board trace, pin mux and vehicle harness destination remain unknown. Do not name PF10 as the throttle motor, relay, or a specific solenoid yet.
+
+
+### P0643 / shared reference-voltage status branch
+
+`sub_A979C` has a P0120 branch and a separate P0643 provider call in its caller `sub_A985C -> loc_A97D8`:
+
+- The local P0120 bit calculation uses thermal byte `FFFF84D4+0x56 = FFFF852A` as a `>=0x64` operating gate, then reads U8 `FFFF9860+0x2E = FFFF988E` and sets/clears bit7 of `FFFF35DB` based on a raw comparison against `0x8C` (and the lower `0x73` boundary). This is not a voltage calculation in engineering units.
+- The subsequent P0643 slot171 call at PC `0xA982E` is reached when the separate status byte `FFFF12844+0x3A` has bit0 clear, under other global/status gates in `loc_A97D8`. It does not pass a measured voltage value directly to `sub_71F74`; it is reporting a pre-existing status condition.
+- The M4R A2L does contain a measurement named `vAVCC` (“Sensor reference power supply voltage”), and APP supply-failure counters/flags. This makes sensor-reference supply diagnosis a plausible semantic lead for P0643, but no target-side numeric reference-voltage read or producer for `FFFF12844+0x3A` has been joined to it.
+
+**Disposition:** do not yet label a target 5-V reference-voltage RAM object or a specific APP supply rail from P0643 alone. The confirmed fact is a gated P0643 report based on a previously computed status bit, separate from the direct P0120 threshold logic.
 
 ## 2. Temperature-sensor families
 
@@ -108,7 +130,7 @@ The two confirmed flag producers are in `loc_9D054`:
 
 ## Current disposition
 
-**Stronger target evidence:** ADC0 channel group 0–4 is sampled by the P2103 diagnostic family; a separate ADC0 channel 5 pressure-sensor candidate feeds a raw conditioning/filter chain and matches the P0106/7/8 + A2L absolute-pressure hypothesis; that family has an immediately following PFDR PF10 data-latch update. P2122/23 and P2127/28 inspect two separate words in the FFFF9860 sensor block, while P2135 compares a wider set of words. P0107 and P0108 have confirmed monitor-flag producers tied to distinct low-side/high-side tests of FFFF852C; P0106's flag set path is still missing. P0121 has one indexed slot; P0122 and P0123 each have duplicate slots. P0032 has a concrete writer in `sub_86900`.
+**Stronger target evidence:** paired P2122/23 and P2127/28 monitors bracket two separate snapshot UWORD fields and P2135 performs a multi-field correlation check, supporting a provisional dual-APP-track label; ADC0 channel group 0–4 is sampled by the P2103 diagnostic family; a separate ADC0 channel 5 pressure-sensor candidate feeds a raw conditioning/filter chain and matches the P0106/7/8 + A2L absolute-pressure hypothesis; that family has an immediately following PFDR PF10 data-latch update. P2122/23 and P2127/28 inspect two separate words in the FFFF9860 sensor block, while P2135 compares a wider set of words. P0107 and P0108 have confirmed monitor-flag producers tied to distinct low-side/high-side tests of FFFF852C; P0106's flag set path is still missing. P0121 has one indexed slot; P0122 and P0123 each have duplicate slots. P0032 has a concrete writer in `sub_86900`.
 
 **Still open:** FFFF852C writer and its relationship, if any, to the separate ADC5/FFFF858C chain; P0106 flag producer; pressure engineering scale/physical pin; writers and physical identity for source fields FFFF991C/FFFF9920/FFFF9926/FFFF9928/FFFF992A/FFFF992C/FFFF9930; ADC0 channels 0–3 connector mapping; PF10 direction/mux/board route; purge/vent command output; O2 heater command output; raw knock acquisition and its spark response; exact sensor-to-fuel correction data path.
 
