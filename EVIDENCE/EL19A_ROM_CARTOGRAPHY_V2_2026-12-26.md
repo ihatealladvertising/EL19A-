@@ -29,14 +29,14 @@ Whole-image accounting remains the validated V1 result: 334,938 in-image listing
 | R06 | `0x006EFE–0x006F2E` | Secondary ROM identity / metadata record | HIGH |
 | R07 | `0x006F2E–0x008000` | Erased 0xFF gap | HIGH |
 | R08 | `0x008000–0x008080` | Short 0xFF fill block | HIGH |
-| R09 | `0x008080–0x008100` | Repeated 0xEE patterned island | HIGH |
+| R09 | `0x008080–0x008100` | Repeated 0xEE patterned island; operational meaning unassigned | HIGH |
 | R10 | `0x008100–0x008200` | 0xFF fill before calibration/header area | HIGH |
 | R11 | `0x008200–0x009B00` | Calibration preface, checksum, identity/configuration and scalar-control pool | MEDIUM_HIGH |
 | R12 | `0x009B00–0x01135A` | Primary calibration and operational lookup bank | HIGH |
 | R13 | `0x01135A–0x0119C4` | Pointer-referenced DTC descriptor payload pool | MEDIUM_HIGH |
 | R14 | `0x0119C4–0x012E38` | Secondary / mirror calibration bank and paired lookup payloads | MEDIUM_HIGH |
 | R15 | `0x012E38–0x012E44` | DTC record-array prefix / boundary fragment | MEDIUM |
-| R16 | `0x012E44–0x013780` | DTC code/status record array | HIGH |
+| R16 | `0x012E44–0x013780` | DTC code/status record array, including a reused selector-byte field | HIGH |
 | R17 | `0x013780–0x013A98` | DTC descriptor pointer index | HIGH |
 | R18 | `0x013A98–0x013E94` | ECU identity, database/CPU metadata and static descriptor pointers | HIGH |
 | R19 | `0x013E94–0x0144B0` | Consult Mode $22 CID descriptor directory | HIGH |
@@ -58,7 +58,7 @@ Whole-image accounting remains the validated V1 result: 334,938 in-image listing
 - **R11 is the calibration preface/control pool**, including checksum/identity and scalar/configuration candidates. It is not a homogeneous parameter block.
 - **R12 is the primary calibration/lookup bank**: the densest continuous collection of maps, curves, axes and operational lookups.
 - **R14 is a secondary/mirror bank**, not generic unidentified data. It contains many Main↔Mirror/Trustful table partners. The strongest established pairs include pedal progressivity and Q15 scaling, torque/QH0/TVO families, and their secondary copies. The previous 27/27 byte-identical pair result applies to the tested family set, not every object in R14.
-- **R13 and R15–R18 are diagnostic structure**, especially the DTC descriptor payloads, DTC record array, pointer table and ECU identity/pointer directory.
+- **R13 and R15–R18 are diagnostic structure**, especially the DTC descriptor payloads, DTC record array, pointer table and ECU identity/pointer directory. Note that the five-byte sequence at `0x13C0F` inside R16 is also read by the phase-selector path; PC `0x262E4` stores its selected result to `FFFF3382`. R16 therefore contains at least one reused field with a non-DTC consumer.
 - **R19–R22 are protocol/service directories and mixed structured data**, not part of the tuneable map bank.
 - **R23 is the Mode $06 definition/result-descriptor family**. The 43 records at `0x16750–0x16CAF` have a `0x20` stride. This is reporting metadata; it is separate from the runtime producers of the monitor values.
 - **R24 is a copy/initialization source block**, including the verified `dword_16CD0` copy-source role.
@@ -70,7 +70,7 @@ Whole-image accounting remains the validated V1 result: 334,938 in-image listing
 |---|---|---|---|
 | Z01 | `0x020404–0x021A9C` | Early interrupt/exception service and pre-dispatch runtime support | MEDIUM |
 | Z02 | `0x021A9C–0x025D36` | Central periodic scheduler, callback fan-out, state snapshots and shared math/lookup helpers | HIGH |
-| Z03 | `0x025D36–0x02A000` | Timer capture/compare interrupts, engine-event timing and ignition/injector scheduling sinks | HIGH |
+| Z03 | `0x025D36–0x02A000` | Timer capture/compare interrupts, phase-selector/event timing and ignition/injector scheduling sinks | HIGH |
 | Z04 | `0x02A000–0x031DAA` | ADC acquisition support and serial/diagnostic request-side services | MEDIUM |
 | Z05 | `0x031DAA–0x036A26` | DTC/status storage readers and diagnostic-response assembly | HIGH |
 | Z06 | `0x036A26–0x03B2B0` | MAF/airflow signal conditioning, load-query preparation and ETC throttle-target feedback | HIGH |
@@ -83,7 +83,7 @@ Whole-image accounting remains the validated V1 result: 334,938 in-image listing
 | Z13 | `0x05FA70–0x0644B2` | Large stateful lookup/qualification routine with embedded data and mixed application state | LOW |
 | Z14 | `0x0644B2–0x070000` | Main ETC/pedal-demand, torque-model, QH0 airflow and TVO conversion pipeline | HIGH |
 | Z15 | `0x070000–0x080000` | DTC fault qualification and OBD/sensor rationality monitoring | MEDIUM_HIGH |
-| Z16 | `0x080000–0x090000` | Misfire/rotational-roughness event processing and cylinder-attribution history | MEDIUM_HIGH |
+| Z16 | `0x080000–0x090000` | Downstream misfire/rotational-roughness processing and cylinder-attribution history | MEDIUM_HIGH |
 | Z17 | `0x090000–0x0AE670` | Mixed engine operating-state, sensor-monitor, correction and control population | LOW |
 | Z18 | `0x0AE670–0x0AFB1A` | Periodic callback cluster and conditional Channel-7 BFR7B buffer update | MEDIUM |
 | Z19 | `0x0AFB1A–0x0AFE5A` | HCAN1 overrun interrupt and controller/mailbox maintenance | HIGH |
@@ -110,7 +110,7 @@ Whole-image accounting remains the validated V1 result: 334,938 in-image listing
 | P0101 monitor | Z15 `sub_76736` → load-query lookup pair `0x10A84/0x10AA4` also used by normal Z06 path | Shared lookup usage does not make monitor-side values identical to MAF reporting values. |
 | Ignition | Z08 `sub_472DC` / `sub_4410E` / `sub_46E42` / `sub_470CC` → Z03 `sub_27720` timer scheduling | Calculation-to-timer path established; final spark-angle and coil/cylinder interpretation remain separate. |
 | Fuel enrichment and injector output | Z10 enrichment/latency terms + Z11 per-channel `sub_5425C` delta → Z09 `sub_4A784` → Z03 `sub_28794` / ATUII DCNT8A–D | Software injector-command timer path established; physical milliseconds and injector pin/on-time are not assumed. |
-| Misfire attribution/reporting | Z16 event history and selector path → diagnostic descriptors in R23 → Z22 Mode $06 formatter | Per-cylinder descriptor semantics are strong; first-cylinder phase anchoring and runtime result producers/EWMA updates remain open. |
+| Misfire attribution/reporting | Z03 phase-selector writer (ROM 0x13C0F → FFFF3382) → Z16 per-cylinder history/readers → descriptors in R23 → Z22 Mode $06 formatter | Per-cylinder descriptor semantics are strong; first-cylinder phase anchoring and the runtime current-cycle/EWMA result-writer bridge remain open. |
 | HCAN1 transmit/receive | Z20 TX request ↔ Z21 RX/parser/ack, with startup setup in R02 and vectors in R26–R27 | Controller activity is target-proven; external peer, CAN-ID semantics, BCM/NATS and starter-authorization claims are not. |
 
 ## 5. Important separations and corrections
