@@ -74,3 +74,10 @@ Record +8 byte extraction used the pinned annotated listing SHA-256 `148385bbec9
 ## Non-changes and use boundary
 
 No ROM bytes, calibration XML, XDF, or DTC mask values were modified. This atlas is for investigation and evidence navigation. It must not be used as a blanket instruction to clear SupMask bits or disable diagnostic functions. A slot-specific suppression decision still requires accounting for all fault-trip writers and alternate monitor roots, and separating trip, status-maintenance, clear/recovery, enumeration and reporting behavior.
+
+
+## 3.2 Six additional confirmed SupMask trigger gates: P1610–P1615
+
+A shared periodic routine resolves six of the previously candidate rows. The periodic service sequence at `0x70946–0x7094A` calls `sub_AE4CA`, which branches to `loc_AE428`. That routine sets GBR to `FFFF99F4`, reads SupMask byte `0x12851`, and tests bits 0–5 individually. Each bit test branches around its matching `sub_71F74` call when the bit is clear. A second GBR-relative qualifier bit must also be clear before the writer is reached. The writer delay slots supply slot IDs 36, 35, 34, 33, 32 and 31 for P1615 through P1610 respectively. Exact addresses and per-slot qualifier bits are in [the dedicated trace](EL19A_DTC_SCI2_SERIAL_DTC_TRIGGER_TRACE_2026-12-27.md).
+
+This upgrades six matrix rows from candidate to manually confirmed static trigger gates. It does not identify the runtime qualifier bit producers or the precise serial protocol fault causes. The proof is local to this cohort, not a global statement about all DTC monitors.
