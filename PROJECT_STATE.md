@@ -576,12 +576,13 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - RECORD_ONLY. No ROM/LST, A2L, XML/XDF, calibration cells/scalings, scanner/tool source, CI scripts, zone/region boundaries or work-order lifecycle changed.
 
 
-## 2026-12-27 — qualification-helper and RAM-sequence trace
+## 2026-12-27 — qualification-helper RAM groups: corrected offsets and reset path
 
-- Published `EVIDENCE/EL19A_QUALIFICATION_HELPER_RAM_SEQUENCE_TRACE_2026-12-27.md` and indexed it in `EVIDENCE/README.md`.
-- Continued the bounded `0x78F00–0x7BF00` reconnaissance. Characterized `sub_79688` as a candidate/reference gate followed by four per-entry tests using ROM coefficients `0x40/0x0D` (25% / about 5.08%); the per-entry rule rejects the middle band.
-- Characterized `sub_796F8` as a separate candidate/reference gate plus asymmetric paired-sum tests using coefficients `0xE6/0x1A` (about 89.84% / 10.16%). Both helpers are readers of their input sequences, not their producers.
-- Confirmed `sub_79612` is another consumer of the five-UWORD sequence beginning at `FFFF2D2C+0xA4`, reducing it to byte-sized summaries in the `FFFFA378+0x465` neighborhood. The nearby `sub_7754C` initialization/copy path concerns other fields and a separate sequence at `FFFF2150+0x6F4`; it does not establish either sequence's producer.
-- Producers for `FFFF2D2C+0xA4..+0xAA` and `+0xDA..+0xE2`, sample cadence/units, physical signal, and diagnostic association remain OPEN. Do not infer knock, injector, ignition, sensor, or specific DTC semantics from the helper shapes alone.
-- Next bounded hop: trace direct/indexed/indirect stores and bulk-copy paths into both sequence ranges, then resolve candidate/reference and counters `FFFF2150+0x246`, `+0x700`, and `+0x56F`.
-- RECORD_ONLY. No ROM, LST, A2L, XML/XDF, calibration cells/scalings, tooling, zone boundaries or work-order lifecycle changed.
+- Updated `EVIDENCE/EL19A_QUALIFICATION_HELPER_RAM_SEQUENCE_TRACE_2026-12-27.md` in place with the corrected RAM spans and writer/consumer boundary.
+- `sub_79688`: reference `U16[FFFF2D2C+0xA4]`; four tested words are `+0xA6,+0xA8,+0xAA,+0xAC`. The complete five-word block is `+0xA4..+0xAC`.
+- `sub_796F8`: reference `FFFF2DDA` (`FFFF2D2C+0xAE)); paired-sum operands are `+0xB0,+0xB2,+0xB4,+0xB6`. The complete block is `+0xAE..+0xB6`, not `+0xDA..+0xE2`.
+- `sub_79612` is a generic five-UWORD reducer. Its observed source-pointer callsites are `+0xC2` at `0x78550`, `+0xCC` at `0x78800`, and `+0xA4` at `0x78E68`; it does consume the `+A4..+AC` block, while also serving two separate five-word groups.
+- Confirmed the conditional zeroing loop in `sub_77608` at `0x77756–0x77786`: five iterations clear four distinct groups beginning at `+0xA4`, `+0xAE`, `+0xC2`, and `+0xCC`. Entry is state-gated; this is not an unconditional per-pass reset.
+- Corrected the conversational shorthand about a later `0x77B20` block: it is not a second reset of the `+A4..+B6` groups.
+- No non-zero producer/repopulating copy for these groups has been established. Indirect/computed-pointer and bulk-copy routes remain open. Physical signal, units, sample cadence, and diagnostic association remain unresolved; no knock, injector, ignition, sensor, or specific DTC identity is assigned.
+- RECORD_ONLY. No ROM, LST, A2L, XML/XDF, calibration values/scalings, tooling, zone boundaries or work-order lifecycle changed.
