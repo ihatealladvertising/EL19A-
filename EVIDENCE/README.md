@@ -1,5 +1,7 @@
 # Evidence library index
 
+- [0x0F0B2 provisional Nissan mTSENNRPM symbol correlation, 2026-12-27](EL19A_0F0B2_NISSAN_MTSENNRPM_SYMBOL_CORRELATION_V1.md) — exact unique Juke/X12C payload match and paired BIN/S19 equality, V6/Juke A2L symbol reuse, and explicit donor-only alias boundary against the EL19A lower-side cut-request polarity. V23 XML/XDF already display the provisional symbol; no definition bytes changed. RECORD_ONLY.
+
 - [FFFF3551.bit5 producer and FFFF9854 snapshot trace, 2026-12-27](EL19A_FFFF3551_BIT5_PRODUCER_AND_9854_SNAPSHOT_TRACE_V1.md) — resolves the `sub_74C20` unsigned threshold expression feeding the `sub_49558` initial return seed; reuses the established `FFFF9858` direct-writer provenance and does not assign Neutral/P-or-N semantics. RECORD_ONLY.
 
 - [Qualification-helper and RAM-sequence trace, 2026-12-27](EL19A_QUALIFICATION_HELPER_RAM_SEQUENCE_TRACE_2026-12-27.md) — corrected exact read spans for `sub_79688`/`sub_796F8`, all three `sub_79612` source-pointer callsites, and the guarded `sub_77608` zeroing loop over four distinct five-word groups; non-zero producers and physical semantics remain open. RECORD_ONLY.
