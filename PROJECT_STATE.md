@@ -1,5 +1,13 @@
 # EL19A Project State
 
+## 2026-12-27 — FFFF8566 direct GBR-store census closure
+
+- Resolved all six literal `GBR+0x32` stores in the annotated listing; none resolves to `FFFF8566`.
+- Specifically, PC `0x64456` belongs to `sub_5FA70`, which establishes GBR=`FFFF8E54`; the store writes `FFFF8E86`. PC `0x6145C` in the same function reads that same unrelated address.
+- The conditional `0x74` service/loader route documented in `EVIDENCE/EL19A_FFFF8566_CONDITIONAL_SERVICE_LOADER_WRITE_PATH_2026-12-27.md` remains a proven firmware capability to write a descriptor-selected destination in `FFFF8500–FFFFBCFF`, including `FFFF8566`, subject to service state, permission-bit, CRC, length and destination-range checks. No actual descriptor/transaction targeting `FFFF8566` is observed.
+- Therefore the service/loader writer capability is established, but actual use on the user's ECU and any ordinary engine-runtime producer/update conditions remain OPEN. No knock-specific meaning is established.
+- RECORD_ONLY. No ROM, LST, A2L, XML/XDF, calibration bytes, axes/scalings, tools or work-order lifecycle changed.
+
 ## 2026-12-27 — FFFF8566 conditional service/loader writer route
 
 - Published `EVIDENCE/EL19A_FFFF8566_CONDITIONAL_SERVICE_LOADER_WRITE_PATH_2026-12-27.md` and indexed it in `EVIDENCE/README.md`.
@@ -9,7 +17,7 @@
 - `sub_1C5C` loads `FFFF83AC` and tests `FFFF83AD.bit3`. Startup initialization fills the longword at `FFFF83AC` with `0xFFFFFFFF`, so this permission gate begins set. The parser then validates descriptor fields, CRC and the destination window `FFFF8500–FFFFBCFF` before copying payload bytes from descriptor+5.
 - Because `FFFF8566` lies inside that accepted destination window, a valid descriptor can write it. No actual `0x74` descriptor, packet, CRC transaction or ECU execution targeting `FFFF8566` has been observed.
 - Traced the service-state clear path: periodic callback poller `sub_36A6` decrements `FFFF8246`; expiry calls `sub_3E90`, which normalizes `FFFF8230` to `(word & 0x007F) | 0x0080`, clearing the `0x40` high-state flag.
-- This is a **conditional service/loader capability**, not a confirmed ordinary engine-runtime producer. It does not establish knock-sensor identity, accepted-knock-event semantics or timing-retard meaning for `FFFF8566`. The earlier callback candidates and inherited-`GBR` store at PC `0x64456` remain separate from this loader route.
+- This is a **conditional service/loader capability**, not a confirmed ordinary engine-runtime producer. It does not establish knock-sensor identity, accepted-knock-event semantics or timing-retard meaning for `FFFF8566`. The direct `GBR+0x32` store census is now complete: PC `0x64456` resolves to `FFFF8E86` under `sub_5FA70`'s `FFFF8E54` GBR base, not `FFFF8566`; all six such stores resolve away from the candidate byte.
 - RECORD_ONLY. No ROM, LST, A2L, XML/XDF, calibration payload, axes/scalings, tooling or work-order lifecycle changed.
 
 
@@ -20,9 +28,9 @@
 - Confirmed the target `0x14EE2 → sub_22EFC → U8[FFFF8ACA]` lookup in `sub_55518`, but falsified the proposed direct continuation into `sub_55F66`: the saved `FFFF8ACA` byte is not supplied as a child argument or prepared register input. `sub_55F66` performs an independent `0x0E9AC` lookup and updates a separate threshold/state area.
 - Confirmed `sub_20DCE` snapshots `FFFF8534 → FFFF84D4` for 0x60 bytes before dispatching the 122-entry callback table at `0x2187C`. A callback-side source update could affect a later snapshot, not the current one.
 - Tested callback candidates `0x69DA4` and `0x83ADA`; neither reviewed route writes `FFFF8534+0x32`. The nearby `sub_697F4` updater writes only `FFFF8562` / `FFFF8564` (through `FFFF8565`), not `FFFF8566`. Removed `0x3964C` as a false lead because it uses a different GBR base from the adjacent routine.
-- One remaining implicit `GBR+0x32` byte store at PC `0x64456` has an inherited, unresolved GBR base. It is not proven to target `FFFF8566`, but must be resolved before the source-writer census can be closed. Therefore the writer, update conditions, cadence, value transform and reset/hold behavior for `FFFF8566` remain OPEN.
+- Completed the implicit `GBR+0x32` store census: six actual stores resolve to `FFFF8292`, `FFFF89AE`, `FFFF8CFA`, `FFFF19C2`, `FFFF8E86` and `FFFF9C42`; none writes `FFFF8566`. PC `0x64456` is `FFFF8E86` within `sub_5FA70`. The nearby read at `0x6145C` resolves to the same address. This closes the direct GBR+0x32 store class, not all possible indirect/copy/runtime ingress.
 - The `0x14EE2` knock-family interpretation remains a donor-supported candidate, not a target-proven knock integration-time-constant symbol. No accepted combustion-knock event predicate has been joined to `FFFF8566`.
-- RECORD_ONLY. No ROM, LST, A2L, XML/XDF, calibration payload, axes/scalings, tooling or work-order lifecycle changed. Next bounded step: resolve the caller-supplied GBR base and call context for PC `0x64456`; only trace its predicate if the effective destination is confirmed as `FFFF8566`.
+- RECORD_ONLY. No ROM, LST, A2L, XML/XDF, calibration payload, axes/scalings, tooling or work-order lifecycle changed. Next bounded discriminator: an actual `0x74` descriptor/transaction or execution trace showing the destination. The service/loader capability is proven, but its actual use and any ordinary engine-runtime producer remain unproven.
 
 
 ## 2026-12-27 — A/D2 knock / misfire xref label register
