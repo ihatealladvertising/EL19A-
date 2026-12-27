@@ -1,5 +1,17 @@
 # EL19A Project State
 
+## 2026-12-27 — 0x0F0B2 APS/TPS limp-home crosswalk and Nissan patent context
+
+- Published `EVIDENCE/EL19A_0F0B2_APS_TPS_LIMP_HOME_CROSSWALK_AND_PATENT_CONTEXT_2026-12-27.md` and added the cross-source context to `FND-000085` and WO90228 Checkpoint V40.
+- The V6 A2L places `mTSENNRPM` in `KF7-450.50[10]` (“Software limp home”), alongside `mETCLHM`, `mfAPSSLH` and `mfTPSSLH). The APS/TPS single-trouble masks `0x80/0x40` crosswalk from Juke/X12C donor byte `0x851D` to target `ROM[0x85F7]=0xC0), where target P2138/P2135-associated state paths test those bits.
+- V6 `mTPSLMT` at `0x9600` maps by exact U16 big-endian payload to target `0x9828`; target `sub_816FE` reads it as a TPS-related deviation threshold while requiring target option bit `ROM[0x85F7].bit6` clear.
+- Nissan patents US6209518B1 and US6276331B1 add relevant architecture context for redundant APS/TPS diagnosis, single-channel failure versus mismatch and qualified/limited limp-home. They are hypothesis generators only, not proof of this ECU implementation.
+- **Revised leading hypothesis:** target `0x0F0B2 / mTSENNRPM` is associated with Nissan software-limp-home/degraded APS-TPS strategy. Exact target feature purpose remains open; retain target-proven below-threshold cut-request polarity and the provisional donor-symbol label. Do not call it an ordinary high-side VSL or proven single-sensor rev limiter.
+- Remaining discriminators: trace physical/functional meaning of `FFFF34E1` / `FFFF34E7` bit pairs, prerequisites `FFFF362D.bit2`, `FFFF362E.bit1`, `FFFF99F0.bit7`, and callback timing relative to `sub_49558`.
+- V23 XML/XDF and calibration bytes, ROM, LST, A2L, tools, axes/scalings and vehicle state were not changed. WO90228 remains IN_PROGRESS; no lifecycle or assignment changes.
+
+---
+
 ## 2026-12-27 — 0x0F0B2 provisional Nissan symbol correlation
 
 - Added `EVIDENCE/EL19A_0F0B2_NISSAN_MTSENNRPM_SYMBOL_CORRELATION_V1.md`: the Juke/X12C SH7058 `mTSENNRPM` 8-byte UBYTE donor curve is an exact unique payload match to EL19A `0x0F0B2`, with paired BIN/S19 equality, 25 RPM/count donor conversion and fixed vehicle-speed axis; the V6 A2L inventory independently reuses the symbol name at a different address.
