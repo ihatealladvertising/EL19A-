@@ -13,7 +13,7 @@ This is a navigation and evidence atlas. It is not a declaration that all 198 mo
 - 198 rows / 198 unique slots.
 - 198 unique group/subcode selectors in the SupMask matrix.
 - 936 indexed slot-array read/write access records joined to the slot crosswalk.
-- 26 numeric/callsite endpoint records spanning 10 slots.
+- 26 numeric/callsite endpoint records spanning 10 slots. The P0101 unrelated-control endpoint stays in `negative_control_endpoint_ids`; the P0455 anchor is positive evidence for its own slot 40, but explicitly excluded from attribution to P0456 slot 161.
 - 89 slots have a target-routine or deeper monitor-family association in this atlas; this includes the shared sub_ABD58 transmission-oriented writer cluster, whose code-family semantics are provisional. This is a coverage flag, not a completeness claim.
 - Current SupMask matrix dispositions: {"WRITER_FOUND_NO_EXACT_FIXED_MASK_TEST_JOINED":76,"NO_WRITER_SITE_IN_CROSSWALK":30,"MANUALLY_CONFIRMED_TRIGGER_GATE":2,"SAME_FUNCTION_MASK_TEST_AND_WRITER_CANDIDATE_REQUIRES_BRANCH_REVIEW":90}.
 
