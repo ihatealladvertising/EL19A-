@@ -1,6 +1,16 @@
 # EL19A Project State
 
 
+## Cartography checkpoint — 2026-12-27: V21 Z03 three-minute reconnaissance
+
+- Published `EVIDENCE/EL19A_ROM_CARTOGRAPHY_Z03_THREE_MINUTE_SURVEY_V21_2026-12-27.md` and indexed it in `EVIDENCE/README.md`.
+- Performed a short read-only scan of Z03 (`0x025D36–0x02A000`) against the pinned target listing. Characterized `sub_25D36` as a divide-by-ten quotient/remainder helper for the bounded nonnegative input domain seen at its callers.
+- Resolved `sub_28794` as a shared four-channel scheduler writing the ATU-II `DCNT8A–D` registers, with global/per-channel gating. Confirmed callsites in Z03, Z09 (`sub_4A876`) and Z10 (`sub_4CF88`).
+- Distinguished the separate Timer11 compare path in `sub_27720`, including its Z08 caller `sub_471D4`. Retained the already documented `0x13C0F → FFFF3370+0x12` phase-selector store without reopening its semantics.
+- Physical injector/coil/pin mapping, timer timebase, event units and exact per-caller scheduling semantics remain OPEN. No zone-boundary changes.
+- RECORD_ONLY. No ROM, LST, calibration definitions, XML/XDF, A2L, axes/scalings, tooling or work-order lifecycle changed.
+
+
 ## Cartography checkpoint — 2026-12-27: V20 Z04 three-minute reconnaissance
 
 - Published `EVIDENCE/EL19A_ROM_CARTOGRAPHY_Z04_THREE_MINUTE_SURVEY_V20_2026-12-27.md` and indexed it in `EVIDENCE/README.md`.
