@@ -685,3 +685,13 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - Compared with `0x0A0F2` → `FFFF1088` → `sub_46E42` → `FFFF1992` → `sub_470CC` → ATU-II Timer11 scheduling. No direct def-use join from `FFFF108D/108E/108F/1D13` into `sub_46E42` was observed. Thermal lookup units, MBT identity and final spark degrees remain unproven; ECT-versus-IAT sensor wiring remains unresolved.
 - RECORD_ONLY. No ROM/LST, A2L, XML/XDF, calibration values/scalings, tools, zone boundaries or work-order lifecycle changed.
 
+
+
+## Theory-confirmation checkpoint — 2026-12-27: TRAPA62 snapshot freshness / IAT-retard input
+
+- Published EVIDENCE/EL19A_TRAPA62_SNAPSHOT_FRESHNESS_AND_IAT_RETARD_V1.md and indexed it in EVIDENCE/README.md.
+- Resolved the ADC2 channel 0x1D → FFFF17B0 → sub_38BD4 alternating seed / (3 × old + new) / 4 filter → 0x0F406 NTC conversion → FFFF99A5 chain. Kept the direct PID 0F byte FFFF99A4 separate from filtered retard-path FFFF99A5.
+- Established that INT_TRAPA62 is entered by software TRAPA #0x3E and uses FFFF8641.bit0 as a startup/readiness latch, set after the INT_ATU31_IMI3A event counter reaches 10. The subsequent foreground loop has no proven fixed-period wait.
+- Confirmed sub_20DCE masks maskable interrupts, copies 0xB6 bytes from FFFF9916 to FFFF9860, then dispatches callback 73 (loc_467CE → sub_463E4). Thus FFFF98EF is copied from FFFF99A5 and consumed in the same protected update pass; exact ADC-to-consumer age in milliseconds remains unknown.
+- sub_463E4 is strongly supported as a thresholded IAT-dependent internal correction using A2L-aligned parameters 0x8CF3/0x8CF9/0x88BF/0x88C0, but raw output FFFF1D39 has no established degree scale or direct join to FFFF85CB / ATU-II Timer11.
+- RECORD_ONLY. No calibration or definition changes; no work-order lifecycle change.
