@@ -158,17 +158,17 @@ Verified matrix census:
 
 - 198 rows and 198 unique `(group, subcode)` pairs.
 - 127 mask bits set / 71 mask bits clear. The matrix column `selector7_filter_result` describes **only the known selector-7 static enumeration filter**; it is not a global monitor enable/disable verdict.
-- Existing DTC crosswalk contains at least one indexed writer/helper-writer site for 168 slots; 30 slots have no writer site in that crosswalk. The latter is an index boundary, not proof of no writer.
-- Disposition: 2 manually confirmed trigger gates; 90 slots have a same-function exact-bit reader/test and writer candidate requiring branch/callsite review; 76 have a writer indexed but no exact fixed-bit test joined within the same function; 30 have no writer in the crosswalk.
+- Existing DTC crosswalk now contains at least one indexed writer/helper-writer site for 171 slots; 27 slots have no writer site in that crosswalk. The latter is an index boundary, not proof of no writer.
+- Disposition: 11 manually confirmed trigger gates; 84 slots have a same-function exact-bit reader/test and writer candidate requiring branch/callsite review; 76 have a writer indexed but no exact fixed-bit test joined within the same function; 27 have no writer in the crosswalk.
 - The matrix retains 145 distinct exact group/bit reader-test site strings and 175 distinct same-function candidate joins. These are navigation evidence only; the candidate join does not prove control-flow dominance or that the branch protects the specific writer call.
 
-Manually confirmed rows remain P1217 slot 2 (`0x12845.bit0`, `sub_48228` test at `0x48242`, writer call at `0x4839A`) and P1212 slot 5 (`0x12847.bit4`, `sub_6DF26` test at `0x6DF5A`, writer call at `0x6DF60`). These prove positive-enable polarity for those two exact trip paths.
+The initial manually confirmed rows were P1217 slot 2 (`0x12845.bit0`) and P1212 slot 5 (`0x12847.bit4`). Later addenda resolve P1610–P1615 (slots 31–36) in the SCI2 periodic routine and P0605 slots 82–84 in separate monitor paths. These traces have both positive- and negative-polarity examples; read the branch at each individual writer path rather than inferring a global polarity.
 
 Useful caution from the matrix: P0031/P0032 slots 186/187 have enabled static bits at `0x12881` but their known P0031/P0032 `sub_86900` writers (`0x86AAE`/`0x86AF2`) have no matching exact fixed mask test identified in that writer function. Therefore their set bits must **not** be presented as proof that the monitor call is gated by the vector. P0447 is duplicated: slot 41 and slot 160 have different group/subcode selectors and separate writer dispositions. Preserve slot+P-code, never P-code alone.
 
 **What remains for a per-DTC trigger-disable decision:** manually review every same-function candidate's branch target and delay-slot argument setup; confirm the bit test lies on every path to the writer; search for additional writer/helper paths outside the current indexed crosswalk (especially the 30 zero-writer slots); check alternate monitor roots and indirect/helper routes; and distinguish a fault-trip setter from status maintenance, recovery/clear, reporting, or service-only code. A mask bit is a complete trigger control for a slot only after all writers are accounted for and every relevant write path is shown to be gated by that bit.
 
-**Working interpretation:** for each DTC record `(group, subcode)`, `U8[0x12844+group] & (1<<subcode)` is a static, positive enable bit where the consuming monitor explicitly checks it before the DTC writer. Clearing that bit is a plausible way to inhibit that specific gated trip path, but it is not yet safe to conclude that every writer for that slot is gated by it. A path with no such check, an alternate monitor root, or a shared fixed-index consumer can bypass or broaden the effect.
+**Working interpretation:** for each DTC record `(group, subcode)`, `U8[0x12844+group] & (1<<subcode)` is a static group/subcode selector bit. Its effective polarity is local to each consuming branch: one path may require the bit set to reach a writer, while another (P0605 slots 82–84) branches around its writer when the bit is set. There is no universal rule that clearing a bit suppresses a DTC. Any decision requires checking every writer, alternate monitor root, and non-trip status-maintenance consumer for the specific slot.
 
 **Do not confuse this with M4R A2L `vDTCMASK`.** In the M4R A2L, `vDTCLEV` and `vDTCMASK` are RAM `UBYTE` measurements at `FFFF3C12` and `FFFF3C13`, described as sub-function and DTC status mask “for Read DTC Information.” Those are M4R-only addresses. In the EL19A listing, `FFFF3C12/FFFF3C13` are only present as `.res.b` declarations, with no proven target-side request producer or consumer. Therefore the static ROM group/subcode SupMask is now found, but a separate runtime/caller-supplied status mask equivalent to M4R `vDTCMASK` remains unresolved.
 
@@ -206,3 +206,12 @@ The remaining focused task is narrower: trace whether any independent runtime/re
 - Pinned target: VERSA f501, FID `8CMCKRN5`, ROM MD5 `46991697c502052752a2cabcb84c9e27`, SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`.
 - Pinned annotated listing SHA-256: `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`.
 - Reused structures: `CONTROL/WO90353.md`, `CONTROL/WO70095.md`, `INDEX/dtc_198_crosswalk.tsv`, `INDEX/dtc_198_and_writers.tsv`, `EVIDENCE/EL19A_DOMAIN_DISPOSITION/diagnostic_record_layouts_v1.tsv`.
+
+
+### 3.0.3 P0605 status-reader and trip-writer resolution (2026-12-27)
+
+The P0605 duplicate slots are now separated by role. `sub_9908A` uses `sub_228F0` to consume already-existing status for slots 64, 68, 82, 83 and 84 and packs those Boolean results into `FFFF9CEC+0xBB` / `+0xBD`. `sub_228F0` computes `FFFFA074+3×slot`, reads status byte +1, and returns 1 when bit 7 is clear. This is status aggregation, not evidence that `sub_9908A` is a P0605 monitor.
+
+Three previously unindexed trip writers were found as indirect `jmp @r2` tail-jumps through `sub_71F74`: slot 82 at `0x82D0C` (`r4=0x52`), slot 83 at `0x82DBE` (`r4=0x53`), and slot 84 at `0x8289C` (`r4=0x54`). Each tests its `0x12865` SupMask bit, and in each of these three branches the set bit bypasses the writer. Their runtime qualifiers, marker bytes, difference calculations and raw threshold constants are documented in [the P0605 status-bitmap and trigger trace](EL19A_DTC_P0605_STATUS_BITMAP_AND_TRIGGER_TRACE_2026-12-27.md).
+
+This brings the crosswalk to 11 confirmed gates, 84 same-function candidates, 76 writer-bearing rows with no exact fixed-bit join, and 27 no-writer rows. The P0605 thresholds `0x51E`, `0x64` and `0x38` remain raw; physical input identities, units, dynamic qualifier producers, and recovery/clear behavior are unresolved. No ROM bytes or tune-definition artifacts were changed.
