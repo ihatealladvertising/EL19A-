@@ -1,5 +1,7 @@
 # Evidence library index
 
+- [0x14EE2 → FFFF8ACA → FFFF8566 writer join test, 2026-12-27](EL19A_14EE2_FFFF8ACA_TO_FFFF8566_JOIN_TEST_2026-12-27.md) — proves the `0x14EE2` lookup result is stored at `FFFF8ACA` but is not passed into adjacent `sub_55F66`, which performs an independent `0x0E9AC` threshold lookup. Checks callback ordering and candidate writers; leaves the producer and update conditions of `FFFF8566` OPEN, with an inherited-`GBR` store at PC `0x64456` as the next bounded discriminator. RECORD_ONLY.
+
 - [Theory-led confirmation spot-check: Z06 ADC query correction, 2026-12-27](EL19A_THEORY_CONFIRMATION_SPOTCHECK_Z06_ADC_QUERY_CORRECTION_2026-12-27.md) — records the 10-bit ADC4 extraction, first-call initialization latch, subsequent state-derived 0–255-count query correction, and the resulting donor-axis/MAF semantic boundary. RECORD_ONLY.
 
 - [A/D2 / knock / misfire cross-reference label register, 2026-12-27](EL19A_KNOCK_ADC2_XREF_LABEL_REGISTER_2026-12-27.md) — labels the proven SH7058 A/D2 AN24/AN25 capture path, the MR18DE ECM terminal-37/terminal-40 knock-sensor circuit xref, donor A2L/XDF vocabulary, patent/EcuTek/UpRev context, and unresolved board-level pin bridge; reconciles the 0x0B trio and separate 0x0DAD6 row path. RECORD_ONLY; no V23 XML/XDF changes.
