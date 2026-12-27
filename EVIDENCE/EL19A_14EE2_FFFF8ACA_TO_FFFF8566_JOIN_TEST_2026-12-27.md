@@ -4,7 +4,7 @@
 **Target SHA-256:** `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`  
 **Disassembly:** `EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS.lst`  
 **Disassembly SHA-256:** `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`  
-**Disposition:** RECORD_ONLY. The lookup-to-child-to-`FFFF8566` join is **not established**. The callback-table candidates checked here do not provide the missing writer. One separate inherited-`GBR` store remains an unresolved address-alias candidate.
+**Disposition:** RECORD_ONLY. The lookup-to-child-to-`FFFF8566` join is **not established**. The direct `GBR+0x32` store census is complete and none of its six stores targets `FFFF8566`. A separate CRC-validated service/loader parser can write within a RAM window that includes `FFFF8566`, but no actual descriptor or transaction targeting that byte has been observed; no ordinary engine-runtime writer is proven.
 
 ## 1. Question and result
 
@@ -65,41 +65,51 @@ Target callback candidates examined in this pass:
 
 These checks reject the tested callback candidates as the missing `FFFF8566` writer. They do not prove that all dynamically passed-pointer, inherited-descriptor or ingress routes have been exhausted.
 
-## 6. Implicit GBR+0x32 stores and remaining writer candidate
+## 6. Complete implicit GBR+0x32 store census
 
-Because SH7058 GBR-relative stores do not encode the absolute destination, the literal-address writer search is insufficient by itself. The explicit `GBR+0x32` store sites checked in the disassembly include:
+The annotated listing was searched for every literal `@(h'32,gbr)` store. Six actual stores were found; all six enclosing GBR bases resolve away from the `FFFF8534` bank:
 
-| PC | Width | Resolved GBR base / disposition |
-|---|---:|---|
-| `0x51730` | UWORD | `sub_513AC` sets GBR to `FFFF897C`; not `FFFF8534`. |
-| `0x5852C` | UWORD | `sub_5837C` sets GBR to `FFFF8CC8`; not `FFFF8534`. |
-| `0x5F508` | UWORD | `sub_5F478` sets GBR to `FFFF1990`; not `FFFF8534`. |
-| `0x64456` | UBYTE | **Unresolved:** the containing code inherits GBR from its caller in the inspected block. The base has not yet been established, so this store cannot be ruled in or out as `FFFF8566`. |
-| `0x972EC` | UWORD | `sub_969C2` sets GBR to `FFFF9C10`; not `FFFF8534`. |
+| PC | Store | Enclosing GBR base | Effective destination |
+|---|---|---|---|
+| `0x00A5E` | UWORD | `FFFF8260` (`sub_91C`) | `FFFF8292` |
+| `0x51730` | UWORD | `FFFF897C` (`sub_513AC`) | `FFFF89AE` |
+| `0x5852C` | UWORD | `FFFF8CC8` (`sub_5837C`) | `FFFF8CFA` |
+| `0x5F508` | UWORD | `FFFF1990` (`sub_5F478`) | `FFFF19C2` |
+| `0x64456` | UBYTE | `FFFF8E54` (`sub_5FA70`) | `FFFF8E86` |
+| `0x972EC` | UWORD | `FFFF9C10` (`sub_969C2`) | `FFFF9C42` |
 
-The `0x64456` byte store is the remaining exact-width implicit alias candidate to resolve. Its target is `GBR+0x32`; it is **not** presently proven to be `FFFF8566`, and no update predicate can be assigned until its inherited GBR base and call context are established.
+### PC 0x64456 resolution
+
+The store is inside `sub_5FA70`. Its prologue saves the incoming GBR, loads `FFFF8E54` into GBR, and no intermediate GBR replacement occurs before the store; the epilogue restores the saved GBR. Therefore `GBR+0x32 = FFFF8E86`, not `FFFF8566`.
+
+The nearby read at PC `0x6145C` is in the same routine and also reads `FFFF8E86`; it is not an `FFFF8566` reader. The remaining literal `GBR+0x32` matches in the listing are reads, not stores.
+
+The six-store class is closed: none of these implicit GBR-relative stores writes or overlaps `FFFF8566`. This closes only this instruction/addressing class, not all possible indirect, copy, DMA or service-loader ingress.
 
 ## 7. Consolidated disposition
 
 ### PROVEN
 - `0x14EE2 → sub_22EFC → U8[FFFF8ACA]` in `sub_55518`.
-- `sub_55518` also calls `sub_55F66`, but it prepares the child's query and register inputs independently of the saved `FFFF8ACA` locals.
-- `sub_55F66` performs a separate `0x0E9AC` lookup/comparison and updates its own threshold/state region.
-- The `FFFF8534 → FFFF84D4` snapshot precedes the 122-entry callback dispatch.
+- `FFFF8ACA` is not passed as an input to the adjacent `sub_55F66`; that child performs its own `0x0E9AC` lookup and updates a separate threshold/state area.
+- The `FFFF8534 → FFFF84D4` 0x60-byte snapshot occurs before the 122-entry callback dispatch.
+- All six literal `GBR+0x32` stores resolve to destinations other than `FFFF8566`; PC `0x64456` is `FFFF8E86`.
+- A separate registered `0x74` service/loader route can copy CRC-validated payload bytes to a destination in `FFFF8500–FFFFBCFF`, a range that includes `FFFF8566`. See [the conditional service/loader write-path evidence](EL19A_FFFF8566_CONDITIONAL_SERVICE_LOADER_WRITE_PATH_2026-12-27.md).
 
 ### INFERRED / LIMITED
 - `0x14EE2` remains a knock-family calibration candidate based on target placement/use plus M4R `ip_itc_knk[0]` vocabulary; it is not a target-proven knock integration-time-constant symbol.
-- A callback may update the source bank for the next snapshot pass, but the checked callback candidates do not establish a `FFFF8566` update.
+- The service registration and `LOADER80` identifier support a service/loader subsystem classification, but do not identify a public protocol or prove an external transaction occurred.
+- Callback-side source changes, if any, would affect a later snapshot; the tested callbacks do not establish such a source update.
 
 ### NOT FOUND / OPEN
-- No writer for `FFFF8566` has been established in this trace.
-- The writer's branch guards, enable conditions, update cadence, value transform, reset/hold behavior and upstream input remain unknown.
-- The `GBR+0x32` store at `0x64456` needs its caller-supplied GBR base resolved.
+- No actual service descriptor, payload or CRC transaction targeting `FFFF8566` has been observed.
+- No proof that the service/loader path has written `FFFF8566` in the user's ECU.
+- No ordinary combustion-control/runtime producer for `FFFF8566` has been identified; indirect/pointer/copy/peripheral ingress remains open.
+- No physical meaning, knock-sensor identity, accepted-knock-event semantics, update cadence, reset/hold behavior or timing-retard role can be assigned to `FFFF8566` from the service path.
 - No accepted combustion-knock event predicate or target-proven knock-severity counter has been joined to `FFFF8566`.
 
 ## 8. Next bounded step
 
-Resolve the caller and inherited GBR value for the routine containing PC `0x64456`; only if it resolves to `FFFF8534), trace the byte's input and exact guards as the candidate writer. In parallel, retain the dynamic-pointer/copy ingress route as open, but do not broaden into a new scanner. Once a genuine writer is identified, trace its input and predicates back toward a knock-specific accepted event. Until then, do not assign update conditions to `FFFF8566` or promote the V23 title beyond its existing provisional status.
+The unresolved discriminator is no longer PC `0x64456`; its effective destination is proven not to be `FFFF8566`. The remaining concrete write capability is the conditional service/loader path. Static code proves the parser can write the byte, but only an actual `0x74` descriptor/transaction (or an execution trace showing its destination) could prove that it did so. Keep this separate from the still-unlocated ordinary engine-runtime producer and from the knock-event question. Do not reopen the completed `GBR+0x32` store class or launch a broad scanner.
 
 ## 9. Related target evidence
 
@@ -107,5 +117,6 @@ Resolve the caller and inherited GBR value for the routine containing PC `0x6445
 - [Knock-count route correction](EL19A_KNOCK_COUNT_ROUTE_CORRECTION_2026-12-27.md)
 - [V23 / M4R / XDF cell crosswalk](EL19A_V23_M4R_XDF_CELL_CROSSWALK_V1.md)
 - [WO90217 target trace](EL19A_WO90217_TRACE_V1.md)
+- [Conditional service/loader write path](EL19A_FFFF8566_CONDITIONAL_SERVICE_LOADER_WRITE_PATH_2026-12-27.md)
 
 No ROM, calibration payload, XML/XDF definition, A2L, source binary or disassembly file was changed. This checkpoint is documentation-only; existing work-order lifecycle states are unchanged.
