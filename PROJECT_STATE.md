@@ -20,6 +20,15 @@
 - RECORD_ONLY. No ROM, LST, A2L, XML/XDF, calibration, tooling, or work-order lifecycle changed.
 
 
+## Cartography checkpoint — 2026-12-27: V19 Z13 FFFF2408 first consumer and DTC fanout
+
+- Published `EVIDENCE/EL19A_Z13_FFFF2408_FIRST_CONSUMER_AND_DIAGNOSTIC_FANOUT_TRACE_V19_2026-12-27.md` and indexed it in `EVIDENCE/README.md`.
+- Found the first direct `FFFF2408` read at `0x6411A` in `sub_5FA70`: the byte is zero-extended, multiplied by 128 and stored as `U16[FFFF8E72]`. The high byte is a halved magnitude; the low byte is `0x00/0x80` according to the original byte's least-significant bit.
+- Traced the low byte `FFFF8E73` into `FFFF3712` and the `sub_95D62` qualification path. When its checks pass, this sets `FFFFB5F2.bit6`; the common completion block tests that bit and calls `sub_71F74` with slot selector `0x8F` only when the bit is clear, then clears the bit for the next evaluation.
+- `sub_71F74` uses the selector as a three-byte-per-slot DTC state index. Selector `0x8F` is slot 143; its third-byte address is `FFFFA223`. This is a newly established indirect DTC-state route, not a direct FFFF2408 write or an unconditional confirmed-DTC assertion.
+- Separately traced the high byte `U8[FFFF8E72]` into record buffer `FFFF1E7C+0x34`. Physical meaning, units, external record purpose, and exact active/pending/confirmed DTC outcome remain OPEN.
+- No direct actuator, timer, injector or ignition output join was established. RECORD_ONLY; no ROM, LST, calibration, XML/XDF, A2L, scaling, tooling, zone-boundary or work-order lifecycle changes.
+
 ## Cartography checkpoint — 2026-12-27: V18 Z13 sub_22F80 interpolation contract
 
 - Published `EVIDENCE/EL19A_Z13_SUB_22F80_INTERPOLATOR_AND_PRIOR_STATE_SOURCE_TRACE_V18_2026-12-27.md` and indexed it in `EVIDENCE/README.md`.
