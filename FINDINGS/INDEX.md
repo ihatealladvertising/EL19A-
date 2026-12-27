@@ -367,7 +367,7 @@ Every material change to calibration interpretation must create or update a find
 
 - `0x0A0F2` is a target-proven 8×8 UBYTE lookup whose `−128)-centered output is read at `FFFF1088` by `sub_46E42`. That routine writes `FFFF1992`, which is consumed by `sub_470CC` and the ATU-II timer-scheduling path. The contribution is conditional and bounded; MBT identity, degree units and physical trim meaning remain unresolved.
 - **Branch-polarity correction:** `tst #4` followed by `bt/s loc_46EA0` means bit2 clear branches after the delay-slot addition of `FFFFB374`, skipping the optional `FFFF9B22` block. Bit2 set falls through the optional block. This supersedes the inverted predicate in WO65293 and archived WO65099. The `FFFFB374` addition itself occurs on both paths.
-- WO65103 proves a `0x134)-byte copy from `FFFFB4A8` to `FFFFB374` at `0x21254`. WO65173's `0x5217A` word-writer and `0x741E2` word-reader entries are xref-only and flagged for re-evaluation by WO65803; neither is promoted to opcode-verified status.
+- The corrected pinned-opcode trace proves a `0x5C`-byte copy from `FFFFB4A8` to `FFFFB374` at `0x21254`, covering `FFFFB374–FFFFB3CF`; this supersedes WO65103's earlier 0x134-byte census row. WO65173's `0x5217A` word-writer and `0x741E2` word-reader entries are xref-only and flagged for re-evaluation by WO65803; neither is promoted to opcode-verified status.
 - Keep `0x0A0F2` provisional; no XML, ROM, LST, A2L or workbook edit. WO90274 remains IN_PROGRESS. See FND-000087, REC-000092 and WO90274's 2026-12-23 checkpoint.
 
 
