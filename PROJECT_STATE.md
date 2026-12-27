@@ -1,5 +1,14 @@
 # EL19A Project State
 
+## Engine-control qualification checkpoint — 2026-12-27: FFFF3551.bit5 source
+
+- Published `EVIDENCE/EL19A_FFFF3551_BIT5_PRODUCER_AND_9854_SNAPSHOT_TRACE_V1.md`.
+- Target producer `sub_74C20` computes `FFFF3551.bit5` from UWORD `FFFF9854`, with a +25 adjustment when `FFFF3552.bit5` is clear, against unsigned threshold `0x0222` (546).
+- Linked the flag to the existing `sub_49558` local-return seed. It is separate from the `0x0F0B2)-specific lower-side setter; its physical meaning and normal-driving value remain unresolved.
+- Confirmed `FFFF9854` is copied from `FFFF9858`. Preserve the existing proof that `sub_6502C@0x6512C` directly writes `FFFF9858`; the upstream physical source remains unassigned. No Neutral/P-or-N label is promoted from the donor A2L.
+- The service-manual 2,400-RPM entry, delay, and 1,500-RPM recovery are not established by this checkpoint. No calibration or definition changes.
+
+
 
 ## Cartography checkpoint — 2026-12-27: V21 Z03 three-minute reconnaissance
 
