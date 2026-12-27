@@ -133,7 +133,7 @@ The pair is not a demonstrated steady-state mechanism that normally suppresses t
 
 The timer-derived return predicate itself is potentially active below approximately 1,800 RPM (with approximately 1,600 RPM release hysteresis) when FFFF8615.bit4 and FFFF860B.bit3 are both clear. Path-B startup initializes both inhibits clear; FFFF860B.bit3 has no independent in-ROM writer in the bounded audit, while the later producer/state of FFFF8615.bit4 remains unresolved. This makes the low-RPM vote a material candidate for ordinary-operation qualification, but does not yet prove its steady-state inhibition or the state of the independent FFFF3551.bit5 seed.
 
-Finally, the downstream aggregate must not be described as a proven injector-firing skip. The V9 erratum establishes that FFFF1C70 selects an alternate per-channel ATU-II compare-arithmetic path; it does not directly skip a channel loop or prove suppression of an injector pulse. The target path reaches ATUII_DСNT compare-register programming, but the physical output/pulse consequence remains unproven. No claim of real low-speed/low-RPM injector intervention is justified, and no calibration change is justified.
+Finally, the downstream aggregate must not be described as a proven injector-firing skip. The V9 erratum establishes that FFFF1C70 selects an alternate per-channel ATU-II compare-arithmetic path; it does not directly skip a channel loop or prove suppression of an injector pulse. The target path reaches ATUII_DCNT compare-register programming, but the physical output/pulse consequence remains unproven. No claim of real low-speed/low-RPM injector intervention is justified, and no calibration change is justified.
 
 ## 7. Evidence reused
 
