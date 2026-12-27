@@ -1,5 +1,12 @@
 # EL19A Project State
 
+## 2026-12-27 — 0x0F0B2 provisional Nissan symbol correlation
+
+- Added `EVIDENCE/EL19A_0F0B2_NISSAN_MTSENNRPM_SYMBOL_CORRELATION_V1.md`: the Juke/X12C SH7058 `mTSENNRPM` 8-byte UBYTE donor curve is an exact unique payload match to EL19A `0x0F0B2`, with paired BIN/S19 equality, 25 RPM/count donor conversion and fixed vehicle-speed axis; the V6 A2L inventory independently reuses the symbol name at a different address.
+- Treat `mTSENNRPM` as a provisional Nissan donor-symbol alias only, not an EL19A-native identifier or proof of identical runtime strategy. Target-side lower-threshold return polarity and gated injector-cut aggregate remain controlling; no Neutral/Park or no-load-only identity is inferred.
+- The live V23 XML and matching XDF already display `mTSENNRPM` in the provisional title. XML/XDF and calibration data were not changed; preserve the existing V24 release-integration gate before any regeneration.
+
+
 ## Engine-control qualification checkpoint — 2026-12-27: FFFF3551.bit5 source
 
 - Published `EVIDENCE/EL19A_FFFF3551_BIT5_PRODUCER_AND_9854_SNAPSHOT_TRACE_V1.md`.
