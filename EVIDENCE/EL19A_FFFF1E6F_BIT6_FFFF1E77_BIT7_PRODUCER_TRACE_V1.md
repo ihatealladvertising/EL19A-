@@ -24,7 +24,7 @@ The cut-request consumer tests the two flags conjunctively. It suppresses only t
 - `0x670AA–0x670AC`: load and establish GBR = `FFFF1E6E`.
 - `0x670B2`: read `U8[FFFF34C1+0x20] = U8[FFFF34E1]`.
 - `0x670B6–0x670C6`: compare the byte's bit 1 and bit 0 through a derived predicate.
-- On the branch where those two bits are equal, `0x670CA` executes `or.b #0x40,@(1,gbr)`, setting `FFFF1E6F.bit6`. The same branch also updates adjacent state: `0x670D6` can set `FFFF1E6E.bit0`, while `0x670DC` can set `FFFF1E6F.bit7`. Those are separate bits.
+- On the branch where those two bits differ, `0x670CA` executes `or.b #0x40,@(1,gbr)`, setting `FFFF1E6F.bit6`. The same branch also updates adjacent state: `0x670D6` can set `FFFF1E6E.bit0`, while `0x670DC` can set `FFFF1E6F.bit7`. Those are separate bits.
 - On the alternate path, `0x670E2` calls `sub_228F0` with DTC slot `0xAA` (170 = P2138). If the helper return is nonzero and the additional `U8[FFFF35CB+0x3A].bit1` gate is clear, `0x670F8` sets `FFFF1E6F.bit6` using `or.b #0x40,@(1,gbr)`.
 - Otherwise `0x670FE` clears bit6 using `and.b #0xBF,@(1,gbr)`.
 - The same alternate-path cleanup clears `FFFF1E6E.bit0` at `0x67102` and `FFFF1E6F.bit7` at `0x67106`; neither operation is the bit6 write.
