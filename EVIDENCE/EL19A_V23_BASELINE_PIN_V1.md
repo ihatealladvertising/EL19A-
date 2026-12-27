@@ -1,5 +1,9 @@
 # EL19A V23 Baseline Pin — V1
 
+
+> **Artifact identity clarification — 2026-12-27:** Despite this document's legacy filename, its `baseline_id`, catalogue paths and outputs identify the **2026-12-15 V22 scan-input baseline**, not the current curated V23 definition. Keep its V22 pins immutable. The current canonical working XML/XDF pair is `CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml` / `CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xdf`; see `CALIBRATIONS/README.md` and `PROJECT_STATE.md`. The separate V24 release-integration gate remains open.
+
+
 **Work Order:** WO90295  
 **Date:** 2026-12-15  
 **Status:** COMPLETE  
