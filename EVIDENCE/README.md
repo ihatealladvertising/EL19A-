@@ -1,3 +1,5 @@
+- [Mode $01 PID $01 / PID $41 static monitor-helper mapping, 2026-12-27](EL19A_MODE01_PID01_PID41_STATIC_MONITOR_HELPERS_2026-12-27.md) — separates CAN PID $01 from K-line PID $01; records the sub_B878C and sub_B87BC SupMask-to-DTC joins, composite helper return flags, the corrected P0605 slot-3 non-match, and the shared-helper/different-dynamic-input relationship with PID $41. Exact response-byte positions and SAE readiness-bit assignments remain open. RECORD_ONLY.
+
 # Evidence library index
 
 - [FFFF8566 conditional service/loader RAM-write path, 2026-12-27](EL19A_FFFF8566_CONDITIONAL_SERVICE_LOADER_WRITE_PATH_2026-12-27.md) — establishes the registered `0x74` handler and `0x40` state prerequisite, startup-set `FFFF83AD.bit3` parser gate, CRC/range/length-limited byte-copy capability covering `FFFF8566`, and countdown-driven state clear. Reconciles the direct `GBR+0x32` census: all six stores resolve elsewhere, including PC `0x64456` → `FFFF8E86`. No actual descriptor or ordinary runtime writer is proven. RECORD_ONLY.
