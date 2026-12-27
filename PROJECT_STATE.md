@@ -614,3 +614,13 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - Existing `sub_243AE` setup shows Channel-7 TCR/status/TIER and counter/buffer register configuration, but active start/buffer-transfer conditions, target TIO7B PFC route, package pin and board-level actuator are not proven. The current `INDEX/sh7058_mmio_census.tsv` omits the traced runtime `sub_AF538@0xAF592` BFR7B store and is incomplete for this register.
 - Result: Z18 is best described as a periodic callback bucket containing independent correction/state and Channel-7 buffer-update paths. The 350Z-style RPM×load intake-cam interpretation of the paired maps is not supported; no VVT actuator assignment is made. `CONTROL/WO90375.md` remains OPEN and was not edited.
 - RECORD_ONLY. No ROM, LST, A2L, XML/XDF, calibration values, axes/scalings, tools, zone boundaries or work-order lifecycle changed.
+
+
+## 2026-12-27 knock-sensor / timing-correction source checkpoint
+
+- Published [EVIDENCE/EL19A_KNOCK_SENSOR_TIMING_CORRECTION_TRACE_2026-12-27.md](EVIDENCE/EL19A_KNOCK_SENSOR_TIMING_CORRECTION_TRACE_2026-12-27.md) and indexed it in EVIDENCE/README.md.
+- Traced sub_43CA0 as the direct writer of FFFF B4A8[0] (PCs 0x43D1E / 0x43D38). Its source is selected by FFFF3628 state bits: bit6 set writes zero; with bit6 clear, bit2 set selects signed FFFF9BD8[0]; bit2 clear selects FFFF2150+0x91 when bit3 is clear, or the FFFF8506 piecewise conversion when bit3 is set. ROM bytes 0x821C/0x821D are 0x00/0xFB (0/−5).
+- Confirmed loc_467CE calls sub_43CA0 at 0x467D4–0x467D8 before its other correction routines. sub_20DCE then copies 0x5C bytes from FFFF B4A8 to FFFF B374 at 0x2124E–0x21254; B374 is therefore refreshed from B4A8[0] and the following 91 bytes. This corrects the older 0x134-byte wording in FND-000087 / REC-000092.
+- sub_46E42 adds FFFF B374 to its 0x0A0F2-derived input in the 0x46E82 delay slot on both FFFF9BC0.bit2 outcomes, then writes FFFF1992; downstream Timer11 scheduling is proven, but physical degrees/MBT/knock-retard meaning is not.
+- The AN26 path remains bounded to the FFFF99D6 → FFFF99D0 P0327/P0328 circuit-diagnostic checks. No reviewed dataflow joins it to FFFF8506, FFFF9BD8[0] or FFFF B4A8[0]. B-family rolling histories remain the separate rotational-roughness/misfire path.
+- Exact FFFF8566 and FFFF9BD8[0] producers, FFFF2150+0x91 semantics, and any accepted combustion-knock event predicate remain open. No XML/XDF, ROM, A2L, LST or calibration changes; WO90274 lifecycle remains IN_PROGRESS.
