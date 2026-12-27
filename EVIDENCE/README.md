@@ -1,5 +1,7 @@
 # Evidence library index
 
+- [FFFF3551.bit5 producer and FFFF9854 snapshot trace, 2026-12-27](EL19A_FFFF3551_BIT5_PRODUCER_AND_9854_SNAPSHOT_TRACE_V1.md) — resolves the `sub_74C20` unsigned threshold expression feeding the `sub_49558` initial return seed; reuses the established `FFFF9858` direct-writer provenance and does not assign Neutral/P-or-N semantics. RECORD_ONLY.
+
 - [Qualification-helper and RAM-sequence trace, 2026-12-27](EL19A_QUALIFICATION_HELPER_RAM_SEQUENCE_TRACE_2026-12-27.md) — corrected exact read spans for `sub_79688`/`sub_796F8`, all three `sub_79612` source-pointer callsites, and the guarded `sub_77608` zeroing loop over four distinct five-word groups; non-zero producers and physical semantics remain open. RECORD_ONLY.
 
 Target: Nissan VERSA f501.bin, FID 8CMCKRN5, SH7058 / SH705822N.
