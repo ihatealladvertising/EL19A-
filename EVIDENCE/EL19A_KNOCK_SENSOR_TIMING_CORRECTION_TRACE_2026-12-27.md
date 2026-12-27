@@ -118,10 +118,13 @@ FFFF9B22 remains a separate optional signed operand read by sub_46E42. The FFFF9
 
 **Not established:** the physical identity of FFFF8566, the semantic identity of FFFF9BD8[0] or FFFF2150+0x91, an accepted combustion-knock event predicate, a normal knock counter, or a continuous knock-sensor → event qualification → retard chain.
 
-Next bounded work:
-1. Trace writers and indirect/bulk-copy paths to FFFF8566; keep snapshot consumers separate from the source writer.
-2. Trace the producer and update lifecycle of FFFF9BD8[0] and the source of FFFF2150+0x91.
-3. Test whether any of those sources is connected to a separately qualified knock-event branch. Do not start a counter audit until that accepted-event predicate is proven.
-4. Keep the AN26 P0327/P0328 circuit-diagnostic route and the rotational-roughness B-family path separate.
+## 2026-12-27 continuation — 0x14EE2 / FFFF8ACA branch and callback writer check
+
+The bounded follow-up is recorded in [`EL19A_14EE2_FFFF8ACA_TO_FFFF8566_JOIN_TEST_2026-12-27.md`](EL19A_14EE2_FFFF8ACA_TO_FFFF8566_JOIN_TEST_2026-12-27.md). It confirms `0x14EE2 → sub_22EFC → FFFF8ACA`, but finds no dataflow from the stored byte into the adjacent `sub_55F66` call. The latter has its own `0x0E9AC` query/threshold path and does not write `FFFF8566`.
+
+The `FFFF8534 → FFFF84D4` 0x60-byte snapshot occurs before the 122-entry callback dispatch at `0x2187C`. The checked callback candidates `0x69DA4` and `0x83ADA` do not write offset `+0x32`; nearby `sub_697F4` updates `FFFF8562`/`FFFF8564` only. The `0x3964C` candidate was rejected because its GBR base differs from the adjacent routine.
+
+**Writer remains OPEN.** PC `0x64456` contains an implicit UBYTE store to `GBR+0x32`, but the inherited GBR base and call context are unresolved. Do not identify it as a `FFFF8566` store until that base resolves to `FFFF8534`. No update conditions for `FFFF8566` can currently be stated. The next bounded task is to resolve that caller/base, then continue the separate `FFFF9BD8[0]` / `FFFF2150+0x91` producer and event-predicate investigation. The AN26 P0327/P0328 circuit-diagnostic route and rotational-roughness B-family remain separate.
+
 
 No XML/XDF definition, calibration data, ROM byte, axis/scaling, A2L, or LST was modified. WO90274 remains IN_PROGRESS; the knock-count investigation remains open.
