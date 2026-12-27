@@ -671,3 +671,42 @@ The selected value enters `FFFF1237`, is combined locally into `FFFF1239` and `F
 **Conclusion:** selector, table/scalar priority, signed-byte conversion and local downstream paths are traced to their current evidence boundary. Base/final spark-timing participation remains unresolved; do not infer it from the GOV labels or donor description.
 
 **Source:** pinned Stage-16 LST SHA-256 `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`, especially `0x441B0–0x4427E`, `0x444BE–0x4454E`; FND-000045; WO90043 (historical selector evidence, with superseded byte attribution); WO90274.
+
+## 2026-12-27 EL19A FFFF1D54 aggregate, delayed feedback and downstream-consumer checkpoint
+
+**Disposition:** RECORD_ONLY / bounded pinned-listing trace. WO90274 remains **IN_PROGRESS**. No ROM, LST, A2L, XML/XDF, calibration, scaling, or lifecycle changes. No physical units or final-spark interpretation are assigned.
+
+### Corrected RAM attribution: FFFF1094 is separate
+
+- Correction: `loc_5C1B6` does **not** write `FFFF1094`. At PC `0x5C1EC`, the live base is `FFFF1D12`; the word store at base+`0x40` writes **`FFFF1D52`**.
+- `FFFF1094` is a separate UBYTE written by `sub_76736` at PC `0x7691E` with GBR=`FFFF1054`. The same routine reads it at `0x76C7E` and compares it with UBYTE `FFFF849A`. This is a local derived comparison value; no def-use join to the `FFFF1D54/FFFF1D52` network or `FFFF1992 -> FFFF85CB -> ATU-II` path is established.
+
+### FFFF1D54 is a three-component normalized aggregate
+
+- `sub_5C802` builds `FFFF1D54` from three independently calculated word components: `sub_5C704` writes `FFFF14A4`; `sub_5C764` writes `FFFF15FC`; and `sub_5C7AA` writes `FFFF14C2`.
+- These conversions share ROM multiplier `0x5C3` and live divisor/gate byte `FFFF859C+0x0D`. When the gate is zero the aggregate takes the invalid/sentinel `0xFFFF` path; otherwise the three normalized values are summed and saturated at `0xFFFF`.
+- The state-dependent source fields were traced through `loc_3C478 / sub_3F500`: `sub_3FE2A` prepares `FFFF140F`; `sub_3F998` prepares `FFFF1410`; and `sub_3F700` prepares `FFFF141A`. Correction: the `FFFF1410` writer is `sub_3F998`, **not** the adjacent `sub_3FAE8`. `sub_3FF2E` and `sub_3FF8E` prepare the additional state bytes at `FFFF1054+0x3CA` and `+0x3C8` used within the `sub_3F998` calculation. Units/physical roles remain unresolved.
+
+### Map-derived update joins the aggregate and a delayed feedback cycle
+
+- In `loc_5C6A8`, `sub_5C802` creates `FFFF1D54`; `sub_5C680` forms `FFFF1D50 = FFFF1552 - FFFF1D54`; the tail path `loc_5C1B6` forms `FFFF1D52 = FFFF1558 - FFFF1D54), with signed-16-bit clamping.
+- `sub_5BFC8` consumes candidate-map differential `FFFF108E`, `FFFF1D3B`, `FFFF1D4C` and `FFFF1301`, using ROM lookup pair `0x0E2ED/0x0DE6E), and writes `FFFF1558`.
+- `sub_5C0A0` calls `sub_5C148`, which reads `FFFF26A8`; the returned byte is staged at `FFFF137F` and combined with `FFFF1D4E` and `FFFF1554` to form `FFFF1556`.
+- `sub_5C0F2` blends `FFFF1556` into the map-derived `FFFF1558` using ROM weight byte `0x88B6`. Thus `FFFF1558` combines lookup-driven state and a separate `FFFF26A8` correction channel.
+- `FFFF1D52` is read by `sub_5BA8A`, which derives `FFFF14F0`; the bounded/minimum path writes `FFFF14F2`; `sub_5BCCE` contributes to `FFFF14EC`; and `sub_5AACA` uses `FFFF14EC` with the `FFFF1D3B - FFFF1D4C` path to update `FFFF26A8`.
+- Dispatcher order proves a one-pass delay. Table entries `0x2198C` (zero-based index 68), `0x2199C` (index 72), and `0x219C0` (index 81) execute in that order: the first consumes prior feedback state, the second refreshes selector/map state, and the third calculates the next `FFFF1D52`. Their one-based entry numbers are 69, 73 and 82.
+
+### Additional consumer and final-timing boundary
+
+- `sub_6E350), reached from table entry `0x218DC` (index 24), consumes `FFFF14EC` alongside `FFFF14ED`. Its bounded comparison includes a `+10` allowance and it writes a separate byte at `FFFF2A53`. This branch also intersects unresolved lookup pair `0x0AB62/0x0AB72`; no physical/function label is assigned to that pair here.
+- The separate proven final-timing route remains `sub_46E42 -> FFFF1992 -> sub_470CC -> FFFF85CB -> sub_27720 -> ATU-II`. No def-use join from `FFFF1D52`, `FFFF14F0/F2/EC`, `FFFF26A8`, `FFFF1556/58` or `FFFF2A53` into `FFFF1992`, `FFFF85CB` or timer programming has been established.
+- Describe this as a **state-dependent, map-influenced feedback/control network with a one-dispatch-cycle delay**. Do not translate its values into degrees of advance, dwell, torque, fueling or throttle angle, and do not call it part of the base/final spark command without a causal join.
+
+### Next bounded traces
+
+1. Resolve the producer, range and source meaning of `FFFF859C+0x0D`, which gates/scales all three aggregate components.
+2. Trace the inputs to `sub_3F700` fields `FFFF1054+0x3D0/+0x3D2`, then the inputs to `sub_3FE2A` and `sub_3F998` only as needed to identify component roles.
+3. Trace consumers of `FFFF2A53` and `FFFF26A8` toward a physical output or a proven join to the terminal timing route.
+4. Keep `0x0AB62/0x0AB72` semantics open until their query construction and consumer chain are target-proven.
+
+**Evidence:** pinned Stage-16 annotated LST SHA-256 `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`; target `VERSA f501.bin` SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`; WO90228, WO90232 and WO90274.
