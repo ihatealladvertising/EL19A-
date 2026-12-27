@@ -79,3 +79,59 @@ The follow-through from the circuit-diagnostic acquisition found the source of t
 - The traced AN26 sample reaches FFFF99D0 and the P0327/P0328 knock-sensor electrical circuit diagnostics. No reviewed dataflow connects that diagnostic byte to the sub_43CA0 timing correction. This is a bounded path separation, not proof that no independent knock detector exists.
 
 **Next bounded target:** locate the real producer(s) of FFFF8566 and FFFF9BD8[0], then test for a separate event-qualification edge. Defer counter-writer audits until an accepted combustion-knock event predicate is found. No knock-control label is promoted; no calibration or definition changed.
+
+
+## 2026-12-27 continuation — FFFF8566 cross-reference and producer audit
+
+This continuation records the external Nissan tuning cross-reference and the bounded target-side search for the source of `FFFF8534+0x32` (`FFFF8566`). It is additive evidence only. No ROM, calibration, XML/XDF, A2L, or annotated listing was changed.
+
+### 1. External Nissan architecture cross-reference
+
+The external references make a knock-feedback interpretation of the timing path materially more plausible, but none is an address-level match to the EL19A RAM byte:
+
+- **UpRev Nissan tuning guide (19BE2A / VQ40DE reference material):** documents that on early Nissan ROMs, mostly pre-2009, the logged *Knock Strength* value behaves as a knock-event counter; the increment varies with ROM and event severity. It separately describes an RPM/knock-strength indexed correction table that determines timing removed. This is a useful era-appropriate architectural clue for the 2008 EL19A, not proof that `FFFF8566` is the UpRev logger field.
+- **Repository VQ40DE `19BE2A.xdf`:** its knock-related definitions describe a coherent detector/response/learning architecture: frequency-band intensity against learned background noise with RPM/cylinder-specific thresholds; event-triggered retard increments; bounded accumulated retard; learning hold and recovery; and a separate sensor-fault retard. These definitions are donor-side evidence only. Their offsets, scaling, cylinder model and strategy must not be transplanted to the MR18DE.
+- **Nissan SH7058 A2L reference `EVIDENCE/renault new/RFCC_2XHK19BDF1.a2l`:** distinguishes knock feedback, knock signal level, cylinder identity, event count and sequence concepts (including `vKNKFB`, `vKNKSL`, `vKNOCKCYL`, `vKNSCNT`, `vKNSEQ`). This vocabulary warns against conflating a detector sample, accepted-event count and feedback/correction state.
+- **Renault/Nissan SH7058 A2L reference `EVIDENCE/renault new/64811000p2_m.a2l`:** uses distinct knock-retard and knock-advance quantities (`mDRET`, `mDADV`) and a knock-status flag. Again, this is a terminology/architecture cross-reference, not a target symbol resolution.
+- **EcuTek Nissan tuning documentation:** provides a second aftermarket-strategy comparison in which knock-event indication and signed knock correction are distinct concepts. It is corroborative strategy context, not proof of EL19A's exact accumulator or scaling.
+- **Nissan patent literature:** historical Nissan disclosures describe storing knock-intensity information (including cylinder/operating-region context) and using learned correction factors to modify subsequent ignition timing. This establishes architectural precedent only; patents are not evidence that a particular implementation or variable exists in this ROM.
+
+### 2. Target-side interpretation of FFFF8566
+
+The target evidence places `FFFF8566` on a timing-correction-related path:
+
+- `FFFF8566` is copied by the 0x60-byte snapshot from `FFFF8534` to `FFFF84D4`; the corresponding snapshot alias is `FFFF8506`.
+- A timing-path consumer reads the source byte at PC `0x4707A`. The value is transformed into a centred, quarter-step signed correction-like operand before participation in the timing-state calculation. The encoding is consistent with a feedback/correction state, not a raw ADC voltage or an engineering-unit sensor amplitude.
+- `FFFF8506` also enters the state-selected piecewise conversion in `sub_43CA0`, which can generate a negative correction byte for the `FFFFB4A8[0]` → `FFFFB374` → `sub_46E42` timing path.
+- Other consumers classify or scale the byte into downstream state. Their presence supports a reusable feedback/state quantity, but does not uniquely identify it as a knock count or a retard accumulator.
+
+**Working interpretation:** `FFFF8566` is provisionally assigned to the *knock-control feedback / timing-correction state family*. The exact internal identity remains unresolved between (a) a knock-strength/severity-coded feedback value, (b) an accumulated/quantized knock-correction state, or (c) an intermediate state feeding a correction calculation. Do not label it definitively as UpRev *Knock Strength*, a raw knock sensor signal, an event counter, or degrees of retard.
+
+### 3. Producer search — bounded negative results
+
+The source writer remains unlocated despite the following completed passes:
+
+1. **Fixed-base store census:** 73 candidate stores whose effective address resolves against `FFFF8534`; none writes `FFFF8534+0x32` or overlaps it with a wider store.
+2. **Corrected RAM xref:** zero write entries overlapping `FFFF8566`; the corrected xref has read references at the already identified consumers.
+3. **Callback group (62 entries):** all six functions that explicitly establish/use the `FFFF8534` bank were inspected. None writes offset `+0x32`. The other callback groups examined had no direct literal `FFFF8534` base reference in their targets.
+4. **Copy-helper audit:** 97 relevant helper callsites were checked. The identified `FFFF8534` transfer is outbound only: source `FFFF8534`, destination `FFFF84D4`, length `0x60`. No identified helper call writes to `FFFF8566` or uses `FFFF8534` as a copy destination.
+5. **False leads removed:** `sub_69B24` does not read `GBR+0x32`; it writes `GBR+0x3C/+0x3E` (FFFF8570/FFFF8572). `sub_697F4` writes through FFFF8565 at most, not FFFF8566. The indexed stores in `sub_B3864` and its related helpers resolve to other RAM destinations.
+
+These are bounded static negatives, not proof that no runtime writer exists. A dynamically passed pointer, a callback that writes through an inherited descriptor, or an ingress mechanism not covered by these store/copy passes can still populate the byte.
+
+### 4. Next bounded target
+
+The remaining highest-value scope is the 122-entry callback dispatcher at `0x2187C`. It executes after the current `FFFF8534` → `FFFF84D4` snapshot, so a callback write could populate the source bank for a later cycle. Focus on pointer-bearing callbacks and helper arguments that could alias `FFFF8566`; do not re-open the six completed callbacks or start a broad scanner.
+
+If that pass finds no credible writer, continue to initialization/retained-RAM ingress and peripheral/ISR transfer paths. Keep this source hunt separate from proving the semantic event predicate. The next proof step after locating a writer is to trace its input and branch conditions back to a knock-specific accepted-event or feedback update.
+
+### 5. Disposition
+
+- **Leading family:** knock-control feedback / timing-correction state (provisional).
+- **Exact variable identity:** unresolved.
+- **Producer of FFFF8566:** unresolved.
+- **Combustion-knock accepted-event predicate and event counter:** not yet proven.
+- **AN26 → FFFF99D6/FFFF99D0 P0327/P0328 circuit diagnostics:** remains a separate traced route; no demonstrated connection to this timing-feedback byte.
+- **B-family 0x0B012/0x0B112/0x0B212:** remains the separate rotational-irregularity/misfire qualification family, not evidence for this feedback byte.
+
+No V23 XML/XDF label or calibration object is promoted by this checkpoint.
