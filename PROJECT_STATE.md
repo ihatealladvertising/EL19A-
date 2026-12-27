@@ -1,5 +1,14 @@
 # EL19A Project State
 
+
+## Cartography checkpoint — 2026-12-27: V20 Z04 three-minute reconnaissance
+
+- Published `EVIDENCE/EL19A_ROM_CARTOGRAPHY_Z04_THREE_MINUTE_SURVEY_V20_2026-12-27.md` and indexed it in `EVIDENCE/README.md`.
+- Performed a short read-only scan of Z04 (`0x02A000–0x031DAA`) against the pinned target listing. Confirmed the shared ADC acquisition helper `sub_2AA64` and its cross-zone callsites in Z02, Z06, Z10 and Z11; SCI1 RX/TX/TEI interrupt handlers; the separate `sub_2C220 → sub_2C574` and gated `sub_2C2C0 → sub_30B2C` dispatch routes; and `sub_31B88 → sub_31DAA` crossing the Z04/Z05 boundary.
+- Noted `INT_ATU31_IMI3D` at `0x2A064` as a small timer/event-service island inside the mixed Z04 envelope. This does not justify a zone-boundary change.
+- Physical ADC channel/sensor identities, SCI1 peer/protocol, request-code semantics, and timer-event physical units remain OPEN. No new calibration or actuator semantics promoted.
+- RECORD_ONLY. No ROM, LST, calibration definitions, XML/XDF, A2L, axes/scalings, tooling, zone boundaries or work-order lifecycle changed.
+
 ## Key-on ignition versus NATS authorization — 2026-12-26
 
 - Clarified that "ignition" in this branch of the investigation means ignition-switch ON/key-on state, not spark timing or ignition-coil drive.
