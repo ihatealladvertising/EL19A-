@@ -24,8 +24,8 @@
 
 - Published `EVIDENCE/EL19A_Z13_SUB_22F80_INTERPOLATOR_AND_PRIOR_STATE_SOURCE_TRACE_V18_2026-12-27.md` and indexed it in `EVIDENCE/README.md`.
 - Resolved `sub_22F80` as a generic one-dimensional UWORD-axis/UWORD-value-vector interpolator, using `sub_2340C` for backward UWORD breakpoint selection/fraction formation, `sub_23700` for unsigned division, and `sub_231C8` for endpoint interpolation.
-- At the V17 callsite `0x623AA`, the axis is `0x0F982`, the value vector is `0x1061C`, and the interpolated UWORD is stored at `FFFF9072`. The query is prepared from `FFFF8E10) plus a GBR-relative input and conditionally normalized through `sub_21BE4` using `FFFF9076`; a zero `FFFF9076` selects the `0xFFFF` sentinel path.
-- Added the same-pass consumer: `FFFF9072` participates in another scaling path staging `FFFF90B4`, `FFFF2C4E) and `FFFF2408), apart from its previously established doubled handoff to `FFFF8E28` and the V17 next-pass refresh loop.
+- At the V17 callsite `0x623AA`, the axis is `0x0F982`, the value vector is `0x1061C`, and the interpolated UWORD is stored at `FFFF9072`. The query is prepared from `FFFF8E10` plus a GBR-relative input and conditionally normalized through `sub_21BE4` using `FFFF9076`; a zero `FFFF9076` selects the `0xFFFF` sentinel path.
+- Added the same-pass consumer: `FFFF9072` participates in another scaling path staging `FFFF90B4`, `FFFF2C4E` and `FFFF2408`, apart from its previously established doubled handoff to `FFFF8E28` and the V17 next-pass refresh loop.
 - The ROM table identities, axis domain, physical meaning, units and final endpoint remain OPEN. No new direct DTC-slot or peripheral actuator-register join was established.
 - RECORD_ONLY. No ROM, LST, calibration, XML/XDF, A2L, scalings, tooling, zone boundaries or work-order lifecycle changed.
 
