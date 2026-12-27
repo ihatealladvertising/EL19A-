@@ -12,7 +12,7 @@ This is a navigation and evidence atlas. It is not a declaration that all 198 mo
 
 - 198 rows / 198 unique slots.
 - 198 unique group/subcode selectors in the SupMask matrix.
-- 936 indexed slot-array read/write access records joined to the slot crosswalk.
+- 939 indexed slot-array read/write access records joined to the slot crosswalk.
 - 26 numeric/callsite endpoint records spanning 10 slots. The P0101 unrelated-control endpoint stays in `negative_control_endpoint_ids`; the P0455 anchor is positive evidence for its own slot 40, but explicitly excluded from attribution to P0456 slot 161.
 - 100 slots have a target-routine or deeper monitor-family association in the current atlas TSV; this includes the shared sub_ABD58 transmission-oriented writer cluster, whose code-family semantics are provisional, and the newly resolved P0605 status-reader and trip-gate paths. The earlier snapshot count of 89 was stale and is superseded by this row-level count. This is a coverage flag, not a completeness claim.
 - Current SupMask matrix dispositions: {"WRITER_FOUND_NO_EXACT_FIXED_MASK_TEST_JOINED":76,"NO_WRITER_SITE_IN_CROSSWALK":27,"MANUALLY_CONFIRMED_TRIGGER_GATE":11,"SAME_FUNCTION_MASK_TEST_AND_WRITER_CANDIDATE_REQUIRES_BRANCH_REVIEW":84}.
@@ -60,7 +60,7 @@ An earlier narrative described all 30 slots with `sub_ABD58` writer calls as ind
 
 | Source | Blob SHA |
 |---|---|
-| `EVIDENCE/EL19A_DTC_198_SLOT_ATLAS_2026-12-26.tsv` | 85be01f3a1b44947d1c1450cbfb758d64e0abdf2 |
+| `EVIDENCE/EL19A_DTC_198_SLOT_ATLAS_2026-12-26.tsv` | 8206e6b49f7fefe6dcc00ef44e26e69e84683613 |
 | `INDEX/dtc_198_crosswalk.tsv` | d0019627b86ae2a425836c814427a7b00bfca8ab |
 | `INDEX/dtc_198_and_writers.tsv` | 6c457ad8cfb8e0683ed2d4c8503dd91cf46ee4e7 |
 | `EVIDENCE/EL19A_DTC_MASK_TO_WRITER_MATRIX_2026-12-26.tsv` | 4fe701f0a930653de2311bb121941f0bc89ff548 |
