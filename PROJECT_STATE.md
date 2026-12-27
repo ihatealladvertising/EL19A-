@@ -1,5 +1,17 @@
 # EL19A Project State
 
+
+## 2026-12-27 — 0x14EE2 / FFFF8ACA to FFFF8566 writer join test
+
+- Published `EVIDENCE/EL19A_14EE2_FFFF8ACA_TO_FFFF8566_JOIN_TEST_2026-12-27.md` and cross-linked it from the knock-sensor/timing-correction source trace.
+- Confirmed the target `0x14EE2 → sub_22EFC → U8[FFFF8ACA]` lookup in `sub_55518`, but falsified the proposed direct continuation into `sub_55F66`: the saved `FFFF8ACA` byte is not supplied as a child argument or prepared register input. `sub_55F66` performs an independent `0x0E9AC` lookup and updates a separate threshold/state area.
+- Confirmed `sub_20DCE` snapshots `FFFF8534 → FFFF84D4` for 0x60 bytes before dispatching the 122-entry callback table at `0x2187C`. A callback-side source update could affect a later snapshot, not the current one.
+- Tested callback candidates `0x69DA4` and `0x83ADA`; neither reviewed route writes `FFFF8534+0x32`. The nearby `sub_697F4` updater writes only `FFFF8562` / `FFFF8564` (through `FFFF8565`), not `FFFF8566`. Removed `0x3964C` as a false lead because it uses a different GBR base from the adjacent routine.
+- One remaining implicit `GBR+0x32` byte store at PC `0x64456` has an inherited, unresolved GBR base. It is not proven to target `FFFF8566`, but must be resolved before the source-writer census can be closed. Therefore the writer, update conditions, cadence, value transform and reset/hold behavior for `FFFF8566` remain OPEN.
+- The `0x14EE2` knock-family interpretation remains a donor-supported candidate, not a target-proven knock integration-time-constant symbol. No accepted combustion-knock event predicate has been joined to `FFFF8566`.
+- RECORD_ONLY. No ROM, LST, A2L, XML/XDF, calibration payload, axes/scalings, tooling or work-order lifecycle changed. Next bounded step: resolve the caller-supplied GBR base and call context for PC `0x64456`; only trace its predicate if the effective destination is confirmed as `FFFF8566`.
+
+
 ## 2026-12-27 — A/D2 knock / misfire xref label register
 
 - Published `EVIDENCE/EL19A_KNOCK_ADC2_XREF_LABEL_REGISTER_2026-12-27.md` and indexed it in `EVIDENCE/README.md`.
