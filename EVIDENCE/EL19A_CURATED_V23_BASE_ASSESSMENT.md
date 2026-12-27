@@ -1,5 +1,9 @@
 # EL19A curated V23 base — adoption & evidence-coverage assessment (2026-12-22)
 
+
+> **Historical snapshot notice — 2026-12-27:** The 2026-12-22 adoption/assessment below records an earlier V23 base (426 roots / 445 axes; SHA-256 `496ec307...`). It is not the current file pin or current census. The canonical checked-in working pair is `CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml` (472 roots / 462 nested axes; SHA-256 `b4651b7787f11d70450c632a15416846feb16ac56e4659befa4a55c847dce3cf`) and `CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xdf` (SHA-256 `77e9729db09d977450d87169a27d6d6449897e870c12e9a96d4804b952256f6a`); current pointers and release status are maintained in `CALIBRATIONS/README.md`, `PROJECT_STATE.md` and `CONTROL/WO90381.md`. This older assessment remains historical evidence and its measured results are not silently recomputed.
+
+
 **Decision:** `EL19A_8CMCKRN5_curated_v23.xml` (supplied by user) is adopted as the pinned EL19A V23 base for all subsequent XDF-bridge, NCFC, finder and workbench work. It is copied verbatim to `CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml`; V22 and prior staging artifacts are untouched. Work orders WO90351 / WO90358 remain `IN_PROGRESS`.
 
 ## 1. Base pin and structural validation
