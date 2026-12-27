@@ -1,6 +1,6 @@
 # Evidence library index
 
-- [Qualification-helper and RAM-sequence trace, 2026-12-27](EL19A_QUALIFICATION_HELPER_RAM_SEQUENCE_TRACE_2026-12-27.md) — records the read-only contracts of `sub_79688` and `sub_796F8`, fractional exclusion-band / paired-sum checks, the related `sub_79612` consumer, and the still-open producers and physical semantics. RECORD_ONLY.
+- [Qualification-helper and RAM-sequence trace, 2026-12-27](EL19A_QUALIFICATION_HELPER_RAM_SEQUENCE_TRACE_2026-12-27.md) — corrected exact read spans for `sub_79688`/`sub_796F8`, all three `sub_79612` source-pointer callsites, and the guarded `sub_77608` zeroing loop over four distinct five-word groups; non-zero producers and physical semantics remain open. RECORD_ONLY.
 
 Target: Nissan VERSA f501.bin, FID 8CMCKRN5, SH7058 / SH705822N.
 
