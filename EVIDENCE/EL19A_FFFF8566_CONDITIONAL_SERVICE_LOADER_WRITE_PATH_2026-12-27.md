@@ -95,12 +95,46 @@ This clears the high-word service flags, including the `0x40` state, and returns
 - No proof that this path has written `FFFF8566` in the user's ECU.
 - No ordinary combustion-control/runtime producer for `FFFF8566` has been identified.
 - No physical meaning, knock-sensor identity, knock-event semantics, update cadence or timing-retard role can be assigned to `FFFF8566` from this service path.
-- The earlier inherited-`GBR` byte store at PC `0x64456` remains a separate unresolved candidate for the ordinary callback/runtime writer census.
+- The earlier inherited-`GBR` byte store at PC `0x64456` has since been resolved: it is inside `sub_5FA70`, whose GBR base is `FFFF8E54`, so the effective store is `FFFF8E86`, not `FFFF8566`. It is eliminated from the ordinary callback/runtime writer census.
 
-## 8. Relationship to prior findings and next step
+## 8. Relationship to prior findings and current conclusion
 
-This is a follow-on to `EL19A_14EE2_FFFF8ACA_TO_FFFF8566_JOIN_TEST_2026-12-27.md` and the knock-sensor/timing-correction source trace. It does not overturn the earlier negative result for the tested callback candidates or establish the proposed `0x14EE2 → FFFF8ACA → FFFF8566` dataflow. It adds a separate, conditional service/loader write capability.
+This is a follow-on to `EL19A_14EE2_FFFF8ACA_TO_FFFF8566_JOIN_TEST_2026-12-27.md` and the knock-sensor/timing-correction source trace. It does not establish the proposed `0x14EE2 → FFFF8ACA → FFFF8566` dataflow. It adds a separate, conditional service/loader write capability.
 
-Keep the working conclusion as: **FFFF8566 has a possible service/loader ingress writer, but no confirmed ordinary engine-runtime producer and no target-proven knock meaning.** The next bounded discriminator is evidence of an actual `0x74` descriptor/transaction and its destination, not another broad static scan.
+Keep the working conclusion as: **the firmware contains a service/loader capability that can write `FFFF8566`, but no actual transaction to that address and no ordinary engine-runtime producer have been demonstrated.** This is not evidence that the user's ECU has received such a write, and it assigns no knock or timing meaning to the byte.
+
+## 9. Reconciliation: direct GBR+0x32 store census
+
+The follow-up search resolved the only remaining implicit store candidate identified in the join-test note. The full listing contains six actual stores to `GBR+0x32`; their effective destinations are:
+
+| PC | Function / GBR base | Effective destination |
+|---|---|---|
+| `0x00A5E` | `sub_91C` / `FFFF8260` | `FFFF8292` |
+| `0x51730` | `sub_513AC` / `FFFF897C` | `FFFF89AE` |
+| `0x5852C` | `sub_5837C` / `FFFF8CC8` | `FFFF8CFA` |
+| `0x5F508` | `sub_5F478` / `FFFF1990` | `FFFF19C2` |
+| `0x64456` | `sub_5FA70` / `FFFF8E54` | `FFFF8E86` |
+| `0x972EC` | `sub_969C2` / `FFFF9C10` | `FFFF9C42` |
+
+All six stores are eliminated as writes to `FFFF8566`. The nearby `GBR+0x32` read at PC `0x6145C` is also in `sub_5FA70`, so it reads `FFFF8E86`, not `FFFF8566`. The direct GBR-relative store class is closed; this does not rule out other indirect-pointer, bulk-copy, peripheral or runtime routes.
+
+## 10. Remaining proof boundary
+
+### Established service/loader write conditions
+- The registered command entry at ROM `0x4DE4` is ID `0x74` and points to `loc_1D64`; the adjacent `0x75` entry is a separate read-side handler.
+- `loc_1D64` enters `sub_1C5C` only when `sub_33FE` reports service state `0x40`. The internal status route can arm that state when the staged status byte is `0xFA` and the secondary `sub_33FE` check returns `0x04`; it then calls `sub_3E54(0x40)`.
+- `sub_3E54(0x40)` updates `FFFF8230` to `(old_word & 0x007F) | 0x2000`, yielding the `0x40` state reported by `sub_33FE`.
+- `sub_1C5C` additionally requires `FFFF83AD.bit3` set. Startup initialization fills the containing longword at `FFFF83AC` with `0xFFFFFFFF`, so this gate starts enabled; later modification is not ruled out.
+- The descriptor must pass its marker/CRC validation (residue `0xF0B8`), provide a nonzero payload length of at most `0x30`, and select a destination/end within `FFFF8500–FFFFBD00`. The parser then copies the payload bytewise starting at descriptor offset `+5`.
+- `FFFF8566` is within this permitted destination window, so a valid descriptor selecting `0xFF8566` can directly write it.
+- `sub_36A6` decrements the word countdown at `FFFF8246`; on expiry it calls `sub_3E90`, which normalizes `FFFF8230` to `(old_word & 0x007F) | 0x0080` and clears the `0x40` service state.
+
+### Still unproven
+- No actual `0x74` descriptor, payload, CRC exchange or execution trace targeting `0xFF8566` has been found.
+- No actual write on the user's ECU is demonstrated.
+- No ordinary combustion-control/runtime writer, normal update condition, or source signal for `FFFF8566` is identified.
+- No link from this loader path to `0x14EE2`, `FFFF8ACA`, accepted knock events, or the timing correction chain is established.
+
+The next useful discriminator is a captured/recorded `0x74` descriptor or execution trace showing its destination. Without that runtime evidence, static analysis establishes capability and gating, not historical use.
 
 No ROM, LST, A2L, XML/XDF, calibration payload, axis/scaling, tooling or work-order lifecycle was changed. RECORD_ONLY.
