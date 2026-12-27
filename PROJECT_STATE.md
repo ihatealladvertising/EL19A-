@@ -1,5 +1,18 @@
 # EL19A Project State
 
+## 2026-12-27 — FFFF8566 conditional service/loader writer route
+
+- Published `EVIDENCE/EL19A_FFFF8566_CONDITIONAL_SERVICE_LOADER_WRITE_PATH_2026-12-27.md` and indexed it in `EVIDENCE/README.md`.
+- Identified the registered `0x74` entry at ROM `0x4DE4` / handler `loc_1D64`, paired with the adjacent `0x75` read-side entry. The nearby `LOADER80` identifier supports a loader/service-subsystem classification, not a public protocol assignment.
+- Confirmed `loc_1D64` selects `sub_1C5C` only when `sub_33FE` reports `FFFF8230` state `0x40`; otherwise it selects the complementary read-side path.
+- Traced a conditional status callback route: status byte `0xFA` is staged in `FFFF821C`; the matching handler requires the secondary `sub_33FE` state result `0x04`, then calls `sub_3E54(0x40)` to arm the `0x40` service state.
+- `sub_1C5C` loads `FFFF83AC` and tests `FFFF83AD.bit3`. Startup initialization fills the longword at `FFFF83AC` with `0xFFFFFFFF`, so this permission gate begins set. The parser then validates descriptor fields, CRC and the destination window `FFFF8500–FFFFBCFF` before copying payload bytes from descriptor+5.
+- Because `FFFF8566` lies inside that accepted destination window, a valid descriptor can write it. No actual `0x74` descriptor, packet, CRC transaction or ECU execution targeting `FFFF8566` has been observed.
+- Traced the service-state clear path: periodic callback poller `sub_36A6` decrements `FFFF8246`; expiry calls `sub_3E90`, which normalizes `FFFF8230` to `(word & 0x007F) | 0x0080`, clearing the `0x40` high-state flag.
+- This is a **conditional service/loader capability**, not a confirmed ordinary engine-runtime producer. It does not establish knock-sensor identity, accepted-knock-event semantics or timing-retard meaning for `FFFF8566`. The earlier callback candidates and inherited-`GBR` store at PC `0x64456` remain separate from this loader route.
+- RECORD_ONLY. No ROM, LST, A2L, XML/XDF, calibration payload, axes/scalings, tooling or work-order lifecycle changed.
+
+
 
 ## 2026-12-27 — 0x14EE2 / FFFF8ACA to FFFF8566 writer join test
 

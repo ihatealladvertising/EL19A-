@@ -1,6 +1,8 @@
 # Evidence library index
 
-- [0x14EE2 → FFFF8ACA → FFFF8566 writer join test, 2026-12-27](EL19A_14EE2_FFFF8ACA_TO_FFFF8566_JOIN_TEST_2026-12-27.md) — proves the `0x14EE2` lookup result is stored at `FFFF8ACA` but is not passed into adjacent `sub_55F66`, which performs an independent `0x0E9AC` threshold lookup. Checks callback ordering and candidate writers; leaves the producer and update conditions of `FFFF8566` OPEN, with an inherited-`GBR` store at PC `0x64456` as the next bounded discriminator. RECORD_ONLY.
+- [FFFF8566 conditional service/loader RAM-write path, 2026-12-27](EL19A_FFFF8566_CONDITIONAL_SERVICE_LOADER_WRITE_PATH_2026-12-27.md) — establishes the registered `0x74` handler and `0x40` service-state prerequisite, the startup-set `FFFF83AD.bit3` parser gate, and the CRC/range-limited byte-copy capability that can include `FFFF8566`. No actual descriptor or ordinary runtime writer is proven. RECORD_ONLY.
+
+- [0x14EE2 → FFFF8ACA → FFFF8566 writer join test, 2026-12-27](EL19A_14EE2_FFFF8ACA_TO_FFFF8566_JOIN_TEST_2026-12-27.md) — proves the `0x14EE2` lookup result is stored at `FFFF8ACA` but is not passed into adjacent `sub_55F66`, which performs an independent `0x0E9AC` threshold lookup. Earlier callback-ordering checkpoint: the tested ordinary callback candidates do not establish a writer, and the inherited-`GBR` store at PC `0x64456` remains unresolved. The separate follow-up now establishes a conditional service/loader write capability, but no actual descriptor or ordinary runtime producer. RECORD_ONLY.
 
 - [Theory-led confirmation spot-check: Z06 ADC query correction, 2026-12-27](EL19A_THEORY_CONFIRMATION_SPOTCHECK_Z06_ADC_QUERY_CORRECTION_2026-12-27.md) — records the 10-bit ADC4 extraction, first-call initialization latch, subsequent state-derived 0–255-count query correction, and the resulting donor-axis/MAF semantic boundary. RECORD_ONLY.
 
