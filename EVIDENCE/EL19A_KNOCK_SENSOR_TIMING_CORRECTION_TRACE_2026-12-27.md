@@ -47,12 +47,12 @@ Its state selection is:
 |---|---|
 | FFFF3628[7].bit6 set | Writes zero to FFFF B4A8[0]. |
 | FFFF3628[7].bit6 clear, FFFF3628[0].bit2 set | Uses signed U8[FFFF9BD8] (the first byte of the FFFF9BD8 bank). It compares against ROM byte 0x821D = 0xFB (−5), then applies the zero-side check using ROM byte 0x821C = 0x00. The resulting value is no greater than −5; values below −5 remain more negative. |
-| FFFF3628[7].bit6 clear, FFFF3628[0].bit2 clear, bit3 clear | Uses U8[FFFF84D4+0x32] = U8[FFFF8506], with the piecewise conversion described below. |
-| FFFF3628[7].bit6 clear, FFFF3628[0].bit2 clear, bit3 set | Uses U8[FFFF2150+0x91]. It passes the signed candidate only in the interval −5 through 0; otherwise it writes zero. |
+| FFFF3628[7].bit6 clear, FFFF3628[0].bit2 clear, bit3 set | Uses U8[FFFF84D4+0x32] = U8[FFFF8506], with the piecewise conversion described below. |
+| FFFF3628[7].bit6 clear, FFFF3628[0].bit2 clear, bit3 clear | Uses U8[FFFF2150+0x91]. It passes the signed candidate only in the interval −5 through 0; otherwise it writes zero. |
 
 The branch polarities above are from the SH-2 TST/BT/BF semantics and the actual branch instructions at 0x43CA8–0x43CD4. In particular, bit6 set is the zero path, not the active-input path.
 
-### 3.1 FFFF8506 conversion
+### 3.1 FFFF8506 conversion (bit3 set)
 
 For the bit6-clear / bit2-clear / bit3-clear branch, x = U8[FFFF8506]:
 
@@ -62,7 +62,11 @@ For the bit6-clear / bit2-clear / bit3-clear branch, x = U8[FFFF8506]:
 
 Thus the resulting byte is a negative, coarse-bin correction (−5 through approximately −42 for the middle range, with the separate −8 upper-range branch). This is not an engineering-unit conversion; no physical amplitude, crank-angle, or degree unit is established.
 
-### 3.2 ROM bounds
+### 3.2 FFFF2150+0x91 path (bit3 clear)
+
+When FFFF3628[7].bit6 and FFFF3628[0].bit2 are clear and bit3 is also clear, sub_43CA0 reads U8[FFFF2150+0x91]. The candidate is interpreted as signed and accepted only when it lies from −5 through 0 inclusive; otherwise the writer substitutes zero. Its physical meaning and producer remain unresolved.
+
+### 3.3 ROM bounds
 
 ROM dword at 0x821C begins with bytes 00 FB:
 - U8[0x821C] = 0x00.
