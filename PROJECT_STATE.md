@@ -595,3 +595,12 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - Corrected the conversational shorthand about a later `0x77B20` block: it is not a second reset of the `+A4..+B6` groups.
 - No non-zero producer/repopulating copy for these groups has been established. Indirect/computed-pointer and bulk-copy routes remain open. Physical signal, units, sample cadence, and diagnostic association remain unresolved; no knock, injector, ignition, sensor, or specific DTC identity is assigned.
 - RECORD_ONLY. No ROM, LST, A2L, XML/XDF, calibration values/scalings, tooling, zone boundaries or work-order lifecycle changed.
+
+## Theory-led cartography checkpoint — 2026-12-27: Z17 bit-4 and Z16 spot-check
+
+- Published `EVIDENCE/EL19A_THEORY_CONFIRMATION_SPOTCHECK_Z17_Z16_2026-12-27.md` and indexed it in `EVIDENCE/README.md`.
+- Recorded the bounded `FFFF3565` direct-xref inventory: seven references, no explicit bit-4 mask test, and one whole-byte read/write pair in `sub_A1A88`. Because `sub_A1A88` precedes `sub_A4664` in the ordered `sub_A6B30` pass, a previous-pass bit-4 latch is plausible but unconfirmed.
+- Tested the V23/M4R misfire hypothesis against Z16. The M4R `mCRCAT` symbol is semantic vocabulary only (five-point curve vs target 16×16 surfaces). Target capture/threshold/history evidence supports the B-family misfire/roughness working classification, but its main `sub_7A4D8` threshold and rolling-history core is in Z15.
+- Z16 spot-check confirms a mixed scheduled event/history/status-support role: `sub_7FFCC` task fanout, `sub_8B8A4` threshold-to-event selector `0x58`, and the separate R20/R21 RAM-extrema sampler. Event `0x58` uses the `sub_722FE` metadata/record path; no P030x identity, direct B-family bridge or physical endpoint was promoted.
+- Next theory-led candidate: Z18, testing whether its paired `0x0ADF2/0x0AF72` lookups and independent Channel-7 `BFR7B` update form a VVT path or separate callback components. Existing query and operand evidence currently argues against assuming a cam-control connection.
+- RECORD_ONLY. No ROM, LST, XML/XDF, A2L, table values, axes/scalings, tooling, zone boundaries or work-order lifecycle changed.
