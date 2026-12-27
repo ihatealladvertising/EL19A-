@@ -1,0 +1,75 @@
+# EL19A 198-slot DTC Atlas — 2026-12-26
+
+## Purpose and scope
+
+This is a consolidated, row-preserving inventory of all 198 target DTC slots for VERSA f501 / FID 8CMCKRN5. It joins the existing DTC record and RAM-slot crosswalk, descriptor pointer/option metadata, group/subcode SupMask, indexed read/write access sites, numeric endpoint records, and already-completed monitor investigations.
+
+**One row is one firmware DTC slot, not one unique P-code.** Duplicate P-codes remain separate because their record addresses, group/subcode selectors, RAM status slots, descriptor options, and writers can differ.
+
+This is a navigation and evidence atlas. It is not a declaration that all 198 monitors are fully reconstructed, nor is it a calibration/tuning definition.
+
+## Coverage snapshot
+
+- 198 rows / 198 unique slots.
+- 198 unique group/subcode selectors in the SupMask matrix.
+- 936 indexed slot-array read/write access records joined to the slot crosswalk.
+- 26 numeric/callsite endpoint records spanning 10 slots.
+- 59 slots are explicitly assigned to a deeper monitor-family trace in this atlas; combined with endpoint-only coverage, 59 slots have at least one deeper-trace or endpoint association. This is a coverage flag, not a completeness claim.
+- Current SupMask matrix dispositions: {"WRITER_FOUND_NO_EXACT_FIXED_MASK_TEST_JOINED":76,"NO_WRITER_SITE_IN_CROSSWALK":30,"MANUALLY_CONFIRMED_TRIGGER_GATE":2,"SAME_FUNCTION_MASK_TEST_AND_WRITER_CANDIDATE_REQUIRES_BRANCH_REVIEW":90}.
+
+## Evidence layers and interpretation
+
+1. **Record identity**: the 12-byte record starts at `0x12E38 + 12*slot`; the P-code is the U16_BE at +6. RAM status is `FFFFA074 + 3*slot` through `+2`.
+2. **Record metadata**: `record_plus8_metadata_byte` is the literal byte at record +8 extracted from the pinned annotated listing. It is not the descriptor option word and is not by itself a global enable.
+3. **Descriptor options**: `descriptor_pointer_entry_ea` indexes the 198-entry pointer list beginning at `0x13780`. The target UWORD metadata fields are retained as the existing crosswalk records them. These option bits have independent consumers and must not be treated as a single generic DTC mask.
+4. **Static SupMask**: `supmask_rom_ea`, `supmask_bit`, and `supmask_stock_state` describe the group/subcode bit in the 84-byte vector at `0x12844`. `selector7_static_filter_result` refers only to the selector-7 enumeration filter; it is not a monitor-enable verdict.
+5. **Writer/access references**: the crosswalk counts and site lists are indexed references. They are not proof of trip semantics, branch dominance, recovery, clearing, or completeness. The per-slot access PCs/functions are navigation aids.
+6. **Monitor-family annotations**: these are only assigned where a cited target-side trace connects a P-code/slot or group of slots to a concrete routine/input family. Group-level association does not override slot-level uncertainty; notes explicitly retain duplicate slots and open boundaries.
+7. **Endpoint evidence**: endpoint IDs point to numeric/callsite operand records, not automatically to tunable calibration objects. Raw values/units remain qualified.
+8. **System relations**: related system path IDs show overlap with MAF, injector, or ignition subsystem investigations. Shared subsystem context does not prove that a DTC changes normal control or causes a particular fault response.
+
+## Important correction: do not overstate the sub_ABD58 result
+
+An earlier narrative described all 30 slots with `sub_ABD58` writer calls as individually confirmed SupMask trigger gates. That was too strong relative to the committed per-slot matrix. The matrix currently classifies only two slots as manually confirmed trigger gates (P1217 slot 2 and P1212 slot 5); the other rows remain candidates, writer-only joins, or no-writer joins under the matrix's stated criteria. The presence of a writer call in `sub_ABD58` is retained in `writer_sites` and `indexed_access_function_set`, but this atlas does **not** upgrade those rows to confirmed per-slot static gates without a reconciled branch/callsite proof.
+
+## Selected high-value clusters
+
+- **Misfire**: slots 6–10 (P0304–P0300). `sub_70D1A` direct status writes and the separate `sub_795AE` four-UWORD threshold classifier are both recorded. Classifier-to-each-writer branch identity and UWORD producer/units remain separate open work.
+- **APP / ETC**: slots 166–169 and 176 cover two paired low/high snapshot operands and a multi-field P2135 correlation path. APP-track meaning is provisional; physical circuits and units are not assigned.
+- **MAF / pressure**: P0101 slot 132 is distinct from ADC4 P0102/P0103 slots 133/134. P0106–P0108 use a candidate ADC5 pressure path, but FFFF852C and ADC5 dataflow have not been joined.
+- **EVAP**: slots 38–41, 148/149, 157/158, 160/161 include multiple monitor branches. P0447 is duplicated (slots 41 and 160); P0455 slot 40 and P0456 slot 161 are distinct.
+- **Ignition / synchronization**: P0031/P0032 slots 186/187, P030x, P0335/P0340 and P0350 retain separate monitor/capture/driver questions.
+- **Temperature**: coolant circuit-low/high, coolant plausibility and probable IAT monitors remain raw-byte/UWORD interpretations until acquisition and engineering scaling are proven.
+
+## Key field semantics
+
+| Field group | Meaning |
+|---|---|
+| `record_group_byte`, `record_subcode_index` | Record +0/+1; group/subcode used to index static SupMask |
+| `record_plus8_metadata_byte` | Record +8 metadata byte; separate from pointed-to descriptor word |
+| `descriptor_pointer_entry_ea`, `descriptor_word_ptr` | Pointer-list entry and its UWORD target |
+| `descriptor_flag_byte_at_ptr`, `descriptor_w0_prefix`, `descriptor_w1_flags`, `descriptor_w4_flags` | Values as catalogued by the existing slot crosswalk; not a single semantic mask |
+| `mask_to_writer_disposition` | Matrix disposition, preserved without optimistic promotion |
+| `writer_sites` | Direct writer PCs and indexed helper caller sites |
+| `indexed_read_access_pcs`, `indexed_write_access_pcs` | PCs from the access index; access kind is still available in the source access index |
+| `monitor_family`, `monitor_root_or_path` | Cited family assignment and root navigation, with confidence in `target_evidence_grade` |
+| `open_gaps` | Explicit source/branch/units/driver boundaries still unresolved |
+
+## Source artifacts and pinned hashes
+
+| Source | Blob SHA |
+|---|---|
+| `INDEX/dtc_198_crosswalk.tsv` | b7bf3621430dbb3496f7db714d767c97d5665424 |
+| `INDEX/dtc_198_and_writers.tsv` | 2816a8c0cff9e063e28bd9ce4ae1b92cdccc7f39 |
+| `EVIDENCE/EL19A_DTC_MASK_TO_WRITER_MATRIX_2026-12-26.tsv` | 887a1859614934690b49e37f82c944b0e4646db9 |
+| `EVIDENCE/EL19A_DTC_SCALAR_ENDPOINTS_V1.tsv` | 9aad9a77edafce4d08792d68f11e88f43cc7af41 |
+| `EVIDENCE/EL19A_DTC_SENSOR_ACTUATOR_DEEP_TRACE_2026-12-25.md` | 4dc8aea6062bd3274f0387a19d99fc9b0fbec0d4 |
+| `EVIDENCE/EL19A_DTC_P030X_MISFIRE_CLASSIFIER_TRACE_2026-12-25.md` | 297b3842e07783f9dafd881ae12daf1f49df8624 |
+| `EVIDENCE/EL19A_DTC_SUPMASK_DESCRIPTOR_TRACE_2026-12-26.md` | e52034299663797787a17c81b2ea3b6d47b1dc9a |
+| `EVIDENCE/EL19A_DTC_SIGNAL_ACTUATOR_ENDPOINT_PATHS_V1.tsv` | e3d56a3d09abd9540493a98fd15d83c6507fe7e6 |
+
+Record +8 byte extraction used the pinned annotated listing SHA-256 `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549` and confirmed complete coverage of the 2,376-byte record extent.
+
+## Non-changes and use boundary
+
+No ROM bytes, calibration XML, XDF, or DTC mask values were modified. This atlas is for investigation and evidence navigation. It must not be used as a blanket instruction to clear SupMask bits or disable diagnostic functions. A slot-specific suppression decision still requires accounting for all fault-trip writers and alternate monitor roots, and separating trip, status-maintenance, clear/recovery, enumeration and reporting behavior.
