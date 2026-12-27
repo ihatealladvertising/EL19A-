@@ -642,3 +642,12 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - sub_46E42 adds FFFF B374 to its 0x0A0F2-derived input in the 0x46E82 delay slot on both FFFF9BC0.bit2 outcomes, then writes FFFF1992; downstream Timer11 scheduling is proven, but physical degrees/MBT/knock-retard meaning is not.
 - The AN26 path remains bounded to the FFFF99D6 → FFFF99D0 P0327/P0328 circuit-diagnostic checks. No reviewed dataflow joins it to FFFF8506, FFFF9BD8[0] or FFFF B4A8[0]. B-family rolling histories remain the separate rotational-roughness/misfire path.
 - Exact FFFF8566 and FFFF9BD8[0] producers, FFFF2150+0x91 semantics, and any accepted combustion-knock event predicate remain open. No XML/XDF, ROM, A2L, LST or calibration changes; WO90274 lifecycle remains IN_PROGRESS.
+
+
+## Theory-confirmation checkpoint — 2026-12-27: Z14 pedal blend and FFFF84EA cross-path
+
+- Published `EVIDENCE/EL19A_THEORY_CONFIRMATION_SPOTCHECK_Z14_FFFF84EA_PEDAL_BLEND_2026-12-27.md` and indexed it in `EVIDENCE/README.md`.
+- Reconciled the `0x0C3D6` target reader with its stock row-step payload and first consumer: it generates a Q15 weight used to blend the APS-progressivity curves. Its second query is numerically inert with the pinned stock cells. The current V23 “TTEPTD Torque Compensation Map” title is therefore a definition-reconciliation candidate; no XML change was made.
+- Joined the `FFFF84EA` query to its periodic mirror source `FFFF854A`, populated by three guarded dispatch-key handlers. The same source enters a filtered path that contributes to Mode 01 PID 0x21 and PID 0x31 distance accumulators. This supports a vehicle-movement / distance-related input hypothesis, but not a proven VSS identity, physical unit or cadence.
+- Kept `FFFF1E13.bit3` selector polarity unresolved because WO65305 and archived WO65193 disagree. Also recorded the WO90275 report/atlas correction of the third source pair to `FFFF30BB/FFFF30BC`; its older path-ledger row still has `FFFF30BF/FFFF30C0`.
+- RECORD_ONLY. No ROM, LST, XML/XDF, A2L, calibration value, scanner, tool or work-order lifecycle was changed.
