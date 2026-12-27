@@ -10,6 +10,14 @@
 
 # EL19A Project State
 
+## 2026-12-27 — timing-correction input producer boundary
+
+- Published [EVIDENCE/EL19A_TIMING_CORRECTION_INPUT_PRODUCER_BOUNDARY_2026-12-27.md](EVIDENCE/EL19A_TIMING_CORRECTION_INPUT_PRODUCER_BOUNDARY_2026-12-27.md) and indexed it in EVIDENCE/README.md.
+- For FFFF9BD8[0], the only direct offset-zero code access in the explicit annotated-listing references is the read by sub_43CA0 at 0x43CB6. Other FFFF9BD8 references touch offsets +1/+2, +3 onward, or the separate indexed/bitfield region beginning at +0x18. No direct writer to byte zero was identified; indirect/copy/external ingress remains open.
+- For FFFF2150+0x91 = FFFF21E1, sub_43CA0 reads the byte at 0x43D26. The apparent GBR+0x91 matches are unrelated: 0x36D0C reads FFFF2F51 under GBR=FFFF2EC0; 0x556D8 writes FFFF8AC5 under sub_55518's GBR=FFFF8A34. No producer for FFFF21E1 was found.
+- The conditional 0x74 service/loader window includes FFFF9BD8 but excludes FFFF21E1; this proves only possible write capability for the former, not an observed transaction. None of the inputs has an assigned combustion-knock meaning or physical unit.
+- RECORD_ONLY. No ROM, LST, A2L, XML/XDF, calibration payload, axes/scalings, tooling or work-order lifecycle changed.
+
 ## 2026-12-27 — FFFF8566 direct GBR-store census closure
 
 - Resolved all six literal `GBR+0x32` stores in the annotated listing; none resolves to `FFFF8566`.
