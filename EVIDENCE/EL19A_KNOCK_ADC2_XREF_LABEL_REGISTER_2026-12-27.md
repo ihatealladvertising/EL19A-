@@ -99,7 +99,7 @@ This DAD6 row-reader path is a separate code/dataflow path from the A/D2 DMAC2 c
 
 The primary A/D2/DMAC2 account uses `FFFF1ADA` (DMA progress) and `FFFF1ADC` (interrupt-side handoff/state byte). Do not confuse these with `FFFF1ACE` or `FFFF1AD8`.
 
-The `0x43524` / `sub_435EC` neighborhood has a separate weighted-smoothing operation, including the `224/31) weighted update and ROM coefficient `0x8938 = 0xE0`. Its full call-graph relationship and physical signal semantics remain open. Do not label `FFFF1ACE` as the DMAC2 completion count, and do not import a per-cylinder knock/misfire meaning into `FFFF1AD8` without the complete writer/reader reconciliation.
+The `0x43524` / `sub_435EC` neighborhood has a separate weighted-smoothing operation, including the `224/31 weighted update and ROM coefficient `0x8938 = 0xE0`. Its full call-graph relationship and physical signal semantics remain open. Do not label `FFFF1ACE` as the DMAC2 completion count, and do not import a per-cylinder knock/misfire meaning into `FFFF1AD8` without the complete writer/reader reconciliation.
 
 ## 5. Patent and aftermarket-tuning architecture context
 
