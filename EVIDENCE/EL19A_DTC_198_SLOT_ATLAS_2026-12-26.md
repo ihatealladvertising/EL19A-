@@ -61,8 +61,8 @@ An earlier narrative described all 30 slots with `sub_ABD58` writer calls as ind
 | Source | Blob SHA |
 |---|---|
 | `EVIDENCE/EL19A_DTC_198_SLOT_ATLAS_2026-12-26.tsv` | 8206e6b49f7fefe6dcc00ef44e26e69e84683613 |
-| `INDEX/dtc_198_crosswalk.tsv` | d0019627b86ae2a425836c814427a7b00bfca8ab |
-| `INDEX/dtc_198_and_writers.tsv` | 6c457ad8cfb8e0683ed2d4c8503dd91cf46ee4e7 |
+| `INDEX/dtc_198_crosswalk.tsv` | dd4f006ff58381bfc052cdc9f5aad11b3a1df045 |
+| `INDEX/dtc_198_and_writers.tsv` | 6aac415fed6eb2bf1c5f02943b81d6f6d9bcc9b6 |
 | `EVIDENCE/EL19A_DTC_MASK_TO_WRITER_MATRIX_2026-12-26.tsv` | a16d56d5bd670244f1e6377ceaf1a15e46e5080e |
 | `EVIDENCE/EL19A_DTC_SCALAR_ENDPOINTS_V1.tsv` | 9aad9a77edafce4d08792d68f11e88f43cc7af41 |
 | `EVIDENCE/EL19A_DTC_SENSOR_ACTUATOR_DEEP_TRACE_2026-12-25.md` | 4dc8aea6062bd3274f0387a19d99fc9b0fbec0d4 |
