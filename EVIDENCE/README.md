@@ -1,5 +1,7 @@
 # Evidence library index
 
+- [Theory-led confirmation spot-check: Z06 ADC query correction, 2026-12-27](EL19A_THEORY_CONFIRMATION_SPOTCHECK_Z06_ADC_QUERY_CORRECTION_2026-12-27.md) — records the 10-bit ADC4 extraction, first-call initialization latch, subsequent state-derived 0–255-count query correction, and the resulting donor-axis/MAF semantic boundary. RECORD_ONLY.
+
 - [Current curated V23 definition-pair export manifest](EL19A_8CMCKRN5_curated_v23_xdf_export_manifest.json) — current checked-in XML `CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml` (472 roots / 462 axes; SHA-256 `b4651b7787f11d70450c632a15416846feb16ac56e4659befa4a55c847dce3cf`) to matching XDF `CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xdf` (472 items / 462 axes; SHA-256 `77e9729db09d977450d87169a27d6d6449897e870c12e9a96d4804b952256f6a`). This is the current working pair, not a final release; WO90358 remains IN_PROGRESS and V24 release-integration is required before regeneration/release validation.
 
 
