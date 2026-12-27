@@ -3,7 +3,7 @@
 ## 2026-12-27 — 0x0F0B2 APS/TPS limp-home crosswalk and Nissan patent context
 
 - Published `EVIDENCE/EL19A_0F0B2_APS_TPS_LIMP_HOME_CROSSWALK_AND_PATENT_CONTEXT_2026-12-27.md` and added the cross-source context to `FND-000085` and WO90228 Checkpoint V40.
-- The V6 A2L places `mTSENNRPM` in `KF7-450.50[10]` (“Software limp home”), alongside `mETCLHM`, `mfAPSSLH` and `mfTPSSLH). The APS/TPS single-trouble masks `0x80/0x40` crosswalk from Juke/X12C donor byte `0x851D` to target `ROM[0x85F7]=0xC0), where target P2138/P2135-associated state paths test those bits.
+- The V6 A2L places `mTSENNRPM` in `KF7-450.50[10]` (“Software limp home”), alongside `mETCLHM`, `mfAPSSLH` and `mfTPSSLH`. The APS/TPS single-trouble masks `0x80/0x40` crosswalk from Juke/X12C donor byte `0x851D` to target `ROM[0x85F7]=0xC0`, where target P2138/P2135-associated state paths test those bits.
 - V6 `mTPSLMT` at `0x9600` maps by exact U16 big-endian payload to target `0x9828`; target `sub_816FE` reads it as a TPS-related deviation threshold while requiring target option bit `ROM[0x85F7].bit6` clear.
 - Nissan patents US6209518B1 and US6276331B1 add relevant architecture context for redundant APS/TPS diagnosis, single-channel failure versus mismatch and qualified/limited limp-home. They are hypothesis generators only, not proof of this ECU implementation.
 - **Revised leading hypothesis:** target `0x0F0B2 / mTSENNRPM` is associated with Nissan software-limp-home/degraded APS-TPS strategy. Exact target feature purpose remains open; retain target-proven below-threshold cut-request polarity and the provisional donor-symbol label. Do not call it an ordinary high-side VSL or proven single-sensor rev limiter.
