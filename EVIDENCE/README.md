@@ -18,6 +18,8 @@ Target: Nissan VERSA f501.bin, FID 8CMCKRN5, SH7058 / SH705822N.
 This file is the curated entry point for the evidence library. It is intentionally not a duplicate inventory of every historical output. Use the linked authoritative artifacts and their local manifests for current work; use the archive index for superseded snapshots.
 
 ## Current EL19A evidence
+- [TRAPA62 snapshot freshness and IAT-retard input trace, 2026-12-27](EL19A_TRAPA62_SNAPSHOT_FRESHNESS_AND_IAT_RETARD_V1.md) — resolves the ADC2 channel 0x1D / NTC / alternating-filter source, software-TRAPA readiness gate, same-pass snapshot copy and callback-73 consumption; leaves fixed loop period, sample age and physical correction units unresolved. RECORD_ONLY.
+
 - [Theory-confirmation spot-check: Z08 thermal blend versus timing-state path, 2026-12-27](EL19A_THEORY_CONFIRMATION_SPOTCHECK_Z08_THERMAL_BLEND_TIMING_PATH_SEPARATION_2026-12-27.md) — confirms the explicit FFFF1054-based reads of FFFF1324/1325, corrects the stale “never read” and gate-polarity claims, traces the thermal branch to separate internal correction state, and records no observed join to the 0x0A0F2 → FFFF1992 → Timer11 path. RECORD_ONLY.
 
 - [Theory-led spot-check: Z14 pedal blend and FFFF84EA service/distance cross-path, 2026-12-27](EL19A_THEORY_CONFIRMATION_SPOTCHECK_Z14_FFFF84EA_PEDAL_BLEND_2026-12-27.md) — confirms `0x0C3D6` as a Q15 pedal-progressivity blend weight, links its `FFFF84EA` query to the service-populated `FFFF854A` field and its separate PID 0x21/0x31 distance-counter path, and preserves unknown physical units and the selector-polarity conflict. RECORD_ONLY.
