@@ -1,5 +1,16 @@
 # EL19A Project State
 
+## Theory-confirmation checkpoint — 2026-12-27: Z06 ADC query correction
+
+- Published `EVIDENCE/EL19A_THEORY_CONFIRMATION_SPOTCHECK_Z06_ADC_QUERY_CORRECTION_2026-12-27.md` and indexed it in `EVIDENCE/README.md`.
+- Confirmed the target `sub_2AA64(4)` path reads ADC0 `ADDR4` at `FFFFF808`; the caller's net `>>6` extracts the SH7058 10-bit ADC result and stages it through `FFFF17B6` / `FFFF848E`.
+- Resolved `sub_36D80` initialization behavior: first call copies the ADC sample into `FFFF184C` and sets `FFFF35C6.bit7`; later calls subtract a state-derived correction calculated from `FFFF2EDC` and the previous `FFFF184C`. The correction is a low-byte quotient bounded to 0–255 counts. Bit 7 is an initialization latch, not an established RPM/mode selector.
+- Traced the correction source to `sub_36A80`; dependencies include `FFFF2F51`, ROM thresholds around `0x82EA`, `FFFF35C6+1/+2` and `FFFF371E+0x164`. Their semantics/upstream producers remain open; no explicit RPM read/comparison appears in the inspected arithmetic.
+- The `0x0FEE0` lookup remains a 64-entry UWORD BE curve with 16-count effective query spacing, but the query is dynamically corrected after initialization. A nominal-5-V interpretation gives 78.125 mV per 16 counts and resembles donor `mQTBL` 0.08-V geometry; actual reference, physical input, voltage axis and ordinate units are not established. Do not import donor voltage or g/s scaling.
+- ADC4's shared sample participates in P0102/P0103 software diagnostics, supporting a conditional MAF-circuit relationship; physical F11-45-to-AN4 continuity is not proven. No direct normal-fueling edge to `FFFF8494` or `FFFF1024` was established.
+- RECORD_ONLY. No ROM, LST, A2L, XML/XDF, calibration values/scalings, tools, zone boundaries or work-order lifecycle changed.
+
+
 ## 2026-12-27 — 0x0F0B2 APS/TPS limp-home crosswalk and Nissan patent context
 
 - Published `EVIDENCE/EL19A_0F0B2_APS_TPS_LIMP_HOME_CROSSWALK_AND_PATENT_CONTEXT_2026-12-27.md` and added the cross-source context to `FND-000085` and WO90228 Checkpoint V40.
