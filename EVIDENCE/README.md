@@ -137,3 +137,4 @@ See [ARCHIVE](ARCHIVE/) for dated archival batches.
 
 
 - [Knock-sensor / timing-correction source trace, 2026-12-27](EL19A_KNOCK_SENSOR_TIMING_CORRECTION_TRACE_2026-12-27.md) — identifies the sub_43CA0 source selector for FFFF B4A8[0], the exact 0x5C-byte FFFF B4A8 → FFFF B374 copy, and the remaining knock-vs-diagnostic boundaries.
+- [Timing-correction input producer boundary, 2026-12-27](EL19A_TIMING_CORRECTION_INPUT_PRODUCER_BOUNDARY_2026-12-27.md) — records the bounded FFFF9BD8[0]/FFFF21E1 source checks, eliminates two unrelated GBR+0x91 matches, and distinguishes the conditional loader window from actual use.
