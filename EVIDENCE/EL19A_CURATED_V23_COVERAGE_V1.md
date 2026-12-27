@@ -1,5 +1,9 @@
 # EL19A curated V23 coverage report (V1)
 
+
+> **Historical snapshot notice — 2026-12-27:** The V1 coverage counts and input pin below describe an earlier curated-V23 snapshot (431 roots / 214 axes; SHA-256 `aaf21889...`). They are retained as run-specific evidence, not the current definition register. Current canonical files are `CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml` (472 roots / 462 nested axes; SHA-256 `b4651b7787f11d70450c632a15416846feb16ac56e4659befa4a55c847dce3cf`) and `CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xdf` (SHA-256 `77e9729db09d977450d87169a27d6d6449897e870c12e9a96d4804b952256f6a`). See `CALIBRATIONS/README.md`, `PROJECT_STATE.md` and `CONTROL/WO90381.md` for current pointers and the V24 release-integration boundary. The original JSON/report measurements are not rewritten.
+
+
 - Curated base: `CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml` SHA-256 `aaf21889fad0d073f22d691a09e275b7d9435d678741dbab949fd6f4af2ba4f8`
 - V22 baseline: `CALIBRATIONS/EL19A_SH7058_tunable_v22.xml` SHA-256 `82a279cafe45fe5313ae3c14b7bdf275e36f34debb62a1d1d36de4b241f9b553`
 - NCFC report: `out/ncfc/el19a_ncfc_match_report.json` SHA-256 `e4fcf9d68c56667065230d89dc3b2b77a284ee391b60cdabde05fefcd7f04c85`
