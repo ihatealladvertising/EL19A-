@@ -1,5 +1,7 @@
 # Evidence library index
 
+- [Qualification-helper and RAM-sequence trace, 2026-12-27](EL19A_QUALIFICATION_HELPER_RAM_SEQUENCE_TRACE_2026-12-27.md) — records the read-only contracts of `sub_79688` and `sub_796F8`, fractional exclusion-band / paired-sum checks, the related `sub_79612` consumer, and the still-open producers and physical semantics. RECORD_ONLY.
+
 Target: Nissan VERSA f501.bin, FID 8CMCKRN5, SH7058 / SH705822N.
 
 This file is the curated entry point for the evidence library. It is intentionally not a duplicate inventory of every historical output. Use the linked authoritative artifacts and their local manifests for current work; use the archive index for superseded snapshots.
