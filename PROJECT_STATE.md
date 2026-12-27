@@ -1,3 +1,14 @@
+## 2026-12-27 — Z13 0x0EEDE limit-curve mechanics and diagnostic refresh gate
+
+- Published EVIDENCE/EL19A_Z13_0EEDE_LIMIT_CURVE_AND_DIAGNOSTIC_REFRESH_GATE_V20_2026-12-27.md and indexed it in EVIDENCE/README.md.
+- Corrected the target query transform for curve 0x0EEDE: selected U16 state is capped at 0x7F80 and shifted right by seven before the generic eight-point UBYTE reader. The older >>5 shorthand is wrong. The UBYTE curve result is shifted into the high byte of a UWORD at FFFF28E8.
+- Confirmed the curve result is live in a multi-stage minimum-selection path: the staged word at GBR+0x1AE resolves to FFFF9002 (not FFFF91AE), the selected bounds propagate through FFFF9026 and later min-clamps, and the final cap is stored at FFFF2878 and consumed again. FFFF9032 feeds the later comparison that writes FFFF902A; no direct reader of FFFF902A was found in the pinned listing.
+- Corrected the P0443 composite-check caller attribution in EVIDENCE/EL19A_DTC_SENSOR_ACTUATOR_DEEP_TRACE_2026-12-25.md: the chain is in INT_ATU31_IMI3B (0x5F766–0x5FA4E), not sub_5F5A8. P0443 slot 38 / selector 0x26 is one of multiple predicates aggregated into FFFF11F9.
+- Traced FFFF11F9 through sub_5FA70: when it equals one, it forces FFFF9234=1; the 0x62554 selector then retains U16[FFFF8E22] instead of accepting fresh U16[FFFF8F2E]. This establishes a diagnostic-to-state-refresh policy link, not an EVAP-specific control path.
+- V6 A2L mTPDNSLIM remains the leading donor analogy for a maximum purge-rate/concentration limit curve, but target unit/axis conversion and any normal purge command, output pulse, coil-current, timer, GPIO or actuator sink remain unproven. No donor scaling or semantic label was promoted.
+- The next discriminator is the producer/domain contract for FFFF8F2E / FFFF8E22 / FFFF28D4, compared cautiously with the donor purge-concentration input. Keep the distinct FFFF9072 feedback chain and 0x1061C/0x0F982 interpolator separate from the 0x0EEDE query.
+- RECORD_ONLY. No ROM/LST/A2L/XML/XDF/calibration bytes or definitions, tools, zone boundaries, or work-order lifecycle changed. WO90358 remains IN_PROGRESS; V24 integration remains required before release validation.
+
 ## 2026-12-27 — Mode $01 PID $01 / PID $41 static monitor-helper mapping
 
 - Published [EVIDENCE/EL19A_MODE01_PID01_PID41_STATIC_MONITOR_HELPERS_2026-12-27.md](EVIDENCE/EL19A_MODE01_PID01_PID41_STATIC_MONITOR_HELPERS_2026-12-27.md).
