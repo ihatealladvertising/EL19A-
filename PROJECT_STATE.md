@@ -1,3 +1,13 @@
+## 2026-12-27 — Mode $01 PID $01 / PID $41 static monitor-helper mapping
+
+- Published [EVIDENCE/EL19A_MODE01_PID01_PID41_STATIC_MONITOR_HELPERS_2026-12-27.md](EVIDENCE/EL19A_MODE01_PID01_PID41_STATIC_MONITOR_HELPERS_2026-12-27.md).
+- Separated the CAN PID $01 handler at 0xB8CDA from the K-line PID $01 handler at 0x31E88; the earlier 0x31F08/0x31F3C mask spots belong only to K-line.
+- Mapped sub_B878C's static SupMask predicates to slot 10 P0300 and slots 151/152 P0172/P0171, with other tested group-0x37 bits unmatched.
+- Mapped sub_B87BC's 74 tested mask-bit operations across 17 SupMask bytes; 24 test operations join actual DTC records, while the helper's returned flags are composite predicates, not a direct DTC bitmap or assigned SAE readiness byte.
+- Corrected the P0605 attribution: slot 3 is 0x12846.bit7; sub_B87BC tests bit6, and sub_B878C does not read that byte. Neither helper test is a P0605 slot-3 match.
+- The PID index shows PID $41 (handler 0xB99C6) shares both helpers but uses different dynamic status source groups. Exact helper return insertion offsets and SAE response-bit meanings remain OPEN; next bounded step is a callsite-only comparison of PID $01 and PID $41 response construction.
+- RECORD_ONLY. No ROM/LST/A2L/XML/XDF/calibration, PID index, tooling, or work-order lifecycle changes.
+
 # EL19A Project State
 
 ## 2026-12-27 — FFFF8566 direct GBR-store census closure
