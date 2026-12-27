@@ -2,8 +2,21 @@
 
 Bounded work orders derived from Gemini's December 14 scantool-to-definition-builder plan.
 
+
+## Current curated V23 handoff — 2026-12-27
+
+The checked-in canonical working definition is now `CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml` plus matching `CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xdf`, not the earlier `out/v23_staging/` preview or an `EL19A_SH7058_tunable_vN.xml` build.
+
+- V23 XML: 657,222 bytes; SHA-256 `b4651b7787f11d70450c632a15416846feb16ac56e4659befa4a55c847dce3cf`; 472 roots (330 2D, 66 3D, 76 1D) / 462 nested axes.
+- V23 XDF: 737,290 bytes; SHA-256 `77e9729db09d977450d87169a27d6d6449897e870c12e9a96d4804b952256f6a`; 472 items / 462 axes. See `EVIDENCE/EL19A_8CMCKRN5_curated_v23_xdf_export_manifest.json`.
+- V22 remains immutable as a comparison baseline; it is not the current definition pointer.
+- WO90358 remains `IN_PROGRESS`. The checked-in V23 pair is a working definition, not a final release. WO90381 records the stale builder/workflow/test pins and prohibits edits/regeneration under that evidence-only scope. A separate V24 release-integration work order is required to reconcile pins, apply any approved definition changes, regenerate XDF and run release gates.
+
+The historical V23 staging outputs and the work-order chain below remain useful provenance; they must not be mistaken for the current canonical pair.
+
+
 ## Operating rules
-- V22 is immutable. V23 outputs remain staging-only until separately reviewed.
+- V22 is immutable as the predecessor baseline. The checked-in curated V23 XML/XDF pair identified above is the current canonical working definition; it is not yet a final release.
 - Follow governing definition policy and the repository evidence hierarchy.
 - Keep the active WO90278 selector/DMA investigation independent and untouched.
 - Direct-read observations are not table definitions.
