@@ -46,7 +46,7 @@ Observed behavior:
 
 `sub_23700` is a 32-step unsigned `DIV1` quotient helper. Its caller supplies the positive adjacent-breakpoint difference as divisor and the shifted query displacement as numerator. The resulting fraction is then used by `sub_231C8`; it is a fixed-point interpolation position, not a separately stored axis index.
 
-The 16-entry extent here is established by the initial offset `0x1E), the two-byte decrement and the word reads. Raw breakpoint values and their physical domain were not extracted in this pass.
+The 16-entry extent here is established by the initial offset `0x1E`, the two-byte decrement and the word reads. Raw breakpoint values and their physical domain were not extracted in this pass.
 
 ## 4. Endpoint interpolation: `sub_231C8`
 
@@ -74,7 +74,7 @@ Thus the V17 source should be read as an interpolated value-vector result at `FF
 
 ## 6. Query provenance immediately upstream of `sub_22F80`
 
-Inside `sub_5FA70`, `GBR = FFFF8E54` (selected at `0x5FA84–0x5FA86`). The callsite query is formed in `0x62318–0x623A0):
+Inside `sub_5FA70`, `GBR = FFFF8E54` (selected at `0x5FA84–0x5FA86`). The callsite query is formed in `0x62318–0x623A0`:
 
 1. `0x62318–0x6231A` loads `U32[FFFF8E10]` into `r5`; it is also staged at `GBR+0xB4`.
 2. A nonzero `GBR+0x330` gate permits the following calculation. If the gate is zero, the intermediate `r6` is set to zero.
@@ -83,7 +83,7 @@ Inside `sub_5FA70`, `GBR = FFFF8E54` (selected at `0x5FA84–0x5FA86`). The call
    - the high word of that value multiplied by `0xA3D7`;
    - the constant `0x2E14`;
    - `U32[FFFF8E10]`;
-   - the signed offset `-0x7FFF).
+   - the signed offset `-0x7FFF`.
    The result is accepted only when the signed-positive test at `0x6234A` passes; otherwise `r6` is zero.
 4. The current intermediate is staged at `GBR+0xB0`. The routine then tests `U16[FFFF9076]`.
 5. If `FFFF9076` is nonzero, the intermediate is shifted right 12 bits, constrained to a UWORD (values above `0xFFFF` take the `0xFFFF` cap), multiplied by `5120`, and passed as `r1` to `sub_21BE4`; `r0` is `U16[FFFF9076]`. The quotient returned by this unsigned-division helper is stored at `U16[FFFF9074]` and becomes the query in `r6`.
