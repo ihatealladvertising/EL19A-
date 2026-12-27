@@ -7,6 +7,17 @@
 - The live V23 XML and matching XDF already display `mTSENNRPM` in the provisional title. XML/XDF and calibration data were not changed; preserve the existing V24 release-integration gate before any regeneration.
 
 
+
+## Current definition register — 2026-12-27
+
+- **Canonical checked-in working pair:** `CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml` and matching `CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xdf`. This supersedes the older 2026-12-22 “Live Calibration & Staging” note below wherever that note describes the active definition pointer.
+- **V23 XML:** 657,222 bytes; SHA-256 `b4651b7787f11d70450c632a15416846feb16ac56e4659befa4a55c847dce3cf`; 472 unique roots (330 2D, 66 3D, 76 1D) and 462 nested axes.
+- **V23 XDF:** 737,290 bytes; SHA-256 `77e9729db09d977450d87169a27d6d6449897e870c12e9a96d4804b952256f6a`; 472 items / 462 axes. Its current machine-readable source/output pin and export counts are in `EVIDENCE/EL19A_8CMCKRN5_curated_v23_xdf_export_manifest.json`.
+- **Frozen predecessor:** `CALIBRATIONS/EL19A_SH7058_tunable_v22.xml`, 374 roots / 384 axes, SHA-256 `82a279cafe45fe5313ae3c14b7bdf275e36f34debb62a1d1d36de4b241f9b553`; retain as V22 comparison baseline, not current working definition.
+- **Lifecycle / integrity:** WO90358 remains `IN_PROGRESS`; WO90381 is CLOSED / RECORD_ONLY and explicitly prohibits V23 XML/XDF or builder/workflow/test changes. Current V23 and the older builder/CI/test pins are incompatible. A distinct V24/release-integration work order must reconcile pins, implement the authorized definition changes, regenerate the XDF and run release gates. Until then, do not regenerate or claim final release validation.
+- This register is documentation-only. No XML, XDF, calibration values, ROM, tooling, workflow or test files changed.
+
+
 ## Engine-control qualification checkpoint — 2026-12-27: FFFF3551.bit5 source
 
 - Published `EVIDENCE/EL19A_FFFF3551_BIT5_PRODUCER_AND_9854_SNAPSHOT_TRACE_V1.md`.
