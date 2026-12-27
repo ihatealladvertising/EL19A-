@@ -177,8 +177,8 @@
       "helper_pc": "0x21F3C",
       "src_ram": "0xFFFFB4A8",
       "dst_ram": "0xFFFFB374",
-      "length_bytes": 308,
-      "delta": -308
+      "length_bytes": 92,
+      "delta": -92
     },
     {
       "call_pc": "0x21270",
