@@ -14,7 +14,7 @@ This is a navigation and evidence atlas. It is not a declaration that all 198 mo
 - 198 unique group/subcode selectors in the SupMask matrix.
 - 936 indexed slot-array read/write access records joined to the slot crosswalk.
 - 26 numeric/callsite endpoint records spanning 10 slots.
-- 59 slots are explicitly assigned to a deeper monitor-family trace in this atlas; combined with endpoint-only coverage, 59 slots have at least one deeper-trace or endpoint association. This is a coverage flag, not a completeness claim.
+- 89 slots have a target-routine or deeper monitor-family association in this atlas; this includes the shared sub_ABD58 transmission-oriented writer cluster, whose code-family semantics are provisional. This is a coverage flag, not a completeness claim.
 - Current SupMask matrix dispositions: {"WRITER_FOUND_NO_EXACT_FIXED_MASK_TEST_JOINED":76,"NO_WRITER_SITE_IN_CROSSWALK":30,"MANUALLY_CONFIRMED_TRIGGER_GATE":2,"SAME_FUNCTION_MASK_TEST_AND_WRITER_CANDIDATE_REQUIRES_BRANCH_REVIEW":90}.
 
 ## Evidence layers and interpretation
@@ -37,6 +37,7 @@ An earlier narrative described all 30 slots with `sub_ABD58` writer calls as ind
 - **Misfire**: slots 6–10 (P0304–P0300). `sub_70D1A` direct status writes and the separate `sub_795AE` four-UWORD threshold classifier are both recorded. Classifier-to-each-writer branch identity and UWORD producer/units remain separate open work.
 - **APP / ETC**: slots 166–169 and 176 cover two paired low/high snapshot operands and a multi-field P2135 correlation path. APP-track meaning is provisional; physical circuits and units are not assigned.
 - **MAF / pressure**: P0101 slot 132 is distinct from ADC4 P0102/P0103 slots 133/134. P0106–P0108 use a candidate ADC5 pressure path, but FFFF852C and ADC5 dataflow have not been joined.
+- **Transmission-oriented writer cluster**: 30 P07xx/P17xx/P08xx slots share `sub_ABD58` writer paths. This is a target routine cluster with provisional code-family semantics; it does not establish that each slot has a complete, exclusive SupMask trigger gate.
 - **EVAP**: slots 38–41, 148/149, 157/158, 160/161 include multiple monitor branches. P0447 is duplicated (slots 41 and 160); P0455 slot 40 and P0456 slot 161 are distinct.
 - **Ignition / synchronization**: P0031/P0032 slots 186/187, P030x, P0335/P0340 and P0350 retain separate monitor/capture/driver questions.
 - **Temperature**: coolant circuit-low/high, coolant plausibility and probable IAT monitors remain raw-byte/UWORD interpretations until acquisition and engineering scaling are proven.
