@@ -1,5 +1,15 @@
 # EL19A Project State
 
+## 2026-12-27 — A/D2 knock / misfire xref label register
+
+- Published `EVIDENCE/EL19A_KNOCK_ADC2_XREF_LABEL_REGISTER_2026-12-27.md` and indexed it in `EVIDENCE/README.md`.
+- Consolidated the target-proven SH7058 A/D2/DMAC2 chain: A/D2 CH=`001` selects AN24/AN25; ADDR24/ADDR25 feed repeated four-byte DMA bursts into two 0x80-byte ping-pong banks; `FFFF8971` selects which result lane `sub_425B0` stages; two 16-entry U32 arrays and ROM-weighted processing produce eight structurally identified UWORD outputs.
+- Locked neutral software labels: AN24/ADDR24 result lane, AN25/ADDR25 result lane, capture banks A/B, selected-lane staging, eight capture-derived outputs, `FFFF1ADA` DMA-progress accumulator (not a timer), and the separate `FFFF1ADC` interrupt-side handoff/state byte.
+- MR18DE service references independently identify knock sensor terminal 1 ↔ ECM terminal 37 and shield/ground terminal 2 ↔ ECM terminal 40. No board-level/net mapping connects ECM terminal 37 to AN24 or AN25; the knock-input association remains an unmapped hypothesis. Terminal 40 is not treated as a second ADC lane.
+- V6 SH7058 A2L knock variables and Nissan knock patents/EcuTek/UpRev material are recorded as donor/architecture context only; they do not assign EL19A RAM aliases or physical meanings to the eight outputs.
+- Reconciled the XDF/XML label boundary: donor 19BE2A XDF calls 0x0B012/0x0B112/0x0B212 misfire thresholds A/B/D, while the V23 history and current XML wording are not fully aligned and the target reader semantics remain contested. Keep the trio `CONFLICT_UNRESOLVED`; do not connect it to the A/D2 acquisition path. Keep the selector-indexed 0x0DAD6 reader separate from the DMAC2 capture path; preserve selector-0 0x0DAB6 hold.
+- WO90278 remains CLOSED / BOUNDED COMPLETE; this cross-reference note does not reopen its static scope. No ROM, LST, A2L, XDF, XML, axes/scalings, calibration values, workbook, tooling, CI or tests changed. The V23 definition pair remains subject to its separate V24 release-integration gate.
+
 ## Theory-confirmation checkpoint — 2026-12-27: Z06 ADC query correction
 
 - Published `EVIDENCE/EL19A_THEORY_CONFIRMATION_SPOTCHECK_Z06_ADC_QUERY_CORRECTION_2026-12-27.md` and indexed it in `EVIDENCE/README.md`.
