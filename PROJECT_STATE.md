@@ -674,3 +674,14 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - Joined the `FFFF84EA` query to its periodic mirror source `FFFF854A`, populated by three guarded dispatch-key handlers. The same source enters a filtered path that contributes to Mode 01 PID 0x21 and PID 0x31 distance accumulators. This supports a vehicle-movement / distance-related input hypothesis, but not a proven VSS identity, physical unit or cadence.
 - Kept `FFFF1E13.bit3` selector polarity unresolved because WO65305 and archived WO65193 disagree. Also recorded the WO90275 report/atlas correction of the third source pair to `FFFF30BB/FFFF30BC`; its older path-ledger row still has `FFFF30BF/FFFF30C0`.
 - RECORD_ONLY. No ROM, LST, XML/XDF, A2L, calibration value, scanner, tool or work-order lifecycle was changed.
+
+
+## Theory-confirmation checkpoint — 2026-12-27: Z08 thermal blend / timing-path separation
+
+- Published `EVIDENCE/EL19A_THEORY_CONFIRMATION_SPOTCHECK_Z08_THERMAL_BLEND_TIMING_PATH_SEPARATION_2026-12-27.md` and indexed it in `EVIDENCE/README.md`.
+- Revalidated the `sub_4410E` staging read against the pinned LST: `r5=FFFF1054` is explicitly loaded at `0x44114`; offsets `0x2D0/0x2D1` are read at `0x4411A/0x44124`. This contradicts REC-000035's “written and never read” statement. The routine masks both values with `0x7F`.
+- Corrected the `0x8CD3.bit1` branch interpretation: set forces `FFFF108E=0`; clear computes `max(0,v2-v1)`. Stock `0x8CD3=0x80`, so bit 1 is clear. `FFFF1D13=max(0,v1-U8[FFFF85A5])`.
+- Reconciled `FFFF1D13` → `FFFF14BC/14BD` → selected `FFFF1D4C`, and `FFFF108E` → `FFFF1554/154E`, as separate internal correction routes.
+- Compared with `0x0A0F2` → `FFFF1088` → `sub_46E42` → `FFFF1992` → `sub_470CC` → ATU-II Timer11 scheduling. No direct def-use join from `FFFF108D/108E/108F/1D13` into `sub_46E42` was observed. Thermal lookup units, MBT identity and final spark degrees remain unproven; ECT-versus-IAT sensor wiring remains unresolved.
+- RECORD_ONLY. No ROM/LST, A2L, XML/XDF, calibration values/scalings, tools, zone boundaries or work-order lifecycle changed.
+
