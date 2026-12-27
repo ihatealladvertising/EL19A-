@@ -13,7 +13,7 @@ The strongest new correlation is structural and unusually specific:
 
 - The V6 A2L declares `mTSENNRPM` (“Engine speed limiter table”) under function `KF7-450.50[10]`, whose function description is “Software limp home”.
 - The same function group contains `mETCLHM`, `mfAPSSLH` and `mfTPSSLH` — ETC, APS and TPS single-trouble limp-home flags.
-- `mfAPSSLH` uses mask `0x0080`; `mfTPSSLH` uses mask `0x0040`. The target's ROM byte `0x85F7` is `0xC0), and its two bits gate the P2138- and P2135-associated diagnostic/qualification branches respectively.
+- `mfAPSSLH` uses mask `0x0080`; `mfTPSSLH` uses mask `0x0040`. The target's ROM byte `0x85F7` is `0xC0`, and its two bits gate the P2138- and P2135-associated diagnostic/qualification branches respectively.
 - A second V6 A2L cross-reference, `mTPSLMT` (“TPS the second-fold trouble judgement TP deviation”), maps by exact U16 big-endian payload to target ROM `0x9828`; target code reads that word in a TPS-related deviation comparison that is inhibited when `ROM[0x85F7].bit6` is set.
 
 These are cross-source architecture/function-group correlations, not a proof that V6, Juke and EL19A execute identical control strategies or share every signal identity.
