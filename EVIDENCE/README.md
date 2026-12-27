@@ -113,3 +113,6 @@ Older caller-entry diagnostic snapshots V2–V21 were relocated byte-for-byte to
 See [ARCHIVE](ARCHIVE/) for dated archival batches.
 
 - [`sub_480A4` fuel-cut state-machine polarity correction, 2026-12-25](EL19A_SUB_480A4_FUELCUT_POLARITY_CORRECTION_2026-12-25.md) — target-listing erratum for entry `TST` branch predicates, the `0x0EB30`-derived bit-4 enable, bit-5 hysteresis, and exact routine return polarity.
+
+
+- [Knock-sensor / timing-correction source trace, 2026-12-27](EL19A_KNOCK_SENSOR_TIMING_CORRECTION_TRACE_2026-12-27.md) — identifies the sub_43CA0 source selector for FFFF B4A8[0], the exact 0x5C-byte FFFF B4A8 → FFFF B374 copy, and the remaining knock-vs-diagnostic boundaries.
