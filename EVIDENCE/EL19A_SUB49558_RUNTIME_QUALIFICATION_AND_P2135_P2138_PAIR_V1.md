@@ -101,7 +101,7 @@ After both producers have run, loc_671A2 reads the two flag bytes and masks the 
 - r13 = FFFF1E6F.bit6 (mask 0x40)
 - r14 = FFFF1E77, with bit 7 tested using mask 0x80
 
-If both the P2138 bit and P2135 bit are clear, there is a fast return. If either flag is set, including the both-set case, the shared combined-state/mode checks execute.
+The fast-return branch is asymmetric: it is taken only when P2138-associated FFFF1E6F.bit6 is set and P2135-associated FFFF1E77.bit7 is clear. If FFFF1E6F.bit6 is clear, execution enters the shared validator regardless of the P2135 bit; if both bits are set, it also enters the shared validator.
 
 The combined checks reject on:
 - FFFF34F7.bit4 set;
