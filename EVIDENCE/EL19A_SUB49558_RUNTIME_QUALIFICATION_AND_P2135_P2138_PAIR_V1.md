@@ -101,7 +101,7 @@ After both producers have run, loc_671A2 reads the two flag bytes and masks the 
 - r13 = FFFF1E6F.bit6 (mask 0x40)
 - r14 = FFFF1E77, with bit 7 tested using mask 0x80
 
-If the P2138 bit is clear but the P2135 bit is set, there is a fast return retaining the P2135-only state. When the P2138 bit is set, including the both-set case, the shared combined-state/mode checks execute.
+If both the P2138 bit and P2135 bit are clear, there is a fast return. If either flag is set, including the both-set case, the shared combined-state/mode checks execute.
 
 The combined checks reject on:
 - FFFF34F7.bit4 set;
