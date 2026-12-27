@@ -24,12 +24,12 @@ This establishes lookup geometry and computation flow. It does **not** establish
 Entry and transfer window: `0x22F80–0x22FA0`.
 
 The routine:
-1. Saves `pr` and the incoming `r4) pointer.
-2. Copies incoming `r5) to `r0), and zero-extends incoming `r6) into `r5`.
-3. Calls `sub_2340C` with the axis base in `r0), the UWORD query in `r5), and the initial last-entry offset `r4 = 0x1E` (set in the call delay slot).
-4. Restores the saved value-vector base into `r6). The selected axis offset remains in `r4`; `r5` contains the interval fraction returned by `sub_2340C`.
+1. Saves `pr` and the incoming `r4` pointer.
+2. Copies incoming `r5` to `r0`, and zero-extends incoming `r6` into `r5`.
+3. Calls `sub_2340C` with the axis base in `r0`, the UWORD query in `r5`, and the initial last-entry offset `r4 = 0x1E` (set in the call delay slot).
+4. Restores the saved value-vector base into `r6`. The selected axis offset remains in `r4`; `r5` contains the interval fraction returned by `sub_2340C`.
 5. Loads the adjacent value-vector words at `[value_base + r4]` and `[value_base + r4 + 2]`.
-6. Places the lower endpoint in `r0`, the upper endpoint in `r2), and the fraction in `r3), then tail-calls `sub_231C8`.
+6. Places the lower endpoint in `r0`, the upper endpoint in `r2`, and the fraction in `r3`, then tail-calls `sub_231C8`.
 
 The caller's `r12 = FFFF34B3` is not consumed by this wrapper; the caller uses it after the lookup for separate state reads.
 
@@ -77,16 +77,16 @@ Thus the V17 source should be read as an interpolated value-vector result at `FF
 Inside `sub_5FA70`, `GBR = FFFF8E54` (selected at `0x5FA84–0x5FA86`). The callsite query is formed in `0x62318–0x623A0):
 
 1. `0x62318–0x6231A` loads `U32[FFFF8E10]` into `r5`; it is also staged at `GBR+0xB4`.
-2. A nonzero `GBR+0x330` gate permits the following calculation. If the gate is zero, the intermediate `r6) is set to zero.
+2. A nonzero `GBR+0x330` gate permits the following calculation. If the gate is zero, the intermediate `r6` is set to zero.
 3. On the gated path, the routine reads `U16[GBR+0x1E]` and calculates a bounded intermediate from:
    - `0x8000 - (U16[GBR+0x1E] >> 1)`;
    - the high word of that value multiplied by `0xA3D7`;
    - the constant `0x2E14`;
    - `U32[FFFF8E10]`;
    - the signed offset `-0x7FFF).
-   The result is accepted only when the signed-positive test at `0x6234A` passes; otherwise `r6) is zero.
+   The result is accepted only when the signed-positive test at `0x6234A` passes; otherwise `r6` is zero.
 4. The current intermediate is staged at `GBR+0xB0`. The routine then tests `U16[FFFF9076]`.
-5. If `FFFF9076` is nonzero, the intermediate is shifted right 12 bits, constrained to a UWORD (values above `0xFFFF` take the `0xFFFF` cap), multiplied by `5120), and passed as `r1` to `sub_21BE4`; `r0` is `U16[FFFF9076]`. The quotient returned by this unsigned-division helper is stored at `U16[FFFF9074]` and becomes the query in `r6`.
+5. If `FFFF9076` is nonzero, the intermediate is shifted right 12 bits, constrained to a UWORD (values above `0xFFFF` take the `0xFFFF` cap), multiplied by `5120`, and passed as `r1` to `sub_21BE4`; `r0` is `U16[FFFF9076]`. The quotient returned by this unsigned-division helper is stored at `U16[FFFF9074]` and becomes the query in `r6`.
 6. If `FFFF9076` is zero, the routine does not invoke the divide helper: it stores `0xFFFF` at `FFFF9074` and carries `r6 = 0xFFFFFFFF` into the wrapper. The wrapper zero-extends this to query `0xFFFF`; the axis helper then uses its upper-bound path if that value exceeds the final axis breakpoint.
 
 The zero-`FFFF9076` branch is therefore an explicit sentinel/query path, not evidence that `sub_21BE4` is called with a zero divisor. `sub_21BE4` itself has a divisor-zero error path (sets `U32[FFFF983C] = 0x44E` and returns zero), but the caller's `FFFF9076` check bypasses that path here.
@@ -96,15 +96,15 @@ The zero-`FFFF9076` branch is therefore an explicit sentinel/query path, not evi
 The value returned by `sub_22F80` is used beyond simply being retained for the next pass:
 
 - `0x623B0` stores the interpolated UWORD at `FFFF9072`.
-- In the later block `0x62BA6–0x62BD0`, `U16[FFFF9072]` is multiplied by another `sub_21BE4` result. The product is shifted/scaled; the resulting word is staged at `FFFF90B4), then constrained to UBYTE and written to `FFFF2150+0xAFE = FFFF2C4E`.
+- In the later block `0x62BA6–0x62BD0`, `U16[FFFF9072]` is multiplied by another `sub_21BE4` result. The product is shifted/scaled; the resulting word is staged at `FFFF90B4`, then constrained to UBYTE and written to `FFFF2150+0xAFE = FFFF2C4E`.
 - That UBYTE is then combined with `U16[GBR+0xD8]` in further scaled arithmetic and stored at `FFFF2150+0x2B8 = FFFF2408`.
-- At the end of the routine, `U16[FFFF9072]` is separately zero-extended, shifted left one and stored at `U16[FFFF8E28]) (`0x64400–0x6441A)). This remains the prior-pass input to the V17 `FFFF8E28 -> FFFF8F2E) refresh-candidate path.
+- At the end of the routine, `U16[FFFF9072]` is separately zero-extended, shifted left one and stored at `U16[FFFF8E28]` (`0x64400–0x6441A`). This remains the prior-pass input to the V17 `FFFF8E28 -> FFFF8F2E` refresh-candidate path.
 
-These are software staging and calculation fields. No new direct peripheral-register write, timer output, injector/ignition sink or DTC-slot writer was joined to `FFFF9072), `FFFF90B4), `FFFF2C4E) or `FFFF2408) in this bounded trace.
+These are software staging and calculation fields. No new direct peripheral-register write, timer output, injector/ignition sink or DTC-slot writer was joined to `FFFF9072`, `FFFF90B4`, `FFFF2C4E` or `FFFF2408` in this bounded trace.
 
 ## 8. Confidence and open items
 
-- **HIGH:** `sub_22F80` wrapper mechanics; `sub_2340C` UWORD-axis selection; `sub_23700` division role; `sub_231C8` endpoint interpolation role; callsite pair `0x0F982/0x1061C); return store to `FFFF9072`; same-pass and prior-pass RAM transfers.
+- **HIGH:** `sub_22F80` wrapper mechanics; `sub_2340C` UWORD-axis selection; `sub_23700` division role; `sub_231C8` endpoint interpolation role; callsite pair `0x0F982/0x1061C`; return store to `FFFF9072`; same-pass and prior-pass RAM transfers.
 - **MEDIUM:** exact algebraic interpretation of the composite query builder and the full fixed-point scale of the `sub_21BE4` result; this pass preserves the observed instruction sequence rather than assigning physical units.
 - **OPEN:** physical identity/engineering unit of the `0x0F982` axis, semantic identity of the `0x1061C` value vector, meaning of `FFFF9076`, and ultimate function of the resulting state.
 - No direct DTC/actuator endpoint join established. This is a bounded static trace, not proof that no indirect consumer exists elsewhere.
