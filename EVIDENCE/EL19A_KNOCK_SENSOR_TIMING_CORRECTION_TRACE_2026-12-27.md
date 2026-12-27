@@ -54,7 +54,7 @@ The branch polarities above are from the SH-2 TST/BT/BF semantics and the actual
 
 ### 3.1 FFFF8506 conversion (bit3 set)
 
-For the bit6-clear / bit2-clear / bit3-clear branch, x = U8[FFFF8506]:
+For the bit6-clear / bit2-clear / bit3-set branch, x = U8[FFFF8506]:
 
 - x < 0x20: initial value zero, then the ROM comparison bounds produce −5.
 - 0x20 ≤ x < 0xC0: calculate 4 − 2 × floor(x/8), then cap values greater than −5 to −5.
