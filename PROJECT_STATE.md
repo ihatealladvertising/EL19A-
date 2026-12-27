@@ -574,3 +574,14 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - Deepened each zone including Z13's `0x0EEDE/0x0E04A` 8-point UBYTE 1D query, Z17's SCI2/DTC/task-fanout/threshold-monitor clusters, Z15's shared 3-byte DTC slot writer, Z16's status/extrema monitor paths, and the Z20/Z21 HCAN1 transmit/receive branches.
 - Reaffirmed that DTC record rows, descriptor pointer index, option words, static group/subcode mask, runtime slot state and Mode $06 report formatting are separate objects/roles. No universal global DTC-disable switch is inferred.
 - RECORD_ONLY. No ROM/LST, A2L, XML/XDF, calibration cells/scalings, scanner/tool source, CI scripts, zone/region boundaries or work-order lifecycle changed.
+
+
+## 2026-12-27 — qualification-helper and RAM-sequence trace
+
+- Published `EVIDENCE/EL19A_QUALIFICATION_HELPER_RAM_SEQUENCE_TRACE_2026-12-27.md` and indexed it in `EVIDENCE/README.md`.
+- Continued the bounded `0x78F00–0x7BF00` reconnaissance. Characterized `sub_79688` as a candidate/reference gate followed by four per-entry tests using ROM coefficients `0x40/0x0D` (25% / about 5.08%); the per-entry rule rejects the middle band.
+- Characterized `sub_796F8` as a separate candidate/reference gate plus asymmetric paired-sum tests using coefficients `0xE6/0x1A` (about 89.84% / 10.16%). Both helpers are readers of their input sequences, not their producers.
+- Confirmed `sub_79612` is another consumer of the five-UWORD sequence beginning at `FFFF2D2C+0xA4`, reducing it to byte-sized summaries in the `FFFFA378+0x465` neighborhood. The nearby `sub_7754C` initialization/copy path concerns other fields and a separate sequence at `FFFF2150+0x6F4`; it does not establish either sequence's producer.
+- Producers for `FFFF2D2C+0xA4..+0xAA` and `+0xDA..+0xE2`, sample cadence/units, physical signal, and diagnostic association remain OPEN. Do not infer knock, injector, ignition, sensor, or specific DTC semantics from the helper shapes alone.
+- Next bounded hop: trace direct/indexed/indirect stores and bulk-copy paths into both sequence ranges, then resolve candidate/reference and counters `FFFF2150+0x246`, `+0x700`, and `+0x56F`.
+- RECORD_ONLY. No ROM, LST, A2L, XML/XDF, calibration cells/scalings, tooling, zone boundaries or work-order lifecycle changed.
