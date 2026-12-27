@@ -20,6 +20,15 @@
 - RECORD_ONLY. No ROM, LST, A2L, XML/XDF, calibration, tooling, or work-order lifecycle changed.
 
 
+## Cartography checkpoint — 2026-12-26: V17 Z13 0x784 feedback source and refresh loop
+
+- Published `EVIDENCE/EL19A_Z13_0784_FEEDBACK_SOURCE_AND_STATE_REFRESH_TRACE_V17_2026-12-26.md` and indexed it in `EVIDENCE/README.md`.
+- Resolved `FFFF28D4 = FFFF2150+0x784` as a conditional UWORD state refresh/hold field in `sub_5FA70`: fresh `U16[FFFF8F2E]` is selected only when `FFFF8E8C != 0` and `U32[FFFF9234] == 0`; otherwise the routine retains `U16[FFFF8E22]`.
+- Traced the prior-pass handoff `sub_22F80 -> U16[FFFF9072] -> U16[FFFF8E28]` (doubled at commit), and the next-pass arithmetic/helper path `FFFF8E28 -> FFFF8F2E`. The selected word is copied back into `FFFF8E22` at the end of the routine; `FFFF8E8C` is also updated for the next selector evaluation.
+- Bounded Z13 consumers include internal arithmetic/qualification paths and the raw lookup `0x0F8BE/0x0F9C2`; its result store is `FFFF1054+0x11C = FFFF1170`. Corrected V16's stale arithmetic description from `FFFF1168` to `FFFF1170`.
+- No new exact join from this state loop or the V16 Z17 flags to the 198-slot DTC status array or a peripheral actuator register was proven. Physical source, unit and function remain OPEN.
+- RECORD_ONLY. No ROM, LST, calibration, XML/XDF, A2L, scalings, tooling, zone boundaries or work-order lifecycle changed.
+
 ## Cartography checkpoint — 2026-12-26: V16 Z17 RAM contracts and corrected Z13/Z14 source trace
 
 - Published `EVIDENCE/EL19A_Z17_CHILD_RAM_CONTRACTS_AND_Z13_R3_0784_RETRACE_V16_2026-12-26.md` and indexed it in `EVIDENCE/README.md`.

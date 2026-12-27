@@ -16,7 +16,7 @@ This pass completes the requested four-child Z17 progression at the RAM-contract
 - `sub_A0CBA` is **not** a reader of the `0x09660/0x09662` pair. It uses the separate `0x931A`, `0x9334` and `0x93E8` UWORD family, stages a selected word at `FFFF11E6`, and updates mode/monitor state.
 - `sub_A1090` reads the second member `U16[0x09662]`, compares it (shifted left 16) against `U32[FFFFA6DC]`, and updates a separate set of state fields. It also stages a second mode-selected threshold at `FFFF11E8`.
 - The `FFFF8E22` transfer does **not** belong to `sub_644B2`. It occurs in the preceding routine, at PCs `0x6442A–0x64434`, which returns at `0x644AE`. The actual `sub_644B2` begins at `0x644B2` and is a distinct small record-scaling helper using caller-supplied `r7`.
-- In the preceding routine, the `r3+0x784` source resolves to `U16[FFFF28D4]`. That word is also a raw query operand for the target lookup at `0x0F8BE` / axis `0x0F9C2`; the lookup result is staged at `FFFF1168`. Physical identity and units remain open.
+- In the preceding routine, the `r3+0x784` source resolves to `U16[FFFF28D4]`. That word is also a raw query operand for the target lookup at `0x0F8BE` / axis `0x0F9C2`; the lookup result is staged at `FFFF1170`. Physical identity and units remain open.
 
 ## 2. Z17 — four individual RAM contracts
 
@@ -149,7 +149,7 @@ The V19 axis-callsite census records the earlier lookup at PC `0x63F3E`:
 
 - `r3 = FFFF2150`; `r0 = 0x784`; the query word is `U16[FFFF28D4]).
 - The helper call uses table `0x0F8BE` and axis `0x0F9C2` through `sub_22F54).
-- The returned UWORD is staged at `FFFF1054+0x11C = FFFF1168`.
+- The returned UWORD is staged at `FFFF1054+0x11C = FFFF1170`.
 
 So `FFFF28D4` is a target-proven raw UWORD lookup query. The query units, its upstream producer, and any sensor identity remain unresolved. Do not infer a physical sensor, VVT/VTC, or actuator function from the table location or the U16 transfer alone.
 
