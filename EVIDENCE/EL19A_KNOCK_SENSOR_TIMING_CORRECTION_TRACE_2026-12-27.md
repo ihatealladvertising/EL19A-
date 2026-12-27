@@ -46,7 +46,7 @@ Its state selection is:
 | Gate | Selected input / behavior |
 |---|---|
 | FFFF3628[7].bit6 set | Writes zero to FFFF B4A8[0]. |
-| FFFF3628[7].bit6 clear, FFFF3628[0].bit2 set | Uses signed U8[FFFF9BD8] (the first byte of the FFFF9BD8 bank). It compares against ROM byte 0x821D = 0xFB (−5), then applies the zero-side check using ROM byte 0x821C = 0x00. The resulting value is no greater than −5; values below −5 remain more negative. |
+| FFFF3628[7].bit6 clear, FFFF3628[0].bit2 set | Uses signed U8[FFFF9BD8] (the first byte of the FFFF9BD8 bank). The code compares it against ROM byte 0x821D = 0xFB (−5), then applies the zero-side check using ROM byte 0x821C = 0x00. The result is clamped to [−5, 0]: values below −5 become −5, values above zero become zero, and values inside the interval pass through. |
 | FFFF3628[7].bit6 clear, FFFF3628[0].bit2 clear, bit3 set | Uses U8[FFFF84D4+0x32] = U8[FFFF8506], with the piecewise conversion described below. |
 | FFFF3628[7].bit6 clear, FFFF3628[0].bit2 clear, bit3 clear | Uses U8[FFFF2150+0x91]. It passes the signed candidate only in the interval −5 through 0; otherwise it writes zero. |
 
@@ -72,7 +72,7 @@ ROM dword at 0x821C begins with bytes 00 FB:
 - U8[0x821C] = 0x00.
 - U8[0x821D] = 0xFB, signed −5.
 
-sub_43CA0 reads these two bytes as comparison limits. Do not describe the entire producer as simply clamped to [−5, 0]: the FFFF9BD8 and FFFF8506 branches preserve values more negative than −5.
+sub_43CA0 reads these two bytes as comparison limits. The FFFF9BD8 branch is clamped to [−5, 0]. The separate FFFF8506 piecewise branch can produce values more negative than −5, so do not describe the entire producer as having one shared [−5, 0] clamp.
 
 ## 4. FFFF8506 is a snapshot alias, not a located raw sensor write
 
