@@ -419,3 +419,7 @@ Timer local conversion is independently established: PSCR1=1, TCR8=0x55 => f=EXT
 - Reuse **FND-000037** for the 84-byte static group/subcode SupMask at `0x12844–0x12897`; the distinct runtime/request DTC status mask remains unresolved. Reuse **FND-000081 / REC-000083** for `0x0F426`; no duplicate finding is created. Preserve `0x0E1D2` at eight points.
 - Residuals `0x0CF56`, `0x0C456`, `0x0BD56`, and `0x11DC4` remain unpromoted because no EL19A target reader/axis proof is established. Donor same-address matches are not target evidence.
 - V23 remains unchanged at 472 roots / 462 axes, XML SHA-256 `b4651b7787f11d70450c632a15416846feb16ac56e4659befa4a55c847dce3cf`. The builder, workflow and tests still carry incompatible older V23 pins/counts; a V24 build/release reconciliation is required before XML/XDF generation.
+
+## DTC slot atlas
+
+The consolidated 198-slot DTC inventory is [EL19A 198-slot DTC Atlas — 2026-12-26](../EVIDENCE/EL19A_DTC_198_SLOT_ATLAS_2026-12-26.md) with its row-level TSV ([198-slot atlas TSV](../EVIDENCE/EL19A_DTC_198_SLOT_ATLAS_2026-12-26.tsv)). It joins all 198 slot identities, the three-byte RAM status slots, descriptor pointers/options, SupMask selectors and matrix dispositions, indexed reader/writer references, 26 endpoint records, and existing deep monitor-family traces. Duplicate P-codes remain slot-distinct. The atlas deliberately does not promote unreviewed SupMask joins or infer completeness from writer counts.
