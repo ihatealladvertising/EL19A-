@@ -719,7 +719,7 @@ The selected value enters `FFFF1237`, is combined locally into `FFFF1239` and `F
 
 The earlier WO65736 census correctly found no direct fixed-displacement, indexed, or explicit GBR-relative store to FFFF85A9. Its remaining indirect/bulk-copy boundary is now closed by the following target path:
 
-- sub_34476 (entered from 0x34464) tests FFFF99E9.bit3. When set, it calls sub_21BE4 with numerator 0x02DC6C00 (48,000,000) and UDWORD FFFF85E4 as the divisor, clamps the quotient to UWORD, and stores it at FFFF8596 in the RTS delay slot at 0x344A2. When the gate is clear, FFFF8596 receives the IVEсT1 sentinel.
+- sub_34476 (entered from 0x34464) tests FFFF99E9.bit3. When set, it calls sub_21BE4 with numerator 0x02DC6C00 (48,000,000) and UDWORD FFFF85E4 as the divisor, clamps the quotient to UWORD, and stores it at FFFF8596 in the RTS delay slot at 0x344A2. When the gate is clear, FFFF8596 receives the IVECT1 sentinel.
 - loc_3470C reads FFFF8596, shifts right by three, and writes the result to FFFF85CE at 0x3472C.
 - sub_346E0 reads FFFF85CE from source-structure offset +0x0A, shifts right by four, saturates at 0xFF, and writes byte FFFF85D1 at 0x346F8. Thus, on the valid path, FFFF85D1 = min(FFFF8596 >> 7, 255).
 - In sub_20DCE, the call at 0x20F08 invokes sub_21FFC with destination base FFFF859C, source base FFFF85C4, and length 0x28 supplied in the delay slot at 0x20F0A. This copies source offset +0x0D (FFFF85D1) to destination offset +0x0D (FFFF85A9).
