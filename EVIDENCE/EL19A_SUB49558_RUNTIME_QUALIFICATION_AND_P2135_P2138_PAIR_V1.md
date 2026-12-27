@@ -52,9 +52,9 @@ This is an 8-count hold band: entry at raw 72, remaining set down to raw 64, and
 - FFFF860B.bit3 = 0
 - FFFF1DDD.bit1 = 0
 
-The source chain is target-proven as a timer/capture-derived reciprocal quantity: FFFF85A9 = min(U16[FFFF85CE] >> 4, 255), with FFFF85CE derived from FFFF8596. Its physical source/timebase and engineering units remain unresolved. The comparison threshold must stay in raw counts; it is not an established RPM threshold.
+The source chain is target-proven as a timer/capture-derived reciprocal quantity: FFFF85A9 = min(U16[FFFF85CE] >> 4, 255), with FFFF85CE derived from FFFF8596. A separate target/PID trace establishes FFFF85DA = floor(U16[FFFF8596] / 64) and FFFF85A9 = min(floor(U16[FFFF8596] / 128), 255) = min(floor(FFFF85DA / 2), 255). The PID 0x0C path encodes FFFF85DA at 12.5 RPM per count, so FFFF85A9 has an approximate software-equivalent scale of 25 RPM per count on the valid, unsaturated path. Thus 0x48 (72) is approximately 1,800 RPM for entry; the +8 hold adjustment gives an approximately 1,600 RPM release threshold. This is a target software/diagnostic encoding correspondence, not an independent calibration of the timer capture's physical accuracy or clock.
 
-For FFFF860B.bit3, bounded evidence shows it is copied from FFFF860D.bit3; no in-ROM writer of bit 3 of FFFF860D was found. Its runtime value is still not proven. The producer/meaning of FFFF8615.bit4 is also unresolved.
+In the documented Path-B startup, FFFF860B.bit3 and FFFF8615.bit4 are both zero-filled. FFFF860B is subsequently copied from FFFF860D; the bounded producer audit found no independent in-ROM writer of FFFF860D.bit3. FFFF8615 is also zero-filled at startup, but its later producer and operating-state meaning remain unresolved. Therefore the local-return inhibition condition is initially permissive after that startup path unless a later writer changes FFFF8615.bit4.
 
 ### 2.4 0x0F0B2 VSS-indexed RPM threshold
 
@@ -67,7 +67,7 @@ The previously established path remains:
 - The table-specific local-return setter is reached on the below-threshold side when the comparator state bit is clear, subject to the P2135/P2138 pair gate.
 - When both suppressor bits are set, only this table-specific setter is skipped.
 
-The threshold table is not the normal high-side rev limiter. Its purpose/polarity beyond the proven below-threshold cut-request contribution remains unresolved.
+The threshold table is not the normal high-side rev limiter. It contributes a below-threshold local-return vote; the separate timer-derived predicate above contributes another low-RPM-side vote. Neither vote alone establishes a physical injector cut.
 
 ## 3. P2138-associated and P2135-associated flag producers
 
@@ -129,9 +129,11 @@ This establishes a scheduled diagnostic/operating-state revalidation point, not 
 
 ## 6. Conclusion for 0x0F0B2
 
-The pair is not a demonstrated steady-state mechanism that normally suppresses the 0x0F0B2 return. The target callback recalculates the two flags and rejects their simultaneous retained state under the same prerequisites. The 0x0F0B2 contribution therefore remains conditionally capable of asserting its local cut request when its own below-threshold state is true and the two suppressors are not both set.
+The pair is not a demonstrated steady-state mechanism that normally suppresses the 0x0F0B2 return. The target callback recalculates the two flags and rejects their simultaneous retained state under the same prerequisites. A both-set pair may exist briefly between the two producer calls and the shared validator, but no evidence shows that sub_49558 can execute in that interval. Consequently, the pair does not provide a proven persistent suppressor for the 0x0F0B2 contribution.
 
-That still does not establish that the contribution is active during healthy idle or low-speed operation. Other sub_49558 returns, the raw timer-derived threshold path, external/initial RAM state, and the relative execution order between the callback sweep and the caller are not yet closed. No calibration change is justified.
+The timer-derived return predicate itself is potentially active below approximately 1,800 RPM (with approximately 1,600 RPM release hysteresis) when FFFF8615.bit4 and FFFF860B.bit3 are both clear. Path-B startup initializes both inhibits clear; FFFF860B.bit3 has no independent in-ROM writer in the bounded audit, while the later producer/state of FFFF8615.bit4 remains unresolved. This makes the low-RPM vote a material candidate for ordinary-operation qualification, but does not yet prove its steady-state inhibition or the state of the independent FFFF3551.bit5 seed.
+
+Finally, the downstream aggregate must not be described as a proven injector-firing skip. The V9 erratum establishes that FFFF1C70 selects an alternate per-channel ATU-II compare-arithmetic path; it does not directly skip a channel loop or prove suppression of an injector pulse. The target path reaches ATUII_DСNT compare-register programming, but the physical output/pulse consequence remains unproven. No claim of real low-speed/low-RPM injector intervention is justified, and no calibration change is justified.
 
 ## 7. Evidence reused
 
@@ -143,6 +145,8 @@ That still does not establish that the contribution is active during healthy idl
 - CONTROL/WO65892.md
 - CONTROL/WO65904.md
 - CONTROL/WO65059.md
+- CONTROL/WO65245.md
+- EVIDENCE/EL19A_WO90228_INJECTOR_CUT_PRODUCER_V9.md
 - CONTROL/ARCHIVE/2026-12-13/WO65452.md
 - CONTROL/ARCHIVE/2026-12-13/WO65854.md
 - EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip
