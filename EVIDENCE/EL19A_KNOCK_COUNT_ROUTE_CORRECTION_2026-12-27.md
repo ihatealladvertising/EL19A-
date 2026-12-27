@@ -67,3 +67,15 @@ Do not infer the sensor's physical pin/harness identity from ADC channel number 
 ## 7. Repository impact and next task
 
 This is an additive evidence checkpoint. It does not rename or modify V23 XML/XDF definitions, alter calibration payload, or close/change an existing work order. The next bounded investigation is the knock-sensor ADC acquisition-to-first-consumer trace, followed by an event-counter writer audit only after an accepted-knock predicate is identified.
+
+
+## 2026-12-27 continuation — timing-input provenance and AN26 separation
+
+The follow-through from the circuit-diagnostic acquisition found the source of the first timing-correction byte, but not a combustion-knock event predicate:
+
+- loc_467CE invokes sub_43CA0 at 0x467D4–0x467D8. sub_43CA0 writes FFFF B4A8[0] (0x43D1E / 0x43D38), using FFFF3628 state gates and one of FFFF9BD8[0], FFFF8506, or FFFF2150+0x91. Exact branch polarities, signed limits and the FFFF8506 piecewise transform are recorded in EVIDENCE/EL19A_KNOCK_SENSOR_TIMING_CORRECTION_TRACE_2026-12-27.md.
+- sub_20DCE copies 0x5C bytes FFFF B4A8 → FFFF B374 after its callback loop. This corrects the older 0x134-byte wording in FND-000087 and REC-000092. sub_46E42 adds FFFF B374 to the FFFF1992 timing-state calculation in a delay slot on both FFFF9BC0.bit2 outcomes.
+- FFFF8506 is the snapshot alias of FFFF8566; its physical source remains unknown. FFFF9BD8[0] and FFFF2150+0x91 are likewise not physically identified.
+- The traced AN26 sample reaches FFFF99D0 and the P0327/P0328 knock-sensor electrical circuit diagnostics. No reviewed dataflow connects that diagnostic byte to the sub_43CA0 timing correction. This is a bounded path separation, not proof that no independent knock detector exists.
+
+**Next bounded target:** locate the real producer(s) of FFFF8566 and FFFF9BD8[0], then test for a separate event-qualification edge. Defer counter-writer audits until an accepted combustion-knock event predicate is found. No knock-control label is promoted; no calibration or definition changed.
