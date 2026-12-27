@@ -1,5 +1,9 @@
 # EL19A curated V23 — RomRaider XML to TunerPro XDF export (2026-12-23)
 
+
+> **Current-artifact pointer update — 2026-12-27:** This report preserves the original 2026-12-23 conversion snapshot. Its byte counts, hashes and 431-item / 446-axis totals below are historical and must not be used as the current V23 file pins. The currently checked-in pair is `CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml` (657,222 bytes; SHA-256 `b4651b7787f11d70450c632a15416846feb16ac56e4659befa4a55c847dce3cf`; 472 roots / 462 nested axes) and `CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xdf` (737,290 bytes; SHA-256 `77e9729db09d977450d87169a27d6d6449897e870c12e9a96d4804b952256f6a`; 472 items / 462 axes). Use `EVIDENCE/EL19A_8CMCKRN5_curated_v23_xdf_export_manifest.json` as the current machine-readable export manifest. This is a documentation pointer only; no regeneration or final release validation is claimed. The V24 release-integration gate recorded in WO90381 remains in force.
+
+
 ## Scope
 
 - Added a workbench subcommand `xml-to-xdf` (`tools/nissan_sh705x_workbench.py`, converter module `lib/romtool/romraider_xml_to_xdf.py`) that converts a RomRaider XML calibration definition to a TunerPro XDF 1.60 definition.
