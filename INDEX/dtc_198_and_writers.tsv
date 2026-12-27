@@ -419,7 +419,7 @@ pc	function	access_kind	via	target_ram	offset_from_A074	slot_idx	byte_in_slot	pc
 0x826C0	sub_82660	write_helper	sub_71F74	FFFFA167	0xF4	81	1	P1700	-	slot_array	jsr     @r2 ; write_helper_fault_trip(slot=81)
 0x826E8	sub_82660	write_helper	sub_80334	FFFFA167	0xF4	81	1	P1700	-	slot_array	jsr     @r2 ; write_helper_pass_clear_b80(slot=81)
 0x827A0	sub_8272C	write_helper	sub_71F74	FFFFA173	0x100	85	1	P0605	-	slot_array	jsr     @r2 ; write_helper_fault_trip(slot=85)
-0x8289C	sub_8272C	write_helper	sub_71F74	FFFFA170	0xFD	84	1	P0605	-	slot_array	jmp @r2 ; write_helper_fault_trip(slot=84, indirect tail-jump; r4=0x54)
+0x8289C	loc_827E0	write_helper	sub_71F74	FFFFA170	0xFD	84	1	P0605	-	slot_array	jmp @r2 ; write_helper_fault_trip(slot=84, indirect tail-jump; r4=0x54)
 0x829DA	sub_828D0	read_helper	sub_224EC	FFFFA074	0x2	0	2	P0500	-	slot_array	jsr     @r6 ; read_helper_bits40_20(slot=0)
 0x82A94	sub_828D0	read_helper	sub_224EC	FFFFA098	0x26	12	2	P0170	-	slot_array	jsr     @r6 ; read_helper_bits40_20(slot=12)
 0x82B10	sub_828D0	read_helper	sub_224EC	FFFFA0F2	0x80	42	2	P0075	-	slot_array	jsr     @r6 ; read_helper_bits40_20(slot=42)
