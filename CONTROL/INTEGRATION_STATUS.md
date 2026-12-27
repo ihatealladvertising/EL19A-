@@ -1,3 +1,15 @@
+# 2026-12-27 CHECKPOINT — Current curated V23 definition pointer and release-integrity status
+
+**Current canonical working definition:** `CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml` and matching `CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xdf`.
+
+- XML: 657,222 bytes; SHA-256 `b4651b7787f11d70450c632a15416846feb16ac56e4659befa4a55c847dce3cf`; 472 roots (330 2D, 66 3D, 76 1D) and 462 nested axes.
+- XDF: 737,290 bytes; SHA-256 `77e9729db09d977450d87169a27d6d6449897e870c12e9a96d4804b952256f6a`; 472 items / 462 axes. The authoritative export summary is `EVIDENCE/EL19A_8CMCKRN5_curated_v23_xdf_export_manifest.json`.
+- `EL19A_SH7058_tunable_v22.xml` remains frozen at 374 roots / 384 axes as a comparison baseline, not the active definition.
+- WO90358 remains `IN_PROGRESS`; WO90381 is CLOSED / RECORD_ONLY. The older V23 bridge builder, CI workflow and tests still pin earlier hashes/counts. Do not alter those artifacts or regenerate the pair under this checkpoint; a separate V24/release-integration work order is required.
+- This pointer sync changes documentation only. No ROM, XML/XDF, calibration values, builder scripts, CI workflows or tests were modified.
+
+---
+
 # 2026-12-22 CHECKPOINT — Tooling, Web Workbench & Administrative Ledger Sync
 
 **Execution:** `RECORD_ONLY` tool completion, web workbench sync, and administrative ledger reconciliation. Protected immutable baselines (`VERSA f501.bin` `bfe037e8...`, `CALIBRATIONS/EL19A_SH7058_tunable_v22.xml` `82a279ca...`, `WORKBOOK/*.xlsx`, `CONTROL/active_work_orders.md`, `CONTROL/WO_LIVE_INDEX.md`, `CONTROL/registry_pins.json`) remain untouched.
