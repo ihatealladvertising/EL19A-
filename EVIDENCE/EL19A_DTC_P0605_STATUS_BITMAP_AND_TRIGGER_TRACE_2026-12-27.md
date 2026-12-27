@@ -80,3 +80,21 @@ They are now three additional manually confirmed static SupMask trigger gates. T
 - Target ROM and annotated listing are the pinned EL19A inputs identified above.
 - Instruction windows reviewed: `0x228F0–0x22916`, `0x827E0–0x828A2`, `0x82CA8–0x82D18`, `0x82D48–0x82DCC`, and the indexed `sub_9908A` slot readers.
 - Related evidence: `EVIDENCE/EL19A_DTC_MASK_TO_WRITER_MATRIX_2026-12-26.tsv`, `EVIDENCE/EL19A_DTC_198_SLOT_ATLAS_2026-12-26.tsv`, `EVIDENCE/EL19A_DTC_SCI2_SERIAL_DTC_TRIGGER_TRACE_2026-12-27.md`, and `FINDINGS/records/FND-000037.md`.
+
+
+## 6. Follow-up control-flow ownership check — slot 84 is a separate callback entry
+
+The full listing window resolves a naming/ownership ambiguity around the slot-84 tail-jump:
+
+- `sub_8272C` ends at `0x827B0`. Its entry test at `0x82732` checks `0x12865.bit0` (the adjacent slot-85 selector), and its own writer is the ordinary `jsr sub_71F74` at `0x827A0`, with delay-slot argument `r4=0x55` (slot 85).
+- The slot-84 path starts separately at `loc_827E0`. The listing contains the address `0x000827E0` in a ROM address table beginning at `0x219C0`; the table's higher-level dispatch purpose is not named here. `loc_827E0` calls `sub_827F2`, `sub_82820`, and `sub_82850`, then continues through `loc_82888` to the tail-jump at `0x8289C` with `r4=0x54`.
+- `sub_827F2` tests the correct slot-84 selector, `0x12865.bit1`. When set, it stores zero to `FFFF92A4`; `sub_82820` then skips the difference calculation, and `sub_82850` takes its non-ready branch and writes the marker `0x14` to `FFFF38DF+0x12A`. The final `loc_82888` check rejects that nonzero marker before the writer. Thus the set SupMask bit is shown to block this downstream slot-84 writer through the helper-return/marker chain, not by a same-function branch directly to the tail-jump.
+- When the static bit is clear, the helper chain can continue only if its other runtime qualifiers pass; the absolute difference must exceed raw `0x38`, `FFFF92A5` must be 1, and the marker must be zero before the writer is reached.
+
+The slot-84 ownership label in `INDEX/dtc_198_and_writers.tsv` and `INDEX/dtc_198_crosswalk.tsv` is corrected to `loc_827E0`. The slot-84 matrix row remains a confirmed local trigger gate, but its `same_function_writer_gate_candidates` field remains `-` because the SupMask test is in a called helper and the bypass is enforced by the subsequent state/marker chain. Slot 85 remains a separate row with its own writer at `0x827A0`; it is not folded into slot 84.
+
+## 7. Result of the control-flow recheck
+
+The three matrix entries are no longer zero-writer entries: slots 82, 83 and 84 each have one indexed `sub_71F74` helper-writer tail-jump. Slots 82 and 83 have direct local SupMask branch-to-return gates in `sub_828D0`; slot 84 has an interprocedural helper/state/marker gate from `loc_827E0`. The 198-slot matrix totals remain 11 confirmed gates, 84 same-function candidates, 76 writer-bearing rows without an exact fixed-bit join, and 27 rows with no writer in the current crosswalk.
+
+This confirms each of these three specific gate-to-writer paths. It does **not** certify global suppression completeness for each P0605 code: alternate trip roots, clear/recovery behavior, and the physical meaning and units of the comparison inputs remain open.
