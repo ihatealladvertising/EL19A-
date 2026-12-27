@@ -580,7 +580,7 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 
 - Updated `EVIDENCE/EL19A_QUALIFICATION_HELPER_RAM_SEQUENCE_TRACE_2026-12-27.md` in place with the corrected RAM spans and writer/consumer boundary.
 - `sub_79688`: reference `U16[FFFF2D2C+0xA4]`; four tested words are `+0xA6,+0xA8,+0xAA,+0xAC`. The complete five-word block is `+0xA4..+0xAC`.
-- `sub_796F8`: reference `FFFF2DDA` (`FFFF2D2C+0xAE)); paired-sum operands are `+0xB0,+0xB2,+0xB4,+0xB6`. The complete block is `+0xAE..+0xB6`, not `+0xDA..+0xE2`.
+- `sub_796F8`: reference `FFFF2DDA` (`FFFF2D2C+0xAE`); paired-sum operands are `+0xB0,+0xB2,+0xB4,+0xB6`. The complete block is `+0xAE..+0xB6`, not `+0xDA..+0xE2`.
 - `sub_79612` is a generic five-UWORD reducer. Its observed source-pointer callsites are `+0xC2` at `0x78550`, `+0xCC` at `0x78800`, and `+0xA4` at `0x78E68`; it does consume the `+A4..+AC` block, while also serving two separate five-word groups.
 - Confirmed the conditional zeroing loop in `sub_77608` at `0x77756–0x77786`: five iterations clear four distinct groups beginning at `+0xA4`, `+0xAE`, `+0xC2`, and `+0xCC`. Entry is state-gated; this is not an unconditional per-pass reset.
 - Corrected the conversational shorthand about a later `0x77B20` block: it is not a second reset of the `+A4..+B6` groups.
