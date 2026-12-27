@@ -1,3 +1,5 @@
+- [Z13 0x0EEDE limit-curve mechanics and diagnostic refresh gate V20, 2026-12-27](EL19A_Z13_0EEDE_LIMIT_CURVE_AND_DIAGNOSTIC_REFRESH_GATE_V20_2026-12-27.md) — confirms the exact capped/>>7 UBYTE curve query, high-byte UWORD result, live min-clamp chain and FFFF2878 consumer; corrects the P0443-containing composite gate to INT_ATU31_IMI3B and shows how FFFF11F9 can suppress fresh-state selection without proving EVAP/purge ownership. RECORD_ONLY.
+
 - [Mode $01 PID $01 / PID $41 static monitor-helper mapping, 2026-12-27](EL19A_MODE01_PID01_PID41_STATIC_MONITOR_HELPERS_2026-12-27.md) — separates CAN PID $01 from K-line PID $01; records the sub_B878C and sub_B87BC SupMask-to-DTC joins, composite helper return flags, the corrected P0605 slot-3 non-match, and the shared-helper/different-dynamic-input relationship with PID $41. Exact response-byte positions and SAE readiness-bit assignments remain open. RECORD_ONLY.
 
 # Evidence library index
