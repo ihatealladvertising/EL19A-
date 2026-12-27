@@ -710,3 +710,57 @@ The selected value enters `FFFF1237`, is combined locally into `FFFF1239` and `F
 4. Keep `0x0AB62/0x0AB72` semantics open until their query construction and consumer chain are target-proven.
 
 **Evidence:** pinned Stage-16 annotated LST SHA-256 `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`; target `VERSA f501.bin` SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`; WO90228, WO90232 and WO90274.
+
+## 2026-12-27 FFFF85A9 RPM-proxy producer and aggregate-component input checkpoint
+
+**Disposition:** RECORD_ONLY / bounded target-side trace against the pinned Stage-16 listing. WO90274 remains **IN_PROGRESS**. No ROM, calibration payload, XML, XDF, A2L, axis, or scaling changes.
+
+### FFFF85A9 producer: the unresolved structure-copy path is now closed
+
+The earlier WO65736 census correctly found no direct fixed-displacement, indexed, or explicit GBR-relative store to FFFF85A9. Its remaining indirect/bulk-copy boundary is now closed by the following target path:
+
+- sub_34476 (entered from 0x34464) tests FFFF99E9.bit3. When set, it calls sub_21BE4 with numerator 0x02DC6C00 (48,000,000) and UDWORD FFFF85E4 as the divisor, clamps the quotient to UWORD, and stores it at FFFF8596 in the RTS delay slot at 0x344A2. When the gate is clear, FFFF8596 receives the IVEсT1 sentinel.
+- loc_3470C reads FFFF8596, shifts right by three, and writes the result to FFFF85CE at 0x3472C.
+- sub_346E0 reads FFFF85CE from source-structure offset +0x0A, shifts right by four, saturates at 0xFF, and writes byte FFFF85D1 at 0x346F8. Thus, on the valid path, FFFF85D1 = min(FFFF8596 >> 7, 255).
+- In sub_20DCE, the call at 0x20F08 invokes sub_21FFC with destination base FFFF859C, source base FFFF85C4, and length 0x28 supplied in the delay slot at 0x20F0A. This copies source offset +0x0D (FFFF85D1) to destination offset +0x0D (FFFF85A9).
+
+Accordingly, FFFF85A9 is a live, timer-capture-derived RPM proxy populated by a structure copy; it is not a directly written sensor byte or a merely externally seeded field. Its independent target lookup-axis use establishes 25 RPM/count. The byte representation therefore spans 0–6375 RPM in that axis convention, with saturation at 255. The sub_3F700 threshold FFFF85A9 >= 0x0C corresponds to approximately 300 RPM on that convention.
+
+**Boundary:** this proves the timer-derived quotient and the data movement into FFFF85A9; it does not identify the physical timer channel, the capture source wiring, or the absolute hardware clock basis. Do not rename the field as a particular crank/cam sensor or claim its raw capture units are known. The earlier direct-writer census is superseded only at its stated residual structure-copy boundary; its negative direct-store counts remain valid.
+
+### FFFF141A source: held candidate plus a thresholded state-change term
+
+sub_3F700 prepares the component source FFFF141A (base FFFF1054+0x3C6) through a two-part state calculation:
+
+- On the ROM feature path gated by ROM[0x87CA].bit3, it reads candidate source byte FFFF13C9 at 0x3F7A6, multiplies it by ROM byte 0x8547, applies the fixed-point transform, adds the signed ROM byte at 0x8228 (0xFB, or −5), and clamps the candidate to UBYTE. The candidate is staged at base+0x3D4.
+- It compares the new candidate with retained byte base+0x3D0. The absolute difference is compared with ROM byte 0x8B7A (=3); the retained value is updated only when the difference is greater than 3. Otherwise the previous value is held. This is a small deadband/hold mechanism, not a direct pass-through.
+- It maintains internal history bytes including FFFF10DE, FFFF10DC, FFFF10DF, FFFF10E0, and FFFF10E1. A delta involving the current and retained state selects a gain from the ROM block at 0x8535, with fallback values from 0x8744.
+- The gain term is calculated only when FFFF85A9 >= ROM[0x8B79] (0x0C). On the valid path, the selected gain is multiplied and shifted before being stored as a UWORD at base+0x3D2. Below the threshold, that field receives the invalid sentinel.
+- sub_228F0 supplies a further validity check. Its invalid branch writes the sentinel to base+0x3C6; its valid branch adds retained base+0x3D0 and base+0x3D2, then writes the result to base+0x3C6 = FFFF141A.
+
+**Unresolved input:** FFFF13C9 is read at 0x3F7A6; its producer and physical identity were not established in this pass. The output's units and physical role also remain unassigned.
+
+### FFFF1410 source: a status-gated composite sum
+
+sub_3F998 writes FFFF1410 (base+0x3BC) after composing multiple state-selected terms. Its main gate checks ROM status byte 0x8399 bits 1 and 5 and uses status byte FFFF85FF+0x0C to select which ROM terms are valid. The calculation selects values from ROM blocks 0x8B5A and 0x8B6A, stages several intermediates at base offsets 0x3BF, 0x3C0, 0x3C4, 0x3BD, 0x3BE, and 0x3C9, then adds the two separately prepared bytes below and saturates the composite result to UBYTE at base+0x3BC.
+
+- sub_3FF2E prepares base+0x3CA (FFFF141E). It compares state bytes base+0x3FE and base+0x401, with FFFF1F9A+0x7E/+0x7F branch conditions, and selects one of four ROM bytes from 0x8B7C; invalid paths return the sentinel.
+- sub_3FF8E prepares base+0x3C8 (FFFF141C). It requires ROM[0x87CA].bit3 and tests FFFF99E8.bit5; the valid branch reads ROM byte 0x8B6D, while the alternate path stores the invalid sentinel.
+
+This is a composite, state-/status-dependent channel. Neither the individual terms nor FFFF1410 have an established physical unit or actuator role.
+
+### FFFF140F source: coefficient multiplication; FFFF1016 producer remains open
+
+sub_3FE2A writes FFFF140F (base+0x3BB). On one branch it reads UBYTE FFFF1016 and UBYTE FFFF1C71, multiplies them, passes the product through sub_223FE, adds the ROM offset at 0x87C7+0xDF, and clamps the result to UBYTE. Other status-selected paths use ROM coefficient bytes at 0x878D or 0x8916 with offsets at 0x87C7+0x9F or +0xAD.
+
+The provenance of FFFF1C71 is now explicit: loc_28C5A reads ROM byte 0x8A20 at 0x28C96 and stores it to FFFF1C71 at 0x28C9E; the same byte is mirrored to FFFF1C77 at 0x28CA0. Thus FFFF1C71 is a copied ROM calibration coefficient, not evidence of a live sensor.
+
+**Correction:** FFFF1016 is confirmed here only as an input read by sub_3FE2A (base FFFF1000+0x16). This pass did not establish its writer. The earlier tentative attribution of its production to sub_3F52E is withdrawn; do not assign it that producer or a physical meaning until a separate writer trace proves it.
+
+### Aggregate interpretation and next bounded targets
+
+The three source fields remain FFFF140F, FFFF1410, and FFFF141A, converted by sub_5C704, sub_5C764, and sub_5C7AA into the three terms summed by sub_5C802 as FFFF1D54. They are now better characterized as separate state-/status-derived quantities, with a timer-derived RPM proxy participating as a gate/divisor. Their physical units and final actuator destination remain unknown. No inference about spark degrees, dwell, torque, throttle angle, or fueling is justified.
+
+**Next:** (1) trace the writer and origin of FFFF13C9; (2) trace the writer of FFFF1016; (3) identify only the state meanings needed to interpret base+0x3FE/+0x401 in the FFFF1410 branch; and (4) continue the existing FFFF26A8 / FFFF2A53 consumer work toward a physical endpoint. Preserve the demonstrated separation from the proven FFFF1992 -> FFFF85CB -> sub_27720 / ATU-II terminal timing path unless an actual def-use join is found.
+
+**Evidence:** Stage-16 annotated LST SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549; target ROM SHA-256 bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a; target-side instruction sites listed in the accompanying TSV rows.
