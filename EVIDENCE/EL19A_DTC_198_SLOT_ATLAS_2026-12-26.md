@@ -14,8 +14,8 @@ This is a navigation and evidence atlas. It is not a declaration that all 198 mo
 - 198 unique group/subcode selectors in the SupMask matrix.
 - 936 indexed slot-array read/write access records joined to the slot crosswalk.
 - 26 numeric/callsite endpoint records spanning 10 slots. The P0101 unrelated-control endpoint stays in `negative_control_endpoint_ids`; the P0455 anchor is positive evidence for its own slot 40, but explicitly excluded from attribution to P0456 slot 161.
-- 89 slots have a target-routine or deeper monitor-family association in this atlas; this includes the shared sub_ABD58 transmission-oriented writer cluster, whose code-family semantics are provisional. This is a coverage flag, not a completeness claim.
-- Current SupMask matrix dispositions: {"WRITER_FOUND_NO_EXACT_FIXED_MASK_TEST_JOINED":76,"NO_WRITER_SITE_IN_CROSSWALK":30,"MANUALLY_CONFIRMED_TRIGGER_GATE":2,"SAME_FUNCTION_MASK_TEST_AND_WRITER_CANDIDATE_REQUIRES_BRANCH_REVIEW":90}.
+- 94 slots have a target-routine or deeper monitor-family association in this atlas; this includes the shared sub_ABD58 transmission-oriented writer cluster, whose code-family semantics are provisional, plus the newly resolved P0605 status-reader and trip-gate paths. This is a coverage flag, not a completeness claim.
+- Current SupMask matrix dispositions: {"WRITER_FOUND_NO_EXACT_FIXED_MASK_TEST_JOINED":76,"NO_WRITER_SITE_IN_CROSSWALK":27,"MANUALLY_CONFIRMED_TRIGGER_GATE":11,"SAME_FUNCTION_MASK_TEST_AND_WRITER_CANDIDATE_REQUIRES_BRANCH_REVIEW":84}.
 
 ## Evidence layers and interpretation
 
@@ -30,7 +30,7 @@ This is a navigation and evidence atlas. It is not a declaration that all 198 mo
 
 ## Important correction: do not overstate the sub_ABD58 result
 
-An earlier narrative described all 30 slots with `sub_ABD58` writer calls as individually confirmed SupMask trigger gates. That was too strong relative to the committed per-slot matrix. The matrix currently classifies only two slots as manually confirmed trigger gates (P1217 slot 2 and P1212 slot 5); the other rows remain candidates, writer-only joins, or no-writer joins under the matrix's stated criteria. The presence of a writer call in `sub_ABD58` is retained in `writer_sites` and `indexed_access_function_set`, but this atlas does **not** upgrade those rows to confirmed per-slot static gates without a reconciled branch/callsite proof.
+An earlier narrative described all 30 slots with `sub_ABD58` writer calls as individually confirmed SupMask trigger gates. That was too strong. The per-slot matrix now records 11 manually confirmed gates: P1217 slot 2, P1212 slot 5, P1610–P1615 slots 31–36, and P0605 slots 82–84. The other `sub_ABD58` rows remain candidates or writer-only joins unless their own branch/callsite proof is completed. A writer call inside `sub_ABD58` is not by itself a confirmed trigger gate.
 
 ## Selected high-value clusters
 
@@ -60,13 +60,14 @@ An earlier narrative described all 30 slots with `sub_ABD58` writer calls as ind
 
 | Source | Blob SHA |
 |---|---|
+| `EVIDENCE/EL19A_DTC_198_SLOT_ATLAS_2026-12-26.tsv` | 85be01f3a1b44947d1c1450cbfb758d64e0abdf2 |
 | `INDEX/dtc_198_crosswalk.tsv` | b7bf3621430dbb3496f7db714d767c97d5665424 |
 | `INDEX/dtc_198_and_writers.tsv` | 2816a8c0cff9e063e28bd9ce4ae1b92cdccc7f39 |
-| `EVIDENCE/EL19A_DTC_MASK_TO_WRITER_MATRIX_2026-12-26.tsv` | 887a1859614934690b49e37f82c944b0e4646db9 |
+| `EVIDENCE/EL19A_DTC_MASK_TO_WRITER_MATRIX_2026-12-26.tsv` | 4fe701f0a930653de2311bb121941f0bc89ff548 |
 | `EVIDENCE/EL19A_DTC_SCALAR_ENDPOINTS_V1.tsv` | 9aad9a77edafce4d08792d68f11e88f43cc7af41 |
 | `EVIDENCE/EL19A_DTC_SENSOR_ACTUATOR_DEEP_TRACE_2026-12-25.md` | 4dc8aea6062bd3274f0387a19d99fc9b0fbec0d4 |
 | `EVIDENCE/EL19A_DTC_P030X_MISFIRE_CLASSIFIER_TRACE_2026-12-25.md` | 297b3842e07783f9dafd881ae12daf1f49df8624 |
-| `EVIDENCE/EL19A_DTC_SUPMASK_DESCRIPTOR_TRACE_2026-12-26.md` | e52034299663797787a17c81b2ea3b6d47b1dc9a |
+| `EVIDENCE/EL19A_DTC_SUPMASK_DESCRIPTOR_TRACE_2026-12-26.md` | 2e7ca0ee15bebbb46546aff1bfed057396573df1 |
 | `EVIDENCE/EL19A_DTC_SIGNAL_ACTUATOR_ENDPOINT_PATHS_V1.tsv` | e3d56a3d09abd9540493a98fd15d83c6507fe7e6 |
 
 Record +8 byte extraction used the pinned annotated listing SHA-256 `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549` and confirmed complete coverage of the 2,376-byte record extent.
@@ -81,3 +82,10 @@ No ROM bytes, calibration XML, XDF, or DTC mask values were modified. This atlas
 A shared periodic routine resolves six of the previously candidate rows. The periodic service sequence at `0x70946–0x7094A` calls `sub_AE4CA`, which branches to `loc_AE428`. That routine sets GBR to `FFFF99F4`, reads SupMask byte `0x12851`, and tests bits 0–5 individually. Each bit test branches around its matching `sub_71F74` call when the bit is clear. A second GBR-relative qualifier bit must also be clear before the writer is reached. The writer delay slots supply slot IDs 36, 35, 34, 33, 32 and 31 for P1615 through P1610 respectively. Exact addresses and per-slot qualifier bits are in [the dedicated trace](EL19A_DTC_SCI2_SERIAL_DTC_TRIGGER_TRACE_2026-12-27.md).
 
 This upgrades six matrix rows from candidate to manually confirmed static trigger gates. It does not identify the runtime qualifier bit producers or the precise serial protocol fault causes. The proof is local to this cohort, not a global statement about all DTC monitors.
+
+
+## 3.3 P0605 duplicate slots: status bitmap versus trigger gates
+
+Five separate P0605 slots (64, 68, 82, 83 and 84) are read by `sub_9908A` through `sub_228F0` as pre-existing status. The helper computes `FFFFA074+3×slot`, reads status byte +1, tests bit 7, and returns the inverse Boolean. The packed destinations are slot 64 → `FFFF9CEC+0xBB.bit3`, slot 68 → `+0xBB.bit2`, slot 82 → `+0xBD.bit6`, slot 83 → `+0xBD.bit5`, and slot 84 → `+0xBD.bit4`. This is status aggregation, not the P0605 fault detector.
+
+Independent trip writers are now confirmed for slots 82–84. These are indirect `sub_71F74` tail-jumps at `0x82D0C` (`r4=0x52`), `0x82DBE` (`r4=0x53`), and `0x8289C` (`r4=0x54`). Each tests its corresponding bit in `0x12865`; in all three paths, a set bit branches around the writer. Runtime qualifiers, difference calculations, raw thresholds and marker-byte checks are detailed in [the dedicated P0605 trace](EL19A_DTC_P0605_STATUS_BITMAP_AND_TRIGGER_TRACE_2026-12-27.md). Thresholds `0x51E`, `0x64` and `0x38` remain raw, with physical inputs and engineering units unresolved.
