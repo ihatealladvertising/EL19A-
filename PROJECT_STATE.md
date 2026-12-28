@@ -1,3 +1,13 @@
+## 2026-12-27 — callback-order correction for FFFFB4A8 / FFFFB374
+
+- Corrected the prior last-writer conclusion using the explicit 122-entry callback array at `off_2187C = 0x2187C`.
+- `loc_467CE` appears at table pointer address `0x2199C`: offset `0x120`, four-byte stride → zero-based index 72 / callback 73. It calls `sub_43CA0` and writes `FFFFB4A8[0]`.
+- `loc_2B31E` appears at `0x219B4`: offset `0x138`, four-byte stride → zero-based index 78 / callback 79. It conditionally calls `sub_BE352`; that path can call `sub_2391A`, then `sub_23B50`, which writes the duplicated-byte UWORD from request `0x1FAC` at `FFFFB4A8`.
+- Callback 79 follows callback 73. Therefore the serial UWORD can be the last writer before the 0x5C-byte snapshot; if callback 79 is gated off or `sub_2391A` does not reach `sub_23B50`, the `sub_43CA0` correction remains. The earlier `INT_TRAPA62 → sub_24C70 → sub_238A4 → sub_2391A` population happens before the callback loop and is overwritten by callback 73 unless callback 79 refreshes it.
+- The late-refresh gates are `FFFF34C1+0x7A.bit3` clear to enter `sub_BE352`, then `FFFF2150+0x21.bit6` clear to call `sub_2391A`; its internal status byte controls whether it reaches the `sub_23AF0/sub_23B50` serial sequence. Their upstream producers/cadence remain the next bounded discriminator.
+- Updated the detailed resolution note and the original knock/timing source trace. This supersedes the earlier conclusion that `sub_43CA0` always wins in the recurring snapshot.
+- RECORD_ONLY. No ROM, LST, A2L, XML/XDF, calibration data, axes/scalings, tooling or work-order lifecycle changed. WO90274 remains IN_PROGRESS.
+
 ## 2026-12-27 — 0x0A0F2 call-site gate polarity and bypass paths
 
 - Published `EVIDENCE/EL19A_0A0F2_CALLSITE_GATE_POLARITY_2026-12-27.md` and indexed it in `EVIDENCE/README.md`; added the exact gate truth conditions to `FND-000087`.
@@ -9,7 +19,7 @@
 ## 2026-12-27 — FFFFB4A8 / FFFFB374 and FFFF9B22 correction-input resolution
 
 - Published [EVIDENCE/EL19A_B4A8_B374_AND_9B22_CORRECTION_INPUT_RESOLUTION_2026-12-27.md](EVIDENCE/EL19A_B4A8_B374_AND_9B22_CORRECTION_INPUT_RESOLUTION_2026-12-27.md) and indexed it in EVIDENCE/README.md.
-- Resolved the competing FFFFB4A8[0] writers by path and order: sub_23B50 stages a duplicated-byte UWORD from serial response request 0x1FAC; the 122-callback timing pass calls sub_43CA0, which directly writes the correction byte at 0x43D1E or zero at 0x43D38, before sub_20DCE copies 0x5C bytes from FFFFB4A8 to FFFFB374. This establishes sub_43CA0 as the in-loop source for the normal recurring snapshot. A separate serial-handler interleave is not dynamically excluded.
+- Corrected the FFFFB4A8 last-writer order using the actual 122-entry table at 0x2187C: `loc_467CE` / `sub_43CA0` is callback 73 (index 72, table pointer at 0x2199C), while `loc_2B31E` / `sub_BE352` is callback 79 (index 78, pointer at 0x219B4). The later callback can conditionally call `sub_2391A → sub_23B50`, which writes the duplicated-byte UWORD from serial request 0x1FAC after the `sub_43CA0` correction store. Thus the copied FFFFB374[0] is last-writer-dependent: serial UWORD when callback 79 passes its gates and reaches sub_23B50; otherwise the sub_43CA0 correction remains. The earlier INT_TRAPA62 pre-loop serial population is overwritten by callback 73 unless callback 79 refreshes it again. The precise gates and serial-result conditions remain under trace.
 - FFFFB374 is a snapshot structure; byte zero is a signed timing-state correction increment added by sub_46E42 and carried toward FFFF1992 / Timer11 scheduling. No physical unit (degrees, milliseconds, etc.) or knock-sensor identity is proven.
 - Resolved FFFF9B22's consumer and producer class. It is sign-extended, positive values are zeroed, and values below -10 are clamped to -10. Initialization and selector-controlled message routes write FF/zero; the mode-1 parser path for selector 3 derives pointer FFFF9BC0 from lookup entry 0x144EC=0x0004 and stores its low byte 0xC0 at FFFF9B22. The consumer sees -64 and clamps to -10. This is an internal correction/configuration code, not a directly converted physical sensor reading; no engineering unit is established.
 - RECORD_ONLY. No ROM, A2L, XML/XDF, calibration values, axes/scalings, tools or work-order lifecycle changed. WO90274 remains IN_PROGRESS; the knock/event/physical-signal identity boundary remains open.
