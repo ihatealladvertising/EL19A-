@@ -38,6 +38,7 @@ Private repository for the Nissan EL19A / SH7058 ECU reverse-engineering project
 - XDF: 737,290 bytes; SHA-256 `77e9729db09d977450d87169a27d6d6449897e870c12e9a96d4804b952256f6a`; 472 items and 462 axes. Machine-readable export record: [current XDF export manifest](EVIDENCE/EL19A_8CMCKRN5_curated_v23_xdf_export_manifest.json).
 - Frozen predecessor / comparison baseline: `CALIBRATIONS/EL19A_SH7058_tunable_v22.xml` (374 roots / 384 axes; SHA-256 `82a279cafe45fe5313ae3c14b7bdf275e36f34debb62a1d1d36de4b241f9b553`). V22 is not the current definition.
 - Release state: WO90358 remains `IN_PROGRESS`. The current V23 file is ahead of the older builder, CI and test pins; do not regenerate XML/XDF through those stale gates. A separate V24/release-integration work order is required before regeneration or claiming release validation (see WO90381 and [Findings index](FINDINGS/INDEX.md)).
+- V24 label-only preview (noncanonical; release gates pending): [XML](CALIBRATIONS/EL19A_8CMCKRN5_curated_v24.preview.xml), [XDF](CALIBRATIONS/EL19A_8CMCKRN5_curated_v24.preview.xdf), [WO90384](CONTROL/WO90384.md), and [promotion evidence](EVIDENCE/EL19A_NISSAN_IGNITION_SYMBOL_LABEL_PROMOTION_V24_2026-12-27.md). V23 remains the canonical working pair.
 
 
 ## Programme objective

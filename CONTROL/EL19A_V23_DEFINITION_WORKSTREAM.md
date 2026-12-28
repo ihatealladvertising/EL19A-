@@ -14,6 +14,11 @@ The checked-in canonical working definition is now `CALIBRATIONS/EL19A_8CMCKRN5_
 
 The historical V23 staging outputs and the work-order chain below remain useful provenance; they must not be mistaken for the current canonical pair.
 
+### V24 partial preview checkpoint — 2026-12-27
+
+WO90384 is now IN_PROGRESS and authorizes the first narrow V24 label integration. Noncanonical preview copies are available at `CALIBRATIONS/EL19A_8CMCKRN5_curated_v24.preview.xml` and `.xdf`. Four Nissan A2L family labels were added at `0x0EA0C` (`mTKADVA`), `0x0EA14` (`mTKADVR`), `0x0EAB8` (`mTKMRTRQH`) and `0x0EAC8` (`mTKMRTRQR`). The target raw UBYTE cells, storage extents and query axes were preserved; only titles, descriptions and category assignments changed. The preview pair passed bounded structural/tag-balance and unchanged-axis/data checks, but the deterministic V24 export path, RomRaider/TunerPro validation, full regression and release approval remain open. **V23 remains canonical; V22 remains immutable.** See [WO90384](WO90384.md) and [the promotion evidence](../EVIDENCE/EL19A_NISSAN_IGNITION_SYMBOL_LABEL_PROMOTION_V24_2026-12-27.md).
+
+
 
 ## Operating rules
 - V22 is immutable as the predecessor baseline. The checked-in curated V23 XML/XDF pair identified above is the current canonical working definition; it is not yet a final release.
