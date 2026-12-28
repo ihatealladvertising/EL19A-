@@ -150,3 +150,5 @@ See [ARCHIVE](ARCHIVE/) for dated archival batches.
 - [Knock-processing input / DMA2 boundary, 2026-12-27](EL19A_KNOCK_PROCESSING_INPUT_DMA2_BOUNDARY_2026-12-27.md) — records the confirmed difference-vector → per-cylinder aggregate → paired strength representations, examines the eight-UWORD interpolation buffer at FFFF895C, and leaves its connection to the knock input block unproven.
 
 - [0A0F2 gate-byte producer boundary: `FFFF1E68.bit7`, 2026-12-27](EL19A_FFFF1E68_BIT7_PRODUCER_BOUNDARY_2026-12-27.md) — confirms Path-B reset-clear coverage, inventories independent flag-bit consumers, and records why the bit-7 setter remains open after bounded direct-store/alias checks.
+
+- [FFFF1992 initialization-latch re-entry boundary, 2026-12-28](EL19A_FFFF1992_LATCH_REENTRY_BOUNDARY_2026-12-28.md) — distinguishes `FFFF1E55.bit7` from the separate `FFFF1E68.bit7` map gate; traces the phase-ISR set/clear path and shows the `0x82D4=0` state seed can be re-entered after a later latch clear. First-update state and MBT reference remain unresolved. RECORD_ONLY.
