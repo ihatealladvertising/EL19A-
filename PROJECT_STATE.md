@@ -1,3 +1,11 @@
+## 2026-12-27 — 0x0A0F2 call-site gate polarity and bypass paths
+
+- Published `EVIDENCE/EL19A_0A0F2_CALLSITE_GATE_POLARITY_2026-12-27.md` and indexed it in `EVIDENCE/README.md`; added the exact gate truth conditions to `FND-000087`.
+- Decoded the stock ROM bytes at `0x46D04–0x46D1A`: the lookup at `0x46D38` is called only when both `ROM[0x08CD3].bit7` and `FFFF1E68.bit7` are set. Stock `f501.bin` has `ROM[0x08CD3]=0x80`, so the live call/no-call discriminator is `FFFF1E68.bit7`.
+- Distinguished the bypasses: ROM-option bit clear routes through `R6=0` and preserves the pre-existing R2/R7 candidate into the output path; runtime bit clear skips the lookup with `R6=0x80` as a marker to the common path. Neither path should be described generically as “map returns zero.”
+- Kept the producer and physical operating meaning of `FFFF1E68.bit7` unresolved. This does not promote `FFFF85D1` to RPM or `0x0A0F2` to an ignition-degree map.
+- RECORD_ONLY. No ROM/LST/A2L/XML/XDF/calibration bytes, axes/scalings, scanner tooling, or work-order lifecycle changed.
+
 ## 2026-12-27 — FFFFB4A8 / FFFFB374 and FFFF9B22 correction-input resolution
 
 - Published [EVIDENCE/EL19A_B4A8_B374_AND_9B22_CORRECTION_INPUT_RESOLUTION_2026-12-27.md](EVIDENCE/EL19A_B4A8_B374_AND_9B22_CORRECTION_INPUT_RESOLUTION_2026-12-27.md) and indexed it in EVIDENCE/README.md.
