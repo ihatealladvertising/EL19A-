@@ -823,3 +823,12 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - Examined the FFFF895C candidate. sub_4270A/helper sub_4269C and sub_42838 calculate eight interpolated UWORD values into FFFF895C. The interrupt-side path around 0x43A94–0x43B02 invokes sub_42838 and consumes those values into other working buffers. This confirms a calculated eight-element interpolation/result buffer, but does not establish a knock-sensor acquisition source or a data-flow join into the current input block used by sub_436F6.
 - Corrected the working description: calling FFFF895C a “DMA2 result” or likely knock input is not yet justified by the reviewed operand-level evidence. The physical acquisition source, units, and exact producer of the current eight-word source block remain unresolved.
 - RECORD_ONLY. No ROM, LST, A2L, XML/XDF, calibration values, axes/scalings, scanner/tooling, or work-order lifecycle changed.
+
+
+## 2026-12-27 — FFFF1E68.bit7 producer boundary
+
+- Published [EVIDENCE/EL19A_FFFF1E68_BIT7_PRODUCER_BOUNDARY_2026-12-27.md](EVIDENCE/EL19A_FFFF1E68_BIT7_PRODUCER_BOUNDARY_2026-12-27.md) and indexed it in `EVIDENCE/README.md`.
+- Confirmed the selected Path-B startup zero-fill `[FFFF1000, FFFF2118)` includes FFFF1E68; initial bit 7 is clear on that reset route.
+- Mapped independent read consumers of bits 0, 1, 2, 3, 4 and 7. The byte is a multi-bit runtime state/control field in usage, but flag names/physical meanings remain unassigned.
+- The `GBR=FFFF1E54` routine reads `GBR+0x14` at 0x3C160/18C/196/1D8/2C6 and does not write it in the reviewed path. Known-base fixed-offset stores and apparent `FFFF1E63+5` candidates do not identify a bit-7 setter; false register aliases were excluded.
+- Setter remains OPEN. Caller-inherited GBR contexts, dynamic/indexed stores and generic block-copy routes have not been exhaustively closed. No calibration label/scaling, XML/XDF, ROM byte or work-order lifecycle changed; RECORD_ONLY.
