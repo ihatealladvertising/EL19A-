@@ -144,3 +144,61 @@ For any future controlled calibration comparison, preserve bit 7 as a separate f
 **Next bounded work:** quantify which selector and runtime gates are reached for the user's installed `f501_MOD.bin`; compare the three-map low-seven-bit payloads and their bit-7 masks across stock/modified images; then calculate sensitivity with the exact interpolation, floors, and active ceilings. Keep physical CKP phase, dwell, coil-channel assignment, and plug phase as separate open tasks.
 
 **Disposition:** numeric software path to final timing state is ESTABLISHED under the documented branches. Absolute physical spark phase and coil-output identity remain OPEN. No calibration/definition files changed.
+
+
+## 10. Floor-input provenance and stock-versus-installed range check (2026-12-28)
+
+The subtraction input `FFFF85A5` is not an independently identified coolant value. Its reviewed producer chain is:
+
+```
+ADC2 channel 0x1D
+  → filtered NTC conversion at 0x0F406
+  → FFFF99A5
+  → pre-callback snapshot FFFF98EF
+  → callback 73 / sub_463E4
+  → FFFF1D39
+  → end-of-sweep 0x6A copy FFFF1D12 → FFFF1CA8
+  → FFFF1CCF (offset +0x27)
+  → sub_471D4 copies to FFFF85CD
+  → 0x28-byte mirror FFFF85C4 → FFFF859C
+  → FFFF85A5 (offset +9)
+  → sub_4410E floor input
+```
+
+At `sub_471D4`, the actual instruction direction is: read `U8[FFFF1CA8+0x27]` at `0x471DA`, write it to `U8[FFFF85C4+9]` at `0x471DC`, then read back `FFFF85CD` in the RTS delay slot at `0x47224`. It is not a step/slew calculation. ROM `0x84C3` is not the value source for this store. See the additive erratum in `CONTROL/WO65062.md`.
+
+### IAT correction bound
+
+The known `sub_463E4` path uses reference `0x8CF3=90`, gain `0x88BF/0x88C0=77`, divisor `0x280=640`, and an additional threshold/ceiling-related parameter `0x8CF9=100`. With an 8-bit input, the observed pre-cap arithmetic is less than 20 raw counts:
+
+[
+((255-90)\times77)/640 < 20
+]
+
+The relevant ROM bytes are identical between stock `f501.bin` and installed `f501_MOD.bin`. This is a bound on the traced producer path, not proof that no alternate writer can place a larger value in the copied field. The physical sensor identity/wiring and exact snapshot age remain unresolved.
+
+### Actual low-seven-bit map ranges
+
+Direct stock/installed image comparison gives the following ranges for the three selected surfaces (bit 7 excluded from numeric payload):
+
+| Surface | Stock min–max | Installed `f501_MOD.bin` min–max |
+|---|---:|---:|
+| `0x09B2E` cold | 46–70 | 46–98 |
+| `0x09C2E` high-octane | 46–70 | 46–98 |
+| `0x09DAE` regular | 46–70 | 46–98 |
+
+The low-seven-bit map interpolation and coolant blend are convex/limited to the participating map values. Therefore, for the traced producer route, the map payload is always above the known IAT correction bound: the first floor `P=max(M-D,0)` cannot clip that known path to zero. If both ROMs see the same `D` snapshot and no alternate writer changes it, the installed-minus-stock delta passes through the first floor one-for-one:
+
+[
+\Delta P = \Delta M
+]
+
+This is a conditional first-floor sensitivity result only. It is not a degree conversion and does not bypass the later mode selector, `FFFF14BC/FFFF14BD` selection, `FFFF1CE2` slew/bounds, knock clamp, optional ceilings, state-dependent composition, or final command overrides.
+
+### Freshness and completeness boundary
+
+The `FFFF85C4 → FFFF859C` mirror at `0x20F08` occurs before the callback loop's final `FFFF1D12 → FFFF1CA8` copy at `0x21234`. The latter follows the callback sweep. The subsequent `sub_471D4` timing-side copy consumes the `FFFF1CA8` snapshot, but the exact relative invocation cadence and elapsed age between these blocks are not established. The value should be described as a copied IAT-dependent correction snapshot, not a same-pass live sensor read.
+
+A repository code-search check for `FFFF1D39` found the known producer report and project-state references but did not constitute an exhaustive instruction-level writer census. No global no-alternate-writer claim is made.
+
+**Disposition:** floor-input source and arithmetic range are materially narrowed; first-floor non-clipping is supported for the traced producer path, with writer-completeness and snapshot-age caveats retained. RECORD_ONLY; no calibration or definition changes.
