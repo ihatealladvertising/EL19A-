@@ -1,3 +1,13 @@
+## 2026-12-27 — flash-service vector and VBR dependency map
+
+- Published [EVIDENCE/EL19A_FLASH_SERVICE_VECTOR_VBR_DEPENDENCY_MAP_2026-12-27.md](EVIDENCE/EL19A_FLASH_SERVICE_VECTOR_VBR_DEPENDENCY_MAP_2026-12-27.md) and indexed it in EVIDENCE/README.md.
+- Resolved the two VBR-dependent destinations for TRAPA #0x3E: ROM VBR 0 selects vector slot 0xF8 → 0x26F8 restart/re-entry; VBR FFFF8504 selects RAM slot FFFF85FC, whose installed handler remains unknown.
+- Confirmed routine 0x4B34 saves VBR, temporarily selects the ROM vector base during flash control, then restores VBR; it uses RAM entrypoints FFFF1820/FFFF1810 and the FFFFE800 flash-control block. This is architecturally consistent with a service-mode flash route, but no handler-to-0x4B34 call is proven.
+- Reconciled the dual-use overlays: FFFF85FC is also touched as ordinary byte-level runtime data, and FFFF1810/FFFF1820/FFFF1840 are read as normal UWORD data outside the flash routine.
+- Corrected service-0x74 parser permission polarity: FFFF83AD.bit3 must be CLEAR for the sub_1C5C copy path; bit set rejects. The startup-initialized value is set, so the gate is not active-high permission. The bounded destination window FFFF8500–FFFFBCFF includes FFFF85FC.
+- Kept command 0x34 and service 0x74 as write capabilities only. No actual packet, vector payload, value-2 write to FFFF83D3, flash programming session, or execution of the dynamic handler has been observed. SCI command dispatch remains behind message state/checksum validation.
+- RECORD_ONLY. No ROM/LST/A2L/XML/XDF/calibration bytes or definitions, tools, zone boundaries, or work-order lifecycle changed. WO90358 remains IN_PROGRESS; V24 integration/release checks remain required.
+
 ## 2026-12-27 — Z13 0x0EEDE limit-curve mechanics and diagnostic refresh gate
 
 - Published EVIDENCE/EL19A_Z13_0EEDE_LIMIT_CURVE_AND_DIAGNOSTIC_REFRESH_GATE_V20_2026-12-27.md and indexed it in EVIDENCE/README.md.
