@@ -777,3 +777,14 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - Confirmed sub_20DCE masks maskable interrupts, copies 0xB6 bytes from FFFF9916 to FFFF9860, then dispatches callback 73 (loc_467CE → sub_463E4). Thus FFFF98EF is copied from FFFF99A5 and consumed in the same protected update pass; exact ADC-to-consumer age in milliseconds remains unknown.
 - sub_463E4 is strongly supported as a thresholded IAT-dependent internal correction using A2L-aligned parameters 0x8CF3/0x8CF9/0x88BF/0x88C0, but raw output FFFF1D39 has no established degree scale or direct join to FFFF85CB / ATU-II Timer11.
 - RECORD_ONLY. No calibration or definition changes; no work-order lifecycle change.
+
+## 2026-12-27 — FFFF B4A8 alternate serial/UWORD producer boundary
+
+- Appended the alternate-producer checkpoint to [EVIDENCE/EL19A_KNOCK_SENSOR_TIMING_CORRECTION_TRACE_2026-12-27.md](EVIDENCE/EL19A_KNOCK_SENSOR_TIMING_CORRECTION_TRACE_2026-12-27.md).
+- Found a second writer to FFFF B4A8: sub_23B50 reads 22 serial response bytes for request IDs 0x1FA4–0x1FB9, then creates five duplicated-byte UWORDs at FFFF B4A0–FFFF B4A8. FFFF B4A8 is built from request 0x1FAC as 0xVVVV.
+- This overlaps the previously documented sub_43CA0 byte stores to FFFF B4A8[0]. Both paths remain valid; ordering and last-writer priority before the 0x5C-byte copy FFFF B4A8 → FFFF B374 are unresolved. Do not label the timing input exclusively as the 0x1FAC response or exclusively as the sub_43CA0-selected correction.
+- sub_2A382 sends a related 22-byte block from FFFF B4A0 onward with request 0x1FA4. The request/response block is structurally serial-exchanged; physical field identities remain unassigned.
+- FFFF B60E.bit4 is updated inversely from bit 0 of response 0x1FB9. Its downstream semantics remain open. Donor A2L's vBREFIN label at address 0x1FAC is a hypothesis clue only.
+- The timing consumer still reads signed FFFF B374[0], clamps it to [-10,0], and adds it independently of the optional FFFF9B22 block gate.
+- RECORD_ONLY. No ROM/LST/A2L/XML/XDF/calibration bytes, axes/scalings, tooling or work-order lifecycle changed. WO90274 remains IN_PROGRESS. Next discriminator: compare sub_23B50/sub_43CA0 caller order with the 0x21254 copy and callback dispatch; then identify the FFFF B60E.bit4 consumer.
+ 
