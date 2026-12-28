@@ -918,3 +918,13 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - Downgraded the apparent `0x8268 = 2` / donor `mADVADH` alignment to an unproven donor coincidence: the scalar-alignment audit contains no target scanner candidate or direct-width reader evidence there. Donor `vADVADJ` RAM symbols/addresses remain non-transferable.
 - Factory service information's `TARGET IGN TIM ADJ` Work Support item remains corroborating service context only; the old `0A 82 xx` Active Command sequence is protocol-distinct and not established as f501's transaction.
 - The requested ±2° adjustment function, raw count-to-degree conversion, point of application, and persistence behavior remain OPEN. No calibration XML/XDF, ROM, A2L, listing, tool, or live-ECU changes; RECORD_ONLY.
+
+
+## 2026-12-28 — ignition floor-input producer and installed-map range refinement
+
+- Corrected WO65062's `sub_471D4` access direction: `0x471DA` reads `FFFF1CCF`, `0x471DC` writes it to `FFFF85CD`, and RTS delay slot `0x47224` reads the byte back. This is a snapshot copy, not a slew-step calculation; the earlier `0x84C3` arithmetic attribution is withdrawn.
+- Established the structural floor-input source chain: filtered ADC2/NTC path `FFFF99A5 → FFFF98EF → callback 73 / sub_463E4 → FFFF1D39 → FFFF1CCF → FFFF85CD → FFFF85A5`, with the two intervening structure-copy operations and offsets documented in WO65062 and the timing-path report.
+- The source correction is IAT-dependent, not AN27 coolant. Its known pre-cap output is below 20 raw counts; no complete alternate-writer census or exact snapshot age is claimed. The earlier `FFFF85C4 → FFFF859C` mirror precedes the callback sweep's final `FFFF1D12 → FFFF1CA8` snapshot.
+- Compared stock and installed `f501_MOD.bin`: each of the three surfaces `0x09B2E/0x09C2E/0x09DAE` has low-seven-bit range 46–70 stock and 46–98 installed. The known floor input is below the minimum map payload, so the first floor does not clip the traced producer path to zero. Under same-snapshot/no-alternate-writer conditions, first-floor delta is one-for-one with map delta.
+- This is a conditional first-floor result, not a degree scale or final spark prediction. Later mode selection, slew/bounds, knock clamp, state composition and output overrides remain in the chain. Physical crank phase, dwell and coil-output mapping remain open.
+- RECORD_ONLY. No ROM, calibration, A2L, XML/XDF, axes/scalings or tool changes; WO90274 remains IN_PROGRESS; integration gate remains UNLOCKED.
