@@ -58,3 +58,56 @@ Important boundary: not every `GBR+0x14` store in the whole image has a self-con
 - No calibration label, axis, scaling, ROM byte, XML/XDF definition, or work-order status is changed by this record.
 
 Next discriminator: resolve the caller-inherited GBR contexts and dynamic/block-copy writes that can address the `FFFF1E54` status block, rather than repeating the settled call-site or reset trace.
+
+## 6. Follow-up — literal GBR stores and dynamic aliases (2026-12-28)
+
+### Complete literal `GBR+0x14` store census
+
+Every literal `mov.b/w/l source,@(0x14,GBR)` store in the pinned annotated listing was recovered (33 instruction sites). The nearest in-routine `LDC ...,GBR` establishes a base other than `FFFF1E54` for every site:
+
+| Store PC(s) | Proven GBR base |
+|---|---|
+| `0x02D7E` | `FFFF8000` |
+| `0x2530C` | `FFFF1798` |
+| `0x28938` | `FFFFA34C` |
+| `0x36500` | `FFFFB2E0` |
+| `0x372BA` | `FFFF8534` |
+| `0x5179A` | `FFFF897C` |
+| `0x5608E` | `FFFF8A40` |
+| `0x57E00` | `FFFF8B64` |
+| `0x582A0`, `0x5830E` | `FFFF8C98` |
+| `0x586D4` | `FFFF8CC8` |
+| `0x58A42` | `FFFF8D18` |
+| `0x6416C` | `FFFF8E54` |
+| `0x74B16` | `FFFFA378` |
+| `0x767E6` | `FFFF1054` |
+| `0x7AD9C`, `0x7AE2A` | `FFFF2D2C` |
+| `0x83EE4`, `0x83F1E`, `0x83F38` | `FFFF38DF` |
+| `0x8BF42` | `FFFF9424` |
+| `0x8C98A` | `FFFF9350` |
+| `0x8F28A`, `0x8F34E` | `FFFF92A8` |
+| `0x90D46`, `0x90DB4` | `FFFF9694` |
+| `0x970DE`, `0x970F8`, `0x97112` | `FFFF9C10` |
+| `0xB432E` | `FFFF3B88` |
+| `0xBADC4` | `FFFFA058` |
+| `0xC0308` | `FFFF2150` |
+
+Thus no literal fixed-offset `GBR+0x14` store in the annotated listing directly targets `FFFF1E68`. This is an instruction-site census for that addressing form, not a claim about computed pointers or bulk copies.
+
+### Dynamic/indexed store leads resolved as different destinations
+
+- `sub_470CC`: it reads `FFFF1E63+1` at `0x4719E`, but reloads `r6=FFFF1990` at `0x471B6`, sets `r0=0x0204` at `0x471BA`, and stores at `0x471BC`. Effective destination is `FFFF1B94`, not `FFFF1E68`.
+- `sub_B3064`: it reads `FFFF1E63+6` at `0xB3162`; before the later stores, `r6` is rebuilt from `r1=FFFF2F00` plus `r4=0x016B`. The stores at `0xB3174` onward are in the `FFFF30xx` structure, not the `FFFF1E54` block.
+- `sub_25D36` caller path at `0x27740`: although `r12=FFFF1E63` is kept for a later status read, the called helper's indexed write path reloads `r4=FFFF34C1` and uses index `0x7E` at `0x268E4–0x268E8` / `0x2691E–0x26920`. It does not write through the earlier `FFFF1E54` pointer.
+- `sub_4CF88`, `sub_50106`, `sub_396CC`, `sub_65376`, `sub_83B2C`, `sub_B29C8`, and `sub_C1C24` contain apparent stores in windows after a `FFFF1E63` pointer load; the store-path register is reassigned first (respectively to `FFFF1990`, `FFFF1990`, `FFFF85C4/FFFF9916`, `FFFF35CB`, `FFFF371E`, a `FFFF2F00`-derived base, and `FFFF371E`). They are not stores to the target byte.
+- `sub_65548` reads `FFFF1E63+8/+9`; its indexed UWORD writes use `FFFF8534+0x50`, and the final byte write is to `FFFF84BB+2`.
+- `sub_B29C8` reads through the `FFFF1E63` pointer, then obtains its store base from GBR=`FFFF2F00` plus `0xD5`; its indexed and fixed stores remain in that other structure.
+- `sub_83B2C` reads through `FFFF1E63`; its later `@r6` stores follow explicit reloads of `FFFF371E`.
+- `sub_3B2B0` writes a UWORD at `FFFF1E63+0x14`, which is `FFFF1E77–FFFF1E78`, not `FFFF1E68`.
+- `sub_3C2FA` writes at `FFFF1E54+5 = FFFF1E59`; that is not the `+0x14` target.
+
+### Result and residual boundary
+
+The combined checks now close the literal `GBR+0x14` store form and the reviewed pointer-rooted indexed-store candidates listed above. They do not globally eliminate caller-inherited indirect pointers, arbitrary computed aliases not present in those reviewed paths, opaque helper side effects, DMA/peripheral writes, or whole-region copies whose source/destination has not been connected to this block.
+
+No setter for `FFFF1E68.bit7` has been identified. The correct disposition remains **OPEN / producer not located**, not “no writer exists”. No physical name or control meaning is assigned to the bit. No ROM, XML, XDF, calibration values/scalings, or work-order lifecycle changed; RECORD_ONLY.
