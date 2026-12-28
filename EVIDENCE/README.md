@@ -148,3 +148,5 @@ See [ARCHIVE](ARCHIVE/) for dated archival batches.
 - [Timing-correction input producer boundary, 2026-12-27](EL19A_TIMING_CORRECTION_INPUT_PRODUCER_BOUNDARY_2026-12-27.md) — records the bounded FFFF9BD8[0]/FFFF21E1 source checks, eliminates two unrelated GBR+0x91 matches, and distinguishes the conditional loader window from actual use.
 
 - [Knock-processing input / DMA2 boundary, 2026-12-27](EL19A_KNOCK_PROCESSING_INPUT_DMA2_BOUNDARY_2026-12-27.md) — records the confirmed difference-vector → per-cylinder aggregate → paired strength representations, examines the eight-UWORD interpolation buffer at FFFF895C, and leaves its connection to the knock input block unproven.
+
+- [0A0F2 gate-byte producer boundary: `FFFF1E68.bit7`, 2026-12-27](EL19A_FFFF1E68_BIT7_PRODUCER_BOUNDARY_2026-12-27.md) — confirms Path-B reset-clear coverage, inventories independent flag-bit consumers, and records why the bit-7 setter remains open after bounded direct-store/alias checks.
