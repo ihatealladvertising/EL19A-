@@ -469,3 +469,17 @@ The selector input `FFFF1D82.bit6` has a fixed-code producer that the indexed RA
 - The slot numbers correct the earlier report's off-by-seven attribution: `loc_467CE` is callback 73 at `0x2199C), not callback 66 at `0x21980). `loc_5BE56` is callback 69 at `0x2198C`.
 
 This improves the branch model but does not establish a periodic callback cadence or the initial value of the `FFFF3A20` latch. The special `0x0F31A` window remains conditionally reachable at first pass only if the initial latch is zero and the low-speed gate is true; on a later stable-clear pass, the `0x14` latch suppresses it. Keep the donor “when it steps from the idle” wording provisional.
+
+
+## 18. Three common trim maps joined to the final timing correction path (2026-12-28)
+
+**Disposition:** target-side software dataflow established on the pinned f501 listing; raw table payload retained; absolute physical MBT/CKP/coil phase remains OPEN. WO90274 remains IN_PROGRESS. No XML/XDF, ROM, A2L, calibration, axis or scaling edits.
+
+- Corrected the earlier negative conclusion that the three common trim-map outputs were not joined to final spark timing. `loc_472DC` stages the selected/coolant-blended lookup result at `FFFF1324`; `sub_4410E` retains `FFFF1324 & 0x7F` in a register and computes `FFFF1D13 = max((FFFF1324 & 0x7F) - U8[FFFF85A5],0)`. A lack of later direct readers for the stored `FFFF108D` byte was not evidence that the retained value was dead.
+- In the `FFFF860B.bit3=0` branch, `sub_44E74` uses `FFFF1D13` in the signed/clamped `FFFF14BC` calculation. `sub_45114` selects `FFFF14BC` or `FFFF14BD` into `FFFF1D4C` under its stage/flag conditions. `sub_20DCE` copies `0x6A` bytes from `FFFF1D12` to `FFFF1CA8`, so offset `+0x3A` transfers `FFFF1D4C` to `FFFF1CE2`.
+- `sub_46BC8` consumes `FFFF1CE2` in the bounded/slew correction stage and writes `FFFF1088`; `sub_46E3E` combines that result with `FFFFB374[0]` and selected state terms to write `FFFF1992`. `sub_470CC` converts that state to `FFFF85CB`, then `sub_27720` reaches ATU-II Timer11 scheduling.
+- Separate the numeric low-seven-bit path from the `FFFF1324.bit7` Knock Control status path. Also keep the paired `0x09C2E` versus `0x09DAE` differential inside `loc_42994` distinct: it generates `FFFF1C79`, a second conditional clamp input read by `sub_46BC8`.
+- Corrections carried forward: `FFFF9BC0.bit2=1` enables the optional signed `FFFF9B22` term (clamped `[-10,0]`); bit clear skips it. The `FFFFB374` addition is in a branch delay slot and executes on both outcomes. The `0x0A0F2` X query is `FFFF85D1`, not `FFFF849A`; the other coordinate is `min(2×U8[FFFF84A4],255)`.
+- The default final command relationship is `FFFF85CB = 112 - S8[FFFF1992]`; PID 0E decodes the corresponding coordinate as `clamp(112 - FFFF85CB,-64,+63)` degrees BTDC. This establishes software command polarity/scale, not a proven physical plug phase or coil/cylinder assignment. A single map-cell edit is not guaranteed to produce a one-degree output change because selection, blending, floors, `sub_45114`, slew, clamp and override conditions intervene.
+
+**Detailed instruction record:** [EL19A_THREE_MAP_TO_FINAL_TIMING_PATH_2026-12-28.md](EL19A_THREE_MAP_TO_FINAL_TIMING_PATH_2026-12-28.md).
