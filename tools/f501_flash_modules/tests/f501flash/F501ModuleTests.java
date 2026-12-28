@@ -385,6 +385,15 @@ public final class F501ModuleTests {
         check(Arrays.equals(stock, full), "full 1 MiB read-back via simulated transport matches stock");
         eq(RomImage.STOCK_SHA256, RomImage.sha256(full), "full read SHA-256 equals pinned stock hash");
 
+        // Second independent full read (fresh transport) -> two-read comparison
+        MockReaderTransport t2 = new MockReaderTransport(stock);
+        t2.open();
+        F501RomReader.openReadSession(t2, 1000);
+        byte[] full2 = F501RomReader.readRange(t2, 0, RomImage.EXPECTED_SIZE, 1000);
+        t2.close();
+        check(Arrays.equals(full, full2), "two independent full 1 MiB reads are byte-identical");
+        eq(RomImage.sha256(full), RomImage.sha256(full2), "two-read SHA-256 comparison matches");
+
         Path outBase = Paths.get("out", "test_full_read");
         F501RomReader.save(full, 0, RomImage.EXPECTED_SIZE, "mock", outBase);
         byte[] saved = Files.readAllBytes(Paths.get(outBase + ".bin"));

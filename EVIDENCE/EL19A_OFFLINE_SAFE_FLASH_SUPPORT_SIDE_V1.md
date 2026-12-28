@@ -48,7 +48,7 @@ This is **offline arithmetic verification only** — no key-generation or securi
 
 ## 4. Offline test and capability-gate verification
 
-- `F501ModuleTests`: **146 passed, 0 failed** (`tools/f501_flash_modules/out/test_results.txt`), including the 4 new `sub_31382` vector assertions.
+- `F501ModuleTests`: **148 passed, 0 failed** (`tools/f501_flash_modules/out/test_results.txt`), including the 4 `sub_31382` vector assertions and two independent full 1 MiB simulated reads byte-identical with matching SHA-256.
 - `F501RomReader --plan`: 9 ordered stages, `First blocked f501 stage: PROGRAMMING_SESSION_ENTRY`. `--simulate`: fail-closed at `TARGET_IDENTIFICATION`, only `10 FB` sent, established read-back check passes.
 - `TransferBlockBuilder.DIALECT = ROMRAIDER_REFERENCE_TRANSFER_DIALECT`, `F501_COMPATIBLE = false`; no default SCode embedded in any shipped module (`0xC6E19CF0` appears only in offline test arithmetic, `0x124DCA1B` only in evidence documentation).
 
