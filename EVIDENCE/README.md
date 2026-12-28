@@ -159,3 +159,5 @@ See [ARCHIVE](ARCHIVE/) for dated archival batches.
 - [FFFF1992 initialization-latch re-entry boundary, 2026-12-28](EL19A_FFFF1992_LATCH_REENTRY_BOUNDARY_2026-12-28.md) — distinguishes `FFFF1E55.bit7` from the separate `FFFF1E68.bit7` map gate; traces the phase-ISR set/clear path and shows the `0x82D4=0` state seed can be re-entered after a later latch clear. First-update state and MBT reference remain unresolved. RECORD_ONLY.
 
 - [FFFF1E68.bit7 literal/indexed writer follow-up, 2026-12-28](EL19A_FFFF1E68_BIT7_PRODUCER_BOUNDARY_2026-12-27.md) — closes the 33 literal `GBR+0x14` store sites and resolves the identified indexed-register false aliases; bit-7 setter remains open.
+
+- [CONSULT ignition-adjustment path — bounded target trace, 2026-12-28](EL19A_CONSULT_IGNITION_ADJUSTMENT_TRACE_2026-12-28.md) — maps five Mode $22 timing CIDs to `FFFF85CB`; records the SCI1 service-`0x31` handler's selector masks and two-byte parameter staging; explicitly leaves the ±2° function, degree scale, ignition join and persistence unresolved. RECORD_ONLY.
