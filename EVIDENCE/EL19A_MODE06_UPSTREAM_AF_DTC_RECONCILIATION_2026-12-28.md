@@ -28,7 +28,7 @@ At `0x2124E–0x21254`, the target constructs a copy of **`0x5C` bytes**, with s
 - Source: `[FFFFB4A8, FFFFB504)`.
 - Destination: `[FFFFB374, FFFFB3D0)`.
 
-This is a byte count, not `0x5C` longwords. It therefore does **not** copy into the A2–A5 result region `FFFFB464–FFFFB474), nor into the larger upstream monitor words at `FFFFB3F4–FFFFB41E). It cannot be used to connect the callback-produced `FFFFB4A8` block to the A2–A5 Mode $06 values.
+This is a byte count, not `0x5C` longwords. It therefore does **not** copy into the A2–A5 result region `FFFFB464–FFFFB474`, nor into the larger upstream monitor words at `FFFFB3F4–FFFFB41E`. It cannot be used to connect the callback-produced `FFFFB4A8` block to the A2–A5 Mode $06 values.
 
 The separately proven `FFFFB4A8[0]` timing-correction path remains valid: callback 73 (`loc_467CE → sub_43CA0`) writes a selected correction; callback 79 may later overwrite the word through the conditional `sub_BE352 → sub_2391A → sub_23B50` serial-result path; the subsequent 0x5C-byte copy stages it at `FFFFB374`. That staging path is part of the timing calculation and is not a Mode $06 per-cylinder producer.
 
