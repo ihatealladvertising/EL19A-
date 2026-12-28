@@ -49,8 +49,8 @@ _PROFILES = {
             "return_register": "R0",
         },
         "limitations": [
-            "Reported implicit-grid endpoint text says 224, while 16 points at step 16 yield 240; keep this discrepancy unresolved until exact helper instructions are re-read.",
-            "This profile records the closed report's mechanic description; it is not an independent instruction decode.",
+            "Direct SH-2 decode of sub_22E10 (0x22E10..0x22E20) on VERSA f501.bin confirms clamp threshold 0x00F0 (240), resolving the earlier 224-vs-240 report discrepancy.",
+            "Clamp path at 0x22E20 uses mov.b @(15,r4),r0 (sign-extended), whereas the non-clamp interpolation path via sub_2350C zero-extends bytes (extu.b).",
         ],
     },
     (PROCESSOR_FAMILY, ROM_SHA256, 0x22FAC): {
@@ -130,6 +130,7 @@ _PROFILES = {
         },
         "limitations": [
             "The caller's shift/clamp query construction is separate from this helper profile.",
+            "Direct SH-2 decode (0x22DF8..0x22E08) confirms clamp path mov.b @(7,r4),r0 sign-extends element 7, whereas the non-clamp path via sub_23508 zero-extends bytes (extu.b).",
             "Donor labels mTDATDDS/mTDATDPRE remain unpromoted physical-name hypotheses.",
         ],
     },

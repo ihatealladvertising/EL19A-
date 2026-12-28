@@ -72,6 +72,7 @@ public final class F501ModuleTests {
         testChunkingAndResponses();
         testMockFaults(stock);
         testWorkflow(stock);
+        testUnregisteredApplicationSids(stock);
         testIntegrationAndSave(stock, romPath);
 
         System.out.printf("%nOFFLINE TESTS: %d passed, %d failed%n", passed, failed);
@@ -334,6 +335,36 @@ public final class F501ModuleTests {
                 () -> wf5.expectResponse(new byte[]{0x63, 0}, new byte[]{0x63}, "test"),
                 "wrong length aborts expectResponse");
         t.close();
+    }
+
+    /**
+     * Confirms Z21 application dispatcher table ROM[0x165F0..0x1662F] does not
+     * register 0x11/0x34/0x36/0x37 (returns 0xFF -> NRC 0x11 serviceNotSupported)
+     * and that offline workflow guards stay fail-closed.
+     */
+    private static void testUnregisteredApplicationSids(byte[] stock) throws Exception {
+        final int sidTableBase = 0x165F0;
+        int[] unregistered = {0x11, 0x34, 0x36, 0x37};
+        for (int sid : unregistered) {
+            eq(0xFF, stock[sidTableBase + sid] & 0xFF,
+                    String.format("application SID 0x%02X is unregistered (0xFF) in ROM[0x165F0]", sid));
+            MockReaderTransport t = new MockReaderTransport(stock);
+            FlashWorkflow wf = new FlashWorkflow(t, stock, 1000);
+            expectFail(F501FlashException.class,
+                    () -> wf.expectResponse(new byte[]{0x7F, (byte) sid, 0x11},
+                            new byte[]{(byte) (sid + 0x40)},
+                            String.format("SID 0x%02X NRC 0x11", sid)),
+                    String.format("NRC 0x11 for unregistered SID 0x%02X aborts workflow", sid));
+            check(wf.isAborted(), String.format("workflow aborted on SID 0x%02X NRC 0x11", sid));
+        }
+        check(F501Capabilities.state(F501Capabilities.Capability.TRANSFER_SID_34_82)
+                == F501Capabilities.State.UNESTABLISHED, "TRANSFER_SID_34_82 remains UNESTABLISHED");
+        check(F501Capabilities.state(F501Capabilities.Capability.FINALIZE_SID_34_83)
+                == F501Capabilities.State.UNESTABLISHED, "FINALIZE_SID_34_83 remains UNESTABLISHED");
+        check((stock[sidTableBase + 0x23] & 0xFF) == 0x07, "SID 0x23 mapped to index 0x07");
+        check((stock[sidTableBase + 0x10] & 0xFF) == 0x00, "SID 0x10 mapped to index 0x00");
+        check((stock[sidTableBase + 0x27] & 0xFF) == 0x08, "SID 0x27 mapped to index 0x08");
+        check((stock[sidTableBase + 0x31] & 0xFF) == 0x0B, "SID 0x31 mapped to index 0x0B");
     }
 
     private static void testIntegrationAndSave(byte[] stock, Path romPath) throws Exception {
