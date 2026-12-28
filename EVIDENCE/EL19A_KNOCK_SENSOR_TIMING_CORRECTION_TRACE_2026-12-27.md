@@ -176,3 +176,18 @@ This continuation supersedes the still-open wording in §6 and the corresponding
 - The effective consumer range is [-10, 0], but the physical engineering unit and the external message's user-facing semantic name remain unknown. No knock-specific meaning is established.
 
 **Disposition:** RECORD_ONLY. No calibration, ROM or definition files changed; WO90274 remains IN_PROGRESS.
+
+
+## 2026-12-27 correction — actual 122-callback last-writer order
+
+The previous continuation correctly identified both FFFFB4A8 writers but left their callback participation unresolved. The pinned listing resolves it:
+
+- The 122-entry array begins at `off_2187C = 0x2187C`, with four-byte pointer entries.
+- Pointer at `0x2199C` is `loc_467CE`, zero-based index 72 / callback 73. It calls `sub_43CA0`, which writes the correction byte at FFFFB4A8[0].
+- Pointer at `0x219B4` is `loc_2B31E`, zero-based index 78 / callback 79. It conditionally calls `sub_BE352`. In that routine, `FFFF2150+0x21.bit6` clear allows a call to `sub_2391A`; when its internal staged status permits, `sub_2391A` calls `sub_23B50`, which writes the duplicated-byte UWORD associated with request `0x1FAC` to FFFFB4A8.
+- Thus callback 79 runs after callback 73 and may overwrite the correction before the copy at `0x21254`. If callback 79 is gated off or its serial-result path does not reach `sub_23B50`, the correction from callback 73 remains. The pre-loop serial population via `INT_TRAPA62 → sub_24C70 → sub_238A4 → sub_2391A` is earlier and is overwritten by callback 73 unless callback 79 refreshes it.
+- The gates are: `FFFF34C1+0x7A.bit3` must be clear to enter `sub_BE352`; then `FFFF2150+0x21.bit6` must be clear to call `sub_2391A`; then the internal status byte must take the `sub_23AF0 → sub_23B50` route. The upstream producers/refresh cadence for these gates remain OPEN.
+
+This corrects the earlier statement that `sub_43CA0` necessarily wins the normal recurring snapshot. The best label for FFFFB374[0] remains a signed timing-state addend, but its immediate source is conditional: the callback-73 selected correction or the later callback-79 serial response byte. Neither physical identity nor engineering unit is established.
+
+**Disposition:** RECORD_ONLY. No calibration definitions or ROM bytes changed. WO90274 remains IN_PROGRESS.
