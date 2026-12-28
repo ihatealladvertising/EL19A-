@@ -13,6 +13,7 @@ Private repository for the Nissan EL19A / SH7058 ECU reverse-engineering project
 ## Current project pointers
 - [FFFF8566 conditional service/loader RAM-write path](EVIDENCE/EL19A_FFFF8566_CONDITIONAL_SERVICE_LOADER_WRITE_PATH_2026-12-27.md) — establishes the registered `0x74` write handler, `FFFF8230` service-state gate, startup-initialized `FFFF83AD.bit3` check and CRC/range-limited copy capability; no actual descriptor or ordinary engine-runtime writer is proven.
 - [Qualification-helper RAM-group and reset-path trace](EVIDENCE/EL19A_QUALIFICATION_HELPER_RAM_SEQUENCE_TRACE_2026-12-27.md) — corrected `sub_79688`/`sub_796F8` word offsets, shared `sub_79612` consumer callsites, and conditional zeroing of four separate RAM groups; producers remain unresolved.
+- [Current main-application zone cartography V2](EVIDENCE/EL19A_MAIN_APP_FUNCTIONAL_ZONES_V2_2026-12-28.md) — 22-zone table plus structural sub-zone overlays for Z07, Z10, Z13–Z17 and Z20–Z22; original boundaries preserved.
 - [V15 Z17 task-bundle and Z13 producer trace](EVIDENCE/EL19A_ROM_CARTOGRAPHY_V15_Z17_TASK_AND_Z13_PRODUCER_TRACE_2026-12-26.md) — latest bounded cartography progression; includes companion pathway register.
 - [Evidence library index](EVIDENCE/README.md)
 - [Project state](PROJECT_STATE.md)

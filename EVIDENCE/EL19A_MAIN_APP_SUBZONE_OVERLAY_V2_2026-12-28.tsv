@@ -1,0 +1,40 @@
+zone	district_id	start_inclusive	end_exclusive	kind	classification	anchors_or_objects	confidence_and_caveat
+Z07	Z07-A	0x03BAB0	0x03DAB0	address_window	Integrator limits knock-control options and idle/start-up coolant	0x08231;0x082E0;0x082E1;0x08CD1;0x087CB;0x0EDD8;0x0EDE8;0x0F146;callback #35	MEDIUM; physical knock input not proven
+Z07	Z07-B	0x03E2B0	0x03FAB0	address_window	Idle/start-up coolant and idle-air feedback	0x08542;0x0EDC8;0x0EDD8;0x0EE08;0x0EE28;0x0EFC4;0x0EFDC;callback #36;sub_28C36	MEDIUM; partial windows only
+Z10	Z10-A	0x04B498	0x04D498	address_window	Load/coolant correction and signed ramp limiting	0x0E0A2;0x0DE5E;0x0AC12;0x0829A;0x0829E;0x0829F;sub_28400;sub_28794	MEDIUM_HIGH; units remain object-specific
+Z10	Z10-B	0x04D498	0x050498	address_window	High-ECT enrichment target AFR fuel/ECT and cranking fade	0x09272;0x092F2;0x0950A;0x09276;0x08578;0x08E64	MEDIUM_HIGH; latency/battery labels are candidates
+Z10	Z10-C	0x050498	0x052B6E	address_window	Internal enrichment/state helpers and ADC support	shared Z04 sub_2AA64 call	MEDIUM; not a single injector algorithm
+Z13	Z13-A	0x05FA70	0x0644B2	routine_cluster	Dominant stateful sub_5FA70 and embedded lookup family	sub_5FA70;0x0E032;0x0E03A;0x0E04A;0x0E520;0x0E668;0x0EEDE;0x0F8BE;0x0F962;0x0F9C2;0x0FF00;sub_644B2/sub_644FE/sub_64522	HIGH structural / LOW physical; no direct sub_71F74 or sub_A6E1C call
+Z14	Z14-A	0x0644B2	0x0664B2	address_window	APS/TPS limits target throttle opening and IAC command	0x10F8A;0x0EFFC;sub_65EBA P2101	HIGH cluster; no physical motor-output proof
+Z14	Z14-B	0x0664B2	0x0684B2	address_window	Knock enable/raw vector and ETC torque blend	0x087CB;0x091EE;0x10286;0x102E6;0x121C4;0x123C4;0x090CC	HIGH structure; physical I/O identities qualified
+Z14	Z14-C	0x0684B2	0x06A4B2	address_window	QH0/ADNV throttle-flow conversion	0x10AC4;0x10AE4;0x10EEA;0x10F2A;0x1100A;0x0B622;0x08F67	HIGH structural; scaling remains object-specific
+Z14	Z14-D	0x06A4B2	0x06C4B2	address_window	Gear estimation ASCD/cruise inputs and QH0 blend	0x10BA4;0x095A6;0x10BC8;0x0971A;0x10D12;0x10D6A	MEDIUM_HIGH; physical speed identity unresolved
+Z14	Z14-E	0x06C4B2	0x06E4B2	address_window	Torque-to-throttle surfaces and P1212 hook	0x0C756;0x0C956;0x0CB56;0x0CD56;sub_6DF26	HIGH structural; DTC trigger gate not complete
+Z14	Z14-F	0x06E4B2	0x070000	address_window	ETC threshold pressure compensation and APS progressivity	0x0AB62;0x0C2D6;0x10206;0x10226;0x10246;0x0C3D6	HIGH for software stages; physical motor sink not proven
+Z15	Z15-A			function_cluster	Central DTC status writer and slot infrastructure	sub_71F74;FFFFA074+3*slot;198-slot atlas	HIGH writer mechanics; not all monitor gates confirmed
+Z15	Z15-B			function_cluster	MAF diagnostic paths	P0101 slot132 sub_76736;P0102/P0103 slots133/134 separate ADC4 monitors	HIGH structural; physical scaling open
+Z15	Z15-C			function_cluster	Misfire classifier and status writers	sub_795AE;sub_70D1A;P0300-P0304 slots6-10	MEDIUM_HIGH; classifier-to-writer branch join open
+Z15	Z15-D			function_cluster	Fuel-trim diagnostic family	P0171/P0172 slots152/151;sub_7C55C;sub_7C9EC	MEDIUM_HIGH; gates/units slot-specific
+Z15	Z15-E			function_cluster	Park/neutral and downstream oxygen/heater diagnostics	P0850;downstream O2/heater family	MEDIUM; individual trip gates not all reconstructed
+Z16	Z16-A	0x0808BC	0x081540	address_window	VSS/transmission-speed and ROM/EEPROM integrity diagnostics	sub_808BC;sub_80EB6;sub_80F32;sub_81350;sub_81440;P0500/P0720/P0603/P0605	MEDIUM_HIGH; slot-specific gates differ
+Z16	Z16-B	0x0816FE	0x082C00	address_window	TPS2 intake-cam transmission and overheat monitors	sub_825AC;sub_82660;sub_828D0;P0011/P0075/P1700/P0217	MEDIUM_HIGH; no actuator pin proof
+Z16	Z16-C	0x082DF8	0x084500	address_window	ASCD/cruise switches speed and CAN communications	sub_82DF8;sub_831DC;sub_83B2C;U1000/U1001/U1010	MEDIUM; external CAN peer unresolved
+Z16	Z16-D	0x084FB2	0x086670	address_window	CKP/CMP intake-cam and input/turbine-speed monitors	sub_84FB2;sub_85190;sub_8531E;sub_8566C;sub_862D4;P0335/P0340/P0011/P1715	MEDIUM_HIGH; phase/actuator links qualified
+Z16	Z16-E	0x086900	0x08A300	address_window	Upstream A/F and heater monitor population	Mode 01/MID 41;P013x/P2A00 family	MEDIUM; some slot writer proofs open
+Z17	Z17-01	0x090000	0x0928FA	mapped_district	Pre-catalyst/cold-start/emissions diagnostics	sub_91AD0;slots 0xC3 P1421 and 0xC2 P1422	MEDIUM_HIGH; DTC associations not full monitor semantics
+Z17	Z17-02	0x0928FA	0x094200	mapped_district	Catalyst-efficiency/P0420 and MID-21 family	sub_9293A;sub_92B7E;sub_93DDE;slot11 P0420	MEDIUM; complete slot trip path open
+Z17	Z17-03	0x094200	0x098A00	mapped_district	Idle knock IAT fuel-temp ECT VSS APP and TPS diagnostics	sub_952EC;sub_9580C;sub_959A4;sub_960A8;sub_974D0;sub_978FE;sub_97A44;sub_97BBC;sub_9838C;sub_98442;sub_98758;sub_9881E;P0506/P0507/P0327/P0328/P0112/P0113/P0127/P0181/P0182/P0183/P0125/P0116/P0117/P0118/P0500/P212x/P2138/P022x/P012x	MEDIUM_HIGH; exact per-slot gates/physical inputs vary
+Z17	Z17-04	0x098A00	0x09D390	mapped_district	SCI2 caller brake-switch and integrity monitors	sub_9908A;sub_9C194;P1805/P0605/P0448	MEDIUM_HIGH; peer/protocol unresolved
+Z17	Z17-05	0x09D390	0x0A4E30	mapped_district	MAP EVAP fuel-level and tank-pressure diagnostic family	sub_9D390;sub_9D8C8;sub_9DA34;sub_9DDCA;sub_9F0AC;sub_9FA50;sub_A14F0..sub_A3350;sub_A44D0;sub_A4664	MEDIUM_HIGH; no purge/vent actuator sink proof
+Z17	Z17-GAP1	0x0A4E30	0x0A5090	unassigned_gap	Unassigned gap	0x260 bytes	OPEN; no interpolation
+Z17	Z17-06	0x0A5090	0x0A8E00	mapped_district	EVAP orchestration and thermostat/P0128 monitor	sub_A5090;sub_A58AE;sub_A6B30;sub_A6E1C;sub_A8252;sub_A8736	MEDIUM_HIGH; no full state-machine claim
+Z17	Z17-GAP2	0x0A8E00	0x0A9700	unassigned_gap	Unassigned gap	0x900 bytes	OPEN; no interpolation
+Z17	Z17-07	0x0A9700	0x0AB050	mapped_district	ETC/throttle and power-steering pressure diagnostics	sub_A979C;sub_A9912;sub_A9E30;sub_AA156;sub_AA36C;sub_AA3E8;sub_AA460;sub_AA8DE..sub_AAF32;sub_AA9F4	MEDIUM_HIGH; fault labels do not prove motor-driver output
+Z17	Z17-GAP3	0x0AB050	0x0ABD58	unassigned_gap	Unassigned gap	0xD08 bytes	OPEN; corrected from 0x708 figure
+Z17	Z17-08	0x0ABD58	0x0AC300	mapped_district	Transmission-oriented DTC relay/writer cluster	sub_ABD58;30 slot-writer calls; proposed 27-code family list	MEDIUM; exact per-slot gates remain mixed
+Z17	Z17-09	0x0AC300	0x0AE670	mapped_district	Accel/decel fuel compensation and SCI2 serial DTC family	sub_AE258;slots31-36 P1610-P1615;0x0ACA2;0x0AD22;0x08438	HIGH for six confirmed trigger gates; peer/protocol unresolved
+Z20	Z20-A			function_cluster	Service-record dispatch and HCAN1 transmit requests	sub_AFE5A;FFFF9A66;HCAN1_TXPR1/TXPR0	HIGH controller mechanics; peer/payload unknown
+Z21	Z21-A			function_cluster	HCAN1 receive parser and payload staging	INT_HCAN1_RM1;sub_B437E;sub_B5392;ROM[0x163A8] to FFFF3DBC	HIGH frame mechanics; peer/message identity unknown
+Z22	Z22-A			function_cluster	OBD Mode 01 and Mode 06 result/report construction	Mode 01 builders; Mode 06 descriptors/reporting	MEDIUM_HIGH; not all result producers identified
+Z20-Z22	XPORT-A			cross_zone_structure	RAM callback-pointer selector and ROM descriptor records	0x163A4 U32[type] to RAM FFFF3BA4/FFFF3DBC;0x163B0 24-byte records fields +0x10/+0x14	HIGH bounded mechanics; index domain unresolved
+Z20-Z22	XPORT-B			unverified_mapping	Proposed service-code-to-handler mapping	0x165F0; proposed 0x41-0x49 and 0x50-0x7E mapping	NOT_PROMOTED; parser index and consumer chain untraced

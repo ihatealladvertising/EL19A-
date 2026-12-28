@@ -1,0 +1,23 @@
+zone	start_inclusive	end_exclusive	length_bytes	category	confidence	update_note
+Z01	0x020404	0x021A9C	5784	Interrupt/task dispatch implementation and callback execution	HIGH	122-entry callback list is implemented in Z01; Z02 provides interrupt-side caller
+Z02	0x021A9C	0x025D36	17050	Interrupt-side entry snapshots shared arithmetic and lookup helpers	HIGH	No boundary change
+Z03	0x025D36	0x02A000	17098	Timer capture compare and event scheduling	MEDIUM_HIGH	Shared four-channel DCNT8A-D scheduler
+Z04	0x02A000	0x031DAA	32170	ADC acquisition SCI1 and diagnostic request dispatch	MEDIUM	No boundary change
+Z05	0x031DAA	0x036A26	19580	DTC/status response readers and 0x0FEE0 lookup caller	HIGH	Z05 initiates curve lookup; Z06 conditions result
+Z06	0x036A26	0x03B2B0	18570	Airflow/throttle-target conditioning and feedback	MEDIUM_HIGH	Includes ADC-derived correction path
+Z07	0x03B2B0	0x040000	19792	Knock-control options idle/start-up coolant and idle-air feedback	MEDIUM	Physical knock-input bridge remains open
+Z08	0x040000	0x04A784	42884	Ignition calculation and mode-dependent correction preparation	MEDIUM_HIGH	No boundary change
+Z09	0x04A784	0x04B498	3348	Four-channel fuel-duration calculation and timer handoff	HIGH	No boundary change
+Z10	0x04B498	0x052B6E	30422	Engine-load/coolant correction ramp limiting and enrichment/cranking	MEDIUM_HIGH	Latency/battery candidate units remain open
+Z11	0x052B6E	0x05D2AC	42814	Per-channel fuel baseline/delta and shaping with mixed timer logic	MEDIUM	No boundary change
+Z12	0x05D2AC	0x05FA70	10180	SCI2 transaction and separate timer/event services	MEDIUM	No boundary change
+Z13	0x05FA70	0x0644B2	19010	Dominant stateful sub_5FA70 routine and embedded lookups	MEDIUM structural / LOW physical	No direct DTC-writer callsite in this routine body
+Z14	0x0644B2	0x070000	47950	APS/TPS ETC torque QH0/ADNV gear/ASCD and progressivity	MEDIUM_HIGH	Mapped subpaths HIGH; units and motor sink unresolved
+Z15	0x070000	0x080000	65536	Central DTC status writer and MAF/misfire/fuel-trim monitors	HIGH	Monitor gates remain slot-specific
+Z16	0x080000	0x090000	65536	Speed/integrity/throttle/cam/overheat/cruise/CAN/A-F monitor clusters	MEDIUM_HIGH	Mapped clusters plus event/history support
+Z17	0x090000	0x0AE670	124528	Nine mapped emissions/sensor/EVAP/ETC/transmission/serial diagnostic districts	MEDIUM_HIGH structural	Three gaps total 0x1868 bytes; mapped coverage 94.98%
+Z18	0x0AE670	0x0AFB1A	5290	Periodic callback and Channel-7 BFR7B state/output route	MEDIUM	VVT identity unproven
+Z19	0x0AFB1A	0x0AFE5A	832	HCAN1 overrun and controller/mailbox maintenance	MEDIUM_HIGH	No boundary change
+Z20	0x0AFE5A	0x0B437E	17700	Service-record dispatcher and HCAN1 transmit request	MEDIUM_HIGH	External peer/payload meanings unresolved
+Z21	0x0B437E	0x0B5818	5274	HCAN1 receive interrupt parser and payload staging	HIGH	Receive/parser mechanics established
+Z22	0x0B5818	0x0C2CC8	54448	Diagnostic/reporting builders including Mode 01 and Mode 06	MEDIUM_HIGH	Full candidate service-code mapping not promoted

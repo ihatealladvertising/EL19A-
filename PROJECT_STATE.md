@@ -1,3 +1,17 @@
+## 2026-12-28 — main application functional-zone refinement V2
+
+- Published `EVIDENCE/EL19A_MAIN_APP_FUNCTIONAL_ZONES_V2_2026-12-28.md`, the refreshed 22-zone table, machine-readable JSON and `EVIDENCE/EL19A_MAIN_APP_SUBZONE_OVERLAY_V2_2026-12-28.tsv`.
+- Preserved the original `[0x020404,0x0C2CC8)` 22-zone partition and V1 byte/code/data/function counts; V2 adds structural sub-zone overlays for Z07, Z10, Z13, Z14, Z15–Z17 and Z20–Z22.
+- Refreshed confidence: Z07 MEDIUM; Z10 MEDIUM_HIGH; Z13 MEDIUM structurally / LOW physically; Z14 MEDIUM_HIGH overall; Z15 HIGH for DTC mechanics with slot-specific gates; Z16 MEDIUM_HIGH; Z17 MEDIUM_HIGH structurally; Z20 MEDIUM_HIGH; Z21 HIGH for receive/parser mechanics; Z22 MEDIUM_HIGH.
+- Mapped nine Z17 districts and retained three explicit gaps. Correct third gap: `0x0AB050–0x0ABD58 = 0xD08`; total unassigned `0x1868` bytes; mapped `0x1CE08` of `0x1E670` bytes (94.98%).
+- Reconciled the DTC atlas: slot identity, writer-site association and confirmed trigger gates remain separate. The `sub_ABD58` transmission-oriented writer cluster has 30 indexed calls; the 27-code proposed family mapping is not proof of 27 individually reconstructed gates. P1610–P1615 retain six confirmed static and runtime qualifier gates.
+- Kept the proposed `0x41–0x49` / `0x50–0x7E` service-code mapping NOT PROMOTED. WO65026 proves bounded `0x163B0` 24-byte-stride descriptor reads and the separate `0x163A4` U32 RAM callback-base selector, not the complete service-code mapping. `0x165F0` awaits parser-index and downstream-consumer tracing.
+- Callback-table note: `0x2187C` is implemented by `sub_20DCE` in Z01, with Z02 as the interrupt-side caller; callback membership shows reachability, not zone ownership.
+- V23 remains the canonical working XML/XDF pair; V24 remains a noncanonical label-only preview. No new calibration labels, units or values were promoted.
+- RECORD_ONLY. No ROM/LST/A2L/XML/XDF/calibration, tool, work-order lifecycle or live-ECU changes.
+
+**State:** UNLOCKED
+
 ## 2026-12-28 — three common ignition maps joined to final timing correction
 
 - Published [EVIDENCE/EL19A_THREE_MAP_TO_FINAL_TIMING_PATH_2026-12-28.md](EVIDENCE/EL19A_THREE_MAP_TO_FINAL_TIMING_PATH_2026-12-28.md) and indexed it in `EVIDENCE/README.md`.

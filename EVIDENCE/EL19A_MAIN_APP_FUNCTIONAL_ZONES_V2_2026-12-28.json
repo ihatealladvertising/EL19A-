@@ -1,0 +1,88 @@
+{
+  "schema": "EL19A_MAIN_APP_FUNCTIONAL_ZONES_V2",
+  "date": "2026-12-28",
+  "disposition": "RECORD_ONLY",
+  "target": {
+    "rom": "VERSA f501.bin",
+    "fid": "8CMCKRN5",
+    "processor": "SH705822N",
+    "bytes": 1048576,
+    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+  },
+  "listing": {
+    "name": "EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS.lst",
+    "sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549"
+  },
+  "top_level": {
+    "zone_count": 22,
+    "start": "0x020404",
+    "end_exclusive": "0x0C2CC8",
+    "boundaries_changed": false,
+    "v1_partition_preserved": true
+  },
+  "callback_list": {
+    "address": "0x2187C",
+    "entries": 122,
+    "implementation_zone": "Z01",
+    "interrupt_side_caller_zone": "Z02"
+  },
+  "z17_coverage": {
+    "z17_total_bytes": 124528,
+    "z17_mapped_bytes": 118280,
+    "z17_unassigned_bytes": 6248,
+    "z17_unassigned_hex": "0x1868",
+    "z17_mapped_percent": 94.9826545034,
+    "z17_gaps": [
+      {
+        "start": "0x0A4E30",
+        "end_exclusive": "0x0A5090",
+        "bytes": 608,
+        "hex": "0x260"
+      },
+      {
+        "start": "0x0A8E00",
+        "end_exclusive": "0x0A9700",
+        "bytes": 2304,
+        "hex": "0x900"
+      },
+      {
+        "start": "0x0AB050",
+        "end_exclusive": "0x0ABD58",
+        "bytes": 3336,
+        "hex": "0xD08"
+      }
+    ]
+  },
+  "dispatch_table_status": {
+    "0x163A4": "U32 pointer selector for RAM callback-record bases",
+    "0x163B0": "ROM descriptor records with 24-byte stride at bounded callsites; extent and legal index domain unresolved",
+    "0x165F0": "Separate byte-array lookup; complete parser-index and downstream dispatch semantics not established",
+    "0x41-0x49 / 0x50-0x7E": "Proposed service-to-handler mapping NOT_PROMOTED"
+  },
+  "confidence_updates": {
+    "Z07": "MEDIUM",
+    "Z10": "MEDIUM_HIGH",
+    "Z13": "MEDIUM structural / LOW physical",
+    "Z14": "MEDIUM_HIGH overall",
+    "Z15": "HIGH for DTC mechanics; per-slot gates vary",
+    "Z16": "MEDIUM_HIGH",
+    "Z17": "MEDIUM_HIGH structural",
+    "Z20": "MEDIUM_HIGH",
+    "Z21": "HIGH receive/parser mechanics",
+    "Z22": "MEDIUM_HIGH"
+  },
+  "source_artifacts": [
+    "EL19A_MAIN_APP_FUNCTIONAL_ZONES_V1.md",
+    "EL19A_ROM_CARTOGRAPHY_V14_DETAILED_ZONE_INSPECTION_2026-12-26.md",
+    "EL19A_DTC_198_SLOT_ATLAS_2026-12-26.md",
+    "../CONTROL/WO65026.md",
+    "../CONTROL/WO90380.md",
+    "../CONTROL/WO90383.md"
+  ],
+  "non_changes": [
+    "No ROM/LST/A2L/XML/XDF changes",
+    "No calibration values/axes/scalings changed",
+    "No tooling or work-order lifecycle changes",
+    "No physical or live-ECU tests"
+  ]
+}
