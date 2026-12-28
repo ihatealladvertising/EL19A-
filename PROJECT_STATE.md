@@ -841,3 +841,14 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - Mapped independent read consumers of bits 0, 1, 2, 3, 4 and 7. The byte is a multi-bit runtime state/control field in usage, but flag names/physical meanings remain unassigned.
 - The `GBR=FFFF1E54` routine reads `GBR+0x14` at 0x3C160/18C/196/1D8/2C6 and does not write it in the reviewed path. Known-base fixed-offset stores and apparent `FFFF1E63+5` candidates do not identify a bit-7 setter; false register aliases were excluded.
 - Setter remains OPEN. Caller-inherited GBR contexts, dynamic/indexed stores and generic block-copy routes have not been exhaustively closed. No calibration label/scaling, XML/XDF, ROM byte or work-order lifecycle changed; RECORD_ONLY.
+
+## 2026-12-28 — FFFF1992 initialization-latch re-entry boundary
+
+- Published [EVIDENCE/EL19A_FFFF1992_LATCH_REENTRY_BOUNDARY_2026-12-28.md](EVIDENCE/EL19A_FFFF1992_LATCH_REENTRY_BOUNDARY_2026-12-28.md) and indexed it in `EVIDENCE/README.md`.
+- Corrected the latch identity: the `FFFF1992` zero-seed selector is `FFFF1E55.bit7` (`FFFF1E54+1)), distinct from `FFFF1E68.bit7`, which gates the `0x0A0F2` lookup.
+- Confirmed the updater at `calculate_state_dependent_correction_1992 @ 0x46E3E` loads `ROM[0x82D4]=0x00` and writes zero to `FFFF1992` when `FFFF1E55.bit7` is clear; otherwise it writes the bounded calculated result.
+- Found a conditional writer/clearer in `INT_ATU02_ICI0A`: `0x26B08–0x26B0E` sets `FFFF1E55.bit7`; after the `FFFF1990+0x25` counter reaches at least four, the paths rejoin at `0x26BAA` and `0x26BAC–0x26BAE` clears it. The set predicate uses bit 3 of ROM-derived `0x1285C`; a separate gate reads bit 7 of `FFFF8684+6`.
+- `sub_2088C` is called at `0x268DE–0x268E2` before the later set/clear logic in that ISR. Therefore the writer does not prove initialization before a callback in the same invocation; the mutation can affect later timing updates. The latch is mutable runtime state, not monotonic one-time initialization. The zero seed can be re-entered after a clear.
+- Normal `Poweron_Reset` still does not establish the initial value of this RAM area; the separate conditional service zero-fill path is not proven to execute on every start. First-update state remains unresolved.
+- No target-proven MBT reference or physical cylinder-TDC phase anchor was found. The `0x0A0F2` physical X-axis domain and strategy reference remain unresolved; no calibration labels/scalings were promoted.
+- RECORD_ONLY. `CONTROL/WO90274.md` remains IN_PROGRESS. No ROM, A2L, XML/XDF, tooling or work-order lifecycle changed.
