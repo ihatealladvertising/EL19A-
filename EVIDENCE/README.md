@@ -163,3 +163,5 @@ See [ARCHIVE](ARCHIVE/) for dated archival batches.
 - [FFFF1E68.bit7 literal/indexed writer follow-up, 2026-12-28](EL19A_FFFF1E68_BIT7_PRODUCER_BOUNDARY_2026-12-27.md) — closes the 33 literal `GBR+0x14` store sites and resolves the identified indexed-register false aliases; bit-7 setter remains open.
 
 - [CONSULT ignition-adjustment path — bounded target trace, 2026-12-28](EL19A_CONSULT_IGNITION_ADJUSTMENT_TRACE_2026-12-28.md) — maps five Mode $22 timing CIDs to `FFFF85CB`; records the SCI1 service-`0x31` handler's selector masks and two-byte parameter staging; explicitly leaves the ±2° function, degree scale, ignition join and persistence unresolved. RECORD_ONLY.
+
+- [EL19A 0x27 seed/key, 0x5FE0 codec constant and flash-protection gates, 2026-12-28](EL19A_0X27_SEEDKEY_SCODE_AND_FLASH_PROTECTION_STATIC_TRACE_V1.md) � extracts sub_31382 seed->key transform, documents U32[0x5FE0]=0x124DCA1B NCS-family usage, boot RIPEMD-160 gate and diagnostic protection flags; no live ECU communication or circumvention implementation. RECORD_ONLY.
