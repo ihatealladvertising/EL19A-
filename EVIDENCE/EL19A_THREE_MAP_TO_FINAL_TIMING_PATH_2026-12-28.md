@@ -45,13 +45,13 @@ FFFF1D13 = max(m - d, 0)
 
 The instructions load the `0x2D0` staging byte, mask `0x7F`, retain the result in a register, and later subtract `U8[FFFF859C+9]` (effective address `FFFF85A5`). A negative result is replaced with zero before the byte is stored at `FFFF1D13`.
 
-`FFFF108D` receives the same masked value, but its lack of later direct readers does not break this path: the calculation of `FFFF1D13` uses the retained register value, not a reload from `FFFF108D`. `FFFF108F` and `FFFF108E` are separate `FFFF1325)-derived outputs and are not the numeric input used by this timing route.
+`FFFF108D` receives the same masked value, but its lack of later direct readers does not break this path: the calculation of `FFFF1D13` uses the retained register value, not a reload from `FFFF108D`. `FFFF108F` and `FFFF108E` are separate `FFFF1325`-derived outputs and are not the numeric input used by this timing route.
 
 ## 4. Mode-dependent correction and copy into the ATU working block
 
 `sub_44E74` tests `FFFF860B.bit3`.
 
-**Normal branch — bit 3 clear.** It reads `FFFF1D13`, `FFFF1D3B`, `FFFF1D1A`, UBYTE `FFFF108C`, UBYTE `FFFF1301), and UBYTE `FFFF16DA`, then forms and signed-clamps the intermediate written to `FFFF14BC):
+**Normal branch — bit 3 clear.** It reads `FFFF1D13`, `FFFF1D3B`, `FFFF1D1A`, UBYTE `FFFF108C`, UBYTE `FFFF1301`, and UBYTE `FFFF16DA`, then forms and signed-clamps the intermediate written to `FFFF14BC`:
 
 ```
 R = clamp(
@@ -126,7 +126,7 @@ Consequently, in the ordinary `sub_470CC` branch and absent overrides:
 
 ## 8. Calibration sensitivity and practical limits
 
-A +1 change to the **interpolated low-seven-bit result** increases `FFFF1D13` by one only while `m > U8[FFFF85A5]`. In the normal `FFFF860B.bit3=0` branch it then enters the arithmetic at a +1 coefficient. That does not guarantee a +1 PID degree for every one-cell edit: bilinear interpolation, coolant blend/selection, the zero floor, selected `FFFF14BC/FFFF14BD` state, `FFFF1CE2` slew/bounds, `FFFF1C79), the `0x0A0F2`/ `0x0E850` limits, the state-dependent terms and final output overrides can absorb or delay the change.
+A +1 change to the **interpolated low-seven-bit result** increases `FFFF1D13` by one only while `m > U8[FFFF85A5]`. In the normal `FFFF860B.bit3=0` branch it then enters the arithmetic at a +1 coefficient. That does not guarantee a +1 PID degree for every one-cell edit: bilinear interpolation, coolant blend/selection, the zero floor, selected `FFFF14BC/FFFF14BD` state, `FFFF1CE2` slew/bounds, `FFFF1C79`, the `0x0A0F2`/ `0x0E850` limits, the state-dependent terms and final output overrides can absorb or delay the change.
 
 For any future controlled calibration comparison, preserve bit 7 as a separate flag and edit only the low-seven-bit numeric field; never allow an arithmetic carry across bit 7. Do not import donor `−0x40` or degrees scalings into the three tables: the target's own mask, subtractions, mode logic and downstream command mapping are the evidence. No calibration edit is recommended or performed by this record.
 
@@ -134,7 +134,7 @@ For any future controlled calibration comparison, preserve bit 7 as a separate f
 
 - `loc_472DC`: map selector, coolant branches, blend logic, and `FFFF1324/1325` staging (`0x472DC–0x4762A`).
 - `sub_22CB8 / loc_23254`: low-seven-bit interpolation and separately propagated marker (`0x23254–0x232C0`).
-- `sub_4410E`: `FFFF1324 & 0x7F` to `FFFF1D13) via `FFFF85A5` (`0x4410E–0x4415A`).
+- `sub_4410E`: `FFFF1324 & 0x7F` to `FFFF1D13` via `FFFF85A5` (`0x4410E–0x4415A`).
 - `sub_44E74 / sub_45114`: mode branch and selected `FFFF14BC/14BD → FFFF1D4C) (`0x44E74–0x44F00`, `0x45114–0x4515C`).
 - `sub_20DCE`: `FFFF1D12 → FFFF1CA8` 0x6A-byte copy (`0x21222–0x21236`).
 - `sub_46BC8 / sub_46E3E / sub_470CC`: bounded correction, state-dependent sum, output command (`0x46BC8–0x47182`).
