@@ -191,3 +191,17 @@ The previous continuation correctly identified both FFFFB4A8 writers but left th
 This corrects the earlier statement that `sub_43CA0` necessarily wins the normal recurring snapshot. The best label for FFFFB374[0] remains a signed timing-state addend, but its immediate source is conditional: the callback-73 selected correction or the later callback-79 serial response byte. Neither physical identity nor engineering unit is established.
 
 **Disposition:** RECORD_ONLY. No calibration definitions or ROM bytes changed. WO90274 remains IN_PROGRESS.
+
+
+## 2026-12-27 follow-up — callback-79 serial-refresh gates
+
+The callback-order correction above is now complemented by exact gate polarity:
+
+- `loc_2B340` at `0x2B342–0x2B348` reads `FFFF353B` (`FFFF34C1+0x7A)) and tests bit 3. Set means skip `sub_BE352`; clear means enter it.
+- `sub_2B268` clears `FFFF353B.bit3` at `0x2B2E2–0x2B2EA`, after `sub_BE2B8`. It is called from the control/message path at `0x2B6CC` and from the `sub_B84BA` path at `0xB84C6`. The set-side producer census remains open.
+- Inside `sub_BE352`, `0xBF03A–0xBF044` tests `FFFF2171.bit6`: set skips `sub_2391A`; clear calls it. `0xBF048–0xBF052` then clears that bit. The upstream set-side producer and live cadence remain open.
+- `sub_2391A` must still pass its staged result checks and reach `sub_23AF0 → sub_23B50) before the duplicated-byte serial UWORD is actually stored at `FFFFB4A8).
+
+Thus, after callback 73's `sub_43CA0` write, callback 79 becomes the final writer only when `FFFF353B.bit3=0`, `FFFF2171.bit6=0` at the internal test, and the `sub_2391A` result reaches `sub_23B50`. Otherwise callback 73's value remains for the `0x21254` snapshot. This static callback sequence explains the known precedence; do not describe this path as requiring an asynchronous communication-handler interleave.
+
+**Next discriminator:** locate all set-side writers for the two bits, then correlate their live states with the serial result path. RECORD_ONLY.
