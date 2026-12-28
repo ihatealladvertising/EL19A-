@@ -20,7 +20,7 @@ The competing `FFFFB4A8[0]` writers are now separated by their caller and exact 
 
 `sub_23B50`, reached through `sub_2391A`, builds five UWORDs in the `FFFFB4A0` block from serial response bytes. The fifth UWORD at `FFFFB4A8` duplicates the byte associated with request `0x1FAC`: response byte `V` becomes `0xVVVV`. This is a serial response/staging representation, not intrinsically a signed correction value. The routine has two callers: `sub_238A4`, reached from `INT_TRAPA62` through `sub_24C70` before the callback loop; and `sub_BE352`, which is conditionally called by the later 122-callback entry `loc_2B31E` (callback 79). The call at `0xBF044` is inside `sub_BE352`, not a third independent caller.
 
-The explicit `INT_TRAPA62` entry calls `sub_24C70` (which reaches the serial-population route) before it enters `sub_20DCE`. This establishes the setup order for that path, but it does not prove that a separate handler can never refresh the serial block asynchronously.
+The explicit `INT_TRAPA62` entry calls `sub_24C70` (which reaches the serial-population route) before it enters `sub_20DCE`. That pre-loop value is later replaced by callback 73 unless the separate, in-loop callback-79 route refreshes it after callback 73. The two statically identified callers of `sub_2391A` are `sub_238A4` (pre-loop setup) and `sub_BE352` (callback 79); no additional asynchronous caller is required to explain the competing last-writer behavior.
 
 ### 2.2 Per-cycle correction writer
 
@@ -43,6 +43,21 @@ After the callback dispatch, `sub_20DCE` executes the copy setup:
 The order matters, but the last writer is not always `sub_43CA0`. The 122-entry table begins at `off_2187C = 0x2187C`, with four-byte pointers in ascending order. Its entry at `0x2199C` is `loc_467CE`, at zero-based index 72 (callback 73); this calls `sub_43CA0`. Its later entry at `0x219B4` is `loc_2B31E`, at zero-based index 78 (callback 79); this can call `sub_BE352`, which may call `sub_2391A` and then `sub_23B50`. When the later path reaches `sub_23B50`, its word store to `FFFFB4A8` occurs after `sub_43CA0` and is therefore the last writer before the snapshot. If the later path is gated off or the serial routine does not reach `sub_23B50`, the `sub_43CA0` byte remains. The earlier `INT_TRAPA62 → sub_24C70 → sub_238A4 → sub_2391A` serial population occurs before the callback loop and is overwritten by callback 73 unless callback 79 refreshes it again.
 
 **Scheduling boundary:** the later serial writer is not an unexplained asynchronous interleave: its second caller `sub_BE352` is reached from callback 79 (`loc_2B31E`), after callback 73 (`loc_467CE`). The normal callback ordering itself explains the competing last-writer outcome. No live execution trace has yet captured which gates are set on the user's ECU or how often the late serial refresh succeeds.
+
+
+
+### 2.4 Conditions for the later serial refresh
+
+Callback 79's gate and the internal serial-refresh gate are now identified at the byte/bit level:
+
+- At `0x2B342–0x2B348`, `loc_2B340` reads `FFFF34C1+0x7A = FFFF353B` and tests bit 3. **Bit 3 set skips `sub_BE352`; bit 3 clear permits the call.**
+- `sub_2B268` explicitly clears this bit at `0x2B2E2–0x2B2EA`, after its `sub_BE2B8` work. The routine is called from the message/control path around `0x2B6CC` and from `sub_B84BA` around `0xB84C6`. This proves a clear writer and two call paths, but does not identify every possible set writer or the live cadence.
+- Inside `sub_BE352`, at `0xBF03A–0xBF044`, the routine tests `FFFF2150+0x21 = FFFF2171`, bit 6. **Bit 6 set skips `sub_2391A`; bit 6 clear calls it.** After the call, `0xBF048–0xBF052` clears bit 6 in the same byte.
+- Reaching `sub_2391A` is necessary but not alone sufficient for the serial UWORD store: its staged status/result checks must take the `sub_23AF0 → sub_23B50` route. When `sub_23B50` is reached, it writes the duplicated-byte request-`0x1FAC` UWORD to `FFFFB4A8` after callback 73's `sub_43CA0` store.
+
+The resulting condition for serial last-writer precedence is therefore: callback 79's `FFFF353B.bit3` is clear; `sub_BE352` is entered; `FFFF2171.bit6` is clear at its internal test; and `sub_2391A`'s staged result reaches `sub_23B50`. Failure at any gate leaves the callback-73 correction as the current `FFFFB4A8[0]` value before the snapshot.
+
+**Still open:** the complete producer/set-side census for `FFFF353B.bit3` and `FFFF2171.bit6`, their live values/cadence, and the serial-result condition in a real execution. This is a targeted producer/live-state question, not evidence for an asynchronous race.
 
 ## 3. Physical meaning of FFFFB374
 
@@ -91,6 +106,6 @@ The two timing operands remain independent: `FFFFB374[0]` is added on both `FFFF
 
 ## 5. Evidence boundary and next useful discriminator
 
-The writer and consumer paths are now statically resolved to a degree that supports neutral software labels. What remains is dynamic behavior, not another broad xref sweep: capture the incoming message frame / selector / mode and observe whether the parser writes `0xC0`, `0xFF`, or zero at `FFFF9B22`; separately verify whether any asynchronous serial refresh can interleave with the `sub_43CA0 → 0x21254 snapshot` window.
+The writer and consumer paths are statically resolved to a degree that supports neutral software labels. The remaining bounded work is the set-side producer census for `FFFF353B.bit3` and `FFFF2171.bit6`, followed by a live capture of those gate values and whether the serial-result path reaches `sub_23B50`. For `FFFF9B22`, a captured incoming message frame / selector / mode can verify whether the parser writes `0xC0`, `0xFF`, or zero. The static callback order already explains the competing `FFFFB4A8` last-writer outcomes; no asynchronous interleave is needed to explain them.
 
 **RECORD_ONLY.** No calibration definition, ROM payload, physical pin assignment, or knock-control meaning is promoted by this checkpoint.
