@@ -197,7 +197,7 @@ This corrects the earlier statement that `sub_43CA0` necessarily wins the normal
 
 The callback-order correction above is now complemented by exact gate polarity:
 
-- `loc_2B340` at `0x2B342–0x2B348` reads `FFFF353B` (`FFFF34C1+0x7A)) and tests bit 3. Set means skip `sub_BE352`; clear means enter it.
+- `loc_2B340` at `0x2B342–0x2B348` reads `FFFF353B` (`FFFF34C1+0x7A`) and tests bit 3. Set means skip `sub_BE352`; clear means enter it.
 - `sub_2B268` clears `FFFF353B.bit3` at `0x2B2E2–0x2B2EA`, after `sub_BE2B8`. It is called from the control/message path at `0x2B6CC` and from the `sub_B84BA` path at `0xB84C6`. The set-side producer census remains open.
 - Inside `sub_BE352`, `0xBF03A–0xBF044` tests `FFFF2171.bit6`: set skips `sub_2391A`; clear calls it. `0xBF048–0xBF052` then clears that bit. The upstream set-side producer and live cadence remain open.
 - `sub_2391A` must still pass its staged result checks and reach `sub_23AF0 → sub_23B50) before the duplicated-byte serial UWORD is actually stored at `FFFFB4A8).
