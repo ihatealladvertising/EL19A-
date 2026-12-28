@@ -302,6 +302,14 @@ public final class F501ModuleTests {
         }
         check(F501Capabilities.state(F501Capabilities.Capability.RAM_FLASH_KERNEL_PROVISIONING)
                 == F501Capabilities.State.UNRESOLVED, "RAM kernel provisioning is UNRESOLVED");
+        check(F501Capabilities.state(F501Capabilities.Capability.SECURITY_KEY_ALGORITHM_STATIC)
+                == F501Capabilities.State.ESTABLISHED, "static sub_31382 algorithm is ESTABLISHED");
+        check(F501Capabilities.state(F501Capabilities.Capability.SECURITY_KEY_ALGORITHM)
+                == F501Capabilities.State.UNESTABLISHED, "live key usability remains UNESTABLISHED");
+        check(F501Capabilities.state(F501Capabilities.Capability.SECURITY_SID_27_81_82)
+                == F501Capabilities.State.UNESTABLISHED, "live 0x27 exchange remains UNESTABLISHED");
+        check(F501Capabilities.state(F501Capabilities.Capability.BOOT_RAM_INTEGRITY_GATE)
+                == F501Capabilities.State.UNESTABLISHED, "boot RAM integrity gate remains UNESTABLISHED");
 
         MockReaderTransport t = new MockReaderTransport(stock);
         t.open();

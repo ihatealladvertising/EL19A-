@@ -165,3 +165,5 @@ See [ARCHIVE](ARCHIVE/) for dated archival batches.
 - [CONSULT ignition-adjustment path — bounded target trace, 2026-12-28](EL19A_CONSULT_IGNITION_ADJUSTMENT_TRACE_2026-12-28.md) — maps five Mode $22 timing CIDs to `FFFF85CB`; records the SCI1 service-`0x31` handler's selector masks and two-byte parameter staging; explicitly leaves the ±2° function, degree scale, ignition join and persistence unresolved. RECORD_ONLY.
 
 - [EL19A 0x27 seed/key, 0x5FE0 codec constant and flash-protection gates, 2026-12-28](EL19A_0X27_SEEDKEY_SCODE_AND_FLASH_PROTECTION_STATIC_TRACE_V1.md) � extracts sub_31382 seed->key transform, documents U32[0x5FE0]=0x124DCA1B NCS-family usage, boot RIPEMD-160 gate and diagnostic protection flags; no live ECU communication or circumvention implementation. RECORD_ONLY.
+
+- [EL19A flash-protection static closure, 2026-12-28](EL19A_FLASH_PROTECTION_STATIC_CLOSURE_V1.md) � reconciles loc_400 as RAM-region RIPEMD-160 gate, pins handler identities and 0x165F0 vs 0x163A4 tables, confirms FFFF1800..1848 staging negative, and records 124/124 offline module tests with fail-closed capability gate. RECORD_ONLY.
