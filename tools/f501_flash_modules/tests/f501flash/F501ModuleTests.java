@@ -73,6 +73,7 @@ public final class F501ModuleTests {
         testMockFaults(stock);
         testWorkflow(stock);
         testUnregisteredApplicationSids(stock);
+        testStaticSeedKeyReference();
         testIntegrationAndSave(stock, romPath);
 
         System.out.printf("%nOFFLINE TESTS: %d passed, %d failed%n", passed, failed);
@@ -391,5 +392,38 @@ public final class F501ModuleTests {
         String meta = new String(Files.readAllBytes(Paths.get(outBase + ".meta.json")), StandardCharsets.UTF_8);
         check(meta.contains("8CMCKRN5") && meta.contains(RomImage.STOCK_SHA256)
                 && meta.contains("\"bytes_written\":1048576"), "metadata has target/range/count/hash");
+    }
+
+    /**
+     * Offline verification of WO90385's statically extracted sub_31382
+     * seed->key arithmetic (constant 0xC6E19CF0). Reference test vectors only;
+     * no live 0x27 exchange or security-access capability is exposed.
+     */
+    private static void testStaticSeedKeyReference() {
+        eq(0xD46F0000L, staticSub31382(0x00000000L), "sub_31382 vector seed 0x00000000");
+        eq(0x6D075678L, staticSub31382(0x12345678L), "sub_31382 vector seed 0x12345678");
+        eq(0x0D709CF0L, staticSub31382(0xC6E19CF0L), "sub_31382 vector seed 0xC6E19CF0");
+        eq(0x2A19FFFFL, staticSub31382(0xFFFFFFFFL), "sub_31382 vector seed 0xFFFFFFFF");
+    }
+
+    private static long staticSub31382(long seed) {
+        int seedHi = (int) ((seed >>> 16) & 0xFFFF);
+        int seedLo = (int) (seed & 0xFFFF);
+        int k = 0xC6E19CF0;
+        int c0 = (k >>> 16) & 0xFFFF;
+        // sub_3146C: c1 = low16(seed_hi ^ f4(seed_lo, c0))
+        int t0 = (seedLo + c0) & 0xFFFF;
+        long r2 = ((long) t0 << 2);
+        long f4 = (r2 + (r2 >>> 16) + t0 - 1) & 0xFFFFFFFFL;
+        int c1 = (seedHi ^ (int) f4) & 0xFFFF;
+        // sub_3148E swaps [r15] and [r15+4]; sub_31498 uses seed_hi, seed_lo, c1
+        int t = (seedHi + c1) & 0xFFFF;
+        long u = ((long) t << 1);
+        u = (u + (u >>> 16) + t - 1) & 0xFFFFFFFFL;
+        int v = (int) (u & 0xFFFF);
+        long w = (long) v << 4;
+        int f1 = (v ^ (int) ((w + (w >>> 16)) & 0xFFFF)) & 0xFFFF;
+        int kHi = (seedLo ^ f1) & 0xFFFF;
+        return ((long) kHi << 16) | (seedLo & 0xFFFFL);
     }
 }

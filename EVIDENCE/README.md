@@ -167,3 +167,5 @@ See [ARCHIVE](ARCHIVE/) for dated archival batches.
 - [EL19A 0x27 seed/key, 0x5FE0 codec constant and flash-protection gates, 2026-12-28](EL19A_0X27_SEEDKEY_SCODE_AND_FLASH_PROTECTION_STATIC_TRACE_V1.md) — extracts sub_31382 seed->key transform, documents U32[0x5FE0]=0x124DCA1B NCS-family usage, boot RIPEMD-160 gate and diagnostic protection flags; no live ECU communication or circumvention implementation. RECORD_ONLY.
 
 - [EL19A flash-protection static closure, 2026-12-28](EL19A_FLASH_PROTECTION_STATIC_CLOSURE_V1.md) — reconciles loc_400 as RAM-region RIPEMD-160 gate, pins handler identities and 0x165F0 vs 0x163A4 tables, confirms FFFF1800..1848 staging negative, and records 124/124 offline module tests with fail-closed capability gate. RECORD_ONLY.
+
+- [EL19A offline safe-flash supporting side, 2026-12-28](EL19A_OFFLINE_SAFE_FLASH_SUPPORT_SIDE_V1.md) — completes static censuses, offline RomInspectMain triage of f501_MOD.bin (658 B / 53 ranges, zero protection-region changes), corrected sub_31382 vectors with WO90385 addendum, and 146/146 offline tests. RECORD_ONLY.
