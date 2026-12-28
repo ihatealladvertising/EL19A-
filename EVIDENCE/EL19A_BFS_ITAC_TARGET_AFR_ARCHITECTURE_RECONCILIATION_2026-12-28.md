@@ -65,7 +65,7 @@ The branches join in `sub_4DAB0` at UWORD `FFFF1C8C`. `sub_4E034` forms `FFFF1C9
 
 ## 4. Per-channel arithmetic and timer contribution
 
-`sub_5425C` combines `FFFF1C9A`, dynamic `FFFF1471`, and the selected `FFFF8494` / `FFFF1024` UWORD factor. It calculates a channel word at `FFFF1D66+2*ch`, conditionally refreshes a separate baseline at `FFFF15C8+2*ch`, then writes a signed clamped difference to `S16[FFFF119C+2*ch]`.
+`sub_5425C` combines `FFFF1C9A`, dynamic `FFFF1471`, and the selected `FFFF8494` / `FFFF1024` UWORD factor. The shared `sub_223FC` helper executes seven arithmetic-right shifts (including its RTS delay-slot instruction), so the normalization of `FFFF1C9A × FFFF1471` in this caller is ASR7, not ASR6. The normalized result is multiplied by the selected UWORD factor and shifted right 15 before the channel word is stored at `FFFF1D66+2*ch`. The routine conditionally refreshes a separate baseline at `FFFF15C8+2*ch`, then writes a signed clamped difference to `S16[FFFF119C+2*ch]`.
 
 The dual-write and signed-delta edge is explicitly resolved by `EVIDENCE/WO90366_OPEN_EDGE_RESOLUTION_V1.md` and REC-000095. Do not confuse `FFFF1D66` (channel base), `FFFF15C8` (reference/baseline) and `FFFF119C` (signed difference).
 
