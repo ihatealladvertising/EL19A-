@@ -1,3 +1,12 @@
+## 2026-12-27 — callback-79 serial refresh gate conditions
+
+- Callback 79's entry gate is `FFFF353B.bit3` (`FFFF34C1+0x7A`): `loc_2B340` skips `sub_BE352` when set and calls it when clear.
+- `sub_2B268` clears `FFFF353B.bit3` at `0x2B2E2–0x2B2EA`, after `sub_BE2B8`; known callers are the control/message path around `0x2B6CC` and `sub_B84BA` around `0xB84C6`. Complete set-side writer census remains open.
+- Inside `sub_BE352`, `0xBF03A–0xBF044` tests `FFFF2171.bit6`: set skips `sub_2391A`, clear calls it. Afterward `0xBF048–0xBF052` clears bit 6. The upstream set-side producer/live cadence remains unresolved.
+- The actual serial overwrite of `FFFFB4A8` additionally requires `sub_2391A` staged status/result checks to reach `sub_23AF0 → sub_23B50`.
+- Therefore callback 79 replaces callback 73's `sub_43CA0` correction only when `FFFF353B.bit3=0`, `FFFF2171.bit6=0` at its internal test, and the serial result reaches `sub_23B50`; otherwise the callback-73 byte remains for the snapshot. The deterministic callback order explains the writers; no asynchronous interleave is needed to explain this.
+- Updated the detailed evidence note and knock/timing source trace. RECORD_ONLY; no calibration definitions or ROM bytes changed. WO90274 remains IN_PROGRESS.
+
 ## 2026-12-27 — callback-order correction for FFFFB4A8 / FFFFB374
 
 - Corrected the prior last-writer conclusion using the explicit 122-entry callback array at `off_2187C = 0x2187C`.
