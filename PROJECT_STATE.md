@@ -852,3 +852,11 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - Normal `Poweron_Reset` still does not establish the initial value of this RAM area; the separate conditional service zero-fill path is not proven to execute on every start. First-update state remains unresolved.
 - No target-proven MBT reference or physical cylinder-TDC phase anchor was found. The `0x0A0F2` physical X-axis domain and strategy reference remain unresolved; no calibration labels/scalings were promoted.
 - RECORD_ONLY. `CONTROL/WO90274.md` remains IN_PROGRESS. No ROM, A2L, XML/XDF, tooling or work-order lifecycle changed.
+
+
+## 2026-12-28 — FFFF1E68.bit7 literal/indexed writer follow-up
+
+- Expanded `EVIDENCE/EL19A_FFFF1E68_BIT7_PRODUCER_BOUNDARY_2026-12-27.md` with the full 33-site literal `GBR+0x14` store ledger and targeted indexed-alias exclusions.
+- All literal stores at `GBR+0x14` resolve to non-`FFFF1E54` bases. `sub_470CC` stores via `FFFF1990+0x204`; `sub_B3064` stores via `FFFF2F00` plus `0x16B` and its field offsets; `sub_25D36` uses a reloaded `FFFF34C1` pointer with index `0x7E`.
+- Excluded additional apparent `FFFF1E63` pointer stores after register reassignment in `sub_4CF88`, `sub_50106`, `sub_396CC`, `sub_65376`, `sub_83B2C`, `sub_B29C8` and `sub_C1C24`. `sub_3B2B0` writes a UWORD at `FFFF1E77–FFFF1E78`, not `FFFF1E68`.
+- No bit-7 setter identified. Producer remains OPEN; bounded store-form/candidate checks do not prove absence of all computed aliases, opaque helper writes, DMA/peripheral writes or unjoined bulk copies. RECORD_ONLY; no ROM or calibration/definition changes.
