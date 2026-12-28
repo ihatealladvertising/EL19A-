@@ -788,3 +788,12 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - The timing consumer still reads signed FFFF B374[0], clamps it to [-10,0], and adds it independently of the optional FFFF9B22 block gate.
 - RECORD_ONLY. No ROM/LST/A2L/XML/XDF/calibration bytes, axes/scalings, tooling or work-order lifecycle changed. WO90274 remains IN_PROGRESS. Next discriminator: compare sub_23B50/sub_43CA0 caller order with the 0x21254 copy and callback dispatch; then identify the FFFF B60E.bit4 consumer.
  
+
+
+## 2026-12-27 knock-processing input / DMA2 boundary checkpoint
+
+- Published [EVIDENCE/EL19A_KNOCK_PROCESSING_INPUT_DMA2_BOUNDARY_2026-12-27.md](EVIDENCE/EL19A_KNOCK_PROCESSING_INPUT_DMA2_BOUNDARY_2026-12-27.md) and indexed it in EVIDENCE/README.md.
+- Confirmed the current consumer-side sequence: sub_436F6 builds the eight-difference vector; sub_4329A filters/orders/aggregates it into FFFF1BD8 + 4*cylinder; sub_433B4 generates the paired low/high strength representations; the next comparator checks the high representation against the cylinder-specific threshold.
+- Examined the FFFF895C candidate. sub_4270A/helper sub_4269C and sub_42838 calculate eight interpolated UWORD values into FFFF895C. The interrupt-side path around 0x43A94–0x43B02 invokes sub_42838 and consumes those values into other working buffers. This confirms a calculated eight-element interpolation/result buffer, but does not establish a knock-sensor acquisition source or a data-flow join into the current input block used by sub_436F6.
+- Corrected the working description: calling FFFF895C a “DMA2 result” or likely knock input is not yet justified by the reviewed operand-level evidence. The physical acquisition source, units, and exact producer of the current eight-word source block remain unresolved.
+- RECORD_ONLY. No ROM, LST, A2L, XML/XDF, calibration values, axes/scalings, scanner/tooling, or work-order lifecycle changed.
