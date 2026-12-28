@@ -163,3 +163,16 @@ At the consumer, `sub_46E42` reads the first byte of `FFFFB374` as signed and cl
 **Next bounded discriminator:** resolve caller scheduling for `sub_23B50` versus `sub_43CA0` and the `0x21254` copy—specifically whether the serial response routine participates in the 122-entry callback pass and which writer executes last before the copy. Then trace the validated source/consumer of `FFFFB60E.bit4`. Stop short of a broad scan.
 
 **Source identity:** target `VERSA f501.bin`, SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`; annotated Stage-16 listing SHA-256 `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`. The relevant annotated-listing ranges were checked for `sub_23B50` (including the response loop and UWORD construction), `sub_5D984`, `sub_5D0D6`, `sub_2A382`, and the existing `sub_20DCE` / `sub_46E42` consumers.
+
+
+## 2026-12-27 continuation — B4A8 writer order and FFFF9B22 producer resolution
+
+This continuation supersedes the still-open wording in §6 and the corresponding FFFF9B22 row in the earlier evidence matrix. The full instruction-level record is in [EL19A_B4A8_B374_AND_9B22_CORRECTION_INPUT_RESOLUTION_2026-12-27.md](EL19A_B4A8_B374_AND_9B22_CORRECTION_INPUT_RESOLUTION_2026-12-27.md).
+
+- The serial `sub_23B50` writer builds a duplicated-byte UWORD at FFFFB4A8 from request `0x1FAC`. It runs through `sub_2391A` and is not an entry in the recurring 122-callback list.
+- In the explicit `INT_TRAPA62` route, serial population precedes `sub_20DCE`. The callback table then invokes `sub_43CA0` through `loc_467CE`; `sub_43CA0` writes FFFFB4A8[0] at `0x43D1E` or zero at `0x43D38`. Only after callback processing does `sub_20DCE` copy 0x5C bytes from FFFFB4A8 to FFFFB374. Therefore the normal recurring snapshot's first byte comes from the per-cycle correction writer. A separate communication-handler interleave remains dynamically untested.
+- FFFFB374 is a copied staging block. Its byte zero is read as a signed timing-state correction increment by `sub_46E42`, added into the path that writes FFFF1992 and proceeds to Timer11 scheduling. This does not establish degrees, milliseconds, or direct knock-sensor data.
+- FFFF9B22 is read as a signed byte; positives are replaced by zero and values below -10 are clamped to -10. The mode-1 message parser takes selector 3 from FFFF2F00+0x32E, reads lookup UWORD 0x0004 at 0x144EC, derives pointer FFFF9BC0, and stores its low byte 0xC0 at FFFF9B22. Signed -64 is therefore clamped to -10. Initialization and other selector-controlled paths also write 0xFF or zero. The slot is best labeled an optional internal timing-correction code, not a direct physical sensor reading.
+- The effective consumer range is [-10, 0], but the physical engineering unit and the external message's user-facing semantic name remain unknown. No knock-specific meaning is established.
+
+**Disposition:** RECORD_ONLY. No calibration, ROM or definition files changed; WO90274 remains IN_PROGRESS.
