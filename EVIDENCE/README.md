@@ -131,6 +131,8 @@ Older caller-entry diagnostic snapshots V2–V21 were relocated byte-for-byte to
 - [Gemini-path residual ROM and V23 gap adjudication, 2026-12-26](EL19A_GEMINI_PATH_RESIDUAL_AND_V23_GAP_ADJUDICATION_2026-12-26.md) — records target-reader proof for the constant 8×8 lookup at 0x09ADE, the branch-selected 4×4 UBYTE family at 0x0AFC2/0x0AFD2/0x0AFE2, the D8D6/DAB6/DAD6 selector-zero overlap correction, DTC SupMask/descriptor distinctions, and residual non-promotions. [Address-level TSV](EL19A_GEMINI_PATH_ROM_OBJECT_ADJUDICATION_2026-12-26.tsv).
 - [DTC descriptor / option word / static SupMask trace, 2026-12-26](EL19A_DTC_SUPMASK_DESCRIPTOR_TRACE_2026-12-26.md) — 198-entry descriptor pointer list resolves to UWORD data, and the 84-byte static group/subcode SupMask is distinct from the still-unlocated runtime/request status mask.
 
+- [Mode $06 / upstream A/F / DTC reconciliation, 2026-12-28](EL19A_MODE06_UPSTREAM_AF_DTC_RECONCILIATION_2026-12-28.md) — corrects the 0x5C-byte snapshot boundary, separates TID 0B completion from EWMA result production, reconciles the P0031/P0032 and P0133 slot paths, and records P0131/P0132/P0130 writer candidates without prematurely changing the DTC crosswalk.
+
 ## Archive policy
 
 - Archive superseded outputs only after checking current code, workflow and active-document references.

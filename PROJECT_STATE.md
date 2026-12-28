@@ -860,3 +860,14 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - All literal stores at `GBR+0x14` resolve to non-`FFFF1E54` bases. `sub_470CC` stores via `FFFF1990+0x204`; `sub_B3064` stores via `FFFF2F00` plus `0x16B` and its field offsets; `sub_25D36` uses a reloaded `FFFF34C1` pointer with index `0x7E`.
 - Excluded additional apparent `FFFF1E63` pointer stores after register reassignment in `sub_4CF88`, `sub_50106`, `sub_396CC`, `sub_65376`, `sub_83B2C`, `sub_B29C8` and `sub_C1C24`. `sub_3B2B0` writes a UWORD at `FFFF1E77–FFFF1E78`, not `FFFF1E68`.
 - No bit-7 setter identified. Producer remains OPEN; bounded store-form/candidate checks do not prove absence of all computed aliases, opaque helper writes, DMA/peripheral writes or unjoined bulk copies. RECORD_ONLY; no ROM or calibration/definition changes.
+
+## 2026-12-28 — Mode $06 / upstream A/F / DTC reconciliation
+
+- Added [EVIDENCE/EL19A_MODE06_UPSTREAM_AF_DTC_RECONCILIATION_2026-12-28.md](EVIDENCE/EL19A_MODE06_UPSTREAM_AF_DTC_RECONCILIATION_2026-12-28.md) as an additive RECORD_ONLY checkpoint.
+- Corrected the snapshot boundary: `0x2124E–0x21254` copies `0x5C` **bytes**, source `FFFFB4A8–FFFFB503` to destination `FFFFB374–FFFFB3CF`. It does not cover `FFFFB3F4–FFFFB41E` or the A2–A5 Mode $06 result words `FFFFB464–FFFFB474`; do not use it as their producer bridge.
+- Kept the A2–A5 descriptor mappings: TID 0C current-cycle `FFFFB464/466/468/46A`; TID 0B ten-cycle EWMA `FFFFB46E/470/472/474`. The four TID 0B rows share completion gate `FFFFB60E.bit4`; `sub_23B50` conditionally updates this flag from response request `0x1FB9`, but no EWMA value writer/formula or cycle boundary is proven. TID 0B is therefore result-producer unresolved, not globally dormant.
+- Reconciled the upstream heater path: `sub_86900` reads the selected snapshot fields, uses ROM limits `0x913C=78` / `0x913A=956`, and trips P0031/P0032 slots 186/187 through `sub_71F74`; `FFFFB536` / `FFFFB612.bit4` are monitor state, not proven heater output controls.
+- Recorded the new `sub_896EE` P0131/P0132 slots 113/114 and `sub_89EA8` P0130 slot 196 calls as candidate writer-site corrections pending exact argument/branch-dominance evidence. Existing `sub_88AB4` P0133 slots 188/189 remain confirmed; slots 184/185 are separate group-0x3D records.
+- Withdrew the earlier P0133 attribution at `sub_86D9C@0x87CDA`: its argument is slot 71 / P0120 (`r4=0x47`) when `r13 != 0`, otherwise `-1` (no-fault path).
+- WO90377 and WO90274 remain IN_PROGRESS. No ROM/LST, calibration, XML/XDF, A2L, scanner/tool or work-order lifecycle changes.
+
