@@ -1,3 +1,11 @@
+## 2026-12-27 — FFFFB4A8 / FFFFB374 and FFFF9B22 correction-input resolution
+
+- Published [EVIDENCE/EL19A_B4A8_B374_AND_9B22_CORRECTION_INPUT_RESOLUTION_2026-12-27.md](EVIDENCE/EL19A_B4A8_B374_AND_9B22_CORRECTION_INPUT_RESOLUTION_2026-12-27.md) and indexed it in EVIDENCE/README.md.
+- Resolved the competing FFFFB4A8[0] writers by path and order: sub_23B50 stages a duplicated-byte UWORD from serial response request 0x1FAC; the 122-callback timing pass calls sub_43CA0, which directly writes the correction byte at 0x43D1E or zero at 0x43D38, before sub_20DCE copies 0x5C bytes from FFFFB4A8 to FFFFB374. This establishes sub_43CA0 as the in-loop source for the normal recurring snapshot. A separate serial-handler interleave is not dynamically excluded.
+- FFFFB374 is a snapshot structure; byte zero is a signed timing-state correction increment added by sub_46E42 and carried toward FFFF1992 / Timer11 scheduling. No physical unit (degrees, milliseconds, etc.) or knock-sensor identity is proven.
+- Resolved FFFF9B22's consumer and producer class. It is sign-extended, positive values are zeroed, and values below -10 are clamped to -10. Initialization and selector-controlled message routes write FF/zero; the mode-1 parser path for selector 3 derives pointer FFFF9BC0 from lookup entry 0x144EC=0x0004 and stores its low byte 0xC0 at FFFF9B22. The consumer sees -64 and clamps to -10. This is an internal correction/configuration code, not a directly converted physical sensor reading; no engineering unit is established.
+- RECORD_ONLY. No ROM, A2L, XML/XDF, calibration values, axes/scalings, tools or work-order lifecycle changed. WO90274 remains IN_PROGRESS; the knock/event/physical-signal identity boundary remains open.
+
 ## 2026-12-27 — flash-service vector and VBR dependency map
 
 - Published [EVIDENCE/EL19A_FLASH_SERVICE_VECTOR_VBR_DEPENDENCY_MAP_2026-12-27.md](EVIDENCE/EL19A_FLASH_SERVICE_VECTOR_VBR_DEPENDENCY_MAP_2026-12-27.md) and indexed it in EVIDENCE/README.md.
