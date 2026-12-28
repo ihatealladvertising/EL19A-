@@ -8,7 +8,7 @@
 
 ## 1. Result
 
-The competing `FFFFB4A8[0]` writers are now separated by their caller and callback order. The serial response builder writes a duplicated-byte UWORD from request `0x1FAC`; the per-cycle timing callback separately writes a signed correction byte. In the explicit `INT_TRAPA62` path, serial population precedes the recurring `sub_20DCE` callback loop. That loop calls `sub_43CA0`, then copies the 0x5C-byte block from `FFFFB4A8` to `FFFFB374`. Thus the normal recurring timing snapshot takes its first byte from the `sub_43CA0` correction writer, not the earlier serial word.
+The competing `FFFFB4A8[0]` writers are now separated by their caller and exact callback order. The serial response builder writes a duplicated-byte UWORD from request `0x1FAC`; the per-cycle timing callback `loc_467CE` separately writes a signed correction byte through `sub_43CA0`. However, a later callback `loc_2B31E` can conditionally invoke `sub_BE352 → sub_2391A → sub_23B50`, writing the serial UWORD after the correction callback. The final byte copied to `FFFFB374` is therefore conditional on whether that later serial-refresh path is enabled and reaches `sub_23B50`.
 
 `FFFFB374` is not a raw physical sensor sample. It is a copied staging block; its byte zero is consumed as a signed additive timing-state correction term that feeds `FFFF1992` and the Timer11 scheduling path. The code establishes an internal signed count, but not degrees, milliseconds, or another physical engineering unit.
 
@@ -18,7 +18,7 @@ The competing `FFFFB4A8[0]` writers are now separated by their caller and callba
 
 ### 2.1 Serial response/UWORD staging writer
 
-`sub_23B50`, reached through `sub_2391A`, builds five UWORDs in the `FFFFB4A0` block from serial response bytes. The fifth UWORD at `FFFFB4A8` duplicates the byte associated with request `0x1FAC`: response byte `V` becomes `0xVVVV`. This is a serial response/staging representation, not intrinsically a signed correction value. The same routine is reached through the `sub_238A4` setup route and a separate handler call site around `0xBF042`; it is not an entry in the 122-callback timing list.
+`sub_23B50`, reached through `sub_2391A`, builds five UWORDs in the `FFFFB4A0` block from serial response bytes. The fifth UWORD at `FFFFB4A8` duplicates the byte associated with request `0x1FAC`: response byte `V` becomes `0xVVVV`. This is a serial response/staging representation, not intrinsically a signed correction value. The routine has two callers: `sub_238A4`, reached from `INT_TRAPA62` through `sub_24C70` before the callback loop; and `sub_BE352`, which is conditionally called by the later 122-callback entry `loc_2B31E` (callback 79). The call at `0xBF044` is inside `sub_BE352`, not a third independent caller.
 
 The explicit `INT_TRAPA62` entry calls `sub_24C70` (which reaches the serial-population route) before it enters `sub_20DCE`. This establishes the setup order for that path, but it does not prove that a separate handler can never refresh the serial block asynchronously.
 
@@ -40,9 +40,9 @@ After the callback dispatch, `sub_20DCE` executes the copy setup:
 - `0x21252`: destination `FFFFB374`.
 - `0x21254`: calls the copy helper.
 
-The order matters: the recurring callback has already run `sub_43CA0` before this copy begins. Therefore, for the normal `INT_TRAPA62 → sub_20DCE` pass, the byte used by the timing calculation is the per-cycle correction written by `sub_43CA0`, not the earlier serial staging value.
+The order matters, but the last writer is not always `sub_43CA0`. The 122-entry table begins at `off_2187C = 0x2187C`, with four-byte pointers in ascending order. Its entry at `0x2199C` is `loc_467CE`, at zero-based index 72 (callback 73); this calls `sub_43CA0`. Its later entry at `0x219B4` is `loc_2B31E`, at zero-based index 78 (callback 79); this can call `sub_BE352`, which may call `sub_2391A` and then `sub_23B50`. When the later path reaches `sub_23B50`, its word store to `FFFFB4A8` occurs after `sub_43CA0` and is therefore the last writer before the snapshot. If the later path is gated off or the serial routine does not reach `sub_23B50`, the `sub_43CA0` byte remains. The earlier `INT_TRAPA62 → sub_24C70 → sub_238A4 → sub_2391A` serial population occurs before the callback loop and is overwritten by callback 73 unless callback 79 refreshes it again.
 
-**Concurrency boundary:** the separate `sub_2391A` handler call is not shown within the 122-entry callback list. No live trace proves whether an independently scheduled communication handler can pre-empt between the correction store and the snapshot. The static result resolves the deterministic in-loop order; it does not claim to rule out every asynchronous interleaving.
+**Scheduling boundary:** the later serial writer is not an unexplained asynchronous interleave: its second caller `sub_BE352` is reached from callback 79 (`loc_2B31E`), after callback 73 (`loc_467CE`). The normal callback ordering itself explains the competing last-writer outcome. No live execution trace has yet captured which gates are set on the user's ECU or how often the late serial refresh succeeds.
 
 ## 3. Physical meaning of FFFFB374
 
