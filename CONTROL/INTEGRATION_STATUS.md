@@ -2098,3 +2098,11 @@ References: `CONTROL/WO90377.md`, `EVIDENCE/EL19A_WO90377_PHASE_SYNC_SELECTOR_MO
 - Gate remains UNLOCKED.
 
 **State:** UNLOCKED
+
+
+## 2026-12-28 — ignition three-map floor-input refinement
+
+- Added the `sub_471D4` instruction-direction correction to WO65062 and the detailed three-map timing-path evidence report. The routine copies `FFFF1CCF` to `FFFF85CD`; it does not calculate a slew step using ROM `0x84C3`.
+- Documented the filtered IAT-dependent producer chain into `FFFF85A5`, including the earlier/later snapshot ordering and unresolved elapsed-age boundary.
+- Compared stock and installed map payload ranges: all three common ignition surfaces are 46–70 stock and 46–98 installed (low seven bits). The traced IAT correction path is below 20 raw counts, so the first zero floor cannot clip that known producer path; the one-for-one first-floor delta remains conditional on equal floor snapshot and no alternate writer.
+- No calibration, ROM, A2L, XML/XDF, axes/scalings, build scripts or tests changed. WO90274 remains IN_PROGRESS. Integration gate remains **UNLOCKED**.
