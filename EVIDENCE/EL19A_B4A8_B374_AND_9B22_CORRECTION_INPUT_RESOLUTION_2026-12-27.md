@@ -1,0 +1,96 @@
+# EL19A FFFFB4A8 / FFFFB374 timing input and FFFF9B22 producer resolution — 2026-12-27
+
+**Target:** Nissan VERSA `f501.bin`, FID `8CMCKRN5`, SH7058 / SH705822N, 1 MiB, big-endian  
+**Target SHA-256:** `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`  
+**Annotated listing:** `EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS.lst`  
+**Listing SHA-256:** `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`  
+**Disposition:** RECORD_ONLY. Static target trace. No ROM, A2L, XML/XDF, calibration values, axes/scalings, tools, or work-order lifecycle changed.
+
+## 1. Result
+
+The competing `FFFFB4A8[0]` writers are now separated by their caller and callback order. The serial response builder writes a duplicated-byte UWORD from request `0x1FAC`; the per-cycle timing callback separately writes a signed correction byte. In the explicit `INT_TRAPA62` path, serial population precedes the recurring `sub_20DCE` callback loop. That loop calls `sub_43CA0`, then copies the 0x5C-byte block from `FFFFB4A8` to `FFFFB374`. Thus the normal recurring timing snapshot takes its first byte from the `sub_43CA0` correction writer, not the earlier serial word.
+
+`FFFFB374` is not a raw physical sensor sample. It is a copied staging block; its byte zero is consumed as a signed additive timing-state correction term that feeds `FFFF1992` and the Timer11 scheduling path. The code establishes an internal signed count, but not degrees, milliseconds, or another physical engineering unit.
+
+`FFFF9B22` is a separate optional signed correction operand. Its consumer clamps it to [-10, 0]. The producer audit finds initialization and clear/sentinel writers plus a conditional message-parser writer. In the parser's mode-1 / selector-3 path, the byte written is `0xC0`, obtained as the low byte of a lookup-derived pointer to `FFFF9BC0`; the consumer interprets it as -64 and clamps it to -10. This is not a direct sensor conversion and does not establish a physical unit.
+
+## 2. Resolve the two FFFFB4A8 writers
+
+### 2.1 Serial response/UWORD staging writer
+
+`sub_23B50`, reached through `sub_2391A`, builds five UWORDs in the `FFFFB4A0` block from serial response bytes. The fifth UWORD at `FFFFB4A8` duplicates the byte associated with request `0x1FAC`: response byte `V` becomes `0xVVVV`. This is a serial response/staging representation, not intrinsically a signed correction value. The same routine is reached through the `sub_238A4` setup route and a separate handler call site around `0xBF042`; it is not an entry in the 122-callback timing list.
+
+The explicit `INT_TRAPA62` entry calls `sub_24C70` (which reaches the serial-population route) before it enters `sub_20DCE`. This establishes the setup order for that path, but it does not prove that a separate handler can never refresh the serial block asynchronously.
+
+### 2.2 Per-cycle correction writer
+
+The 122-entry callback list contains `loc_467CE`, which calls `sub_43CA0` at `0x467D4–0x467D8`. `sub_43CA0` directly writes byte zero of `FFFFB4A8`:
+
+- `0x43D1E`: stores the selected correction byte.
+- `0x43D38`: stores zero on the alternate path.
+
+The source selection is controlled by the state bits in `FFFF3628`. The routine selects among the signed/clamped `FFFF9BD8[0]` input, the `FFFF2150+0x91` input, the piecewise `FFFF8506` input, or a zero path. Those source operands' physical identities remain unresolved; the output of this routine is nevertheless demonstrably a correction byte, not a duplicated serial UWORD.
+
+### 2.3 Writer precedence at the timing snapshot
+
+After the callback dispatch, `sub_20DCE` executes the copy setup:
+
+- `0x2124E`: length `0x5C`.
+- `0x21250`: source `FFFFB4A8`.
+- `0x21252`: destination `FFFFB374`.
+- `0x21254`: calls the copy helper.
+
+The order matters: the recurring callback has already run `sub_43CA0` before this copy begins. Therefore, for the normal `INT_TRAPA62 → sub_20DCE` pass, the byte used by the timing calculation is the per-cycle correction written by `sub_43CA0`, not the earlier serial staging value.
+
+**Concurrency boundary:** the separate `sub_2391A` handler call is not shown within the 122-entry callback list. No live trace proves whether an independently scheduled communication handler can pre-empt between the correction store and the snapshot. The static result resolves the deterministic in-loop order; it does not claim to rule out every asynchronous interleaving.
+
+## 3. Physical meaning of FFFFB374
+
+The copy is exactly 0x5C bytes, spanning `FFFFB374–FFFFB3CF`. It is a snapshot of the `FFFFB4A8` staging structure, not a separately calculated sensor variable.
+
+The timing consumer reads `FFFFB374[0]` as a signed byte in `sub_46E42` and adds it to the existing term based at `FFFF1054+0x34`. The `FFFF9BC0.bit2` gate controls the *additional* `FFFF9B22` term; it does not suppress the `FFFFB374[0]` addition. The resulting state is written through `FFFF1992` and enters the Timer11 scheduling path.
+
+**Best-supported label:** `FFFFB374[0]` = *signed timing-state correction increment* (internal count).  
+**Not established:** crank-angle degrees, milliseconds, timer ticks per unit, raw knock amplitude, knock count, or direct AN26 sensor data. The label applies to byte zero only; the remaining copied structure has not been assigned a single physical meaning.
+
+## 4. FFFF9B22 producer and unit
+
+### 4.1 Consumer contract
+
+At `0x46E84–0x46E9E`, `sub_46E42` reads `U8[FFFF9B20+2]`, sign-extends it, replaces positive values with zero, floors values below -10 at -10, then adds the result to the timing-state term. This optional contribution is taken only when `FFFF9BC0.bit2` is clear.
+
+The consumer contract is therefore a signed 8-bit correction code with an effective range of **[-10, 0]**. The clamp defines the effective arithmetic range, not a physical engineering unit.
+
+### 4.2 Producers and update paths
+
+| Path | Selector-3 effect at FFFF9B22 | Evidence / interpretation |
+|---|---:|---|
+| Initialization, `sub_2B18E`, `0x2B1DA–0x2B1EA` | `0xFF` | Fills `FFFF9B20–FFFF9B3F` with `0xFF`. As a signed byte, the default is -1, not zero. |
+| Message command `0x30`, `sub_2D450`, `0x2D500–0x2D50A` | `0xFF` on the sentinel path | Writes to `FFFF9B1F + selector`; selector 3 therefore addresses `FFFF9B22`. The generic payload route excludes this low selector; the verified selector-3 write is the `0xFF` sentinel. |
+| Message parser, entry around `0xB5DEC`, mode 1 | `0xC0` | Selector is read from `FFFF2F00+0x32E`. The routine indexes the lookup at `0x144E8), derives a pointer in the `FFFF9BC0` block, then stores the low byte of that pointer to `FFFF9B1F+selector`. |
+| Message parser clear mode, `sub_B65C0`, called from the `0x11` branch at `0xB5FBA` | `0x00` | Clears `FFFF9B1F+selector`; selector 3 clears `FFFF9B22`. |
+
+### 4.3 Selector-3 mode-1 value
+
+For the mode-1 parser path:
+
+1. The selector is loaded from `FFFF2F00+0x32E` and multiplied by two.
+2. The table base `0x144E8` is adjusted by -2 before indexed access. Selector 3 therefore reads the UWORD at `0x144EC`, which is `0x0004` in the target listing.
+3. The high byte of that UWORD is zero. The code adds that value to the RAM base `FFFF9BC0`, yielding pointer `FFFF9BC0`.
+4. The write at `0xB602E` stores the low byte of that pointer to `FFFF9B1F + 3`, i.e. `FFFF9B22`. The stored byte is therefore `0xC0`.
+
+The consumer sign-extends `0xC0` to -64 and clamps it to -10. This is a lookup-/pointer-derived internal code, not a sensor value expressed in a physical unit. The fact that it ultimately contributes to timing arithmetic does not make the source a knock sensor, temperature, voltage, or measured ignition angle.
+
+### 4.4 Unit and semantic disposition
+
+**Best-supported label:** `FFFF9B22` = *optional signed timing-correction code* (internal count; consumer range [-10, 0]).  
+**Producer class:** initialization plus message-/selector-controlled correction configuration, including a table-derived pointer-low-byte write.  
+**Not established:** degrees, milliseconds, volts, knock amplitude, knock count, physical sensor identity, or the external message's user-facing semantic name.
+
+The two timing operands remain independent: `FFFFB374[0]` is added on both `FFFF9BC0.bit2` outcomes; `FFFF9B22` is an optional second term enabled only when that bit is clear.
+
+## 5. Evidence boundary and next useful discriminator
+
+The writer and consumer paths are now statically resolved to a degree that supports neutral software labels. What remains is dynamic behavior, not another broad xref sweep: capture the incoming message frame / selector / mode and observe whether the parser writes `0xC0`, `0xFF`, or zero at `FFFF9B22`; separately verify whether any asynchronous serial refresh can interleave with the `sub_43CA0 → 0x21254 snapshot` window.
+
+**RECORD_ONLY.** No calibration definition, ROM payload, physical pin assignment, or knock-control meaning is promoted by this checkpoint.
