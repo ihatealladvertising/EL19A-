@@ -1161,3 +1161,15 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - Remaining focused target trace: extract the P-term error operand and ROM coefficient, follow the integral-rate map results through their in-function application, and join the banked PI outputs into STFT and the Gemini-identified LTFT update path at sub_915A4. Physical units remain Raw where unproven.
 - WO90390 updated with this checkpoint (blob SHA-1 c08a47ec9c5a05ea8d452084ede8bbcf512465c3; commit 2cd5d31f8676dc5adff9bf22f0b39738b45bbb63). Evidence README update blob SHA-1 6cf42dba5a45e4c98a06d479f742429629ad8213 (commit 81972f60c393d1a8ca17d340125944a2feb0a84a).
 - RECORD_ONLY. No ROM/LST/A2L, XML/XDF, axes/scalings, calibration values or tooling changed.
+
+
+## 2026-12-29 — A/F PI P-term, conditional integrator and STFT Bank 1 handoff
+
+- Published EVIDENCE/EL19A_AF_PI_P_TERM_INTEGRATOR_AND_STFT_HANDOFF_TRACE_2026-12-29.md (blob SHA-1 005022b0cc71b363e11ddd7bac40c5b7530721ba).
+- Traced the P-side block inside sub_56B3C: signed error words at FFFF1054+0x420/+0x422, ROM[0x8C8A]=10 combined with immediate 50 to form the 500 shaping term, and ROM[0x89E2/0x89E3]=120 gain bytes followed by division by 100. The exact target register flow uses D422=abs(e422)+500 as the R0 divisor for both normal P divisions; the first P branch's zero guard tests D420. This asymmetry is intentional to preserve in the evidence until upstream channel/error construction explains it; do not replace it with two independent denominators.
+- Traced the integral increment terms from U8[FFFF1054+0x38F/+0x390] (the 0x10A54/0x10A64 map outputs), ROM[0x8D5F/0x8D60]=36 and U16[FFFF1054+0x62E/+0x630], with signed division by 125. The two snapshot-aware hold/admit states compare FFFF2134/FFFF2136 against 75%/125% endpoints and are stored at FFFF8C14/FFFF8C15.
+- Confirmed longword accumulators at FFFF1688/FFFF168C (+0x634/+0x638), combined P outputs at FFFF1692/FFFF1694 (+0x63E/+0x640), and P plus accumulator/200 results at FFFF1696/FFFF1698 (+0x642/+0x644). Corrected the register-flow interpretation: R1 at the first combine helper call is the first accumulator sum, not a prior divide remainder.
+- The final bounded PI output words FFFF2118/FFFF211A are written by the existing clamp stage. The target Bank 1 STFT handoff is now closed: loc_55264 calls sub_55518 and the selected/calculated factor is written to FFFF1C6C, with the alternate FFFF33CC override path preserved.
+- FFFF1C6E Bank 2 STFT writer and the exact LTFT commit into FFFF1C82/FFFF1C84 remain open. Keep Gemini's sub_915A4 LTFT-updater designation as the working model; this record only says the specific persistent commit pointer/store has not yet been joined in the examined direct body/caller path.
+- Updated CONTROL/WO90390.md with this checkpoint (blob SHA-1 13646228ccfc60d82d6db35f38cfc41c6fb2e3f4; commit 96a3eed13faa5a1370487b775a4b66fbe3f2d471) and indexed the new report in EVIDENCE/README.md (blob SHA-1 b11f20fcf37fb635d55431703d615f836c2bce0b; commit f8041d5d7091caf802d080390698dbf4ccc5a149).
+- RECORD_ONLY. No ROM/LST/A2L, XML/XDF, axes/scalings, calibration values or tooling changed.
