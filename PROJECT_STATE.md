@@ -1,3 +1,13 @@
+## 2026-12-29 — knock-processing / timing-correction source boundary update
+
+- Published [EVIDENCE/EL19A_KNOCK_CORRECTION_SOURCE_PRODUCER_UPDATE_2026-12-29.md](EL19A_KNOCK_CORRECTION_SOURCE_PRODUCER_UPDATE_2026-12-29.md) and indexed it in EVIDENCE/README.md.
+- Corrected FFFF1ACE's interpretation: sub_43524 increments it only on the per-cylinder comparator's non-exceedance path; an exceedance returns before the increment. Use “saturating non-exceedance tally candidate,” not knock-event counter. FFFF1AD8 set/clear polarity is likewise recorded (set = non-exceedance; clear = exceedance).
+- The bounded trace found no demonstrated dataflow from FFFF1AD8 or FFFF1ACE into sub_43CA0, FFFFB4A8/FFFFB374, or the established FFFF1992 timing-state calculation. The source words entering sub_436F6 remain unresolved; FFFF895C is a calculated interpolation/result buffer with no proven join to that source bank.
+- Resolved two FFFF21E1 writers: sub_5EF24 stores the high byte returned by serial selector 0x7E (sub_5D920/sub_5D2AC SCI transaction); sub_5E6DE copies FFFFB4A8[0]. The selector's external device/register meaning remains unknown, and the copy writer is not an independent sensor acquisition.
+- FFFF9BD8[0] remains unresolved: sub_43CA0 consumes it as a signed [-5,0] candidate when FFFF3628[0].bit2 is set, but no direct in-ROM writer or actual service/loader transaction to the byte has been established.
+- The serial-device identity, physical units/meaning of the correction inputs, and any continuous combustion-knock-sensor → accepted-event → timing-retard bridge remain unproven. The earlier 2026-12-27 “no FFFF21E1 writer found” statement is superseded only for that field; retain the older note as historical evidence.
+- RECORD_ONLY. Documentation/index updates only; no ROM/LST/A2L/XML/XDF, calibration payload, axes/scalings, tooling, live-ECU data or work-order lifecycle changed.
+
 ## 2026-12-29 — V23 0x0F050 UpRev key-map tag
 
 - Updated `CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml`: appended the existing `[UPREV KEY MAP]` description marker to the definition rooted at `0x0F050` (Member 1/4 of the contiguous UBYTE block `0x0F050–0x0F053`). The four-byte block remains represented by its existing four one-byte definitions; only the `0x0F050` member received the tag.
