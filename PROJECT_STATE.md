@@ -1,3 +1,16 @@
+## 2026-12-29 — A/F permission readers and loop-boundary adjudication
+
+- Published `EVIDENCE/EL19A_AF_PERMISSION_AND_LOOP_BOUNDARY_RECONCILIATION_2026-12-29.md` and indexed it in `EVIDENCE/README.md`.
+- Confirmed target reads for `0x9154` / donor `mAFPSL`, `0x957A` / `mLMCLSLW`, and `0x957C` / `mLMCLSUP` in `sub_553B8`. Their qualification outputs feed `FFFF8A44/FFFF8A45` and later state/record aggregation; no direct join to `sub_58F16` or a proven loop-transition bit was established.
+- Corrected the helper entry name: `sub_58F16` begins at `0x58F16`; `0x58F28` is its GBR-setting prologue instruction. Its observed parent `sub_58BF8` selects calibrated `0x09106` when `FFFF860B.bit3` is set, otherwise immediate `0x1CB6`. Both are raw 7350 in stock, so the source-selection branch has no numerical effect in this image.
+- `0x0910C` remains a distinct, heavily guarded high-exhaust-temperature richening-target candidate (`mABFHT`); successful selection is reflected in `FFFF1D99.bit3`, which is not established as a general loop-state flag. WOT-specific selection remains unproven.
+- Bounded review of `sub_B119A` and `sub_B12A6` found that neither writes `FFFF860D.bit3`; they update other bits and preserve bit 3. The mirror path `FFFF860D.bit3 → FFFF860B.bit3` remains known, but the upstream producer/meaning remains OPEN. Do not repeat the completed WO64845 direct-reference inventory.
+- Integrated the selected UpRev surfaces with current target evidence. The ADC4/`0x0FEE0` route conditionally contributes to the `FFFF183C → sub_37424 → FFFF84AC` operating-model path; physical MAF identity/units, `0x094EE` as fuel K, and a direct `FFFF84AC → normal per-channel fuel` join remain unproven. `0x0FEE0` is 32×1 UWORD, not 64 UWORD entries.
+- Preserved the V3 `0x0AB22 → FFFF1C9C → FFFF1C9A → sub_5425C` rich-operation/fuel-correction path while retaining the distinction from a continuous AFR setpoint or complete closed-loop boundary. Corrected the stale final paragraph in `EVIDENCE/EL19A_MAF_OPERATING_MODEL_FUEL_AFR_CHAIN_RECONCILIATION_2026-12-29.md` so it no longer incorrectly rejects the V3 join based on V2 byte-stage neutralization.
+- The handoff proposal that `loc_379B0` uses `0x0A552/0x0A272` to write active `FFFF18DC` remains an OPEN bounded verification target; it was not promoted over the published `FFFF18DC` producer uncertainty.
+- **Current loop-boundary status:** not identified. The three permission parameters survive as target-read qualification controls; `FFFF860B.bit3` is only proven as the `0x09106`-source selector; `FFFF1D99.bit3` is only proven as the `0x0910C)-selection result; `0x0AB22` is a separate rich-operation contour.
+- RECORD_ONLY. Documentation/index/state updates only; no ROM/LST/A2L/XML/XDF, calibration values, axes/scalings, tools, live-ECU data or work-order lifecycle changed.
+
 ## 2026-12-29 — knock-processing / timing-correction source boundary update
 
 - Published [EVIDENCE/EL19A_KNOCK_CORRECTION_SOURCE_PRODUCER_UPDATE_2026-12-29.md](EL19A_KNOCK_CORRECTION_SOURCE_PRODUCER_UPDATE_2026-12-29.md) and indexed it in EVIDENCE/README.md.
