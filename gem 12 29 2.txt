@@ -1,0 +1,286 @@
+Analyzing Tuning Surface Priorities
+
+Examining the user's focus on those fifteen critical surfaces, I am correlating the recent file modifications to understand how best to predict their specific tuning impacts. I will synthesize these snapshot updates to formulate a targeted approach for evaluating their anticipated modifications.
+
+Uncovering crucial ROM discrepancies
+
+I need to immediately examine two vital mathematical discrepancies within the disassembly. Resolving these exact points is essential to guarantee our Effect Prediction Guide is completely airtight and definitively settles all ongoing technical disputes before we proceed further.
+
+Inspecting critical ROM boundaries
+
+I am now diving directly into the binary to resolve the size dispute at 0x0FEE0 by analyzing sub_22E98. Simultaneously, I am scrutinizing the conflicting memory references around sub_37424 and loc_379B0 to decisively verify these exact PC ranges and finalize our technical alignment.
+
+Tracing memory consumer branches
+
+I am scrutinizing the sub_37424 disassembly blocks, specifically tracking how FFFF84AC interacts with FFFF18DC and FFFF8568. By mapping these multiplication routines and register clamps, I am pinpointing the precise variable writes and conditional branches to map out the exact calculation pipeline.
+
+Synthesizing pulsewidth calculation pathways
+
+I am tracing the data flow from FFFF84AC through FFFF180E into FFFF8496. By mapping this rapid sequence of register manipulations and intermediate writes, I am confirming how the pre-transient base pulsewidth integrates into the broader calculation pipeline right before final snapshotting.
+
+Unlocking binary entry counts
+
+I've just connected the entry count from 0x0FEE0 directly to sub_22E98. Pinpointing the exact boundaries of 0x22EB4..0x22EF0 clarifies the function's tail and start point, giving me the precise structural anchor I needed to decode this routine.
+
+Establishing absolute instruction chains
+
+I just mathematically proved the unbroken chain from loc_379B0 through sub_37424 down to sub_5425C. By resolving gbr offsets like 0xFFFF18DC, I've successfully connected every single step of this memory access pathway, leaving no gaps in the logic.
+
+Blending target state variables
+
+I am now tracing how sub_37424 scales both the primary and fallback branches using U8[FFFF18DC]. By blending this multiplier with target states and clamping the result into U16[FFFF84AC], I've mapped the complete calculation pipeline for these dynamic throttle adjustments.
+
+Uncovering critical factual errors
+
+I just spotted a glaring contradiction in sub_22E98 across memory ranges 0x22E98..0x22EAA and 0x0FEE0..0x0FF68. This entirely invalidates the assumptions in the external note from late 2026 regarding permission and loop boundary reconciliation, forcing me to re-evaluate the core logic immediately.
+
+Correlating register bounds and structures
+
+I am now mapping these calculated array boundaries directly to the bitfield checks in sub_5425C. By verifying how the threshold limits align with the hardware flag states, I can confirm the precise sizing of the underlying data structures and trace their influence on the control flow.
+
+Analyzing critical memory reference routine
+
+I am currently investigating the subroutine sub_5425C, focusing on how it loads and processes specific register values. By tracing the data flow from memory addresses like FFFF8494 and FFFF1C9A, I am mapping out the conditional branches and data dependencies that govern this particular operational sequence.
+
+Decoding fixed-point scaling factors
+
+I've precisely deciphered the arithmetic scaling inside sub_5425C, recognizing Q15 and Q7 fixed-point formats driving the register multiplications. Tracing this further into sub_4A784, I see how these calculated per-channel fuel words combine with additional multi-factor multipliers and latency offsets before feeding subsequent routines.
+Read 2 files
+
+To predict what happens when you edit each of the 15 top-priority surfaces in EL19A (VERSA f501.bin), you have to trace three distinct control chains proved in the SH-2 code—including three newly verified instruction-level facts:
+
+    0x0FEE0 is 64 UWORDs (128 bytes), not 32: sub_22E98 (0x22E98–0x22EAA) clamps at r5 >= 0x3F00 (index 63) and adds +0x7E (126 bytes), reading the full 0x0FEE0–0x0FF5F curve ([0, 257 … 62195]).
+
+    0x0A552 → U8[FFFF18DC] feeds sub_37424 directly (0x375AA): loc_379B0 (ROM[0x08CD6]=0xE0, bit 5 set) writes 0x0A552 to U8[FFFF18DC], and sub_37424 (gbr=FFFF180C) reads mov.b @(0xD0, gbr) (= FFFF18DC) at 0x375AA right before writing U16[FFFF84AC] (0x375CC).
+
+    U16[FFFF84AC] feeds U16[FFFF8496] inside sub_37424, and sub_5425C is linear Q15/Q7: Right after 0x375CC, sub_37424 (0x375CE–0x378D0) blends r5 (= FFFF84AC) with FFFF8568 / FFFF18D8 * FFFF181E, adds transient delta S16[FFFF1822], clamps via 0xF2DA << 8, and stores U16[FFFF8496] (snapshotted to FFFF8494). Then sub_5425C (0x542C2–0x542F6) computes:
+
+      
+
+
+    where FFFF1C9A is Q15 (32768 = 1.00×) and FFFF1471 is Q7 (128 = 1.00×).
+
+Effect-Prediction Guide for All 15 Priority Surfaces
+Group 1 — Primary Fueling, Airflow & Load Core (0x0FEE0, 0x094EE, 0x0A552, 0x097F4)
+
+These four form one multiplicative chain:
+
+  
+
+Surface	Edit Formula / Quantitative Effect	Ripple Effects & Traps
+3. 0x0FEE0 (64×1 U16, MAF Curve)	Linear at that MAF voltage node:
+
+  
+
+in a 0x0FEE0 cell produces
+
+  
+
+in FFFF183C
+
+  
+
+FFFF84AC
+
+  
+
+TP (FFFF8496/FFFF8494)
+
+  
+
+fuel pulsewidth and Load (FFFF84A4) at that airflow voltage.	Shifts both fueling and load-indexed tables (0x0A272, ignition, knock, 0x0D8D6, P0101 rationality). Keep strictly monotonic; rescaling 0x0FEE0 for a larger MAF housing without compensating 0x094EE/0x097F4 shifts every load cell.
+9. 0x094EE (U16, stock 27891, KCONST)	Global linear multiplier on running TP:
+
+  
+
+across the entire RPM/load range whenever U8[FFFF9984] != 0. In 0x56C9A, (0x094EE * 0x9A1F) >> 15 sits in the denominator of FFFF1D42 (TP * RPM / ...), keeping that downstream flow index invariant when TP scales inversely with KCONST.	Inactive in ECT fallback (U8[FFFF9984] == 0): cranking/cold fallback uses 0x10FEA(ECT), so 0x094EE does not scale 0x10FEA cranking fuel. Also shifts U8[FFFF84A4] load proportionally, which shifts load-axis lookups everywhere.
+7. 0x0A552 (16×16 U8, stock 112..138, Fuel Comp Main)	Exact local multiplier around 128:
+
+  
+
+. Changing a cell from
+
+  
+
+increases FFFF84AC (and TP / Load / fuel) by
+
+  
+
+(
+
+  
+
+) at that RPM × U8[FFFF857A] cell. Applies to both the main 0x094EE branch and the 0x10FEA fallback (0x375AA).	Best fine fuel-trim surface once 0x0FEE0/0x094EE are close, because effects are localized in (RPM, FFFF857A) rather than global. Still shifts TP and Load (FFFF84A4) by the same factor, so large edits (
+
+  
+
+) slightly move load-indexed ignition lookups.
+8. 0x097F4 (U16, stock 30914, Load Normalizer)	Inverse linear scaler on Load & mTENGMAP X:
+
+  
+
+and 0x0D8D6 X-coord
+
+  
+
+; sub_68AF4/sub_68C10 scale linearly (
+
+  
+
+). Does not change TP (FFFF84AC/FFFF8496) directly!	High blast radius, leave stock (30914) unless re-centering load: raising 0x097F4 reduces reported FFFF84A4 load% (pulling lookups into lower-load columns: richer/more advance/torque shift) and alters 0x0D8D6 + sub_68AF4/sub_68C10 without changing fuel TP.
+Group 2 — Fuel Mode, Rich Contour & Per-Channel Bounds (0x0AB22, 0x0F050, 0x09796)
+Surface	Edit Formula / Quantitative Effect	Ripple Effects & Traps
+4. 0x0AB22 (8×8 U8, stock 128..158, f501_MOD edited 32 cells)	Dual behavior around 129/130:
+• When filtered cell
+
+  
+
+(or
+
+  
+
+if FFFF1E18.bit7 already set): FFFF1302 is clamped to 0x80 (128), so increasing 145
+
+  
+
+158 at an exact knot produces
+
+  
+
+direct change to FFFF1302—it only moves the interpolated 129/130 mode-switch contour between knots.
+• Below 129 (e.g., 120–128), FFFF1302 tracks the interpolated byte directly, changing FFFF1C9C
+
+  
+
+sub_4E144
+
+  
+
+FFFF1C9A, which scales sub_5425C linearly (
+
+  
+
+).	Biggest trap in f501_MOD.bin: do not treat 0x0AB22 as an AFR target where 1881.6 / x gives final AFR. Values >= 130 latch FFFF1E18.bit7 (ROM[0x8CC8]=0x81 keeps 0x0AB22 live) and also flip the FFFF1C9A > 0x4000 branch in sub_478D4 (0x0F050 path).
+12. 0x0F050 (4×U8, stock [128, 128, 128, 128])	Per-channel Q7 trim weight when FFFF1C70 active & delta_i > 0:
+
+  
+
+, passed through sub_543CC to FFFF1D24+2i. At stock 128, it is 1.00×. Changing one cylinder byte by
+
+  
+
+scales that channel's positive delta by
+
+  
+
+relative to channel-0 baseline FFFF1598.	Leave at [128, 128, 128, 128] for baseline tuning. The downstream FFFF1D24 min-reduction acts as a bound/qualification constraint whose final hardware endpoint is unclosed.
+11. 0x09796 (U16, stock 172)	Coupled 4-site constant: changing 172 simultaneously alters:
+1. sub_4765C lower floor max(r, ROM[0x09796]) feeding FFFF1540
+
+  
+
+0x0F050 baseline FFFF1598;
+2. sub_4D33C (x * 100) >> 14 offset on ADC0 FFFF1D04
+
+  
+
+sub_28794;
+3. 0x4FA5A (x * 100) fuel/timer term;
+4. 0x5FEC2 (x << 14) / r5
+
+  
+
+FFFF9060/FFFF905E.	Do NOT tune 0x09796 as a simple injector dead-time/minimum pulsewidth knob—because sub_4D33C/0x4FA5A use (x*100)>>14 while sub_4765C uses raw 172 as a floor and 0x5FEC2 inverts x<<14, edits create nonlinear jumps across four separate paths.
+Group 3 — Torque, QH0 & Throttle Control (0x0CD56, 0x11FC4, 0x0D8D6, 0x0D856, 0x09746, 0x09700)
+
+Note: Direct 0x0CD56/0x0D8D6/0x09746 engineering units (Nm, QH0 %) are not yet calibrated on target, so treat predictions here as directional + relative % (0x8000-centered).
+Surface	Edit Formula / Quantitative Effect	Ripple Effects & Traps
+5 / 5b. 0x0CD56 & 0x11FC4 (16×16 U16 pair, 0x8000-centered -290..+1666)	Bidirectional Throttle/Air ↔ Torque Lookup & Inverse: Raising value - 0x8000 at a (X, Y) cell makes the ECU associate that airflow/throttle coordinate with higher torque (forward path sub_6B236/sub_6B484), and causes sub_690C6/sub_692B8 (sub_22F80/sub_23170 table inversion) to request LESS throttle/air-charge (FFFF1614/FFFF161A) for a given target torque. Lowering cells does the reverse (opens throttle more for the same torque demand).	Mandatory safety rules:
+1. Edit 0x0CD56 and 0x11FC4 identically (trustful mirror mismatch triggers ETC/torque faults).
+2. Keep curves strictly monotonic along columns so the binary-search/inverse interpolator (sub_22F80) cannot stall or oscillate.
+6. 0x0D8D6 (16×16 U16, 0x8000-centered -586..+1666, mTENGMAP)	Operating Torque Output Gain: Centered cell - 0x8000 writes FFFF154A
+
+  
+
+sub_5C2A4 (FFFF154C)
+
+  
+
+sub_6CBC2/sub_6CC22/sub_6CC8C (FFFFA71C clamped 0x8000..0x9999, i.e., 1.000× to 1.200× gain on FFFF1648). Increasing cell - 0x8000 increases calculated engine torque / FFFFA71C gain up to the 0x9999 clamp.	Remember sub_5C220's X-axis depends on U16[FFFF8494] / U16[0x097F4], so 0x094EE / 0x097F4 edits shift where an operating point lands on 0x0D8D6. 0x0DAB6 is just the last row of 0x0D8D6.
+14. 0x0D856 (8×8 U16, all 0x8000 stock)	Stock-neutral multiplicative/blend correction: Active when FFFF8B52.bit5 == 0 (else 0x8000), clamped
+
+  
+
+(
+
+  
+
+), blended into FFFF164C in sub_6B160 after 0x0CD56. Raising cells above 32768 increases FFFF164C linearly up to
+
+  
+
+.	Stock-flat at 32768 (1.00×). Keep 32768 unless calibrating a FFFF13D8 × FFFF143A torque/QH0 offset after 0x0CD56/0x0D8D6 are characterized.
+2. 0x09746 (7×U16 block, [10, 50, 65534, 0, 14500, 2000, 50])	QH0 PI-like transient/slew block (sub_6B484): Word +0 (10) scales P/I dynamics; +8 (14500) and +10 (2000) set reference/VSP-side comparison (2000 - U16[FFFF850C]). Adjusting gain/reference changes throttle/torque tip-in damping and steady-state tracking speed.	Do not edit blind: requires logging ETC throttle angle & torque request, as EL19A differs by 4 bytes from CVT/AT EL13A in this block.
+10. 0x09700 (U16, stock 8192)	Two linked threshold/seed effects:
+1. Engagement threshold in sub_6D4BC: corrected candidate (0x10BA4[FFFF84B6] * FFFF8510)>>5 / 25 is accepted only if > ROM[0x09700] (lowering 8192 makes torque-reserve correction engage earlier; raising 8192 delays/disables it).
+2. Init seed for U16[FFFF145A] (sub_28C36
+
+  
+
+sub_6B484).	Not an upper limiter/cap (0x09760=1280 is the separate floor in sub_6D4BC).
+Group 4 — Hard Limits & Idle Target (0x095D6, 0x0EDF0)
+Surface	Edit Formula / Quantitative Effect	Ripple Effects & Traps
+1. 0x095D6 (16B block, [524, 368, 368, 65534, 500, 368, 368, 65534])	Exact RPM equation:
+
+  
+
+.
+• Word +0 (0x095D6, 524 = 6550 RPM): Hard fuel-cut entry (sub_48024
+
+  
+
+FFFF1C70
+
+  
+
+sub_4A912
+
+  
+
+DCNT8A..D).
+• Word +8 (0x095DE, 500 = 6250 RPM): Fuel-cut recovery.
+Example: setting +0 = 576, +8 = 552 moves cut to 7200 / 6900 RPM.	Keep recovery (+8) strictly below entry (+0) (typically 200–300 RPM hysteresis). Leave the 65534 (0xFFFE) alternate-mode slots and unbranched 368 slots untouched.
+13. 0x0EDF0 (16×1 U8, [100..56, 60])	Exact RPM equation:
+
+  
+
+indexed by U8[FFFF84B8] (
+
+  
+
+). Stock runs 1250 RPM cold
+
+  
+
+700 RPM (56) hot, with 750 RPM (60) at overheat end. Adding
+
+  
+
+to the warm knots raises hot idle target by +50 RPM across U8[FFFF138C] / U8[FFFF1386] consumers.	Raises idle torque/airflow demand and idle-spark feedback target cleanly; verify warm AC-off and AC-on stability at 700–850 RPM.
+Practical Pre-Tune Workflow (Minimizing Unpredictable Coupling)
+
+    Start clean from stock (VERSA f501.bin), not f501_MOD.bin (f501_MOD.bin contains half-understood 0x0AB22 contour edits that cross the 129/130 state latch).
+
+    Phase 1 — Fuel & MAF calibration: Keep 0x097F4, 0x09796, and 0x0F050 stock. Adjust 0x0FEE0 / 0x094EE for hardware MAF/injector scaling, then use 0x0A552 for targeted RPM × FFFF857A fueling trim (predictable
+
+      
+
+    multiplier) and 0x0EDF0/0x095D6 (12.5 RPM/count) for idle & rev limit.
+
+    Phase 2 — 0x0AB22 & Closed-Loop Note: Expect 0x0AB22 edits
+
+      
+
+    to move where rich mode/interpolation flips across 129/130 rather than acting as a continuous AFR slider; note also that the sub_58F16 / 0x9154 / 0x957A / 0x957C A/F target/permission loop-boundary join is still open, so validate all fueling changes with a wideband O2 + Mode 01 STFT/LTFT + TP (FFFF8494/FFFF8496) + Load (FFFF84A4) log.
+
+    Phase 3 — Torque/ETC (0x0CD56/0x11FC4, 0x0D8D6, 0x0D856, 0x09746, 0x09700): Always sync 0x0CD56 == 0x11FC4 identically and make small, monotonic perturbations while logging pedal (APS), throttle angle (TPS), and load (FFFF84A4).
