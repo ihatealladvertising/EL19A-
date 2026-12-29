@@ -177,3 +177,28 @@ The second lookup at `0x37CC6` is not a second proof of the normal injector calc
 **Do not assert:** X = QH0, BFS, air mass, load, throttle angle or UpRev Volumetric Flow Ratio; map = global MAF K; map = target AFR/lambda table; `FFFF8496` = final injector on-time. The map's direct target effect is a correction of the TP-like initial base, while the conventional physical MAF transfer and global airflow-to-load K remain not located.
 
 **Disposition:** review complete; RECORD_ONLY addition. No ROM bytes, calibration values, XML, XDF, axes/scalings or tool behavior were modified. The next selected UpRev item in the active sequence is `0x097F4` (`_scalar_u16_a`).
+
+
+## 15-item UpRev review register and checkpoint — 2026-12-29
+
+The ordered 15-item selected UpRev review is now tracked in [WO90389](../CONTROL/WO90389.md). This register distinguishes completed target work from carry-forward evidence, pending reconciliation and the item explicitly skipped by the user.
+
+| # | UpRev slot | EL19A address | Current disposition |
+|---:|---|---:|---|
+| 1 | _scalar_blk_16b | 0x095D6 | Reviewed — hard rev-limiter entry/recovery parameter block; normal-mode values map to 6,550/6,250 RPM at 12.5 RPM/LSB, with alternate-mode sentinel branch. |
+| 2 | _scalar_blk_14b | 0x09746 | Reviewed — seven-UWORD QH0 / operating-torque correction parameter block; I-like/P-like arithmetic and qualification/reseed roles, units unresolved. |
+| 3 | engine_op_curve_64x1_u16 | 0x0FEE0 | Reviewed — ADC4-conditioned operating-model curve; software route toward FFFF183C / sub_37424 established; physical MAF identity and voltage/g/s scaling not proven. |
+| 4 | op_corr_map_8x8_u8 | 0x0AB22 | Reviewed — RPM × load hysteretic rich-operation/fuel-correction contour; not a continuous AFR/lambda target. |
+| 5 | throttle_map_16x16_u16_a | 0x0CD56 | Reviewed — QH0/throttle-torque surface; physical axes/units unresolved. |
+| 6 | throttle_map_16x16_u16_b | 0x11FC4 | Reviewed — byte-identical companion payload with separate axes and caller path; physical query units unresolved. |
+| 7 | engine_op_map_16x16_u16 | 0x0D8D6 | Reviewed — user-confirmed working label mTENGMAP — Engine Torque Map; no literal Nm scale assigned. |
+| 8 | fuel_comp_map_16x16_u8 | 0x0A552 | Reviewed — Fuel Compensation Main / TP correction; raw 128 neutral; X coordinate remains raw; Y RPM ×50 supported. |
+| 9 | _scalar_u16_a | 0x097F4 | **Next active item.** Validate the target denominator/normalization path; existing lead uses stock 30914 in the FFFF8496 → FFFF84A4 calculated-load equation. |
+| 10 | _scalar_u16_b | 0x094EE | Existing target evidence — Q15-like coefficient 27891/32768 in the ADC4-conditioned operating-model branch; conventional MAF K/fuel-flow identity not proven. |
+| 11 | _scalar_u16_mid | 0x09700 | Existing target evidence — 8192 correction engagement/branch-selection threshold; not a speed limiter. |
+| 12 | _scalar_u16_c | 0x09796 | Existing target evidence — shared 172 floor / ADC0 timer-offset scale parameter; not proven injector dead time or milliseconds. |
+| 13 | _scalar_blk_4b | 0x0F050 | **Skipped at user direction.** Existing four-channel Q7 correction-weight trace remains available; do not reopen in this sequence. |
+| 14 | engine_op_curve_16x1_u8 | 0x0EDF0 | Pending selected-sequence reconciliation; prior target evidence points to an ECT-indexed idle-speed target curve. |
+| 15 | engine_op_map_8x8_u16 | 0x0D856 | Pending selected-sequence reconciliation; structure/axes were previously validated, all stock cells are 0x8000, and the actual non-neutral physical effect remains unproven. |
+
+**Checkpoint:** items 1–8 reviewed; 10–12 have existing target evidence to carry forward; 13 skipped; 14–15 pending reconciliation. The next active investigation is 0x097F4. The evidence is additive and record-only: no ROM bytes, calibration values, XML/XDF definitions, axes/scalings, or tooling were changed. The new work order does not alter the worker FIFOs in CONTROL/active_work_orders.md.
