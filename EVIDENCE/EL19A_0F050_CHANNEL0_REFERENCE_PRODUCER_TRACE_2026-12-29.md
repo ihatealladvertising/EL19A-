@@ -16,14 +16,14 @@ The parent sequence at PCs `0x47B16–0x47B28` establishes the execution order:
 - `0x47B1A–0x47B1C`: initializes the following loop with `R14=0`, `R13=4`.
 - `0x47B1E–0x47B28`: calls `sub_47988` for channel indices 0, 1, 2 and 3.
 
-The annotated listing contains one direct call to `sub_478D4` (at `0x47B16`), in addition to the function entry itself. Inside the routine, `R7 = 2 × R4`; the final store at `0x47980` targets `FFFF1054 + 0x544 + R7`. Because the only direct call passes `R4=0`, this execution writes **only UWORD `FFFF1598`**.
+The annotated listing contains one direct call to `sub_478D4` (at `0x47B16`), in addition to the function entry itself. Inside the routine, `R7 = 2 × R4`; the final store at `0x47980` targets `FFFF1054 + 0x544 + R7`. Because the direct call passes `R4=0`, this confirmed invocation writes **only UWORD `FFFF1598`**.
 
 Inside the adjusted path of `sub_47988`:
 
 - `0x47A0C` loads base `FFFF1054`.
 - `0x47A10` loads displacement `0x544`.
 - `0x47A16` reads `U16[FFFF1054+0x544] = U16[FFFF1598]`.
-- Only afterward, at `0x47A1A, does it load the per-channel offset `R14=2×channel` for the channel-specific reads at `0x47A22) and `0x47A26`.
+- Only afterward, `0x47A1A` copies the channel offset `R14=2×channel` to the indexed-address register for the channel-specific reads at `0x47A22` and `0x47A26`.
 
 Consequently, each of the four `sub_47988` calls uses the same fixed `FFFF1598` reference. It is **not** reading `FFFF1598+2×channel` as the baseline. The best description is a dynamically calculated **channel-0 reference**, reused by all four channel calculations.
 
@@ -35,13 +35,13 @@ The producer at `0x478D4–0x47984` uses the channel index supplied in R4. For t
 
 Inputs and operations:
 
-- `U16[FFFF1C9A]` is loaded at `0x478DC) and compared with `0x4000` at `0x478FA).
+- `U16[FFFF1C9A]` is loaded at `0x478DC` and compared with `0x4000` at `0x478FA`.
 - `R7=2×channel` is constructed at `0x478DE–0x478E2`.
 - `U16[FFFF1C6C+2×channel]` is read at `0x478E8`.
 - `U16[FFFF2150+0xE6+2×channel]` is read at `0x478F4`.
 - Depending on the branch, `U16[FFFF1C82+2×channel]` is also included, or the routine uses the alternate offset branch selected by `ROM[0x8A87].bit1`.
 
-The register arithmetic reconstructs the preliminary nonnegative term `q_i) as:
+The register arithmetic reconstructs the preliminary nonnegative term `q_i` as:
 
 ```
 if U16[FFFF1C9A] > 0x4000 and ROM[0x8A87].bit1 is set:
@@ -57,7 +57,7 @@ else:
             - 0xC800)
 ```
 
-Here `FFFF2236 = FFFF2150 + 0xE6`. The `0xFFFF3800` literal at `0x4792E` is added as a numeric base in the arithmetic; it is not dereferenced as a RAM word. Its signed value is `-0xC800`. Likewise, the `-100` immediate at `0x47918, shifted left eight, contributes `-0x6400` in the alternate branch.
+Here `FFFF2236 = FFFF2150 + 0xE6`. The `0xFFFF3800` literal at `0x4792E` is added as a numeric base in the arithmetic; it is not dereferenced as a RAM word. Its signed value is `-0xC800`. Likewise, the `-100` immediate at `0x47918`, shifted left eight, contributes `-0x6400` in the alternate branch.
 
 The exact physical meaning of the RAM operands and the ROM option bit remains unassigned.
 
@@ -70,36 +70,34 @@ After the preliminary term is clamped nonnegative:
 - `0x4794A–0x47954` multiplies the preliminary term by the `+0x4EC` word, extracts the high word of the product, and adds `FFFF1D6E`.
 - If the `+0x4EC` word is nonzero, `0x4795A–0x4796E` adds a further signed-like correction derived from `U16[FFFF1C6C+0x22+2*i] - 0x8000`, with an eight-bit fractional shift.
 - `0x47970–0x47978` caps the result at `0xFFFF`.
-- `0x4797A–0x47980` stores the UWORD into `FFFF1054+0x544+2*i).
+- `0x4797A–0x47980` stores the UWORD into `FFFF1054+0x544+2*i`.
 
-For the actual call, `i=0, so this produces `U16[FFFF1598]`.
+For the actual call, `i=0`, so this produces `U16[FFFF1598]`.
 
 The operation can be summarized structurally as:
 
 ```
-reference_0 = clamp_u16(
-    U16[FFFF1D6E]
-    + high_word(q_0 * U16[FFFF1540])
-    + fractional_adjustment(U16[FFFF1C8E] - 0x8000)
-)
+reference_0 = U16[FFFF1D6E]
+            + high_word(q_0 * U16[FFFF1540])
+            + fractional_adjustment(U16[FFFF1C8E] - 0x8000)
 ```
 
-The fractional adjustment is conditional on the scale word being nonzero. The expression above intentionally summarizes the dataflow rather than replacing the instruction-exact branch arithmetic in §2A.
+The fractional adjustment is conditional on the scale word being nonzero, and the final result has an upper cap of `0xFFFF`. This expression summarizes the dataflow; §2A retains the branch-specific arithmetic.
 
 ## 3. Cross-item dependency: 0x09796 participates in the shared reference
 
 `sub_4765C` applies the `0x09796 = 172` floor to the two intermediate words at:
 
 - `FFFF1054+0x4EC = FFFF1540`
-- `FFFF1054+0x4EE = FFFF1542)
+- `FFFF1054+0x4EE = FFFF1542`
 
-The `sub_478D4` invocation uses channel index zero and reads the first of these words, `FFFF1540`, as its multiplier/scale input. Therefore, when the calculated channel-0 value would otherwise fall below 172, `0x09796` changes the construction of `FFFF1598`. Since that value is then reused by all four calls to `sub_47988`, the `0x09796` floor can influence the shared reference used across all four weighted channel candidates.
+The `sub_478D4` invocation uses channel index zero and reads the first of these words, `FFFF1540`, as its scale input. Therefore, when the calculated channel-0 value would otherwise fall below 172, `0x09796` changes the construction of `FFFF1598`. Since that value is then reused by all four calls to `sub_47988`, the `0x09796` floor can influence the shared reference used across all four weighted channel candidates.
 
 This establishes a concrete dependency edge:
 
-`ROM[0x09796] → S16/U16 intermediate at FFFF1540 → U16 FFFF1598 → four-channel adjusted-bound calculation using ROM[0x0F050+i]`.
+`ROM[0x09796] → UWORD FFFF1540 → UWORD FFFF1598 → four-channel adjusted-bound calculation using ROM[0x0F050+i]`.
 
-The floor only changes the value when the un-floored calculation is below 172; it is not an unconditional additive 172 term.
+The floor only changes the value when the unfloored calculation is below 172; it is not an unconditional additive 172 term.
 
 A second input, `U16[FFFF1D6E]`, is independently traced as an ADC0-derived compensation value. Its external sensor identity and physical unit remain unresolved. `U16[FFFF1C9A]` is a computed internal state written by `sub_4E144`; do not treat it as a proven raw sensor or engineering-unit quantity in this path.
 
