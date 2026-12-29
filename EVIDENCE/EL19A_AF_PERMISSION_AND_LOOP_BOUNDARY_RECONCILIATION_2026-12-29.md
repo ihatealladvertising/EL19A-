@@ -134,3 +134,13 @@ No new broad scanner is indicated. Reuse the existing reports and pinned listing
 - Pinned annotated listing, SHA-256 `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`, plus donor A2L `64811000p2_m(1).a2l` for the three permission-symbol descriptions.
 
 **Change boundary:** RECORD_ONLY. No ROM, LST, A2L, XML/XDF, calibration payload, axes/scalings, tooling, live-ECU data, or work-order lifecycle changed.
+
+## Addendum — Gemini operating-notes audit (2026-12-29)
+
+The loc_379B0 → FFFF18DC writer candidate is now confirmed by the pinned target listing: GBR is set to FFFF1850 at 0x379C2–0x379C4; the A552 result is stored to GBR+0x8C (=FFFF18DC) at 0x37CDA. sub_37424 reads that same byte at 0x375AA. See `EL19A_GEMINI_2026-12-29_OPERATING_NOTES_AUDIT.md` for the full separation of FFFF84AC from FFFF8496/FFFF8494.
+
+The note's proposed FFFF860D.bit3 producer at 0x470DE is rejected: sub_470CC sets GBR=FFFF85C4 at 0x470D0, and MOV.B @(0x49,GBR),R0 at 0x470DE reads FFFF860D. The following TST tests bit 3; this PC does not write the byte. The upstream producer remains OPEN.
+
+No evidence in the note supplies a complete PI/integrator write path or exact FFFF8A44 → FFFF33CC store PC. Therefore the STFT/LTFT update loop, the proposed 0x6400 unity override, and the A/F-target/sensor-to-trim join remain OPEN. The new A552 writer closure does not close those A/F boundaries.
+
+RECORD_ONLY. No ROM, LST, XML/XDF, calibration payload, axes/scalings or tooling changed.
