@@ -98,3 +98,17 @@ The next bounded step is to resolve the producer path for the channel-0 `FFFF1C6
 - Keep `0x0F050` as `[P] Per-Channel Fuel-Loop Correction Weight Vector — Channel-0 Reference`; no label, scale, or payload change is warranted by this trace.
 - Confidence is high for the listed target arithmetic, memory references, branch predicates and stores. Confidence remains medium for the broader functional description; physical units, source-field semantics and ultimate actuator remain unresolved.
 - RECORD_ONLY. No ROM, XML/XDF, calibration payload, axes/scalings, or tooling changed.
+
+## Addendum — Mode 01 identity of shared-reference trim operands (2026-12-29)
+
+The target Mode 01 handler map provides the diagnostic identities of two RAM operands used by the channel-0 reference calculation:
+
+- FFFF1C6C is the data source for PID 0x06, Short Term Fuel Trim — Bank 1 (K-line read at 0x32176; CAN read at 0xB8F28).
+- FFFF1C82 is the data source for PID 0x07, Long Term Fuel Trim — Bank 1 (K-line read at 0x321A8; CAN read at 0xB8F60).
+- The same map identifies FFFF1C6E as STFT Bank 2 (PID 0x08) and FFFF1C84 as LTFT Bank 2 (PID 0x09).
+
+This crosswalk upgrades the names of the diagnostic data fields used in the equations in §§2–4. In the branch where FFFF1C9A > 0x4000 and ROM[0x8A87].bit1 is clear, sub_478D4 uses the Bank 1 STFT word FFFF1C6C; on the alternate branch it also includes Bank 1 LTFT word FFFF1C82. The resulting channel-0 reference is still reused across all four sub_47988 calculations.
+
+The PID map identifies what these words report; it does not identify the code that updates them. In particular, this does not complete the O2 PI/STFT integrator or prove a direct selected-target/sensor-error → trim-writer join. The other operands FFFF1C8E and FFFF2236 retain their existing unresolved source/unit dispositions.
+
+Source: target Mode 01 PID map extract `Pasted text(20261204-151318).txt`; handlers use sub_21AC0 for published trim formatting. RECORD_ONLY; no calibration or XML/XDF content changed.
