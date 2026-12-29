@@ -86,3 +86,10 @@ This corrects two tempting but false shortcuts: `FFFFA182` is the slot base (not
 - `INDEX/dtc_198_crosswalk.tsv`: P1715/slot 90/base `FFFFA182` and pointer `0x1154A`.
 - `INDEX/dtc_198_and_writers.tsv`: callsite rows `0x86572` and `0x86662`, both slot 90 / P1715; its `target_ram` column is slot base, reconciled here to member-byte addresses.
 - `EVIDENCE/EL19A_WO90265_STRUCTURAL_UNBLOCK_V1.md`: callback slot-12 CFG denominator and original P1715 callsite discovery. This report adds the exact instruction-level gates and record-write resolution.
+
+
+## Additive upstream correction — FFFF1914 payload and event sentinel routes (2026-12-29)
+
+`U16[FFFF1914]` is now traced as event-record payload/state, not a proven sensor input. First-phase payload setters are event `0x4A80` / `sub_B0F3E` (source `FFFF2F00+0x19D`) and event `0x2EC0` / `sub_B199A` (source `FFFF2EE4+0x1C7`). Second-phase handlers conditionally write the `0xFFFF` sentinel for event `0x4A80` / `sub_B38B2`, event `0x2E80` / `sub_B3A0E`, and event `0x2EC0` / `sub_B3A74`. The prior event-0x4A60 shorthand must not be used for the target-compatible `sub_B38B2` route.
+
+See `EVIDENCE/EL19A_FFFF1914_1FBA_34A8_SOURCE_RECONCILIATION_V1.md` for the complete address and gate trace. The P1715 arithmetic remains as previously documented; no physical unit is assigned to FFFF1914 or the computed threshold inputs.
