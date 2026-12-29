@@ -210,7 +210,7 @@ The `sub_20C54` maintenance routine sets `R8=FFFF2EE4` and calls 62 function poi
 
 The maintenance dispatcher at `0x20C54` sets `R8=FFFF2EE4` and calls the 62 entries in `off_21760`. A reachable branch/return pass over all 62 callback bodies found direct `R8` instructions in only five entries:
 
-| Table entry | Callback address | First replacement of inherited R8 | Observed subsequent use |
+| 0-based table index | Callback address | First replacement of inherited R8 | Observed subsequent use |
 |---:|---:|---|---|
 | 13 | `0x34820` | `0x34844`: `extu.w r0,r8` | Local numeric value / comparisons. |
 | 14 | `0x34D3C` | `0x34D72`: loads a byte from `@(r0,r14)` into R8 | Local byte test. |
