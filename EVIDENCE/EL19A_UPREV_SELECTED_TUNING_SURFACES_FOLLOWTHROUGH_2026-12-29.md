@@ -88,3 +88,10 @@ Confidence is high for four-byte geometry, four-channel indexing, the `FFFF1C70`
 - Do not import EM43A labels/scalings or infer units from donor slot names.
 - No ROM bytes, calibration values, XML, XDF, axes/scalings, or tooling were modified. This update is evidence and project-state documentation only.
 - Next selected UpRev slot in the current sequence: EL19A `0x0EDF0`, donor `engine_op_curve_16x1_u8`. Continue one item at a time.
+
+
+## Additive producer resolution — shared reference for 0x0F050 (2026-12-29)
+
+The producer of `U16[FFFF1598]` is now traced in [the channel-0 reference producer note](EL19A_0F050_CHANNEL0_REFERENCE_PRODUCER_TRACE_2026-12-29.md). `sub_478D4` is called once with channel index zero, so its store at `0x47980` populates `FFFF1598). The caller then loops `sub_47988` over channels 0–3, and every adjusted-path call reads that same fixed reference before loading its channel-specific terms. Thus the vector's four weights operate against a common channel-0-derived baseline.
+
+This also proves an interaction with `0x09796`: its 172 floor applies to `FFFF1540), the scale word read by `sub_478D4` when creating `FFFF1598`. The floor can therefore influence the shared baseline used by all four `0x0F050` channel candidates when the unfloored value is below 172. Physical units and the final actuator endpoint remain unresolved.
