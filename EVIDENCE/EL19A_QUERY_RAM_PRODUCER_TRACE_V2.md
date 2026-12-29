@@ -27,13 +27,13 @@ The callback pointer table starts at 0x2187C; entry at 0x21890 (zero-based entry
 
 ## 3. FFFF85AC source and alternate writers
 
-The source UWORD FFFF85AC is not a single-producer snapshot field. At least four distinct write paths are present:
+The source UWORD FFFF85AC is not a single-producer snapshot field. The previous four-path list conflated FFFF85AC with neighboring source-bank words. Correct destination reconciliation is appended below; this report's old writer inventory is superseded for FFFF85AC.
 
 | Path | PC(s) | Write behavior | Conditions / evidence |
 |---|---|---|---|
-| Computed update | sub_69B24, 0x69B6E | Writes helper-derived UWORD to FFFF85AC | GBR=FFFF8534; offset 0x3C is word-scaled to +0x78. ROM byte 0x8CD3.bit7 must be set. Inputs include UWORD[0x9534], U32[FFFF2150+0xAC8] (arithmetically shifted), and sub_21AC0. Result is upper-clamped to UWORD range. |
-| Status clear A | sub_B3864, 0xB389C | Writes 0 to FFFF85AC | GBR=FFFF8534; `word_8570-h'8534` is 0x3C word displacement. Requires 0x8CD3.bit7 set, 0x87C8.bit7 set, and FFFF3616[6].bit2 clear. |
-| Status clear B | sub_B38B2, 0xB38DE | Writes 0 to FFFF85AC | Base FFFF8534 plus word displacement 0x3C. Requires 0x8CD3.bit7 set, 0x87C8.bit7 clear, and FFFF3616[6].bit2 clear. |
+| Computed update | sub_69B24, 0x69B6E | Writes helper-derived UWORD to FFFF8570 | GBR=FFFF8534; opcode C1 1E encodes word displacement 0x1E, effective byte offset +0x3C. ROM byte 0x8CD3.bit7 must be set. Inputs include UWORD[0x9534], U32[FFFF2150+0xAC8] (arithmetically shifted), and sub_21AC0. Result is upper-clamped to UWORD range. |
+| Status clear A | sub_B3864, 0xB389C | Writes 0 to FFFF8570 | GBR=FFFF8534; `word_8570-h'8534` is effective byte offset +0x3C, encoded as C1 1E. Requires 0x8CD3.bit7 set, 0x87C8.bit7 set, and FFFF3616[6].bit2 clear. |
+| Status clear B | sub_B38B2, 0xB38DE | Writes 0 to FFFF8570 | indexed byte offset 0x3C from FFFF8534. Requires 0x8CD3.bit7 set, 0x87C8.bit7 clear, and FFFF3616[6].bit2 clear. |
 | Snapshot copy | sub_20DCE path | Copies source FFFF85D4 into destination FFFF85AC | Previously documented 40-byte snapshot copy; FFFF85D4 is itself derived from U16[FFFF8596] >> 4. |
 
 The two status-clear helpers are selected by the status dispatcher around 0xB04D2:
@@ -42,7 +42,7 @@ The two status-clear helpers are selected by the status dispatcher around 0xB04D
 
 Both clear FFFF85AC to zero. The downstream `sub_3964C` floor then maps a zero source to query value 0x20 if that value is still present when the callback runs.
 
-The direct computed update, two status clears, and snapshot copy establish multiple writers. Their runtime precedence, callback order, and snapshot freshness are not yet fully established. Do not describe FFFF85AC exclusively as timer/counter-derived from the snapshot path.
+The computed update and two status-clear stores above target FFFF8570, not FFFF85AC. The prior FFFF85D4-to-FFFF85AC copy attribution is not established by the inspected `sub_20DCE` listing: its verified bulk copy is FFFF8534 → FFFF84D4 for 0x60 bytes, plus separate local field copies. Keep FFFF85AC's producer and units unresolved pending a confirmed destination-specific writer.
 
 ## 4. FFFF85C2 source remains unresolved
 
@@ -52,7 +52,7 @@ FFFF196C also has an earlier 0x20 write at 0x29048 in `sub_28C36`; `sub_3964C` l
 
 ## 5. Index reconciliation and limits
 
-The WO65118 RAM xref marks relevant indexed stores as `index_not_provable`, including 0x29048, 0x39664, and 0x39678. Manual instruction tracing resolves these exact addresses. The xref also exposes the 0x69B6E and 0xB389C FFFF85AC writers, but it omits the second status-clear store at 0xB38DE and the structure-copy path. Therefore the global index is not a complete alternate-writer inventory.
+The WO65118 RAM xref marks relevant indexed stores as `index_not_provable`, including 0x29048, 0x39664, and 0x39678. Manual instruction tracing resolves these exact addresses. The xref's 0x69B6E and 0xB389C sites are not FFFF85AC writers after effective-address correction: they update FFFF8570; 0xB389E updates FFFF8562. The earlier purported 0xB38DE FFFF85AC write is likewise FFFF8570. Therefore the global index is not a complete alternate-writer inventory.
 
 For FFFF13D8, 0x39664 is a proven writer; a complete search of all dynamic/indexed aliases is still outstanding. For FFFF196C, 0x29048 and 0x39678 are proven writers; dynamic aliases remain subject to census.
 
@@ -64,3 +64,12 @@ For FFFF13D8, 0x39664 is a proven writer; a complete search of all dynamic/index
 - Mandatory successor-only affected views remain: 0x0A0E2 Y; 0x0AFF2 X/Y; 0x0B012 Y; 0x0B112 Y; 0x0B212 Y.
 - Keep 0x0ADF2's constant surface and static raw axes unchanged.
 - Do not modify v6 or production XML in this work.
+
+
+## Additive effective-address erratum (2026-12-29)
+
+On SH7058, GBR-relative `mov.w Rm,@(disp,GBR)` scales the encoded displacement by two. The human-readable symbol expression (`word_8570 - 0x8534 = 0x3C`) is the effective byte offset; the opcode carries `disp=0x1E`. Therefore `C1 1E` with GBR=FFFF8534 writes FFFF8570, while `C1 17` writes FFFF8562. This must not be reinterpreted as FFFF85AC (`FFFF859C+0x10`).
+
+The direct source-bank writers at `sub_69B24:0x69B6E`, `sub_B3864:0xB389C/0xB389E`, and `sub_B38B2:0xB38DA/0xB38DE` update FFFF8570 and/or FFFF8562. They are not FFFF85AC writers. The purported `sub_20DCE` FFFF85D4 → FFFF85AC bulk-copy link is not supported by the inspected `sub_20DCE` listing; retain FFFF85AC's producer as unresolved pending an exact destination-proven copy/write.
+
+Event selectors in the second-phase dispatcher: `0x4A80 → sub_B38B2`; `0x4A60 → sub_B3864` (blocked on pinned f501 by ROM[0x87C8].bit7=0).
