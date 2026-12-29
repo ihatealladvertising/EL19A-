@@ -30,9 +30,9 @@ The pointer table begins at 0x2187C. Its entry at 0x21890 (zero-based entry 5) i
 
 ## Additional source lineage: FFFF85AC
 
-The source word FFFF85AC has more than one observed write path; the previous snapshot-only lineage must not be treated as exclusive.
+The earlier source attribution for FFFF85AC requires correction: the computed update at 0x69B6E writes FFFF8570, not FFFF85AC. The snapshot-only FFFF85AC claim also needs an independently verified copy destination before being treated as proven.
 
-1. **Direct conditional writer:** `sub_69B24` sets GBR=FFFF8534 at 0x69B2E. If bit 7 of ROM byte 0x8CD3 is set, it reads UWORD [0x9534] and U32 [FFFF2150+0xAC8], performs arithmetic shifts and a `sub_21AC0` helper calculation, clamps the result to UWORD range, and stores it at 0x69B6E via GBR+0x3C = FFFF85AC. The wrapper at 0x69C2A calls `sub_69B24` and then `sub_69C0A`.
+1. **Direct conditional writer:** `sub_69B24` sets GBR=FFFF8534 at 0x69B2E. If bit 7 of ROM byte 0x8CD3 is set, it reads UWORD [0x9534] and U32 [FFFF2150+0xAC8], performs arithmetic shifts and a `sub_21AC0` helper calculation, clamps the result to UWORD range, and stores it at 0x69B6E via GBR-relative effective byte offset +0x3C = FFFF8570 (opcode C1 1E; encoded disp 0x1E words × 2). The wrapper at 0x69C2A calls `sub_69B24` and then `sub_69C0A`.
 2. **Snapshot path already recorded:** the `sub_20DCE` 40-byte snapshot copy maps source FFFF85D4 into destination FFFF85AC. The earlier work identifies FFFF85D4 as U16[FFFF8596] >> 4. This is a distinct write path from the direct `sub_69B24` store.
 
 The direct writer means the earlier timer/counter snapshot lineage is not a complete writer census. The callback ordering, gate freshness, and precedence between these writers are still open. Do not assign a physical unit to FFFF85AC based on either path alone.
@@ -56,3 +56,12 @@ These rows explain why the earlier fixed-address cross-reference did not expose 
 - Keep all helper multipliers as raw query-coordinate transforms. Do not promote FFFF13D8 or FFFF196C to a physical unit.
 - The six user-specified v7 map × dimension views remain mandatory and separate: 0x0A0E2 Y; 0x0AFF2 X/Y; 0x0B012 Y; 0x0B112 Y; 0x0B212 Y. Keep 0x0ADF2's existing static raw axes unchanged.
 - Do not modify v6 or production XML in this work.
+
+
+## Additive effective-address erratum (2026-12-29)
+
+On SH7058, GBR-relative `mov.w Rm,@(disp,GBR)` scales the encoded displacement by two. The human-readable symbol expression (`word_8570 - 0x8534 = 0x3C`) is the effective byte offset; the opcode carries `disp=0x1E`. Therefore `C1 1E` with GBR=FFFF8534 writes FFFF8570, while `C1 17` writes FFFF8562. This must not be reinterpreted as FFFF85AC (`FFFF859C+0x10`).
+
+The direct source-bank writers at `sub_69B24:0x69B6E`, `sub_B3864:0xB389C/0xB389E`, and `sub_B38B2:0xB38DA/0xB38DE` update FFFF8570 and/or FFFF8562. They are not FFFF85AC writers. The purported `sub_20DCE` FFFF85D4 → FFFF85AC bulk-copy link is not supported by the inspected `sub_20DCE` listing; retain FFFF85AC's producer as unresolved pending an exact destination-proven copy/write.
+
+Event selectors in the second-phase dispatcher: `0x4A80 → sub_B38B2`; `0x4A60 → sub_B3864` (blocked on pinned f501 by ROM[0x87C8].bit7=0).
