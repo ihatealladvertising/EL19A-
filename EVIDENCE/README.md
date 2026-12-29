@@ -160,6 +160,8 @@ See [ARCHIVE](ARCHIVE/) for dated archival batches.
 
 
 - [Knock-sensor / timing-correction source trace, 2026-12-27](EL19A_KNOCK_SENSOR_TIMING_CORRECTION_TRACE_2026-12-27.md) â€” identifies the sub_43CA0 source selector for FFFF B4A8[0], the exact 0x5C-byte FFFF B4A8 â†’ FFFF B374 copy, and the remaining knock-vs-diagnostic boundaries.
+- [Knock-processing / timing-correction source update, 2026-12-29](EL19A_KNOCK_CORRECTION_SOURCE_PRODUCER_UPDATE_2026-12-29.md) — corrects FFFF1ACE to a non-exceedance-only saturating tally candidate; records no demonstrated FFFF1AD8/FFFF1ACE bridge to the FFFF1992 correction path; confirms the two FFFF21E1 writers (serial selector 0x7E response and FFFFB4A8[0] copy); leaves FFFF9BD8[0], serial-device meaning and the source bank feeding sub_436F6 unresolved. RECORD_ONLY.
+
 - [Timing-correction input producer boundary, 2026-12-27](EL19A_TIMING_CORRECTION_INPUT_PRODUCER_BOUNDARY_2026-12-27.md) â€” records the bounded FFFF9BD8[0]/FFFF21E1 source checks, eliminates two unrelated GBR+0x91 matches, and distinguishes the conditional loader window from actual use.
 
 - [Knock-processing input / DMA2 boundary, 2026-12-27](EL19A_KNOCK_PROCESSING_INPUT_DMA2_BOUNDARY_2026-12-27.md) â€” records the confirmed difference-vector â†’ per-cylinder aggregate â†’ paired strength representations, examines the eight-UWORD interpolation buffer at FFFF895C, and leaves its connection to the knock input block unproven.
