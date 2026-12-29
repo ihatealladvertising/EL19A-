@@ -197,3 +197,11 @@ No other literal `0xAC8` access was identified in the bounded disassembly search
 - **Unresolved:** upstream population of the event payload bytes; active f501 source/initialization for `FFFF2150+0xAC8`; physical units and final actuator for the derived state.
 
 No engineering-unit label is promoted. No ROM, XML/XDF definitions, table axes/scalings or calibration payloads were changed.
+
+## 9. Final bounded check of the event-bank base-pointer routines (2026-12-29)
+
+`sub_6DC30` establishes GBR=`FFFF2EE4`, but its reviewed code reads `FFFF2EE4+0xB9` (`FFFF2F9D`), `+0xBA` (`FFFF2F9E`), `+0x02` (`FFFF2EE6`), and `+0x10` (`FFFF2EF4`) as inputs. It derives status/threshold words into `FFFF9916+0xAA/+0xA6/+0xA8` and updates flags in other RAM banks. It does not store to `FFFF2EE4+0x1C7`.
+
+The `sub_20C54` maintenance routine sets `R8=FFFF2EE4` and calls 62 function pointers from `off_21760` (`R14=0x3E`, loop through `loc_20C58`). Its visible post-callback update logic conditionally adjusts U32 fields at `FFFF2EE4+0x354` and `+0x358`. Since the callback entries receive/retain the bank pointer, an indirect callback store to other offsets cannot be excluded without auditing each callback's effective pointer use. No specific callback or instruction writing `FFFF2EE4+0x1C7/+0x1C8` has been identified in this bounded pass.
+
+**Final bounded disposition:** exact event payload consumers remain proven; direct payload-byte writers remain unresolved; the callback-table route is an open indirect-alias candidate, not a confirmed producer.
