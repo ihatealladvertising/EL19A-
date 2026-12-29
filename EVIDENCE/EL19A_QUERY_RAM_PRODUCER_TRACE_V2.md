@@ -34,15 +34,15 @@ The source UWORD FFFF85AC is not a single-producer snapshot field. The previous 
 | Computed update | sub_69B24, 0x69B6E | Writes helper-derived UWORD to FFFF8570 | GBR=FFFF8534; opcode C1 1E encodes word displacement 0x1E, effective byte offset +0x3C. ROM byte 0x8CD3.bit7 must be set. Inputs include UWORD[0x9534], U32[FFFF2150+0xAC8] (arithmetically shifted), and sub_21AC0. Result is upper-clamped to UWORD range. |
 | Status clear A | sub_B3864, 0xB389C | Writes 0 to FFFF8570 | GBR=FFFF8534; `word_8570-h'8534` is effective byte offset +0x3C, encoded as C1 1E. Requires 0x8CD3.bit7 set, 0x87C8.bit7 set, and FFFF3616[6].bit2 clear. |
 | Status clear B | sub_B38B2, 0xB38DE | Writes 0 to FFFF8570 | indexed byte offset 0x3C from FFFF8534. Requires 0x8CD3.bit7 set, 0x87C8.bit7 clear, and FFFF3616[6].bit2 clear. |
-| Snapshot copy | sub_20DCE path | Copies source FFFF85D4 into destination FFFF85AC | Previously documented 40-byte snapshot copy; FFFF85D4 is itself derived from U16[FFFF8596] >> 4. |
+| Snapshot copy | sub_20DCE path | Copies source FFFF85D4 into destination FFFF85AC | Previously documented 40-byte snapshot copy; FFFF85D4 is itself derived from U16[FFFF8596] >> 5. |
 
 The two status-clear helpers are selected by the status dispatcher around 0xB04D2:
-- status word 0x4A60 selects `sub_B38B2` at 0xB0528;
-- status word 0x4A80 selects `sub_B3864` at 0xB0532.
+- second-phase event 0x4A80 selects `sub_B38B2` at 0xB0528;
+- second-phase event 0x4A60 selects `sub_B3864` at 0xB0532.
 
 Both clear FFFF85AC to zero. The downstream `sub_3964C` floor then maps a zero source to query value 0x20 if that value is still present when the callback runs.
 
-The computed update and two status-clear stores above target FFFF8570, not FFFF85AC. The prior FFFF85D4-to-FFFF85AC copy attribution is not established by the inspected `sub_20DCE` listing: its verified bulk copy is FFFF8534 → FFFF84D4 for 0x60 bytes, plus separate local field copies. Keep FFFF85AC's producer and units unresolved pending a confirmed destination-specific writer.
+The computed update and two status-clear stores above target FFFF8570, not FFFF85AC. The FFFF85D4-to-FFFF85AC snapshot copy is separately confirmed in `sub_20DCE`: at 0x20F06–0x20F0A it calls `sub_21FFC` with R2=FFFF85C4, R1=FFFF859C, and length 0x28; source+0x10 therefore maps FFFF85D4 to FFFF85AC. The distinct 0x60-byte bulk copy FFFF8534 → FFFF84D4 is a separate operation.
 
 ## 4. FFFF85C2 source remains unresolved
 
@@ -73,3 +73,11 @@ On SH7058, GBR-relative `mov.w Rm,@(disp,GBR)` scales the encoded displacement b
 The direct source-bank writers at `sub_69B24:0x69B6E`, `sub_B3864:0xB389C/0xB389E`, and `sub_B38B2:0xB38DA/0xB38DE` update FFFF8570 and/or FFFF8562. They are not FFFF85AC writers. The purported `sub_20DCE` FFFF85D4 → FFFF85AC bulk-copy link is not supported by the inspected `sub_20DCE` listing; retain FFFF85AC's producer as unresolved pending an exact destination-proven copy/write.
 
 Event selectors in the second-phase dispatcher: `0x4A80 → sub_B38B2`; `0x4A60 → sub_B3864` (blocked on pinned f501 by ROM[0x87C8].bit7=0).
+
+## Copy/shift closure — FFFF85AC snapshot source (2026-12-29)
+
+The source copy is not the 0x60-byte FFFF8534 → FFFF84D4 operation. `sub_20DCE` separately invokes `sub_21FFC` at 0x20F08 with R2=FFFF85C4, R1=FFFF859C, and R0=0x28 (40 bytes). The unrolled longword-copy helper preserves byte offsets, so source FFFF85D4 at +0x10 becomes destination FFFF85AC at +0x10.
+
+`sub_3470C` sets GBR=FFFF8594; reads U16 FFFF8596 at 0x3471A; shifts the value right four into R13; later executes `shlr r0` at 0x34758 before storing to FFFF85D4 at 0x3475C. Therefore the stored value is `U16[FFFF8596] >> 5`, not `>> 4`.
+
+This preserves the timer/counter-derived raw query lineage for FFFF85AC, while the direct `sub_69B24` and event-handler stores previously attributed to FFFF85AC are corrected to FFFF8570 and/or FFFF8562. Physical timer units and any RPM conversion remain unresolved.
