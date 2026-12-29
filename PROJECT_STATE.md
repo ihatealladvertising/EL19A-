@@ -1,3 +1,15 @@
+## 2026-12-29 — Flash-service ingress and caller reconciliation V1 / WO90391
+
+- Published `EVIDENCE/EL19A_FLASH_SERVICE_INGRESS_CALLER_RECONCILIATION_V1_2026-12-29.md` and opened `CONTROL/WO90391.md` for the next bounded caller/eligibility trace.
+- Reconciled Path B with the alternate vector table: `alt_Poweron_Reset` selects `VBR=0x20004`; SCI1 ERI1/RXI1 slots at `0x20334/0x20338` point to `0x2B82C`. This proves vector routing if the interrupt is delivered, **not** live SCI1 receiver enable, interrupt priority eligibility, or receipt of a valid frame. The known `sub_2C634` SCR1 modification is conditional in a later `0x80/0x08` path, not an unconditional Path-B reset action.
+- Reused the proven conditional SCI1 ingress: `sub_2B9A4` reads SCI1 RDR1 and can place bytes into `FFFF8000`, `FFFF8003`, or `FFFF8005` according to `FFFF8218` and receive/index gates. The accepted frame progression through `FFFF8003..FFFF800A` remains unobserved.
+- Corrected the caller/function map from pinned `EVIDENCE/WO65120_function_call_summary.tsv`: `sub_2B4A4` direct callers are `sub_2B306` and `sub_31070`; `sub_2B306` itself is called from `sub_2E97C`, `sub_2EF6C`, `sub_B57D8`, and `sub_B65C0`. Address `0x2B6F0` lies within `sub_2B4A4` and is not a function entry; retire the older `sub_2B6F0` label.
+- Kept the two state-machine routes separate: state 5 → `sub_2C220` → selector `0x34` → `sub_2C574` destination-copy handler; state 6 → `sub_2C2C0` → its distinct substate/command dispatch, which can reach `sub_30B2C`/ `sub_31070`. This does not establish that the paths converge or that the copy handler is reached during Path B.
+- Corrected the earlier assistant overstatement: Path-B VBR and vector entries do not alone establish that SCI1 RX is enabled. The command-0x34 copy helper still has no destination-range check, but caller-side R4, authorization, message framing, and actual write remain unresolved.
+- Reconfirmed `FFFF83AD.bit3` polarity: the `sub_1C5C` CRC/copy path is taken when bit 3 is **SET**; the prior 2026-12-27 flash-service map's active-low wording is incorrect. No runtime descriptor or complete vector-pointer installation is proven.
+- Flash-kernel bytes at `FFFF1800..FFFF1848`, a valid live handler pointer at `FFFF85FC`, a dynamic-handler call to `0x4B34`, and an actual flash operation remain unproven. No ROM, calibration, XML/XDF, A2L, workbook, scanner, or tooling changes.
+- WO90391 is OPEN/P1 and focuses on SCI1 delivery eligibility, `sub_2B4A4` R4/caller provenance, distinct dispatcher paths, and possible full-byte staging. WO90382 and completed supporting work orders were reused, not reopened.
+
 ## 2026-12-29 — WO90390 opened: end-to-end calibration-table operating model
 
 - Created OPEN work order CONTROL/WO90390.md — “Build the EL19A end-to-end calibration-table operating model and edit-effect atlas.” It covers every root in the current V23 definition and requires target reader/query/branch/result/consumer paths plus quantitative, branch-aware edit-effect predictions.
