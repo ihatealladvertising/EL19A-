@@ -1,3 +1,12 @@
+## 2026-12-29 — UpRev-selected tuning surface follow-through
+
+- Published `EVIDENCE/EL19A_UPREV_SELECTED_TUNING_SURFACES_FOLLOWTHROUGH_2026-12-29.md` and indexed it in `EVIDENCE/README.md`; added the target-side interpretation addendum to `CONTROL/WO65064.md`.
+- `0x09700` (UpRev `uprev_scalar_u16_mid`, stock UWORD 8192): confirmed in `sub_6D4BC) as the threshold for selecting a corrected torque-reserve/state candidate. The corrected value is selected only when it exceeds 8192; this is not an upper saturation ceiling. The separate `0x9760` lower floor (1280) remains distinct. Working label: `[P] Torque-Reserve Correction Engagement Threshold` (high confidence arithmetic; medium confidence family context; units/actuator unassigned).
+- `0x09796` (UpRev `uprev_scalar_u16_c`, stock UWORD 172): recorded both observed uses — lower floor on two calculated intermediates in `sub_4765C), and scale parameter in `sub_4D33C)'s ADC0-derived `FFFF1D04` timer-offset staging path. Working label: `[P] Fuel-Loop / ADC0 Timer-Offset Correction Parameter`. Do not infer battery voltage, milliseconds, injector dead-time law or minimum pulsewidth.
+- `0x0F050` (UpRev `uprev_scalar_blk_4b`, four stock UBYTEs 128): target trace confirms the four-channel selector-dependent Q7 correction-weight vector used on the adjusted per-channel bound path. Working label: `[P] Per-Channel Fuel-Loop Correction Weight Vector`; 128 is unity for the positive-delta scaling step. The 18-way payload match/contextual placement and open downstream physical endpoint remain explicit.
+- Treat these selected UpRev entries as key tuning surfaces and continue identifying their specific tuning effect item by item. The next item in the current order is EL19A `0x0EDF0` (`engine_op_curve_16x1_u8`).
+- RECORD_ONLY. Documentation/evidence updates only; no ROM, XML/XDF, calibration values, axes/scalings, tooling, or live-ECU changes.
+
 ## 2026-12-28 — main application functional-zone refinement V2
 
 - Published `EVIDENCE/EL19A_MAIN_APP_FUNCTIONAL_ZONES_V2_2026-12-28.md`, the refreshed 22-zone table, machine-readable JSON and `EVIDENCE/EL19A_MAIN_APP_SUBZONE_OVERLAY_V2_2026-12-28.tsv`.
