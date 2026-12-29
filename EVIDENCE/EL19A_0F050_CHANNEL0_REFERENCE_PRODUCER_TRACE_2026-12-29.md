@@ -44,7 +44,7 @@ Inputs and operations:
 The register arithmetic reconstructs the preliminary nonnegative term `q_i` as:
 
 ```
-if U16[FFFF1C9A] > 0x4000 and ROM[0x8A87].bit1 is set:
+if U16[FFFF1C9A] > 0x4000 and ROM[0x8A87].bit1 is CLEAR:
     q_i = max(0,
               U16[FFFF1C6C + 2*i]
             + U16[FFFF2236 + 2*i]
@@ -114,3 +114,8 @@ This increases the demonstrated tuning leverage of the vector: each byte still w
 **Confidence:** High for the call order, channel-zero argument, fixed shared read, address calculation, and cross-item dependency. Medium for the broader description of the computed reference as a fuel-loop correction baseline. Physical units, cylinder mapping, and the ultimate downstream actuator controlled by the `FFFF1D15/FFFF1D3A` qualification outputs remain unresolved.
 
 No ROM, XML/XDF, calibration bytes, axis/scaling definitions, or tooling were modified.
+
+
+## Additive polarity correction — ROM 0x8A87 (2026-12-29)
+
+A direct instruction-level re-read of `sub_478D4` corrects the `0x8A87` bit description in §2A: after the comparison `U16[FFFF1C9A] > 0x4000`, the code executes `TST #2, r0` at `0x47904` and `BT loc_47918` at `0x47906`. On SH-2, that branch is taken when the tested bit is clear. Therefore the `-0x6400` branch is selected when `ROM[0x8A87].bit1` is **clear**; when bit 1 is set, the code adds `U16[FFFF1C82+2*i]` and uses the `-0xC800` term. The equations above are corrected accordingly. No other part of the `FFFF1598` producer/reuse finding changes.
