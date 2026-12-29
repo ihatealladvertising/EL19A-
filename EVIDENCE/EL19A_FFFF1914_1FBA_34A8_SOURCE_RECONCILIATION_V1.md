@@ -252,11 +252,11 @@ The annotated listing identifies these as reserved RAM bytes, but contains no di
 The `0x19D` displacement references resolve as follows:
 
 - `sub_B0F3E` uses base `FFFF2F00` and reads the BE word at `+0x19D/+0x19E` for event `0x4A80`. This is the already-confirmed consumer.
-- `sub_B1726` also uses base `FFFF2F00` and reads the same bytes plus adjacent bytes. It derives values stored at `FFFF2EE4+0x410/+0x412` and `FFFF2F00+0x353`; its accesses to `+0x19D) are reads, not stores back to the source field.
+- `sub_B1726` also uses base `FFFF2F00` and reads the same bytes plus adjacent bytes. It derives values stored at `FFFF2EE4+0x410/+0x412` and `FFFF2F00+0x353`; its accesses to `+0x19D` are reads, not stores back to the source field.
 - The additional `0x19D`-based reads at `0xB17B6`, `0xB1800` and `0xB18D8` remain inside the same `sub_B1726` body and also read from the `R12=FFFF2F00` source buffer.
 - A same-displacement access at `0x47C06` uses a different base, `FFFF1054`, and is not a writer to `FFFF309D`.
 
-The `0x1C7/+0x1C8` source for event `0x2EC0) is reached through the `word_B1A20=0x1C3` base displacement in `sub_B199A`: the handler adds byte offsets 0 through 5 to `FFFF2EE4+0x1C3`, reading the third UWORD at effective `+0x1C7/+0x1C8). The `0x1C3` constant is used in this handler's read path; no store to those two source bytes is present there. Other literal `0x1C7/0x1C8` status-field accesses inspected in the listing use different GBR bases (including `FFFFA074`, `FFFF8E54`, `FFFF1054`, and `FFFF9350)), not `FFFF2EE4`.
+The `0x1C7/+0x1C8` source for event `0x2EC0` is reached through the `word_B1A20=0x1C3` base displacement in `sub_B199A`: the handler adds byte offsets 0 through 5 to `FFFF2EE4+0x1C3`, reading the third UWORD at effective `+0x1C7/+0x1C8`. The `0x1C3` constant is used in this handler's read path; no store to those two source bytes is present there. Other literal `0x1C7/0x1C8` status-field accesses inspected in the listing use different GBR bases (including `FFFFA074`, `FFFF8E54`, `FFFF1054`, and `FFFF9350)), not `FFFF2EE4`.
 
 ### 11.2 Known generic block-copy callsites
 
