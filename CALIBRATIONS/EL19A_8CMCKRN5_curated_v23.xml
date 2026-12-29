@@ -2450,45 +2450,45 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
         </table>
         <table name="[P] Engine Operating Map / Torque-Correction Surface (16x16 UWORD) (0x0D8D6)" category="Main//Engine Operation//Operating Maps &amp; Corrections" storageaddress="0x0D8D6" type="3D" scaling="P_UWORD_SignedOffsetBinary" storagetype="uint16" endian="big" sizex="16" sizey="16">
             <scaling name="P_UWORD_SignedOffsetBinary" units="signed raw" expression="x-32768" to_byte="x+32768" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-            <table name="X axis (index placeholder; provisional)" type="Static X Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16">
+            <table name="X axis (fixed raw query grid: 0..61440 step 4096; physical domain unresolved)" type="Static X Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16">
                 <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="10" storagetype="uint16" endian="big" />
                 <data>0</data>
-                <data>1</data>
-                <data>2</data>
-                <data>3</data>
-                <data>4</data>
-                <data>5</data>
-                <data>6</data>
-                <data>7</data>
-                <data>8</data>
-                <data>9</data>
-                <data>10</data>
-                <data>11</data>
-                <data>12</data>
-                <data>13</data>
-                <data>14</data>
-                <data>15</data>
+                <data>4096</data>
+                <data>8192</data>
+                <data>12288</data>
+                <data>16384</data>
+                <data>20480</data>
+                <data>24576</data>
+                <data>28672</data>
+                <data>32768</data>
+                <data>36864</data>
+                <data>40960</data>
+                <data>45056</data>
+                <data>49152</data>
+                <data>53248</data>
+                <data>57344</data>
+                <data>61440</data>
             </table>
-            <table name="Y axis (index placeholder; provisional)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
+            <table name="Y axis (fixed raw query grid: 0..61440 step 4096; physical domain unresolved)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
                 <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="10" storagetype="uint16" endian="big" />
                 <data>0</data>
-                <data>1</data>
-                <data>2</data>
-                <data>3</data>
-                <data>4</data>
-                <data>5</data>
-                <data>6</data>
-                <data>7</data>
-                <data>8</data>
-                <data>9</data>
-                <data>10</data>
-                <data>11</data>
-                <data>12</data>
-                <data>13</data>
-                <data>14</data>
-                <data>15</data>
+                <data>4096</data>
+                <data>8192</data>
+                <data>12288</data>
+                <data>16384</data>
+                <data>20480</data>
+                <data>24576</data>
+                <data>28672</data>
+                <data>32768</data>
+                <data>36864</data>
+                <data>40960</data>
+                <data>45056</data>
+                <data>49152</data>
+                <data>53248</data>
+                <data>57344</data>
+                <data>61440</data>
             </table>
-            <description>ROM Pattern: 16x16 UWORD BE, 149 distinct values, range 32182..34434. Target lookup uses sub_22AFC and subtracts 0x8000 from the interpolated UWORD; both query domains and the final physical function remain unresolved. Strong donor-shape analogue: 19BE2A.xdf 0xD8AC, "Torque model - interpolation surface (C)" (16x16 UWORD BE, X-32768), same orientation, Pearson r=0.99603; target_centered ~= 0.4382 * donor_centered - 7.1 (R2=0.99208). Supporting but weaker M4R-746 analogy: Cmp_n_prs_tco_ti_fac, an RPM x EAL K-offset correction surface, r~=0.940 after index-based row resampling only. These are donor hypotheses, not EL19A semantic proof; no physical torque, injector, spark or actuator endpoint is confirmed. Retain the signed-offset-binary display (x-32768) supported by the target subtraction and retain the provisional index-placeholder axes; do not transfer donor units. Structural overlap hold remains: the nominal 0x0D8D6-0x0DAD5 extent overlaps the held 0x0DAB6 candidate by 32 bytes. Treat this as a high-priority engine-operating-map candidate, but retain the explicit structural overlap hold with the 0x0DAB6 candidate; it is not independently safe to tune until that 32-byte overlap is reconciled. CF48D wiki-method transfer (assumed correct): CF48D 0x0AF0C - Engine Torque Map; payload r=0.997, rank r=0.993; target lookup subtracts 0x8000, so signed-offset-binary display is applied from target arithmetic. High-priority candidate cross-reference: engine_op_map_16x16_u16. The generic engine-operating-map identity is adopted as the working family label; the target sub_22AFC centred lookup and existing torque-correction hypotheses are preserved. No donor units or physical axes are imported. The target range is unchanged in f501_MOD.bin.</description>
+            <description>ROM Pattern: 16x16 UWORD BE, 149 distinct values, range 32182..34434. Target lookup uses sub_22AFC and subtracts 0x8000 from the interpolated UWORD; both query domains and the final physical function remain unresolved. Strong donor-shape analogue: 19BE2A.xdf 0xD8AC, "Torque model - interpolation surface (C)" (16x16 UWORD BE, X-32768), same orientation, Pearson r=0.99603; target_centered ~= 0.4382 * donor_centered - 7.1 (R2=0.99208). Supporting but weaker M4R-746 analogy: Cmp_n_prs_tco_ti_fac, an RPM x EAL K-offset correction surface, r~=0.940 after index-based row resampling only. These are donor hypotheses, not EL19A semantic proof; no physical torque, injector, spark or actuator endpoint is confirmed. Retain the signed-offset-binary display (x-32768) supported by the target subtraction and show the helper-proven fixed raw query grid (0, 4096, 8192, ... 61440) on both dimensions; the physical input domains remain unresolved; do not transfer donor units. The computed row-bank anchor 0x0DAB6 is the selector-zero row address within the final 32-byte row of this 0x0D8D6 extent. The identified sub_436F6 caller exits on selector zero before calling sub_434C4, so the DAD6 row reader bypasses this row. 0x0DAB6 is a nested row view, not a separate independently editable root. Retain the complete 16x16 D8D6 surface and do not expose DAB6 as a standalone object. CF48D wiki-method transfer (assumed correct): CF48D 0x0AF0C - Engine Torque Map; payload r=0.997, rank r=0.993; target lookup subtracts 0x8000, so signed-offset-binary display is applied from target arithmetic. High-priority candidate cross-reference: engine_op_map_16x16_u16. The generic engine-operating-map identity is adopted as the working family label; the target sub_22AFC centred lookup and existing torque-correction hypotheses are preserved. No donor units or physical axes are imported. The target range is unchanged in f501_MOD.bin.</description>
         </table>
         <table name="[P] Ignition Dwell Compensation Curve A vs AN27 Temp (sub_43E2E -&gt; FFFF1466 -&gt; sub_44054 Dwell U8[FFFF1D3B]) (0x0E634)" category="Main//Ignition Timing//Dwell &amp; APC Pulse Timing (Provisional)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E634" storagetype="uint8" endian="big" sizey="8">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
