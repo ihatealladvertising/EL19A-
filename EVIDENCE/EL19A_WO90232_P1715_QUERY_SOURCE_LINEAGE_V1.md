@@ -55,17 +55,17 @@ The command/event dispatcher around `0xB04D2–0xB0534` compares the current sta
 - `0x4A60` selects `sub_B38B2` (`0xB0528`).
 - `0x4A80` selects `sub_B3864` (`0xB0532`).
 
-Both helpers contain a literal UWORD write of `IVECT1 = 0x8000` to the source-bank fields `FFFF8562` and `FFFF8570`, but their target-ROM gates differ:
+The two event helpers use `mov #IVECT1` encodings for their source-bank stores, but the pinned opcodes are `E2 00`, i.e. **immediate zero**, not `0x8000`. The symbol/comment name does not override the encoded immediate. Their target-ROM gates differ:
 
 **`sub_B38B2` / event `0x4A60`:** its guards require `ROM[0x8CD3].bit7=1`, `ROM[0x87C8].bit7=0`, and `U8[FFFF361C].bit2=0`. The first two are satisfied by the pinned ROM constants `0x80` and `0x00`. When the dynamic `FFFF361C.bit2=0` condition also holds, it:
 - writes `0xFFFF` to `U16[FFFF1914]` via `FFFF1860+0xB4`;
-- writes `0x8000` to `U16[FFFF8562]`;
-- writes `0x8000` to `U16[FFFF8570]`;
+- writes `0x0000` to `U16[FFFF8562]` at `0xB38DA`;
+- writes `0x0000` to `U16[FFFF8570]` at `0xB38DE`;
 - performs associated status bookkeeping including `FFFF9916+0xAC`.
 
-**`sub_B3864` / event `0x4A80`:** it requires `ROM[0x8CD3].bit7=1`, `ROM[0x87C8].bit7=1`, and `U8[FFFF361C].bit2=0`. Its second guard is false for the pinned target because `ROM[0x87C8]=0x00`; this event path therefore returns before the two source-word writes on VERSA f501. The same UWORD `0x8000` stores are present in its code, but are not target-reachable through its static ROM-constant gate.
+**`sub_B3864` / event `0x4A80`:** it requires `ROM[0x8CD3].bit7=1`, `ROM[0x87C8].bit7=1`, and `U8[FFFF361C].bit2=0`. Its second guard is false for the pinned target because `ROM[0x87C8]=0x00`; this event path therefore returns before its zero-valued source-word writes. The `E2 00` immediate at `0xB3884` is zero; the stores at `0xB389C/0xB389E write `0x0000` to FFFF8570/FFFF8562.
 
-For the current pinned target, **event `0x4A60` through `sub_B38B2` is the one identified target-compatible literal path that can seed both source words with `0x8000`**, subject to its dynamic `FFFF361C.bit2` guard and the event actually being dispatched. This does not prove that event occurs in a vehicle session or that there are no additional computed/alternate-base writers.
+For the current pinned target, **event `0x4A60` through `sub_B38B2` is the one identified target-compatible event path that can clear both source words to zero**, subject to its dynamic `FFFF361C.bit2` guard and the event actually being dispatched. This does not prove that the event occurs in a vehicle session or that there are no additional computed/alternate-base writers.
 
 ## 4. FFFF858A: consumers and bounded literal-writer negative
 
@@ -85,7 +85,7 @@ The previously published P1715 callback report remains the authority for the sin
 - `FFFF8510` is the periodic snapshot of `FFFF8570`, whose two identified direct literal-source writers are the dormant `sub_69B24` formula and the same event-gated sentinel path.
 - `FFFF852A` is the periodic snapshot of `FFFF858A`; its source writer remains unresolved. The P1715 gate `FFFF852A >= 100` cannot be promoted to a physical temperature, pressure, speed, or load test.
 
-The callback-local threshold calculations in `FFFF1288/FFFF128A` remain as already documented: formulas consume the snapshot UWORD `FFFF8510`, state `FFFF1584/1586`, `FFFF13D8`, `FFFF1440`, and the `FFFF1FBA` family selector. Upstream producers for those state words, the reset/clear path of `FFFF1FBA`, `FFFF361C.bit2`, and the runtime event-dispatch occurrence remain open. No physical-unit assignment is made to `FFFF8502`, `FFFF8510`, `FFFF852A`, or the threshold pair.
+The callback-local threshold calculations in `FFFF1288/FFFF128A` consume snapshot UWORD `FFFF8510`, tracked state `FFFF1584/1586`, `FFFF13D8`, `FFFF1440`, and selector/state `FFFF1FBA`. The callback itself updates `FFFF1584/1586` by rate-limiting the `sub_21AC0(0x19, U16[FFFF1914])` result with ROM step words at `0x9298/0x929A`; it also sets `FFFF1FBA=0x64` at `0x863AC` when `FFFF1DD5.bit4` and `FFFF1E44+4.bit6` disagree. The physical meaning/upstream source of `FFFF1914`, the reset/clear path of `FFFF1FBA`, `FFFF361C.bit2`, and actual event-dispatch occurrence remain open. No physical-unit assignment is made to `FFFF8502`, `FFFF8510`, `FFFF852A`, or the threshold pair.
 
 ## 6. Coverage limits
 
@@ -101,3 +101,14 @@ The callback-local threshold calculations in `FFFF1288/FFFF128A` remain as alrea
 - Snapshot copy: `sub_20DCE`, `0x20EEA–0x20EF2` (`FFFF8534 → FFFF84D4`, length `0x60`).
 - Source writers and target gates: `0x69802–0x69820` (`sub_69820` formula path); `sub_69B24` (`0x69B24–0x69B6E`); dispatcher `0xB04D2–0xB0534`; `sub_B38B2` (`0xB38B2–0xB38EC`); `sub_B3864` (`0xB3864–0xB38B0`).
 - P1715 readers/gates: `0x34AAE`, `0x34B26`, `0xB79DE`; ROM constants `0x8CD3=0x80`, `0x87C8=0x00`, `0x8F22=0x83`, `0x9534=0x4937`.
+
+
+## Checkpoint erratum — 0x4A60 / 0x4A80 event-source UWORD stores are zero (2026-12-29)
+
+Opcode re-read of the pinned LST resolves the immediate encoded at both event helpers: `E2 00` is `mov #0,r2`. The symbol/comment alias `IVECT1` is not a literal `0x8000`.
+
+- `sub_B38B2` / event `0x4A60`: after the 8CD3, 87C8 and FFFF3616+6 guards pass, `r2=0` is stored to UWORD FFFF8562 at 0xB38DA and UWORD FFFF8570 at 0xB38DE.
+- `sub_B3864` / event `0x4A80`: it also encodes `E2 00` at 0xB3884 and its UWORD stores at 0xB389C/0xB389E are zero; the pinned 87C8=0 gate exits before those stores.
+- This supersedes every prior statement in this report that described either event helper as seeding 0x8000 into FFFF8562/FFFF8570.
+
+No target runtime event occurrence is inferred.
