@@ -78,17 +78,36 @@ The normal per-channel software fuel calculation remains separately traced:
 `FFFF8494` or `FFFF1024` → `sub_5425C` → per-channel base/reference/delta → `sub_4A784` / `sub_543CC` → `FFFF1276` → `sub_28794` → ATUII `DCNT8A..D`.
 The electrical injector-on time, fitted EXTAL, final output pin, and physical cylinder mapping remain unproven. No complete edge from `FFFF84AC` to that per-channel input chain is established.
 
-## 5. 0x0AB22 is not the open/closed-loop fuel selector claimed in the synthesis
+## 5. 0x0AB22 and FFFF1C9A: corrected rich-operation / fuel-correction branch
 
-The claim that `0x0AB22` produces `FFFF1C9C` and thereby selects/weights the normal injector calculation conflicts with the target-side V2 adjudication.
+The later target-side **V3** reconciliation supersedes V2's broader negative statement about the numeric fuel-path join. V2's local hysteresis observations remain useful, but it did not account for the separate UWORD write to `FFFF1C9C).
 
-For the pinned stock payload, the `0x0AB22` lookup result is centred on 128, multiplied by the constant-128 vector at `0x0EBB0`, and passed through the 129/130 Schmitt-style hysteresis. Non-neutral cells set the local latch, but the staged `FFFF1302` byte is forced back to 128. The resulting byte is therefore 128 for all 64 current cells. The prior claim that its varying numeric result enters `FFFF1C9A` / `sub_5425C` was explicitly withdrawn in the V2 adjudication.
+The V3 instruction trace establishes:
 
-The published `FFFF1C9A` producer trace instead identifies `sub_4E144` as its writer. It forms a bounded/sentinel-capable internal word from `FFFF1C9E`, `FFFF1C9C), and `FFFF1054+0x4F4), with additional gates/corrections. Its physical meaning is unresolved; do not call it lambda or a raw sensor value.
+1. `sub_4E24C` reads the 8×8 UBYTE `0x0AB22` surface using RPM axis `0x0E24D` and load-like axis `0x0E022`. The processed map value is centred around 0x80 and passed through the 129/130 Schmitt-style hysteresis.
+2. The same routine writes a derived UWORD to `FFFF1C9C` at PC `0x4F6C4`. This is distinct from the byte staging at `FFFF1302` described in V2.
+3. In stock `loc_50374`, `sub_4E24C` executes before the ROM-option test. ROM byte `0x8CC8=0x81) has bit 1 clear; the SH-2 `TST #2` / `BT` polarity makes the branch skip the alternate `sub_4E0E4` writer. The `0x0AB22)-derived `FFFF1C9C` therefore survives this writer-selection point.
+4. `sub_4E144` consumes `FFFF1C9C` with `FFFF1C9E` and `FFFF1054+0x4F4` (plus gates/corrections) to produce bounded/sentinel-capable `FFFF1C9A` at PC `0x4E1F8).
+5. `sub_5425C` consumes `FFFF1C9A` in the four-channel fuel calculation. The separate `0x0F050) correction path also tests whether `FFFF1C9A > 0x4000) when constructing the shared channel-0 reference used by its four weighted channel calculations.
 
-The separate `0x0F050` path is a provisional per-channel fuel-loop correction-weight vector. `sub_478D4` is called with channel index zero to calculate shared reference `FFFF1598); `sub_47988` then uses that fixed reference across four channel calculations. The `0x09796` floor can affect the `FFFF1540` scale used in that shared-reference calculation. This is a distinct gated correction/reference path, not proof that `0x0AB22` is a varying AFR/fuel map or an open/closed-loop selector.
+This establishes a real stock-ROM route from `0x0AB22` into the per-channel fuel-control calculation. It is not merely diagnostic or unused.
+
+### What the map does not prove
+
+The byte staged at `FFFF1302` can still be forced to 0x80 after the local state update; that V2 observation does not erase the separate UWORD write to `FFFF1C9C`. The map's high-side cells and interpolation contour shape the rich-operation threshold/state and the derived fuel-correction factor. They are **not** passed through as a continuous AFR command.
+
+The CF48D/Nissan donor identity as a target-AFR-family map is a useful working clue, but the literal EL19A conversion `AFR ≈ 1881.6/raw` remains unproven. Do not import that conversion or label the table a calibrated continuous AFR setpoint.
+
+### FFFF1C9A and 0x0F050 boundary
+
+The separate 2026-12-29 source trace establishes `sub_4E144` as the positive writer of `FFFF1C9A`. Its output may be a sentinel (`0xFFFF)) under the `FFFF1C70==0x0F` gate; otherwise it is a bounded computed UWORD. Its physical unit and exact high-level identity remain unresolved. It is not a proven lambda measurement.
+
+The `0x0F050` vector remains a provisional per-channel fuel-loop correction-weight vector. `sub_478D4` is called with channel index zero to calculate shared reference `FFFF1598`; `sub_47988` then reuses that fixed reference across four channel calculations. The `0x09796` floor can affect the `FFFF1540` scale used in the shared-reference calculation. This is a distinct fuel-correction/reference path, not proof that `0x0AB22` carries continuous AFR units.
+
+V3 therefore supersedes V2's **no-varying-route-to-normal-injector-calculation** conclusion, while retaining V2's warning against assigning a donor-derived direct AFR conversion.
 
 ## 6. Closed-loop A/F target path remains separate pending a join
+
 
 The target A/F subsystem has a real selection path in `sub_58F28), including:
 
@@ -111,7 +130,7 @@ The best-supported model is three related but not yet fully joined layers:
 2. **Calculated-load / normal per-channel fuel layer:** `0x10FEA` + `0x0A552) correction → `FFFF8496` / `FFFF8494` (or mode-selected `FFFF1024`) → `sub_5425C) → per-channel timer-scheduling chain. This software path is target-traced, but mass/flow/time units and final electrical injector-on time remain open.
 3. **A/F target / sensor-feedback layer:** `0x09106`, target curves and `0x102FC) sensor-conversion candidate in the A/F routines. The downstream join into the normal per-channel fuel calculation remains unproven.
 
-These layers may share state and operating gates, but the current evidence does not justify merging them into one conventional MAF/BFS/closed-loop algorithm.
+These layers now include two proven, distinct routes into fuel-related calculations: the ADC4-derived operating-model route to `FFFF84AC), and the `0x0AB22` → `FFFF1C9C` → `FFFF1C9A` route to `sub_5425C). The evidence still does not justify merging them into one conventional MAF/BFS/closed-loop algorithm.
 
 ## 8. Bounded next discriminators (reuse existing work; no broad rescan)
 
