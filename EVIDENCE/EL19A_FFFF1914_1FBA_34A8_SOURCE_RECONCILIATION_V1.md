@@ -236,3 +236,56 @@ Across the 62 callback bodies and the recognized direct-call helper graph (361 u
 This rules out the proposed direct inherited-R8 pointer-consumer route in the inspected callback/direct-helper paths. It is **not** a global writer census: 55 opaque or computed indirect calls remain in other helper-graph branches and were not all resolved; copies into other aliases, indexed/bulk-copy paths and unrelated external writers are not excluded. No exact producer of `FFFF2F00+0x19D/+0x19E` or `FFFF2EE4+0x1C7/+0x1C8` is established. Keep the event-payload upstream source **OPEN** and do not assign physical units.
 
 No ROM bytes, XML/XDF definitions, axes/scalings or calibration payloads changed.
+
+
+## 11. Bounded fixed-offset and transfer-source follow-through (2026-12-29)
+
+The two first-phase event payload locations are:
+
+- `FFFF2F00+0x19D/+0x19E = FFFF309D/FFFF309E`;
+- `FFFF2EE4+0x1C7/+0x1C8 = FFFF30AB/FFFF30AC`.
+
+The annotated listing identifies these as reserved RAM bytes, but contains no direct absolute-address code reference to those effective addresses. The relevant code therefore addresses them through a base-plus-offset form or a dynamically supplied pointer.
+
+### 11.1 Fixed-offset references to the payload fields
+
+The `0x19D` displacement references resolve as follows:
+
+- `sub_B0F3E` uses base `FFFF2F00` and reads the BE word at `+0x19D/+0x19E` for event `0x4A80`. This is the already-confirmed consumer.
+- `sub_B1726` also uses base `FFFF2F00` and reads the same bytes plus adjacent bytes. It derives values stored at `FFFF2EE4+0x410/+0x412` and `FFFF2F00+0x353`; its accesses to `+0x19D) are reads, not stores back to the source field.
+- The additional `0x19D`-based reads at `0xB17B6`, `0xB1800` and `0xB18D8` remain inside the same `sub_B1726` body and also read from the `R12=FFFF2F00` source buffer.
+- A same-displacement access at `0x47C06` uses a different base, `FFFF1054`, and is not a writer to `FFFF309D`.
+
+The `0x1C7/+0x1C8` source for event `0x2EC0) is reached through the `word_B1A20=0x1C3` base displacement in `sub_B199A`: the handler adds byte offsets 0 through 5 to `FFFF2EE4+0x1C3`, reading the third UWORD at effective `+0x1C7/+0x1C8). The `0x1C3` constant is used in this handler's read path; no store to those two source bytes is present there. Other literal `0x1C7/0x1C8` status-field accesses inspected in the listing use different GBR bases (including `FFFFA074`, `FFFF8E54`, `FFFF1054`, and `FFFF9350)), not `FFFF2EE4`.
+
+### 11.2 Known generic block-copy callsites
+
+The complete visible callsite set for `sub_21FFC` has destination/source ranges distinct from the event payload fields:
+
+| Callsite | Source | Destination | Length |
+|---|---|---|---:|
+| `0x20AAA` | `FFFF2CEC` | `FFFF2D0C` | `0x20` |
+| `0x20B98` | `FFFF180C` | `FFFF181C` | `0x10` |
+| `0x20F08` | `FFFF85C4` | `FFFF859C` | `0x28` |
+| `0x20F70` | `FFFFA34C` | `FFFFA324` | `0x28` |
+
+The separate `copy_longwords_by_size` call at `0x20EF0` copies `0x60` bytes from `FFFF8534` to `FFFF84D4`. The one visible `sub_22008` call at `0x20F5A` uses destination `FFFF2118`, source `FFFF2134`, and length `0x1C`. None of these known transfers overlaps `FFFF309D..FFFF309E` or `FFFF30AB..FFFF30AC`.
+
+### 11.3 Remaining dynamic-destination candidate
+
+Two adjacent table-driven buffer-pack routines in the `0xB6Axx/0xB6Bxx` region copy bytes from pointers in the ROM descriptor table `dword_16678` into a caller-supplied destination held in `R13`. One variant also records metadata in `FFFF2F00+0x369`; another uses the same descriptor table to fill its supplied output buffer.
+
+The inspected listing does not establish a callsite that supplies either `FFFF2F00+0x19D` or `FFFF2EE4+0x1C7` as that destination. These are retained as **unjoined dynamic-destination possibilities**, not confirmed payload writers. Other fixed-base `FFFF2F00` routines inspected in this region write status/metadata offsets such as `+0x312`, `+0x369`, `+0x371/+0x372`, `+0x36A/+0x36B`, and `+0x429`; none of those stores targets the two payload locations.
+
+### 11.4 Bounded disposition
+
+This follow-through establishes that:
+
+- the fixed-offset `0x19D` accesses on the `FFFF2F00` base are reads in the known parser/consumer paths;
+- the `FFFF2EE4+0x1C7/+0x1C8` access is a read reached through the `+0x1C3` base displacement;
+- the known `sub_21FFC`, `copy_longwords_by_size`, and `sub_22008` transfer callsites do not populate either payload location;
+- the table-driven `R13` destination routines remain possible only because their caller-supplied destination was not joined to the target field.
+
+No exact producer for either payload word is established. The upstream event-buffer population remains **OPEN**. This is a bounded direct-reference and named-copy review, not a global exclusion of dynamically indexed stores, alias pointers, other copy helpers, DMA, or external writers. Do not assign physical units or a sensor/vehicle-domain label to `FFFF1914`.
+
+No ROM bytes, XML/XDF definitions, axes/scalings or calibration payloads changed.
