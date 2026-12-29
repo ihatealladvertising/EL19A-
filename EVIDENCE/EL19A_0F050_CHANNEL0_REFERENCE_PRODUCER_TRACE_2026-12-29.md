@@ -23,7 +23,7 @@ Inside the adjusted path of `sub_47988`:
 - `0x47A0C` loads base `FFFF1054`.
 - `0x47A10` loads displacement `0x544`.
 - `0x47A16` reads `U16[FFFF1054+0x544] = U16[FFFF1598]`.
-- Only afterward, at `0x47A1A), does it load the per-channel offset `R14=2×channel` for the channel-specific reads at `0x47A22) and `0x47A26).
+- Only afterward, at `0x47A1A, does it load the per-channel offset `R14=2×channel` for the channel-specific reads at `0x47A22) and `0x47A26`.
 
 Consequently, each of the four `sub_47988` calls uses the same fixed `FFFF1598` reference. It is **not** reading `FFFF1598+2×channel` as the baseline. The best description is a dynamically calculated **channel-0 reference**, reused by all four channel calculations.
 
@@ -37,8 +37,8 @@ Inputs and operations:
 
 - `U16[FFFF1C9A]` is loaded at `0x478DC) and compared with `0x4000` at `0x478FA).
 - `R7=2×channel` is constructed at `0x478DE–0x478E2`.
-- `U16[FFFF1C6C+2×channel]` is read at `0x478E8).
-- `U16[FFFF2150+0xE6+2×channel]` is read at `0x478F4).
+- `U16[FFFF1C6C+2×channel]` is read at `0x478E8`.
+- `U16[FFFF2150+0xE6+2×channel]` is read at `0x478F4`.
 - Depending on the branch, `U16[FFFF1C82+2×channel]` is also included, or the routine uses the alternate offset branch selected by `ROM[0x8A87].bit1`.
 
 The register arithmetic reconstructs the preliminary nonnegative term `q_i) as:
@@ -57,7 +57,7 @@ else:
             - 0xC800)
 ```
 
-Here `FFFF2236 = FFFF2150 + 0xE6`. The `0xFFFF3800` literal at `0x4792E` is added as a numeric base in the arithmetic; it is not dereferenced as a RAM word. Its signed value is `-0xC800`. Likewise, the `-100` immediate at `0x47918), shifted left eight, contributes `-0x6400` in the alternate branch.
+Here `FFFF2236 = FFFF2150 + 0xE6`. The `0xFFFF3800` literal at `0x4792E` is added as a numeric base in the arithmetic; it is not dereferenced as a RAM word. Its signed value is `-0xC800`. Likewise, the `-100` immediate at `0x47918, shifted left eight, contributes `-0x6400` in the alternate branch.
 
 The exact physical meaning of the RAM operands and the ROM option bit remains unassigned.
 
@@ -67,12 +67,12 @@ After the preliminary term is clamped nonnegative:
 
 - `0x4793E–0x47944` reads `U16[FFFF1054+0x4EC+2*i]`.
 - `0x47946` reads `U16[FFFF1D6E]`.
-- `0x4794A–0x47954` multiplies the preliminary term by the `+0x4EC` word, extracts the high word of the product, and adds `FFFF1D6E).
+- `0x4794A–0x47954` multiplies the preliminary term by the `+0x4EC` word, extracts the high word of the product, and adds `FFFF1D6E`.
 - If the `+0x4EC` word is nonzero, `0x4795A–0x4796E` adds a further signed-like correction derived from `U16[FFFF1C6C+0x22+2*i] - 0x8000`, with an eight-bit fractional shift.
 - `0x47970–0x47978` caps the result at `0xFFFF`.
 - `0x4797A–0x47980` stores the UWORD into `FFFF1054+0x544+2*i).
 
-For the actual call, `i=0), so this produces `U16[FFFF1598]`.
+For the actual call, `i=0, so this produces `U16[FFFF1598]`.
 
 The operation can be summarized structurally as:
 
@@ -93,7 +93,7 @@ The fractional adjustment is conditional on the scale word being nonzero. The ex
 - `FFFF1054+0x4EC = FFFF1540`
 - `FFFF1054+0x4EE = FFFF1542)
 
-The `sub_478D4` invocation uses channel index zero and reads the first of these words, `FFFF1540), as its multiplier/scale input. Therefore, when the calculated channel-0 value would otherwise fall below 172, `0x09796` changes the construction of `FFFF1598`. Since that value is then reused by all four calls to `sub_47988`, the `0x09796` floor can influence the shared reference used across all four weighted channel candidates.
+The `sub_478D4` invocation uses channel index zero and reads the first of these words, `FFFF1540`, as its multiplier/scale input. Therefore, when the calculated channel-0 value would otherwise fall below 172, `0x09796` changes the construction of `FFFF1598`. Since that value is then reused by all four calls to `sub_47988`, the `0x09796` floor can influence the shared reference used across all four weighted channel candidates.
 
 This establishes a concrete dependency edge:
 
