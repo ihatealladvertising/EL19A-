@@ -955,3 +955,11 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - Resolved `FFFF34A8`'s direct writer and arithmetic: `sub_BF13C` forms a signed Q16 blend with `q=ROM[0x9208]=0xD405`, retaining 82.8201% of the previous state and contributing 17.1799% of `FFFF2150+0xAC8`, with signed saturation and anti-stall correction. The alternate `FFFF84EA -> AC8` target-generation formula is skipped on f501 because `ROM[0x8399]=0x3B` has bit3 set; active AC8 source/initialization remains unresolved.
 - Corrected all prior second-phase event-ID references: `0x4A80 -> sub_B38B2` (target-compatible subject to FFFF361C.bit2=0), while `0x4A60 -> sub_B3864` (blocked by 87C8 bit7=0). First-phase payload handlers are distinct: `0x4A80 -> sub_B0F3E`, `0x2EC0 -> sub_B199A`.
 - No ROM bytes, XML/XDF definitions, table axes/scalings or calibration payloads changed.
+
+## 2026-12-29 — FFFF85AC effective-address and snapshot-copy reconciliation
+
+- Reconciled the SH7058 GBR-relative `mov.w` encoding: `C1 1E` with GBR=FFFF8534 targets FFFF8570 (+0x3C effective bytes), and `C1 17` targets FFFF8562 (+0x2E). `sub_69B24:0x69B6E` and the second-phase event handlers' zero stores affect FFFF8570/FFFF8562, not FFFF85AC. The event-ID mapping remains `0x4A80 -> sub_B38B2` and `0x4A60 -> sub_B3864` (blocked on pinned f501).
+- Confirmed the distinct FFFF85AC snapshot source: `sub_20DCE` at 0x20F08 calls `sub_21FFC` with source FFFF85C4, destination FFFF859C, and length 0x28. Source FFFF85D4 at offset +0x10 therefore mirrors to FFFF85AC at offset +0x10.
+- Re-read `sub_3470C`: U16[FFFF8596] is shifted right four into R13, then shifted right once more at 0x34758 before writing FFFF85D4 at 0x3475C. The stored value is `U16[FFFF8596] >> 5`, not `>> 4`. Timer/counter ancestry remains established, but physical timebase and RPM conversion remain unresolved.
+- Corrected the current query-RAM V1/V2/V3 records, current V7 helper-axis crosswalk, CD56 axis/query reconciliation, snapshot/query domain map, ETC batch note, WO90090, WO90091, WO90043, WO90228, and WO90228 residual-endpoint V7. Earlier four-writer FFFF85AC attribution is withdrawn; no global alternate-writer negative is claimed.
+- No ROM, XML/XDF, axes/scalings, or calibration payload changed.
