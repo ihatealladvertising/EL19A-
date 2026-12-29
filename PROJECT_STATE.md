@@ -928,3 +928,12 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - Compared stock and installed `f501_MOD.bin`: each of the three surfaces `0x09B2E/0x09C2E/0x09DAE` has low-seven-bit range 46–70 stock and 46–98 installed. The known floor input is below the minimum map payload, so the first floor does not clip the traced producer path to zero. Under same-snapshot/no-alternate-writer conditions, first-floor delta is one-for-one with map delta.
 - This is a conditional first-floor result, not a degree scale or final spark prediction. Later mode selection, slew/bounds, knock clamp, state composition and output overrides remain in the chain. Physical crank phase, dwell and coil-output mapping remain open.
 - RECORD_ONLY. No ROM, calibration, A2L, XML/XDF, axes/scalings or tool changes; WO90274 remains IN_PROGRESS; integration gate remains UNLOCKED.
+
+
+## 2026-12-29 — FFFF1D46 producer and qualification-state follow-through
+
+- Published [EVIDENCE/EL19A_FFFF1D46_PRODUCER_DOMAIN_TRACE_V1.md](EVIDENCE/EL19A_FFFF1D46_PRODUCER_DOMAIN_TRACE_V1.md) and linked it from `CONTROL/WO65064.md` Checkpoint 9. FFFF1D46 is initialized from ROM[0x095A6]=4007; the corrected direct xref has callback stores at 0x6AD3A/0x6AE6A/0x6AE86/0x6AE8E. The 0x6AD3A sub_6ABAA path is disabled on pinned f501 by ROM[0x87C8].bit7=0.
+- On the pinned target, loc_6AD44 follows loc_6AD76. Its fallback/exception path derives and bounds FFFF1D46 using snapshot inputs FFFF84FE/FFFF8504/FFFF8512/FFFF851C plus FFFF128A and ROM gates 0x8BFD/0x8BFE. The fallback result is bounded by ROM[0x095B4]=789 (lower floor) and ROM[0x095A6]=4007 (upper cap); the callback's normal interpolation path writes other state and does not itself update FFFF1D46.
+- Reconciled the qualification consumers: sub_6758C compares FFFF1D46 with ROM[0x96CA]=2813 to set internal FFFF1DC1.bit1 / FFFF1DE1.bit5 state under its gates; sub_40790 uses ROM[0x974C]=0 for a conditional zero-state check. Neither path establishes a physical actuator or engineering unit. The physical domains of the snapshot inputs and FFFF128A remain unresolved.
+- Added an explicit endpoint-polarity erratum to `EVIDENCE/EL19A_WO90224_TRACE_V1.md` and corrected its TSV companion: 0x095B4 is the 789 lower floor, and 0x095A6 is the 4007 upper cap. Indexed both reports in `EVIDENCE/README.md`.
+- No ROM, XML/XDF, axes/scalings or calibration payload was modified.
