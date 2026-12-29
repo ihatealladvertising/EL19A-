@@ -937,3 +937,12 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - Reconciled the qualification consumers: sub_6758C compares FFFF1D46 with ROM[0x96CA]=2813 to set internal FFFF1DC1.bit1 / FFFF1DE1.bit5 state under its gates; sub_40790 uses ROM[0x974C]=0 for a conditional zero-state check. Neither path establishes a physical actuator or engineering unit. The physical domains of the snapshot inputs and FFFF128A remain unresolved.
 - Added an explicit endpoint-polarity erratum to `EVIDENCE/EL19A_WO90224_TRACE_V1.md` and corrected its TSV companion: 0x095B4 is the 789 lower floor, and 0x095A6 is the 4007 upper cap. Indexed both reports in `EVIDENCE/README.md`.
 - No ROM, XML/XDF, axes/scalings or calibration payload was modified.
+
+## 2026-12-29 — snapshot-filter and P1715 lower-threshold source-domain reconciliation
+
+- Published [EVIDENCE/EL19A_FFFF8564_8572_857C_128A_DOMAIN_TRACE_V1.md](EVIDENCE/EL19A_FFFF8564_8572_857C_128A_DOMAIN_TRACE_V1.md) and indexed it in `EVIDENCE/README.md`; cross-linked it from `CONTROL/WO65064.md` Checkpoint 10.
+- Resolved FFFF8564 and FFFF8572 as first-copy / ROM-0x8E22 weighted-filter state words fed by FFFF8562 and FFFF8570 respectively. Their candidate source recomputation paths are skipped on pinned f501 by ROM[0x8CD3].bit7=1.
+- Resolved FFFF857C as a filtered fixed-point output derived from signed D32[FFFF34A8] by sub_36012; physical source and units remain unknown. The related FFFF856C/FFFF850C state is associated with the existing QH0/operating-torque query path, without a unit assignment.
+- Resolved callback-local FFFF128A construction: it selects between max(0,(FFFF8510×FFFF1584>>10)-600) and max(0,(FFFF13D8×25>>3)-600). The callback updates FFFF1584/1586 by rate-limiting sub_21AC0(0x19,FFFF1914) with ROM steps 0x9298/0x929A, and locally sets FFFF1FBA=0x64 on the identified bit-state mismatch. Physical units and the FFFF1FBA reset/clear lifecycle remain open.
+- Corrected the prior P1715 event-source interpretation in `EVIDENCE/EL19A_WO90232_P1715_QUERY_SOURCE_LINEAGE_V1.md`: raw opcode E2 00 is immediate zero, so target-compatible event 0x4A60 / sub_B38B2 clears FFFF8562/FFFF8570 to zero; the 0x4A80 / sub_B3864 route is blocked by ROM[0x87C8].bit7=0 on pinned f501. No 0x8000 seed is established.
+- No ROM, XML/XDF definitions, axes/scalings or calibration payload changed.
