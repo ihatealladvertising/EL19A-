@@ -56,7 +56,7 @@ This is deliberately a shared, functional label rather than an injector dead-tim
 
 **Crosswalk:** EM43A `uprev_scalar_blk_4b` at `0x0ECF0` maps contextually to EL19A `0x0F050`. The four-byte payload `80 80 80 80` occurs at 18 exact-payload candidate addresses; surrounding context selected `0x0F050`, which has one target `mov.l` reference. This is a contextual structural match, not a transfer of donor semantics.
 
-The target caller invokes `sub_47988` for zero-based software channel indices `i=0..3`. On the selector-set adjusted path selected by `FFFF1C70`, the routine reads `UBYTE[0x0F050+i]`. The selector-clear path bypasses this vector and uses the shared `U16[FFFF1D6E]) directly.
+The target caller invokes `sub_47988` for zero-based software channel indices `i=0..3`. On the selector-set adjusted path selected by `FFFF1C70`, the routine reads `UBYTE[0x0F050+i]`. The selector-clear path bypasses this vector and uses the shared `U16[FFFF1D6E]` directly.
 
 For the adjusted path:
 
