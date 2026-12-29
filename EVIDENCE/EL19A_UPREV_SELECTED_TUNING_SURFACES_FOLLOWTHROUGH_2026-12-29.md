@@ -102,3 +102,24 @@ This also proves an interaction with `0x09796`: its 172 floor applies to `FFFF15
 Published [the shared-reference input and FFFF1C9A producer trace](EL19A_0F050_REFERENCE_INPUT_AND_1C9A_SOURCE_TRACE_2026-12-29.md). `sub_4E144` is the positive writer of `FFFF1C9A`; it computes a bounded value from `FFFF1C9E`, `FFFF1C9C), and `FFFF1054+0x4F4), with `FFFF99F0`, `FFFF99F2`, `FFFF1D81), `FFFF1C76), `FFFF1C70), ROM `0x83DC), and ROM `0x8D3A) gates/corrections. The value may be the `0xFFFF` sentinel when `FFFF1C70==0x0F); otherwise it is the computed UWORD. It selects the `sub_478D4` preliminary reference branch only when it is strictly greater than `0x4000).
 
 The new trace also corrects two reversed `TST #2` / `BT` descriptions: `ROM[0x8A87].bit1 CLEAR` selects the `-0x6400) channel-0 equation, and `ROM[0x87B3].bit1 CLEAR` selects `FFFFA378+0xF40` as the `FFFF1C9C` source. The earlier 0x0F050 producer note and WO90233 V2 evidence were corrected at source. `FFFF1C6C`, `FFFF1C82`, `FFFF1C8E), and `FFFF2236) are confirmed operands but their producer/physical domains remain open. Provisional `0x0F050) label and all ROM/XML/XDF/calibration data remain unchanged. RECORD_ONLY.
+
+
+## Selected UpRev map review — 0x0D8D6 (2026-12-29)
+
+**User-confirmed label:**
+
+`[KEY UPREV MAP] mTENGMAP — Engine Torque Map (16×16 UWORD) (0x0D8D6)`
+
+**Target-side structure and behavior:** In stock `VERSA f501.bin`, `0x0D8D6` is a 16×16 UWORD big-endian implicit-grid surface (512 bytes), with no ROM axis pointers. The target helper `sub_22AFC`, called from `sub_5C220`, interpolates the surface using internally constructed query coordinates. The stored result is centred by subtracting `0x8000` and written to `FFFF154A`; observed raw cell values span 32182–34434 (centred range −586…+1666).
+
+The result enters the stateful correction chain: `sub_5C2A4` combines it with state/other calibration into `FFFF154C`; `sub_6CBC2` caps that intermediate at `0x32` and combines it with `FFFF1256`; `sub_6CC22` updates `FFFFA71C` within `0x8000…0x9999`; and `sub_6CC8C` uses `FFFFA71C` as a Q15-like gain (approximately 1.0–1.2) on an internal difference, producing `FFFF1648`.
+
+**Functional conclusion:** Strong target-side evidence supports an engine-operating/torque-correction surface feeding a stateful gain path. The literal engineering meaning of the table output (including whether it is a direct torque value in Nm), the physical units/domains of the implicit query coordinates, and the complete downstream actuator interpretation remain unresolved. Do not assign torque units or donor axes/scaling to the target without further proof.
+
+**Nissan-family symbol cross-reference:** `mTENGMAP` is present in the V4Y713 Juke/M4R SH7058-family A2L material and is reported as a fixed 16-point RPM curve in the donor reconciliation. This is useful Nissan-family naming corroboration, not a direct EL19A symbol/address pairing; its donor axis and dimensionality must not be copied onto this target 16×16 surface. A separate V6 donor symbol `mTENGMAPH` is a related family clue only. The historical target/A2L crosswalk also records `mTENGMAP` as the A2L consensus lead for `0x0D8D6`, while `mAJRMPMAP` is a weaker V6 lead with incompatible 8×8 geometry.
+
+**Disposition:** The user has selected and confirmed the exact label above. Treat it as the working XML title for this target surface. The review is RECORD_ONLY: no ROM bytes, calibration values, XML, XDF, axes/scalings, or tooling were modified. The nested `0x0DAB6` bytes are part of the final 32 bytes of the `0x0D8D6` object, not a separate calibration object.
+
+**Supporting repository evidence:** [V4Y713 Juke/M4R A2L donor reconciliation](V4Y713_JUKE_M4R_FIVE_A2L_DONOR_RECONCILIATION_V1.md); [historical target/A2L crosswalk](ARCHIVE/2026-12-13/WO65324_2026-11-27_audit_tsv.tsv); [V6 A2L table crosswalk](WO70027_TABLE_MAP.tsv).
+
+**Sequence checkpoint:** `0x0D8D6` is now reviewed in the selected UpRev map sequence. The next item is `0x0A552` — `fuel_comp_map_16x16_u8` — previously identified by the user as Main Fuel Trim. Continue with target-first validation and the established UpRev documentation → A2L → Nissan XDF/XML → Nissan patent comparison order.
