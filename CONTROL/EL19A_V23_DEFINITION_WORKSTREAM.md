@@ -93,3 +93,20 @@ The fast-path benchmark's 26 normal-control anchors have been compared against t
 - No V23 rebuild or XML edit was required; the existing preview hash is unchanged.
 
 See also `CONTROL/WO90358.md` and `EVIDENCE/WO90368_V23_STAGING_RECONCILIATION_V1.md`.
+
+
+## Nissan servo PI-family label promotion — 2026-12-29
+
+Seven provisional Nissan donor-family scalar labels were added to the canonical V23 XML under the R208.6.SERVO_1_2_2 architecture:
+
+- `0x0906E` `mINTMAXRV`
+- `0x09070` `mINTMINLV`
+- `0x09074` `mINTMINRV`
+- `0x094AC` `mINTEGLV`
+- `0x094AE` `mINTEGRV`
+- `0x09657` `mPROPGLV`
+- `0x09659` `mPROPGRV`
+
+The donor identities are retained as `[P]` labels unless direct target evidence excludes them. The observed alternate/overlapping runtime uses at `0x0906E`, `0x09070`, and `0x09074`, the threshold-comparison path for `0x094AC/`0x094AE`, and the bounded-reader/alignment caveats for `0x09657/`0x09659` are recorded in each description and in `EVIDENCE/EL19A_NISSAN_SERVO_PI_FAMILY_LABEL_PROMOTION_V1_2026-12-29.md`. All seven retain raw display scaling; donor COMPU_METHOD conversions are not applied. Target ROM payloads are unchanged.
+
+The current V23 XML is now 689,226 bytes with 495 root tables / 462 child axes (330 2D, 66 3D, 99 1D); blob SHA-1 `356b314756b8c8f862dd3440910bf0d11ad41a73`. The checked-in XDF/export remains stale relative to V23 XML, as already recorded above; no XDF regeneration or release validation is claimed.
