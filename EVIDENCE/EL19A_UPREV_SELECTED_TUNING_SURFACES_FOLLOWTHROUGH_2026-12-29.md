@@ -95,3 +95,10 @@ Confidence is high for four-byte geometry, four-channel indexing, the `FFFF1C70`
 The producer of `U16[FFFF1598]` is now traced in [the channel-0 reference producer note](EL19A_0F050_CHANNEL0_REFERENCE_PRODUCER_TRACE_2026-12-29.md). `sub_478D4` is called once with channel index zero, so its store at `0x47980` populates `FFFF1598`. The caller then loops `sub_47988` over channels 0–3, and every adjusted-path call reads that same fixed reference before loading its channel-specific terms. Thus the vector's four weights operate against a common channel-0-derived baseline.
 
 This also proves an interaction with `0x09796`: its 172 floor applies to `FFFF1540`, the scale word read by `sub_478D4` when creating `FFFF1598`. The floor can therefore influence the shared baseline used by all four `0x0F050` channel candidates when the unfloored value is below 172. Physical units and the final actuator endpoint remain unresolved.
+
+
+## Additive upstream-input and branch-polarity resolution — 0x0F050 (2026-12-29)
+
+Published [the shared-reference input and FFFF1C9A producer trace](EL19A_0F050_REFERENCE_INPUT_AND_1C9A_SOURCE_TRACE_2026-12-29.md). `sub_4E144` is the positive writer of `FFFF1C9A`; it computes a bounded value from `FFFF1C9E`, `FFFF1C9C), and `FFFF1054+0x4F4), with `FFFF99F0`, `FFFF99F2`, `FFFF1D81), `FFFF1C76), `FFFF1C70), ROM `0x83DC), and ROM `0x8D3A) gates/corrections. The value may be the `0xFFFF` sentinel when `FFFF1C70==0x0F); otherwise it is the computed UWORD. It selects the `sub_478D4` preliminary reference branch only when it is strictly greater than `0x4000).
+
+The new trace also corrects two reversed `TST #2` / `BT` descriptions: `ROM[0x8A87].bit1 CLEAR` selects the `-0x6400) channel-0 equation, and `ROM[0x87B3].bit1 CLEAR` selects `FFFFA378+0xF40` as the `FFFF1C9C` source. The earlier 0x0F050 producer note and WO90233 V2 evidence were corrected at source. `FFFF1C6C`, `FFFF1C82`, `FFFF1C8E), and `FFFF2236) are confirmed operands but their producer/physical domains remain open. Provisional `0x0F050) label and all ROM/XML/XDF/calibration data remain unchanged. RECORD_ONLY.
