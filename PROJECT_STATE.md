@@ -1,3 +1,13 @@
+## 2026-12-29 — 0x0F050 reference-input and FFFF1C9A branch resolution
+
+- Published `EVIDENCE/EL19A_0F050_REFERENCE_INPUT_AND_1C9A_SOURCE_TRACE_2026-12-29.md` and indexed it in `EVIDENCE/README.md`.
+- Confirmed `sub_4E144` writes `FFFF1C9A` at PC `0x4E1F8`. The value is computed from `FFFF1C9E`, `FFFF1C9C`, and `FFFF1054+0x4F4`; the Q14 product, optional ROM-`0x83DC) multiplier, conditional ROM-`0x8D3A) cap, and `FFFF1C70==0x0F) sentinel behavior are recorded. It is not a raw sensor copy and its physical units remain unassigned.
+- Traced `FFFF1C9E` to `sub_4E034` and `FFFF1C9C` to `sub_4E0E4`; `FFFF1054+0x4F4` is produced by the gated `sub_4E076` lookup path. The `ROM[0x87B3].bit1) source polarity is now corrected from the target `TST #2` / `BT` instructions.
+- Corrected the `sub_478D4) equation: when `FFFF1C9A>0x4000) and `ROM[0x8A87].bit1) is clear, the `-0x6400) branch is selected; otherwise the `FFFF1C82)-inclusive `-0xC800) branch is used. The previous 0xF050 evidence note was corrected in place.
+- Patched `EVIDENCE/EL19A_WO90233_FUEL_MAF_INJECTOR_DEPENDENCY_V2.md` to correct the reversed `0x87B3) polarity and include the `+0x4000) bias in the `FFFF1C9E) producer.
+- `FFFF1C6C`, `FFFF1C82`, `FFFF1C8E), and `FFFF2236` are confirmed channel-0 operands; their producer paths, semantic identities and engineering units remain open. Next bounded step: locate their nearest target writers.
+- The provisional `0x0F050) label remains `[P] Per-Channel Fuel-Loop Correction Weight Vector — Channel-0 Reference`. RECORD_ONLY; no ROM, XML/XDF, calibration payload, axes/scalings or tooling changed.
+
 ## 2026-12-29 — 0x0F050 shared-reference producer resolved
 
 - Published `EVIDENCE/EL19A_0F050_CHANNEL0_REFERENCE_PRODUCER_TRACE_2026-12-29.md` and indexed it in `EVIDENCE/README.md`.
