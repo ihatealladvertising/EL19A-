@@ -963,3 +963,9 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - Re-read `sub_3470C`: U16[FFFF8596] is shifted right four into R13, then shifted right once more at 0x34758 before writing FFFF85D4 at 0x3475C. The stored value is `U16[FFFF8596] >> 5`, not `>> 4`. Timer/counter ancestry remains established, but physical timebase and RPM conversion remain unresolved.
 - Corrected the current query-RAM V1/V2/V3 records, current V7 helper-axis crosswalk, CD56 axis/query reconciliation, snapshot/query domain map, ETC batch note, WO90090, WO90091, WO90043, WO90228, and WO90228 residual-endpoint V7. Earlier four-writer FFFF85AC attribution is withdrawn; no global alternate-writer negative is claimed.
 - No ROM, XML/XDF, axes/scalings, or calibration payload changed.
+
+## 2026-12-29 — bounded FFFF1914 event-buffer and AC8 source follow-through
+
+- Expanded `EVIDENCE/EL19A_FFFF1914_1FBA_34A8_SOURCE_RECONCILIATION_V1.md` with section 7. Exact FFFF1914 payload consumption is confirmed from FFFF2F00+0x19D/+0x19E (event 0x4A80) and FFFF2EE4+0x1C7/+0x1C8 (event 0x2EC0); the bounded target-side writer search did not locate the population of those exact bytes. Nearby handlers and same-displacement writes were excluded with their actual bases/offsets.
+- Clarified FFFF2150+0xAC8: its candidate formula/store at 0xBF16E is disabled on f501 by ROM[0x8399].bit3, but the subsequent AC8 read in sub_BF13C remains active and feeds the signed Q16 FFFF34A8 filter. Active f501 producer/initialization for AC8 remains unresolved.
+- Cross-linked the bounded result from `CONTROL/WO65064.md` Checkpoint 12 and indexed it in `EVIDENCE/README.md`. No ROM, XML/XDF, axes/scalings or calibration payload changed.
