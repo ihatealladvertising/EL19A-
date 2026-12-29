@@ -1,0 +1,90 @@
+# EL19A — UpRev-selected tuning-surface follow-through (2026-12-29)
+
+**Disposition:** RECORD_ONLY functional-label update. The three items below belong to the user-selected UpRev surface sequence and are treated as key tuning surfaces. The goal is to identify their calibration purpose and leverage, not to re-adjudicate whether they are tunable.
+
+**Target:** `VERSA f501.bin`, FID `8CMCKRN5`, SH7058/SH705822N, 1 MiB.  
+**Target SHA-256:** `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`.
+
+## Summary
+
+| EL19A address | UpRev donor slot | EL19A stock payload | Proposed label | Confidence boundary |
+|---|---|---|---|---|
+| `0x09700` | `uprev_scalar_u16_mid` | UWORD `0x2000` (8192) | `[P] Torque-Reserve Correction Engagement Threshold` | High for comparison/selection operation; medium for torque-reserve family context; units and final actuator unassigned |
+| `0x09796` | `uprev_scalar_u16_c` | UWORD `0x00AC` (172) | `[P] Fuel-Loop / ADC0 Timer-Offset Correction Parameter` | High for the observed floor and scaling operations; medium for fuel-loop/timer-offset roles; physical units and external ADC source unassigned |
+| `0x0F050` | `uprev_scalar_blk_4b` | Four UBYTEs `80 80 80 80` (128 each) | `[P] Per-Channel Fuel-Loop Correction Weight Vector` | High for geometry, channel indexing, selector and Q7 arithmetic; medium for higher-level fuel-loop-derived bound role; physical output/units unassigned |
+
+The UpRev labels establish the source slot identity and matching payload structure only. They do not transfer EM43A function names, units, axes, or scaling into EL19A.
+
+## 1. `0x09700` — torque-reserve correction engagement threshold
+
+**Crosswalk:** EM43A `uprev_scalar_u16_mid` at `0x09692` maps to EL19A `0x09700`. The two-byte exact payload has eight referenced candidates; the selected placement was resolved by surrounding context and has two target `mov.l` reference sites. Treat the placement as structurally supported but less unique than the `0x09796` match.
+
+**Stock value:** big-endian UWORD `0x2000` = 8192.
+
+In `sub_6D4BC`, the code obtains a coefficient from the five-UWORD vector at `0x10BA4`, indexed by `U8[FFFF84B6]` and capped at index 4. It multiplies that coefficient by `U16[FFFF8510]`, shifts the product right by five, then divides by 25. The resulting corrected candidate is compared with `ROM[0x09700]`:
+
+- If the corrected candidate is greater than 8192, the routine selects that corrected value.
+- Otherwise, it retains the original `U16[FFFF8510]` value.
+
+This is an **engagement/selection threshold**, not an upper saturation ceiling. The same routine subsequently applies a distinct lower floor of 1280 from `0x09760` to the selected value. Keep those two controls separate.
+
+**Proposed label:** `[P] Torque-Reserve Correction Engagement Threshold`.
+
+The arithmetic role is high confidence. The enclosing Z14 ETC/APS/QH0/pedal/torque context supports a medium-confidence torque-reserve classification, but the exact physical quantity represented by `FFFF8510`, its units, and the final actuator endpoint remain unassigned. Do not label this as a maximum limit or invent an engineering-unit scaling.
+
+**Primary evidence:** [WO65064 — UWORD reader census and gate classification](../CONTROL/WO65064.md); [EL19A master ROM structure and overlay map](EL19A_MASTER_ROM_STRUCTURE_AND_OVERLAY_MAP_2026-12-28.md); [UpRev slot crosswalk](ARCHIVE/2026-12-13/EL19A_EL13A_EM43A_UPREV_SLOT_CROSSWALK_V1.md).
+
+## 2. `0x09796` — shared correction floor / ADC0 timer-offset parameter
+
+**Crosswalk:** EM43A `uprev_scalar_u16_c` at `0x09724` maps uniquely by exact two-byte payload to EL19A `0x09796`; the target has five `mov.l` reference sites.
+
+**Stock value:** big-endian UWORD `0x00AC` = 172.
+
+The target has at least two separately observed uses of this same calibration word:
+
+1. **Per-channel fuel-processing correction path — floor.** In `sub_4765C`, the calculated values are clamped to signed 16-bit bounds and compared with 172. The routine applies `r = max(r, 172)` to two stored intermediate words at `FFFF1054+0x4EC+2*n`, with `n=0,1`. This routine is part of the four-channel fuel/injector processing pass, but these two intermediate values do not have an established physical unit or direct pulsewidth identity.
+
+2. **ADC0-derived timer-offset path — scale coefficient.** In `sub_4D33C`, the routine reads `U16[FFFF1D04]`, combines it with the ROM word at `0x09796` (including a factor of 100 and fixed-point scaling), applies neighbouring bounds, and publishes four UWORD values at `FFFF1990+0x220..0x226`. The `FFFF1D04` source is traced from SH7058 ADDR0 / `FFFFF800` through the snapshot/copy chain. `sub_28794` consumes that ADC0-derived value in a separate ATUII compare/offset branch, so this calibration parameter participates in timer-scheduling influence.
+
+**Proposed label:** `[P] Fuel-Loop / ADC0 Timer-Offset Correction Parameter`.
+
+This is deliberately a shared, functional label rather than an injector dead-time claim. The target-side floor and scaling operations are high confidence; their broader fuel-loop and timer-offset roles are supported by the call paths. ADC0's external sensor/net identity, battery-voltage identity, milliseconds, a specific injector dead-time law, and the physical meaning of the two-element intermediate array are **not proven**. Do not label `0x09796` as injector minimum pulsewidth or assign a physical time unit.
+
+**Primary evidence:** [WO65064](../CONTROL/WO65064.md); [WO90228 V11 — ADC0-derived timer-offset producer](EL19A_WO90228_INJECTOR_OFFSET_PRODUCER_V11.md); [WO90233 fuel/MAF/injector dependency V2](EL19A_WO90233_FUEL_MAF_INJECTOR_DEPENDENCY_V2.md); [UpRev slot crosswalk](ARCHIVE/2026-12-13/EL19A_EL13A_EM43A_UPREV_SLOT_CROSSWALK_V1.md).
+
+## 3. `0x0F050` — per-channel fuel-loop correction weight vector
+
+**Crosswalk:** EM43A `uprev_scalar_blk_4b` at `0x0ECF0` maps contextually to EL19A `0x0F050`. The four-byte payload `80 80 80 80` occurs at 18 exact-payload candidate addresses; surrounding context selected `0x0F050`, which has one target `mov.l` reference. This is a contextual structural match, not a transfer of donor semantics.
+
+The target caller invokes `sub_47988` for zero-based software channel indices `i=0..3`. On the selector-set adjusted path selected by `FFFF1C70`, the routine reads `UBYTE[0x0F050+i]`. The selector-clear path bypasses this vector and uses the shared `U16[FFFF1D6E]) directly.
+
+For the adjusted path:
+
+```
+delta_i = U16[FFFF1598] + S16[FFFF1106 + 2*i] - S16[FFFF11CC + 2*i]
+
+if delta_i > 0:
+    scaled_i = min(0xFFFF, floor(delta_i * UBYTE[0x0F050+i] / 128))
+elif delta_i == 0:
+    scaled_i = 0
+else:
+    scaled_i = 0xFFFF
+```
+
+A byte value of 128 is unity weighting for the positive-delta step. This does not make the complete path an identity: the result still passes through the separate ROM-parameterized `sub_543CC` floor/raise transform before it becomes the channel's `FFFF1D24+2*i` candidate. The four candidate words are later reduced to a minimum together with the separate `FFFF1D60` bound.
+
+One of the inputs, `FFFF11CC+2*i`, is written by `sub_4B498` in the per-channel fuel-processing path. This establishes fuel-processing lineage for the correction calculation, but not a direct injector pulsewidth, fuel-mass, timer-count, spark, throttle, or VTC endpoint.
+
+**Proposed label:** `[P] Per-Channel Fuel-Loop Correction Weight Vector`.
+
+Confidence is high for four-byte geometry, four-channel indexing, the `FFFF1C70` selector, Q7 unity scaling, and the arithmetic. Confidence is medium for the higher-level fuel-loop-derived bound/qualification description. The physical meaning and units of the bound and downstream qualification outputs remain open. The earlier Timer-1A hypothesis is withdrawn and must not be revived; no connection to injector Timer-1A, Timer-8 compare values, injector pulse duration or ignition dwell is established.
+
+**Primary evidence:** [0x0F050 additive target trace](EL19A_0E994_INJECTOR_TIMER1A_SCHEDULING_CANDIDATE_V1.md); [UpRev slot crosswalk](ARCHIVE/2026-12-13/EL19A_EL13A_EM43A_UPREV_SLOT_CROSSWALK_V1.md).
+
+## Project disposition
+
+- Keep all three as selected, high-value tuning surfaces for the ongoing item-by-item investigation.
+- Retain the proposed labels as provisional functional descriptions; maintain the confidence and unit caveats above.
+- Do not import EM43A labels/scalings or infer units from donor slot names.
+- No ROM bytes, calibration values, XML, XDF, axes/scalings, or tooling were modified. This update is evidence and project-state documentation only.
+- Next selected UpRev slot in the current sequence: EL19A `0x0EDF0`, donor `engine_op_curve_16x1_u8`. Continue one item at a time.
