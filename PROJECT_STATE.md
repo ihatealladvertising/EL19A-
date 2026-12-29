@@ -1068,3 +1068,13 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - Updated only title/description text for the seven existing XML entries. Read-back verified their addresses, 1D type, uint16/UWORD storage, big-endian order, 1×1 dimensions, Raw_UWORD identity scaling, and retained UpRev alias strings. XML commit: 37ef8a7d6bc8670992f63dc71a4a7817b8a41a0c.
 - Recorded the terminology refinement and the superseded earlier field-role uncertainty in CONTROL/WO65064.md Checkpoint 18. Work-order commit: 00f50f166030d695501cd053634e30aa0ae5ddc7.
 - No ROM bytes, calibration values, axes/scalings, or tuned-image payloads changed; no physical torque/speed units or final actuator endpoint assigned.
+
+
+## 2026-12-29 — donor PI-family reconciliation and EL19A conditional integration
+
+- Compared the donor LV/RV PI families (integral/proportional gains and integral min/max) against the EL19A scalar-alignment candidates. The candidate offsets remain unresolved or byte-mismatched: mINTEGLV/mINTEGRV -> 0x094AC/0x094AE (raw 19/17); mPROPGLV/mPROPGRV -> 0x09657/0x09659 (raw 393/299); mINTMAXLV/mINTMAXRV -> 0x0906C/0x0906E (raw 1298/58163); mINTMINLV/mINTMINRV -> 0x09070/0x09074 (raw 65454/14828). These are not promoted as target PI bounds or gains.
+- The bounded V22 absolute-literal inventory has one record for 0x0906C and none for 0x09070/0x0906E/0x09074 or the 0x094AC/0x094AE/0x09657/0x09659 candidates; 0x0973E has one literal-load record. This is not a global negative for indexed/computed/copy aliases.
+- Target arithmetic remains proven at 0x09746=10 and 0x09748=50. In sub_6B484, U16[FFFF1054+0x606] is conditionally held when the existing S16[FFFF1054+0x604] exceeds S16[FFFF1D72], reseeded to 14500 when d=2000-U16[FFFF850C] exceeds 50, or updated by +10*d with U16 saturation. The common output is trunc0(I/10)+50*d with signed-16 saturation. FFFF864A.bit7 separately bypasses the integrator update.
+- FFFF1D72 is map-derived (0x0CD56 result minus 0x8000, bounded by FFFF164C), not a donor static integral-max scalar. FFFF164C is produced by the separately gated QH0 map/blend path in sub_6B160; the optional limiter in sub_6AF84 is bypassed on f501 by ROM[0x8CBE]=0, so that helper is identity on this build. Do not misstate FFFF164C as an immutable ROM constant.
+- Disposition: EL19A shows a one-sided conditional-integration / anti-windup-like hold and arithmetic storage saturation, but no donor-equivalent symmetric calibrated integral min/max pair or back-calculation feedback has been demonstrated. Physical units and actuator endpoint remain unresolved.
+- Detailed comparison: CONTROL/WO65064.md Checkpoint 19. No XML or ROM/calibration bytes changed.
