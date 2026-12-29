@@ -160,3 +160,40 @@ This corrects the previous WO90232 note and Checkpoint 10 shorthand, which rever
 Do not label these values as RPM, vehicle speed, load, pressure, temperature, airflow, torque, injector quantity, throttle angle, ignition or a timer timebase without a separate target-proven conversion or endpoint.
 
 No ROM bytes, XML/XDF definitions, table axes/scalings, or calibration payloads were changed.
+
+## 7. Bounded upstream-source audit — event payloads and FFFF2150+0xAC8 (2026-12-29)
+
+### 7.1 Event payload bytes feeding FFFF1914
+
+Exact consumers are confirmed:
+
+- `sub_B0F3E` / first-phase event `0x4A80` loads three BE UWORDs from `FFFF2F00+0x19D..+0x1A2`; the first comes from `+0x19D/+0x19E` and is stored to `FFFF1914`.
+- `sub_B199A` / first-phase event `0x2EC0` sets GBR=`FFFF2EE4`, loads UWORDs at `+0x1C3/+0x1C4`, `+0x1C5/+0x1C6`, `+0x1C7/+0x1C8`; the third is stored to `FFFF1914` at `0xB19F8`. The preceding two feed `FFFF8570` and `FFFF8562`.
+
+Candidate neighbouring routines were checked but do not populate these exact fields:
+
+- `sub_B0FD8` (event `0x4AA0`) uses `FFFF2EE4+0x12D` and several status/metadata fields; it does not write `+0x1C7/+0x1C8`.
+- `sub_B1726` reads `FFFF2F00+0x19D` and nearby bytes to derive other values, storing them to `FFFF2EE4+0x410/+0x412` and `FFFF2F00+0x353`; it is a consumer/derived-state path, not a writer to `FFFF2F00+0x19D`.
+- `sub_B1708` reads `FFFF2F00+0x139`, not `+0x19D`.
+- `sub_20C..` record-bank maintenance copies/updates named fields at `FFFF2EE4+0x354` and `+0x358` in its visible branches; these are not the `+0x1C7` payload.
+- `sub_35A32` uses GBR=`FFFF2EE4` but writes the word at `+0x0C` (`FFFF2EF0`), not `+0x1C7`.
+- A same-displacement store at `0x47C08` writes offset `0x19D` relative to base `FFFF1054`, not `FFFF2F00`; it must not be mistaken for the event payload writer.
+
+The bounded listing review has therefore **not** identified a producer for `FFFF2F00+0x19D/+0x1A2` or `FFFF2EE4+0x1C7/+0x1C8`. These bytes may be populated through another callback, generic record/copy path, or external/runtime input, but none is established by the evidence inspected here. No physical semantics are assigned.
+
+### 7.2 FFFF2150+0xAC8 — target read is active; candidate writer is gated off
+
+The literal-offset scan finds only the known `+0xAC8` references:
+
+- `sub_69B24` reads `U32[FFFF2150+0xAC8]` in its branch that is skipped on pinned f501 because `ROM[0x8CD3]=0x80` has bit 7 set.
+- `sub_BF13C` contains an alternate candidate producer at `0xBF16E`: it multiplies the clamped `U16[FFFF84EA]` value by ROM DWord `0x1C71C` and stores the product to `U32[FFFF2150+0xAC8]`. This branch is skipped on pinned f501 because `ROM[0x8399]=0x3B` has bit 3 set.
+- **Correction/qualification:** `sub_BF13C` still reads `U32[FFFF2150+0xAC8]` after the candidate-producer gate and uses that value as `T` in the active signed Q16 filter that writes `S32[FFFF34A8]`. Thus the RAM value is a live filter input even though the visible candidate-generation store is disabled on f501.
+
+No other literal `0xAC8` access was identified in the bounded disassembly search. This is not a global proof against dynamically indexed stores, bulk copies, DMA, or alias pointers. The active f501 producer/initializer for the AC8 value remains unresolved.
+
+## 8. Updated confidence and remaining boundary
+
+- **High confidence:** exact FFFF1914 consumer source offsets and UWORD assembly; identified neighbouring routines do not write those exact payload bytes; exact `sub_BF13C` AC8 candidate write and its f501 ROM gate; active AC8 read into the FFFF34A8 filter.
+- **Unresolved:** upstream population of the event payload bytes; active f501 source/initialization for `FFFF2150+0xAC8`; physical units and final actuator for the derived state.
+
+No engineering-unit label is promoted. No ROM, XML/XDF definitions, table axes/scalings or calibration payloads were changed.
