@@ -20,76 +20,76 @@
             </table>
             <description>Use (mTRPAMB): Atmospheric pressure reference lookup curve. Evidence: [WO90301/WO90302 AUDITED; TARGET QUERY/SINK VERIFIED; DONOR NAME PROVISIONAL (is_target_proof=false)] Target sub_22F28 at 0xAAAF0 indexes Y axis 0x0E0CE (uint8) using high byte of U16[FFFFA338] (conditionally copied by sub_20DCE from Mode 01 PID 0x32 mailbox U16[FFFFA360]); result U8[FFFF2998] acts as divisor/rescale input in Mode 01 PID 0x04... ROM Pattern: 16pt uint8 u=12/16 range=[0..141] monotonic_inc [0,0,70,75..141,141].</description>
         </table>
-        <table name="[P] Engine-Operation Curve — mQTBL Internal Airflow Conditioning Lookup (64x1 UWORD) (0x0FEE0)" category="Main//Airflow &amp; MAF//Conditioning &amp; Filtering" type="2D" scaling="MAF_Flow_gs" storageaddress="0x0FEE0" storagetype="uint16" endian="big" sizey="64">
-            <scaling name="MAF_Flow_gs" units="g/s" expression="x*0.00359375" to_byte="x/0.00359375" format="0.00" fineincrement="0.1" coarseincrement="1.0" storagetype="uint16" endian="big" />
-            <table name="MAF Sensor Voltage Index (0..63 = 0.000..4.922 V; 0.078125 V/step)" type="Static Y Axis" scaling="Axis_MAF_Voltage_0to5V_Static" storagetype="uint16" endian="big" sizey="64">
-                <scaling name="Axis_MAF_Voltage_0to5V_Static" units="V" expression="x*0.078125" to_byte="x/0.078125" format="0.000" fineincrement="0.05" coarseincrement="0.25" storagetype="uint16" endian="big" />
+        <table name="[P] Engine-Operation Curve — ADC-Derived Conditioning Lookup (64x1 UWORD) (0x0FEE0)" category="Main//Engine Operation//Operating Maps &amp; Corrections" type="2D" scaling="Raw_UWORD" storageaddress="0x0FEE0" storagetype="uint16" endian="big" sizey="64">
+            <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+            <table name="Static Raw Query Grid — FFFF184C (0..1008, step 16)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="64">
+                <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
                 <data>0</data>
-                <data>1</data>
-                <data>2</data>
-                <data>3</data>
-                <data>4</data>
-                <data>5</data>
-                <data>6</data>
-                <data>7</data>
-                <data>8</data>
-                <data>9</data>
-                <data>10</data>
-                <data>11</data>
-                <data>12</data>
-                <data>13</data>
-                <data>14</data>
-                <data>15</data>
                 <data>16</data>
-                <data>17</data>
-                <data>18</data>
-                <data>19</data>
-                <data>20</data>
-                <data>21</data>
-                <data>22</data>
-                <data>23</data>
-                <data>24</data>
-                <data>25</data>
-                <data>26</data>
-                <data>27</data>
-                <data>28</data>
-                <data>29</data>
-                <data>30</data>
-                <data>31</data>
                 <data>32</data>
-                <data>33</data>
-                <data>34</data>
-                <data>35</data>
-                <data>36</data>
-                <data>37</data>
-                <data>38</data>
-                <data>39</data>
-                <data>40</data>
-                <data>41</data>
-                <data>42</data>
-                <data>43</data>
-                <data>44</data>
-                <data>45</data>
-                <data>46</data>
-                <data>47</data>
                 <data>48</data>
-                <data>49</data>
-                <data>50</data>
-                <data>51</data>
-                <data>52</data>
-                <data>53</data>
-                <data>54</data>
-                <data>55</data>
-                <data>56</data>
-                <data>57</data>
-                <data>58</data>
-                <data>59</data>
-                <data>60</data>
-                <data>61</data>
-                <data>62</data>
-                <data>63</data>
+                <data>64</data>
+                <data>80</data>
+                <data>96</data>
+                <data>112</data>
+                <data>128</data>
+                <data>144</data>
+                <data>160</data>
+                <data>176</data>
+                <data>192</data>
+                <data>208</data>
+                <data>224</data>
+                <data>240</data>
+                <data>256</data>
+                <data>272</data>
+                <data>288</data>
+                <data>304</data>
+                <data>320</data>
+                <data>336</data>
+                <data>352</data>
+                <data>368</data>
+                <data>384</data>
+                <data>400</data>
+                <data>416</data>
+                <data>432</data>
+                <data>448</data>
+                <data>464</data>
+                <data>480</data>
+                <data>496</data>
+                <data>512</data>
+                <data>528</data>
+                <data>544</data>
+                <data>560</data>
+                <data>576</data>
+                <data>592</data>
+                <data>608</data>
+                <data>624</data>
+                <data>640</data>
+                <data>656</data>
+                <data>672</data>
+                <data>688</data>
+                <data>704</data>
+                <data>720</data>
+                <data>736</data>
+                <data>752</data>
+                <data>768</data>
+                <data>784</data>
+                <data>800</data>
+                <data>816</data>
+                <data>832</data>
+                <data>848</data>
+                <data>864</data>
+                <data>880</data>
+                <data>896</data>
+                <data>912</data>
+                <data>928</data>
+                <data>944</data>
+                <data>960</data>
+                <data>976</data>
+                <data>992</data>
+                <data>1008</data>
             </table>
-            <description>Target 64-entry UWORD_BE internal conditioning lookup; retain raw UWORD cells and the 0..63 presentation index. Query q=U16[FFFF184C] &lt;&lt; 4 is passed to sub_22E98(0x0FEE0); the effective software query knots are FFFF184C=0,16,...,1008, and terminal saturation reaches element 63. The lookup result reaches FFFF84A6, is clamped/staged through FFFF1840, then first-order filtered by sub_36A26 into FFFF1810. sub_36E02 compares filtered FFFF1810 with FFFF1820 in the ETC target/feedback path; the physical identity of FFFF1820 remains unresolved. ADC selector 0x04/ADC4 diagnostic evidence and same-family mQTBL donor similarity make a MAF-input/control-conversion relationship a conditional candidate only if the F11-45 -&gt; PCB net -&gt; MCU AN4 bridge is established. The physical connector-to-MCU bridge, input-voltage/reference scale, ordinate engineering units, direct g/s transfer and normal-fuelling join remain unresolved. Keep the donor mQTBL label/comparison provisional; do not apply donor scaling or assign a physical voltage/g/s axis. ROM Pattern: 64pt uint16 u=59/64 range=[0..62195] monotonic_inc [0,257,257,257..59039,62195]. Target consumer update: sub_36A26 output contributes to U32[FFFF183C], which is used by sub_37438@0x374D4 with constants 0x094EE, 0x08B83 and RPM/0x08A0A in the raw base-pulsewidth TP calculation. SH-2 proven (0x369DE sub_22E98 -&gt; 0x37152 - 0x096A0(0) -&gt; OBD PID 0x10 * U8[0x08438](92) / 25600): x * 0.00359375 g/s (0.00..223.51 g/s). Static Y index 0..63 = 0.000..4.922 V (0.078125 V/step via ADC&lt;&lt;4). High-priority candidate cross-reference: engine_op_curve_64x1_u16. The target reader confirms a 64-entry internal conditioning lookup; retain the specific internal-airflow/ETC path and the stated limits on physical connector, voltage and direct MAF-transfer interpretation.</description>
+            <description>Target-verified 64-entry UWORD_BE lookup (128 bytes; 0x0FEE0–0x0FF5F). Candidate cross-reference: engine_op_curve_64x1_u16. ROM payload SHA-256 71cf0268e20b79013e347f52ee20ee2c15839c0ffbb8f045e30327ad7fe87be7; 59/64 distinct values, monotonically nondecreasing, raw range 0..62195. Reader: loc_369D0 reads U16[FFFF184C], shifts left 4 and calls sub_22E98 at 0x369EA. The helper interpolates on a fixed grid and saturates for query q &gt;= 0x3F00; effective raw FFFF184C knots are 0,16,...,1008, with element 63 as the saturated endpoint. Query producer sub_36D80 copies ADC-derived U16[FFFF848E] into FFFF184C on first initialization; subsequent calls subtract a bounded state-derived correction sourced from FFFF2EDC. ADC acquisition is target-traced through sub_2AA64(selector 0x04), ADC0 ADDR4 at FFFFF808, and a caller shift right by 6 (10-bit code); the same sample enters P0102/P0103 diagnostic logic. The F11-45 MAF-to-MCU AN4 board connection is not established, so a MAF source remains conditional. Lookup output is stored at FFFF84A6, clamped/copied to FFFF1840, filtered by sub_36A26 into FFFF1810, and consumed by the sub_36E02 software comparison path against FFFF1820 (whose physical identity remains unresolved). The path is an established internal conditioning/ETC-task input; it is not a proven throttle actuator or direct MAF transfer. PID 0x10 value FFFF84A8 is separately computed from loop operands and serialized using ROM[0x8438]=0x5C; that reporting factor does not establish this table's Z scaling. No direct g/s ordinate, physical voltage axis, or causal connection to normal-fuel inputs FFFF8494/FFFF1024 is established. Same-family Nissan mQTBL similarity is a donor-side clue only; do not transfer its 0.08 V axis or any g/s scaling. Keep both curve values and query coordinates raw pending physical/unit confirmation. Stock and f501_MOD payloads are byte-identical. No payload data changed.</description>
         </table>
         <table name="Load Query Conditioning Lookup A (16x1 UWORD; P0101 / normal) (0x10A84)" category="Main//Airflow &amp; MAF//Conditioning &amp; Filtering" type="2D" scaling="Raw_UWORD" storageaddress="0x10A84" storagetype="uint16" endian="big" sizey="16">
             <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
