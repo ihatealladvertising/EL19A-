@@ -20,7 +20,7 @@
             </table>
             <description>Use (mTRPAMB): Atmospheric pressure reference lookup curve. Evidence: [WO90301/WO90302 AUDITED; TARGET QUERY/SINK VERIFIED; DONOR NAME PROVISIONAL (is_target_proof=false)] Target sub_22F28 at 0xAAAF0 indexes Y axis 0x0E0CE (uint8) using high byte of U16[FFFFA338] (conditionally copied by sub_20DCE from Mode 01 PID 0x32 mailbox U16[FFFFA360]); result U8[FFFF2998] acts as divisor/rescale input in Mode 01 PID 0x04... ROM Pattern: 16pt uint8 u=12/16 range=[0..141] monotonic_inc [0,0,70,75..141,141].</description>
         </table>
-        <table name="[P] MAF / Engine-Operation Curve — mQTBL Internal Airflow Conditioning Lookup (64x1 UWORD) (0x0FEE0)" category="Main//Airflow &amp; MAF//Conditioning &amp; Filtering" type="2D" scaling="MAF_Flow_gs" storageaddress="0x0FEE0" storagetype="uint16" endian="big" sizey="64">
+        <table name="Nissan — [P] [KEY UPREV MAP] mQTBL — MAF / Engine-Operation Curve / Internal Airflow Conditioning Lookup (64x1 UWORD) (0x0FEE0)" category="Main//Airflow &amp; MAF//Conditioning &amp; Filtering" type="2D" scaling="MAF_Flow_gs" storageaddress="0x0FEE0" storagetype="uint16" endian="big" sizey="64">
             <scaling name="MAF_Flow_gs" units="g/s" expression="x*0.00359375" to_byte="x/0.00359375" format="0.00" fineincrement="0.1" coarseincrement="1.0" storagetype="uint16" endian="big" />
             <table name="MAF Sensor Voltage Index (0..63 = 0.000..4.922 V; 0.078125 V/step)" type="Static Y Axis" scaling="Axis_MAF_Voltage_0to5V_Static" storagetype="uint16" endian="big" sizey="64">
                 <scaling name="Axis_MAF_Voltage_0to5V_Static" units="V" expression="x*0.078125" to_byte="x/0.078125" format="0.000" fineincrement="0.05" coarseincrement="0.25" storagetype="uint16" endian="big" />
@@ -148,6 +148,22 @@
         <table name="MAF-to-TP Air-Flow Conversion Multiplier (0x08B83)" category="Main//Airflow &amp; MAF//Conditioning &amp; Filtering" type="1D" scaling="Raw_UBYTE" storageaddress="0x08B83" storagetype="uint8" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <description>Target-verified 8-bit multiplier (mov.b at 0x374E2) scaling mQTBL filtered flow U32[FFFF183C] alongside KCONST 0x094EE into raw TP. ROM Pattern: Scalar uint8=130 (0x82).</description>
+        </table>
+        <table name="Nissan — [P] [KEY UPREV MAP] mAFMCL1 — AFM Startup Surge-Judgement Voltage 1 (0x9142)" category="Other//Diagnostics//MAF / AFM Electrical Thresholds" type="1D" scaling="Raw_UWORD" storageaddress="0x9142" storagetype="uint16" endian="big" sizex="1" sizey="1">
+            <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+            <description>Tier-A donor A2L correspondence: mAFMCL1, AFM startup surge-judgement voltage. Target ROM UWORD_BE = 700 (0x02BC); target-side startup qualification compares the ADC4-derived sample against this threshold. Donor conversion is not transferred; EL19A physical voltage units/reference remain unresolved. Raw UWORD retained.</description>
+        </table>
+        <table name="Nissan — [P] [KEY UPREV MAP] mAFMCL2 — AFM Startup Surge-Judgement Voltage 2 (0x9144)" category="Other//Diagnostics//MAF / AFM Electrical Thresholds" type="1D" scaling="Raw_UWORD" storageaddress="0x9144" storagetype="uint16" endian="big" sizex="1" sizey="1">
+            <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+            <description>Tier-A donor A2L correspondence: mAFMCL2, AFM startup surge-judgement voltage. Target ROM UWORD_BE = 600 (0x0258); target-side startup qualification compares the ADC4-derived sample against this threshold. Donor conversion is not transferred; EL19A physical voltage units/reference remain unresolved. Raw UWORD retained.</description>
+        </table>
+        <table name="Nissan — [P] [KEY UPREV MAP] mAFMNGV — AFM Power-Supply Fault Upper Limit (0x9146)" category="Other//Diagnostics//MAF / AFM Electrical Thresholds" type="1D" scaling="Raw_UWORD" storageaddress="0x9146" storagetype="uint16" endian="big" sizex="1" sizey="1">
+            <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+            <description>Tier-A donor A2L correspondence: mAFMNGV, AFM power-supply fault upper limit. Target ROM UWORD_BE = 980 (0x03D4); the target P0103 high-side monitor uses this threshold against the ADC4-derived sample. Donor conversion is not transferred; EL19A physical voltage units/reference remain unresolved. Raw UWORD retained.</description>
+        </table>
+        <table name="Nissan — [P] [KEY UPREV MAP] mAFONNG — AFM Power-Supply Fault Lower Limit (0x914E)" category="Other//Diagnostics//MAF / AFM Electrical Thresholds" type="1D" scaling="Raw_UWORD" storageaddress="0x914E" storagetype="uint16" endian="big" sizex="1" sizey="1">
+            <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+            <description>Tier-A donor A2L correspondence: mAFONNG, AFM power-supply fault lower limit. Target ROM UWORD_BE = 80 (0x0050); used as a low-side threshold in a P0102 monitor check. Donor conversion is not transferred; EL19A physical voltage units/reference remain unresolved. Raw UWORD retained.</description>
         </table>
         <table name="RPM Displacement / Air-Capacity Denominator Factor (0x08F67)" category="Main//Airflow &amp; MAF//Conditioning &amp; Filtering" type="1D" scaling="Raw_UBYTE" storageaddress="0x08F67" storagetype="uint8" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
