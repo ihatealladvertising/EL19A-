@@ -205,3 +205,34 @@ No engineering-unit label is promoted. No ROM, XML/XDF definitions, table axes/s
 The `sub_20C54` maintenance routine sets `R8=FFFF2EE4` and calls 62 function pointers from `off_21760` (`R14=0x3E`, loop through `loc_20C58`). Its visible post-callback update logic conditionally adjusts U32 fields at `FFFF2EE4+0x354` and `+0x358`. Since the callback entries receive/retain the bank pointer, an indirect callback store to other offsets cannot be excluded without auditing each callback's effective pointer use. No specific callback or instruction writing `FFFF2EE4+0x1C7/+0x1C8` has been identified in this bounded pass.
 
 **Final bounded disposition:** exact event payload consumers remain proven; direct payload-byte writers remain unresolved; the callback-table route is an open indirect-alias candidate, not a confirmed producer.
+
+## 10. Bounded `off_21760` inherited-R8 consumer audit (2026-12-29)
+
+The maintenance dispatcher at `0x20C54` sets `R8=FFFF2EE4` and calls the 62 entries in `off_21760`. A reachable branch/return pass over all 62 callback bodies found direct `R8` instructions in only five entries:
+
+| Table entry | Callback address | First replacement of inherited R8 | Observed subsequent use |
+|---:|---:|---|---|
+| 13 | `0x34820` | `0x34844`: `extu.w r0,r8` | Local numeric value / comparisons. |
+| 14 | `0x34D3C` | `0x34D72`: loads a byte from `@(r0,r14)` into R8 | Local byte test. |
+| 15 | `0xC1A24` | `0xC1A3E`: loads pointer `FFFF3616` into R8 | Reads fields of that separate state block. |
+| 19 | `0x6C550` | `0x6C892`: loads helper address `0x21AC0` into R8 | Calls the arithmetic helper through R8. |
+| 40 | `0x382A4` | `0x382C0`: loads ROM pointer `0x965E` into R8 | Reads words from that ROM region. |
+
+Each of these five entries first saves the incoming R8 on its stack frame. None reads or copies the inherited `FFFF2EE4` pointer before replacing it. The other 57 callback bodies have no reachable direct R8 operand in the reviewed control-flow paths.
+
+### 10.1 The longest-preserving callback: `0x6C550`
+
+The three initially opaque indirect calls reached while inherited R8 is still live were resolved from local pointer provenance:
+
+- `0x6C6C4` and `0x6C702` call `sub_21AC0`; their local function pointer is loaded from `off_6C7DC` (`0x21AC0`) and stored in the frame at `0x6C684`.
+- `0x6C9B4` calls `sub_22F80`. Its local frame slot `+0x60` is populated in the delay slot at `0x6C780`, with `R14=0x22F80`, then reloaded at `0x6C9B2`.
+
+The callback-specific direct-call walk reached `sub_22F80`, `sub_21BE4`, `sub_21AC0`, `sub_2340C` and `sub_23700`; none reads inherited R8. `sub_22F80` tail-calls `sub_231C8`; that helper saves its incoming R8 and assigns R8 from R1 before its first R8 read. These call paths therefore do not expose `FFFF2EE4` to a read through inherited R8.
+
+### 10.2 Bounded disposition
+
+Across the 62 callback bodies and the recognized direct-call helper graph (361 unique helper routines), no read of the inherited `R8=FFFF2EE4` value was identified. The callback-specific `0x6C550` indirect-call provenance is now resolved; there is no remaining opaque indirect target on that callback's traced inherited-R8 path.
+
+This rules out the proposed direct inherited-R8 pointer-consumer route in the inspected callback/direct-helper paths. It is **not** a global writer census: 55 opaque or computed indirect calls remain in other helper-graph branches and were not all resolved; copies into other aliases, indexed/bulk-copy paths and unrelated external writers are not excluded. No exact producer of `FFFF2F00+0x19D/+0x19E` or `FFFF2EE4+0x1C7/+0x1C8` is established. Keep the event-payload upstream source **OPEN** and do not assign physical units.
+
+No ROM bytes, XML/XDF definitions, axes/scalings or calibration payloads changed.
