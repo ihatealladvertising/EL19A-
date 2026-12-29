@@ -21,14 +21,14 @@ At 0x3964C, GBR is set to FFFF859C:
 
 The function pointer at 0x21890 (entry index 5 in the table at 0x2187C) points to sub_3964C. sub_20DCE dispatches 122 callbacks from the INT_TRAPA62 state-update path. This is a scheduled callback relationship; exact cadence and ordering against other writers/consumers remain open.
 
-## 3. FFFF85AC alternate writers — four observed paths
+## 3. Previous FFFF85AC writer attribution — effective-address correction
 
-1. **Computed conditional update:** sub_69B24 at 0x69B6E writes a helper-derived UWORD to FFFF85AC. GBR=FFFF8534; word displacement 0x3C resolves to +0x78. It is gated by ROM byte 0x8CD3.bit7 and uses UWORD[0x9534], U32[FFFF2150+0xAC8] after arithmetic shifts, and sub_21AC0; the result is upper-clamped to UWORD range.
-2. **Status clear A:** sub_B3864 at 0xB389C writes zero to FFFF85AC. It requires 0x8CD3.bit7 set, 0x87C8.bit7 set, and FFFF3616+6.bit2 clear.
-3. **Status clear B:** sub_B38B2 at 0xB38DE writes zero to FFFF85AC. It requires 0x8CD3.bit7 set, 0x87C8.bit7 clear, and FFFF3616+6.bit2 clear.
-4. **Snapshot copy:** the previously documented sub_20DCE 40-byte copy maps source FFFF85D4 into destination FFFF85AC; FFFF85D4 is derived from U16[FFFF8596] >> 4.
+1. **Computed conditional update:** sub_69B24 at 0x69B6E writes a helper-derived UWORD to FFFF8570. GBR=FFFF8534; opcode C1 1E encodes word displacement 0x1E, effective byte offset +0x3C. It is gated by ROM byte 0x8CD3.bit7 and uses UWORD[0x9534], U32[FFFF2150+0xAC8] after arithmetic shifts, and sub_21AC0; the result is upper-clamped to UWORD range.
+2. **Status clear A:** sub_B3864 at 0xB389C writes zero to FFFF8570 (GBR-relative word displacement 0x1E → effective +0x3C). The companion store at 0xB389E writes zero to FFFF8562 (disp 0x17 → +0x2E). It requires 0x8CD3.bit7 set, 0x87C8.bit7 set, and FFFF3616+6.bit2 clear.
+3. **Status clear B:** sub_B38B2 at 0xB38DE writes zero to FFFF8570 (indexed byte offset +0x3C); its 0xB38DA store clears FFFF8562 (indexed byte offset +0x2E). It requires 0x8CD3.bit7 set, 0x87C8.bit7 clear, and FFFF3616+6.bit2 clear.
+4. **Earlier snapshot claim:** the claimed sub_20DCE 40-byte FFFF85D4 → FFFF85AC copy is not supported by the inspected function listing. `sub_20DCE` performs a verified 0x60-byte bulk copy FFFF8534 → FFFF84D4 and separate word/field operations. Do not retain the FFFF85AC copy claim until a distinct copy call with exact source, destination and length is identified.
 
-The status dispatcher around 0xB04D2 selects sub_B38B2 for status 0x4A60 and sub_B3864 for status 0x4A80. Both clear the source to zero; sub_3964C subsequently floors that zero to 0x20 if it observes it. The four paths have not been ordered against each other; no exclusive source or physical unit can be assigned.
+The second-phase dispatcher mapping is event 0x4A80 → sub_B38B2 and event 0x4A60 → sub_B3864. Both handlers have zero-valued source-bank stores; sub_B3864 is blocked on pinned f501 by ROM[0x87C8].bit7=0. These stores target FFFF8570/FFFF8562, not FFFF85AC. The downstream sub_3964C query path floors FFFF85AC to 0x20 when it observes a value below that floor. The four paths have not been ordered against each other; no exclusive source or physical unit can be assigned.
 
 ## 4. FFFF85C2 producer remains unresolved
 
@@ -52,3 +52,12 @@ Dynamic aliases, copy paths, and runtime freshness remain subject to broader cov
 - Successor-only affected views: 0x0A0E2 Y; 0x0AFF2 X/Y; 0x0B012 Y; 0x0B112 Y; 0x0B212 Y.
 - Keep 0x0ADF2's constant surface and static raw axes unchanged.
 - Do not modify v6 or production XML in this work.
+
+
+## Additive effective-address erratum (2026-12-29)
+
+On SH7058, GBR-relative `mov.w Rm,@(disp,GBR)` scales the encoded displacement by two. The human-readable symbol expression (`word_8570 - 0x8534 = 0x3C`) is the effective byte offset; the opcode carries `disp=0x1E`. Therefore `C1 1E` with GBR=FFFF8534 writes FFFF8570, while `C1 17` writes FFFF8562. This must not be reinterpreted as FFFF85AC (`FFFF859C+0x10`).
+
+The direct source-bank writers at `sub_69B24:0x69B6E`, `sub_B3864:0xB389C/0xB389E`, and `sub_B38B2:0xB38DA/0xB38DE` update FFFF8570 and/or FFFF8562. They are not FFFF85AC writers. The purported `sub_20DCE` FFFF85D4 → FFFF85AC bulk-copy link is not supported by the inspected `sub_20DCE` listing; retain FFFF85AC's producer as unresolved pending an exact destination-proven copy/write.
+
+Event selectors in the second-phase dispatcher: `0x4A80 → sub_B38B2`; `0x4A60 → sub_B3864` (blocked on pinned f501 by ROM[0x87C8].bit7=0).
