@@ -334,3 +334,40 @@ The first qualification outputs are not yet tied to an actuator or timer endpoin
 - This confirms that the 0x4AB6C code entry participates in the periodic callback table, but it does not establish that FFFF1D15 or FFFF1D3A is subsequently consumed by that callback, nor does it identify a particular timer ISR, injector service, throttle command, VTC output, or vehicle-speed-limit actuator.
 
 **Bounded disposition:** no direct/static reader of FFFF1D15 or FFFF1D3A has been found in the corrected xref / unresolved-access inventories reviewed here. Computed-pointer reads, external aliases, copied state and runtime callback data-pointer transports remain unexcluded. Treat the two bytes as internal qualification/state outputs with downstream physical effect **OPEN**. This result neither revives a Timer-1A attribution for 0x0E994 nor changes the established Timer-8 command path at FFFF1276 -> sub_28794.
+
+
+## Additive follow-through — ROM coefficient vector 0xF050 (2026-12-29)
+
+### Structural crosswalk and target object
+
+The referenced-slot crosswalk maps the EM43A source slot labelled uprev_scalar_blk_4b at 0xECF0 to EL19A 0xF050. The EL19A payload is four bytes, 80 80 80 80 (four UBYTE values of 128). The exact four-byte payload occurs at 18 candidate addresses; 0xF050 was selected by surrounding context and has one target mov.l reference. This is a structural candidate match, not a transfer of donor semantics.
+
+### Reader and selector
+
+The four-iteration caller invokes sub_47988 once for each zero-based software channel index i = 0..3. sub_47988 reads UBYTE[0xF050+i] only on the selector-set adjusted path selected by FFFF1C70. On the selector-clear path it writes the shared U16[FFFF1D6E] value directly to that channel's FFFF1D24+2i bound slot; the 0xF050 vector is not used on that branch.
+
+On the adjusted path, the signed per-channel difference is:
+
+`delta_i = U16[FFFF1598] + S16[FFFF1106 + 2*i] - S16[FFFF11CC + 2*i]`.
+
+The latest helper trace establishes a total right shift of seven bits in sub_223FC. The coefficient therefore scales a positive delta as follows:
+
+- If delta_i > 0: `scaled_i = min(0xFFFF, floor(delta_i * UBYTE[0xF050+i] / 128))`.
+- If delta_i = 0: `scaled_i = 0`.
+- If delta_i < 0: `scaled_i = 0xFFFF` (maximum-UWORD sentinel).
+
+This supersedes the earlier preliminary wording in this file that grouped all non-positive deltas into the zero path. The negative case is instruction-verified as a 0xFFFF sentinel passed into sub_543CC, not zero.
+
+With the target bytes all equal to 0x80 (128), each vector entry is unity for the positive-delta scaling step. This does not make the complete path an identity operation: the result still passes through sub_543CC's ROM-parameterized floor/raise transform using UWORDs at 0x93DA, 0x93DE, 0x93DC and 0x93E0, before being stored at FFFF1D24+2i.
+
+### Downstream role and boundary
+
+The four adjusted UWORD candidates at FFFF1D24, FFFF1D26, FFFF1D28 and FFFF1D2A are later reduced to a minimum together with the separate FFFF1D60 bound in loc_4AA7C. That bounded result enters a conditional RPM-indexed qualification calculation which writes internal state outputs at FFFF1D15 and FFFF1D3A. No downstream physical reader or actuator sink for those output bytes is established by the reviewed static references.
+
+FFFF11CC+2*i is written by sub_4B498 in the per-channel fuel-processing path. This proves a fuel-processing lineage for one input to the adjusted-bound calculation; it does not prove that the bound outputs are injector pulsewidth, fuel quantity, timer counts, ignition dwell, throttle command, VTC command, or vehicle-speed limit.
+
+### Disposition
+
+Best-supported provisional label: [P] Per-Channel Fuel-Loop Correction Weight Vector (0x0F050). Confidence is high for four-byte shape, channel indexing, selector condition, Q7 unity scaling and arithmetic flow; medium for the higher-level fuel-loop-derived bound/qualification description; low/unassigned for the physical feature and units.
+
+Do not revive the withdrawn Timer-1A hypothesis. The target evidence still does not connect 0xF050 to injector pulse duration, Timer-1A scheduling, Timer-8 compare values, or ignition dwell. No XML, XDF, ROM calibration bytes, or pinned listing were modified.
