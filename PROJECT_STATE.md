@@ -1003,3 +1003,11 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - The recognized direct-call helper walk covers 361 unique routines and found no inherited-R8 read. Residual boundary: 55 opaque/computed indirect calls elsewhere in the helper graph were not all resolved; no global alias or bulk-copy writer exclusion is claimed.
 - No producer for the event-payload source bytes `FFFF2F00+0x19D/+0x19E` or `FFFF2EE4+0x1C7/+0x1C8` was found. Keep that upstream source OPEN and retain the existing no-units disposition.
 - Detailed report: `EVIDENCE/EL19A_FFFF1914_1FBA_34A8_SOURCE_RECONCILIATION_V1.md` section 10; `CONTROL/WO65064.md` Checkpoint 14. RECORD_ONLY: no ROM/LST, calibration, XML/XDF, axes/scalings or payload changed.
+
+
+## 2026-12-29 — fixed-offset event payload producer follow-through
+
+- Extended `EVIDENCE/EL19A_FFFF1914_1FBA_34A8_SOURCE_RECONCILIATION_V1.md` with section 11 and `CONTROL/WO65064.md` Checkpoint 15.
+- Mapped the two event words to effective RAM addresses `FFFF309D/FFFF309E` and `FFFF30AB/FFFF30AC`. No direct absolute-address code xrefs were present. The fixed `0x19D` accesses are reads in `sub_B0F3E` and `sub_B1726`; `sub_B1726` derives data to separate destinations. `sub_B199A` reads the `0x1C7/+0x1C8` word through a `+0x1C3` base displacement.
+- Audited the visible `sub_21FFC` callsites and the named `copy_longwords_by_size` / `sub_22008` paths; their source/destination ranges do not overlap either event-payload address. Two table-driven packers in the `0xB6Axx/0xB6Bxx` region accept caller-supplied `R13` destinations, but no caller was joined to either payload location.
+- **Disposition:** event-buffer population remains OPEN. This is a bounded fixed-offset/named-copy result, not a global negative for computed aliases, other copy helpers, DMA or external writers. No physical units or sensor identity assigned. RECORD_ONLY; no ROM/LST, XML/XDF, axes/scalings or calibration payload changed.
