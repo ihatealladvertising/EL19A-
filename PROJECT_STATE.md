@@ -1057,3 +1057,14 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - Reconciled the downstream `+0x604` branch against closed WO90235: `+0x5EE` feeds internal numeric correction and status/qualification states; `+0x5F0` remains a bounded direct-reader negative. No physical command/MMIO sink has been established.
 - No XML, ROM bytes, calibration values, axes or scalings changed. Next discriminator is a bounded target-side producer/alias audit of `U32[FFFF2150+0xAC8]`; dynamic/indexed/callback destinations remain the unresolved boundary.
 - Derived the absolute EA for the unresolved filter target `U32[FFFF2150+0xAC8]`: `FFFF2C18` (four-byte span `FFFF2C18–FFFF2C1B`). This is a search anchor only, not a new writer/reader proof; the active f501 producer remains unresolved.
+
+
+## 2026-12-29 — QH0 correction scalars refined to PI-like target roles
+
+- Refined the seven V23 definitions at 0x09746–0x09752. Target arithmetic now appears explicitly in the labels/descriptions: 0x09746 is the integral-term accumulator-update coefficient; 0x09748 is the proportional-term output coefficient; 0x0974E is the integrator seed/reseed; 0x09750 is the raw correction reference operand; and 0x09752 is the one-sided integrator reseed boundary. 0x0974A and 0x0974C remain guarded signed-domain / zero-state qualification constants.
+- Used “PI-like” rather than asserting a fully characterized PI controller. The arithmetic establishes I-like accumulation and a P-like correction term, but physical input domain, coefficient normalization, complete anti-windup behavior and physical output remain unresolved.
+- Cross-referenced the donor A2L integral/proportional parameter family as architectural corroboration only. The donor descriptions aligned to 0x09746/0x09748 conflict with the EL19A target reader roles; the UpRev symbols remain aliases, not adopted target semantics.
+- Distinguished Nissan patent US6276333B1's QH0 first-order weighted-lag form from the separate PI-like scalar arithmetic. The FFFF34A8 Q16 blend resembles the patent's broad first-order filter structure and supports the QH0 family context; it does not prove identical variables or physical units for the 0x09746/0x09748 pair.
+- Updated only title/description text for the seven existing XML entries. Read-back verified their addresses, 1D type, uint16/UWORD storage, big-endian order, 1×1 dimensions, Raw_UWORD identity scaling, and retained UpRev alias strings. XML commit: 37ef8a7d6bc8670992f63dc71a4a7817b8a41a0c.
+- Recorded the terminology refinement and the superseded earlier field-role uncertainty in CONTROL/WO65064.md Checkpoint 18. Work-order commit: 00f50f166030d695501cd053634e30aa0ae5ddc7.
+- No ROM bytes, calibration values, axes/scalings, or tuned-image payloads changed; no physical torque/speed units or final actuator endpoint assigned.
