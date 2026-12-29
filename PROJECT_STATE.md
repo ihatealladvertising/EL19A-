@@ -1040,3 +1040,11 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - Mapped the two event words to effective RAM addresses `FFFF309D/FFFF309E` and `FFFF30AB/FFFF30AC`. No direct absolute-address code xrefs were present. The fixed `0x19D` accesses are reads in `sub_B0F3E` and `sub_B1726`; `sub_B1726` derives data to separate destinations. `sub_B199A` reads the `0x1C7/+0x1C8` word through a `+0x1C3` base displacement.
 - Audited the visible `sub_21FFC` callsites and the named `copy_longwords_by_size` / `sub_22008` paths; their source/destination ranges do not overlap either event-payload address. Two table-driven packers in the `0xB6Axx/0xB6Bxx` region accept caller-supplied `R13` destinations, but no caller was joined to either payload location.
 - **Disposition:** event-buffer population remains OPEN. This is a bounded fixed-offset/named-copy result, not a global negative for computed aliases, other copy helpers, DMA or external writers. No physical units or sensor identity assigned. RECORD_ONLY; no ROM/LST, XML/XDF, axes/scalings or calibration payload changed.
+
+
+## 2026-12-29 — UpRev-selected 0x9746–0x9752 target-role label correction
+
+- Reconciled the seven UpRev aliases against the target traces in `CONTROL/WO65064.md` Checkpoints 8–12 and the +0x606 caller follow-through. The block is target-supported as a QH0 / operating-torque correction-state parameter set, not as a demonstrated vehicle-speed-limiter block.
+- In `sub_6B484`, ROM[0x9746]=10 scales the accumulator update term and ROM[0x9748]=50 scales the proportional/output term; ROM[0x974E]=14500 seeds/reseeds +0x606; ROM[0x9750]=2000 and ROM[0x9752]=50 form the reference and one-sided reseed boundary. Separate `sub_40790` consumers use 0x974A=0xFFFE and 0x974C=0 as guarded comparison constants.
+- Updated the seven 1D labels/descriptions in `CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml`. UpRev symbols remain as explicitly identified aliases, while target titles describe the traced EL19A roles. Read-back verified all seven entries; 1D/raw-UWORD/big-endian structural fields were preserved.
+- Commit: `b83349659d72c548167d06c1796f4830b8e41870`. No ROM bytes, calibration values, axes or scalings changed. The physical domain of FFFF850C/FFFF8510/FFFF1D46 and the final actuator endpoint remain unresolved; no engineering speed/torque units are assigned.
