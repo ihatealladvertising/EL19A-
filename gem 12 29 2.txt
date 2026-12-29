@@ -324,3 +324,922 @@ To go from ~60% functional understanding to ~95%+ fully solved engine operation,
 Bottom line: You already have enough of the model solved to safely tune rev limits, idle targets, MAF/KCONST/main fuel trim, ignition trims, and paired throttle maps, and only 4–6 focused static traces + a handful of logged Mode 0x01/0x22 validation runs stand between where we are today and a nearly complete, unit-calibrated operating model of the entire ECU.
 
     Phase 3 — Torque/ETC (0x0CD56/0x11FC4, 0x0D8D6, 0x0D856, 0x09746, 0x09700): Always sync 0x0CD56 == 0x11FC4 identically and make small, monotonic perturbations while logging pedal (APS), throttle angle (TPS), and load (FFFF84A4).
+
+
+
+
+
+
+
+
+Address critical gaps incrementally
+
+I am planning to tackle the remaining gaps one by one using my final tokens. By proceeding in granular, recoverable steps, I ensure that even if I hit the token limit mid-task, our progress remains saved and ready to push without risking data loss.
+
+Commit validated findings continuously
+
+\n\nI am persisting every verified result straight to disk right away to safeguard our progress against token limits. I am now systematically addressing the highest-value open gaps, starting with the closed-loop O2/A/F integrator logic and injector calculations, before moving on to transient wall-wetting routines.
+
+Target critical memory references
+
+I am now executing a concise script to track specific RAM addresses and subsystem dependencies, focusing on memory writers, ignition gating flags, and PID producers to securely bridge our final remaining gaps.
+
+Pinpoint critical memory addresses
+
+I have successfully identified key instruction hits at 0x00058F28, revealing how sub_58F16 assigns the global base register and targets specific peripheral offsets. Now, I am planning to dump the 0x58BF8..0x59120 range to analyze the output storage and trace the subsequent data flow through sub_58BF8.
+
+Track PID memory handlers
+
+I am now tracing fuel trim PIDs by inspecting Mode 01 handlers for STFT and LTFT. Simultaneously, I am deploying a compact script to map out peripheral offsets, examine subroutines around 0x58D70, and determine exactly how RAM addresses like FFFF1471 are written across these routines.
+
+Assessing available technical skills
+
+I am currently evaluating the complete roster of technical capabilities and integration options, reviewing specific tools ranging from cloud databases and design imports to authentication protocols, to determine which exact skill sets are best suited for executing the upcoming tasks efficiently.
+
+Investigating missing evidence documentation
+
+I noticed that a specific reconciliation file was omitted from the project state and evidence directory indexes. I am now examining why this document was left out to ensure complete traceability and maintain the integrity of our records before proceeding further.
+
+Pinpointing fuel trim memory addresses
+
+I have located the specific memory addresses for the fuel trims in the PID map. Examining rows 8 through 11 reveals precise write locations for both Bank 1 and Bank 2 parameters, specifically identifying the short and long-term fuel trim registers.
+
+Inspecting Gap 1 Data
+
+I have successfully located the pinned Stage-16 listing inside the archive. My current focus is shifting toward writing a targeted Python script to extract and analyze Gap 1 directly from these disassembly files for a clean, streamlined examination.
+
+Uncovering massive GBR base
+
+I've just spotted that FFFF1C6C serves as a massive GBR base (word_FFFF1C6C) utilized extensively across fuel and correction routines, particularly around 0x353D8, 0x454C4, and numerous subsequent addresses, revealing a crucial structural anchor for mapping these complex calibration parameters.
+
+Dissecting memory segments and routines
+
+I am now examining the middle memory segment and tail coordinates alongside sub_5919A. Specifically, instruction 0x58DE6 reveals that sub_58BF8 is passing calculated offsets to registers r4, r5, and r6, which is clarifying how data structures are allocated and populated across these functions.
+
+Analyzing binary flag registers
+
+I am examining sub_58BF8 to trace how specific flag registers are read and manipulated. By calculating offsets involving values like FFFF34C1, FFFF1D8E, and gbr, I am uncovering the underlying control logic and bitwise operations that drive this routine's core functionality.
+
+Mapping memory offset parameters
+
+I am now tracking specific bit extractions into memory addresses relative to the gbr base register, such as FFFF8D7A and FFFF8D83. By detailing these register transfers and parameter setups for sub_58F16, I am mapping how state variables are organized on the stack before the subroutine call.
+
+Correlating stack and base registers
+
+I am decoding the stack frame setup for sub_5919A, mapping explicit offsets from the stack pointer alongside gbr references. By tracing how these calculated pointers and retrieved values are passed into registers, I am clarifying the data structures and persistent variables utilized immediately following the subroutine's return.
+
+Pinpoint global RAM struct bases
+
+I am analyzing the memory mapping now, realizing that FFFF33E6 serves as a critical global RAM struct base. By correlating offsets like 0x33DE and 0x33FA directly to this base address, I am uncovering the underlying data structure layout and mapping out these significant memory discoveries.
+
+Filtering PC ranges and readers
+
+I am now writing a targeted script to filter program counters at or above 0x50000 for FFFF1C6C. This will help me isolate the remaining memory regions and trace the exact readers of 0x58DF0 while avoiding head truncation issues.
+
+Investigating memory store operations
+
+I am now conducting a comprehensive search for all memory write instructions targeting specific addresses like FFFF1C6C, FFFF1C82, and FFFF1C8E, including GBR-relative stores. Simultaneously, I am diving into the subroutine at 0x5919A and scanning the designated address range from 0x55016 through 0x558 to trace data flow.
+
+Tracing critical memory addresses
+
+I have just pinpointed a crucial pointer relationship at 0x4DA8A and am now expanding my scope to capture the truncated behavior at 0x46282 and sub_5919A. Concurrently, I am tracking every write operation targeting FFFF1C6C and FFFF1C82 to map out the complete state transition map.
+
+Disproving previous memory address assumptions
+
+I just caught a crucial discrepancy: 0x61088 actually assigns GBR = FFFF8E54 rather than FFFF1054, meaning it targets FFFF904C instead of FFFF124C. This shifts my focus toward tracking down where FFFF124C is actually modified and re-evaluating what transpired in 0x4627.
+
+Isolate memory ranges and functions
+
+I am constraining output sizes to prevent truncation while I independently inspect the 0x46278 through 0x462FC memory block alongside the 0x59700..0x59B00 range. My focus is narrowing down how sub_5919A writes constants to specific addresses by grepping directly for target store operations.
+
+Uncovering fuel trim memory addresses
+
+I am examining the memory writes at 0x46282 and 0x4DA8A to see where FFFF33EC is stored, and I am cross-referencing this with the locations of the STFT and LTFT values for Bank 1 to resolve the discrepancies from my previous search.
+
+Analyzing base register write patterns
+
+I am scripting a fast scan to check all instructions loading and writing via the FFFF1C6C GBR base across numerous identified addresses, targeting specific offsets like +0x0 and +0x16 to isolate critical function writes.
+
+Isolating specific memory address constants
+
+I have just spotted a recurring pattern across addresses like 0x46A74 and 0x706BC. They consistently load the constant FFFF1C6C into various registers, revealing a centralized reference point I need to analyze further.
+
+Isolate fuel trim memory addresses
+
+I've finally zeroed in on the critical memory locations by tracing those register movements. Pinpointing where the long-term and short-term fuel trims are being written and read gives me the exact operational targets I need to manipulate the engine mapping successfully.
+
+Identify the initialization function
+
+I have just spotted the init function at sub_51E48. By analyzing its register values, specifically the constants loaded into r2 and r6, I recognize the telltale patterns for 100.0% scaling factors, which confirms its primary role in setting up the operational parameters.
+
+Trace fuel trim memory writes
+
+I am now scanning functions between 0x50A00 and 0x64500 to locate every instance where the short and long-term fuel trim registers, FFFF1C6C and FFFF1C82, are modified. By mapping these runtime write operations, I will uncover how these parameters are dynamically adjusted during engine operation.
+
+Isolate memory write targets
+
+I am actively tracking down the specific memory write targets by examining the assembly instructions. By mapping out registers like r10 and r7 to addresses such as FFFF1C6C, I am zeroing in on the exact writer locations within the designated subroutine zones to understand their operational impact.
+
+Investigate GBR base references
+
+I am now expanding my search to examine GBR-relative stores and specific address offsets. By auditing subroutines that manipulate bases like FFFF1C6C, I aim to verify if instructions target specific control fields such as FFFF1C82, connecting these writes to broader initialization and reset routines across the ROM.
+
+Investigating STFT bank memory
+
+I have just spotted a critical address range, 0x55286..0x55390, associated with sub_55250. Examining register r10 reveals the reference FFFF1C6C, pointing to STFT Bank 1. This 16-bit value centers at 0x6400 representing 100%, and is tightly clamped between 0x4B00 and 0x7D00, corresponding to a 75% to 125% range.
+
+Analyzing memory mapped registers
+
+I am examining the specific address initializations in sub_55264, noting how the GBR register is set to FFFF33CC. This points directly to a critical memory-mapped I/O structure, specifically a 16-bit access at offset zero from GBR that I need to map out next.
+
+Synthesizing diagnostic data pipelines
+
+I am now tracing sub_55518 and see it aggregating critical sensor values, including short-term fuel trim banks and specific RAM offsets. By mapping these parameter IDs and data transfers into sub_55F20, I am successfully connecting the underlying control logic to previously documented memory structures.
+
+Decoding memory offsets and calls
+
+I've just spotted a crucial offset at 0x557F8 within sub_55518, revealing that off_558CC resolves to FFFF33D0. Tracing the function calls further, I am now analyzing how sub_55F20 handles the copying of FFFF8A44 and FFFF8A45 alongside those specific register values and memory references.
+
+Uncovering crucial memory address targets
+
+I am zeroing in on a remarkably concise hit list for the FFFF33CC and FFFF33D0 addresses. By analyzing startup routines, copy sequences, and specific subroutines like sub_55264, I have successfully isolated key pointer operations and critical data reads linked directly to the STFT B1 structure.
+
+Uncovering critical memory mapping clues
+
+A breakthrough just hit me while examining sub_55518. By connecting those three distinct pieces—especially how r12 and r13 factor into the computations—I can finally see where the critical U16[FFFF33CC] bank writes are occurring. This directly illuminates the underlying data structure mechanism I've been hunting for.
+
+Dissecting fuel trim scaling routines
+
+I am now tracing how throttle position scales against fuel trim multipliers in the adjacent subroutines. By breaking down that bit-shift multiplication and the subsequent subtraction of the 0x6400 baseline, I can finally map out the exact fuel compensation math for this module.
+
+Decoding complete fuel equation mechanics
+
+Everything just clicked into place, revealing the absolute core of the fuel equation by linking short and long-term trims directly to injector pulsewidth calculations. I am meticulously verifying every register and memory address across these interconnected subroutines to ensure the entire scaling algorithm maps out with absolute precision.
+
+Pinpoint critical memory address
+
+I am zeroing in on a specific memory region, tracking register manipulations around 0x56F74. By calculating the offsets from r3 and the shifted value in r0, I've identified a key halfword access at FFFF1218, and I am now examining the surrounding register states.
+
+Inspecting function prologue registers
+
+I am examining the function prologue to identify the exact register states for gbr, r8, r11, r12, and r13. Specifically, I am analyzing offset definitions and memory write operations at addresses 0x56E0C and 0x56FC6 to track data flow and register usage precisely.
+
+Isolate critical subroutine mechanics
+
+I am halting my broader review to analyze sub_56B3C closely, as it performs distinct memory reads and computations using GBR FFFF8B64. I am currently breaking down the exact sequence starting at 0x56B56 to determine how it processes the half-word values from FFFF849.
+
+Compute AFR error arrays
+
+I am calculating the Bank 1 and Bank 2 air-fuel ratio errors by subtracting target values from measured sensor inputs. I am now mapping these clamping limits and scaling factors to determine how the subroutine processes throttle and multiplier matrices downstream.
+
+Trace trim compensation variables
+
+I am now tracking down the exact register allocations for r8, r11, and r13 during the multiplication sequence at 0x56F74. Simultaneously, I am querying the memory map to identify all potential write references for the long-term fuel trim variable FFFF1C82 to resolve these upstream dependencies.
+
+Locating fuel trim memory addresses
+
+Examining memory stores reveals crucial long-term fuel trim locations for both banks at FFFF1C82 and FFFF1C84. I am now tracking down the remaining suspicious pointers to map out the complete fuel correction architecture.
+
+Investigating memory address patterns
+
+I am analyzing the specific write operations targeting memory addresses like FFFF1C82, cross-referencing base registers such as r8 and their offsets. By tracing these register values, I aim to map out how data flows into this critical region and identify related access patterns.
+
+Decrypting SH-2 offset calculations
+
+I am now deciphering complex SH-2 instruction offsets and literal pool entries, specifically tracing how values like 0x41D and 0x1F8 are formed through bit-shifts and additions. By correlating these specific arithmetic patterns with subroutine behaviors around sub_55518 and sub_56B3C, I am unraveling elusive memory write mechanisms.
+
+Isolate specific function calls
+
+Spotting this critical bit shift subroutine at sub_915A4 changes my perspective completely. I am now tracing how the output values map directly into memory offsets, carefully noting the resulting register manipulations around r11 and r0 to understand the data flow.
+
+Integrate fuel trim memory mappings
+
+I am now mapping how STFT and LTFT variables, particularly FFFF1C82 and FFFF33D0, feed directly into the injector timer calculations within sub_56B3C. By linking these specific RAM offsets to the register states, I am closing the loop on how fuel trim corrections ultimately drive the final pulse-width outputs.
+
+Correlate multi-variable RAM arrays
+
+I am now bridging the gap between throttle position, short-term trims, and base pulse-width arrays by tracking FFFF8494 and FFFF1D66. By unifying these read/write pathways, I am uncovering how disparate correction tables merge into downstream memory destinations.
+
+Tracking GBR and register states
+
+I am now closely following the GBR base register setup at 0x56B50 to pinpoint where r8 is initialized. By tracing FFFF8B64 and its offsets like +0x54 and +0xEC, I can decode how these specific memory locations are read and manipulated within the sub_56B3C function range.
+
+Analyzing critical memory segments
+
+Examining the newly revealed memory range 0x56D18 through 0x56D84 alongside 0x56BD4 to 0x56C10, I notice r5 loading FFFF2150 and transitioning to FFFF23D6. This precise offset shift clarifies the data structure layout, helping me decode the pointer arithmetic currently unfolding in this routine.
+
+Tracing fuel trim addresses
+
+I am mapping register values and fuel trim routines, specifically tracing STFT and LTFT memory addresses like FFFF1C6C and FFFF1C82. By evaluating how these variables feed into subroutines such as sub_478D4, I am uncovering the exact pathway for channel-shared references in the fuel calculation loops.
+
+Decoding critical memory offsets
+
+I have just mapped out the crucial pointer at 0x56D6A leading to FFFF1054, allowing me to resolve the precise target addresses within sub_56B3C. By tracing these specific dereferenced locations, I am zeroing in on the exact 16-bit values being accessed across those four routine check-points.
+
+Calculate air-fuel ratio deviations
+
+I am now resolving the remaining memory offsets around FFFF1140 and FFFF11EC, linking them to throttle position and fuel correction factors. By factoring in the r13 offset, I have identified the signed O2 deviation value and am mapping out the exact AFR calculation routines.
+
+Pinpoint exact computation points
+
+I am zeroing in on the specific code blocks within sub_55518 to trace how U16[FFFF33CC] and STFT B1 are actually calculated, closely examining those memory writes around 0x55EFC to map out the data flow precisely.
+
+Pinpointing critical STFT calculations
+
+I just zeroed in on memory addresses 0x55CF0 through 0x55ECA, where a stack array gets packed. Tracing this further, I see r12 and r13 computing specific STFT parameters from B1 and B2, giving me the exact handle I need to decode these transformations.
+
+Decoding the memory register calculations
+
+I've just spotted a crucial breakthrough in the address range 0x55DD6 through 0x55E4C. The register r12 definitively maps to a clamped 16-bit operation referencing specific boundaries, which finally clarifies the exact data flow originating from sub_5551.
+
+Unlocking the arbitration state machine
+
+I just spotted a critical priority arbiter inside sub_55518, confirming my suspicion about the open-loop and closed-loop arbitration state machine. By meticulously analyzing every single branch across that address range, I am finally mapping out how these control logic pathways interact in real time.
+
+Decoding fuel trim pathways
+
+I am now dissecting the conditional state checks for channel r7. By evaluating the bank permissions against specific memory offsets, I see how it toggles between open-loop unity at 0x6400 and various fallback data pointers, clarifying the exact execution flow governing short-term fuel trim behavior.
+
+Tracing injector pulsewidth pathways
+
+I am now tracking how the normal closed-loop integrator output at U16[FFFF2118] and various overrides feed directly into the injector pulsewidth calculations. By following FFFF1C6C and FFFF33D0 downstream through sub_478D4 and sub_56B3C, I am uncovering how long-term fuel trims and base values combine into final fuel delivery.
+
+Spot critical data address hits
+
+I am actively cross-referencing memory addresses like FFFF11EA with data segments such as 0x89484 and examining specific byte values near 0x56ECE. These discoveries are clarifying how the constants and data structures align, so I am tracing those references now to confirm their functional role in the routine.
+
+Isolating memory-mapped register bounds
+
+I am now closely inspecting the memory ranges around 0x57CB0 and 0x54710, noticing how r10 resolves to FFFF2118. My focus has shifted to the critical store operations at 0x57CDC, where bounded U16 values are written directly to Bank 1 and Bank 2 registers.
+
+Mapping closed-loop O2 routines
+
+I am now tracing the initialization of FFFF2120 and FFFF2128 from offset 0x9914 into sub_5919A. Furthermore, I am connecting the preceding routines from 0x57500 to the closed-loop O2 PI integrator, observing how FFFF33E6 compares against actual AFR to derive the measured-minus-target values in FFFF8BBE.
+
+Inspecting memory address references
+
+Re-evaluating the routine logic, I notice those functions actually access specific calibration offsets rather than the main STFT address directly. Specifically, they target the fuel cut enumeration and adjacent parameter bytes. I am now closely analyzing the surrounding code range to map these dependencies accurately.
+
+Uncovering sensor conversion routines
+
+I have just spotted a critical pointer at 0x3A0FA pointing to off_3A240, which directly connects to the A/F sensor conversion routine we analyzed earlier. This reveals how the firmware maps raw memory addresses, giving me a clearer path to decode these specific calibration parameters.
+
+Discovering the sensor conversion routine
+
+I just hit a major breakthrough by identifying the A/F sensor conversion routine and its corresponding word table lookup. Tracing these memory addresses and specific function calls now allows me to map out the exact data structures and query parameters driving this critical calibration logic.
+
+Tracing closed-loop fuel trim
+
+I am now tracing how the calculated adjustment values flow into the short-term fuel trim integrator and bank outputs. By following these memory writes and subroutine chains, I see the direct path where STFT and LTFT values finally merge to drive the fuel injector compensation logic.
+
+Examining final gap subroutines
+
+I am now inspecting the remaining gap subroutines, tracking memory reads from the fuel trim and bitmask locations into sub_47988 and sub_543CC. By analyzing the prologue and proportional-integral update lines around r8 in sub_575xx, I am connecting the final pieces of the multi-channel vector logic.
+
+Unlocking the air fuel equation
+
+I have just spotted the complete closed-loop air-fuel feedback equation mapped out clearly within the memory range, allowing me to finally connect the register references and specific addresses to the core control logic.
+
+Decoding short term fuel trim
+
+I am tracing the calculation flow from the estimated air-fuel ratio through the proportional-integral clamping logic directly into the short-term fuel trim registers, confirming how PID $24 O2 equivalence ratios resolve those final lingering address gaps for absolute precision.
+
+Synthesizing fuel trim parameters
+
+I am isolating the exact ROM constants and RAM memory gaps, mapping how short-term and long-term fuel trims feed directly into the per-channel injector timer routines to finalize our control loop architecture.
+
+Analyzing memory and register routines
+
+I am examining how sub_55F20 maps parameters into the GBR and triggers sub_553B8. By tracking these memory offsets and register writes, I can map out the data flow precisely.
+
+Correlating threshold trips to open-loop unity
+
+I just connected the sub_553B8 threshold trip to the priority arbiter logic. When FFFF8A44 is non-zero, it triggers a forced write of 0x6400 to FFFF33CC, driving short-term fuel trim to 100.0% open-loop unity.
+
+Resolving the open-loop boundary
+
+I have finally closed the gap in our boundary reconciliation by proving the exact dataflow for flags FFFF8A44 and FFFF8A45. By tracing their journey into FFFF8ADC via sub_55F20, I see how they directly drive the STFT open-loop clamp overrides. Now I am verifying the sub_575xx prologue registers.
+
+Unraveling control flow structures
+
+I am examining the function boundaries around 0x57B00 and 0x57E62. By tracing the sequence from 0x57CB0..0x57E60 into 0x57E64 where GBR is loaded with FFFF8B64, I am mapping how these routines interconnect within the larger sub_57150 architecture.
+
+Decoding memory addresses and registers
+
+I've hit a major breakthrough, spotting critical offsets at 0x578DC and 0x57AA0..0x57B20. Now I am closely examining 0x57A8C..0x57B24 alongside the function prologue to definitively confirm the GBR values, r11 pointing to FFFF1054, and the exact state of r12.
+
+Uncovering the PI Controller
+
+I am tracing a textbook proportional-integral controller executing directly out of sub_56B3C, having just validated the precise memory offsets and base registers that drive its computational loop.
+
+Calculating Proportional and Integral Terms
+
+I am now stepping through the proportional gain calculations, factoring in ROM constants and dynamic RAM inputs before tracking the anti-windup logic that regulates the integral accumulator. Finally, I am observing how these combined PI outputs feed directly into the closed-loop fuel targets.
+
+Arbitrating Open and Closed Loops
+
+I am evaluating the short-term fuel trim integrator by scaling estimated air-fuel ratios against dynamic clamping limits. I am now analyzing the arbitration logic that switches between open and closed-loop states, verifying flag registers to determine when the system overrides the integrator with baseline targets.
+
+Synthesizing Long-Term Fuel Trims
+
+I am now processing the long-term fuel trim updates from sub_915A4, integrating short-term values and throttle position parameters. I am tracing how these compensation tables feed back into the core fuel-multiplier routines and per-cylinder injector loops to close the adaptive AFR control feedback path.
+
+Analyzing ROM documentation constraints
+
+I am examining the strict operational parameters for this ECU reverse-engineering task. By noting the strict prohibition against modifying binary, XML, XDF, LST, or calibration files, I am ensuring my upcoming workflow remains exclusively focused on documentation and analysis without altering core data payloads.
+
+Inspecting project state and evidence files
+
+I am now reviewing the current repository structure, specifically checking the contents of the evidence README and project state files. This ensures I align my documentation updates and new reconciliation records precisely with established formatting standards before persisting pending closures to disk.
+
+Verifying existing evidence files
+
+I notice that the target reconciliation document is already present with rich verified data, though it lacks proper indexing in our state files. I am now evaluating how to integrate this asset seamlessly before proceeding with the next phase of our technical analysis.
+
+Cross-referencing technical memory registers
+
+I am executing a rapid programmatic verification of specific function addresses, program counters, and formula parameters within our archived assembly listings. By directly validating symbols like sub_5425C and sub_4A784 alongside our core gap registers, I am ensuring absolute precision and eliminating any potential transcription discrepancies.
+
+Inspecting untruncated function outputs
+
+I am currently running a targeted command to retrieve the exact, untruncated lines for sub_5425C, sub_4A784, and 0x61088. This will ensure I have complete and verified data for the first half of the output before proceeding further.
+
+Verify precise function behaviors
+
+I am examining the exact instruction ranges for sub_5425C and sub_4A784, closely parsing the clean verification output. By analyzing the critical operations within 0x542AE..0x542C0, I am mapping out conditional execution paths to ensure complete accuracy in understanding this routine's core logic.
+
+Track specific memory offsets
+
+I am now tracing the complex memory calculations within sub_542C2, carefully evaluating the address arithmetic like FFFF1054 + 0x41D0. Concurrently, I am following sub_4A784 to decode the bitmask tests and GBR-relative loads governing channel states.
+
+Calculate arithmetic and channel offsets
+
+I am now resolving the arithmetic operations and bitwise checks in the 0x4A7CC range, accounting for scaling factors, conditional clamping, and GBR-relative offsets. I am also tracking the multiplication logic and subsequent shifts, clarifying how IDA's literal label translates to zero for the upcoming channel state updates.
+
+Recalculating register offset calculations
+
+I just caught a glaring math error in my manual address arithmetic. By properly evaluating the base register GBR combined with the hex offset—specifically at 0x61088—the resulting memory destination resolves correctly to 0xFFFF904C, totally invalidating my previous assumption. I need to re-examine sub_55518 with this accurate offset methodology.
+
+Drafting final verification evidence
+
+I've confirmed that all data points across memory ranges 0x55D00..0x55D64 and 0x57AA4..0x57CEE align perfectly with the summary. I am now generating the closure evidence file for the closed-loop audio feedback and operating corrections to finalize this stage.
+
+Executing parallel documentation updates
+
+I am now executing three parallel file modifications to record our closure findings. I will write the new evidence file, update the evidence README index with the latest closure bullets, and refresh the project state header, incorporating the recent 64-UWORD erratum correction.
+
+Persisting critical closure evidence
+
+I have successfully committed Gap 1 and all prior-turn closures to disk, securing records in our operational correction logs and project state documents as I prepare for the next phase.
+
+Mapping function call hierarchies
+
+I am tracing the relationships between these routines, noting how sub_4A85E and sub_47988 both converge on sub_543CC. Meanwhile, I am cataloging the specific memory offsets at 0x9 to understand how these address references fit into the broader execution flow.
+
+Searching targeted binary offsets
+
+I am now conducting precise Python checks across our documentation and assembly listings. By scanning for specific literal pools, memory pointers, and base offsets like FFFF1D12, AC62, and ACA2, I aim to resolve missing references and map out key function ranges.
+
+Connecting crucial evidence files
+
+I am synthesizing key findings from the open edge resolution and consumer backslice reports, specifically linking sub_5425C to specific memory addresses, which sharpens my focus on critical evidence patterns.
+
+Decoding assembly memory offset discrepancies
+
+I just caught a critical parsing artifact in the disassembly listing where concatenated text masked the true immediate value. By properly isolating the word operand, I confirmed the base address addition resolves precisely to 0xFFFF1471, validating my target references before proceeding to inspect the evidence files directly.
+
+Unlocking open edge resolution
+
+Analyzing WO90366_OPEN_EDGE_RESOLUTION_V1.md reveals critical clarity on resolved components, particularly how sub_5425C processes channel offsets and memory arrays. This documentation directly bridges the gap for my current computational mapping, confirming the exact pointer logic I need for the next verification step.
+
+Tracing remaining memory gaps
+
+I am now investigating the unjoined subroutines in Gap 2, specifically tracking how sub_47988 writes to memory and identifying the downstream targets of the 0x0AC62 and 0x0ACA2 routines. I need to dump several address ranges to clarify how these channels combine before reaching sub_28794.
+
+Analyze transient fuel scheduler
+
+I am examining the 4-channel per-cylinder transient fuel scheduler at loc_4AD00. By closely inspecting the disassembly from 0x4ACF4 to 0x4AD38, I am mapping how fuel delivery parameters are indexed across the four channels to better understand this critical engine management routine.
+
+Deconstruct subroutine execution flow
+
+I am tracing the sequence of pre-computation subroutines called prior to the channel loop. By analyzing sub_5425C and sub_4A912, I see how delta thresholds and channel bitmasks update RAM structures, and I am now dissecting sub_4A9C8 to evaluate its cylinder phase calculations and status flag logic.
+
+Evaluate decay and tracking algorithms
+
+I am now dissecting the arithmetic inside sub_4B498. By following the bitmask checks, scaled multiplications, and clamping logic, I see how cylinder-specific transient fuel adjustments are updated and decayed in RAM.
+
+Map memory address interactions
+
+I am tracking specific RAM offsets like FFFF1D24 and FFFF1D1C to see how subroutines manipulate channel data. By analyzing the readers and multipliers in sub_47988, I am connecting these intermediate values to broader array calculations and planning Python script inspections for the remaining gaps.
+
+Uncovering critical memory ranges
+
+I am analyzing the specific memory regions at 0x962C0..0x96440 and 0xAC490..0xAC5A0. By examining the precise offsets like 0x96322 and 0xAC4C2, I've identified distinct write patterns. This points directly to how data is being structured and manipulated at these critical addresses.
+
+Tracing fuel compensation and memory offsets
+
+I am tracing the byte-level operations around FFFF2150, connecting offsets like 0x920 and 0x8D0 to specific conditional checks and accumulation loops. By cross-referencing these routines with our DAMOS indices, I am evaluating whether these routines handle transient fuel compensation, temperature maps, or purge mechanics.
+
+Isolating specific memory ranges
+
+I realized the list truncation hid critical data in the 4A830 range. I am now deploying two targeted scripts to cleanly isolate how sub_4A784 structures arguments for sub_543CC, allowing me to bypass the noise and examine the exact parameter handoff mechanics efficiently.
+
+Uncovering true throttle fueling maps
+
+I just hit a breakthrough by analyzing those specific memory addresses and routines. It is now clear these locations are not handling transient throttle fueling as I initially suspected, but rather mapping entirely different calibration parameters that I need to integrate into my current address table.
+
+Deconstructing complex routine logic
+
+I am now tracing how specific memory addresses accumulate data under precise bitwise conditions. By isolating these operations from the transient-fuel pipelines, I see how ECT-based evaluation functions feed directly into the broader calculation routines, sharpening my understanding of the execution flow.
+
+Isolating specific memory writers
+
+I just pinned down the exact memory writer for U8[FFFF124C], tracing how those bit-shifted values feed directly into downstream consumers. I am now mapping the remaining small slices and indexing offsets, specifically resolving the channel-based variables and base address offsets like FFFF1106 and FFFF1D24.
+
+Unlocking dead-time voltage offset mechanics
+
+I've just spotted a crucial routine in sub_4A784 at addresses 0x4A836 through 0x4A8B4. It pulls the voltage offset value previously computed by sub_4D33C, adds it directly to register r6, and applies a strict 0xFFFF upper clamp limit.
+
+Resolving base address offset discrepancies
+
+I am rectifying base address decoding errors by properly separating appended literal data bytes from register offsets. Tracing these memory pointers revealed precise array bounds for ATUII_DCNT hardware registers, confirming how channel indices map directly into the hardware configuration routine.
+
+Tracing channel array dependencies
+
+I am scripting a targeted binary inspection to track data flow from sub_47988 outputs into memory arrays like FFFF1D24 and FFFF1D1C. Meanwhile, re-evaluating pointer arithmetic confirms base offset calculations for 0xFFFF1054, resolving prior confusion regarding literal constants versus actual hardware addresses.
+
+Uncovering binary literal anomalies
+
+Analyzing the raw binary literals in VERSA f501.bin just yielded a major breakthrough, specifically within sub_47B34..3C. I am now closely examining the distinct offset sequence FFFF1054 and isolating the exact value at 0x4a4 to map out its role in the underlying firmware architecture.
+
+Resolving firmware offset mappings
+
+I am now mapping out the specific offset resolutions tied to FFFF1054. By cross-referencing values in sub_4A900 and sub_478C2, I have successfully correlated indices like 0x1f3 and 0x2a4 to exact byte arrays, clarifying how data parameters are passed through these routines.
+
+Correcting documentation offset typo
+
+I just caught a critical typo in our closure documentation regarding the 0x41D0 zero-merge, confirming full agreement with the open edge resolution notes. I am now tracing the remaining links for Gap 2 by auditing memory reads across callback routines like sub_47A84 to pinpoint data access patterns.
+
+Mapping memory references
+
+I have just spotted critical literal-pool references to FFFF1D12 scattered between 0x4A000 and 0x52000. Particular subroutines like sub_4B498 are immediately catching my attention, and I am tracing these specific memory offsets now to decode their operational role in the binary.
+
+Analyze newly discovered subroutines
+
+I am examining the newly identified functions at sub_4FB20..0x4FBA0 and sub_28794, while also diving into the structures of sub_4F9xx and sub_47A84 to decode their specific operational logic and interaction patterns within the binary.
+
+Trace memory offsets and calculations
+
+I am mapping out how specific offsets like FFFF1594 and FFFF15A2 drive calculations through sub_47A84 and sub_4FB14. By following the data flow into array indexes and weighting positive deltas, I see how these routines write computed values directly into the FFFF1D12 block.
+
+Correlate injector pulsewidth timers
+
+I am now connecting the data to sub_28794, recognizing it as the primary injector pulsewidth timer sink. By evaluating its per-cylinder fuel cut checks, dead-time offsets at FFFF1D04, and hardware register interactions with ATUII_DSTR, I can map out the final pulsewidth calculations and timing states.
+
+Map final data arrays
+
+I am closing the last gaps by tracing sub_47988 outputs in FFFF1D24 and FFFF1D1C. By auditing downstream callers across 0x4AA7C and 0x4FC02, I am verifying how FFFF134E, FFFF1106, and FFFF1D66 integrate to finalize the control structures.
+
+Pinpoint critical memory structures
+
+I have just identified the exact subroutines at 0x4AA7C and 0x4B03E that manage character data. Analyzing how these functions map through the array at FFFF1D24 reveals the precise indexing mechanism, unlocking the core logic of the rendering pipeline.
+
+Trace the callback loops
+
+Tracing the execution flow from sub_47A84 through the channel-specific calculations at sub_47988, I am now following the GBR-relative mapping into sub_4AA7C. This uncovers how the unshaped and shaped values at FFFF1D24 feed directly into the downstream rendering subroutines.
+
+Calculate precise duty cycles
+
+I am now dissecting the inner loop at 0x4AAAE, tracking how the maximum channel value scales against RPM and memory limits. By pinpointing the exact destinations at FFFF1D15 and FFFF1D3A, I can finally resolve the remaining state variables feeding into the downstream calculation routines.
+
+Pinpoint crucial callsites of sub_28794
+
+I am zeroing in on the six specific callsites for sub_28794, particularly tracking how parameters like U16 flow through addresses such as 0x26258, 0x26E8E, and 0x4A8B2. This cluster of references is the key to decoding the underlying data structures.
+
+Uncovering critical interrupt callers
+
+I just caught a massive breakthrough. Three separate interrupt-driven callers—0x26252, 0x26E88, and 0x2860A—all feed directly into sub_28794. I am currently cross-referencing their corresponding state words like word_26322 to definitively verify if that specific hex value represents h'220.
+
+Synthesizing Unified Caller Architecture
+
+Everything just clicked into a cohesive framework. Analyzing all six callers of sub_28794 revealed that five of them—specifically 0x26258, 0x26E8E, 0x2860E, 0x4D1C0, and 0x4D2F4—consistently pass r5 = FFFF1990 + 0, exposing a clear and unified operational pattern across these routines.
+
+Locating crucial computation routines
+
+I have successfully pinpointed sub_4765C, discovering it as the exact location where both target variables are computed. Analyzing the specific offsets now to trace their downstream effects and unravel the remaining memory addresses.
+
+Investigating specific subroutine memory ranges
+
+I am now focusing my analysis entirely on examining the specific subroutines at sub_4D33C and sub_4765C, as the previous outputs for these address ranges were truncated. I need to inspect these functions cleanly to capture all the relevant hits.
+
+Uncovering critical subroutine fallback logic
+
+Analyzing sub_4D33C, I spotted a pivotal subroutine call at 0x4D45C (jsr sub_541A0). Examining the preceding address range reveals it writes specific four-word fallback patterns, fluctuating like FFFF1D04 or various FFFF1C... values, directly into memory during different engine states like cranking or post-start.
+
+Analyze critical subroutine address ranges
+
+I am pivoting to closely inspect sub_541A0 and sub_4765C, specifically zeroing in on the precise instruction sequences between 0x541F4 and 0x5423E. By evaluating the initial lines of the former function alongside key word operations, I aim to uncover the underlying control flow patterns hidden within these specific memory blocks.
+
+Trace RAM address write operations
+
+I am mapping out how RAM addresses like FFFF1BB0 and FFFF15C8 are updated during normal running versus fuel-cut states. By cross-referencing calls to sub_4D0C0 and sub_4765C, I am tracing how channel-specific data propagates through these memory offsets to clarify the underlying control logic.
+
+Resolve remaining memory address writers
+
+I am decoding the conditional logic in sub_5425C regarding multipliers and offsets, tracing how values are computed and stored into S16[FFFF1106 + 2*ch]. Simultaneously, I am searching the assembly listing to identify the missing writers for FFFF134E and FFFF1BB0 to complete the control flow mapping.
+
+Verify critical memory copy vectors
+
+I am zeroing in on the final address ranges to trace the exact copy mechanism of the channel data, specifically comparing 0x541A0 against 0x4B3AA to isolate how U16[FFFF1D24 + 2*ch] transitions into U16[FFFF1BB0 without getting caught by truncation.
+
+Uncovering overlooked function segments
+
+Wait, I missed a crucial piece! I haven't dumped the first half of sub_4D33C (0x4D33C..0x4D3C8), specifically overlooking interesting bytes at 0x4D366 and 0x4D394. I need to immediately dump this undumped range to analyze what lies hidden there.
+
+Isolate the critical join
+
+I've just pinpointed the exact normal-running join bridging 0x0F050 directly into the ATUII_DCNT8A..D routines within sub_4D33C, centering right on the 0x4D38A..0x4D3B4 address range. This breakthrough reveals the exact execution path we needed to map the system's core control flow.
+
+Decode the pulsewidth logic
+
+I am now dissecting the normal-running branch execution inside sub_4D33C, specifically tracking how minimum pulsewidth floors like U16[FFFF1CF6] interact with the GBR offsets to compute the final fuel values for all four channels.
+
+Trace the memory offset calculations
+
+I am now mapping out the specific GBR-relative offsets, connecting 0xFFFF1CBA through 0xFFFF1D24 to channel indices. By tracing these memory writes across subroutines, I am uncovering how the fuel and pulsewidth arrays feed into subsequent processing loops.
+
+Investigating critical GBR register operations
+
+I am now closely inspecting the memory range around 0x4D396. By tracing the instruction where gbr is loaded with FFFF1CA8 at 0x4D344 and subsequently stored into r4 at 0x4D396, I am uncovering how base register addressing and context switching are managed here.
+
+Uncovering channel offset calculations
+
+I am now tracking how r4 increments to FFFF1CBA and connecting this base address to channel-specific operations. By cross-referencing subroutines like sub_4A912, I see how these memory offsets manipulate array indices for ECT curves, clarifying the interaction between our base register and active channels.
+
+Revisiting critical memory address offsets
+
+I am scrutinizing specific lines again, particularly 0x54230, 0x51A7E, and 0x4A984, to re-evaluate the offset calculations and register arithmetic. By tracing how sub_4A912 interacts with the modified base address in r6, I aim to resolve the lingering discrepancies in the data flow.
+
+Unpacking memory write routines
+
+I am now tracking down the exact writers for FFFF1CBA, noting how routines like 0x51A7E target specific GBR offsets. By correlating these base addresses with the previous calculations, I can finally map out the complete data propagation chain for these channels.
+
+Inspect the GBR register offset
+
+I am examining the memory address 0x51A7E to resolve the gbr value. By tracking off_51B2C as FFFF2150 alongside the word move instructions, I can deduce that sub_514xx correctly establishes gbr at the expected base address for these peripheral registers.
+
+Query assembly listing for memory writes
+
+I am now executing a Python script to scan the listing file for any memory write instructions targeting the FFFF1CBA..FFFF1CC0 range and related subroutines. By pinpointing exactly which functions modify these peripheral buffers, I can map the data flow connecting sub_4D33C to sub_47988 and resolve these address dependencies.
+
+Investigating memory addresses and store functions
+
+I am now closely inspecting the truncated address range and cross-referencing all related functions and memory stores like mov.w around 0x47B54 through 0x47DF6, ensuring I map out every crucial call site we identified earlier to fully understand the control flow.
+
+Analyzing the global reference list
+
+I am now scanning the complete set of ROM functions referencing FFFF1CA8. By mapping out these specific reference points, particularly focusing on sub_2122A and related routines, I can trace exactly how offsets like FFFF1CBA are accessed and modified across the entire system.
+
+Investigating truncated memory range
+
+I am now closely examining the previously truncated memory range between 0x21200 and 0x21300. This isolated inspection reveals that sub_20DCE and loc_2122A function as the critical periodic snapshot copier handling 0x6A-byte blocks, which explains my current focus on this specific segment.
+
+Isolating specific memory register values
+
+I am zeroing in on the exact contents of the memory range, tracking how register r0 holds the size of 106 bytes while r1 points directly to our destination address. Examining the sequence of these specific instructions is revealing the precise data flow we need to map out next.
+
+Calculating precise memory offset mappings
+
+I am decoding the byte arithmetic to trace how specific data structures shift. By subtracting destination from source, I see exact offsets revealing how unshaped pulses, subroutine outputs, battery offsets, and max duty caps map directly into our target buffer regions.
+
+Validating end-to-end fuel chain
+
+I am verifying the verified hardware timer chain, tracing how fuel-loop calculations and per-channel adjustments flow seamlessly into the final snapshot copies. Every instruction hop, from baseline corrections to callback cycles, confirms the precise mapping of our data structures.
+
+Synthesizing cranking and running schedules
+
+I am correlating interrupt scheduling mechanics with state-dependent variables. Evaluating how flags govern whether battery offsets or computed cranking compensation values are applied reveals the precise conditional logic steering our fuel delivery states.
+
+Computing hardware timer channel scales
+
+I am analyzing the specific register calculations and scaling factors within the ATUII timer routines. By tracking how base snapshots are adjusted, floored, and multiplied by constants like 0x320, I am mapping out the precise pulse-width modifications driving the final hardware channel outputs.
+
+Evaluating per-cylinder transient delta pathways
+
+I am now processing the asynchronous injector pulse loop, tracing how transient gain tables compute signed deltas per channel. By evaluating these subtraction routines, I am mapping the conditional trigger flags and compensation factors that directly modify our fuel delivery values.
+
+Falsifying transient throttle fueling addresses
+
+I am disproving previous assumptions regarding specific RAM locations. By analyzing the binary structures, I have established that these particular addresses actually map to general control variables rather than direct transient throttle fueling pathways, refining our architectural map of the system memory.
+
+Analyzing hardware register memory offsets
+
+I am examining the loop in sub_28794, tracking how r12 increments through memory addresses starting from 0xFFFFF640 to access specific registers. I note that it directly adds r4 values to these hardware control locations, suggesting configuration of peripheral device counters.
+
+Deconstructing complex multiplication and shifts
+
+I am unraveling the fixed-point arithmetic, tracing how the multiplication by 0x0320 combines with shlr8, swap.w, and xtrct operations. This intricate sequence scales the delta before I apply it to the hardware down-counter and update the status register flags.
+
+Trace specific bitwise assembly instructions
+
+I am stepping through the SH-2 instructions, manually verifying registers r5 and r6 through shlr8, swap.w, exts.b, and xtrct. I realize this bit-manipulation sequence meticulously extracts and repacks the shifted macl value, successfully reconstructing a properly sign-extended 32-bit integer for the upcoming calculations.
+
+Persisting discovered arithmetic closure evidence
+
+I am now documenting these findings by persisting Gap 2 to disk, correcting the previous memory offset typo in the closure documentation, and updating the evidence README to reflect our precise understanding of the SH-2 arithmetic idioms.
+
+Inspecting and correcting file notes
+
+I am examining the Gap 3 notes via file inspection to pinpoint and rectify the minor §1.3 typographical error in the closed-loop AF operating corrections closure document.
+
+Patching documentation literals
+
+I am currently updating the file at /EVIDENCE/EL19A_CLOSED_LOOP_AF_AND_OPERATING_CORRECTIONS_CLOSURE_2026-12-29.md by directly modifying lines 24 through 26. This ensures the text matches the verified raw literals from VERSA f501.bin established during Gap 2, eliminating any discrepancies in our records.
+
+Calculating base register memory offsets
+
+I have just spotted the specific hex array values and am actively resolving their memory addresses by combining them with the gbr base register FFFF1054. By mapping these indices, I am pinpointing the exact byte locations targeted in memory.
+
+Investigating hit search output anomalies
+
+I am examining why my search yielded 24 total hits yet only displayed two specific lines. I need to check how the print mechanism handled the output buffer to ensure no matching results were silently truncated or concatenated unexpectedly during execution.
+
+Investigating output line concatenation
+
+I am currently analyzing why the command output joined lines with spaces instead of newlines, suspecting that carriage returns within the python script's print statements are causing unexpected formatting behavior in the captured standard output.
+
+Verifying exact code anchors
+
+I am now closely inspecting specific targets like the fuel closed-loop subroutine and memory addresses to trace their exact functional connections, shifting my focus toward scanning the entire ROM binary to pin down the relevant writers and resolve the operational mapping.
+
+Verify literal pool cleanliness
+
+I am thrilled to see such pristine results from the literal-pool census. Finding zero instances of the 0xFFFF1E68 literal across the entire ROM confirms our cleanup succeeded, leaving only isolated references to 0xFFFF1E54, 0xFFFF1E58, and the remaining outliers.
+
+Inspect remaining address alignments
+
+I am now checking for any 2-byte-aligned, 32-bit occurrences of the outlier literals like FFFF85C4 and FFFF1E54. By cross-referencing specific program counters across various ROM offsets, I can determine if misalignment or unaligned pointer storage explains why certain addresses evaded our initial pool scans.
+
+Unraveling specific memory access patterns
+
+I am now closely examining the targeted candidate addresses, particularly investigating why offsets like FFFF1E68, FFFF1E5C, and FFFF1E60 are accessed. Tracing these connections back through off_212FC in sub_20DCE to uncover the underlying operational logic.
+
+Uncovering the crucial memory offset
+
+Aha! The assembly snippet at lines L22656 through L22669 just handed me the exact piece of the puzzle I needed. By tracing how r2 loads FFFF1E5C and shifts it forward with add #7, I am finally mapping out this specific address calculation with absolute precision.
+
+Analyze memory copy operations
+
+I am examining the frequent occurrences of 0xFFFF1E6E in the ROM and inspecting the byte manipulation sequence right before the 0xB-byte copy operation, tracing how data flows through those specific memory addresses to understand the routine's purpose.
+
+Investigating UI stdout line merging
+
+I am examining why the run_command output merges lines in the user interface. It appears that newline handling is tied to whether blank lines strip the carriage returns, suggesting I need to check how stdout preserves or strips those \n characters during execution.
+
+Executing targeted SH-2 disassembly
+
+I am now pivoting to analyze the SH-2 disassembly by drafting a Python script. This utility will isolate specific memory writes to addresses like 0xFFFF1E73 and 0xFFFF1E68, alongside tracking reads and writes for 0xFFFF85DF, formatting the output with explicit separators to prevent any display merging.
+
+Discovering critical memory write instructions
+
+Eureka! I've just pinpointed the exact byte write instructions at addresses 0x0003C6DA and 0x00044EE8. By targeting offsets based on registers r4 and r14, these operations precisely modify memory at FFFF1E73 and FFFF1E68, cracking open a crucial piece of the execution flow I needed to understand.
+
+Scanning related memory manipulation routines
+
+I am now closely inspecting the five key writer functions around 0x3C688, 0x44E74, 0x455B0, 0x63F5E, and 0xB3160. By searching for specific bitwise operations and byte writes involving registers like gbr, I hope to uncover how state flags near FFFF1E68 and FFFF1E73 are modified.
+
+Pinpoint memory register manipulation
+
+I've just identified that 0x6403A directly toggles bit 4 in the byte at FFFF1E73. Now, I am carefully auditing the four specific address ranges to ensure my formatting stays within the length limits and prevents any truncation issues.
+
+Tracking down elusive bit writes
+
+I am analyzing the remaining writer addresses and hunting for the specific memory location where bit 7 is modified. By cross-referencing previous checks and focusing on the unresolved registers, I am zeroing in on the exact instruction responsible for this elusive write operation.
+
+Uncovering hidden memory access patterns
+
+I am now expanding my search across specific subroutines and the entire listing for alternative instruction forms, such as index-based writes and bitwise manipulations near target memory addresses, to determine if an interrupt handler is secretly modifying these persistent register values.
+
+Tracing Register State Dependencies
+
+I am examining the register operations in the memory block, specifically tracing how r4 and r6 interact with r1. By analyzing the byte manipulation at offsets 0x000B31BA through 0x000B31C0, I can determine the exact source values influencing the bitwise AND operation on r0.
+
+Isolating OBD logger memory
+
+I am currently mapping out the memory addresses for the OBD, freeze-frame, and Mode 01/02 logger routines. By tracing the specific register offsets like 0xB3080 and how pointers such as r5 load base addresses like FFFF1E5C, I can pinpoint the exact data structures handling these diagnostic frames.
+
+Analyzing SH-2 GBR indirect writes
+
+I am now tracking GBR-relative instructions like mov.b r0, @(5, gbr) to trace where critical flag bits within structures like FFFF1E6E and FFFF1E73 are modified. By examining register loads and specific opcode patterns across the ROM, I aim to uncover the hidden routines controlling these logger status bits.
+
+Inspecting specific memory offset ranges
+
+I am diving straight into analyzing the instruction patterns around the 0x3E300..0x3E3D0 memory range, cross-referencing those critical GBR-relative byte moves to pinpoint how data is being accessed and manipulated here.
+
+Analyze suspicious subroutine control flow
+
+I am examining sub_469xx around 0x00046B50 and need to check the exact byte tested right before the tst instruction at 0x00046B50. Tracing these specific register tests will clarify the conditional logic happening in this immediate block.
+
+Isolate exact flag producer subroutine
+
+I just discovered the exact instruction sequence producing FFFF1E73.bit7. By tracing GBR offsets and register manipulations from 0x46B52 to 0x46B62, I've mapped how the deceleration flag dictates this bit state. I am now expanding the memory dump to verify related control paths.
+
+Decoding the producer function
+
+I need to carefully examine the newly identified producer function range 0x468D0 to 0x46BB0. My priority is to fully dump the missing top half 0x468D0 through 0x46ACC without truncation, while simultaneously decoding all referenced ROM bytes starting around 0x8708.
+
+Pinpoint critical memory flag manipulation
+
+Scanning sub_468FE revealed a remarkably compact yet vital routine. I am now closely tracking how bytes within the 0x468FE..0x46BC0 range execute specific bitwise operations, specifically observing the precise moment FFFF1E73.bit7 gets asserted to understand its system-wide impact.
+
+Unlocking critical binary control flags
+
+I just experienced a massive breakthrough decoding sub_4690C. By analyzing the logic line by line, I successfully mapped both FFFF1E73.bit7—which links directly to FFFF1E68.bit7 to gate 0x0A0F2—and the ROM[0xE800] routine, revealing key control pathways that will drastically accelerate our reverse engineering efforts.
+
+Correlating coolant temperature conditions
+
+I am tracing the sub_4690C routine to evaluate how coolant temperature thresholds interact with state flags. By checking the comparison against ROM[0x870B], I am uncovering the precise thermal gating conditions required to prevent the clearing of crucial control bits in FFFF1E73 and FFFF1DE2.
+
+Evaluating complex state machine transitions
+
+I am now tracking the five critical pre-conditions and the FFFF1DE2 state machine. By analyzing the speed comparisons, bit checks, and snapshot behaviors, I am piecing together how these specific register flags dictate our operational transitions and data logging sequences.
+
+Unraveling intricate sensor delta dependencies
+
+I am deep into the timing loops, examining how the FFFF1372 and FFFF85AC delta compares against ROM[0x8709]. By analyzing these register thresholds alongside fuel cut conditions and FFFF860B.bit3, I am finally seeing how these complex variables trigger the activation of FFFF1E73.bit7.
+
+Unlocking critical memory offset addresses
+
+I have just spotted a major breakthrough at 0x470D0, revealing gbr holds FFFF85C4. Tracing the subsequent byte move at 0x470DE, I calculated the resulting target address as FFFF860D. Now, I am shifting my focus slightly backward to re-evaluate the earlier offset calculation at 0x47028 near 0x46E3E.
+
+Disproving ignition table assumptions
+
+I just realized my initial mapping was wrong. Instead of an ignition table, 0x14EE2 is actually evaluated inside sub_55518, pointing directly to closed-loop air-fuel and STFT arbitrator routines. This shifts my focus away from spark timing toward fuel trim mechanics.
+
+Tracing memory offsets and consumer routines
+
+I am now tracking the index calculations for U8[FFFF8ACA] derived from sub_22EFC and tracing its consumption inside sub_55518. Simultaneously, I am investigating the origin of memory address FFFF85DF around 0x46FF0 and dumping 0x46E3E alongside 0x77C80 to map out the FFFF2870 consumers.
+
+Unlocking critical memory offset clues
+
+I am piecing together these memory addresses now, realizing that gbr is pegged at 0x0000821E based on the values at 0x47038. This specific pointer revelation completely shifts how I am interpreting the byte movement operations, giving me the exact context needed to decode this routine.
+
+Unlocking the transmission gear bitmask
+
+I just hit a massive breakthrough analyzing the binary code! At address range 0x46FEC to 0x4701E, sub_220C0 calculates a precise bitshift based on the current transmission gear, mapping gear positions one through six directly into a functional gear-bitmask.
+
+Tracing the timing-side copy
+
+I am now tracking the data flow into the timing-side copy routines. By examining sub_471D4, I see how it consumes the FFFF1CA8 snapshot into FFFF85C4, finally explaining the origin of those critical RAM offsets and clarifying how the gear-bitmask integrates with downstream calculation paths.
+
+Uncovering critical memory hits
+
+I am thrilled to spot massive new hits for address FFFF85DF inside sub_20DCE and surrounding ranges. These breakthrough memory matches provide the exact traction needed to decode this complex routine and map out the underlying execution flow with high precision.
+
+Analyze critical memory ranges
+
+I am examining the annotated function prepare_85DF_and_19BF within the 0x00059AE0..0x00059C48 range, paying close attention to the specific bit test on U8[FFFF1E68] located at 0x59BF4–0x59C04, as this flag check likely governs key operational logic I need to map out.
+
+Uncovering critical data structures
+
+I am piecing together the memory layout from prepare_85DF_and_19BF and calculate_and_update_1C01. Every component of FFFF85DF is now becoming clear, especially within the specific address ranges, allowing me to map out these register operations and decode their precise functional roles.
+
+Calculating conditional register boundaries
+
+I am now evaluating the specific bitwise checks and clamping logic in the subsequent address ranges. By tracing how FFFF1CAE and FFFF1CCC feed into r13 and factoring in the flags at FFFF3616 and FFFF1E68, I am pinpointing the exact conditions driving the final assignment to FFFF85DF.
+
+Decoding Memory Addresses
+
+I am analyzing the specific memory range from 0x77C90 to 0x77D70, focusing closely on lines 0x0B012, 0x0B112, and 0x0B212. By mapping these addresses, I've identified U8[FFFF2870] as deriving from FFFF2150 + 0x720, and I am now factoring in the conditional behavior governed by gbr+0xFC.bit1.
+
+Uncovering memory mapping mechanics
+
+I just spotted a breakthrough in the address range 0x77CEC..0x77DEA. Specifically, 0x0B212 points directly to U8[FFFF2870], derived from 0x2150 + 0x720. I am now tracking how this value gets multiplied across five distinct ROM coefficients at 0x8880..0x8884, noting how the 0xFF entries enforce raw clamping behavior.
+
+Analyzing coefficient scaling patterns
+
+I am now calculating how the scale factors and clamped -1 values map out across registers FFFF2834 through FFFF2838. By tracing U8[FFFF2871] back to 0x0B012, I aim to determine whether these routines drive misfire diagnosis or ignition timing, while simultaneously auditing adjacent pointer writes.
+
+Connecting critical memory addresses
+
+Everything just snapped into focus as I mapped the relationships between those specific hex ranges. By cross-referencing 0x0B012 through 0x0B212 with the 0x77D2C block and the 0x7AC8C sequences, I am finally seeing the underlying pattern emerge clearly across these memory offsets.
+
+Pinpointing engine parameters
+
+I am now tracking how FFFF8494 feeds into the high byte of the engine RPM and analyzing the downstream consumers in the 0x7AC20 block. Simultaneously, I am tracing the writes to FFFF1D36 and FFFF1D18 to see how they drive 0x47014 through the 0x59B64 routine.
+
+Isolate critical memory operations
+
+I am zeroing in on the specific address range 0x5AB20–0x5AB5E to analyze how sub_5AACA transfers data between U16[FFFF1D18] and U16[FFFF1CAE]. By tracking register r13 at 0005AB20, I've identified it as a reference advance or base timing variable, which is crucial for mapping the underlying logic.
+
+Decode timing correction pathways
+
+I am unraveling how sub_5AACA uses the difference between S8[FFFF1D3B] and S8[FFFF1D4C] to query table 0xE2ED. This ignition-efficiency factor feeds into prepare_85DF_and_19BF, ultimately bounding our working timing candidate S8[FFFF1CE2] against U8[FFFF85DF] and connecting directly into sub_46E3E.
+
+Investigating critical memory ranges
+
+I am dumping the exact contents of 0x7AC00..0x7ACC8 without truncation to inspect fifty lines directly. Simultaneously, I am checking the current value of gbr at 0x7AC50, and examining the specific memory offsets around FFFF2D2C + 0x18D..0x191 to pinpoint key data states.
+
+Isolating specific calibration maps
+
+I am now closely inspecting memory ranges 0x77F36..0x77FA0 and 0x7A950..0x7ACFC. I notice four distinct misfire, knock, and throttle position window curves mapping directly from 0x77F36 to specific offsets, confirming my hypothesis about the RPM index structure using the base calculation at 0x77F58.
+
+Decoupling misfire threshold subsystems
+
+I have conclusively mapped the routine at 0x77C90..0x7AE20 to a dedicated rotational-roughness and misfire threshold subsystem. By tracing variables like FFFF2870 and the GBR offsets, I verified this logic isolates cylinder deviation metrics entirely from ignition timing and knock retard, leaving those cleanly separated.
+
+Verifying function pointer invocation paths
+
+I am now conducting a rapid final check to ensure our Gap 3 closure is completely bulletproof, specifically tracing the callers of sub_4690C to determine if it is invoked via an indirect function pointer rather than a direct reference.
+
+Verify truncated pointer location
+
+I am thrilled by those three successful checks and their specific register values. Now, I need to immediately isolate and examine the exact output of the truncated pointer at 0x4690C to clarify its remaining context.
+
+Inspecting dispatch logic and memory offsets
+
+I am examining the dispatcher routine around 0x46850 to trace how 0x4687C is invoked via off_2187C. Simultaneously, I am verifying the specific roles of memory addresses FFFF85AC, FFFF8531, FFFF860B, and FFFF8 within this control flow to understand their state modifications.
+
+Isolating the ignition dispatch block
+
+I've just mapped out the ignition dispatch block from 0x46840 to 0x46880. Tracing its execution flow, I see it sequentially invokes sub_44CAE, sub_464B6, and several other subroutines down to sub_45114, revealing the core sequence for this routine.
+
+Pinpointing the conditional ignition logic
+
+I am now examining the conditional branch testing ROM bit 7 at 0x8CD3, which leads directly to loc_4690C. This routine evaluates engine speed, coolant temperature, vehicle speed, and closed-throttle status to govern the ignition dispatch sequence and manage the fuel cut state.
+
+Verifying final memory addresses
+
+Every piece for Gap 3 is finally clicking together. I am now double-checking those final minute details, specifically verifying the exact byte ranges in loc_46D5A..0x46DDE, sub_46BC8..0x46D04, and cross-referencing FFFF1C79 with FFFF8531 to ensure absolute accuracy before wrapping up this analysis.
+
+Verify specific memory addresses
+
+I am meticulously checking every line of the memory range 0x46BCC–0x46DF0. Right now, I am analyzing the read operation at 0x46BDE, tracking how register r2 loads a signed byte, negates it into r5, and evaluating the complex conditional branching tied to FFFF1E5F and FFFF1E69.
+
+Deconstruct complex ceiling logic
+
+I have successfully resolved Gap 3 by mapping out the dual-ceiling constraints, analyzing how the 0x0A0F2 and 0x0E850 centered limits interact with various bitflags to clamp register values.
+
+Trace intricate state machine
+
+I am now tracing the FFFF1DE2 state machine, verifying how closed-throttle conditions, RPM droop thresholds, and the ROM delay curve interact. I have also mapped the memory copy bridge that snapshots FFFF1E73 into FFFF1E68, confirming the precise prerequisites needed to trigger FFFF1E73.bit7.
+
+Isolate specific bit writers
+
+I am now mapping the remaining bit writers for FFFF1E73, verifying how conditions like FFFF860B.bit3 and fuel-cut states dictate bit 7 operations. Concurrently, I am tracking FFFF85DF consumers across sub_46BC8 and sub_46E42, evaluating how gear bitmasks interact with these thresholds and register ceiling candidates.
+
+Calculate dynamic upper bounds
+
+I am now synthesizing the calculation pathway for the upper bound on r7 destined for FFFF1992. I am tracing how FFFF85DF is derived via prepare_85DF_and_19BF, combining scaled ROM tables, conditional zeroing from FFFF3616, and state checks on FFFF1E68.bit2 to clamp values into S8[FFFF1992].
+
+Arbitrate closed-loop fuel parameters
+
+I am now untangling the STFT arbitrator and knock mapping tables, tracing how 0x14EE2 routes through sub_22EFC to update FFFF8ACA rather than ignition timing. I am also confirming the weightings from 0x0B212 into FFFF2870 and tracking the conditional branch logic feeding S8[FFFF2834].
+
+Persist finalized knock and Gap 3 evidence
+
+I am now organizing and committing our verified findings, formalizing the persistent documentation for the knock-control boundaries and Gap 3 ceiling mechanics. I am ensuring all data pathways from the misfire deviations and timing corrections are securely logged into the evidence directory for future reference.
+
+Updating project documentation files
+
+I am currently revising both the evidence README and the project state file concurrently, making sure to carefully verify and update specific hash values in the documentation to maintain complete consistency with recent changes.
+
+Tracing Gap Four Writers
+
+With Gap 3 fully secured on disk, I am now shifting my focus entirely to Gap 4. My immediate objective is to trace every writer targeting the FFFF1820 memory address, specifically analyzing sub_36E02, to uncover the underlying operational mechanics and advance our systematic closure.
+
+Targeting the remaining documentation gaps
+
+I am thrilled to realize just how much of the ETC/Torque and Channel-7/VTC register maps is already mapped out in the documentation. By leveraging these existing insights, I can now focus with surgical precision on identifying and bridging the exact remaining gaps in the architecture.
+
+Resolving conflicting register mappings
+
+I am scrutinizing the MAF conditioning path and address FFFF1820, reconciling why prior notes labeled it actual TPS while function sub_36E02 points to signal processing. I must now meticulously trace all writers and readers across these routines to unmask the true variable mechanics.
+
+Uncovering the hardware PWM drivers
+
+I am now tracking how pedal inputs, TVO ceilings, and intermediate variables converge on addresses like FFFF1648 and FFFF14C8. By following these data flows into the core control subroutines, I aim to pinpoint exactly which routines drive the final ETC hardware PWM and manage the H-bridge motor outputs.
+
+Validating scope and documentation requirements
+
+I am confirming that no extraneous UI or database changes are needed, allowing me to concentrate purely on the reverse-engineering task. My focus is now locked on documenting findings precisely within the designated markdown files and maintaining the project state without any scope creep.
+
+Resolving final gaps and persisting
+
+I am tackling the remaining gaps—specifically sub-routines, hardware registers, and throttle-to-torque loops—before immediately persisting my findings to the evidence markdown files. My ultimate objective is finishing the comprehensive operating-model master synthesis to conclude this analysis.
+
+Isolate memory ranges clearly
+
+I just realized the output truncation cut off crucial details in the 0x36E00..0x37050 block and the 32-bit RAM literals. I need to split these inspections into cleaner, separated calls using newline formatting, allowing me to carefully examine both that range and the upcoming 0x291E0 segment without data loss.
+
+Analyzing memory-mapped control registers
+
+I am currently inspecting the routine at sub_36E02, focusing on the specific register access patterns involving gbr = FFFF180C. By closely examining the conditional bit check at 0x36E0E against FFFF85F6, I am mapping out how these low-level hardware flags dictate the subsequent execution flow.
+
+Deconstruct filter and register arithmetic
+
+I am now tracing the arithmetic pipeline at 0x36E52, observing how sensor differentials from memory-mapped offsets are scaled, filtered through division routines, and stored into control registers. I am also cross-referencing these calculations with the initialization routine to clarify their operational context.
+
+Resolving syntax and memory ranges
+
+I am now addressing a quick f-string syntax issue while preparing to dump specific memory ranges like 0x004D40..0x004D80, 0x36B50..0x36C60, and 0x36F32..0x36F60. Simultaneously, I am actively tracking down various target variables and offsets including word_FFFF1820, FFFF181C +4, FFFF180C +0x14, FFFF182C -0x0C, and FFFF1810.
