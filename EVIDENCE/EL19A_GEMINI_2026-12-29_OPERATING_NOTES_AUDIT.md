@@ -37,7 +37,7 @@ This establishes a software dataflow from the ADC4 / MAF-candidate lookup into a
 The pinned listing closes the earlier FFFF18DC producer gap:
 
 - loc_379B0 begins at 0x379B0 and establishes GBR = FFFF1850 at 0x379C2–0x379C4.
-- The second A552 lookup call is at 0x37CC6–0x37CD0: R4 points to 0x0A552, R5/R6 point to axes 0x0E291/0x0E339, and the return value is carried forward in R2.
+- The second A552 lookup call is at 0x37CC6–0x37CD0: R4 points to 0x0A552, R5/R6 point to axes 0x0E291/0x0E339, R7 carries UWORD FFFF85DA and the stack query is UBYTE FFFF857A; the return value is carried forward in R2.
 - At 0x37CDA, the code stores R0 to GBR+0x8C. With GBR = FFFF1850, the destination is UBYTE FFFF18DC.
 - sub_37424 uses GBR = FFFF180C. At 0x375AA it reads UBYTE GBR+0xD0, which is the same FFFF18DC byte.
 - The following arithmetic zero-extends that byte, multiplies the selected R6 value by it, shifts right seven, saturates, and stores UWORD FFFF84AC at 0x375CC.
