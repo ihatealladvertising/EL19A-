@@ -1,0 +1,540 @@
+The overarching goal is to turn f501.bin from a collection of bytes and disassembled routines into an evidence-backed architectural map of the ECU: where things live, what they do, and how data and control move between them.
+
+Z17 is the logical next step because it is the largest remaining gap in that map—not simply because it is large.
+1. What the topography is ultimately meant to achieve
+I see three layers that should fit together:
+                  EL19A ROM ATLAS
+                         |
+          +--------------+--------------+
+          |              |              |
+          v              v              v
+      PHYSICAL        FUNCTIONAL       LOGICAL
+       MAP              MAP             MAP
+          |              |              |
+      R01–R31         Z01–Z22       Data pathways
+          |              |              |
+      Where ROM       Where code      How tables,
+      objects live    and services    RAM, routines
+                      execute         and endpoints
+          |              |              |
+          +--------------+--------------+
+                         |
+                         v
+                ECU ARCHITECTURE MAP
+                         |
+                         v
+             Navigate any subsystem from
+             its data source to its consumer
+
+
+The real payoff is being able to start at any meaningful object—an ignition map, a fuel correction, a sensor state, a diagnostic result or an output register—and understand its place in the larger firmware.
+
+It also lets us distinguish genuinely separate systems that happen to share RAM, lookup helpers or nearby code.
+2. Why Z17 is next
+Largest unresolved functional area
+Property	Z17
+ROM span	0x090000–0x0AE670
+Size	124,528 bytes
+Subroutine labels	364
+Current broad classification	Mixed engine, sensor, monitor and control
+Zone-wide confidence	Low
+More importantly, we already have evidence that Z17 contains several distinct architectural pathways.
+                         Z17
+                          |
+        +-----------------+-----------------+
+        |                 |                 |
+        v                 v                 v
+   SCI2 CONTROL       DTC QUALIFICATION   INTERNAL TASK
+   sub_9908A          sub_ABD58           sub_A6B30
+        |                 |                 |
+        v                 v                 v
+    R22 lookup       Snapshot RAM       Ordered routine
+    sequences        FFFF9860            sequence
+        |                 |                 |
+        v                 v                 v
+    Z12 SCI2          Z15 DTC writer     Multiple monitor /
+    transaction       sub_71F74          state routines
+
+
+These are not hypothetical groupings:
+- SCI2: Z17 selects sequences in R22 and passes selected values to the Z12 serial transaction helper. Already substantially mapped.
+- DTC qualification: sub_ABD58 combines the static mask at 0x12844, snapshot RAM and runtime conditions before calling the shared DTC writer in Z15.
+- Task orchestration: sub_A6B30 executes an ordered, state-gated collection of routines. Its internal members still need to be divided by their actual inputs and outputs.
+There are also individual monitor examples such as sub_A4664 and the much larger predicate chain in sub_A58AE.
+
+That is the opportunity: establish whether the rest of this large area contains recognizable monitor families, engine-control functions, shared state machinery or other services.
+3. What the next Z17 investigation should accomplish
+I would make the next pass a subsystem decomposition, not another general scan.
+Z17 — 0x90000–0xAE670
+          |
+          v
+   Identify entry points
+          |
+          v
+   Reconstruct caller gates
+          |
+          v
+   Group routines by actual
+   RAM inputs / outputs
+          |
+          v
+   Identify ROM table references
+   and shared helper dependencies
+          |
+          v
+   Follow cross-zone connections
+          |
+          v
+   Classify coherent functional clusters
+
+
+For each cluster, the map should tell us:
+1. Where it enters and which caller or state conditions activate it.
+2. Which ROM objects, RAM fields and shared helpers it uses.
+3. What it writes or changes.
+4. Where those results are consumed next, including any cross-zone destination.
+5. What remains unknown about its physical or functional identity.
+The result should be meaningful subregions or pathway groups, not arbitrary smaller address blocks.
+4. What counts as success?
+I would consider Z17 sufficiently mapped when we can replace its current broad label with a useful internal architecture:
+Z17
+ |
+ +-- Cluster A: SCI2 sequence control        [mapped]
+ |
+ +-- Cluster B: Snapshot / DTC qualification [partly mapped]
+ |
+ +-- Cluster C: Ordered monitor orchestration
+ |       +-- threshold/state routines
+ |       +-- multi-condition predicates
+ |       +-- remaining children to classify
+ |
+ +-- Cluster D: Other coherent engine/control families
+ |
+ +-- Cluster E: Residual / unresolved
+
+
+The actual subdivisions must emerge from evidence. We should not decide in advance that every cluster is a particular subsystem.
+
+I would also preserve the current Z17 boundary unless the new evidence demonstrates that a coherent functional population genuinely crosses it.
+5. How this fits the larger project
+There are two important outcomes:
+
+The calibration deliverable: a usable and progressively more tuneable RomRaider definition. Z17 mapping helps identify relevant control and monitor relationships, but completing Z17 is not a prerequisite for releasing structurally sound calibration objects.
+
+The reusable firmware architecture: a reliable map of the ECU's physical layout, functional organisation and data pathways. Z17 is a major remaining step toward that.
+
+My recommended direction is therefore:
+
+Map Z17 deeply enough to expose its internal architecture, then use the resulting map to identify the next genuinely important missing connections elsewhere in the ROM.
+
+We aren't trying to reverse-engineer every instruction just to say the ROM is understood. We're trying to build a map that makes the remaining unknowns visible and makes every subsequent investigation more directed.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ Gemini Hydrogen
+Ran for 11m 4s
+Error
+Thought for 6m 19s
+
+Analyzing user request requirements
+
+I am carefully parsing the user's prompt, noting the specific formatting constraints. I need to ensure the header starts with a verb, remains between 3 to 7 words, and is wrapped in double asterisks. The following paragraph must be a single plain-text paragraph in the first person, highlighting recent progress without repetition.
+
+Inspecting existing cartography files
+
+I am reviewing our current findings to identify remaining gaps and cross-referencing specific evidence files, particularly the detailed zone inspection records, to ensure we avoid redundant effort and build upon established data.
+
+Isolate target descriptor addresses
+
+I have just realized I need to dump sub_BACF2..0xBAE4E and parse all forty-three descriptor rows at 0x16750..0x16CB0 directly from the binary. This will finally reveal the exact RAM and ROM addresses alongside the specific readiness and qualification bit indices for every single descriptor.
+
+Analyze binary descriptor parsing
+
+I am examining sub_BADE4 and its handling of the descriptor row starting at 0x16750. By tracing the offsets from 0x16748, I am decoding how the routine extracts specific field values at +0x1C, +0x1E, and +0x20 within the 0x20-byte structure.
+
+Investigating binary descriptor rows
+
+Inspecting all 43 descriptor rows directly from the binary at the primary offset and checking the secondary range to map out the exact byte layout for test values, limits, and identifiers.
+
+Isolating struct memory offsets
+
+I just spotted a breakthrough in the data layout, noticing how rows zero through two align with a pristine thirty-two-byte structure. By mapping the specific memory addresses, I've successfully isolated the MID at offset zero, the TID immediately following, and the UAS right after.
+
+Unveiling Mode $06 Descriptors
+
+I just struck gold by extracting the complete table of RAM addresses, ROM constants, and bitmask tail offsets for all forty-three Mode $06 descriptors. This breakthrough instantly resolves multiple architectural puzzles at once, though I need to carefully cross-reference these findings with my earlier assumptions.
+
+Decoding Memory Access Patterns
+
+I see why direct cross-references were elusive; code accesses these targets dynamically through struct-base pointers and shared writer routines using calculated offsets, like bridging FFFFB374 to specific tail ranges and mapping FFFFB608 bitmasks.
+
+Isolating Specific RAM Writers
+
+I am scripting a targeted search to pinpoint every single writer affecting those specific RAM bases, Mode $06 addresses, and ROM bound constants. By tracking these exact code references, I will isolate how values flow into FFFFA058 right before loc_BAE96 executes.
+
+Isolate high-impact memory hits
+
+I am zeroing in on the remarkable address clusters flashing across multiple monitor families. By prioritizing the widespread hits detected in MID 01, I can rapidly map out the exact boundaries and significance of these anomalous data points to drive the next phase of analysis.
+
+Correlate Z-series constants
+
+I am now mapping the Z15 through Z17 memory hits directly against those specific constants and diagnostic IDs. By examining these overlapping addresses, I am resolving why the previous table truncated, allowing me to fully inspect the untruncated FFFFB2E0 block and verify the underlying service routine limits.
+
+Detecting massive diagnostic breakthrough
+
+I am completely blown away as every single Mode $06 monitor family just activated across multiple zones. The sheer volume of RAM base and ROM constant hits, especially at addresses like FFFFB2E0 and FFFFB350, is unprecedented, completely changing our diagnostic landscape and confirming my deepest analytical suspicions.
+
+Correlating specific memory offsets
+
+I am now mapping these high-frequency RAM and ROM hits, specifically tying addresses like FFFFB374 and FFFFB608 directly to MID 01 and MID 41 threshold tables across zones, validating the exact byte arrays read by sub_BAE82 to decode the readiness logic.
+
+Integrating downstream oxygen parameters
+
+I am synthesizing the MID 02 and MID 42 oxygen sensor thresholds, aligning TID parameters from zones 05 and 15. Furthermore, I am cross-referencing MID 21 catalyst test values with direct RAM offsets like FFFFB422, and mapping EVAP status bits at FFFFB608 to finalize our comprehensive readiness evaluation.
+
+Mapping fuel and misfire monitors
+
+I am systematically connecting MID 81 fuel-system threshold arrays across zones 15 and 17, while tracking misfire monitor limits at 0x902E and 0x32F26. By running targeted Python passes, I aim to fully decode the parallel Nissan diagnostic structures hidden in the 0x32B80 range.
+
+Unlocking the ROM monitor layer
+
+I've just had a major breakthrough realizing how cleanly the entire ROM monitor layer partitions. Every single mode $06 monitor family is precisely anchored by its FFFFB608 offset writers and its ROM boot routines, giving me a solid framework to map out the remaining architecture.
+
+Pinpointing specific OBD-II clusters
+
+I am now analyzing specific memory clusters like Z15 and Z16, mapping their routine offsets directly to critical OBD-II parameters. I see clear correlations linking these routines to the fuel system, oxygen sensors, and misfire monitors, bringing me closer to decoding the diagnostic structures.
+
+Correlating memory addresses with MIDs
+
+I am currently investigating specific routine blocks hitting fuel system and EVAP monitors like MID 81 and MID 39. By tracing the intermediate RAM struct transfers and memory offsets, I am closing in on how those elusive parameter blocks actually populate their underlying variables.
+
+Mapping all EVAP writer routines
+
+I have successfully isolated every single EVAP writer within sub_A6B30's v15 child list, noting specific addresses from sub_A14F0 through loc_A4C44, alongside the newly identified loc_ACE4 endpoint, which significantly clarifies the internal structure and routing behavior of these subroutines.
+
+Map the Mode 06 families
+
+I have successfully pinned every single Mode $06 monitor family within the Z15–Z17 ranges, revealing their exact structures. Examining specific memory regions like 0x787AC..0x792D0, 0x877E4..0x89C8C, and 0x92912..0x9F91C, alongside critical sub-offsets, now gives me complete clarity on these diagnostic layouts.
+
+Uncover indirect memory writes
+
+I am decoding tricky indirect writes using indexed addressing modes with base registers like FFFFB4A8 and FFFFB2E0. These dynamic offsets explain why static cross-references missed critical writes to the FFFFB3F4..FFFFB474 range. I must now inspect the Z04 and Z05 clusters to verify their shared references.
+
+Isolating Diagnostic Memory Blocks
+
+I am homing in on the specific Z05 memory regions, recognizing that both ranges share characteristics with Nissan Consult or Mode-$06 diagnostic data monitors. This points directly to K-line or OBD protocol handling, allowing me to map out the firmware's diagnostic routines and pinpoint active data-monitoring structures.
+
+Tracing Mode Six Producers
+
+I am now pivoting to trace the actual calculation and qualification producers in the Z15 through Z17 ranges. By mapping these specific subroutines, I can directly connect the data monitors to the Mode $06 families, specifically resolving the downstream O2 sensor and heater routines.
+
+Mapping Diagnostic Flag Clusters
+
+I am correlating specific memory addresses and subroutines to pinpoint exact Monitor IDs and Test IDs. By analyzing how these routines manipulate flags in the FFFFB608 region, I can precisely identify the fuel system and upstream A/F sensor monitoring logic within the firmware structure.
+
+Pinpointing Misfire Producer Routines
+
+I am now extracting the exact misfire producer routines in clusters Z15 and Z16. By tracking how these specific addresses manipulate flag bits near FFFFB608, I can definitively isolate the A2 through A5 per-cylinder monitoring logic and map them directly to their corresponding Mode 06 Test IDs.
+
+Correlating Catalyst And Evap Routines
+
+I am now verifying the tail bytes and flag bits to link Catalyst Bank 1 and EVAP monitoring logic. By analyzing the exact offsets in the Z17 cluster, I can map the specific functions controlling MID 21 and MID 39 through 3D test identifiers directly to the firmware structures.
+
+Uncovering Z15 Fuel System Subroutines
+
+\n\nI am currently analyzing the breakthroughs extracted directly from Z15, focusing heavily on the newly identified DTC slots, ROM constants, and mode $06 monitors. By tracing sub_7C4xx through sub_7CC30 for MID 81, I see how it interfaces with sub_71F74 to handle these diagnostic trouble code slots.
+
+Cross-referencing DTC Slot Atlas
+
+I am now cross-referencing newly uncovered slots like 0x97, 0x98, and 0x33 against the DTC slot atlas. By mapping these specific RAM addresses and ROM constants for downstream oxygen sensors and misfire monitors, I am clarifying how these diagnostic routines execute bit operations and interface with sub_71F74.
+
+Decoding the OBD-II Monitor Architecture
+
+Everything just clicked into place regarding the monitor architecture. I am now cross-referencing the DTC slot IDs and Mode $06 writers across zones Z15, Z16, and Z17 directly against the evidence in /EVIDENCE/EL19 to verify the exact mapping.
+
+Mapping the EVAP Monitor Subroutines
+
+I am tracing the specific bit flags and slot indices for the EVAP and catalyst monitors. By analyzing subroutines like sub_9FA50 and sub_896EE, I am pinpointing how byte flags in FFFFB608 link directly to our EWMA and current-cycle data structures.
+
+Mapping Misfire and Sensor Slots
+
+I am now extracting the exact formulas and RAM stores for per-cylinder misfire counts and sensor subroutines. By cross-referencing slot assignments for heaters, O2 sensors, and fuel systems with our DTC atlas, I am solidifying the complete memory map using a targeted Python script.
+
+Resolving memory address confusion
+
+I just realized 0x96C3E actually points to ROM address 0x0B422, functioning as a ROM table rather than an absolute RAM location. By carefully verifying this instruction indexing into the array, I can now properly trace the remaining code sequence.
+
+Unlocking critical binary revelations
+
+My jaw just dropped analyzing 0x89C64..0x89CC0 inside sub_896EE. These specific instructions conclusively prove vital operational mechanics for FFFFB608 and FFFFB4A8, particularly through how register r5 handles the immediate state transitions, fundamentally reshaping my understanding of this routine's execution flow.
+
+Unraveling mysterious flag manipulations
+
+Tracing the arithmetic around FFFFB4A8, I noticed how sign-extension leads into the base address calculations. More importantly, those bitwise operations at 0x89C96 directly target specific flags within the FFFFB608 workspace, shifting my focus toward mapping out how these distinct table descriptors drive execution state.
+
+Decoding specific diagnostic trouble codes
+
+I’ve just connected those mystery parameters to actual powertrain diagnostics, realizing sub_896EE specifically handles Bank 1 Sensor 1 A/F sensor codes like P0131 and P0132 rather than misfires. Now I am dissecting how 0x89C84 computes those memory offsets with byte-level precision.
+
+Correlating specific memory offsets
+
+I am cross-referencing address relationships, suddenly questioning if FFFFB4A8 equates to FFFFB374. By reviewing routines sub_2E320, sub_B6B08, and sub_896EE, I'm tracking how FFFFB54E data flows and pinpointing where precise misfire bits are written across multiple subroutines.
+
+Uncovering critical memory truncation
+
+I just spotted a vital clue in the address range 0x792CE..0x79315. Execution abruptly cuts off right before writing essential data segments and bit flags, specifically around FFFFB464 and the subsequent offsets. This sudden truncation likely explains the anomalous behavior I am investigating.
+
+Analyze memory addressing tricks
+
+I am examining the distinct sign extension patterns and operations involving mov.w versus mov.l paired with extu.b and add across several key addresses, uncovering crucial low-level manipulation mechanics that explain the underlying data flow.
+
+Verify memory offset disparities
+
+I am recalculating the base address deltas and discovering a consistent 308-byte shift across these data structures. This constant offset clarifies how disparate memory regions map to specific message IDs and thread IDs, resolving the structural puzzle.
+
+Track workspace block copying
+
+I am tracing a routine that mirrors an entire 0x134-byte workspace block from 0xFFFFB4A8 down to 0xFFFFB374. By pinpointing simultaneous references at addresses like 0x21250 and examining surrounding functions, I am mapping how these dual memory spaces synchronize data across execution threads.
+
+Isolate memory address function
+
+I am zeroing in on the specific function at memory address 0x0002124E within Z01, analyzing its recurring assembly instructions and immediate values to decode its precise role across periodic cycles.
+
+Calculate workspace buffer offsets
+
+I am tracking the exact arithmetic of the block transfer, realizing that jsr @r9 copies a massive 0x170-byte monitor-result workspace from FFFFB4A8 down by -0x134 into the staged snapshot buffer at FFFFB374, shifting these critical memory regions down for subsequent processing.
+
+Decoding SH705822N ROM architecture
+
+I am currently analyzing the binary structure of VERSA f501.bin, recognizing that this task involves deep reverse-engineering and ROM cartography for the EL19A microcontroller rather than developing a standard web application. I am focusing on mapping memory regions and identifying key data vectors to guide my forthcoming forensic breakdown.
+
+Inspect disassembled binary evidence files
+
+I am now examining the contents of the archive and verifying our toolkit to ensure accurate execution. By running targeted Python traces against the core binary and disassembly files, I will extract exact memory addresses and cross-reference the DTC atlas without relying on estimations.
+
+Investigating memory offsets and code
+
+I am currently cross-referencing specific hexadecimal addresses, tracking memory offsets like FFFFB4A8 against potential pointer arithmetic, and scanning the entire listing file to trace the usage and relationships of critical constants and routines.
+
+Investigating memory copy routines
+
+I am examining the memory copy operation from FFFFB4A8 to FFFFB374 and noticing the specific offset and length involved. By printing out the surrounding code segments separately, I can bypass the truncation issues and closely inspect the precise logic around 0x792EE and 0x78DFA.
+
+Calculating memory address offsets
+
+I am now tracking the loop execution through registers r14 and r13, calculating the exact base address FFFFB596 for the five-word block. This reveals a precise array or structure layout in the memory mapping that I will incorporate into the broader execution model.
+
+Decoding cylindrical data structures
+
+I am mapping the indexed loop iterations where r7 steps through cylinder offsets, exposing the precise byte writes for MID A2 through A5. Concurrently, I am tracing the bitwise flags at FFFFB608 and preparing to analyze the subsequent memory ranges for the 10-cycle EWMA configurations.
+
+Inspecting memory addresses and offsets
+
+I am examining specific data segments, printing the initial half of B608 hits alongside range 0xBAD74..0xBAE28. Simultaneously, I am scanning for target writes matching B5A2 or FFFFB4A8 within designated offsets and addresses to precisely locate the MID A2–A5 TID patterns.
+
+Isolate specific memory ranges
+
+I am pivoting away from verbose printouts in favor of targeted memory dumps. By focusing strictly on the formula range, low-address CODE hits, and the specific segment around 0x78E38, I can efficiently isolate the relevant data without cluttering my analysis.
+
+Investigating memory address anomalies
+
+I am scrutinizing the unexpected word value at 0x075EC4 within segment Z15, cross-referencing this specific memory region with the nearby addresses 0x747A2 and 0x75E7C to decode its structural significance.
+
+Uncovering initialization routines
+
+I just identified an initialization and clear routine at 0x075E70..0x076020, noting how it sets up the GBR register and clears specific memory locations. Now, I am isolating the code between 0xBAD74 and 0xBADC6 to meticulously track every single writer targeting the address FFFFB608+6.
+
+Investigating memory address hits
+
+I am analyzing the specific memory locations and code hits around 0x078E3A and sub_71F74. I am closely tracking how the FFFFB608 values relate to the 0x88B00 threshold, ensuring I capture every nuance of the truncation behavior we observed earlier.
+
+Decoding diagnostic trouble code mappings
+
+I am analyzing the specific DTC slots in sub_71F74 tied to misfire codes P0300 through P0304. Simultaneously, I am tracking the adjacent memory offset calculations near word_79A76, mapping out how these hex values structure the underlying diagnostic data tables for further inspection.
+
+Isolate specific address ranges
+
+I am narrowing down the output by isolating address 0xBAD74..0xBADBE to prevent truncation. Simultaneously, I am scanning the full .lst file for key signatures like 0xB60E, conditional variants with 0xB5E6 and 0x28, and the specific vector 0x02A3EC to trace complex memory reads.
+
+Decoding subroutine memory offsets
+
+I've successfully fully decoded sub_BACF2 (0xBACF2..0xBADE2). By analyzing the specific register states for gbr, r14, and r6, I mapped out the primary memory interactions, notably resolving the base address reference at @(0,gbr) and its complex indexing via the offset derived from r14.
+
+Calculating memory scaling factors
+
+I am now mapping the remaining GBR offsets, calculating scaling logic like byte shifts and clamping behaviors. By evaluating routines such as sub_223FC, I'm confirming how values are normalized before assignment, specifically resolving min-max bounds and array transformations across the target structures.
+
+Correcting f-string quotes
+
+I just caught a syntax error with a quote inside my f-string. Now, I am scanning the entire ROM and LST files for specific hexadecimal addresses like 0xFFFFB60E, 0xB608, and related offsets to trace those instruction patterns accurately.
+
+Isolating specific memory ranges
+
+I have just spotted a promising lead and am now narrowing my focus to inspect the precise lines within 0x16740..0x16A30. Simultaneously, I am scanning the Z15 range for those key offset signatures and tracking down what exactly triggers writes to the FFFFB60E bit4 address.
+
+Unpacking raw diagnostic bytes
+
+I am closely examining the raw byte offsets in the Mode $06 data rows. By analyzing r_off from the unpacked structure, I realize those values indicate specific byte offsets rather than standard integer counts, which significantly clarifies the data structure mapping.
+
+Investigating memory address anomalies
+
+I am scrutinizing specific memory ranges now, focusing on a critical register value at 0x0797BA and tracing the internal misfire freeze-frame and mode-flag bits located around FFFFB5E9 and FFFFB5ED. I am also expanding my inspection directly to the subsequent data block at 0x0798B8 to correlate these findings.
+
+Decoding critical memory flags
+
+I just realized 0x0788A2 (sub_21AC0) is actually an unsigned math helper for division or multiplication, highlighted by the sts macl, r1 instruction. Now I need to pinpoint exactly where the specific bit flags and memory ranges like FFFFB608 and FFFFB5A2 are initialized and manipulated.
+
+Mapping all memory flag hits
+
+I am now conducting a comprehensive search across the entire assembly listing to locate every reference to FFFFB608 with an offset of 6, specifically hunting for the elusive 0x10 bit flag manipulation that precedes our current routine.
+
+Decoding critical memory offsets
+
+Analyzing these memory locations reveals a striking pattern. I am tracing the GBR register value 0xFFFFB4A8 alongside the offset calculations at 0x02A3D4 and 0x02A3E4, mapping out how the word pointers resolve to pinpoint exact data structures in the underlying routine.
+
+Calculating precise memory offsets
+
+I am now reconciling the GBR base with specific byte offsets like 0xFA and 0x106, resolving hidden address calculations into absolute targets like 0xFFFFB5AE and 0xFFFFB5A2. By examining these indirect writes and range clears, I am uncovering how diagnostic frames map dynamically across memory.
+
+Decoding GBR memory offset calculation
+
+Analyzing the instruction at 0x0BC4DC, I realized the GBR-relative word offset word_B5AA - h'B4A8 equates to 0x102, aligning with the expected 16-bit gbr opcode structure. I am now investigating why the earlier attempt at B5A2 failed to match this pattern.
+
+Decoding memory access instruction patterns
+
+I am scrutinizing the specific word-move operations around 0x08FFCC to 0x090012. By analyzing these GBR-relative store instructions and their immediate byte offsets, I am piecing together the structured memory map and data handling routines currently active in this region.
+
+Isolating specific memory addresses
+
+I am currently mapping out the Z16 fuel, transient, and injector staging data at 0x08FF00 while simultaneously examining the specific ranges at 0x0BC480 and FFFFB46E to clarify these OBD-II diagnostic identifiers.
+
+Isolating memory increment patterns
+
+I am analyzing the specific memory address operations, noting how 0x0BC4C6 through 0x0BC55A conditionally increments FFFFB5AA based on flags and thresholds, while simultaneously triggering updates to FFFFB4AE when bit 7 of FFFF99F0 is active, confirming this behavior as a distinct operational mode.
+
+Searching unmapped ROM regions
+
+I am scanning the ROM for missing MID structures and EWMA offsets, specifically hunting for references like FFFFB4A8 combined with offsets FA through 106 to locate unmapped parameter tables and resolve missing address ranges.
+
+Pinpointing critical memory addresses
+
+I have just spotted crucial patterns across several memory addresses, particularly highlighting the significant clear operations at 0x076094 involving FFFFB4A8 and FFFFB605. By closely examining 0x077580 and 0x077862 alongside these earlier findings, I am zeroing in on the exact mechanisms driving this behavior.
+
+Isolating specific memory addresses
+
+Examining memory ranges 0x077560 through 0x0779B0 alongside FFFFB602 and FFFFB605, I am zeroing in on key pointer blocks. I will now inspect the precise sub-ranges 0x077560..0x077600 and 0x077850..0x0778A0 to decode their internal data structures and map out their precise operational significance.
+
+Analyzing suspicious memory ranges
+
+I am examining memory addresses 0x07795C..0x77A46 and 0x077868..0x778AC, focusing on a specific loop that stores r8 into registers r12, r14, r7, r2, and r5 with a stride of two. I am evaluating whether these five distinct arrays might encompass the range FFFFB5A2.
+
+Decoding critical memory addresses
+
+I am examining specific memory offsets like 0x0778AC and 0x078E38, paying close attention to word movements and data table references. These routines appear tied to Diagnostic Trouble Code handling, prompting a deeper dive into the surrounding instruction sequences to map out their exact operational mechanics.
+
+Analyze register arithmetic sequence
+
+Tracing the execution flow closer, I notice r7 updates via a signed byte subtraction after the initial setup. By factoring in those specific hexadecimal offsets and register states, I can accurately resolve the composite values accumulating in memory right now.
+
+Trace memory offset targets
+
+I am investigating why certain RAM addresses yielded no hits previously. By recalculating the dynamic index offsets involving gbr and register combinations, I am tracking down the elusive write operations hidden across these memory zones to pinpoint the exact data structures being modified.
+
+Investigating memory address instruction patterns
+
+I'm analyzing the recurring instruction pattern at 0x02A3EC and 0x0ACE8A, where both routines execute mov.b @(6, r6), r0 followed by tst #h'10, r0. This specific bit-test operation on FFFFB608 + 6 appears critical, prompting me to evaluate its shared functional significance across these distinct execution paths.
+
+Scrutinizing truncated memory access ranges
+
+I am re-evaluating the missing ROM segments and checking routines like 0x089B7E for alternative bitwise modifications. I suspecting these previously truncated areas contain crucial pointer offsets and register states that clarify the broader hardware register interaction strategy.
+
+Tracing critical memory address patterns
+
+I am connecting the dots on those earlier memory ranges like 0x076080, realizing how the clearance of FFFFB4A8 and FFFFB605 ties in. Now I need to pivot and investigate why 0x077B04 through 0x078780, alongside 0x0768A6, were overlooked in my previous sweeps.
+
+Mapping complex bitwise control registers
+
+I am decoding the intricate interactions between FFFFB608 and the FFFFB4A8 clearance routines. By analyzing how these bit flags manipulate register states at 0x089B7E, I am uncovering the precise sequence governing those overlooked routines.
+
+Correlating subroutine memory initialization patterns
+
+I just connected the memory references in 0x89B7E and 0x89C8C to sub_896EE and its bank 1 operations. Pausing to re-examine the earlier initialization of five distinct arrays in sub_77608 around 0x7794E, I suspect a direct mapping between these routine structures.
+
+Analyzing register bit-mask writes
+
+I am tracking down the specific write locations for FFFFB608. Reviewing the limited hits between 0x77600 and 0x79B00, I see bit modifications like bit3 and bit5, but the absence of bit4 (0x10) here is puzzling. I am now scanning earlier memory ranges below 0x77600 to find its origin.
+
+Unlocking critical memory registers
+
+Eureka! I’ve just zeroed in on the exact memory ranges at 0x07F686 and 0x0AEB72. By mapping those specific word movements into the GBR register via mov.w and ldc, I can now successfully trace how the base address offsets resolve incoming data dependencies.
+
+Deciphering downstream oxygen sensors
+
+I've just connected that memory range to downstream O2 prerequisites like MID 02 and MID 42. Deciding to pivot away from getting bogged down on those specific MID and TID registers, I am now streamlining my focus to maintain momentum and cleanly advance through the remaining data structures.
+
+Decoding specific memory addresses
+
+I am currently analyzing critical memory ranges, specifically inspecting subroutines around 0x7CBB4 and 0x7C400. Those peculiar hex constants like FFFFB2E0 and the DTC slot 0x97 references are standing out, and I am mapping their exact operational roles within this logic.
+
+Decoding fuel system result latcher
+
+I have successfully pinpointed the MID 81 fuel system result latcher routine. By analyzing the completion flags, I can trace how test results are successfully copied into the specific memory address offset FFFFB318, confirming the exact operational pathway for this diagnostic data.
+
+Correcting string syntax and ranges
+
+I am resolving the f-string quote syntax error now. While preparing to re-execute, I am calibrating the memory allocation for MIDs 81, 02, 41, and 01, ensuring that Z16 is properly integrated without causing data truncation issues across the upcoming calls.
+
+Analyzing code block subroutines
+
+I am examining the MID 81 memory range, specifically tracing the subroutine calls between 0x7C400 and 0x7C87. The clean formatting from the summary script is helping me map out how sub_7C5C8 interacts with sub_7C616 to better understand this execution flow.
+
+Analyzing precise function offsets
+
+I am examining the crystal-clear joins in MID 02 and MID 42, specifically tracing the arithmetic behind the offsets like FFFF84D4 + 0x5A and 0x56, noting how these exact values bridge sub_7DD12, sub_7E132, and sub_7E6C2 to the memory patterns utilized by sub_7F93C.
+
+Mapping diagnostic trouble code slots
+
+I am correlating specific memory addresses with diagnostic trouble code slots in MID 02 and MID 42, mapping functions like sub_71F74 to sensor fault codes such as P0137 and P0037, while preparing to execute the Z16 and Z17 summary scripts for deeper atlas validation.
+
+Mapping Z16 Sensor Inputs
+
+I have struck gold seeing how cleanly Z16, spanning MIDs 41 and 01, falls into alignment. Now, I am diving directly into the exact sensor inputs, ROM constants, and DTC slots across memory addresses 0x86900 to 0x86C00 and 0x875A0 to 0x88CE0 to verify the precise mappings.
+
+Tracing catalyst sensor inputs
+
+I am examining the truncated MID 21 Catalyst data segment and initiating a targeted trace to isolate the precise sensor inputs, ROM calibration tables, and associated diagnostic trouble code slots for this specific monitoring routine.
+
+Tracing memory offsets and registers
+
+I am now closely inspecting the specific arithmetic operations around 0x92906 and tracking the register manipulations at 0x92A9E. By evaluating how r5 accesses memory via FFFFB4AC, I can map out the exact data flow driving the MID 21 Catalyst logic.
+
+Decoding catalyst DTC mappings
+
+I am correlating memory offsets like FFFFB4A8 with MID 21 TID 82 value structures. By matching these specific base pointers to their lookup curves and examining subroutines near 0x93FC4, I am identifying the exact parameter addresses responsible for flagging DTC P0420.
+
+Unpacking critical register values
+
+I am currently analyzing the specific memory addresses and register values, noting how r4 and r5 map to negative offsets and specific MID and TID combinations, which reveals a distinct structural pattern in the data processing flow that I need to trace further.
+
+Decoding specific memory writes
+
+I just spotted a critical address pattern at 0x87836. It reads from FFFF2218, compares it to 0x95A4, and performs a targeted write to FFFFB52E while flipping a specific bit at FFFFB608. This maps directly to MID 01 TID 86, giving me the exact control flag I needed.

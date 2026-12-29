@@ -1,0 +1,93 @@
+1. End-to-End EL19A Architecture (Newly Closed Target Joins)
+
+Direct disassembly of the INT_ATU31_IMI3A periodic callback table (off_21744: entries 0x2174C, 0x21750, and 0x217F0) resolves two major previously open questions:
+A. Live MAF → KCONST (0x094EE) → Fuel Comp (0x0A552) → TP (FFFF84AC/FFFF8496) → Load (FFFF84A4) Pipeline
+
+    MAF Acquisition & Linearization (0x2174C → sub_369D0):
+
+        sub_36D80 reads buffered ADC4 (U16[FFFF848E], snapshotted from FFFF8484 ← sub_2AA64(ch=4) on ADC0 ADDR4 >> 6), subtracts U32[FFFF2EDC] * U16[0x9880], and writes U16[FFFF184C].
+
+        sub_369D0 shifts U16[FFFF184C] << 4 and queries 0x0FEE0 (64×1 UWORD) via sub_22E98 → U16[FFFF84A6] → clamped U16[FFFF1840] → lag-filtered (ROM[0x87C6]=26) into U16[FFFF1810].
+
+        sub_36E02 + sub_37074 condition U16[FFFF1810] (with U16[FFFF1820], ROM[0x8304]=77, U16[FFFF1CD4], U16[FFFF1830]) into the 32-bit running airflow accumulator U32[FFFF183C].
+
+    Fuel Compensation Main (0x217F0 → loc_379B0):
+
+        Checks ROM[0x8CD6] = 0xE0 (bit 5 set), which unconditionally takes loc_37CC4 and calls sub_22C78 on 0x0A552 (16×16 U8) (Y = 0x0E291[RPM], X = 0x0E339[U8[FFFF857A]]) → stores U8[FFFF18DC] (128 = 1.00×).
+
+        Also computes blend complement U16[FFFF18D8] = max(0, 0x8000 - U16[FFFF8568]) and queries 0x0A272 (U8[FFFF84A4] × RPM) → U8[FFFF8567].
+
+    Base Pulsewidth / TP & Engine Load (0x21750 → sub_37424):
+
+        Branch gate (0x37456): If U8[FFFF9984] != 0 and running gates pass (otherwise ECT fallback via 0x10FEA), reads U32[FFFF183C], multiplies by U16[0x094EE] = 27891 (KCONST) and U8[0x8B83] = 130, divides by RPM * U8[0x8A0A](2) (sub_21BE4), and scales by 0x23CB / 65536.
+
+        Applies 0x0A552: Multiplies by U8[FFFF18DC] / 128 → writes U16[FFFF84AC] (sub_37424 is the sole direct writer; sub_28C36 only handles init/non-running staging).
+
+        Blends & Publishes TP: Blends U16[FFFF84AC] * U16[FFFF8568] with U16[FFFF18D8] * U16[FFFF181E], adds transient delta S16[FFFF1822] (from U16[FFFF180E] - U16[FFFF181E], scaled by ROM[0x8711] = 0xA0), clamps via 0xF2DA(FFFF85A9) << 8, and stores U16[FFFF8496] (snapshotted to FFFF8494 → sub_5425C 4-channel fuel & PID 0x04).
+
+        Computes Normalized Load (0x3796C): U8[FFFF84A4] = min(255, (U16[FFFF8496] << 7) / U16[0x097F4]) (30914), so U8[FFFF84A4] = 128 corresponds to TP = U16[0x097F4].
+
+B. Open-Loop / Closed-Loop Fuel Mode & Per-Channel Weighting (0x0AB22 → 0x09796 → 0x0F050)
+
+    sub_4E24C interpolates 0x0AB22 (8×8 U8) (Y = RPM, X = U8[FFFF849A]), centers at 0x80, scales by 0x0EBB0 (all 0x80) >> 7, and applies Schmitt hysteresis (130 set / 129 hold / 128 clear) on FFFF1E18.bit7: when rich-latch is set, FFFF1302 is forced to 0x80 (1.00), meaning values >= 130 act as a mode/contour boundary rather than a continuous AFR setpoint.
+
+    In loc_50374, ROM[0x8CC8] = 0x81 (bit 1 clear) skips sub_4E0E4, so the 0x0AB22-derived FFFF1C9C survives into sub_4E144 → FFFF1C9A, which feeds both sub_5425C (4-ch fuel) and the sub_4765C (0x09796 floor 172) → sub_478D4 → sub_47988 (0x0F050) per-channel fuel-bound selector (FFFF1C9A > 0x4000).
+
+C. QH0 / Torque-Model & ETC / Idle Loop (0x0D8D6, 0x0CD56/0x11FC4, 0x0D856, 0x09746, 0x09700, 0x0EDF0)
+
+    TP + 0x097F4 → Torque Map (0x0D8D6): sub_5C220 builds X = min(65535, (5 * U16[FFFF8494] << 13) / U16[0x097F4]) and Y from U16[FFFF85AC] timer-rate, queries implicit 16×16 0x0D8D6, centers (-0x8000) → FFFF154A → sub_5C2A4 → FFFF154C → sub_6CBC2/sub_6CC22/sub_6CC8C (FFFFA71C gain 0x8000..0x9999 → FFFF1648).
+
+    QH0 PI Loop (0x09746, 0x09700, 0x0CD56/0x11FC4, 0x0D856): sub_6B484 reads U16[FFFF145A] (initialized to 0x2000 from 0x09700 at 0x293AA) and 0x09746 (mSLPGAIN block), evaluates 0x0CD56 and 0x0D856, while sub_690C6/sub_692B8 invert 0x0CD56/0x11FC4 (sub_22F80/sub_23170) between QH0/torque and air-charge (FFFF1614/FFFF161A), and sub_68AF4/sub_68C10 multiply FFFF1618/FFFF177E by 0x097F4 / 65536. sub_6D4BC also compares against 0x09700 directly as a torque-reserve engagement threshold.
+
+    Idle Target (0x0EDF0): sub_3C590 looks up 0x0EDF0(AN27 ECT) → U8[FFFF138C] (x * 12.5 RPM) and scales by U8[FFFF1387] → U8[FFFF1386], feeding idle speed/torque/spark consumers (0x3CAD0, 0x3DBD8, 0x3F420, 0x4C214).
+
+2. All 15 Priority Tuning Surfaces (VERSA f501.bin vs f501_MOD.bin)
+
+Only 0x0AB22 was modified in f501_MOD.bin; the other 14 slots are 100% stock in f501_MOD.bin.
+#	Address	Type & Stock Payload	MOD Diff	Verified Caller(s) & Math / Sinks	Functional Role & Editing Boundary
+1	0x095D6	16B (8×U16): [524, 368, 368, 65534, 500, 368, 368, 65534]	Identical	sub_48024 (0x481B0): 524×12.5 = 6550 RPM entry / 500×12.5 = 6250 RPM resume (FFFF1D7C.bit5==0); 65534 when bit5==1; 368 (4600 RPM) unbranched	Hard Rev Limiter (FFFF1C70 → sub_4A912 fuel cut → sub_28794 DCNT8A..D). Edit entry/recovery pair [+0]/[+8] (RPM/12.5); keep recovery < entry.
+2	0x09746	14B (7×U16): [10, 50, 65534, 0, 14500, 2000, 50]	Identical	sub_6B484 (0x6B630): QH0 PI loop around 2000 - U16[FFFF850C]	[P] QH0 Operating-Torque PI Block (mSLPGAIN=10, mSLPNOUT=50, mSLTTE0=14500, mSLVSP=2000, mSLVSP2=50). Differs from EL13A CVT by 4B; do not tune blind without logging QH0/ETC response.
+3	0x0FEE0	64×1 U16: [0, 257..62195]	Identical	sub_369D0 (0x36C14): sub_22E98 on U16[FFFF184C] << 4 (ADC4 buffered) → FFFF84A6 → FFFF1810 → FFFF183C → sub_37424 → FFFF84AC/FFFF8496	MAF Voltage-to-Flow Curve (mQTBL). Proven live input into TP (FFFF84AC/FFFF8496); scaling 0.00359375 g/s remains V23 [P] vs target raw counts.
+4	0x0AB22	8×8 U8: 128..158	32/64 cells reduced (3 cross 129/130)	sub_4E24C (0x4E47C): Y=0x0E24D (RPM), X=0x0E022 (U8[FFFF849A]), ×0x0EBB0(128)>>7, 130/129 hysteresis on FFFF1E18.bit7 → FFFF1C9C → sub_4E144 → FFFF1C9A	Rich-Operation Contour / Fuel-Correction Surface. Critical: values ≥130 clamp FFFF1302=128 at knots, so edits mainly shift the interpolated 129/130 threshold contour, not a continuous AFR setpoint (1881.6/x unproven).
+5	0x0CD56	16×16 U16: 32478..34434 (-290..+1666 around 0x8000)	Identical	7 refs (sub_660F2, sub_69496, sub_6B160, sub_6B236, sub_6B484, sub_6CC22, sub_6FADC) + inverted via sub_22F80/sub_23170 in sub_690C6/sub_692B8	Main Throttle / QH0↔Torque Map A (X=0x0FEC0, Y=0x0E2C9 / FFFF85AC at 0x6B6E0). Paired dependency: sub_690C6/sub_692B8 invert 0x0CD56 & 0x11FC4 for target air-charge; must keep monotonic and synced with 0x11FC4.
+5b	0x11FC4	16×16 U16: byte-identical to 0x0CD56	Identical	6 mirror/validation refs (X=0x129EE, Y=0x128AE via FFFF196C)	Throttle / QH0↔Torque Mirror Map B. Paired trustful/validation twin of 0x0CD56; mismatched edits risk ETC rationality/torque faults.
+6	0x0D8D6	16×16 U16: 32182..34434 (-586..+1666 around 0x8000)	Identical	sub_5C220 (0x5C4C0): sub_22AFC implicit 0..61440 grid, X=min(65535, 5*FFFF8494<<13 / U16[0x097F4]), Y=clamp((FFFF85AC<<5)-4096) → FFFF154A → sub_5C2A4 (FFFF154C) → FFFFA71C (sub_6CC8C)	[KEY UPREV MAP] mTENGMAP — Engine Torque Map. Centered at 0x8000; 0x0DAB6 is its tail row, not a separate table. Downstream FFFFA71C acts as a 1.00..1.20× (0x8000..0x9999) gain; literal Nm scaling unresolved.
+7	0x0A552	16×16 U8: 112..138 (~0.875..1.078× at 128=1.0)	Identical	2 refs: sub_28C36 (0x29248, init/non-running) + loc_379B0 (0x37CC6) (ROM[0x8CD6]=0xE0 bit 5 set → U8[FFFF18DC]) → sub_37424 (0x375AA) multiplies TP by U8[FFFF18DC]/128 → FFFF84AC	Fuel Compensation Main (19BE2A.xdf Fuel comp - main). Live active (Y=0x0E291 RPM, X=0x0E339 U8[FFFF857A] from 0x10A84/0x10AA4). Multiplicative fuel/TP trim centered at 128 (x/128 or x*0.78125%).
+8	0x097F4	U16: 30914 (0x78C2)	Identical	4 refs: 0x3796C (U8[FFFF84A4] = FFFF8496<<7 / 30914), 0x5C224 (0x0D8D6 X-axis (5*FFFF8494<<13)/30914), 0x68ADC (FFFF1338 → sub_68AF4), 0x68C10 (sub_68C10 mirror)	Air Charge at 100% Load / Cylinder Filling (BFS nominal scaler). Rescaling changes FFFF84A4 (Load%), 0x0D8D6 X-axis, 0x0A272 lookup, and sub_68AF4/sub_68C10 simultaneously—only adjust if rescaling TP/load range intentionally.
+9	0x094EE	U16: 27891 (0x6CF3)	Identical	2 refs: sub_37424 (0x374D4, FFFF183C * 27891 * 130 / RPM / 2 * 0x23CB / 65536 → FFFF84AC) + 0x56C9A (27891 * 0x9A1F >> 15 = 33583 divisor on FFFF8494 * FFFF85B2 → FFFF1D42 → 0x10A54/0x10A64)	KCONST — Base MAF-to-TP Injector Constant. Paired directly with 0x0FEE0 and injector size: raising 0x094EE increases TP (FFFF84AC/FFFF8496) while reciprocally scaling FFFF1D42 (Note: 0x9A1F at 0x56CA4 is an immediate constant, not a ROM read).
+10	0x09700	U16: 8192 (0x2000)	Identical	2 refs: sub_28C36 (0x293AA seeds U16[FFFF145A]=8192, read in sub_6B484 at 0x6B5FC..0x6B66C) + sub_6D4BC (0x6D934 threshold vs (0x10BA4[FFFF84B6]*FFFF8510)>>5 / 25)	[P] Torque-Reserve Engagement Threshold & QH0 State Seed. Acts as selection threshold (>8192) in sub_6D4BC (separate from 0x09760=1280 floor) and initial word FFFF145A in sub_6B484.
+11	0x09796	U16: 172 (0x00AC)	Identical	4 refs: sub_4765C (max(r,172) floor on FFFF1540/FFFF1542 → 0x0F050), sub_4D33C ((172*100)>>14 offset on FFFF1D04 → FFFF1BB0 → sub_28794), 0x4FA5A (same *100 math), 0x5FEC2 ((172<<14)/r5 → FFFF9060)	[P] Shared Fuel-Loop Floor / ADC0 Timer-Offset Parameter. Not a pure "minimum pulsewidth floor": changing 172 shifts both sub_4765C→0x0F050 baseline floor and sub_4D33C/0x4FA5A/0x5FEC2 timing/offset math.
+12	0x0F050	4B (4×U8): [128, 128, 128, 128]	Identical	sub_47988 (0x47B44): when FFFF1C70 active & FFFF1C9A > 0x4000, ((U16[FFFF1598] + S16[FFFF1106+2i] - S16[FFFF11CC+2i]) * U8[0x0F050+i]) >> 7 → sub_543CC → FFFF1D24+2i	[P] Per-Channel Fuel-Loop Correction Weight Vector. Q7 unity at 128; FFFF1598 baseline inherits 0x09796 floor and 0x0AB22→FFFF1C9C→FFFF1C9A mode gate. Does not write Timer-1A/dwell directly.
+13	0x0EDF0	16×1 U8: [100, 100, 99, 99, 98, 97, 97, 96, ..., 56, 60]	Identical	sub_3C590 (0x3C770): sub_22E10(U8[FFFF84B8] AN27 ECT) → U8[FFFF138C] (×12.5 RPM = 1250→700 RPM), scaled by U8[FFFF1387] (sub_223FC) → U8[FFFF1386]	Idle-Speed Target vs ECT. Direct idle target (x * 12.5 RPM, ECT x * 0.625 - 40 °C); read by 0x3CAD0, 0x3DBD8, 0x3F420, 0x4C214 (matches 19BE2A.xdf Idle target).
+14	0x0D856	8×8 U16: all 32768 (0x8000)	Identical	sub_6B160 (0x6B3C0): X=0x104AC[FFFF13D8], Y=0x104BC[FFFF143A], active when FFFF8B52.bit5==0 (else 0x8000), clamped <= 0xA000, blended into FFFF164C after 0x0CD56	[P] Gated Torque / QH0 Correction Map (mTEHOSMAP candidate). Neutral (0x8000 = 1.00×, capped at 1.25× = 0xA000) in stock.
+3. Key Takeaways for Safe Tuning & XML Refinement
+
+    Most reliable levers already unlocked for fueling/load:
+
+        0x094EE (KCONST) and 0x0FEE0 (mQTBL) directly drive live running TP (FFFF84AC/FFFF8496) and thus both fuel delivery and calculated load (FFFF84A4 via 0x097F4).
+
+        0x0A552 (Fuel Compensation Main) is live on every running tick (ROM[0x8CD6].bit5=1) as an RPM × FFFF857A multiplier (U8/128) directly ahead of FFFF84AC—making it the cleanest table for fine RPM/operating-point fueling trim once 0x0FEE0/0x094EE are dialed in.
+
+        0x0AB22 Warning: Editing 0x0AB22 using a CF48D AFR formula (1881.6/raw) does not directly command an AFR setpoint at table knots—it shifts where FFFF1E18.bit7 transitions across 129/130, altering rich-mode entry (FFFF1C9C → FFFF1C9A → sub_5425C & 0x0F050).
+
+        0x0CD56 / 0x11FC4 & 0x09796 Coupling: Never edit 0x0CD56 without updating 0x11FC4 identically (unless intentionally testing fault boundaries), and keep 0x09796 stock (172) unless you intend to shift both the sub_4765C/0x0F050 floor and sub_4D33C timer offset together.
+
+    Remaining open physical-unit boundaries: Exact physical engineering units on the QH0/torque domain (0x0CD56/0x11FC4, 0x0D8D6, 0x0D856, 0x09746, 0x09700), exact sub_21744 callback tick period, and the final hardware actuator sink of 0x0F050/FFFF1D24 remain unclosed and should stay marked provisional ([P]) in the XML.
+
+I made some changes.
+Manual edit
+Edited 3 files
+tools/f501_flash_modules/out/.gitignore
+tools/f501_flash_modules/out/f501_MOD_inspection.txt
+tools/f501_flash_modules/out/test_results.txt
+
+make sure to notate all of your discoveries, so we don't have to run these same scans again
+Gemini Hydrogen
+Ran for 57s
+Worked for 57s
+
+All findings have been documented and indexed in the repository so those scans do not need to be repeated:
+
+    Published EVIDENCE/EL19A_MAF_TP_LOAD_FUEL_TORQUE_15SURFACES_RECONCILIATION_2026-12-29.md covering the closed loc_379B0 (0x0A552 → FFFF18DC, 0x0A272 → FFFF8567) and sub_369D0 (0x0FEE0) → FFFF183C → sub_37424 (0x094EE) → FFFF84AC → FFFF8496 → FFFF84A4 (0x097F4) joins, the 0x56C9A immediate 0x9A1F path, the 0x09700/FFFF145A → sub_6B484 link, all four 0x09796 sites, 0x0EDF0 downstream readers, and the complete 15-surface stock-vs-f501_MOD.bin reference table.
+
+    Indexed the new note in EVIDENCE/README.md and recorded the summary update in PROJECT_STATE.md (RECORD_ONLY; no ROM, XML, XDF, or calibration values were modified).
