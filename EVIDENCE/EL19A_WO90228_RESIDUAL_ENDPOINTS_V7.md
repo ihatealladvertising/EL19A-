@@ -78,18 +78,18 @@ WO64832 proves the upstream byte formula at `sub_346E0):
 
 Thus `FFFF85A9` is an 8-bit, saturated, shifted query derived from `U16[FFFF85CE]`. The associated characteristic uses the byte as a 4.4-style query/index, but the physical quantity and units of `FFFF85CE` remain unresolved. No RPM, speed, temperature, or voltage conversion is justified.
 
-### `FFFF85AC` — multi-source UWORD state; timer conversion not established
+### `FFFF85AC` — timer-derived snapshot query; physical conversion not established
 
-The consolidated query/RAM producer trace identifies four observed writer paths:
+The earlier four-writer attribution is corrected: three apparent writer sites actually write FFFF8570/FFFF8562. The confirmed FFFF85AC producer is the snapshot-copy path:
 
-1. `sub_69B24` at `0x69B6E`: gated computed UWORD update through `sub_21AC0`, using ROM UWORD `0x9534` and U32 `FFFF2150+0xAC8` after shifts; gate includes ROM byte `0x8CD3.bit7`.
-2. `sub_B3864` at `0xB389C`: gated zero clear.
-3. `sub_B38B2` at `0xB38DE`: alternative gated zero clear.
-4. `sub_20DCE` snapshot copy: source `FFFF85D4` to `FFFF85AC); `FFFF85D4 = U16[FFFF8596] >> 4`.
+1. `sub_69B24` at `0x69B6E` writes FFFF8570, not FFFF85AC (GBR-relative C1 1E, effective +0x3C).
+2. `sub_B3864` at `0xB389C/0xB389E` clears FFFF8570/FFFF8562; its event 0x4A60 route is blocked on pinned f501 by ROM[0x87C8].bit7=0.
+3. `sub_B38B2` at `0xB38DA/0xB38DE` clears FFFF8562/FFFF8570; its second-phase event is 0x4A80, subject to FFFF3616+6.bit2=0.
+4. `sub_20DCE` at 0x20F08 calls `sub_21FFC` with R2=FFFF85C4, R1=FFFF859C and length 0x28; source FFFF85D4 (+0x10) maps to destination FFFF85AC (+0x10). `sub_3470C` stores FFFF85D4 as `U16[FFFF8596] >> 5`.
 
-Callback `loc_3964C` reads UWORD `FFFF85AC`, applies a minimum of `0x20`, and stores to `FFFF13D8`. These writers are not ordered or shown to have one globally dominant source. The snapshot component is timer/counter-derived, but its physical timebase/event identity is unresolved; no RPM conversion is proven. The earlier provisional 3.125-RPM/count wording remains withdrawn.
+Callback `loc_3964C` reads UWORD `FFFF85AC`, applies a minimum of `0x20`, and stores to `FFFF13D8`. The confirmed snapshot lineage is timer/counter-derived, but its physical timebase/event identity is unresolved; no RPM conversion is proven. Other dynamic/alternate writers to FFFF85AC are not globally excluded. The earlier provisional 3.125-RPM/count wording remains withdrawn.
 
-**Disposition:** A4 has a path-specific constant-255 candidate; A9 has a proven shifted/saturated source word but unresolved physical units; AC is a multi-source raw/timer-rate state with unresolved timebase and writer precedence. None is suitable for RPM/VSS semantic promotion.
+**Disposition:** A4 has a path-specific constant-255 candidate; A9 has a proven shifted/saturated source word but unresolved physical units; AC is a timer-derived snapshot query with unresolved hardware timebase and physical units. None is suitable for RPM/VSS semantic promotion.
 
 ## 4. First consumers of `0x0F256`, `0x0F33E`, and `0x10A84`
 
