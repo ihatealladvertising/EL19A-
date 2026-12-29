@@ -38,11 +38,11 @@ The three `sub_831DC` reads use pointer literal `off_8341C` (data at `0x8341C)) 
 | Read PC | Routine | Caller / path | First RAM store |
 |---|---|---|---|
 | `0x6AB46` | `sub_6AB16` | Alternate `+0x3E) branch; GBR=0x095A6 so address is GBR+0x0E | `0x6AB60` → `FFFF144A` |
-| `0x6ADEC` | `loc_6AD44` | Normal `sub_21BE4` path paired with lower endpoint at `0x6ADE2` | `0x6ADFA` → `FFFF2958`; follow-on `0x6AE18` → `FFFF146E` |
-| `0x6AE58` | `loc_6AD44` | Fallback branch after `0x6AE1A`; clamps computed value to upper endpoint | `0x6AE6A` → `FFFF1D46`; `0x6AE92` → `FFFF144A` |
+| `0x6ADEC` | `loc_6AD44` | Normal `sub_21BE4` path paired with upper cap at `0x6ADE2` | `0x6ADFA` → `FFFF2958`; follow-on `0x6AE18` → `FFFF146E` |
+| `0x6AE58` | `loc_6AD44` | Fallback branch after `0x6AE1A`; applies the 789 lower floor after the 4007 upper cap | `0x6AE6A` → `FFFF1D46`; `0x6AE92` → `FFFF144A` |
 | `0x83384` | `sub_831DC` | Paired endpoint path after lower-end read at `0x8337E` | `0x833BC` → `FFFF18FC`; continuation `0x833CC` → `FFFF1860+0xB6` |
 
-**Attribution correction:** `off_8344C` at `0x8344C` is a pointer literal to `0x095B4), not the read PC. The literal is loaded at `0x83382`; actual `mov.w @r2,r6` occurs at `0x83384`. The lower endpoint `0x095A6` is read at `0x8337E`; the pair feeds `sub_21BE4` at `0x833A0`.
+**Attribution correction:** `off_8344C` at `0x8344C` is a pointer literal to `0x095B4), not the read PC. The literal is loaded at `0x83382`; actual `mov.w @r2,r6` occurs at `0x83384`. The upper-cap endpoint `0x095A6` is read at `0x8337E`; the pair feeds `sub_21BE4` at `0x833A0`.
 
 ## 3. 0x0971A — 0x2D42
 
@@ -68,3 +68,24 @@ Equal values at different ROM addresses are not proof of one engineering paramet
 `EVIDENCE/EL19A_WO90224_TRACE_V1.tsv` contains one row for each of the 18 actual dereferences, with routine, caller/dispatch, pointer/base setup, gate, read PC, first RAM store and notes.
 
 **Confidence:** HIGH for target bytes, 18 actual dereference PCs, pointer/base resolution, containing routine attribution and first RAM stores; physical meaning/units remain unresolved.
+
+
+## Endpoint polarity erratum — 0x095A6 is the upper cap; 0x095B4 is the lower floor (2026-12-29)
+
+The endpoint roles in the earlier prose/table descriptions were reversed. The raw UWORD values were correct, and the reader-PC attribution remains valid; this additive correction supersedes only the floor/cap descriptions.
+
+- `0x095A6 = 0x0FA7 = 4007` is the **upper cap**.
+- `0x095B4 = 0x0315 = 789` is the **lower floor**.
+
+Instruction order confirms the polarity:
+
+- In `sub_6AB16`, the 789 word is read at `0x6AB46` and applied as a lower floor. The 4007 word is read at `0x6AB50` and applied as the upper cap. The resulting bounded value is stored at `FFFF144A`.
+- In `loc_6AD44` normal interpolation, the 4007 word is read at `0x6ADE2` and used as the upper cap; the 789 word is read at `0x6ADEC` and used as the lower floor.
+- In the `loc_6AD44` fallback calculation, the upper-cap value is established first and the 789 word is applied at `0x6AE58–0x6AE60` as the lower floor before the result is written at `0x6AE6A`.
+- In `sub_831DC`, the paired reads at `0x8337E` and `0x83384` likewise consume the upper cap first and the lower floor second.
+
+Therefore, wherever the earlier report calls `0x095A6` the lower endpoint or `0x095B4` the upper endpoint, read those descriptions in the opposite sense. The correct shared interval is:
+
+`clamp(candidate, 789, 4007)`
+
+No data values, actual dereference PCs, caller attributions, or physical-unit conclusions are changed by this erratum.
