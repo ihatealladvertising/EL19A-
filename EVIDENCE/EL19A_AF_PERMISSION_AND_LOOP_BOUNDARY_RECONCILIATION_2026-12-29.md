@@ -3,7 +3,7 @@
 **Date:** 2026-12-29  
 **Disposition:** Additive RECORD_ONLY reconciliation of `gem 12 29.txt`, existing V23/UpRev target traces, and the bounded A/F follow-up.  
 **Target:** Nissan VERSA `f501.bin`, FID `8CMCKRN5`, SH7058/SH705822N, 1 MiB, big-endian.  
-**ROM SHA-256:** `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f9d5f9d64fd6a`  
+**ROM SHA-256:** `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`  
 **Pinned annotated LST SHA-256:** `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`
 
 ## 1. Executive disposition
@@ -81,11 +81,11 @@ The handoff's selected-surface inventory is retained as an investigation index, 
 |---|---|---|
 | `0x095D6` | Hard rev-limiter entry/recovery parameters; selected words scale by 12.5 RPM, with an alternate mode branch | Keep the entry/recovery pair distinct from the unbranched 4600-RPM value; preserve recovery below entry |
 | `0x09746–0x09752` | QH0-associated, PI-like correction-state parameter block | Target arithmetic supports I-like update, P-like output, seed/reference and reseed boundary roles; donor LV/RV PI aliases do not align as equivalent gains/bounds; units and physical endpoint unknown |
-| `0x0FEE0` | 32×1 UWORD fixed-grid lookup in the ADC4-conditioned operating-model path | The byte extent is 64 bytes, i.e. 32 UWORDs (not 64 UWORD entries). ADC4/MAF physical connector bridge and voltage/g/s scaling remain conditional/unproved |
+| `0x0FEE0` | 64×1 UWORD fixed-grid lookup in the ADC4-conditioned operating-model path | Full extent `0x0FEE0–0x0FF5F` (128 bytes); `sub_22E98` clamps at query `0x3F00` and fetches the final UWORD at base+`0x7E`. ADC4/MAF physical connector bridge and voltage/g/s scaling remain conditional/unproved |
 | `0x0AB22` | RPM × load rich-operation / fuel-correction contour | 130/129 hysteresis and `FFFF1C9C → FFFF1C9A → sub_5425C` path are established by V3; not a continuous AFR command or proven global closed-loop transition |
 | `0x0CD56` / `0x11FC4` | Paired 16×16 QH0 / throttle-torque maps | Preserve the byte-identical pairing unless intentionally testing mismatch/fault behavior; physical torque units remain unassigned |
 | `0x0D8D6` | 16×16 engine-operating / torque-model map candidate (`mTENGMAP` family clue) | Target interpolation and centered state path are established; literal Nm scale and physical query units are not |
-| `0x0A552` | 16×16 UBYTE multiplicative TP/correction surface; raw 128 is neutral in the traced path | `0x10FEA)/`0x0A552` path to calculated-load state is established. A further `loc_379B0 → FFFF18DC` active-running writer claim from the handoff remains an explicit verification target, not a closed edge |
+| `0x0A552` | 16×16 UBYTE lookup; target output is used as a `/128` multiplier in the traced operating-model stage | `loc_379B0` writes the A552 result to `FFFF18DC` at `0x37CDA`; `sub_37424` reads it at `0x375AA` and applies it before writing `FFFF84AC` at `0x375CC`. Keep this separate from the other A552 consumer that contributes to `FFFF8496/FFFF8494`; physical table semantics/units remain provisional |
 | `0x097F4` | Shared UWORD normalizer used in load/operating-model calculations | Stock 30914; participates in multiple calculations, so changing it rescales several dependent domains rather than a single display value |
 | `0x094EE` | Operating-model Q15 gain (27891 / 32768 = 0.85116577) | Do not retain the handoff's “KCONST/base injector-flow constant” label; target trace does not prove conventional MAF×K/RPM or injector-flow units |
 | `0x09700` | Torque-reserve correction engagement threshold and QH0 state seed | 8192 selects the corrected candidate in one path and initializes the QH0-related state; not a speed limiter |
@@ -102,7 +102,7 @@ The ADC4 / `0x0FEE0` path now has a conditional software dataflow into `FFFF183C
 
 It does **not** prove that the query is a calibrated MAF voltage, that the ordinate is g/s, that `0x094EE` is global fuel K, or that `FFFF84AC` feeds the normal `FFFF8494/FFFF1024 → sub_5425C` per-channel fuel calculation. Keep `FFFF84A8` (PID 0x10 MAF reporting), `FFFF8496` (calculated-load path), and `FFFF84AC` (operating-model output) distinct.
 
-The handoff's proposed `loc_379B0) → `0x0A552) → `FFFF18DC` running producer is not promoted here: the published operating-model trace records the active producer/semantic identity of `FFFF18DC` as unresolved, and this candidate needs a direct PC/gate/store reconciliation before it can supersede that boundary.
+The initial handoff claim has since been confirmed by the listing: `loc_379B0` establishes GBR=`FFFF1850`, calls A552, and stores the result to `FFFF18DC` at `0x37CDA`; `sub_37424` reads the same byte at `0x375AA`. See the addendum and `EL19A_GEMINI_2026-12-29_OPERATING_NOTES_AUDIT.md`. The producer address edge is closed; the broader A/F loop boundary remains OPEN.
 
 ## 7. Integrated A/F and fuel-mode model
 
@@ -119,7 +119,7 @@ Thus `0x0AB22` is not merely diagnostic or unused, but its fuel-mode contour sho
 1. Resolve the producer/initialization/alias path for `FFFF860D.bit3`, without repeating the completed direct-reference inventory in WO64845.
 2. Trace the caller/dispatcher context of `loc_5446C` to determine whether the guarded `0x0910C` path is specifically exhaust-temperature-triggered, WOT-associated, or another operating condition.
 3. Trace the output flags copied from `FFFF8A44/FFFF8A45` and the output of `sub_58F16` to the first consequential A/F control and fuel consumers.
-4. Verify or reject the `loc_379B0) → `0x0A552/0x0A272) → `FFFF18DC` candidate at the exact reader/call/store PCs; do not assume the new writer based on the handoff summary alone.
+4. Do not repeat the loc_379B0 A552/FFFF18DC writer check. The remaining O2 task is the actual feedback-error/permission-to-STFT/LTFT writer join; the upstream FFFF860D.bit3 producer and A/F target-to-integrator transition remain OPEN.
 
 No new broad scanner is indicated. Reuse the existing reports and pinned listing.
 
