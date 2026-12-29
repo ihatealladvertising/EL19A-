@@ -52,8 +52,8 @@ Thus the dormant formula is `min(sub_21AC0(0x4937, 10 * asr(D32[FFFF2BF8],5)), 0
 
 The command/event dispatcher around `0xB04D2–0xB0534` compares the current stack word against event values:
 
-- `0x4A60` selects `sub_B38B2` (`0xB0528`).
-- `0x4A80` selects `sub_B3864` (`0xB0532`).
+- In the second phase, `0x4A60` selects `sub_B3864` (`0xB0532`).
+- In the second phase, `0x4A80` selects `sub_B38B2` (`0xB0528`).
 
 The two event helpers use `mov #IVECT1` encodings for their source-bank stores, but the pinned opcodes are `E2 00`, i.e. **immediate zero**, not `0x8000`. The symbol/comment name does not override the encoded immediate. Their target-ROM gates differ:
 
