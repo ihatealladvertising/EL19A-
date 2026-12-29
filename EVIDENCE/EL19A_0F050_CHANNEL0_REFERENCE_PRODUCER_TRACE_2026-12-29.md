@@ -45,7 +45,10 @@ The register arithmetic reconstructs the preliminary nonnegative term `q_i) as:
 
 ```
 if U16[FFFF1C9A] > 0x4000 and ROM[0x8A87].bit1 is set:
-    q_i = max(0, U16[FFFF2236 + 2*i] - 0x6400)
+    q_i = max(0,
+              U16[FFFF1C6C + 2*i]
+            + U16[FFFF2236 + 2*i]
+            - 0x6400)
 else:
     q_i = max(0,
               U16[FFFF1C6C + 2*i]
