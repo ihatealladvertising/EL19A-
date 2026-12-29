@@ -969,3 +969,10 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - Expanded `EVIDENCE/EL19A_FFFF1914_1FBA_34A8_SOURCE_RECONCILIATION_V1.md` with section 7. Exact FFFF1914 payload consumption is confirmed from FFFF2F00+0x19D/+0x19E (event 0x4A80) and FFFF2EE4+0x1C7/+0x1C8 (event 0x2EC0); the bounded target-side writer search did not locate the population of those exact bytes. Nearby handlers and same-displacement writes were excluded with their actual bases/offsets.
 - Clarified FFFF2150+0xAC8: its candidate formula/store at 0xBF16E is disabled on f501 by ROM[0x8399].bit3, but the subsequent AC8 read in sub_BF13C remains active and feeds the signed Q16 FFFF34A8 filter. Active f501 producer/initialization for AC8 remains unresolved.
 - Cross-linked the bounded result from `CONTROL/WO65064.md` Checkpoint 12 and indexed it in `EVIDENCE/README.md`. No ROM, XML/XDF, axes/scalings or calibration payload changed.
+
+## 2026-12-29 — final event-bank pointer boundary
+
+- Extended `EVIDENCE/EL19A_FFFF1914_1FBA_34A8_SOURCE_RECONCILIATION_V1.md` with the final source-bank pass: `sub_6DC30` does not write the FFFF1914 event payload field; `sub_20C54` supplies `FFFF2EE4` to a 62-entry callback table and visibly updates `+0x354/+0x358`, while an indirect callback write to `+0x1C7/+0x1C8` remains possible but unproven.
+- Retained the event payload source as unresolved and specified the next bounded step: audit only the `off_21760` callbacks that actually consume the inherited `R8=FFFF2EE4` pointer for an exact store to `+0x1C7/+0x1C8`. Avoid broad whole-ROM rescanning.
+- `FFFF2150+0xAC8` is an active read into the FFFF34A8 Q16 filter; its obvious target-generation store is gated off on f501, so active f501 provenance remains unresolved.
+- No ROM, XML/XDF definitions, axes/scalings or calibration payloads changed.
