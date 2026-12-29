@@ -1,3 +1,16 @@
+# 2026-12-29 CHECKPOINT — Flash-service ingress / Path-B caller reconciliation
+
+**Execution:** additive static evidence reconciliation; RECORD_ONLY. No ROM, calibration, XML/XDF, A2L, workbook, scanner or tooling changes.
+
+- Published `EVIDENCE/EL19A_FLASH_SERVICE_INGRESS_CALLER_RECONCILIATION_V1_2026-12-29.md`; opened `CONTROL/WO90391.md` (OPEN/P1) for the next narrow trace.
+- Path B's `VBR=0x20004` alternate table contains SCI1 ERI1/RXI1 entries to `0x2B82C`. This is vector-routing proof only; live SCI1 enable/priority and actual accepted frame remain unproven. The later `sub_2C634` SCR1 setup is conditional, not an unconditional consequence of Path-B reset.
+- Reconciled SCI1 RDR1 receive staging to the shared command buffer under selector/index gates. Complete command framing through `FFFF8003..FFFF800A` remains unobserved.
+- Correct direct-caller map: `sub_2B4A4` callers are `sub_2B306` and `sub_31070`; address `0x2B6F0` is inside `sub_2B4A4`, not a separate function. State 5 → `sub_2C220` → `sub_2C574` is distinct from state 6 → `sub_2C2C0` → command/state handling via `sub_30B2C`.
+- Reconfirmed `FFFF83AD.bit3` must be SET for the `sub_1C5C` CRC/copy path; correct the earlier active-low wording. No actual packet, complete micro-ROM staging, valid handler pointer, or flash operation is demonstrated.
+- Protected V23 XML/XDF and ROM baselines untouched. WO90391 remains OPEN pending the focused eligibility/R4/destination trace.
+
+---
+
 # 2026-12-27 CHECKPOINT — Current curated V23 definition pointer and release-integrity status
 
 **Current canonical working definition:** `CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml` and matching `CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xdf`.
