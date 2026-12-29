@@ -70,7 +70,7 @@ The 96-byte snapshot sub_20DCE copies FFFF8534 to FFFF84D4 before the callback-t
 
 At 0x6AD7C–0x6AD8C, the code selects the lower of U16[FFFF8504] and U16[FFFF128A]. At 0x6AD90–0x6ADAE, FFFF3628+0x0E.bit1 selects either U16[FFFF8512] directly or the lower of U16[FFFF8512] and U16[FFFF851C]. The callback then checks the selected value and the additional range inputs derived from FFFF84FE and ROM bytes 0x8BFD/0x8BFE.
 
-If the selected value is nonpositive, or either subsequent range comparison fails, control reaches loc_6AE1A. That fallback starts with the ROM value 0x095A6 (=4007) and the IVE CT1 constant (0x8000), performs the local fixed-point interpolation/bounding calculation, and stores the result at FFFF1D46.
+If the selected value is nonpositive, or either subsequent range comparison fails, control reaches loc_6AE1A. That fallback starts with the ROM value 0x095A6 (=4007) and the IVECT1 constant (0x8000), performs the local fixed-point interpolation/bounding calculation, and stores the result at FFFF1D46.
 
 The result is bounded by the two ROM endpoint values:
 - **Upper cap:** ROM[0x095A6] = 4007.
