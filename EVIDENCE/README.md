@@ -173,3 +173,6 @@ See [ARCHIVE](ARCHIVE/) for dated archival batches.
 
 - [FFFF1D46 producer/domain and qualification consumers, 2026-12-29](EL19A_FFFF1D46_PRODUCER_DOMAIN_TRACE_V1.md) — traces the ROM-seeded state, target-active loc_6AD44 fallback writers, disabled alternate writer gate, snapshot-derived inputs, and the sub_6758C / sub_40790 qualification consumers; physical unit and final sink remain unresolved.
 - [WO90224 UWORD endpoint polarity erratum, 2026-12-29](EL19A_WO90224_TRACE_V1.md) — corrects the paired limits to 0x095B4=789 lower floor and 0x095A6=4007 upper cap; the TSV reader inventory carries the corrected endpoint descriptions.
+
+- [FFFF8564 / FFFF8572 / FFFF857C filters and FFFF128A lower-threshold domain, 2026-12-29](EL19A_FFFF8564_8572_857C_128A_DOMAIN_TRACE_V1.md) — identifies first-copy / weighted-filter behavior, the signed FFFF34A8 source for FFFF857C, callback-local tracked state and all three FFFF128A formulas; engineering units remain unresolved.
+- [P1715 source-bank event-store polarity correction, 2026-12-29](EL19A_WO90232_P1715_QUERY_SOURCE_LINEAGE_V1.md) — corrects event 0x4A60 / sub_B38B2 and gated event 0x4A80 / sub_B3864 source-word stores: opcode E2 00 writes zero, not 0x8000.
