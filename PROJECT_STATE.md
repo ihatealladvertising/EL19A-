@@ -976,3 +976,11 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - Retained the event payload source as unresolved and specified the next bounded step: audit only the `off_21760` callbacks that actually consume the inherited `R8=FFFF2EE4` pointer for an exact store to `+0x1C7/+0x1C8`. Avoid broad whole-ROM rescanning.
 - `FFFF2150+0xAC8` is an active read into the FFFF34A8 Q16 filter; its obvious target-generation store is gated off on f501, so active f501 provenance remains unresolved.
 - No ROM, XML/XDF definitions, axes/scalings or calibration payloads changed.
+
+## 2026-12-29 — inherited-R8 event-bank callback audit
+
+- Completed the bounded review of all 62 callbacks in `off_21760` invoked by `sub_20C54` with `R8=FFFF2EE4`. Only five callback bodies contain reachable direct R8 operations, and each saves then replaces the inherited value before reading R8; the other 57 have no reachable direct R8 operand.
+- Resolved all three indirect call sites in the callback at `0x6C550` while inherited R8 remained live: `0x6C6C4/0x6C702 -> sub_21AC0` and `0x6C9B4 -> sub_22F80` (the latter recovered from a local stack slot written with pointer `0x22F80` at `0x6C780`). Relevant direct callees, including `sub_231C8`, do not read inherited R8 before replacing it.
+- The recognized direct-call helper walk covers 361 unique routines and found no inherited-R8 read. Residual boundary: 55 opaque/computed indirect calls elsewhere in the helper graph were not all resolved; no global alias or bulk-copy writer exclusion is claimed.
+- No producer for the event-payload source bytes `FFFF2F00+0x19D/+0x19E` or `FFFF2EE4+0x1C7/+0x1C8` was found. Keep that upstream source OPEN and retain the existing no-units disposition.
+- Detailed report: `EVIDENCE/EL19A_FFFF1914_1FBA_34A8_SOURCE_RECONCILIATION_V1.md` section 10; `CONTROL/WO65064.md` Checkpoint 14. RECORD_ONLY: no ROM/LST, calibration, XML/XDF, axes/scalings or payload changed.
