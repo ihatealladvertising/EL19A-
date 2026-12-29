@@ -72,7 +72,7 @@ The earlier `0x10FEA` / `0x0A552` trace remains valid for its bounded path: the 
 
 The new `sub_37424` report corrects the `FFFF84AC` writer and describes the running operating-model branch. Do not infer from that correction that `FFFF84AC` and `FFFF8496` are aliases or that both feed the same consumers.
 
-The Gemini synthesis additionally proposes that `loc_379B0` uses `0x0A552` to populate `FFFF18DC), and that `0x0A272` supplies a related load/RPM blend. Those are useful bounded verification targets, but the published `FFFF84AC` report explicitly leaves the active producer/semantic identity of `FFFF18DC` unresolved. Until the exact `loc_379B0` writer, gates and consumers are recorded in a target evidence artifact, do not mark `0x0A552 → FFFF18DC → FFFF84AC` as closed.
+The initial report left the `loc_379B0` writer unresolved. The later audit in `EL19A_GEMINI_2026-12-29_OPERATING_NOTES_AUDIT.md` closes that address edge: `loc_379B0` sets GBR=`FFFF1850` at `0x379C2–0x379C4`, calls the A552 lookup at `0x37CC6–0x37CD0`, and stores its result to `FFFF18DC` at `0x37CDA`. `sub_37424` reads FFFF18DC at `0x375AA` and uses it in the FFFF84AC output at `0x375CC`. This closes the producer/reader edge, but not same-tick scheduling, physical units or any FFFF84AC → FFFF8494/FFFF1024 → injector connection.
 
 The normal per-channel software fuel calculation remains separately traced:
 `FFFF8494` or `FFFF1024` → `sub_5425C` → per-channel base/reference/delta → `sub_4A784` / `sub_543CC` → `FFFF1276` → `sub_28794` → ATUII `DCNT8A..D`.
@@ -134,7 +134,7 @@ These layers now include two proven, distinct routes into fuel-related calculati
 
 ## 8. Bounded next discriminators (reuse existing work; no broad rescan)
 
-1. Close the exact `loc_379B0` → `FFFF18DC` writer and its `0x0A552` / `0x0A272` call/gate/query contracts. This directly tests the remaining claim that the correction map modulates the active `sub_37424` output stage.
+1. Do not repeat the loc_379B0 → FFFF18DC writer audit unless contradictory evidence appears. The next discriminator is any independent target consumer/alias that joins FFFF84AC to the normal FFFF8494/FFFF1024 per-channel calculation; preserve the no-edge conclusion until such a join is shown.
 2. Trace the actual consumers of `FFFF84AC) and test specifically for stores/reads joining it to `FFFF8496), `FFFF8494), or `FFFF1024). Treat the three words separately until an instruction proves an alias or copy.
 3. Trace the selected A/F target and sensor-conversion results to their first consequential consumers, testing for a direct join to `FFFF1C9A) / `sub_5425C). Do not re-run the already established target selection or repeat completed `0x0FEE0` query-grid work.
 4. Resolve the physical ADC4 pin/net and only then assign any physical MAF voltage/airflow units.
@@ -153,3 +153,9 @@ No new scanner development is indicated. Reuse the published reports listed belo
 The user-supplied `gem 12 29.txt` is an integration aid, not a substitute for the cited target reports. Its `0x0AB22 → FFFF1C9C → FFFF1C9A → sub_5425C` claim is supported in the limited sense established by the later V3 target trace: the rich-operation contour contributes to a derived fuel-correction operand. V2's `FFFF1302=0x80` neutralization describes a separate byte-stage and does not erase the V3 UWORD write to `FFFF1C9C`. This still does not establish a continuous AFR command or the complete closed-loop transition. The handoff's phrase “MAF → KCONST → Fuel Comp → TP → Load” remains narrowed to the conditional ADC4/operating-model path above; `0x094EE` is retained as an operating-model Q15 gain, and `FFFF84AC`, `FFFF8496`, and `FFFF84A8` remain distinct.
 
 **Change boundary:** RECORD_ONLY. No ROM, LST, A2L, XML/XDF, calibration payload, axes/scalings, or work-order lifecycle changes. WO90273 remains IN_PROGRESS.
+
+## Addendum — A552 writer/reader closure (2026-12-29)
+
+The exact target listing confirms the `loc_379B0` A552 writer and its `sub_37424` reader. See `EL19A_GEMINI_2026-12-29_OPERATING_NOTES_AUDIT.md` for the full PC/GBR reconciliation. The A552 result is stored at FFFF18DC by PC 0x37CDA (GBR=FFFF1850); sub_37424 reads that byte at 0x375AA (GBR=FFFF180C), then applies the `/128` multiplier in the UWORD FFFF84AC output at 0x375CC.
+
+This addendum supersedes the earlier unresolved-writer statements in this document. It does not merge FFFF84AC with FFFF8496/FFFF8494, establish physical map units, or prove a normal injector-output path. No calibration or XML/XDF content changed.
