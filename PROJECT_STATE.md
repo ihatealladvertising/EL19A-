@@ -1,3 +1,14 @@
+## 2026-12-29 — FFFF84AC / 0x094EE operating-model branch and output trace
+
+- Published `EVIDENCE/EL19A_FFFF84AC_094EE_OPERATING_MODEL_TRACE_2026-12-29.md` and indexed it in `EVIDENCE/README.md`.
+- Confirmed one direct writer to UWORD `FFFF84AC` in the annotated listing: `sub_37424` at `0x375CC` via base `FFFF8494 + 0x18`. Withdrew the earlier unsupported second-writer attribution to `sub_28C5A`; the disposition is one confirmed writer, with no global negative claim for all computed/indirect aliases.
+- Corrected callback dispatch polarity: `FFFF8641.bit1` must be clear to pass the reentrancy gate, then `FFFF8641.bit5` must be set to dispatch the `off_21744` callback group; `sub_37424` is entry 3. Bits 6/7 gate earlier groups, and callback period remains unknown.
+- Corrected `FFFF9984` branch polarity: nonzero selects the main accumulator branch using `0x094EE`; zero selects the ECT-indexed `0x10FEA` fallback. The earlier coefficient is not used in the ECT fallback.
+- Derived `FFFF183C = max(0, U32[FFFF1814] + U16[FFFF1CD4] - 1)`; `FFFF1830` is initialized to the fixed -1 sentinel. `FFFF1814` includes filtered throttle-target minus actual-throttle-position contribution, so do not describe the accumulator as a direct MAF flow reading.
+- Derived the common output stage: `FFFF84AC = min(65535, floor(r6 * U8[FFFF18DC] / 128))`. The physical meaning/units of `FFFF84AC`, `FFFF18DC`, and the `0x10FEA` curve output remain unresolved. Nearby FFFF84A8 MAF and FFFF8496 calculated-load paths remain distinct.
+- Working labels: `0x094EE` Operating-Model Q15 Gain (0.85116577); `FFFF183C` Operating-Model Accumulator; `0x10FEA` ECT-Indexed Compensation Curve; `FFFF18DC` Final Output-Stage Multiplier (raw UBYTE); `FFFF84AC` Shared Calculated Operating-Model Reference (UWORD). Confidence is high for the traced arithmetic, not for physical units.
+- RECORD_ONLY: no ROM/LST, XML/XDF, axes/scalings or calibration payload changed.
+
 ## 2026-12-29 — 0x0F050 reference-input and FFFF1C9A branch resolution
 
 - Published `EVIDENCE/EL19A_0F050_REFERENCE_INPUT_AND_1C9A_SOURCE_TRACE_2026-12-29.md` and indexed it in `EVIDENCE/README.md`.
