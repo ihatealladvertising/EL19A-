@@ -55,12 +55,12 @@ sub_4E0E4 starts at PC 0x4E0E4. It is distinct from the preceding sub_4E076 tail
 
 sub_4E0E4 selects its source as follows:
 - If ROM byte 0x8CD6 bit 0 is set, read U8[FFFF84D4+0x32] = FFFF8506, zero-extend and shift left seven (multiply by 128) at 0x4E114–0x4E124.
-- Otherwise, inspect ROM byte 0x87B3 bit 1. If clear, read U16[0x92F2]; if set, read U16[FFFFA378+0xF40] (0x4E0EC–0x4E102).
+- Otherwise, inspect ROM byte 0x87B3 bit 1. The target uses `TST #2` followed by `BT` at 0x4E0F0–0x4E0F2: if bit 1 is **clear**, it branches to 0x4E0FA and reads U16[FFFFA378+0xF40]; if bit 1 is **set**, it falls through to 0x4E0F4–0x4E0F8 and reads U16[0x92F2]. This corrects the polarity reversed in the initial V2 wording.
 - All branches are clamped to 0x1000..0x6000 at 0x4E126–0x4E13A.
 
 At 0x4E13C–0x4E142 the routine sets base FFFF1C78 and offset 0x24, then returns with a delayed UWORD store at 0x4E142: U16[FFFF1C78+0x24] = U16[FFFF1C9C]. Thus FFFF1C9C does have a confirmed target writer. The physical identity/units of FFFF8506, ROM 0x92F2 and FFFFA378+0xF40 remain unresolved.
 
-sub_4E034 writes U16[FFFF1C9E] after adding U32[FFFF1054+0x2BC], U16[FFFF1C8C] and U16[FFFF1054+0x2A6] with its saturation logic. sub_4E076 uses the FFFF1C9C state and a gated query derived from U32[FFFF2118+8] to reach ROM pointers 0x10E8A and 0xFAA2 through sub_22F54, then stores its bounded result at FFFF1054+0x4F4. The producer and physical meaning of those input domains remain open.
+sub_4E034 forms a 32-bit candidate from U32[FFFF1054+0x2BC] + 0x4000 + U16[FFFF1C8C] + U16[FFFF1054+0x2A6]. It upper-caps the positive candidate at 0xFFFF and substitutes IVE CT1 (stored as UWORD 0xFFFF) when the candidate tests negative, then writes U16[FFFF1C9E] at 0x4E070. sub_4E076 uses the FFFF1C9C state and a gated query derived from U32[FFFF2118+8] to reach ROM pointers 0x10E8A and 0xFAA2 through sub_22F54, then stores its bounded result at FFFF1054+0x4F4. The producer and physical meaning of those input domains remain open.
 
 loc_4E144 at 0x4E144 combines U16[FFFF1C9E] with U16[FFFF1054+0x4F4], saturates the sum, multiplies it by U16[FFFF1C9C], and applies the fixed shifts. A gated correction uses ROM byte 0x83DC; further gates/limits include FFFF1C76, FFFF1C70, FFFF99F0, FFFF1D80 and ROM UWORD 0x8D3A. It writes FFFF1054+0x514 and final U16[FFFF1C9A] at 0x4E1F8.
 
