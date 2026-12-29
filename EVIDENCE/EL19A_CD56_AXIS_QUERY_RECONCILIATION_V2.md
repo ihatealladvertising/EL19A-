@@ -30,7 +30,7 @@ All seven callsites using FFFF13D8 read a UWORD from FFFF1054+0x384. The apparen
 
 ## 4. FFFF85AC producer/domain
 
-At 0x6B6E0 the Y query is U16[FFFF859C+0x10] = FFFF85AC. Its bounded lineage is FFFF8596 >> 4 -> FFFF85D4, then sub_20DCE's 40-byte copy FFFF85C4 -> FFFF859C at offset +0x10. WO65092 identifies the source as timer/counter-derived and leaves engineering units unresolved. The reader's ×16 is only the Y breakpoint comparison factor. No RPM conversion is supported. Snapshot freshness/order and callback execution remain open.
+At 0x6B6E0 the Y query is U16[FFFF859C+0x10] = FFFF85AC. Its bounded lineage is `U16[FFFF8596] >> 5 -> FFFF85D4`, then the 0x20F08 `sub_20DCE` call to `sub_21FFC` with source FFFF85C4, destination FFFF859C and length 0x28; offset +0x10 maps FFFF85D4 to FFFF85AC. WO65092 identifies timer/counter lineage but leaves engineering units unresolved. The reader's ×16 is only the Y breakpoint comparison factor. No RPM conversion is supported. Snapshot freshness/order and callback execution remain open.
 
 ## 5. Derived X query operands
 
