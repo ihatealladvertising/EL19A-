@@ -126,7 +126,7 @@ This dossier batch-solves the `0x65000–0x70600` Electronic Throttle Control (E
 | Working RAM | Snapshot Mirror (`sub_20DCE`) | Proven Producer / OBD Anchor | Scaling / Domain Status |
 |---|---|---|---|
 | `FFFF85DA` | `FFFF85B2` (`0x20F08`, 40B block) | Mode 01 `0x0C` / Mode 22 `0x1201` RPM | **`[PROVEN]`** `raw * 12.5 RPM` (used in `0x102E6` via `(FFFF85DA<<8)-0x2000`) |
-| `FFFF85D4` | `FFFF85AC` (`FFFF859C+0x10`) | `U16[FFFF8596] >> 4` (timer capture `48MHz / FFFF85E4`) | **`[PROVEN]`** Raw timer-rate UWORD (`mTTGTVO` denominator, `0x0CD56` `0x6B6E0`, `0x1108A`, `0x0BB56`) |
+| `FFFF85D4` | `FFFF85AC` (`FFFF859C+0x10`) | `U16[FFFF8596] >> 5` (timer capture `48MHz / FFFF85E4`, then one additional shift) | **`[PROVEN]`** Raw timer-rate UWORD; sub_20DCE calls sub_21FFC (source FFFF85C4 → dest FFFF859C, 0x28 bytes), so +0x10 mirrors 85D4 to 85AC (`0x0CD56` `0x6B6E0`, `0x1108A`, `0x0BB56`) |
 | `FFFF85EA` | `FFFF85C2` (`FFFF859C+0x26`) -> **`FFFF196C`** (`0x39678`, `>=0x20`) | ATU-II ICR0A capture (`sub_25804 -> FFFF1C64 -> loc_347C4 -> FFFF85EA`) | **`[PROVEN]`** Raw capture UWORD (`0x11FC4` Y-axis, `0x0E5C0`, `0x0A3C2`) |
 | `FFFF85D8` | `FFFF85B0` (`FFFF859C+0x14`) -> **`FFFF13D8`** (`0x39664`, `>=0x20`) | `FFFF85C4+0x14` (`3BC7C`, `3C1FE`, `3E82E`) | **`[PROVEN]`** Producer closed (`sub_39650`), feeds `0x0CD56` Y-axis & `0x10AC4` |
 | `FFFF85D1` | `FFFF85A9` (`FFFF859C+0x0D`) | `FFFF85C4+0x0D` | **`[PROVEN]`** Byte index on `0x0F3D6`/`0x0F3DE` (`0..128` grid) |
