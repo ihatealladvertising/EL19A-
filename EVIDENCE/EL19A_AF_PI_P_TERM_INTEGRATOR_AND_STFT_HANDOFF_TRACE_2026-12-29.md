@@ -1,0 +1,256 @@
+# EL19A closed-loop A/F PI P-term, integrator and STFT handoff trace
+
+**Date:** 2026-12-29  
+**Disposition:** Additive RECORD_ONLY target evidence update. Gemini's identification of sub_56B3C as the closed-loop O2/A/F PI controller remains the working interpretation.  
+**Target:** Stock Nissan VERSA f501.bin, FID 8CMCKRN5, SH7058/SH705822N, 1 MiB, big-endian.  
+**ROM SHA-256:** bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a  
+**Pinned annotated LST SHA-256:** 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549
+
+## 1. Executive result
+
+The target listing now supports a substantially more complete software model of the A/F PI controller in sub_56B3C:
+
+- the proportional-side calculations use two signed runtime error words at structure offsets +0x420 and +0x422, ROM smoothing/gain bytes at 0x8C8A, 0x89E2 and 0x89E3, and write two signed P terms at FFFF1054+0x63E/+0x640;
+- the integral side uses the two lookup outputs associated with 0x10A54/0x10A64, ROM coefficient bytes 0x8D5F/0x8D60, and per-bank UWORD multipliers at FFFF1054+0x62E/+0x630;
+- the two integral accumulators are conditionally advanced and stored as longwords at FFFF1054+0x634/+0x638;
+- each accumulator is divided by 200 and added to its respective P term at +0x63E/+0x640, producing combined intermediate words at +0x642/+0x644;
+- the combined values pass through the existing two-channel bound and clamp logic and are written to FFFF2118/FFFF211A;
+- the arbitration routine sub_55518 consumes this banked correction state, and the subsequent routine beginning at loc_55264 writes the selected/calculated Bank 1 value into FFFF1C6C (STFT Bank 1).
+
+The P calculation is not a clean symmetric pair of independent error/(abs(error)+constant) equations. The actual register flow shows both divisions using the second error's offset denominator, while the first calculation's zero check references the first denominator. This unusual cross-channel dependency is preserved below rather than normalized into a textbook formula.
+
+The exact source of the two signed error words remains open. Bank 2 STFT storage at FFFF1C6E also lacks a matching direct writer in the bounded literal-address review. Gemini's designation of sub_915A4 as the LTFT update path remains the working baseline; the examined body/caller evidence has not yet tied its output pointer stores to a direct FFFF1C82 commit.
+
+## 2. Proportional-side calculations
+
+### 2.1 Signed error inputs and 500-count shaping term
+
+In the later part of sub_56B3C, the routine loads two signed UWORD-domain working values from the runtime structure rooted at FFFF1054:
+
+- e420 = S16[FFFF1054+0x420], loaded into R9 and subsequently restored as a signed value;
+- e422 = S16[FFFF1054+0x422], loaded into R8 and subsequently restored as a signed value.
+
+The routine forms their magnitudes and stores the working magnitudes at the local GBR block:
+
+- FFFF8B64+0x40 = FFFF8BA4;
+- FFFF8B64+0x42 = FFFF8BA6.
+
+The ROM byte at 0x8C8A is 0x0A (10). The immediate 0x32 (50) is multiplied by that byte, producing a shaping offset of 500. The function adds 500 to both magnitudes:
+
+D420 = abs(e420) + 500
+D422 = abs(e422) + 500
+
+The resulting working denominators are carried in R10 and R14 respectively.
+
+### 2.2 Exact divisor and gain flow
+
+The target instructions at 0x577A2–0x577AE load the second magnitude, add 500, and place D422 in R14/R0. Both subsequent calls to sub_21AC0 receive their denominator in R0 and a MACL product copied to R1 in the delay slot.
+
+For the first proportional term:
+
+- numerator: 500 × e420;
+- divider R0: D422 (the second error's magnitude plus 500);
+- separate branch guard: signed-extended D420 is tested for zero;
+- normal result is negated and ultimately stored at FFFF1054+0x63E.
+
+For the second proportional term:
+
+- numerator: 500 × e422;
+- divider R0: D422;
+- branch guard: signed-extended D422 is tested for zero;
+- normal result is negated and ultimately stored at FFFF1054+0x640.
+
+The two final gain bytes are read directly from ROM:
+
+- ROM[0x89E2] = 0x78 = 120;
+- ROM[0x89E3] = 0x78 = 120.
+
+Each normalized quotient is multiplied by its corresponding 120 byte and divided by 100 (immediate 0x64) using sub_21AC0. The sign is then negated before storage.
+
+The normal-path equations, preserving the observed common denominator, are therefore:
+
+q420 = trunc0((500 × e420) / D422)
+P420 = −trunc0((q420 × 120) / 100)
+
+q422 = trunc0((500 × e422) / D422)
+P422 = −trunc0((q422 × 120) / 100)
+
+The first path has a separate D420 == 0 saturation branch; the second has a D422 == 0 saturation branch. Those guards select signed 16-bit endpoint values based on the sign of their corresponding error. Because the normal denominators are formed as magnitude plus 500, the exceptional paths are guards rather than the normal operating equation.
+
+**Important semantic boundary:** the first proportional division's R0 is unambiguously loaded from R14, which contains D422; its gate uses D420. Do not silently replace this with 500×e420/D420. This may be a deliberate shared normalization or a bank/channel cross-dependency; the software arithmetic is target-proven, while the functional reason for that asymmetry is not.
+
+### 2.3 Proportional outputs
+
+The resulting signed P-side values are staged in:
+
+| Structure offset | Effective RAM | Role |
+|---|---|---|
+| +0x63E | FFFF1692 | First P-side term |
+| +0x640 | FFFF1694 | Second P-side term |
+
+The raw error units, the precise identity of the two channels, and the sensor/target producers of e420/e422 remain unresolved. In particular, this calculation alone does not prove that either word is a direct AFR value in engineering units.
+
+## 3. Integral-rate input and update equation
+
+### 3.1 Lookup results and ROM coefficients
+
+Reuse the already verified 0x10A54/0x10A64 trace in EL19A_WO90201_TRACE_V1.md:
+
+- Bank 1 map 0x10A54 result is stored/clamped into U8[FFFF1054+0x38F];
+- Bank 2 map 0x10A64 result is stored/clamped into U8[FFFF1054+0x390].
+
+The later PI calculation loads two ROM coefficient bytes:
+
+- ROM[0x8D5F] = 0x24 = 36;
+- ROM[0x8D60] = 0x24 = 36.
+
+It multiplies the corresponding UBYTE lookup result by 36, then by the per-channel UWORD state multiplier:
+
+- Bank 1: U16[FFFF1054+0x62E];
+- Bank 2: U16[FFFF1054+0x630].
+
+The signed divider sub_21AC0 receives 125 (immediate 0x7D) as divisor. The per-pass incremental terms are therefore:
+
+dI1 = trunc0(36 × U8[FFFF1054+0x38F] × U16[FFFF1054+0x62E] / 125)
+dI2 = trunc0(36 × U8[FFFF1054+0x390] × U16[FFFF1054+0x630] / 125)
+
+No physical rate, timebase, airflow or fuel-mass unit is assigned to these terms.
+
+### 3.2 Snapshot-aware conditional integration
+
+Before the callback dispatch, the current two-word correction output is copied into the previous-state snapshot:
+
+- FFFF2118 → FFFF2134;
+- FFFF211A → FFFF2136.
+
+The PI update checks the snapshot against the upper and lower correction bounds:
+
+- 0x0917E = 0x7D00 = 32000 = 125%;
+- 0x09180 = 0x4B00 = 19200 = 75%.
+
+For Bank 1, the code compares FFFF2134 with the upper bound, examines the sign of the current Bank 1 integral increment, and, on the alternative branch, compares the snapshot with the lower bound. The resulting hold/admit state is written to U8[FFFF8B64+0xB0] = FFFF8C14.
+
+For Bank 2, the same pattern uses FFFF2136, the corresponding increment register, and the upper/lower bound pair. Its hold/admit state is written to U8[FFFF8B64+0xB1] = FFFF8C15.
+
+These states select zero or the computed increment before the accumulator addition. The branch structure implements directional integration restraint at the correction endpoints: an increment that would drive an already endpoint-limited output farther outward is suppressed; an increment that moves it back inward may be admitted. The flags are explicit software state, not proof of physical sensor units.
+
+### 3.3 Persistent accumulator state
+
+The two accumulator sums are calculated independently:
+
+A1_new = U32[FFFF8B64+0x1C] + admitted_dI1
+A2_new = U32[FFFF8B64+0x20] + admitted_dI2
+
+They are stored as longwords at:
+
+| Structure offset | Effective RAM | Store PC |
+|---|---|---:|
+| +0x634 | FFFF1688 | 0x57BB4 |
+| +0x638 | FFFF168C | 0x57BC4 |
+
+The accumulators are therefore not the same objects as the signed P terms at +0x63E/+0x640.
+
+## 4. P + I combination and output clamp
+
+The code combines each P-side term with its own accumulator contribution:
+
+- the first accumulator sum in R1 is divided by 200 (0xC8) using sub_21AC0, then added to the signed word at FFFF1054+0x63E;
+- the second accumulator sum in R1 is divided by the same 200, then added to the signed word at FFFF1054+0x640.
+
+The combined values are staged at:
+
+| Structure offset | Effective RAM |
+|---|---|
+| +0x642 | FFFF1696 |
+| +0x644 | FFFF1698 |
+
+This confirms the bank-specific accumulator-to-output relation. It also corrects a possible register-flow misreading: at the first combine call, R1 is the first accumulated sum formed at 0x57BA4–0x57BA8; it is not a leftover remainder from the preceding division. At the second combine call, R1 is explicitly loaded from the second accumulator sum (R10).
+
+The combined terms then enter the existing two-channel limit calculation using the ROM bound pairs:
+
+- channel 1: 0x14EF4/0x14EF6;
+- channel 2: 0x14EF8/0x14EFA.
+
+The path uses the 75%/125% calibration limits and the 0x6400 unity reference. It writes the final bounded UWORD outputs:
+
+- FFFF2118 at 0x57CDC;
+- FFFF211A at 0x57CEC.
+
+The previous-state snapshot FFFF2134/FFFF2136 is distinct from these current outputs. The output words remain internal normalized correction factors; a physical injector on-time or AFR unit is not established by this software connection.
+
+## 5. Closed-loop A/F output → STFT Bank 1
+
+The routine beginning at loc_55264 provides the target-side arbitration handoff:
+
+1. It sets GBR to FFFF33CC at 0x55276–0x55278.
+2. It loads R10 with FFFF1C6C at 0x55286.
+3. It calls sub_55518 at 0x55306. That arbiter reads the A/F correction state and mode/permission inputs, and supplies the selected/calculated factor through the FFFF33CC state.
+4. The caller performs its channel/flag and bound processing.
+5. With the normal calculated path selected, 0x55378 writes the calculated word from R6 to @R10 = FFFF1C6C.
+6. On the alternate branch selected by FFFF9BC0.bit1, 0x5537A reads U16[GBR+0] = U16[FFFF33CC] and 0x5537E writes that unity/override value to FFFF1C6C.
+
+This closes the important Bank 1 software edge:
+
+sub_56B3C
+  → FFFF2118 / FFFF211A
+  → sub_55518 arbitration
+  → FFFF33CC / related selection state
+  → loc_55264
+  → U16[FFFF1C6C] (STFT Bank 1)
+
+The direct Bank 1 store is target-proven. Do not automatically duplicate the same exact store claim for FFFF1C6E: the bounded exact-address scan found no matching direct code reference to the Bank 2 STFT word. A computed/base-relative or different caller path may still exist.
+
+## 6. LTFT state and sub_915A4 boundary
+
+Retain Gemini's designation of sub_915A4 as the LTFT update path in the project operating model. The inspected target body and its sub_90EA4 caller establish that it:
+
+- accepts caller-supplied working/output pointers;
+- reads and clamps a signed byte input;
+- calls the 0x1003E/0x0FBA8 and 0x10984/0x0FBC8 lookup paths;
+- fills the caller's FFFF97xx working/qualification block.
+
+The bounded direct trace reviewed so far does not itself show a literal store to FFFF1C82 from sub_915A4, and the direct sub_90EA4 stack output destinations reviewed are in the FFFF97xx working area. This is a remaining writer/commit-point join, not a rejection of Gemini's working LTFT interpretation. The exact path from the controller/short-term state to the persistent LTFT word still needs its pointer/consumer edge to be captured.
+
+Downstream use of the LTFT state is real: sub_706B6 reads FFFF1C6C and FFFF1C82 and combines them with FFFF1C9A and FFFF8494 into a later multiplier/state at FFFF1054+0x53C. This is a consumer, not the LTFT updater.
+
+## 7. Current A/F PI family disposition
+
+| Object / path | Current disposition |
+|---|---|
+| 0x10A54/0x10A64 | Target-traced Bank 1/2 integral-rate map pair; raw UWORD storage and physical units retained as unresolved |
+| 0x8C8A | Target-read smoothing value 10 used with 50 to form the 500 error-shaping offset |
+| 0x89E2/0x89E3 | Target-read P-side gain bytes, both 120; 100 divisor in the P output scaling |
+| 0x8D5F/0x8D60 | Target-read integral increment coefficients, both 36 |
+| +0x62E/+0x630 | Bank-specific UWORD multipliers in integral-rate calculation; physical unit unresolved |
+| +0x634/+0x638 | Bank-specific longword integral accumulators |
+| +0x63E/+0x640 | Signed P-side terms |
+| +0x642/+0x644 | Combined P plus accumulator/200 terms |
+| FFFF2118/FFFF211A | Final bounded banked correction outputs |
+| FFFF8C14/FFFF8C15 | Per-bank conditional-integration hold/admit state bytes |
+| FFFF1C6C | Directly updated STFT Bank 1 word after arbitration |
+| FFFF1C6E | Bank 2 STFT state is identified, but its matching writer has not been joined in the bounded direct-address trace |
+| sub_915A4 / FFFF1C82 | Retain Gemini LTFT-updater interpretation; exact direct/indirect store to the persistent LTFT word remains to be joined |
+
+Keep this A/F PI family separate from the QH0 PI-like block at 0x09746–0x09752 and the seven provisional donor Nissan servo PI placements.
+
+## 8. Remaining bounded discriminators
+
+1. Trace the producer of signed error words FFFF1054+0x420/+0x422, including their relationship to the Gemini-referenced measured/target A/F state. Preserve the common D422 P-side divisor exactly unless a specific caller/alias fact changes it.
+2. Resolve whether the shared second-error magnitude in both P-side divisions is the intended paired-channel normalization or a bank-selection quirk from upstream input construction.
+3. Reuse the PID crosswalk and join the alternate Bank 2 arbitration/write path to FFFF1C6E; do not begin a broad literal search again.
+4. Follow the Gemini-identified LTFT updater's caller-provided output stores to the persistent FFFF1C82/FFFF1C84 words; preserve the already established lookup and caller-qualification subtraces.
+5. Keep physical AFR scale, sensor conversion, timebase, injector on-time, and final hardware endpoint unresolved unless separate target or board evidence proves them.
+
+No broad scan, new scanner, ROM modification, calibration edit or XDF regeneration is required for these discriminators.
+
+## 9. Evidence pins
+
+- Gemini working note gem 12 29 2.txt, blob SHA-1 c1beab0f7c7ecfc926cba94cde9e4cb981a58094.
+- EVIDENCE/EL19A_WO90201_TRACE_V1.md, blob SHA-1 7cd8150d1ede76cfc15525d1594fac24cb52f96b — 0x10A54/0x10A64 geometry, query/callsite and result-store trace.
+- EVIDENCE/EL19A_AF_PI_CALIBRATION_INPUT_MAP_AND_CONTROLLER_RECONCILIATION_2026-12-29.md, blob SHA-1 0099e4143426b7b27057e5ee8e442822ffccd428 — prior controller calibration map and output-bound reconciliation.
+- Pinned annotated LST SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549; relevant ranges include 0x57750–0x5783A, 0x57AA4–0x57CEC, 0x55264–0x55392, and the sub_915A4/sub_90EA4 bodies.
+- V23 XML blob at review start: 0b1d71772b3afe63f6e91035ee4206c828225538 (read-only reference; no definition changed).
+
+## 10. Change boundary
+
+RECORD_ONLY. No ROM, LST, A2L, XML/XDF, axes/scalings, calibration values, scanner/tooling, live ECU data or physical test results changed.
