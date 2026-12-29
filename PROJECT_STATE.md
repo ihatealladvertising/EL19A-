@@ -1147,3 +1147,17 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - The proposed `loc_379B0) → `FFFF18DC) producer relationship for `0x0A552) remains a named bounded discriminator: the current `FFFF84AC) trace still calls the active `FFFF18DC) producer/meaning unresolved. Do not claim the exact `0x0A552) → `FFFF18DC) → `FFFF84AC) edge closed until that writer/gate/query contract is recorded.
 - Next work should reuse the new reports and target callsites; no broad scanner, selector-4, `0x0FEE0) grid, `FFFF183C), `sub_37424) writer, `FFFF1C9A), or `FFFF1598) reference scan should be repeated. WO90273 remains **IN_PROGRESS**.
 - RECORD_ONLY: no ROM, LST, A2L, XML/XDF, calibration values, axes/scalings, or work-order lifecycle changes.
+
+
+## 2026-12-29 — closed-loop A/F PI calibration-input map
+
+- Published and indexed EVIDENCE/EL19A_AF_PI_CALIBRATION_INPUT_MAP_AND_CONTROLLER_RECONCILIATION_2026-12-29.md (blob SHA-1 0099e4143426b7b27057e5ee8e442822ffccd428).
+- Adopted the Gemini operating identification of sub_56B3C as the EL19A closed-loop O2/A/F PI controller and mapped its direct calibration-call structure using the pinned WO90201 target trace.
+- 0x10A54 / 0x10A64 are separate eight-UWORD_BE integral-rate schedule roots, with identical stock payloads [10,10,17,25,27,25,24,22], shared axis base 0x0FB22, separate calls at 0x56D34 / 0x56D48, and result staging at FFFF8BDC / FFFF8BDA.
+- Integrated the distinct two-channel correction-output path to FFFF2118 / FFFF211A: 0x6400 unity reference, channel bound pairs at 0x14EF4/0x14EF8 and 0x14EF6/0x14EFA, 75%/125% clamp words 0x09180/0x0917E, prior-state snapshot at FFFF2134/FFFF2136 and status outputs FFFF8C14/FFFF8C15.
+- Adopted 0x14EE2 → FFFF8ACA as an A/F/STFT arbitration input per the newer Gemini operating interpretation. Kept it distinct from the direct integral-rate maps and did not reassign it to ignition/knock.
+- Recorded the adjacent 0x0E860 / 0x0E878 / 0x0E880 / 0x0E888 / 0x0E898 factor group as a separate FFFF124C/per-channel fuel-timer support branch, not as a proven direct P-gain map.
+- Working distinction remains: A/F PI (sub_56B3C), A/F/STFT arbitration (sub_55518 / sub_553B8 / sub_55F20), QH0 PI-like control (sub_6B484 / 0x09746 block), and the seven provisional donor Nissan servo PI candidates are separate families.
+- Remaining focused target trace: extract the P-term error operand and ROM coefficient, follow the integral-rate map results through their in-function application, and join the banked PI outputs into STFT and the Gemini-identified LTFT update path at sub_915A4. Physical units remain Raw where unproven.
+- WO90390 updated with this checkpoint (blob SHA-1 c08a47ec9c5a05ea8d452084ede8bbcf512465c3; commit 2cd5d31f8676dc5adff9bf22f0b39738b45bbb63). Evidence README update blob SHA-1 6cf42dba5a45e4c98a06d479f742429629ad8213 (commit 81972f60c393d1a8ca17d340125944a2feb0a84a).
+- RECORD_ONLY. No ROM/LST/A2L, XML/XDF, axes/scalings, calibration values or tooling changed.
