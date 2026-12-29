@@ -130,3 +130,15 @@ The pinned listing shows one `callback_process_records_dispatch_30` routine (`0x
 Accordingly, the event ID associated with the target-compatible `sub_B38B2` path is `0x4A80`, not `0x4A60`. The earlier 0x8000 description also remains withdrawn: the source-word clear opcodes encode `E2 00` / immediate zero. The upstream producers of event-buffer bytes at `FFFF2F00+0x19D` and `FFFF2EE4+0x1C3`, and actual runtime event occurrences, remain unresolved.
 
 See `EVIDENCE/EL19A_FFFF1914_1FBA_34A8_SOURCE_RECONCILIATION_V1.md` for the consolidated three-object source and lifecycle report.
+
+## Additive bounded source audit — event payload population (2026-12-29)
+
+The exact payload consumers are confirmed, but this review did not identify the upstream writers for the byte fields themselves:
+
+- `sub_B0F3E` / event 0x4A80 reads three BE UWORDs from `FFFF2F00+0x19D..+0x1A2`; the first word (`+0x19D/+0x19E`) is written to FFFF1914.
+- `sub_B199A` / event 0x2EC0 reads UWORDs at `FFFF2EE4+0x1C3`, `+0x1C5`, and `+0x1C7`; the third (`+0x1C7/+0x1C8`) is written to FFFF1914.
+- `sub_B0FD8` (event 0x4AA0) uses FFFF2EE4+0x12D and nearby status/metadata, not +0x1C7.
+- `sub_B1726` reads FFFF2F00+0x19D and writes derived outputs to FFFF2EE4+0x410/+0x412 and FFFF2F00+0x353; it does not populate the source field.
+- The same displacement 0x19D appears at 0x47C08 with base FFFF1054, so that store is not a writer to FFFF2F00+0x19D.
+
+The upstream event-buffer population for FFFF2F00+0x19D/+0x1A2 and FFFF2EE4+0x1C7/+0x1C8 remains unresolved. These payloads are not promoted to sensor or physical-unit readings. See `EVIDENCE/EL19A_FFFF1914_1FBA_34A8_SOURCE_RECONCILIATION_V1.md` section 7.
