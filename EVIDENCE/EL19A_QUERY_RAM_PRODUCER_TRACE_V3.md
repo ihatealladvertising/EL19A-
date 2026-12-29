@@ -4,7 +4,7 @@ Date: 2026-12-05
 Target: VERSA f501.bin, FID 8CMCKRN5, SH7058  
 Pinned annotated LST SHA-256: `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`
 
-V3 adds the previously missed default write to FFFF13D8. V2 remains valid for the FFFF85AC alternate-writer paths, but this V3 report is the current consolidated handoff.
+V3 adds the previously missed default write to FFFF13D8. Its former FFFF85AC alternate-writer attributions are superseded by the 2026-12-29 effective-address and snapshot-copy correction below.
 
 ## 1. Both query words have a default 0x20 write in sub_28C36
 
@@ -26,9 +26,9 @@ The function pointer at 0x21890 (entry index 5 in the table at 0x2187C) points t
 1. **Computed conditional update:** sub_69B24 at 0x69B6E writes a helper-derived UWORD to FFFF8570. GBR=FFFF8534; opcode C1 1E encodes word displacement 0x1E, effective byte offset +0x3C. It is gated by ROM byte 0x8CD3.bit7 and uses UWORD[0x9534], U32[FFFF2150+0xAC8] after arithmetic shifts, and sub_21AC0; the result is upper-clamped to UWORD range.
 2. **Status clear A:** sub_B3864 at 0xB389C writes zero to FFFF8570 (GBR-relative word displacement 0x1E → effective +0x3C). The companion store at 0xB389E writes zero to FFFF8562 (disp 0x17 → +0x2E). It requires 0x8CD3.bit7 set, 0x87C8.bit7 set, and FFFF3616+6.bit2 clear.
 3. **Status clear B:** sub_B38B2 at 0xB38DE writes zero to FFFF8570 (indexed byte offset +0x3C); its 0xB38DA store clears FFFF8562 (indexed byte offset +0x2E). It requires 0x8CD3.bit7 set, 0x87C8.bit7 clear, and FFFF3616+6.bit2 clear.
-4. **Earlier snapshot claim:** the claimed sub_20DCE 40-byte FFFF85D4 → FFFF85AC copy is not supported by the inspected function listing. `sub_20DCE` performs a verified 0x60-byte bulk copy FFFF8534 → FFFF84D4 and separate word/field operations. Do not retain the FFFF85AC copy claim until a distinct copy call with exact source, destination and length is identified.
+4. **Snapshot copy:** `sub_20DCE` invokes `sub_21FFC` at 0x20F08 with R2=FFFF85C4, R1=FFFF859C and R0=0x28 (40 bytes). This copies source FFFF85D4 at +0x10 to destination FFFF85AC at +0x10. It is distinct from the 0x60-byte FFFF8534 → FFFF84D4 bulk copy.
 
-The second-phase dispatcher mapping is event 0x4A80 → sub_B38B2 and event 0x4A60 → sub_B3864. Both handlers have zero-valued source-bank stores; sub_B3864 is blocked on pinned f501 by ROM[0x87C8].bit7=0. These stores target FFFF8570/FFFF8562, not FFFF85AC. The downstream sub_3964C query path floors FFFF85AC to 0x20 when it observes a value below that floor. The four paths have not been ordered against each other; no exclusive source or physical unit can be assigned.
+The second-phase dispatcher mapping is event 0x4A80 → sub_B38B2 and event 0x4A60 → sub_B3864. Both handlers have zero-valued stores to FFFF8570/FFFF8562; sub_B3864 is blocked on pinned f501 by ROM[0x87C8].bit7=0. They are not FFFF85AC writers. The confirmed FFFF85AC snapshot source is FFFF85D4 via the 40-byte sub_21FFC copy. Its timing/precedence against the downstream `sub_3964C` consumer and any unreviewed alternate writers remains open.
 
 ## 4. FFFF85C2 producer remains unresolved
 
@@ -58,6 +58,14 @@ Dynamic aliases, copy paths, and runtime freshness remain subject to broader cov
 
 On SH7058, GBR-relative `mov.w Rm,@(disp,GBR)` scales the encoded displacement by two. The human-readable symbol expression (`word_8570 - 0x8534 = 0x3C`) is the effective byte offset; the opcode carries `disp=0x1E`. Therefore `C1 1E` with GBR=FFFF8534 writes FFFF8570, while `C1 17` writes FFFF8562. This must not be reinterpreted as FFFF85AC (`FFFF859C+0x10`).
 
-The direct source-bank writers at `sub_69B24:0x69B6E`, `sub_B3864:0xB389C/0xB389E`, and `sub_B38B2:0xB38DA/0xB38DE` update FFFF8570 and/or FFFF8562. They are not FFFF85AC writers. The purported `sub_20DCE` FFFF85D4 → FFFF85AC bulk-copy link is not supported by the inspected `sub_20DCE` listing; retain FFFF85AC's producer as unresolved pending an exact destination-proven copy/write.
+The direct source-bank writers at `sub_69B24:0x69B6E`, `sub_B3864:0xB389C/0xB389E`, and `sub_B38B2:0xB38DA/0xB38DE` update FFFF8570 and/or FFFF8562. They are not FFFF85AC writers. The `sub_20DCE` → `sub_21FFC` 0x28-byte copy is the confirmed FFFF85D4 → FFFF85AC snapshot path; keep only this destination-specific copy as a proven source in this bounded review.
 
 Event selectors in the second-phase dispatcher: `0x4A80 → sub_B38B2`; `0x4A60 → sub_B3864` (blocked on pinned f501 by ROM[0x87C8].bit7=0).
+
+## Correction — snapshot mirror and exact source shift (2026-12-29)
+
+At `sub_20DCE` PC 0x20F08, the caller passes `R2=FFFF85C4` (source), `R1=FFFF859C` (destination), and `R0=0x28` (40-byte length) to `sub_21FFC`, a variable-length longword copy. The `+0x10` source word FFFF85D4 is therefore copied to destination FFFF85AC. The earlier erratum that dismissed this copy path was incorrect; the destination mapping is verified by the call operands and helper contract.
+
+`sub_3470C` sets GBR=FFFF8594, reads U16 FFFF8596 at 0x3471A, shifts right four to produce an intermediate R13, then shifts R13 right once at 0x34758 before storing FFFF85D4 at 0x3475C. Exact stored value: `U16[FFFF8596] >> 5` (not `>> 4`).
+
+Consequently, FFFF85AC has one confirmed snapshot producer path in this reviewed evidence; the alleged computed/status-clear writers actually target FFFF8570/FFFF8562. This is not a global absence-of-other-writers proof. Keep timer timebase and physical-unit interpretations unresolved.
