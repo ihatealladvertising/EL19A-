@@ -5978,7 +5978,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </table>
     <table name="[P] 4-byte Scalar Block 0x0F050 — UBYTE Member 1/4 (0xF050)" category="Main//Unassigned Tuning Candidates//Scalar Block Members" type="1D" scaling="Raw_UBYTE" storageaddress="0x0F050" storagetype="uint8" endian="big" sizex="1" sizey="1">
         <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-        <description>Stock raw value 128 (0x80). Candidate cross-reference: _scalar_blk_4b. This is Member 1/4 of the contiguous four-byte block 0x0F050–0x0F053. Raw UBYTE storage is confirmed; all four stock bytes are 0x80. Runtime meaning and independent tunability remain unassigned.</description>
+        <description>Stock raw value 128 (0x80). Candidate cross-reference: _scalar_blk_4b. This is Member 1/4 of the contiguous four-byte block 0x0F050–0x0F053. Raw UBYTE storage is confirmed; all four stock bytes are 0x80. Runtime meaning and independent tunability remain unassigned. [UPREV KEY MAP]</description>
     </table>
     <table name="[P] 4-byte Scalar Block 0x0F050 — UBYTE Member 2/4 (0xF051)" category="Main//Unassigned Tuning Candidates//Scalar Block Members" type="1D" scaling="Raw_UBYTE" storageaddress="0x0F051" storagetype="uint8" endian="big" sizex="1" sizey="1">
         <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
