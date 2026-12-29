@@ -1,3 +1,12 @@
+## 2026-12-29 — WO90390 opened: end-to-end calibration-table operating model
+
+- Created OPEN work order CONTROL/WO90390.md — “Build the EL19A end-to-end calibration-table operating model and edit-effect atlas.” It covers every root in the current V23 definition and requires target reader/query/branch/result/consumer paths plus quantitative, branch-aware edit-effect predictions.
+- WO90390 explicitly reuses the ordered 15-surface review in CONTROL/WO90389.md without replacing it or changing its IN_PROGRESS status. It also reuses WO90228/WO90232, WO90258/WO90265, WO90271–WO90275 and WO65064; no duplicate census or subsystem lifecycle changes are authorized.
+- User-directed evidence precedence: gem 12 29.txt (blob SHA-1 1ae89e333836d49661be8ba78a785f3eb4f4d030) and gem 12 29 2.txt (blob SHA-1 c1beab0f7c7ecfc926cba94cde9e4cb981a58094) are the working factual baseline for their operating revelations. Do not reopen or refute their conclusions absent a specific, undeniable contradiction in target evidence. Older OPEN labels are historical when a newer Gemini finding has closed the software path.
+- The adopted operating model includes the 64-entry 0x0FEE0 ADC4/MAF-candidate path; both 0x0A552 consumers; 0x094EE Q15 operating-model gain; 0x097F4 load normalization; 0x0AB22 129/130 rich-operation contour; 0x0F050 shared channel-0 reference weighting; sub_56B3C closed-loop O2/A/F PI; sub_55518 arbitration; sub_553B8/sub_55F20 permission/flag path; FFFF8A44 open-loop unity override; FFFF1C6C/6E STFT and FFFF1C82/84 LTFT state; sub_915A4 LTFT update; QH0/ETC maps and PI-like block; three-map ignition-to-Timer11 route; and separate misfire/rotational-roughness tables.
+- The WO requires report EVIDENCE/EL19A_END_TO_END_CALIBRATION_TABLE_OPERATING_MODEL_V1.md, all-root register EVIDENCE/EL19A_END_TO_END_CALIBRATION_TABLE_REGISTER_V1.tsv, and calibration-to-runtime edge ledger EVIDENCE/EL19A_CALIBRATION_TO_RUNTIME_EDGE_LEDGER_V1.tsv. These are planned outputs, not yet published.
+- RECORD_ONLY planning update. No ROM, LST, A2L, XML/XDF, calibration values, axes/scalings, tools or ECU state changed. WO90390 is OPEN and unassigned; no worker FIFO was modified.
+
 ## 2026-12-29 — Gemini operating-notes audit and trim crosswalk
 
 - Published `EVIDENCE/EL19A_GEMINI_2026-12-29_OPERATING_NOTES_AUDIT.md`; the two linked Gemini notes are source inputs, not independent proof.
