@@ -1,3 +1,11 @@
+## 2026-12-29 — V23 0x0F050 UpRev key-map tag
+
+- Updated `CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml`: appended the existing `[UPREV KEY MAP]` description marker to the definition rooted at `0x0F050` (Member 1/4 of the contiguous UBYTE block `0x0F050–0x0F053`). The four-byte block remains represented by its existing four one-byte definitions; only the `0x0F050` member received the tag.
+- The change is marker-only: no table values, scaling, dimensions, axes, categories, or other definition entries were changed. The XML table count is unchanged (950 total tables including nested axes; 488 root definitions / 462 child axes) and opening/closing table element counts remain balanced.
+- Updated `CALIBRATIONS/README.md` with the new XML size and Git blob/commit pin. The XDF and export manifest were not regenerated; the existing V23 XML/XDF mismatch and V24 integration gate remain unchanged.
+- V23 XML: 676,814 bytes; Git blob SHA-1 `c2650460b85a6553183ebe22d18209587d7ae736`; commit `f92e0c559777bc892002d3fc247369919dc62a90`.
+- RECORD_ONLY definition annotation. No ROM bytes, XDF, calibration payload, scaling, axes, or tooling changed.
+
 ## 2026-12-29 — FFFF84AC / 0x094EE operating-model branch and output trace
 
 - Published `EVIDENCE/EL19A_FFFF84AC_094EE_OPERATING_MODEL_TRACE_2026-12-29.md` and indexed it in `EVIDENCE/README.md`.
