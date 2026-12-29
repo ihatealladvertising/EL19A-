@@ -54,16 +54,16 @@ The target startup fill loop writes U32=0x0000264C across FFFF8500..FFFF889C. Th
 
 ### 3.3 Target-compatible event clear; prior 0x8000 claim withdrawn
 
-The earlier P1715 source-lineage note incorrectly described the event 0x4A60 / sub_B38B2 source-bank stores as 0x8000. The pinned listing at 0xB38D4 is bytes `E2 00`, decoded as `mov #0,r2` (the symbol/comment is IVECT1, but the instruction immediate is unambiguously zero). That zero is stored to:
+The earlier P1715 source-lineage note incorrectly described the event 0x4A80 / sub_B38B2 source-bank stores as 0x8000. The pinned listing at 0xB38D4 is bytes `E2 00`, decoded as `mov #0,r2` (the symbol/comment is IVECT1, but the instruction immediate is unambiguously zero). That zero is stored to:
 
 - FFFF8562 at 0xB38DA;
 - FFFF8570 at 0xB38DE.
 
-sub_B38B2 is the event 0x4A60 route. Its gates require ROM[0x8CD3].bit7=1, ROM[0x87C8].bit7=0, and U8[FFFF3616+6].bit2=0. The two ROM gates are satisfied by pinned values 0x80 and 0x00; the dynamic state-bit gate must also pass and the event must actually be dispatched.
+sub_B38B2 is the second-phase event 0x4A80 route. Its gates require ROM[0x8CD3].bit7=1, ROM[0x87C8].bit7=0, and U8[FFFF3616+6].bit2=0. The two ROM gates are satisfied by pinned values 0x80 and 0x00; the dynamic state-bit gate must also pass and the event must actually be dispatched.
 
-sub_B3864 is the event 0x4A80 route. It also has zero stores in its body (`E2 00` at 0xB3884), but requires ROM[0x87C8].bit7=1 and therefore exits on pinned f501, where the byte is 0x00.
+sub_B3864 is the second-phase event 0x4A60 route. It also has zero stores in its body (`E2 00` at 0xB3884), but requires ROM[0x87C8].bit7=1 and therefore exits on pinned f501, where the byte is 0x00.
 
-Consequently, the identified target-compatible 0x4A60 event path can clear FFFF8562 (and FFFF8570) to zero; it does not seed either with 0x8000. No runtime event occurrence is asserted.
+Consequently, the identified target-compatible 0x4A80 event path can clear FFFF8562 (and FFFF8570) to zero; it does not seed either with 0x8000. No runtime event occurrence is asserted.
 
 ## 4. FFFF8572 — low-pass state fed by FFFF8570
 
@@ -76,7 +76,7 @@ The later first-write latch is U8[FFFF1E44+9].bit7:
 - If clear, copy U16[FFFF8570] to U16[FFFF8572] at 0x69B80, then set the latch.
 - If set, use ROM byte 0x8E22 to blend the new FFFF8570 value with the old FFFF8572 value, round, clamp to UWORD, and store the filtered state at 0x69BCA.
 
-The startup fill initializes U16[FFFF8570]=0x0000 and U16[FFFF8572]=0x264C. The event 0x4A60 / sub_B38B2 path can later clear FFFF8570 to zero under its dynamic guard. The identified target paths therefore establish an internally filtered query state, not an independent physical sensor reading.
+The startup fill initializes U16[FFFF8570]=0x0000 and U16[FFFF8572]=0x264C. The event 0x4A80 / sub_B38B2 path can later clear FFFF8570 to zero under its dynamic guard. The identified target paths therefore establish an internally filtered query state, not an independent physical sensor reading.
 
 FFFF8572 feeds loc_69DA4 as a dynamic query. The existing UNM_159 trace remains authoritative for that reader: zero selects the 0x0FA7 fallback, while nonzero paths use the value in scaled-division/bound calculations. The 0x095A6/0x095B4 interval is 4007 upper cap / 789 lower floor.
 
@@ -117,10 +117,16 @@ The first P1715 call at 0x86572 is permitted when `FFFF8502 > FFFF1288 + 600` OR
 
 ## 7. Final boundary and confidence
 
-- **High confidence:** address relationships; callback and subroutine identities; 8CD3 / 87C8 target gate polarity; the first-copy and weighted-filter arithmetic; D32[FFFF34A8] read; local FFFF1584/1586 slew updates; FFFF1FBA local setter; three FFFF128A formula branches; and the event 0x4A60 UWORD clear writes from opcode bytes.
+- **High confidence:** address relationships; callback and subroutine identities; 8CD3 / 87C8 target gate polarity; the first-copy and weighted-filter arithmetic; D32[FFFF34A8] read; local FFFF1584/1586 slew updates; FFFF1FBA local setter; three FFFF128A formula branches; and the event 0x4A80 UWORD clear writes from opcode bytes.
 - **Medium confidence:** the common interpretation of FFFF8564 / FFFF8572 / FFFF857C as filtered internal state words feeding callback/torque qualification logic.
-- **Unresolved:** physical units or sensor origin for FFFF8562/64, FFFF8570/72, D32[FFFF34A8]/FFFF857C, FFFF1914, FFFF13D8, and the callback's local state/step variables; reset/clear lifecycle of FFFF1FBA; actual runtime occurrence of event 0x4A60 and callback invocations.
+- **Unresolved:** physical units or sensor origin for FFFF8562/64, FFFF8570/72, D32[FFFF34A8]/FFFF857C, FFFF1914, FFFF13D8, and the callback's local state/step variables; reset/clear lifecycle of FFFF1FBA; actual runtime occurrence of event 0x4A80 and callback invocations.
 
 Do not assign RPM, vehicle speed, load, temperature, pressure, airflow, torque, injector or throttle units to these values without a separate target-proven conversion or terminal sink.
 
 No ROM, XML/XDF definition, axes/scaling, calibration data, or tool source was changed.
+
+## Event-ID mapping correction (2026-12-29)
+
+The target listing identifies one `callback_process_records_dispatch_30` routine (`0xB01F4`) with two sequential phases. The first phase extracts payload records; the second phase applies event-specific sentinel/clear handlers. The second-phase mapping is `0x4A80 → sub_B38B2` (target-compatible subject to `FFFF361C.bit2=0`) and `0x4A60 → sub_B3864` (blocked on f501 by `ROM[0x87C8].bit7=0`). `sub_B38B2` clears FFFF8562/FFFF8570 to zero (`E2 00`); the corrected event ID is 0x4A80, not 0x4A60.
+
+See `EVIDENCE/EL19A_FFFF1914_1FBA_34A8_SOURCE_RECONCILIATION_V1.md` for the corresponding event-payload source trace and expanded FFFF1914 / FFFF1FBA / FFFF34A8 disposition.
