@@ -181,6 +181,16 @@ def rat_func_normal(coeffs):
         "expression": "",
         "inverse_expression": "NOT_INVERTIBLE",
     }
+    if d == 0 and e == 0 and f == 0:
+        normal.update(
+            {
+                "kind": "INVALID_ZERO_DENOMINATOR",
+                "invalid_reason": "denominator_is_identically_zero",
+                "expression": "UNDEFINED_ZERO_DENOMINATOR",
+                "inverse_expression": "UNDEFINED_ZERO_DENOMINATOR",
+            }
+        )
+        return normal
     if a == 0 and d == 0 and e == 0 and f != 0:
         scale = b / f
         offset = c / f
