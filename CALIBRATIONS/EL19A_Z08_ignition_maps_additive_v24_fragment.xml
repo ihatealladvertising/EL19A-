@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Additive Z08 ignition-family overlay for EL19A_8CMCKRN5. -->
+<roms>
+  <rom>
+    <romid>
+      <xmlid>EL19A_8CMCKRN5_Z08_IGNITION_ADDITIVE_V24</xmlid>
+      <internalidstring>8CMCKRN5</internalidstring>
+      <ecuid>EL19A</ecuid>
+      <memmodel>SH705822N</memmodel>
+      <notes>Merge with the current EL19A_8CMCKRN5 definition only. Do not merge into f501_ETC.xml.</notes>
+    </romid>
+
+    <table name="Z08 ignition family — cold transition [RAW UBYTE] (0x09B2E)" category="Main//Ignition Timing//Z08" type="3D" scaling="Raw_UBYTE" storageaddress="0x09B2E" storagetype="uint8" endian="big" sizex="16" sizey="16">
+      <scaling name="Raw_UBYTE" units="raw target byte" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="8" storagetype="uint8" endian="big" />
+      <table name="Z08 X axis (0x0E4AC)" type="X Axis" scaling="Raw_UBYTE" storageaddress="0x0E4AC" storagetype="uint8" endian="big" sizex="16">
+        <scaling name="Raw_UBYTE" units="raw target coordinate" expression="x" to_byte="x" format="0" storagetype="uint8" endian="big" />
+        <data>8</data><data>16</data><data>24</data><data>32</data><data>40</data><data>48</data><data>56</data><data>64</data><data>72</data><data>80</data><data>88</data><data>96</data><data>104</data><data>112</data><data>120</data><data>128</data>
+      </table>
+      <table name="Z08 Y axis (0x0E4BC)" type="Y Axis" scaling="Raw_UBYTE" storageaddress="0x0E4BC" storagetype="uint8" endian="big" sizey="16">
+        <scaling name="Raw_UBYTE" units="raw target coordinate" expression="x" to_byte="x" format="0" storagetype="uint8" endian="big" />
+        <data>8</data><data>12</data><data>16</data><data>24</data><data>32</data><data>40</data><data>52</data><data>56</data><data>64</data><data>72</data><data>80</data><data>96</data><data>104</data><data>112</data><data>120</data><data>128</data>
+      </table>
+      <description>Verified Z08-family surface. Keep cells raw UBYTE: low7(cell) is the numeric payload and bit7 is propagated separately as a status/selector flag. Do not apply signed, x-minus-128, RPM, load-percent, or degree conversion in this object. Family selection/blending is state- and coolant-dependent through loc_472DC, FFFF1D7D.bit7, and coolant thresholds ROM 0x8F09/0x8F0A. This overlay records the target-backed axes explicitly; it does not replace the curated baseline object.</description>
+    </table>
+
+    <table name="Z08 ignition family — warm A [RAW UBYTE] (0x09C2E)" category="Main//Ignition Timing//Z08" type="3D" scaling="Raw_UBYTE" storageaddress="0x09C2E" storagetype="uint8" endian="big" sizex="16" sizey="16">
+      <scaling name="Raw_UBYTE" units="raw target byte" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="8" storagetype="uint8" endian="big" />
+      <table name="Z08 X axis (0x0E4AC)" type="X Axis" scaling="Raw_UBYTE" storageaddress="0x0E4AC" storagetype="uint8" endian="big" sizex="16"><data>8</data><data>16</data><data>24</data><data>32</data><data>40</data><data>48</data><data>56</data><data>64</data><data>72</data><data>80</data><data>88</data><data>96</data><data>104</data><data>112</data><data>120</data><data>128</data></table>
+      <table name="Z08 Y axis (0x0E4BC)" type="Y Axis" scaling="Raw_UBYTE" storageaddress="0x0E4BC" storagetype="uint8" endian="big" sizey="16"><data>8</data><data>12</data><data>16</data><data>24</data><data>32</data><data>40</data><data>52</data><data>56</data><data>64</data><data>72</data><data>80</data><data>96</data><data>104</data><data>112</data><data>120</data><data>128</data></table>
+      <description>Verified Z08-family surface; raw UBYTE only. low7(cell) is numeric payload; bit7 is propagated separately. Selection/blending is state- and coolant-dependent through loc_472DC, FFFF1D7D.bit7, and ROM 0x8F09/0x8F0A. No signed or degree conversion.</description>
+    </table>
+
+    <table name="Z08 ignition family — warm B [RAW UBYTE] (0x09DAE)" category="Main//Ignition Timing//Z08" type="3D" scaling="Raw_UBYTE" storageaddress="0x09DAE" storagetype="uint8" endian="big" sizex="16" sizey="16">
+      <scaling name="Raw_UBYTE" units="raw target byte" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="8" storagetype="uint8" endian="big" />
+      <table name="Z08 X axis (0x0E4AC)" type="X Axis" scaling="Raw_UBYTE" storageaddress="0x0E4AC" storagetype="uint8" endian="big" sizex="16"><data>8</data><data>16</data><data>24</data><data>32</data><data>40</data><data>48</data><data>56</data><data>64</data><data>72</data><data>80</data><data>88</data><data>96</data><data>104</data><data>112</data><data>120</data><data>128</data></table>
+      <table name="Z08 Y axis (0x0E4BC)" type="Y Axis" scaling="Raw_UBYTE" storageaddress="0x0E4BC" storagetype="uint8" endian="big" sizey="16"><data>8</data><data>12</data><data>16</data><data>24</data><data>32</data><data>40</data><data>52</data><data>56</data><data>64</data><data>72</data><data>80</data><data>96</data><data>104</data><data>112</data><data>120</data><data>128</data></table>
+      <description>Verified Z08-family surface; raw UBYTE only. low7(cell) is numeric payload; bit7 is propagated separately. Selection/blending is state- and coolant-dependent through loc_472DC, FFFF1D7D.bit7, and ROM 0x8F09/0x8F0A. No signed or degree conversion.</description>
+    </table>
+  </rom>
+</roms>
