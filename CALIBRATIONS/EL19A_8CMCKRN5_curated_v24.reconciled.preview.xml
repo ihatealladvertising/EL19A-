@@ -6063,23 +6063,23 @@ V24 supplemental target evidence: Evidence: [SH7058-TARGET / P] sub_22DF8@0x4426
         </table>
     
     <!-- 2026-12-29: high-priority primary-surface candidate reconciliation; raw scalar block members added without overlapping target-proven scalar roots. -->
-    <table name="[P] Rev-Limiter Block Member 2 (Raw UWORD; 0x095D8)" category="Main//Speed &amp; RPM Limiters//Rev Limiter Block Members" type="1D" scaling="Raw_UWORD" storageaddress="0x095D8" storagetype="uint16" endian="big" sizex="1" sizey="1">
+    <table name="Nissan — [P] Rev-Limiter Block Member 2 (Raw UWORD; 0x095D8)" category="Main//Speed &amp; RPM Limiters//Rev Limiter Block Members" type="1D" scaling="Raw_UWORD" storageaddress="0x095D8" storagetype="uint16" endian="big" sizex="1" sizey="1">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <description>Stock raw value 368 (0x0170). Second UWORD_BE member of the contiguous 16-byte candidate block 0x095D6–0x095E5. Repeated raw value 0x0170; individual runtime meaning is unassigned. Keep raw scaling; do not infer a limiter threshold or units.</description>
     </table>
-    <table name="[P] Rev-Limiter Block Member 3 (Raw UWORD; 0x095DA)" category="Main//Speed &amp; RPM Limiters//Rev Limiter Block Members" type="1D" scaling="Raw_UWORD" storageaddress="0x095DA" storagetype="uint16" endian="big" sizex="1" sizey="1">
+    <table name="Nissan — [P] Rev-Limiter Block Member 3 (Raw UWORD; 0x095DA)" category="Main//Speed &amp; RPM Limiters//Rev Limiter Block Members" type="1D" scaling="Raw_UWORD" storageaddress="0x095DA" storagetype="uint16" endian="big" sizex="1" sizey="1">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <description>Stock raw value 368 (0x0170). Third UWORD_BE member of the contiguous 16-byte candidate block 0x095D6–0x095E5. Repeated raw value 0x0170; individual runtime meaning is unassigned. Keep raw scaling; do not infer a limiter threshold or units.</description>
     </table>
-    <table name="[P] Rev-Limiter Block Member 6 (Raw UWORD; 0x095E0)" category="Main//Speed &amp; RPM Limiters//Rev Limiter Block Members" type="1D" scaling="Raw_UWORD" storageaddress="0x095E0" storagetype="uint16" endian="big" sizex="1" sizey="1">
+    <table name="Nissan — [P] Rev-Limiter Block Member 6 (Raw UWORD; 0x095E0)" category="Main//Speed &amp; RPM Limiters//Rev Limiter Block Members" type="1D" scaling="Raw_UWORD" storageaddress="0x095E0" storagetype="uint16" endian="big" sizex="1" sizey="1">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <description>Stock raw value 368 (0x0170). Sixth UWORD_BE member of the contiguous 16-byte candidate block 0x095D6–0x095E5. Repeated raw value 0x0170; individual runtime meaning is unassigned. Keep raw scaling; do not infer a limiter threshold or units.</description>
     </table>
-    <table name="[P] Rev-Limiter Block Member 7 (Raw UWORD; 0x095E2)" category="Main//Speed &amp; RPM Limiters//Rev Limiter Block Members" type="1D" scaling="Raw_UWORD" storageaddress="0x095E2" storagetype="uint16" endian="big" sizex="1" sizey="1">
+    <table name="Nissan — [P] Rev-Limiter Block Member 7 (Raw UWORD; 0x095E2)" category="Main//Speed &amp; RPM Limiters//Rev Limiter Block Members" type="1D" scaling="Raw_UWORD" storageaddress="0x095E2" storagetype="uint16" endian="big" sizex="1" sizey="1">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <description>Stock raw value 368 (0x0170). Seventh UWORD_BE member of the contiguous 16-byte candidate block 0x095D6–0x095E5. Repeated raw value 0x0170; individual runtime meaning is unassigned. Keep raw scaling; do not infer a limiter threshold or units.</description>
     </table>
-    <table name="[P] UWORD Scalar Candidate — 0x09700" category="Main//Unassigned Tuning Candidates//Scalars" type="1D" scaling="Raw_UWORD" storageaddress="0x09700" storagetype="uint16" endian="big" sizex="1" sizey="1">
+    <table name="Nissan — [P] UWORD Scalar Candidate — 0x09700" category="Main//Unassigned Tuning Candidates//Scalars" type="1D" scaling="Raw_UWORD" storageaddress="0x09700" storagetype="uint16" endian="big" sizex="1" sizey="1">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <description>Stock raw value 8192 (0x2000). Candidate cross-reference: _scalar_u16_mid. No target reader, physical units or functional label is established in this definition. Retain as a raw scalar candidate. [UPREV KEY MAP]</description>
     </table>
@@ -6111,19 +6111,19 @@ V24 supplemental target evidence: Evidence: [SH7058-TARGET / P] sub_22DF8@0x4426
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <description>Stock raw value 50 (0x0032). UpRev donor cross-reference: mSLVSP2 (donor description: limiter vehicle-speed decline judgement value); the target routine uses this word as a one-sided correction-state reseed boundary, not a proven vehicle-speed decline threshold. In sub_6B484, the calculated difference d = 2000 - U16[FFFF850C] is compared with this value; when d > 50, the integrator state U16[FFFF1054+0x606] is reseeded from ROM[0x0974E] = 14500. This is not established as a symmetric deadband or physical speed margin. Member 7 of the seven-UWORD_BE parameter block at 0x09746–0x09753; raw identity scaling retained.</description>
     </table>
-    <table name="[P] 4-byte Scalar Block 0x0F050 — UBYTE Member 1/4 (0xF050)" category="Main//Unassigned Tuning Candidates//Scalar Block Members" type="1D" scaling="Raw_UBYTE" storageaddress="0x0F050" storagetype="uint8" endian="big" sizex="1" sizey="1">
+    <table name="Nissan — [P] 4-byte Scalar Block 0x0F050 — UBYTE Member 1/4 (0xF050)" category="Main//Unassigned Tuning Candidates//Scalar Block Members" type="1D" scaling="Raw_UBYTE" storageaddress="0x0F050" storagetype="uint8" endian="big" sizex="1" sizey="1">
         <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
         <description>Stock raw value 128 (0x80). Candidate cross-reference: _scalar_blk_4b. This is Member 1/4 of the contiguous four-byte block 0x0F050–0x0F053. Raw UBYTE storage is confirmed; all four stock bytes are 0x80. Runtime meaning and independent tunability remain unassigned. [UPREV KEY MAP]</description>
     </table>
-    <table name="[P] 4-byte Scalar Block 0x0F050 — UBYTE Member 2/4 (0xF051)" category="Main//Unassigned Tuning Candidates//Scalar Block Members" type="1D" scaling="Raw_UBYTE" storageaddress="0x0F051" storagetype="uint8" endian="big" sizex="1" sizey="1">
+    <table name="Nissan — [P] 4-byte Scalar Block 0x0F050 — UBYTE Member 2/4 (0xF051)" category="Main//Unassigned Tuning Candidates//Scalar Block Members" type="1D" scaling="Raw_UBYTE" storageaddress="0x0F051" storagetype="uint8" endian="big" sizex="1" sizey="1">
         <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
         <description>Stock raw value 128 (0x80). Candidate cross-reference: _scalar_blk_4b. This is Member 2/4 of the contiguous four-byte block 0x0F050–0x0F053. Raw UBYTE storage is confirmed; all four stock bytes are 0x80. Runtime meaning and independent tunability remain unassigned.</description>
     </table>
-    <table name="[P] 4-byte Scalar Block 0x0F050 — UBYTE Member 3/4 (0xF052)" category="Main//Unassigned Tuning Candidates//Scalar Block Members" type="1D" scaling="Raw_UBYTE" storageaddress="0x0F052" storagetype="uint8" endian="big" sizex="1" sizey="1">
+    <table name="Nissan — [P] 4-byte Scalar Block 0x0F050 — UBYTE Member 3/4 (0xF052)" category="Main//Unassigned Tuning Candidates//Scalar Block Members" type="1D" scaling="Raw_UBYTE" storageaddress="0x0F052" storagetype="uint8" endian="big" sizex="1" sizey="1">
         <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
         <description>Stock raw value 128 (0x80). Candidate cross-reference: _scalar_blk_4b. This is Member 3/4 of the contiguous four-byte block 0x0F050–0x0F053. Raw UBYTE storage is confirmed; all four stock bytes are 0x80. Runtime meaning and independent tunability remain unassigned.</description>
     </table>
-    <table name="[P] 4-byte Scalar Block 0x0F050 — UBYTE Member 4/4 (0xF053)" category="Main//Unassigned Tuning Candidates//Scalar Block Members" type="1D" scaling="Raw_UBYTE" storageaddress="0x0F053" storagetype="uint8" endian="big" sizex="1" sizey="1">
+    <table name="Nissan — [P] 4-byte Scalar Block 0x0F050 — UBYTE Member 4/4 (0xF053)" category="Main//Unassigned Tuning Candidates//Scalar Block Members" type="1D" scaling="Raw_UBYTE" storageaddress="0x0F053" storagetype="uint8" endian="big" sizex="1" sizey="1">
         <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
         <description>Stock raw value 128 (0x80). Candidate cross-reference: _scalar_blk_4b. This is Member 4/4 of the contiguous four-byte block 0x0F050–0x0F053. Raw UBYTE storage is confirmed; all four stock bytes are 0x80. Runtime meaning and independent tunability remain unassigned.</description>
     </table>
@@ -6156,155 +6156,155 @@ V24 supplemental target evidence: Evidence: [SH7058-TARGET / P] sub_22DF8@0x4426
         <description>[P] Nissan A2L donor-family alignment: mPROPGRV; Donor A2L: cruise-control proportional gain; R208.6.SERVO_1_2_2; REC_UWORD_C / COMP_0442_S (donor factor 0.00190735 1/s²). Target raw display retained; donor conversion is not applied. Address and UWORD_BE payload are verified, but a target-side reader has not yet been established in the bounded access review. The target address is odd-aligned; retain that structural caveat without treating it as counter-evidence. Stock target UWORD_BE bytes confirmed against both VERSA f501.bin and f501_MOD.bin; raw value 20085 (0x4E75). Preserve raw scaling pending target-specific reader/arithmetic confirmation.</description>
     </table>
 
-        <table name="Knock Control — Knock Sensor Fault Fixed Retard (Q8: raw&lt;&lt;8) (0x0821F)" category="Main//Knock Control//Knock Retard &amp; Authority" type="1D" scaling="Raw_SBYTE" storageaddress="0x0821F" storagetype="int8" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — Knock Control — Knock Sensor Fault Fixed Retard (Q8: raw&lt;&lt;8) (0x0821F)" category="Main//Knock Control//Knock Retard &amp; Authority" type="1D" scaling="Raw_SBYTE" storageaddress="0x0821F" storagetype="int8" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_SBYTE" units="raw signed" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="int8" endian="big" />
             <description>SH-2 verified @ 0x42F46 (sub_429xx): signed byte -5 (0xFB), shifted &lt;&lt;8 (-1280 = -5.0 deg Q8) fixed retard under knock-sensor fault.</description>
         </table>
-        <table name="Signed Ramp/Limiter Bound A (sub_4CC00) (0x0829A)" category="Other//Diagnostics &amp; Internal Monitors//Internal Gates &amp; Control Limits" type="1D" scaling="Raw_SBYTE" storageaddress="0x0829A" storagetype="int8" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — Signed Ramp/Limiter Bound A (sub_4CC00) (0x0829A)" category="Other//Diagnostics &amp; Internal Monitors//Internal Gates &amp; Control Limits" type="1D" scaling="Raw_SBYTE" storageaddress="0x0829A" storagetype="int8" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_SBYTE" units="raw signed" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="int8" endian="big" />
             <description>SH-2 verified @ 0x4CCC8 / 0x4CCEA / 0x4CCF8 (sub_4CC00): signed byte +127 (0x7F).</description>
         </table>
-        <table name="Signed Ramp/Limiter Bound B (sub_4CC00) (0x0829B)" category="Other//Diagnostics &amp; Internal Monitors//Internal Gates &amp; Control Limits" type="1D" scaling="Raw_SBYTE" storageaddress="0x0829B" storagetype="int8" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — Signed Ramp/Limiter Bound B (sub_4CC00) (0x0829B)" category="Other//Diagnostics &amp; Internal Monitors//Internal Gates &amp; Control Limits" type="1D" scaling="Raw_SBYTE" storageaddress="0x0829B" storagetype="int8" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_SBYTE" units="raw signed" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="int8" endian="big" />
             <description>SH-2 verified @ 0x4CD32 (sub_4CC00): signed byte +10 (0x0A).</description>
         </table>
-        <table name="Signed Ramp/Limiter Lower Clamp A (sub_4CC00) (0x0829C)" category="Other//Diagnostics &amp; Internal Monitors//Internal Gates &amp; Control Limits" type="1D" scaling="Raw_SBYTE" storageaddress="0x0829C" storagetype="int8" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — Signed Ramp/Limiter Lower Clamp A (sub_4CC00) (0x0829C)" category="Other//Diagnostics &amp; Internal Monitors//Internal Gates &amp; Control Limits" type="1D" scaling="Raw_SBYTE" storageaddress="0x0829C" storagetype="int8" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_SBYTE" units="raw signed" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="int8" endian="big" />
             <description>SH-2 verified @ 0x4CC14 (sub_4CC00): signed byte -5 (0xFB, &lt;&lt;4 = -80).</description>
         </table>
-        <table name="Signed Ramp/Limiter Upper Clamp A (sub_4CC00) (0x0829D)" category="Other//Diagnostics &amp; Internal Monitors//Internal Gates &amp; Control Limits" type="1D" scaling="Raw_SBYTE" storageaddress="0x0829D" storagetype="int8" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — Signed Ramp/Limiter Upper Clamp A (sub_4CC00) (0x0829D)" category="Other//Diagnostics &amp; Internal Monitors//Internal Gates &amp; Control Limits" type="1D" scaling="Raw_SBYTE" storageaddress="0x0829D" storagetype="int8" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_SBYTE" units="raw signed" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="int8" endian="big" />
             <description>SH-2 verified @ 0x4CC2A (sub_4CC00): signed byte +31 (0x1F, &lt;&lt;4 = +496).</description>
         </table>
-        <table name="Signed Ramp/Limiter Lower Clamp B (sub_4CDE0) (0x0829E)" category="Other//Diagnostics &amp; Internal Monitors//Internal Gates &amp; Control Limits" type="1D" scaling="Raw_SBYTE" storageaddress="0x0829E" storagetype="int8" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — Signed Ramp/Limiter Lower Clamp B (sub_4CDE0) (0x0829E)" category="Other//Diagnostics &amp; Internal Monitors//Internal Gates &amp; Control Limits" type="1D" scaling="Raw_SBYTE" storageaddress="0x0829E" storagetype="int8" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_SBYTE" units="raw signed" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="int8" endian="big" />
             <description>SH-2 verified @ 0x4CDE0 (sub_4CC00): signed byte -5 (0xFB, &lt;&lt;4 = -80).</description>
         </table>
-        <table name="Signed Ramp/Limiter Upper Clamp B (sub_4CEF0) (0x0829F)" category="Other//Diagnostics &amp; Internal Monitors//Internal Gates &amp; Control Limits" type="1D" scaling="Raw_SBYTE" storageaddress="0x0829F" storagetype="int8" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — Signed Ramp/Limiter Upper Clamp B (sub_4CEF0) (0x0829F)" category="Other//Diagnostics &amp; Internal Monitors//Internal Gates &amp; Control Limits" type="1D" scaling="Raw_SBYTE" storageaddress="0x0829F" storagetype="int8" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_SBYTE" units="raw signed" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="int8" endian="big" />
             <description>SH-2 verified @ 0x4CEEA (sub_4CC00): signed byte +28 (0x1C, &lt;&lt;4 = +448).</description>
         </table>
-        <table name="Knock Control — Stored Retard Hold / Gate Count (0x082D2)" category="Main//Knock Control//Knock Control Parameters" type="1D" scaling="Raw_UBYTE" storageaddress="0x082D2" storagetype="uint8" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — Knock Control — Stored Retard Hold / Gate Count (0x082D2)" category="Main//Knock Control//Knock Control Parameters" type="1D" scaling="Raw_UBYTE" storageaddress="0x082D2" storagetype="uint8" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <description>SH-2 verified @ 0x42D46, 0x42DB0, 0x28D08: unsigned byte 10 (0x0A) written to FFFF1EBD+6/+7 and FFFF1EC3/1EC4.</description>
         </table>
-        <table name="Knock Control — 3x3 Max Retard Map Low Load Edge (mADVN1) (0x082DE)" category="Main//Knock Control//Knock Control Parameters" type="1D" scaling="Raw_UBYTE" storageaddress="0x082DE" storagetype="uint8" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — Knock Control — 3x3 Max Retard Map Low Load Edge (mADVN1) (0x082DE)" category="Main//Knock Control//Knock Control Parameters" type="1D" scaling="Raw_UBYTE" storageaddress="0x082DE" storagetype="uint8" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <description>SH-2 verified @ 0x42B34: U8[FFFF859C+8] low load threshold (16) for 3x3 max retard clamp maps 0x0E19C/0x0E1B7.</description>
         </table>
-        <table name="Knock Control — 3x3 Max Retard Map High Load Edge (mADVN2) (0x082DF)" category="Main//Knock Control//Knock Control Parameters" type="1D" scaling="Raw_UBYTE" storageaddress="0x082DF" storagetype="uint8" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — Knock Control — 3x3 Max Retard Map High Load Edge (mADVN2) (0x082DF)" category="Main//Knock Control//Knock Control Parameters" type="1D" scaling="Raw_UBYTE" storageaddress="0x082DF" storagetype="uint8" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <description>SH-2 verified @ 0x42B4A: U8[FFFF859C+8] high load threshold (128) for 3x3 max retard clamp maps 0x0E19C/0x0E1B7.</description>
         </table>
-        <table name="Knock Control — 3x3 Max Retard Map Low RPM_hi Edge (mADVTP1) (0x082E3)" category="Main//Knock Control//Knock Control Parameters" type="1D" scaling="Raw_UBYTE" storageaddress="0x082E3" storagetype="uint8" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — Knock Control — 3x3 Max Retard Map Low RPM_hi Edge (mADVTP1) (0x082E3)" category="Main//Knock Control//Knock Control Parameters" type="1D" scaling="Raw_UBYTE" storageaddress="0x082E3" storagetype="uint8" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <description>SH-2 verified @ 0x42B58: U16[FFFF8494]&gt;&gt;8 low RPM_hi threshold (1) for 3x3 max retard clamp maps 0x0E19C/0x0E1B7.</description>
         </table>
-        <table name="Knock Control — 3x3 Max Retard Map High RPM_hi Edge (mADVTP2) (0x082E4)" category="Main//Knock Control//Knock Control Parameters" type="1D" scaling="Raw_UBYTE" storageaddress="0x082E4" storagetype="uint8" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — Knock Control — 3x3 Max Retard Map High RPM_hi Edge (mADVTP2) (0x082E4)" category="Main//Knock Control//Knock Control Parameters" type="1D" scaling="Raw_UBYTE" storageaddress="0x082E4" storagetype="uint8" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <description>SH-2 verified @ 0x42B70: U16[FFFF8494]&gt;&gt;8 high RPM_hi threshold (83) for 3x3 max retard clamp maps 0x0E19C/0x0E1B7.</description>
         </table>
-        <table name="Knock Control — Stored Retard Weight Share A (mADVWA) (0x082E7)" category="Main//Knock Control//Knock Control Parameters" type="1D" scaling="Raw_UBYTE" storageaddress="0x082E7" storagetype="uint8" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — Knock Control — Stored Retard Weight Share A (mADVWA) (0x082E7)" category="Main//Knock Control//Knock Control Parameters" type="1D" scaling="Raw_UBYTE" storageaddress="0x082E7" storagetype="uint8" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <description>SH-2 verified @ 0x42DE8: stored knock-retard cell weighting share A (0).</description>
         </table>
-        <table name="Knock Control — Stored Retard Weight Share B (mADVWB) (0x082E8)" category="Main//Knock Control//Knock Control Parameters" type="1D" scaling="Raw_UBYTE" storageaddress="0x082E8" storagetype="uint8" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — Knock Control — Stored Retard Weight Share B (mADVWB) (0x082E8)" category="Main//Knock Control//Knock Control Parameters" type="1D" scaling="Raw_UBYTE" storageaddress="0x082E8" storagetype="uint8" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <description>SH-2 verified @ 0x42DF2: stored knock-retard cell weighting share B (255).</description>
         </table>
-        <table name="Option Mask / Gate Scalar [mCUTMSK candidate] (0x08446)" category="Other//Diagnostics &amp; Internal Monitors//Internal Gates &amp; Control Limits" type="1D" scaling="Raw_UBYTE" storageaddress="0x08446" storagetype="uint8" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — Option Mask / Gate Scalar [mCUTMSK candidate] (0x08446)" category="Other//Diagnostics &amp; Internal Monitors//Internal Gates &amp; Control Limits" type="1D" scaling="Raw_UBYTE" storageaddress="0x08446" storagetype="uint8" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <description>SH-2 verified @ 0x41870 -&gt; FFFF1E7C+5; WO65066 direct reference (0x00).</description>
         </table>
-        <table name="Option Gate Scalar [mDQCK candidate] (0x08542)" category="Other//Diagnostics &amp; Internal Monitors//Internal Gates &amp; Control Limits" type="1D" scaling="Raw_UBYTE" storageaddress="0x08542" storagetype="uint8" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — Option Gate Scalar [mDQCK candidate] (0x08542)" category="Other//Diagnostics &amp; Internal Monitors//Internal Gates &amp; Control Limits" type="1D" scaling="Raw_UBYTE" storageaddress="0x08542" storagetype="uint8" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <description>SH-2 verified @ 0x3E5D2 -&gt; tst gate; WO65066 direct reference (0x00).</description>
         </table>
-        <table name="Knock Detection — 8-Band Frequency Exclusion Bitmask (0x086D1)" category="Main//Knock Control//Knock Detection Parameters" type="1D" scaling="Raw_UBYTE" storageaddress="0x086D1" storagetype="uint8" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — Knock Detection — 8-Band Frequency Exclusion Bitmask (0x086D1)" category="Main//Knock Control//Knock Detection Parameters" type="1D" scaling="Raw_UBYTE" storageaddress="0x086D1" storagetype="uint8" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <description>SH-2 verified @ 0x432B8 (sub_4329A): 8-band knock DSP frequency bin exclusion bitmask (0 = all 8 bands enabled).</description>
         </table>
-        <table name="Timer / Counter Limit Scalar [mFRA5TW candidate] (0x08704)" category="Other//Diagnostics &amp; Internal Monitors//Thresholds, Counters &amp; Monitors" type="1D" scaling="Raw_UBYTE" storageaddress="0x08704" storagetype="uint8" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — Timer / Counter Limit Scalar [mFRA5TW candidate] (0x08704)" category="Other//Diagnostics &amp; Internal Monitors//Thresholds, Counters &amp; Monitors" type="1D" scaling="Raw_UBYTE" storageaddress="0x08704" storagetype="uint8" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <description>SH-2 verified across 7 references @ 0x3947E..0x3951C; WO65066 direct reference (10).</description>
         </table>
-        <table name="Knock Control — Enable / Option Flag Byte (bit7 test) (0x087CB)" category="Main//Knock Control//Knock Control Parameters" type="1D" scaling="Raw_UBYTE" storageaddress="0x087CB" storagetype="uint8" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — Knock Control — Enable / Option Flag Byte (bit7 test) (0x087CB)" category="Main//Knock Control//Knock Control Parameters" type="1D" scaling="Raw_UBYTE" storageaddress="0x087CB" storagetype="uint8" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <description>SH-2 verified @ 0x43006 (sub_429xx): knock option/bypass bit7 gate byte (raw 1). Editability (stock 0x01, bit7=0): initializes FFFF1D7D.bit7=0, selecting warm/high-octane ignition trim 0x09C2E and torque-down retard 0x0EAB8/0x0EAE0 over regular-fuel siblings 0x09DAE and 0x0EAC8/0x0EAF0 (dormant/inactive spark-pointer branch on stock ROM unless ROM[0x087CB].bit7=1 or FFFF1D7D.bit7 is set dynamically).</description>
         </table>
-        <table name="Knock Detection — Background Noise IIR Filter Weight (old/256) (0x08938)" category="Main//Knock Control//Knock Detection Parameters" type="1D" scaling="Raw_UBYTE" storageaddress="0x08938" storagetype="uint8" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — Knock Detection — Background Noise IIR Filter Weight (old/256) (0x08938)" category="Main//Knock Control//Knock Detection Parameters" type="1D" scaling="Raw_UBYTE" storageaddress="0x08938" storagetype="uint8" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <description>SH-2 verified @ 0x43692: background noise IIR filter weight (224/256 = 0.875 old, 0.125 new).</description>
         </table>
-        <table name="Knock Detection — Top-N Frequency Bands Summed Count (0x08960)" category="Main//Knock Control//Knock Detection Parameters" type="1D" scaling="Raw_UBYTE" storageaddress="0x08960" storagetype="uint8" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — Knock Detection — Top-N Frequency Bands Summed Count (0x08960)" category="Main//Knock Control//Knock Detection Parameters" type="1D" scaling="Raw_UBYTE" storageaddress="0x08960" storagetype="uint8" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <description>SH-2 verified @ 0x4333C (sub_4329A): number of top sorted frequency bands summed for knock intensity (3).</description>
         </table>
-        <table name="Knock Control — Stored Retard Minimum Load Threshold (0x08996)" category="Main//Knock Control//Knock Control Parameters" type="1D" scaling="Raw_UBYTE" storageaddress="0x08996" storagetype="uint8" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — Knock Control — Stored Retard Minimum Load Threshold (0x08996)" category="Main//Knock Control//Knock Control Parameters" type="1D" scaling="Raw_UBYTE" storageaddress="0x08996" storagetype="uint8" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <description>SH-2 verified @ 0x42D7A / 0x42EF2: U8[FFFF859C+8] minimum load gate (8) for stored knock retard.</description>
         </table>
-        <table name="Knock Control — Active Retard Minimum Load Threshold (0x08997)" category="Main//Knock Control//Knock Control Parameters" type="1D" scaling="Raw_UBYTE" storageaddress="0x08997" storagetype="uint8" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — Knock Control — Active Retard Minimum Load Threshold (0x08997)" category="Main//Knock Control//Knock Control Parameters" type="1D" scaling="Raw_UBYTE" storageaddress="0x08997" storagetype="uint8" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <description>SH-2 verified @ 0x429DE: U8[FFFF859C+8] minimum load gate (10) for active knock retard.</description>
         </table>
-        <table name="Knock Control — Secondary Option Bitmask (bit7 test) (0x08CD1)" category="Main//Knock Control//Knock Control Parameters" type="1D" scaling="Raw_UBYTE" storageaddress="0x08CD1" storagetype="uint8" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — Knock Control — Secondary Option Bitmask (bit7 test) (0x08CD1)" category="Main//Knock Control//Knock Control Parameters" type="1D" scaling="Raw_UBYTE" storageaddress="0x08CD1" storagetype="uint8" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <description>SH-2 verified @ 0x42A6A / 0x42E9C: secondary knock control enable bitmask (134 = 0x86, bit7 set).</description>
         </table>
-        <table name="Ignition &amp; Learning Option Flag Byte (bit7=0x0A0F2 Gate, bit1=Trim-Diff Disabled) [SH7058-TARGET] (0x08CD3)" category="Main//Ignition Timing//Advance, Output Limits &amp; IAT Comp" type="1D" scaling="Raw_UBYTE" storageaddress="0x08CD3" storagetype="uint8" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — Ignition &amp; Learning Option Flag Byte (bit7=0x0A0F2 Gate, bit1=Trim-Diff Disabled) [SH7058-TARGET] (0x08CD3)" category="Main//Ignition Timing//Advance, Output Limits &amp; IAT Comp" type="1D" scaling="Raw_UBYTE" storageaddress="0x08CD3" storagetype="uint8" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <description>SH-2 verified ROM option bitmask (stock 0x80 = 128 = 1000_0000b). Active bit: bit7=1 enables the 0x0A0F2 (and 0x0E850) advance ceiling clamp block in sub_46BC8 @ 0x46D04 (as well as 0x46874, 0x45678, and sub_B263C). Dead/inactive branches on stock ROM: bit1=0 skips (FFFF108F - FFFF108D) in sub_4410E @ 0x4412C and forces FFFF108E=0; bit3=0 skips the branch at 0x47CA0 -&gt; loc_47CFC. ROM Pattern: Scalar uint8=128 (0x80).</description>
         </table>
-        <table name="Knock Control — High-RPM_hi Cutoff / Enable Threshold (0x08E2F)" category="Main//Knock Control//Knock Control Parameters" type="1D" scaling="Raw_UBYTE" storageaddress="0x08E2F" storagetype="uint8" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — Knock Control — High-RPM_hi Cutoff / Enable Threshold (0x08E2F)" category="Main//Knock Control//Knock Control Parameters" type="1D" scaling="Raw_UBYTE" storageaddress="0x08E2F" storagetype="uint8" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <description>SH-2 verified @ 0x42A00: U16[FFFF8494]&gt;&gt;8 high-RPM_hi gate (46) in knock control entry.</description>
         </table>
-        <table name="Knock Control — Minimum Coolant Temp Threshold (U8 FFFF84B4) (0x08ECB)" category="Main//Knock Control//Knock Control Parameters" type="1D" scaling="Raw_UBYTE" storageaddress="0x08ECB" storagetype="uint8" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — Knock Control — Minimum Coolant Temp Threshold (U8 FFFF84B4) (0x08ECB)" category="Main//Knock Control//Knock Control Parameters" type="1D" scaling="Raw_UBYTE" storageaddress="0x08ECB" storagetype="uint8" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <description>SH-2 verified @ 0x429BE: coolant temperature raw threshold (160) in knock control entry.</description>
         </table>
-        <table name="Knock Control — Retard Increment Per Knock Event (Q8 raw; 13 = 0.051 deg) (0x09056)" category="Main//Knock Control//Knock Retard &amp; Authority" type="1D" scaling="Raw_UWORD" storageaddress="0x09056" storagetype="uint16" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — Knock Control — Retard Increment Per Knock Event (Q8 raw; 13 = 0.051 deg) (0x09056)" category="Main//Knock Control//Knock Retard &amp; Authority" type="1D" scaling="Raw_UWORD" storageaddress="0x09056" storagetype="uint16" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
             <description>SH-2 verified @ 0x42AF4: U16 Q8 step (13 = 13/256 deg) added to knock retard state FFFF1034 per detected knock event (U8[FFFF1ACE] &gt; 0).</description>
         </table>
-        <table name="Knock Control — Retard Recovery Rate Step (0x0905E)" category="Main//Knock Control//Knock Retard &amp; Authority" type="1D" scaling="Raw_UWORD" storageaddress="0x0905E" storagetype="uint16" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — Knock Control — Retard Recovery Rate Step (0x0905E)" category="Main//Knock Control//Knock Retard &amp; Authority" type="1D" scaling="Raw_UWORD" storageaddress="0x0905E" storagetype="uint16" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
             <description>SH-2 verified @ 0x42EAE: U16 recovery step (307) applied when subtracting retard in sub_429xx.</description>
         </table>
-        <table name="Knock Control — Retard Window Upper Limit (0x090B0)" category="Main//Knock Control//Knock Retard &amp; Authority" type="1D" scaling="Raw_SWORD" storageaddress="0x090B0" storagetype="int16" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — Knock Control — Retard Window Upper Limit (0x090B0)" category="Main//Knock Control//Knock Retard &amp; Authority" type="1D" scaling="Raw_SWORD" storageaddress="0x090B0" storagetype="int16" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_SWORD" units="raw signed" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="10" storagetype="int16" endian="big" />
             <description>SH-2 verified @ 0x43022: signed S16 upper comparison guard (+8192 = 0x2000) against FFFF1054+0xA6.</description>
         </table>
-        <table name="Knock Control — Retard Window Lower Limit (0x090B2)" category="Main//Knock Control//Knock Retard &amp; Authority" type="1D" scaling="Raw_SWORD" storageaddress="0x090B2" storagetype="int16" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — Knock Control — Retard Window Lower Limit (0x090B2)" category="Main//Knock Control//Knock Retard &amp; Authority" type="1D" scaling="Raw_SWORD" storageaddress="0x090B2" storagetype="int16" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_SWORD" units="raw signed" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="10" storagetype="int16" endian="big" />
             <description>SH-2 verified @ 0x42FEC: signed S16 lower comparison guard (-8192 = 0xE000) against FFFF1054+0xA6.</description>
         </table>
-        <table name="[P] Intake / MAF Upper Bound Scalar [mAFHMAX candidate] (0x0913A)" category="Main//Airflow &amp; MAF//Conditioning &amp; Filtering" type="1D" scaling="Raw_UWORD" storageaddress="0x0913A" storagetype="uint16" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — [P] Intake / MAF Upper Bound Scalar [mAFHMAX candidate] (0x0913A)" category="Main//Airflow &amp; MAF//Conditioning &amp; Filtering" type="1D" scaling="Raw_UWORD" storageaddress="0x0913A" storagetype="uint16" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
             <description>SH-2 verified across 10 references @ 0x330F4..0x3311C (UWORD 956 = 0x03BC; ~4.67V in 10-bit ADC units).</description>
         </table>
-        <table name="APS Sensor High Diagnostic Bound A (mAPSVH) (0x091C2)" category="Main//Electronic Throttle Control//TVO &amp; Pulsation Limiters" type="1D" scaling="Raw_UWORD" storageaddress="0x091C2" storagetype="uint16" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — APS Sensor High Diagnostic Bound A (mAPSVH) (0x091C2)" category="Main//Electronic Throttle Control//TVO &amp; Pulsation Limiters" type="1D" scaling="Raw_UWORD" storageaddress="0x091C2" storagetype="uint16" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
             <description>SH-2 verified @ 0x64C60 / 0x64E94 / 0x68378 / 0x6880A / 0x98398: UWORD 964 (0x03C4; ~4.71V in 10-bit ADC counts).</description>
         </table>
-        <table name="APS Sensor High Diagnostic Bound B (0x091C4)" category="Main//Electronic Throttle Control//TVO &amp; Pulsation Limiters" type="1D" scaling="Raw_UWORD" storageaddress="0x091C4" storagetype="uint16" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — APS Sensor High Diagnostic Bound B (0x091C4)" category="Main//Electronic Throttle Control//TVO &amp; Pulsation Limiters" type="1D" scaling="Raw_UWORD" storageaddress="0x091C4" storagetype="uint16" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
             <description>SH-2 verified @ 0x98450: UWORD 1000 (0x03E8; ~4.88V in 10-bit ADC counts).</description>
         </table>
-        <table name="APS Sensor Low Diagnostic Bound (mAPSVL) (0x091C6)" category="Main//Electronic Throttle Control//TVO &amp; Pulsation Limiters" type="1D" scaling="Raw_UWORD" storageaddress="0x091C6" storagetype="uint16" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — APS Sensor Low Diagnostic Bound (mAPSVL) (0x091C6)" category="Main//Electronic Throttle Control//TVO &amp; Pulsation Limiters" type="1D" scaling="Raw_UWORD" storageaddress="0x091C6" storagetype="uint16" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
             <description>SH-2 verified @ 0x64E84 / 0x6836C / 0x687F8: UWORD 60 (0x003C; ~0.29V in 10-bit ADC counts).</description>
         </table>
-        <table name="Knock Control — Maximum Retard Slew Step Per Update (Q8: 1280 = 5.0 deg) (0x0923A)" category="Main//Knock Control//Knock Retard &amp; Authority" type="1D" scaling="Raw_UWORD" storageaddress="0x0923A" storagetype="uint16" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — Knock Control — Maximum Retard Slew Step Per Update (Q8: 1280 = 5.0 deg) (0x0923A)" category="Main//Knock Control//Knock Retard &amp; Authority" type="1D" scaling="Raw_UWORD" storageaddress="0x0923A" storagetype="uint16" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
             <description>SH-2 verified @ 0x42F78: U16 Q8 step clamp (1280 = 5.0 deg) limiting per-update retard change.</description>
         </table>
-        <table name="Knock Detection — Background Noise Fault / Reset Fill (0x094EC)" category="Main//Knock Control//Knock Detection Parameters" type="1D" scaling="Raw_UWORD" storageaddress="0x094EC" storagetype="uint16" endian="big" sizex="1" sizey="1">
+        <table name="Nissan — Knock Detection — Background Noise Fault / Reset Fill (0x094EC)" category="Main//Knock Control//Knock Detection Parameters" type="1D" scaling="Raw_UWORD" storageaddress="0x094EC" storagetype="uint16" endian="big" sizex="1" sizey="1">
             <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
             <description>SH-2 verified @ 0x43618 (sub_435EC) and 0x29100: U16 reset fill value (65535) for knock background noise array.</description>
         </table>
-        <table name="[P] Threshold-Binned Monitor Lookup Table (sub_81Fxx -&gt; FFFF1054+0x13A) (0x09ADE)" category="Other//Diagnostics &amp; Internal Monitors//Thresholds, Counters &amp; Monitors" type="3D" scaling="Raw_UBYTE" storageaddress="0x09ADE" storagetype="uint8" endian="big" sizex="8" sizey="8">
+        <table name="Nissan — [P] Threshold-Binned Monitor Lookup Table (sub_81Fxx -&gt; FFFF1054+0x13A) (0x09ADE)" category="Other//Diagnostics &amp; Internal Monitors//Thresholds, Counters &amp; Monitors" type="3D" scaling="Raw_UBYTE" storageaddress="0x09ADE" storagetype="uint8" endian="big" sizex="8" sizey="8">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <table name="X Threshold Vector @ 0x0DED0 (U8 FFFF84B4+6 ECT)" type="X Axis" scaling="Axis_Raw" storageaddress="0x0DED0" storagetype="uint8" endian="big" sizex="8">
                 <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -6314,7 +6314,7 @@ V24 supplemental target evidence: Evidence: [SH7058-TARGET / P] sub_22DF8@0x4426
             </table>
             <description>Adjudicated per WO90381: 8x8 UBYTE table (all 0x64 = 100 in stock EL19A) indexed at 0x81FE0..0x8203A. Row bin (0..7) comes from U8[FFFF859C+8] search on 0x0DEC8; col bin (0..7) from U8[FFFF84B4+6] search on 0x0DED0.</description>
         </table>
-        <table name="3D AXIS uint8 4x4 [CONST] Sibling B (0x0AFD2)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AFD2" storagetype="uint8" endian="big" sizex="4" sizey="4">
+        <table name="Nissan — 3D AXIS uint8 4x4 [CONST] Sibling B (0x0AFD2)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AFD2" storagetype="uint8" endian="big" sizex="4" sizey="4">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <table name="AXIS_0x0E3EF" type="X Axis" scaling="Raw_UBYTE" storageaddress="0x0E3EF" storagetype="uint8" endian="big" sizex="4">
                 <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -6324,7 +6324,7 @@ V24 supplemental target evidence: Evidence: [SH7058-TARGET / P] sub_22DF8@0x4426
             </table>
             <description>Adjudicated per WO90381 / FND-000092: CONST uint8[16] all=0 sibling of 0x0AFC2 (sub_6D750 -&gt; sub_22B44 @ 0x6D7DE).</description>
         </table>
-        <table name="3D AXIS uint8 4x4 [CONST] Sibling C (0x0AFE2)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AFE2" storagetype="uint8" endian="big" sizex="4" sizey="4">
+        <table name="Nissan — 3D AXIS uint8 4x4 [CONST] Sibling C (0x0AFE2)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AFE2" storagetype="uint8" endian="big" sizex="4" sizey="4">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <table name="AXIS_0x0E3EF" type="X Axis" scaling="Raw_UBYTE" storageaddress="0x0E3EF" storagetype="uint8" endian="big" sizex="4">
                 <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -6334,7 +6334,7 @@ V24 supplemental target evidence: Evidence: [SH7058-TARGET / P] sub_22DF8@0x4426
             </table>
             <description>Adjudicated per WO90381 / FND-000092: CONST uint8[16] all=0 sibling of 0x0AFC2 (sub_6D750 -&gt; sub_22B44 @ 0x6D7DE).</description>
         </table>
-        <table name="[P] RPM-Band Step Increment Curve (sub_77F80 -&gt; sub_7AB22) (0x0DEDA)" category="Other//Diagnostics &amp; Internal Monitors//Thresholds, Counters &amp; Monitors" type="2D" scaling="Raw_UBYTE" storageaddress="0x0DEDA" storagetype="uint8" endian="big" sizey="5">
+        <table name="Nissan — [P] RPM-Band Step Increment Curve (sub_77F80 -&gt; sub_7AB22) (0x0DEDA)" category="Other//Diagnostics &amp; Internal Monitors//Thresholds, Counters &amp; Monitors" type="2D" scaling="Raw_UBYTE" storageaddress="0x0DEDA" storagetype="uint8" endian="big" sizey="5">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <table name="RPM Band Index (0..4; U8 FFFF2150+0x1FA)" type="Static Y Axis" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="5">
                 <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -6346,7 +6346,7 @@ V24 supplemental target evidence: Evidence: [SH7058-TARGET / P] sub_22DF8@0x4426
             </table>
             <description>SH-2 verified 5-byte UBYTE vector [13, 13, 32, 64, 128] indexed 0..4 by U8[FFFF2150+0x1FA] (populated in sub_77F80 from RPM_hi vs 0x0ED0E/0x0ED1E) and added at 0x7AB2C/0x7AB52.</description>
         </table>
-        <table name="Knock Control — Maximum Retard Clamp Map A (FFFF1D7F.bit7 == 0) (0x0E19C)" category="Main//Knock Control//Knock Retard &amp; Authority" type="3D" scaling="Raw_UBYTE" storageaddress="0x0E19C" storagetype="uint8" endian="big" sizex="3" sizey="3">
+        <table name="Nissan — Knock Control — Maximum Retard Clamp Map A (FFFF1D7F.bit7 == 0) (0x0E19C)" category="Main//Knock Control//Knock Retard &amp; Authority" type="3D" scaling="Raw_UBYTE" storageaddress="0x0E19C" storagetype="uint8" endian="big" sizex="3" sizey="3">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <table name="Load Band Index (0..2 via 0x082DE/0x082DF)" type="Static X Axis" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="3">
                 <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -6362,7 +6362,7 @@ V24 supplemental target evidence: Evidence: [SH7058-TARGET / P] sub_22DF8@0x4426
             </table>
             <description>SH-2 verified at 0x42B90 (sub_429xx, selected when FFFF1D7F.bit7 == 0). Payload [0,0,0, 7,10,7, 7,10,7] is negated and shifted &lt;&lt;8 (-256 * cell -&gt; Q8 deg max retard clamp, 0..-10 deg). Column index (0..2) uses U8[FFFF859C+8] thresholds 0x082DE/0x082DF; row index (0..2) uses U16[FFFF8494]&gt;&gt;8 thresholds 0x082E3/0x082E4. Editability: paired with 0x0E1B7 (FFFF1D7F.bit7 == 1) with identical stock payload; edit both identically unless deliberately separating knock-retard modes.</description>
         </table>
-        <table name="Knock Control — Maximum Retard Clamp Map B (FFFF1D7F.bit7 == 1) (0x0E1B7)" category="Main//Knock Control//Knock Retard &amp; Authority" type="3D" scaling="Raw_UBYTE" storageaddress="0x0E1B7" storagetype="uint8" endian="big" sizex="3" sizey="3">
+        <table name="Nissan — Knock Control — Maximum Retard Clamp Map B (FFFF1D7F.bit7 == 1) (0x0E1B7)" category="Main//Knock Control//Knock Retard &amp; Authority" type="3D" scaling="Raw_UBYTE" storageaddress="0x0E1B7" storagetype="uint8" endian="big" sizex="3" sizey="3">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <table name="Load Band Index (0..2 via 0x082DE/0x082DF)" type="Static X Axis" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="3">
                 <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -6378,7 +6378,7 @@ V24 supplemental target evidence: Evidence: [SH7058-TARGET / P] sub_22DF8@0x4426
             </table>
             <description>SH-2 verified at 0x42F58 (sub_429xx, selected when FFFF1D7F.bit7 == 1). Companion to 0x0E19C with identical [0,0,0, 7,10,7, 7,10,7] Q8 deg retard clamp magnitude (-1 deg/LSB). Editability: paired with 0x0E19C (FFFF1D7F.bit7 == 0); edit both identically unless deliberately separating knock-retard modes.</description>
         </table>
-        <table name="[P] Ignition Timing Coordinator Correction Curve D (0x44376) (0x0E4F4)" category="Main//Ignition Timing//Correction Inputs (Provisional)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E4F4" storagetype="uint8" endian="big" sizey="8">
+        <table name="Nissan — [P] Ignition Timing Coordinator Correction Curve D (0x44376) (0x0E4F4)" category="Main//Ignition Timing//Correction Inputs (Provisional)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E4F4" storagetype="uint8" endian="big" sizey="8">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <table name="Y Sample Index 0..7 (physical query unresolved)" type="Static Y Axis" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8">
                 <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -6393,7 +6393,7 @@ V24 supplemental target evidence: Evidence: [SH7058-TARGET / P] sub_22DF8@0x4426
             </table>
             <description>SH-2 verified sub_22DF8 8-pt UBYTE companion to 0x0E4E4/0x0E4EC in sub_443xx (stock all 0x00).</description>
         </table>
-        <table name="[P] Ignition Timing Coordinator Correction Curve C (0x4433A) (0x0E504)" category="Main//Ignition Timing//Correction Inputs (Provisional)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E504" storagetype="uint8" endian="big" sizey="8">
+        <table name="Nissan — [P] Ignition Timing Coordinator Correction Curve C (0x4433A) (0x0E504)" category="Main//Ignition Timing//Correction Inputs (Provisional)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E504" storagetype="uint8" endian="big" sizey="8">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <table name="Y Sample Index 0..7 (physical query unresolved)" type="Static Y Axis" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8">
                 <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -6408,7 +6408,7 @@ V24 supplemental target evidence: Evidence: [SH7058-TARGET / P] sub_22DF8@0x4426
             </table>
             <description>SH-2 verified sub_22DF8 8-pt UBYTE companion to 0x0E4E4/0x0E4EC in sub_443xx (stock all 0x00).</description>
         </table>
-        <table name="2D IMPL uint8 16x1 [CONST] (0x0E538)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E538" storagetype="uint8" endian="big" sizey="16">
+        <table name="Nissan — 2D IMPL uint8 16x1 [CONST] (0x0E538)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E538" storagetype="uint8" endian="big" sizey="16">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <table name="Static raw UWORD grid [16 points; 0..240 step 16; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
                 <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -6431,7 +6431,7 @@ V24 supplemental target evidence: Evidence: [SH7058-TARGET / P] sub_22DF8@0x4426
             </table>
             <description>SH-2 verified @ 0x4630E: CONST uint8[16] all=0x00 companion to 0x0E548 (U8[FFFF84D4+0x4A] query via sub_22E10; multiplied together &gt;&gt; 21 at 0x4632C).</description>
         </table>
-        <table name="2D IMPL uint8 16x1 [CONST] (0x0E558)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E558" storagetype="uint8" endian="big" sizey="16">
+        <table name="Nissan — 2D IMPL uint8 16x1 [CONST] (0x0E558)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E558" storagetype="uint8" endian="big" sizey="16">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <table name="Static raw UWORD grid [16 points; 0..240 step 16; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
                 <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -6454,7 +6454,7 @@ V24 supplemental target evidence: Evidence: [SH7058-TARGET / P] sub_22DF8@0x4426
             </table>
             <description>SH-2 verified @ 0x462C8: CONST uint8[16] all=0x00 companion to 0x0E548 (clamped FFFF849A query via sub_22E10 (alt branch of 0x0E548); multiplied together &gt;&gt; 21 at 0x4632C).</description>
         </table>
-        <table name="2D IMPL uint8 16x1 [CONST] (0x0E568)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E568" storagetype="uint8" endian="big" sizey="16">
+        <table name="Nissan — 2D IMPL uint8 16x1 [CONST] (0x0E568)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E568" storagetype="uint8" endian="big" sizey="16">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <table name="Static raw UWORD grid [16 points; 0..240 step 16; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
                 <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -6477,7 +6477,7 @@ V24 supplemental target evidence: Evidence: [SH7058-TARGET / P] sub_22DF8@0x4426
             </table>
             <description>SH-2 verified @ 0x462EE: CONST uint8[16] all=0x00 companion to 0x0E548 (U8[FFFF859C+0xC] query via sub_22E10; multiplied together &gt;&gt; 21 at 0x4632C).</description>
         </table>
-        <table name="2D IMPL uint8 8x1 [CONST] (0x0E578)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E578" storagetype="uint8" endian="big" sizey="8">
+        <table name="Nissan — 2D IMPL uint8 8x1 [CONST] (0x0E578)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E578" storagetype="uint8" endian="big" sizey="8">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <table name="Clamped State Index 0..7 (U8 FFFF8486)" type="Static Y Axis" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8">
                 <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -6492,7 +6492,7 @@ V24 supplemental target evidence: Evidence: [SH7058-TARGET / P] sub_22DF8@0x4426
             </table>
             <description>SH-2 verified @ 0x46306: CONST uint8[8] all=0x00 indexed 0..7 by clamped U8[FFFF8480+6], multiplied with 0x0E538..0x0E568 &gt;&gt; 21.</description>
         </table>
-        <table name="2D IMPL uint8 8x1 [CONST] (0x0E5D0)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E5D0" storagetype="uint8" endian="big" sizey="8">
+        <table name="Nissan — 2D IMPL uint8 8x1 [CONST] (0x0E5D0)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E5D0" storagetype="uint8" endian="big" sizey="8">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
                 <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -6507,7 +6507,7 @@ V24 supplemental target evidence: Evidence: [SH7058-TARGET / P] sub_22DF8@0x4426
             </table>
             <description>SH-2 verified @ 0x5B576 (sub_22DF8): CONST uint8[8] all=0x00 branch sibling of 0x0E5E8.</description>
         </table>
-        <table name="2D IMPL uint8 8x1 [CONST] (0x0E5D8)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E5D8" storagetype="uint8" endian="big" sizey="8">
+        <table name="Nissan — 2D IMPL uint8 8x1 [CONST] (0x0E5D8)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E5D8" storagetype="uint8" endian="big" sizey="8">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
                 <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -6522,7 +6522,7 @@ V24 supplemental target evidence: Evidence: [SH7058-TARGET / P] sub_22DF8@0x4426
             </table>
             <description>SH-2 verified @ 0x5B56A (sub_22DF8): CONST uint8[8] all=0x00 branch sibling of 0x0E5E8.</description>
         </table>
-        <table name="2D IMPL uint8 8x1 [CONST] (0x0E5E0)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E5E0" storagetype="uint8" endian="big" sizey="8">
+        <table name="Nissan — 2D IMPL uint8 8x1 [CONST] (0x0E5E0)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E5E0" storagetype="uint8" endian="big" sizey="8">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
                 <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -6537,7 +6537,7 @@ V24 supplemental target evidence: Evidence: [SH7058-TARGET / P] sub_22DF8@0x4426
             </table>
             <description>SH-2 verified @ 0x5B56E (sub_22DF8): CONST uint8[8] all=0x00 branch sibling of 0x0E5E8.</description>
         </table>
-        <table name="2D IMPL uint8 8x1 [CONST] (0x0E890)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E890" storagetype="uint8" endian="big" sizey="8">
+        <table name="Nissan — 2D IMPL uint8 8x1 [CONST] (0x0E890)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E890" storagetype="uint8" endian="big" sizey="8">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
                 <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -6552,7 +6552,7 @@ V24 supplemental target evidence: Evidence: [SH7058-TARGET / P] sub_22DF8@0x4426
             </table>
             <description>SH-2 verified @ 0x4A6B0 (sub_22DF8): CONST uint8[8] all=128 (0x80), query U16[FFFF8494]&gt;&gt;7.</description>
         </table>
-        <table name="2D IMPL uint8 8x1 [CONST] (0x0E8A8)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E8A8" storagetype="uint8" endian="big" sizey="8">
+        <table name="Nissan — 2D IMPL uint8 8x1 [CONST] (0x0E8A8)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E8A8" storagetype="uint8" endian="big" sizey="8">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
                 <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -6567,7 +6567,7 @@ V24 supplemental target evidence: Evidence: [SH7058-TARGET / P] sub_22DF8@0x4426
             </table>
             <description>SH-2 verified @ 0x4A5A8 (sub_22DF8): CONST uint8[8] all=20 (0x14), sibling of 0x0E8B0.</description>
         </table>
-        <table name="[P] Mode-Selected Operating Curve (0x4FEAE -&gt; sub_22DF8 -&gt; FFFF2150+0x554) (0x0E994)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E994" storagetype="uint8" endian="big" sizey="8">
+        <table name="Nissan — [P] Mode-Selected Operating Curve (0x4FEAE -&gt; sub_22DF8 -&gt; FFFF2150+0x554) (0x0E994)" category="Other//Unknown-Use &amp; Unconfirmed Candidates//2D Curves" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E994" storagetype="uint8" endian="big" sizey="8">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
                 <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -6628,35 +6628,35 @@ V24 supplemental target evidence: Evidence: [SH7058-TARGET / P] sub_22DF8@0x4426
             </table>
             <description>SH-2 verified @ 0x44D12 (sub_22E10): 16-pt UBYTE upper-clamp companion paired with 0x0EAC8 when FFFF1D7D.bit7==1 (DORMANT/INACTIVE after init via ROM[0x087CB].bit7=0; query FFFF859C+0xD -&gt; FFFF1307; stock all 0xFF). Active high-octane companion: 0x0EAE0.</description>
         </table>
-        <table name="[P] EVAP Diagnostic / Emissions Curve (sub_A3xxx @ 0xA3DA4) (0x0EC10)" category="Main//Engine Diagnostics//EVAP &amp; Emissions" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EC10" storagetype="uint8" endian="big" sizey="8">
+        <table name="Nissan — [P] EVAP Diagnostic / Emissions Curve (sub_A3xxx @ 0xA3DA4) (0x0EC10)" category="Main//Engine Diagnostics//EVAP &amp; Emissions" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EC10" storagetype="uint8" endian="big" sizey="8">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <table name="Y Axis Raw @ 0x0F0CE" type="Y Axis" scaling="Axis_Raw" storageaddress="0x0F0CE" storagetype="uint8" endian="big" sizey="8">
                 <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             </table>
             <description>SH-2 verified @ 0xA3DA4 (sub_22EFC): active 8-pt UBYTE EVAP/emissions curve sharing Y-axis 0x0F0CE with 0x0EC08.</description>
         </table>
-        <table name="[P] EVAP Diagnostic / Emissions Curve (sub_A3xxx @ 0xA3D8E) (0x0EC18)" category="Main//Engine Diagnostics//EVAP &amp; Emissions" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EC18" storagetype="uint8" endian="big" sizey="8">
+        <table name="Nissan — [P] EVAP Diagnostic / Emissions Curve (sub_A3xxx @ 0xA3D8E) (0x0EC18)" category="Main//Engine Diagnostics//EVAP &amp; Emissions" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EC18" storagetype="uint8" endian="big" sizey="8">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <table name="Y Axis Raw @ 0x0F0CE" type="Y Axis" scaling="Axis_Raw" storageaddress="0x0F0CE" storagetype="uint8" endian="big" sizey="8">
                 <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             </table>
             <description>SH-2 verified @ 0xA3D8E (sub_22EFC): active 8-pt UBYTE EVAP/emissions curve sharing Y-axis 0x0F0CE with 0x0EC08.</description>
         </table>
-        <table name="[P] EVAP Diagnostic / Emissions Curve (sub_A3xxx @ 0xA3D9C) (0x0EC20)" category="Main//Engine Diagnostics//EVAP &amp; Emissions" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EC20" storagetype="uint8" endian="big" sizey="8">
+        <table name="Nissan — [P] EVAP Diagnostic / Emissions Curve (sub_A3xxx @ 0xA3D9C) (0x0EC20)" category="Main//Engine Diagnostics//EVAP &amp; Emissions" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EC20" storagetype="uint8" endian="big" sizey="8">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <table name="Y Axis Raw @ 0x0F0CE" type="Y Axis" scaling="Axis_Raw" storageaddress="0x0F0CE" storagetype="uint8" endian="big" sizey="8">
                 <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             </table>
             <description>SH-2 verified @ 0xA3D9C (sub_22EFC): active 8-pt UBYTE EVAP/emissions curve sharing Y-axis 0x0F0CE with 0x0EC08.</description>
         </table>
-        <table name="[P] EVAP Diagnostic / Emissions Curve (sub_A3xxx @ 0xA3DCC) (0x0EC28)" category="Main//Engine Diagnostics//EVAP &amp; Emissions" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EC28" storagetype="uint8" endian="big" sizey="8">
+        <table name="Nissan — [P] EVAP Diagnostic / Emissions Curve (sub_A3xxx @ 0xA3DCC) (0x0EC28)" category="Main//Engine Diagnostics//EVAP &amp; Emissions" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EC28" storagetype="uint8" endian="big" sizey="8">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <table name="Y Axis Raw @ 0x0F0CE" type="Y Axis" scaling="Axis_Raw" storageaddress="0x0F0CE" storagetype="uint8" endian="big" sizey="8">
                 <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             </table>
             <description>SH-2 verified @ 0xA3DCC (sub_22EFC): active 8-pt UBYTE EVAP/emissions curve sharing Y-axis 0x0F0CE with 0x0EC08.</description>
         </table>
-        <table name="2D IMPL uint8 16x1 [CONST] (0x0EE7E)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EE7E" storagetype="uint8" endian="big" sizey="16">
+        <table name="Nissan — 2D IMPL uint8 16x1 [CONST] (0x0EE7E)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EE7E" storagetype="uint8" endian="big" sizey="16">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <table name="Static raw UWORD grid [16 points; 0..240 step 16; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
                 <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -6679,7 +6679,7 @@ V24 supplemental target evidence: Evidence: [SH7058-TARGET / P] sub_22DF8@0x4426
             </table>
             <description>SH-2 verified @ 0x3CCDA (sub_22E10): CONST uint8[16] all=58 (0x3A).</description>
         </table>
-        <table name="[P] Idle / Start-Up Coolant Limit Clamp Curve C [ALL ZERO] (0x3E7B6 -&gt; sub_22E10) (0x0EFC8)" category="Main//Idle Speed Control//PID Control &amp; Corrections" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EFC8" storagetype="uint8" endian="big" sizey="16">
+        <table name="Nissan — [P] Idle / Start-Up Coolant Limit Clamp Curve C [ALL ZERO] (0x3E7B6 -&gt; sub_22E10) (0x0EFC8)" category="Main//Idle Speed Control//PID Control &amp; Corrections" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EFC8" storagetype="uint8" endian="big" sizey="16">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <table name="Y Raw Query Grid 0..240" type="Static Y Axis" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
                 <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -6713,7 +6713,7 @@ V24 supplemental target evidence: Evidence: [SH7058-TARGET / P] sub_22DF8@0x4426
             </table>
             <description>Split companion to 0x0F316 per sub_45Bxx @ 0x45C1A ([7, 7, 10, 15]). Retain Raw_UBYTE.</description>
         </table>
-        <table name="[P] Mode-Indexed Step Selector Vector (0x52C16..0x52C3C) (0x0F51A)" category="Other//Diagnostics &amp; Internal Monitors//Thresholds, Counters &amp; Monitors" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F51A" storagetype="uint8" endian="big" sizey="4">
+        <table name="Nissan — [P] Mode-Indexed Step Selector Vector (0x52C16..0x52C3C) (0x0F51A)" category="Other//Diagnostics &amp; Internal Monitors//Thresholds, Counters &amp; Monitors" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F51A" storagetype="uint8" endian="big" sizey="4">
             <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
             <table name="Threshold Band Index (0..3)" type="Static Y Axis" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="4">
                 <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -6724,35 +6724,35 @@ V24 supplemental target evidence: Evidence: [SH7058-TARGET / P] sub_22DF8@0x4426
             </table>
             <description>SH-2 verified @ 0x52C16..0x52C3C (sub_52B6E): 4-byte step vector [120, 120, 120, 70] indexed 0..3 via 0x8B25/0x8B26.</description>
         </table>
-        <table name="Catalyst Thermal Observer Model Schedule A (sub_96A20 @ 0x96B4C) (0x0F5A2)" category="Main//Exhaust &amp; Catalyst//Catalyst Temperature Model" type="2D" scaling="Raw_SWORD" storageaddress="0x0F5A2" storagetype="int16" endian="big" sizey="8">
+        <table name="Nissan — Catalyst Thermal Observer Model Schedule A (sub_96A20 @ 0x96B4C) (0x0F5A2)" category="Main//Exhaust &amp; Catalyst//Catalyst Temperature Model" type="2D" scaling="Raw_SWORD" storageaddress="0x0F5A2" storagetype="int16" endian="big" sizey="8">
             <scaling name="Raw_SWORD" units="raw signed" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="10" storagetype="int16" endian="big" />
             <table name="Y Axis Raw UWORD @ 0x0FEA0 (loc_96B32)" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0FEA0" storagetype="uint16" endian="big" sizey="8">
                 <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
             </table>
             <description>SH-2 verified @ 0x96B4C..0x96B8C (sub_96A20): 8-pt S16 curve indexed 0..7 via UWORD threshold schedule 0x0FEA0 (loc_96B32); negated S16 stored to FFFF2150+0x176.</description>
         </table>
-        <table name="Catalyst Thermal Observer Model Schedule B (sub_96A20 @ 0x96B4C) (0x0F5B2)" category="Main//Exhaust &amp; Catalyst//Catalyst Temperature Model" type="2D" scaling="Raw_SWORD" storageaddress="0x0F5B2" storagetype="int16" endian="big" sizey="8">
+        <table name="Nissan — Catalyst Thermal Observer Model Schedule B (sub_96A20 @ 0x96B4C) (0x0F5B2)" category="Main//Exhaust &amp; Catalyst//Catalyst Temperature Model" type="2D" scaling="Raw_SWORD" storageaddress="0x0F5B2" storagetype="int16" endian="big" sizey="8">
             <scaling name="Raw_SWORD" units="raw signed" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="10" storagetype="int16" endian="big" />
             <table name="Y Axis Raw UWORD @ 0x0FEA0 (loc_96B32)" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0FEA0" storagetype="uint16" endian="big" sizey="8">
                 <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
             </table>
             <description>SH-2 verified @ 0x96B4C..0x96B8C (sub_96A20): 8-pt S16 curve indexed 0..7 via UWORD threshold schedule 0x0FEA0 (loc_96B32); negated S16 stored to FFFF2150+0x178.</description>
         </table>
-        <table name="Catalyst Thermal Observer Model Schedule C (sub_96A20 @ 0x96B4C) (0x0F5C2)" category="Main//Exhaust &amp; Catalyst//Catalyst Temperature Model" type="2D" scaling="Raw_SWORD" storageaddress="0x0F5C2" storagetype="int16" endian="big" sizey="8">
+        <table name="Nissan — Catalyst Thermal Observer Model Schedule C (sub_96A20 @ 0x96B4C) (0x0F5C2)" category="Main//Exhaust &amp; Catalyst//Catalyst Temperature Model" type="2D" scaling="Raw_SWORD" storageaddress="0x0F5C2" storagetype="int16" endian="big" sizey="8">
             <scaling name="Raw_SWORD" units="raw signed" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="10" storagetype="int16" endian="big" />
             <table name="Y Axis Raw UWORD @ 0x0FEA0 (loc_96B32)" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0FEA0" storagetype="uint16" endian="big" sizey="8">
                 <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
             </table>
             <description>SH-2 verified @ 0x96B4C..0x96B8C (sub_96A20): 8-pt S16 curve indexed 0..7 via UWORD threshold schedule 0x0FEA0 (loc_96B32); signed S16 stored to FFFF2150+0x17A.</description>
         </table>
-        <table name="Catalyst Thermal Observer Model Schedule D (sub_96A20 @ 0x96B4C) (0x0F5D2)" category="Main//Exhaust &amp; Catalyst//Catalyst Temperature Model" type="2D" scaling="Raw_SWORD" storageaddress="0x0F5D2" storagetype="int16" endian="big" sizey="8">
+        <table name="Nissan — Catalyst Thermal Observer Model Schedule D (sub_96A20 @ 0x96B4C) (0x0F5D2)" category="Main//Exhaust &amp; Catalyst//Catalyst Temperature Model" type="2D" scaling="Raw_SWORD" storageaddress="0x0F5D2" storagetype="int16" endian="big" sizey="8">
             <scaling name="Raw_SWORD" units="raw signed" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="10" storagetype="int16" endian="big" />
             <table name="Y Axis Raw UWORD @ 0x0FEA0 (loc_96B32)" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0FEA0" storagetype="uint16" endian="big" sizey="8">
                 <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
             </table>
             <description>SH-2 verified @ 0x96B4C..0x96B8C (sub_96A20): 8-pt S16 curve indexed 0..7 via UWORD threshold schedule 0x0FEA0 (loc_96B32); signed S16 stored to FFFF2150+0x17C.</description>
         </table>
-        <table name="2D IMPL uint16 4x1 [CONST] (0x103A4)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UWORD" storageaddress="0x103A4" storagetype="uint16" endian="big" sizey="4">
+        <table name="Nissan — 2D IMPL uint16 4x1 [CONST] (0x103A4)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UWORD" storageaddress="0x103A4" storagetype="uint16" endian="big" sizey="4">
             <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
             <table name="Static raw UWORD grid [4 points; 0x0000..0xC000 step 0x4000; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="4">
                 <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -6763,21 +6763,21 @@ V24 supplemental target evidence: Evidence: [SH7058-TARGET / P] sub_22DF8@0x4426
             </table>
             <description>SH-2 verified @ 0x78054 (sub_22E44): CONST uint16[4] all=60 companion to 0x1037C, queried by min(0xFFFF, max(0, U8[FFFF84B4+4]-32)&lt;&lt;9).</description>
         </table>
-        <table name="2D ROM uint16 8x1 [CONST] (0x5958A -&gt; sub_22F54) (0x10904)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UWORD" storageaddress="0x10904" storagetype="uint16" endian="big" sizey="8">
+        <table name="Nissan — 2D ROM uint16 8x1 [CONST] (0x5958A -&gt; sub_22F54) (0x10904)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UWORD" storageaddress="0x10904" storagetype="uint16" endian="big" sizey="8">
             <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
             <table name="Y Axis Signed Offset-Binary @ 0x0F9F2 (0x5958A)" type="Y Axis" scaling="P_UWORD_SignedOffsetBinary" storageaddress="0x0F9F2" storagetype="uint16" endian="big" sizey="8">
                 <scaling name="P_UWORD_SignedOffsetBinary" units="signed raw" expression="x-32768" to_byte="x+32768" format="0" fineincrement="1" coarseincrement="10" storagetype="uint16" endian="big" />
             </table>
             <description>SH-2 verified @ 0x5958A (sub_22F54): CONST uint16[8] all=6700 with signed offset-binary Y-axis 0x0F9F2.</description>
         </table>
-        <table name="2D ROM uint16 8x1 [CONST] (0x911C4 -&gt; sub_22F54) (0x10A74)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UWORD" storageaddress="0x10A74" storagetype="uint16" endian="big" sizey="8">
+        <table name="Nissan — 2D ROM uint16 8x1 [CONST] (0x911C4 -&gt; sub_22F54) (0x10A74)" category="Other//Static, Near-Constant &amp; Step Data (Tunability Unproven)//Constant &amp; Binary-Step Blobs" type="2D" scaling="Raw_UWORD" storageaddress="0x10A74" storagetype="uint16" endian="big" sizey="8">
             <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
             <table name="Y Axis Raw UWORD @ 0x0FB32 (0x911C4)" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0FB32" storagetype="uint16" endian="big" sizey="8">
                 <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
             </table>
             <description>SH-2 verified @ 0x911C4 (sub_22F54, query U8[FFFF84BE]): CONST uint16[8] all=0 with Y-axis 0x0FB32.</description>
         </table>
-        <table name="AT Gear Ratios by Gear Number Index (0..4) (0x10BA4)" category="Main//Transmission &amp; Drivetrain//Gear Ratios" type="2D" scaling="Gear_Ratio_Q10" storageaddress="0x10BA4" storagetype="uint16" endian="big" sizey="5">
+        <table name="Nissan — AT Gear Ratios by Gear Number Index (0..4) (0x10BA4)" category="Main//Transmission &amp; Drivetrain//Gear Ratios" type="2D" scaling="Gear_Ratio_Q10" storageaddress="0x10BA4" storagetype="uint16" endian="big" sizey="5">
             <scaling name="Gear_Ratio_Q10" units="ratio" expression="x/1024" to_byte="x*1024" format="0.000" fineincrement="0.01" coarseincrement="0.1" storagetype="uint16" endian="big" />
             <table name="Gear Number Index (0..4)" type="Static Y Axis" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="5">
                 <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
