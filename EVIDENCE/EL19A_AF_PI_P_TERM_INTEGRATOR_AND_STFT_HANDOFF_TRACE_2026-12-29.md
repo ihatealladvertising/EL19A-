@@ -339,3 +339,50 @@ The Bank 1 STFT handoff remains hard-bound to FFFF1C6C through R10 in loc_55264.
 Relevant pinned-LST anchors: INT_ATU31_IMI3A prologue and callback return at 0x2040C/0x20854; sub_209A6 entry and dispatch at 0x209A6/0x20BDE; table entry 0x2186C; loc_70C4C; sub_90EA4 at 0x91078–0x910EE; Bank 1 handoff at 0x55264–0x55392. No physical or live ECU test was used.
 
 RECORD_ONLY. No ROM bytes, calibration values, XML/XDF definitions, axes/scalings, A2L, LST, tooling, live ECU data or physical test results changed.
+
+
+## 13. Follow-on checkpoint — R8 lifetime resolution and rejection of the PC 0x910EE LTFT candidate (2026-12-30)
+
+This section supersedes the PC 0x910EE LTFT-candidate interpretation in §12.2. The callback's incoming R8 is inherited from the interrupted context, but the caller's inherited value does **not** determine the effective address of the store at PC 0x910EE: sub_90EA4 explicitly rebinds R8 before reaching that instruction.
+
+### 13.1 Incoming R8 at the callback
+
+The interrupt/callback route confirms the incoming-register boundary:
+
+- INT_ATU31_IMI3A's prologue saves R0–R7 and R11–R13, not R8. sub_209A6 saves R8 on entry and restores it on exit.
+- On the relevant branch through loc_20B60 → loc_20BC8 → loc_20BDE, the dispatcher selects off_21858. The two R8 assignments in sub_209A6 are on other, mutually exclusive dispatch branches: PC 0x20A7C loads 0x2245C on the 0x2170C table path; PC 0x20C54 loads FFFF2EE4 on the separate loc_20C38 / 0x21760 path. Neither assignment executes on the off_21858 route.
+- off_21858[0..4] calls loc_253A2, loc_3470C, loc_347C4, locret_43C40 and loc_5337E before entry 5 calls loc_70C4C. The bounded callback-body review found no R8 references in entries 0–4; the nested helpers reviewed for entries 0–2 likewise do not modify R8.
+
+Consequently, the incoming R8 at loc_70C4C is the preempted foreground value. Its runtime value is not statically proven to be FFFF1C78 or FFFF1C7A. This confirms the interrupt-context observation from §12 but does not support the prior assumption that the value survives unchanged through sub_90EA4.
+
+### 13.2 sub_90EA4 explicitly rebinds R8 before PC 0x910EE
+
+The function's own register lifetime resolves the store destination:
+
+- PC 0x90EA4 saves the incoming R8 on the stack.
+- PC 0x90F6C executes mov.l off_911A8,r8. The literal at off_911A8 (ROM 0x911A8) is FFFF3370.
+- Between this load and PC 0x910EE, R8 is used as the FFFF3370 structure base; no intervening instruction changes the R8 register value.
+- PC 0x910EE executes mov.w r0,@(0x0A,r8). Its effective destination is therefore FFFF3370 + 0x0A = **FFFF337A**.
+- The separate FFFF1C78 reference is loaded into R2 at PC 0x90F1E and used for a read from offset +0x22 (FFFF1C9A). It is not the base of the PC 0x910EE store.
+- The memory map identifies FFFF3370 as a word and leaves FFFF337A/FFFF337B as untyped/undefined bytes. No semantic LTFT label is established for FFFF337A.
+- Later internal code may reuse R8 for another temporary base (PC 0x91246); the saved caller value is restored in the RTS delay slot at PC 0x9150E.
+
+Thus PC 0x910EE is a word write to raw RAM at FFFF337A, not a write to FFFF1C82 or FFFF1C84. The inherited foreground R8 is relevant to entry into the callback, but the callee's explicit rebase makes it irrelevant to this store's effective address.
+
+### 13.3 Corrected disposition
+
+| Object / path | Corrected disposition |
+|---|---|
+| Incoming R8 at loc_70C4C | Inherited from interrupted foreground context; exact runtime value remains dynamic/unresolved |
+| sub_90EA4 PC 0x90F6C | Explicitly loads R8 = FFFF3370 |
+| sub_90EA4 PC 0x910EE | Writes U16 to FFFF337A; **reject as an LTFT persistent-commit candidate** |
+| FFFF1C78 at PC 0x90F1E | Separate read base; U16 at +0x22 is FFFF1C9A |
+| sub_915A4 | Retain Gemini's LTFT-updater identity as the working interpretation |
+| Persistent LTFT commit to FFFF1C82/FFFF1C84 | Still OPEN; this correction disproves only the PC 0x910EE candidate |
+| Bank 2 STFT writer to FFFF1C6E | Still OPEN; no mirrored Bank 1 path assumed |
+
+This is a static target-code correction only. It does not change the A/F PI equations, Bank 1 STFT handoff, or any calibration interpretation.
+
+Relevant pinned-LST anchors: INT_ATU31_IMI3A prologue 0x2040C; sub_209A6 entry/dispatch/restore 0x209A6–0x20DAE; off_21858 table 0x21858–0x2186C; sub_90EA4 R8 save/rebase/store/restore 0x90EA4, 0x90F6C, 0x910EE and 0x9150E; off_911A8 at 0x911A8; FFFF3370 RAM declaration and FFFF337A/B untyped bytes. No physical or live ECU test was used.
+
+RECORD_ONLY. No ROM bytes, calibration values, XML/XDF definitions, axes/scalings, A2L, LST, tooling, live ECU data or physical test results changed.
