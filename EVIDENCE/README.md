@@ -238,3 +238,6 @@ The corrected conclusion is not that FFFF1D6E is measured in volts or millisecon
 See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / ASR7 reconciliation), EVIDENCE/EL19A_TARGET_METROLOGY_REASSESSMENT_V2_2026-12-30.md, and REFERENCE_POOL/target_metrology_register_v2.tsv.
 
 - [0x0EBE8 RPM-axis closure and V24 preview update](EL19A_TARGET_METROLOGY_REASSESSMENT_V2_2026-12-30.md#0x0ebe8-rpm-axis-promotion--2026-12-30) — target PID-0C calibration establishes U8[FFFF85A9] at 25 RPM/count; the reconciled V24 preview applies Axis_RPM_x25 while retaining raw Z values.
+
+
+- The 0x0EBE8 RPM axis is now target-proven at 25 RPM/count through WO90232 Action C and OBD PID 0x0C calibration of U16[FFFF8596]; see the appended V2 reassessment. The noncanonical V24 preview carries Axis_RPM_x25 on 0x0E09A. Z values remain raw.
