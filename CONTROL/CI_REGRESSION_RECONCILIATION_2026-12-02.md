@@ -64,3 +64,14 @@ Full affected modules (`tools.test_nissan_sh705x_workbench`, `tests.test_a2l_par
 ## Lifecycle
 
 WO70121 marked CLOSED — BOUNDED COMPLETE. Removed only WO70121 from Worker 2's FIFO in `CONTROL/active_work_orders.md`. Integration gate UNLOCKED at publication time.
+
+
+## RAT_FUNC direction erratum — 2026-12-30
+
+The “Convention decision” above is superseded for `RAT_FUNC`. ASAM MCD-2 MC explicitly defines this method in the **physical → internal** direction; the other COMPU_METHOD types use internal → physical. Official standard description: https://www.asam.net/standards/detail/mcd-2-mc/wiki/
+
+Therefore, for affine `COEFFS 0 b c 0 0 f`, `b/f,c/f` is PHYS→INT, while the raw/internal→physical conversion is its inverse `f/b,-c/b` (provided `b
+e0` and `f
+e0`). The 2026-12-02 test reconciliation retained the then-current parser's incorrect direction label and should be read as historical test agreement, not a correct standards interpretation.
+
+Parser v1.3.0 restores the inverse in the retained internal→physical `linear_*` fields and publishes the declared PHYS→INT equation separately. The original historical test results and commits are preserved. The new direction-specific regression suite and V3 verifier run supersede the previous conversion-direction checks; no ROM or calibration XML/XDF values are changed.
