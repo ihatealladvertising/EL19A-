@@ -142,3 +142,6 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 ### 0x0EBE8 RPM axis now target-proven (2026-12-30)
 
 Use `target_metrology_register_v2.tsv` and `rat_func_direction_audit_v2.tsv` for the current disposition. The earlier statement that the donor 25 RPM/count scale was merely a candidate is superseded: WO90232 Action C calibrates the shared U16[FFFF8596] source through OBD PID 0x0C, establishing U8[FFFF85A9] at 25 RPM/count. The V24 reconciled preview applies `Axis_RPM_x25` to its 0x0E09A query axis. Its Z factor remains Raw_UBYTE; the donor 1/64 Z conversion is not promoted.
+
+
+The 0x0EBE8/0x0E09A query axis is now target-proven RPM x25 using the shared PID0C-calibrated U16[FFFF8596] source; the reconciled noncanonical V24 preview applies Axis_RPM_x25. See the V2 metrology report and validation run 52835817077. This does not alter the raw Z-value disposition.
