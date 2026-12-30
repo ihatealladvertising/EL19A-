@@ -127,3 +127,10 @@ No parser, XML, XDF, ROM, LST or existing work-order file was edited for this au
 6. re-runs the 109-record verifier without treating donor-only formula agreement as target proof.
 
 Until that correction is complete, downstream pool consumers must read the original coefficients and this direction-audit table, not the old `linear_formula/linear_scale/linear_offset` fields.
+
+
+## Parser correction completion — 2026-12-30
+
+The parser-direction issue identified in this V1 audit has been corrected and verified. Canonical parser v1.3.0 now emits the standards-declared PHYS→INT RAT_FUNC equation separately from the analytic INT→PHYS inverse. The V3 verifier passed 37 focused tests, re-ran all 109 original records, found 71/71 affine methods agreeing in both directions, and recorded zero formula disagreements. The target disposition counts did not change; this is still donor-conversion conformance, not target physical-unit proof.
+
+The master pool was rebuilt using parser v1.3.0. It contains 5,633 separate COMPU_METHOD rows, including original coefficients, source unit, declared conversion direction, and both affine directions where supported. See EVIDENCE/EL19A_RAT_FUNC_DIRECTION_CORRECTION_V2_2026-12-30.md, EVIDENCE/COMPU_METHOD_TARGET_VERIFICATION_V3/verification_summary.json and REFERENCE_POOL/README.md. V1's historical audit statements about the old active parser remain as-of-that-run evidence.
