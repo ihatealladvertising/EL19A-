@@ -1,0 +1,65 @@
+name: ASAM RAT_FUNC Direction Verification
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/romraider_ref_index.py"
+      - "tools/target_compu_method_verifier.py"
+      - "tests/test_romraider_ref_index_rat_func.py"
+      - "tests/test_target_compu_method_verifier.py"
+      - "EVIDENCE/COMPU_METHOD_TARGET_VERIFICATION_V2/**"
+      - ".github/workflows/rat-func-direction.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile changed parser and verifier
+        run: |
+          python -m py_compile tools/romraider_ref_index.py tools/target_compu_method_verifier.py
+      - name: Run focused RAT_FUNC parser and verifier tests
+        run: |
+          python -m unittest -v \
+            tests.test_romraider_ref_index_rat_func \
+            tests.test_target_compu_method_verifier \
+            tools.test_romraider_ref_index \
+            tests.test_a2l_parser_equivalence \
+            tools.test_nissan_sh705x_workbench.WorkbenchParsersAndAnalysisTests.test_parse_a2l_rich_and_load_csv_addr_map
+      - name: Re-run the pinned 109-record target conversion verifier
+        run: |
+          python tools/target_compu_method_verifier.py \
+            --out-prefix EVIDENCE/COMPU_METHOD_TARGET_VERIFICATION_V3/compu_method_target_verification_v3
+      - name: Assert population and target dispositions are unchanged
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          old = json.loads(Path("EVIDENCE/COMPU_METHOD_TARGET_VERIFICATION_V2/compu_method_target_verification_v2_summary.json").read_text())
+          new = json.loads(Path("EVIDENCE/COMPU_METHOD_TARGET_VERIFICATION_V3/compu_method_target_verification_v3_summary.json").read_text())
+          assert new["record_count"] == 109, new["record_count"]
+          assert new["record_count"] == old["record_count"]
+          assert new["disposition_counts"] == old["disposition_counts"], (old["disposition_counts"], new["disposition_counts"])
+          assert not new["formula_check_disagreements"], new["formula_check_disagreements"][:5]
+          assert all(row["forward_agrees"] and row["inverse_agrees"] for row in new["formula_checks"])
+          print("109-record population preserved")
+          print("disposition counts unchanged:", new["disposition_counts"])
+          print("bidirectional RAT_FUNC checks:", len(new["formula_checks"]))
+          print("formula disagreements:", len(new["formula_check_disagreements"]))
+          PY
+      - name: Upload corrected verifier evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-rat-func-direction-verification-v3
+          path: EVIDENCE/COMPU_METHOD_TARGET_VERIFICATION_V3/
+          if-no-files-found: error
+          retention-days: 90
