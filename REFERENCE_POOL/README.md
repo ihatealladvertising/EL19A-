@@ -111,3 +111,18 @@ Canonical parser v1.3.0 has now been regression-tested and the master pool rebui
 For RAT_FUNC, ASAM defines `INT=f(PHYS)`; parser `linear_formula/linear_scale/linear_offset` are now the analytic internal/raw→physical inverse, while `rat_func_physical_to_internal_*` fields hold the declared A2L direction. The separate V3 target-compu verifier passed 37 focused tests, regenerated 109 records and verified all 71 affine methods in both directions with zero disagreements. This does not promote donor conversion values to EL19A target-unit truth. See `../EVIDENCE/COMPU_METHOD_TARGET_VERIFICATION_V3/verification_summary.json` and the RAT_FUNC completion report.
 
 The pool workflow path filter now includes `tools/romraider_ref_index.py`; a parser change will trigger a fresh pool build rather than leaving derived conversion metadata silently stale.
+
+
+## Target metrology reassessment V2 (2026-12-30)
+
+Use these current evidence products for EL19A axes, scalar candidates and cold-enrichment fixed-point arithmetic:
+
+- `target_metrology_register_v2.tsv` — source-pinned target/query evidence, corrected 0x0EBE8 query FFFF85A9, scalar candidate unit equations and promotion boundaries.
+- `cold_enrichment_fixed_point_audit_v1.tsv` — target-proven two-stage Q6 product equation and comparison with donor 1/128 and 1/64 Z hypotheses.
+- `../EVIDENCE/EL19A_TARGET_METROLOGY_REASSESSMENT_V2_2026-12-30.md` — explanation and confidence dispositions.
+
+**Important 0x0EBE8 correction:** The 0x4DB1C instruction is the JSR delay slot for the 0x4DB1A call; it loads R6 from R0 before sub_22EFC begins. Therefore 0x0EBE8 queries U8[FFFF85A9]. The preceding 0x0EBD8 lookup at 0x4DB0C queries U8[FFFF849A]. Historical WO90031 and dependent query-source notes now carry appended errata; their old statements are not current.
+
+**Fixed-point boundary:** The target cold branch computes `((((C*L)>>6)*R)>>6)*U8[FFFF84ED]`. Donor 1/64 factors for L/R are a coherent, medium-confidence factorization; donor 1/128 for C is not demonstrated by the target arithmetic. Keep all three Z arrays Raw_UBYTE until FFFF84ED and the complete normalization are understood.
+
+**Scalar boundary:** V6/4Y713 1/s² and ms conversions remain donor candidates. Target raw values, target read paths and donor conversions are recorded separately; none is promoted to XML display scaling.
