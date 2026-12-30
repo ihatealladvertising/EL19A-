@@ -72,9 +72,9 @@ The dedicated workflow `EL19A V24 Reconciled Preview Validation` completed succe
 - XDF conversion: **433 tables + 139 constants = 572 items**, 504 axes, 67 categories.
 - XDF parser: **572 items** successfully parsed.
 - Deterministic regeneration: two independent conversions to separate output paths were byte-identical.
-- Workflow run: [52692786485 — success](https://github.com/ihatealladvertising/EL19A-/actions/runs/52692786485).
+- Workflow run with focused regression suite: [52693135572 — success](https://github.com/ihatealladvertising/EL19A-/actions/runs/52693135572). The added converter/XML regression command completed **16/16 tests successfully**.
 
-The automated structural validator and XDF parser passed. GUI loading by the RomRaider and TunerPro desktop applications was **not run**; the manifest records both as `NOT_RUN`. Do not describe GUI application compatibility as empirically confirmed.
+The automated structural validator, XDF parser and focused XML/XDF regression suite (16 tests) passed. GUI loading by the RomRaider and TunerPro desktop applications was **not run**; the manifest records both as `NOT_RUN`. Do not describe GUI application compatibility as empirically confirmed.
 
 ## 6. Boundaries and release disposition
 
