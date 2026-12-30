@@ -33,5 +33,5 @@
     "unique_a2l_blob_count": 6,
     "zip_archives_in_repo": 163
   },
-  "status": "SEED_COMMITTED; generated pool artifact built by the accompanying workflow"
+  "status": "SEED_COMMITTED; full source index build queued in GitHub Actions"
 }

@@ -1,7 +1,3 @@
-# External reference records
-
-This file is a navigable seed registry. URLs are first-party documentation/patent records when available. Exact PDFs/editions should be downloaded and pinned separately when needed; a link to an index is not treated as possession of every manual in that index.
-
 reference_id	class	title	publisher_or_assignee	publication_date	url	availability	application_boundary
 UPREV-GUIDE-REV8	manual	UpRev Nissan Tuning Guide Rev. 8	UpRev	2022-02	https://uprev.com/wp-content/uploads/2023/05/UpRev-Nissan-Tuning-Guide-Rev2.pdf	LOCAL_COPY	Broad Nissan tuning architecture and table-reading practices; not EL19A-specific proof
 UPREV-GUIDE-LEGACY	manual	UpRev Nissan Tuning Guide (legacy/local copy)	UpRev		https://www.uprev.com/support/	LOCAL_PDF	Repository copies share one blob; keep edition and file hash
