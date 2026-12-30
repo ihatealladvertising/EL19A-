@@ -134,3 +134,14 @@ Until that correction is complete, downstream pool consumers must read the origi
 The parser-direction issue identified in this V1 audit has been corrected and verified. Canonical parser v1.3.0 now emits the standards-declared PHYS→INT RAT_FUNC equation separately from the analytic INT→PHYS inverse. The V3 verifier passed 37 focused tests, re-ran all 109 original records, found 71/71 affine methods agreeing in both directions, and recorded zero formula disagreements. The target disposition counts did not change; this is still donor-conversion conformance, not target physical-unit proof.
 
 The master pool was rebuilt using parser v1.3.0. It contains 5,633 separate COMPU_METHOD rows, including original coefficients, source unit, declared conversion direction, and both affine directions where supported. See EVIDENCE/EL19A_RAT_FUNC_DIRECTION_CORRECTION_V2_2026-12-30.md, EVIDENCE/COMPU_METHOD_TARGET_VERIFICATION_V3/verification_summary.json and REFERENCE_POOL/README.md. V1's historical audit statements about the old active parser remain as-of-that-run evidence.
+
+
+## Target metrology reassessment V2 — 2026-12-30
+
+A follow-on inspection corrected one query-source statement that the V1 summary had inherited from older WO evidence. The 0x0EBE8 lookup at 0x4DB1A consumes U8[FFFF85A9], because 0x4DB1C is the JSR delay slot and transfers the 0x4DB16 R0 load into R6 before sub_22EFC begins. U8[FFFF849A] is the preceding 0x0EBD8 lookup query. The exact matching M4R TCO/Celsius vector remains a structural false friend.
+
+With the corrected source, the donor mLKUBN 25 rpm/count conversion is a plausible numeric analogue for the FFFF85A9 capture-reciprocal-derived byte, not a rejected transfer; actual RPM remains unproven until the target capture timer/timebase is resolved.
+
+The target cold enrichment product is now written explicitly as `((((C*L)>>6)*R)>>6)*U8[FFFF84ED]`. Its two target Q6 reductions are consistent with donor 1/64 factors for L and R, but do not identify the complete normalization or prove Z values; the C donor 1/128 factor is not separately demonstrated. All XML/Z displays remain Raw_UBYTE.
+
+The corrected scalar candidates and full dispositions are in `REFERENCE_POOL/target_metrology_register_v2.tsv`; the Z/product comparison is in `REFERENCE_POOL/cold_enrichment_fixed_point_audit_v1.tsv`. Full report: `EVIDENCE/EL19A_TARGET_METROLOGY_REASSESSMENT_V2_2026-12-30.md`. No V23/V24 XML/XDF values or ROM bytes changed.
