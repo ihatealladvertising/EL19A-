@@ -14,6 +14,8 @@ import gzip
 import hashlib
 import json
 import re
+import shutil
+import subprocess
 import sys
 import zipfile
 from collections import defaultdict
@@ -144,6 +146,23 @@ def iter_xdf_inputs(files: list[Path]) -> Iterable[tuple[str, bytes]]:
                 continue
 
 
+def iter_pdf_inputs(files: list[Path]) -> Iterable[tuple[str, bytes]]:
+    for path in files:
+        if path.suffix.casefold() == ".pdf":
+            yield path.relative_to(ROOT).as_posix(), path.read_bytes()
+        elif path.suffix.casefold() == ".zip":
+            try:
+                with zipfile.ZipFile(path) as zf:
+                    for name in sorted(zf.namelist()):
+                        if Path(name).suffix.casefold() == ".pdf" and not name.endswith("/"):
+                            try:
+                                yield f"{path.relative_to(ROOT).as_posix()}!{name}", zf.read(name)
+                            except Exception:
+                                continue
+            except (OSError, zipfile.BadZipFile):
+                continue
+
+
 def add_source(source_rows: dict, aliases: list, path: str, raw: bytes, file_kind: str) -> str:
     sid = source_id(raw)
     digest = sha256(raw)
@@ -169,7 +188,7 @@ def add_source(source_rows: dict, aliases: list, path: str, raw: bytes, file_kin
     return sid
 
 
-def emit_xref_groups(symbols: list[dict], out_path: Path) -> int:
+def emit_xref_groups(symbols: list[dict], out_path: Path, members_path: Path) -> tuple[int, int]:
     by_name: dict[str, list[dict]] = defaultdict(list)
     by_addr: dict[str, list[dict]] = defaultdict(list)
     for s in symbols:
@@ -180,6 +199,8 @@ def emit_xref_groups(symbols: list[dict], out_path: Path) -> int:
         if addr is None:
             addr = s.get("storage_address")
         if addr is None:
+            addr = s.get("storageaddress")
+        if addr is None:
             addr = s.get("z_addr")
         if isinstance(addr, str):
             try:
@@ -187,21 +208,23 @@ def emit_xref_groups(symbols: list[dict], out_path: Path) -> int:
             except ValueError:
                 addr = None
         if isinstance(addr, int):
-            # This is an exact numeric coincidence only; address spaces are not unified.
+            # Exact numeric coincidence only; address spaces are never unified here.
             by_addr[f"{addr:X}"].append(s)
-    rows = []
+
+    group_rows = []
+    member_rows = []
     for kind, mapping in (("NAME_TOKEN_MATCH", by_name), ("NUMERIC_ADDRESS_COLLISION", by_addr)):
         for key, members in mapping.items():
             distinct_sources = sorted({m["source_id"] for m in members})
             if len(distinct_sources) < 2:
                 continue
-            rows.append({
-                "xref_group_id": f"{kind}:{hashlib.sha256(key.encode()).hexdigest()[:16]}",
+            group_id = f"{kind}:{hashlib.sha256(key.encode()).hexdigest()[:16]}"
+            group_rows.append({
+                "xref_group_id": group_id,
                 "relation_type": kind,
                 "match_key": key,
                 "member_count": len(members),
                 "distinct_source_count": len(distinct_sources),
-                "members_json": json.dumps(members, ensure_ascii=False, sort_keys=True),
                 "evidence_class": "CANDIDATE_CROSS_REFERENCE",
                 "is_target_proof": "FALSE",
                 "interpretation": (
@@ -210,11 +233,37 @@ def emit_xref_groups(symbols: list[dict], out_path: Path) -> int:
                     else "Identical numeric address in independent address spaces; not an address translation."
                 ),
             })
-    return write_tsv(out_path, [
+            for m in members:
+                addr = m.get("address")
+                if addr is None:
+                    addr = m.get("storage_address")
+                if addr is None:
+                    addr = m.get("storageaddress")
+                if addr is None:
+                    addr = m.get("z_addr")
+                if isinstance(addr, int):
+                    addr = f"0x{addr:X}"
+                member_rows.append({
+                    "xref_group_id": group_id,
+                    "source_id": m.get("source_id", ""),
+                    "source_path": m.get("source_path", ""),
+                    "record_id": m.get("symbol_id") or m.get("record_id") or m.get("xmlid") or m.get("rec_idx") or m.get("record_key") or "",
+                    "record_kind": m.get("record_kind") or m.get("char_type") or m.get("kind") or "",
+                    "name": m.get("name") or m.get("symbol") or m.get("title") or "",
+                    "address": addr if addr is not None else "",
+                    "address_space": m.get("address_space", ""),
+                    "unit": m.get("unit") or m.get("z_unit") or "",
+                    "compu_method": m.get("compu_method") or "",
+                })
+    group_count = write_tsv(out_path, [
         "xref_group_id", "relation_type", "match_key", "member_count",
-        "distinct_source_count", "members_json", "evidence_class",
-        "is_target_proof", "interpretation",
-    ], rows)
+        "distinct_source_count", "evidence_class", "is_target_proof", "interpretation",
+    ], group_rows)
+    member_count = write_tsv(members_path, [
+        "xref_group_id", "source_id", "source_path", "record_id", "record_kind",
+        "name", "address", "address_space", "unit", "compu_method",
+    ], member_rows)
+    return group_count, member_count
 
 
 def main() -> int:
@@ -391,6 +440,63 @@ def main() -> int:
     except Exception as exc:
         parse_errors.append({"path": ".", "format": "RomRaider XML corpus", "error": repr(exc)})
 
+    # Page-level searchable text for local PDFs. Blank pages are explicitly tagged for OCR review.
+    pdf_page_rows = []
+    pdf_term_pages: dict[tuple[str, str], set[int]] = defaultdict(set)
+    seen_pdf_hashes: set[str] = set()
+    pdf_unique_count = 0
+    pdf_no_text_pages = 0
+    pdftotext = shutil.which("pdftotext")
+    if pdftotext:
+        for source_path, raw in iter_pdf_inputs(files):
+            digest = sha256(raw)
+            sid = add_source(source_rows, aliases, source_path, raw, "PDF")
+            if digest in seen_pdf_hashes:
+                continue
+            seen_pdf_hashes.add(digest)
+            try:
+                proc = subprocess.run(
+                    [pdftotext, "-layout", "-enc", "UTF-8", "-", "-"],
+                    input=raw, capture_output=True, check=False,
+                )
+                if proc.returncode != 0:
+                    raise RuntimeError(proc.stderr.decode("utf-8", errors="replace")[:1000])
+                extracted = proc.stdout.decode("utf-8", errors="replace")
+                pages = extracted.split("\\f")
+                if pages and not pages[-1].strip():
+                    pages.pop()
+                pdf_unique_count += 1
+                for page_no, page_text in enumerate(pages, start=1):
+                    page_text = page_text.strip()
+                    status = "TEXT" if page_text else "NO_TEXT_REQUIRES_OCR_REVIEW"
+                    if not page_text:
+                        pdf_no_text_pages += 1
+                    pdf_page_rows.append({
+                        "source_id": sid,
+                        "source_path": source_path,
+                        "page_number": page_no,
+                        "text_status": status,
+                        "text": page_text,
+                    })
+                    for match in re.finditer(r"(?u)\\b[\\w][\\w.+/#-]{2,}\\b", page_text):
+                        term = match.group(0).casefold().strip("._-+/#")
+                        if len(term) >= 3 and not term.isdigit():
+                            pdf_term_pages[(term, sid)].add(page_no)
+            except Exception as exc:
+                parse_errors.append({"path": source_path, "format": "PDF", "error": repr(exc)})
+    else:
+        parse_errors.append({"path": ".", "format": "PDF", "error": "pdftotext executable not found; install poppler-utils"})
+
+    pdf_page_count = dump_jsonl_gz(out / "pdf_text_pages.jsonl.gz", pdf_page_rows)
+    pdf_term_rows = [{
+        "term": term, "source_id": sid,
+        "source_path": next((r["source_path"] for r in pdf_page_rows if r["source_id"] == sid), ""),
+        "page_numbers": ",".join(str(p) for p in sorted(pages)),
+    } for (term, sid), pages in sorted(pdf_term_pages.items())]
+    pdf_term_count = write_tsv(out / "pdf_term_index.tsv", [
+        "term", "source_id", "source_path", "page_numbers"
+    ], pdf_term_rows)
+
     # Guide headings are a navigable section index; full source remains in the original HTML/PDF.
     guide_rows = []
     guide_path = root / "19BE2A_tuning_guide.html"
@@ -454,7 +560,9 @@ def main() -> int:
         "address_space": "DIAGNOSTIC_IDENTIFIER_NAMESPACE",
     } for r in ddt_rows]
     xref_symbols = a2l_rows + xdf_symbols + ols_symbols + xml_symbols + ddt_symbols
-    xref_groups = emit_xref_groups(xref_symbols, out / "xref_groups.tsv")
+    xref_groups, xref_group_members = emit_xref_groups(
+        xref_symbols, out / "xref_groups.tsv", out / "xref_group_members.tsv"
+    )
 
     # Inventory written after all embedded archive members are added.
     inventory = [
@@ -491,7 +599,12 @@ def main() -> int:
         "ems3110_diagnostic_records": ddt_jsonl,
         "romraider_xml_documents": xml_count,
         "guide_sections": guide_count,
+        "pdf_unique_parsed_files": pdf_unique_count,
+        "pdf_text_pages": pdf_page_count,
+        "pdf_pages_without_text": pdf_no_text_pages,
+        "pdf_term_index_rows": pdf_term_count,
         "xref_groups": xref_groups,
+        "xref_group_members": xref_group_members,
         "parse_error_count": len(parse_errors),
         "parser_sources": {
             "a2l": "tools/romraider_ref_index.py::parse_a2l_bytes_relational",
