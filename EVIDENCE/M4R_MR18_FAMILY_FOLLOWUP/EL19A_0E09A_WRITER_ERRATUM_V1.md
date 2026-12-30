@@ -58,3 +58,27 @@ The source byte also appears in the CAN Mode 01 PID $43 response encoding (doubl
 - Any statement that 0x3797C executes after sub_21BE4 is superseded; it is the JSR delay slot and supplies R0 before the callee begins.
 - WO65884's observation that R2 contains ROM UWORD 0x78C2 at the call remains correct; its claim that R0 is unchanged at helper entry is superseded.
 - The query source remains R6=U8[FFFF849A]. The M4R TCO/Celsius correspondence remains structural-only.
+
+## 2026-12-30 query-register correction — JSR delay-slot chronology (supersedes the 0x0EBE8 query attribution above)
+
+The earlier trace treated the 0x4DB1C instruction as if it executed after the second lookup returned. That ordering is incorrect. The JSR to sub_22EFC is at 0x4DB1A, so 0x4DB1C is its delay-slot instruction and executes BEFORE the callee begins.
+
+Correct caller sequence:
+
+1. 0x4DAD4–0x4DAD6 reads U8[FFFF849A] into R6. This is the query for the first lookup, table 0x0EBD8 / axis 0x0E092, called at 0x4DB0C.
+2. 0x4DB16 reads U8[FFFF85A9] into R0.
+3. 0x4DB18 prepares axis 0x0E09A.
+4. 0x4DB1A calls sub_22EFC for table 0x0EBE8 / axis 0x0E09A.
+5. 0x4DB1C, the JSR delay slot, zero-extends R0 into R6 BEFORE the helper executes. At helper entry, R6 therefore contains U8[FFFF85A9].
+6. The helper consumes R6 as its UBYTE query at 0x22F02.
+7. 0x4DB1E executes after return and copies the lookup result in R0 to R2 for the downstream product.
+
+Correct disposition: 0x0EBD8 queries U8[FFFF849A]; 0x0EBE8 queries U8[FFFF85A9]. The earlier statement that R6 remains FFFF849A through the second call, and the associated assignment of FFFF85A9 as a separate post-query operand, is superseded.
+
+The FFFF849A producer chain remains valid for that first lookup and other consumers: the ten-byte snapshot copies FFFF84A4..FFFF84AD to FFFF849A..FFFF84A3. It must not be reused as the 0x0EBE8 query source.
+
+U8[FFFF85A9] itself is target-derived as min(U16[FFFF8596] >> 7, 255). U16[FFFF8596] is formed from a gated reciprocal path using 48,000,000 / U32[FFFF85E4]; FFFF85E4 is based on an input-capture difference. The timer channel/tick rate and physical event-to-RPM conversion remain unresolved. Donor mLKUBN at 25 rpm/count is therefore a plausible numeric analogue, not yet an unconditional target RPM conversion. The exact vector match to M4R ldp_tco_ip_nr_mpl remains a structural coincidence; do not assign Celsius/TCO.
+
+See CONTROL/WO90232.md (Action C / WO65181 query producer), EVIDENCE/EL19A_V23_KF7_312_3A27_PROVISIONAL_LABEL_APPLICATION_2026-12-25.md, FINDINGS/records/FND-000088.md, and REFERENCE_POOL/target_metrology_register_v2.tsv.
+
+No ROM, calibration XML/XDF, query vector or calibration values were changed by this correction.
