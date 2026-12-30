@@ -444,6 +444,7 @@ def main() -> int:
     pdf_page_rows = []
     pdf_term_pages: dict[tuple[str, str], set[int]] = defaultdict(set)
     seen_pdf_hashes: set[str] = set()
+    pdf_source_paths: dict[str, str] = {}
     pdf_unique_count = 0
     pdf_no_text_pages = 0
     pdftotext = shutil.which("pdftotext")
@@ -451,6 +452,7 @@ def main() -> int:
         for source_path, raw in iter_pdf_inputs(files):
             digest = sha256(raw)
             sid = add_source(source_rows, aliases, source_path, raw, "PDF")
+            pdf_source_paths[sid] = source_path
             if digest in seen_pdf_hashes:
                 continue
             seen_pdf_hashes.add(digest)
@@ -462,7 +464,7 @@ def main() -> int:
                 if proc.returncode != 0:
                     raise RuntimeError(proc.stderr.decode("utf-8", errors="replace")[:1000])
                 extracted = proc.stdout.decode("utf-8", errors="replace")
-                pages = extracted.split("\\f")
+                pages = extracted.split("\f")
                 if pages and not pages[-1].strip():
                     pages.pop()
                 pdf_unique_count += 1
@@ -478,7 +480,7 @@ def main() -> int:
                         "text_status": status,
                         "text": page_text,
                     })
-                    for match in re.finditer(r"(?u)\\b[\\w][\\w.+/#-]{2,}\\b", page_text):
+                    for match in re.finditer(r"(?u)\b[\w][\w.+/#-]{2,}\b", page_text):
                         term = match.group(0).casefold().strip("._-+/#")
                         if len(term) >= 3 and not term.isdigit():
                             pdf_term_pages[(term, sid)].add(page_no)
@@ -490,7 +492,7 @@ def main() -> int:
     pdf_page_count = dump_jsonl_gz(out / "pdf_text_pages.jsonl.gz", pdf_page_rows)
     pdf_term_rows = [{
         "term": term, "source_id": sid,
-        "source_path": next((r["source_path"] for r in pdf_page_rows if r["source_id"] == sid), ""),
+        "source_path": pdf_source_paths.get(sid, ""),
         "page_numbers": ",".join(str(p) for p in sorted(pages)),
     } for (term, sid), pages in sorted(pdf_term_pages.items())]
     pdf_term_count = write_tsv(out / "pdf_term_index.tsv", [
