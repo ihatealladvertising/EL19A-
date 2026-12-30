@@ -6,6 +6,7 @@ on:
     paths:
       - "REFERENCE_POOL/**"
       - "tools/build_master_xref_pool.py"
+      - "tools/romraider_ref_index.py"
       - ".github/workflows/master-xref-pool.yml"
   workflow_dispatch:
 
