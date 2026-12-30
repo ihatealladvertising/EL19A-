@@ -294,6 +294,7 @@ def parse_a2l_bytes_relational(raw: bytes, source_path: str = "<memory>") -> dic
             "desc": desc,
             "conversion_type": conv_type,
             "conversion_direction": "PHYSICAL_TO_INTERNAL" if is_rat_func else "INTERNAL_TO_PHYSICAL",
+            "linear_formula_direction": "INTERNAL_TO_PHYSICAL" if is_rat_func else None,
             "format": fmt,
             "unit": unit,
             "coeffs": coeffs,
