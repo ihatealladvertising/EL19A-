@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "tools/sh7058_cross_rom_scanner.py"
+      - "tools/rom_table_finder.py"
+      - "tools/test_rom_table_finder.py"
       - "tools/nissan_mr20_crosswalk.py"
       - "tools/test_nissan_mr20_crosswalk.py"
       - "CONTROL/WO90270.md"
@@ -136,6 +138,8 @@ on:
     branches: [main]
     paths:
       - "tools/sh7058_cross_rom_scanner.py"
+      - "tools/rom_table_finder.py"
+      - "tools/test_rom_table_finder.py"
       - "tools/nissan_mr20_crosswalk.py"
       - "tools/test_nissan_mr20_crosswalk.py"
       - "CONTROL/WO90270.md"
@@ -267,6 +271,8 @@ jobs:
           tests/test_whole_rom_holdout.py
           lib/romtool/holdout_controls.py
           tools/test_sh7058_cross_rom_scanner.py
+          tools/rom_table_finder.py
+          tools/test_rom_table_finder.py
           tools/sh705x_rom_loader.py
           tools/osiris_rom_inspector.py
           tools/nissan_sh705x_workbench.py
@@ -720,6 +726,7 @@ jobs:
         run: >
           python3 -m unittest -v
           tools/test_sh7058_cross_rom_scanner.py
+          tools/test_rom_table_finder.py
           tools/test_nissan_sh705x_workbench.py
           tools/test_nissan_sh705x_dossier.py
           tools/test_a2l_address_order_audit.py
