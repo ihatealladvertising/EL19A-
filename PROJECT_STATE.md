@@ -1228,3 +1228,13 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - sub_915A4 remains Gemini's LTFT update routine in the working model. Its caller sub_90EA4 supplies output pointers, and the inspected destinations resolve to FFFF97xx working/qualification state rather than a proven persistent FFFF1C82/FFFF1C84 commit. Exact persistent commit remains OPEN; sub_706B6 is a consumer.
 - Updated CONTROL/WO90390.md and EVIDENCE/README.md. Work remains RECORD_ONLY: no ROM, calibration values, XML/XDF, axes/scalings, A2L/LST, tools, ECU data or physical tests changed. WO90390 remains OPEN.
 
+
+
+## 2026-12-30 — WO90390 LTFT indirect copyout candidate and inherited R8 boundary
+
+- Added follow-on section 12 to EVIDENCE/EL19A_AF_PI_P_TERM_INTEGRATOR_AND_STFT_HANDOFF_TRACE_2026-12-29.md. sub_90EA4 reads from the fixed FFFF1C78 structure but its post-sub_915A4 word copyout at PC 0x910EE is through @(0x0A,R8). This resolves to FFFF1C82 only if R8=FFFF1C78 (or FFFF1C84 if R8=FFFF1C7A).
+- Traced loc_70C4C to callback-table entry 5 (ROM 0x2186C), dispatched from the interrupt callback loop. The wrapper sets GBR=FFFF9A16 but does not initialize R8; INT_ATU31_IMI3A/sub_209A6 preserve inherited R8 on the relevant dispatch path. Therefore PC 0x910EE is a credible LTFT persistent-copyout candidate, not a confirmed write to FFFF1C82/FFFF1C84. Inherited R8 remains the missing discriminator.
+- Bank 2 STFT writer to FFFF1C6E remains OPEN; no target-supported base-plus-two alias or second handoff was joined. Bank 1 remains hard-bound to FFFF1C6C.
+- Gemini's sub_915A4 updater interpretation retained. The observed shared D422 divisor asymmetry remains unchanged.
+- Work remains RECORD_ONLY. No ROM, calibration values, XML/XDF, axes/scalings, A2L/LST, tools, ECU data or physical tests changed. WO90390 remains OPEN.
+
