@@ -75,3 +75,8 @@ e0` and `f
 e0`). The 2026-12-02 test reconciliation retained the then-current parser's incorrect direction label and should be read as historical test agreement, not a correct standards interpretation.
 
 Parser v1.3.0 restores the inverse in the retained internal→physical `linear_*` fields and publishes the declared PHYS→INT equation separately. The original historical test results and commits are preserved. The new direction-specific regression suite and V3 verifier run supersede the previous conversion-direction checks; no ROM or calibration XML/XDF values are changed.
+
+
+## Corrected verification result — 2026-12-30
+
+The 2026-12-02 conversion-direction decision above remains historical and is superseded by the erratum immediately preceding this section. The corrected parser v1.3.0 and two-direction verifier were tested in [workflow run 52822973359](https://github.com/ihatealladvertising/EL19A-/actions/runs/52822973359): **37 tests passed**, 109 verifier records regenerated, 71 declared-direction and inverse-direction checks passed, zero formula disagreements. The 109 target dispositions remained unchanged. See EVIDENCE/EL19A_RAT_FUNC_DIRECTION_CORRECTION_V2_2026-12-30.md and EVIDENCE/COMPU_METHOD_TARGET_VERIFICATION_V3/verification_summary.json.
