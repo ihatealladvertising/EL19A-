@@ -305,6 +305,7 @@ def main() -> int:
     aliases: list[dict] = []
     parse_errors: list[dict] = []
     all_symbols: list[dict] = []
+    all_compu_methods: list[dict] = []
 
     # Inventory primary source formats and zip containers.
     for path in files:
@@ -335,12 +336,23 @@ def main() -> int:
                     "is_target_proof": False,
                 }
                 all_symbols.append(row)
+            for method in rec.get("compu_methods", {}).values():
+                method_row = {
+                    **method,
+                    "source_id": sid,
+                    "source_path": source_path,
+                    "a2l_source_id": rec.get("source_id"),
+                    "evidence_class": "DONOR_A2L_COMPU_METHOD",
+                    "is_target_proof": False,
+                }
+                all_compu_methods.append(method_row)
             a2l_count += 1
         except Exception as exc:
             parse_errors.append({"path": source_path, "format": "A2L", "error": repr(exc)})
 
     a2l_rows = [s for s in all_symbols if s.get("record_kind") in {"CHARACTERISTIC", "AXIS_PTS", "MEASUREMENT"}]
     a2l_jsonl = dump_jsonl_gz(out / "a2l_declarations.jsonl.gz", a2l_rows)
+    a2l_compu_method_jsonl = dump_jsonl_gz(out / "a2l_compu_methods.jsonl.gz", all_compu_methods)
 
     # XDF: typed tables/constants/flags, storage placements, axis data, equations and categories.
     xdf_rows: list[dict] = []
@@ -618,6 +630,7 @@ def main() -> int:
         "source_path_alias_count": len(aliases),
         "a2l_unique_parsed_files": a2l_count,
         "a2l_declarations": a2l_jsonl,
+        "a2l_compu_methods": a2l_compu_method_jsonl,
         "xdf_unique_parsed_files": xdf_count,
         "xdf_items": xdf_jsonl,
         "winols_unique_parsed_files": ols_count,
