@@ -102,3 +102,18 @@ The exact target expression is:
 The ASR7 correction is already established by the 2026-12-24 follow-up in the linked fuel-latency trace: six SHAR operations in sub_223FC plus the SHAR in the RTS delay slot at 0x2240A. The original §6 ASR6 statement is a stale earlier version and is superseded.
 
 The known voltage conversion applies only to the **input**. U16[FFFF1D6E] remains an internal additive correction consumed by sub_4A784 and mirrored into a separate timer-offset path. The downstream DCNT clock is EXTAL/32, but board EXTAL frequency and equality between timer compare duration and electrical injector-on time are not established. Therefore this supports a voltage-dependent timer correction, not a calibrated dead-time curve in milliseconds or microseconds.
+
+
+## 0x0EBE8 RPM-axis promotion — 2026-12-30
+
+The earlier V2 statement that donor mLKUBN x25 RPM was merely a candidate, and that the target physical RPM conversion remained open, is superseded by the separate target PID-0C crosswalk in WO90232 Action C / V18 evidence.
+
+Target evidence establishes:
+- OBD PID 0x0C at 0xB905E..0xB906C evaluates U16[FFFF85DA] at 0.25 RPM per response bit.
+- The same source path establishes U16[FFFF85DA] = U16[FFFF8596] >> 6 = 12.5 RPM/LSB.
+- Therefore U16[FFFF8596] = 0.1953125 RPM/LSB.
+- The 0x0E09A query is U8[FFFF85A9] = min(U16[FFFF8596] >> 7,255) = **25 RPM/count**.
+
+The 0x0E09A axis points [0,32,64,96,128,160,192,224] therefore display as [0,800,1600,2400,3200,4000,4800,5600] RPM. The capped query byte reaches 6375 RPM. The donor mLKUBN/COMP_0000 x25 RPM method corroborates but is not the primary proof. WO65181's caution that the 48,000,000 reciprocal alone does not establish a timer/RPM scale remains correct; the PID-0C correlation of the same U16 source supplies the independent physical calibration.
+
+The reconciled V24 preview XML now uses the existing Axis_RPM_x25 scaling on 0x0E09A. Its Z values remain Raw_UBYTE; donor COMP_0066 x/64 remains an unproven Z factor and is not promoted. The V24 workflow regenerates the matching XDF and manifest. No ROM or calibration cell payload changed.
