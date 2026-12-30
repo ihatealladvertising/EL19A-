@@ -95,72 +95,95 @@ def walk_files(root: Path) -> list[Path]:
     return sorted((p for p in root.rglob("*") if p.is_file() and not ignored(p)), key=lambda p: p.as_posix().casefold())
 
 
-def iter_a2l_inputs(files: list[Path]) -> Iterable[tuple[str, bytes]]:
+ARCHIVE_SCAN_ERRORS: list[dict] = []
+
+
+def is_container_path(path: Path) -> bool:
+    name = path.name.casefold()
+    return name.endswith((".zip", ".7z", ".rar", ".tar", ".tar.gz", ".tgz"))
+
+
+def iter_archive_members(files: list[Path], wanted_suffix: str) -> Iterable[tuple[str, bytes]]:
+    """Read matching members from ZIP plus libarchive-supported RAR/7z/tar containers."""
+    bsdtar = shutil.which("bsdtar")
     for path in files:
-        if path.suffix.casefold() == ".a2l":
-            yield path.relative_to(ROOT).as_posix(), path.read_bytes()
-        elif path.suffix.casefold() == ".zip":
+        if not is_container_path(path):
+            continue
+        archive_name = path.relative_to(ROOT).as_posix()
+        if path.suffix.casefold() == ".zip":
             try:
                 with zipfile.ZipFile(path) as zf:
                     for name in sorted(zf.namelist()):
-                        if Path(name).suffix.casefold() == ".a2l" and not name.endswith("/"):
+                        if Path(name).suffix.casefold() == wanted_suffix and not name.endswith("/"):
                             try:
-                                yield f"{path.relative_to(ROOT).as_posix()}!{name}", zf.read(name)
-                            except Exception:
-                                continue
-            except (OSError, zipfile.BadZipFile):
+                                yield f"{archive_name}!{name}", zf.read(name)
+                            except Exception as exc:
+                                ARCHIVE_SCAN_ERRORS.append({
+                                    "path": f"{archive_name}!{name}",
+                                    "format": "ARCHIVE_MEMBER",
+                                    "error": repr(exc),
+                                })
+            except (OSError, zipfile.BadZipFile) as exc:
+                ARCHIVE_SCAN_ERRORS.append({
+                    "path": archive_name, "format": "ARCHIVE",
+                    "error": repr(exc),
+                })
+            continue
+
+        if not bsdtar:
+            ARCHIVE_SCAN_ERRORS.append({
+                "path": archive_name, "format": "ARCHIVE",
+                "error": "bsdtar not installed; non-ZIP container not inspected",
+            })
+            continue
+        listing = subprocess.run(
+            [bsdtar, "-tf", str(path)], capture_output=True, check=False
+        )
+        if listing.returncode != 0:
+            ARCHIVE_SCAN_ERRORS.append({
+                "path": archive_name, "format": "ARCHIVE",
+                "error": listing.stderr.decode("utf-8", errors="replace")[:1200],
+            })
+            continue
+        names = listing.stdout.decode("utf-8", errors="replace").splitlines()
+        for name in sorted(names):
+            if not name or name.endswith("/") or Path(name).suffix.casefold() != wanted_suffix:
                 continue
+            extracted = subprocess.run(
+                [bsdtar, "-xOf", str(path), name],
+                capture_output=True, check=False,
+            )
+            if extracted.returncode == 0:
+                yield f"{archive_name}!{name}", extracted.stdout
+            else:
+                ARCHIVE_SCAN_ERRORS.append({
+                    "path": f"{archive_name}!{name}",
+                    "format": "ARCHIVE_MEMBER",
+                    "error": extracted.stderr.decode("utf-8", errors="replace")[:1200],
+                })
+
+
+def iter_loose_and_archived(files: list[Path], suffix: str) -> Iterable[tuple[str, bytes]]:
+    for path in files:
+        if path.suffix.casefold() == suffix:
+            yield path.relative_to(ROOT).as_posix(), path.read_bytes()
+    yield from iter_archive_members(files, suffix)
+
+
+def iter_a2l_inputs(files: list[Path]) -> Iterable[tuple[str, bytes]]:
+    yield from iter_loose_and_archived(files, ".a2l")
 
 
 def iter_ols_inputs(files: list[Path]) -> Iterable[tuple[str, bytes]]:
-    for path in files:
-        if path.suffix.casefold() == ".ols":
-            yield path.relative_to(ROOT).as_posix(), path.read_bytes()
-        elif path.suffix.casefold() == ".zip":
-            try:
-                with zipfile.ZipFile(path) as zf:
-                    for name in sorted(zf.namelist()):
-                        if Path(name).suffix.casefold() == ".ols" and not name.endswith("/"):
-                            try:
-                                yield f"{path.relative_to(ROOT).as_posix()}!{name}", zf.read(name)
-                            except Exception:
-                                continue
-            except (OSError, zipfile.BadZipFile):
-                continue
+    yield from iter_loose_and_archived(files, ".ols")
 
 
 def iter_xdf_inputs(files: list[Path]) -> Iterable[tuple[str, bytes]]:
-    for path in files:
-        if path.suffix.casefold() == ".xdf":
-            yield path.relative_to(ROOT).as_posix(), path.read_bytes()
-        elif path.suffix.casefold() == ".zip":
-            try:
-                with zipfile.ZipFile(path) as zf:
-                    for name in sorted(zf.namelist()):
-                        if Path(name).suffix.casefold() == ".xdf" and not name.endswith("/"):
-                            try:
-                                yield f"{path.relative_to(ROOT).as_posix()}!{name}", zf.read(name)
-                            except Exception:
-                                continue
-            except (OSError, zipfile.BadZipFile):
-                continue
+    yield from iter_loose_and_archived(files, ".xdf")
 
 
 def iter_pdf_inputs(files: list[Path]) -> Iterable[tuple[str, bytes]]:
-    for path in files:
-        if path.suffix.casefold() == ".pdf":
-            yield path.relative_to(ROOT).as_posix(), path.read_bytes()
-        elif path.suffix.casefold() == ".zip":
-            try:
-                with zipfile.ZipFile(path) as zf:
-                    for name in sorted(zf.namelist()):
-                        if Path(name).suffix.casefold() == ".pdf" and not name.endswith("/"):
-                            try:
-                                yield f"{path.relative_to(ROOT).as_posix()}!{name}", zf.read(name)
-                            except Exception:
-                                continue
-            except (OSError, zipfile.BadZipFile):
-                continue
+    yield from iter_loose_and_archived(files, ".pdf")
 
 
 def add_source(source_rows: dict, aliases: list, path: str, raw: bytes, file_kind: str) -> str:
@@ -286,8 +309,8 @@ def main() -> int:
     # Inventory primary source formats and zip containers.
     for path in files:
         suffix = path.suffix.casefold()
-        if suffix in SOURCE_SUFFIXES or suffix == ".zip" or path.name == DDT_NAME:
-            kind = "archive" if suffix == ".zip" else ("DDT_JSON" if path.name == DDT_NAME else suffix.lstrip(".").upper())
+        if suffix in SOURCE_SUFFIXES or is_container_path(path) or path.name == DDT_NAME:
+            kind = "archive" if is_container_path(path) else ("DDT_JSON" if path.name == DDT_NAME else suffix.lstrip(".").upper())
             add_source(source_rows, aliases, path.relative_to(root).as_posix(), path.read_bytes(), kind)
 
     # A2L: preserve all declarations, duplicate addresses and native function/group links.
@@ -579,6 +602,7 @@ def main() -> int:
     write_tsv(out / "source_aliases.tsv", [
         "source_id", "path_or_archive_member", "file_kind", "is_canonical_path"
     ], aliases)
+    parse_errors.extend(ARCHIVE_SCAN_ERRORS)
     if parse_errors:
         dump_jsonl_gz(out / "parse_errors.jsonl.gz", parse_errors)
 
@@ -607,6 +631,8 @@ def main() -> int:
         "pdf_term_index_rows": pdf_term_count,
         "xref_groups": xref_groups,
         "xref_group_members": xref_group_members,
+        "archive_container_count": sum(1 for p in files if is_container_path(p)),
+        "archive_scan_error_count": len(ARCHIVE_SCAN_ERRORS),
         "parse_error_count": len(parse_errors),
         "parser_sources": {
             "a2l": "tools/romraider_ref_index.py::parse_a2l_bytes_relational",
@@ -621,7 +647,8 @@ def main() -> int:
             "V4Y713 SH7058FCC and Juke/V6 SH7058RFCC remain separate hardware/application families.",
             "19BE2A is a VQ40DE donor; its labels, units and values do not transfer to EL19A MR18DE.",
             "DDT4All EMS3110 JSON is diagnostic schema metadata, not a calibration surface source.",
-            "PDFs are inventoried by path/hash only in this build; full-text extraction is a separate source-specific stage.",
+            "PDF text is extracted page-by-page; blank pages are tagged NO_TEXT_REQUIRES_OCR_REVIEW and no OCR is run automatically.",
+            "ZIP, RAR, 7z, tar and tar.gz containers are inventoried; matching members are read from ZIP and through bsdtar for other supported formats. Unsupported archive/member errors are logged.",
             "Patents and EcuTek online manuals are represented in REFERENCE_POOL/external_references.tsv; design disclosures are architecture context only.",
         ],
     }
