@@ -168,3 +168,15 @@ The separately published V4 reconciliation proves PSCR1=0x01 and TCR8=0x55, henc
 - FFFF1D6E shared additive/threshold roles: high confidence in the documented software consumers; physical semantic label remains provisional.
 - sub_543CC exact ROM-parameterized max transform: high confidence.
 - DCNT8 clock and local conversion: high confidence; actual EXTAL and pin-level pulse duration unresolved.
+
+## 2026-12-30 follow-up — PID 0x42 input-voltage scale and ASR7 correction boundary
+
+The initial §6 text above contains a stale ASR6 calculation and should not be used. The existing 2026-12-24 follow-up later in this report already corrected it to ASR7 by counting six SHAR operations in sub_223FC plus the SHAR in the RTS delay slot at 0x2240A. The exact expression is:
+
+    D = max(0, 75 + ASR7((175 - U8[FFFF852A]) * 92))
+
+The 2026-12-24 follow-up also traced U8[FFFF852A] to AN0/ADDR0 through FFFF17BA and FFFF858A and the FFFF8534→FFFF84D4 snapshot. The voltage domain is now resolved by the OBD Mode 01 PID 0x42 serializer: the same byte is represented at 0.08 V/count. Therefore 175 counts = 14.00 V.
+
+The corrected conclusion is not that FFFF1D6E is measured in volts or milliseconds. Its **input** is a control-module-voltage representation; 0x08578 is a voltage-dependent slope coefficient and 0x08E64 is the base correction at the 14 V pivot. FFFF1D6E remains an internal additive timer/duration correction. Its downstream DCNT clock is EXTAL/32, but board EXTAL frequency and pin-level injector-on time are not established. Keep both constants Raw_UBYTE and do not apply ms/us scaling.
+
+See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / ASR7 reconciliation), EVIDENCE/EL19A_TARGET_METROLOGY_REASSESSMENT_V2_2026-12-30.md, and REFERENCE_POOL/target_metrology_register_v2.tsv.
