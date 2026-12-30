@@ -50,8 +50,8 @@ python tools/build_master_xref_pool.py --root . --out REFERENCE_POOL/generated
 ```
 
 The builder:
-1. scans all loose A2L files and all `.a2l` members inside ZIP archives;
-2. similarly scans loose and archived XDF/OLS files;
+1. scans all loose A2L files and all `.a2l` members inside ZIP, RAR, 7z, TAR and tar.gz archives (using `bsdtar` for non-ZIP containers);
+2. similarly scans loose and archived XDF/OLS files, and page-indexes PDFs in supported archives;
 3. uses the repository's existing canonical relational A2L parser, XDF parser and WinOLS DAMOS parser;
 4. flattens the specified EMS3110 JSON into separate diagnostic record classes;
 5. reuses the RomRaider XML corpus parser;
