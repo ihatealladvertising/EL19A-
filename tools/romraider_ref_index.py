@@ -54,8 +54,8 @@ from sh7058_cross_rom_scanner import (  # noqa: E402
 from sh705x_discovery_v2 import DATA_MODEL_VERSION, atomic_write_json  # noqa: E402
 
 SCHEMA_REF_INDEX_V1 = "sh705x-ref-index-v1"
-INDEX_SCHEMA_VERSION = "1.2.0"
-PARSER_VERSION = "1.2.0"
+INDEX_SCHEMA_VERSION = "1.3.0"
+PARSER_VERSION = "1.3.0"
 XML_TABLE_PAYLOAD_SCHEMA = "sh705x-xml-table-payload-v1"
 
 # Explicit, declared RomRaider storage types only. Absent or unrecognised
@@ -127,63 +127,81 @@ def _strip_subblocks(body: str, sub_kw: str) -> Tuple[str, List[str]]:
     return "".join(out_parts), subs
 
 
-def _compute_linear_formula(coeffs: Optional[List[float]]) -> Optional[str]:
-    """Forward raw->physical affine form for ASAP2 RAT_FUNC.
+def _affine_abcf(coeffs: Optional[List[float]]):
+    """Return (b, c, f) for an affine, constant-denominator RAT_FUNC.
 
-    RAT_FUNC defines y = (a*x^2 + b*x + c) / (d*x^2 + e*x + f).
-    In the affine constant-denominator case (a == d == e == 0, f != 0):
-        y = (b*x + c) / f = (b/f)*x + (c/f).
-    Returns a string of the form ``x*{scale}{offset:+g}`` (offset omitted when zero),
-    or None for non-affine / invalid forms. Non-affine rational forms are not
-    labelled affine.
+    This helper requires b != 0 because it is used for the invertible
+    internal-to-physical direction.
     """
     if not coeffs or len(coeffs) != 6:
         return None
     a, b, c, d, e, f = coeffs
-    if a == 0.0 and d == 0.0 and e == 0.0 and f != 0.0 and b != 0.0:
-        scale = b / f
-        off = c / f
-        if off == 0.0:
-            return f"x*{scale:g}"
-        return f"x*{scale:g}{off:+g}"
+    if a == 0.0 and d == 0.0 and e == 0.0 and b != 0.0 and f != 0.0:
+        return b, c, f
     return None
 
 
-from fractions import Fraction as _Fraction
+def _rat_func_physical_to_internal_abcf(coeffs: Optional[List[float]]):
+    """Return (b, c, f) for the declared affine RAT_FUNC direction.
 
-
-def _affine_abcf(coeffs):
+    ASAP2 RAT_FUNC is the exception to the usual COMPU_METHOD direction:
+    INT = (a*PHYS^2 + b*PHYS + c) / (d*PHYS^2 + e*PHYS + f).
+    """
     if not coeffs or len(coeffs) != 6:
         return None
     a, b, c, d, e, f = coeffs
-    if a == 0.0 and d == 0.0 and e == 0.0 and f != 0.0 and b != 0.0:
+    if a == 0.0 and d == 0.0 and e == 0.0 and f != 0.0:
         return b, c, f
     return None
+
+
+def _format_linear(scale: float, offset: float) -> str:
+    if offset == 0.0:
+        return f"x*{scale:g}"
+    return f"x*{scale:g}{offset:+g}"
+
+
+def _compute_linear_formula(coeffs: Optional[List[float]]) -> Optional[str]:
+    """Return the invertible internal/raw-to-physical affine inverse of RAT_FUNC.
+
+    RAT_FUNC declares INT=f(PHYS). For a=d=e=0, f!=0 and b!=0:
+        INT = (b*PHYS + c)/f
+        PHYS = (f*INT - c)/b
+    The legacy `linear_formula` field is retained as the convenient
+    internal-to-physical view used by workbench/export consumers.
+    """
+    r = _affine_abcf(coeffs)
+    if r is None:
+        return None
+    b, c, f = r
+    return _format_linear(f / b, -c / b)
 
 
 def _compute_linear_scale(coeffs: Optional[List[float]]) -> Optional[float]:
     r = _affine_abcf(coeffs)
     if r is None:
         return None
-    b, c, f = r
-    return b / f
+    b, _c, f = r
+    return f / b
 
 
 def _compute_linear_offset(coeffs: Optional[List[float]]) -> Optional[float]:
     r = _affine_abcf(coeffs)
     if r is None:
         return None
-    b, c, f = r
-    return c / f
+    b, c, _f = r
+    return -c / b
+
+
+from fractions import Fraction as _Fraction
 
 
 def _compute_linear_scale_frac(coeffs: Optional[List[float]]) -> Optional[tuple]:
     r = _affine_abcf(coeffs)
     if r is None:
         return None
-    b, c, f = r
-    # exact rational as (numerator, denominator) using Fraction on the float string
-    fr = _Fraction(str(b)) / _Fraction(str(f))
+    b, _c, f = r
+    fr = _Fraction(str(f)) / _Fraction(str(b))
     return (fr.numerator, fr.denominator)
 
 
@@ -191,7 +209,50 @@ def _compute_linear_offset_frac(coeffs: Optional[List[float]]) -> Optional[tuple
     r = _affine_abcf(coeffs)
     if r is None:
         return None
+    b, c, _f = r
+    fr = -_Fraction(str(c)) / _Fraction(str(b))
+    return (fr.numerator, fr.denominator)
+
+
+def _compute_rat_func_physical_to_internal_formula(coeffs: Optional[List[float]]) -> Optional[str]:
+    """Return the affine RAT_FUNC in its declared PHYS-to-INT direction."""
+    r = _rat_func_physical_to_internal_abcf(coeffs)
+    if r is None:
+        return None
     b, c, f = r
+    return _format_linear(b / f, c / f)
+
+
+def _compute_rat_func_physical_to_internal_scale(coeffs: Optional[List[float]]) -> Optional[float]:
+    r = _rat_func_physical_to_internal_abcf(coeffs)
+    if r is None:
+        return None
+    b, _c, f = r
+    return b / f
+
+
+def _compute_rat_func_physical_to_internal_offset(coeffs: Optional[List[float]]) -> Optional[float]:
+    r = _rat_func_physical_to_internal_abcf(coeffs)
+    if r is None:
+        return None
+    _b, c, f = r
+    return c / f
+
+
+def _compute_rat_func_physical_to_internal_scale_frac(coeffs: Optional[List[float]]) -> Optional[tuple]:
+    r = _rat_func_physical_to_internal_abcf(coeffs)
+    if r is None:
+        return None
+    b, _c, f = r
+    fr = _Fraction(str(b)) / _Fraction(str(f))
+    return (fr.numerator, fr.denominator)
+
+
+def _compute_rat_func_physical_to_internal_offset_frac(coeffs: Optional[List[float]]) -> Optional[tuple]:
+    r = _rat_func_physical_to_internal_abcf(coeffs)
+    if r is None:
+        return None
+    _b, c, f = r
     fr = _Fraction(str(c)) / _Fraction(str(f))
     return (fr.numerator, fr.denominator)
 
@@ -223,22 +284,39 @@ def parse_a2l_bytes_relational(raw: bytes, source_path: str = "<memory>") -> dic
         )
         coeffs = [float(x) for x in cm.groups()] if cm else None
         ref_tab = re.search(r"\bCOMPU_TAB_REF\s+(\S+)", blk)
+        is_rat_func = conv_type.upper() == "RAT_FUNC"
+        linear_scale_frac = _compute_linear_scale_frac(coeffs) if is_rat_func else None
+        linear_offset_frac = _compute_linear_offset_frac(coeffs) if is_rat_func else None
+        phys_to_int_scale_frac = _compute_rat_func_physical_to_internal_scale_frac(coeffs) if is_rat_func else None
+        phys_to_int_offset_frac = _compute_rat_func_physical_to_internal_offset_frac(coeffs) if is_rat_func else None
         compu_methods[name] = {
             "name": name,
             "desc": desc,
             "conversion_type": conv_type,
+            "conversion_direction": "PHYSICAL_TO_INTERNAL" if is_rat_func else "INTERNAL_TO_PHYSICAL",
             "format": fmt,
             "unit": unit,
             "coeffs": coeffs,
             "raw_coeffs": cm.group(0) if cm else None,
-            "linear_formula": _compute_linear_formula(coeffs),
-            "linear_scale": _compute_linear_scale(coeffs),
-            "linear_offset": _compute_linear_offset(coeffs),
-            "linear_scale_num": (_compute_linear_scale_frac(coeffs) or (None, None))[0],
-            "linear_scale_den": (_compute_linear_scale_frac(coeffs) or (None, None))[1],
-            "linear_offset_num": (_compute_linear_offset_frac(coeffs) or (None, None))[0],
-            "linear_offset_den": (_compute_linear_offset_frac(coeffs) or (None, None))[1],
-            "linear_affine": _compute_linear_scale(coeffs) is not None,
+            # Legacy field names are retained, with their documented internal-to-physical meaning.
+            "linear_formula": _compute_linear_formula(coeffs) if is_rat_func else None,
+            "linear_scale": _compute_linear_scale(coeffs) if is_rat_func else None,
+            "linear_offset": _compute_linear_offset(coeffs) if is_rat_func else None,
+            "linear_scale_num": linear_scale_frac[0] if linear_scale_frac else None,
+            "linear_scale_den": linear_scale_frac[1] if linear_scale_frac else None,
+            "linear_offset_num": linear_offset_frac[0] if linear_offset_frac else None,
+            "linear_offset_den": linear_offset_frac[1] if linear_offset_frac else None,
+            "linear_affine": linear_scale_frac is not None,
+            # Explicit A2L-declared RAT_FUNC direction (physical -> internal).
+            "rat_func_physical_to_internal_formula": _compute_rat_func_physical_to_internal_formula(coeffs) if is_rat_func else None,
+            "rat_func_physical_to_internal_scale": _compute_rat_func_physical_to_internal_scale(coeffs) if is_rat_func else None,
+            "rat_func_physical_to_internal_offset": _compute_rat_func_physical_to_internal_offset(coeffs) if is_rat_func else None,
+            "rat_func_physical_to_internal_scale_num": phys_to_int_scale_frac[0] if phys_to_int_scale_frac else None,
+            "rat_func_physical_to_internal_scale_den": phys_to_int_scale_frac[1] if phys_to_int_scale_frac else None,
+            "rat_func_physical_to_internal_offset_num": phys_to_int_offset_frac[0] if phys_to_int_offset_frac else None,
+            "rat_func_physical_to_internal_offset_den": phys_to_int_offset_frac[1] if phys_to_int_offset_frac else None,
+            "rat_func_physical_to_internal_affine": _rat_func_physical_to_internal_abcf(coeffs) is not None if is_rat_func else False,
+            "rat_func_internal_to_physical_invertible": linear_scale_frac is not None,
             "compu_tab_ref": ref_tab.group(1) if ref_tab else None,
         }
 
@@ -386,9 +464,16 @@ def parse_a2l_bytes_relational(raw: bytes, source_path: str = "<memory>") -> dic
             "datatype_hint": rec_info.get("axis_x_datatype") or rec_info.get("fnc_datatype"),
             "compu_method": cm_name,
             "unit": cm_info.get("unit", ""),
+            "conversion_type": cm_info.get("conversion_type"),
+            "conversion_direction": cm_info.get("conversion_direction"),
+            "compu_method_raw_coeffs": cm_info.get("raw_coeffs"),
             "linear_formula": cm_info.get("linear_formula"),
+            "linear_formula_direction": "INTERNAL_TO_PHYSICAL" if cm_info.get("linear_formula") else None,
             "linear_scale": cm_info.get("linear_scale"),
             "linear_offset": cm_info.get("linear_offset"),
+            "rat_func_physical_to_internal_formula": cm_info.get("rat_func_physical_to_internal_formula"),
+            "rat_func_physical_to_internal_scale": cm_info.get("rat_func_physical_to_internal_scale"),
+            "rat_func_physical_to_internal_offset": cm_info.get("rat_func_physical_to_internal_offset"),
             "max_points": max_pts,
             "lower_limit": low_s,
             "upper_limit": high_s,
@@ -441,9 +526,16 @@ def parse_a2l_bytes_relational(raw: bytes, source_path: str = "<memory>") -> dic
                     "input_quantity": ax_qty,
                     "compu_method": ax_cm,
                     "unit": compu_methods.get(ax_cm, {}).get("unit", ""),
+                    "conversion_type": compu_methods.get(ax_cm, {}).get("conversion_type"),
+                    "conversion_direction": compu_methods.get(ax_cm, {}).get("conversion_direction"),
+                    "compu_method_raw_coeffs": compu_methods.get(ax_cm, {}).get("raw_coeffs"),
                     "linear_formula": compu_methods.get(ax_cm, {}).get("linear_formula"),
+                    "linear_formula_direction": "INTERNAL_TO_PHYSICAL" if compu_methods.get(ax_cm, {}).get("linear_formula") else None,
                     "linear_scale": compu_methods.get(ax_cm, {}).get("linear_scale"),
                     "linear_offset": compu_methods.get(ax_cm, {}).get("linear_offset"),
+                    "rat_func_physical_to_internal_formula": compu_methods.get(ax_cm, {}).get("rat_func_physical_to_internal_formula"),
+                    "rat_func_physical_to_internal_scale": compu_methods.get(ax_cm, {}).get("rat_func_physical_to_internal_scale"),
+                    "rat_func_physical_to_internal_offset": compu_methods.get(ax_cm, {}).get("rat_func_physical_to_internal_offset"),
                     "max_points": int(ax_pts_s),
                     "lower_limit": ax_lo,
                     "upper_limit": ax_hi,
@@ -466,9 +558,16 @@ def parse_a2l_bytes_relational(raw: bytes, source_path: str = "<memory>") -> dic
             "datatype_hint": rec_info.get("fnc_datatype"),
             "compu_method": cm_name,
             "unit": cm_info.get("unit", ""),
+            "conversion_type": cm_info.get("conversion_type"),
+            "conversion_direction": cm_info.get("conversion_direction"),
+            "compu_method_raw_coeffs": cm_info.get("raw_coeffs"),
             "linear_formula": cm_info.get("linear_formula"),
+            "linear_formula_direction": "INTERNAL_TO_PHYSICAL" if cm_info.get("linear_formula") else None,
             "linear_scale": cm_info.get("linear_scale"),
             "linear_offset": cm_info.get("linear_offset"),
+            "rat_func_physical_to_internal_formula": cm_info.get("rat_func_physical_to_internal_formula"),
+            "rat_func_physical_to_internal_scale": cm_info.get("rat_func_physical_to_internal_scale"),
+            "rat_func_physical_to_internal_offset": cm_info.get("rat_func_physical_to_internal_offset"),
             "compu_tab_ref": cm_info.get("compu_tab_ref"),
             "number": int(num_m.group(1)) if num_m else None,
             "lower_limit": low_s,
@@ -505,9 +604,16 @@ def parse_a2l_bytes_relational(raw: bytes, source_path: str = "<memory>") -> dic
             "datatype_hint": dtype,
             "compu_method": cm_name,
             "unit": cm_info.get("unit", ""),
+            "conversion_type": cm_info.get("conversion_type"),
+            "conversion_direction": cm_info.get("conversion_direction"),
+            "compu_method_raw_coeffs": cm_info.get("raw_coeffs"),
             "linear_formula": cm_info.get("linear_formula"),
+            "linear_formula_direction": "INTERNAL_TO_PHYSICAL" if cm_info.get("linear_formula") else None,
             "linear_scale": cm_info.get("linear_scale"),
             "linear_offset": cm_info.get("linear_offset"),
+            "rat_func_physical_to_internal_formula": cm_info.get("rat_func_physical_to_internal_formula"),
+            "rat_func_physical_to_internal_scale": cm_info.get("rat_func_physical_to_internal_scale"),
+            "rat_func_physical_to_internal_offset": cm_info.get("rat_func_physical_to_internal_offset"),
             "axes": [],
             "functions": sorted(meas_to_functions.get(name, [])),
             "groups": [],
