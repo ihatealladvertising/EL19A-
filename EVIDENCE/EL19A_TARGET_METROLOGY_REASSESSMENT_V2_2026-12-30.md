@@ -70,7 +70,7 @@ V6 A2L labels 0x0906C/0x0906E/0x09070/0x09074 analogues as mINTMAX/MIN and suppl
 
 ### Injector timing constants
 
-0x08578=92 and 0x08E64=75 are already traced into the additive U16 correction stored at FFFF1D6E. The integer duration-domain expression and subsequent timer relationship are known; the external ADC0 input identity, board EXTAL/timer tick and physical time conversion remain unresolved. No ms or battery-voltage conversion is added.
+0x08578=92 and 0x08E64=75 feed the additive U16 correction stored at FFFF1D6E. The exact input is U8[FFFF852A], an AN0/ADDR0-derived voltage image; OBD PID 0x42 establishes 0.08 V/count. Thus the pivot 0xAF=175 is 14.00 V, and the target expression is D=max(0,75+ASR7((175−x)×92)). The input voltage domain is now established. The output remains an internal duration/timer correction: downstream DCNT is clocked at EXTAL/32, but the board EXTAL frequency and electrical injector-on-time conversion remain unresolved. Keep ms/us and pin-level dead-time units unassigned.
 
 ## 4. Source pins and method scope
 
@@ -90,3 +90,15 @@ V6 and 4Y713 independently support the mINTEGLV/mPROPGLV unit/factor hypotheses 
 - No V23/V24 XML/XDF scaling, titles, axes, data cells, ROM bytes or tuning values were changed.
 
 The best remaining discriminators are the input-capture timer clock/channel/event relationship for FFFF85A9, the physical/fixed-point role of FFFF84ED, and a target-reader/application trace for the 0x094AC/0x094AE and 0x09657/0x09659 scalar candidates. This remains a metrology reconciliation, not a new whole-ECU scanner pass.
+
+## Injector correction input-voltage clarification — 2026-12-30
+
+The prior wording that left the physical scale of U8[FFFF852A] unresolved was too broad. The target path establishes AN0/ADDR0 → FFFF17BA → FFFF858A → the FFFF8534→FFFF84D4 snapshot → U8[FFFF852A]. OBD Mode 01 PID 0x42 uses the same voltage byte and establishes 0.08 V/count. The correction pivot 0xAF (175 counts) is therefore 14.00 V.
+
+The exact target expression is:
+
+    D = max(0, 75 + ASR7((175 - U8[FFFF852A]) * 92))
+
+The ASR7 correction is already established by the 2026-12-24 follow-up in the linked fuel-latency trace: six SHAR operations in sub_223FC plus the SHAR in the RTS delay slot at 0x2240A. The original §6 ASR6 statement is a stale earlier version and is superseded.
+
+The known voltage conversion applies only to the **input**. U16[FFFF1D6E] remains an internal additive correction consumed by sub_4A784 and mirrored into a separate timer-offset path. The downstream DCNT clock is EXTAL/32, but board EXTAL frequency and equality between timer compare duration and electrical injector-on time are not established. Therefore this supports a voltage-dependent timer correction, not a calibrated dead-time curve in milliseconds or microseconds.
