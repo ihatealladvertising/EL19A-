@@ -1243,7 +1243,7 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 ## 2026-12-30 — WO90390 correction: PC 0x910EE writes FFFF337A, not LTFT
 
 - Superseded the prior inherited-R8 candidate theory after tracing register lifetime inside sub_90EA4. The callback enters with inherited foreground R8, but PC 0x90F6C explicitly loads R8 from off_911A8 = FFFF3370 before PC 0x910EE.
-- The PC 0x910EE word store is therefore to FFFF3370+0x0A = FFFF337A. The separate FFFF1C78 reference at PC 0x90F1E is used through R2 for a read at +0x22 (FFFF1C9A); it is not the store base. The LST leaves FFFF337A/B untyped.
+- The PC 0x910EE word store is therefore to FFFF3370+0x0A = FFFF337A. The intervening sub_915A4 call at PC 0x910CA does not alter R8; its inspected body contains no R8 reference. The separate FFFF1C78 reference at PC 0x90F1E is used through R2 for a read at +0x22 (FFFF1C9A); it is not the store base. The LST leaves FFFF337A/B untyped.
 - PC 0x910EE is rejected as an LTFT persistent-commit candidate. Retain sub_915A4 as Gemini's working LTFT-updater identity; the true persistent write to FFFF1C82/FFFF1C84 remains OPEN.
 - Incoming R8 at loc_70C4C is still the interrupted foreground register: off_21858's preceding callback chain does not clobber it, and the selected sub_209A6 path avoids its alternative R8 assignments. sub_90EA4 saves and later restores that incoming R8.
 - Bank 2 STFT writer FFFF1C6E remains OPEN. No mirror of the Bank 1 path is assumed.
