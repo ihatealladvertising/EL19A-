@@ -83,3 +83,14 @@ Use the following classes in downstream queries:
 - `CONFLICT_UNRESOLVED`: evidence currently supports competing interpretations; neither side is silently selected.
 
 When an xref appears to disagree with target code, retain all competing candidates and their evidence. Never rewrite an established target-side result because a donor label looks more familiar.
+
+
+## Target metrology and conversion-direction supplement (2026-12-30)
+
+The following curated target-side supplements are additive to the source-preserving v1 build:
+
+- `target_metrology_register_v1.tsv` — selected EL19A query axes, physical-domain hypotheses, scalar candidates, target evidence and confidence boundaries.
+- `rat_func_direction_audit_v1.tsv` — raw A2L coefficient records, source pins, standards-direction formulae and current-indexer direction discrepancies.
+- `../EVIDENCE/EL19A_METROLOGY_AND_RAT_FUNC_DIRECTION_AUDIT_V1_2026-12-30.md` — explanatory report and target-specific dispositions.
+
+**Important v1 caveat:** the current indexer labels `b/f` and `c/f` as raw-to-physical for affine `RAT_FUNC`. ASAM MCD-2 MC defines `INT=f(PHYS)`; therefore those coefficients describe physical-to-internal, and the raw/internal-to-physical affine inverse is `PHYS=(f*INT-c)/b`. Treat generated `linear_formula`, `linear_scale` and `linear_offset` as directionally suspect pending a separately tested parser correction and rebuild. Do not use them to populate calibration XML. The new audit table preserves source coefficients and the corrected inverse for the selected examples.
