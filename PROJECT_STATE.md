@@ -1182,3 +1182,12 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - Consolidated physical regions R01–R31, the 22 unchanged main-app zones, calibration-linked pathways, Z17 monitor districts, Mode $06 descriptors and Z20/Z21 HCAN1 transport.
 - Reconciled package conflicts against later main evidence: `0x0FEE0` is 64 UWORD entries / 128 bytes, not 32; the later target row-0 Mode $06 trace supersedes the earlier no-row-dump status for row 0 only.
 - Documentation/evidence indexing only. No ROM, calibration XML/XDF, axes/scalings, ECU state, tools or work-order lifecycle changed.
+
+
+## 2026-12-30 — V23 → V24 root-definition integration ledger
+
+- Published `EVIDENCE/EL19A_V23_TO_V24_ROOT_INTEGRATION_LEDGER_V1_2026-12-30.md` and its 572-address TSV companion. Both files were read back from main.
+- Compared current V23 blob `0b1d71772b3afe63f6e91035ee4206c828225538` (499 roots / 462 axes; 330 2D, 66 3D, 103 1D) with V24 preview blob `82c2cbc94e63d36c581bd2e9d872c773144096b7` (545 roots / 504 axes; 362 2D, 71 3D, 112 1D).
+- The union contains 572 root addresses: 472 shared, 27 present only in current V23 (restore rather than silently drop), and 73 V24-only additions. Among shared roots, 43 have a description/attribute/scaling/axis difference. Integration dispositions: 529 KEEP, 35 MERGE, 8 CORRECT, 0 HOLD.
+- Preserved the completed target-side/end-to-end working conclusions as the controlling interpretation baseline (WO90390/Gemini notes). The ledger is an XML integration reconciliation, not a new blanket function-analysis pass. Important corrections include 0x0AB22 raw rich-operation contour (not target AFR scaling), 0x0D8D6 latest mTENGMAP working identity with its V23 raw query grids restored, 0x0DAD6 selector-row bank, 0x0F426 internal-qualification curve, and 0x12844 exact 84-byte SupMask vector.
+- V24 remains a noncanonical preview. This was RECORD_ONLY: no XML/XDF, ROM, calibration values, axes/scalings in the source definitions, tooling, workflow, or work-order lifecycle changed. XDF regeneration, application validation, regression and release approval remain open.
