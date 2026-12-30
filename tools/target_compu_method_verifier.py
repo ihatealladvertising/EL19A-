@@ -132,37 +132,54 @@ def _as_fraction(value) -> Fraction:
 
 
 def rat_func_normal(coeffs):
-    """Return the exact RAT_FUNC normal form.
+    """Return exact RAT_FUNC forms in both directions.
 
-    ASAP2 RAT_FUNC defines y = (a*x^2 + b*x + c) / (d*x^2 + e*x + f).
-    A linear-form note is emitted only when a == d == e == 0, where the
-    function reduces to y = (b*x + c)/f.
+    ASAM MCD-2 MC specifies RAT_FUNC as PHYS -> INT:
+        INT = (a*PHYS^2 + b*PHYS + c) / (d*PHYS^2 + e*PHYS + f)
+
+    When a=d=e=0 and f!=0 this is affine. It is invertible only when b!=0;
+    then PHYS = (f*INT-c)/b.
     """
-    if not coeffs or len(coeffs) != 6:
-        return {
-            "kind": "UNAVAILABLE",
-            "numerator_coeffs": [],
-            "denominator_coeffs": [],
-            "identity": False,
-            "affine": False,
-            "scale_num": None,
-            "scale_den": None,
-            "offset_num": None,
-            "offset_den": None,
-            "expression": "UNAVAILABLE",
-        }
-    a, b, c, d, e, f = (_as_fraction(value) for value in coeffs)
-    normal = {
-        "kind": "RAT_FUNC",
-        "numerator_coeffs": [_fmt_fraction(a), _fmt_fraction(b), _fmt_fraction(c)],
-        "denominator_coeffs": [_fmt_fraction(d), _fmt_fraction(e), _fmt_fraction(f)],
+    unavailable = {
+        "kind": "UNAVAILABLE",
+        "direction": "PHYSICAL_TO_INTERNAL",
+        "numerator_coeffs": [],
+        "denominator_coeffs": [],
         "identity": False,
         "affine": False,
+        "invertible_affine": False,
         "scale_num": None,
         "scale_den": None,
         "offset_num": None,
         "offset_den": None,
+        "inverse_scale_num": None,
+        "inverse_scale_den": None,
+        "inverse_offset_num": None,
+        "inverse_offset_den": None,
+        "expression": "UNAVAILABLE",
+        "inverse_expression": "UNAVAILABLE",
+    }
+    if not coeffs or len(coeffs) != 6:
+        return unavailable
+    a, b, c, d, e, f = (_as_fraction(value) for value in coeffs)
+    normal = {
+        "kind": "RAT_FUNC",
+        "direction": "PHYSICAL_TO_INTERNAL",
+        "numerator_coeffs": [_fmt_fraction(a), _fmt_fraction(b), _fmt_fraction(c)],
+        "denominator_coeffs": [_fmt_fraction(d), _fmt_fraction(e), _fmt_fraction(f)],
+        "identity": False,
+        "affine": False,
+        "invertible_affine": False,
+        "scale_num": None,
+        "scale_den": None,
+        "offset_num": None,
+        "offset_den": None,
+        "inverse_scale_num": None,
+        "inverse_scale_den": None,
+        "inverse_offset_num": None,
+        "inverse_offset_den": None,
         "expression": "",
+        "inverse_expression": "NOT_INVERTIBLE",
     }
     if a == 0 and d == 0 and e == 0 and f != 0:
         scale = b / f
@@ -178,9 +195,25 @@ def rat_func_normal(coeffs):
             }
         )
         normal["expression"] = (
-            f"x*({scale.numerator}/{scale.denominator})"
-            + ("" if offset == 0 else f"+({offset.numerator}/{offset.denominator})")
+            f"x*({_fmt_fraction(scale)})"
+            + ("" if offset == 0 else f"+({_fmt_fraction(offset)})")
         )
+        if b != 0:
+            inverse_scale = f / b
+            inverse_offset = -c / b
+            normal.update(
+                {
+                    "invertible_affine": True,
+                    "inverse_scale_num": inverse_scale.numerator,
+                    "inverse_scale_den": inverse_scale.denominator,
+                    "inverse_offset_num": inverse_offset.numerator,
+                    "inverse_offset_den": inverse_offset.denominator,
+                    "inverse_expression": (
+                        f"x*({_fmt_fraction(inverse_scale)})"
+                        + ("" if inverse_offset == 0 else f"+({_fmt_fraction(inverse_offset)})")
+                    ),
+                }
+            )
         return normal
     terms = []
     if a:
@@ -258,7 +291,7 @@ def load_parser_conversions():
 
 
 def enrich_with_parser(records, parser_methods):
-    """Attach the parser's COMPU_METHOD view and cross-check COEFFS identity."""
+    """Attach the parser's COMPU_METHOD view and verify both RAT_FUNC directions."""
     for record in records:
         donor = record.get("donor_object")
         if not donor:
@@ -273,11 +306,25 @@ def enrich_with_parser(records, parser_methods):
         index_coeffs = parse_coeffs(donor.get("raw_formula") or "")
         donor["parser_compu_method"] = {
             "conversion_type": method.get("conversion_type"),
+            "conversion_direction": method.get("conversion_direction"),
             "unit": method.get("unit"),
             "raw_coeffs": method.get("raw_coeffs"),
+            # Internal/raw -> physical is the inverse of RAT_FUNC.
             "linear_formula": method.get("linear_formula"),
             "linear_scale": method.get("linear_scale"),
             "linear_offset": method.get("linear_offset"),
+            "linear_scale_num": method.get("linear_scale_num"),
+            "linear_scale_den": method.get("linear_scale_den"),
+            "linear_offset_num": method.get("linear_offset_num"),
+            "linear_offset_den": method.get("linear_offset_den"),
+            # A2L-declared physical -> internal direction.
+            "rat_func_physical_to_internal_formula": method.get("rat_func_physical_to_internal_formula"),
+            "rat_func_physical_to_internal_scale": method.get("rat_func_physical_to_internal_scale"),
+            "rat_func_physical_to_internal_offset": method.get("rat_func_physical_to_internal_offset"),
+            "rat_func_physical_to_internal_scale_num": method.get("rat_func_physical_to_internal_scale_num"),
+            "rat_func_physical_to_internal_scale_den": method.get("rat_func_physical_to_internal_scale_den"),
+            "rat_func_physical_to_internal_offset_num": method.get("rat_func_physical_to_internal_offset_num"),
+            "rat_func_physical_to_internal_offset_den": method.get("rat_func_physical_to_internal_offset_den"),
         }
         donor["parser_coeffs_match"] = (
             None if parsed_coeffs is None or index_coeffs is None else parsed_coeffs == index_coeffs
@@ -288,19 +335,50 @@ def enrich_with_parser(records, parser_methods):
             if pcoeffs is None or len(pcoeffs) != 6:
                 donor["conversion_interpretation_status"] = "DISAGREES_ASAM_VS_PARSER"
                 record["missing_factors"].append(
-                    "RAT_FUNC coefficient interpretation (parser non-affine/invalid)"
+                    "RAT_FUNC physical/internal conversion (parser missing affine method)"
                 )
             else:
                 pa, pb, pc, pd, pe, pf = pcoeffs
-                asam_scale = Fraction(normal["scale_num"], normal["scale_den"])
-                asam_offset = Fraction(normal["offset_num"], normal["offset_den"])
-                if pa == 0 and pd == 0 and pe == 0 and pf != 0 and pb != 0 and (pb / pf == asam_scale) and (pc / pf == asam_offset):
-                    donor["conversion_interpretation_status"] = "ASAM_PARSER_AGREE"
+                declared_scale = Fraction(normal["scale_num"], normal["scale_den"])
+                declared_offset = Fraction(normal["offset_num"], normal["offset_den"])
+                parser_forward_scale = (
+                    Fraction(method["rat_func_physical_to_internal_scale_num"],
+                             method["rat_func_physical_to_internal_scale_den"])
+                    if method.get("rat_func_physical_to_internal_scale_den") else None
+                )
+                parser_forward_offset = (
+                    Fraction(method["rat_func_physical_to_internal_offset_num"],
+                             method["rat_func_physical_to_internal_offset_den"])
+                    if method.get("rat_func_physical_to_internal_offset_den") else None
+                )
+                forward_agrees = (
+                    pa == 0 and pd == 0 and pe == 0 and pf != 0
+                    and parser_forward_scale == declared_scale
+                    and parser_forward_offset == declared_offset
+                )
+                inverse_agrees = not normal.get("invertible_affine")
+                if normal.get("invertible_affine") and method.get("linear_scale_den") and method.get("linear_offset_den"):
+                    expected_inverse_scale = Fraction(normal["inverse_scale_num"], normal["inverse_scale_den"])
+                    expected_inverse_offset = Fraction(normal["inverse_offset_num"], normal["inverse_offset_den"])
+                    parser_inverse_scale = Fraction(method["linear_scale_num"], method["linear_scale_den"])
+                    parser_inverse_offset = Fraction(method["linear_offset_num"], method["linear_offset_den"])
+                    inverse_agrees = (
+                        parser_inverse_scale == expected_inverse_scale
+                        and parser_inverse_offset == expected_inverse_offset
+                    )
+                if forward_agrees and inverse_agrees:
+                    donor["conversion_interpretation_status"] = (
+                        "ASAM_PARSER_AGREE_BIDIRECTIONAL"
+                        if normal.get("invertible_affine")
+                        else "ASAM_PARSER_AGREE_FORWARD_ONLY_NONINVERTIBLE"
+                    )
                 else:
                     donor["conversion_interpretation_status"] = "DISAGREES_ASAM_VS_PARSER"
                     record["missing_factors"].append(
-                        "RAT_FUNC coefficient interpretation "
-                        f"(ASAM {asam_scale}+{asam_offset} vs parser {pb}/{pf}+{pc}/{pf})"
+                        "RAT_FUNC direction/equation disagreement "
+                        f"(declared PHYS->INT {declared_scale}+{declared_offset}; "
+                        f"parser PHYS->INT {parser_forward_scale}+{parser_forward_offset}; "
+                        f"invertible={normal.get('invertible_affine')})"
                     )
         else:
             donor["conversion_interpretation_status"] = "NOT_APPLICABLE"
@@ -718,41 +796,55 @@ def build_summary(records, inputs):
         if not donor or not donor.get("normal", {}).get("affine"):
             continue
         parser_method = donor.get("parser_compu_method") or {}
-        parser_formula = parser_method.get("linear_formula")
-        if not parser_formula:
+        if not parser_method.get("rat_func_physical_to_internal_formula"):
             continue
         normal = donor["normal"]
-        expected = f"x*({normal['scale_num']}/{normal['scale_den']})"
-        # Exact rational agreement on both scale and offset.
         pcoeffs = parse_coeffs(parser_method.get("raw_coeffs") or "")
+        forward_agrees = False
+        inverse_agrees = not normal.get("invertible_affine")
         if pcoeffs is not None and len(pcoeffs) == 6:
             pa, pb, pc, pd, pe, pf = pcoeffs
-            if pa == 0 and pd == 0 and pe == 0 and pf != 0 and pb != 0:
-                agrees = (pb / pf == Fraction(normal["scale_num"], normal["scale_den"])
-                          and pc / pf == Fraction(normal["offset_num"], normal["offset_den"]))
-            else:
-                agrees = False
-        else:
-            try:
-                agrees = (
-                    Fraction(str(parser_method.get("linear_scale"))) == Fraction(normal["scale_num"], normal["scale_den"])
-                    and Fraction(str(parser_method.get("linear_offset"))) == Fraction(normal["offset_num"], normal["offset_den"])
+            parser_forward_scale = (
+                Fraction(parser_method["rat_func_physical_to_internal_scale_num"],
+                         parser_method["rat_func_physical_to_internal_scale_den"])
+                if parser_method.get("rat_func_physical_to_internal_scale_den") else None
+            )
+            parser_forward_offset = (
+                Fraction(parser_method["rat_func_physical_to_internal_offset_num"],
+                         parser_method["rat_func_physical_to_internal_offset_den"])
+                if parser_method.get("rat_func_physical_to_internal_offset_den") else None
+            )
+            forward_agrees = (
+                pa == 0 and pd == 0 and pe == 0 and pf != 0
+                and parser_forward_scale == Fraction(normal["scale_num"], normal["scale_den"])
+                and parser_forward_offset == Fraction(normal["offset_num"], normal["offset_den"])
+            )
+            if normal.get("invertible_affine") and parser_method.get("linear_scale_den") and parser_method.get("linear_offset_den"):
+                inverse_agrees = (
+                    Fraction(parser_method["linear_scale_num"], parser_method["linear_scale_den"])
+                    == Fraction(normal["inverse_scale_num"], normal["inverse_scale_den"])
+                    and Fraction(parser_method["linear_offset_num"], parser_method["linear_offset_den"])
+                    == Fraction(normal["inverse_offset_num"], normal["inverse_offset_den"])
                 )
-            except (TypeError, ValueError, ZeroDivisionError, ArithmeticError):
-                agrees = parser_formula == expected
+        agrees = forward_agrees and inverse_agrees
         formula_checks.append(
             {
                 "donor_family": donor["family"],
                 "donor_symbol": donor["symbol"],
                 "compu_method": donor.get("compu_method"),
-                "parser_linear_formula": parser_formula,
-                "verified_normal_form": expected,
+                "rat_func_declared_direction": "PHYSICAL_TO_INTERNAL",
+                "parser_rat_func_physical_to_internal_formula": parser_method.get("rat_func_physical_to_internal_formula"),
+                "verified_physical_to_internal_normal_form": normal.get("expression"),
+                "parser_internal_to_physical_formula": parser_method.get("linear_formula"),
+                "verified_internal_to_physical_inverse": normal.get("inverse_expression"),
                 "parser_coeffs_match_index": donor.get("parser_coeffs_match"),
+                "forward_agrees": forward_agrees,
+                "inverse_agrees": inverse_agrees,
                 "agrees": agrees,
             }
         )
     return {
-        "schema": "compu-method-target-verification-v1",
+        "schema": "compu-method-target-verification-v2",
         "record_count": len(records),
         "disposition_counts": counts,
         "exact_link_records": sum(1 for r in records if r["donor_link"]["exact"]),
@@ -763,7 +855,9 @@ def build_summary(records, inputs):
         "input_hashes": inputs,
         "output_hashes": {},
         "notes": [
-            "Only explicit on-path arithmetic is compared; absent transforms are not treated as proof of identity.",
+            "RAT_FUNC is PHYSICAL_TO_INTERNAL per ASAM MCD-2 MC; parser internal-to-physical fields are the analytic inverse where invertible.",
+            "Both declared and inverse affine directions are checked using exact rational coefficients.",
+            "Only explicit on-path target arithmetic is compared; parser agreement alone is not target physical-unit proof.",
             "Donor COMPU_METHOD values are output/display conversions and are never promoted to target physical semantics.",
             "WO70101 anchors are payload-identity links only; hypothesis links are reported as DONOR_ONLY.",
         ],
