@@ -90,3 +90,19 @@ The automated structural validator, XDF parser and focused XML/XDF regression su
 ## Post-closeout GUI validation update — 2026-12-30
 
 The user subsequently confirmed that the reconciled V24 definition loads successfully in RomRaider on their system. This closes the RomRaider desktop-load check as **PASS — user-confirmed**. No RomRaider version/build was provided. TunerPro remains **NOT RUN**. The manifest was updated to distinguish this user-confirmed GUI result from the automated workflow results. V23 remains canonical; this GUI confirmation does not itself constitute V24 release approval.
+
+
+## Post-validation target-axis supplement — 2026-12-30 (current V24 preview revision)
+
+A narrow metrology update was applied after the address-by-address V23→V24 integration. Target WO90232 Action C / V18 evidence calibrates the same U16[FFFF8596] source through OBD PID 0x0C: U16[FFFF85DA]=U16[FFFF8596]>>6 is 12.5 RPM/LSB, so U16[FFFF8596] is 0.1953125 RPM/LSB and U8[FFFF85A9]=min(U16[FFFF8596]>>7,255) is **25 RPM/count**. Since 0x0EBE8/axis 0x0E09A consumes U8[FFFF85A9] (with R0→R6 in the JSR delay slot before sub_22EFC), its axis breakpoints [0,32,64,96,128,160,192,224] are now displayed as [0,800,1600,2400,3200,4000,4800,5600] RPM using the existing Axis_RPM_x25 scaling.
+
+Only that query-axis presentation changed for 0x0EBE8. The Z cells remain Raw_UBYTE; donor x/64 is not promoted as target proof. The two mTENBRTH candidate axes 0x0F932 and 0x1297E remain Raw_UWORD, with stale nested inline donor speed scaling declarations aligned to Raw_UWORD; their donor 0.1 km/h/count proposition remains description-only.
+
+**Latest outputs:**
+- XML SHA-256: 05ff6f50709a8ac49a00646888554b527268b8fd4cf73ea3c6a6694258d55d08
+- XDF SHA-256: 51a83b6889fb065befa8d40e61fdc5dde5288a0444147c7a52592fcc7f143be6
+- Manifest: CALIBRATIONS/EL19A_8CMCKRN5_curated_v24.reconciled.preview_manifest.json (blob bf184ccbe47e5f29518bce3fa972789810e8134f).
+
+Dedicated workflow [52835817077](https://github.com/ihatealladvertising/EL19A-/actions/runs/52835817077), rerun attempt 2, passed every step: root/ledger/geometry/bounds check, RomRaider XML validation (0 errors, 0 warnings), zero root overlaps, all 810 extents in the pinned 1 MiB ROM, deterministic XDF regeneration, XDF parse (572 items / 504 axes), and focused regression tests (16/16). The generated XDF and manifest were committed to main by the workflow.
+
+**GUI validation boundary:** RomRaider and TunerPro loads for this exact updated pair are both NOT_RUN. The earlier user-confirmed RomRaider load applied to the preceding V24 revision and is not silently carried forward. V23 remains canonical; V24 remains a noncanonical preview, not approved for release.
