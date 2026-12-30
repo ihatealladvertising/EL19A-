@@ -1191,3 +1191,12 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - The union contains 572 root addresses: 472 shared, 27 present only in current V23 (restore rather than silently drop), and 73 V24-only additions. Among shared roots, 43 have a description/attribute/scaling/axis difference. Integration dispositions: 529 KEEP, 35 MERGE, 8 CORRECT, 0 HOLD.
 - Preserved the completed target-side/end-to-end working conclusions as the controlling interpretation baseline (WO90390/Gemini notes). The ledger is an XML integration reconciliation, not a new blanket function-analysis pass. Important corrections include 0x0AB22 raw rich-operation contour (not target AFR scaling), 0x0D8D6 latest mTENGMAP working identity with its V23 raw query grids restored, 0x0DAD6 selector-row bank, 0x0F426 internal-qualification curve, and 0x12844 exact 84-byte SupMask vector.
 - V24 remains a noncanonical preview. This was RECORD_ONLY: no XML/XDF, ROM, calibration values, axes/scalings in the source definitions, tooling, workflow, or work-order lifecycle changed. XDF regeneration, application validation, regression and release approval remain open.
+
+
+## 2026-12-30 — WO90392 V24 reconciled definition integration started
+
+- Created and claimed `CONTROL/WO90392.md` (IN_PROGRESS/P1) as the distinct broader integration work order. It consumes the 572-address reconciliation ledger and WO90390's completed software operating paths; it does not repeat blanket end-to-end function analysis.
+- Current source counts: V23 499 roots / 462 axes; V24 preview 545 roots / 504 axes; union 572 roots (472 shared, 27 V23-only, 73 V24-only).
+- Preflight defect: the V24 preview XML `xmlid` and companion XDF `fileversion`/`deftitle` still say V23. The generated XDF source comment points to the V24 preview XML and records source SHA-256 `0ce35dadb9206ad364b5873cd5b30dd9196d018f142b7f5f52ce2099125154e0`; it contains 433 XDFTABLE +112 XDFCONSTANT roots, so it is still only the 545-root preview.
+- The legacy `xdf-el19a-v23-bridge.yml` and `test_xdf_el19a_bridge.py` assert historic 378/385 V23 staging counts and old source hashes. WO90392 will use a separately versioned V24 validation path and the direct workbench XML-to-XDF converter, preserving the old V23 fixture contract.
+- The integration gate was read as UNLOCKED before publication. This is a preflight/documentation checkpoint only: no XML/XDF, ROM, calibration values, build scripts, tests or workflow changed; V23 remains canonical.
