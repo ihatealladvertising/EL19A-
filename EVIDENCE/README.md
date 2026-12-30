@@ -217,3 +217,10 @@ See [ARCHIVE](ARCHIVE/) for dated archival batches.
 - [COMPU_METHOD target verification V3](COMPU_METHOD_TARGET_VERIFICATION_V3/README.md) — compact index to the 109-record, 71-method bidirectional verification artifact and committed provenance summary; V2 historical outputs are preserved.
 - [EL19A metrology and RAT_FUNC direction audit V1](EL19A_METROLOGY_AND_RAT_FUNC_DIRECTION_AUDIT_V1_2026-12-30.md) — target axis/scalar audit; its appended completion section points to the corrected parser result and pool rebuild.
 - [V23/V24 target metrology register](../REFERENCE_POOL/target_metrology_register_v1.tsv) and [corrected donor RAT_FUNC examples](../REFERENCE_POOL/rat_func_direction_audit_v2.tsv) — source-pinned axes, scalar-unit candidates, both conversion directions, and explicit target-transfer limits.
+
+
+## Target metrology reassessment V2 — 2026-12-30
+
+- [Target metrology reassessment V2](EL19A_TARGET_METROLOGY_REASSESSMENT_V2_2026-12-30.md) — resolves the 0x0EBE8 JSR delay-slot query as FFFF85A9, evaluates timer-reciprocal/RPM candidate limits, compares the cold-enrichment two-Q6 product with donor Z factors, and re-evaluates the remaining scalar unit candidates.
+- [Target metrology register V2](../REFERENCE_POOL/target_metrology_register_v2.tsv) and [cold-enrichment fixed-point audit](../REFERENCE_POOL/cold_enrichment_fixed_point_audit_v1.tsv) — current register and product-scale hypothesis table. V1 register remains historical.
+- The old WO90031/WO90029/WO90030/WO90032 query-source statements and two dependent 0x0E09A reports now have explicit 2026-12-30 delay-slot errata. Use their errata, not their earlier query conclusions.
