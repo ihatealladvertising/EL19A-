@@ -63,10 +63,10 @@ All writes are confined to the generated output directory. PDF/manual files are 
 ## First-pass coverage and known next expansions
 
 - The tracked repository inventory contains six distinct loose A2L contents at this checkpoint, with duplicate copies represented as aliases. The build script also discovers A2L members embedded in the repository's ZIP corpus, so the actual count is expected to grow.
-- The two local UpRev PDF guide contents and their duplicate paths are retained by hash. Rev. 2 remains a separate edition.
-- The EcuTek links are official manual indexes/technical references; exact model-specific downloadable PDFs should be imported and pinned separately when acquired.
-- The patent seed list includes US5092160A, US5115779A, US5884605A, US4630584A, US6276333B1 and US6209518B1. Expand with exact family/claim records when a patent review requires them.
-- Patent PDF already in the repository: `EVIDENCE/US6276333.pdf`.
+- The two local UpRev PDF contents and duplicate paths are retained by hash: one legacy copy whose exact revision still needs verification, plus the explicitly named Rev. 2 document. Do not label either file Rev. 8 merely from a chat reference.
+- The repository includes the official EcuTek ProECU Nissan 370Z (2008-on) Tuning Manual PDF at `EVIDENCE/Nissan 370z - Tuning.pdf`; it is a VQ37VHR comparator, not EL19A calibration proof. EcuTek's RaceROM Custom Maps manual remains an external linked reference until its exact PDF is added.
+- The patent seed list includes US4313412A (fuel pulse-width/correction architecture), US4630584A (octane-responsive ignition), US5092160A and US5115779A (knock detection), US5884605A (ignition timing), US6209518B1 and US6276331B1 (ETC fail-safe), and US6276333B1 (torque/throttle constraint control). Expand with exact family/claim records when a patent review requires them.
+- Patent PDF already in the repository: `EVIDENCE/US6276333.pdf`. Patent US6276331B1 is the separate single-sensor fail-safe ETC patent; do not confuse the two adjacent patent numbers.
 - Existing M4R relational exports, Juke DAMOS catalog, Nissan template library, target crosswalks and evidence reports are linked in `xref_assets.tsv`, not copied or mutated.
 - This is the **v1 pool architecture and reproducible builder**. The workflow emits the full first generated index; it does not alter V23/V24 XML/XDF, ROM bytes, calibration values, or existing evidence artifacts.
 
