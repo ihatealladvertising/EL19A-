@@ -43,7 +43,7 @@ def sha256(raw: bytes) -> str:
 
 
 def git_blob_sha1(raw: bytes) -> str:
-    header = f"blob {len(raw)}\\0".encode("ascii")
+    header = f"blob {len(raw)}\0".encode("ascii")
     return hashlib.sha1(header + raw).hexdigest()
 
 
@@ -68,7 +68,7 @@ def dump_jsonl_gz(path: Path, rows: Iterable[dict]) -> int:
     count = 0
     with gzip.open(path, "wt", encoding="utf-8", newline="") as fh:
         for row in rows:
-            fh.write(json.dumps(jsonable(row), ensure_ascii=False, sort_keys=True) + "\\n")
+            fh.write(json.dumps(jsonable(row), ensure_ascii=False, sort_keys=True) + "\n")
             count += 1
     return count
 
@@ -77,7 +77,7 @@ def write_tsv(path: Path, columns: list[str], rows: Iterable[dict]) -> int:
     path.parent.mkdir(parents=True, exist_ok=True)
     count = 0
     with path.open("w", encoding="utf-8", newline="") as fh:
-        writer = csv.DictWriter(fh, fieldnames=columns, delimiter="\\t", extrasaction="ignore")
+        writer = csv.DictWriter(fh, fieldnames=columns, delimiter="\t", extrasaction="ignore")
         writer.writeheader()
         for row in rows:
             writer.writerow({k: row.get(k, "") for k in columns})
@@ -155,14 +155,17 @@ def add_source(source_rows: dict, aliases: list, path: str, raw: bytes, file_kin
         "file_kind": file_kind,
         "canonical_path": path,
         "alias_count": 0,
+        "_path_set": set(),
     })
-    row["alias_count"] += 1
-    aliases.append({
-        "source_id": sid,
-        "path_or_archive_member": path,
-        "file_kind": file_kind,
-        "is_canonical_path": "YES" if row["canonical_path"] == path else "NO",
-    })
+    if path not in row["_path_set"]:
+        row["_path_set"].add(path)
+        row["alias_count"] += 1
+        aliases.append({
+            "source_id": sid,
+            "path_or_archive_member": path,
+            "file_kind": file_kind,
+            "is_canonical_path": "YES" if row["canonical_path"] == path else "NO",
+        })
     return sid
 
 
@@ -172,7 +175,7 @@ def emit_xref_groups(symbols: list[dict], out_path: Path) -> int:
     for s in symbols:
         name = str(s.get("name") or s.get("symbol") or s.get("title") or "").strip()
         if name:
-            by_name[re.sub(r"\\s+", " ", name).casefold()].append(s)
+            by_name[re.sub(r"\s+", " ", name).casefold()].append(s)
         addr = s.get("address")
         if addr is None:
             addr = s.get("storage_address")
@@ -283,7 +286,7 @@ def main() -> int:
             # deliberately avoided. XDF sources in this repository are UTF-8 text files.
             import xml.etree.ElementTree as ET
             text = raw.decode("utf-8", errors="replace")
-            text = re.sub(r"^\\s*<!--.*?-->\\s*", "", text, count=1, flags=re.S)
+            text = re.sub(r"^\s*<!--.*?-->\s*", "", text, count=1, flags=re.S)
             tree = ET.fromstring(text)
             header = tree.find("XDFHEADER")
             if header is None:
@@ -393,9 +396,9 @@ def main() -> int:
     guide_path = root / "19BE2A_tuning_guide.html"
     if guide_path.exists():
         html = guide_path.read_text(encoding="utf-8", errors="replace")
-        for match in re.finditer(r"<h([1-6])[^>]*>([\\s\\S]*?)</h\\1>", html, re.I):
+        for match in re.finditer(r"<h([1-6])[^>]*>([\s\S]*?)</h\1>", html, re.I):
             title = re.sub(r"<[^>]*>", " ", match.group(2))
-            title = re.sub(r"\\s+", " ", title).strip()
+            title = re.sub(r"\s+", " ", title).strip()
             guide_rows.append({
                 "section_number": len(guide_rows),
                 "heading_level": match.group(1),
@@ -432,11 +435,33 @@ def main() -> int:
         "record_kind": str(r.get("entry_kind", "DAMOS")),
         "address_space": r.get("mem_space", "DAMOS"),
     } for r in ols_rows]
-    xref_symbols = a2l_rows + xdf_symbols + ols_symbols
+    xml_symbols = []
+    for doc in xml_docs:
+        doc_sha = str(doc.get("source_sha256") or "")
+        for table in doc.get("tables", []):
+            xml_symbols.append({
+                "source_id": "sha256:" + doc_sha if doc_sha else "xml:" + str(doc.get("doc_id", "")),
+                "source_path": doc.get("source_path", ""),
+                "name": table.get("name", ""),
+                "address": table.get("storageaddress"),
+                "record_kind": "ROMRAIDER_XML_TABLE",
+                "address_space": "ROMRAIDER_DECLARED_ROM_ADDRESS",
+            })
+    ddt_symbols = [{
+        "source_id": r["source_id"], "source_path": r["source_path"],
+        "name": r.get("record_name"), "address": None,
+        "record_kind": "DDT_" + r.get("section", ""),
+        "address_space": "DIAGNOSTIC_IDENTIFIER_NAMESPACE",
+    } for r in ddt_rows]
+    xref_symbols = a2l_rows + xdf_symbols + ols_symbols + xml_symbols + ddt_symbols
     xref_groups = emit_xref_groups(xref_symbols, out / "xref_groups.tsv")
 
     # Inventory written after all embedded archive members are added.
-    inventory = sorted(source_rows.values(), key=lambda x: (x["file_kind"], x["canonical_path"].casefold()))
+    inventory = [
+        {k: v for k, v in row.items() if k != "_path_set"}
+        for row in source_rows.values()
+    ]
+    inventory.sort(key=lambda x: (x["file_kind"], x["canonical_path"].casefold()))
     aliases.sort(key=lambda x: (x["source_id"], x["path_or_archive_member"].casefold()))
     write_tsv(out / "source_registry.tsv", [
         "source_id", "sha256", "git_blob_sha1", "bytes", "file_kind", "canonical_path", "alias_count"
@@ -486,7 +511,7 @@ def main() -> int:
         ],
     }
     out.mkdir(parents=True, exist_ok=True)
-    (out / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False, sort_keys=True) + "\\n", encoding="utf-8")
+    (out / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps(manifest, indent=2, ensure_ascii=False, sort_keys=True))
     return 0
 
