@@ -236,3 +236,5 @@ The 2026-12-24 follow-up also traced U8[FFFF852A] to AN0/ADDR0 through FFFF17BA 
 The corrected conclusion is not that FFFF1D6E is measured in volts or milliseconds. Its **input** is a control-module-voltage representation; 0x08578 is a voltage-dependent slope coefficient and 0x08E64 is the base correction at the 14 V pivot. FFFF1D6E remains an internal additive timer/duration correction. Its downstream DCNT clock is EXTAL/32, but board EXTAL frequency and pin-level injector-on time are not established. Keep both constants Raw_UBYTE and do not apply ms/us scaling.
 
 See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / ASR7 reconciliation), EVIDENCE/EL19A_TARGET_METROLOGY_REASSESSMENT_V2_2026-12-30.md, and REFERENCE_POOL/target_metrology_register_v2.tsv.
+
+- [0x0EBE8 RPM-axis closure and V24 preview update](EL19A_TARGET_METROLOGY_REASSESSMENT_V2_2026-12-30.md#0x0ebe8-rpm-axis-promotion--2026-12-30) — target PID-0C calibration establishes U8[FFFF85A9] at 25 RPM/count; the reconciled V24 preview applies Axis_RPM_x25 while retaining raw Z values.
