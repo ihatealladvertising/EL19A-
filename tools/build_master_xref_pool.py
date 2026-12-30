@@ -36,7 +36,7 @@ import parse_1tv1b_damos as damos  # noqa: E402
 
 SOURCE_SUFFIXES = {".a2l", ".xdf", ".ols", ".pdf", ".html", ".xml"}
 ARCHIVE_MEMBER_SUFFIXES = {".a2l", ".xdf", ".ols", ".xml", ".pdf", ".html"}
-SKIP_PARTS = {".git", ".venv", "__pycache__", "node_modules", ".pytest_cache"}
+SKIP_PARTS = {".git", ".venv", "__pycache__", "node_modules", ".pytest_cache", "tests"}
 DDT_NAME = "EMS3110_RD9_xxx_X95_L38_B32_L43_X91_V19_20141105T123845.json"
 
 

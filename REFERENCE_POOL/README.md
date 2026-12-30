@@ -20,8 +20,9 @@ Target-side ROM/listing/reader evidence decides EL19A semantics. Donor sources c
 | WinOLS/DAMOS | Embedded symbol records, value/axis storage, dimensions, units and scaling | `generated/ols_damos_records.jsonl.gz` |
 | Diagnostic schema | EMS3110 DIDs, live-data records, requests, devices and auto-identifications | `generated/ems3110_ddt_records.jsonl.gz` |
 | RomRaider XML | Donor/target XML documents, nested axes, scaling and ROM identity metadata | `generated/romraider_xml_documents.jsonl.gz` |
-| Cross-reference groups | Exact-name and same-numeric-address candidate groups; explicitly non-promoting | `generated/xref_groups.tsv` |
+| Cross-reference groups | Exact-name and same-numeric-address candidate groups; explicitly non-promoting | `generated/xref_groups.tsv`, `generated/xref_group_members.tsv` |
 | Guide navigation | Heading-level index for the 19BE2A HTML tuning guide | `generated/19be2a_guide_sections.tsv` |
+| PDF text | Page-level text and term-to-page index for local PDF manuals/patents | `generated/pdf_text_pages.jsonl.gz`, `generated/pdf_term_index.tsv` |
 | External literature | UpRev/EcuTek manuals and Nissan patent reference metadata | `external_references.tsv` |
 | Existing specialist products | Curated relational graphs, crosswalks, template library and target evidence | `xref_assets.tsv` |
 | Seed crosswalks | Explicitly documented cross-source leads and their limits | `seed_crosswalks.tsv` |
@@ -57,7 +58,7 @@ The builder:
 6. indexes exact-name and numeric-address collisions without asserting semantic equivalence;
 7. records parser failures and source hashes instead of silently dropping a source.
 
-All writes are confined to the generated output directory. PDF/manual files are inventoried by hash and location in this initial build; full text extraction is deliberately a separate step so any extraction method can be validated per document. The workflow in `.github/workflows/master-xref-pool.yml` builds and packages the generated pool as an Actions artifact.
+All writes are confined to the generated output directory. PDF/manual files are inventoried by hash and location in this initial build; local PDF text is extracted page-by-page with Poppler `pdftotext`; blank pages are tagged `NO_TEXT_REQUIRES_OCR_REVIEW` rather than silently treated as searchable. EcuTek online manual indexes remain external links until exact model-specific PDFs are added. No OCR is run automatically. The workflow in `.github/workflows/master-xref-pool.yml` builds and packages the generated pool as an Actions artifact.
 
 ## First-pass coverage and known next expansions
 
