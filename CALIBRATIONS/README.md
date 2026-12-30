@@ -44,3 +44,17 @@ Two distinct, non-interfering XML definition tracks coexist cleanly:
     - Propagate `sub_20DCE` RAM snapshot mirrors (`FFFF85C4->859C`, `FFFF8534->84D4`, `FFFF84A4->849A`) plus reader shift multipliers (`×1`, `×4`, `×16`) into working RPM, Load, and Temp axes only where supported.
     - **Ban cross-architecture M4R EMS3110 shape-only transfers** (`id_knks_thd_add`) unless declared donor axes and SH7058 context agree; quarantine `[CONST/FLAT]` surfaces from primary tuning categories.
 - Shared invariants for both tracks: keep addresses, extents, dimensions and reader/axis mechanics evidence-led; label sample-index or fixed raw query axes honestly; mark `[LINKED]` pairs cleanly; and keep `EL19A_best_guess_provisional_full_definition.xml`, `EL19A_release1_conservative_v10..v17.xml`, and `EL19A_M4R_master_tree_v1.xml` untouched by consensus promotions.
+
+
+## V24 reconciled preview — automated candidate build (2026-12-30)
+
+A separate noncanonical V24 candidate has been built from the exact current V23 XML plus the address-by-address V23→V24 integration ledger:
+
+- XML: `EL19A_8CMCKRN5_curated_v24.reconciled.preview.xml` — SHA-256 `fe8c65338979b9ef9b9c6ad379a31e366ee5815972febced3831bdc7b8aeb2ce`; 572 roots / 504 nested axes (139 1D, 362 2D, 71 3D).
+- Matching XDF: `EL19A_8CMCKRN5_curated_v24.reconciled.preview.xdf` — SHA-256 `306a6cb62b85b70dcb73fc451d1493a9453a9fe861d633f7c53d4f592ca6472c`; 572 items / 504 axes.
+- Source/output manifest: `EL19A_8CMCKRN5_curated_v24.reconciled.preview_manifest.json`. It pins the stock ROM, V23 source, V24 preview source and root integration ledger.
+- Integration report: [EL19A_V24_RECONCILED_CANDIDATE_INTEGRATION_V1_2026-12-30.md](../EVIDENCE/EL19A_V24_RECONCILED_CANDIDATE_INTEGRATION_V1_2026-12-30.md).
+
+The dedicated V24 GitHub Actions workflow passed the root/ledger census, target ROM bounds, RomRaider XML validator (0 errors / 0 warnings), zero root overlaps, deterministic XML→XDF regeneration and XDF parser inventory. It checked 810 ROM extents, with all in bounds. The follow-on focused XML/XDF regression-test run is recorded separately in WO90392 and the manifest/report when complete. GUI RomRaider and TunerPro application loads remain `NOT_RUN`.
+
+**Release status:** `NONCANONICAL_PREVIEW_NOT_APPROVED`. The canonical working definition remains `EL19A_8CMCKRN5_curated_v23.xml`; do not substitute this V24 preview as the released or active definition without separate review/approval.
