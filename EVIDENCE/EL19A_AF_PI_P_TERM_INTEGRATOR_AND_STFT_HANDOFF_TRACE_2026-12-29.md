@@ -254,3 +254,46 @@ No broad scan, new scanner, ROM modification, calibration edit or XDF regenerati
 ## 10. Change boundary
 
 RECORD_ONLY. No ROM, LST, A2L, XML/XDF, axes/scalings, calibration values, scanner/tooling, live ECU data or physical test results changed.
+
+
+## 11. Follow-on checkpoint — signed P-input producers, Bank 2 STFT and LTFT output boundary (2026-12-30)
+
+This checkpoint supersedes the corresponding open-item status in §8 where noted; it does not alter the existing P/I equations or calibration interpretation.
+
+### 11.1 Signed P-input producer join
+
+The sub_56B3C routine establishes the working-structure base rather than receiving either signed error as a standalone external pointer:
+
+- At PC 0x57190 it loads FFFF1054 into R2; at PC 0x571A2 it places that base pointer in its local stack frame at R15+0x40.
+- The first signed word is written at structure offset +0x420 (PC 0x57688 on the normal calculated path; PC 0x57692 on the guarded I-VECT1 fallback path). Its calculation uses the function's local/query state, working-structure fields including +0x534 and +0x6C6, and interpolation/helper calls. The fallback writes I-VECT1 (0x8000).
+- The second signed word is independently written at +0x422 (PC 0x5774E normal path; PC 0x57758 guarded I-VECT1 fallback). Its branch uses ROM data based at 0x8C81, working-structure field +0x536, further arithmetic and interpolation/helper calls. It is not a simple copy or sign transform of +0x420.
+- The P stage subsequently reads both signed words through the same +0x40 local base pointer, takes their magnitudes and adds the 500 shaping offset before applying the already documented P-side division logic.
+
+This closes the structural producer edge: both operands are internally generated members of the FFFF1054 A/F controller working structure, through separate model/interpolation branches. It does not yet prove their physical engineering units, exact external sensor conversion, or that either is literally a measured-minus-target AFR quantity. The Gemini measured/target interpretation remains a working hypothesis, not a new target-proven unit assignment. In particular, do not treat the RAM symbol FFFF8BBE as their proven immediate source merely because it appears in the related working data.
+
+### 11.2 Bank 2 STFT writer remains open
+
+The Bank 1 output handoff at loc_55264 is explicitly bound to R10=FFFF1C6C (PC 0x55286), calls sub_55518 at PC 0x55306, and writes the selected value through @R10 (PC 0x55378, or the override copy at PC 0x5537E). The override reads the word at FFFF33CC. The direct-call inventory for sub_55518 contains this one callsite.
+
+The paired calibration output from sub_56B3C is indeed two words: the first is stored at FFFF2118, and the second at FFFF211A by a +2 write from the same output base. That does not, by itself, prove a Bank 2 STFT-state writer. In the bounded follow-up, FFFF1C6E has only its RAM data declaration and no literal code cross-reference; the other reviewed FFFF1C6C sites are readers. No writer using a computed base-plus-two alias was positively joined to the Bank 2 word. Keep FFFF1C6E as the identified Bank 2 STFT state but leave its writer open; do not synthesize a mirror of the Bank 1 routine.
+
+### 11.3 LTFT updater-to-persistent-word boundary remains open
+
+The inspected caller sub_90EA4 invokes sub_915A4 at PC 0x910CA. The updater is pointer-oriented: it reads caller-supplied destinations from stack arguments and writes derived byte/word/longword outputs through those pointers while maintaining its FFFF9728 working/qualification block. The caller's reviewed destination setup and post-call copies remain in its FFFF97xx working area and adjacent caller workspace; none of the inspected pointer values is proven to resolve to FFFF1C82 or FFFF1C84.
+
+The bounded cross-reference confirms sub_706B6 reads FFFF1C82 as a consumer, but does not establish an updater write. No direct literal store to either persistent LTFT word was found in this follow-up. Retain Gemini's sub_915A4 LTFT-update role; the exact pointer/commit chain into Bank 1/Bank 2 persistent LTFT state remains the outstanding edge. Do not downgrade the updater identity based only on the missing direct-address store.
+
+### 11.4 Updated disposition
+
+| Join | Status after this checkpoint |
+|---|---|
+| Producers of signed +0x420/+0x422 | **Structurally closed** to separate internal sub_56B3C model/interpolation paths through base FFFF1054; physical units/source conversion remain open |
+| Shared D422 in both P divisions | **Still open** as a functional explanation; preserve target arithmetic as observed |
+| Bank 1 STFT handoff | **Closed** to FFFF1C6C |
+| Bank 2 STFT handoff | **Open**; no matching writer proved |
+| LTFT updater identity | **Retained** as Gemini's sub_915A4 working identification |
+| LTFT persistent commit | **Open**; pointer chain to FFFF1C82/FFFF1C84 not proved |
+
+The relevant pinned-LST anchors are 0x57190–0x571A2, 0x575A2–0x57758, 0x55264–0x55392, 0x90EA4 caller/sub_915A4, and the sub_706B6 consumer. No broad scanner or physical test was used.
+
+RECORD_ONLY. No ROM bytes, calibration values, XML/XDF definitions, axes/scalings, A2L, LST, tooling, live ECU data or physical test results changed.
