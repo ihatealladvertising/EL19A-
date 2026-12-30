@@ -15,7 +15,8 @@ Target-side ROM/listing/reader evidence decides EL19A semantics. Donor sources c
 | Layer | Purpose | Primary files |
 |---|---|---|
 | Source inventory | One record per unique content hash; aliases retained | `generated/source_registry.tsv`, `generated/source_aliases.tsv` |
-| A2L declarations | CHARACTERISTIC, AXIS_PTS, MEASUREMENT, conversion methods, axes, functions/groups, duplicates | `generated/a2l_declarations.jsonl.gz` |
+| A2L declarations | CHARACTERISTIC, AXIS_PTS and MEASUREMENT records, with source-local axis and conversion references | `generated/a2l_declarations.jsonl.gz` |
+| A2L COMPU_METHODs | Full source-pinned method declarations, raw six coefficients, units, declared direction and both affine directions where invertible | `generated/a2l_compu_methods.jsonl.gz` |
 | XDF items | Tables, constants, flags, data placements, dimensions, axes, equations and category tags | `generated/xdf_items.jsonl.gz` |
 | WinOLS/DAMOS | Embedded symbol records, value/axis storage, dimensions, units and scaling | `generated/ols_damos_records.jsonl.gz` |
 | Diagnostic schema | EMS3110 DIDs, live-data records, requests, devices and auto-identifications | `generated/ems3110_ddt_records.jsonl.gz` |
@@ -93,4 +94,4 @@ The following curated target-side supplements are additive to the source-preserv
 - `rat_func_direction_audit_v1.tsv` — raw A2L coefficient records, source pins, standards-direction formulae and current-indexer direction discrepancies.
 - `../EVIDENCE/EL19A_METROLOGY_AND_RAT_FUNC_DIRECTION_AUDIT_V1_2026-12-30.md` — explanatory report and target-specific dispositions.
 
-**Important v1 caveat:** the current indexer labels `b/f` and `c/f` as raw-to-physical for affine `RAT_FUNC`. ASAM MCD-2 MC defines `INT=f(PHYS)`; therefore those coefficients describe physical-to-internal, and the raw/internal-to-physical affine inverse is `PHYS=(f*INT-c)/b`. Treat generated `linear_formula`, `linear_scale` and `linear_offset` as directionally suspect pending a separately tested parser correction and rebuild. Do not use them to populate calibration XML. The new audit table preserves source coefficients and the corrected inverse for the selected examples.
+**RAT_FUNC direction — canonical parser v1.3.0:** ASAM MCD-2 MC defines `RAT_FUNC` as `INT=f(PHYS)`. The parser now records this explicitly in `rat_func_physical_to_internal_*` fields and emits the analytic inverse in the retained `linear_formula`, `linear_scale` and `linear_offset` fields (internal/raw → physical), only when the affine form is invertible. Raw six-coefficient declarations and source provenance are preserved. The generated pool artifact must be rebuilt with this parser version before consuming its derived fields; the source-pinned audit table remains available as a worked example.
