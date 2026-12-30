@@ -173,3 +173,15 @@ Primary target-side reports:
 - `CONTROL/WO65813.md`, `CONTROL/WO65819.md`, and `CONTROL/WO65828.md`
 
 **Changes:** This report is an additive synthesis only. No ROM, LST, A2L, XDF, XML, calibration bytes, axes/scalings, Findings records, scanner/tooling, or work-order lifecycle was changed by this reconciliation.
+
+## 2026-12-30 erratum — superseding the ASR6 and unscaled-input statements
+
+The earlier ASR6 equation in this record is superseded by the exact target instruction count in EVIDENCE/EL19A_FUEL_ENRICHMENT_LATENCY_TARGET_TRACE_V1.md (2026-12-24 follow-up) and later WO90228 V11 evidence. sub_223FC has six SHAR instructions in its main body plus one additional SHAR in the RTS delay slot at 0x2240A. The caller's resulting expression is:
+
+    D = max(0, 75 + ASR7((175 - U8[FFFF852A]) * 92))
+
+The input's physical scale is also now established: U8[FFFF852A] is the AN0/ADDR0-derived byte staged from FFFF858A. OBD Mode 01 PID 0x42 represents this same byte at 0.08 V/count. Therefore the 175-count pivot is 14.00 V. This identifies the control-module-voltage input representation; it does not calibrate the electrical board net independently.
+
+U16[FFFF1D6E] remains an internal additive timer/duration correction used by sub_4A784. The downstream DCNT clock is EXTAL/32, but the actual board EXTAL frequency and pin-level injector-on-time relation are not established. Do not assign ms/us or a calibrated dead-time curve.
+
+Use the current metrology row in REFERENCE_POOL/target_metrology_register_v2.tsv and the correction in EVIDENCE/EL19A_TARGET_METROLOGY_REASSESSMENT_V2_2026-12-30.md. The original historical text and lifecycle disposition are preserved; this erratum supersedes the old calculation and input-scale boundary.
