@@ -6,7 +6,7 @@
     <deftitle>EL19A_8CMCKRN5_CURATED_V24_RECONCILED_PREVIEW - Nissan EL19A (SH705822N)</deftitle>
     <description>Reconciled noncanonical V24 preview for EL19A VERSA f501.bin / FID 8CMCKRN5. Derived from current V23 plus the 572-address V23-to-V24 integration ledger. Preserves target-supported map geometry, axes, raw/provisional/diagnostic classifications, and explicit operating-model evidence. Not a tune image or final release; V23 remains canonical pending independent validation and human release approval.
 
-Converted from RomRaider XML 'EL19A_8CMCKRN5_curated_v24.reconciled.preview.xml' (SHA-256 fe8c65338979b9ef9b9c6ad379a31e366ee5815972febced3831bdc7b8aeb2ce) by tools/nissan_sh705x_workbench.py xml-to-xdf.</description>
+Converted from RomRaider XML 'EL19A_8CMCKRN5_curated_v24.reconciled.preview.xml' (SHA-256 05ff6f50709a8ac49a00646888554b527268b8fd4cf73ea3c6a6694258d55d08) by tools/nissan_sh705x_workbench.py xml-to-xdf.</description>
     <BASEOFFSET offset="0" subtract="0" />
     <DEFAULTS datasizeinbits="8" sigdigits="0" outputtype="1" signed="0" lsbfirst="0" float="0" />
     <REGION type="0xFFFFFFFF" startaddress="0x0" size="0x100000" regionflags="0x0" name="Binary File" desc="1 MB ROM image" />
@@ -2291,17 +2291,17 @@ UpRev Nissan Tuning Guide Rev2 correspondence: Fuel Compensation Main family (gu
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x1045" flags="0x0">
-    <title>Nissan [P] mTKUBN2 — Temperature Non-Balance Rotation / Cold-Load Fuel Taper (0x0EBE8)</title>
-    <description>Target reader: sub_22EFC@0x4DB1A evaluates this 8-point UBYTE curve using U8[FFFF85A9] against axis 0x0E09A. A2L KF7-312.3A[27] mTKUBN2 (Temperature non-balance rotation table) is a provisional family/name match. The upstream query is derived state; do not assign donor RPM units or conversion here. Keep the axis raw and Z Raw_UBYTE. sub_4DAB0 combines this rotation term with the ECT and load terms into U16[FFFF1C8C] and the downstream final-fuel-PW calculation.</description>
+    <title>Nissan [P] mTKUBN2 — RPM-Indexed Temperature Non-Balance Rotation / Cold-Load Fuel Taper (0x0EBE8)</title>
+    <description>Target reader: sub_22EFC@0x4DB1A evaluates this 8-point UBYTE curve using U8[FFFF85A9] against axis 0x0E09A. Target-derived query chain: U8[FFFF85A9]=min(U16[FFFF8596]&gt;&gt;7,255). The same U16 source is independently RPM-calibrated by OBD PID 0x0C: U16[FFFF85DA]=U16[FFFF8596]&gt;&gt;6 is 12.5 RPM/LSB; therefore FFFF85A9 is 25 RPM/count. Axis_RPM_x25 is target-proven; raw breakpoints [0,32,64,96,128,160,192,224] represent [0,800,1600,2400,3200,4000,4800,5600] RPM (the query byte caps at 6375 RPM). Donor A2L KF7-312.3A[27] mTKUBN2/mLKUBN independently corroborates 25 RPM/count. Keep the Z cells Raw_UBYTE; the donor 1/64 Z conversion remains a separate fixed-point hypothesis, not a target-proven cell scale. sub_4DAB0 combines this RPM-indexed rotation term with the ECT and load terms into U16[FFFF1C8C] and the downstream final-fuel-PW calculation.</description>
     <CATEGORYMEM index="0" category="22" />
     <XDFAXIS id="x" uniqueid="0x0">
       <EMBEDDEDDATA mmedaddress="0x0E09A" mmedelementsizebits="8" mmedcolcount="8" mmedmajorstridebits="8" mmedminorstridebits="0" />
       <indexcount>8</indexcount>
-      <units>raw</units>
+      <units>RPM</units>
       <embedinfo type="1" />
       <outputtype>1</outputtype>
       <DALINK index="0" />
-      <MATH equation="X">
+      <MATH equation="X*25">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>
@@ -7553,8 +7553,8 @@ WO90390 adopted operating-model identity: mTENGMAP engine-torque operating surfa
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x10DA" flags="0x0">
-    <title>Nissan — mTENBRTH — Engine-Brake / Torque Limit Ramp Curve (0x104EC)</title>
-    <description>Use (mTENBRTH): Engine-brake region accelerator ratio threshold curve. Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 8pt uint16 u=8/8 range=[0..320] monotonic_inc [0,40,80,120..240,320]. Target SH-2 reader at 0x703DA; exact byte-for-byte match to 19BE2A 0x104C8 and mirror 0x12B0E (M4R mTENBRTH).</description>
+    <title>Nissan — mTENBRTH [Juke 1TV1B cross-ROM hypothesis] — Engine-Brake Region Accelerator-Ratio Threshold Curve (0x104EC)</title>
+    <description>Target-side reader: normal-bank curve 0x104EC is queried at 0x703EE via sub_22F54; the byte-identical Trustful mirror 0x12B0E is queried at 0x70540 via sub_23144. Both use U16[FFFF84EA] against byte-identical 8-point axes 0x0F932/0x1297E with raw breakpoints [0,250,500,750,1000,1250,1500,1750]. Nissan Juke Nismo RS 1TV1B DAMOS cross-ROM evidence matches both curve placements to mTENBRTH/mTEBRTH_S; the match remains in all five valid MR20 comparator ROMs after excluding 3HN8A (HR12DE). Donor-declared axis unit: 0.1 km/h/count; donor-declared ordinate unit: 0.125%/count. Both remain donor-only hypotheses: the U16 query physical scale is unresolved, so the X axis stays Raw_UWORD; ordinate cells also stay Raw_UWORD. Qualification: target U16[FFFF84EA] is a mirror of U16[FFFF854A]; its service-fed producer path is linked to OBD distance accumulation, but direct vehicle-speed identity, physical origin and target-side units remain unproven. Therefore the mTENBRTH engine-brake accelerator-ratio-threshold function remains a cross-ROM hypothesis, not target-proven. Donor 0.125%/count Z scaling is not applied; curve cells remain Raw_UWORD. M4R Ctp_owe_toil is a quarantined alternative and is not transferred.</description>
     <CATEGORYMEM index="0" category="8" />
     <XDFAXIS id="x" uniqueid="0x0">
       <EMBEDDEDDATA mmedaddress="0x0F932" mmedelementsizebits="16" mmedcolcount="8" mmedmajorstridebits="16" mmedminorstridebits="0" />
@@ -7915,8 +7915,8 @@ WO90390 adopted operating-model identity: mTENGMAP engine-torque operating surfa
     </XDFAXIS>
   </XDFTABLE>
   <XDFTABLE uniqueid="0x10E4" flags="0x0">
-    <title>Nissan — mTENBRTH — Engine-Brake / Torque Limit Ramp Curve — Mirror (0x12B0E)</title>
-    <description>Use (mTENBRTH): Engine-brake region accelerator ratio threshold curve. Evidence: [M4R A2L HYPOTHESIS; architecture_transfer_allowed=false; is_target_proof=false; semantic_equivalence_asserted=false; Raw Only] ROM Pattern: 8pt uint16 u=8/8 range=[0..320] monotonic_inc [0,40,80,120..240,320]. Target SH-2 reader at 0x70530; exact byte-for-byte match to 19BE2A 0x1275C (mirror of 0x104EC).</description>
+    <title>Nissan — mTENBRTH [Juke 1TV1B cross-ROM hypothesis] — Engine-Brake Region Accelerator-Ratio Threshold Curve — Trustful Mirror (0x12B0E)</title>
+    <description>Target-side reader: normal-bank curve 0x104EC is queried at 0x703EE via sub_22F54; the byte-identical Trustful mirror 0x12B0E is queried at 0x70540 via sub_23144. Both use U16[FFFF84EA] against byte-identical 8-point axes 0x0F932/0x1297E with raw breakpoints [0,250,500,750,1000,1250,1500,1750]. Nissan Juke Nismo RS 1TV1B DAMOS cross-ROM evidence matches both curve placements to mTENBRTH/mTEBRTH_S; the match remains in all five valid MR20 comparator ROMs after excluding 3HN8A (HR12DE). Donor-declared axis unit: 0.1 km/h/count; donor-declared ordinate unit: 0.125%/count. The axis is presented as raw × 0.1 km/h (donor-scale inference). Qualification: target U16[FFFF84EA] is a mirror of U16[FFFF854A]; its service-fed producer path is linked to OBD distance accumulation, but direct vehicle-speed identity, physical origin and target-side units remain unproven. Therefore the mTENBRTH engine-brake accelerator-ratio-threshold function remains a cross-ROM hypothesis, not target-proven. Donor 0.125%/count Z scaling is not applied; curve cells remain Raw_UWORD. M4R Ctp_owe_toil is a quarantined alternative and is not transferred.</description>
     <CATEGORYMEM index="0" category="8" />
     <XDFAXIS id="x" uniqueid="0x0">
       <EMBEDDEDDATA mmedaddress="0x1297E" mmedelementsizebits="16" mmedcolcount="8" mmedmajorstridebits="16" mmedminorstridebits="0" />

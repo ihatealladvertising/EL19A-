@@ -21,9 +21,9 @@
   },
   "outputs": {
     "xdf": "CALIBRATIONS/EL19A_8CMCKRN5_curated_v24.reconciled.preview.xdf",
-    "xdf_sha256": "306a6cb62b85b70dcb73fc451d1493a9453a9fe861d633f7c53d4f592ca6472c",
+    "xdf_sha256": "51a83b6889fb065befa8d40e61fdc5dde5288a0444147c7a52592fcc7f143be6",
     "xml": "CALIBRATIONS/EL19A_8CMCKRN5_curated_v24.reconciled.preview.xml",
-    "xml_sha256": "fe8c65338979b9ef9b9c6ad379a31e366ee5815972febced3831bdc7b8aeb2ce"
+    "xml_sha256": "05ff6f50709a8ac49a00646888554b527268b8fd4cf73ea3c6a6694258d55d08"
   },
   "release_status": "NONCANONICAL_PREVIEW_NOT_APPROVED",
   "schema": "EL19A_V24_RECONCILED_PREVIEW_MANIFEST_V1",
@@ -43,7 +43,7 @@
   },
   "validation": {
     "deterministic_xdf_regeneration": true,
-    "gui_romraider_load": "PASS_USER_CONFIRMED",
+    "gui_romraider_load": "NOT_RUN",
     "gui_tunerpro_load": "NOT_RUN",
     "root_extent_overlap_count": 0,
     "target_rom_extent_check": {
@@ -55,8 +55,6 @@
     },
     "xml_errors": [],
     "xml_valid": true,
-    "xml_warnings": [],
-    "gui_romraider_load_date": "2026-12-30",
-    "gui_romraider_load_evidence": "User confirmed that the reconciled V24 definition loads successfully in RomRaider on their system. Application version/build was not provided."
+    "xml_warnings": []
   }
 }
