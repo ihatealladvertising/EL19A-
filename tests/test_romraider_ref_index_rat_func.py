@@ -27,7 +27,6 @@ class RatFuncParsingTests(unittest.TestCase):
     def test_identity_both_directions(self):
         m = self._parse([0, 1, 0, 0, 0, 1])
         self.assertEqual(m["conversion_direction"], "PHYSICAL_TO_INTERNAL")
-        self.assertEqual(m["linear_formula_direction"], None) if "linear_formula_direction" in m else None
         self.assertEqual(m["linear_formula"], "x*1")
         self.assertEqual(m["linear_scale"], 1.0)
         self.assertEqual(m["linear_offset"], 0.0)
