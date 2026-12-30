@@ -31,6 +31,27 @@
 		<scaling name="Data_Pct_x0p78125" units="%" expression="x*0.78125" to_byte="x/0.78125" format="0.0" fineincrement="0.78" coarseincrement="7.8" storagetype="uint8" endian="big" />
 		<scaling name="Query_Raw" units="raw query" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="16" storagetype="uint16" endian="big" />
 		<scaling name="Percent_UWORD_100_256" units="%" expression="x*0.390625" to_byte="x/0.390625" format="0.00" fineincrement="0.390625" coarseincrement="3.90625" storagetype="uint16" endian="big" />
+		<scaling name="Ignition_Map_Raw_UBYTE" units="raw UBYTE; bit7 status" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="8" storagetype="uint8" endian="big" />
+		<!-- VERIFIED Z08 ignition family. Payload is raw UBYTE; low 7 bits are numeric and bit 7 is carried separately by the target logic. -->
+		<table name="Ignition Surface Cold Transition - Z08" category="Ignition//Z08" storageaddress="0x09B2E" type="2D" scaling="Ignition_Map_Raw_UBYTE" storagetype="uint8" endian="big" sizex="16" sizey="16">
+			<scaling name="Ignition_Map_Raw_UBYTE" units="raw UBYTE; bit7 status" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="8" storagetype="uint8" endian="big" />
+			<table name="Axis X - ROM 0x0E4AC" type="Static X Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="16" storageaddress="0x0E4AC">
+				<data>8</data><data>16</data><data>24</data><data>32</data><data>40</data><data>48</data><data>56</data><data>64</data><data>72</data><data>80</data><data>88</data><data>96</data><data>104</data><data>112</data><data>120</data><data>128</data>
+			</table>
+			<table name="Axis Y - ROM 0x0E4BC" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="16" storageaddress="0x0E4BC">
+				<data>8</data><data>12</data><data>16</data><data>24</data><data>32</data><data>40</data><data>52</data><data>56</data><data>64</data><data>72</data><data>80</data><data>96</data><data>104</data><data>112</data><data>120</data><data>128</data>
+			</table>
+		</table>
+		<table name="Ignition Surface Warm A - Z08" category="Ignition//Z08" storageaddress="0x09C2E" type="2D" scaling="Ignition_Map_Raw_UBYTE" storagetype="uint8" endian="big" sizex="16" sizey="16">
+			<scaling name="Ignition_Map_Raw_UBYTE" units="raw UBYTE; bit7 status" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="8" storagetype="uint8" endian="big" />
+			<table name="Axis X - ROM 0x0E4AC" type="Static X Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="16" storageaddress="0x0E4AC"><data>8</data><data>16</data><data>24</data><data>32</data><data>40</data><data>48</data><data>56</data><data>64</data><data>72</data><data>80</data><data>88</data><data>96</data><data>104</data><data>112</data><data>120</data><data>128</data></table>
+			<table name="Axis Y - ROM 0x0E4BC" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="16" storageaddress="0x0E4BC"><data>8</data><data>12</data><data>16</data><data>24</data><data>32</data><data>40</data><data>52</data><data>56</data><data>64</data><data>72</data><data>80</data><data>96</data><data>104</data><data>112</data><data>120</data><data>128</data></table>
+		</table>
+		<table name="Ignition Surface Warm B - Z08" category="Ignition//Z08" storageaddress="0x09DAE" type="2D" scaling="Ignition_Map_Raw_UBYTE" storagetype="uint8" endian="big" sizex="16" sizey="16">
+			<scaling name="Ignition_Map_Raw_UBYTE" units="raw UBYTE; bit7 status" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="8" storagetype="uint8" endian="big" />
+			<table name="Axis X - ROM 0x0E4AC" type="Static X Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="16" storageaddress="0x0E4AC"><data>8</data><data>16</data><data>24</data><data>32</data><data>40</data><data>48</data><data>56</data><data>64</data><data>72</data><data>80</data><data>88</data><data>96</data><data>104</data><data>112</data><data>120</data><data>128</data></table>
+			<table name="Axis Y - ROM 0x0E4BC" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="16" storageaddress="0x0E4BC"><data>8</data><data>12</data><data>16</data><data>24</data><data>32</data><data>40</data><data>52</data><data>56</data><data>64</data><data>72</data><data>80</data><data>96</data><data>104</data><data>112</data><data>120</data><data>128</data></table>
+		</table>
 		<!-- VERIFIED entries. Categories nested per the stated hierarchy: Electronic Throttle Control > Dashpot / Throttle Control Decel / Limiters > Degree Based. -->
 		<table name="QDSPT Basic Value Table (Drive) - mTDSHPTD" category="Electronic Throttle Control//Dashpot" storageaddress="0xE678" type="2D" scaling="Airflow_LitersPerMin" storagetype="uint8" endian="big" sizey="16">
 			<scaling name="Airflow_LitersPerMin" units="liter/min" expression="x*2" to_byte="x/2" format="0" fineincrement="2" coarseincrement="10" storagetype="uint8" endian="big" />
