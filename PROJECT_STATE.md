@@ -1248,3 +1248,15 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - Incoming R8 at loc_70C4C is still the interrupted foreground register: off_21858's preceding callback chain does not clobber it, and the selected sub_209A6 path avoids its alternative R8 assignments. sub_90EA4 saves and later restores that incoming R8.
 - Bank 2 STFT writer FFFF1C6E remains OPEN. No mirror of the Bank 1 path is assumed.
 - RECORD_ONLY. No ROM, calibration values, XML/XDF, axes/scalings, A2L/LST, tools, ECU data or physical tests changed. WO90390 remains OPEN.
+
+
+## 2026-12-30 — Master xref metrology register and RAT_FUNC direction audit
+
+- Added `REFERENCE_POOL/target_metrology_register_v1.tsv` and `REFERENCE_POOL/rat_func_direction_audit_v1.tsv`, with pinned V6, Juke and 4Y713 A2L source blob identities; published explanatory report `EVIDENCE/EL19A_METROLOGY_AND_RAT_FUNC_DIRECTION_AUDIT_V1_2026-12-30.md`.
+- Confirmed target axis corroboration: `0x0EBC8` AN27 ECT knots map to `-40..+100°C) in 20°C increments; `0x0EBD8` target load axis maps `0..112) raw counts to `0..87.5%` at `0.78125%/count`. Donor A2Ls independently support those physical grids/scales.
+- Recorded donor curve Z factor hypotheses: `mTKUBAS=1/128), `mTKUBIC2/mTKUBN2=1/64). Target Z presentation remains raw; target arithmetic compatibility is not treated as proof of donor scaling identity.
+- Explicitly rejected donor `mTKUBN2` `25rpm/count` axis transfer to EL19A `0x0EBE8`; the target query is U8[FFFF85A9], a derived timer/capture state, not target-proven RPM.
+- Scalar unit candidates retained without promotion: `0x094AC` `mINTEGLV` (1/s²), `0x09657` `mPROPGLV` (1/s²), `0x09828` `mTPSLMT` (candidate ~4 ms; target comparator domain not proven). Injector correction terms `0x08578/0x08E64` remain duration-domain; physical time and voltage conversions are unresolved.
+- Critical tool finding: ASAM MCD-2 MC defines `RAT_FUNC` as `INT=f(PHYS)`; the current `tools/romraider_ref_index.py` fields `linear_formula/linear_scale/linear_offset` use `b/f,c/f` but describe them as raw/internal-to-physical. The standards-based affine inverse is `PHYS=(f*INT-c)/b`. `WO70118` and V2 formula-check conclusions need a separately scoped correction; the existing 109-record dispositions are not reclassified here.
+- Updated `REFERENCE_POOL/README.md` with the v1 conversion-direction caveat. Parser, generated v1 pool outputs, V23/V24 XML/XDF, ROM, LST and work-order lifecycle were not changed.
+- This is an additive evidence-only checkpoint. Do not use the pool's derived `RAT_FUNC` conversion fields for calibration display/scaling until the parser is corrected, regression-tested in both directions and affected indexes rebuilt.
