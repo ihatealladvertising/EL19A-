@@ -1218,3 +1218,13 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - User reports that the reconciled V24 preview loads successfully in RomRaider on their system. Record as `PASS_USER_CONFIRMED` (application version/build not supplied).
 - V24 manifest updated; TunerPro GUI load remains `NOT_RUN`.
 - This adds the user's desktop-validation result to the automated XML/XDF checks; it does not change the noncanonical V24 status or the canonical V23 pointer.
+
+
+## 2026-12-30 — WO90390 A/F PI signed-input producer and state-commit checkpoint
+
+- Extended EVIDENCE/EL19A_AF_PI_P_TERM_INTEGRATOR_AND_STFT_HANDOFF_TRACE_2026-12-29.md with the target structural producer edge for signed inputs FFFF1054+0x420/+0x422. sub_56B3C stores the FFFF1054 working-structure base in its local frame at PC 0x57190/0x571A2 and creates the two signed words through separate model/interpolation branches (normal writes at 0x57688 and 0x5774E, guarded I-VECT1 fallbacks at 0x57692 and 0x57758). Physical units and exact external sensor conversion remain unknown.
+- Shared D422 P-side division divisor and first-path D420 zero check remain an observed asymmetry with functional explanation still open; do not simplify the equation.
+- Bank 1 STFT update remains closed to the hard-bound loc_55264 destination FFFF1C6C. The separate FFFF2118/FFFF211A controller output pair does not prove a Bank 2 STFT write; FFFF1C6E writer remains OPEN.
+- sub_915A4 remains Gemini's LTFT update routine in the working model. Its caller sub_90EA4 supplies output pointers, and the inspected destinations resolve to FFFF97xx working/qualification state rather than a proven persistent FFFF1C82/FFFF1C84 commit. Exact persistent commit remains OPEN; sub_706B6 is a consumer.
+- Updated CONTROL/WO90390.md and EVIDENCE/README.md. Work remains RECORD_ONLY: no ROM, calibration values, XML/XDF, axes/scalings, A2L/LST, tools, ECU data or physical tests changed. WO90390 remains OPEN.
+
