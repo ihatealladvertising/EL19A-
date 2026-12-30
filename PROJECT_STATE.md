@@ -1211,3 +1211,10 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - Dedicated V24 Actions run [52692786485](https://github.com/ihatealladvertising/EL19A-/actions/runs/52692786485) passed. Follow-on Actions run [52693135572](https://github.com/ihatealladvertising/EL19A-/actions/runs/52693135572) passed with the focused XML/XDF converter and exporter regression suite: **16/16 tests passed**.
 - Published integration report `EVIDENCE/EL19A_V24_RECONCILED_CANDIDATE_INTEGRATION_V1_2026-12-30.md` and indexed it in `EVIDENCE/README.md` and `CALIBRATIONS/README.md`.
 - This remains a noncanonical V24 preview. GUI RomRaider/TunerPro application loads are `NOT_RUN`; V23 remains canonical. No ROM bytes, calibration cell values, tuned payload, ECU state or V23 XML/XDF were modified.
+
+
+## 2026-12-30 — User-confirmed V24 RomRaider load
+
+- User reports that the reconciled V24 preview loads successfully in RomRaider on their system. Record as `PASS_USER_CONFIRMED` (application version/build not supplied).
+- V24 manifest updated; TunerPro GUI load remains `NOT_RUN`.
+- This adds the user's desktop-validation result to the automated XML/XDF checks; it does not change the noncanonical V24 status or the canonical V23 pointer.
