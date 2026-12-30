@@ -209,3 +209,11 @@ See [ARCHIVE](ARCHIVE/) for dated archival batches.
 - [EL19A V24 reconciled candidate integration V1, 2026-12-30](EL19A_V24_RECONCILED_CANDIDATE_INTEGRATION_V1_2026-12-30.md) — records the 572-root current-V23 + V24 union, the 27 restored V23-only roots, ledger-driven merge/corrections, raw/provisional distinctions, deterministic XML→XDF export and automated structural/ROM-bounds validation; GUI RomRaider/TunerPro loads were not run, and V23 remains canonical.
 
 - [EL19A A/F PI P-term, integrator and STFT handoff trace, follow-on checkpoints (2026-12-30)](EL19A_AF_PI_P_TERM_INTEGRATOR_AND_STFT_HANDOFF_TRACE_2026-12-29.md) — closes the structural producers of signed +0x420/+0x422; section 13 corrects section 12's LTFT candidate: sub_90EA4 reloads R8=FFFF3370 at PC 0x90F6C, so PC 0x910EE writes raw RAM U16 at FFFF337A, not FFFF1C82/FFFF1C84. The actual persistent LTFT commit and Bank 2 STFT writer remain open. RECORD_ONLY.
+
+
+## A2L COMPU_METHOD direction and calibration metrology (2026-12-30)
+
+- [EL19A RAT_FUNC direction correction V2](EL19A_RAT_FUNC_DIRECTION_CORRECTION_V2_2026-12-30.md) — records the ASAM-declared PHYS→INT direction, parser v1.3.0 correction, bidirectional tests and V3 verifier results. Parser conformance is separate from EL19A target-unit proof.
+- [COMPU_METHOD target verification V3](COMPU_METHOD_TARGET_VERIFICATION_V3/README.md) — compact index to the 109-record, 71-method bidirectional verification artifact and committed provenance summary; V2 historical outputs are preserved.
+- [EL19A metrology and RAT_FUNC direction audit V1](EL19A_METROLOGY_AND_RAT_FUNC_DIRECTION_AUDIT_V1_2026-12-30.md) — target axis/scalar audit; its appended completion section points to the corrected parser result and pool rebuild.
+- [V23/V24 target metrology register](../REFERENCE_POOL/target_metrology_register_v1.tsv) and [corrected donor RAT_FUNC examples](../REFERENCE_POOL/rat_func_direction_audit_v2.tsv) — source-pinned axes, scalar-unit candidates, both conversion directions, and explicit target-transfer limits.
