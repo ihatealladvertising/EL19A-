@@ -95,3 +95,19 @@ The following curated target-side supplements are additive to the source-preserv
 - `../EVIDENCE/EL19A_METROLOGY_AND_RAT_FUNC_DIRECTION_AUDIT_V1_2026-12-30.md` — explanatory report and target-specific dispositions.
 
 **RAT_FUNC direction — canonical parser v1.3.0:** ASAM MCD-2 MC defines `RAT_FUNC` as `INT=f(PHYS)`. The parser now records this explicitly in `rat_func_physical_to_internal_*` fields and emits the analytic inverse in the retained `linear_formula`, `linear_scale` and `linear_offset` fields (internal/raw → physical), only when the affine form is invertible. Raw six-coefficient declarations and source provenance are preserved. The generated pool artifact must be rebuilt with this parser version before consuming its derived fields; the source-pinned audit table remains available as a worked example.
+
+
+## RAT_FUNC direction correction and current generated build (2026-12-30)
+
+The earlier `rat_func_direction_audit_v1.tsv` and its explanatory V1 report preserve the state of the investigation when parser direction was in dispute. They are historical as-of-run evidence; their old-parser comparison column is not the current implementation status. Use the corrected table `rat_func_direction_audit_v2.tsv` and completion report `../EVIDENCE/EL19A_RAT_FUNC_DIRECTION_CORRECTION_V2_2026-12-30.md` for the current parser result.
+
+Canonical parser v1.3.0 has now been regression-tested and the master pool rebuilt:
+- A2L parser version in manifest: `1.3.0`.
+- `generated/a2l_compu_methods.jsonl.gz`: 5,633 source-pinned COMPU_METHOD declarations from 7 A2Ls, preserving original coefficient text, units, declared direction, and both affine directions where supported.
+- `generated/a2l_declarations.jsonl.gz`: 134,410 A2L symbol/axis/measurement declarations.
+- 292 unique source contents, 329 path aliases, 189 archives, zero archive scan errors, six known parse errors (incompatible Renault OLS variants).
+- Successful build: [Actions run 52822786870](https://github.com/ihatealladvertising/EL19A-/actions/runs/52822786870); artifact ID 18269867837; ZIP SHA-256 `b2462f3dcd42f8609ae87105865ddb27486b3397998ec0851b3ab5c8ed52c775`.
+
+For RAT_FUNC, ASAM defines `INT=f(PHYS)`; parser `linear_formula/linear_scale/linear_offset` are now the analytic internal/raw→physical inverse, while `rat_func_physical_to_internal_*` fields hold the declared A2L direction. The separate V3 target-compu verifier passed 37 focused tests, regenerated 109 records and verified all 71 affine methods in both directions with zero disagreements. This does not promote donor conversion values to EL19A target-unit truth. See `../EVIDENCE/COMPU_METHOD_TARGET_VERIFICATION_V3/verification_summary.json` and the RAT_FUNC completion report.
+
+The pool workflow path filter now includes `tools/romraider_ref_index.py`; a parser change will trigger a fresh pool build rather than leaving derived conversion metadata silently stale.
