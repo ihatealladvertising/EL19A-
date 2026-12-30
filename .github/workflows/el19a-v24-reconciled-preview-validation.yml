@@ -56,7 +56,7 @@ jobs:
           assert len(names) == len(set(names)), "duplicate root table title"
 
           with ledger_path.open(encoding="utf-8", newline="") as fh:
-              ledger = list(csv.DictReader(fh, delimiter="\\t"))
+              ledger = list(csv.DictReader(fh, delimiter="\t"))
           expected = {int(r["address"].strip('"'), 16) for r in ledger}
           assert len(expected) == 572, f"ledger expected 572 addresses, got {len(expected)}"
           assert set(addrs) == expected, (
@@ -146,7 +146,7 @@ jobs:
               "romraider_warnings": validation.get("warnings", []),
           }
           Path("/tmp/v24_xml_validation.json").write_text(
-              json.dumps(summary, indent=2, sort_keys=True) + "\\n", encoding="utf-8"
+              json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8"
           )
           print(json.dumps(summary, indent=2))
           PY
@@ -175,7 +175,6 @@ jobs:
           from pathlib import Path
 
           xml_path = Path("CALIBRATIONS/EL19A_8CMCKRN5_curated_v24.reconciled.preview.xml")
-          xdf_path = Path("CALIBRATIONS/EL19A_8CMCKRN5_curated.preview.xdf")
           xdf_path = Path("CALIBRATIONS/EL19A_8CMCKRN5_curated_v24.reconciled.preview.xdf")
           manifest_path = Path("CALIBRATIONS/EL19A_8CMCKRN5_curated_v24.reconciled.preview_manifest.json")
           rom_path = Path("VERSA f501.bin")
@@ -245,7 +244,7 @@ jobs:
                   "gui_tunerpro_load": "NOT_RUN",
               },
           }
-          manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+          manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
           print(json.dumps(manifest, indent=2))
           PY
 
