@@ -40,7 +40,7 @@ jobs:
           xml_bytes = xml_path.read_bytes()
           xml_text = xml_bytes.decode("utf-8")
           root = ET.fromstring(xml_text)
-          rom_el = root.find("./roms/rom")
+          rom_el = root.find("./rom")
           assert rom_el is not None, "Missing /roms/rom"
           xmlid = rom_el.findtext("./romid/xmlid")
           assert xmlid == "EL19A_8CMCKRN5_CURATED_V24_RECONCILED_PREVIEW", xmlid
