@@ -176,3 +176,15 @@ U8[FFFF85A9] itself is target-derived as min(U16[FFFF8596] >> 7, 255). U16[FFFF8
 See CONTROL/WO90232.md (Action C / WO65181 query producer), EVIDENCE/EL19A_V23_KF7_312_3A27_PROVISIONAL_LABEL_APPLICATION_2026-12-25.md, FINDINGS/records/FND-000088.md, and REFERENCE_POOL/target_metrology_register_v2.tsv.
 
 No ROM, calibration XML/XDF, query vector or calibration values were changed by this correction.
+
+## 2026-12-30 RPM-domain closure — supersedes earlier 'capture state / RPM unproven' wording
+
+The query-source chronology above remains correct: 0x0EBD8 at 0x4DB0C uses U8[FFFF849A]; 0x0EBE8 at 0x4DB1A uses U8[FFFF85A9], transferred R0→R6 in the JSR delay slot at 0x4DB1C before sub_22EFC executes.
+
+The physical RPM domain is now closed by independent target evidence in EVIDENCE/EL19A_V18_ACTION_A_TO_C_AND_AXIS_CONSOLIDATION_V1.md (WO90232 Action C), not by the reciprocal constant alone. OBD PID 0x0C at 0xB905E..0xB906C evaluates U16[FFFF85DA] at 0.25 RPM per response bit; the same source path establishes U16[FFFF85DA] = U16[FFFF8596] >> 6 = 12.5 RPM/LSB. Consequently U16[FFFF8596] is 0.1953125 RPM/LSB and:
+
+    U8[FFFF85A9] = min(U16[FFFF8596] >> 7, 255) = 25 RPM/count (capped at 6375 RPM)
+
+Therefore the 0x0E09A raw axis [0,32,64,96,128,160,192,224] is target-proven at [0,800,1600,2400,3200,4000,4800,5600] RPM. The donor mLKUBN/COMP_0000 x25 RPM declaration independently corroborates this target scale. WO65181's earlier caution remains correct that the 48,000,000 reciprocal by itself does not prove a timer tick/RPM unit; the separate PID-0C calibration supplies the missing physical scale.
+
+**Current disposition:** promote the query axis to Axis_RPM_x25; keep 0x0EBE8 Z cells Raw_UBYTE. The donor 1/64 Z conversion remains a fixed-point hypothesis and is not promoted. The reconciled V24 preview XML now carries the target-proven RPM axis; its existing workflow regenerates the paired XDF and manifest. This correction does not change any ROM or calibration cell values.
