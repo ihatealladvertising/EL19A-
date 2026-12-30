@@ -1,0 +1,21 @@
+calibration_address	calibration_role	reader_or_entry	query_or_gate	result_state	strongest_consumer	coverage_state	edit_effect_class	physical_boundary
+0x0FEE0	64x1 UWORD operating/airflow lookup	sub_369D0/sub_22E98	ADC4-derived query; clamp at 0x3F00	FFFF1810->FFFF1814->FFFF183C	operating-model branch; FFFF84AC	END_TO_END_TARGET_PATH	TARGET_PATH_RELATIVE	flow units and connector identity unresolved
+0x094EE	Q15 operating-model gain	running/main accumulator branch	main branch versus ECT fallback 0x10FEA	operating-model accumulator	FFFF84AC path	END_TO_END_TARGET_PATH	EXACT_ARITHMETIC	physical units unresolved
+0x097F4	load normalizer	load/torque query path	load normalization and 0x0D8D6 query	calculated-load state	0x0D8D6 and QH0/torque paths	END_TO_END_TARGET_PATH	TARGET_PATH_RELATIVE	load units unresolved
+0x0A552	16x16 UBYTE correction	loc_379B0 and separate load consumer	multiplicative correction; raw 128 neutral	FFFF18DC and normal load path	FFFF84AC plus FFFF8496/FFFF8494 branches	END_TO_END_TARGET_PATH	TARGET_PATH_RELATIVE	physical quantity unresolved
+0x0AB22	rich-operation/state contour	fuel correction branch	129/130 hysteresis and state gating	FFFF1C9C->FFFF1C9A	per-channel fuel correction	END_TO_END_TARGET_PATH	DIRECTIONAL_ONLY	not a continuous AFR target
+0x0F050	4-byte Q7 channel weight vector	sub_478D4/sub_47988	channel-0 shared reference; channel iteration	FFFF1598 and per-channel staging	 sub_543CC / FFFF1D24+2n	END_TO_END_TARGET_PATH	TARGET_PATH_RELATIVE	injector endpoint not fully assigned
+0x09796	multi-role correction parameter	sub_4765C/sub_4D33C	lower floors; ADC0 timer-offset path	FFFF1540/FFFF1598 and timer staging	shared reference and injector scheduling	END_TO_END_TARGET_PATH	TARGET_PATH_RELATIVE	not a proven dead-time scalar
+0x09106	A/F target candidate	sub_58BF8	FFFF860B.bit3 source selector	selected target state	closed-loop A/F controller	TARGET_READER_AND_PARTIAL_PATH	DIRECTIONAL_ONLY	physical A/F conversion unresolved
+0x0CD56	forward torque/throttle map	QH0/ETC map query	load/throttle domain	air-charge/torque result	ETC/QH0 control	END_TO_END_TARGET_PATH	TARGET_PATH_RELATIVE	actuator mapping unresolved
+0x11FC4	inverse torque/throttle map	inverse QH0/ETC path	paired consistency with 0x0CD56	inverse result	ETC/QH0 control	END_TO_END_TARGET_PATH	TARGET_PATH_RELATIVE	actuator mapping unresolved
+0x09746	QH0 PI-like seven-word block	sub_6B484	transient/slew branch and clamps	QH0 transient state	throttle/torque control	END_TO_END_TARGET_PATH	TARGET_PATH_RELATIVE	servo units unresolved
+0x0EDF0	ECT-indexed idle target curve	idle target query	ECT index	idle target state	idle speed/torque/spark consumers	END_TO_END_TARGET_PATH	TARGET_PATH_RELATIVE	RPM/count convention working; actuator boundary open
+0x09B2E	cold ignition map	coolant/mode timing selection	coolant and mode gates	selected timing contribution	Timer11 timing path	END_TO_END_TARGET_PATH	TARGET_PATH_RELATIVE	crank phase and coil assignment open
+0x09C2E	high-octane ignition map	coolant/mode timing selection	octane/mode selection	selected timing contribution	Timer11 timing path	END_TO_END_TARGET_PATH	TARGET_PATH_RELATIVE	crank phase and coil assignment open
+0x09DAE	regular ignition map	coolant/mode timing selection	octane/mode selection	selected timing contribution	Timer11 timing path	END_TO_END_TARGET_PATH	TARGET_PATH_RELATIVE	crank phase and coil assignment open
+0x0A0F2	timing ceiling/limit surface	timing limit branch	mode and ceiling gates	bounded timing state	final timing path	TARGET_READER_AND_PARTIAL_PATH	DIRECTIONAL_ONLY	limit units unresolved
+0x0E850	timing mode/limit surface	timing limit branch	mode gating	bounded timing state	final timing path	TARGET_READER_AND_PARTIAL_PATH	DIRECTIONAL_ONLY	limit units unresolved
+0x0B012	rotational roughness/misfire threshold	roughness subsystem	cylinder/roughness qualification	misfire statistic/state	DTC/diagnostic endpoint	TARGET_READER_AND_PARTIAL_PATH	DIRECTIONAL_ONLY	physical misfire attribution open
+0x09B1E	warm enrichment table	enrichment branch	ECT and warm-state gates	fuel correction factor	fuel calculation	TARGET_READER_AND_PARTIAL_PATH	TARGET_PATH_RELATIVE	units unresolved
+0x0EA90	cold enrichment table	enrichment branch	cold-state gate	fuel correction factor	fuel calculation	TARGET_READER_AND_PARTIAL_PATH	TARGET_PATH_RELATIVE	units unresolved
