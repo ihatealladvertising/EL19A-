@@ -393,8 +393,8 @@ Every material change to calibration interpretation must create or update a find
 - **0x0A652:** 4×4 UBYTE two-axis lookup; target consumer proves a multiplicative warm-enrichment contribution in sub_4DAB0, not an idle-speed-control consumer. Retain raw axes.
 - **0x0EBC8 / 0x0EBD8 / 0x0EBE8:** three 8-point UBYTE lookups that multiply on the active cold-enrichment branch; bypass gates remain material.
 - The combined calculation reaches FFFF1C9A, sub_5425C, signed FFFF119C+2*ch, sub_4A784 and the ATUII DCNT8 compare bank. WO90366_OPEN_EDGE_RESOLUTION_V1 supersedes the earlier statement that sub_5425C did not write FFFF119C.
-- **0x8578 = 0x5C (92), 0x8E64 = 0x4B (75):** sub_50088 computes max(0, ASR6((0xAF−U8[FFFF852A])×92)+75), stores U16 FFFF1D6E, and sub_4A784 adds it on its normal gated path. This is an additive duration-domain correction, not a proven millisecond value or battery-voltage dead-time map.
-- See FND-000088, FND-000089, REC-000094, REC-000095 and EVIDENCE/EL19A_FUEL_ENRICHMENT_LATENCY_TARGET_TRACE_V1.md. No XML/ROM/scaling/unit edits. WO90233, WO90356 and WO90366 lifecycle statuses unchanged.
+- **0x8578 = 0x5C (92), 0x8E64 = 0x4B (75):** sub_50088 computes `D=max(0,75+ASR7((175−U8[FFFF852A])×92))`, stores U16 FFFF1D6E, and sub_4A784 adds it on its normal gated path. PID 0x42 establishes U8[FFFF852A] = 0.08 V/count; the 175-count pivot is 14.00 V. This is a voltage-dependent additive timer correction, not a proven millisecond/microsecond dead-time curve.
+- See FND-000088, FND-000089, REC-000094/095 and EVIDENCE/EL19A_FUEL_ENRICHMENT_LATENCY_TARGET_TRACE_V1.md. The initial FND-000089 / REC-000095 ASR6 formulation is superseded by the seven-shift ASR7 count, including the RTS delay slot; PID 0x42 also establishes the FFFF852A input voltage scale at 0.08 V/count. FFFF1D6E output time units remain unresolved. No XML/ROM/scaling edits; WO lifecycle statuses unchanged.
 
 
 ## 2026-12-24 correction: latency shift and timer conversion
