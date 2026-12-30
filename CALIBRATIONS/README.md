@@ -58,3 +58,18 @@ A separate noncanonical V24 candidate has been built from the exact current V23 
 The dedicated V24 GitHub Actions workflow passed the root/ledger census, target ROM bounds, RomRaider XML validator (0 errors / 0 warnings), zero root overlaps, deterministic XML→XDF regeneration and XDF parser inventory. It checked 810 ROM extents, with all in bounds. The follow-on workflow run [52693135572](https://github.com/ihatealladvertising/EL19A-/actions/runs/52693135572) also passed the focused converter/XML regression suite (**16/16 tests**). GUI RomRaider load is **PASS — user-confirmed on 2026-12-30**; TunerPro application load remains `NOT_RUN`.
 
 **Release status:** `NONCANONICAL_PREVIEW_NOT_APPROVED`. The canonical working definition remains `EL19A_8CMCKRN5_curated_v23.xml`; do not substitute this V24 preview as the released or active definition without separate review/approval.
+
+
+## V24 reconciled preview — 0x0EBE8 RPM-axis supplement (2026-12-30)
+
+The current preview revision includes one target-proven physical-axis promotion:
+- 0x0EBE8 table query axis 0x0E09A now uses existing Axis_RPM_x25 (x*25, RPM), supported by WO90232 Action C / PID 0x0C calibration of the same U16[FFFF8596] source. Breakpoints [0,32,64,96,128,160,192,224] display as [0,800,1600,2400,3200,4000,4800,5600] RPM.
+- Its Z cells remain Raw_UBYTE; the donor 1/64 Z conversion was not promoted.
+- Two unrelated mTENBRTH donor-speed hypotheses at axes 0x0F932 and 0x1297E remain Raw_UWORD; their nested declarations now also say Raw_UWORD to match their outer declaration. The 0.1 km/h/count donor hypothesis remains in descriptions, not as a display scaling.
+
+Latest XML SHA-256: 05ff6f50709a8ac49a00646888554b527268b8fd4cf73ea3c6a6694258d55d08  
+Latest XDF SHA-256: 51a83b6889fb065befa8d40e61fdc5dde5288a0444147c7a52592fcc7f143be6
+
+Validation run: [52835817077](https://github.com/ihatealladvertising/EL19A-/actions/runs/52835817077), rerun attempt 2 — PASS. 572 roots / 504 axes, XML valid with 0 errors and 0 warnings, zero root overlaps, 810 target ROM extents in bounds, deterministic XML→XDF regeneration, 572 XDF items, 16/16 focused XML/XDF tests. The generated XDF and manifest were committed successfully.
+
+**GUI status for this updated revision:** RomRaider NOT_RUN; TunerPro NOT_RUN. The earlier user-confirmed RomRaider load applies to the prior V24 revision, not automatically to this updated XML/XDF pair. V23 remains canonical and V24 remains NONCANONICAL_PREVIEW_NOT_APPROVED.
