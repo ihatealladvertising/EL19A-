@@ -8,6 +8,7 @@ on:
       - "tools/target_compu_method_verifier.py"
       - "tests/test_romraider_ref_index_rat_func.py"
       - "tests/test_target_compu_method_verifier.py"
+      - "tools/test_romraider_ref_index.py"
       - "EVIDENCE/COMPU_METHOD_TARGET_VERIFICATION_V2/**"
       - ".github/workflows/rat-func-direction.yml"
   workflow_dispatch:
