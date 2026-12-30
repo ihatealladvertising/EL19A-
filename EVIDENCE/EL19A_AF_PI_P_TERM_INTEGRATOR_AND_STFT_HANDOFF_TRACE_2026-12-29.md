@@ -297,3 +297,45 @@ The bounded cross-reference confirms sub_706B6 reads FFFF1C82 as a consumer, but
 The relevant pinned-LST anchors are 0x57190–0x571A2, 0x575A2–0x57758, 0x55264–0x55392, 0x90EA4 caller/sub_915A4, and the sub_706B6 consumer. No broad scanner or physical test was used.
 
 RECORD_ONLY. No ROM bytes, calibration values, XML/XDF definitions, axes/scalings, A2L, LST, tooling, live ECU data or physical test results changed.
+
+
+## 12. Follow-on checkpoint — LTFT indirect-commit candidate and interrupt-context limitation (2026-12-30)
+
+### 12.1 A concrete output-store candidate exists
+
+The only direct code caller of sub_90EA4 is loc_70C4C. It selects GBR=FFFF9A16 and calls sub_90EA4. That wrapper is itself a function-table entry: off_21858[5] at ROM 0x2186C points to loc_70C4C, and the table loop at 0x20BDE–0x20BEA dispatches six callbacks.
+
+Within sub_90EA4, the code explicitly loads FFFF1C78 into R3 at PC 0x91078 and reads a word at offset +0x22 from that structure. After sub_915A4 returns, however, one copied result is written with a different base register: PC 0x910EE executes mov.w r0, @(0x0A,r8). The same post-call copyout uses R8-relative fields at +0x07, +0x10, +0x16, +0x20, +0x24, +0x2C and +0x30.
+
+Therefore, if R8 equals FFFF1C78 at this callback, the +0x0A store resolves exactly to FFFF1C82 (the Bank 1 LTFT word). If R8 equals FFFF1C7A it would resolve to FFFF1C84, but neither base value has yet been proven for this call.
+
+### 12.2 Why this is not yet a confirmed persistent LTFT write
+
+The callback dispatch path does not initialize R8 to FFFF1C78 before calling loc_70C4C:
+
+- The INT_ATU31_IMI3A entry prologue saves R0–R7 and R11–R13, but does not load R8 with a fixed address.
+- sub_209A6 saves R8 on entry and restores it on exit. On the 0x20BC8 / 0x20BDE callback-table path, no assignment to R8 occurs before the indirect call.
+- Table entry 5 selects loc_70C4C, but its wrapper also does not set R8. It only switches GBR to FFFF9A16 before calling sub_90EA4.
+
+Thus R8 is inherited from the interrupted execution context for the relevant path. The target listing proves the R8-relative store, its offset, the callback route and the fixed FFFF1C78 read-base; it does not prove the value of inherited R8 at callback time. Do not promote PC 0x910EE to a confirmed FFFF1C82 or FFFF1C84 write until that register-context value is independently established.
+
+The correct disposition is **LTFT persistent-commit candidate identified; destination unresolved**. This narrows the old open question from “where might the commit occur?” to the exact candidate store and one missing base-register fact. It does not reject Gemini's sub_915A4 updater identification.
+
+### 12.3 Bank 2 STFT search result
+
+The Bank 1 STFT handoff remains hard-bound to FFFF1C6C through R10 in loc_55264. The bounded follow-up did not identify a second writer to FFFF1C6E, either by literal address or by a positively attributable base-plus-two store. The paired FFFF2118/FFFF211A controller outputs do not establish a Bank 2 STFT commit. Keep the Bank 2 STFT writer OPEN; do not mirror the Bank 1 implementation by assumption.
+
+### 12.4 Updated disposition
+
+| Join | Status after this checkpoint |
+|---|---|
+| Signed P input producers +0x420/+0x422 | Structurally closed to separate sub_56B3C model/interpolation paths; units remain open |
+| Shared D422 P-side divisor | Functional explanation open; preserve observed arithmetic |
+| Bank 1 STFT | Closed to FFFF1C6C |
+| Bank 2 STFT | Open; no matching writer proved |
+| sub_915A4 LTFT updater identity | Retained as Gemini's working identification |
+| sub_90EA4 persistent LTFT copyout | Exact candidate store PC 0x910EE identified; FFFF1C82/FFFF1C84 destination conditional on inherited R8, which is unresolved |
+
+Relevant pinned-LST anchors: INT_ATU31_IMI3A prologue and callback return at 0x2040C/0x20854; sub_209A6 entry and dispatch at 0x209A6/0x20BDE; table entry 0x2186C; loc_70C4C; sub_90EA4 at 0x91078–0x910EE; Bank 1 handoff at 0x55264–0x55392. No physical or live ECU test was used.
+
+RECORD_ONLY. No ROM bytes, calibration values, XML/XDF definitions, axes/scalings, A2L, LST, tooling, live ECU data or physical test results changed.
