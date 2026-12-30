@@ -30,6 +30,7 @@ sys.path.insert(0, str(ROOT / "lib"))
 from tools.romraider_ref_index import (  # noqa: E402
     collect_xml_documents,
     parse_a2l_bytes_relational,
+    PARSER_VERSION as A2L_PARSER_VERSION,
 )
 from romtool.nissan_xdf import parse_xdf  # noqa: E402
 import parse_1tv1b_damos as damos  # noqa: E402
@@ -620,6 +621,7 @@ def main() -> int:
 
     manifest = {
         "schema": "el19a-master-xref-pool-v1",
+        "a2l_parser_version": A2L_PARSER_VERSION,
         "target_authority": {
             "rom": "VERSA f501.bin",
             "fid": "8CMCKRN5",
