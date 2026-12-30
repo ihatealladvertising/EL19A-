@@ -1,0 +1,13 @@
+id	source	producer_zone	transformation	consumer_destination	status
+EC-01	knock and related feedback state	Z07	state update and gating	Z08 ignition calculation corridor	structural; physical semantics provisional
+EC-02	idle and startup state	Z07	operating-mode qualification and state correction	Z08 and Z10 mode gates	structural
+EC-03	coolant-derived state	Z07/Z10	temperature-dependent correction or enrichment selection	Z10 fuel shaping	structural; table identity pending
+EC-04	load or airflow-conditioned state	Z06/Z10	scaling interpolation correction or limit	Z08 ignition and Z10 fuel shaping	cross-zone; sensor label provisional
+EC-05	ignition axes and correction inputs	Z08	lookup scaling clamp interpolation and spark correction	final ignition result in Z08	strong function evidence
+EC-06	cranking enrichment state	Z10	startup duration correction and gating	Z11 per-channel fuel shaping	strong structural
+EC-07	coolant and enrichment correction	Z10	common fuel-duration shaping	Z11 common input path	strong structural; coefficient roles pending
+EC-08	latency or dead-time correction	Z10	additive or bounded duration adjustment	Z11 and/or Z09 handoff	structural; insertion point pending
+EC-09	common shaped fuel duration	Z10	shared correction result distributed to channels	Z11 channel-specific stage	strong structural
+EC-10	channel identity or per-channel state	Z11	channel-specific shaping and selection	Z09 four-channel timer handoff	strong structural
+EC-11	final per-channel duration	Z11	final arithmetic and limits	Z09 channelized timer bridge	strong structural
+EC-12	channelized duration or timing values	Z09	timer register preparation and handoff	hardware-facing output service	strong structural

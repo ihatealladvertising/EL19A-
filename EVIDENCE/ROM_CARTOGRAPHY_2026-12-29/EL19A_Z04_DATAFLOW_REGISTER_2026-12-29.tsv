@@ -1,0 +1,8 @@
+flow_id	source	transform_or_gate	destination	consumer_or_next_zone	class	evidence_grade	open_question
+Z04-F01	ATUII_TSR3_W	acknowledge and status handling	FFFF2F00; FFFF3370+0x36; FFFF2150+0x216	later timer/event readers	event state	HIGH	physical event and units
+Z04-F02	selector r4	ADC register selection; conversion; poll; clear	zero-extended UWORD r0	Z02/Z06/Z10/Z11 callers	acquisition	HIGH	every selector branch
+Z04-F03	SCI1 RXI1	RX/error handling via sub_2B88A	SCI1 shared state	request/transport consumer	transport	HIGH	payload semantics
+Z04-F04	SCI1 TXI1	queue service	SCI1 transmit state	TEI1 completion	transport	HIGH	queue format
+Z04-F05	FFFF8003 byte 0	sub_2C220 0x34 dispatch	sub_2C574	request payload assembly	service dispatch	HIGH	response/error sink
+Z04-F06	FFFF8003+3; FFFF8004	gated 0x34/0x83 dispatch	sub_30B2C	secondary request handler	service dispatch	HIGH	response/error sink
+Z04-F07	FFFF8469 selector	sub_31B88 handler selection	sub_31DAA	Z05 diagnostic/status area	diagnostic handoff	HIGH	selector meaning and downstream DTC semantics

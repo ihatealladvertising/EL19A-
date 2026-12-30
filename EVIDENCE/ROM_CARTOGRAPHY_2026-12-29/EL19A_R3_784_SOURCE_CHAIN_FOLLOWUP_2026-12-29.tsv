@@ -1,0 +1,6 @@
+edge_id	location	source	transform_or_operation	curve_or_destination	result_consumer	evidence_grade	semantic_status
+R3-784-01	sub_644B2 0x6442A–0x64434	r3+0x784	U16 load and store	FFFF8E22	sub_5FA70	HIGH	source base unresolved
+R3-784-02	sub_5FA70 0x6259C–0x625A4	FFFF8E22	U16 stage	FFFF2150+0x784	Z13 state/arithmetic logic	HIGH	physical meaning unresolved
+R3-784-03	sub_5FA70 0x62652–0x626A2	FFFF8E22	>>2 >>2 >>2 >>1; low-byte query	0x0EEDE via sub_22EFC	return compared at 0x626B8/0x626DE	HIGH mechanics	curve domain unresolved
+R3-784-04	sub_22EFC call 0x626A2	0x0EEDE; axis 0x0E04A	8-point UBYTE lookup	return value	FFFF28E8 and GBR+0x1D2 staging	HIGH mechanics / LOW semantics	no physical label
+R3-784-05	sub_5FA70 0x62554–0x62568	fresh FFFF8F2E versus retained FFFF8E22	state-refresh eligibility	FFFF28E8-related path	state branch	MEDIUM	lifecycle known; identity unresolved

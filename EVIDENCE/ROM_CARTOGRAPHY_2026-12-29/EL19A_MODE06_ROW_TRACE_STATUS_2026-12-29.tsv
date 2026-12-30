@@ -1,0 +1,10 @@
+item	status	note
+descriptor_region	confirmed	0x16750 neighborhood is the target descriptor area
+row_stride	pending	must be recovered from target reader arithmetic
+MID_TID_bytes	pending	target-backed raw row dump required
+measured_value_source	pending	computed row field required
+limit_source	pending	computed row field required
+status_bit_source	pending	computed row field required
+monitor_writer	pending	follow measured-value RAM writer
+response_slot_scaling	pending	follow Z22 formatter
+donor_XDF_semantics	excluded	not used to fill target evidence gap

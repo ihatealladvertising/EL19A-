@@ -1,0 +1,6 @@
+task	area	result	confidence	next_discriminator
+1	Mode 06 descriptor schema	structured MID/TID measured-value limit status response-row contract	medium-high	close one concrete row near 0x16750
+2	Z15 DTC writer contract	monitor to sub_ABD58 qualification to sub_71F74 record writer	high-structural	capture exact record fields
+3	Z16/Z17 monitor anchors	sub_A6B30 orchestration with sub_A4664 and sub_A58AE representatives	medium-high	follow one child RAM write into qualification
+4	Z21/Z20/Z22 protocol path	receive/parser to staging to dispatch to format to transmit request	high-role	close one response byte/scaling contract
+5	calibration-safety audit	separated calibration-facing diagnostic-only and mixed-use objects	high-policy	require query and consumer proof before promotion

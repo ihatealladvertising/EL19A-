@@ -1,0 +1,6 @@
+address	decoded_class	observation	confidence
+0x0BAE30	executable Z22 sequence	indexed loads from computed references	medium-high
+0x0BAE2C	literal/data reference context	0x00016748 hit should not be treated as function entry	medium-high
+0x0BB000	literal/data-pool context	0x00016750 descriptor-base reference	medium-high
+0x0BAE30 sequence	indirect descriptor/state access	mov.l indexed and mov.b/mov.w dereferences	medium
+row-field offsets	unresolved	complete containing-function decode still required	confirmed gap

@@ -1,0 +1,6 @@
+zone	cluster	zone_range	anchor_or_resource	role	outputs_or_edges	functional_class	evidence_grade	open_question
+Z01	Z01-A main periodic dispatcher	0x020404–0x021A9C	sub_20DCE; callback list around 0x2187C	periodic task dispatch	122 callback entries into multiple zones	scheduler infrastructure	HIGH	complete entry/destination census
+Z01	Z01-B callback reachability	0x020404–0x021A9C	122-entry callback table	iterate and invoke destinations	cross-zone scheduled reachability	callback graph	HIGH	per-entry state/dataflow
+Z01	Z01-C ATU31 task group	0x020404–0x021A9C	62-entry ATU31 task group	separate timer/task scheduling	ATU31 handlers and event state	timer scheduler	MEDIUM_HIGH	entry domain and handler contracts
+Z01	Z01-D snapshot ordering	0x020404–0x021A9C	FFFF8534→FFFF84D4 copy relative to callback sweep	coordinate callback and mirror timing	freshness/order effects on consumers	snapshot lifecycle	HIGH	field-specific callback writers
+Z01	Z01-E exit/synchronization	0x020404–0x021A9C	callback return/state mechanics	dispatch lifecycle and synchronization	shared scheduler state	scheduler lifecycle	MEDIUM	state consumers and residuals

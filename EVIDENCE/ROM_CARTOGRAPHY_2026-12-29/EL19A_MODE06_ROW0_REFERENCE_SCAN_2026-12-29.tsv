@@ -1,0 +1,5 @@
+value	occurrences	result	confidence
+FFFFB41A	0x16758, 0x16778	descriptor-row data; no direct code literal found	medium-high
+FFFFB41E	0x16760	Row 0 descriptor data; no direct code literal found	medium-high
+0x00016748	0x16768 and repeated row-family locations; 0x0BAE2C	descriptor-family reference and shared-reader anchor	medium
+0x00016750	0x0BB000	descriptor-base reference in diagnostic region	medium

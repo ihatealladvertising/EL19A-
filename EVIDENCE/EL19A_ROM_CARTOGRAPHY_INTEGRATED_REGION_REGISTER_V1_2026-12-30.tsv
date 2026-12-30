@@ -1,0 +1,64 @@
+Layer	ID	Span_or_Object	Role	Caveat
+Physical	R01	0x000000–0x000400	Vector table; startup begins at 0x000400	Outer boundary pending
+Physical	R02	0x000400–0x002C00 observed	Startup continuation/helper/initialization/validation	Outer boundary and 0x2C00 transition pending
+Physical	R03	0x005C94–0x005FE0	Erased 0xFF gap	No active object demonstrated
+Physical	R04	0x005FE0–0x006000	32-byte active island	Semantics open
+Physical	R05	0x006000–0x006EFE	Erased 0xFF gap	No active payload
+Physical	R06	0x006EFE–0x006F2E	Secondary FID/metadata record	Not calibration
+Physical	R07	0x006F2E–0x008000	Erased 0xFF gap	No active payload
+Physical	R08	0x008000–0x008080	Short erased block	No function assigned
+Physical	R09	0x008080–0x008100	Repeated 0xEE island	Meaning open
+Physical	R10	0x008100–0x008200	Erased pre-calibration block	—
+Physical	R11	0x008200–0x009B00	Checksum/header, identity/configuration and scalar/control pool	Mixed object roles
+Physical	R12	0x009B00–0x01135A	Main calibration and operational lookup bank	Calibration, axes and support mixed
+Physical	R13	0x01135A–0x0119C4	Pointer-referenced DTC descriptor payloads	Diagnostic data by default
+Physical	R14	0x0119C4–0x012E38	Mirror/trustful calibration bank	Per-object semantics
+Physical	R15	0x012E38–0x012E44	DTC array prefix fragment	Preserve boundary
+Physical	R16	0x012E44–0x013780	197 x 12-byte DTC record array	Diagnostic state
+Physical	R17	0x013780–0x013A98	198-entry DTC descriptor pointer index	Points into R13
+Physical	R18	0x013A98–0x013E94	ECU identity/pointer directory	FID/database/processor metadata
+Physical	R19	0x013E94–0x0144B0	Consult Mode 22 CID descriptor directory	259 rows across 391 slots
+Physical	R20	0x0144B0–0x0150A0	CID-like records/copy buffers/service curves	Mixed diagnostic/operational
+Physical	R21	0x0150A0–0x0154E0	Runtime extrema pointer lists	16 UBYTE-min, 16 UWORD-max, 9 UWORD-min
+Physical	R22	0x0154E0–0x016678	Mixed lookup islands/protocol fragments	CAN/OBD and unresolved islands
+Physical	R23	0x016678–0x016CD0	Mode 06 descriptor/index family	43 rows, 0x20 stride
+Physical	R24	0x016CD0–0x017118	Static initialization/copy-source district	dword_16CD0 feeds FFFFB61C
+Physical	R25	0x017118–0x020000	Erased gap	—
+Physical	R26	0x020000–0x0203A4	Alternate VBR vector table	Runtime/interrupt entries
+Physical	R27	0x0203A4–0x020404	Default-handler vector slots	24 target 0x021A9C
+Physical	R28	0x020404–0x021A9C	Early interrupt/exception physical district	Address overlaps Z01
+Physical	R29	0x021A9C–0x0C2CC8	Main runtime/application envelope	Contains Z02–Z22
+Physical	R30	0x0C2CC8–0x0FFF80	Erased upper-ROM tail	No active payload
+Physical	R31	0x0FFF80–0x100000	128-byte trailer candidate	Five non-FF bytes; role unresolved
+Functional	Z01	0x020404–0x021A9C	Interrupt/task dispatch; 122 periodic callbacks + separate 62-entry ATU31 task group	HIGH
+Functional	Z02	0x021A9C–0x025D36	Interrupt-side coordination, snapshot/state preparation, shared lookup callers and predicates	HIGH
+Functional	Z03	0x025D36–0x02A000	Timer capture/compare, event scheduling, four-channel DCNT8A–D scheduler	MEDIUM_HIGH
+Functional	Z04	0x02A000–0x031DAA	ATU31 timer island, shared ADC helper, SCI1 transport, request dispatch and diagnostic handoff	MEDIUM_HIGH
+Functional	Z05	0x031DAA–0x036A26	Diagnostic/status readers and response assembly; 0x0FEE0 bridge into Z06	HIGH structure
+Functional	Z06	0x036A26–0x03B2B0	ADC-derived airflow/throttle conditioning, transfer curve, lag and feedback state	MEDIUM_HIGH
+Functional	Z07	0x03B2B0–0x040000	Knock-control state, idle/start-up coolant curves and idle-air feedback	MEDIUM
+Functional	Z08	0x040000–0x04A784	Ignition map selection, correction/limit composition and Timer11 preparation	HIGH function
+Functional	Z09	0x04A784–0x04B498	Four-channel fuel duration and timer handoff	HIGH
+Functional	Z10	0x04B498–0x052B6E	Load/coolant shaping, enrichment, cranking fade and injector latency	HIGH structure
+Functional	Z11	0x052B6E–0x05D2AC	Per-channel fuel baseline/delta shaping and timer-facing state	HIGH structure
+Functional	Z12	0x05D2AC–0x05FA70	SCI2 transaction helpers and timer/event service	MEDIUM_HIGH
+Functional	Z13	0x05FA70–0x0644B2	Stateful calculation/lookup dispatcher centered on sub_5FA70	MEDIUM structural
+Functional	Z14	0x0644B2–0x070000	APS/TPS, ETC torque/throttle, QH0/ADNV, gear/ASCD, pedal progressivity	MEDIUM_HIGH
+Functional	Z15	0x070000–0x080000	Shared DTC record writer and monitor families	HIGH mechanics
+Functional	Z16	0x080000–0x090000	Distributed speed, integrity, throttle, cam, overheat, cruise/CAN and A/F monitors	MEDIUM_HIGH
+Functional	Z17	0x090000–0x0AE670	Monitor districts, SCI2 sequence, ordered orchestration, DTC qualification, Mode 06 ties	MEDIUM_HIGH structural
+Functional	Z18	0x0AE670–0x0AFB1A	Channel-7 callback and output-state route	MEDIUM
+Functional	Z19	0x0AFB1A–0x0AFE5A	HCAN1 overrun/mailbox maintenance	MEDIUM_HIGH
+Functional	Z20	0x0AFE5A–0x0B437E	Service-record dispatcher and HCAN1 transmit request/priority path	HIGH mechanics
+Functional	Z21	0x0B437E–0x0B5818	HCAN1 receive/mailbox/parser and payload staging	HIGH mechanics
+Functional	Z22	0x0B5818–0x0C2CC8	Diagnostic/reporting builders, Mode 01 and Mode 06	HIGH service role
+Path	CP-IGN-01	0x09B2E/0x09C2E/0x09DAE; axes 0x0E4AC/0x0E4BC	Three-map ignition correction to Timer11 preparation	MBT-relative map encoding retained; physical phase/timebase open
+Path	CP-IGN-02	0x0A0F2	Conditional cap on one FFFF1088 correction component	Not total-advance ceiling
+Path	CP-IGN-03	0x09C2E/0x09DAE → FFFF1C79	Warm-map differential / knock-control branch	Structural path; stock equality may remove numeric delta
+Path	CP-FUEL-01	0x0FEE0	64×1 UWORD transfer/conditioning curve into Z06	Later target audit supersedes stale 32-entry ZIP note; units open
+Path	CP-FUEL-02	0x0EA90/0x09B1E/0x09272/0x0950A/0x092F2/0x09276	High-ECT enrichment, weighting, cap, Q14 fallback and cranking fade	Keep paths separate
+Path	CP-INJ-01	0x08578/0x08E64 → FFFF1D6E	Battery-dependent injector latency adders	Timer-count-to-ms conversion open
+Path	CP-ETC-01	0x0CD56/0x11FC4/0x0D8D6/0x0D856/0x09746	Torque/throttle and QH0 control family	Units and actuator endpoint open
+Path	CP-STATE-01	sub_644B2/FFFF8E22/0x0EEDE	Z14→Z13 state/query dependency	r3+0x784 source and physical semantics open
+Path	CP-DTC-01	sub_ABD58/sub_71F74/0x12844	Monitor qualification to DTC persistence	Slot-specific trigger/clear gates vary
+Path	CP-DIAG-01	0x163A4/0x163B0/0x165F0/0x163A8	Service descriptors, RX staging and reporting	Service-index and later consumer incomplete

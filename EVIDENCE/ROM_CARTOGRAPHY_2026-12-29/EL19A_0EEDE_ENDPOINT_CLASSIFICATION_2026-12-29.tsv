@@ -1,0 +1,2 @@
+curve_address	axis_address	query_source	query_transform	return_destinations	comparisons	endpoint_class	evidence_grade	physical_semantics
+0x0EEDE	0x0E04A	FFFF8E22	shift-right sequence at sub_5FA70 0x62652–0x626A2	FFFF28E8;FFFF9026	GBR+0x1AE at 0x626B8; FFFF1234-derived state at 0x626DE	MONITOR/QUALIFICATION-STATE CANDIDATE; endpoint unresolved	HIGH mechanics / MEDIUM classification	EVAP/VTC and donor mTPDNSLIM labels unproven

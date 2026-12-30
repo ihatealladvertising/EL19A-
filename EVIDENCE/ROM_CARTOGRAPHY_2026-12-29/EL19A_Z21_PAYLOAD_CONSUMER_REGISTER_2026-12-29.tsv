@@ -1,0 +1,6 @@
+field	writer_or_path	width	preconditions	immediate_role	first_later_reader	endpoint_class	evidence_grade	open_question
+FFFF3DBC	sub_B5392 after sub_B437E validation	7-byte payload copy	valid 8-byte HCAN1 frame; pointer 0x163A8	receive payload staging	not yet proven	transport staging; application endpoint open	HIGH	first application consumer
+FFFF3DB2	sub_B5392 receive path	state field	selected frame/parser branch	receive/parser state update	not yet proven	transport lifecycle	HIGH	state meaning and reader
+FFFF3DAC	sub_B5392 receive path	state field	selected frame/parser branch	receive/parser state update	not yet proven	transport lifecycle	HIGH	state meaning and reader
+0x163A8	off_163A4 +4 pointer field	U32 pointer	parser-selected descriptor/index	RAM destination selection	not applicable	pointer-selected staging	HIGH	index domain and descriptor convergence
+0x165F0	separate service lookup	byte lookup	index/consumer not joined	service-dispatch candidate	not joined to Z21 payload path	unverified service dispatch	LOW	parser index and downstream consumer

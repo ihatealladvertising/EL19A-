@@ -1,0 +1,7 @@
+path_id	class	zone	rom_objects_or_source	query_or_input	transform_or_operation	ram_handoff	endpoint_or_consumer	evidence_grade	status
+FC-FUEL-01	CONTROL	Z09/Z10	0x08B83;0x094EE;0x08A0A	MAF/TP/RPM state	air/fuel normalization; forward and reverse formulas	base fuel state	correction and pulsewidth stages	HIGH	base pathway bounded; exact full pulsewidth composition open
+FC-ECT-01	CONTROL	Z10	0x0EA90;0x09B1E;0x0E062;0x0E066;0x09272;0x0950A	ECT FFFF84B8; RPM FFFF85A4; load FFFF849A	weighted enrichment; slew limit; cap	FFFF12FA→FFFF1C9E→FFFF1C9A	sub_5425C final fuel PW	HIGH	control pathway closed; units object-specific
+FC-Q14-01	CONTROL	Z10	0x092F2	FFFF8506-derived factor	Q14 unity fallback into FFFF1C9C	FFFF1C9C→FFFF1C9A	sub_5425C	HIGH	separate from enrichment
+FC-CRANK-01	CONTROL	Z10	0x09276	cranking fade accumulator FFFF1054+0x2CC	per-cycle decrement	cranking/after-start state	startup fuel branch	HIGH	separate lifecycle path
+FC-INJ-01	CONTROL	Z10/Z11	0x08578;0x08E64	battery FFFF84D4+0x56 / FFFF852A	voltage slope plus base latency	FFFF1D6E	0x47946/0x479B6→FFFF1598; snapshots FFFF1D04	HIGH	formula closed; timer-count timebase open
+FC-CH-01	CONTROL	Z09/Z11	FFFF1C9A and correction state	shared fuel state	per-channel baseline/delta shaping	FFFF1276+2×channel	sub_28794 / ATU-II timer service	MEDIUM_HIGH	channel boundary established; individual channel contracts open

@@ -1,0 +1,6 @@
+zone	cluster	zone_range	anchor_or_input	role	outputs_or_edges	functional_class	evidence_grade	open_question
+Z02	Z02-A interrupt-side coordination	0x021A9C–0x025D36	Z01 scheduler/interrupt-side entry	entry and coordination	shared routines and state gates	interrupt/service coordination	MEDIUM_HIGH	complete entry/caller census
+Z02	Z02-B snapshot/RAM-state preparation	0x021A9C–0x025D36	FFFF8534/FFFF84D4 mirror family and local RAM state	state preparation and freshness handling	downstream queries/predicates	state infrastructure	HIGH mechanics	per-field writer precedence and cadence
+Z02	Z02-C arithmetic/lookup callers	0x021A9C–0x025D36	shared lookup/arithmetic helper calls	caller-side query preparation	return values into RAM/state	shared transformation	MEDIUM	callsite-to-consumer matrix
+Z02	Z02-D status predicates/gates	0x021A9C–0x025D36	RAM flags; thresholds; masks	eligibility/classification	branch targets and status writes	status/gating	MEDIUM	endpoint classification
+Z02	Z02-E cross-zone acquisition edge	0x0252A4–0x0253A6	sub_2AA64 selector call cluster	ADC acquisition infrastructure	UWORD samples to caller-specific state	cross-zone infrastructure	HIGH helper / LOW physical	selector, destination, signal identity

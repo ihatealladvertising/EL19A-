@@ -1,0 +1,17 @@
+address	geometry	role	physical_class	status
+0x0E4AC	16x1 UBYTE	Z08 ignition X axis	explicit calibration axis	verified
+0x0E4BC	16x1 UBYTE	Z08 ignition Y axis	explicit calibration axis	verified
+0x0FD9C	8x1 UWORD BE	direct-index X axis	explicit raw axis	verified; units unresolved
+0x0E904	16x1 UBYTE	FFFF859C/FFFF8494 query curve	operational lookup	query supported
+0x0E914	16x1 UBYTE	FFFF859C/FFFF8494 query with clamp	operational lookup	query supported
+0x0E934	16x1 UBYTE	FFFFA324-derived query	operational lookup	physical role unresolved
+0x0E9AC	16x1 UBYTE	FFFF84B7 query curve	query-index curve	physical role unresolved
+0x0E4D4	4x1 UBYTE	FFFF9860 scaled/clamped input	short operational curve	query supported
+0x0E4E4	8x1 UBYTE	rescaled ECT-family query	derived sensor curve	physical label bounded
+0x0E4EC	8x1 UBYTE	rescaled ECT-family query	derived sensor curve	physical label bounded
+0x0F406	32x1 UBYTE	ADC-filter query family	operational ADC lookup	consumer chain pending
+0x0F4BE	4x1 UBYTE	startup/thermal state query	operational state curve	consumer supported
+0x10FEA	8x1 UWORD BE	rescaled NTC-derived query	derived sensor curve	physical label bounded
+0x0FEE0	32x1 UWORD BE	FFFF184C transfer curve	cross-zone conditioning curve	path supported
+0x0F6F2	axis candidate	definition-only/reader unresolved	quarantined axis candidate	not promoted
+0x0FCBC/0x0FCDC	axis candidates	definition-only/reader unresolved	quarantined axis candidates	not promoted

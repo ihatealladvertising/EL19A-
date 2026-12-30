@@ -1,0 +1,9 @@
+region	neighborhood	start	end	character	confidence
+R02	R02-N01 startup state gate	0x000400	0x000460	GBR-relative startup gate and four-byte value assembly	high
+R02	R02-N02 startup continuation	0x000460	0x000830	continuation/return corridor to helper boundary	medium
+R02	R02-N03 common startup helper	0x000830	0x000C00	helper code and register restore/return behavior	high-code
+R02	R02-N04 initialization state machine	0x000C00	0x001800	GBR flag tests and initialization state writes	medium-high
+R02	R02-N05 validation/dispatch loop	0x001800	0x002400	conditional validation and indexed state handling	medium
+R02	R02-N06 early array processing	0x002400	0x002C00	indexed byte/word processing and loop counters	medium
+R02	R02-N07 sparse/data transition	0x002C00	pending	possible code/data boundary	pending
+R02	R02-N08 continuation district	0x002C00	pending	outer boundary and continuation not recovered	pending

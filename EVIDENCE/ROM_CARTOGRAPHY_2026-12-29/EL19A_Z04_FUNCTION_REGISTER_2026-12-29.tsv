@@ -1,0 +1,9 @@
+function_or_anchor	cluster	zone_range	role	inputs	outputs_or_calls	evidence_grade	open_question
+INT_ATU31_IMI3D@0x2A064	Z04-A	0x02A000–0x02A1xx	ATU31 timer/event interrupt	ATUII_TSR3_W	FFFF2F00; FFFF3370+0x36; FFFF2150+0x216; FFFFB2E0+0x5E/+0x60	HIGH	physical event and later reader
+sub_2AA64@0x2AA64	Z04-B	0x02A000–0x02B82C	ADC acquisition helper	selector r4; ADC control/status	zero-extended UWORD sample	HIGH	selector-to-register matrix
+INT_SCI1_RXI1@0x2B82C	Z04-C	0x02B82C–0x02BB78	SCI1 RX/error interrupt	SCI1 receive state; FFFF8220/8212/82E0	sub_2B88A; state/handler branches	HIGH	payload schema and peer
+INT_SCI1_TXI1@0x2BB78	Z04-C	0x02BB78–0x02BBCC	SCI1 transmit interrupt	TX queue/state	transmit-service state	HIGH	queue format and sink
+INT_SCI1_TEI1@0x2BBCC	Z04-C	0x02BBCC–0x02C220	SCI1 transmit-end interrupt	TEI state	completion handling; possible sub_2C1E8	HIGH	completion state lifecycle
+sub_2C220	Z04-D	0x02C220–0x030B2C	first-field request dispatcher	U8[FFFF8003]	sub_2C574 on 0x34; sub_2BD74/2BDA6/2BDEA	HIGH	protocol meaning and sinks
+sub_2C2C0	Z04-D	0x02C220–0x030B2C	secondary-field request dispatcher	U8[FFFF8003+3]; FFFF8004; GBR=FFFF8440	sub_30B2C on gated 0x34/0x83	HIGH	protocol meaning and sinks
+sub_31B88	Z04-E	0x031B88–0x031DAA	diagnostic/status handler selector	FFFF8469; FFFF2F00 buffer	sub_31DAA for selector 1	HIGH	full selector domain

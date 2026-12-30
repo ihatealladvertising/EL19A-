@@ -1,0 +1,6 @@
+zone	cluster	zone_range	anchor_or_resource	role	outputs_or_edges	functional_class	evidence_grade	open_question
+Z06	Z06-A ADC-derived acquisition	0x036A26–0x03B2B0	sub_2AA64 calls 0x39D2C/0x39D3E/0x39DC6/0x39E0C	acquire and condition selector-specific samples	Z06 airflow/throttle state	control input infrastructure	HIGH helper / MEDIUM caller	selector and physical signal
+Z06	Z06-B transfer curve and lag	0x036A26–0x03B2B0	0x0FEE0; sub_369D0; sub_36A26	transfer lookup, clamp, first-order lag	FFFF84A6→FFFF1840→FFFF1810	control conditioning	HIGH	query domain and units
+Z06	Z06-C feedback state	0x036A26–0x03B2B0	FFFF1810; FFFF1820	compare lagged target against actual state	feedback/correction consumers	control feedback	MEDIUM_HIGH	first consequential reader
+Z06	Z06-D Z05 bridge	0x036A26–0x03B2B0	Z05 tail / 0x0FEE0	receive transfer-curve input	Z05→Z06 conditioning	cross-zone control	HIGH mechanics	query source and ownership
+Z06	Z06-E downstream bridge	0x036A26–0x03B2B0	conditioned airflow/throttle state	feed later correction zones	Z07–Z10 candidate edges	cross-zone control	MEDIUM	direct callers and sinks

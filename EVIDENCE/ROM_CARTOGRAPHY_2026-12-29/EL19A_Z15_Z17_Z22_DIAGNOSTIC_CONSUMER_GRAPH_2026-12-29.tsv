@@ -1,0 +1,10 @@
+id	source	producer_or_gate	consumer	role	confidence
+DG-01	distributed monitor conditions	Z16/Z17 monitor families	sub_A6B30	ordered state-gated monitor execution	medium-high
+DG-02	monitor results and runtime predicates	sub_ABD58 in Z17	sub_71F74 in Z15	DTC qualification and write request	high-structural
+DG-03	static masks and snapshot RAM	Z17 qualification path	sub_ABD58	persistent configuration plus runtime evidence	high-structural
+DG-04	DTC qualification result	Z17 to Z15	Z15 record store	persistent diagnostic record	high
+DG-05	Mode 06 descriptor rows	Z17/Z22 descriptor layer	Mode 06 response builder	MID/TID and value/limit selection	high-structural
+DG-06	Mode 01 PID source state	Z22 service layer	Mode 01 formatter	runtime-state response formatting	high-role
+DG-07	Mode 06 measured value limits status	Z17 monitor state	Z22 Mode 06 formatter	test-result response formatting	medium-high
+DG-08	HCAN1 request payload	Z21 to Z20/Z22	diagnostic dispatcher	service selection	high
+DG-09	diagnostic response buffer	Z22 to Z20	HCAN1 transmit request	external response transmission	high

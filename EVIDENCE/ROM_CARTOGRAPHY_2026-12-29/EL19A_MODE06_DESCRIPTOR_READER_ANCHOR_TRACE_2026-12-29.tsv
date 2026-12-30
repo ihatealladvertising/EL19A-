@@ -1,0 +1,8 @@
+anchor	observed_value	role	status
+0x0BAE2C	0x00016748	descriptor-family reference	confirmed target literal
+0x0BB000	0x00016750	descriptor-base reference	confirmed target literal
+0x16750	0x20-byte rows	row geometry	confirmed from binary
+0x16758	FFFFB41A	Row 0 reference field	confirmed table data
+0x16760	FFFFB41E	Row 0 reference field	confirmed table data
+0x16768	0x00016748	Row 0 descriptor-family reference	confirmed table data
+reader_offsets	+0x08/+0x10/+0x18/+0x1C	field accesses to recover	pending SH7058 decode

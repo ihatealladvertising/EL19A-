@@ -1,0 +1,21 @@
+address_or_range	geometry_or_role	consumer_evidence	physical_disposition	status
+0x09B2E	16x16 UBYTE ignition surface	shared ignition reader	calibration-facing	confirmed
+0x09C2E	16x16 UBYTE ignition surface	shared ignition reader	calibration-facing	confirmed
+0x09DAE	16x16 UBYTE ignition surface	shared ignition reader	calibration-facing	confirmed
+0x0E4AC	16-point UBYTE axis	ignition query contract	explicit axis	confirmed
+0x0E4BC	16-point UBYTE axis	ignition query contract	explicit axis	confirmed
+0x0B422	8x8 signed-word surface	common direct-index reader	provisional calibration	geometry confirmed; domain open
+0x0B4A2	8x8 signed-word surface	common direct-index reader	provisional calibration	geometry confirmed; domain open
+0x0B522	8x8 signed-word surface	common direct-index reader	provisional calibration	geometry confirmed; domain open
+0x0B5A2	8x8 signed-word surface	common direct-index reader	provisional calibration	geometry confirmed; domain open
+0x0FD9C	8-point UWORD axis	direct-index reader	explicit raw axis	units open
+0x0EA90	high-ECT enrichment curve	Z10 fuel consumer	calibration-facing candidate	consumer supported
+0x09B1E	4x4 load/RPM weighting map	Z10 fuel consumer	calibration-facing candidate	consumer supported
+0x09272	slew/step scalar	Z10 enrichment path	control scalar	consumer supported
+0x0950A	cap/limit scalar	Z10 enrichment path	control scalar	consumer supported
+0x092F2	Q14 unity/fallback constant	Z10 equivalence-ratio path	operational constant	not enrichment curve
+0x009B00-0x009EFF	ignition entry block	ignition family	coherent physical family	mapped
+0x009EFF-0x00B000	early correction/control objects	mixed engine-control readers	mixed object district	needs census
+0x00B5A2-0x00E000	operational lookup/correction islands	multiple readers	mixed lookup district	needs census
+0x00E000-0x00F000	axis/lookup district	multiple query paths	mixed axis/data support	needs census
+0x00F000-0x01135A	direct-index support/residual	partial reader evidence	mixed/residual	needs gap census

@@ -1,0 +1,17 @@
+zone	start	end	architectural_role	interesting_feature	confidence
+Z07	0x03B2B0	0x040000	knock idle startup-coolant idle-air feedback	feedback state handoffs into ignition and fuel corridors	medium
+Z08	0x040000	0x04A784	ignition calculation	lookup query contracts and clamp ordering	high-structure
+Z09	0x04A784	0x04B498	four-channel fuel duration timer handoff	compact calculation-to-output bridge	high
+Z10	0x04B498	0x052B6E	load coolant enrichment cranking latency shaping	separate common corrections from mode-specific stages	high-structure
+Z11	0x052B6E	0x05D2AC	per-channel fuel shaping	common versus channel-specific corrections	high
+Z12	0x05D2AC	0x05FA70	SCI2 timer event service	Z17 sequence-control handoff	high
+Z13	0x05FA70	0x0644B2	stateful service calculation dispatcher	model sub_5FA70 as ordered state machine	medium
+Z14	0x0644B2	0x070000	APS TPS ETC torque QH0 gear ASCD control	control-authority graph	high-grouping
+Z15	0x070000	0x080000	DTC writer and record persistence	qualification-to-writer contract	high
+Z16	0x080000	0x090000	distributed monitors	group by RAM outputs and diagnostic consumers	medium
+Z17	0x090000	0x0AE670	monitor districts SCI2 control DTC qualification ordered orchestration	decomposed into SCI2 DTC task-runner and descriptor families	medium-high
+Z18	0x0AE670	0x0AFB1A	callback channel-7 state/output service	identify downstream consumer	medium
+Z19	0x0AFB1A	0x0AFE5A	HCAN1 overrun/mailbox maintenance	protocol-critical housekeeping island	high
+Z20	0x0AFE5A	0x0B437E	service-record dispatcher and HCAN1 transmit request	service record to transmit chain	high
+Z21	0x0B437E	0x0B5818	HCAN1 receive/parser payload staging	payload staging to diagnostic/state consumers	high
+Z22	0x0B5818	0x0C2CC8	diagnostic/reporting Mode 01 and Mode 06	descriptor-driven response contracts	high-role

@@ -1,0 +1,10 @@
+stage	address_or_path	role	status
+map_result	FFFF1324/FFFF1325	selected ignition map result staging	confirmed
+correction	FFFF1D13	intermediate correction state	confirmed
+state_selection	FFFF14BC / FFFF1D4C	state-dependent selection	confirmed
+alias_state	FFFF1CE2	block-copy or alias state	confirmed
+bounded_component	FFFF1088	bounded correction component	confirmed
+composition	FFFF1992	composed ignition state	confirmed; units unresolved
+scheduling_state	FFFF85CB	Timer11-facing state	confirmed; units unresolved
+hardware_endpoint	Timer11	compare/scheduling endpoint	path known; conversion pending
+bound_lookup	0x0A0F2	bound for FFFF1088 branch	not a proven global spark ceiling

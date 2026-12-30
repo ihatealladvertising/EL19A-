@@ -1,0 +1,6 @@
+edge_id	location	source	transform_or_operation	destination	endpoint_or_next_step	functional_class	evidence_grade	open_question
+Z20-01	sub_AFE5A	FFFF9A66 service-record region	walk/select 30 records	priority/request state	HCAN1 transmit request	service dispatch	HIGH	record fields and stride
+Z20-02	0xB0020–0xB0028	selected record/request state	load and write priority words	HCAN1_TXPR1_W FFFFD820; HCAN1_TXPR0_W FFFFD822	HCAN1 controller	request-register endpoint	HIGH	priority calculation and message relation
+Z20-03	Z20 outbound path	priority/request mask	controller request staging	HCAN1 transmit hardware	TX acknowledgment/completion	completion lifecycle	MEDIUM_HIGH	completion state and retry
+Z20-04	Z20→Z21 boundary	HCAN1 controller/mailbox state	possible transport handoff	Z21 receive/parser	cross-zone transport	boundary candidate	MEDIUM	direct request-response join
+Z20-05	service record	selected request fields	payload/ID configuration not yet joined	unknown mailbox/request data	CAN protocol layer	unresolved protocol	LOW	CAN ID, payload, peer

@@ -1,0 +1,10 @@
+caller_zone	call_pc	helper	selector_source	selector_value	adc_register_path	status_poll	return_width	first_destination	caller_role	physical_signal	evidence_grade	open_question
+Z02	0x252A4–0x253A6	sub_2AA64	not yet extracted	unresolved	selector-dependent; ADCR2_B only explicit branch	ADCR2_B branch polls 0x80	UWORD r0	not yet extracted	shared acquisition / interrupt-side	unresolved	HIGH helper role	selector and destination
+Z06	0x39D2C	sub_2AA64	not yet extracted	unresolved	selector-dependent	unresolved	UWORD r0	not yet extracted	airflow/throttle conditioning	unresolved	MEDIUM	caller transform and signal
+Z06	0x39D3E	sub_2AA64	not yet extracted	unresolved	selector-dependent	unresolved	UWORD r0	not yet extracted	airflow/throttle conditioning	unresolved	MEDIUM	caller transform and signal
+Z06	0x39DC6	sub_2AA64	not yet extracted	unresolved	selector-dependent	unresolved	UWORD r0	not yet extracted	airflow/throttle conditioning	unresolved	MEDIUM	caller transform and signal
+Z06	0x39E0C	sub_2AA64	not yet extracted	unresolved	selector-dependent	unresolved	UWORD r0	not yet extracted	airflow/throttle conditioning	unresolved	MEDIUM	caller transform and signal
+Z10	0x525A2	sub_2AA64	not yet extracted	unresolved	selector-dependent	unresolved	UWORD r0	not yet extracted	load/coolant/enrichment	unresolved	MEDIUM	caller transform and signal
+Z10	0x525B4	sub_2AA64	not yet extracted	unresolved	selector-dependent	unresolved	UWORD r0	not yet extracted	load/coolant/enrichment	unresolved	MEDIUM	caller transform and signal
+Z11	0x536BC	sub_2AA64	not yet extracted	unresolved	selector-dependent	unresolved	UWORD r0	not yet extracted	per-channel fuel shaping	unresolved	MEDIUM	caller transform and signal
+Z11	0x536D8	sub_2AA64	not yet extracted	unresolved	selector-dependent	unresolved	UWORD r0	not yet extracted	per-channel fuel shaping	unresolved	MEDIUM	caller transform and signal

@@ -1,0 +1,6 @@
+edge_id	location	hardware_or_source	destination	width_or_operation	current_role	evidence_grade	open_question
+Z04A-01	INT_ATU31_IMI3D@0x2A064	ATUII_TSR3_W	FFFF2F00	status read/acknowledge	interrupt/event status	HIGH	status-bit branch meanings
+Z04A-02	INT_ATU31_IMI3D@0x2A064	ATUII_TSR3_W and event state	FFFF3370+0x36	state/delta write	capture/delta candidate	HIGH	period, interval, or other quantity
+Z04A-03	INT_ATU31_IMI3D@0x2A064	ATUII_TSR3_W and event state	FFFF2150+0x216	state write	shared status/state candidate	HIGH	later consumer and subsystem owner
+Z04A-04	INT_ATU31_IMI3D@0x2A064	captured event value	FFFFB2E0+0x5E/+0x60	min/max or extrema maintenance	extrema candidate	HIGH	quantity and later reader
+Z04A-05	ATU31 adjacent-handler family	ATU31 vector/status family	Z04-A island	vector/handler relationship	family boundary candidate	LOW	complete adjacent-handler census

@@ -1,0 +1,8 @@
+residual_id	range_or_anchor	residual_type	current_disposition	next_discriminator
+Z04-R01	unclassified helpers between anchors	function residual	retain explicit; do not assign by proximity	function census and caller grouping
+Z04-R02	sub_2AA64 selector branches	ADC branch residual	acquisition role only	selector-to-hardware matrix
+Z04-R03	SCI1 RX payload state	semantic residual	transport mechanics proven; payload open	first semantic consumer
+Z04-R04	sub_2C220/sub_2C2C0 response paths	dispatch residual	keep 0x34 routes separate	follow response/error sinks
+Z04-R05	FFFF8469 non-selector-1 branches	handler-domain residual	known selector mechanism; meaning open	enumerate all handler destinations
+Z04-R06	ATU31 delta/extrema fields	consumer residual	writes proven; event identity open	later-reader census
+Z04-R07	Z04 data/pools/padding	physical residual	no semantic promotion	byte-level zone inventory

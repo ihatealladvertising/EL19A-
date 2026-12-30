@@ -1,0 +1,5 @@
+channel	source_state	destination	stride	first_consumer	timer_service	structural_role	evidence_grade	physical_mapping	open_question
+0	shared fuel pulsewidth/correction state	FFFF1276	+0x00	sub_4A876	sub_28794→ATU-II DCNT8A	channelized fuel-duration state	HIGH	cylinder/pin not assigned	exact write/source expression
+1	shared fuel pulsewidth/correction state	FFFF1278	+0x02	sub_4A876	sub_28794→ATU-II DCNT8B	channelized fuel-duration state	HIGH	cylinder/pin not assigned	exact write/source expression
+2	shared fuel pulsewidth/correction state	FFFF127A	+0x04	sub_4A876	sub_28794→ATU-II DCNT8C	channelized fuel-duration state	HIGH	cylinder/pin not assigned	exact write/source expression
+3	shared fuel pulsewidth/correction state	FFFF127C	+0x06	sub_4A876	sub_28794→ATU-II DCNT8D	channelized fuel-duration state	HIGH	cylinder/pin not assigned	exact write/source expression

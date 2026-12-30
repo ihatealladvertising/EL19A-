@@ -1,0 +1,6 @@
+edge_id	zone	source_bank	mirror_bank	mechanism	field_status	freshness	current_role	evidence_grade	next_discriminator
+S-01	Z02	FFFF8534..FFFF8593	FFFF84D4..FFFF8533	sub_20DCE periodic 96-byte copy	bank relationship established	cadence relative to each Z02 read open	snapshot infrastructure	HIGH	attach each Z02 field read
+S-02	Z02	FFFF8534+offset	FFFF84D4+offset	member offset preserved	field-specific	multiple writers possible	mirrored query/state input	HIGH	field-level writer census
+S-03	Z02	mirror-bank fields	Z02 local/shared RAM	caller-side transform or stage	not enumerated	read ordering open	state preparation	MEDIUM_HIGH	Z02 reference census
+S-04	Z02	sub_2AA64 ADC path	not snapshot bank	separate ADC helper call	separate from mirror mechanics	conversion timing field-specific	acquisition infrastructure	HIGH	selector and return-destination trace
+S-05	Z02	mirror/predicate inputs	branch/status state	comparison, mask, or gate	endpoint not classified	freshness can affect branch	status/gating candidate	MEDIUM	first consequential consumer

@@ -1,0 +1,6 @@
+zone	cluster	zone_range	anchor_or_resource	role	outputs_or_edges	functional_class	evidence_grade	open_question
+Z05	Z05-A diagnostic/status readers	0x031DAA–0x036A26	status/DTC record structures	read and interpret diagnostic state	status fields and response state	diagnostic infrastructure	HIGH mechanics	full slot/field census
+Z05	Z05-B response assembly	0x031DAA–0x036A26	request/status buffer and response builders	assemble response bytes	Z04 request-side and downstream response paths	response construction	MEDIUM_HIGH	response semantics and source ownership
+Z05	Z05-C selector dispatch	0x031DAA–0x036A26	sub_31DAA; FFFF8469 selector	select handler path	Z04 sub_31B88→sub_31DAA	service dispatch	HIGH	full selector domain
+Z05	Z05-D transfer-curve bridge	0x031DAA–0x036A26	0x0FEE0; sub_369D0/sub_36A26	conditioning lookup and lag	FFFF84A6/FFFF1840→Z06 feedback	cross-zone control conditioning	HIGH mechanics	query domain and units
+Z05	Z05-E residual	0x031DAA–0x036A26	unassigned helpers/data	remaining status/response bytes	later readers not yet joined	residual diagnostic	MEDIUM	function and field census

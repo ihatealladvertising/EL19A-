@@ -1,0 +1,9 @@
+field	location_or_path	role	status
+descriptor_table	0x16750 neighborhood	Mode 06 structured row population	confirmed structural
+row_selector	calculated row/field offsets	selects descriptor and fields	confirmed structural
+identifier	MID/TID fields	monitor/test identity	confirmed role
+measured_value	indirect RAM source	current test value	contract established; row-specific address pending
+limits	indirect ROM/RAM source	lower/upper test bounds or masks	contract established; row-specific source pending
+status	readiness/qualification field	availability and result state	contract established; row-specific bit pending
+qualification_path	sub_ABD58 to sub_71F74	DTC persistence consumer	parallel path; shared-state relationship
+response_path	Z22 Mode 06 formatter	external diagnostic response	confirmed role; row slot/scaling pending

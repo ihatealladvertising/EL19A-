@@ -1,0 +1,11 @@
+row	address	offset	raw_value	current_interpretation	confidence
+0	0x16750	0x00	0x0183	identifier field; MID/TID likely but byte order pending	medium
+0	0x16750	0x02	0x0B02	descriptor/type candidate	low-medium
+0	0x16750	0x04	0x0005	count/format/qualification candidate	low-medium
+0	0x16750	0x06	0x0000	flags/reserved/qualification candidate	low-medium
+0	0x16750	0x08	0xFFFFB41A	target RAM pointer/reference candidate	medium-high
+0	0x16750	0x0C	0x02000005	field descriptor metadata candidate	low-medium
+0	0x16750	0x10	0xFFFFB41E	second target RAM pointer/reference candidate	medium-high
+0	0x16750	0x14	0x02000001	second field descriptor metadata candidate	low-medium
+0	0x16750	0x18	0x00016748	ROM/table reference candidate	medium
+0	0x16750	0x1C	0x00000010	mask/width/limit/response metadata candidate	low-medium

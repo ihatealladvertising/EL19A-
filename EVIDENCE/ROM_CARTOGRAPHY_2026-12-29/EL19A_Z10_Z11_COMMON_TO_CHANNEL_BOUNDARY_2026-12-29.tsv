@@ -1,0 +1,12 @@
+field	value	confidence
+common_state	FFFF1C9A	medium-high
+channel_0_word	FFFF1276	high
+channel_1_word	FFFF1278	high
+channel_2_word	FFFF127A	high
+channel_3_word	FFFF127C	high
+first_channel_consumer	sub_4A876	high
+timer_service	sub_28794	high
+timer_group	ATU-II DCNT8A-D	high
+physical_cylinder_mapping	unresolved	low
+raw_count_to_time_conversion	unresolved	low
+separate_per_channel_rom_maps	not supported by current trace	low

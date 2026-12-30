@@ -1,0 +1,16 @@
+field	value	status
+reader_start	0x096BEC	confirmed
+row_axis_register	R3	caller-supplied; source unresolved
+row_query_register	R14	confirmed role
+row_index	R13, bounded 0..7	confirmed
+column_axis	0x0FD9C	confirmed
+column_query_register	R12	confirmed role
+column_index	R4, bounded 0..7	confirmed
+offset_formula	R13*16 + R4*2	confirmed
+surface_0	0x0B5A2	confirmed
+surface_1	0x0B422	confirmed
+surface_2	0x0B522	confirmed
+surface_3	0x0B4A2	confirmed
+staging_offsets	FFFF2150+0x74E,+0x748,+0x74C,+0x74A	confirmed
+cell_signedness	SWORD via EXTS.W at 0x096D0A/0x096D0C	confirmed
+Y_axis_source	first ROM object loaded into caller R3	unresolved

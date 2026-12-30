@@ -1,0 +1,6 @@
+zone	cluster	zone_range	anchor_or_resource	role	outputs_or_edges	functional_class	evidence_grade	open_question
+Z20	Z20-A service-record dispatcher	0x0AFE5A–0x0B437E	service-record selectors/iteration	select and walk outbound service records	request/mailbox state	service dispatch	MEDIUM_HIGH	record base/stride and selector domain
+Z20	Z20-B transmit priority	0x0AFE5A–0x0B437E	priority/arbitration state	select outbound request priority	HCAN1 request ordering	transport scheduling	MEDIUM_HIGH	priority-to-message relationship
+Z20	Z20-C HCAN1 request staging	0x0AFE5A–0x0B437E	HCAN1 controller/mailbox resources	stage outbound request fields	first controller-facing register/mailbox writes	HCAN1 transport	HIGH	CAN ID and payload semantics
+Z20	Z20-D completion/status	0x0AFE5A–0x0B437E	busy/complete/retry state	transaction lifecycle handling	status readers and possible Z21 handoff	transport lifecycle	MEDIUM	completion semantics and retry paths
+Z20	Z20-E Z21 boundary	0x0AFE5A–0x0B437E	HCAN1 mailbox/shared state	outbound transport handoff	Z21 receive/parser only where direct edge proven	cross-zone transport	MEDIUM	first exact shared-state edge

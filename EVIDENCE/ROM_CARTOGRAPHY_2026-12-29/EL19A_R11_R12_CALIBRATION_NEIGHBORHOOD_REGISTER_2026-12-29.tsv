@@ -1,0 +1,13 @@
+region	neighborhood	span_or_focus	object_family	status	priority
+R11	R11-N01 checksum/header	0x008200-0x008204	Cal16/header words	verified structural	low
+R11	R11-N02 identity/configuration	0x008204-0x008300	FID/database/configuration	verified object class	low
+R11	R11-N03 scalar/control pool	0x008300-0x009000	mixed UBYTE/UWORD scalars and thresholds	needs operand census	high
+R11	R11-N04 lookup preface	0x009000-0x009B00	small curves axes constants and transitions	mixed; classify by consumer	medium
+R12	R12-N01 ignition family	0x009B2E/0x009C2E/0x009DAE	three 16x16 UBYTE surfaces with axes 0x0E4AC/0x0E4BC	query contract established	high
+R12	R12-N02 explicit-axis blocks	distributed	1D/2D/3D maps with axes	object census required	high
+R12	R12-N03 direct-index surfaces	0x00B422/0x00B4A2/0x00B522/0x00B5A2	four 8x8 signed-word surfaces; X axis 0x0FD9C	geometry high; Y/domain unresolved	high
+R12	R12-N04 ETC/torque/throttle	distributed	QH0 TVO APS TPS ETC torque families	family mapping established; contracts vary	high
+R12	R12-N05 fuel/load/correction	distributed	fuel airflow load enrichment latency correction families	calibration-facing candidates	high
+R12	R12-N06 idle/cooling/speed	distributed	idle coolant speed startup mode curves	mixed control/calibration roles	medium
+R12	R12-N07 operational/diagnostic islands	distributed	runtime/reporting lookup tables	keep separate from tuning candidates	medium
+R12	R12-N08 residual/literal pools	distributed	constants pointers small arrays unresolved islands	residual register required	medium

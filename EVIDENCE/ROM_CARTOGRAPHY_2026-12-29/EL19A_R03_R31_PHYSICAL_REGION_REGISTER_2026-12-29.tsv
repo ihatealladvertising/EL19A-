@@ -1,0 +1,30 @@
+region	start	end	primary_class	physical_character	granular_status
+R03	0x005C94	0x005FE0	FILL_OR_PATTERN	erased 0xFF gap	solved fill
+R04	0x005FE0	0x006000	UNCLASSIFIED_ACTIVE	32-byte active island	isolated island; semantics pending
+R05	0x006000	0x006EFE	FILL_OR_PATTERN	erased 0xFF gap	solved fill
+R06	0x006EFE	0x006F2E	DATA	secondary identity metadata with FID at 0x006F09	solved object class
+R07	0x006F2E	0x008000	FILL_OR_PATTERN	erased 0xFF gap	solved fill
+R08	0x008000	0x008080	FILL_OR_PATTERN	short erased block	solved fill
+R09	0x008080	0x008100	UNCLASSIFIED_ACTIVE	repeated 0xEE island	pattern solved; semantics pending
+R10	0x008100	0x008200	FILL_OR_PATTERN	erased pre-calibration block	solved fill
+R11	0x008200	0x009B00	DATA	calibration preface checksum identity and scalar/control pool	mixed data; needs object census
+R12	0x009B00	0x01135A	DATA	main calibration and operational lookup bank	primary calibration district; needs granular census
+R13	0x01135A	0x0119C4	DATA	pointer-referenced DTC descriptor payload pool	diagnostic object pool
+R14	0x0119C4	0x012E38	DATA	secondary/mirror calibration bank	mirror relationships need per-object proof
+R15	0x012E38	0x012E44	DATA	DTC record-array prefix fragment	boundary fragment retained
+R16	0x012E44	0x013780	DATA	197x12-byte DTC record array	solved structured record family
+R17	0x013780	0x013A98	DATA	198-entry DTC descriptor pointer index	solved pointer relationship
+R18	0x013A98	0x013E94	DATA	identity/database/CPU metadata and pointer directory	solved class; selector subobject mapped
+R19	0x013E94	0x0144B0	DATA	Consult Mode 22 CID descriptor directory	sparse descriptor family solved
+R20	0x0144B0	0x0150A0	DATA	CID-like records copied buffers service curves	mixed schema; drill-down pending
+R21	0x0150A0	0x0154E0	DATA	runtime extrema pointer lists and residual data	list schema mapped; residual pending
+R22	0x0154E0	0x016678	VECTOR	mixed lookup islands CAN pointer OBD dispatch	mixed; granular boundaries pending
+R23	0x016678	0x016CD0	DATA	Mode 06 descriptor/index family	43-row descriptor family mapped
+R24	0x016CD0	0x017118	DATA	static initialization/copy-source district	copy-source role mapped; neighbors pending
+R25	0x017118	0x020000	FILL_OR_PATTERN	erased gap	solved fill
+R26	0x020000	0x0203A4	VECTOR	alternate VBR vector table	solved vector neighborhood
+R27	0x0203A4	0x020404	VECTOR	repeated default-handler vector slots	solved pattern; slot semantics pending
+R28	0x020404	0x021A9C	LOGIC	early interrupt/exception service district	whole region mapped; local neighborhoods pending
+R29	0x021A9C	0x0C2CC8	LOGIC	main runtime/application envelope containing Z01-Z22	zone map complete; neighborhood census pending
+R30	0x0C2CC8	0x0FFF80	FILL_OR_PATTERN	erased upper-ROM tail	solved fill
+R31	0x0FFF80	0x100000	DATA	trailer/programming metadata candidate	candidate only

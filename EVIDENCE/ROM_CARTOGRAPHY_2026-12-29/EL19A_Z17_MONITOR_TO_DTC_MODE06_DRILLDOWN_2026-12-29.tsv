@@ -1,0 +1,9 @@
+anchor	zone	role	confidence
+sub_A6B30	Z17	ordered monitor child-runner	medium-high
+sub_ABD58	Z17	DTC qualification junction	 high-structural
+sub_71F74	Z15	shared DTC writer	high
+sub_A4664	Z17	representative monitor predicate/state routine	medium
+sub_A58AE	Z17	multi-condition predicate chain	medium
+FFFF9860 family	Z17	snapshot RAM consumed by qualification	medium-high
+0x12844	ROM data	static qualification mask source	medium-high
+0x16750 neighborhood	Z17/Z22 data	descriptor-driven Mode 06 records	high-structural

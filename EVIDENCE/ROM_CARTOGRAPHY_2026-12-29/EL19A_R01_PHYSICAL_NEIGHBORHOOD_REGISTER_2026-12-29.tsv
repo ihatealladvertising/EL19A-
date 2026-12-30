@@ -1,0 +1,5 @@
+region	neighborhood	start	end	character	confidence
+R01	R01-N01 vector table	0x000000	0x000400	256 four-byte vector entries; dominant target 0x00264C; reset-related 0xFFFF7FFC entry	high
+R01	R01-N02 startup entry	0x000400	0x000460	GBR-relative startup/state prologue and call edge to 0x000830	high-code
+R01	R01-N03 startup branch continuation	0x000460	pending	branch target from startup prologue; function boundary pending	pending
+R01	R01-N04 literal/data islands	pending	pending	constants or sparse data mixed with post-vector startup area	pending

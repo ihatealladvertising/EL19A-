@@ -1,0 +1,6 @@
+edge_id	caller_or_routine	source	width	operation	destination	consumer_or_next_step	zone_transition	evidence_grade	physical_semantics
+R3-784-01	sub_644B2 caller; sub_644B2	r3+0x784	U16	load source word and store	FFFF8E22	sub_5FA70 read	Z14→Z13	HIGH	unresolved
+R3-784-02	sub_5FA70	FFFF8E22	U16	read and stage	FFFF2150+0x784	Z13 arithmetic/state logic	Z13 internal	HIGH	unresolved
+R3-784-03	sub_5FA70	FFFF2150+0x784	U16	bounded comparisons and state use	nearby Z13 state	separate lookup branches	Z13 internal	MEDIUM_HIGH	unresolved
+R3-784-04	sub_5FA70	0x0E520;0x0EEDE	8-point curves	separate sub_22EFC calls	nearby runtime state	separate consumers not joined to FFFF8E22	Z13 internal	HIGH mechanics / LOW semantics	unresolved
+R3-784-05	sub_5FA70	0x0E04A	8-point curve	separate sub_22EFC path	FFFF2150+0x798; FFFF9026	first consequential consumer unresolved	Z13 internal	MEDIUM	unresolved

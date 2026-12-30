@@ -1,0 +1,6 @@
+zone	cluster	zone_range	anchor_or_resource	role	outputs_or_edges	functional_class	evidence_grade	open_question
+Z21	Z21-A receive interrupt	0x0B437E–0x0B5818	INT_HCAN1_RM1@0xB56F0; IRR FFFFD808; RXPR1 FFFFD840	poll and service flagged receive mailboxes	FFFFDCC8/FFFFDCA8/FFFFDC68; sub_B57D8	HCAN1 receive	HIGH	frame IDs and sender identity
+Z21	Z21-B frame parser	0x0B437E–0x0B5818	sub_B437E	validate length and message-type nibbles	branches to parser/handlers	frame validation	HIGH	meaning of type nibbles
+Z21	Z21-C payload staging	0x0B437E–0x0B5818	sub_B5392; ROM 0x163A8	validate 8-byte frame and copy seven payload bytes	FFFF3DBC; FFFF3DB2; FFFF3DAC	payload staging	HIGH	first consequential payload reader
+Z21	Z21-D status/ack	0x0B437E–0x0B5818	parser/mailbox state; TXACK FFFFD830	acknowledge and maintain lifecycle state	status readers; possible Z20 edge	transport lifecycle	MEDIUM	completion semantics and direct Z20 join
+Z21	Z21-E descriptor separation	0x0B437E–0x0B5818	0x163A4/0x163A8 versus 0x165F0	keep pointer staging separate from service dispatch	only join on direct index/consumer proof	cross-zone descriptor logic	HIGH boundary	parser index and service-table convergence

@@ -1,0 +1,9 @@
+object	geometry	axes	selection_or_role	confidence
+0x09B2E	16x16 UBYTE	0x0E4AC / 0x0E4BC	cold-transition surface	high-structure
+0x09C2E	16x16 UBYTE	0x0E4AC / 0x0E4BC	warm-family surface	high-structure
+0x09DAE	16x16 UBYTE	0x0E4AC / 0x0E4BC	alternate warm-family surface	high-structure
+0x23254	four-corner reader	shared map family	low-seven-bit numeric interpolation and separate bit-7 flag	high
+loc_472DC	selection/blend logic	FFFF1D7D.bit7 and coolant thresholds 0x8F09/0x8F0A	cold/warm family selection or blend	high-structure
+FFFF1324/1325	intermediate state	n/a	selected map result staging	high
+FFFF1992	composed ignition state	n/a	state-dependent endpoint composition	medium-high
+FFFF85CB	Timer11-facing state	n/a	final scheduling input	medium

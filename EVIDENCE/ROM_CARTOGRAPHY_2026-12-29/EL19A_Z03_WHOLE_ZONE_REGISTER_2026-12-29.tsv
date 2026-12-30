@@ -1,0 +1,6 @@
+zone	cluster	zone_range	anchor_or_resource	role	outputs_or_edges	functional_class	evidence_grade	open_question
+Z03	Z03-A timer capture/compare	0x025D36–0x02A000	timer capture/compare registers and flags	capture, compare, acknowledge, latch	RAM event/capture state	timer/event mechanics	MEDIUM_HIGH	register-level contracts and physical quantity
+Z03	Z03-B event scheduling	0x025D36–0x02A000	scheduler gates and event state	coordinate scheduled events and callbacks	state/service edges	event scheduling	MEDIUM	complete callsite and callback census
+Z03	Z03-C four-channel scheduler	0x025D36–0x02A000	DCNT8A–D shared service	channel/event scheduling infrastructure	fuel and non-fuel callers	shared timer infrastructure	MEDIUM_HIGH	caller-specific semantics and timer units
+Z03	Z03-X Z02 bridge	0x025D36–0x02A000	interrupt-side state/snapshot inputs	consume or update shared state	Z02/Z03 state edge	cross-zone state	MEDIUM	direct callsite and freshness
+Z03	Z03-Y Z09–Z11 bridge	0x025D36–0x02A000	channel timer handoff candidates	possible reusable timer service	fuel channelization only where directly joined	cross-zone timer	MEDIUM	prove exact shared scheduler join

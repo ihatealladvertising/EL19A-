@@ -1,0 +1,8 @@
+path_id	class	zones	rom_objects	query_or_source	transform	destinations	endpoint_or_consumer	status
+IGN-AXIS-01	CONTROL	Z08	0x09B2E;0x09C2E;0x09DAE	X=0x0E4AC via load snapshot; Y=0x0E4BC via shifted query	loc_472DC selection; 0x23254 interpolation; low7 payload; bit7 separate	FFFF1324/1325; FFFF1D13; FFFF14BC; FFFF1CE2; FFFF1088; FFFF1992	FFFF85CB / Timer11	axis and endpoint bounded; physical degree conversion open
+IGN-LIMIT-01	CONTROL	Z08	0x0A0F2	FFFF85D1 and min(2*FFFF84A4,255)	centered conditional ceiling	FFFF1088	FFFF1992→FFFF85CB	component ceiling only; not total advance limit
+STATE-784-01	CONTROL	Z14→Z13	none asserted	r3+0x784 in sub_644B2	U16 copy	FFFF8E22	FFFF2150+0x784	Z14→Z13 edge closed; source semantics open
+FUEL-ECT-01	CONTROL	Z10	0x0EA90;0x09B1E;0x0E062;0x0E066	ECT FFFF84B8; RPM FFFF85A4; load FFFF849A	weighted enrichment; slew 0x09272; cap 0x0950A	FFFF12FA→FFFF1C9E→FFFF1C9A	sub_5425C	final fuel PW path closed
+FUEL-Q14-01	CONTROL	Z10	0x092F2	FFFF8506-derived branch	Q14 unity fallback into FFFF1C9C	FFFF1C9C→FFFF1C9A	sub_5425C	branch closed; physical role bounded
+FUEL-CRANK-01	CONTROL	Z10	0x09276	cranking fade accumulator FFFF1054+0x2CC	per-cycle decrement	after-start/cranking fuel state		cranking path separate
+INJ-LAT-01	CONTROL	Z10/Z11	0x08578;0x08E64	FFFF852A / FFFF84D4+0x56	voltage slope plus 14V base latency	FFFF1D6E→injector PW adders	FFFF1598/FFFF1D04	timebase open

@@ -1,0 +1,10 @@
+field	value	status
+runtime_axis_block	FFFF1D12	confirmed
+known_writer_path	sub_22E60/sub_5C470 at 0x5C556	confirmed
+known_write	U16[FFFF1D12+0x3C] at 0x5C57A	confirmed
+source_state	U8[FFFF859C+0x0D] and FFFF1054 staging	confirmed path
+operation	non-negative clamped difference against U16[FFFF1054+0x50A]	confirmed path
+activation	relevant speed byte >=32	confirmed path
+all_Y_elements_same_writer	unproven	open
+R14_exact_producer	unresolved	open
+physical_Y_units	unresolved	do not promote

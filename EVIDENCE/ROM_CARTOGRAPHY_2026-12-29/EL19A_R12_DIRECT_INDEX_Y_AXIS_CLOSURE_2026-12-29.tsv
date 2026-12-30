@@ -1,0 +1,13 @@
+field	value	status
+reader	sub_969C2 at 0x096BEE	confirmed
+Y_axis_source	FFFF1D12	confirmed runtime source
+Y_axis_storage	RAM-resident vector/state block	not a standalone ROM axis
+Y_query_register	R14	confirmed role
+Y_index	R13, bounded 0..7	confirmed
+X_axis_source	ROM 0x0FD9C	confirmed
+X_query_register	R12	confirmed role
+X_index	R4, bounded 0..7	confirmed
+cell_offset	R13*16 + R4*2	confirmed
+surface_family	0x0B422, 0x0B4A2, 0x0B522, 0x0B5A2	confirmed
+cell_signedness	SWORD	confirmed
+FFFF1D12_physical_domain	unresolved	writers and R14 producer pending

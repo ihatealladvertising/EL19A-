@@ -1173,3 +1173,12 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - FFFF1C6E Bank 2 STFT writer and the exact LTFT commit into FFFF1C82/FFFF1C84 remain open. Keep Gemini's sub_915A4 LTFT-updater designation as the working model; this record only says the specific persistent commit pointer/store has not yet been joined in the examined direct body/caller path.
 - Updated CONTROL/WO90390.md with this checkpoint (blob SHA-1 13646228ccfc60d82d6db35f38cfc41c6fb2e3f4; commit 96a3eed13faa5a1370487b775a4b66fbe3f2d471) and indexed the new report in EVIDENCE/README.md (blob SHA-1 b11f20fcf37fb635d55431703d615f836c2bce0b; commit f8041d5d7091caf802d080390698dbf4ccc5a149).
 - RECORD_ONLY. No ROM/LST/A2L, XML/XDF, axes/scalings, calibration values or tooling changed.
+
+
+## 2026-12-30 — Integrated ROM cartography V1
+
+- Imported all 93 entries from root `rom cartography.zip` (blob SHA `03b91a4a9bebaea11ea0f722412a8bd485ad25ea`, 122,937 bytes) into `EVIDENCE/ROM_CARTOGRAPHY_2026-12-29/`; the original archive remains unchanged.
+- Published `EVIDENCE/EL19A_ROM_CARTOGRAPHY_INTEGRATED_ATLAS_V1_2026-12-30.md` and `EVIDENCE/EL19A_ROM_CARTOGRAPHY_INTEGRATED_REGION_REGISTER_V1_2026-12-30.tsv`.
+- Consolidated physical regions R01–R31, the 22 unchanged main-app zones, calibration-linked pathways, Z17 monitor districts, Mode $06 descriptors and Z20/Z21 HCAN1 transport.
+- Reconciled package conflicts against later main evidence: `0x0FEE0` is 64 UWORD entries / 128 bytes, not 32; the later target row-0 Mode $06 trace supersedes the earlier no-row-dump status for row 0 only.
+- Documentation/evidence indexing only. No ROM, calibration XML/XDF, axes/scalings, ECU state, tools or work-order lifecycle changed.
