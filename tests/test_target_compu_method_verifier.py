@@ -41,6 +41,8 @@ class RatFuncVerifierDirectionTests(unittest.TestCase):
 
     def test_zero_denominator_is_not_affine(self):
         normal = verifier.rat_func_normal([0, 1, 0, 0, 0, 0])
+        self.assertEqual(normal["kind"], "INVALID_ZERO_DENOMINATOR")
+        self.assertEqual(normal["expression"], "UNDEFINED_ZERO_DENOMINATOR")
         self.assertFalse(normal["affine"])
         self.assertFalse(normal["invertible_affine"])
 
