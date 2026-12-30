@@ -117,3 +117,12 @@ Target evidence establishes:
 The 0x0E09A axis points [0,32,64,96,128,160,192,224] therefore display as [0,800,1600,2400,3200,4000,4800,5600] RPM. The capped query byte reaches 6375 RPM. The donor mLKUBN/COMP_0000 x25 RPM method corroborates but is not the primary proof. WO65181's caution that the 48,000,000 reciprocal alone does not establish a timer/RPM scale remains correct; the PID-0C correlation of the same U16 source supplies the independent physical calibration.
 
 The reconciled V24 preview XML now uses the existing Axis_RPM_x25 scaling on 0x0E09A. Its Z values remain Raw_UBYTE; donor COMP_0066 x/64 remains an unproven Z factor and is not promoted. The V24 workflow regenerates the matching XDF and manifest. No ROM or calibration cell payload changed.
+
+
+## V24 axis integration and validation closeout (2026-12-30)
+
+The target-proven 25 RPM/count scale has been integrated into the noncanonical V24 reconciled preview for 0x0EBE8 only: axis 0x0E09A now uses the existing Axis_RPM_x25 scaling (RPM, x*25). Its raw breakpoint vector becomes 0–5600 RPM in 800-RPM steps. The curve values remain Raw_UBYTE; no Z conversion was changed.
+
+The same XML review exposed two pre-existing inline scaling inconsistencies on mTENBRTH candidate axes 0x0F932 and 0x1297E: their declaration was Raw_UWORD while the inline scale still named the unproven donor 0.1 km/h method. Those axes remain Raw_UWORD and the description retains 0.1 km/h/count as a donor-only hypothesis. No validator rule was weakened.
+
+The V24 workflow run is [52835817077](https://github.com/ihatealladvertising/EL19A-/actions/runs/52835817077). It validates the 572-root ledger/bounds, RomRaider XML, regenerates XDF deterministically and updates the manifest. Its workflow result must be checked before considering this axis integration complete. The GUI load confirmation from the earlier V24 revision does not automatically transfer to this updated revision; a new user GUI load remains unconfirmed.
