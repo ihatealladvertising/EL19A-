@@ -1,0 +1,266 @@
+name: EL19A V24 Reconciled Preview Validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "CALIBRATIONS/EL19A_8CMCKRN5_curated_v24.reconciled.preview.xml"
+      - ".github/workflows/el19a-v24-reconciled-preview-validation.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build-validate-v24-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install converter dependency
+        run: python3 -m pip install --quiet numpy
+
+      - name: Validate XML, root ledger, geometry and target bounds
+        run: |
+          python3 - <<'PY'
+          import csv, hashlib, json, sys, xml.etree.ElementTree as ET
+          from collections import Counter
+          from pathlib import Path
+
+          xml_path = Path("CALIBRATIONS/EL19A_8CMCKRN5_curated_v24.reconciled.preview.xml")
+          ledger_path = Path("EVIDENCE/EL19A_V23_TO_V24_ROOT_INTEGRATION_LEDGER_V1_2026-12-30.tsv")
+          rom_path = Path("VERSA f501.bin")
+          xml_bytes = xml_path.read_bytes()
+          xml_text = xml_bytes.decode("utf-8")
+          root = ET.fromstring(xml_text)
+          rom_el = root.find("./roms/rom")
+          assert rom_el is not None, "Missing /roms/rom"
+          xmlid = rom_el.findtext("./romid/xmlid")
+          assert xmlid == "EL19A_8CMCKRN5_CURATED_V24_RECONCILED_PREVIEW", xmlid
+          assert "V24 Reconciled Preview" in (rom_el.findtext("./romid/model") or "")
+
+          # Top-level tables only. Nested child <table> elements are axes.
+          tables = list(rom_el.findall("./table"))
+          addrs = [int(t.get("storageaddress"), 16) for t in tables]
+          assert len(tables) == 572, f"expected 572 root definitions, got {len(tables)}"
+          assert len(addrs) == len(set(addrs)), "duplicate root storageaddress"
+          names = [t.get("name", "") for t in tables]
+          assert all(n.startswith("Nissan") for n in names), "root title missing Nissan prefix"
+          assert len(names) == len(set(names)), "duplicate root table title"
+
+          with ledger_path.open(encoding="utf-8", newline="") as fh:
+              ledger = list(csv.DictReader(fh, delimiter="\\t"))
+          expected = {int(r["address"].strip('"'), 16) for r in ledger}
+          assert len(expected) == 572, f"ledger expected 572 addresses, got {len(expected)}"
+          assert set(addrs) == expected, (
+              f"ledger mismatch: missing={[hex(x) for x in sorted(expected-set(addrs))]}, "
+              f"extra={[hex(x) for x in sorted(set(addrs)-expected)]}"
+          )
+
+          rom = rom_path.read_bytes()
+          rom_sha = hashlib.sha256(rom).hexdigest()
+          expected_rom_sha = "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+          assert rom_sha == expected_rom_sha, (rom_sha, expected_rom_sha)
+
+          widths = {"uint8": 1, "int8": 1, "uint16": 2, "int16": 2}
+          spans = []
+          types = Counter()
+          axis_count = 0
+          address_axes = 0
+          static_axes = 0
+          for t in tables:
+              typ = t.get("type", "unknown")
+              types[typ] += 1
+              width = widths.get(t.get("storagetype", "").lower())
+              assert width, f"unsupported storage type at {t.get('storageaddress')}: {t.get('storagetype')}"
+              count = int(t.get("sizex") or "1") * int(t.get("sizey") or "1")
+              start = int(t.get("storageaddress"), 16)
+              end = start + width * count
+              assert 0x8000 <= start < end <= len(rom), (
+                  f"root out of calibration bounds: {t.get('storageaddress')}..{hex(end)}"
+              )
+              spans.append((start, end, t.get("name", "")))
+              for ax in t.findall("./table"):
+                  axis_count += 1
+                  a_type = ax.get("type", "")
+                  if ax.get("storageaddress"):
+                      address_axes += 1
+                      aw = widths.get(ax.get("storagetype", "").lower())
+                      assert aw, f"unsupported axis storage type at {ax.get('storageaddress')}"
+                      an = int(ax.get("sizex") or ax.get("sizey") or "1")
+                      aa = int(ax.get("storageaddress"), 16)
+                      ae = aa + aw * an
+                      assert 0x8000 <= aa < ae <= len(rom), (
+                          f"axis out of bounds: {ax.get('storageaddress')}..{hex(ae)}"
+                      )
+                  else:
+                      static_axes += 1
+
+          spans.sort()
+          for left, right in zip(spans, spans[1:]):
+              assert left[1] <= right[0], (
+                  f"root overlap: {hex(left[0])} {left[2]} -> {hex(right[0])} {right[2]}"
+              )
+
+          # Explicit checks for the corrections whose preview representations were rejected.
+          lookup = {int(t.get("storageaddress"), 16): t for t in tables}
+          assert lookup[0x0AB22].get("scaling") == "Raw_UBYTE"
+          assert "Rich-Operation" in lookup[0x0AB22].get("name", "")
+          assert lookup[0x0D8D6].get("scaling") == "P_UWORD_SignedOffsetBinary"
+          d8_axes = lookup[0x0D8D6].findall("./table")
+          assert len(d8_axes) == 2
+          assert all(len(ax.findall("./data")) == 16 for ax in d8_axes), "0x0D8D6 raw query grids not restored"
+          assert lookup[0x0FEE0].get("scaling") == "Raw_UWORD"
+          assert lookup[0x094EE].get("scaling") == "Q15_Gain"
+          assert lookup[0x0F316].get("sizey") == "4"
+          assert lookup[0x0F31A].get("sizey") == "4"
+          assert lookup[0x12844].get("sizey") == "84"
+          assert lookup[0x0F426].get("scaling") == "Raw_UBYTE"
+
+          sys.path.insert(0, "tools")
+          import romraider_xml_export as rxml
+          validation = rxml.validate_romraider_xml(
+              xml_text, rom_size=len(rom), rom_bytes=rom,
+              require_inline_scaling=True
+          )
+          assert validation["valid"], json.dumps(validation, indent=2)
+          assert validation["errors"] == [], validation["errors"]
+
+          summary = {
+              "xml_sha256": hashlib.sha256(xml_bytes).hexdigest(),
+              "rom_sha256": rom_sha,
+              "root_count": len(tables),
+              "type_counts": dict(types),
+              "axis_count": axis_count,
+              "axis_address_backed": address_axes,
+              "axis_static": static_axes,
+              "root_overlaps": 0,
+              "romraider_validation": validation["summary"],
+              "romraider_warnings": validation.get("warnings", []),
+          }
+          Path("/tmp/v24_xml_validation.json").write_text(
+              json.dumps(summary, indent=2, sort_keys=True) + "\\n", encoding="utf-8"
+          )
+          print(json.dumps(summary, indent=2))
+          PY
+
+      - name: Generate XDF from reconciled V24 XML
+        run: |
+          python3 tools/nissan_sh705x_workbench.py xml-to-xdf \
+            --xml CALIBRATIONS/EL19A_8CMCKRN5_curated_v24.reconciled.preview.xml \
+            --out CALIBRATIONS/EL19A_8CMCKRN5_curated_v24.reconciled.preview.xdf \
+            --rom "VERSA f501.bin" \
+            --json-out /tmp/v24_xdf_conversion.json
+          python3 tools/nissan_sh705x_workbench.py xml-to-xdf \
+            --xml CALIBRATIONS/EL19A_8CMCKRN5_curated_v24.reconciled.preview.xml \
+            --out /tmp/EL19A_8CMCKRN5_curated_v24.reconciled.preview.second.xdf \
+            --rom "VERSA f501.bin" \
+            --json-out /tmp/v24_xdf_conversion_second.json
+          cmp \
+            CALIBRATIONS/EL19A_8CMCKRN5_curated_v24.reconciled.preview.xdf \
+            /tmp/EL19A_8CMCKRN5_curated_v24.reconciled.preview.second.xdf
+
+      - name: Verify XDF parse and publish source/output manifest
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, sys, xml.etree.ElementTree as ET
+          from collections import Counter
+          from pathlib import Path
+
+          xml_path = Path("CALIBRATIONS/EL19A_8CMCKRN5_curated_v24.reconciled.preview.xml")
+          xdf_path = Path("CALIBRATIONS/EL19A_8CMCKRN5_curated.preview.xdf")
+          xdf_path = Path("CALIBRATIONS/EL19A_8CMCKRN5_curated_v24.reconciled.preview.xdf")
+          manifest_path = Path("CALIBRATIONS/EL19A_8CMCKRN5_curated_v24.reconciled.preview_manifest.json")
+          rom_path = Path("VERSA f501.bin")
+          xml_bytes, xdf_bytes, rom_bytes = xml_path.read_bytes(), xdf_path.read_bytes(), rom_path.read_bytes()
+
+          sys.path.insert(0, "lib/romtool")
+          from nissan_xdf import parse_xdf
+          parsed = parse_xdf(xdf_path)
+          items = parsed["items"]
+          assert len(items) == 572, f"expected 572 XDF items, got {len(items)}"
+          kind_counts = Counter(i.kind for i in items)
+
+          conversion = json.loads(Path("/tmp/v24_xdf_conversion.json").read_text(encoding="utf-8"))
+          validation = json.loads(Path("/tmp/v24_xml_validation.json").read_text(encoding="utf-8"))
+          assert conversion["tables"] + conversion["constants"] == 572, conversion
+          xdf_text = xdf_bytes.decode("utf-8")
+          assert "EL19A_8CMCKRN5_CURATED_V24_RECONCILED_PREVIEW" in xdf_text.split("</XDFHEADER>", 1)[0]
+          assert "curated_v24.reconciled.preview.xml" in xdf_text.split("</XDFHEADER>", 1)[0]
+
+          def sha(p):
+              return hashlib.sha256(p.read_bytes()).hexdigest()
+
+          manifest = {
+              "schema": "EL19A_V24_RECONCILED_PREVIEW_MANIFEST_V1",
+              "release_status": "NONCANONICAL_PREVIEW_NOT_APPROVED",
+              "target": {
+                  "rom": str(rom_path),
+                  "rom_sha256": hashlib.sha256(rom_bytes).hexdigest(),
+                  "fid": "8CMCKRN5",
+                  "processor": "SH7058 / SH705822N",
+              },
+              "sources": {
+                  "v23_xml_git_blob": "0b1d71772b3afe63f6e91035ee4206c828225538",
+                  "v24_preview_xml_git_blob": "82c2cbc94e63d36c581bd2e9d872c773144096b7",
+                  "root_integration_ledger_git_blob": "8df678ea40e915b9c01cc29003b2863558e6b984",
+                  "romraider_xml_validator": "tools/romraider_xml_export.py",
+                  "xdf_converter": "tools/nissan_sh705x_workbench.py xml-to-xdf",
+                  "xdf_converter_module": "lib/romtool/romraider_xml_to_xdf.py",
+              },
+              "outputs": {
+                  "xml": str(xml_path),
+                  "xml_sha256": hashlib.sha256(xml_bytes).hexdigest(),
+                  "xdf": str(xdf_path),
+                  "xdf_sha256": hashlib.sha256(xdf_bytes).hexdigest(),
+              },
+              "counts": {
+                  "xml_roots": validation["root_count"],
+                  "xml_types": validation["type_counts"],
+                  "nested_axes": validation["axis_count"],
+                  "address_backed_axes": validation["axis_address_backed"],
+                  "static_axes": validation["axis_static"],
+                  "xdf_items": len(items),
+                  "xdf_kinds": dict(kind_counts),
+                  "xdf_tables": conversion["tables"],
+                  "xdf_constants": conversion["constants"],
+                  "xdf_categories": conversion["categories"],
+                  "xdf_axes": conversion["axes"],
+              },
+              "validation": {
+                  "xml_valid": True,
+                  "xml_errors": [],
+                  "xml_warnings": validation["romraider_warnings"],
+                  "root_extent_overlap_count": validation["root_overlaps"],
+                  "deterministic_xdf_regeneration": True,
+                  "target_rom_extent_check": conversion.get("rom"),
+                  "gui_romraider_load": "NOT_RUN",
+                  "gui_tunerpro_load": "NOT_RUN",
+              },
+          }
+          manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+          print(json.dumps(manifest, indent=2))
+          PY
+
+      - name: Commit generated V24 XDF and manifest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            CALIBRATIONS/EL19A_8CMCKRN5_curated_v24.reconciled.preview.xdf \
+            CALIBRATIONS/EL19A_8CMCKRN5_curated_v24.reconciled.preview_manifest.json
+          if git diff --cached --quiet; then
+            echo "Generated XDF and manifest are already current."
+          else
+            git commit -m "Generate validated reconciled V24 preview XDF"
+            git push origin HEAD:main
+          fi
