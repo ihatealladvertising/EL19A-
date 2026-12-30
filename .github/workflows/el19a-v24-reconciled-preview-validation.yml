@@ -248,6 +248,13 @@ jobs:
           print(json.dumps(manifest, indent=2))
           PY
 
+      - name: Run focused XML and XDF regression tests
+        run: |
+          python3 -m unittest -v \
+            tests.test_romraider_xml_to_xdf.ExpressionTests \
+            tests.test_romraider_xml_to_xdf.SyntheticConversionTests \
+            tests.test_romraider_xml_export
+
       - name: Commit generated V24 XDF and manifest
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
