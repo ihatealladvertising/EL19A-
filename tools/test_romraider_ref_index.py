@@ -583,7 +583,7 @@ class XmlIdentityPayloadCrosswalkLayerTests(unittest.TestCase):
                 '<table name="Exact U8" storageaddress="0x09000" storagetype="uint8" endian="big" sizex="4" sizey="1"/>',
             ))
             ref = ridx.build_reference_index(xml_inputs=[xml], rom_paths=[rom])
-            self.assertEqual(ref["index_schema_version"], "1.2.0")
+            self.assertEqual(ref["index_schema_version"], "1.3.0")
             payload = ref["xml_table_payload"]
             self.assertEqual(payload["identity_binding"]["docs_linked_exact_fid"], 1)
             self.assertEqual(payload["extraction"]["extraction_disposition_counts"]["EXTRACTED"], 1)
