@@ -362,7 +362,7 @@ The function's own register lifetime resolves the store destination:
 - PC 0x90EA4 saves the incoming R8 on the stack.
 - PC 0x90F6C executes mov.l off_911A8,r8. The literal at off_911A8 (ROM 0x911A8) is FFFF3370.
 - Between this load and PC 0x910EE, R8 is used as the FFFF3370 structure base; no intervening instruction changes the R8 register value.
-- PC 0x910EE executes mov.w r0,@(0x0A,r8). Its effective destination is therefore FFFF3370 + 0x0A = **FFFF337A**.
+- PC 0x910EE executes mov.w r0,@(0x0A,r8). The intervening call to sub_915A4 at PC 0x910CA does not alter R8; the inspected sub_915A4 body contains no R8 reference. Its effective destination is therefore FFFF3370 + 0x0A = **FFFF337A**.
 - The separate FFFF1C78 reference is loaded into R2 at PC 0x90F1E and used for a read from offset +0x22 (FFFF1C9A). It is not the base of the PC 0x910EE store.
 - The memory map identifies FFFF3370 as a word and leaves FFFF337A/FFFF337B as untyped/undefined bytes. No semantic LTFT label is established for FFFF337A.
 - Later internal code may reuse R8 for another temporary base (PC 0x91246); the saved caller value is restored in the RTS delay slot at PC 0x9150E.
