@@ -19,8 +19,8 @@ class RatFuncVerifierDirectionTests(unittest.TestCase):
         self.assertEqual(normal["direction"], "PHYSICAL_TO_INTERNAL")
         self.assertTrue(normal["affine"])
         self.assertTrue(normal["invertible_affine"])
-        self.assertEqual(normal["expression"], "x*(1/20)+(2/1)")
-        self.assertEqual(normal["inverse_expression"], "x*(20/1)+(-40/1)")
+        self.assertEqual(normal["expression"], "x*(1/20)+(2)")
+        self.assertEqual(normal["inverse_expression"], "x*(20)+(-40)")
         self.assertEqual(normal["inverse_scale_num"], 20)
         self.assertEqual(normal["inverse_offset_num"], -40)
 
@@ -36,7 +36,7 @@ class RatFuncVerifierDirectionTests(unittest.TestCase):
         normal = verifier.rat_func_normal([0, 0, 4, 0, 0, 2])
         self.assertTrue(normal["affine"])
         self.assertFalse(normal["invertible_affine"])
-        self.assertEqual(normal["expression"], "x*(0/1)+(2/1)")
+        self.assertEqual(normal["expression"], "x*(0)+(2)")
         self.assertEqual(normal["inverse_expression"], "NOT_INVERTIBLE")
 
     def test_zero_denominator_is_not_affine(self):
