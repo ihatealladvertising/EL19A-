@@ -43,7 +43,7 @@
   },
   "validation": {
     "deterministic_xdf_regeneration": true,
-    "gui_romraider_load": "NOT_RUN",
+    "gui_romraider_load": "PASS_USER_CONFIRMED",
     "gui_tunerpro_load": "NOT_RUN",
     "root_extent_overlap_count": 0,
     "target_rom_extent_check": {
@@ -55,6 +55,8 @@
     },
     "xml_errors": [],
     "xml_valid": true,
-    "xml_warnings": []
+    "xml_warnings": [],
+    "gui_romraider_load_date": "2026-12-30",
+    "gui_romraider_load_evidence": "User confirmed that the reconciled V24 definition loads successfully in RomRaider on their system. Application version/build was not provided."
   }
 }
