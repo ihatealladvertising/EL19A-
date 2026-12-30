@@ -1,0 +1,33 @@
+name: Build master cross-reference pool
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "REFERENCE_POOL/**"
+      - "tools/build_master_xref_pool.py"
+      - ".github/workflows/master-xref-pool.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build the read-only reference pool
+        run: |
+          python tools/build_master_xref_pool.py --root . --out REFERENCE_POOL/generated
+      - name: Upload generated master pool
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-master-xref-pool
+          path: REFERENCE_POOL/generated/
+          if-no-files-found: error
+          retention-days: 90

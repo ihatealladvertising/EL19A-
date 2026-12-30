@@ -1,0 +1,14 @@
+source_key	canonical_path	application_family	processor_identity	role	boundary
+A2L-M4R-746	EVIDENCE/renault new/m4r/RD9A0200_INV.A2L	MR20DE / Renault-Nissan M4R	RD8; CPU not declared	PRIMARY MR-family functional reference	A2L donor; M4R-712 is a related variant, not an independent vote
+A2L-M4R-712	EVIDENCE/renault new/m4r/m4r_2/RD96C000_INV.A2L	MR20DE / Renault-Nissan M4R	RD8; CPU not declared	RELATED MR-family variant	A2L donor; correlate with M4R-746; do not count as independent corroboration
+A2L-JUKE-RFCC	EVIDENCE/RFCC_2XHK19BDF1.a2l	Nissan Juke 1.6 DIG-T	SH7058RFCC; 0KHDCFDZ7	Nissan-native RFCC donor	Explicit SH7058RFCC boundary; not the SH7058FCC V4Y713 family
+A2L-V6-RFCC	EVIDENCE/64811000p2_m.a2l	Nissan V6 donor	SH7058RFCC; 7V4YHZEB2	Nissan-native RFCC donor	Do not transfer calibration addresses/units to EL19A
+A2L-V4Y713-FCC	upload/4y713/64601000_m3.a2l	Nissan application 7V4Y9VE9	SH7058FCC	Sibling FCC donor	Keep hardware/ROM family separate from V6/Juke RFCC
+A2L-P659	p_659_r19e1.a2l	Nissan / Renault family context TBD	TBD	Additional ignition/reference A2L	CP932 source; full identity and pairing require parser extraction
+XDF-19BE2A	19BE2A.xdf	Nissan VQ40DE	SH7058; 1 MiB; MT stock calibration	Primary XDF donor	Donor labels and dimensions only; target semantics require EL19A verification
+GUIDE-19BE2A	19BE2A_tuning_guide.html	Nissan VQ40DE / 19BE2A	HTML guide	Companion tuning guide	Rules, controls and definitions are reference context, not target calibration truth
+DDT-EMS3110	EMS3110_RD9_xxx_X95_L38_B32_L43_X91_V19_20141105T123845.json	Renault/Nissan EMS3110	CAN; 7E0/7E8; function address 7A	Diagnostic-data schema	DIDs/live data/requests/DTC/devices; not calibration map source
+OLS-JUKE-1TV1B	DKP_Nissan_Juke_Nissmo_RS_1.6_DIG-T__R4_1TV1B__Original.ols	Nissan Juke Nismo RS 1.6 DIG-T	SH705828N	Primary WinOLS/DAMOS donor	DAMOS rows are donor hypotheses; existing parser records 7,267 unique symbols
+OLS-GTR-1JF51A	Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols	Nissan GT-R R35	SH705822N	Secondary WinOLS/DAMOS donor	Architecture comparator; do not count duplicates as independent ROMs
+XDF-EL19A-V23	CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xdf	Nissan Versa MR18DE	EL19A / FID 8CMCKRN5 / SH7058	Target definition baseline	Canonical V23 target context
+XDF-EL19A-V24	CALIBRATIONS/EL19A_8CMCKRN5_curated_v24.reconciled.preview.xdf	Nissan Versa MR18DE	EL19A / FID 8CMCKRN5 / SH7058	Target definition preview	Noncanonical V24 preview; keep separate from V23

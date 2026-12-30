@@ -1,0 +1,84 @@
+# EL19A Master Cross-Reference Pool
+
+**Purpose:** a source-preserving, searchable reference corpus for the EL19A / Nissan Versa MR18DE project. This is a logical conglomeration and indexed cross-reference of the existing material, not a merged binary or a new calibration definition.
+
+## Target identity and authority boundary
+
+The target anchor is `VERSA f501.bin`, FID `8CMCKRN5`, SH7058 / SH705822N, 1 MiB, SHA-256:
+
+`bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`
+
+Target-side ROM/listing/reader evidence decides EL19A semantics. Donor sources can suggest names, structure, axes, units, architecture or candidate correspondences, but are never promoted to target proof by name similarity, same numeric address, table geometry, or platform family alone.
+
+## Pool structure
+
+| Layer | Purpose | Primary files |
+|---|---|---|
+| Source inventory | One record per unique content hash; aliases retained | `generated/source_registry.tsv`, `generated/source_aliases.tsv` |
+| A2L declarations | CHARACTERISTIC, AXIS_PTS, MEASUREMENT, conversion methods, axes, functions/groups, duplicates | `generated/a2l_declarations.jsonl.gz` |
+| XDF items | Tables, constants, flags, data placements, dimensions, axes, equations and category tags | `generated/xdf_items.jsonl.gz` |
+| WinOLS/DAMOS | Embedded symbol records, value/axis storage, dimensions, units and scaling | `generated/ols_damos_records.jsonl.gz` |
+| Diagnostic schema | EMS3110 DIDs, live-data records, requests, devices and auto-identifications | `generated/ems3110_ddt_records.jsonl.gz` |
+| RomRaider XML | Donor/target XML documents, nested axes, scaling and ROM identity metadata | `generated/romraider_xml_documents.jsonl.gz` |
+| Cross-reference groups | Exact-name and same-numeric-address candidate groups; explicitly non-promoting | `generated/xref_groups.tsv` |
+| Guide navigation | Heading-level index for the 19BE2A HTML tuning guide | `generated/19be2a_guide_sections.tsv` |
+| External literature | UpRev/EcuTek manuals and Nissan patent reference metadata | `external_references.tsv` |
+| Existing specialist products | Curated relational graphs, crosswalks, template library and target evidence | `xref_assets.tsv` |
+| Seed crosswalks | Explicitly documented cross-source leads and their limits | `seed_crosswalks.tsv` |
+
+The original source files remain in their existing repository locations. Generated records carry both SHA-256 and Git blob SHA-1 and a source path; exact duplicates become aliases rather than separate independent observations.
+
+## Source families and their boundaries
+
+- **M4R-746 / M4R-712:** primary MR-family functional reference. The two are related variants and correlated evidence; do not count them as two independent confirmations.
+- **Juke RFCC / V6 RFCC:** Nissan-native SH7058RFCC donor material. Keep the RFCC hardware/application identities intact.
+- **V4Y713 FCC:** a separate SH7058FCC sibling application; do not merge it with RFCC because names overlap.
+- **`p_659_r19e1.a2l`:** additional Nissan ignition/reference A2L. Its exact source identity and conversion/processor metadata are to be resolved by the canonical parser.
+- **`19BE2A.xdf` and `19BE2A_tuning_guide.html`:** VQ40DE / SH7058 donor pair. The guide's [OK]/[~]/[?]/[!] tags are specific to that definition; they do not confer confidence on EL19A.
+- **Juke Nismo RS `.ols`:** WinOLS container with embedded 1TV1B DAMOS. Reuse the established parser and 7,267-record catalog; every match remains a donor hypothesis.
+- **EMS3110 JSON:** diagnostic definitions, not calibration maps. Keep DIDs, live-data schemas, requests, devices and auto-identifiers in a distinct namespace.
+- **UpRev/EcuTek manuals:** tuning/diagnostic procedure and strategy context. Preserve exact manual edition, model and application scope.
+- **Nissan patents:** historical design disclosures. They support architectural categories (knock detection, ignition correction, electronic-throttle fail-safe), not claims that EL19A implements the exact patented claims.
+
+## Build
+
+From the repository root, using Python 3.11+ and the existing repository dependencies/modules:
+
+```bash
+python tools/build_master_xref_pool.py --root . --out REFERENCE_POOL/generated
+```
+
+The builder:
+1. scans all loose A2L files and all `.a2l` members inside ZIP archives;
+2. similarly scans loose and archived XDF/OLS files;
+3. uses the repository's existing canonical relational A2L parser, XDF parser and WinOLS DAMOS parser;
+4. flattens the specified EMS3110 JSON into separate diagnostic record classes;
+5. reuses the RomRaider XML corpus parser;
+6. indexes exact-name and numeric-address collisions without asserting semantic equivalence;
+7. records parser failures and source hashes instead of silently dropping a source.
+
+All writes are confined to the generated output directory. PDF/manual files are inventoried by hash and location in this initial build; full text extraction is deliberately a separate step so any extraction method can be validated per document. The workflow in `.github/workflows/master-xref-pool.yml` builds and packages the generated pool as an Actions artifact.
+
+## First-pass coverage and known next expansions
+
+- The tracked repository inventory contains six distinct loose A2L contents at this checkpoint, with duplicate copies represented as aliases. The build script also discovers A2L members embedded in the repository's ZIP corpus, so the actual count is expected to grow.
+- The two local UpRev PDF guide contents and their duplicate paths are retained by hash. Rev. 2 remains a separate edition.
+- The EcuTek links are official manual indexes/technical references; exact model-specific downloadable PDFs should be imported and pinned separately when acquired.
+- The patent seed list includes US5092160A, US5115779A, US5884605A, US4630584A, US6276333B1 and US6209518B1. Expand with exact family/claim records when a patent review requires them.
+- Patent PDF already in the repository: `EVIDENCE/US6276333.pdf`.
+- Existing M4R relational exports, Juke DAMOS catalog, Nissan template library, target crosswalks and evidence reports are linked in `xref_assets.tsv`, not copied or mutated.
+- This is the **v1 pool architecture and reproducible builder**. The workflow emits the full first generated index; it does not alter V23/V24 XML/XDF, ROM bytes, calibration values, or existing evidence artifacts.
+
+## Confidence and evidence classes
+
+Use the following classes in downstream queries:
+
+- `TARGET_PROVEN`: direct EL19A ROM/listing/reader/writer evidence.
+- `VEHICLE_XREF`: platform service-manual/connector evidence, not an ECU die-pin map.
+- `DONOR_A2L_DECLARATION`, `DONOR_DAMOS_HYPOTHESIS`, `DONOR_OR_TARGET_XDF_METADATA`: source-specific calibration definitions only.
+- `DIAGNOSTIC_SCHEMA_METADATA`: DIDs/live-data/request/device definitions, not ECU execution semantics.
+- `ARCHITECTURE_CONTEXT`: manuals, patents and tuning strategy material.
+- `CANDIDATE_CROSS_REFERENCE`: matching names, geometry, addresses or patterns that still require adjudication.
+- `CONFLICT_UNRESOLVED`: evidence currently supports competing interpretations; neither side is silently selected.
+
+When an xref appears to disagree with target code, retain all competing candidates and their evidence. Never rewrite an established target-side result because a donor label looks more familiar.

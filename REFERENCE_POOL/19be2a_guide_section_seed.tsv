@@ -1,0 +1,23 @@
+section_id	title	boundary
+0	Tuning the stock calibration	19BE2A / VQ40DE donor guide; use as architectural context, not EL19A semantics
+1	The two rules	19BE2A / VQ40DE donor guide; use as architectural context, not EL19A semantics
+1.1	Rule 1: edit a table and its (Val) copy together	19BE2A / VQ40DE donor guide; use as architectural context, not EL19A semantics
+1.2	Rule 2: the check words must be corrected	19BE2A / VQ40DE donor guide; use as architectural context, not EL19A semantics
+2	Reading the definition	19BE2A / VQ40DE donor guide; use as architectural context, not EL19A semantics
+3	Find it fast	19BE2A / VQ40DE donor guide; use as architectural context, not EL19A semantics
+4	How the ECU works	19BE2A / VQ40DE donor guide; use as architectural context, not EL19A semantics
+5	Pedal feel	19BE2A / VQ40DE donor guide; use as architectural context, not EL19A semantics
+6	Rev hang and fuel cut	19BE2A / VQ40DE donor guide; use as architectural context, not EL19A semantics
+7	Airflow and load	19BE2A / VQ40DE donor guide; use as architectural context, not EL19A semantics
+8	Fuel enrichment	19BE2A / VQ40DE donor guide; use as architectural context, not EL19A semantics
+9	Closed-loop fuel	19BE2A / VQ40DE donor guide; use as architectural context, not EL19A semantics
+10	Ignition timing	19BE2A / VQ40DE donor guide; use as architectural context, not EL19A semantics
+11	Knock control	19BE2A / VQ40DE donor guide; use as architectural context, not EL19A semantics
+12	Idle	19BE2A / VQ40DE donor guide; use as architectural context, not EL19A semantics
+13	Cam timing	19BE2A / VQ40DE donor guide; use as architectural context, not EL19A semantics
+14	Rev and speed limiters	19BE2A / VQ40DE donor guide; use as architectural context, not EL19A semantics
+15	Cruise control	19BE2A / VQ40DE donor guide; use as architectural context, not EL19A semantics
+16	Cooling fan	19BE2A / VQ40DE donor guide; use as architectural context, not EL19A semantics
+17	Sensors, codes, options	19BE2A / VQ40DE donor guide; use as architectural context, not EL19A semantics
+18	Switched off from the factory	19BE2A / VQ40DE donor guide; use as architectural context, not EL19A semantics
+19	When an edit goes wrong	19BE2A / VQ40DE donor guide; use as architectural context, not EL19A semantics

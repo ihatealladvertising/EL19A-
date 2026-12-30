@@ -1,0 +1,37 @@
+{
+  "schema": "el19a-master-xref-pool-seed-v1",
+  "created_utc": "2026-12-30",
+  "repository": "ihatealladvertising/EL19A-",
+  "branch": "main",
+  "parent_commit": "daa3d0b8e455b09788ad1db8c670e18c34d27099",
+  "target": {
+    "file": "VERSA f501.bin",
+    "fid": "8CMCKRN5",
+    "processor": "SH7058 / SH705822N",
+    "bytes": 1048576,
+    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+  },
+  "parsers": {
+    "a2l": {
+      "path": "tools/romraider_ref_index.py",
+      "git_blob_sha1": "310d6a711b7059ff42d97dd21450c3aff6856ef6",
+      "entrypoint": "parse_a2l_bytes_relational"
+    },
+    "xdf": {
+      "path": "lib/romtool/nissan_xdf.py",
+      "git_blob_sha1": "fc82930821ae5a72e83317802cce184b9ce3b40e",
+      "entrypoint": "parse_xdf"
+    },
+    "ols": {
+      "path": "tools/parse_1tv1b_damos.py",
+      "git_blob_sha1": "7d758288d6e1edcfe4ac11e3c94bdadf9d5f3f79",
+      "entrypoint": "parse_winols_damos"
+    }
+  },
+  "inventory_counts": {
+    "loose_a2l_path_count": 13,
+    "unique_a2l_blob_count": 6,
+    "zip_archives_in_repo": 163
+  },
+  "status": "SEED_COMMITTED; generated pool artifact built by the accompanying workflow"
+}

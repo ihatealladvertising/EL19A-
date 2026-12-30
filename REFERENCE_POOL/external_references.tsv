@@ -1,0 +1,19 @@
+# External reference records
+
+This file is a navigable seed registry. URLs are first-party documentation/patent records when available. Exact PDFs/editions should be downloaded and pinned separately when needed; a link to an index is not treated as possession of every manual in that index.
+
+reference_id	class	title	publisher_or_assignee	publication_date	url	availability	application_boundary
+UPREV-GUIDE-REV8	manual	UpRev Nissan Tuning Guide Rev. 8	UpRev	2022-02	https://uprev.com/wp-content/uploads/2023/05/UpRev-Nissan-Tuning-Guide-Rev2.pdf	LOCAL_COPY	Broad Nissan tuning architecture and table-reading practices; not EL19A-specific proof
+UPREV-GUIDE-LEGACY	manual	UpRev Nissan Tuning Guide (legacy/local copy)	UpRev		https://www.uprev.com/support/	LOCAL_PDF	Repository copies share one blob; keep edition and file hash
+UPREV-SUPPORT	support index	UpRev supported ECU/ROM list	UpRev		https://www.uprev.com/support/	EXTERNAL_LINK	Support-list absence is not proof custom support is impossible
+ECUTEK-MANUALS	manual index	ProECU PDF technical manuals by car model	EcuTek		https://ecutek.zendesk.com/hc/en-gb/sections/201949185-ProECU-PDF-technical-manuals-by-car-model	EXTERNAL_LINK	Index of model-specific Nissan manuals; download exact manual and edition separately
+ECUTEK-ARCHIVE	manual archive	ProECU PDF manual archive	EcuTek		https://ecutek.zendesk.com/hc/en-gb/categories/200926845-ProECU-PDF-manual-archive	EXTERNAL_LINK	General manuals and RaceROM references; preserve model applicability
+ECUTEK-PROGRAMMING	manual	ECU programming guide	EcuTek		https://ecutek.zendesk.com/hc/en-gb/articles/207345569-ECU-programming-guide	EXTERNAL_LINK	General ProECU programming workflow; not a target definition
+ECUTEK-370Z-TUNING	manual	370Z ProECU Tuning Guide	EcuTek	2025-10-21	https://ecutek.atlassian.net/wiki/spaces/SUPPORT/pages/7143430/370Z+ProECU+Tuning+Guide	EXTERNAL_LINK	VQ37VHR platform-specific comparator
+ECUTEK-KNOCK	technical note	370Z Knock Control, dynamic advance and Octane Judgement	EcuTek		https://ecutek.atlassian.net/wiki/spaces/SUPPORT/pages/1653997569/370Z+Knock+Control%2C+dynamic+advance+and+Octane+Judgement	EXTERNAL_LINK	Architecture context; separates signal detection, octane judgement and timing correction
+PAT-US5092160A	patent	System and method for detecting engine knock in internal combustion engines	Nissan Motor Co., Ltd.	1992-03-03	https://patents.google.com/patent/US5092160A/en	EXTERNAL_LINK	Knock signal conditioning, band-pass, integration/windowing and knock decision; context only
+PAT-US5115779A	patent	Engine knock detecting system	Nissan Motor Co., Ltd.	1992-05-26	https://patents.google.com/patent/US5115779A/en	EXTERNAL_LINK	Parallel band-pass/engine-speed knock detection context only
+PAT-US5884605A	patent	Controller and control method for engine ignition timing	Nissan Motor Co., Ltd.	1999-03-23	https://patents.google.com/patent/US5884605A/en	EXTERNAL_LINK	Basic ignition and correction-stage architecture context only
+PAT-US4630584A	patent	Fuel octane responsive internal combustion engine ignition system	Nissan Motor Co., Ltd.	1986-12-23	https://patents.google.com/patent/US4630584A/en	EXTERNAL_LINK	Regular/high-octane schedule selection context only
+PAT-US6276333B1	patent	Throttle control for engine	Nissan Motor Co., Ltd.	2001-08-21	https://patents.google.com/patent/US6276333B1/en	LOCAL_PDF_AND_EXTERNAL	Local patent PDF EVIDENCE/US6276333.pdf; throttle control architecture context only
+PAT-US6209518B1	patent	Method and apparatus for fail safe control of an electronically controlled throttle valve of an internal combustion engine	Nissan Motor Co., Ltd. / Hitachi Ltd.	2001-04-03	https://patents.google.com/patent/US6209518B1/en	EXTERNAL_LINK	Fail-safe ETC / degraded-mode architecture context only

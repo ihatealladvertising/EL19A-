@@ -1,0 +1,9 @@
+source_id	source_key	candidate_target_id	candidate_target_locator	relation_type	status	caveat
+XDF-19BE2A	0xB191	EL19A-F501	0x0B012	DONOR_NAME_AND_STRUCTURE_LEAD	CONFLICT_UNRESOLVED	XDF names misfire-detection threshold A; EL19A target reader evidence and prior Knock Slice wording conflict; do not transfer VQ40 meaning
+XDF-19BE2A	0xB291	EL19A-F501	0x0B112	DONOR_NAME_AND_STRUCTURE_LEAD	CONFLICT_UNRESOLVED	XDF names misfire-detection threshold B; EL19A target reader evidence and prior Knock Slice wording conflict; do not transfer VQ40 meaning
+XDF-19BE2A	0xB391	EL19A-F501	0x0B212	DONOR_NAME_AND_STRUCTURE_LEAD	CONFLICT_UNRESOLVED	XDF names misfire-detection threshold D; EL19A target reader evidence and prior Knock Slice wording conflict; do not transfer VQ40 meaning
+A2L-M4R-746	SOURCE-LOCAL	EL19A-F501	CALIBRATIONS/EL19A_8CMCKRN5_curated_v23.xml	RELATIONAL_SOURCE_AND_TARGET_READER_CROSSWALK	CANDIDATE_ONLY	Use the committed M4R relational graph, symbol tree and V23/M4R/XDF cell crosswalk; donor rows remain non-target-proof
+A2L-M4R-712	SOURCE-LOCAL	A2L-M4R-746	SOURCE-LOCAL	RELATED_CALIBRATION_VARIANT	CORRELATED_SOURCE	Related A2L variant; not an independent corroborating platform
+DDT-EMS3110	DID_OR_REQUEST_LABELS	EL19A-F501	TARGET_DIAGNOSTIC_HANDLERS	DIAGNOSTIC_TERMINOLOGY_CROSSWALK	UNRESOLVED_UNLESS_TARGET_JOIN	DDT4All labels and response schemas are diagnostic metadata; match DID/request IDs to target handlers before equating
+OLS-JUKE-1TV1B	DAMOS_SYMBOLS	EL19A-F501	ROM_ADDRESSES	EMBEDDED_DAMOS_XREF	DONOR_HYPOTHESIS_ONLY	Use 7,267-record catalog and cross-index. All candidate matches require target address/query/reader validation
+PATENTS	DESIGN_DISCLOSURE	EL19A-F501	ROM_CODE_AND_RAM	ARCHITECTURE_CONTEXT_ONLY	NOT_IMPLEMENTATION_PROOF	Patent concepts support architecture distinctions; never establish target-specific variables, addresses, units or exact strategy
