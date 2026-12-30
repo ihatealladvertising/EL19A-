@@ -74,7 +74,7 @@ The dedicated workflow `EL19A V24 Reconciled Preview Validation` completed succe
 - Deterministic regeneration: two independent conversions to separate output paths were byte-identical.
 - Workflow run with focused regression suite: [52693135572 — success](https://github.com/ihatealladvertising/EL19A-/actions/runs/52693135572). The added converter/XML regression command completed **16/16 tests successfully**.
 
-The automated structural validator, XDF parser and focused XML/XDF regression suite (16 tests) passed. GUI loading by the RomRaider and TunerPro desktop applications was **not run**; the manifest records both as `NOT_RUN`. Do not describe GUI application compatibility as empirically confirmed.
+The automated structural validator, XDF parser and focused XML/XDF regression suite (16 tests) passed. **RomRaider GUI load: PASS, user-confirmed on 2026-12-30** (the user reports that V24 loads successfully in RomRaider on their system; application version/build was not supplied). **TunerPro GUI load: NOT RUN.** The RomRaider result is recorded as user-confirmed application validation, not an independently observed test in this workflow.
 
 ## 6. Boundaries and release disposition
 
@@ -85,3 +85,8 @@ The automated structural validator, XDF parser and focused XML/XDF regression su
 - The completed software operating model from WO90390 was consumed as the functional baseline; no blanket reader/query/consumer rediscovery was performed.
 
 **Disposition:** WO90392 candidate-build and automated-validation scope is complete. V23 remains the canonical working definition until the user explicitly approves a future release transition.
+
+
+## Post-closeout GUI validation update — 2026-12-30
+
+The user subsequently confirmed that the reconciled V24 definition loads successfully in RomRaider on their system. This closes the RomRaider desktop-load check as **PASS — user-confirmed**. No RomRaider version/build was provided. TunerPro remains **NOT RUN**. The manifest was updated to distinguish this user-confirmed GUI result from the automated workflow results. V23 remains canonical; this GUI confirmation does not itself constitute V24 release approval.
