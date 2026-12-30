@@ -1282,3 +1282,15 @@ WO90258 remains IN_PROGRESS. Sink roots, Population A/B denominators and lifecyc
 - Reassessed scalar unit candidates from parser v1.3 pool: mINTEGLV/mINTEGRV V6 + 4Y A2L conversions ~0.0298023 1/s²/count; mPROPGLV/mPROPGRV ~0.00190735 1/s²/count; mTPSLMT ~0.000488281 ms/count (~4 ms at raw 8192). 0x094AC/AE target read path is a threshold-comparison path, not a closed gain-use equation; 0x09657/59 still lack a bounded reader. 0x09828 has exact U16 payload match and a TPS-related target threshold reader, but target comparator timebase is not proven. 0x0906C/E/70/74 donor limit labels remain candidate only with overlapping packed/measurement staging. 0x08578/08E64 remain duration-domain, physical time/sensor scale unresolved.
 - Added REFERENCE_POOL/target_metrology_register_v2.tsv, REFERENCE_POOL/cold_enrichment_fixed_point_audit_v1.tsv and EVIDENCE/EL19A_TARGET_METROLOGY_REASSESSMENT_V2_2026-12-30.md. Revised REFERENCE_POOL/rat_func_direction_audit_v2.tsv to downgrade the former blanket rejection of donor x25 RPM for 0x0EBE8 to a provisional numeric analogue. Updated REFERENCE_POOL/README.md, EVIDENCE/README.md and the V1 metrology report with V2 references.
 - No V23/V24 XML/XDF tables, cells, scalings, axis vectors, ROM bytes or calibration values were changed. No donor unit or fixed-point conversion was promoted into an XML scaling.
+
+## 2026-12-30 follow-up — PID 0x42 input-voltage scale and ASR7 correction boundary
+
+The initial §6 text above contains a stale ASR6 calculation and should not be used. The existing 2026-12-24 follow-up later in this report already corrected it to ASR7 by counting six SHAR operations in sub_223FC plus the SHAR in the RTS delay slot at 0x2240A. The exact expression is:
+
+    D = max(0, 75 + ASR7((175 - U8[FFFF852A]) * 92))
+
+The 2026-12-24 follow-up also traced U8[FFFF852A] to AN0/ADDR0 through FFFF17BA and FFFF858A and the FFFF8534→FFFF84D4 snapshot. The voltage domain is now resolved by the OBD Mode 01 PID 0x42 serializer: the same byte is represented at 0.08 V/count. Therefore 175 counts = 14.00 V.
+
+The corrected conclusion is not that FFFF1D6E is measured in volts or milliseconds. Its **input** is a control-module-voltage representation; 0x08578 is a voltage-dependent slope coefficient and 0x08E64 is the base correction at the 14 V pivot. FFFF1D6E remains an internal additive timer/duration correction. Its downstream DCNT clock is EXTAL/32, but board EXTAL frequency and pin-level injector-on time are not established. Keep both constants Raw_UBYTE and do not apply ms/us scaling.
+
+See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / ASR7 reconciliation), EVIDENCE/EL19A_TARGET_METROLOGY_REASSESSMENT_V2_2026-12-30.md, and REFERENCE_POOL/target_metrology_register_v2.tsv.
