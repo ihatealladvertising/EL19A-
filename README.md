@@ -23,6 +23,7 @@ Private repository for the Nissan EL19A / SH7058 ECU reverse-engineering project
 - [Three-mode calibration strategy](CONTROL/EL19A_THREE_MODE_CALIBRATION_STRATEGY.md) — user-directed Normal / Sport / Ludicrous programme, fuel assumptions, selector feasibility gates, safety constraints and validation sequence.
 - [Stage 1 + Live Stage 2 master workplan](EL19A_STAGE1_STAGE2_LIVE_TUNING_WORKPLAN.md) — Phase 0 patcher is complete; Stage 1 / Stage 2 calibration design remains in progress.
 - [One-shot Stage 1 / Stage 2 live-allocation decision (2026-12-31)](EVIDENCE/EL19A_ONE_SHOT_STAGE1_STAGE2_LIVE_ALLOCATION_DECISION_2026-12-31.md) — establishes the one-shot shop-flash constraint, Stage 2 major-surface dial-in purpose, candidate-selection criteria, unapproved 19-descriptor draft status, and the live-RAM persistence requirement.
+- [Stage 2 live-candidate ranking V1 (2026-12-31)](EVIDENCE/EL19A_STAGE2_LIVE_CANDIDATE_RANKING_V1_2026-12-31.md) — first-pass ranking of major Sport live controls by runtime leverage, dependency and footprint; compares a provisional 1,884-byte / 14-descriptor core envelope with separate ignition-branch allocation, and treats the pedal-demand family as a 2,048-byte Stage 1 static group. Not a frozen manifest.
 - [Work-order execution protocol and lifecycle authority](CONTROL/WORKER_PROTOCOL.md)
 - [Fresh-context recovery procedure](CONTROL/CHATGPT_CONTEXT_RECOVERY.md)
 - [ChatGPT workpath and continuity control](CONTROL/CHATGPT_WORKPATH_CONTROL.md)
