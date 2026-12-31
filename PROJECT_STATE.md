@@ -1,3 +1,15 @@
+## 2026-12-31 — One-shot Stage 1 / Stage 2 live-allocation strategy and first-pass candidate ranking
+
+- Recorded the user's tuning-shop constraint in `EVIDENCE/EL19A_ONE_SHOT_STAGE1_STAGE2_LIVE_ALLOCATION_DECISION_2026-12-31.md`: Stage 1 is a one-shot, long-lived Flash baseline because a corrective flash is unlikely for the foreseeable future. Changes therefore require a higher evidence / robustness bar; unresolved or iteration-dependent candidates remain stock.
+- Established Stage 2 as the deliberate post-flash live dial-in layer for the major Sport calibration surfaces and necessary dependencies. Its purpose is not merely optional fine adjustment and it cannot be used to excuse an unsafe Flash baseline.
+- Preserved the current patcher capacity facts: `0x8C0` (2,240-byte) live payload, up to 32 descriptor indices, and a draft allocation of 19 descriptors / 22 physical surfaces / 2,144 bytes. The 19-descriptor draft is not frozen; unused bytes and indices are not a fill target.
+- Published `EVIDENCE/EL19A_STAGE2_LIVE_CANDIDATE_RANKING_V1_2026-12-31.md`. First-pass ranking places the A552 / AB22 fuel paths, selected warm ignition plus active A0F2 ceiling, FEE0 / 094EE / 097F4 operating-load group, conditional 0913A and P0101 rationality controls, D8D6, and paired CD56 / 11FC4 near the core. TVO upper-limit schedules are conditional on proving that they bind.
+- Explicitly keeps the four physical pedal-demand tables `0x0D456`, `0x0D656`, `0x121C4`, `0x123C4` as a coordinated Stage 1 static group in this first-pass allocation: their combined 2,048-byte footprint would consume 91.4% of the live payload. No unsupported shared alias or blanket 1:1 pedal-to-throttle curve is assumed.
+- Removed the draft assumptions that `0x0A342` / `0x0A382` are proven VTC targets and that `0x0AC62` / `0x0ACA2` may share a slot merely because their stock bytes match. Warm ignition aliasing also remains conditional on Sport branch selection. Preserve CD56 / 11FC4 consistency and the DTC 0x54 relationship.
+- Identified live-RAM persistence across warm restart, key-off, full power removal and map switching as an implementation gate. Do not treat RAM-only live adjustments as permanent across cold starts until retention / recovery behavior is established; no follow-up Flash is expected.
+- Updated `README.md`, `EVIDENCE/README.md`, and `EL19A_STAGE1_STAGE2_LIVE_TUNING_WORKPLAN.md` to point to the new authority and ranking documents.
+- Documentation / planning only. No ROM bytes, calibration values, XML/XDF definitions, patcher code, ECU state, or final live descriptor manifest were changed. The 7,000 rpm Sport ceiling and all safety boundaries in the current Sport-first correction remain controlling.
+
 ## 2026-12-30 — Three-mode calibration strategy recorded
 
 - Published `CONTROL/EL19A_THREE_MODE_CALIBRATION_STRATEGY.md` as the user-directed programme strategy for **Normal / Sport / Ludicrous**.
