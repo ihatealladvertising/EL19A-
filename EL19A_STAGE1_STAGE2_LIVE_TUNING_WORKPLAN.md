@@ -3,10 +3,12 @@
 **Target Vehicle / ECU:** 2008 Nissan Versa 6MT (`VERSA f501.bin`, `EL19A`, FID `8CMCKRN5`, Renesas SH705822N, `1 MiB` big-endian, `LOADER80`)  
 **Hardware Modifications:** Pod intake, M4R 2.0L intake manifold (mild port & polish), open header / full catless exhaust, single-mass slightly lighter flywheel, lightweight crank pulley, clutch damper delete  
 **Fuel & Regulatory Baseline:** `90+` AKI pump gas for **Sport** (`91` AKI typical), zero catalytic converter, local emissions rules do not regulate ECU calibration (emissions factors excluded from calibration targets; engine knock/thermal reliability retained)  
-**Primary Design Center:** **Sport** is the uncompromised design center for Stage 1 and all **19 live Stage-2 descriptors (`22` surfaces, `0x8C0 B`)**, and is the **cold-boot default page (Page 1)**  
+**Primary Design Center:** **Sport** is the sole active calibration-development priority and the cold-boot default (Page 1). The current Stage-2 mirror is a **19-descriptor / 22-surface draft**, not a frozen allocation.  
 **Status:** **Phase 0 / Milestone A COMPLETE** (`tools/uprev_live_sci_port.py` retooled & SH-2 emulator verified); ready for Phase 1 Stage-1 + Baseline Stage-2 calibration design
 
-> **Current authority (2026-12-31):** The Sport-first / 7,000 rpm revision at [`EVIDENCE/EL19A_SPORT_FIRST_7000RPM_PLAN_CORRECTION_2026-12-31.md`](../blob/main/EVIDENCE/EL19A_SPORT_FIRST_7000RPM_PLAN_CORRECTION_2026-12-31.md) supersedes any conflicting earlier statements in this workplan, including 7,100/7,200 rpm targets, VTC labels for `0x0A342`/`0x0A382`, generic AFR targets, and equal Normal/Sport/Ludicrous development priority.
+> **Current technical authority (2026-12-31):** The Sport-first / 7,000 rpm correction at [`EVIDENCE/EL19A_SPORT_FIRST_7000RPM_PLAN_CORRECTION_2026-12-31.md`](EVIDENCE/EL19A_SPORT_FIRST_7000RPM_PLAN_CORRECTION_2026-12-31.md) controls rpm limits, Sport priorities, unresolved VTC labels, fueling, and safety protections.
+>
+> **Current flash / allocation authority (2026-12-31):** [`EVIDENCE/EL19A_ONE_SHOT_STAGE1_STAGE2_LIVE_ALLOCATION_DECISION_2026-12-31.md`](EVIDENCE/EL19A_ONE_SHOT_STAGE1_STAGE2_LIVE_ALLOCATION_DECISION_2026-12-31.md) records the one-shot tuning-shop flash constraint and makes Stage 2 the deliberate post-flash live dial-in layer for major calibration surfaces. It supersedes any earlier assumption that a later corrective / permanent-flash pass will be available, and governs the selection and freeze criteria for the draft 19-descriptor allocation. It also requires resolving live-RAM persistence across cold starts before the Stage 2 workflow is treated as complete.
 
 ---
 
