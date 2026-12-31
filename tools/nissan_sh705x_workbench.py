@@ -49,6 +49,8 @@ from osiris_rom_inspector import inspect_osiris_file  # noqa: E402
 from uprev_live_sci_port import (  # noqa: E402
     UPREV_VALID_TRANSPORTS,
     extract_uprev_patch_bundle,
+    parse_map_page_specs,
+    parse_map_table_specs,
     port_live_sci_to_rom,
     probe_mr18_port_target,
 )
@@ -1881,6 +1883,8 @@ def cmd_port_live_sci(args):
     ram_b = int(args.ram_base, 16) if args.ram_base else None
     sid_v = int(args.sid, 0)
     can_sid_v = int(args.can_sid, 0)
+    map_page_variants = parse_map_page_specs(args.map_page) if args.map_page else None
+    map_table_overrides = parse_map_table_specs(args.map_table) if args.map_table else None
     if args.probe_only:
         rep = probe_mr18_port_target(
             target,
@@ -1918,8 +1922,11 @@ def cmd_port_live_sci(args):
         donor_tuned=d_tuned,
         table_specs=args.table or None,
         out_rom_path=Path(args.out_rom) if args.out_rom else None,
+        source_rom_path=Path(args.target_rom),
         transport=args.transport,
         can_sid=can_sid_v,
+        map_page_variants=map_page_variants,
+        map_table_overrides=map_table_overrides,
     )
     if args.json_out:
         atomic_write_json(Path(args.json_out), manifest)
@@ -1939,9 +1946,15 @@ def cmd_port_live_sci(args):
             f"CAN={manifest['can_obd2_protocol']['sid_hex']})"
         )
     print(f"{hdr} to {manifest['target_meta']['fid']} ({manifest['target_meta']['cpu']}):")
+    ms = manifest.get("map_switcher", {})
     print(
-        f"  Patch={pl['patch_base_hex']} ({pl['patch_bytes']} B) | Page={pl['cal_page_flash_hex']} ({pl['cal_page_bytes']} B)"
+        f"  Patch={pl['patch_base_hex']} ({pl['patch_bytes']} B) | "
+        f"Maps={pl['cal_page_flash_hex']} ({ms.get('page_count', 0)} x {pl['cal_page_bytes']} B)"
     )
+    if ms.get("variant_pages"):
+        print(f"  Page variants: {', '.join(str(i) for i in ms['variant_pages'])}")
+    if ms.get("table_override_pages"):
+        print(f"  Table override pages: {', '.join(str(i) for i in ms['table_override_pages'])}")
     print(
         f"  RAM={rl['ram_base_hex']}..{rl['ram_end_exclusive_hex']} | "
         f"Tables={rl['table_count']} ({rl['patched_movl_literals']} mov.l sites) | "
@@ -2147,11 +2160,14 @@ def main():
 
     p_port_sci = sub.add_parser(
         "port-live-sci",
-        help="Probe or port UpRev live calibration RAM mirror + SCI1/CAN read/write onto compatible MR18 ROMs",
+        help="Probe or port UpRev live calibration RAM mirror + 5-page map switcher + SCI1/CAN read/write onto compatible MR18 ROMs",
     )
     p_port_sci.add_argument("target_rom", help="Target .bin/.zip/.dat/.s19/.hex MR18 ROM")
     p_port_sci.add_argument("--out-rom", help="Output path for patched SH7058 ROM .bin")
-    p_port_sci.add_argument("--ram-base", help="Override free RAM buffer base hex (e.g. 0xFFFF6800)")
+    p_port_sci.add_argument(
+        "--ram-base",
+        help="Override free 0x840-byte RAM buffer base hex (e.g. 0xFFFF6800 synthetic default, 0xFFFF4100 for EL19A)",
+    )
     p_port_sci.add_argument(
         "--transport",
         choices=list(UPREV_VALID_TRANSPORTS),
@@ -2161,6 +2177,23 @@ def main():
     p_port_sci.add_argument("--sid", default="0xA1", help="KWP2000 SCI1 SID byte (default 0xA1)")
     p_port_sci.add_argument("--can-sid", default="0xA2", help="OBD2 CAN ISO-TP SID byte (default 0xA2)")
     p_port_sci.add_argument("--table", action="append", default=[], help="Explicit 0xADDR[:LEN] table(s) to shadow")
+    p_port_sci.add_argument(
+        "--map-page",
+        action="append",
+        default=[],
+        metavar="IDX=PATH",
+        help="Raw 0x800-byte flash page image for map slot IDX (1..N); repeatable (e.g. --map-page 2=map2.bin)",
+    )
+    p_port_sci.add_argument(
+        "--map-table",
+        action="append",
+        default=[],
+        metavar="IDX=SELECTOR=PATH",
+        help=(
+            "Table-sized raw payload override for map slot IDX; SELECTOR is a live table label, "
+            "0x flash address, or @0x page offset; repeatable (e.g. --map-table 2=@0x1E0=throttle.bin)"
+        ),
+    )
     p_port_sci.add_argument("--donor-tuned", help="Optional tuned UpRev donor ROM for slot extraction")
     p_port_sci.add_argument("--donor-stock", help="Optional stock donor ROM paired with --donor-tuned")
     p_port_sci.add_argument("--probe-only", action="store_true", help="Only run compatibility & mapping probe")
