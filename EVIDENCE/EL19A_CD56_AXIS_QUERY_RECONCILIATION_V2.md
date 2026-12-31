@@ -15,7 +15,7 @@ The exact sub_22D68 row-major helper contract is Y=R5/E2C9/UBYTE×16 and X=R6/FE
 |---|---|---|---|
 | 0x66150 | U16 FFFF13D8 | literal 0xFFFF | Both branches at 0x66110 converge at loc_6613E; lookup follows |
 | 0x6968E | U16 FFFF13D8 | sub_22FAC result; staged at FFFF1610 | Caller branches converge at loc_6966E; curve lookup at 0x69674 precedes map lookup |
-| 0x6B1B0 | U16 FFFF13D8 | sub_22FAC result; stack arg_0 | sub_6B160 bypasses lookup when FFFF8B52.bit5 is set; executes when clear |
+| 0x6B1B0 | U16 FFFF13D8 | sub_22FAC result; stack arg_0 | sub_6B160 bypasses lookup when FFFF8B52.bit5 is clear; executes when set |
 | 0x6B25C | U16 FFFF13D8 | literal 0xFFFF | Lookup follows sub_6AF84 |
 | 0x6B6E0 | U16 FFFF85AC | literal 0x0000 (IVECT1) | Skipped when U16[r10+0x5FE] >= U16[FFFF1D12+0x60]; r10 base unresolved |
 | 0x6CCA8 | U16 FFFF13D8 | literal 0x0000 (IVECT1) | sub_6CC22 returns early if FFFF864A.bit6 or FFFF1DE9.bit7 is set |
@@ -70,3 +70,8 @@ All five trust-reader callsites now have exact R7 and stack arg_0 operands:
 The producer of FFFF196C (U16[FFFF1860+0x10C]) remains unresolved in the pinned listing cross-reference. This is an explicit boundary, not a reason to borrow the producer of FFFF13D8 or another nearby RAM cell. No physical unit is assigned to FFFF196C or to the derived sub_2319C outputs.
 
 This addendum supersedes the earlier V2 sentence that four trust caller query pairs remained unresolved. All 5 trust caller operand pairs are now traced; the RAM producer/domain of FFFF196C remains open.
+
+
+## 2026-12-31 erratum — sub_6B160 FFFF8B52.bit5 gate polarity
+
+The earlier V2 row for call PC `0x6B1B0` reversed the shared `sub_6B160` gate polarity. Target instructions at `0x6B172–0x6B174` are `TST #0x20,r0` followed by `BT loc_6B21C`. SH-2 TST sets T when the masked bit is zero, so the branch bypasses the lookup block when `FFFF8B52.bit5` is **clear**; the `0x0CD56` and `0x0D856` lookups execute when bit 5 is **set**. This supersedes the earlier V2 table wording and the opposite Gemini operating-note shorthand. The corrected gate does not assign a higher-level mode meaning to the bit.
