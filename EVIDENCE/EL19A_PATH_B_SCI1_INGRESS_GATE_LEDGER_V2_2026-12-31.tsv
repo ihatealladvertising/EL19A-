@@ -1,0 +1,22 @@
+pc_or_range	context	register_or_condition	operation	result	status
+0x21A9C	alt_Poweron_Reset	VBR	set to 0x20004; jump 0x25004	Path-B vector table selected	PROVEN
+0x20334	VBR+0x133	SCI1 ERI1 vector	pointer 0x2B82C	Shared INT_SCI1_RXI1 handler	PROVEN
+0x20338	VBR+0x137	SCI1 RXI1 vector	pointer 0x2B82C	Shared INT_SCI1_RXI1 handler	PROVEN
+0x2503C	INT_TRAPA62	SR.I3-I0	set mask 0xF	Maskable interrupts blocked during startup	PROVEN
+0x25044	INT_TRAPA62	SYCSR2 bit 0x10	poll/wait loop	Startup wait; not SCI1 SCR initialization	PROVEN
+0x25094	INT_TRAPA62	SR.I3-I0	clear mask nibble	CPU-level maskable interrupts unmasked after startup	PROVEN
+0x2B82C	INT_SCI1_RXI1	SCI1 ERI1/RXI1	shared ISR entry	Calls sub_2B88A then applies receive-state gates	PROVEN
+0x2B854-0x2B86C	INT_SCI1_RXI1	FFFF8220, FFFF8212, FFFF82E3	8220!=2; 8212!=6; 82E3.bit3=0 and bit0=0	Only then call sub_2B9A4	PROVEN
+0x2C2C0	state-6 dispatcher	FFFF8003/8004	selector 0x80, second byte 0x08	Reach loc_2C634	PROVEN
+0x2C642-0x2C644	loc_2C634	FFFF860D.bit5	TST #0x20; BT loc_2C652	Full setup branch when bit5 CLEAR; bit5 SET takes short 0x80 response	PROVEN
+0x2C65C	loc_2C634	FFFF82E2.bit7	OR 0x80	Enables state-byte-selected receive parser path	PROVEN
+0x2C660-0x2C66E	loc_2C634	FFFFED14/FFFFED16	OR 0x0F00 and 0x00E0	Priority-register words programmed; exact vector subfields not closed	PARTIAL
+0x2C674-0x2C676	loc_2C634	SR.I3-I0	set mask 0xE	Interrupt mask level 14 during service routine	PROVEN
+0x2C79E-0x2C7A2	sub_2C74E	SCI1 SCR1 at FFFFF00A	OR 0x50; store at 0x2C7A2	Sets RE bit4 and RIE bit6; first explicit receive enable found	PROVEN
+0x2C810-0x2C81C	sub_2C74E	SCI1 SCR1	AND 0xAF; store at 0x2C81C	Clears RE/RIE after temporary receive window	PROVEN
+0x2C862-0x2C86E	sub_2C74E	SCI1 SCR1	AND 0xDF; store at 0x2C86E	Clears TE bit5 on exit	PROVEN
+0x2B9A4	RX data staging	FFFF8218 state	state0->FFFF8000+index; state1->FFFF8003+index; state2->FFFF8005+index; state3->FFFF8104	One accepted stream can stage header and body across phases	PROVEN_STATIC
+0x2C220	state-5 dispatcher	U8[FFFF8003]	0x34 -> sub_2C574	No FFFF8004==0x83 comparison in this route	PROVEN
+0x2C57E	sub_2BD74 argument	R4	E4 00 = MOV #0,R4	Pointer-field offset zero; big-endian pointer at FFFF8005..FFFF8008	PROVEN
+0x2BDA6	copy helper	U8[FFFF8009]	count; source index starts at 5 relative to FFFF8005	Payload FFFF800A; source index 5+count must not wrap; max count 250	PROVEN
+0x2BDA6	copy helper	R4 destination	byte stores	No local destination-region check; global authorization unresolved	PARTIAL
