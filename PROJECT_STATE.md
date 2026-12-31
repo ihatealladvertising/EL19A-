@@ -1456,3 +1456,12 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 - WO90391 V2 establishes a conditional SCI1 command-`0x34` packet-directed byte-copy helper with packet pointer at `FFFF8005..FFFF8008`, count at `FFFF8009`, payload at `FFFF800A`, maximum non-wrapping count 250, and no local destination-region check. This is a generic RAM-staging candidate; global authorization, accepted packet, valid code payload, handler install and flash handoff remain unproven.
 - WO90387's flash-protection conclusion is now bounded: no flash bypass/programming path is proven; the generic Path-B RAM-copy capability is not itself proof of a flash-protection bypass.
 - No live ECU transaction or hardware operation. No ROM, calibration, XML/XDF, LST, or tooling changes.
+
+
+## 2026-12-31 — LTFT computed-pointer writer audit V6
+
+- Published EVIDENCE/EL19A_LTFT_COMPUTED_POINTER_WRITER_AUDIT_V6_2026-12-31.md.
+- Audited 94 direct literal pointer loads of FFFF1C78 and associated stores. PC 0x5086A writes FFFF1C78+0x0E+2×U8(r4), excluding FFFF1C82.
+- PC 0x447CE writes FFFF1C7E (+6), and 0x44BB8 reads it; neither is an LTFT-word write.
+- No additional direct-base/computed-offset write to FFFF1C82 identified. Arbitrary-pointer and callback/descriptor paths remain open; adaptive LTFT writer remains unlocated.
+- RECORD_ONLY; WO90390 remains IN_PROGRESS.

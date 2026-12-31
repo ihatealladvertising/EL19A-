@@ -279,3 +279,6 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 - [EL19A Path-B SCI1 ingress gate ledger V2, 2026-12-31](EL19A_PATH_B_SCI1_INGRESS_GATE_LEDGER_V2_2026-12-31.tsv) — reset/vector, SR mask, conditional service setup, SCR1 receive enable/clear and ISR state gates.
 
 - [WO90382 Path-B generic copy post-close addendum V1, 2026-12-31](EL19A_WO90382_PATH_B_GENERIC_COPY_ADDENDUM_V1_2026-12-31.md) — narrows the original low-address bounded negative: a separate conditional Path-B command-0x34 byte-copy candidate exists, but no valid micro-ROM, handler install, or flash handoff is proven.
+
+
+- [EL19A LTFT computed-pointer writer audit V6, 2026-12-31](EL19A_LTFT_COMPUTED_POINTER_WRITER_AUDIT_V6_2026-12-31.md) — audits 94 literal FFFF1C78 base-pointer loads and excludes PC 0x5086A from FFFF1C82 by its minimum +0x0E offset; callback/arbitrary-pointer paths remain open. RECORD_ONLY.
