@@ -1344,3 +1344,14 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 - `sub_56B3C`/ `sub_55518` two-word controller arbitration and persistent STFT1 store remain established; the second temporary arbitration word's final destination is not mapped.
 - Gemini `sub_915A4` adaptive LTFT routine identity remains retained. Runtime copyout to `FFFF1C82` is still unjoined; PC `0x910EE` is a working-record store to `FFFF337A`.
 - A/F commit boundary remains RECORD_ONLY and software-only; physical AFR scales and external hardware semantics stay parameterized. WO90390 remains IN_PROGRESS.
+
+
+## 2026-12-31 — transient per-channel fuel merge joined to ATUII compare bank
+
+- Published `EVIDENCE/EL19A_TRANSIENT_PER_CHANNEL_FUEL_MERGE_V1_2026-12-31.md`.
+- Confirmed shared `FFFF124C) writer: `sub_4A4C8@0x4A566` (called before the four-channel loop).
+- Confirmed transient per-channel `FFFF1247) writer: `sub_4A9C8` at loop call `0x4AD1E`, with final store in the RTS delay slot at `0x4AA32`.
+- Reused the corrected `sub_5425C) `FFFF119C+2×ch` signed-delta store at `0x5436A` from WO90366.
+- Traced `sub_4A784) merge → `FFFF126E+2×ch` → `sub_543CC) → `FFFF1276+2×ch` → `sub_4A876) → `sub_28794) → `FFFFF640+2×ch` ATUII DCNT8A–D compare words.
+- Kept the four 8×8 `0x0AC62/0x0ACA2/0x0ACE2/0x0AD22` tables in their separate monitor staging; kept the `0x0F050/FFFF1598/FFFF1D24` weighted branch and unresolved `FFFF1106+2×ch` source separate.
+- Software merge-to-compare-register endpoint is established. Timer prescaler/timebase, engineering units, injector on-time, physical output/pin and channel-to-cylinder mapping remain parameterized. No ROM or calibration changes; WO90390 and WO90273 remain IN_PROGRESS.

@@ -249,3 +249,6 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 
 
 - [EL19A A/F PI, STFT and LTFT commit-boundary reconciliation V2, 2026-12-31](EL19A_AF_PI_STFT_LTFT_COMMIT_BOUNDARY_V2_2026-12-31.md) — supersedes V1's unsupported Bank 2 field labels. Confirms the single typed STFT factor at `FFFF1C6C`, the single typed LTFT factor at `FFFF1C82`, their `0x6400` initialization and combined consumer, while retaining the live adaptive LTFT commit and second temporary arbitration-word destination as open software edges.
+
+
+- [EL19A transient per-channel fuel merge to ATUII compare bank, 2026-12-31](EL19A_TRANSIENT_PER_CHANNEL_FUEL_MERGE_V1_2026-12-31.md) — joins the shared lookup byte `FFFF124C`, per-channel transient byte `FFFF1247`, signed channel delta `FFFF119C+2×ch`, merge/shaping path and final `ATUII_DCNT8A..D` compare-register writes at `FFFFF640+2×ch`. Timer timebase, physical pulse duration, units and channel/pin mapping remain explicitly parameterized.
