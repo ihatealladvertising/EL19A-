@@ -1447,3 +1447,12 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 - `sub_2BDA6` copies byte-by-byte, guards source-index wrap (maximum non-wrapping count 250), but has no local destination-region check. This is a conditional packet-directed RAM-copy/staging candidate; it does not prove unrestricted memory access, a valid micro-ROM, a handler install, or flash execution.
 - `sub_2B4A4` direct callsites are `0x2B3F0` in the prologue/epilogue region beginning `0x2B380` and `0x31280` in `sub_31070`; `sub_2B306` is a separate helper. Incoming R4 is not consumed by `sub_2B4A4` before local overwrite.
 - The direct `0x4B34` handoff remains unproven. No valid `FFFF85FC` handler pointer, accepted target-specific packet, or dynamic flash operation is established. WO90391 remains OPEN; no live ECU transaction or hardware operation.
+
+
+## 2026-12-31 — WO90382/WO90387 scope refinement after Path-B copy discovery
+
+- Added `EVIDENCE/EL19A_WO90382_PATH_B_GENERIC_COPY_ADDENDUM_V1_2026-12-31.md` and appended post-close notes to `CONTROL/WO90382.md`, `EVIDENCE/EL19A_USER_PROGRAM_MODE_ENTRY_TRACE_V1.md`, and `EVIDENCE/EL19A_FLASH_PROTECTION_STATIC_CLOSURE_V1.md`.
+- WO90382's original bounded negative remains valid for the low-address direct application invocation / `0x4B34` call search. It is no longer to be read as a global claim that no generic Path-B copy code exists.
+- WO90391 V2 establishes a conditional SCI1 command-`0x34` packet-directed byte-copy helper with packet pointer at `FFFF8005..FFFF8008`, count at `FFFF8009`, payload at `FFFF800A`, maximum non-wrapping count 250, and no local destination-region check. This is a generic RAM-staging candidate; global authorization, accepted packet, valid code payload, handler install and flash handoff remain unproven.
+- WO90387's flash-protection conclusion is now bounded: no flash bypass/programming path is proven; the generic Path-B RAM-copy capability is not itself proof of a flash-protection bypass.
+- No live ECU transaction or hardware operation. No ROM, calibration, XML/XDF, LST, or tooling changes.
