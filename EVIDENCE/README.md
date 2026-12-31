@@ -264,3 +264,6 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 
 
 - [EL19A LTFT writer search and sub_915A4 caller adjudication V5, 2026-12-31](EL19A_LTFT_WRITER_SEARCH_AND_SUB915A4_CALLER_ADJUDICATION_V5_2026-12-31.md) — confirms the only resolved `FFFF1C82` write is a setup/reset neutral seed; places `sub_915A4` in a status/qualification call chain rather than an established LTFT commit; leaves the adaptive writer open. RECORD_ONLY.
+
+
+- [EL19A FFFF85DF producer-to-timing-bound reconciliation V1, 2026-12-31](EL19A_FFFF85DF_PRODUCER_TO_TIMING_BOUND_RECONCILIATION_V1_2026-12-31.md) — records the baseline and signed-adjusted candidate arithmetic, corrects the historical 0x1B structure-offset/payload confusion, separates the FFFF3616 override from FFFF1E68.bit2 selection, and joins FFFF85DF to the existing FFFF1992 / Timer11 timing-bound path. RECORD_ONLY.
