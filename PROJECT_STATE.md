@@ -1,3 +1,14 @@
+## 2026-12-30 — Three-mode calibration strategy recorded
+
+- Published `CONTROL/EL19A_THREE_MODE_CALIBRATION_STRATEGY.md` as the user-directed programme strategy for **Normal / Sport / Ludicrous**.
+- **Normal:** conservative everyday baseline on ANCAP Súper 95.
+- **Sport:** practical long-term daily performance mode on Súper 95, preserving margins for fuel-batch variation, intake temperature, heat soak and ambient conditions.
+- **Ludicrous:** experimental, controlled-test / selected-track mode on Premium 97 minimum; pursue best measured output rather than maximum timing as an end in itself; burble/popcorn is exclusive to this mode and thermally constrained.
+- Recorded ANCAP fuel assumptions (Súper 95: 95 RON / 85 MON / index 90; Premium 97: 97 RON / 85 MON / index 91) with official product-page references in the strategy document.
+- Explicitly preserved the key implementation uncertainty: the known `FFFF1D7D.bit7` warm Regular/High-Octane selection is binary, and the cold ignition path is not a third driver mode. A three-state selector, state producer, propagation and safe transition behaviour must be proven before mode assignment.
+- Required a Normal fail-safe default, coherent selection across relevant engine-control groups, a shared protection layer, active-mode indication and independent validation. Knock-event-to-retard remains unclosed; do not assume it is a proven safety backstop.
+- Planning/documentation only: no ROM, calibration payload, XML/XDF, selector wiring, ECU state, live-window map, RPM limit or work-order lifecycle changed. V23 remains the canonical working definition; V24 remains a noncanonical preview.
+
 ## 2026-12-29 — EL19A Complete Operating Model Master & Key-15 Guide published
 
 - Published `EVIDENCE/EL19A_COMPLETE_OPERATING_MODEL_MASTER_2026-12-29.md` (`RECORD_ONLY`, stock `VERSA f501.bin` only, `f501_MOD.bin` excluded).
