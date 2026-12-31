@@ -173,7 +173,7 @@ sites are at `0x0B4B04`, `0x0B4B08`, `0x0B4B0C`, `0x0B4B10`, `0x0B4B14`, and
 ### Cold boot (guard magic is not `0xAA5555AA`)
 
 1. Clear/invalidates the header state.
-2. Copy flash page 1 (`page_base + 0`) into `ram_data_base` (`0x800` bytes).
+2. Copy Flash Page 1 (`page_base + 0`) into `ram_data_base` for exactly `page_size` bytes (`0x8C0` / 2,240 bytes for the current EL19A Stage-2 profile).
 3. Compute the IEEE CRC-32 of the copied page with `crc32_page`.
 4. Compare it against build-time `L_MAP_PAGE_CRCS[0]`.
 5. On success: write active page CRC, `active_map = 1`, `state = 1`, and write
