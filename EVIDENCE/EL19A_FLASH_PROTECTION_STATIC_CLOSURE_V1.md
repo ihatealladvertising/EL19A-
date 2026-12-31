@@ -72,6 +72,11 @@ Both are referenced in the `0xB49xx–0xB53xx` diagnostic module, but they serve
 
 - **Target-proven statically:** `loc_400` RAM-digest gate bounds and failure status, handler identities above, `sub_31354` halt trap, `0x165F0`/`0x163A4` roles, `0x4B34` FTDAR setup and RAM-call boundary, `sub_31382` seed→key math.
 - **Still unresolved:** `FFFF827D` enable provider and `FFFFB14C` stored-digest writer; live `0x27` behavior and attempt/cooldown timing; `10 85`, `31 81`, `31 82`, `34 82`, `34 83` formats and success criteria; RAM micro-ROM provisioning; CAN `0x7E0`/`0x7E8` RX mailbox activation on hardware.
-- **Safety conclusion:** no active circumvention or write path is implemented. `sub_31354` shows that invalid protected operations can halt the ECU rather than return a clean NRC. Stay read-only until every programming prerequisite is target-proven.
+- **Safety conclusion (bounded):** no flash-protection bypass or flash-programming path is proven. A separate Path-B SCI1 command handler has a conditional packet-directed byte-copy capability without a local destination-region check; its global authorization and memory-region behavior remain unresolved. This does not establish a flash write or protection bypass. `sub_31354` shows that invalid protected operations can halt the ECU rather than return a clean NRC. Stay read-only until every programming prerequisite is target-proven.
 
 **No ECU connection, J2534 diagnostic/programming request, `0x27` exchange, erase, write or flash operation was performed. No ROM, LST, A2L, XDF/XML, calibration value, tuned image or workbook was modified.**
+
+
+## 2026-12-31 scope note — conditional Path-B RAM-copy candidate
+
+WO90391 V2 establishes a packet-directed byte-copy handler in the Path-B SCI1 state-5 command-`0x34` route. It is not evidence of a flash-protection bypass or a completed flash operation: the local helper performs ordinary byte stores, does not configure FTDAR, and has no call edge to `0x4B34`. Global authorization and destination-region behavior remain unresolved. See `EVIDENCE/EL19A_PATH_B_SERIAL_INGRESS_AND_COMMAND34_STAGING_TRACE_V2_2026-12-31.md`.
