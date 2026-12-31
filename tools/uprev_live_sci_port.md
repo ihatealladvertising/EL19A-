@@ -191,6 +191,8 @@ and the header (active map, CRC, state), then tail-jumps to the original init.
 This makes a reboot/restart retain the live-tuned mirror rather than silently
 resetting it to flash page 1.
 
+**Retention boundary:** this is conditional RAM retention, not nonvolatile storage. The guard itself is in the RAM header. The code establishes preservation only when the guard is still present at the next init; it does not establish whether a vehicle key-off interval leaves the RAM powered. If the guard is absent (including after RAM contents are lost), the cold path reloads Flash Page 1. Do not assume a live edit survives full ECU power removal or battery disconnect.
+
 ---
 
 ## 4. Map Switch Runtime Behavior (CAN Subcommand `0x04`)
@@ -227,6 +229,8 @@ A map switch is performed by `can_live_rw_handler` in response to
 Live edits in the mirror are volatile: selecting a map replaces the entire
 `page_size` mirror with that flash page. A warm restart preserves edits only
 until a map switch (or other replacement of the mirror).
+
+There is no `A2` Flash-commit operation: subcommand `0x02` writes the RAM mirror only. A host that needs the dialed-in values after cold initialization must save a profile externally and replay / readback-verify it after connection. The same profile replay is required after every `0x04` map switch. The current patcher does not implement this host-side restore controller.
 
 ---
 
@@ -405,6 +409,9 @@ on every access; map switching verifies the target flash page before copying.
 ---
 
 ## 7. Current EL19A Stage-2 Live Table Map (`el19a-stage2`)
+
+> **Implementation snapshot only — not an approved calibration manifest.** This section documents the legacy address-pinned profile currently emitted by the patcher. It still contains the superseded `0x0A342` / `0x0A382` VTC labels and the unapproved shared `0x0AC62` / `0x0ACA2` descriptor. The current Sport correction, one-shot allocation decision and Stage-2 candidate ranking supersede those assignments. Do not treat the table below as release-ready or use it as the final shop-flash descriptor allocation. Revise the source profile, tests and this table together only after the descriptor / alias decision is frozen.
+
 
 With `--profile el19a-stage2` on stock `VERSA f501.bin`, the base `0x8C0` page
 contains **19 unique descriptors** (**22 surface labels**) using `2,144` bytes
