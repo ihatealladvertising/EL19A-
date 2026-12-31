@@ -6,6 +6,8 @@
 **Primary Design Center:** **Sport** is the uncompromised design center for Stage 1 and all **19 live Stage-2 descriptors (`22` surfaces, `0x8C0 B`)**, and is the **cold-boot default page (Page 1)**  
 **Status:** **Phase 0 / Milestone A COMPLETE** (`tools/uprev_live_sci_port.py` retooled & SH-2 emulator verified); ready for Phase 1 Stage-1 + Baseline Stage-2 calibration design
 
+> **Current authority (2026-12-31):** The Sport-first / 7,000 rpm revision at [`EVIDENCE/EL19A_SPORT_FIRST_7000RPM_PLAN_CORRECTION_2026-12-31.md`](../blob/main/EVIDENCE/EL19A_SPORT_FIRST_7000RPM_PLAN_CORRECTION_2026-12-31.md) supersedes any conflicting earlier statements in this workplan, including 7,100/7,200 rpm targets, VTC labels for `0x0A342`/`0x0A382`, generic AFR targets, and equal Normal/Sport/Ludicrous development priority.
+
 ---
 
 ## 1. Executive Audit of Current Patcher (`tools/uprev_live_sci_port.py`)
