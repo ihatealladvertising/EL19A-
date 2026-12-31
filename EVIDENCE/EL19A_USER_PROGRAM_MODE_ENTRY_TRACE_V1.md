@@ -90,3 +90,8 @@ The archived UpRev EM43A material describes host operations using numeric servic
 **Acceptance:** bounded negative established. No source-pinned caller/session gate or micro-ROM provider exists in the statically evidenced application chain. Runtime/stack/callback-supplied invocation and external loader/micro-ROM provisioning remain unresolved.
 
 **Disposition:** `RECORD_ONLY`. No calibration semantics changed, so no FND/REC entry is warranted. No ROM, LST, A2L, XML/XDF, calibration values, tools, scanners, or workbooks were modified.
+
+
+## 2026-12-31 post-close scope refinement — Path-B generic copy candidate
+
+WO90391 has since established a separate Path-B SCI1 state-5 command-`0x34` handler (`sub_2C574`) that reads a packet-supplied big-endian destination pointer from `FFFF8005..FFFF8008`, a count from `FFFF8009`, and payload from `FFFF800A`, then performs byte stores and readback verification. The local helper has no destination-region check and can conditionally target RAM staging addresses if an accepted packet supplies them. This is a generic RAM-copy/staging candidate, not proof of an accepted transaction, valid micro-ROM contents, handler installation, or flash programming. The original bounded negative remains valid for the low-address direct application caller and direct `0x4B34` invocation search; do not interpret it as absence of all generic Path-B copy code. See `EVIDENCE/EL19A_WO90382_PATH_B_GENERIC_COPY_ADDENDUM_V1_2026-12-31.md` and WO90391 V2.
