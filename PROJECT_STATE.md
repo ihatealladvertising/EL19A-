@@ -1425,3 +1425,13 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 - Corrected the older 8-point grouping: `0x0EDF0` is 16 points spanning -40°C to +110°C. Physical idle actuator, full controller law and dynamic response remain unresolved.
 - Next selected UpRev item is `0x0D856` (item 15); `0x0F050` remains skipped at the user's direction.
 - RECORD_ONLY. No ROM, calibration values, XML/XDF, axes/scalings, tools, ECU state or hardware changed.
+
+
+## 2026-12-31 — Selected UpRev item 15 / 0x0D856 and WO90389 closeout
+
+- Published `EVIDENCE/EL19A_0D856_QH0_BLEND_CORRECTION_RECONCILIATION_V1_2026-12-31.md`; item 15 is REVIEWED and `CONTROL/WO90389.md` is CLOSED / BOUNDED COMPLETE.
+- Target function: 8×8 UWORD_BE QH0 delta-gain/blend correction, all stock cells `0x8000` (Q15 unity). X axis `0x104AC` queried by `FFFF13D8`; Y axis `0x104BC` queried by `FFFF143A`; both query physical domains remain unresolved.
+- `sub_6B160` evaluates the map only when `FFFF8B52.bit5` is set. Corrected the older CD56 V2 markdown/TSV polarity: `TST #0x20` / `BT loc_6B21C` bypasses the lookup when bit 5 is clear. The map coefficient is capped at `0xA000` (1.25×) and scales a signed-centered `0x0CD56` correction delta into `FFFF164C`; `FFFF164C` then participates in the internal `FFFF1D72` comparison/hold path. No physical torque unit or actuator is established.
+- The donor `mTEHOSMAP` identity remains a geometry-only hypothesis. The stock map is unity and therefore makes no table-dependent correction while its lookup path runs.
+- WO90389 selected-item disposition: items 1–9 and 14–15 reviewed; items 10–12 carried forward on existing evidence; item 13 skipped at the user's direction. All 15 rows have explicit dispositions.
+- RECORD_ONLY. No ROM, calibration values, XML/XDF, axes/scalings, tooling, ECU state or hardware changed.
