@@ -1,3 +1,13 @@
+## 2026-12-31 — Stage 2 RAM persistence boundary established
+
+- Audited `tools/uprev_live_sci_port.py` and `tools/uprev_live_sci_port.md` against the assembled target handler. `can_live_rw_handler` subcommand `0x02` computes `ram_data_base + offset` and writes only the RAM mirror using byte / word / longword stores; no Stage-2 `A2` Flash commit is implemented.
+- Confirmed the init-hook split: a present RAM guard preserves the mirror through the warm-restart path; an absent guard clears the header, copies Flash Page 1 into the mirror for `page_size` bytes, CRC-checks it and then publishes the guard. The code does not prove key-off RAM retention on the vehicle.
+- Confirmed map-switch subcommand `0x04` CRC-verifies the selected Flash page and copies that entire page over the live mirror. Any unsaved live edits are lost on map switch.
+- Published `EVIDENCE/EL19A_STAGE2_RAM_RETENTION_AND_RESTORE_BOUNDARY_2026-12-31.md` and updated `tools/uprev_live_sci_port.md` to distinguish warm restart preservation from nonvolatile persistence, mark the current 19-descriptor profile as an implementation snapshot (not the approved final manifest), and require profile replay after cold init / map switching.
+- Updated the one-shot Stage 1 / Stage 2 decision and master workplan: a versioned host-side profile save / restore controller must be implemented before the shop visit. It must validate ROM hash, page and descriptor layout, replay `A2 02` writes, verify with `A2 01` reads, and restore the matching profile after each map switch. Flash Page 1 remains a safe fallback if restore fails.
+- Physical retention through key-off remains untested; full power loss must be treated as losing the volatile mirror. No live Flash commit or ECU nonvolatile-save path is claimed.
+- Documentation / static code audit only. No patcher source, ROM, calibration values, XML/XDF definitions, final descriptor manifest, or ECU state changed.
+
 ## 2026-12-31 — One-shot Stage 1 / Stage 2 live-allocation strategy and first-pass candidate ranking
 
 - Recorded the user's tuning-shop constraint in `EVIDENCE/EL19A_ONE_SHOT_STAGE1_STAGE2_LIVE_ALLOCATION_DECISION_2026-12-31.md`: Stage 1 is a one-shot, long-lived Flash baseline because a corrective flash is unlikely for the foreseeable future. Changes therefore require a higher evidence / robustness bar; unresolved or iteration-dependent candidates remain stock.
