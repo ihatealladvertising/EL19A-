@@ -1,0 +1,6 @@
+callsite_pc	callee	caller_context	argument	producer_or_delay_slot	resolved_value	meaning	status
+0x2B3F0	sub_2B4A4	prologue/epilogue region beginning 0x2B380	R4	callee body first meaningful R4 use is after local load at 0x2B65A	incoming value unused before overwrite	No caller-supplied R4 parameter dependency established	RECONCILED
+0x31280	sub_2B4A4	sub_31070	R4	callee body first meaningful R4 use is after local load at 0x2B65A	incoming value unused before overwrite	No caller-supplied R4 parameter dependency established	RECONCILED
+0x2C57C	sub_2BD74	sub_2C574	R4	0x2C57E delay slot bytes E4 00 = MOV #0,R4	0	Effective destination-field offset is zero; pointer bytes are FFFF8005..FFFF8008	RESOLVED
+0x2C58E	sub_2BDA6	sub_2C574	R4/R5/R6	R4=pointer returned by sub_2BD74; R5=5; R6=U8[FFFF8009]	R4=packet pointer; R5=5; R6=count	Copies count bytes from FFFF800A to packet pointer	RESOLVED
+0x2C59A	sub_2BDEA	sub_2C574	R4/R5/R6	R4=R14 (packet pointer); R5=5; R6=count	R4=packet pointer; R5=5; R6=count	Readback compare of copied payload	RESOLVED
