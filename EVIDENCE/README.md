@@ -246,3 +246,6 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 
 
 - [EL19A A/F PI, STFT and LTFT commit-boundary reconciliation, 2026-12-31](EL19A_AF_PI_STFT_LTFT_COMMIT_BOUNDARY_V1_2026-12-31.md) — preserves Gemini's PI/LTFT updater identities, confirms the Bank 1 `FFFF1C6C` store, distinguishes the second `FFFF33CE` arbitration output from an STFT Bank 2 commit, and rejects PC `0x910EE` as LTFT persistence (`FFFF337A` effective address). Bank 2 STFT and LTFT persistent copyout remain bounded software gaps; physical units remain unresolved.
+
+
+- [EL19A A/F PI, STFT and LTFT commit-boundary reconciliation V2, 2026-12-31](EL19A_AF_PI_STFT_LTFT_COMMIT_BOUNDARY_V2_2026-12-31.md) — supersedes V1's unsupported Bank 2 field labels. Confirms the single typed STFT factor at `FFFF1C6C`, the single typed LTFT factor at `FFFF1C82`, their `0x6400` initialization and combined consumer, while retaining the live adaptive LTFT commit and second temporary arbitration-word destination as open software edges.

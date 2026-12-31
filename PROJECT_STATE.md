@@ -1334,3 +1334,13 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 - Integrated the target-proven Axis_RPM_x25 scaling into the noncanonical V24 reconciled preview on the 0x0EBE8 query axis only. Z remains Raw_UBYTE; no cell values changed. Donor mLKUBN x25 provides independent corroboration.
 - The V24 workflow also caught two pre-existing inline-scaling-name mismatches on mTENBRTH candidate axes 0x0F932/0x1297E. Because target query physical scale remains unresolved, those axes are kept Raw_UWORD; their stale nested donor scaling declarations were aligned to Raw_UWORD and descriptions retain the donor 0.1 km/h/count hypothesis. No validator rule was relaxed.
 - V24 validation rerun: [workflow 52835817077](https://github.com/ihatealladvertising/EL19A-/actions/runs/52835817077), rerun attempt 2 **PASS**. The XML/ledger/ROM-bounds and RomRaider checks passed (0 errors, 0 warnings, 0 root overlaps, 810 extents in bounds); XDF was regenerated deterministically, parsed as 572 items / 504 axes, and focused XML/XDF regressions passed 16/16. Workflow committed regenerated XDF and manifest. Current XML SHA-256 `05ff6f50709a8ac49a00646888554b527268b8fd4cf73ea3c6a6694258d55d08`; XDF SHA-256 `51a83b6889fb065befa8d40e61fdc5dde5288a0444147c7a52592fcc7f143be6`. Prior user-confirmed RomRaider GUI loading applies to the earlier V24 revision only; the newly updated preview remains GUI `NOT_RUN` in RomRaider and TunerPro.
+
+
+## 2026-12-31 — A/F PI, STFT and LTFT commit-boundary V2
+
+- Published `EVIDENCE/EL19A_AF_PI_STFT_LTFT_COMMIT_BOUNDARY_V2_2026-12-31.md`, superseding V1's unsupported two-bank labels.
+- Corrected the stock f501 RAM layout: `FFFF1C6C` is the typed STFT correction word; `FFFF1C6E` is alignment. `FFFF1C82` is the typed LTFT correction word; `FFFF1C84–FFFF1C8B` remain undefined.
+- `sub_51E48` initializes both correction factors to `0x6400`; `sub_706B6` reads both and combines them around that neutral reference in a downstream fuel correction calculation.
+- `sub_56B3C`/ `sub_55518` two-word controller arbitration and persistent STFT1 store remain established; the second temporary arbitration word's final destination is not mapped.
+- Gemini `sub_915A4` adaptive LTFT routine identity remains retained. Runtime copyout to `FFFF1C82` is still unjoined; PC `0x910EE` is a working-record store to `FFFF337A`.
+- A/F commit boundary remains RECORD_ONLY and software-only; physical AFR scales and external hardware semantics stay parameterized. WO90390 remains IN_PROGRESS.
