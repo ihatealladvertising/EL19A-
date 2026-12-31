@@ -22,7 +22,7 @@ No ROM, calibration, XML/XDF, ECU, or hardware changes were made.
 
 2. A nearby `FFFF1CA8` object access at `0x5F53C` stores a word at object offset `0x22`, i.e. `FFFF1CCA`. It is two bytes before `FFFF1CCC` and is not a write to the target field. The surrounding routine reads that word back at `0x5F546`; this local path does not establish either target producer.
 
-3. The indexed store sequence in the `0x4A97C` neighborhood writes through a saved `FFFF1CA8` base plus offset `0x12) and an index. Its visible destination expression is therefore rooted at `FFFF1CBA`, not the `FFFF1C78` object containing the target fields. It is not direct evidence of a write to `FFFF1CAE` or `FFFF1CCC`.
+3. The indexed store at `0x4A9A0` is in `sub_4A912`, which is called from the four-channel loop at `0x4AD16`. The call delay slot passes `r13` as the first argument; the loop initializes `r13=0` and exits when it reaches 4. Inside `sub_4A912`, the index is formed as `r1 = 2 * U8(r4)`. The saved `FFFF1CA8` base is advanced by `0x12`, so the effective word destinations are `FFFF1CBA`, `FFFF1CBC`, `FFFF1CBE`, and `FFFF1CC0`. This is a bounded four-channel sequence and does not reach `FFFF1CAE` or `FFFF1CCC`. The earlier shorthand “four-entry word sequence” is clarified here: the byte stride is two and the four effective addresses are listed explicitly.
 
 4. Other inspected `FFFF1CA8` accesses in the listing include offsets `0x3C`, `0x42`, and `0x54` (for example the `0x6EE2E` neighborhood). These belong to the distinct `FFFF1CA8` object. Do not conflate same-named nearby runtime objects or infer an alias to `FFFF1C78` without a proven pointer assignment.
 
@@ -40,4 +40,4 @@ No ROM, calibration, XML/XDF, ECU, or hardware changes were made.
 - `CONTROL/WO64828.md` — existing direct GBR-root and constant-offset writer audit.
 - `CONTROL/WO65062.md` and `CONTROL/WO64847.md` — prior address-rooted producer/consumer evidence and historical wording.
 - `EVIDENCE/EL19A_FFFF85DF_PRODUCER_TO_TIMING_BOUND_RECONCILIATION_V1_2026-12-31.md` — established producer arithmetic and downstream timing-bound path.
-- Annotated listing named above, inspected at ROM addresses `0x4A97C`, `0x59B58`, `0x5F536`, and `0x6EE2E`.
+- Annotated listing named above, inspected at ROM addresses `0x4A912`, `0x4AD00`, `0x59B58`, `0x5F536`, and `0x6EE2E`.
