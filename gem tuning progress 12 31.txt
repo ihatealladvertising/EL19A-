@@ -1,0 +1,1462 @@
+EL19A (VERSA f501 / 8CMCKRN5) Stage-1 + Live Stage-2 Master Workplan
+
+This is the authoritative architecture and execution plan for building the statically pre-tuned, CAN-live-tunable 2008 Versa 6MT (EL19A / SH705822N / LOADER80) ROM using tools/uprev_live_sci_port.py.
+Executive Audit of Current Baseline (tools/uprev_live_sci_port.py)
+
+I audited tools/uprev_live_sci_port.py (3,535 lines), ran its test suite (13/13 passing), and verified the disassembly and literal pools directly against VERSA f501.bin:
+What Is Already Solid
+
+    Zero-ARC Warm Ignition hole reuse works cleanly (test_el19a_warm_ignition_hole_reuse_and_shared_alias): The built-in spec already skips 0xFFFF605E/0xFFFF6060 and packs 0x09C2E (5 mov.l sites) + shared alias 0x09DAE (2 mov.l sites) cleanly.
+
+    CAN ISO-TP (SID 0xA2 / 0xE2) relocation is complete: _find_can_sid_hooks and build_relocated_live_sci_patch relocate the entire 0x2CC-byte CAN struct (0x0163A4..0x01666F), insert descriptor 24 (0xA2/0xE2), shift lut0/lut1 by +0x18, and update all 6 lit_ea pool entries (struct_base, struct_plus8 0x0163AC, struct_plus12 0x0163B0, lut0 0x0165F0, lut1 0x016630). (Note: 0x01667C referenced at 0x0B6B34 sits past 0x0163A4 + 0x2CC = 0x016670 and belongs to the adjacent struct, so it is unaffected.)
+
+    RAM window & checksums: 0xFFFF4100..0xFFFF493F (0x840 B: 0x40 header + 0x800 mirror) is free below SP=0xFFFF7FFC and clear of loc_400 RIPEMD-160 (0xFFFF8500..0xFFFFB14C). LOADER80 checksums (main16, ck_style1, cal16) update cleanly.
+
+4 Critical Issues Discovered (Must Fix Before Building Final ROM)
+
+    Stock-SHA matching breaks on statically pre-tuned .bins (match_em43a_live_tables, lines 1017–1178):
+
+        If you apply Stage-1 + Stage-2 baseline edits first and then run uprev_live_sci_port.py without --table, stock EM43A SHA-256 matching will fail or drop tables.
+
+        Meanwhile, resolve_explicit_table_specs() (lines 1181–1240) parses --table 0xADDR[:LEN] but currently does not support shared-slot aliasing (0x09C2E+0x09DAE, 0x0CD56+0x11FC4) or custom descriptive labels.
+
+    CRITICAL DISCOVERY — 0x09746 (14 B, _scalar_blk_14b) has 3 interior mov.l reads!
+
+        Direct disassembly of VERSA f501.bin proves three separate scalar reads inside 0x09746..0x09753:
+
+            0x0974A @ 0x040836 (mov.l off_409C0, r5; mov.w @r5, r2; cmp/hi r2, r6)
+
+            0x0974C @ 0x04085A (mov.l off_409CC, r5; mov.w @r5, r2; cmp/hi r2, r6)
+
+            0x0974E @ 0x02903A (mov.l off_291FC, r6)
+
+        Retargeting only 0x09746 (0x06B48C) leaves those three instructions reading stale flash. Decision: Move 0x09746..0x09753 strictly to Stage-1 Flash (not RAM-mirrored).
+
+    Interior literal check on 0x0FEE0 (128 B MAF curve) vs. 0x09B2E (Cold Spark):
+
+        Confirmed in disassembly that 0x00FEFD (0x0AF698), 0x00FEFF (0x0625B0), and 0x00FF00 (0x03A2FC, etc.) are pure 16-bit integer comparison constants (cmp/eq, cmp/gt, cmp/ge), NOT memory reads into 0x0FEE0..0x0FF5F. Thus 0x0FEE0:128 is 100% safe to mirror via exact mov.l == 0x00FEE0.
+
+        0x09B2E (256 B Cold Spark) has an internal 0x09C00 hit at 0x056EC6 and stays in Stage-1 Flash.
+
+    Gate flags confirmed in VERSA f501.bin:
+
+        ROM[0x08B52] = 0x00: sub_6B160 (0x6B16E..0x6B174, tst #0x20, r0; bt loc_6B21C) bypasses 0x0D856 completely in stock f501. Keep 0x0D856 out of Stage-2 live RAM.
+
+        ROM[0x08CD3] = 0x80 (bit7 = 1): confirms the 0x0A0F2 (ign_ceil_map, 8×8 U8) ceiling gate is active, so 0x0A0F2 MUST be included in Stage 2 alongside 0x09C2E/0x09DAE or it will clamp tuned advance.
+
+Phase 0 — Patcher Upgrades Needed (tools/uprev_live_sci_port.py)
+
+Before patching a statically tuned EL19A .bin, ChatGPT / workers should implement and test these exact patcher improvements:
+
+    Address-Pinned EL19A Profile + --table Alias Syntax:
+
+        Support shared-slot syntax in resolve_explicit_table_specs(), e.g.:
+        --table 0x09C2E+0x09DAE:256:warm_ignition_map
+        --table 0x0CD56+0x11FC4:512:throttle_map
+
+        Require byte-equality verification between canonical and alias addresses (rom[a:a+len] == rom[b:b+len]) before sharing one RAM slot, so pre-tuned Stage-2 tables in Flash pack cleanly regardless of SHA-256 differences from stock.
+
+        Add a built-in --profile el19a-curated15 (or -16) preset pinned directly to verified 8CMCKRN5 addresses rather than EM43A stock SHAs.
+
+    Automated Interior-Pointer Collision Guard:
+
+        Add a pre-flight check in probe_mr18_port_target() / resolve_explicit_table_specs() scanning movl_sites in (taddr + 1 .. taddr + tlen - 1).
+
+        Inspect whether any interior literal is dereferenced (mov.{b,w,l} @rN / @(r0,rN) vs. cmp/* scalar constant like 0x0FF00), failing hard unless explicitly allowlisted (0x0FEE0 allowlist for immediate math constants).
+
+    IMASK=0xF Switch-Safety Documentation & CLI Manifest:
+
+        Keep can_live_rw_handler subcommand 0x04 page copy (512 longwords with SR IMASK=0xF) restricted in tooling/host UI to engine off / idle / zero-TPS state so crank/fuel/ignition interrupts are never masked mid-pull.
+
+    Two-Pass Build Workflow Option:
+
+        Keep VERSA f501.bin untouched (RECORD_ONLY protection). Accept a pre-tuned Stage-1+Stage-2 .bin as input or support building Stage-1+Stage-2 baseline from clean stock + binary overrides so --map-table diffs remain deterministic.
+
+Phase 1 — Static Stage-1 Calibration Surfaces (Flash-Only Base Layer)
+
+All surfaces below sit outside the 0x800 B RAM mirror. They are statically calibrated once for your hardware (pod intake, M4R 2.0L mild-P&P manifold, open header / full catless exhaust, lighter single-mass flywheel + LW crank pulley, clutch damper delete, 91 AKI fuel) and only altered via future reflash:
+1A. Rev Limiters & Extended 7,100 RPM Axis Rescaling
+
+    Primary Rev Limit Block (0x095D6, 16 B; 0x095DC hard entry / 0x095E4 recovery):
+
+        Target 7,000 RPM soft / 7,100 RPM hard cut (~125–150 RPM hysteresis recovery, e.g., 6,950 recovery on 7,100 cut) — unless 0x095D6 is kept as optional slot #16 in Phase 2 for switchable Valet/Race limits.
+
+    High-RPM Axis Rescaling (7,000–7,100 RPM ceiling):
+
+        Extend top RPM breakpoints smoothly from 6,000–6,400 RPM out to 7,000–7,200 RPM across the primary fuel, spark, torque, and MAF/rationality RPM axes (0x0E291, 0x0E4BC, 0x0E24D, 0x0E2C1/0x0E2C9, 0x0FBC8, 0x14EDA, and 0x0FC10 P0101 RPM axis) while re-interpolating existing cells to preserve OEM mid-range shape.
+
+1B. Linear 1:1 Pedal-to-Throttle & Airflow Ceiling
+
+    Pedal-to-Target Request / Accelerator Mapping (0x0D456 / 0x0D656 + mirrors 0x121C4 / 0x123C4):
+
+        Re-shape to monotonic 1:1 linear pedal travel vs. requested torque/opening across gears without ECU torque-nanny flattening above 4,500 RPM. Keep low-pedal resolution (0–15% APS) slightly progressive for smooth 1st-gear / parking lot tip-in with the single-mass flywheel + clutch damper delete.
+
+    Throttle Max Opening (0x09868), Lowest RPM Ceiling (0x09866), and 0x10AC4 QH0 Flow Ceiling:
+
+        Verify 0x09868 allows true 100% WOT plate angle up to 7,100 RPM; raise 0x10AC4 (QH0 upper flow ceiling) and 0x10AF4/0x10B14 (P0101 throttle-load rationality ceilings) by +15–25% above 4,000 RPM so the M4R manifold + pod intake never triggers false P0101 limp mode.
+
+1C. Eliminating Rev-Hang, "Sticky" Decel Plateau & Idle Dip (SMF Package)
+
+    Zero-TPS / Decel Dashpot & Air Control (0x0EB30, 0x100BE / 0x12A0E ISC Base Area, 0x0EFDC Catch-Up):
+
+        Cut excess off-throttle ISC air-cushioning / dashpot hold (0x0EB30 and warm-temp bins in 0x100BE/0x12A0E) above 1,800 RPM so revs drop cleanly between shifts, while keeping a gentle 1,200–1,400 RPM landing ramp + strong 0x0EFDC underspeed catch-up so the light flywheel doesn't stall on clutch-in.
+
+    Idle Speed Target (0x0EDF0, 16×1 U8): Bump warm idle slightly (+50 to +100 RPM, e.g., 750–800 RPM) to stabilize single-mass flywheel chatter and idle vacuum with the M4R plenum.
+
+    QH0 PI Torque-Follower Block (0x09746..0x09753, 7 U16 words):
+
+        Calibrate in Flash (safe from the 0x0974A/C/E interior-read hazard) to reduce sluggish throttle-follower damping on rapid lift-off while preserving smooth low-speed tip-out transition.
+
+    Cold / Secondary Ignition & Retard Modifiers (0x09B2E, 0x0E850, 0x0E424 mTA5N, 0x0E4F4/0x0E504):
+
+        Keep 0x09B2E (Cold Spark) conservative for cold-start catalyst/emissions stability and knock margin until coolant reaches operating temp; verify 0x0E850 (+126° stock clamp) won't interfere.
+
+1D. Hardware Support: Light Flywheel Misfire, Knock Gates, & Catless DTCs
+
+    Light-Flywheel Misfire Desensitization (0x0B012, 0x0B112, 0x0B212, 0x0E598, 0x0E5A8, 0x0E64C):
+
+        Slightly widen rough-road / crank-velocity misfire variance thresholds above 3,000 RPM and on overrun so the single-mass flywheel + LW crank pulley doesn't log false P0300 codes at high RPM.
+
+    Knock Control RPM Gates (0x082E3, 0x082E4, 0x08E2F, 0x14EE2):
+
+        Keep OEM knock sensitivity enabled and stock in high-load mid/top RPM (never numb knock detection on 91 AKI!). Only audit 0x08E2F so knock listening remains active all the way to 7,100 RPM.
+
+    Catless / Header DTC Suppression Mask (0x1284A region — P0420, secondary O2 efficiency/response codes if sensor removed/spaced):
+
+        Suppress only confirmed catalyst-efficiency DTCs; retain primary wideband / AFR sensor, knock sensor, MAF, and ETC fault detection untouched.
+
+Phase 2 — Curated Stage-2 Live Pool (15 Descriptors + Optional #16, 1,880–1,896 B / 2,048 B)
+
+Every surface below is statically pre-tuned in the base Flash image AND RAM-mirrored for real-time OBD2 (SID 0xA2) tuning + 5-map switching. Zero dead EM43A 0xFFFF605E/0xFFFF6060 ARC slots are used.
+Slot	Flash Addr(s)	Label / Role	Bytes	Aligned Off	mov.l	Static Pre-Tune (Before Live Session) & Live-Tune Role
+1	0x09C2E + 0x09DAE (shared)	warm_ignition_map (16×16 U8)	256	0x000..0x0FF	7 (5+2)	Directly occupies reclaimed Warm Ignition budget (no 0x01E gap needed). Pre-pull conservative -1° to -2° top-end margin for 91 AKI; live-tune MBT/knock border from 3,500–7,100 RPM.
+2	0x0A0F2	ign_ceil_map (8×8 U8)	64	0x100..0x13F	1	ROM[0x08CD3]=0x80 confirms gate ON. Raise ceiling above target MBT so 0x09C2E isn't silently clamped above 4,500 RPM.
+3	0x0FEE0	engine_op_curve_64x1_u16 (MAF)	128	0x140..0x1BF	1	Confirmed safe (0xFEFD/FF/00 are compare constants). Adjust low/mid MAF voltage bins for pod intake + M4R 2.0L plenum velocity so LTFT stays within ±3% closed-loop.
+4	0x0A552	fuel_comp_map_16x16_u8	256	0x1C0..0x2BF	2	Primary load×RPM open-loop fuel trim multiplier. Dial WOT AFR (12.6–13.0:1 NA, slightly richer ~12.5:1 above 5,800 RPM for 91 AKI cooling).
+5	0x0AB22	op_corr_map_8x8_u8	64	0x2C0..0x2FF	1	129/130 hysteretic rich-mode / open-loop transition contour. Live-tune seamless closed-to-open loop transition on tip-in without mid-range bog.
+6	0x0A652	warm_fuel_enrich_4x4_u8	16	0x300..0x30F	1	Warm load enrichment multiplier; trim transient tip-in fueling for the M4R large plenum + open exhaust.
+7	0x09B1E	hi_ect_fuel_weight_4x4_u8	16	0x310..0x31F	1	High-ECT enrichment blend weight; keeps timing safe if coolant climbs during back-to-back pulls.
+8	0x0EA90	mTKHTTW1 (8×1 U8 ECT comp)	8	0x320..0x327	1	High-coolant component protection fueling curve; fine-tune heat-soak compensation on dyno/street.
+9	0x0F692	af_target_curve_a (16×1 U16)	32	0x328..0x347	1	Closed/part-load target AFR curve (stock flat 7290 / ~14.7); allows subtle high-load closed-loop richening (0x0F692 has zero interior mov.l hits).
+10	0x09106	mABFCMPV (U16 A/F clamp)	2 (+2)	0x348..0x34B	1	A/F feedback target floor/clamp so ECU target requests aren't capped back to stoich prematurely.
+11	0x0910C	af_hi_egt_thresh (U16)	2 (+2)	0x34C..0x34F	1	High-EGT / enrichment entry threshold; live-tunable catless threshold adjustment.
+12	0x097F4	load_norm_100pct (U16 30914)	2 (+2)	0x350..0x353	5	Cylinder filling / 100% load normalizer; lets you shift table load-axis utilization (BFS scaling) for the better-breathing M4R manifold + header.
+13	0x094EE	op_gain_q15 (U16 27891)	2 (+2)	0x354..0x357	2	Q15 air-to-load operating gain; complements 0x097F4 and 0x0FEE0 when aligning real vs. modeled load.
+14	0x0D8D6	mTENGMAP (16×16 U16)	512	0x358..0x557	1	Primary operating torque lookup map; rescale mid-to-high RPM torque demand curve (4,500–7,100 RPM) to match M4R VE peak instead of falling off early.
+15	0x0CD56 + 0x11FC4 (paired)	throttle_map_16x16_u16	512	0x558..0x757	19 (11+8)	ETC throttle opening vs. torque/RPM. Pre-tuned non-restrictive top-end + crisp transient tip-in; always written atomically to one canonical RAM slot so 0x0CD56 and 0x11FC4 never diverge (avoids DTC 0x54 / P2101).
+16	0x095D6 (optional)	rev_limit_blk_16b	16	0x758..0x767	1	(Optional 16th/final descriptor) Exposes all rev-limit words (0x095D6..0x095E5) via base offset so different Switcher Pages can run distinct RPM cuts (e.g., 4,000 Valet vs 7,000 Street vs 7,100 Track). Zero interior mov.l collisions verified.
+
+    Capacity Totals:
+
+        Slots 1–15: 1,880 B (0x758 B), 15 / 16 descriptors, 168 B free, 42 retargeted mov.l pool entries.
+
+        Slots 1–16 (with switchable 0x095D6): 1,896 B (0x768 B), 16 / 16 descriptors, 152 B free, 43 retargeted mov.l pool entries.
+
+    Note on VTC (0x0C756/0x0CB56): Intentionally excluded from Stage-2 live RAM because V24 still lists 0x0C756/0x0C956 as unverified correction surfaces and 0x0CB56 as QH0 inverse (512 B each would displace mTENGMAP or throttle_map). If VTC physical intake cam phase maps are later proven, they can be flashed in Stage 1 or swapped in for 0x0D8D6.
+
+Phase 3 — 5-Page Flash Switcher Layout (0x0C39A0..0x0C61A0) & Validation Protocol
+
+The 5 × 0x800 B (10 KiB) flash pages carry your calibrated Stage-2 profiles at boot and via CAN SID 0xA2 subcommand 0x04 (CRC-32 verified):
+Page	Profile	Ignition (0x09C2E/0x0A0F2)	Fuel (0x0A552/0x0AB22)	Throttle / Rev (0x0CD56 / opt 0x095D6)
+Page 1 (Default)	91 AKI Daily / Sport	Conservative -1.5° below knock threshold on 91	12.6–12.8:1 WOT, smooth cruise	Linear 1:1, 7,000 soft / 7,100 hard
+Page 2	91 AKI Crisp / Track	Optimal 91 AKI edge timing (live-tuned on dyno/logs)	12.5:1 above 5,500 RPM heat guard	1:1 fast tip-in, minimal dashpot, 7,100
+Page 3	87 / Bad-Gas Safe	-3° to -4° global high-load retard	+4% safety enrichment	Softened pedal / 6,400 RPM ceiling
+Page 4	93 AKI / Race Map	Full MBT / +2° high-load timing for 93 octane	12.7:1 peak torque fueling	Maximum aggressive 7,100 RPM
+Page 5	Valet / Emission Check	OEM stock timing	OEM closed-loop bias	Capped 0x0CD56 opening + 3,800 RPM cut (if slot #16 enabled)
+End-to-End Build, Bench & Road Execution Order
+
+    Milestone A — Patcher Readiness & Clean Port Verification:
+
+        Implement Phase 0 upgrades in tools/uprev_live_sci_port.py (address-pinned el19a preset + --table shared alias syntax + interior-mov.l guard) and expand tools/test_uprev_live_sci_port.py.
+
+        Build a Stage-0 Pass-Through Test ROM (stock bytes in all 16 live slots, all 5 pages identical) and validate:
+
+            verify_all_checksums() reports OK across main16, ck_style1, cal16.
+
+            can_sid_dispatch + init_ram_copy_hook cold/warm boot checks (0xAA5555AA guard intact).
+
+            On-car / bench CAN (ATSP6 / 0x7E0 -> 0x7E8): A2 03 01 status, A2 05 ext status, A2 06 01..05 CRC match, A2 07 00..0F descriptor dump matches manifest offsets 1:1.
+
+    Milestone B — Stage-1 Flash Tune & Log Baseline:
+
+        Flash the Stage-1 calibrated + mirrored-stock Stage-2 ROM (Pages 1–5 still stock Stage-2 initially).
+
+        Verify zero false P0101 / P0300 (SMF) / P2101 (ETC) codes, clean 750–800 RPM idle, crisp rev-hang elimination without stalling on clutch-in, and verify 7,000/7,100 RPM limiter behavior.
+
+    Milestone C — Live Tuning Stage 2 (SID 0xA2) Over Wideband + Knock Audio:
+
+        Step C1 (Airflow / Fuel First): Drive part-throttle & steady sweeps; adjust 0x0FEE0 (MAF) + 0x097F4/0x094EE so STFT+LTFT stay within ±3% on M4R manifold + pod intake. Dial 0x0F692/0x09106/0x0AB22 transitions, then dial WOT 0x0A552 to 12.6–12.8:1 on 91 AKI.
+
+        Step C2 (Torque / Throttle Balance): Smooth 0x0D8D6 + 0x0CD56 (+0x11FC4) mid-to-high RPM curve (4,500–7,100 RPM) for linear pull.
+
+        Step C3 (Ignition Last): Raise 0x0A0F2 ceiling, then increment 0x09C2E (+0x09DAE) in 1° steps while logging knock count/retard & audio until MBT or 91 AKI knock-free ceiling minus 1.5° safety margin (Page 1/2), leaving Page 3 (-3°) and Page 4 (93 oct) pre-populated.
+
+    Milestone D — Final Permanent Flash Lock-In:
+
+        Export all live-tuned RAM tables (A2 01 dump), bake them into the 5 flash pages + Stage-1 baseline binary, re-run uprev_live_sci_port.py checksum & interior-pointer verification, and flash the finished 5-map ROM so all tunes persist across battery disconnects (warm-boot 0xAA5555AA + cold-boot crc32 reload).
+
+        Operational Rule: Only trigger A2 04 <page> map switching at idle / zero throttle / key-on because copy_page_raw masks interrupts (IMASK=0xF) across the 2 KiB RAM copy.
+
+Handoff Checklist for ChatGPT Audit
+
+    Confirm Phase 0 shared-alias --table 0xA+0xB:LEN:label + interior-mov.l collision scanner implementation in tools/uprev_live_sci_port.py.
+
+    Confirm whether Slot #16 (0x095D6 16 B rev limit) is desired for switchable Valet/Track RPM cuts (16/16 descriptors, 152 B free) vs. locked Stage-1 rev limit (15/16 descriptors, 168 B free).
+
+    Double-check V24 XML scaling/compu-methods on 0x0E291, 0x0E4BC, 0x0E24D, 0x0E2C1, 0x0EB30, 0x100BE, and 0x1284A before writing Stage-1 static values.
+
+notes - rev limiter will not need live tuning - this car has no catalytic converter, and emissions controls follow local regulations -because 1) the 'sport' mode is intended for track use, and 2) the local emissions standards do not regulate ecu calibration in any way - we will not consider resultant emissions as a factor in our tune
+Gemini Hydrogen
+Ran for 1m 6s
+Worked for 1m 5s
+
+Acknowledged — updating the Master Workplan to lock in those parameters. Removing rev-limiter live tuning and dropping catalyst/emissions constraints simplifies the Stage-2 pool and removes several factory Stage-1 bottlenecks:
+1. Stage-2 Live Pool Locked at 15 Descriptors (1,880 B / 2,048 B)
+
+    Drop #16 (0x095D6): Rev limiter (7,000 RPM soft / 7,100 RPM hard, ~6,950 recovery) stays permanently in Stage-1 Flash.
+
+    Final Live Allocation: Exact 15 descriptors / 17 ROM surfaces (0x09C2E+0x09DAE, 0x0A0F2, 0x0FEE0, 0x0A552, 0x0AB22, 0x0A652, 0x09B1E, 0x0EA90, 0x0F692, 0x09106, 0x0910C, 0x097F4, 0x094EE, 0x0D8D6, 0x0CD56+0x11FC4), totaling 1,880 B (0x758 B), 42 mov.l sites, leaving 168 B + 1 descriptor slot in reserve.
+
+    5-Page Switcher Page 5 Repurpose: Since Page 5 won't have a live Valet rev-cut, repurpose Page 5 as Wet / Low-Grip Track (or Street Rain) using 0x0CD56+0x11FC4 + 0x0D8D6 softened throttle progression (or as an OEM-Comparable Reference page).
+
+2. Zero-Emissions / Catless Calibration Unlocks
+In Stage-1 Flash (Base Layer)
+
+    Eliminate Cat Light-Off / Warm-Up Spark Retard (0x09B2E, 0x0E424 mTA5N, 0x0F276 mTTINJDTW, 0x10984): Replace factory cold/warm-up timing retard (which exists only to dump exhaust heat into a cold catalyst) with clean, conservative mechanical warm-up timing for smooth cold driveability while still protecting cold pistons/bearings.
+
+    Full Decel Dashpot / Rev-Hang Removal (0x0EB30, 0x100BE/0x12A0E, 0x09746..0x09753): Strip out all emissions-driven off-throttle ISC air holding above 1,500 RPM. Keep only the minimal 1,200–1,400 RPM landing cushion and 0x0EFDC underspeed catch-up needed to prevent single-mass flywheel stall on clutch-in.
+
+    Catless DTC Mask (0x1284A SupMask): Suppress P0420 and rear-O2 / catalyst-monitor readiness DTCs cleanly, while leaving primary Bank 1 Sensor 1 A/F, knock sensor (0x08E2F / 0x14EE2), MAF (P0101 ceiling raised, not deleted), and ETC (P2101) diagnostics fully intact for engine/track safety.
+
+In Stage-2 Live Pool (SID 0xA2)
+
+    Repurpose 0x0910C (High-EGT Enrichment Threshold): No catalyst substrate to protect from overheat — calibrate strictly as a sustained track high-RPM exhaust-valve / piston-crown thermal guard (5,800–7,100 RPM), eliminating unnecessary mid-range fuel dumping.
+
+    Free 0x0F692 (af_target_curve_a) & 0x09106 (mABFCMPV): No need to hold 14.7:1 stoichiometric closed-loop bias for 3-way catalyst conversion efficiency. Target crisp midrange/tip-in lambda (~13.5–14.2:1 under rising load via 0x0F692 + 0x0AB22) and clean 12.6–12.8:1 WOT (~12.5:1 top-end on 91 AKI track sessions via 0x0A552).
+
+    Track Ignition (0x09C2E+0x09DAE + 0x0A0F2): Tune strictly for MBT / 91 AKI (Pages 1–2) and 93 AKI (Page 4) knock-free ceiling with zero exhaust backpressure/cat-temp compromises.
+
+Ready for Phase 0 (tools/uprev_live_sci_port.py shared-alias --table 0xA+0xB:LEN:label, interior-mov.l collision guard, and el19a-curated15 address-pinned preset) whenever you want implementation started or after ChatGPT finishes auditing.
+
+I will not use 2 of the map profiles - we want normal/sport/ludicrous - 'normal' will be close to stock, with only slight calibration adjustments as you see fit - 'sport' is the core of our calibration project, and encompasses all of the planned calibration adjustments so far , it will assume 90aki or higher, so we will optimize top-end horsepower, the gearing in the versa makes the initial torque delivery in low gears feel overly torque-y, I don't mind losing some of that in favor of high-rpm hp gains - 'ludicrous' is for testing, and will have close-to-limit ignition advance and burble/popcorn, all short-term-use calibrations that would not be reliable in normal operation - I will use ludicrous to show-off at the track during special events
+Gemini Hydrogen
+Ran for 55s
+Worked for 55s
+
+Updating the Master Workplan to a 3-Page (Normal / Sport / Ludicrous) architecture and adjusting the live pool + Stage-1/2 responsibilities accordingly.
+1. Updated Switcher Layout (--map-pages 3, 0x0C39A0..0x0C51A0)
+
+Dropping to 3 × 0x800 B (6 KiB) saves 4 KiB of flash tail and lets you cycle directly Normal -> Sport -> Ludicrous -> Normal via SID 0xA2 0x04:
+Page	Profile	Intended Fuel / Duty	Throttle / Torque (0x0CD56+0x11FC4, 0x0D8D6)	Ignition (0x09C2E+0x09DAE, 0x0A0F2)	Fuel / Overrun (0x0A552, 0x0AB22, Slot #16)
+Page 1 (Boot)	Normal	90+ AKI / Daily & Baseline	Smooth, near-stock initial ramp & gentle tip-in; full M4R airflow scaling (0x0FEE0) so trims stay healthy	Near-OEM conservative timing with safe 90 AKI top-end margin	OEM-like cruise/AFR (0x0F692), clean fast DFCO (zero pops)
+Page 2 (Core)	Sport	90+ AKI / Core Track & Street	Damped low-RPM surge in low-load/mid-TPS bins (1,500–3,500 RPM) to cure twitchy 1st/2nd gear delivery; aggressive linear opening 4,500–7,100 RPM + raised 0x0D8D6 top-end torque curve for max HP	Live-tuned 90 AKI track border minus 1.5°–2° safety margin up to 7,100 RPM; 0x0A0F2 ceiling raised	12.6–12.8:1 WOT (12.5:1 above 5,800 RPM), clean 0x0AB22 transitions, fast DFCO for sharp decel engine braking
+Page 3 (Test/Show)	Ludicrous	High-Octane / Short-Term Event	Instant 1:1 snappy throttle response + aggressive mid-to-high load torque request	Near-limit high-load advance (0x09C2E + 0x0A0F2); rows 0–1 (2,500–6,500 RPM) retarded -10° to -20° for decel pops	Richer top-end safety margin + slight overrun enrichment (0x0A552/0x0AB22 low-load) + Page-3-only DFCO delay/bypass (Slot #16) for burble/popcorn
+
+    Important Interaction Note on Pedal Mapping (0x0D456 / 0x0D656): Because Stage-1 Flash pedal maps are shared across all 3 pages, make Stage-1 0x0D456/0x0D656 (+0x121C4/0x123C4) clean monotonic 1:1. Then let Stage-2's live-switched 0x0CD56+0x11FC4 (Throttle Map) and 0x0D8D6 (mTENGMAP) differentiate Page 1 (soft/stock-like), Page 2 (tamed low-gear surge + top-end HP bias), and Page 3 (instant aggression).
+
+2. Reclaiming Slot #16 for Per-Map Overrun Burble Isolation
+
+With 0x095D6 (Rev Limit 7,000 / 7,100 RPM) locked permanently in Stage-1 Flash, Slot #16 (168 B spare) is open.
+
+Disassembly check on VERSA f501.bin (0x0481D6..0x0481F8 & 0x048C94) explains why ignition retard alone won't sustain burble once stock Overrun Fuel Cut (DFCO) shuts off the injectors:
+
+    0x0E788 (mTFCRD — Fuel-Cut Retard Delay Curve, 16 B): Verified 1 single mov.l (0x048C94) and 0 interior collisions (stock bytes [90..90, 75..75]). Raising 0x0E788 only on Page 3 delays fuel-cut entry after throttle lift-off while Pages 1 & 2 retain fast stock cut-in.
+
+    0x0868C..0x0868F (4 B, containing 0x0868D mEXNFC=40 @ 0x0481F8 and 0x0868E mEXNRC=30 @ 0x0481E2): sub_481D6 compares U8[FFFF859C+8] (RPM-band selector) against 0x0868D/0x0868E to enable/resume DFCO. If Phase 0 adds sub-offset aliasing (0x0868C:4 with interior offsets +1 0x0868D, +2 0x0868E, +3 0x0868F), Page 3 can raise the DFCO RPM threshold (e.g. > 6,500 RPM) for continuous overrun burble/popcorn down to low RPM while Pages 1 & 2 keep stock 40 / 30 (0 pops).
+
+Recommended Slot #16 choice: Put 0x0E788 (16 B) in Slot #16 as the zero-risk clean option (gives 2–3s lift-off crackles on Page 3), or 0x0868C:4 once Phase 0 byte-offset aliasing is implemented (continuous decel popcorn on Page 3).
+
+    Updated Pool Total: 16 / 16 descriptors, 1,884–1,896 B used (152–164 B free), 43–48 mov.l sites.
+
+3. Safety & Hardware Guardrails for Sport (90 AKI) & Ludicrous
+
+    90 AKI Ceiling on Sport: 90 AKI has markedly lower detonation margin than 93 AKI at high cylinder pressure (5,000–7,100 RPM with M4R plenum + open header). Keep Sport ignition (0x09C2E+0x09DAE) conservative above 4,800 RPM until logged pull-by-pull on your actual 90 AKI fuel; use 12.5:1–12.6:1 AFR past torque peak (5,500+ RPM) for charge cooling.
+
+    Keep Stock Knock Control Intact (0x08E2F / 0x14EE2): Never desensitize knock thresholds in Stage-1 Flash — even on Ludicrous, active OEM knock retard is your primary safeguard if 90 AKI is accidentally in the tank during a Page-3 run.
+
+    Ludicrous Usage Discipline: Keep Ludicrous runs brief (short track show-off bursts / logs with 93+ AKI when testing near-limit WOT advance), as sustained overrun combustion in a catless header drives sharp exhaust-valve and primary-tube thermal spikes.
+
+Immediate Phase 0 Action Items for ChatGPT Audit
+
+    Add --table shared/sub-offset syntax (0x09C2E+0x09DAE:256:warm_ignition, 0x0CD56+0x11FC4:512:throttle_map, and optionally 0x0868C:4 byte-offset retargeting) + el19a-3map preset to tools/uprev_live_sci_port.py.
+
+    Add the automated interior-mov.l collision guard (explicitly allowlisting 0x0FEE0's math-constant hits 0x0FEFD/FF/00 while blocking unaliased struct reads like 0x0974A/C/E).
+
+    Confirm --map-pages 3 end-to-end in tools/test_uprev_live_sci_port.py before generating the Stage-0 pass-through validation ROM.
+
+we should not limit our 'sport' mode calibration breadth/scope in favor of normal or ludicrous
+Gemini Hydrogen
+Ran for 15s
+Worked for 15s
+
+Locked in: Sport is the uncompromised design center for both Stage 1 and the 15-slot Stage-2 live pool. Neither Normal nor Ludicrous will borrow a descriptor slot or dilute a Stage-1 Flash setting.
+Revised Priority Rule Across the 3 Maps
+
+    Stage-1 Flash (100% Sport-First):
+
+        Every flash-only surface (7,000/7,100 RPM rev cut 0x095D6, extended 7,100 RPM axes, 1:1 linear pedal 0x0D456/0x0D656, aggressive rev-hang removal 0x0EB30/0x100BE/0x09746, catless warm-up spark 0x09B2E/0x0E424, raised P0101/SMF thresholds, P0420 mask) is calibrated strictly for Sport with zero detuning for "OEM Normal" feel.
+
+    Stage-2 Live Pool (15 Descriptors / 1,880 B, Sport-Only Selection):
+
+        Keep the 15 Sport-focused descriptors (0x09C2E+0x09DAE, 0x0A0F2, 0x0FEE0, 0x0A552, 0x0AB22, 0x0A652, 0x09B1E, 0x0EA90, 0x0F692, 0x09106, 0x0910C, 0x097F4, 0x094EE, 0x0D8D6, 0x0CD56+0x11FC4) intact.
+
+        Do NOT spend Slot #16 (168 B spare) on a Ludicrous-only burble/DFCO table. Reserve that final 1 descriptor slot + 168 B buffer strictly for Sport, in case live logging uncovers one more spark/fuel modifier Sport needs.
+
+    Normal & Ludicrous Become Pure Derivatives Inside Sport's 15 Tables:
+
+        Normal: Uses the exact same M4R airflow (0x0FEE0/0x097F4/0x094EE) and clean fueling baseline as Sport, with a conservative 0x09C2E spark table and softened low-load 0x0CD56+0x11FC4 / 0x0D8D6 ramps for calm everyday driving.
+
+        Sport (Core Tune): Full unrestricted 90+ AKI optimization — tamed low-gear initial torque delivery (0x0D8D6 / 0x0CD56+0x11FC4), maximum top-end HP (4,500–7,100 RPM), live-tuned 0x0A552/0x0AB22 AFR, and MBT-margin 0x09C2E+0x09DAE spark.
+
+        Ludicrous (Short-Term Event): Lives purely inside the same 15 Sport tables — near-limit high-load 0x09C2E+0x09DAE spark (0x0A0F2 open), instant 0x0CD56+0x11FC4 throttle snap, and overrun burble/pops achieved within the stock Stage-1 DFCO delay window (0x0E788 stock 90 ticks) by retarding low-load overrun rows (0–1) in 0x09C2E and adding slight decel fuel in 0x0A552/0x0AB22 low-load cells.
+
+Boot-Page Choice to Confirm Before Build
+
+    Page 1 is always loaded on cold boot / battery reconnect (init_ram_copy_hook).
+
+        Option A: Page 1 = Normal, Page 2 = Sport, Page 3 = Ludicrous (safe/mild boot after battery reset; switch to Page 2 for Sport).
+
+        Option B: Page 1 = Sport, Page 2 = Normal, Page 3 = Ludicrous (boots straight into your core Sport tune every key cycle).
+
+sport will always be default - the eventual plan is an apk installed to android auto for live-logging, 15 table live-edit, and 3 map switch (I may just expose a sport enable/disable toggle or button and leave ludicrous enable buried deeper in a settings dialog)
+Gemini Hydrogen
+Ran for 20s
+Worked for 21s
+
+That locks in the end-to-end architecture cleanly from ECU flash all the way up to the Android Auto head-unit APK:
+1. Final Switcher & UX Mapping (--map-pages 3, Default = Sport)
+Page	Profile	APK Exposure	Flash Role
+Page 1 (Cold-Boot Default)	Sport	Primary toggle ON (A2 04 01)	90+ AKI uncompromised core tune (all Stage-1 + 15 Stage-2 surfaces built here first). ECU always boots here after battery disconnect.
+Page 2	Normal	Primary toggle OFF (A2 04 02)	Mild derivative inside the same 15 tables (conservative 0x09C2E spark + softer low-load 0x0CD56+0x11FC4/0x0D8D6, keeping shared M4R MAF calibration intact).
+Page 3	Ludicrous	Hidden in Settings dialog (A2 04 03)	Track/event derivative inside the same 15 tables (near-limit high-load 0x09C2E, max throttle snap, low-load overrun retard + decel fuel in the stock Stage-1 DFCO window).
+
+    All 15 live descriptors (1,880 B used, 168 B + 1 descriptor slot reserved strictly for Sport expansion) use the exact Sport-first layout with zero dead EM43A 0xFFFF605E/0xFFFF6060 slots.
+
+2. Android Auto APK Integration Contract (Over CAN 0x7E0 -> 0x7E8, SID 0xA2)
+
+Because SID 0xA2 runs directly inside Nissan's HCAN0 dispatcher (tools/uprev_live_sci_port.md §6), one OBD2/CAN adapter handles live logging + 15-table edits + 3-map switching without toggling cables:
+
+    Manifest-Driven Auto-Discovery on Connect:
+
+        Bundle the patcher's JSON manifest (uprev-live-sci-port-manifest-v1) inside the APK for table names, dimensions (16×16, 8×8, 64×1), U8/U16 endianness, and V24 axis/unit conversions.
+
+        At connect, query A2 03 (guard + 0xFFFF4140), A2 03 01 (15 descriptors, 0x0800 page, 3 maps), A2 05 (active map 1..3), A2 06 01..03 (flash page CRCs), and A2 07 00..0E (live mirror offsets/lengths) to verify 1:1 parity before enabling writes.
+
+    Single-Frame Live Edits (A2 01 / A2 02):
+
+        Requests use B1 = (width << 4) | subcmd + 24-bit offset relative to 0xFFFF4140.
+
+        Tip for ELM327 / Android Auto responsiveness: 1-byte (0x02, 6 B) and 2-byte (0x12, 7 B) writes fit inside a single 8-byte ISO-TP CAN frame (zero multi-frame flow-control overhead). Reserve 4-byte writes (0x22, 9 B = 2 CAN frames) for bulk table uploads, and remember paired tables (0x09C2E+0x09DAE, 0x0CD56+0x11FC4) share one canonical RAM slot automatically.
+
+    Single-Bus Scheduler (Logger + Live Edits):
+
+        Serialize CAN traffic through one command queue on 0x7E0: continuous OEM PID logging (RPM, MAF, Load/BFS, TPS/APS, Spark Advance, A/F Sensor 1, STFT/LTFT, Knock, Coolant) interleaved cleanly with high-priority A2 01/02/04 commands so frames never interleave.
+
+    Safety Interlock on A2 04 Map Switching (IMASK=0xF):
+
+        Because copy_page_raw masks interrupts during the 512-longword copy, gate both the primary Sport/Normal toggle and the buried Ludicrous selector in the APK behind a live-PID safety check (TPS < 1%, RPM < 1,400, VSS = 0 km/h — key-on or stationary idle only).
+
+    Snapshot Export for Permanent Flash Bake-In:
+
+        Live RAM survives warm restarts (0xAA5555AA guard) until a map switch or battery disconnect. Give the APK a "Save RAM Snapshot (A2 01 dump)" button so any road/dyno edits made to Sport/Normal/Ludicrous on Android Auto can be exported back into --map-table / --map-page builds for final ROM flash.
+
+Current Next Step
+
+Proceed to Phase 0 in tools/uprev_live_sci_port.py (el19a-curated15 address-pinned profile, --table 0xA+0xB:LEN:label shared-alias support, interior-mov.l collision guard, and --map-pages 3 test coverage) whenever you are ready to move from planning into code implementation.
+
+save your proposal as a .md
+Gemini Hydrogen
+Ran for 1m 5s
+Worked for 1m 6s
+
+Saved the finalized master workplan to /EL19A_STAGE1_STAGE2_LIVE_TUNING_WORKPLAN.md, covering the Phase 0 patcher audit (tools/uprev_live_sci_port.py), Sport-first Stage-1 Flash surfaces, the 15-descriptor Stage-2 live pool (1,880 B / 2,048 B), the 3-page switcher (Page 1 = Sport default, Page 2 = Normal, Page 3 = Ludicrous), and the Android Auto CAN SID 0xA2 integration contract.
+
+we need to finalize calibration surfaces before proceeding, we can't plan an end-to-end effect chain or final patch contents until we have a full tunable surface index
+Gemini Hydrogen
+Ran for 3m 6s
+Worked for 3m 6s
+
+Built and saved the full target-verified surface index to /EL19A_FULL_TUNABLE_SURFACE_INDEX.md directly from CALIBRATIONS/EL19A_8CMCKRN5_curated_v24.reconciled.preview.xml, VERSA f501.bin, and collect_movl_pool_sites().
+Key Findings From the Full Index Audit
+
+    Verified Intake Cam / VTC Maps Found (0x0A342 & 0x0A382, 64 B each, clean):
+
+        Unlike the larger 512 B QH0 surfaces (0x0C756/0x0CB56), 0x0A342 and 0x0A382 (loc_37BE0 via FFFF85FB.bit7, axes X=0x0DFFA/Y=0x0DFF2) are 8×8 U8 (64 B each) with zero interior mov.l collisions.
+
+        Moving set-and-forget ECT protection (0x09B1E 16 B, 0x0EA90 8 B, 0x0910C 2 B AFR threshold 7275) to Stage-1 Flash frees 3 descriptors and brings 0x0A342 + 0x0A382 (128 B) cleanly into the Stage-2 live pool (14 / 16 descriptors, 1,980 B used, 68 B + 2 descriptor slots still free — e.g. for 0x0AC62 64 B accel fuel or 0x0A0E2 16 B MBT flame speed).
+
+    True QDSPT Rev-Hang Tables Confirmed (0x0E678 & 0x0E688, 16 B each, clean):
+
+        Both hold [0, 18, 18, 18, 47, 47, 47, 25, 3, 0...] (94 L/min plateau), paired with 0x0EFA4 ceiling and 0x0848A/0x0848B reduction rates — all clean for Stage-1 Flash.
+
+    Pedal Progressivity & Torque Ceilings Mapped:
+
+        Full pedal chain verified (0x0D456/0x0D656 + mirrors 0x121C4/0x123C4, 0x10246/0x12A8E, 0x10ECA/0x10EAA + mirrors, 0x0F3D6/0x0F3DE TVO upper limits, 0x10AC4 QH0 upper limit, 0x102E6 disabled 0xFFFF soft rev limit).
+
+    Clarified Two Previously Misnamed/Offset Addresses:
+
+        0x0910C (7275) is a secondary AFR threshold word (not EGT), and 0x12844 (84 B, 200+ mov.l hits) is the Diagnostic/Emissions Eligibility SupMask block (0x1284A is +6 bytes inside it).
+
+Review /EL19A_FULL_TUNABLE_SURFACE_INDEX.md and confirm whether you want live VTC (0x0A342 + 0x0A382) in the final 15-slot live pool (plus what goes in the final 1–2 remaining slots) so we can lock the list and map the end-to-end calibration effect chain.
+
+I want 2 different proposals for filling whatever slots are unsettled within the 15 -Let's also really refine our stage 1 tune - the stage 2 should start with an incredible baseline, based on our complete, end to end operating chain understanding - we have all/most of the calculations and functions solved, so we should be able to generate a system-wide static tune that works cohesively to optimize the 'sport' tune. all of stage 1 is about the sport tune - if we had to sacrifice the other two maps completely, I would elect to generate the 100% best sport tune possible
+Gemini Hydrogen
+Ran for 53s
+Worked for 53s
+Thought for 49s
+
+Calibrating senior engineering proposals
+
+I am diving into the user's advanced calibration request, focusing on generating two distinct proposals to strategically address the unsettled slots within the 15-item framework while ensuring optimal alignment with their high-level technical parameters and operational constraints.
+
+Validating binary scale parameters
+
+I am now conducting a rapid read-only verification directly against the binary and XML files. By confirming the exact scaling, physical units, and stock breakpoints for our key tables, I am ensuring my upcoming dual proposals rest on absolute mathematical precision.
+
+Analyzing binary axis values
+
+I am examining the newly extracted versa f501.bin values, focusing particularly on the RPM axes terminating at 128. Every single data point in this sequence is revealing critical insights into the end-to-end operating chain, allowing me to map out the underlying mechanics with high precision.
+
+Parsing torque curve data
+
+I am correlating the raw axis values with the maximum engine-output torque curve, specifically noting the high-RPM taper. By inspecting throttle map offsets and flat ceilings past peak load, I can precisely identify the factory torque roll-off and map out the remaining operational boundaries.
+
+Unlocking fueling and ignition maps
+
+I am evaluating the fuel compensation and open-loop contours to quantify enrichment ratios, while comparing VTC maps to isolate maximum cam advance parameters. Simultaneously, I am targeting the midrange coolant retard table for zeroing and identifying the rev hang airflow plateau to eliminate unwanted delivery delays.
+
+Recalibrating idle and rev limits
+
+I am calculating precise scaling factors for idle targets and hard rev limits to improve SMF stability. Additionally, I am inspecting unconstrained torque ceilings and high-RPM throttle-load thresholds, pinpointing the exact calibration parameters responsible for triggering P0101 codes with aftermarket intakes.
+
+Decoding Critical Binary Memory Map
+
+I just caught a massive breakthrough in the binary read, instantly aligning the entire puzzle with surgical precision. By applying the twelve-point-five multiplier to those eight unsigned words at address nine-five-D-six, the core ROM structure has finally cracked open into total clarity.
+
+Map Manual Transmission Rev Limits
+
+I am analyzing the specific mapping differences for the manual transmission variant. By mapping the exact raw U16 values, I see how the hard cut entry and recovery thresholds differ from the automatic calibrations, specifically isolating why those sentinel values at index three and seven are configured as they are.
+
+Calculate Custom Rev Limit Hysteresis
+
+I am now fine-tuning the exact threshold values for the new rev limit. By setting the hard fuel cut to 7,100 RPM and the recovery to 6,950 RPM, I am establishing a tight hysteresis to prevent bogging, while also evaluating torque taper configurations near the redline.
+
+Calibrate High RPM Axis Scalers
+
+I am evaluating the axis scalers to eliminate the sixty-four-hundred RPM ceiling. By extending the top columns through seventy-two-hundred RPM and compressing redundant low-end bins, I can unlock dedicated fuel, spark, and throttle resolution for the upper range.
+
+Evaluate Live Pool Descriptor Slots
+
+I am now comparing side-by-side proposals for the remaining slots in the live tuning pool. By cross-referencing the VTC tables and axis mappings, I am locking down a cohesive Sport Stage configuration derived from the verified equations.
+
+Allocate Final Live Pool Descriptors
+
+I am assembling the non-negotiable core for the final live pool, locking in twelve essential descriptors totaling eighteen-sixteen bytes. This anchors warm ignition, torque mapping, and air charge scalers, leaving two-thirty-two bytes free to finalize the remaining slot proposals.
+
+Determine Optimal Airflow Slot Allocation
+
+I am verifying the remaining 196 bytes across three open slots to finalize my configuration. By validating the exact byte arithmetic for the live pool, I am weighing Proposal One to maximize intake cam and VTC map accessibility, ensuring complete airflow-to-cam breathing control for the setup.
+
+Finalize Live Tuning Slot Allocation
+
+I am committing to Proposal 1, locking in intake cam maps and wall-wetting fuel compensation to fully support the M4R plenum upgrade. This maximizes upper RPM volumetric efficiency and optimizes low-gear torque.
+
+Map Transient Fuel And Spark Trims
+
+I am integrating transient AFR correction, MBT flame speed, and ignition timing clamps into the final descriptors. By locking these in, I am eliminating any risk of secondary tables conflicting with live dyno tuning while maintaining peak combustion stability.
+
+Here are two concrete 15-slot live-pool proposals plus a cohesive, chain-by-chain Sport Stage-1 + Stage-2 Baseline specification verified directly against the actual stock bytes and scalings in VERSA f501.bin.
+Part 1 — Two Proposals for the 15-Slot Live Pool (<= 2,048 B, <= 16 Descriptors)
+
+Twelve core Sport surfaces (1,852 B, 12 descriptors) are settled regardless of option:
+
+    0x09C2E+0x09DAE (256 B, shared) — Warm Ignition
+
+    0x0A0F2 (64 B) — Active Ignition Advance Ceiling (ROM[0x08CD3]=0x80 active)
+
+    0x0FEE0 (128 B) — mQTBL MAF / Airflow Conditioning
+
+    0x0A552 (256 B) — Fuel Compensation Main
+
+    0x0AB22 (64 B) — Rich / Open-Loop Transition Contour
+
+    0x0A652 (16 B) — Warm Fuel Enrichment Multiplier
+
+    0x0F692 (32 B) — A/F Feedback Target Curve A (7290 stock)
+
+    0x09106 (2 B -> 4 B aligned) — mABFCMPV A/F Target Clamp (7350 stock)
+
+    0x097F4 (2 B -> 4 B aligned) — 100% Load Air Charge Scaler (30914)
+
+    0x094EE (2 B -> 4 B aligned) — Operating-Model Q15 Gain (27891)
+
+    0x0D8D6 (512 B) — mTENGMAP Operating Torque Map
+
+    0x0CD56+0x11FC4 (512 B, paired) — Throttle Map A & Mirror B
+
+That leaves 196 B and 3 open slots (#13, #14, #15) (with slot #16 available as emergency headroom).
+Proposal A — "Live VTC Breathing + Top-End Power" (Recommended for M4R + Open Header)
+
+Moves set-and-forget ECT enrichment (0x09B1E, 0x0EA90, 0x0910C) to Stage-1 Flash and fills #13–#15 with real-time intake cam phasing + tip-in/flame control:
+
+    #13 — 0x0A342 (64 B, clean): Intake Cam / VTC Map A (FFFF85FB.bit7=0, stock [90..145]).
+
+    #14 — 0x0A382 (64 B, clean): Intake Cam / VTC Map B (FFFF85FB.bit7=1, stock [99..143]).
+
+    #15 — 0x0AC62 (64 B, clean): Acceleration Fuel Comp Bank 1A (8×8 U8) for live tip-in wall-wetting dialing on the large M4R plenum (or swap for 0x0A0E2 16 B MBT Flame Speed if you prefer 52 B spare alongside slot #16).
+
+    Totals: 2,044 B / 2,048 B (4 B free) w/ 0x0AC62, or 1,996 B (52 B + 1 slot free) w/ 0x0A0E2.
+
+    Why choose Proposal A: On an MR18DE with an M4R 2.0L intake manifold and open header, intake cam timing (0x0A342/0x0A382) is the single biggest lever for trading excess 2,000–3,500 RPM torque for 5,000–7,100 RPM breathing. Live-tuning VTC alongside spark & fuel eliminates guesswork without reflashing.
+
+Proposal B — "Pure Fuel/Spark Authority (Static VTC in Stage 1)"
+
+Locks tuned VTC maps (0x0A342/0x0A382) statically in Stage-1 Flash and dedicates #13–#15 to zero-clamp spark & secondary AFR authority:
+
+    #13 — 0x0B756 (128 B, clean): AFR Correction Map Bank 1 (8×8 U16, fine trim layer paired with 0x0A552).
+
+    #14 — 0x0A0E2 (16 B, clean): MBT Flame Speed Map (4×4 U8, burn-speed spark correction).
+
+    #15 — 0x0AC12 (16 B, clean): Ignition Timing Clamp / Trim Threshold Map (4×4 U8, guarantees upstream clamp doesn't cap 0x09C2E).
+
+    Totals: 2,012 B / 2,048 B (36 B + 1 slot free).
+
+    Why choose Proposal B: Zero risk of upstream spark burn/clamp tables or Bank-1 AFR trim layers resisting your live edits on dyno day; best if you are already confident in a fixed static VTC curve.
+
+Part 2 — Cohesive End-to-End Sport Operating Chain (Stage 1 + Stage 2 Baseline)
+
+Because every stage feeds the next, Stage 1 clears all artificial OEM bottlenecks, extends RPM resolution to 7,200 RPM, fixes SMF/catless hardware behavior, and establishes clean airflow math, while Stage 2's initial static baseline arrives 85–90% dialed on flash day one.
+Chain 1: RPM Axes & Rev Limiter (6,400 -> 7,100 RPM)
+
+In VERSA f501.bin, all four primary RPM axes cap at 128 × 50 = 6,400 RPM, causing Fuel, Spark, Throttle, and VTC to freeze above 6,400 RPM.
+
+    Stage-1 Axis Extension:
+
+        Extend 0x0E4BC (Spark), 0x0E291 (Fuel), 0x0E2C9 + mirror 0x128AE (Throttle), and 0x0DFF2 (VTC) top breakpoints out to 128, 136, 144 (6,400, 6,800, 7,200 RPM) by consolidating redundant 400–600 or 2,400–2,600 mid bins and re-interpolating every dependent surface (0x09B2E, 0x09C2E, 0x09DAE, 0x0A552, 0x0CD56, 0x11FC4, 0x0A342, 0x0A382) to match the shifted breakpoints.
+
+        Verify 0x0FC10 (P0101 RPM axis, 16×U16) — stock [400..1850] (×4 = 1,600..7,400 RPM) already covers 7,100 RPM.
+
+    Stage-1 Rev Limiter (0x095D6..0x095E5, verified 12.5 RPM/count):
+
+        Stock words: [524, 368, 368, 65534, 500, 368, 368, 65534] = 6,550 RPM cut / 6,250 RPM recovery (4,600 cold/alt).
+
+        Sport Stage-1 Target: Set 0x095D6 = 568 (7,100 RPM hard cut), 0x095DE = 556 (6,950 RPM tight recovery for crisp bounce instead of a 300 RPM bog), and configure 0x102E6 (1×8 U16, stock 0xFFFF disabled) as a 7,000 RPM soft torque taper (if its verified axis spans to 7,000, otherwise step 0x095D6 to 560/568).
+
+Chain 2: Pedal -> Torque Request -> Throttle Opening (1:1 Response + Less Low-Gear Surge)
+
+    Stage-1 Pedal & Ceilings (0x0D456 / 0x0D656 + Mirrors 0x121C4 / 0x123C4, 0x10246, 0x0F3D6/0x0F3DE, 0x10954):
+
+        Confirm 0x090CC = 32767 (0x7FFF unclipped) and 0x10246/0x12A8E = 32768 (1.000 unity).
+
+        Shape 0x0D456 / 0x0D656 (+ mirrors 0x121C4/0x123C4) cleanly linear (1:1 pedal-to-request), keeping only tiny progressive slope in the first 0–8% pedal travel so 1st gear with the single-mass flywheel + damper delete isn't an on/off switch.
+
+        Flatten 0x0F3D6/0x0F3DE ([255, 255, 67, 67, 168, 196, 224, 255]) in the 4,400+ bins so throttle blade ceiling hits 255 (100%) earlier, and flatten the factory high-RPM roll-off in 0x10954 ([35004 -> 34988 -> 34797 -> 34524]) plus raise 0x10AC4 (64848 QH0 flow cap) if M4R breathing hits the flow ceiling.
+
+    Stage-2 Baseline (0x0D8D6 mTENGMAP & 0x0CD56+0x11FC4 Throttle Map):
+
+        Cure Short-Gear Surge & Boost Top-End: In 0x0D8D6 (32182..34434) and 0x0CD56+0x11FC4 (32478..34434), soften slightly (-5% to -10%) in the 1,500–3,200 RPM low/mid-load zone to calm 1st/2nd-gear torque spike, then eliminate the flat 34066 high-RPM plateau and open monotonically across 4,800–7,200 RPM so WOT airflow drives straight to 7,100 RPM.
+
+Chain 3: Airflow -> Load Calculation -> P0101 Rationality Guard
+
+    Stage-1 Ceiling Headroom:
+
+        Raise 0x10AF4 / 0x10B14 (P0101 Throttle-Load Ceiling) from stock [768, 349, 240, 213, ..., 192] by +20–25% from 3,600–7,400 RPM (e.g., ~245 up top) and raise 0x0913A (mAFHMAX = 956) by +15% so the pod intake + M4R 2.0L manifold never trips false P0101 limp mode.
+
+        Audit 0x0A8A2 (IAT Comp) for under-hood pod IAT heat-soak stability.
+
+    Stage-2 Baseline (0x0FEE0, 0x097F4, 0x094EE):
+
+        Keep 0x097F4 (30914) and 0x094EE (27891) stock at first flash while applying a mild +3% to +6% high-flow MAF curve adjustment in 0x0FEE0 (> 2.5V region) matching larger M4R plenum induction, then dial exact LTFT (±3%) live via A2 02.
+
+Chain 4: Rev-Hang Elimination & Light-Flywheel Idle Control (All Stage-1 Flash)
+
+    Zero-Hang QDSPT (0x0E678 & 0x0E688, identical 16 B curves):
+
+        Stock [0, 18, 18, 18, 47, 47, 47, 25, 3, 0...] (94 L/min hang from 1,600–2,800 RPM).
+
+        Sport Target: Cut 1,600–3,200 RPM to [12, 4, 0, 0, 0...] (24 -> 8 -> 0 L/min) while keeping [0, 14, 14, 12] (28 / 24 L/min) in 400–1,200 RPM as an anti-stall landing net for the single-mass flywheel. Keep 0x0E678 == 0x0E688.
+
+    Anti-Stall Idle & Catch-Up (0x0EDF0, 0x0EFDC, 0x100BE/0x12A0E, 0x09746..0x09753):
+
+        Bump warm idle in 0x0EDF0 from 56 (700 RPM) to 62–64 (775–800 RPM).
+
+        Increase 0x0EFDC ([0, 8, 16, 24, 32, 40, 48, 56]) underspeed catch-up gain by +20% below target to prevent clutch-in dips.
+
+        Trim 0x09746..0x09753 PI torque-follower damping slightly in Flash for crisp tip-out response.
+
+Chain 5: VTC + Fuel + Ignition + Knock (Power Production & 90+ AKI Safety)
+
+    Stage-1 Pre-Calibrations:
+
+        Catless Warm-Up Cleanup: Flatten 0x0E424 (mTA5N) ([0,0,0,82,192,192,192,225...] -> 0) and remove cat-heating retard in 0x09B2E (Cold Spark) so warm-up runs crisp without exhaust-heat dumping.
+
+        Knock Protection (0x082E3..0x08ECB, 0x14EE2): Keep 100% stock & active up to 7,100 RPM (90+ AKI mechanical fuse).
+
+        SMF Misfire & Catless DTCs: Widen high-RPM crank roughness thresholds in 0x0B012/0x0B112/0x0B212 (> 3,500 RPM) to prevent false P0300 with the light flywheel; mask P0420 / rear-O2 cat monitor bits in 0x12844 (SupMask).
+
+        Fluid Heat Protection (0x09B1E / 0x0EA90 if in Stage 1): Leave slightly enriched above 100°C ECT as passive track heat-soak protection.
+
+    Stage-2 Initial Static Sport Baseline:
+
+        VTC (0x0A342 / 0x0A382, Proposal A Stage-2 or Proposal B Stage-1): Trim slight overlap below 2,800 RPM (calms 1st/2nd low-end hit + smoother idle), hold peak mid-range advance 3,200–5,200 RPM, and taper overlap gracefully from 5,400 -> 7,100 RPM to prevent high-RPM intake reversion on the M4R manifold + open header.
+
+        Fuel (0x0F692, 0x09106, 0x0AB22, 0x0A552): Open-loop target via 0x0F692 (7290 -> ~6800 at higher loads for crisp ~13.6:1 midrange response) and 0x0A552 tapered smoothly to 12.7–12.8:1 (~134–138 raw) at 4,500–5,800 RPM, fattening slightly to 12.5:1 (~140 raw) from 5,800–7,100 RPM for 90+ AKI charge cooling.
+
+        Ignition (0x0A0F2 & 0x09C2E+0x09DAE): Raise 0x0A0F2 high-RPM cells (150–155 -> 165–170) so the ceiling won't clamp live advances; set initial static 0x09C2E+0x09DAE cleanly smoothed into 6,800–7,200 RPM with -1.5° conservative safety buffer for 90 AKI, ready to dial up step-by-step live over CAN SID 0xA2 while logging knock.
+
+Your Decision to Lock Final Patch Contents
+
+Pick Proposal A (Live VTC 0x0A342+0x0A382 + 0x0AC62 or 0x0A0E2) or Proposal B (Live 0x0B756 + 0x0A0E2 + 0x0AC12, static VTC) — once picked, all 15 descriptors + Stage-1 surfaces are 100% locked and we can finalize exact Phase 0 patcher edits and Stage-1/Stage-2 table deltas.
+
+I have to consider the two options before I decide -side question, how many slots would be ideal for an optimum stage 2 tune AND how involved would a patch retool be?
+Gemini Hydrogen
+Ran for 1m 14s
+Worked for 1m 14s
+Thought for 36s
+
+Investigating hardware memory limits
+
+I am diving straight into the SH7058 RAM map and examining the exact limits in tools/uprev_live_sci_port.py. By inspecting these source files directly, I will ensure my final response delivers 100% verified engineering facts rather than vague estimates.
+
+Unpacking critical data file segments
+
+\n\nI am diving straight into the raw VERSA f501.bin data to extract vital metrics. Now, I am zeroing in on tools/uprev_live_sci_port.py between lines 1920 and 2550, specifically inspecting the signature block logic to verify our next operational steps.
+
+Analyzing hardware and memory limits
+
+I am currently cross-referencing our newly extracted data with the underlying physics and RAM constraints of VERSA f50. By calculating the exact memory overhead, I can determine the precise number of slots required to achieve an optimum Stage 2 tune without risking system bottlenecks.
+
+Mapping Tier 1 tuning slots
+
+I am now reviewing the essential dynamic power and airflow variables, confirming that twelve specific slots consume 1,852 bytes. This breakdown validates our structural limits and ensures precise calibration control for ignition and fuel mapping without exceeding hardware boundaries.
+
+Integrating Tier 2 tuning components
+
+I am now mapping out the Tier 2 high-value breathing and spark surfaces, accounting for an additional 288 bytes. By evaluating these specific intake, fuel-comp, and flame-speed parameters, I am locking down transient calibration while intentionally bypassing redundant maps to preserve our strict memory allocation.
+
+Optimizing final descriptor allocations
+
+I am weighing safety constraints against memory limits, concluding that a strict seventeen-descriptor minimum at roughly 2,076 bytes hits our zero-compromise optimum. By strategically swapping redundant parameters and trimming just twelve bytes, I can cleanly finalize our ideal layout without breaching the 2,560-byte boundary.
+
+Pinpointing exact free RAM windows
+
+I am evaluating the SH-2 assembly and RAM maps to identify contiguous free memory. With a strict limit of 2,304 bytes at 0xFFFF4100 and no larger contiguous windows available, I am verifying these exact boundaries to prevent relocation risks during runtime execution.
+
+Auditing flash and script boundaries
+
+I am evaluating the scripting implications of expanding our payload from 2,048 to 2,240 bytes. Since this precisely fits our current contiguous RAM hole, I am scanning the uprev tools to verify that our flash tail and copy routines can handle the adjusted page size cleanly.
+
+Validating signature block expansion
+
+I am confirming that expanding signature block descriptors from sixteen to twenty-four requires only minor byte adjustments without breaking the CAN protocol. Because our live handlers dynamically read page sizes and table counts, I am finalizing this structural extension to safely integrate the updated payload.
+
+Calculating zero-complexity payload yields
+
+I am assessing the value of expanding to a 2,240-byte allocation with twenty descriptors. This yields an eighteen percent data increase with zero architectural complexity, letting me combine both proposals seamlessly while avoiding split-RAM banking or CAN modifications, keeping the entire implementation clean and robust.
+
+Inspecting live script hardware data
+
+Analyzing the verified ground truth from the live uprev script, I've locked down the exact RAM ceiling specified for the target hardware. This concrete detail from VERSA f501.bin ensures our memory configuration parameters align precisely with physical constraints before proceeding further.
+
+Calculating exact live-mirror payload capacity
+
+I am now evaluating the largest contiguous free RAM window, which yields 2,304 bytes. After subtracting the 64-byte control header, the maximum live-mirror payload reaches 2,240 bytes. This provides an extra 192 bytes over the previous ceiling to optimize our shared core Stage-2 slot layout without compromise.
+
+Optimizing the final stage-two tune
+
+I am finalizing our NA MR18 Stage-2 configuration by mapping 17 descriptors totaling 2,076 bytes. This edges just past the stock 2,048-byte wall, seamlessly incorporating the VTC maps, tip-in acceleration fuel comp, and MBT flame speed data to lock in peak engine performance.
+
+Evaluating expanded descriptor thresholds
+
+I am weighing the inclusion of the IAT compensation map, accel fuel comp 1B, and MAF upper bound scalar. This pushes our total up to 20 descriptors and 2,208 bytes, safely staying beneath the 2,240-byte limit while leaving static mechanical and diagnostic tables for the Stage-1 flash.
+
+Refactoring script for dynamic page sizes
+
+I am updating tools/uprev_live_sci_port.py to support configurable page sizes up to 0x8C0 bytes. By replacing hardcoded checks and bit-shift multipliers with dynamic logic, I am ensuring seamless backward compatibility while accommodating our expanded 24-descriptor payload without altering the core CAN SID protocol.
+
+Integrating dynamic SH-2 execution logic
+
+I am now implementing the SH-2 dynamic runtime loop utilizing mulu.w and sts macl, r0 for efficient 4B-aligned page sizing. I've also verified that the sig_block and can_sub7_tabledesc structures cleanly extend past 64 bytes without requiring opcode modifications, keeping the entire retool low-risk.
+Read 2 files
+
+Here is the exact breakdown for both questions based on VERSA f501.bin’s SH7058 memory map and tools/uprev_live_sci_port.py:
+1. Ideal Number of Stage-2 Live Slots for an Optimum Tune
+
+If you combine all dynamic tuning surfaces from both options (zero compromises for the M4R manifold + open header + pod intake + 91 AKI Sport baseline):
+
+    The Sweet-Spot Optimum (17 descriptors / 2,076 B):
+
+        12 Core slots (1,852 B): Warm Ignition (0x09C2E+0x09DAE), Ign Ceiling (0x0A0F2), MAF mQTBL (0x0FEE0), Fuel Main (0x0A552), Open-Loop Contour (0x0AB22), Warm Fuel (0x0A652), A/F Target (0x0F692), mABFCMPV (0x09106), 100% Load Scaler (0x097F4), Operating Q15 Gain (0x094EE), mTENGMAP (0x0D8D6), Throttle A/B (0x0CD56+0x11FC4).
+
+        + 5 Remaining High-Value Dynamic Surfaces (+224 B):
+        13. 0x0A342 (64 B) — Intake Cam / VTC Map A
+        14. 0x0A382 (64 B) — Intake Cam / VTC Map B
+        15. 0x0AC62 (64 B) — Accel Fuel Comp 1A (M4R plenum tip-in)
+        16. 0x0A0E2 (16 B) — MBT Flame Speed (4×4)
+        17. 0x0AC12 (16 B) — Ignition Clamp / Trim Threshold (4×4)
+
+        Notice how close that is: the true zero-compromise optimum is just 1 descriptor and 28 bytes over the current 16-descriptor / 2,048 B (0x800) wall.
+
+    Deluxe Live Ceiling (18–20 descriptors / 2,140–2,208 B):
+    Adds 0x0A8A2 (64 B, IAT Compensation for pod heat-soak), 0x0ACA2 (64 B, Accel Fuel 1B), and optionally 0x0913A (2 B -> 4 B aligned, mAFHMAX scalar).
+    Beyond 17–20 slots, diminishing returns hit immediately—everything left in ROM (QDSPT rev hang, idle target/catch-up, misfire thresholds, SupMask, RPM axes, rev limit) is set-once hardware calibration that belongs in Stage-1 Flash.
+
+2. How Involved a Patch Retool Would Be
+
+There are two completely different effort tiers depending on one hardware RAM boundary in VERSA f501.bin:
+Threshold	Hardware Reality (VERSA f501.bin)	Code Changes (tools/uprev_live_sci_port.py)	Verdict
+Up to 0x8C0 B (2,240 B payload) & 24–32 descriptors	Fits cleanly in one contiguous RAM block: 0xFFFF4100..0xFFFF4A00 is 2,304 B (0x900 B) free (0x40 header + 0x8C0 mirror). Flash tail has 250 KB free (3 × 0x8C0 = 6,720 B is trivial). Zero CAN SID 0xA2 wire-protocol changes (A2 03 01 already reports dynamic count & page size).	Surgical (~100–150 lines + tests):
+1. Parameterize page_size up to 0x8C0 instead of rejecting != 0x800 (lines 1553, 1609, 1637, 2701, 2906, 3067).
+2. Replace the (target - 1) * 0x800 bit-shifts (shll8; shll2; shll) in can_sub4_map (lines 2294–2296, 2319–2321) with a mulu.w against L_CAN_PAGE_SIZE.
+3. Expand rec23 in sig_block from 16 (64 B) to 24 (96 B) or 32 (128 B) descriptors (line 1569, 1910)—can_sub7_tabledesc (add #64) already handles 0..255 unchanged.
+4. Point default auto-RAM selection to 0xFFFF4100 for > 0x840 B allocations and add SH-2 emulator verification tests.	Low risk / high ROI. Unlocks all 17–20 live surfaces in ~1 focused patch + ChatGPT audit.
+Over 2,240 B (> 0x8C0 B)	Hits the hardware wall: VERSA f501.bin has no contiguous free RAM block larger than 2,304 B (0xFFFF4100 and 0xFFFF4C00 are tied at 0x900 B).	Major rewrite: Requires split-bank RAM mirroring (crc32_page, copy_page_raw, init_ram_copy_hook, A2 01/02/07 bank routing across two disjoint RAM holes) plus APK dual-bank translation.	Not worth it for an NA MR18DE build.
+
+Bottom line: Expanding the patcher to 0x8C0 B (2,240 B) / 24 descriptors inside 0xFFFF4100..0xFFFF4A00 is a clean, self-contained retool with zero protocol breakage—and it lets you run every useful dynamic surface (17–20 tables, Option A + Option B combined) instead of dropping VTC or accel/MBT fuel & spark surfaces to stay under 0x800 B.
+
+When you're ready, let me know whether you want to:
+
+    Stay on the frozen 0x800 B / 15–16 slot build (and pick Option A w/ VTC vs Option B w/o VTC), OR
+
+    Greenlight the surgical 0x8C0 B (2,240 B) / 24-descriptor contiguous retool so we can lock in the full 17–19 surface Stage-2 set and move directly into the Stage-1 end-to-end calibration design.
+
+2
+Gemini Hydrogen
+Ran for 10m 8s
+Worked for 10m 8s
+Thought for 4m 49s
+
+Authorizing the surgical contiguous retool
+
+I am now greenlighting the surgical contiguous retool as requested. This will lock in the complete Stage-2 surface set, allowing me to transition directly into designing the end-to-end calibration for Stage-1.
+
+Inspecting remaining script code
+
+I am now thoroughly examining the unread sections of tools/uprev_live_sci_port.py and its test suite. I am scrutinizing SH-2 opcode encodings, RAM allocation logic, CLI flags, backward compatibility, table specifications, and verifying every VERSA f501.bin target address within the canonical Stage-2 descriptor table before writing any new code.
+
+Inspecting codebase and table syntax
+
+Impressed by the codebase's cleanliness and test coverage, I am now cross-referencing tools/test_nissan_sh705x_workbench.py with uprev_live_sci_port.md. My immediate priority is evaluating potential --table syntax enhancements while exhaustively verifying every single detail across all nineteen tables of the EL dataset.
+
+Designing robust backward-compatible descriptor limits
+
+I am now carefully engineering the memory layout to support up to 32 descriptors while guaranteeing zero test regressions. By evaluating the exact sig_block consumers and consumer offsets like sci1_live_rw_handler, I am ensuring our expanded descriptor area integrates seamlessly without disrupting existing binary compatibility.
+
+Analyzing handler logic and padding
+
+I am now closely examining the CAN live read-write handler routines and pointer arithmetic. By evaluating table list lengths and evaluating dynamic padding thresholds, I am determining how to cleanly size record blocks up to 32 descriptors while maintaining exact binary parity for smaller configurations.
+
+Validating descriptor limits and page sizes
+
+I have just confirmed that can_sub7_tabledesc natively handles up to 32 descriptors without instruction changes, and I am now scrutinizing UPREV_MAX_CONTIGUOUS_PAGE_BYTES and RAM window boundaries to safely accommodate these expanded record structures.
+
+Auditing SH-2 assembly instruction limits
+
+I am now thoroughly auditing every SH-2 assembly instruction dependent on page size, specifically examining crc32_page pool values. I am verifying that 16-bit sign-extended displacements and dword calculations correctly handle the expanded page sizes without triggering overflow bugs.
+
+Refactoring dynamic page size pointer math
+
+I am now updating copy_page_raw to dynamically utilize page_size // 4 for pool values and refining the Flash source pointer math in can_sub4_map. By ensuring multiplication routines cleanly scale with arbitrary page sizes up to the limit, I am locking down robust address calculations across all target handlers.
+
+Verify unsigned multiplication and instruction opcodes
+
+I am now meticulously validating the exact SH-2 instruction opcodes for unsigned 16-bit multiplication, confirming that mulu.w targets MACL correctly before executing sts macl, r0. Simultaneously, I am evaluating potential interrupt safety implications regarding MAC register clobbering in our bare-metal environment to ensure execution robustness.
+
+Architecting interrupt-safe multiplication loops
+
+I am now formulating a compact, 100% interrupt-safe loop utilizing register arithmetic to calculate target offsets. By avoiding the MAC register entirely and leveraging preserved registers, I am eliminating any risk of interrupt corruption while streamlining our page-size scaling logic across the handler routines.
+
+Constructing interrupt-safe calculation loop
+
+I am now implementing the finalized six-instruction integer loop for target offset calculations. By optimizing the code path to handle edge cases like a target of one with zero loop iterations, I am ensuring maximum execution speed and safety across all register operations.
+
+Verifying test suites and loop logic
+
+I am now thoroughly reviewing the test suites, specifically examining test_probe_and_port_can_and_both_transports outputs and expected seen_l32 values. By validating our decrement-and-branch (dt/bf) mechanics against existing test expectations, I am ensuring complete regression safety for all target transport handlers.
+
+Validating conditional branch offset ranges
+
+I am now verifying that our conditional branch offsets remain well within the strict -128 to +127 word limits. By carefully checking can_s4_len_ok and can_disp relative jumps against the updated loop structure, I am preventing assembly out-of-range errors while retaining our zero-literal-pool-overhead optimization.
+
+Confirming assembler range assertions
+
+I am now verifying that all relative branches and long jumps, including can_sub4_map and can_live_rw_handler, remain safely within their architectural limits. Relying on _Sh2Asm.finalize() for deterministic range checks, I am ensuring our dynamic page size and table count handlers integrate without boundary violations.
+
+Adapting test suites for extended descriptors
+
+I am now reviewing test assertions in tools/test_uprev_live_sci_port.py that previously enforced a strict sixteen-descriptor ceiling. By updating these test boundaries to support the new thirty-two descriptor limit, I am ensuring our validation suite correctly accommodates expanded configurations without triggering unexpected value errors.
+
+Updating validation tests for new limits
+
+I am now fine-tuning test assertions in our validation suite to match the newly expanded capabilities. By adjusting page size alignment checks to allow 4-byte boundaries and permitting up to 32 descriptors where 17 previously failed, I am aligning test parameters with our robust architectural upgrades.
+
+Investigating table and slot configuration
+
+I am now pivoting to Design Check 2, examining how the --table specification and EL19A custom 19-slot pool interact. After confirming no hits in the Nissan SH705x workbench test tool, I am diving straight into resolve_explicit_ to trace the parameter integration logic.
+
+Detecting redundant table memory allocation
+
+I am analyzing how separate --table arguments handle identical blocks like Warm Ignition and Throttle pairs. Without shared-pair detection, passing them individually wastes significant space, so I am evaluating syntax updates to support grouped aliases or automatic deduplication while keeping default profiles intact.
+
+Verifying candidate table byte structures
+
+I am executing a read-only Python validation on VERSA f501.bin to check every candidate table across our Stage-2 pool. I am verifying interior literals, base address mov.l sites, and confirming exact byte identities for pairs like 0x0CD56 and 0x11FC4 to finalize our precise RAM consumption.
+
+Uncovering Identical Acceleration Payloads
+
+I just realized that two supposedly distinct calibration tables, Accel Fuel Comp 1A and 1B, actually contain identical sixty-four-byte payloads in the stock binary. This unexpected equivalence completely shifts how I need to interpret their addressing structure and mapping logic moving forward.
+
+Optimizing RAM Allocation Budgets
+
+I am mapping out shared RAM slots for identical table pairs like Accel Fuel to maximize efficiency. By tallying verified tables, including warm ignition and VTC curves, I am carefully auditing our byte budget to ensure safe slot consolidation within the limits.
+
+Calculating Aligned Payload Byte Totals
+
+I am now totaling the aligned payloads across our mapped tables, including the operating torque and throttle maps. Accounting for alignment padding and shared structures like Throttle Map A and B, I have tallied an aggregate footprint of 2,144 bytes out of our 2,240 byte budget.
+
+Evaluating Spare RAM Utilization
+
+I am now auditing our remaining ninety-six free bytes to decide whether to pack in smaller curves like VTC or Ignition scalars, or simply leave the buffer as a safe margin. Ensuring 4-byte alignment across these descriptors remains critical for maintaining clean, error-free memory access boundaries.
+
+Establishing Default Page Sizes
+
+I am configuring default page sizes to maintain full backward compatibility while supporting larger profiles. By allowing custom overrides and profile-based settings for memory pages, I can ensure seamless integration across different target workflows without breaking existing manifests.
+
+Verify live RAM targets
+
+I have thoroughly checked all twenty-two calibration targets, encompassing nineteen unique live RAM descriptors and three shared pairs. Cross-referencing against the curated XML preview confirms every single one, validating their specific mov.l execution sites with absolute precision.
+
+Audit memory space constraints
+
+I am counting sixty mov.l sites in VERSA f501.bin and confirming zero interior hazards. The aligned assets total 2,144 bytes, leaving 96 bytes free in the allocation window. I am evaluating whether adding scalar upper bounds like 0x0913A compromises space limits before finalizing these shared targets.
+
+Confirm companion bank identities
+
+I am verifying the byte-identical 0x0AC62 and 0x0ACA2 entries to establish Bank 1A versus Bank 1B companion status. Distinguishing these from Decel Fuel Comp Bank 2A/2B ensures my upcoming script modifications in tools/uprev_live_sci_port.py maintain correct mapping parity.
+
+Finalize script constant values
+
+I am locking down the exact architectural constants and signatures for tools/uprev_live_sci_port.py. I have set the contiguous page maximum to 0x8C0 bytes, capped the absolute SH-2 page size at 0xFFFC, and expanded the descriptor limit to thirty-two to accommodate our growing payload blocks.
+
+Codify stage two slot profiles
+
+I am defining the EL19A_STAGE2_SLOT_SPECS profile, mapping the nineteen unique descriptors and twenty-two ROM tables precisely. Each entry explicitly details its target address, byte length, label, and shared companion status to enforce the 2,144-byte allocation limit.
+
+Implement profile table resolution helper
+
+I am designing a validation function to verify target ROM contents against profile specifications. This helper checks that every entry has at least one execution site and confirms exact byte equality for shared companion tables, preventing misalignments before payload integration.
+
+Incorporate robust validation rules
+
+I am updating resolve_explicit_table_specs to handle shared alias pairs natively via plus-sign syntax while adding stringent checks for fid signatures and SHA payloads. Simultaneously, I am refining build_relocated_live_sci_patch to dynamically validate page sizes, enforce descriptor caps, and compute precise CRC32 dword pools.
+
+Program dynamic page address logic
+
+I am now structuring the dynamic page address calculations for the CAN map handlers, replacing rigid shift instructions with an interrupt-safe loop utilizing L_CAN_PAGE_BASE. Simultaneously, I am refining the signature block sizing logic to dynamically toggle byte lengths based on descriptor counts while preserving legacy compatibility.
+
+Inspect register preservation limits
+
+I am verifying that Pass 2 of the CAN page handler safely preserves r3 while tracking the verified CRC-32 across copy_page_raw. Additionally, I am auditing literal pool distances to ensure all movl_pc instructions remain well within the 1,020-byte forward reach limit before final assembly checks.
+
+Configure dynamic profile allocation sizes
+
+I am updating _mr18_port_target and port_live_sci_to_rom to accept conditional profile flags, ensuring default page sizes switch correctly between 0x800 and 0x8C0. By tying minimum RAM window searches directly to alloc_size, I guarantee enough space for headers and payloads without risking allocation overflows.
+
+Embed SH-2 emulation tests
+
+I am implementing a deterministic mini SH-2 execution test within tools/test_uprev_live_sci_port.py to validate the assembled hook and handler opcodes against VERSA f501.bin. Simultaneously, I am routing the dynamic page size and profile configurations through the CLI manifest rules and workbench hooks to ensure absolute consistency.
+
+Execute cold boot verification sequence
+
+I am simulating the cold boot sequence to ensure the initialization hook correctly copies the 0x8C0-byte page, verifies the IEEE CRC-32, sets up safety guards, and jumps to the original function. I am also testing live RAM read/write commands, warm reboot persistence, and multi-page switching routines.
+
+Verifying signature block structure
+
+I am closely examining lines 1940-1947 to confirm the exact byte calculations for sub3_sig_read under SCI1. By evaluating the table list length against the legacy descriptor threshold alongside the SCI1 flag, I am verifying that the rec23_bytes and sig_block dimensions correctly yield 192 bytes across six thirty-two-byte indexes.
+
+Analyzing memory mapping loops
+
+I am now evaluating the assembly routines in can_sub4_map, specifically tracking the two-pass calculation for source and destination addresses. By stepping through the page-base arithmetic, loop decrements, and pointer offsets, I am ensuring proper memory alignment for the CRC mapping process.
+
+Tracing source address calculation
+
+I am walking through the register state machine for can_s4_src1, tracking how r10 holds the target index and r0 accumulates the page base and size offsets. By manually executing the loop iterations, I am validating that the source address calculation correctly resolves for multi-page targets.
+
+Validating CRC and RAM profiles
+
+I am confirming the CRC-32 validation loop against stored expectations and tracing the register preservation rules through copy_page_raw. Simultaneously, I am evaluating the el19a-stage2 RAM selection logic to ensure req_ram correctly resolves to 0xFFFF4100 when fallback spans are utilized.
+
+Verify memory allocation routines
+
+I am inspecting find_free_ram_windows, is_ram_window_free, and build_relocated_live_sci_patch near 0x0400 within uprev_live_sci_port.py. This final check ensures no hidden assumptions linger before I wrap up nissan_sh705x_workbench.py and proceed to write tests.
+
+Inspecting imports and running test suites
+
+I am advancing to the next phase by updating our step statuses while simultaneously examining the initial imports and helpers within the test file, and executing the existing test suites to establish our baseline expectations.
+
+Verify test suite outcomes
+
+I am thrilled to see that all twelve companion tests passed seamlessly on the first attempt. The sole exception is line 470, which still anticipates a ValueError for seventeen descriptors despite our deliberate increase of the UPREV_MAX_DESCRIPTORS threshold to thirty-two. Even the zero page-size configuration behaved as expected.
+
+Testing invalid page sizes
+
+I am now carefully verifying how to handle incorrect page size parameters in the script. My focus is on ensuring proper test coverage for edge cases like zero, unaligned values, and out-of-range figures, specifically alongside valid address configurations.
+
+Validating stage-two profile limits
+
+I am now verifying the el19a-stage2 profile, confirming that custom page sizes assemble cleanly and descriptor limits properly trigger a ValueError at thirty-three. I am also checking exact payload metrics, RAM boundaries, and target compatibility assertions for transport configurations.
+
+Executing embedded SH-2 emulation
+
+I am now implementing a deterministic SH-2 CPU emulator test to run actual assembled opcodes from the patched binary. This validates stage-two boot sequences, CRC verifications, live read-write operations, and dynamic map-switching routines directly against expected memory states and register behaviors.
+
+Verify branch assembly details
+
+I am carefully checking the SH-2 assembly logic for branch instructions, specifically examining lines 2426 through 2679 of the source files. Confirming these standard instruction patterns ensures my emulator executes all conditional and unconditional jumps with absolute precision.
+
+Calculate descriptor memory offsets
+
+I am analyzing the byte-level record structures in the table descriptors, specifically verifying how the pointer arithmetic at lines 2044 through 2619 correctly offsets through the 32-byte and 64-byte records. This ensures my script accurately validates the page sizes and mask thresholds for the live SCI port assertions.
+
+Analyzing SH-2 delay slots
+
+I am closely examining can_live_rw_handler within MiniSh2Emu to pinpoint subtle instruction behaviors. Specifically, I am evaluating whether bf and bt handle delay slots differently than their delayed variants like bf/s, ensuring my emulation logic accurately reflects these architectural nuances.
+
+Celebrating successful emulator stage two boot
+
+I am thrilled that the test passed immediately on the first try, successfully verifying every single instruction, the cold boot copy routine, the IEEE CRC-32 check, and all the intricate subcommands and descriptors without a single hitch.
+
+Verifying RAM allocation dictionary keys
+
+I just pinpointed the precise keys within probe["ram_allocation"], confirming allocated_bytes and max_table_bytes map directly to the allocation size and effective page size respectively, aligning cleanly with lines 1510 through 1512 of the implementation.
+
+Investigating literal patching count discrepancy
+
+I have just spotted a crucial discrepancy: rl["patched_movl_literals"] evaluates to 41 instead of the expected 60. I am now tracing back through our earlier inline verification runs on specific addresses like 0x0913A and 0x09C2E to isolate exactly where and why this divergence in patching occurred.
+
+Investigating literal count discrepancies
+
+I'm currently tracking down a math mismatch. I just tallied the individual site counts and got a total of sixty, but my previous patched_movl_literals variable only registered forty-one. I need to thoroughly examine the port_live_sci_to_rom function to reconcile this unexpected gap in the data.
+
+Reconciling literal pool metrics
+
+The lightbulb just went off! Lines 3345 through 3352 reveal a crucial distinction: movl_site_count tracks instruction sites tied to a literal pool address, while patched_movl_literals deduplicates those targets by unique effective address. This structural divergence clears up the core discrepancy in our counts.
+
+Executing test and drafting docs
+
+I am now re-running the live sci port uprev test to verify the latest changes while simultaneously drafting the necessary updates across our three core markdown documentation files to ensure all workflows and workplans accurately reflect our current tuning progress.
+
+Calculate the exact output sum
+
+I am tallying up the printed token values to find the exact sum. After reviewing the sequence, I realized the total is 59 instead of 60 due to a specific addition involving hexadecimal values like 0x0AC62 and 0x0ACA.
+
+Validating final instruction reconciliation
+
+Everything is completely crystal clear now. I have successfully reconciled all 59 total mov.l instructions targeting the 22 surfaces throughout the EL19A code section, noting how multiple instructions within the exact same SH-2 subroutines seamlessly share the same program counter reference.
+
+Updating workplan and documentation files
+
+I am now fixing the literal count in my testing script, updating all three markdown documentation files for absolute consistency regarding our contiguous mirror page size and expanded descriptor table, and advancing our workplan to reflect these final structural verifications.
+
+Integrating flash layout configuration parameters
+
+I am now incorporating the 3-page flash layout specs for the el19a-stage2 profile, verifying the resident patch bounds, the CAN transport base address, and ensuring our updated descriptor thresholds and shared byte-identical pairs align seamlessly with the final ROM surface mappings.
+
+Verifying test suite execution
+
+I am confirming that all fifteen tests in the live SCI port suite—covering the embedded SH-2 opcode emulator on VERSA hardware—and all nineteen tests in the Nissan workbench module have successfully passed their validations.
+Searched project
+Read 6 files
+Edited 6 files
+
+    Audit patcher & SH-2 code pathsDone
+    Retool patcher to 0x8C0 and 24+ slotsDone
+    Verify 19-slot Stage-2 pool on EL19ADone
+    Run unit & SH-2 emulator verificationDone
+    Update workplan & surface index docsDone
+
+Option 2 retooling is complete and verified end-to-end against VERSA f501.bin:
+
+    Patcher & CLI Retool (tools/uprev_live_sci_port.py, tools/nissan_sh705x_workbench.py): Expanded contiguous mirror support to 0x8C0 B (2,240 B payload / 0x900 B total at 0xFFFF4100..0xFFFF49FF), scaled descriptors dynamically up to 32 slots (192 B signature block for 17..32 descriptors), replaced the fixed 0x800 map-switch stride with an interrupt-safe page_size loop across crc32_page / copy_page_raw / can_sub4_map, added --profile, --page-size, --map-count, and +-alias --table syntax, and added the curated el19a-stage2 preset (19 unique descriptors across 22 surfaces, 2,144 B used / 96 B free, 59 mov.l sites across 41 unique literal pool words, 3 shared byte-identical pairs, returning A2 03 01 -> E2 03 13 08 C0 01 03 across 3 maps Page 1 = Sport / Page 2 = Normal / Page 3 = Ludicrous).
+
+    Verification (tools/test_uprev_live_sci_port.py, tools/test_nissan_sh705x_workbench.py): All 15/15 patcher tests and 19/19 workbench tests passed, including an in-memory SH-2 opcode emulator executing the assembled el19a-stage2 (0x8C0 B, 3-map CAN) routines for cold boot (0x0C39E0..0x0C5420), CRC-32 verification, subcommands 0x03..0x07, live reads/writes above 0x800, 0x8C0 bounds checks, warm-restart RAM preservation, interrupt-masked 3-page map switching (SR.IMASK restore), and bad-CRC NRC 0x22 rejection.
+
+    Synced Docs: Updated EL19A_STAGE1_STAGE2_LIVE_TUNING_WORKPLAN.md, EL19A_FULL_TUNABLE_SURFACE_INDEX.md, and tools/uprev_live_sci_port.md.
+
+Ready to move to Phase 1: designing the cohesive Stage-1 Flash base (7,000/7,100 RPM limiter + axis rescaling, 1:1 pedal/throttle & M4R airflow/P0101 headroom, SMF idle/rev-hang, catless warm-up spark & SupMask) and Stage-2 Sport/Normal/Ludicrous baseline overrides.
+
+I want to review the v24 xml, entry by entry, for tunable surface candidacy -the stage 1 should be all-encompassing -let's evaluate what we don't yet know by utilizing our xml to map relevant control chains and pathways - we can modify any surface, so we should examine the full chain
+Gemini Hydrogen
+Ran for 11m 30s
+Error
+Thought for 6m 1s
+
+Assessing v24 XML Candidates
+
+I am now thoroughly reviewing the v24 XML data entry by entry. By keeping my stage one evaluation completely all-encompassing, I am carefully identifying and assessing every potential tunable surface candidacy while actively probing for anything we might be overlooking in the current dataset.
+
+Dissecting reconciled table structure
+
+I have just discovered that the reconciled preview file contains 1,076 table elements, of which exactly 500 are axis child nodes. Subtracting these leaves me with 576 legitimate, top-level calibration tables to process in the dataset.
+
+Verifying calibration and workspace state
+
+I am currently reviewing the system instructions, workspace state, and available skills to ensure proper alignment for this ECU calibration and ROM reverse-engineering task, confirming the operational context before proceeding further.
+
+Uncovering signal path structural insights
+
+I am currently analyzing crucial lines within the signal path atlas and master operating model documents, contrasting their architectures to extract significant structural insights.
+
+Resolving conflicting telemetry definitions
+
+I am investigating a critical contradiction regarding address 0x0FEE0, which is variously defined as throttle conditioning or an ADC4-derived lookup table, by directly cross-referencing our master operating model documents, disassembly files, and tunable surface indexes to establish definitive operational behavior.
+
+Reviewing recent operating model updates
+
+I am examining WO90390.md for its remarkably fresh late-2026 operating model insights, while simultaneously cross-referencing newer calibration evidence within EVIDENCE/EL19A_END_TO_END_CALIBRATION_TABLE_REGISTER_V1.tsv to refine my current analytical trajectory.
+
+Auditing critical signal path nuances
+
+I am conducting an entry-by-entry audit of the V24 integration ledgers, uncovering vital nuances regarding 0x0FEE0. Rather than acting as a throttle target, I see it processes via ADC4 and specific subroutines as a MAF lead-lag derivative path, prompting me to verify the exact disassembly and hardware mapping.
+
+Decoding dual-branch map topologies
+
+I am tracing how 0x0A552 splits across dual calculation pathways while decoding 0x0AB22's hysteresis contours. Simultaneously, I am evaluating 0x0F692 scaling values against the tunable surface indexes and mapping VTC coordinate lookups to verify exact memory routines.
+
+Synthesizing comprehensive calibration ledgers
+
+I am reconciling conflicting map definitions between our scope matrix and tunable surface indexes. By executing a targeted parsing script across all 572 top-level XML entries and axes registers, I aim to definitively resolve injector scaling, VTC PWM outputs, and axis dependencies for MR18DE.
+
+Uncovering XML structural hierarchy issues
+
+I've just realized why my parser reported zero top-level table roots: the target <table> element is actually nested deeply within <roms><rom>. Additionally, I am investigating why some newline characters seemed to vanish during output generation, pointing to a potential string formatting quirk in my current inspection logic.
+
+Auditing critical calibration documentation discrepancies
+
+I am now cross-referencing significant data discrepancies across multiple master files, specifically analyzing signal paths like loc_AE670 and sub_AF17A within our recent calibration register and integration ledgers to reconcile our operational model metrics.
+
+Parsing all top-level calibration tables
+
+I am now executing a comprehensive Python script to parse all 572 top-level table elements from the curated XML. This will help me systematically resolve the conflicting map definitions and axis mappings I found between the documentation and the codebase.
+
+Inspecting calibration evidence files
+
+I am currently examining the contents of the LST zip archive while listing all the specific EL19A markdown files within the evidence directory, ensuring I capture all necessary details without any truncation issues.
+
+Inspecting technical evidence files
+
+I am currently reviewing the newly discovered evidence files in the directory, specifically focusing on the VTC MAF CVT review, fuel residual reconciliation, and limiter reconciliation documents to extract critical baseline data for my ongoing analysis.
+
+Analyzing architectural reconciliation files
+
+I am examining critical documents like the ITAC target AFR architecture and MAF operating model chains. Cross-referencing these files reveals crucial system linkages and technical parameters that I am currently synthesizing to build a comprehensive understanding of the upcoming framework and operational dependencies.
+
+Resolving VTC map contradictions
+
+I am dissecting the newly uncovered torque scaling document and cross-examining it against our disassembly files. Major mapping conflicts have emerged regarding VTC addresses, forcing me to simultaneously reconcile conflicting claims about idle ignition advance, loop gains, and intake cam target curves across multiple reference logs.
+
+Cross-referencing disassembly and XML metadata
+
+I am instantly verifying specific addresses against our annotated disassembly files to clear up mapping discrepancies. By checking routine linkages and table dependencies like ECT-indexed parameters and airflow calculations, I am pinpointing exact memory locations to finalize our architectural models.
+
+Pinpoint specific memory addresses
+
+I just caught a breakthrough in the reference files, specifically tracing FFFF857A back to sub_3723C rather than the raw ADC4 data. By examining the producer closure and source scale documents alongside those specific U16 array offsets, I am finally mapping out the exact data transformations occurring here.
+
+Examine target disassembly windows
+
+I am now inspecting specific code ranges in the annotated disassembly, tracing how FFFF857A feeds subroutines like sub_22C38. By checking the exact instruction windows around 0x37BE0 and 0xAE55C via a script, I will uncover the downstream RAM destinations and clarify the function of BFR7B.
+
+Uncovering subsystem code patterns
+
+Analyzing the disassembly yielded breakthrough insights, revealing that multiple target addresses map directly into a single critical subsystem (0xAE55C..0xAF600). Inspecting the actual code proved invaluable for pinpointing these shared routines, allowing me to consolidate my findings and better understand the underlying execution flow.
+
+Decoding engine control maps
+
+I am now dissecting the specific parameter tables and dimensional arrays—such as the 8x8 and 8x1 grids mapped to coolant and RPM variables—to identify what ATUII_BFR7B physically regulates on this SH705822N controller, linking these memory locations directly to core engine management subsystems.
+
+Decoding register address mappings
+
+I just caught a crucial register mapping at 0x000AF538 pointing to ATUII_BFR7B. Realizing my previous extraction cut off some key memory ranges, I am now isolating 00037BA0..00037C50 and 000AE670..000AE780 into clean, focused blocks to capture the missing data accurately.
+
+Isolating critical execution pathways
+
+Spotting a massive discovery at line 0x00037BE0, I am meticulously analyzing every instruction there. I see r6 loading FFFF85FB, and I am currently evaluating the conditional branch dictated by bit7 to determine whether execution shifts to 0x0A382 or 0x0A342.
+
+Pinpointing air-flow calculation mechanics
+
+I am now connecting these register operations to our previous documentation, specifically recognizing that the routine at 0x37C14 computes fresh-air acceleration and deceleration candidates. By multiplying table outputs with RPM and ROM constants, I confirm this is a core airflow calculation pathway rather than VTC.
+
+Tracing variable reference chains
+
+I am now executing scripts to trace RAM addresses like FFFF1852 and FFFF189C, mapping out their consumers alongside the ATUII_BFR7B subroutine callers. This will clarify whether those routines drive the intake cam timing solenoid or another actuator entirely.
+
+Targeting specific V24 XML metadata
+
+I am executing a targeted script to isolate the V24 XML metadata, filtering out noise by focusing exclusively on exact memory reads from the specified hex addresses and routine ranges for deeper analysis.
+
+Investigating GBR memory access paths
+
+I am now analyzing all readers of GBR at FFFF1850, focusing sharply on the two crystal-clear execution paths around loc_379B0 to determine our exact next steps for those memory locations.
+
+Mapping critical memory write chains
+
+I am now tracing how specific routines write to memory locations like FFFF1852 and FFFF189C, correlating them with downstream reads at 0x28BB0 and beyond. I am also mapping the exact byte chains leading to the intake cam solenoid PWM actuator on FFFFF592 to clarify this subsystem.
+
+Investigate specific memory addresses
+
+Wait, those memory chunks were cut off! I need to isolate and print just 00037EF4..0003806C alongside 0003996A..00039B80. Examining 0x83C9E reveals a crucial instruction: mov.l off_83D40, r6 pointing to h'12844, which demands a closer look.
+
+Isolate specific memory range
+
+I am zeroing in on the memory block around 00037EF0..00037FD0 to decode the interaction with FFFF1850. Simultaneously, I am pulling the complete body of loc_379B0 to trace its control flow and understand the broader execution context before proceeding further.
+
+Analyzing camshaft phase data
+
+I am examining the memory mapping for sub_AE82E, specifically tracking how register values compute the intake cam phase measured angle at FFFFA533. By comparing this directly against the target cam angle, I am decoding the precise error calculation driving the phase adjustment logic.
+
+Isolating specific memory ranges
+
+I am bypassing the truncation issue by dumping precise hex ranges, specifically targeting 0x37EE0..0x37FB0 alongside key 0xAE segments, while deliberately omitting FFFFA378. Executing this targeted print now will yield the exact byte-level visibility required for my analysis.
+
+Decoding the assembly subroutines
+
+Everything is falling into place with absolute certainty as I trace the execution flow through sub_AE8CE, sub_AE82E, and related functions. I am currently mapping the specific register interactions and control paths leading directly into sub_AF538 and ATUII_BFR7B, solidifying my understanding of this core routine.
+
+Investigating cam angle sensors
+
+I am now closely analyzing the PWM control loop for the intake cam and CVTC solenoid. By examining the ROM bytes for 0x0AF72 and related lookup tables, I am determining whether U8[FFFFA533] represents the true measured intake cam angle, which will clarify our closed-loop error calculations.
+
+Resolving GBR offset calculations
+
+I have finally cracked the GBR base register alignments, realizing that GBR = FFFF180C precisely maps offsets like +0x90 to FFFF189C and +0xD0 to FFFF18DC. This breakthrough explains the multi-variable multiplications I observed. I am now inspecting the exact memory writers for those critical address locations.
+
+Unlocking critical memory offset clues
+
+I've just spotted a crucial connection in the subroutines, linking the final values of sub_37424 directly to our truncated byte dumps. By mapping these specific hexadecimal offsets, I am piecing together the initial data structures we missed earlier.
+
+Unlocking the ROM mapping tables
+
+The data tables have finally clicked into place. By cross-referencing the actual ROM bytes and disassembly, I've confirmed how the RPM and load axes operate at 0x0AF72 and 0x0F4AE. This breakthrough clarifies the calibration structure, letting me map out the remaining scaling parameters with absolute precision.
+
+Tracing the cam angle loops
+
+I am now tracing how the target cam angle at FFFF1CA5 is evaluated against measured intake values in sub_AE82E. By dissecting these subroutines, I can see how the engine management system computes real-time error corrections based on current RPM and load parameters.
+
+Correlating VTC map addresses
+
+I am reconciling the closed-loop intake cam control chain against the V24 XML labels. By tracking how sub_AEE10 processes loop gain surfaces and coolant parameters to write to ATUII_BFR7B_W, I can finally correct the misattributed VTC Map A and B addresses at 0x0A342 and 0x0A382.
+
+Unraveling variable memory offsets
+
+I am scanning the assembly listing for reads of FFFF1852, FFFF185A, FFFF189C, and FFFF18C4. By tracing GBR-relative offsets, I realize 0x0A342 and 0x0A382 feed these RAM locations rather than the CVTC cam target, fundamentally shifting my understanding of how air mass and fuel calculations integrate.
+
+Investigating missing memory offset references
+
+I am examining why my previous grep for FFFF180C failed to reveal related offsets like FFFF189C and FFFF18C4. I am now conducting a comprehensive search across all callers and consumers of these specific addresses to map out their exact relationships and uncover any hidden access patterns in the codebase.
+
+Isolate specific memory references
+
+I need to recover from the truncated grep output by specifically targeting the direct pool and consumer references for addresses FFFF1852, FFFF185A, FFFF189C, FFFF18C4, FFFFA533, FFFF16E0, and FFFF1CA5, deliberately omitting the surrounding range data to pinpoint the exact linkages required.
+
+Pinpoint ignition timing map
+
+I've just spotted the critical memory address FFFF1CA5 and suspecting a periodic data copy at 000212D4. More importantly, I'm zeroing in on 0x46678, recognizing it as ignition timing or torque compensation, alongside several other high-priority candidate addresses.
+
+Investigating critical memory addresses now
+
+I am shifting my focus to analyze memory locations 0x46678 within the idle and torque advance routines, alongside 0x82054. I need to trace the data flow originating from 0x37C3A and examine how it interacts with the base register GBR=FFFF1850 to fully understand these engine control parameters.
+
+Automating full inventory analysis
+
+I am pivoting from manual address tracking to scripting a comprehensive audit of all 572 V24 XML entries. By extracting them into a structured JSON/TSV, I can systematically classify every address, size, and stock variant, enabling an efficient batch-wise inspection of unknown parameters rather than chasing individual pointers manually.
+
+Executing full data extraction
+
+I am now executing the complete 572-entry extraction and audit script on the curated XML file. By parsing every single entry from start to finish, I will generate a comprehensive structured JSON and TSV output to thoroughly examine all calibrated data points.
+
+Refining the update steps
+
+I have successfully indexed all 572 V24 entries, categorizing them across stage-2 matches, constants, and interior hits into the JSON file. My focus now shifts to cleanly updating the execution steps, specifically finalizing Step 1 to reflect this completed extraction.
+
+Auditing the extracted V24 entries
+
+I am actively transitioning to Step 2 by systematically batching the 67 categories into structured pathway groups. My current focus is rigorously inspecting all 572 JSON entries across airflow, fuel, ignition, and throttle domains to ensure thorough cross-checking of evidence and disassembly pathways without truncation.
+
+Inspecting the dataset category breakdown
+
+I am now verifying the complete contents of /tmp/v24_572.json by slicing Batch A to prevent truncation. This ensures I accurately review every category and account for all 572 entries without omitting any lines before proceeding with the analysis.
+
+Structuring engine parameter batches
+
+I am organizing the calibration data into two parallel print streams, dividing air, fuel, and core operation into one slice, and ignition, knock, VVT, and cooling into the other, ensuring balanced ~48-row segments for clean, simultaneous documentation.
+
+Refining console output formatting
+
+I am analyzing why my previous attempts at logging were truncated by buffer limits. To resolve this, I need to output data more concisely by reducing the number of entries per block and streamlining the formatting to ensure all critical log lines remain visible without exceeding size constraints.
+
+Executing Parallel Batch Processing
+
+I am optimizing the data output by leveraging zero truncation to maintain a clean structure of roughly thirty-five lines per call. Currently, I am coordinating the simultaneous processing of Batch A and Batch B across multiple parallel calls to handle the remaining parameters efficiently.
+
+Decoding knock control maps
+
+I am currently analyzing the newly discovered UNLISTED_V24_NEW knock control entries to extract critical calibration data. Shifting focus, I am now outputting Batch C parameters, covering electronic throttle control, torque corrections, idle speed management, and various limiters to map their underlying structures.
+
+Outputting final batch elements
+
+I am now generating the remaining Batch D entries, starting with roughly 150 items across four slices before evaluating the remaining static components to ensure complete and accurate coverage of all diagnostics, exhaust, and unassigned records.
+
+Inspect static entry metrics
+
+I am now closely examining the one hundred four static entries, filtering specifically for non-constant variables, active moves, or interior hits, and organizing the complete dataset into three streamlined slices for precise evaluation.
+
+Completing the comprehensive data census
+
+I have successfully finished auditing all 572 entries across every batch, from Batch A through D. Reaching this exact total provides a wonderfully clear, complete baseline, giving me absolute confidence in the integrity of the dataset as I move forward with my analysis.
+
+Resolving critical unknowns and pathways
+
+I am advancing the execution state to tackle dead and donor gates while systematically analyzing priority unknowns. My current focus centers on tracing specific memory addresses for VTC, intake cam, and airflow models, mapping out exact read and write interactions to resolve high-priority pathways.
+
+Mapping airflow and ignition chains
+
+I am deep-diving into the airflow-to-fuel operating chain, scrutinizing specific memory addresses like 0x0FEE0 and 0x094EE to see how subroutines feed closed versus open-loop states. Simultaneously, I am evaluating scaling values for AFR parameters and tracing connections toward injector pulse-width and upcoming ignition timing knock chains.
+
+Deconstructing timing and torque chains
+
+I am now examining specific ignition and torque memory addresses, analyzing how high-octane and regular fuel blend via knock learning. I am tracking timing clamps, spark feedback, and torque-down stage retards, while also determining which live pedal maps and rev-hang parameters apply to manual versus automatic transmissions.
+
+Parsing LST file address formats
+
+I am currently analyzing the LST file to track down inconsistent 32-bit address representations. By cross-referencing truncated comment markers like h'B756 with explicit little-endian byte sequences such as 00 00 B7 56 under .data.l, I can map out the memory offsets more accurately.
+
+Pinpoint crucial memory offsets
+
+The recent data hits have illuminated the address space dramatically. I am now zeroing in on those specific offsets within the 0x3A178 to 0x3A250 range, while cross-referencing the newly uncovered values at 00059108 and 00059114 to decode the underlying structural pattern.
+
+Correlate diagnostic flags and GBR offsets
+
+I am now connecting the newly identified subroutine at sub_58F28 with the cam phase target calculations at 0x46544. Simultaneously, I am evaluating the OBD diagnostic checks for VTC neutrality against the complex GBR-based memory writes spanning 0x37BE0 to isolate the feedback loops.
+
+Tracing camshaft phase addresses
+
+I am currently dissecting the memory map around 0x46544, analyzing how it extracts the intake cam phase from FFFF1CA5 and cross-references it with target values like FFFF1D76. This points directly to the core variable mapping routines, helping me isolate the exact control loops and register offsets governing valve timing behavior.
+
+Pinpoint critical memory addresses
+
+I have successfully isolated three major leads, noting specifically how 0x3996A accesses FFFF1850 and how sub_3A178 subsequently handles those distinct values. These precise register interactions are proving to be pivotal for mapping the execution flow.
+
+Uncovering memory offset patterns
+
+I am examining address 0x83C62, analyzing how the code loads h'FFFF1850 into r2 and accesses FFFF1853. By comparing this with the subsequent load from h'FFFF1858, I am mapping out these specific register operations to better understand the memory banking logic at play.
+
+Investigating critical function callers
+
+I am examining the callers of sub_3A178 at addresses 0x0B756 and 0x0B7D6. By analyzing its GBR register configuration (FFFF86F0) and tracking memory reads from 0x0E934, 0x0E082, and 0x9152, I aim to map out its operational dependencies and data flow precisely.
+
+Uncovering critical bank breakthroughs
+
+I am analyzing major dual-bank discoveries in the routine at 0x3A178. By examining offsets like 0x3A1BA through 0x3A23C, I am decoding how Bank 1 and Bank 2 manage data structures, specifically resolving the function of off_3A254 to map out memory partitioning mechanics.
+
+Correlating sensor conversion tables
+
+I am investigating the routine at 0x3A178 and its caller to identify specific A/F sensor conversion tables and target maps. Simultaneously, I am tracking GBR-relative offsets around 0x37EE8 to map out wall-wetting initial factors and time constants.
+
+Decoding Wideband Conversion Routines
+
+I've just spotted a crucial breakthrough, identifying the wideband A/F sensor voltage conversion and compensation logic within the 0x3A000 to 0x3A360 range. Specifically, sub_3A000 is processing raw sensor voltages fetched from designated memory locations, routing them directly into the lambda and AFR calculation routines.
+
+Uncovering Fuel Compensation Maps
+
+I am now tracing how barometric and load corrections modify sensor voltage via sub_3A1BA and mTCALABF. Crucially, I realized this shifts the ECU's AFR reading rather than the target table. Simultaneously, I am mapping sub_379B0 to see how fuel compensation and fresh-air rate maps write directly to memory.
+
+Analyzing multiplication and bitshift logic
+
+I am examining sub_5425C at offset 0x542BE, tracing how it multiplies the TP value with enrichment parameters and a centered offset, then processes the result through division via sub_223FC and a final 15-bit right shift.
+
+Unlocking exact memory locations
+
+I have successfully mapped every single requested pointer to its exact PC location, revealing critical memory addresses like the fan table base and the RPM-indexed torque ceiling. This breakthrough gives me the precise coordinates I need to decode the core engine calibration parameters with absolute confidence.
+
+Pinpointing critical calibration addresses
+
+I am now extracting the exact program counter locations for the vehicle speed limiter, catalyst temperature model, and ignition timing clamp maps. Furthermore, I am analyzing the word-level writes and high-byte/low-byte offsets around FFFF1850 to fully understand how these registers interact with memory.
+
+Uncovering critical call truncation limits
+
+I'm analyzing those recent calls and realizing I must keep every show() call under 65 lines to prevent truncation. Specifically, examining the range from 0x67724 to 0x67754 at address 0x102E6 is yielding crucial details I need to map out carefully right now.
+
+Dissecting live torque and speed limits
+
+I am now inspecting the code block from 0x67650 to 0x67725 to determine if 0x102E6 functions as a live torque ceiling or soft rev limiter on manual transmissions. Simultaneously, I am verifying that addresses 0x08F9F and 0x08FB0 control the active vehicle speed limiter and cut thresholds.
+
+Investigating RPM-Indexed Torque Ceilings
+
+I am currently analyzing the memory address mapping at 0x6766E for the SoftRev torque ceiling. By breaking down how it processes the offset values, I am tracing the exact calculation path to understand how these calibrated limits restrict engine output dynamically.
+
+Confirming Live RPM-Indexed Ceilings
+
+I have just verified that address 0x102E6 functions as a live RPM-indexed torque ceiling, currently sitting at 65535 for an inactive stock limit. Simultaneously, I am pivoting to inspect the radiator fan layout around 0x08BCE and evaluating dashpot rev hang parameters to map their dependencies.
+
+Parsing Dual-Branch Reduction Logic
+
+I am dissecting the branch selection at 0x404B8 that differentiates between manual and automatic transmission states. By evaluating how these paths apply reduction rates, I am identifying why certain tunes frequently miss the secondary calibration table, and I am mapping the complex bitwise flags governing ignition coordination offsets.
+
+Deciphering memory address relationships
+
+I have just spotted a crucial connection at 0x4B606 and 0x4B628..0x4B634. By analyzing how 0x0AC12 multiplies with the specified constants to map out the target offsets, I am finally making sense of these shared axis values and unlocking the underlying data structure layout.
+
+Cross-referencing historical calibration documents
+
+I am now tracing read-write patterns around FFFF2C5 and FFFF2150 while cross-checking our existing documentation to prevent redundant analysis. By reviewing key evidence files alongside fresh slices like 7EBD0 and 67610, I am efficiently mapping out remaining soft-rev axes and diagnostic fanout traces.
+
+Inspect specific ROM byte addresses
+
+I'm currently addressing anomalies in the previous directory listing by directly inspecting specific ROM byte ranges, focusing closely on addresses from 0x08BBC through 0x08BEC, alongside key locations like 0x102E6 and 0x08CD3, to resolve lingering parsing issues and decode unknown values accurately.
+
+Correlate RPM and torque limits
+
+I am now verifying the active ignition advance ceiling at 0x0A0F2, which uses bit 7 gating and maps temperatures against RPM and load offsets. Simultaneously, I am tracing the SoftRev ETC torque ceiling logic at 0x102E6, confirming how flag checks and RPM-indexed lookups scale and cap the final torque request.
+
+Dump memory and disassemble routines
+
+I am currently extracting specific ROM byte ranges and disassembling routines like 0x7EBA0..0x7EC40 to map cooling fan logic and index structures. Simultaneously, I am checking remaining open calibration tables across ignition, knock, and fuel maps to reconcile the integration candidate registers.
+
+Analyzing Radiator Fan Byte Sequences
+
+I am examining specific byte ranges for the radiator fans, mapping addresses like 0x08BD2 through 0x08BEB to variables mRFTW1 through 24. By scrutinizing these raw values ([148, 150, ...]), I am decoding their precise operational states and configurations to understand how the system controls cooling performance.
+
+Investigating file access failure
+
+I am perplexed by the contradiction between the compaction summary indicating the files were read and view_file claiming they do not exist, prompting me to immediately verify the current directory and inspect the contents of the EVIDENCE folder directly.
+
+Investigating file access discrepancy
+
+I realize view_file restricts searches to /app/applet unless EVIDENCE/ is properly exposed, whereas run_command accesses it directly. I am now examining why my previous directory listing failed compared to a standard terminal ls command.
+
+Reviewing authoritative calibration documents
+
+I am diving into the deep, authoritative evidence files on calibration tables and symbol label promotions. Analyzing these extensive technical records is revealing crucial operational details that will directly strengthen my ongoing assessment and integration work.
+
+Auditing remaining memory pathways
+
+I am now conducting an exhaustive cross-check of every remaining pathway across all 572 entries. By meticulously tracing specific base registers and unlisted entries, I am resolving complex memory access discrepancies to ensure my comprehensive audit leaves no gaps.
+
+Investigating fuel and air maps
+
+I am systematically printing all seventy-three V24 entries to catalog every critical parameter. Simultaneously, I am tracing key connections within the fuel and MAF routines, closely analyzing specific memory addresses to map how freshness rates and compensation tables interact with the main delivery systems.
+
+Investigating critical calibration documents
+
+I am scrutinizing major discoveries within the calibration tables and pattern reviews, actively resolving the four critical gaps and contradictions we recently uncovered to ensure complete alignment in the operating model.
+
+Tracing variable memory offsets
+
+I am now tracking down the exact writer to FFFFA533 by examining the offset calculations. Simultaneously, I am evaluating the control functions of memory addresses FFFF1852 through FFFF18C4 to clarify their operational roles in our calibration mapping.
+
+Unraveling fuel and ignition maps
+
+I am now tracing specific memory addresses and subroutines to determine how variables like FFFF2A84 affect closed-loop AFR and WOT fuel trims. Simultaneously, I am verifying the exact temperature boundaries and octane switch bits that govern our ignition base and trim blend models.
+
+Deconstruct throttle and knock parameters
+
+I am analyzing the dual-core ETC safety architecture to differentiate main curves from monitor copies, while cross-referencing knock control parameters. Simultaneously, I am auditing shared map axes to determine whether target address 0x4B606 dictates ignition clamping or fuel enrichment.
+
+Establish calibration analysis parameters
+
+I am initializing my workflow by reviewing the local environment and operational rules, ensuring I account for all target files in the calibration directory as I begin analyzing the binary data and associated evidence for the VERSA f501 system.
+
+Unlocking memory address interactions
+
+I just caught a crucial breakthrough regarding FFFFA533, initialized via ROM address 0x836D. Now I am actively tracing how the subsequent routines across 0AE82E through 0AEC80, along with the data blocks at 0379B0 and 0464B0, manipulate this specific value within the broader execution flow.
+
+Investigating raw memory code blocks
+
+I need to write a quick helper script to streamline our inspection of the disassembly without formatting issues. Now I am closely examining the raw routines around AE82E, 379B0, and 464B0, making sure I capture every instruction context properly despite the output rendering quirks.
+
+Uncovering intake cam phase mechanics
+
+I am examining how the intake cam phase targets are retrieved, noting specific memory addresses like 0xFFFF1CA5 and mapping out the array indexing logic that references 0xFFFF1D76 to decode the calibration structures.
+
+Analyzing specific memory addresses and calls
+
+I am currently inspecting the interpolation calls within range 037B1C..037C45 and cross-referencing them with the earlier data at 037A60..037AE0. Simultaneously, I am executing a grep search across various hexadecimal targets like FFFF1850 and FFFFB to trace register usage and map out the complete execution flow.
+
+Decoding obscure memory addresses
+
+I am examining specific register values and memory locations, particularly focusing on the roles of r13, r14, and constant offsets like 0x84EC and 0x8E61. By analyzing how r6 and the gbr register compute locations such as FFFF1996 and FFFF1981, I aim to decipher this complex pointer arithmetic.
+
+Decoding memory address operations
+
+I am analyzing the specific calculation flow in the memory range 037C14 to 037C3E. By tracking the output r0 from the subroutine at 0x0A342, I see it resolves a U8 value tied to the GBR, factoring in conditional flag checks on FFFF1E40 before advancing execution into r6.
+
+Pinpoint memory address references
+
+I am mapping out the exact locations interacting with FFFF1850. Finding only six routine touchpoints across the entire ROM streamlines my focus, allowing me to isolate these specific subroutines and trace their operational dependencies more efficiently.
+
+Locating target binary file
+
+I am searching for the VERSA f501.bin file by checking the repository root and potential directories like /app/applet/ using file listing tools. Once I confirm its exact path, I will proceed to execute the target script cleanly.
+
+Analyzing zeroed memory register dependencies
+
+I am tracing the implications of memory location 8F68 evaluating to zero. This zeroes out a key calculation involving RPM and constants, forcing specific GBR-relative variables to remain inactive in this binary version unless external conditions trigger otherwise.
+
+Querying V24 JSON database
+
+I am now extracting specific memory addresses from the V24 dataset, cross-referencing 0xE9BC, 0x851D, and related offsets. By querying /tmp/v24_572.json for keys like A342 and A382, I aim to isolate the exact instruction patterns driving these anomalous behavioral shifts.
+
+Investigating JSON structure and errors
+
+I am currently inspecting the keys of the JSON file and analyzing the recent traceback. I noticed a KeyError for 'cat' and am investigating why the stdout formatting dropped the newline characters to better understand the data structure and resolve the exception.
+
+Unlocking VTC Map Address Locations
+
+I have successfully pinpointed the integer and hexadecimal addresses for the intake cam VTC maps, specifically identifying Map A and Map B at 0x0A342 and 0x0A382 respectively. Examining index 57 and 191 clearly reveals their shared raw query Y-axis structure, confirming my calibration data alignment.
+
+Investigating memory address readers
+
+I am analyzing the specific readers for the memory addresses FFFF1850, FFFF1852, and related offsets to map their access patterns. This examination of the data flow around FFFF8534 should clarify how these values are utilized across the routines.
+
+Decoding base offset calculations
+
+I am now tracking base register offsets like FFFF8534 plus constants such as 0x46 to pinpoint specific variable reads. Simultaneously, I am correlating GBR-based access patterns at FFFF1850 with runtime thresholds to finalize the cartography of these memory neighborhoods.
+
+Isolating Python commands
+
+I realized my previous grep command caused truncation issues. To fix this, I am now running the concise Python LST checks independently, ensuring the output remains clean, visible, and fully intact without any extraneous text cluttering the response stream.
+
+Unlocking memory address patterns
+
+I just caught a crucial breakthrough in the address ranges. By tracking how 029188 leads to r1 = FFFF1860 and examining the reads at FFFF1852 and FFFF185A, I am connecting the dots to the operations at 037DB0, specifically mapping out that FFFF9916 offset.
+
+Unlocking memory reference patterns
+
+I just caught a major breakthrough tracking FFFF1860. The arithmetic mapping to offsets like FFFF18DC and FFFF18D8 finally clicks with those hexadecimal ranges. Seeing hundreds of references in that specific routine explains the core data flow I've been hunting for.
+
+Mapping subroutine cross-references
+
+I am now tracing the callers of sub_58F28 alongside the references to FFFF8D90. Concurrently, I am inspecting the memory ranges from 059000 to 059108 and cross-referencing them with specific routines like 056F7A and 0574C4, while mapping closed-loop permission bits and open-loop threshold parameters.
+
+Tracing specific memory addresses
+
+I am examining the jump and call references for sub_58F28 within the 058A00 to 058F28 range. Simultaneously, I am reviewing surrounding code blocks from 05900E to 059080 alongside other key routines to map their execution flow.
+
+Uncovering crucial assembly routine connections
+
+I've just spotted a major breakthrough with 05900E, noting how 0x0F6D2 targets FFFF8D94 alongside the conditional branch blocks leading into 059100. I am now diving deeper into the surrounding memory ranges and call hierarchies to map out these execution paths precisely.
+Looked through project
+Read 25 files
+Failed to read file
+Failed to read file
+Failed to read file
+Failed to read file
+Failed to read file
+Failed to read file
+Failed to list directory contents
+
+    Extract and index all 572 V24 XML entriesDone
+    Cross-check evidence and disassembly pathwaysDone
+    Resolve unknowns and dead/donor gatesFailed
+    Build Stage-1 candidacy and pathway register
