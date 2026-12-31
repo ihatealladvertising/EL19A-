@@ -93,19 +93,34 @@ Evaluate the complete chain, not only the large torque / throttle maps: target p
 
 Consider `0x0A8A2`, `0x0A652` and other small support controls only where they materially improve the preceding groups and the target query / units are known. The transient family `0x0AC62`, `0x0ACA2`, `0x0ACE2`, `0x0AD22` remains four distinct candidate paths; stock byte equality is not semantic proof. Dashpot / idle surfaces need separate treatment because unresolved element-width, input and mode semantics make an unqualified live allocation premature.
 
-## 6. Flash / RAM persistence is a separate acceptance requirement
+## 6. Stage 2 live values are RAM-volatile: persistence boundary established
 
-The current Stage 2 design is a **Flash-backed page set plus a RAM live mirror**. The documented live-edit path changes the RAM mirror; the snapshot-export path is intended to capture the tuned mirror for a later build. Do not assume that an `A2` live edit permanently rewrites the Flash page or survives a full ECU power loss.
+The static implementation audit is recorded in [`EVIDENCE/EL19A_STAGE2_RAM_RETENTION_AND_RESTORE_BOUNDARY_2026-12-31.md`](EL19A_STAGE2_RAM_RETENTION_AND_RESTORE_BOUNDARY_2026-12-31.md).
 
-Before treating post-flash dial-in as an operationally complete solution, the implementation must explicitly establish:
+The current `A2` path has now been traced in the patcher source:
 
-- what survives an ignition cycle / warm restart;
-- what survives full ECU power removal or battery disconnect;
-- whether a map switch reloads the page baseline and discards live edits;
-- whether a RAM snapshot can be recovered and restored without another ROM flash; and
-- what workflow makes the shop's final dialed-in values available on subsequent cold starts when a follow-up flash is not expected.
+- `A2 02` writes 1 / 2 / 4 bytes to `ram_data_base + offset` in the RAM mirror. It does not write the Flash-backed page and does not invoke a Flash erase/program routine.
+- The init hook checks the RAM header guard. If the guard is present, it skips reinitialization and preserves the mirror (warm-restart path). If the guard is absent, it copies Flash Page 1 into the mirror, verifies its build-time CRC, and publishes the guard.
+- `A2 04` verifies the selected Flash page and then copies the entire page over the RAM mirror. All unsaved live edits are replaced.
+- There is no `A2` Flash-commit command and no Stage-2 ECU nonvolatile save path in the current patcher.
+- Whether the real vehicle retains RAM through an ordinary key-off interval is not established. The guard is itself in RAM. Full power removal / battery disconnect must be treated as loss of the live mirror unless an actual vehicle retention test proves otherwise.
 
-This is a required design question, not an assumption. If the only reliable way to make the final live values permanent is a later Flash build, that conflicts with the one-shot-flash constraint and must be resolved before the shop visit. Do not silently present volatile RAM tuning as a persistent final calibration.
+**Conclusion:** live Stage-2 values are not inherently persistent across cold initialization. The current implementation must not be represented as writing permanent ECU calibration values.
+
+### Required no-follow-up-flash solution
+
+A true in-ECU Flash commit is not required if we implement and validate a host-side saved-profile restore path. The proposed workflow is:
+
+1. At the shop, after live dial-in, read the active Stage-2 descriptor payloads from the RAM mirror and save a versioned profile tied to the exact patched-ROM hash, page index, descriptor manifest and payload layout.
+2. On every connection after ECU initialization, verify the guard, active page, page size, page CRCs and descriptor map before restoring anything.
+3. Replay the stored descriptor payloads using `A2 02`, then read them back with `A2 01` and verify exact payload equality.
+4. Repeat the correct page-specific restore after every `A2 04` map switch, because page selection reloads the complete Flash baseline.
+5. Keep Flash Page 1 as a safe, driveable Sport fallback whenever the host is not connected or restore verification fails.
+
+The host profile save/restore controller is **not implemented yet**. It is now a required Phase-0/Phase-1 deliverable before the shop visit, not a future optional enhancement. Its transaction ordering must preserve paired tables and must refuse stale / mismatched ROM hashes, descriptor manifests, page CRCs or page indices. No live profile should be replayed against an unrecognized image.
+
+Do not add speculative ECU Flash programming to the current CAN handler to solve this. A genuine Flash-commit route would require a separate target-side flash-service safety analysis and validation.
+
 
 ## 7. Immediate work sequence
 
