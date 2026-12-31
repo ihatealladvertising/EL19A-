@@ -110,3 +110,18 @@ Sources:
 | Dynamic handler calls `0x4B34` / flash operation occurs | NOT ESTABLISHED |
 
 No live ECU transaction, packet capture, RAM snapshot, vector installation, or flash operation was observed. No ROM, calibration, XML/XDF, LST, A2L, workbook, or tooling was changed.
+
+
+## 2026-12-31 post-publication erratum — Path-B SCI1 and command-0x34 trace
+
+The V1 report is superseded for the following specific points by `EVIDENCE/EL19A_PATH_B_SERIAL_INGRESS_AND_COMMAND34_STAGING_TRACE_V2_2026-12-31.md`:
+
+1. The state-6 `0x80/0x08` setup at `loc_2C634` takes its full setup branch when `FFFF860D.bit5` is **clear** (`TST #0x20` / `BT loc_2C652`), not set. The short `0x80` response is the bit-set path.
+2. The first explicit SCI1 `RE/RIE` enable is the SCR1 write at `0x2C7A2` (`OR 0x50`); `0x2C81C` clears both bits and `0x2C86E` clears TE. Reset-time VBR/vector installation and SR unmasking do not themselves enable SCI1 receive.
+3. The RXI/ERI handler calls `sub_2B9A4` only when `FFFF8220 != 2`, `FFFF8212 != 6`, and `FFFF82E3.bit3` and `.bit0` are both clear.
+4. The receiver's staged state0/1/2/3 path can populate the command buffer across one accepted serial byte stream. State1 stages the two-byte header at `FFFF8003..FFFF8004`; state2 stages the body at `FFFF8005+index`.
+5. In the state-5 `0x34` route, `sub_2C220` checks `FFFF8003 == 0x34` and does not test `FFFF8004 == 0x83`. At `0x2C57E`, bytes `E4 00` mean `MOV #0,R4`; `sub_2BD74` therefore reads the big-endian destination pointer from `FFFF8005..FFFF8008`, with count at `FFFF8009` and payload at `FFFF800A`.
+6. `sub_2BDA6` guards source-index wrap (maximum non-wrapping count 250) but has no local destination-region check. This is a conditional packet-directed byte-copy candidate, not proof of unrestricted memory access, valid micro-ROM staging, or a flash operation.
+7. The `sub_2B4A4` call at `0x2B3F0` lies in the separate prologue/epilogue region beginning `0x2B380`; `sub_2B306` is a separate helper ending at `0x2B31C`. The other direct call is `0x31280` in `sub_31070`. Incoming R4 is not used by `sub_2B4A4` before local overwrite.
+
+The generic copy path can conditionally target RAM locations such as `FFFF1810/FFFF1820` or `FFFF85FC` if an accepted packet supplies those destinations, but no accepted transaction, valid staged code, complete handler installation, or dynamic call to `0x4B34` is established. The V1 bounded-negative conclusion remains valid only for the **direct application invocation / flash handoff**; it must not be read as proof that no generic packet-directed RAM-copy primitive exists.
