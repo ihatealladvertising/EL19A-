@@ -243,3 +243,6 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 
 
 - The 0x0EBE8 RPM axis is now target-proven at 25 RPM/count through WO90232 Action C and OBD PID 0x0C calibration of U16[FFFF8596]; see the appended V2 reassessment. The noncanonical V24 preview carries Axis_RPM_x25 on 0x0E09A. Z values remain raw.
+
+
+- [EL19A A/F PI, STFT and LTFT commit-boundary reconciliation, 2026-12-31](EL19A_AF_PI_STFT_LTFT_COMMIT_BOUNDARY_V1_2026-12-31.md) — preserves Gemini's PI/LTFT updater identities, confirms the Bank 1 `FFFF1C6C` store, distinguishes the second `FFFF33CE` arbitration output from an STFT Bank 2 commit, and rejects PC `0x910EE` as LTFT persistence (`FFFF337A` effective address). Bank 2 STFT and LTFT persistent copyout remain bounded software gaps; physical units remain unresolved.
