@@ -54,14 +54,56 @@ UPREV_DEFAULT_CAN_SID = 0xA2
 UPREV_VALID_TRANSPORTS = ("sci1", "can", "both")
 UPREV_HDR_SIZE = 0x40
 UPREV_MAP_PAGE_BYTES = 0x800
+UPREV_MAX_CONTIGUOUS_PAGE_BYTES = 0x8C0
+UPREV_MAX_PAGE_BYTES = 0xFFFC
 UPREV_DEFAULT_MAP_PAGES = 5
+UPREV_LEGACY_DESCRIPTORS = 16
+UPREV_MAX_DESCRIPTORS = 32
 UPREV_RAM_ALLOC_BYTES = UPREV_HDR_SIZE + UPREV_MAP_PAGE_BYTES
+UPREV_VALID_PROFILES = ("em43a", "el19a-stage2")
 # RAM header layout (relative to ram_base):
 #   +0x00 u32 active_map (0 = not ready, 1..5 = active flash page)
 #   +0x04 u32 guard magic (0xAA5555AA; written last so it implies a verified copy)
 #   +0x08 u32 CRC32 of the active mirrored page (standard zlib/IEEE CRC-32)
 #   +0x0C u32 state (0 = fault/not ready, 1 = ready/CRC-verified)
 _M32 = 0xFFFFFFFF
+
+
+def validate_map_page_size(page_size: int) -> int:
+    """Validate 4-byte-aligned live mirror page size (`4 .. 0xFFFC`)."""
+    ps = int(page_size)
+    if ps < 4 or ps > UPREV_MAX_PAGE_BYTES or ps % 4 != 0:
+        raise ValueError(
+            f"page_size 0x{ps:X} ({ps}B) must be 4-byte aligned in 4..0x{UPREV_MAX_PAGE_BYTES:X}"
+        )
+    return ps
+
+
+# Curated 19-descriptor (22-surface, 2,144 B aligned inside 0x8C0 B) Stage-2 live pool for EL19A.
+EL19A_STAGE2_SLOT_SPECS: List[Dict[str, Any]] = [
+    {"label": "warm_ignition_map_16x16_u8_a", "target_addr": 0x009C2E, "byte_length": 256, "shared_with_prev": False},
+    {"label": "warm_ignition_map_16x16_u8_b", "target_addr": 0x009DAE, "byte_length": 256, "shared_with_prev": True},
+    {"label": "ign_advance_ceiling_8x8_u8", "target_addr": 0x00A0F2, "byte_length": 64, "shared_with_prev": False},
+    {"label": "mbt_flame_speed_4x4_u8", "target_addr": 0x00A0E2, "byte_length": 16, "shared_with_prev": False},
+    {"label": "ign_clamp_thresh_4x4_u8", "target_addr": 0x00AC12, "byte_length": 16, "shared_with_prev": False},
+    {"label": "vtc_intake_cam_a_8x8_u8", "target_addr": 0x00A342, "byte_length": 64, "shared_with_prev": False},
+    {"label": "vtc_intake_cam_b_8x8_u8", "target_addr": 0x00A382, "byte_length": 64, "shared_with_prev": False},
+    {"label": "engine_op_curve_64x1_u16", "target_addr": 0x00FEE0, "byte_length": 128, "shared_with_prev": False},
+    {"label": "fuel_comp_map_16x16_u8", "target_addr": 0x00A552, "byte_length": 256, "shared_with_prev": False},
+    {"label": "op_corr_map_8x8_u8", "target_addr": 0x00AB22, "byte_length": 64, "shared_with_prev": False},
+    {"label": "warm_fuel_enrich_4x4_u8", "target_addr": 0x00A652, "byte_length": 16, "shared_with_prev": False},
+    {"label": "accel_fuel_comp_1a_8x8_u8", "target_addr": 0x00AC62, "byte_length": 64, "shared_with_prev": False},
+    {"label": "accel_fuel_comp_1b_8x8_u8", "target_addr": 0x00ACA2, "byte_length": 64, "shared_with_prev": True},
+    {"label": "iat_comp_map_8x8_u8", "target_addr": 0x00A8A2, "byte_length": 64, "shared_with_prev": False},
+    {"label": "afr_target_curve_a_1x16_u16", "target_addr": 0x00F692, "byte_length": 32, "shared_with_prev": False},
+    {"label": "mabfcmpv_afr_clamp_u16", "target_addr": 0x009106, "byte_length": 2, "shared_with_prev": False},
+    {"label": "air_charge_100_load_u16", "target_addr": 0x0097F4, "byte_length": 2, "shared_with_prev": False},
+    {"label": "op_model_q15_gain_u16", "target_addr": 0x0094EE, "byte_length": 2, "shared_with_prev": False},
+    {"label": "mafhmax_upper_bound_u16", "target_addr": 0x00913A, "byte_length": 2, "shared_with_prev": False},
+    {"label": "engine_op_map_16x16_u16", "target_addr": 0x00D8D6, "byte_length": 512, "shared_with_prev": False},
+    {"label": "throttle_map_16x16_u16_a", "target_addr": 0x00CD56, "byte_length": 512, "shared_with_prev": False},
+    {"label": "throttle_map_16x16_u16_b", "target_addr": 0x011FC4, "byte_length": 512, "shared_with_prev": True},
+]
 
 # Verified EM43A stock calibration items shadowed into live RAM by the EM43A UpRev patch.
 # Used for payload/adjacency matching when donor EM43A files are not explicitly passed.
@@ -1184,8 +1226,10 @@ def resolve_explicit_table_specs(
     movl_sites: Optional[Dict[int, List[Dict[str, int]]]] = None,
 ) -> List[Dict[str, Any]]:
     """
-    Parse `--table 0xADDR[:LEN]` arguments; when `:LEN` is omitted, query `sh7058_cross_rom_scanner`
-    table geometry (`dim1 * dim2 * elem_width`) or align to 2/4 bytes.
+    Parse `--table 0xADDR[+0xALIAS...][:LEN]` arguments; when `:LEN` is omitted, query
+    `sh7058_cross_rom_scanner` table geometry (`dim1 * dim2 * elem_width`).
+    Plus-separated addresses share one canonical RAM slot (`shared_with_prev=True`)
+    after verifying identical ROM payloads.
     """
     if movl_sites is None:
         movl_sites = collect_movl_pool_sites(target_rom, 0x20000)
@@ -1208,35 +1252,106 @@ def resolve_explicit_table_specs(
     for raw_spec in table_specs:
         s = str(raw_spec).strip()
         if ":" in s:
-            addr_s, len_s = s.split(":", 1)
-            addr = int(addr_s, 16) if addr_s.lower().startswith("0x") else int(addr_s)
-            length = int(len_s, 0)
+            addr_group_s, len_s = s.split(":", 1)
+            length_override: Optional[int] = int(len_s, 0)
             desc = "explicit_length"
         else:
-            addr = int(s, 16) if s.lower().startswith("0x") else int(s)
-            if addr not in scanner_sizes:
-                raise ValueError(
-                    f"Cannot auto-determine byte length for table 0x{addr:05X}; pass explicit 0x{addr:05X}:BYTES"
-                )
-            length, desc = scanner_sizes[addr]
+            addr_group_s = s
+            length_override = None
+            desc = ""
 
+        addr_parts = [p.strip() for p in addr_group_s.split("+") if p.strip()]
+        if not addr_parts:
+            raise ValueError(f"Invalid --table spec {raw_spec!r}")
+        addrs = [int(p, 16) if p.lower().startswith("0x") else int(p) for p in addr_parts]
+
+        if length_override is not None:
+            length = length_override
+        else:
+            primary_addr = addrs[0]
+            if primary_addr not in scanner_sizes:
+                raise ValueError(
+                    f"Cannot auto-determine byte length for table 0x{primary_addr:05X}; pass explicit 0x{primary_addr:05X}:BYTES"
+                )
+            length, desc = scanner_sizes[primary_addr]
+
+        primary_payload = None
+        for part_idx, addr in enumerate(addrs):
+            if addr < 0 or addr + length > len(target_rom):
+                raise ValueError(f"Table 0x{addr:05X} (+{length}B) out of ROM bounds")
+            sites = movl_sites.get(addr, [])
+            if not sites:
+                raise ValueError(f"No verified code mov.l references found pointing to 0x{addr:05X}")
+            cur_payload = target_rom[addr : addr + length]
+            if part_idx == 0:
+                primary_payload = cur_payload
+            elif cur_payload != primary_payload:
+                raise ValueError(
+                    f"Shared --table alias 0x{addr:05X} payload ({length}B) differs from primary 0x{addrs[0]:05X}"
+                )
+            resolved.append(
+                {
+                    "label": f"custom_0x{addr:05X}_{desc}",
+                    "target_addr": addr,
+                    "target_addr_hex": f"0x{addr:05X}",
+                    "byte_length": length,
+                    "shared_with_prev": part_idx > 0,
+                    "match_strategy": desc if part_idx == 0 else "explicit_shared_alias",
+                    "movl_site_count": len(sites),
+                    "movl_sites": sites,
+                }
+            )
+    return resolved
+
+
+def resolve_el19a_stage2_tables(
+    target_rom: bytes,
+    movl_sites: Optional[Dict[int, List[Dict[str, int]]]] = None,
+) -> List[Dict[str, Any]]:
+    """
+    Resolve the curated 19-descriptor (22-surface, 2,144 B) EL19A Stage-2 live-tuning pool,
+    verifying mov.l sites and byte-identical shared pairs against `target_rom`.
+    """
+    meta = parse_nissan_metadata(target_rom)
+    if meta.get("fid") != "8CMCKRN5":
+        raise ValueError(
+            f"Profile 'el19a-stage2' requires FID '8CMCKRN5' (EL19A), found {meta.get('fid')!r}"
+        )
+    if movl_sites is None:
+        movl_sites = collect_movl_pool_sites(target_rom, 0x20000)
+
+    resolved: List[Dict[str, Any]] = []
+    prev_entry: Optional[Dict[str, Any]] = None
+    for sp in EL19A_STAGE2_SLOT_SPECS:
+        addr = int(sp["target_addr"])
+        length = int(sp["byte_length"])
         if addr < 0 or addr + length > len(target_rom):
-            raise ValueError(f"Table 0x{addr:05X} (+{length}B) out of ROM bounds")
+            raise ValueError(f"EL19A Stage-2 table {sp['label']} @ 0x{addr:05X} (+{length}B) out of ROM bounds")
         sites = movl_sites.get(addr, [])
         if not sites:
-            raise ValueError(f"No verified code mov.l references found pointing to 0x{addr:05X}")
-        resolved.append(
-            {
-                "label": f"custom_0x{addr:05X}_{desc}",
-                "target_addr": addr,
-                "target_addr_hex": f"0x{addr:05X}",
-                "byte_length": length,
-                "shared_with_prev": False,
-                "match_strategy": desc,
-                "movl_site_count": len(sites),
-                "movl_sites": sites,
-            }
-        )
+            raise ValueError(f"EL19A Stage-2 table {sp['label']} @ 0x{addr:05X} has no verified mov.l sites")
+        shared = bool(sp.get("shared_with_prev"))
+        if shared:
+            if prev_entry is None:
+                raise ValueError(f"Shared table {sp['label']} has no preceding primary table")
+            p_addr = int(prev_entry["target_addr"])
+            p_len = int(prev_entry["byte_length"])
+            if p_len != length or target_rom[p_addr : p_addr + p_len] != target_rom[addr : addr + length]:
+                raise ValueError(
+                    f"Shared EL19A Stage-2 pair {sp['label']} (0x{addr:05X}) differs from {prev_entry['label']} (0x{p_addr:05X})"
+                )
+        entry = {
+            "label": sp["label"],
+            "target_addr": addr,
+            "target_addr_hex": f"0x{addr:05X}",
+            "byte_length": length,
+            "shared_with_prev": shared,
+            "match_strategy": "el19a_stage2_profile",
+            "movl_site_count": len(sites),
+            "movl_sites": sites,
+        }
+        resolved.append(entry)
+        prev_entry = entry
     return resolved
 
 
@@ -1249,6 +1364,8 @@ def probe_mr18_port_target(
     table_specs: Optional[Sequence[str]] = None,
     transport: str = "sci1",
     can_sid: int = UPREV_DEFAULT_CAN_SID,
+    page_size: Optional[int] = None,
+    profile: str = "em43a",
 ) -> Dict[str, Any]:
     """
     Audit a target Nissan ROM for clean UpRev live-tuning portability (`init_hook`,
@@ -1257,13 +1374,23 @@ def probe_mr18_port_target(
     """
     if transport not in UPREV_VALID_TRANSPORTS:
         raise ValueError(f"Unsupported transport {transport!r}; expected one of {UPREV_VALID_TRANSPORTS}")
+    if profile not in UPREV_VALID_PROFILES:
+        raise ValueError(f"Unsupported profile {profile!r}; expected one of {UPREV_VALID_PROFILES}")
+    if page_size is None:
+        eff_page_size = (
+            UPREV_MAX_CONTIGUOUS_PAGE_BYTES if profile == "el19a-stage2" else UPREV_MAP_PAGE_BYTES
+        )
+    else:
+        eff_page_size = validate_map_page_size(page_size)
+    alloc_size = UPREV_HDR_SIZE + eff_page_size
+
     need_sci1 = transport in ("sci1", "both")
     need_can = transport in ("can", "both")
 
     meta = parse_nissan_metadata(target_rom)
     cks = verify_all_checksums(target_rom, meta)
     ram_refs = scan_ram_references(target_rom)
-    free_ram_spans = find_free_ram_windows(ram_refs, min_size=UPREV_RAM_ALLOC_BYTES)
+    free_ram_spans = find_free_ram_windows(ram_refs, min_size=alloc_size)
 
     blockers: List[str] = []
     warnings: List[str] = []
@@ -1294,8 +1421,7 @@ def probe_mr18_port_target(
             f"Insufficient erased flash tail before footer (only {free_tail_bytes} bytes free at 0x{free_tail_start:06X})"
         )
 
-    # RAM allocation: 0x40 header + 0x800 mirrored flash page = 0x840 bytes.
-    alloc_size = UPREV_RAM_ALLOC_BYTES
+    # RAM allocation: 0x40 header + eff_page_size mirrored flash page.
     ram_ok, ram_reasons = is_ram_window_free(ram_refs, preferred_ram_base, alloc_size)
     chosen_ram_base = preferred_ram_base
     if not ram_ok:
@@ -1308,7 +1434,7 @@ def probe_mr18_port_target(
             chosen_ram_base = fallback
         else:
             blockers.append(
-                f"No collision-free 0x{alloc_size:X}-byte (2 KiB page + header) RAM window "
+                f"No collision-free 0x{alloc_size:X}-byte (0x{eff_page_size:X}B page + header) RAM window "
                 f"below SP=0x{ram_refs['sp_init']:08X}"
             )
 
@@ -1340,6 +1466,11 @@ def probe_mr18_port_target(
             matched_tables = resolve_explicit_table_specs(target_rom, table_specs)
         except ValueError as exc:
             blockers.append(str(exc))
+    elif profile == "el19a-stage2":
+        try:
+            matched_tables = resolve_el19a_stage2_tables(target_rom)
+        except ValueError as exc:
+            blockers.append(str(exc))
     else:
         matched_tables, unmatched_tables = match_em43a_live_tables(
             target_rom, donor_stock=donor_stock, donor_tuned=donor_tuned
@@ -1351,6 +1482,7 @@ def probe_mr18_port_target(
     return {
         "schema": "uprev-live-sci-probe-v1",
         "transport": transport,
+        "profile": profile,
         "compatible": compatible,
         "blockers": blockers,
         "warnings": warnings,
@@ -1377,7 +1509,7 @@ def probe_mr18_port_target(
             "selected_ram_base_hex": f"0x{chosen_ram_base:08X}",
             "allocated_bytes": alloc_size,
             "header_bytes": UPREV_HDR_SIZE,
-            "max_table_bytes": UPREV_MAP_PAGE_BYTES,
+            "max_table_bytes": eff_page_size,
             "zero_ref_verified": ram_ok or bool(free_ram_spans),
             "free_2k_windows": free_ram_spans,
         },
@@ -1550,8 +1682,7 @@ def build_relocated_live_sci_patch(
 
     if patch_base % 4 != 0 or page_addr % 4 != 0 or ram_base % 4 != 0 or page_size % 4 != 0:
         raise ValueError("patch_base, page_addr, page_size, and ram_base must be 4-byte aligned")
-    if page_size != UPREV_MAP_PAGE_BYTES:
-        raise ValueError(f"page_size must be 0x{UPREV_MAP_PAGE_BYTES:X} (MK-Ultra 5-page switcher page size)")
+    page_size = validate_map_page_size(page_size)
     if not (1 <= int(map_page_count) <= UPREV_DEFAULT_MAP_PAGES):
         raise ValueError(f"map_page_count {map_page_count} outside 1..{UPREV_DEFAULT_MAP_PAGES}")
     crc_list = list(map_page_crcs) if map_page_crcs is not None else [0] * int(map_page_count)
@@ -1566,8 +1697,10 @@ def build_relocated_live_sci_patch(
             raise ValueError("orig_can_table_bytes (716 bytes) is required for CAN transport")
         if not ((0x00 <= can_sid <= 0x3F) or (0x80 <= can_sid <= 0xBF)):
             raise ValueError(f"can_sid 0x{can_sid:02X} outside 0x00..0x3F / 0x80..0xBF")
-    if table_descriptors is not None and len(table_descriptors) > 16:
-        raise ValueError("At most 16 live table descriptors fit in the 64-byte signature descriptor block")
+    if table_descriptors is not None and len(table_descriptors) > UPREV_MAX_DESCRIPTORS:
+        raise ValueError(
+            f"At most {UPREV_MAX_DESCRIPTORS} live table descriptors fit in the signature descriptor block"
+        )
 
     tag = {"sci1": "SCI1", "can": "CAN-OBD2", "both": "SCI1+CAN"}[transport]
     banner = f"MK-Ultra ROM Patch v 1.03 (MR18 {tag} Port)\x00".encode("ascii")
@@ -1606,7 +1739,7 @@ def build_relocated_live_sci_patch(
     a.emit(0x6007)                   # not r0, r0 (final XOR with 0xFFFFFFFF)
     a.emit(0x000B)                   # rts
     a.emit(0x0009)                   # nop
-    a.add_pool16("L_CRC_DWORDS", UPREV_MAP_PAGE_BYTES // 4)
+    a.add_pool16("L_CRC_DWORDS", page_size // 4)
     a.align4()
     a.label("L_CRC_TABLE_PTR")
     _crc_table_addr = a.pc + 4
@@ -1621,10 +1754,10 @@ def build_relocated_live_sci_patch(
         a.emit((_c >> 16) & 0xFFFF)
         a.emit(_c & 0xFFFF)
 
-    # copy_page_raw(r4=src, r5=dst): copies 0x800 bytes. Clobbers r1,r2,r4,r5; preserves r0,r3,r6,r7,r8-r14.
+    # copy_page_raw(r4=src, r5=dst): copies page_size bytes. Clobbers r1,r2,r4,r5; preserves r0,r3,r6,r7,r8-r14.
     a.align4()
     a.label("copy_page_raw")
-    a.movw_pc("L_COPY_DWORDS", 1)    # r1 = 512 longwords
+    a.movw_pc("L_COPY_DWORDS", 1)    # r1 = page_size // 4 longwords
     a.label("copy_dword_loop")
     a.emit(0x6242)                   # mov.l @r4, r2
     a.emit(0x2522)                   # mov.l r2, @r5
@@ -1634,7 +1767,7 @@ def build_relocated_live_sci_patch(
     a.bf_l("copy_dword_loop")
     a.emit(0x000B)                   # rts
     a.emit(0x0009)                   # nop
-    a.add_pool16("L_COPY_DWORDS", UPREV_MAP_PAGE_BYTES // 4)
+    a.add_pool16("L_COPY_DWORDS", page_size // 4)
 
     # Expected CRC-32 table for flash map pages 1..N (big-endian longwords).
     a.align4()
@@ -1807,7 +1940,8 @@ def build_relocated_live_sci_patch(
         a.movl_pc("L_KWP_ADDR", 1)     # r1 = 0xFFFF8006
         a.emit(0x6010)  # mov.b @r1, r0
         a.emit(0x600C)  # extu.b r0, r0
-        a.emit(0xC903)  # and #3, r0
+        sig_idx_mask = 3 if len(table_descriptors or []) <= UPREV_LEGACY_DESCRIPTORS else 7
+        a.emit(0xC900 | sig_idx_mask)  # and #mask, r0
         a.emit(0x4008)  # shll2 r0
         a.emit(0x4008)  # shll2 r0
         a.emit(0x4000)  # shll r0   (* 32)
@@ -1907,8 +2041,9 @@ def build_relocated_live_sci_patch(
         sci1_tx_addr if sci1_tx_addr is not None else 0,
         len(tbl_list),
     )
-    rec23 = bytearray(b"\xff" * 64)
-    for idx, (orig_a, r_a, sz) in enumerate(tbl_list[:16]):
+    desc_cap = UPREV_LEGACY_DESCRIPTORS if len(tbl_list) <= UPREV_LEGACY_DESCRIPTORS else UPREV_MAX_DESCRIPTORS
+    rec23 = bytearray(b"\xff" * (desc_cap * 4))
+    for idx, (orig_a, r_a, sz) in enumerate(tbl_list[:desc_cap]):
         struct.pack_into(">HH", rec23, idx * 4, r_a - ram_base, sz)
 
     sig_bytes = rec0 + rec1 + bytes(rec23)
@@ -2288,14 +2423,18 @@ def build_relocated_live_sci_patch(
         a.emit(0x600C)  # extu.b r0, r0
         a.emit(0x6B03)  # mov r0, r11
         a.label("can_s4_have_target")
-        # src = page_base + (target-1)*0x800 -> r4
-        a.emit(0x60A3)  # mov r10, r0
-        a.emit(0x70FF)  # add #-1, r0
-        a.emit(0x4018)  # shll8 r0
-        a.emit(0x4008)  # shll2 r0
-        a.emit(0x4000)  # shll r0   (x 2048)
-        a.movl_pc("L_CAN_PAGE_BASE", 1)
-        a.emit(0x301C)  # add r1, r0
+        # src = page_base + (target - 1) * page_size -> r4 (interrupt-safe, no MACL)
+        a.movl_pc("L_CAN_PAGE_BASE", 0)
+        a.emit(0x61A3)  # mov r10, r1
+        a.emit(0x71FF)  # add #-1, r1
+        a.emit(0x2118)  # tst r1, r1
+        a.bt_l("can_s4_src1_done")
+        a.movl_pc("L_CAN_PAGE_SIZE", 2)
+        a.label("can_s4_src1_loop")
+        a.emit(0x302C)  # add r2, r0
+        a.emit(0x4110)  # dt r1
+        a.bf_l("can_s4_src1_loop")
+        a.label("can_s4_src1_done")
         a.emit(0x6403)  # mov r0, r4
         a.movl_pc("L_CAN_CRC_FN", 2)
         a.emit(0x420B)  # jsr @r2 (crc32_page) -> r0 = CRC
@@ -2313,14 +2452,18 @@ def build_relocated_live_sci_patch(
         a.emit(0x0009)
         a.label("can_s4_crc_ok")
         a.emit(0x6303)  # mov r0, r3 (save verified CRC-32 across SR mask/copy)
-        # Recompute src r4, dst r5 = ram_data_base
-        a.emit(0x60A3)  # mov r10, r0
-        a.emit(0x70FF)  # add #-1, r0
-        a.emit(0x4018)  # shll8 r0
-        a.emit(0x4008)  # shll2 r0
-        a.emit(0x4000)  # shll r0
-        a.movl_pc("L_CAN_PAGE_BASE", 1)
-        a.emit(0x301C)  # add r1, r0
+        # Recompute src r4, dst r5 = ram_data_base (preserves r3)
+        a.movl_pc("L_CAN_PAGE_BASE", 0)
+        a.emit(0x61A3)  # mov r10, r1
+        a.emit(0x71FF)  # add #-1, r1
+        a.emit(0x2118)  # tst r1, r1
+        a.bt_l("can_s4_src2_done")
+        a.movl_pc("L_CAN_PAGE_SIZE", 2)
+        a.label("can_s4_src2_loop")
+        a.emit(0x302C)  # add r2, r0
+        a.emit(0x4110)  # dt r1
+        a.bf_l("can_s4_src2_loop")
+        a.label("can_s4_src2_done")
         a.emit(0x6403)  # mov r0, r4 (src)
         a.movl_pc("L_CAN_RAM_DATA", 5)
         # Mask interrupts around mirror copy + header publish
@@ -2672,8 +2815,9 @@ def parse_map_page_specs(specs: Sequence[str]) -> Dict[int, Path]:
 def _load_map_page_variants(
     map_page_variants: Optional[Mapping[int, Union[bytes, bytearray, memoryview, str, Path]]],
     map_page_count: int,
+    page_size: int = UPREV_MAP_PAGE_BYTES,
 ) -> Dict[int, Dict[str, Any]]:
-    """Validate/load raw ``0x800``-byte flash page payloads keyed by 1-based slot index."""
+    """Validate/load raw `page_size`-byte flash page payloads keyed by 1-based slot index."""
     out: Dict[int, Dict[str, Any]] = {}
     if not map_page_variants:
         return out
@@ -2698,10 +2842,10 @@ def _load_map_page_variants(
             raise ValueError(
                 f"Map page variant {idx} must be raw bytes or a file path, got {type(raw_val).__name__}"
             )
-        if len(data) != UPREV_MAP_PAGE_BYTES:
+        if len(data) != page_size:
             raise ValueError(
-                f"Map page variant {idx} must be exactly {UPREV_MAP_PAGE_BYTES} bytes "
-                f"(0x{UPREV_MAP_PAGE_BYTES:X}), got {len(data)}"
+                f"Map page variant {idx} must be exactly {page_size} bytes "
+                f"(0x{page_size:X}), got {len(data)}"
             )
         out[idx] = {"data": data, "source_path": src_path}
     return out
@@ -2848,22 +2992,21 @@ def port_live_sci_to_rom(
     map_table_overrides: Optional[
         Sequence[Tuple[int, Any, Union[bytes, bytearray, memoryview, str, Path]]]
     ] = None,
+    page_size: Optional[int] = None,
+    profile: str = "em43a",
 ) -> Tuple[bytes, Dict[str, Any]]:
     """
     Port UpRev's live calibration RAM shadow & diagnostic read/write protocol
     (`sci1` KWP2000 SID 0xA1, `can` ISO-TP SID 0xA2, or `both`) plus the MK-Ultra
-    five-page map switcher onto a compatible MR18 SH7058 ROM buffer, verify all
+    multi-page map switcher onto a compatible MR18 SH7058 ROM buffer, verify all
     SH-2 relocations and checksums, and optionally write the resulting `.bin`.
 
-    The flash map pages are fixed 0x800-byte pages (`UPREV_MAP_PAGE_BYTES`),
-    five pages by default (`UPREV_DEFAULT_MAP_PAGES`). Every slot defaults to the
-    matched-table payload built from ``target_rom``; ``map_page_variants`` may
-    supply a complete raw 0x800-byte page image (bytes or path) for any 1-based
-    slot index (1..map_page_count), and ``map_table_overrides`` may supply
-    table-sized raw bytes/paths as ``(page_index, selector, data_or_path)``
-    triples (selector: table label, `0x` flash address, or `@0x` page offset)
-    applied on top of that slot's page. Each page's CRC-32 is recomputed before
-    the build-time page CRC table is emitted.
+    The flash map pages default to 0x800 bytes (`0x8C0` when ``profile='el19a-stage2'``),
+    five pages by default (`UPREV_DEFAULT_MAP_PAGES`), and up to 32 unique descriptors.
+    Every slot defaults to the matched-table payload built from ``target_rom``;
+    ``map_page_variants`` supplies complete raw `page_size`-byte page images and
+    ``map_table_overrides`` supplies table-sized overrides applied on top of that
+    slot's page. Each page's CRC-32 is recomputed before emitting the CRC table.
     """
     if out_rom_path is not None:
         _validate_out_rom_path(
@@ -2874,10 +3017,20 @@ def port_live_sci_to_rom(
 
     if transport not in UPREV_VALID_TRANSPORTS:
         raise ValueError(f"Unsupported transport {transport!r}; expected one of {UPREV_VALID_TRANSPORTS}")
+    if profile not in UPREV_VALID_PROFILES:
+        raise ValueError(f"Unsupported profile {profile!r}; expected one of {UPREV_VALID_PROFILES}")
+    if page_size is None:
+        max_page_bytes = (
+            UPREV_MAX_CONTIGUOUS_PAGE_BYTES if profile == "el19a-stage2" else UPREV_MAP_PAGE_BYTES
+        )
+    else:
+        max_page_bytes = validate_map_page_size(page_size)
+    alloc_size = UPREV_HDR_SIZE + max_page_bytes
+
     want_sci1 = transport in ("sci1", "both")
     want_can = transport in ("can", "both")
 
-    req_ram = 0xFFFF6800 if ram_base is None else int(ram_base)
+    req_ram = (0xFFFF4100 if profile == "el19a-stage2" else 0xFFFF6800) if ram_base is None else int(ram_base)
     probe = probe_mr18_port_target(
         target_rom,
         preferred_ram_base=req_ram,
@@ -2886,6 +3039,8 @@ def port_live_sci_to_rom(
         table_specs=table_specs,
         transport=transport,
         can_sid=can_sid,
+        page_size=max_page_bytes,
+        profile=profile,
     )
     if not probe["compatible"]:
         raise ValueError(f"Target ROM is incompatible with live-{transport} port: " + "; ".join(probe["blockers"]))
@@ -2894,21 +3049,20 @@ def port_live_sci_to_rom(
     if not matched:
         raise ValueError("No calibration tables selected or matched to port into live RAM")
 
-    # Select final RAM base and capacity (0x40 header + fixed 0x800 page = 0x840 bytes)
+    # Select final RAM base and capacity (`0x40` header + `max_page_bytes`)
     if ram_base is not None:
         ram_refs = scan_ram_references(target_rom)
-        ok_req, reasons_req = is_ram_window_free(ram_refs, req_ram, UPREV_RAM_ALLOC_BYTES)
+        ok_req, reasons_req = is_ram_window_free(ram_refs, req_ram, alloc_size)
         if not ok_req:
             raise ValueError(f"Requested RAM base 0x{req_ram:08X} is unsafe: {'; '.join(reasons_req)}")
         sel_ram = req_ram
     else:
         sel_ram = probe["ram_allocation"]["selected_ram_base"]
-    max_page_bytes = UPREV_MAP_PAGE_BYTES
 
     ram_data_base = sel_ram + UPREV_HDR_SIZE
 
     # Pack matched tables cleanly (4-byte aligned, sharing identical payload entries when marked shared)
-    page_buf = bytearray([0xFF] * UPREV_MAP_PAGE_BYTES)
+    page_buf = bytearray([0xFF] * max_page_bytes)
     cursor = 0
     twin_ram_map: Dict[int, int] = {}
     table_manifest: List[Dict[str, Any]] = []
@@ -2991,11 +3145,11 @@ def port_live_sci_to_rom(
         )
         cursor += tlen
 
-    page_bytes = bytes(page_buf)  # always 0x800 bytes, padding 0xFF (slot default / base page)
+    page_bytes = bytes(page_buf)  # always max_page_bytes bytes, padding 0xFF (slot default / base page)
     if not (1 <= int(map_page_count) <= UPREV_DEFAULT_MAP_PAGES):
         raise ValueError(f"map_page_count {map_page_count} outside 1..{UPREV_DEFAULT_MAP_PAGES}")
     map_page_count = int(map_page_count)
-    variant_pages = _load_map_page_variants(map_page_variants, map_page_count)
+    variant_pages = _load_map_page_variants(map_page_variants, map_page_count, page_size=max_page_bytes)
     table_overrides = _load_map_table_overrides(map_table_overrides, map_page_count, table_manifest)
     map_pages: List[bytes] = []
     for i in range(1, map_page_count + 1):
@@ -3023,7 +3177,7 @@ def port_live_sci_to_rom(
     tmp_patch = build_relocated_live_sci_patch(
         patch_base=patch_base,
         page_addr=patch_base + 0x1000,
-        page_size=UPREV_MAP_PAGE_BYTES,
+        page_size=max_page_bytes,
         ram_base=sel_ram,
         orig_init_addr=init_hook_info["orig_init_fn"],
         orig_nrc_addr=nrc_hook_info.get("orig_nrc_fn"),
@@ -3041,7 +3195,7 @@ def port_live_sci_to_rom(
     patch_info = build_relocated_live_sci_patch(
         patch_base=patch_base,
         page_addr=page_addr,
-        page_size=UPREV_MAP_PAGE_BYTES,
+        page_size=max_page_bytes,
         ram_base=sel_ram,
         orig_init_addr=init_hook_info["orig_init_fn"],
         orig_nrc_addr=nrc_hook_info.get("orig_nrc_fn"),
@@ -3064,7 +3218,7 @@ def port_live_sci_to_rom(
 
     map_pages_manifest: List[Dict[str, Any]] = []
     for page_idx, (pg, crc) in enumerate(zip(map_pages, map_page_crcs), start=1):
-        pg_addr = page_addr + (page_idx - 1) * UPREV_MAP_PAGE_BYTES
+        pg_addr = page_addr + (page_idx - 1) * max_page_bytes
         variant = variant_pages.get(page_idx)
         changed_tables: List[str] = []
         for tm in table_manifest:
@@ -3119,7 +3273,7 @@ def port_live_sci_to_rom(
         else:
             tm["flash_copy_addr"] = f"0x{page_addr + tm['ram_offset_in_page']:06X}"
             tm["flash_copy_addrs_hex"] = [
-                f"0x{page_addr + (i * UPREV_MAP_PAGE_BYTES) + tm['ram_offset_in_page']:06X}"
+                f"0x{page_addr + (i * max_page_bytes) + tm['ram_offset_in_page']:06X}"
                 for i in range(len(map_pages))
             ]
 
@@ -3130,7 +3284,7 @@ def port_live_sci_to_rom(
     out = bytearray(target_rom)
     out[patch_base : patch_base + len(patch_info["patch_bytes"])] = patch_info["patch_bytes"]
     for page_idx, pg in enumerate(map_pages):
-        pg_addr = page_addr + page_idx * UPREV_MAP_PAGE_BYTES
+        pg_addr = page_addr + page_idx * max_page_bytes
         out[pg_addr : pg_addr + len(pg)] = pg
 
     # Hook OEM init wrapper literal
@@ -3234,6 +3388,7 @@ def port_live_sci_to_rom(
     port_manifest: Dict[str, Any] = {
         "schema": "uprev-live-sci-port-manifest-v1",
         "transport": transport,
+        "profile": profile,
         "source_rom_sha256": probe["target"]["sha256"],
         "patched_rom_sha256": _sha256_hex(patched_bytes),
         "target_meta": probe["target"],
@@ -3262,27 +3417,27 @@ def port_live_sci_to_rom(
             "crc32_addr_hex": f"0x{sel_ram + 8:08X}",
             "state_addr_hex": f"0x{sel_ram + 12:08X}",
             "table_data_base_hex": f"0x{ram_data_base:08X}",
-            "ram_end_exclusive_hex": f"0x{ram_data_base + UPREV_MAP_PAGE_BYTES:08X}",
+            "ram_end_exclusive_hex": f"0x{ram_data_base + max_page_bytes:08X}",
             "table_count": len(table_manifest),
             "table_descriptor_count": len(descs_for_sig),
             "mirror_payload_bytes_used": cursor,
-            "mirror_payload_bytes_free": UPREV_MAP_PAGE_BYTES - cursor,
+            "mirror_payload_bytes_free": max_page_bytes - cursor,
             "patched_movl_literals": patched_lit_count,
         },
         "map_switcher": {
             "page_count": int(map_page_count),
-            "page_size_bytes": UPREV_MAP_PAGE_BYTES,
+            "page_size_bytes": max_page_bytes,
             "base_page_crc32_hex": f"0x{zlib.crc32(page_bytes) & 0xFFFFFFFF:08X}",
             "variant_pages": sorted(variant_pages),
             "table_override_pages": sorted(table_overrides),
             "all_pages_identical": len(set(map_pages)) == 1,
-            "flash_page_rule": "page_addr + (map_index - 1) * 0x800",
+            "flash_page_rule": f"page_addr + (map_index - 1) * 0x{max_page_bytes:X}",
             "crc_algorithm": "CRC-32/ISO-HDLC (zlib.crc32, poly 0xEDB88320 reflected, init/final xor 0xFFFFFFFF)",
             "pages": map_pages_manifest,
             "ram_mirror": {
                 "ram_base_hex": f"0x{sel_ram:08X}",
                 "data_base_hex": f"0x{ram_data_base:08X}",
-                "data_end_exclusive_hex": f"0x{ram_data_base + UPREV_MAP_PAGE_BYTES:08X}",
+                "data_end_exclusive_hex": f"0x{ram_data_base + max_page_bytes:08X}",
                 "header_layout": {
                     "+0x00": f"u32 active_map (0=boot/fault, 1..{int(map_page_count)}=active)",
                     "+0x04": "u32 guard magic 0xAA5555AA (written last after CRC verify)",
@@ -3327,7 +3482,7 @@ def port_live_sci_to_rom(
             "sid_hex": f"0x{can_sid:02X}",
             "positive_response_sid_hex": f"0x{resp_hex}",
             "sub_width_byte_b1": "(width<<4)|subcmd where width: 0=1B, 1=2B, 2=4B; subcmd: 1=read, 2=write, 3=status/layout, 4=map toggle/select, 5=extended status, 6=page CRC query, 7=table descriptor query",
-            "addressing": f"24-bit unsigned offset relative to ram_data_base (0x{ram_data_base:08X}); bounds 0..0x{UPREV_MAP_PAGE_BYTES - 1:X}",
+            "addressing": f"24-bit unsigned offset relative to ram_data_base (0x{ram_data_base:08X}); bounds 0..0x{max_page_bytes - 1:X}",
             "map_control": {
                 "request_toggle": f"{can_sid:02X} 04 00",
                 "request_select": f"{can_sid:02X} 04 <01..{int(map_page_count):02X}>",
@@ -3350,7 +3505,7 @@ def port_live_sci_to_rom(
             },
             "example_atcaf1_commands": {
                 "status_guard_and_base": f"{can_sid:02X}03 -> {resp_hex}0301{ram_data_base:08X}",
-                "status_layout": f"{can_sid:02X}0301 -> {resp_hex}03{len(descs_for_sig):02X}{UPREV_MAP_PAGE_BYTES:04X}0103",
+                "status_layout": f"{can_sid:02X}0301 -> {resp_hex}03{len(descs_for_sig):02X}{max_page_bytes:04X}0103",
                 "read_2b_offset_0": f"{can_sid:02X}11000000 -> {resp_hex}1100<2B_BE>0000",
                 "read_4b_offset_0": f"{can_sid:02X}21000000 -> {resp_hex}2100<4B_BE>",
                 "write_1b_offset_0": f"{can_sid:02X}02000000<1B> -> {resp_hex}0200<1B>000000",
@@ -3398,15 +3553,20 @@ def _main() -> None:
     )
     p_pt.add_argument("--transport", choices=list(UPREV_VALID_TRANSPORTS), default="sci1",
                       help="Live tuning I/O transport: sci1 (KWP 0xA1), can (OBD2 ISO-TP 0xA2), or both")
+    p_pt.add_argument("--profile", choices=list(UPREV_VALID_PROFILES), default="em43a",
+                      help="Calibration slot profile: em43a (default 0x800) or el19a-stage2 (19-slot / 0x8C0)")
+    p_pt.add_argument("--page-size", help="Override mirror flash page size in bytes/hex (e.g. 0x800 or 0x8C0)")
+    p_pt.add_argument("--map-count", type=int, default=UPREV_DEFAULT_MAP_PAGES,
+                      help=f"Number of flash map pages (1..{UPREV_DEFAULT_MAP_PAGES}, default {UPREV_DEFAULT_MAP_PAGES})")
     p_pt.add_argument("--sid", default="0xA1", help="KWP2000 SCI1 SID byte (default 0xA1)")
     p_pt.add_argument("--can-sid", default="0xA2", help="OBD2 CAN ISO-TP SID byte (default 0xA2)")
-    p_pt.add_argument("--table", action="append", default=[], help="Explicit 0xADDR[:LEN] table(s) to shadow in RAM")
+    p_pt.add_argument("--table", action="append", default=[], help="Explicit 0xADDR[+0xALIAS...][:LEN] table(s) to shadow in RAM")
     p_pt.add_argument(
         "--map-page",
         action="append",
         default=[],
         metavar="IDX=PATH",
-        help="Raw 0x800-byte flash page image for map slot IDX (1..N); repeatable (e.g. --map-page 2=map2.bin)",
+        help="Raw page_size-byte flash page image for map slot IDX (1..N); repeatable (e.g. --map-page 2=map2.bin)",
     )
     p_pt.add_argument(
         "--map-table",
@@ -3448,20 +3608,24 @@ def _main() -> None:
     d_tuned = load_any_rom(Path(args.donor_tuned)) if args.donor_tuned else None
     d_stock = load_any_rom(Path(args.donor_stock)) if args.donor_stock else None
     ram_b = int(args.ram_base, 16) if args.ram_base else None
+    page_sz = int(args.page_size, 0) if args.page_size else None
     sid_v = int(args.sid, 0)
     can_sid_v = int(args.can_sid, 0)
     map_page_variants = parse_map_page_specs(args.map_page) if args.map_page else None
     map_table_overrides = parse_map_table_specs(args.map_table) if args.map_table else None
 
     if args.probe_only:
+        def_ram = 0xFFFF4100 if args.profile == "el19a-stage2" else 0xFFFF6800
         res = probe_mr18_port_target(
             target,
-            preferred_ram_base=0xFFFF6800 if ram_b is None else ram_b,
+            preferred_ram_base=def_ram if ram_b is None else ram_b,
             donor_stock=d_stock,
             donor_tuned=d_tuned,
             table_specs=args.table or None,
             transport=args.transport,
             can_sid=can_sid_v,
+            page_size=page_sz,
+            profile=args.profile,
         )
         if args.json_out:
             Path(args.json_out).write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
@@ -3493,8 +3657,11 @@ def _main() -> None:
         source_rom_path=Path(args.target_rom),
         transport=args.transport,
         can_sid=can_sid_v,
+        map_page_count=args.map_count,
         map_page_variants=map_page_variants,
         map_table_overrides=map_table_overrides,
+        page_size=page_sz,
+        profile=args.profile,
     )
     if args.json_out:
         Path(args.json_out).write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")

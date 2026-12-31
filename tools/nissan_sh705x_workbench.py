@@ -47,6 +47,8 @@ from sh705x_rom_loader import (  # noqa: E402
 )
 from osiris_rom_inspector import inspect_osiris_file  # noqa: E402
 from uprev_live_sci_port import (  # noqa: E402
+    UPREV_DEFAULT_MAP_PAGES,
+    UPREV_VALID_PROFILES,
     UPREV_VALID_TRANSPORTS,
     extract_uprev_patch_bundle,
     parse_map_page_specs,
@@ -1881,19 +1883,23 @@ def cmd_port_live_sci(args):
     d_tuned = load_any_rom(Path(args.donor_tuned)) if args.donor_tuned else None
     d_stock = load_any_rom(Path(args.donor_stock)) if args.donor_stock else None
     ram_b = int(args.ram_base, 16) if args.ram_base else None
+    page_sz = int(args.page_size, 0) if args.page_size else None
     sid_v = int(args.sid, 0)
     can_sid_v = int(args.can_sid, 0)
     map_page_variants = parse_map_page_specs(args.map_page) if args.map_page else None
     map_table_overrides = parse_map_table_specs(args.map_table) if args.map_table else None
     if args.probe_only:
+        def_ram = 0xFFFF4100 if args.profile == "el19a-stage2" else 0xFFFF6800
         rep = probe_mr18_port_target(
             target,
-            preferred_ram_base=0xFFFF6800 if ram_b is None else ram_b,
+            preferred_ram_base=def_ram if ram_b is None else ram_b,
             donor_stock=d_stock,
             donor_tuned=d_tuned,
             table_specs=args.table or None,
             transport=args.transport,
             can_sid=can_sid_v,
+            page_size=page_sz,
+            profile=args.profile,
         )
         if args.json_out:
             atomic_write_json(Path(args.json_out), rep)
@@ -1925,8 +1931,11 @@ def cmd_port_live_sci(args):
         source_rom_path=Path(args.target_rom),
         transport=args.transport,
         can_sid=can_sid_v,
+        map_page_count=args.map_count,
         map_page_variants=map_page_variants,
         map_table_overrides=map_table_overrides,
+        page_size=page_sz,
+        profile=args.profile,
     )
     if args.json_out:
         atomic_write_json(Path(args.json_out), manifest)
@@ -2166,7 +2175,7 @@ def main():
     p_port_sci.add_argument("--out-rom", help="Output path for patched SH7058 ROM .bin")
     p_port_sci.add_argument(
         "--ram-base",
-        help="Override free 0x840-byte RAM buffer base hex (e.g. 0xFFFF6800 synthetic default, 0xFFFF4100 for EL19A)",
+        help="Override free RAM buffer base hex (e.g. 0xFFFF6800 synthetic default, 0xFFFF4100 for EL19A)",
     )
     p_port_sci.add_argument(
         "--transport",
@@ -2174,15 +2183,28 @@ def main():
         default="sci1",
         help="Live tuning I/O transport: sci1 (KWP 0xA1), can (OBD2 ISO-TP 0xA2), or both",
     )
+    p_port_sci.add_argument(
+        "--profile",
+        choices=list(UPREV_VALID_PROFILES),
+        default="em43a",
+        help="Calibration slot profile: em43a (default 0x800) or el19a-stage2 (19-slot / 0x8C0)",
+    )
+    p_port_sci.add_argument("--page-size", help="Override mirror flash page size in bytes/hex (e.g. 0x800 or 0x8C0)")
+    p_port_sci.add_argument(
+        "--map-count",
+        type=int,
+        default=UPREV_DEFAULT_MAP_PAGES,
+        help=f"Number of flash map pages (1..{UPREV_DEFAULT_MAP_PAGES}, default {UPREV_DEFAULT_MAP_PAGES})",
+    )
     p_port_sci.add_argument("--sid", default="0xA1", help="KWP2000 SCI1 SID byte (default 0xA1)")
     p_port_sci.add_argument("--can-sid", default="0xA2", help="OBD2 CAN ISO-TP SID byte (default 0xA2)")
-    p_port_sci.add_argument("--table", action="append", default=[], help="Explicit 0xADDR[:LEN] table(s) to shadow")
+    p_port_sci.add_argument("--table", action="append", default=[], help="Explicit 0xADDR[+0xALIAS...][:LEN] table(s) to shadow")
     p_port_sci.add_argument(
         "--map-page",
         action="append",
         default=[],
         metavar="IDX=PATH",
-        help="Raw 0x800-byte flash page image for map slot IDX (1..N); repeatable (e.g. --map-page 2=map2.bin)",
+        help="Raw page_size-byte flash page image for map slot IDX (1..N); repeatable (e.g. --map-page 2=map2.bin)",
     )
     p_port_sci.add_argument(
         "--map-table",

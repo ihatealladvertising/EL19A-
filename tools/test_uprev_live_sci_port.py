@@ -26,6 +26,8 @@ if str(TOOLS_DIR) not in sys.path:
 
 from sh705x_rom_loader import parse_nissan_metadata  # noqa: E402
 from uprev_live_sci_port import (  # noqa: E402
+    UPREV_MAX_CONTIGUOUS_PAGE_BYTES,
+    UPREV_MAX_DESCRIPTORS,
     UPREV_RAM_GUARD_MAGIC,
     build_relocated_live_sci_patch,
     extract_uprev_patch_bundle,
@@ -458,15 +460,53 @@ class UprevLiveSciPortTests(unittest.TestCase):
                 transport="can",
                 map_page_count=6,
             )
-        with self.assertRaises(ValueError):
-            build_relocated_live_sci_patch(
+        # Invalid page sizes (non-4B aligned or out of 4..0xFFFC range) raise ValueError;
+        # custom aligned sizes like 0x804 / 0x8C0 assemble cleanly.
+        for bad_ps in (0, 0x802, 0x10000):
+            with self.assertRaises(ValueError):
+                build_relocated_live_sci_patch(
+                    patch_base=0x0B0000,
+                    page_addr=0x0B1000,
+                    page_size=bad_ps,
+                    ram_base=0xFFFF4100,
+                    orig_init_addr=0x081500,
+                    orig_nrc_addr=0x030830,
+                    sci1_tx_addr=0x02B734,
+                )
+        for ok_ps in (0x804, UPREV_MAX_CONTIGUOUS_PAGE_BYTES):
+            ok_patch = build_relocated_live_sci_patch(
                 patch_base=0x0B0000,
                 page_addr=0x0B1000,
-                page_size=0x804,
+                page_size=ok_ps,
                 ram_base=0xFFFF4100,
                 orig_init_addr=0x081500,
+                orig_nrc_addr=0x030830,
+                sci1_tx_addr=0x02B734,
             )
-        too_many = tuple((0x010000, 0xFFFF7000, 4) for _ in range(17))
+            self.assertEqual(u32(ok_patch["patch_bytes"], ok_patch["sig_block_addr"] - 0x0B0000 + 32 + 12), ok_ps)
+
+        # Descriptor table scales from 17..32 descriptors; 33 exceeds UPREV_MAX_DESCRIPTORS.
+        max_ok = tuple((0x010000 + i * 4, 0xFFFF4140 + i * 4, 4) for i in range(UPREV_MAX_DESCRIPTORS))
+        p_max = build_relocated_live_sci_patch(
+            patch_base=0x0B0000,
+            page_addr=0x0B1000,
+            page_size=0x8C0,
+            ram_base=0xFFFF4100,
+            orig_init_addr=0x081500,
+            table_descriptors=max_ok,
+            transport="can",
+            can_sid=0xA2,
+            can_hooks={
+                "can_abi_verified": True,
+                "ch_var_addr": 0xFFFF3BA0,
+                "can_nrc_set_fn": fx["can_nrc_set"],
+                "can_tx_send_fn": fx["can_tx_send"],
+            },
+            orig_can_table_bytes=fx["rom"][fx["can_struct_base"] : fx["can_struct_base"] + 0x2CC],
+        )
+        self.assertEqual(u32(p_max["patch_bytes"], p_max["sig_block_addr"] - 0x0B0000 + 32 + 28), UPREV_MAX_DESCRIPTORS)
+
+        too_many = tuple((0x010000, 0xFFFF7000, 4) for _ in range(UPREV_MAX_DESCRIPTORS + 1))
         with self.assertRaises(ValueError):
             build_relocated_live_sci_patch(
                 patch_base=0x0B0000,
@@ -1219,6 +1259,597 @@ class UprevLiveSciPortTests(unittest.TestCase):
             j_sa = json.loads(p_sa.stdout)
             self.assertEqual(j_sa["transport"], "both")
             self.assertTrue(out_sa.is_file())
+
+    def test_el19a_stage2_profile_19_slots_0x8C0_and_3_maps(self):
+        rom_path = ROOT_DIR / "VERSA f501.bin"
+        if not rom_path.is_file():
+            self.skipTest("EL19A stock ROM not present")
+        rom = rom_path.read_bytes()
+
+        # Verify 0x0AC62 and 0x0ACA2 (Accel Fuel Comp 1A/1B) are byte-identical on stock EL19A.
+        ac_a = rom[0x0AC62 : 0x0AC62 + 64]
+        ac_b = rom[0x0ACA2 : 0x0ACA2 + 64]
+        self.assertEqual(ac_a, ac_b)
+
+        # Probe with el19a-stage2 profile at 0xFFFF4100 (0x900B total RAM allocation).
+        probe = probe_mr18_port_target(
+            rom,
+            preferred_ram_base=0xFFFF4100,
+            transport="both",
+            can_sid=0xA2,
+            profile="el19a-stage2",
+        )
+        self.assertTrue(probe["compatible"], msg=f"Unexpected blockers: {probe['blockers']}")
+        self.assertEqual(probe["profile"], "el19a-stage2")
+        self.assertEqual(probe["ram_allocation"]["allocated_bytes"], 0x900)
+        self.assertEqual(probe["ram_allocation"]["max_table_bytes"], 0x8C0)
+        self.assertEqual(probe["ram_allocation"]["selected_ram_base_hex"], "0xFFFF4100")
+
+        # Port 3 maps (Page 1=Sport default, Page 2=Normal, Page 3=Ludicrous) with per-table overrides.
+        wi_normal = bytes((b ^ 0x11) for b in rom[0x09C2E : 0x09C2E + 256])
+        wi_ludicrous = bytes((b ^ 0x22) for b in rom[0x09C2E : 0x09C2E + 256])
+        ac_normal = bytes((b ^ 0x33) for b in ac_a)
+        th_ludicrous = bytes((b ^ 0x44) for b in rom[0x0CD56 : 0x0CD56 + 512])
+
+        patched, man = port_live_sci_to_rom(
+            rom,
+            transport="both",
+            sid=0xA1,
+            can_sid=0xA2,
+            ram_base=0xFFFF4100,
+            profile="el19a-stage2",
+            map_page_count=3,
+            map_table_overrides=[
+                (2, "warm_ignition_map_16x16_u8_a", wi_normal),
+                (2, "accel_fuel_comp_1b_8x8_u8", ac_normal),
+                (3, "warm_ignition_map_16x16_u8_b", wi_ludicrous),
+                (3, "throttle_map_16x16_u16_b", th_ludicrous),
+            ],
+        )
+        rl = man["ram_layout"]
+        self.assertEqual(rl["ram_base_hex"], "0xFFFF4100")
+        self.assertEqual(rl["ram_end_exclusive_hex"], "0xFFFF4A00")
+        self.assertEqual(rl["table_count"], 22)
+        self.assertEqual(rl["table_descriptor_count"], 19)
+        self.assertEqual(rl["mirror_payload_bytes_used"], 2144)
+        self.assertEqual(rl["mirror_payload_bytes_free"], 96)
+        self.assertEqual(rl["patched_movl_literals"], 41)
+        self.assertEqual(sum(t["movl_site_count"] for t in man["live_tables"]), 59)
+
+        pl = man["patch_layout"]
+        self.assertEqual(pl["cal_page_bytes"], 0x8C0)
+        self.assertEqual(pl["cal_pages_total_bytes"], 3 * 0x8C0)
+
+        ms = man["map_switcher"]
+        self.assertEqual(ms["page_count"], 3)
+        self.assertEqual(ms["page_size_bytes"], 0x8C0)
+        self.assertEqual(ms["flash_page_rule"], "page_addr + (map_index - 1) * 0x8C0")
+        self.assertEqual(ms["table_override_pages"], [2, 3])
+        self.assertEqual(
+            man["can_obd2_protocol"]["example_atcaf1_commands"]["status_layout"],
+            "A20301 -> E2031308C00103",
+        )
+
+        # Shared pairs reuse canonical RAM addresses; retargeted mov.l sites resolve to exact RAM addresses.
+        tables = {t["label"]: t for t in man["live_tables"]}
+        self.assertEqual(tables["warm_ignition_map_16x16_u8_a"]["ram_offset_in_page"], 0)
+        self.assertEqual(
+            tables["warm_ignition_map_16x16_u8_a"]["ram_addr"],
+            tables["warm_ignition_map_16x16_u8_b"]["ram_addr"],
+        )
+        self.assertEqual(
+            tables["accel_fuel_comp_1a_8x8_u8"]["ram_addr"],
+            tables["accel_fuel_comp_1b_8x8_u8"]["ram_addr"],
+        )
+        self.assertEqual(
+            tables["throttle_map_16x16_u16_a"]["ram_addr"],
+            tables["throttle_map_16x16_u16_b"]["ram_addr"],
+        )
+        self.assertEqual(tables["throttle_map_16x16_u16_a"]["ram_offset_in_page"], 1632)
+        self.assertEqual(tables["throttle_map_16x16_u16_a"]["ram_offset_in_page"] + 512, 2144)
+
+        for tm in man["live_tables"]:
+            ram_a = int(tm["ram_addr"], 16)
+            for lit_hex in tm["movl_sites_hex"]:
+                self.assertEqual(u32(patched, int(lit_hex, 16)), ram_a)
+
+        # Canonical/alias duplicate check works on shared accel pair as well.
+        with self.assertRaises(ValueError):
+            port_live_sci_to_rom(
+                rom,
+                transport="can",
+                ram_base=0xFFFF4100,
+                profile="el19a-stage2",
+                map_page_count=3,
+                map_table_overrides=[
+                    (2, "accel_fuel_comp_1a_8x8_u8", ac_normal),
+                    (2, "accel_fuel_comp_1b_8x8_u8", ac_normal),
+                ],
+            )
+
+        # Verify CLI parity on workbench (--profile, --page-size, --map-count) + `+` alias syntax.
+        wb = TOOLS_DIR / "nissan_sh705x_workbench.py"
+        standalone = TOOLS_DIR / "uprev_live_sci_port.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            p_wb = subprocess.run(
+                [
+                    sys.executable,
+                    str(wb),
+                    "port-live-sci",
+                    str(rom_path),
+                    "--profile",
+                    "el19a-stage2",
+                    "--page-size",
+                    "0x8C0",
+                    "--map-count",
+                    "3",
+                    "--ram-base",
+                    "0xFFFF4100",
+                    "--transport",
+                    "can",
+                    "--probe-only",
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            j_wb = json.loads(p_wb.stdout)
+            self.assertTrue(j_wb["compatible"])
+            self.assertEqual(j_wb["ram_allocation"]["allocated_bytes"], 0x900)
+            self.assertEqual(j_wb["ram_allocation"]["max_table_bytes"], 0x8C0)
+            self.assertEqual(len(j_wb["matched_tables"]), 22)
+
+            out_plus = td / "plus_alias.bin"
+            p_sa = subprocess.run(
+                [
+                    sys.executable,
+                    str(standalone),
+                    "port",
+                    str(rom_path),
+                    "--ram-base",
+                    "0xFFFF4100",
+                    "--transport",
+                    "can",
+                    "--map-count",
+                    "3",
+                    "--page-size",
+                    "0x8C0",
+                    "--table",
+                    "0x09C2E+0x09DAE:256",
+                    "--table",
+                    "0x0CD56+0x11FC4:512",
+                    "--out-rom",
+                    str(out_plus),
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            j_sa = json.loads(p_sa.stdout)
+            self.assertEqual(j_sa["ram_layout"]["table_count"], 4)
+            self.assertEqual(j_sa["ram_layout"]["table_descriptor_count"], 2)
+            self.assertEqual(j_sa["ram_layout"]["mirror_payload_bytes_used"], 768)
+            self.assertTrue(out_plus.is_file())
+
+    def test_sh2_emulator_stage2_boot_crc_live_rw_and_map_switch(self):
+        """Execute actual assembled SH-2 opcodes of patched EL19A Stage-2 ROM."""
+        rom_path = ROOT_DIR / "VERSA f501.bin"
+        if not rom_path.is_file():
+            self.skipTest("EL19A stock ROM not present")
+        stock = rom_path.read_bytes()
+
+        wi_sport = stock[0x09C2E : 0x09C2E + 256]
+        wi_normal = bytes((b ^ 0x15) for b in wi_sport)
+        wi_ludicrous = bytes((b ^ 0x2A) for b in wi_sport)
+        th_sport = stock[0x0CD56 : 0x0CD56 + 512]
+        th_ludicrous = bytes((b ^ 0x55) for b in th_sport)
+
+        patched, man = port_live_sci_to_rom(
+            stock,
+            transport="can",
+            can_sid=0xA2,
+            ram_base=0xFFFF4100,
+            profile="el19a-stage2",
+            map_page_count=3,
+            map_table_overrides=[
+                (2, "warm_ignition_map_16x16_u8_a", wi_normal),
+                (3, "warm_ignition_map_16x16_u8_a", wi_ludicrous),
+                (3, "throttle_map_16x16_u16_a", th_ludicrous),
+            ],
+        )
+
+        probe = probe_mr18_port_target(
+            stock,
+            preferred_ram_base=0xFFFF4100,
+            transport="can",
+            can_sid=0xA2,
+            profile="el19a-stage2",
+        )
+        can_hooks = probe["hooks"]["can_sid_dispatch"]
+        ch_var_addr = int(can_hooks["ch_var_addr"])
+        nrc_set_fn = int(can_hooks["can_nrc_set_fn"])
+        tx_send_fn = int(can_hooks["can_tx_send_fn"])
+        orig_init_fn = int(probe["hooks"]["init_wrapper"]["orig_init_fn"])
+        rx_buf_addr = 0xFFFF3BA5
+
+        class MiniSh2Emu:
+            def __init__(self, rom_bytes: bytes) -> None:
+                self.rom = bytearray(rom_bytes)
+                self.ram = bytearray(0xC000)  # covers 0xFFFF0000..0xFFFFBFFF
+                self.r = [0] * 16
+                self.pc = 0
+                self.pr = 0
+                self.sr = 0x00000000
+                self.gbr = 0
+                self.sent_frames: list[tuple[int, int, bytes]] = []
+                self.nrcs: list[tuple[int, int]] = []
+                self.orig_init_calls = 0
+
+            @staticmethod
+            def _s8(v: int) -> int:
+                v &= 0xFF
+                return v - 0x100 if (v & 0x80) else v
+
+            @staticmethod
+            def _s12(v: int) -> int:
+                v &= 0xFFF
+                return v - 0x1000 if (v & 0x800) else v
+
+            def _ram_off(self, addr: int) -> int:
+                addr &= 0xFFFFFFFF
+                if 0xFFFF0000 <= addr < 0xFFFFC000:
+                    return addr - 0xFFFF0000
+                raise AssertionError(f"RAM address out of bounds: 0x{addr:08X}")
+
+            def rd8(self, addr: int) -> int:
+                addr &= 0xFFFFFFFF
+                if addr < len(self.rom):
+                    return self.rom[addr]
+                return self.ram[self._ram_off(addr)]
+
+            def rd16(self, addr: int) -> int:
+                addr &= 0xFFFFFFFF
+                if addr < len(self.rom):
+                    return struct.unpack_from(">H", self.rom, addr)[0]
+                return struct.unpack_from(">H", self.ram, self._ram_off(addr))[0]
+
+            def rd32(self, addr: int) -> int:
+                addr &= 0xFFFFFFFF
+                if addr < len(self.rom):
+                    return struct.unpack_from(">I", self.rom, addr)[0]
+                return struct.unpack_from(">I", self.ram, self._ram_off(addr))[0]
+
+            def wr8(self, addr: int, val: int) -> None:
+                self.ram[self._ram_off(addr)] = val & 0xFF
+
+            def wr16(self, addr: int, val: int) -> None:
+                struct.pack_into(">H", self.ram, self._ram_off(addr), val & 0xFFFF)
+
+            def wr32(self, addr: int, val: int) -> None:
+                struct.pack_into(">I", self.ram, self._ram_off(addr), val & 0xFFFFFFFF)
+
+            def _set_t(self, bit: int) -> None:
+                self.sr = (self.sr & ~1) | (1 if bit else 0)
+
+            def _step_insn(self, pc: int) -> int:
+                op = self.rd16(pc)
+                hi = (op >> 12) & 0xF
+                n = (op >> 8) & 0xF
+                m = (op >> 4) & 0xF
+                lo = op & 0xF
+
+                if op == 0x0009:  # nop
+                    return pc + 2
+                if op == 0x000B:  # rts (handled via delay slot by caller if needed, here direct helper)
+                    return None  # sentinel
+                if op == 0x0002:  # stc sr, r0
+                    self.r[0] = self.sr
+                    return pc + 2
+                if hi == 0x0 and lo == 0x9 and m == 0x2:  # movt rn
+                    self.r[n] = self.sr & 1
+                    return pc + 2
+                if hi == 0xE:  # mov #imm, rn
+                    self.r[n] = self._s8(op) & 0xFFFFFFFF
+                    return pc + 2
+                if hi == 0x7:  # add #imm, rn
+                    self.r[n] = (self.r[n] + self._s8(op)) & 0xFFFFFFFF
+                    return pc + 2
+                if hi == 0x9:  # mov.w @(disp,pc), rn
+                    ea = pc + 4 + (op & 0xFF) * 2
+                    val = self.rd16(ea)
+                    self.r[n] = (val - 0x10000 if (val & 0x8000) else val) & 0xFFFFFFFF
+                    return pc + 2
+                if hi == 0xD:  # mov.l @(disp,pc), rn
+                    ea = (pc & ~3) + 4 + (op & 0xFF) * 4
+                    self.r[n] = self.rd32(ea)
+                    return pc + 2
+                if hi == 0x6:
+                    if lo == 0x0:  # mov.b @rm, rn
+                        v = self.rd8(self.r[m])
+                        self.r[n] = (v - 0x100 if (v & 0x80) else v) & 0xFFFFFFFF
+                    elif lo == 0x1:  # mov.w @rm, rn
+                        v = self.rd16(self.r[m])
+                        self.r[n] = (v - 0x10000 if (v & 0x8000) else v) & 0xFFFFFFFF
+                    elif lo == 0x2:  # mov.l @rm, rn
+                        self.r[n] = self.rd32(self.r[m])
+                    elif lo == 0x3:  # mov rm, rn
+                        self.r[n] = self.r[m]
+                    elif lo == 0x6:  # mov.l @rm+, rn
+                        self.r[n] = self.rd32(self.r[m])
+                        self.r[m] = (self.r[m] + 4) & 0xFFFFFFFF
+                    elif lo == 0x7:  # not rm, rn
+                        self.r[n] = (~self.r[m]) & 0xFFFFFFFF
+                    elif lo == 0xC:  # extu.b rm, rn
+                        self.r[n] = self.r[m] & 0xFF
+                    elif lo == 0xD:  # extu.w rm, rn
+                        self.r[n] = self.r[m] & 0xFFFF
+                    else:
+                        raise AssertionError(f"Unimplemented 0x6xxx opcode 0x{op:04X} @ 0x{pc:06X}")
+                    return pc + 2
+                if hi == 0x2:
+                    if lo == 0x0:  # mov.b rm, @rn
+                        self.wr8(self.r[n], self.r[m])
+                    elif lo == 0x1:  # mov.w rm, @rn
+                        self.wr16(self.r[n], self.r[m])
+                    elif lo == 0x2:  # mov.l rm, @rn
+                        self.wr32(self.r[n], self.r[m])
+                    elif lo == 0x6:  # mov.l rm, @-rn
+                        self.r[n] = (self.r[n] - 4) & 0xFFFFFFFF
+                        self.wr32(self.r[n], self.r[m])
+                    elif lo == 0x8:  # tst rm, rn
+                        self._set_t((self.r[n] & self.r[m]) == 0)
+                    elif lo == 0x9:  # and rm, rn
+                        self.r[n] &= self.r[m]
+                    elif lo == 0xA:  # xor rm, rn
+                        self.r[n] ^= self.r[m]
+                    elif lo == 0xB:  # or rm, rn
+                        self.r[n] |= self.r[m]
+                    else:
+                        raise AssertionError(f"Unimplemented 0x2xxx opcode 0x{op:04X} @ 0x{pc:06X}")
+                    return pc + 2
+                if hi == 0x5:  # mov.l @(disp, rm), rn
+                    self.r[n] = self.rd32(self.r[m] + lo * 4)
+                    return pc + 2
+                if hi == 0x1:  # mov.l rm, @(disp, rn)
+                    self.wr32(self.r[n] + lo * 4, self.r[m])
+                    return pc + 2
+                if hi == 0x8:
+                    sub = (op >> 8) & 0xF
+                    disp = op & 0xF
+                    if sub == 0x0:  # mov.b r0, @(disp, rn)
+                        self.wr8(self.r[m] + disp, self.r[0])
+                        return pc + 2
+                    if sub == 0x4:  # mov.b @(disp, rm), r0
+                        v = self.rd8(self.r[m] + disp)
+                        self.r[0] = (v - 0x100 if (v & 0x80) else v) & 0xFFFFFFFF
+                        return pc + 2
+                    if sub == 0x5:  # mov.w @(disp, rm), r0
+                        v = self.rd16(self.r[m] + disp * 2)
+                        self.r[0] = (v - 0x10000 if (v & 0x8000) else v) & 0xFFFFFFFF
+                        return pc + 2
+                    if sub == 0x8:  # cmp/eq #imm, r0
+                        self._set_t(self.r[0] == (self._s8(op) & 0xFFFFFFFF))
+                        return pc + 2
+                    if sub in (0x9, 0xB):  # bt / bf
+                        take = ((self.sr & 1) == 1) if sub == 0x9 else ((self.sr & 1) == 0)
+                        return (pc + 4 + self._s8(op) * 2) if take else (pc + 2)
+                    raise AssertionError(f"Unimplemented 0x8xxx opcode 0x{op:04X} @ 0x{pc:06X}")
+                if hi == 0x3:
+                    if lo == 0x0:  # cmp/eq rm, rn
+                        self._set_t(self.r[n] == self.r[m])
+                    elif lo == 0x2:  # cmp/hs rm, rn
+                        self._set_t(self.r[n] >= self.r[m])
+                    elif lo == 0x6:  # cmp/hi rm, rn
+                        self._set_t(self.r[n] > self.r[m])
+                    elif lo == 0xC:  # add rm, rn
+                        self.r[n] = (self.r[n] + self.r[m]) & 0xFFFFFFFF
+                    else:
+                        raise AssertionError(f"Unimplemented 0x3xxx opcode 0x{op:04X} @ 0x{pc:06X}")
+                    return pc + 2
+                if hi == 0x4:
+                    sub = op & 0xFF
+                    if sub == 0x00:  # shll rn
+                        self._set_t((self.r[n] >> 31) & 1)
+                        self.r[n] = (self.r[n] << 1) & 0xFFFFFFFF
+                    elif sub == 0x08:  # shll2 rn
+                        self.r[n] = (self.r[n] << 2) & 0xFFFFFFFF
+                    elif sub == 0x09:  # shlr2 rn
+                        self.r[n] = (self.r[n] >> 2) & 0xFFFFFFFF
+                    elif sub == 0x0E:  # ldc rm, sr
+                        self.sr = self.r[n] & 0x3F3
+                    elif sub == 0x10:  # dt rn
+                        self.r[n] = (self.r[n] - 1) & 0xFFFFFFFF
+                        self._set_t(self.r[n] == 0)
+                    elif sub == 0x18:  # shll8 rn
+                        self.r[n] = (self.r[n] << 8) & 0xFFFFFFFF
+                    elif sub == 0x19:  # shlr8 rn
+                        self.r[n] = (self.r[n] >> 8) & 0xFFFFFFFF
+                    elif sub == 0x22:  # sts.l pr, @-rn
+                        self.r[n] = (self.r[n] - 4) & 0xFFFFFFFF
+                        self.wr32(self.r[n], self.pr)
+                    elif sub == 0x26:  # lds.l @rm+, pr
+                        self.pr = self.rd32(self.r[n])
+                        self.r[n] = (self.r[n] + 4) & 0xFFFFFFFF
+                    elif sub == 0x29:  # shlr16 rn
+                        self.r[n] = (self.r[n] >> 16) & 0xFFFFFFFF
+                    else:
+                        raise AssertionError(f"Unimplemented 0x4xxx opcode 0x{op:04X} @ 0x{pc:06X}")
+                    return pc + 2
+                if hi == 0xC:
+                    sub = (op >> 8) & 0xF
+                    imm = op & 0xFF
+                    if sub == 0x8:  # tst #imm, r0
+                        self._set_t((self.r[0] & imm) == 0)
+                    elif sub == 0x9:  # and #imm, r0
+                        self.r[0] &= imm
+                    elif sub == 0xB:  # or #imm, r0
+                        self.r[0] |= imm
+                    else:
+                        raise AssertionError(f"Unimplemented 0xCxxx opcode 0x{op:04X} @ 0x{pc:06X}")
+                    return pc + 2
+                if hi == 0xA:  # bra disp
+                    target = pc + 4 + self._s12(op) * 2
+                    d_res = self._step_insn(pc + 2)
+                    assert d_res is not None
+                    return target
+                raise AssertionError(f"Unimplemented SH-2 opcode 0x{op:04X} @ 0x{pc:06X}")
+
+            def call(self, entry: int, *, stop_addrs: set[int] | None = None, max_steps: int = 80000) -> int:
+                sentinel = 0xFFFFFFFC
+                ret_stack: list[int] = [sentinel]
+                self.pr = sentinel
+                pc = entry
+                stop_set = stop_addrs or set()
+                for _ in range(max_steps):
+                    if pc == sentinel:
+                        return pc
+                    if pc == orig_init_fn:
+                        self.orig_init_calls += 1
+                        pc = self.pr
+                        continue
+                    if pc == nrc_set_fn:
+                        self.nrcs.append((self.r[4] & 0xFF, self.r[5] & 0xFF))
+                        pc = self.pr
+                        continue
+                    if pc == tx_send_fn:
+                        ch = self.r[4] & 0xFF
+                        ln = self.r[5] & 0xFFFF
+                        payload = bytes(self.ram[self._ram_off(rx_buf_addr) : self._ram_off(rx_buf_addr) + ln])
+                        self.sent_frames.append((ch, ln, payload))
+                        pc = self.pr
+                        continue
+                    if pc in stop_set:
+                        return pc
+
+                    op = self.rd16(pc)
+                    if op == 0x000B:  # rts + delay slot
+                        target = self.pr
+                        d_res = self._step_insn(pc + 2)
+                        assert d_res is not None
+                        pc = target
+                        if ret_stack:
+                            ret_stack.pop()
+                        continue
+                    if (op & 0xF0FF) == 0x400B:  # jsr @rn + delay slot
+                        target = self.r[(op >> 8) & 0xF]
+                        self.pr = pc + 4
+                        ret_stack.append(self.pr)
+                        d_res = self._step_insn(pc + 2)
+                        assert d_res is not None
+                        pc = target
+                        continue
+                    if (op & 0xF0FF) == 0x402B:  # jmp @rn + delay slot
+                        target = self.r[(op >> 8) & 0xF]
+                        d_res = self._step_insn(pc + 2)
+                        assert d_res is not None
+                        pc = target
+                        continue
+                    nxt = self._step_insn(pc)
+                    assert nxt is not None
+                    pc = nxt
+                raise AssertionError(f"Exceeded max steps ({max_steps}) at PC=0x{pc:06X}")
+
+        init_hook = int(man["patch_layout"]["init_hook_hex"], 16)
+        can_handler = int(man["patch_layout"]["can_handler_hex"], 16)
+        ram_base = int(man["ram_layout"]["ram_base_hex"], 16)
+        ram_data_base = int(man["ram_layout"]["table_data_base_hex"], 16)
+
+        emu = MiniSh2Emu(patched)
+        emu.r[15] = 0xFFFF8000
+        emu.r[4], emu.r[5], emu.r[6], emu.r[7] = 0x11112222, 0x33334444, 0x55556666, 0x77778888
+        emu.wr8(ch_var_addr, 0x05)
+
+        # 1. Cold boot executes init_ram_copy_hook -> copies 0x8C0 bytes of Page 1 (Sport) & verifies CRC-32.
+        emu.call(init_hook)
+        self.assertEqual(emu.orig_init_calls, 1)
+        self.assertEqual((emu.r[4], emu.r[5], emu.r[6], emu.r[7], emu.r[15]),
+                         (0x11112222, 0x33334444, 0x55556666, 0x77778888, 0xFFFF8000))
+        self.assertEqual(emu.rd32(ram_base + 0), 1)
+        self.assertEqual(emu.rd32(ram_base + 4), UPREV_RAM_GUARD_MAGIC)
+        self.assertEqual(emu.rd32(ram_base + 8), int(man["map_switcher"]["pages"][0]["crc32_hex"], 16))
+        self.assertEqual(emu.rd32(ram_base + 12), 1)
+        p1_off = emu._ram_off(ram_data_base)
+        self.assertEqual(bytes(emu.ram[p1_off : p1_off + 256]), wi_sport)
+        self.assertEqual(bytes(emu.ram[p1_off + 1632 : p1_off + 1632 + 512]), th_sport)
+
+        def send_can(req: bytes) -> tuple[list[tuple[int, int]], list[tuple[int, int, bytes]]]:
+            emu.nrcs.clear()
+            emu.sent_frames.clear()
+            for idx, b in enumerate(req):
+                emu.wr8(rx_buf_addr + idx, b)
+            emu.r[4] = rx_buf_addr
+            emu.r[5] = len(req)
+            emu.r[10], emu.r[11], emu.r[12], emu.r[13], emu.r[14] = 0xAA, 0xBB, 0xCC, 0xDD, 0xEE
+            emu.sr = 0x00000020  # non-zero initial SR IMASK=2 to verify SR restore
+            emu.call(can_handler)
+            self.assertEqual((emu.r[10], emu.r[11], emu.r[12], emu.r[13], emu.r[14]),
+                             (0xAA, 0xBB, 0xCC, 0xDD, 0xEE))
+            self.assertEqual(emu.sr & 0xF0, 0x20)
+            self.assertEqual(emu.r[15], 0xFFFF8000)
+            return list(emu.nrcs), list(emu.sent_frames)
+
+        # 2. Subcommands 0x03, 0x05, 0x06, 0x07 (including descriptor #18 near top of 0x8C0 window).
+        nrcs, frames = send_can(b"\x03")
+        self.assertEqual(nrcs, [])
+        self.assertEqual(frames[0], (5, 6, b"\x03\x01" + struct.pack(">I", ram_data_base)))
+
+        nrcs, frames = send_can(b"\x03\x01")
+        self.assertEqual(frames[0], (5, 6, bytes.fromhex("031308C00103")))
+
+        nrcs, frames = send_can(b"\x05")
+        self.assertEqual(frames[0], (5, 6, b"\x05\x01\x01\x03\x01\x01"))
+
+        for page_i, pg in enumerate(man["map_switcher"]["pages"], start=1):
+            nrcs, frames = send_can(bytes([0x06, page_i]))
+            self.assertEqual(frames[0], (5, 6, bytes([0x06, page_i]) + struct.pack(">I", int(pg["crc32_hex"], 16))))
+
+        nrcs, frames = send_can(b"\x07\x12")  # descriptor 18 = throttle_map_16x16_u16_a @ +1632, len 512
+        self.assertEqual(frames[0], (5, 6, struct.pack(">BBHH", 0x07, 18, 1632, 512)))
+        nrcs, frames = send_can(b"\x07\x13")  # out of range (>= 19) -> NRC 0x31
+        self.assertEqual(nrcs, [(5, 0x31)])
+
+        # 3. Live 2-byte write & readback at top of 0x8C0 mirror (>= 0x800, offset 2142 = 0x85E)
+        nrcs, frames = send_can(b"\x12\x00\x08\x5E\xCA\xFE")
+        self.assertEqual(nrcs, [])
+        self.assertEqual(frames[0], (5, 6, b"\x12\x00\xCA\xFE\x00\x00"))
+        nrcs, frames = send_can(b"\x11\x00\x08\x5E")
+        self.assertEqual(frames[0], (5, 6, b"\x11\x00\xCA\xFE\x00\x00"))
+
+        # Boundary check: 2-byte read at 0x8C0 exceeds 0x8C0 -> NRC 0x31
+        nrcs, _ = send_can(b"\x11\x00\x08\xC0")
+        self.assertEqual(nrcs, [(5, 0x31)])
+
+        # 4. Warm restart preserves live RAM edit at +0x85E
+        emu.call(init_hook)
+        self.assertEqual(emu.rd16(ram_data_base + 0x85E), 0xCAFE)
+
+        # 5. Subcommand 0x04 map toggle/select across 3 maps of stride 0x8C0 (Sport -> Normal -> Ludicrous -> Sport)
+        nrcs, frames = send_can(b"\x04\x02")  # select Page 2 (Normal)
+        self.assertEqual(nrcs, [])
+        self.assertEqual(frames[0], (5, 6, b"\x04\x00\x02\x01\x03\x01"))
+        self.assertEqual(bytes(emu.ram[p1_off : p1_off + 256]), wi_normal)
+        self.assertEqual(emu.rd32(ram_base + 0), 2)
+        self.assertEqual(emu.rd32(ram_base + 8), int(man["map_switcher"]["pages"][1]["crc32_hex"], 16))
+
+        nrcs, frames = send_can(b"\x04\x00")  # toggle 2 -> 3 (Ludicrous)
+        self.assertEqual(frames[0], (5, 6, b"\x04\x00\x03\x02\x03\x01"))
+        self.assertEqual(bytes(emu.ram[p1_off : p1_off + 256]), wi_ludicrous)
+        self.assertEqual(bytes(emu.ram[p1_off + 1632 : p1_off + 1632 + 512]), th_ludicrous)
+
+        nrcs, frames = send_can(b"\x04\x00")  # toggle wraps 3 -> 1 (Sport)
+        self.assertEqual(frames[0], (5, 6, b"\x04\x00\x01\x03\x03\x01"))
+        self.assertEqual(bytes(emu.ram[p1_off : p1_off + 256]), wi_sport)
+
+        # 6. Corrupted Page 2 CRC in flash rejects switch with NRC 0x22 without clobbering Page 1 RAM
+        page2_flash = int(man["map_switcher"]["pages"][1]["flash_addr_hex"], 16)
+        emu.rom[page2_flash + 10] ^= 0xFF
+        nrcs, _ = send_can(b"\x04\x02")
+        self.assertEqual(nrcs, [(5, 0x22)])
+        self.assertEqual(bytes(emu.ram[p1_off : p1_off + 256]), wi_sport)
+        self.assertEqual(emu.rd32(ram_base + 0), 1)
 
 
 if __name__ == "__main__":

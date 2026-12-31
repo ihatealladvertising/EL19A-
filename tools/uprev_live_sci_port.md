@@ -16,28 +16,33 @@ is `tools/nissan_sh705x_workbench.py port-live-sci`. Synthetic/CLI tests are in
 The parser ports the UpRev MK-Ultra core live-tuning features onto compatible
 1 MiB SH7058 LOADER80 MR18 ROMs:
 
-- A resident calibration RAM mirror at a free, verified 0x840-byte RAM window
-  (`0x40` header + `0x800` mirrored calibration page).
+- A resident calibration RAM mirror at a free, verified RAM window
+  (`0x40` header + configurable 4-byte-aligned mirror page: `0x800` B default for
+  `em43a`, `0x8C0` B / `2,240` B for `el19a-stage2`).
 - Live calibration reads and writes through that mirror.
-- A five-slot flash map switcher: five `0x800`-byte flash pages, selected over
-  the diagnostic transport.
+- A configurable multi-slot flash map switcher (`1..5` pages; `5 x 0x800` B default,
+  or `3 x 0x8C0` B for EL19A Sport/Normal/Ludicrous), selected over the
+  diagnostic transport.
 - Build-time per-page CRC-32 values used to reject corrupted flash pages.
 - CAN OBD2 ISO-TP live-tuning protocol on SID `0xA2` (EL19A target transport),
   with optional SCI1/KWP SID `0xA1` support retained for other MR18 ports.
 
-For the EL19A target the intended build is **CAN only**:
+For the EL19A Stage-2 CAN build (`--profile el19a-stage2`), run:
 
 ```bash
 python tools/nissan_sh705x_workbench.py port-live-sci "VERSA f501.bin" \
-  --transport can --can-sid 0xA2 --ram-base 0xFFFF4100
+  --profile el19a-stage2 --map-count 3 --transport can --can-sid 0xA2 --ram-base 0xFFFF4100
 ```
 
 or directly:
 
 ```bash
 python tools/uprev_live_sci_port.py port "VERSA f501.bin" \
-  --transport can --can-sid 0xA2 --ram-base 0xFFFF4100
+  --profile el19a-stage2 --map-count 3 --transport can --can-sid 0xA2 --ram-base 0xFFFF4100
 ```
+
+Legacy EM43A 15-descriptor / `0x800`-byte compatibility mode remains the default
+(`--profile em43a --page-size 0x800 --map-count 5`) when `--profile` is omitted.
 
 The default `--transport` is `sci1`; EL19A builds must explicitly pass
 `--transport can`. Do **not** use `both` or SCI1 for EL19A: the K-line/SCI1 hook
@@ -62,80 +67,79 @@ All patch data is placed in the target's free erased tail. Every byte in the
 target tail from the patch base through the end of the fifth map page must be
 `0xFF`; otherwise the build refuses to proceed.
 
-### 2.1 Flash layout (current EL19A stock `VERSA f501.bin`)
+### 2.1 Flash layout (EL19A `VERSA f501.bin`, `--profile el19a-stage2 --map-count 3 --transport can`)
 
-The values below come from the current EL19A port manifest:
+The values below come directly from the verified EL19A Stage-2 CAN manifest
+(legacy `--profile em43a --map-count 5` uses `0x800`-byte pages and 15 descriptors):
 
 | Item | Value |
 |---|---|
 | Patch base | `0x0C2CD0` |
-| Resident patch bytes | `3,280` B (`0xCD0`), ends at `0x0C39A0` |
-| Map pages base | `0x0C39A0` |
-| Map page size | `0x800` B each |
-| Map page count | `5` pages, `10,240` B total, ends at `0x0C61A0` |
+| Resident patch bytes | `3,344` B (`0xD10`), ends at `0x0C39E0` |
+| Map pages base | `0x0C39E0` |
+| Map page size | `0x8C0` B (`2,240` B) each |
+| Map page count | `3` pages, `6,720` B (`0x1A40`) total, ends at `0x0C5420` |
 | CRC-32 lookup table | `0x0C2D74` |
 | `crc32_page` helper | `0x0C2D00` |
 | `copy_page_raw` helper | `0x0C3174` |
 | Build-time page CRC table (`L_MAP_PAGE_CRCS`) | `0x0C3188` |
-| Init hook (`init_ram_copy_hook`) | `0x0C319C` |
-| Signature/descriptor block | `0x0C3210` |
-| CAN live handler | `0x0C3290` |
+| Init hook (`init_ram_copy_hook`) | `0x0C3194` |
+| Signature/descriptor block (`192` B for 17–32 descs) | `0x0C3208` |
+| CAN live handler | `0x0C32C8` |
 
 The patch base is aligned from the free-tail start; the map page base is aligned
 after the assembled patch. These addresses are emitted into the manifest so
 tooling never needs to hard-code them.
 
-### 2.2 RAM layout
+### 2.2 RAM layout (`el19a-stage2`, `0x8C0` B mirror)
 
-The RAM allocation is `0x840` bytes at the selected free base (EL19A:
-`0xFFFF4100`):
+The contiguous Stage-2 RAM allocation is `0x900` bytes at the selected free base
+(EL19A: `0xFFFF4100..0xFFFF49FF`, leaving `0xFFFF4A00` clear of OEM references):
 
 | Offset | EL19A address | Meaning |
 |---|---|---|
-| `+0x00` | `0xFFFF4100` | `u32 active_map` (`0` = boot/fault, `1..5` = active page) |
+| `+0x00` | `0xFFFF4100` | `u32 active_map` (`0` = boot/fault, `1..N` = active page) |
 | `+0x04` | `0xFFFF4104` | `u32 guard magic` = `0xAA5555AA` |
 | `+0x08` | `0xFFFF4108` | `u32 active page CRC-32` |
 | `+0x0C` | `0xFFFF410C` | `u32 state` (`1` = CRC-verified/ready) |
 | `+0x10..+0x3F` | `0xFFFF4110..0xFFFF413F` | Header padding/reserved (`0x40` bytes total header) |
-| `+0x40..+0x83F` | `0xFFFF4140..0xFFFF493F` | Live `0x800`-byte calibration mirror |
+| `+0x40..+0x8FF` | `0xFFFF4140..0xFFFF49FF` | Live `0x8C0`-byte calibration mirror (`2,240` B) |
 
 `table_data_base` is `ram_base + 0x40` (`0xFFFF4140` for EL19A); the exclusive
-end is `0xFFFF4940`.
+end is `0xFFFF4A00` (`0xFFFF4940` for legacy `0x800` B builds).
 
 Before allocation, the patcher scans the target ROM for `mov.l` literals,
-sign-extended `mov.w` literals, and `ldc rN,gbr` windows to ensure the requested
-window does not collide with OEM RAM usage. If no explicit `--ram-base` is
-given, the probe selects a safe free window.
+sign-extended `mov.w` literals, and `ldc rN,gbr` windows to ensure the full
+`0x40 + page_size` window (`0x900` B) does not collide with OEM RAM usage.
 
 ### 2.3 Table mirroring and literal retargeting
 
-1. The live tables matched by the probe (or explicitly requested with `--table`)
-   are packed into the default `0x800`-byte page, 4-byte aligned, in matched
-   order starting at page offset 0. Unused tail bytes are filled with `0xFF`.
+1. The live tables matched by the profile/probe (or explicitly requested with
+   `--table 0xADDR[+0xALIAS...][:LEN]`) are packed into the `page_size`-byte
+   page, 4-byte aligned, in matched order starting at page offset 0. Unused tail
+   bytes are filled with `0xFF`.
 2. Each unique table slot gets a RAM address (`ram_data_base + offset`).
-3. Every verified `mov.l` literal that referenced the original flash table is
-   retargeted to that RAM mirror address. EL19A currently has 39 patched literal
-   sites.
+3. Every verified `mov.l` literal pool entry referencing the original flash
+   table (deduplicated per pool word `lit_ea`) is retargeted to that RAM
+   mirror address. `el19a-stage2` rewrites **41 unique literal pool entries**
+   serving **59 `mov.l` instruction sites**.
 4. Each unique table slot gets a compact descriptor `(ram_address, length)`
-   stored in the signature block, so the CAN descriptor query can report
+   stored in the signature block, so CAN subcommand `0x07` reports
    `(offset_from_ram_data_base, length)`.
-5. A maximum of **16 unique table descriptors** is enforced because the
-   signature block reserves 64 bytes (`16 x 4` bytes) for descriptor records.
-   EL19A currently has 17 matched labels and 15 unique descriptors: two pairs
-   of labels share one physical payload slot each (Warm Ignition a/b and
-   throttle a/b; see Section 7).
+5. Up to **32 unique table descriptors** (`UPREV_MAX_DESCRIPTORS`) are
+   supported: the signature block stays `128` B (`16` descriptor slots) when
+   `<= 16` descriptors are used, and expands automatically to `192` B (`32`
+   descriptor slots) for `17..32` descriptors. `el19a-stage2` mirrors **22
+   surface labels** across **19 unique descriptors** (`2,144` B used / `96` B
+   free) using three identical shared pairs: Warm Ignition (`0x09C2E`+`0x09DAE`),
+   Accel Fuel Comp (`0x0AC62`+`0x0ACA2`), and Throttle Map (`0x0CD56`+`0x11FC4`).
 
-For EL19A, the matcher appends the verified 256-byte Warm Ignition pair
-(`0x09C2E` canonical + `0x09DAE` shared alias, byte-identical) immediately after
-the 14-byte scalar block. It packs at page offset `0x020` (4-byte alignment
-leaves `0x01E..0x01F` as `0xFF` padding), reusing the EM43A `bank_offset`
-`0x01E..0x11F` hole and shifting the remaining compact tables up by `0x100`.
-The dead EM43A `0xFFFF605E` / `0xFFFF6060` template slots are **not** restored
-and no synthetic EM43A template payload is injected.
+Dead EM43A `0xFFFF605E` / `0xFFFF6060` template slots are **not** restored in
+either profile, and no synthetic EM43A template payload is injected.
 
-The live mirror is the 0x800-byte page at `table_data_base`. Immediately after
-cold boot it contains a copy of flash page 1; it then accepts live edits until a
-map switch or reset replaces it.
+The live mirror is the `page_size`-byte buffer at `table_data_base`. Immediately
+after cold boot it contains a copy of flash page 1; it then accepts live edits
+until a map switch or reset replaces it.
 
 ### 2.4 Hooks patched
 
@@ -201,8 +205,10 @@ A map switch is performed by `can_live_rw_handler` in response to
      active value is `0` or `>= N`, the toggle target is `1`.
    - `selector` in `1..N`: direct select. Values greater than `N` (and zero is
      the toggle form) return NRC `0x31`.
-4. Compute the flash source pointer: `page_base + (target - 1) * 0x800`.
-5. Compute `crc32_page(source)` over the full `0x800` bytes.
+4. Compute the flash source pointer dynamically:
+   `page_base + (target - 1) * page_size` (via a `MACL`-free 32-bit SH-2 loop).
+5. Compute `crc32_page(source)` over the full `page_size` bytes (`page_size // 4`
+   longwords; `560` longwords for `0x8C0`).
 6. Load the expected build-time CRC from `L_MAP_PAGE_CRCS[target - 1]`. If they
    differ, return NRC `0x22` **before touching RAM or the header**; the mirror
    and active map remain unchanged.
@@ -210,8 +216,8 @@ A map switch is performed by `can_live_rw_handler` in response to
    - Save current `SR` on the stack.
    - `SR = (SR & 0xFFFFFF0F) | 0xF0` (sets IMASK to `0xF`, preserving other SR
      bits).
-   - Call `copy_page_raw` to copy 512 longwords from the flash page to
-     `ram_data_base`.
+   - Call `copy_page_raw` to copy `page_size // 4` longwords from the flash page
+     to `ram_data_base`.
    - Update header: `active_map = target`, `active page CRC = verified CRC`,
      `state = 1`.
    - Restore the saved `SR`.
@@ -219,8 +225,8 @@ A map switch is performed by `can_live_rw_handler` in response to
    count, and CRC-verified flag.
 
 Live edits in the mirror are volatile: selecting a map replaces the entire
-`0x800` mirror with that flash page. A warm restart preserves edits only until a
-map switch (or other replacement of the mirror).
+`page_size` mirror with that flash page. A warm restart preserves edits only
+until a map switch (or other replacement of the mirror).
 
 ---
 
@@ -356,9 +362,10 @@ Framing is ISO 15765-4 CAN 11-bit 500 kbps (for example ELM327 settings
 - `B1 = (width << 4) | subcmd`, where width `0` = 1 byte, `1` = 2 bytes,
   `2` = 4 bytes, and subcmd is the low nibble.
 - Read/write addresses are 24-bit big-endian offsets relative to
-  `table_data_base` (EL19A `0xFFFF4140`), valid for offsets `0..0x7FF`
-  inclusive plus access width. Reads/writes must stay within the `0x800` page;
-  2-byte accesses must be even-aligned and 4-byte accesses 4-byte aligned.
+  `table_data_base` (EL19A `0xFFFF4140`), valid for offsets `0..page_size-1`
+  (`0..0x8BF` for `el19a-stage2`) inclusive plus access width. Reads/writes
+  must stay within the `page_size` mirror; 2-byte accesses must be even-aligned
+  and 4-byte accesses 4-byte aligned.
 
 ### 6.1 Subcommands
 
@@ -367,19 +374,19 @@ Framing is ISO 15765-4 CAN 11-bit 500 kbps (for example ELM327 settings
 | `0x1` read | `B1 OFF2 OFF1 OFF0` | `B1 00 <1/2/4-byte BE value padded right to 4 B>` | Width in high nibble: `01`, `11`, `21` for 1/2/4 bytes |
 | `0x2` write | `B1 OFF2 OFF1 OFF0 DATA` | `B1 00 <readback value padded>` | Width in high nibble: `02`, `12`, `22`; request length `4 + access_bytes` |
 | `0x3` status | `03` | `03 <guard_ok> <ram_data_base 4B BE>` | Index 0 / no index: guard state and mirror data base |
-| `0x3` layout | `03 01` | `03 <table_count> <page_size_hi> <page_size_lo> 01 03` | Index 1: table descriptor count and page size (`0x0800`) |
-| `0x4` map | `04 00` toggle or `04 <01..05>` select | `04 00 <active> <prev> <page_count> 01` | Guard + target page CRC-32 required; see NRCs |
+| `0x3` layout | `03 01` | `03 <table_count> <page_size_hi> <page_size_lo> 01 03` | Index 1: descriptor count (`0x13`) and page size (`0x08C0`) |
+| `0x4` map | `04 00` toggle or `04 <01..N>` select | `04 00 <active> <prev> <page_count> 01` | Guard + target page CRC-32 required; see NRCs |
 | `0x5` extended status | `05` | `05 <guard_ok> <active> <page_count> <crc_state> 01` | `crc_state` is header state (`1` ready) |
-| `0x6` page CRC | `06 <01..05>` | `06 <idx> <crc32 4B BE>` | Returns build-time expected CRC for flash page `idx` |
+| `0x6` page CRC | `06 <01..N>` | `06 <idx> <crc32 4B BE>` | Returns build-time expected CRC for flash page `idx` |
 | `0x7` table descriptor | `07 <idx 0-based>` | `07 <idx> <off_hi> <off_lo> <len_hi> <len_lo>` | Offset is relative to `table_data_base`, same space as read/write |
 
-Example EL19A status with guard published and 15 unique table descriptors:
+Example EL19A Stage-2 status (`19` = `0x13` descriptors, `0x08C0` page size):
 
 ```text
 TX: A2 03
 RX: E2 03 01 FF FF 41 40      # guard_ok=1, ram_data_base=0xFFFF4140
 TX: A2 03 01
-RX: E2 03 0F 08 00 01 03      # 15 descriptors, page size 0x0800
+RX: E2 03 13 08 C0 01 03      # 19 descriptors, page size 0x08C0
 ```
 
 ### 6.2 Negative response codes
@@ -389,7 +396,7 @@ RX: E2 03 0F 08 00 01 03      # 15 descriptors, page size 0x0800
 | `0x12` | Unsupported subcommand, or read/write width nibble > 2 |
 | `0x13` | Wrong request length for the subcommand, or unaligned 2/4-byte read/write offset |
 | `0x22` | Guard magic missing/mismatch, or map switch target page CRC-32 mismatch |
-| `0x31` | Offset + width outside the `0x800` page, map index/page index out of range, or table descriptor index out of range |
+| `0x31` | Offset + width outside the `page_size` mirror, map index/page index out of range, or table descriptor index out of range |
 
 The handler preserves `r10`-`r14` and `PR` with a full prologue/epilogue. Read and
 write operations require the guard magic but do not verify the whole mirror CRC
@@ -397,47 +404,42 @@ on every access; map switching verifies the target flash page before copying.
 
 ---
 
-## 7. Current EL19A Live Table Map
+## 7. Current EL19A Stage-2 Live Table Map (`el19a-stage2`)
 
-With the default matched tables on stock `VERSA f501.bin`, the base page
-contains 15 unique payloads (17 matched labels) using 1,924 bytes (`0x784`) of
-the `0x800` page, with 124 bytes (`0x7C`) free. `table_data_base` is
-`0xFFFF4140`.
+With `--profile el19a-stage2` on stock `VERSA f501.bin`, the base `0x8C0` page
+contains **19 unique descriptors** (**22 surface labels**) using `2,144` bytes
+(`0x860` B), leaving `96` bytes (`0x60` B) free. `table_data_base` is `0xFFFF4140`.
 
-| Label | Original flash | Page offset | Bytes | Notes |
-|---|---:|---:|---:|---|
-| `uprev_scalar_blk_16b` | `0x095D6` | `0x000` | 16 | |
-| `uprev_scalar_blk_14b` | `0x09746` | `0x010` | 14 | |
-| `warm_ignition_map_16x16_u8_a` | `0x09C2E` | `0x020` | 256 | canonical slot; reuses `0x01E..0x11F` hole |
-| `warm_ignition_map_16x16_u8_b` | `0x09DAE` | `0x020` | 256 | shared alias of `warm_ignition_map_16x16_u8_a` (identical payload) |
-| `engine_op_curve_64x1_u16` | `0x0FEE0` | `0x120` | 128 | |
-| `op_corr_map_8x8_u8` | `0x0AB22` | `0x1A0` | 64 | |
-| `throttle_map_16x16_u16_a` | `0x0CD56` | `0x1E0` | 512 | canonical slot |
-| `throttle_map_16x16_u16_b` | `0x11FC4` | `0x1E0` | 512 | shared alias of `throttle_map_16x16_u16_a` |
-| `engine_op_map_16x16_u16` | `0x0D8D6` | `0x3E0` | 512 | |
-| `fuel_comp_map_16x16_u8` | `0x0A552` | `0x5E0` | 256 | |
-| `uprev_scalar_u16_a` | `0x097F4` | `0x6E0` | 2 | |
-| `uprev_scalar_u16_b` | `0x094EE` | `0x6E4` | 2 | |
-| `uprev_scalar_u16_mid` | `0x09700` | `0x6E8` | 2 | |
-| `uprev_scalar_u16_c` | `0x09796` | `0x6EC` | 2 | |
-| `uprev_scalar_blk_4b` | `0x0F050` | `0x6F0` | 4 | |
-| `engine_op_curve_16x1_u8` | `0x0EDF0` | `0x6F4` | 16 | |
-| `engine_op_map_8x8_u16` | `0x0D856` | `0x704` | 128 | |
+| Desc | Label | Original flash | Page offset | Bytes | Notes |
+|---:|---|---:|---:|---:|---|
+| 0 | `warm_ignition_map_16x16_u8_a` | `0x09C2E` | `0x000` | 256 | canonical slot |
+| 0 | `warm_ignition_map_16x16_u8_b` | `0x09DAE` | `0x000` | 256 | shared alias of `_a` (identical payload) |
+| 1 | `ign_advance_ceiling_8x8_u8` | `0x0A0F2` | `0x100` | 64 | `ROM[0x08CD3]=0x80` active gate |
+| 2 | `mbt_flame_speed_4x4_u8` | `0x0A0E2` | `0x140` | 16 | `4x4` MBT flame speed |
+| 3 | `ign_clamp_thresh_4x4_u8` | `0x0AC12` | `0x150` | 16 | ignition clamp / trim threshold |
+| 4 | `vtc_intake_cam_a_8x8_u8` | `0x0A342` | `0x160` | 64 | Intake VTC Map A |
+| 5 | `vtc_intake_cam_b_8x8_u8` | `0x0A382` | `0x1A0` | 64 | Intake VTC Map B |
+| 6 | `engine_op_curve_64x1_u16` | `0x0FEE0` | `0x1E0` | 128 | `mQTBL` MAF conditioning curve |
+| 7 | `fuel_comp_map_16x16_u8` | `0x0A552` | `0x260` | 256 | primary fuel compensation map |
+| 8 | `op_corr_map_8x8_u8` | `0x0AB22` | `0x360` | 64 | open-loop transition contour |
+| 9 | `warm_fuel_enrich_4x4_u8` | `0x0A652` | `0x3A0` | 16 | warm load fuel multiplier |
+| 10 | `accel_fuel_comp_1a_8x8_u8` | `0x0AC62` | `0x3B0` | 64 | canonical slot |
+| 10 | `accel_fuel_comp_1b_8x8_u8` | `0x0ACA2` | `0x3B0` | 64 | shared alias of `_1a` (identical payload) |
+| 11 | `iat_comp_map_8x8_u8` | `0x0A8A2` | `0x3F0` | 64 | IAT compensation |
+| 12 | `afr_target_curve_a_1x16_u16` | `0x0F692` | `0x430` | 32 | A/F feedback target curve A |
+| 13 | `mabfcmpv_afr_clamp_u16` | `0x09106` | `0x450` | 2 | `mABFCMPV` (`+2` B align) |
+| 14 | `air_charge_100_load_u16` | `0x097F4` | `0x454` | 2 | 100% load air-charge scaler (`+2` B align) |
+| 15 | `op_model_q15_gain_u16` | `0x094EE` | `0x458` | 2 | operating-model Q15 gain (`+2` B align) |
+| 16 | `mafhmax_upper_bound_u16` | `0x0913A` | `0x45C` | 2 | `mAFHMAX` upper bound (`+2` B align) |
+| 17 | `engine_op_map_16x16_u16` | `0x0D8D6` | `0x460` | 512 | `mTENGMAP` operating torque map |
+| 18 | `throttle_map_16x16_u16_a` | `0x0CD56` | `0x660` | 512 | canonical slot |
+| 18 | `throttle_map_16x16_u16_b` | `0x11FC4` | `0x660` | 512 | shared alias of `_a` (identical payload) |
 
-The Warm Ignition 16x16 U8 payloads at `0x09C2E` and `0x09DAE` are byte-identical
-(SHA-256 `f3fe03f015ea7f764c711ea37c1552bea7731bdf19d6d879c0ff06c2d7b7d0f6`),
-so they share one 256-byte slot at page offset `0x020`. That slot reuses the
-EM43A `bank_offset` `0x01E..0x11F` hole. The dead EM43A `0xFFFF605E` (2-byte
-template slot at `0x01E`) and `0xFFFF6060` (256-byte template object) slots are
-**not** restored; page bytes `0x01E..0x01F` remain `0xFF` padding. Every table
-after the 256-byte Warm Ignition slot is shifted up by `0x100` relative to the
-earlier 14-descriptor layout (`0x684` used -> `0x784` used).
-
-Because two pairs of tables share one physical slot each (Warm Ignition a/b and
-throttle a/b), only 15 unique descriptors are exposed to CAN subcommand `0x07`
-(indices `0..14`). Descriptor index 2 is Warm Ignition at offset `0x020`,
-length 256. A table override using either label of a shared pair addresses the
-same canonical slot; using both on one page is rejected as a duplicate.
+A table override (`--map-table`) using either label of any of the three shared
+pairs addresses the canonical slot; supplying both labels of a shared pair on
+one page is rejected as a duplicate. (Legacy `--profile em43a` retains the
+`0x800` B / 15-descriptor Warm-Ignition hole-reuse layout for backward
+compatibility.)
 
 ---
 
@@ -500,38 +502,40 @@ The patcher refuses unsafe operations instead of silently continuing:
 Tested and passing in the repository:
 
 ```bash
-python -m pytest tools/test_uprev_live_sci_port.py -q
-# 13 passed
+python3 -m unittest discover -s tools -p "test_uprev_live_sci_port.py" -v
+# 15 passed
 
-python -m pytest tools/test_nissan_sh705x_workbench.py -q
-# 19 passed, 7 subtests passed
+python3 -m unittest discover -s tools -p "test_nissan_sh705x_workbench.py" -v
+# 19 passed
 ```
 
-Coverage includes synthetic ROM porting, five-page switcher and CAN manifest,
-raw page variants, table-level overrides and selector precedence, CLI
-`--map-page` / `--map-table`, safety path checks, checksum recalculation, and
-the pinned-EL19A Warm Ignition hole-reuse / shared-alias layout check.
+Coverage includes synthetic ROM porting, five-page and three-page switchers,
+page sizes `0x800..0x8C0`, descriptor tables scaling up to 32 slots, raw page
+variants, table-level overrides and selector precedence, CLI `--profile` /
+`--page-size` / `--map-count` / `--map-page` / `--map-table`, `+`-alias specs,
+safety path checks, checksum recalculation, the pinned `el19a-stage2` 19-slot /
+22-surface (`0x8C0` B) port on `VERSA f501.bin`, and an in-memory SH-2 opcode
+emulator test (`test_sh2_emulator_stage2_boot_crc_live_rw_and_map_switch`) that
+executes the actual assembled `init_ram_copy_hook`, `crc32_page`,
+`copy_page_raw`, and `can_live_rw_handler` machine code for:
 
-In-memory SH-2 emulator validation (temporary harness, not a hardware test) has
-also exercised the actual EL19A image for:
-
-- cold init copy/CRC/guard publication, warm init preserving live edits,
-- CAN read/write/status/layout and subcommands `0x04`-`0x07`,
-- map toggle/select/wrap and rejected invalid indices,
-- CRC-fault rejection with NRC `0x22` leaving the mirror and header unchanged,
-- SR restoration around the IRQ-masked mirror copy,
-- raw per-page variants and table-level overrides, including the shared
-  `throttle_map_16x16_u16_b` and `warm_ignition_map_16x16_u8_b` aliases and a
-  composed raw-page + table override,
-- Warm Ignition descriptor query (index 2 -> offset `0x020`, length 256) and
-  live write/warm-restart persistence at page offset `0x020`.
+- cold init copy (`0x8C0` B) / CRC-32 / guard publication and warm init
+  preserving live RAM edits,
+- CAN read/write/status/layout (`03 01 -> E2 03 13 08 C0 01 03`) and subcommands
+  `0x04`-`0x07` (all 19 descriptors including `>= 0x800` live offsets and
+  `0x8C0` bounds NRC `0x31`),
+- 3-page map toggle/select/wrap (`0x0C39E0` stride `0x8C0`) and CRC-fault
+  rejection with NRC `0x22`,
+- SR `IMASK` restoration around the IRQ-masked mirror copy.
 
 Limits that remain intentionally open:
 
 - Hardware bench validation is still required, especially the real-time
-  acceptability of the 512-longword copy with interrupts masked at IMASK `0xF`.
-- EL19A output remains CAN-only and is not committed/flashed by this work.
+  acceptability of the `0x8C0`-byte (`560`-longword) copy with interrupts masked
+  at IMASK `0xF`.
+- EL19A output remains CAN-only for car builds and is not committed/flashed by
+  this work.
 - K-line/SCI1 hooking and the EM43A physical-switch/periodic-task wrapper are
-  explicitly out of scope for EL19A core parity.
-- Only raw `0x800` page images and table-sized raw payload overrides are
-  supported; no workbook/XML/table-editor import layer is implemented here.
+  explicitly excluded from EL19A builds.
+- Only raw `page_size` page images and table-sized raw payload overrides are
+  supported; Stage-1/Stage-2 calibration generation runs in the next phase.

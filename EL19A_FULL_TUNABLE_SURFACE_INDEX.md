@@ -1,7 +1,7 @@
 # EL19A (`VERSA f501` / `8CMCKRN5`) Full Tunable Calibration Surface Index
 
 **Source Authority:** `CALIBRATIONS/EL19A_8CMCKRN5_curated_v24.reconciled.preview.xml` cross-checked directly against `VERSA f501.bin` (`1 MiB`, `SH705822N`, `LOADER80`) and `tools/uprev_live_sci_port.py` (`collect_movl_pool_sites`).  
-**Scope:** Complete domain-by-domain index of every practical tunable surface, gate flag, and axis required before locking Stage-1 (Flash-Only) vs. Stage-2 (`<= 2,048 B` / `<= 16`-descriptor CAN-live RAM mirror) assignments and modeling the end-to-end calibration chain.
+**Scope:** Complete domain-by-domain index of every practical tunable surface, gate flag, and axis supporting Stage-1 (Flash-Only) vs. Stage-2 (`0x8C0 B` / `<= 32`-descriptor CAN-live RAM mirror, `--profile el19a-stage2`) assignments and the end-to-end calibration chain.
 
 ---
 
@@ -134,25 +134,28 @@
 
 ---
 
-## 8. Final Stage-2 Pool Trade-Off Decision (Before Locking the `15–16` Descriptors)
+## 8. Locked Stage-2 Pool Assignment (`el19a-stage2` — Option 2 Implemented)
 
-With `0x095D6` (Rev Limit), `0x09746` (`0x0974A/C/E` interior hazard), `0x0D856` (inactive), and set-and-forget coolant enrichment (`0x09B1E` `16 B`, `0x0EA90` `8 B`, `0x0910C` `2 B`) moved to **Stage-1 Flash**, **3 descriptors and `196 B` of RAM headroom open up** inside the `2,048 B` / `16`-descriptor ceiling!
+With `tools/uprev_live_sci_port.py` retooled to **`0x8C0 B` (`2,240 B`) contiguous mirror payload** (`0x900 B` total at `0xFFFF4100..0xFFFF49FF`) and **`<= 32` table descriptors**, all primary airflow, fuel, AFR, IAT, VTC cam, torque, throttle, and ignition control surfaces run live simultaneously without compromise (`0x095D6` Rev Limit, `0x09746` with interior reads, `0x0D856` inactive, and `0x09B2E` Cold Spark remain in **Stage-1 Flash**):
 
-### Option A — Keep Current 12 Core Surfaces + Add **Live VTC Intake Cam (`0x0A342` + `0x0A382`, `128 B`)** *(Recommended for M4R + Open Header Top-End HP)*
-1. `0x09C2E+0x09DAE` (`256 B`, shared) — Warm Ignition
-2. `0x0A0F2` (`64 B`) — Ignition Advance Ceiling
-3. `0x0FEE0` (`128 B`) — MAF / Airflow Conditioning
-4. `0x0A552` (`256 B`) — Fuel Compensation Main
-5. `0x0AB22` (`64 B`) — Open-Loop / Rich Transition Contour
-6. `0x0A652` (`16 B`) — Warm Fuel Enrichment
-7. `0x0F692` (`32 B`) — A/F Target Curve A
-8. `0x09106` (`2 B` -> `4 B` aligned) — `mABFCMPV` A/F Target Clamp
-9. `0x097F4` (`2 B` -> `4 B` aligned) — 100% Load Air Charge Scaler
-10. `0x094EE` (`2 B` -> `4 B` aligned) — Operating-Model Q15 Gain
-11. `0x0D8D6` (`512 B`) — `mTENGMAP` Operating Torque Map
-12. `0x0CD56+0x11FC4` (`512 B`, paired) — Throttle Map A & Mirror B
-13. **`0x0A342` (`64 B`) — Intake Cam / VTC Map A (`FFFF85FB.bit7` clear)**
-14. **`0x0A382` (`64 B`) — Intake Cam / VTC Map B (`FFFF85FB.bit7` set)**
-15. *(1–2 slots still free / `68 B` free — e.g., `0x0AC62` `64 B` Accel Fuel Comp 1A, or `0x0A0E2` `16 B` MBT Flame Speed + `0x0AC12` `16 B` Ign Clamp, or `0x0913A` `2 B` `mAFHMAX`)*
+1. `0x09C2E+0x09DAE` (`256 B`, shared) — Warm Ignition A/B (`@0x000`)
+2. `0x0A0F2` (`64 B`) — Active Ignition Advance Ceiling Clamp (`@0x100`)
+3. `0x0A0E2` (`16 B`) — MBT Flame Speed `4×4` (`@0x140`)
+4. `0x0AC12` (`16 B`) — Ignition Clamp / Trim Threshold `4×4` (`@0x150`)
+5. `0x0A342` (`64 B`) — Intake Cam / VTC Map A (`@0x160`)
+6. `0x0A382` (`64 B`) — Intake Cam / VTC Map B (`@0x1A0`)
+7. `0x0FEE0` (`128 B`) — `mQTBL` MAF Conditioning Curve (`@0x1E0`)
+8. `0x0A552` (`256 B`) — Fuel Compensation Main (`@0x260`)
+9. `0x0AB22` (`64 B`) — Open-Loop / Rich Transition Contour (`@0x360`)
+10. `0x0A652` (`16 B`) — Warm Fuel Enrichment `4×4` (`@0x3A0`)
+11. `0x0AC62+0x0ACA2` (`64 B`, shared byte-identical pair) — Accel Fuel Comp 1A/1B (`@0x3B0`)
+12. `0x0A8A2` (`64 B`) — IAT Compensation `8×8` (`@0x3F0`)
+13. `0x0F692` (`32 B`) — A/F Feedback Target Curve A (`@0x430`)
+14. `0x09106` (`2 B` -> `4 B` align) — `mABFCMPV` A/F Target Clamp (`@0x450`)
+15. `0x097F4` (`2 B` -> `4 B` align) — 100% Load Air Charge Scaler (`@0x454`)
+16. `0x094EE` (`2 B` -> `4 B` align) — Operating-Model Q15 Gain (`@0x458`)
+17. `0x0913A` (`2 B` -> `4 B` align) — `mAFHMAX` Intake/MAF Upper Bound (`@0x45C`)
+18. `0x0D8D6` (`512 B`) — `mTENGMAP` Operating Torque Map (`@0x460`)
+19. `0x0CD56+0x11FC4` (`512 B`, shared) — Throttle Map A & Mirror B (`@0x660`)
 
-- **Result with Slots `1–14` (+ optional `#15` `0x0AC62` `64 B` or `0x0A0E2`+`0x0AC12`):** `14–16` descriptors, **`1,980–2,044 B` / `2,048 B` (`4–68 B` free)**, **0 interior hazards**, and **live real-time control of Spark + Fuel + MAF + Load + Torque + Throttle + Intake Cam VTC**!
+- **Verified Allocation:** **19 descriptors (`0..18`) / 22 ROM surfaces**, **`2,144 B` (`0x860 B`) used / `96 B` (`0x60 B`) free inside `0x8C0 B`**, **`59` `mov.l` instructions / `41` unique literal pool words retargeted**, zero interior hazards.
