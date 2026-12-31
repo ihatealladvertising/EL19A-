@@ -252,3 +252,6 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 
 
 - [EL19A transient per-channel fuel merge to ATUII compare bank, 2026-12-31](EL19A_TRANSIENT_PER_CHANNEL_FUEL_MERGE_V1_2026-12-31.md) — joins the shared lookup byte `FFFF124C`, per-channel transient byte `FFFF1247`, signed channel delta `FFFF119C+2×ch`, merge/shaping path and final `ATUII_DCNT8A..D` compare-register writes at `FFFFF640+2×ch`. Timer timebase, physical pulse duration, units and channel/pin mapping remain explicitly parameterized.
+
+
+- [EL19A ETC/QH0 selector and software-output boundary, 2026-12-31](EL19A_ETC_QH0_SELECTOR_AND_OUTPUT_BOUNDARY_V1_2026-12-31.md) — separates the QH0 inverse-map inputs/outputs from the independent torque scheduler and monitor-state branch; records stock selector/feature bits, indirect dispatch and the MAF derivative correction. The final ETC command/driver/pin and all physical units remain unproven and parameterized.

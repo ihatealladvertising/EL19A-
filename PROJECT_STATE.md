@@ -1355,3 +1355,15 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 - Traced `sub_4A784) merge → `FFFF126E+2×ch` → `sub_543CC) → `FFFF1276+2×ch` → `sub_4A876) → `sub_28794) → `FFFFF640+2×ch` ATUII DCNT8A–D compare words.
 - Kept the four 8×8 `0x0AC62/0x0ACA2/0x0ACE2/0x0AD22` tables in their separate monitor staging; kept the `0x0F050/FFFF1598/FFFF1D24` weighted branch and unresolved `FFFF1106+2×ch` source separate.
 - Software merge-to-compare-register endpoint is established. Timer prescaler/timebase, engineering units, injector on-time, physical output/pin and channel-to-cylinder mapping remain parameterized. No ROM or calibration changes; WO90390 and WO90273 remain IN_PROGRESS.
+
+
+## 2026-12-31 — ETC/QH0 selector and software-output boundary
+
+- Published `EVIDENCE/EL19A_ETC_QH0_SELECTOR_AND_OUTPUT_BOUNDARY_V1_2026-12-31.md`.
+- Reconciled two distinct branches: QH0 inverse-map path using `FFFF1640/FFFF164C/FFFF1D72/FFFF1614/FFFF161A`; and scheduler/output-monitor path `loc_67388` → `FFFF1642/FFFF1644` → `loc_660CC` → `FFFF14FA/FFFF150C/FFFF1D70/FFFF163C`.
+- Stock guards: `ROM[0x8405]=0x0C` makes the `FFFF1640) writer at `0x6E20C) the selected branch; `ROM[0x8CBE]=0x00` leaves `FFFF164C) as an identity pass-through; `ROM[0x87C8]=0x00` skips one row-wise `FFFF1614) lookup branch while the separate interpolation branch remains in the code.
+- `sub_68C28) consumers and branch-specific `UNM_084) status effect are recorded; indirect invocation and runtime cadence remain open.
+- Downstream `FFFF14FA/FFFF150C), `FFFF1D70/FFFF163C` consumers are monitor/qualification state, not proven motor commands. The earlier merged-selector shorthand is withdrawn.
+- Reused the corrected MAF interpretation: `FFFF1820) is previous filtered `FFFF1810), and `sub_36E02) calculates MAF lead-lag/derivative compensation, not TPS feedback.
+- No ETC motor/H-bridge/PWM output is established. `ATUII_BFR7B) is not proven to drive ETC; HCAN1/external supervisor/sub-controller are possible interface boundaries only. All physical quantities, actuator semantics and wiring remain parameterized.
+- Software selector/output trace is reconciled; ETC hardware endpoint remains open. WO90390 remains IN_PROGRESS.
