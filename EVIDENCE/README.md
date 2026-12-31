@@ -261,3 +261,6 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 
 
 - [EL19A A/F snapshot consumers and LTFT writer boundary V4, 2026-12-31](EL19A_AF_SNAPSHOT_CONSUMERS_AND_LTFT_WRITER_BOUNDARY_V4_2026-12-31.md) — corrects V3's copy-length misread; follows the second arbitration word through explicit snapshot copy to its two resolved reader paths; bounds the LTFT writer search to one resolved initialization writer and no unresolved xref store candidate. RECORD_ONLY.
+
+
+- [EL19A LTFT writer search and sub_915A4 caller adjudication V5, 2026-12-31](EL19A_LTFT_WRITER_SEARCH_AND_SUB915A4_CALLER_ADJUDICATION_V5_2026-12-31.md) — confirms the only resolved `FFFF1C82` write is a setup/reset neutral seed; places `sub_915A4` in a status/qualification call chain rather than an established LTFT commit; leaves the adaptive writer open. RECORD_ONLY.

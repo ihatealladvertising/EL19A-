@@ -1386,3 +1386,13 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 - The corrected RAM xref has one resolved writer to typed `FFFF1C82`, neutral initialization at `sub_51E48@0x51E84`; the unresolved xref has no unresolved store to that address. Adaptive LTFT writer remains unlocated.
 - `FFFF1C84` is read in `sub_56AAA` but remains undefined/untyped in the RAM declaration. No second LTFT field promoted.
 - RECORD_ONLY; no calibration assets changed. WO90390 remains IN_PROGRESS.
+
+
+## 2026-12-31 — LTFT writer search and sub_915A4 caller adjudication V5
+
+- Published `EVIDENCE/EL19A_LTFT_WRITER_SEARCH_AND_SUB915A4_CALLER_ADJUDICATION_V5_2026-12-31.md`.
+- `FFFF1C82`'s only resolved writer is the `0x6400` setup/reset seed at `sub_51E48@0x51E84`, called from `loc_28C5A@0x290BA` via `sub_24F42`. The separate short `sub_28C36` is not the caller.
+- `sub_915A4` has one direct caller (`sub_90EA4`); that routine is called from `loc_70C4C` with GBR=`FFFF9A16`. The caller consumes a status byte and updates bit 0 from `FFFF3616+5`; `sub_915A4` outputs are `FFFF97xx` work/qualification values and the caller record store at `FFFF337A`, not the typed LTFT field.
+- Withdraw `sub_915A4` as an established adaptive LTFT writer. Adaptive writer remains unlocated; no conclusion that adaptation is absent.
+- Corrected/unresolved xref plus identified generic block-copy sites show no resolved or unresolved store/copy to `FFFF1C82`. Restrict next search to computed-pointer stores and callback writer paths targeting `FFFF1C78+0x0A`.
+- RECORD_ONLY; WO90390 remains IN_PROGRESS.
