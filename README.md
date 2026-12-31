@@ -20,6 +20,7 @@ Private repository for the Nissan EL19A / SH7058 ECU reverse-engineering project
 - [Historical V15 Z17 task-bundle and Z13 producer trace](EVIDENCE/EL19A_ROM_CARTOGRAPHY_V15_Z17_TASK_AND_Z13_PRODUCER_TRACE_2026-12-26.md) — earlier bounded cartography progression and companion pathway register.
 - [Evidence library index](EVIDENCE/README.md)
 - [Project state](PROJECT_STATE.md)
+- [Three-mode calibration strategy](CONTROL/EL19A_THREE_MODE_CALIBRATION_STRATEGY.md) — user-directed Normal / Sport / Ludicrous programme, fuel assumptions, selector feasibility gates, safety constraints and validation sequence.
 - [Work-order execution protocol and lifecycle authority](CONTROL/WORKER_PROTOCOL.md)
 - [Fresh-context recovery procedure](CONTROL/CHATGPT_CONTEXT_RECOVERY.md)
 - [ChatGPT workpath and continuity control](CONTROL/CHATGPT_WORKPATH_CONTROL.md)
