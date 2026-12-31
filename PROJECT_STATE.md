@@ -1400,8 +1400,8 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 
 ## 2026-12-31 — FFFF85DF producer and timing-bound reconciliation V1
 
-- Published `EVIDENCE/EL19A_FFFF85DF_PRODUCER_TO_TIMING_BOUND_RECONCILIATION_V1_2026-12-31.md` as an additive record; existing B-family and Gap-4 evidence/work orders were not rewritten.
-- Consolidated the `FFFF85DF` producer: max of UWORD `FFFF1CAE/FFFF1CCC`, capped high-byte baseline, signed `FFFF19D1`-adjusted candidate with upper cap `0x7F), and selection by `FFFF1E68.bit2`.
-- Recorded `FFFF3616 & 0x0C) as a higher-priority zero-payload override at `0x59BF2); clarified that `0x1B` is the `FFFF85C4` structure offset, not the stored value. Older WO64847 wording is retained as historical.
-- Joined `FFFF85DF` to the conditional `FFFF1CE2 - FFFF85DF) timing-correction bound and the `FFFF1992 → FFFF85CB → Timer11) path. Physical units, the producers of `FFFF1CAE/FFFF1CCC`, and the `FFFF85E0) physical endpoint remain unresolved.
+- Published EVIDENCE/EL19A_FFFF85DF_PRODUCER_TO_TIMING_BOUND_RECONCILIATION_V1_2026-12-31.md as an additive record; existing B-family and Gap-4 evidence/work orders were not rewritten.
+- Consolidated the FFFF85DF producer: maximum of UWORD inputs FFFF1CAE and FFFF1CCC; capped high-byte baseline; signed FFFF19D1-adjusted candidate with upper cap 0x7F; selection by FFFF1E68.bit2.
+- Recorded the FFFF3616 mask (0x0C) as a higher-priority override to a zero payload at PC 0x59BF2. Clarified that 0x1B denotes the FFFF85C4 structure offset, not the stored byte; older WO64847 wording remains historical.
+- Joined FFFF85DF to the conditional FFFF1CE2 minus FFFF85DF timing-correction bound and the FFFF1992 → FFFF85CB → Timer11 path. Physical units, producers of FFFF1CAE/FFFF1CCC, and the FFFF85E0 physical endpoint remain unresolved.
 - RECORD_ONLY. No ROM/calibration/XML/XDF/tooling/ECU state or work-order lifecycle changed.
