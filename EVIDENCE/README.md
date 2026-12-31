@@ -258,3 +258,6 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 
 
 - [EL19A A/F second-word and LTFT updater adjudication V3, 2026-12-31](EL19A_AF_SECOND_WORD_AND_LTFT_UPDATER_ADJUDICATION_V3_2026-12-31.md) — narrows the `FFFF33CE` second arbitration output/snapshot and distinguishes its separate dynamic-copy-length use; corrects the unsupported `sub_915A4` LTFT-updater label; retains `FFFF1C82` as a real initialized/consumed LTFT field while leaving its adaptive writer unlocated. RECORD_ONLY.
+
+
+- [EL19A A/F snapshot consumers and LTFT writer boundary V4, 2026-12-31](EL19A_AF_SNAPSHOT_CONSUMERS_AND_LTFT_WRITER_BOUNDARY_V4_2026-12-31.md) — corrects V3's copy-length misread; follows the second arbitration word through explicit snapshot copy to its two resolved reader paths; bounds the LTFT writer search to one resolved initialization writer and no unresolved xref store candidate. RECORD_ONLY.

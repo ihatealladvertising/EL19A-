@@ -1376,3 +1376,13 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 - Corrected the active LTFT model: `sub_915A4`'s inspected target path is a `0x10984/0x0FBC8` lookup plus threshold/qualification helper operating through `FFFF97xx`; `FFFF9728` is copied to `FFFF976C) and self-echoed. It is not accepted as the adaptive LTFT writer.
 - `FFFF1C82` remains typed, initialized to `0x6400` and consumed by `sub_706B6`; its live adaptive writer remains unlocated. No `FFFF1C84` typed LTFT word is promoted.
 - A/F stage remains open on two software edges. RECORD_ONLY; no calibration or binary assets changed. WO90390 remains IN_PROGRESS.
+
+
+## 2026-12-31 — A/F snapshot consumers and LTFT writer boundary V4
+
+- Published `EVIDENCE/EL19A_AF_SNAPSHOT_CONSUMERS_AND_LTFT_WRITER_BOUNDARY_V4_2026-12-31.md`.
+- Corrected V3: at `0x20F62–0x20F6E`, `sub_20DCE` copies the two `sub_55518` outputs `FFFF33CC/FFFF33CE` to `FFFF33D0/FFFF33D2`; the separate `sub_21FFC` copy length is fixed `0x28). `FFFF33CE` is not a dynamic length field.
+- The corrected xref identifies two resolved readers of snapshot word `FFFF33D2`: `sub_56AAA@0x56F00` (paired lookup/qualification with raw `FFFF1C84`) and `sub_8B98C@0x8BDEC` (monitor/counter path). This does not establish a second persistent STFT field.
+- The corrected RAM xref has one resolved writer to typed `FFFF1C82`, neutral initialization at `sub_51E48@0x51E84`; the unresolved xref has no unresolved store to that address. Adaptive LTFT writer remains unlocated.
+- `FFFF1C84` is read in `sub_56AAA` but remains undefined/untyped in the RAM declaration. No second LTFT field promoted.
+- RECORD_ONLY; no calibration assets changed. WO90390 remains IN_PROGRESS.
