@@ -1415,3 +1415,13 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 - Mixed-direction effect retained: increasing the denominator reduces the two normalized coordinates but increases the direct-copy/multiply model branches. Physical units and final endpoints remain unresolved.
 - Next selected UpRev sequence items are `0x0EDF0` (14) and `0x0D856` (15); `0x0F050` remains skipped at the user's direction.
 - RECORD_ONLY. No ROM, calibration values, XML/XDF, axes/scalings, tooling, ECU state, or hardware changed.
+
+
+## 2026-12-31 — Selected UpRev item 14 / 0x0EDF0 idle target reconciliation
+
+- Published `EVIDENCE/EL19A_0EDF0_IDLE_TARGET_CURVE_RECONCILIATION_V1_2026-12-31.md`; updated `CONTROL/WO90389.md` item 14 to REVIEWED.
+- Reconciled the 16×1 UBYTE curve and implicit `0,16,…,240` query grid. The query is `U8[FFFF84B8]`, a rescaled AN27 ECT snapshot with `°C = x*0.625−40`, not the raw NTC byte or the direct PID 0x05 source cell.
+- The curve writes `U8[FFFF138C]`, an internal target at 12.5 RPM/count; `U8[FFFF1387]` separately scales it through `sub_223FC` to `U8[FFFF1386]`. Four target-base readers are recorded: `0x3CAD0`, `0x3DBD8`, `0x3F420`, and `0x4C214`.
+- Corrected the older 8-point grouping: `0x0EDF0` is 16 points spanning -40°C to +110°C. Physical idle actuator, full controller law and dynamic response remain unresolved.
+- Next selected UpRev item is `0x0D856` (item 15); `0x0F050` remains skipped at the user's direction.
+- RECORD_ONLY. No ROM, calibration values, XML/XDF, axes/scalings, tools, ECU state or hardware changed.
