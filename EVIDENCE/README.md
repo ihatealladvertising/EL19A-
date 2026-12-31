@@ -267,3 +267,5 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 
 
 - [EL19A FFFF85DF producer-to-timing-bound reconciliation V1, 2026-12-31](EL19A_FFFF85DF_PRODUCER_TO_TIMING_BOUND_RECONCILIATION_V1_2026-12-31.md) — records the baseline and signed-adjusted candidate arithmetic, corrects the historical 0x1B structure-offset/payload confusion, separates the FFFF3616 override from FFFF1E68.bit2 selection, and joins FFFF85DF to the existing FFFF1992 / Timer11 timing-bound path. RECORD_ONLY.
+
+- [EL19A 0x097F4 load-normalization reference V1, 2026-12-31](EL19A_097F4_LOAD_NORMALIZER_RECONCILIATION_V1_2026-12-31.md) — closes selected UpRev item 9 with five target code readers across four literal-pool entries; separates the normalized load and `0x0D8D6` query from two independent operating-model scaling branches; preserves physical-unit and endpoint uncertainty. RECORD_ONLY.
