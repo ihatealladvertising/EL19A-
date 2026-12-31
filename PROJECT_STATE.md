@@ -1435,3 +1435,15 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 - The donor `mTEHOSMAP` identity remains a geometry-only hypothesis. The stock map is unity and therefore makes no table-dependent correction while its lookup path runs.
 - WO90389 selected-item disposition: items 1–9 and 14–15 reviewed; items 10–12 carried forward on existing evidence; item 13 skipped at the user's direction. All 15 rows have explicit dispositions.
 - RECORD_ONLY. No ROM, calibration values, XML/XDF, axes/scalings, tooling, ECU state or hardware changed.
+
+
+## 2026-12-31 — WO90391 Path-B SCI1 ingress / command-0x34 staging progress
+
+- Published `EVIDENCE/EL19A_PATH_B_SERIAL_INGRESS_AND_COMMAND34_STAGING_TRACE_V2_2026-12-31.md`, `EVIDENCE/EL19A_FLASH_SERVICE_CALLER_ARGUMENT_LEDGER_V2_2026-12-31.tsv`, and `EVIDENCE/EL19A_PATH_B_SCI1_INGRESS_GATE_LEDGER_V2_2026-12-31.tsv`; updated `CONTROL/WO90391.md` (remains OPEN).
+- Path-B reset selects `VBR=0x20004`; SCI1 ERI1/RXI1 vector entries both point to `INT_SCI1_RXI1`. `INT_TRAPA62` masks interrupts during startup and unmasks after its first wait loop, but does not itself set SCI1 RE/RIE.
+- First explicit SCI1 RE/RIE enable found at `0x2C7A2` (`SCR1 |= 0x50`) in the state-6 selector `0x80` / second-byte `0x08` service path, only when `FFFF860D.bit5` is clear. `0x2C81C` clears RE/RIE; `0x2C86E` clears TE. IPR words are written, but exact vector subfield mapping remains unresolved.
+- RXI/ERI parser call gates after `sub_2B88A`: `FFFF8220 != 2`, `FFFF8212 != 6`, and `FFFF82E3.bit3 == 0`, `bit0 == 0`. `sub_2B9A4` stages state0 to `FFFF8000+index`, state1 to `FFFF8003+index`, state2 to `FFFF8005+index`, state3 to `FFFF8104`.
+- State-5 `sub_2C220` routes when `U8[FFFF8003] == 0x34`; this handler does not compare `FFFF8004 == 0x83`. At `0x2C57E`, `E4 00` is `MOV #0,R4`; `sub_2BD74` reads the big-endian destination pointer from `FFFF8005..FFFF8008`, count from `FFFF8009`, payload from `FFFF800A`.
+- `sub_2BDA6` copies byte-by-byte, guards source-index wrap (maximum non-wrapping count 250), but has no local destination-region check. This is a conditional packet-directed RAM-copy/staging candidate; it does not prove unrestricted memory access, a valid micro-ROM, a handler install, or flash execution.
+- `sub_2B4A4` direct callsites are `0x2B3F0` in the prologue/epilogue region beginning `0x2B380` and `0x31280` in `sub_31070`; `sub_2B306` is a separate helper. Incoming R4 is not consumed by `sub_2B4A4` before local overwrite.
+- The direct `0x4B34` handoff remains unproven. No valid `FFFF85FC` handler pointer, accepted target-specific packet, or dynamic flash operation is established. WO90391 remains OPEN; no live ECU transaction or hardware operation.
