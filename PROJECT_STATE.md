@@ -1405,3 +1405,13 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 - Recorded the FFFF3616 mask (0x0C) as a higher-priority override to a zero payload at PC 0x59BF2. Clarified that 0x1B denotes the FFFF85C4 structure offset, not the stored byte; older WO64847 wording remains historical.
 - Joined FFFF85DF to the conditional FFFF1CE2 minus FFFF85DF timing-correction bound and the FFFF1992 → FFFF85CB → Timer11 path. Physical units, producers of FFFF1CAE/FFFF1CCC, and the FFFF85E0 physical endpoint remain unresolved.
 - RECORD_ONLY. No ROM/calibration/XML/XDF/tooling/ECU state or work-order lifecycle changed.
+
+
+## 2026-12-31 — Selected UpRev item 9 / 0x097F4 load-normalizer reconciliation
+
+- Published `EVIDENCE/EL19A_097F4_LOAD_NORMALIZER_RECONCILIATION_V1_2026-12-31.md`; updated `CONTROL/WO90389.md` item 9 to REVIEWED.
+- Corrected the reader accounting: five code-level UWORD reads use four literal-pool entries because the `0x5C4B4` pool is consumed by both `0x5C226` and `0x5C478`.
+- Target role: ROM UWORD `0x097F4 = 30914` normalizes `FFFF8496` to the 8-bit load coordinate `FFFF84A4`; separately normalizes the `FFFF8494` query for `0x0D8D6`; and participates in distinct `sub_5C470`, `sub_68AF4`, and `sub_68C08` paths. It is not a direct TP scaler or conventional global MAF K.
+- Mixed-direction effect retained: increasing the denominator reduces the two normalized coordinates but increases the direct-copy/multiply model branches. Physical units and final endpoints remain unresolved.
+- Next selected UpRev sequence items are `0x0EDF0` (14) and `0x0D856` (15); `0x0F050` remains skipped at the user's direction.
+- RECORD_ONLY. No ROM, calibration values, XML/XDF, axes/scalings, tooling, ECU state, or hardware changed.
