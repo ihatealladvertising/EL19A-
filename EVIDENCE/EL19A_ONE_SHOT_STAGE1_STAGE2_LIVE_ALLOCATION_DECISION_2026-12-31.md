@@ -126,7 +126,7 @@ Do not add speculative ECU Flash programming to the current CAN handler to solve
 
 1. Build a complete Stage 1 inventory split into (a) Flash-only changes, (b) initial Flash baselines for Stage 2 mirrors, and (c) hold-stock / do-not-touch items. For every proposed static change, record the exact runtime effect, uncertainty and reason it is robust without a later flash.
 2. Build a Stage 2 candidate matrix using the criteria in §4. Start with the highest-leverage coupled families in §5 and include exact descriptor byte cost, aliases and companion dependencies.
-3. Resolve the Stage 2 persistence / cold-start contract in §6 before treating live tuning as a complete post-flash workflow.
+3. Implement and test the host-side Stage 2 profile save / restore controller in §6 before the shop visit. It must restore after cold initialization and map switch, verify readback, and leave the safe Flash baseline active if validation fails.
 4. Only after those steps, revise the 19-descriptor draft. Keep spare bytes / indices where an unresolved but potentially essential dependency remains; do not freeze aliases or the final manifest prematurely.
 5. Do not invent cell values in the plan. Final values require the appropriate target data and measurement strategy; the final baseline must remain safe without live edits.
 
