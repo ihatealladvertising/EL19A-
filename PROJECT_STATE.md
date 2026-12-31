@@ -1367,3 +1367,12 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 - Reused the corrected MAF interpretation: `FFFF1820) is previous filtered `FFFF1810), and `sub_36E02) calculates MAF lead-lag/derivative compensation, not TPS feedback.
 - No ETC motor/H-bridge/PWM output is established. `ATUII_BFR7B) is not proven to drive ETC; HCAN1/external supervisor/sub-controller are possible interface boundaries only. All physical quantities, actuator semantics and wiring remain parameterized.
 - Software selector/output trace is reconciled; ETC hardware endpoint remains open. WO90390 remains IN_PROGRESS.
+
+
+## 2026-12-31 — A/F second-word and LTFT updater adjudication V3
+
+- Published `EVIDENCE/EL19A_AF_SECOND_WORD_AND_LTFT_UPDATER_ADJUDICATION_V3_2026-12-31.md`.
+- `FFFF33CE` is confirmed as the second `sub_55518` arbitration/result word and is copied to snapshot `FFFF33D2`; its final persistent destination remains unjoined. Its read as a dynamic copy-length field in a separate `sub_20DCE` path is context reuse, not proof of the PI output's destination.
+- Corrected the active LTFT model: `sub_915A4`'s inspected target path is a `0x10984/0x0FBC8` lookup plus threshold/qualification helper operating through `FFFF97xx`; `FFFF9728` is copied to `FFFF976C) and self-echoed. It is not accepted as the adaptive LTFT writer.
+- `FFFF1C82` remains typed, initialized to `0x6400` and consumed by `sub_706B6`; its live adaptive writer remains unlocated. No `FFFF1C84` typed LTFT word is promoted.
+- A/F stage remains open on two software edges. RECORD_ONLY; no calibration or binary assets changed. WO90390 remains IN_PROGRESS.

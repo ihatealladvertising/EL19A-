@@ -255,3 +255,6 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 
 
 - [EL19A ETC/QH0 selector and software-output boundary, 2026-12-31](EL19A_ETC_QH0_SELECTOR_AND_OUTPUT_BOUNDARY_V1_2026-12-31.md) — separates the QH0 inverse-map inputs/outputs from the independent torque scheduler and monitor-state branch; records stock selector/feature bits, indirect dispatch and the MAF derivative correction. The final ETC command/driver/pin and all physical units remain unproven and parameterized.
+
+
+- [EL19A A/F second-word and LTFT updater adjudication V3, 2026-12-31](EL19A_AF_SECOND_WORD_AND_LTFT_UPDATER_ADJUDICATION_V3_2026-12-31.md) — narrows the `FFFF33CE` second arbitration output/snapshot and distinguishes its separate dynamic-copy-length use; corrects the unsupported `sub_915A4` LTFT-updater label; retains `FFFF1C82` as a real initialized/consumed LTFT field while leaving its adaptive writer unlocated. RECORD_ONLY.
