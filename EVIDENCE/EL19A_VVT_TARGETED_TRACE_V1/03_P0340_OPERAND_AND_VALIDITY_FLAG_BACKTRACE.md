@@ -37,7 +37,7 @@ Thus `FFFF1E55.bit7` is a transient validity gate driven by the index-6 classifi
 
 The P0335 peer counter is `FFFF2150+0x25B`. In the same ATU02 ICI0A service:
 
-- At `0x25E08–0x25E20`, the routine reads `FFFF866C+1` (byte `FFFF866D`). If its bit 7 is clear and `FFFF1132` is not `0x0F`, it sets `FFFF8626+1.bit7` (`FFFF8627.bit7`).
+- At `0x25E08–0x25E20`, the routine reads `FFFF866C+1` (byte `FFFF866D`). If its bit 7 is set and `FFFF1132` is not `0x0F`, it sets `FFFF8626+1.bit7` (`FFFF8627.bit7`).
 - After the `FFFF1054+0x21A` saturating count reaches 4, `0x25E46–0x25E82` consumes `FFFF8627.bit7`: clear allows `FFFF2150+0x25B` to increment; set makes the counter field `0xFF`.
 - `FFFF1132` is itself written by the same service at `0x25EA6` and `0x25EEE`, and is read by another internal timing/normalization path at `0x27050`. It is software state, not a direct capture-register read.
 - `FFFF866D` is also managed as an ISR status byte: its bit 7 is sampled at `0x25E08`, conditionally cleared at `0x25EB0–0x25EB4`, and conditionally set at `0x25FD0–0x25FD6` after comparisons against internal thresholds/state.
