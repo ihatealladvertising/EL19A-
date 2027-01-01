@@ -162,3 +162,13 @@ Reused without repeating the underlying work:
 - `EVIDENCE/EL19A_ROM_CARTOGRAPHY_V12_FFFF9916_SOURCE_BLOCK_TRACE_2026-12-26.md)
 
 No ROM bytes, live ECU contents, calibration cells, V23/V24 XML, XDF, axes, scalings, patcher, or live descriptor manifest were changed. No live bus capture, vehicle test, or physical hardware manipulation was performed. This is documentation/evidence only.
+
+
+## 10. Dynamic packet-copy writer and service-source-window reachability (2027-01-01)
+
+The Section 8 negative remains valid only for its enumerated fixed-effective-address, FFFF2F00-indexed-store, and reviewed explicit-destination copy populations. A separate packet-directed writer is now identified: `sub_2BDA6`, called by Path-B State-5 handlers `sub_2C574` (selector `0x34`) and `loc_2CE04` (selector `0x80` / subcommand `0x19`). Its destination pointer is reconstructed from receive-buffer bytes and is not locally range-checked; both callers set source offset R5=5, which means its first payload byte is `FFFF800A` (base `FFFF8005` plus index 5).
+
+The latest controlling `CONTROL/WO90391.md` corrections establish a conditional phase-zero State-4 → State-3 → State-5 route. The RXI1 parser can stage a new frame while outer state is 4; phase-zero selector `0x34` uses a one-byte header and can reach `sub_2C574`, while selector `0x80` has a phase-independent two-byte header and subcommand `0x19` reaches `loc_2CE04`. Accordingly, a `0x34` packet with destination `FFFF2FCC` and count 7 can populate `FFFF2FCC..FFFF2FD2) in one contiguous copy; two `0x80/0x19` operations of length 2 can target the pairs at `FFFF2FCC/CD` and `FFFF2FD1/D2) without writing the intervening bytes.
+
+This closes the static computed-destination writer capability for the four source bytes. It does **not** prove an accepted SCI1 frame, runtime copy, or that the record handlers subsequently consume the packet-populated values. The source-byte transport/origin and any HCAN1/ETC/QH0 semantics remain unassigned. Full trace and exact packet layouts: [service-selector source-byte packet-copy reachability V1](EL19A_SERVICE_SELECTOR_SOURCE_BYTES_PACKET_COPY_REACHABILITY_V1_2027-01-01.md). RECORD_ONLY; no ROM/calibration/XML/XDF/live changes.
+
