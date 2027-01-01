@@ -62,7 +62,7 @@ The callback's end-of-sweep block copy maps source `FFFF1D12` to destination `FF
 `sub_AE5C4` uses GBR=`FFFF1028` and initializes:
 
 - `U32[FFFF13C0] = 0x00800000` at PC `0xAE5DC`.
-- `U32[FFFF1700] = 0x00800000` via base `FFFF1054`, offset `0x6AC`, at PC `0xAE60C).
+- `U32[FFFF1700] = 0x00800000` via base `FFFF1054`, offset `0x6AC`, at PC `0xAE60C`.
 
 It also writes neighboring fields at offsets `0x688`, `0x69C`, `0x6A0`, `0x6A8`, `0x6B3`, and `0x6B4`. It does **not** initialize either `FFFF16E0` (offset `0x68C`) or `FFFF16E4` (offset `0x690`).
 
