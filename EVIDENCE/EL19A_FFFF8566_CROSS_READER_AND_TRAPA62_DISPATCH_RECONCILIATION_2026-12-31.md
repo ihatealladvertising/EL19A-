@@ -136,3 +136,53 @@ This establishes a second **conditional generic write capability**, in addition 
 
 **Revised conclusion:** the producer gap is no longer accurately described as “only the 0x74 route can write this RAM cell.” There are at least two statically proven, conditional packet-directed write capabilities. Neither proves an actual historical write or a normal combustion-control producer. Keep `FFFF8566` and its UWORD cap use raw and producer-unresolved; do not promote a knock, sensor, event-count, or retard-unit label.
 
+
+
+## 7. Third conditional writer — command 0x80/0x08 broad RAM zero-fill
+
+The distinct state-6 `0x80/0x08` setup path at `loc_2C634` contains an ordinary CPU longword-fill loop that also writes the `FFFF8566` byte. This is separate from both packet-directed writers.
+
+### 7.1 Branch and gate polarity
+
+- The state-6 command dispatcher checks selector `U8[FFFF8003] == 0x80`, then subcommand `U8[FFFF8004] == 0x08`, and branches to `loc_2C634`.
+- `loc_2C634` reads `U8[FFFF860D]` at `0x2C640), tests bit `0x20` at `0x2C642), then executes `BT loc_2C652` at `0x2C644`.
+- SH-2 `TST #0x20` sets T when the masked bit is zero; therefore the full setup/zero-fill branch at `loc_2C652` is taken when **`FFFF860D.bit5 is clear`**. When bit 5 is set, execution follows the short response path through `sub_2C6DA` and returns without either broad zero-fill.
+
+This is the same corrected polarity recorded in WO90391 V2's ingress-gate ledger. Do not use the superseded opposite-polarity description from older notes.
+
+### 7.2 Exact first zero-fill interval
+
+In the full branch, the target establishes:
+- Start pointer from ROM literal `off_13B00` = `FFFF8478` (loaded at `0x2C684`).
+- End-exclusive pointer from ROM literal `off_13B1C` = `FFFFB614` (loaded at `0x2C688`).
+- Zero value in R6 at `0x2C68E`.
+- Loop at `0x2C690–0x2C698`: `mov.l r6,@r2`, increment R2 by four, compare against the end pointer, and repeat while below end.
+
+The effective write interval is therefore **`[FFFF8478, FFFFB614)`**, with U32 zero stores at four-byte increments. The last longword written starts at `FFFFB610` and covers `FFFFB610..FFFFB613`.
+
+Since:
+`FFFF8478 <= FFFF8566 < FFFFB614`,
+the longword beginning at `FFFF8564` is included and writes zero to byte `FFFF8566` (and its adjacent bytes) when this branch executes.
+
+The same routine performs a second, separate zero-fill over `[FFFF1000, FFFF3B86)`; that second interval does not reach `FFFF8566` and is not the basis for this finding.
+
+### 7.3 Meaning and reachability limit
+
+This is a target-code writer with an exact destination span and zero value. Its execution is conditional on the state-6 `0x80/0x08` command route and `FFFF860D.bit5 == 0`. It is not evidence that the ECU takes that route during ordinary engine operation, and no live ECU trace of the branch was observed.
+
+This broad clear changes the producer disposition materially: a runtime initialization/reinitialization path can set `FFFF8566=0` without a packet supplying the address. It does **not** identify a normal continuously updating engine-control producer or establish the byte's physical semantics.
+
+## 8. Revised writer inventory
+
+There are now three distinct conditional mutator routes in the static target evidence:
+
+| Mechanism | Effective destination behavior | Target-specific result |
+|---|---|---|
+| State-6 command `0x80/0x08`, full setup, `FFFF860D.bit5 == 0` | Longword zero-fill of `[FFFF8478, FFFFB614)`; includes the longword `FFFF8564..FFFF8567` and therefore `FFFF8566` | Direct conditional zero writer; no live execution observed |
+| State-5 command `0x34` | Packet-supplied destination from `FFFF8005..FFFF8008`, count at `FFFF8009`, payload at `FFFF800A`; no local destination range check | Conditional packet-directed byte writer; no accepted target-specific packet observed |
+| Registered service command `0x74` | CRC-validated descriptor copy within `[FFFF8500, FFFFBD00)` | Conditional packet-directed byte writer; no descriptor to `FFFF8566` observed |
+
+**Updated conclusion:** the address is no longer accurately described as having only packet-directed write capabilities, nor as having no ordinary in-ROM initialization writer. The pinned firmware contains a conditional broad zero-fill that covers it, plus two separate destination-addressed copy mechanisms that can write it under their own gates. What remains unresolved is which path, if any, actually writes the byte on a given ECU/drive cycle, whether either packet route ever targets it, and whether any separate normal runtime producer updates it during engine operation.
+
+Keep `FFFF8566` raw. The new writer evidence does not prove knock strength, an event counter, sensor amplitude, retard degrees, or any other physical engineering unit.
+
