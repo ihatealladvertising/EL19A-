@@ -1,3 +1,23 @@
+## 2027-01-01 — Adaptive LTFT writer and dual-channel A/F feedback closure
+
+Published the target-side integration report, current finding and additive reconciliation:
+- EVIDENCE/EL19A_LTFT_ADAPTIVE_WRITER_AND_DUAL_CHANNEL_FEEDBACK_V1_2027-01-01.md
+- FINDINGS/records/FND-000093.md
+- FINDINGS/reconciliations/REC-000098.md
+- CONTROL/WO90393.md
+
+Key correction: sub_50888(0) at 0x0508FE–0x050904 is the ordinary adaptive writer to U16[FFFF1C82]. It forms the destination from FFFF1C78+0x0A and an indexed offset of 2×channel; sub_51BF8 calls the helper with channel 0 only. The writer is reached each periodic sub_51BF8 pass at scheduler slot 0x021970. sub_51E48@0x51E84 is neutral initialization, not the only writer. sub_915A4 remains excluded as an adaptive LTFT writer.
+
+The adaptive path is single-bank: FFFF1C82 is the active typed Bank 1 LTFT factor; FFFF1C84 is the inactive Channel-1 slot. Learned input state is the 8×8 Keep-Alive map FFFFA930–FFFFA9AF and scalar FFFFB370, with dwell, closed-loop/STFT stability, ECT, operating-state and monitor qualification; neutral 0x6400 initialization/reset, 90%–110% clamps, rich/lean monitors, Standby RAM retention and PID 0x07 exposure are recorded in FND-000093.
+
+The second sub_55518 arbitration value is now joined from FFFF33CE to snapshot FFFF33D2 and into its Channel-1 fuel-pulse and monitor/averaging consumers. It is not a persistent Bank 2 STFT/LTFT commit. Preserve all frozen identities: FFFF1C6C = Bank 1 STFT; FFFF1C6E = alignment only; FFFF1C82 = Bank 1 LTFT; FFFF1C84 = inactive Channel-1 slot.
+
+REC-000098 supersedes the older V4/V6 “adaptive writer unlocated” conclusion while retaining those reports unchanged as historical evidence. The exact computed effective-address store explains why the earlier literal-address/direct-base populations missed the writer.
+
+No ROM, calibration cells, V23/V24 XML/XDF, A2L, listing, workbook, scripts, tools, scanner, ECU state or vehicle hardware were changed or tested. No live learned-value transition, physical AFR/lambda/fuel-mass/injector-time conversion or channel-to-pin mapping is claimed. Static software paths are closed; runtime behavior remains unobserved.
+
+---
+
 ## 2027-01-01 addendum — soft-limit transient margin and consistent pedal transfer
 
 Follow-on detail to the RPM / driver-authority clarification:
