@@ -378,3 +378,45 @@ The fixed-address references to `word_FFFF3DB8` / its `+1` byte resolve to the f
 This bounded direct-xref audit still finds no ordinary positive local setter for FFFF3DB9.bit2. The previously identified Path-B `sub_2BDA6` remains a separate conditional packet-directed generic-copy possibility because its destination pointer is packet-derived; no accepted packet or actual write to FFFF3DB9 is established. The RAM `.res.b` declaration at FFFF3DB8 is storage reservation, not evidence of a power-on value. Initial/seed value and any out-of-band writer remain unresolved.
 
 The one-shot SLE1 suppression interpretation in Section 13 is unchanged. RECORD_ONLY.
+
+
+## 15. States 0x30 / 0x50 share the HCAN1 mailbox-28 transmit/ACK route — 2027-01-01
+
+This section narrows the distinction between the two protocol-state values. They have different producers and different staged payload contexts, but the traced paths converge on the same scheduler, HCAN1 mailbox-28 submission routine, TXPR1 bit, and TXACK1 SLE1 consumer. Their exact higher-level semantic names remain unassigned.
+
+### 15.1 Common submission path
+
+The common caller is `sub_B41FE`. It establishes GBR=FFFF3B88, calls `sub_B560E`, and sets R4=IVECT1 (zero) in the JSR delay slot. If the submission helper does not return 1, `sub_B41FE` changes FFFF3B88 bits 4–5 by clearing them and then ORing 0x30. This is a deferred/busy state indication; no more specific physical meaning is assigned.
+
+`sub_B560E` uses FFFF3DE2.bit0 as a busy gate and FFFF3DE3 as a one-slot owner/selection marker. When the marker is available, it reserves it with the caller's selector and calls `sub_B5580`. The traced `sub_B41FE` calls pass selector 0.
+
+`sub_B5580` prepares the HCAN1 mailbox-28 register block:
+- It loads the base address 0xDC80 (the listing's `HCAN1_MB28[0][1]_W` symbol).
+- It writes 0x7E80 to the word at 0xDC80, writes zero to byte offset +4, and writes 8 to byte offset +5.
+- It copies eight bytes from FFFF3DD0 to mailbox offsets +8 through +15 using `sub_B57D8`.
+- When the reserved selector matches and FFFF3DE2.bit0 is clear, it ORs 0x1000 into `HCAN1_TXPR1_W` at 0xD820 and returns 1. If the match/busy conditions fail, it restores FFFF3DE3 to 0xFF and returns 0.
+
+The exact semantic encoding of the literal 0x7E80 is not assigned here; the evidence supports the mailbox register writes and eight-byte payload staging, not a decoded CAN identifier.
+
+### 15.2 SLE1 acknowledgement and shared state consumption
+
+`INT_HCAN1_SLE1` tests bit 0x1000 in `HCAN1_TXACK1_W` at 0xD830. On that acknowledgement path it writes 0x1000 back to the TXACK1 register, writes 0x0100 to `HCAN1_IRR_W` at 0xD808, clears FFFF3DE3 to 0xFF, and calls `sub_B48AC`.
+
+In `sub_B48AC`, states 0x30 and 0x50 both branch to `loc_B48F8`. That block calls `sub_B4E30` with R4=0, then the common exit writes zero to FFFF3B9D. Thus both states are consumed by the same mailbox-28 / TXACK1 acknowledgement route; the listing does not show them as distinct hardware acknowledgement classes.
+
+### 15.3 Producer distinctions and branch-polarity correction
+
+The three known 0x50 producers stage different contexts:
+- `sub_B4278`: requires FFFF3B9D==0, FFFF3B88.bits4–5 clear, and R4<=7. It prepares the FFFF3DD0 frame, calls `sub_B4E4E` to copy the selected payload segment from FFFF3BA4 into the outgoing frame, and on success writes state 0x50 / substate 0x19 before calling `sub_B41FE`.
+- `sub_B434A`: requires FFFF3B9D==0 and FFFF3B88.bits4–5 clear, writes the supplied R4 byte to FFFF3DD0[0], writes state 0x50, and calls `sub_B41FE`.
+- `sub_B437E`: on its qualified receive/reassembly threshold branch, builds a response frame beginning with 0x32 in FFFF3DD0, stages the associated length/data fields, writes state 0x50, and calls `sub_B41FE`. This is a receive-driven response producer, so 0x50 is not exclusive to the ordinary callback-worker transmit path.
+
+A prior state summary incorrectly said `sub_B434A` required FFFF3B88&0x30 to be nonzero. The actual `TST #0x30` followed by `BF` branches to the error path when either bit is set; the successful path therefore requires both bits 4 and 5 clear, matching the entry gate in `sub_B4278`.
+
+The known 0x30 producer is `sub_B46D2`: after its timer/countdown and transport-state qualifications, it reaches the zero-remaining-data branch, pads the outgoing FFFF3DD0 frame through `sub_B57C4`, writes state 0x30 / substate 0x19, and calls `sub_B41FE`. Other `sub_B46D2` branches advance different transport substates; do not collapse all of them into state 0x30.
+
+### 15.4 Conservative disposition
+
+The 0x30 and 0x50 bytes are distinct internal protocol-state values with different producer contexts. In the traced paths, both converge on the same selector-0 submission route through mailbox 28 and the same TXACK1/SLE1 consumer. This supports a common transmit/acknowledgement pipeline, not a claim that the two values are synonyms or encode different CAN identifiers.
+
+No live mailbox transmission, TXACK1 event, accepted packet, or callback execution is established. Exact state labels and the full meaning of the transport counters remain open. RECORD_ONLY.
