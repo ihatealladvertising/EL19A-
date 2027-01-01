@@ -419,7 +419,7 @@ The function subsequently consults `FFFF8212` and `FFFF82E3.bit3` to choose whet
 - `INT_SCI1_RXI1` calls `sub_2B88A` at `0x2B83E`, before its separate `U32[FFFF8220]`, `FFFF8212`, and `FFFF82E3` parser gates at `0x2B842–0x2B86E`. The first ISR instruction also carries the `INT_SCI1_ERI1` vector comment; retain the observed common entry rather than assuming a distinct independent service.
 - The current call summary (`EVIDENCE/WO65120_function_call_summary.tsv`, blob `1bd318b15fa540ed5b629723c7f4618517db302f`) lists `INT_SCI1_RXI1` as the direct caller of `sub_2B88A`.
 - `sub_2BEAC` tests this exact bit at `0x2BEDA–0x2BEDE` when `U32[FFFF8224] == 1`. If set, it clears bit6 at `0x2BEEA`, writes its associated status/counter bytes, and advances `U32[FFFF8224]` to 2.
-- The main wrapper `loc_2B380` calls `sub_2BEAC` at `0x2B39E`; the periodic `sub_31070` route calls it at `0x31274) after its own `FFFF8440==5`, `FFFF82E0.bit1`, and local-counter gates. Thus the SCI1 ISR setter is connected statically to both known opportunities to consume the flag and advance the phase-generation progression.
+- The main wrapper `loc_2B380` calls `sub_2BEAC` at `0x2B39E`; the periodic `sub_31070` route calls it at `0x31274` after its own `FFFF8440==5`, `FFFF82E0.bit1`, and local-counter gates. Thus the SCI1 ISR setter is connected statically to both known opportunities to consume the flag and advance the phase-generation progression.
 
 This resolves the missing **static producer** for the prerequisite to the `sub_2BEAC` phase table. It does not prove that SSR1 and PCIOR conditions occur in a live ECU, that `U32[FFFF8224]` reaches state 1 at the relevant time, that the counter reaches a phase band, or that a selector-0x34 packet is accepted and copied.
 
@@ -427,7 +427,7 @@ This resolves the missing **static producer** for the prerequisite to the `sub_2
 
 - `FFFF82E0.bit6`: ordinary target-side producer **FOUND** at `sub_2B88A@0x2B8B8`, with the conditional gates above. The prior no-writer conclusion in §13 is withdrawn.
 - `U32[FFFF8220]` phase-1/phase-3 producer: already resolved in the preceding phase-producer report; this section closes its previously missing bit-6 activation prerequisite at the static dataflow level.
-- `FFFF1E6C.bit5`: still has no ordinary producer identified. The `sub_2B88A` setter targets `FFFF82E0), not `FFFF1E6C`; no new BFR7B selector-bit writer is established.
+- `FFFF1E6C.bit5`: still has no ordinary producer identified. The `sub_2B88A` setter targets `FFFF82E0`, not `FFFF1E6C`; no new BFR7B selector-bit writer is established.
 - Packet acceptance, target-specific copy, alternate poller execution, and any flash handoff remain unobserved.
 
 No ROM, calibration, XML/XDF, A2L, LST, tooling, or hardware changes.
