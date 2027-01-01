@@ -9,6 +9,8 @@
 **Companion:** [V3 SCI1 first-seed analysis](EL19A_PATH_B_FFFF82E0_BIT6_FIRST_SEED_SCI1_ERROR_LATCH_V3_2027-01-01.md)  
 **Disposition:** RECORD_ONLY. No ROM/calibration or tooling changes.
 
+> **Priority/VBR interpretation superseded by V2:** this report's Section 5 and Section 8 initially treated `INT_TRAPA62` as an exceptional route that was not selected by stock Poweron_Reset. The actual f501 boot guards select VBR `0x20004` and enter `INT_TRAPA62` before the `sub_2AA4` fallback. See [priority/VBR V2](EL19A_PATH_B_SCI1_PRIORITY_INSTALLATION_AND_VBR_CONTEXT_V2_2027-01-01.md). The lifecycle/set/consume trace remains useful, but use V2 for stock boot priority and VBR.
+
 ## 1. Executive result
 
 The set/consume lifecycle of `FFFF82E0.bit6` is statically connected:
