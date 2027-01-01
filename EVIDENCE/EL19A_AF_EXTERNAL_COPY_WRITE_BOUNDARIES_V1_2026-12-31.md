@@ -116,3 +116,18 @@ An earlier `sub_2BD18` helper performs a segmented additive checksum using lengt
 Correction to avoid a false second-byte gate: `sub_31070` compares the header against `0x34` and `0x83`, but these comparisons choose an initialization/fill branch and then rejoin; they do not gate authorization to the state-5 copy handler. The main `sub_2C220) route to `sub_2C574` dispatches on `FFFF8003==0x34` without checking `FFFF8004==0x83`.
 
 Therefore the conditional packet-directed write capability to `FFFF1C82` / `FFFF860D` stands, but no actual accepted destination write, keyed authorization, adaptive LTFT update, or normal runtime bit-3 setter has been demonstrated.
+
+
+## Addendum — FFFF82E5 counter and address-space corrections
+
+A closer effective-address review corrects the preceding interpretation of the helper's state input:
+
+- The ROM bytes at `0x82E4` (`53 05 04 00`) are code/data used as a symbolic displacement anchor. With GBR=`FFFF8220`, the expression `dword_82E4+1-h'8220` resolves to RAM `FFFF82E5`; the ROM bytes themselves are **not** the initial RAM contents.
+- The RAM map declares `FFFF82E5` undefined. The `sub_275C` startup fill writes zero through the interval beginning at `FFFF8260` and ending at `FFFF83CD` (four-byte loop stride); `FFFF82E5` is within that initialized interval. Its initial value on this path is therefore zero, not `0x05`.
+- `sub_2BEAC` clears this RAM byte at PC `0x2BEFA` on the `U32[FFFF8224]==1` / `FFFF82E0.bit6 clear` transition.
+- The same helper reads the byte at PCs `0x2BF14`, `0x2BFB2`, and `0x2BFF0`, and increments it at `0x2BFF6`. The increment is conditional on the helper's internal `R1==2` branch and `(U16[PCIOR_W+4] & 0x0002)==0` at `0x2BFEC). The UBYTE store has no explicit saturation in this sequence.
+- Values are compared in bands `2..3`, `4..6`, `7..8`, and `0x30..0x34` to select subsequent state/configuration branches. This supports classifying `FFFF82E5` as a protocol/setup progression counter candidate, with cadence and exact operational meaning still unassigned.
+- The apparent `FFFF8405.bit2` input was an effective-address error. PC `0x2BF24` loads ROM pointer `0x8405` (literal `off_2C000`); PC `0x2BF26` reads ROM byte `0x0C` from `dword_8404+1`. Its bit 2 is set in this stock image. This is not a read of RAM `FFFF8405`.
+- `sub_2BEAC` is called at `0x2B39E` from `loc_2B380` and at `0x31274` from `sub_31070`. The latter caller has its own counter/timer gate; no fixed cadence is inferred.
+
+This corrects the previous working note that treated `FFFF82E5` as ROM-seeded `0x05) and `FFFF8405.bit2` as a RAM status input. The corrected target evidence shows a zero-initialized RAM counter with a clear path and a conditional increment path. It does not establish a keyed/authentication mechanism, a destination whitelist, or accepted-packet authorization.
