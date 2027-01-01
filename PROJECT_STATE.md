@@ -1820,3 +1820,17 @@ Published `EVIDENCE/EL19A_WO90375_CHANNEL7B_REMAINING_SOFTWARE_GAPS_CLOSURE_V1_2
 - Corrected `FFFF85A4` to 50 diagnostic RPM/count and `0x0F4AE` to 1,200–5,200 diagnostic RPM; withdraw the earlier ×400 interpretation. `FFFF85A9` is a distinct ×25 query.
 - Slot-1 `FFFF16E4/FFFF1D75/FFFF1D0B` is a bounded negative: no active direct R4=1 caller, producer or consequential consumer established; BFR7B uses the slot-0 snapshot `FFFF1D0A`.
 - No remaining issue from this bounded pass blocks software-side Channel-7B feed-forward PWM isolation. Separate physical and other WO90375 branches remain open. WO90375 lifecycle remains OPEN. RECORD_ONLY; no ROM, calibration, XML/XDF, or hardware changes.
+
+
+## 2027-01-01 — Path-B progression-5 return and HCAN1 FFFF8224 overlay qualification
+
+The Stage-16 Path-B / SCI1 review now resolves the local progression and qualifies its interaction with an independent HCAN1 status overlay.
+
+- RXI1 ordinary parser entry requires U32[FFFF8220] != 2, U8[FFFF8212] != 6, and FFFF82E3.bit3/bit0 both clear. The FER-qualified sub_2B88A entry helper runs before these gates; under SSR1.FER=1 and PCDR_W.bit1=0, it clears E3.bit0 and sets FFFF82E0.bit6. When E3.bit3 is clear (or FFFF8212 was 6), it also resets FFFF8212 to zero. It does not clear E3.bit3.
+- FFFF82E3.bit0 has two identified transitions: sub_2B88A@0x2B8B4 clears it; sub_2BEAC@0x2BF48 sets it under progression2, PCDR_W.bit1 high, E5=2..3 and FFFF8405.bit2 set. The latter branch commits U32[FFFF8224]=5.
+- The local state-5 branch changes the progression longword to 1 at 0x2BFDE on a subsequent sub_2BEAC invocation only if the entire U32[FFFF8224] still equals exactly 5. State1 waits for E0.bit6; the FER helper is its qualified producer; a later sub_2BEAC call consumes the latch, resets E5 and commits state2.
+- Independent HCAN1 ISR sub_3DDE can set FFFF8224.bit5, then bit4 and bit6 after accepting a message/frame. This overlays the high byte of the same longword, preventing exact equality tests while status bits remain set.
+- Cleanup is partially resolved: periodic sub_36A6 (direct call at 0x0E76) clears FFFF8224.bit6 at 0x37D2–0x37D6, then calls sub_3458(R4=1); sub_3458 has conditional paths clearing bit5 at 0x3528–0x352E / 0x3552–0x3556. A separate routine beginning at 0x360E clears bit4 (and other status bits) at 0x366E–0x3672, but its caller/activation was not resolved. Consequently do not claim complete automatic clearing of the CAN overlay or a proven live 5→1 transition after a CAN receive.
+- PC1 remains the best-supported interpretation of PCDR_W.bit1 under SH7058 POR defaults; its actual board signal and voltage remain unobserved.
+
+Controlling trace: EVIDENCE/EL19A_BFR7B_SELECTOR_AND_UPSTREAM_DATAFLOW_2026-12-31.md §§21–24. Supporting traces and corrections are appended to CONTROL/WO90391.md, CONTROL/WO90375.md, EVIDENCE/EL19A_PATH_B_POLLER_AND_FLASH_HANDOFF_RECONCILIATION_V1_2026-12-31.md, and EVIDENCE/EL19A_FFFF8566_WRITER_REACHABILITY_AND_SCI1_INGRESS_GATES_V2_2026-12-31.md. Static only; no accepted CAN/SCI frame, live progression, physical pin measurement, or hardware activity is established. No ROM, calibration, XML/XDF, A2L, LST or tooling changes.
