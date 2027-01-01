@@ -125,3 +125,39 @@ The `FFFF821C` U32 state interpretation is scoped to `sub_2B4A4`; other code als
 This section supersedes the earlier sentence in §2.2 that said nonzero `FFFF8220` selects state 5. The state-5 selection is the **zero** case. The state-2-to-state-3 path at `0x2B4C8–0x2B512` likewise enters the checksum/header validation route when `U32[FFFF8220]` is zero; a successful validation writes state 3 at `0x2B504` and proceeds to the zero-case state-5 selection.
 
 No accepted runtime SCI1 packet, completed command-`0x34` copy, or target-specific write is thereby established.
+
+
+## 8. Indirect-write and generic-copy audit for FFFF82E3
+
+This pass distinguishes ordinary software copy/fill helpers from the packet-directed service-copy paths.
+
+### 8.1 Ordinary copy/fill helpers — no E3 destination at their audited callers
+
+- `memory_copy_bytes@0x53C` takes destination R4, source R5, and length R6. Its only direct callers in this LST are:
+  - `0x87C`: destination is the local hash-function stack frame (`R15+0x14`);
+  - `0x4170`: destination is the HCAN1 transmit message buffer beginning at `HCAN1_MB28`, not the E3 RAM block;
+  - `0x42EA` and `0x433E`: destination is the local stack frame in the CAN receive/format routines.
+  No audited call passes an E3-containing destination.
+- `sub_528@0x528` is a byte-fill helper (R4 destination, R5 fill byte, R6 count). Its audited callsites fill local hash stack buffers, the small `FFFF8248` work buffer, or the tail of that same buffer. In the dynamic case at `0x32B2`, R4 is `FFFF8248 + 8 - length` and the fill ends at `FFFF8250`; it cannot reach `FFFF82E3`.
+- The fixed message-buffer copy helper `message_buffer_copy@0x2BDCA` writes into `FFFF810A + index`, not a caller-provided destination pointer. It is not an E3 writer.
+
+### 8.2 Additional direct E3 clear — setup/reset masks
+
+`loc_2C00E` establishes GBR=`FFFF82D4`. It loads offset `0x0F` at `0x2C044`, making the target `FFFF82E3`, then applies masks `0x7F`, `0xBF`, `0xDF`, `0xEF`, and `0xF7` at `0x2C046–0x2C04E`. These clear bits 7, 6, 5, 4 and 3 respectively. They do not set bit3 or bit0; the sequence is another explicit clear/reset path for bit3. It preserves bit0. This reinforces the prior bit3 clear/preserve-only conclusion.
+
+### 8.3 Packet-directed copy sinks — two callsites of sub_2BDA6
+
+The actual byte writer is `sub_2BDA6`, which copies from `FFFF8005 + source_offset` to the destination pointer in R4, for R6 bytes. It guards source-index wrap but contains no destination-region whitelist. In the state-5 command dispatcher, two handlers call it:
+
+1. **Selector `0x34` — existing Path-B copy sink.** `sub_2C220` routes `U8[FFFF8003]==0x34` to `sub_2C574`. The call to `sub_2BD74` supplies R4=0 in the delay slot, so the big-endian destination pointer is assembled from `FFFF8005..FFFF8008`; count is `FFFF8009`; payload starts at `FFFF800A`. `sub_2BDA6` then copies from source offset 5 to that destination. The no-wrap source bound permits up to 250 bytes.
+2. **Outer selector `0x80`, subcommand `0x19`.** The `U8[FFFF8003]==0x80` route checks `U8[FFFF8004]==0x19` and enters `loc_2CE04`. It calls `sub_2BD74` with R4=1, so the destination pointer is assembled from `FFFF8006..FFFF8009`; the length is the first byte at `FFFF8005`, accepted only when it is 1, 2, or 4; payload again starts at `FFFF800A`. On those accepted lengths, `sub_2BDA6` writes 1/2/4 bytes to the packet-supplied destination and the handler follows with `sub_2BDEA` readback comparison. A one-byte destination of `FFFF82E3` is therefore a possible packet-directed write in principle.
+
+Both actual `sub_2BDA6` callsites are downstream of the same state-5 `sub_2C220` dispatcher. The `INT_SCI1_RXI1` parser call that populates this message path itself requires `FFFF82E3.bit3==1` and `FFFF82E3.bit0==1`, as well as `U8[FFFF8212]!=6` and `U32[FFFF8220]!=2`. Therefore neither packet-directed copy path explains how those two bits become set from their startup-zero state through that same ordinary SCI1 ingress path. They are conditional external-write capabilities after parser ingress is already active, not demonstrated bootstrap setters or normal adaptive/engine-control producers.
+
+### 8.4 Selector `0xA0` pointer-list route — not promoted as a copy
+
+The selector-`0xA0` branch enters `loc_2C97C`, which calls `sub_2BD74` with successive source offsets and stores the returned pointer values in a table beginning at `FFFF8234`. In this branch, the inspected code does not call `sub_2BDA6` or dereference those returned pointers; it finalizes/checksums a message. Do not describe this as an observed E3 write. Its later pointer-table consumer, if any, is outside this bounded pass.
+
+### 8.5 Result and remaining limit
+
+The explicit software producers found for E3 bits 3/0 still only clear or preserve them; the new setup/reset mask also clears bit3. Ordinary memcpy/memset callsites are not aimed at E3. Two state-5 packet-directed handlers can write an arbitrary destination, and could set E3 if reached with a suitable payload, but both require the parser/message path whose SCI1 entry is already gated by those bits. Indirect pointer stores, alternate ingress modes, and unexamined bulk copies are not globally excluded. No accepted packet or actual E3 write was observed.
