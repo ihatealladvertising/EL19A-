@@ -1567,3 +1567,12 @@ Resolved loc_B4C44 as a 24-byte-stride callback-pointer table at ROM base 0x163C
 Entry 0xB54B8 recognizes FFFF3DA4 event codes 0x81/0xC0/0x85/0xFA/0xFB, updates FFFF3DB8 via sub_B5486 and FFFF3DCE, then clears FFFF3DA4. sub_B86C0 uses WDT_RSTCSR, timer/interrupt state, VBR and TRAPA #0x3E; classify as watchdog/timer/exception-control reinitialization, not a specific CAN reset label. It also has independent direct callers at 0xB7944 and 0xB7A1C.
 
 sub_B49D0's separate optional function-pointer slot is null for all 24 IDs. The +4 neighboring record field is not read by loc_B4C44. A separate list at off_216EC contains loc_B4C44 as entry 6 and off_20B24 points to it, but the outer list consumer/cadence remains unresolved. This closes the callback table's static contents only; accepted traffic and live execution remain unproven. RECORD_ONLY. See EVIDENCE/EL19A_HCAN1_CALLBACK_TABLE_INDEX_AND_HANDLER_TRACE_V1_2026-12-31.md.
+
+
+## 2026-12-31 — HCAN callback outer-list consumer and interrupt context
+
+The old caveat that off_216EC's consumer was unknown is superseded. off_20B24 is actively used by sub_209A6 at PC 0x20A12, whose loop 0x20A16–0x20A22 calls all eight function pointers sequentially. The worker's only direct caller found is INT_ATU31_IMI3A at 0x20854; vector entry 0x201E4 points to INT_ATU31_IMI3A@0x2040C.
+
+The ISR sets FFFF8641.bit7 at 0x2045A before the worker call. sub_209A6 enters only if FFFF8641.bit1 is clear, sets bit1 at 0x209F0, and loops while bit1 remains set. The callback-group polarity is: bit7 set selects off_216EC; bit7 clear selects other groups. This follows from TST #0x80 / BT/S at 0x209FE–0x20A00 (TST sets T when the bit is zero). After the eight callbacks, the worker clears bit7 at 0x20A44 and continues timer-delta bookkeeping / loop-state testing.
+
+off_216EC entries in order: loc_25220, loc_2525C, message_timer_tick, loc_AF47A, loc_534A8, loc_BC59A, loc_B4C44, loc_B85C2. Therefore loc_B4C44 is callback index 6 in the ATU31_IMI3A context, not a dedicated CAN RX interrupt. The actual ATU interrupt period, bit1's semantic identity and total pass count remain unresolved; packet acceptance and live handler execution are not proven. RECORD_ONLY. Full trace: EVIDENCE/EL19A_HCAN1_CALLBACK_TABLE_INDEX_AND_HANDLER_TRACE_V1_2026-12-31.md.
