@@ -35,7 +35,7 @@ Every one of the `572` V24 root entries in `EL19A_V24_572_ENTRY_REGISTER.tsv` ma
 | `HOLD_STOCK_DEAD_OR_BYPASSED` | **229** | Constant `0x00`/`0xFF`/`0x80`/`4096`/`0xFFFF`/`0xFFFE` blobs, bypassed gates (`0x0D856` via `ROM[0x08B52]=0`), or `0 mov.l` unreferenced/donor entries. |
 | **Total Verified V24 Roots** | **572** | **100% parity** with `CALIBRATIONS/EL19A_8CMCKRN5_curated_v24.reconciled.preview.xml`. |
 
-*(Verification breakdown after the 2027-01-01 ETC software-chain reconciliation: `34` `TARGET_CLOSED_END_TO_END`, `134` `TARGET_READER_PARTIAL_CHAIN`, `39` `AXIS_OR_SUPPORTING_OPERAND`, `139` `UNVERIFIED_ACTIVE_CANDIDATE`, `226` `BYPASSED_OR_NEUTRAL_IN_STOCK`.)*
+*(Verification breakdown after the 2027-01-01 ETC and Channel-7B PWM reconciliations: `37` `TARGET_CLOSED_END_TO_END`, `132` `TARGET_READER_PARTIAL_CHAIN`, `39` `AXIS_OR_SUPPORTING_OPERAND`, `138` `UNVERIFIED_ACTIVE_CANDIDATE`, `226` `BYPASSED_OR_NEUTRAL_IN_STOCK`.)*
 
 ---
 
@@ -72,7 +72,7 @@ Every one of the `572` V24 root entries in `EL19A_V24_572_ENTRY_REGISTER.tsv` ma
 
 ### 3.4 Intake Cam / VVT vs `ATUII_BFR7B` (`PB5/TO7B`) vs `0x0A342 / 0x0A382`
 - **Critical Correction (`0x0A342 / 0x0A382` Revoked from VTC):** `sub_3723C` selects `0x0A342` (`FFFF85FB.bit7=0`) or `0x0A382` (`bit7=1`) and writes `FFFF1852/185A`, `FFFF189C/C4` (`0` in stock since `ROM[0x8F68]=0`), `FFFF8568`, and `FFFF18D8`. **Zero operand edge reaches `ATUII_BFR7B` or a cam phaser.** Reclassified as **`Paired Correction Response Surface A / B`** and removed from Stage-2 VTC slots (`UNKNOWN_HOLD_BEFORE_FLASH`).
-- **True `ATUII_BFR7B` Path (`0x0AF72 / 0x0ADF2 / 0x0F48E`):** Static LST trace connects `0x0AF72`/`0x0ADF2` (`sub_AE8CE` -> `FFFF1054+0x6B3/4`) -> `sub_AE942` -> `FFFF1CA5` -> `sub_AEC4A` (`FFFF1CA5 - FFFF1D76 + 128` -> `FFFF1012`) -> `sub_AEE10` (`0x0A452`, `0x0E12C`) -> `FFFF1700` -> `sub_AF014` (`0x0F48E`) -> `FFFF16E0` -> `sub_AF17A(R4=0)` -> `FFFF1D74` -> `FFFF1D0A` -> `sub_AF538` -> `ATUII_BFR7B` (`FFFFF592`, `PB5/TO7B`, `CYLR7B=4125`), while `0x46544` computes `FFFF1CA5 - FFFF1D76` into `0x0F4C2`. **Boundary:** `FFFF3620.bit3` / `FFFF1E6C.bit5` gate producers and external ECU pin-to-VVT-solenoid wiring remain unproven (`WO90375 OPEN`). Candidate for conditional Stage-2 evaluation (`64 B` frees up nicely by dropping `0x0A342/82`!).
+- **Channel 7B Feed-Forward / MCU PWM Path (TARGET-CLOSED TO PB5):** The stock chain is `0x0ADF2/0x0AF72` -> `sub_AE9EA/sub_AE942` -> `FFFF1CA5` -> `sub_AEC4A/sub_AEE10` (`0x0A452/0x0E12C`) -> `sub_AF014` (`0x0F48E`) -> `FFFF16E0` -> `sub_AF17A(R4=0)` -> `FFFF1D74` -> post-sweep `FFFF1D0A` -> `loc_AF538` -> `ATUII_BFR7B_W` (`FFFFF592`) -> PB5/TO7B MCU pin. Boot sets `CYLR7B=4125`, `TCR7B=0x55`, `TCR7A=0x35`, `TIER7=0`, `PBCRL=0x0445`, then `TSTR2=0x2F`. Correct polarity: `FFFF3620.bit3=0` calculated / bit3=1 fallback; in the calculated branch `FFFF85F4.bit6=0` selects `FFFF1D0A`, bit6=1 selects `ROM[0x8F2C]`. `FFFF85D0=min(U16[FFFF8596]>>6,255)`; the local seven-sweep latch is traced. Producers of `FFFF3620.bit3` and an ordinary `FFFF1E6C.bit5` writer remain open. **PB5-to-board-driver/ECM terminal 73/solenoid wiring and cam phase feedback are unproven.** Keep Stage-2/edit dispositions conditional until physical actuator identity and calibration effect are established.
 
 ### 3.5 Electronic Throttle Control (ETC), Pedal Demand & Torque Model
 - **Driver-Demand -> Torque -> Throttle Chain:**
@@ -80,7 +80,7 @@ Every one of the `572` V24 root entries in `EL19A_V24_572_ENTRY_REGISTER.tsv` ma
 2. **Operating Torque & QH0 Follower:** **`0x0D8D6`** (`16x16` U16 `mTENGMAP` -> `loc_5C6A8 -> FFFF154C -> sub_5C040/398` — **Stage-2 Core** for torque-model evaluation) and **`0x09746..0x09753`** (`14 B` QH0 PI block -> **Stage-1 Flash only**).
 3. **Paired Forward/Inverse Throttle Model:** **`0x0CD56` + `0x11FC4`** remain paired and coordinated (**Stage-2 Core, 1 shared atomic slot**). The software model and downstream command/monitor paths are proven; physical blade scale and actuator output are not.
 4. **Inactive Branch:** **`0x0D856`** is bypassed (`ROM[0x08B52]=0x00`, all `0x8000`).
-- **ETC Boundary:** APP-to-software-commanded-throttle and monitor processing are target-closed, including QH0 PI, software command values `FFFF33EC` and `FFFF33EA/FFFF33E2`, actual TPS processing and command discrepancy checks. No direct physical motor/H-bridge/PWM/GPIO/HCAN1 output is proven. The independent `0x0F3D6/0x0F3DE` low-range TVO schedules end at 3,200 RPM (`FFFF85A9` caps at 6,375) and **do NOT implement the 7,000-rpm soft limiter**. See `EVIDENCE/EL19A_APP_TO_COMMANDED_THROTTLE_FULL_CHAIN_TRACE_V1_2027-01-01.md`.
+- **ETC Boundary:** APP-to-software-commanded-throttle and monitor processing are target-closed. Physical ETC actuator wiring remains an open hardware boundary.
 
 ### 3.6 Idle Speed, Dashpot & Single-Mass Flywheel Behavior
 - **`0x0EDF0`** (`16x1` U8, `x12.5 RPM` @ `0x3C770`): **Stage-1 Static** (`+50..+100 RPM` warm idle bump for SMF + M4R vacuum stability).
@@ -131,3 +131,8 @@ Do not cut or flash the final one-shot Stage-1 ROM until these specific open bou
 | **P2** | **Dashpot MT Gear/Neutral Bits** (`0x0E678/88`, `0x0EB30`) | `FFFF85F8.bit4` & `FFFF85FF+1.bit6` neutral vs clutch/in-gear polarity provisional. | Verify exact bit polarity in `sub_403D8` / `sub_480A4` and log decel RPM hang with SMF. |
 | **P2** | **Catless SupMask Bit Map** (`0x12844..0x12897`) & Fan Channels (`0x08BD2`) | `100+` readers across `0x12844`; exact `P0420` / rear-O2 bits vs `P0101/P2101` unenumerated; fan A/C vs ECT channel mapping provisional. | Decode exact `0x12844+off` bit per DTC and `sub_7EBD8` fan-table index before editing. |
 | **P2** | **Continuous Knock-to-Retard & `0x0A0E2`/`0x0AC12`** | Continuous knock retard amplitude (`0x0821F..0x0E1B7`, `0x1108A`, `0x0E850`) and `sub_43E48`/`sub_4B5B0` sinks unclosed. | Trace `sub_43CA0` / `sub_43E48` / `sub_4B5B0` outputs to `Timer11` before modifying `0x0A0E2` or `0x0AC12`. |
+
+
+## 2027-01-01 Channel 7B PWM update
+
+The V24 register now marks `0x0AF72`, `0x0A452`, and `0x0F48E` as target-closed to the MCU Channel 7B PWM path. `0x0ADF2` remains a constant `0x80` companion and is not approved as an adjustable cam target. `0x0A342/0x0A382` now use the non-VVT Paired Correction Response Surface A/B titles. Stage-1/Stage-2 dispositions remain unchanged. The physical PB5-to-solenoid path and closed-loop cam behavior remain open. Full trace: `EVIDENCE/EL19A_WO90375_CHANNEL7B_PWM_AND_VVT_BOUNDARY_CLOSURE_V1_2027-01-01.md`.
