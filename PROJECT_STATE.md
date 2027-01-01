@@ -1,3 +1,15 @@
+## 2027-01-01 — 7,000 rpm high-side soft-limit follow-up
+
+Published [EVIDENCE/EL19A_7000RPM_SOFT_LIMIT_HIGH_SIDE_RECHECK_V1_2027-01-01.md](EVIDENCE/EL19A_7000RPM_SOFT_LIMIT_HIGH_SIDE_RECHECK_V1_2027-01-01.md) and added WO90228 Checkpoint V41; indexed the report in EVIDENCE/README.md.
+
+- Rechecked the intended 7,000 rpm soft-throttle point against stock `VERSA f501.bin`. No target-proven high-side RPM condition joined through a throttle-command reduction to an effective throttle-controller endpoint was found. The stock soft limiter remains **NOT LOCATED / UNRESOLVED / POSSIBLY ABSENT**; 7,000 rpm is a design target, not a discovered stock value.
+- January 1 APP-to-commanded-throttle evidence resolves `0x102E6` to torque arbitration. Its eight stock `0xFFFF` words are no-cap sentinels, so it is not the soft rev limiter.
+- `0x0F3D6/0x0F3DE` remain low-range TVO upper-opening schedules (3,200 rpm axis; query saturates at 6,375 rpm); `0x0F0B2` remains a below-threshold degraded-operation candidate. Neither is the high-side limiter.
+- Corrected the apparent ETC feedback interpretation: `FFFF1820` is the previous filtered MAF sample, not actual TPS. Software command words `FFFF33EC` and `FFFF33EA/FFFF33E2` are established, but their physical motor/H-bridge/external-controller endpoint is not.
+- The separate stock hard injector cut remains proven at 6,550 rpm entry / 6,250 rpm recovery. Do not conflate it with the intended 7,000 rpm soft intervention.
+- This is a bounded static recheck, not a global proof that no indirect or off-chip supervisor exists. WO90228 remains IN_PROGRESS. No ROM, calibration payload, XML/XDF, patcher, ECU state or hardware changed.
+
+---
 ## 2027-01-01 — Adaptive LTFT writer and dual-channel A/F feedback closure
 
 Published the target-side integration report, current finding and additive reconciliation:
