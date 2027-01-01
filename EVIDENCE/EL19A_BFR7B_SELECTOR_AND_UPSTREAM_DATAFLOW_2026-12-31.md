@@ -495,3 +495,19 @@ Do not relabel this as a port-direction register or assign a physical signal. Th
 - The exact-address direct xref negative (8 byte reads, 0 fixed-address stores) remains correct for its scope; it does not enumerate these range-loop or computed-destination writes.
 
 No ROM, calibration, XML/XDF, A2L, LST, tooling or hardware changes.
+
+
+## 16. 2027-01-01 — sub_2B88A SSR1 bit-4 polarity correction
+
+This section supersedes the statement in §14 that the sub_2B88A setter requires SSR1.bit4 clear. That polarity was reversed.
+
+The pinned instructions resolve the actual condition:
+
+- At 0x2B896, TST #0x38,R0 followed by BT/S loc_2B8E4 at 0x2B898 exits the setter arm when all bits in mask 0x38 are zero. Reaching the setter arm therefore requires (SSR1 & 0x38) != 0.
+- At 0x2B8A2, TST #0x10,R0 followed by BT loc_2B8D8 at 0x2B8A4 exits the setter arm when bit 0x10 is zero. Reaching the setter arm therefore specifically requires SSR1.bit4 == 1.
+- At 0x2B8AC, TST #2,R0 followed by BF loc_2B8D8 at 0x2B8AE exits when PCDR_W.bit1 is nonzero. Reaching the setter therefore requires PCDR_W.bit1 == 0.
+- Only after those branches does the code clear FFFF82E3.bit0 and execute OR.B #0x40,@(R0,GBR) at 0x2B8B8, setting FFFF82E0.bit6.
+
+Because SSR1.bit4 set also makes the earlier 0x38 mask nonzero, the first condition is logically implied by the second for this path; retain both instruction tests in the evidence trail. Do not infer a specific error category or physical cause from the mask without separate status-register evidence.
+
+The corrected setter gate is therefore: SSR1.bit4 set and PCDR_W.bit1 clear (with the preceding 0x38 test also passing). The ISR call edge, FFFF82E3.bit0 clear and sub_2BEAC progression connection remain unchanged. No live status/port observation is available.
