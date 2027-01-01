@@ -200,3 +200,17 @@ In the `sub_2CCF6` path:
 - The copy helper's actual loop reads from `@R4+` and stores to `FFFF810A + index`. It therefore copies **from** the pointer-supplied address **into** the internal outgoing message buffer; it does not store to the supplied pointer.
 
 This is a separate conditional pointer-read/reporting path, not another arbitrary RAM write. It may be relevant to how the ECU can return selected memory bytes, but the transaction/session conditions and actual use to read `FFFF8566` have not been observed. Do not count this source-pointer use as a fourth writer or conflate it with `sub_2C574 → sub_2BDA6`, where the packet-supplied pointer is the destination.
+
+
+## 10. 2026-12-31 writer-reachability and SCI1 gate correction
+
+The subsequent cross-gate review corrects the earlier unresolved/negative statements about the state-6 gate and E3 parser flags. The detailed instruction-level reconciliation is in [FFFF8566 writer reachability and SCI1 ingress gate reconciliation V1](EL19A_FFFF8566_WRITER_REACHABILITY_AND_SCI1_INGRESS_GATES_V1_2026-12-31.md).
+
+Key corrections:
+- `FFFF860D.bit5` has an ordinary producer: `update_state_2F14_and_status_bits` is callback slot 3 (one-based) in the `sub_20DCE` table. It sets bit5 for selected state classes 2/3/4 and clears it for the other selected classes. The state-6 `0x80/0x08` full fill is entered when bit5 is clear.
+- The full fill spans `[FFFF8478, FFFFB614)`, so it resets `FFFF8212`, `FFFF821C`, `FFFF8220`, `FFFF82E3`, and `FFFF860D`, among other RAM. It is a parser/communication reinitialization path, not evidence of a normal continuous `FFFF8566` engine producer.
+- SCI1 RXI1 calls `sub_2B9A4` only when `U32[FFFF8220] != 2`, `U8[FFFF8212] != 6`, and **E3.bit3 and E3.bit0 are both clear**. The prior work-order interpretation that both bits must be set was inverted by the TST/BF instruction semantics and is superseded.
+- `sub_2B792` and `sub_2DE1C` do set E3.bit3 in conditional control/service paths, but bit3=1 inhibits/skips the parser; R4=0 in `sub_2B792` clears it. `sub_2B88A` has qualified E3.bit0 clear paths. No ordinary direct bit0 0-to-1 writer was identified, but the broad setup fill initializes E3 to zero, the permissive value.
+- The state-5 command-`0x34` destination-copy route is structurally reachable after this parser reset, but no accepted frame or actual destination `FFFF8566` is observed.
+
+This supersedes the earlier E3 gate polarity and "no bit3 setter" notes in the WO90391 history. Keep the three conditional writer mechanisms, keep `FFFF8566` raw, and retain the live-execution/transaction boundary as unresolved.
