@@ -67,7 +67,12 @@ The seven-byte receive staging area has not been exhaustively joined to every la
 
 The upstream producer/transport for `FFFF2F5C/FFFF2F5D` and its relationship to HCAN1 are unresolved. This path should remain separate from the ADC/task-derived `FFFF992E → FFFF9878 → pedal-progression/blend → FFFF1000` normal-control bridge. In particular, the existence of selector writes into `FFFF9916` does not demonstrate an HCAN1-to-APS/QH0 path.
 
-**Best remaining software discriminator:** trace the concrete producer/transport caller that supplies `FFFF2F5C/FFFF2F5D`, then test whether its selector-driven writes enter any already proven ETC/QH0 consumer. Stop at the first unresolved transport/indirect-call boundary; do not infer CAN ownership from the Z20 code region alone.
+**One-hop caller resolution (added 2026-12-31):** the two direct callers stage both bytes before calling `sub_B0A5C`:
+
+- `sub_B0C1A` at `0xB0E34): derives GBR=`FFFF2F00`; reads selector from `FFFF2FCB+6 = FFFF2FD1`, writes it to `FFFF2F5C`; reads payload from `FFFF2FCB+7 = FFFF2FD2`; calls `sub_B0A5C`; the `0xB0E36` delay-slot store writes that payload to `FFFF2F5D` before entering the callee.
+- `sub_B1D56` at `0xB1D7E`: reads selector from `FFFF2FCB+1 = FFFF2FCC`, writes it to `FFFF2F5C`; reads payload from `FFFF2FCB+2 = FFFF2FCD`; calls `sub_B0A5C`; the `0xB1D80` delay-slot store writes that payload to `FFFF2F5D) before entering the callee.
+
+Both are direct children of the `call_sub_B0850` service-record dispatcher in the direct-call summary. This establishes the local selector/payload staging chain, but **does not** establish who populated `FFFF2FCB–FFFF2FD2`, whether those bytes originated from HCAN1 or SCI, or whether their selector values describe engine control. The upstream source-buffer writer/ingress remains the next boundary. Do not infer CAN ownership from the Z20 code region alone.
 
 ## 6. Disposition
 
@@ -79,7 +84,19 @@ The upstream producer/transport for `FFFF2F5C/FFFF2F5D` and its relationship to 
 | Is HCAN1 globally excluded as an external throttle-controller interface? | **No.** The message/peer mapping and remaining ingress/indirect paths are incomplete. |
 | Is a physical ETC actuator endpoint established elsewhere in the ROM? | **No.** Existing target-side boundary remains internal software state/monitor logic. |
 
-## 7. Non-changes and reuse
+
+## 8. Addendum — selector/payload caller staging resolved
+
+The annotated listing readback confirms both call paths and the SH-2 delay-slot order described above. The calls are therefore not using stale values already resident in `FFFF2F5C/FFFF2F5D`: each path copies a source selector and payload from its own two-byte window in the local `FFFF2F00) workspace immediately before calling `sub_B0A5C`.
+
+The source bytes are:
+- first path: selector `FFFF2FD1`, payload `FFFF2FD2`;
+- second path: selector `FFFF2FCC`, payload `FFFF2FCD).
+
+The source of those bytes is not closed by this hop. In particular, the HCAN1 receive path previously traced into `FFFF3Bxx/FFFF3Dxx` has not been joined to these `FFFF2Fxx` source windows. This tightens the remaining question from “who supplies `FFFF2F5C/5D`?” to “who populates `FFFF2FCC/D` and `FFFF2FD1/D2`, and under what service-dispatch context?” It does not change the report's main disposition: no QH0/TVO-to-HCAN transmit path or HCAN-to-QH0 write is demonstrated.
+
+
+## 9. Non-changes and reuse
 
 Reused without repeating the underlying work:
 
