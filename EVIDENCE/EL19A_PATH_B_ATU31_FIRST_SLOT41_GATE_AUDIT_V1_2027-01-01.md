@@ -82,3 +82,16 @@ Static path: selected startup zeroes the status/counters; the tenth `INT_ATU31_I
 Still unproven: first hardware-source enable and first real ATU31 event; actual invocation count/order on the ECU; live PCDR_W samples; SCI1 FER/E0 latch event; progression transitions; phase/packet/flash handoff. The next runtime discriminator, if a trace is ever authorized/available, is a timestamped correlated trace of ATU31 entries and the reads/writes of `FFFFB61C+0x0E`, `FFFF8641`, `FFFFF73E`, `FFFF82E0`, and `FFFF8224`.
 
 RECORD_ONLY. WO90391 remains OPEN/P1. No ROM, calibration, XML/XDF, A2L, LST, workbook, scanner/tooling, live ECU, or hardware changes.
+
+
+## 2027-01-01 follow-on — selected startup timer-source enable boundary
+
+A scoped follow-on check examined the selected startup call into `loc_28C5A` (from the `sub_24F42` branch) because it contains several word stores using offsets that superficially resemble ATU timer SFR offsets.
+
+This is **not** a write to `ATUII_TIER3_W` at `FFFFF482`. In `loc_28C5A`, the base register is loaded from `off_28E48 = FFFF1054`; stores at offsets `0x488, 0x480, 0x48A, 0x482, 0x484, 0x486` therefore target RAM `FFFF14DC, FFFF14D4, FFFF14DE, FFFF14D6, FFFF14D8, FFFF14DA`. The word supplied is read from ROM `0x90CC` (initial word `0x7FFF`). The offset-`0x482` store is RAM `FFFF14D6`, not peripheral address `FFFFF482`.
+
+The annotated listing names `FFFFF482` as `ATUII_TIER3_W` in its SFR table, but this scoped selected-startup trace does not locate an explicit write that enables that source. Do not infer source enable from `loc_28C5A`, from the vector-table entry, or from the IPRF priority installation. The actual ATU31 IMI3A source-enable path and first event time remain open; computed/indirect register programming or another runtime path has not been globally excluded.
+
+This follow-on strengthens the timing boundary stated above: the tenth handler entry is the earliest counter-derived callback eligibility **conditional on the ATU31 source actually being enabled and firing**. It is not proof the source fires on the selected boot.
+
+RECORD_ONLY.
