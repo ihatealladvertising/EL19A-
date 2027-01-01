@@ -14,7 +14,7 @@ The selected f501 boot path **does initialize the Path-B state region**. The mis
 
 In `sub_24C70`:
 - GBR is set to ROM range descriptor `off_13AE8` at `0x24C7C–0x24C7E`.
-- The routine first performs other range fills/copies, then loads the first range start `FFFF8000` at `0x24D2C) and end comparison `FFFF8471` at `0x24D30`.
+- The routine first performs other range fills/copies, then loads the first range start `FFFF8000` at `0x24D2C` and end comparison `FFFF8471` at `0x24D30`.
 - The loop at `0x24D38–0x24D40` writes zero longwords at four-byte increments until the pointer reaches/passes the end comparison.
 - Since the start is lower than the end, it writes at `FFFF8000`, `FFFF8004`, ... through the last aligned longword `FFFF8470`. The resulting cleared byte span is `[FFFF8000, FFFF8474)` (the end comparison is `FFFF8471`; the final four-byte store begins at `FFFF8470`).
 
@@ -38,13 +38,13 @@ The pinned ROM guard/signature selects:
 
 The relevant `INT_TRAPA62` order is:
 1. Hardware/timer setup and SR IMASK 15.
-2. `sub_24DA2` at `0x2505E).
+2. `sub_24DA2` at `0x2505E`.
 3. **`sub_24C70` at `0x25062` — Path-B RAM range zero-fill.**
-4. `sub_24EA8` at `0x25066).
-5. `sub_24E42` at `0x2506A).
-6. `sub_24F42` at `0x2506E).
-7. `sub_24D98` at `0x2508A), whose nested `sub_246EC → sub_259C4` chain writes SCI1 IPRK priority 9.
-8. Recurring scheduler loop begins at `0x2508E); it later calls `sub_20DCE` at `0x250A8`.
+4. `sub_24EA8` at `0x25066`.
+5. `sub_24E42` at `0x2506A`.
+6. `sub_24F42` at `0x2506E`.
+7. `sub_24D98` at `0x2508A`, whose nested `sub_246EC → sub_259C4` chain writes SCI1 IPRK priority 9.
+8. Recurring scheduler loop begins at `0x2508E`; it later calls `sub_20DCE` at `0x250A8`.
 
 Thus the selected scheduler clears Path-B state before the priority-9 setup returns and before the recurring callback loop begins. No reliance on the fallback `sub_275C` routine is needed for these fields.
 
@@ -54,12 +54,12 @@ The first range descriptor table is at `off_13AE8`:
 - `off_13AE8+0` = `FFFF8000`;
 - `off_13AE8+4` = `FFFF8471`;
 - `off_13AE8+8` = `FFFF9840`;
-- `off_13AE8+0x0C` = `FFFFA072);
-- `off_13AE8+0x10` = `FFFF2118).
+- `off_13AE8+0x0C` = `FFFFA072`;
+- `off_13AE8+0x10` = `FFFF2118`.
 
 The relevant Path-B loop is separate and explicit:
-- PC `0x24D2C`: load `FFFF8000);
-- PC `0x24D30`: load `FFFF8471);
+- PC `0x24D2C`: load `FFFF8000`;
+- PC `0x24D30`: load `FFFF8471`;
 - PC `0x24D32`: compare start with end;
 - PC `0x24D34`: skip if start already at/above end;
 - PC `0x24D36`: R7=0;
