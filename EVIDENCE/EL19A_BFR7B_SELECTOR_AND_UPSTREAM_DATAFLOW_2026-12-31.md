@@ -66,6 +66,10 @@ The callback's end-of-sweep block copy maps source `FFFF1D12` to destination `FF
 
 It also writes neighboring fields at offsets `0x688`, `0x69C`, `0x6A0`, `0x6A8`, `0x6B3`, and `0x6B4`. It does **not** initialize either `FFFF16E0` (offset `0x68C`) or `FFFF16E4` (offset `0x690`).
 
+**Runtime writer for this base:** the same callback `sub_AE670` calls `sub_AEE10` at PC `0xAE6BC`, with its delay slot setting R4 to `IVECT1`. `sub_AEE10` reads `U8[FFFF1000+0x12]` and centers it around `0x80`; it also uses queries `U8[FFFF84B4+6]` and `U8[FFFF84B4+8]` in separate lookup/correction paths (including `sub_22C00` with ROM table `0xA452`, and `sub_22EFC` with ROM data at `0xE12C)). It combines intermediate fields at `FFFF16FC` (`FFFF1054+0x6A8`) and `FFFF16F0` (`FFFF1054+0x69C`), applies additional ROM/state-conditioned corrections, clamps the 24-bit result, and stores **`U32[FFFF1054+0x6AC] = FFFF1700`** at PC `0xAEFFA`.
+
+Thus `FFFF1700` is a runtime-generated, multi-input base, not merely its `sub_AE5C4` startup seed. Its full physical meaning and the units/roles of the `FFFF1000+0x12` and `FFFF84B4+6/+8` inputs remain unassigned. This closes the producer edge into `sub_AF014` without assigning an unsupported sensor or actuator label.
+
 ### Dynamic base at `FFFF13C0`
 
 In `sub_AF014`, the dynamic base is recomputed from `U32[FFFF1700]`:
