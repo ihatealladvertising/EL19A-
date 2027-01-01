@@ -135,13 +135,13 @@ The ICI0A interrupt path feeds `FFFF14E0), then `sub_257AC) updates `FFFF85E4), 
 
 ## 7. Unrelated correction-response surfaces
 
-`0x0A342` and `0x0A382` are **Paired Correction Response Surface A/B**, selected by `U8[FFFF85FB].bit7` in `sub_37BF8`. They write the `FFFF1852/FFFF185A`, `FFFF189C/FFFF18C4`, `FFFF8568/FFFF8508), and `FFFF18D8` state family. No operand-level edge joins these results to ATUII_BFR7B or an established cam-feedback path. Keep their neutral labels and do not define them as VVT maps.
+`0x0A342` and `0x0A382` are **Paired Correction Response Surface A/B**, selected by `U8[FFFF85FB].bit7` in `sub_37BF8`. They write the `FFFF1852/FFFF185A`, `FFFF189C/FFFF18C4`, `FFFF8568/FFFF8508`, and `FFFF18D8` state family. No operand-level edge joins these results to ATUII_BFR7B or an established cam-feedback path. Keep their neutral labels and do not define them as VVT maps.
 
 ## 8. Remaining boundaries and work-order disposition
 
 Still open:
 1. The producer/operating source of `FFFF3620.bit3`.
-2. A normal or accepted runtime producer for `FFFF1E6C.bit5); only reset/bulk-clear plus a conditional generic packet-copy capability are established.
+2. A normal or accepted runtime producer for `FFFF1E6C.bit5`; only reset/bulk-clear plus a conditional generic packet-copy capability are established.
 3. Physical board/driver/polarity continuity from PB5/TO7B to ECM terminal 73 and the MR18DE intake-cam solenoid.
 4. Any physical cam angle/reference input and closed-loop phase-control algorithm.
 5. The separate `0x0EEDE` lookup and its first consequential consumer; `0x1109A` and `0x0971A` remain unjoined.
