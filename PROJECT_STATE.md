@@ -1,3 +1,15 @@
+## 2026-12-31 — selector staging record-key dispatch resolved
+
+Refined the HCAN1/ETC cross-check report with the parent dispatcher context:
+
+- `call_sub_B0850` iterates 30 four-byte records rooted at `FFFF9A66`; each active record's two-byte handler key is formed from record offsets +2/+3.
+- Key `0x4A20` dispatches to `sub_B0C1A` at `0xB0484`, which stages selector/payload from `FFFF2FD1/D2` into `sub_B0A5C`.
+- Key `0xAC00` dispatches to `sub_B1D56` at `0xB036E`, which stages selector/payload from `FFFF2FCC/CD` into `sub_B0A5C`.
+- Pre-dispatch helper `sub_B0850` operates on the same `FFFF2F00` workspace but its inspected body updates other workspace and `FFFF9916` state fields; it does not populate the two selector/payload pairs.
+- Thus the local service-record-key → handler → selector/payload application chain is confirmed. The source writers for the four bytes and their transport origin remain unresolved. No HCAN1 join or ETC/QH0 meaning is inferred.
+
+No ROM, live ECU, V23/V24 XML, XDF, maps, axes/scalings, patcher, or live descriptor manifest changed. RECORD_ONLY.
+
 ## 2026-12-31 — FFFF2F5C/5D selector staging one-hop trace
 
 Addendum to `EVIDENCE/EL19A_HCAN1_ETC_QH0_CROSSCHECK_V1_2026-12-31.md): resolved the two direct callers of `sub_B0A5C` and the exact source offsets used to stage its selector/data bytes.
