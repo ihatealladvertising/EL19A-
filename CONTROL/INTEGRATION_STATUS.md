@@ -1,3 +1,29 @@
+# 2027-01-01 CHECKPOINT — Z11 follow-on cartography and 0x05A3B8 correction
+
+**Execution:** additive static cartography; RECORD_ONLY. No ROM, calibration, XML/XDF, A2L, tool, Findings, workbook, or work-order changes.
+
+- Published `EVIDENCE/ROM_CARTOGRAPHY_2027-01-01/EL19A_Z11_FOLLOW_ON_CARTOGRAPHY_2027-01-01.md` and `.tsv` (17 data rows, 11 columns, validated).
+- Resolved `0x05A3B8`: it is a two-byte `80 46` orphan after `RTS 0x05A3B6`; the real entry is `0x05A3BA`, ending `RTS 0x05A440`. `0x05A3B0` is an internal continuation block, not an entry.
+- Mapped `0x05A48C–0x05AFEE`: `0x05A48C–0x05AAC6` saves `r8-r14/pr/macl/gbr` but its epilogue restores only `gbr/macl/pr/r14-r9`; `0x05AAC8` is an unreachable trailing `r8` restore, and `r8`/SP balance is unresolved. `0x05AACA–0x05ACDC` saves `r9-r14/pr/macl/gbr`, branches to `0x05ACCA`, and its epilogue restores only `gbr/macl/pr/r14-r10`; `0x05ACDE` is an unreachable trailing `r9` restore, and `r9`/SP balance is unresolved. `0x05ACE0–0x05AD06` no-prologue entry; `0x05AD0E`/`0x05AD68` GBR-only routines with no visible in-body GBR restore; `0x05ADE6` unreachable trailing GBR restore; `0x05ADE8–0x05AFEE` full routine; `0x05AFF0` NOP.
+- Identified `0x05AFF2–0x05B120` as the next routine: it saves `r9-r14/gbr` and its epilogue `0x05B114–0x05B120` restores only `gbr/r14-r10`; `0x05B122` is an unreachable trailing `r9` restore, and `r9`/SP balance is unresolved. `0x05B124–0x05B1F0` is preliminary; `0x05B1F4` is the next entry. 32 boundary checks returned `ALL_OK`; `0x05B1F0/1F2/1F4` were checked separately.
+- Updated the Z11 census addendum with a `2027-01-01` correction note and next-step changes; updated the evidence index.
+- Next: resolve the missing `r8`/`r9` restores and one-longword SP imbalance in `0x05A48C`/`0x05AACA`, the missing GBR restore for `0x05AD0E`/`0x05AD68`, the missing `r9` restore/one-longword SP imbalance in `0x05AFF2`, and the `0x05B124` GBR/r14 imbalance; map `0x05B1F4`'s body and far literal `0x05B410`.
+- This checkpoint was prepared before the cartography commit; see commit history for the resulting hash.
+
+---
+
+# 2026-12-31 CHECKPOINT — Z11 gap closure and follow-on entries
+
+**Execution:** additive static cartography reconciliation; RECORD_ONLY. No ROM, calibration, XML/XDF, A2L, tool, Findings, workbook, or work-order changes.
+
+- Published `EVIDENCE/ROM_CARTOGRAPHY_2026-12-31/EL19A_Z11_GAP_CLOSURE_AND_FOLLOW_ON_ENTRIES_2026-12-31.md` and `.tsv`.
+- Closed the `0x0599AE–0x059D92` interval: it is not a gap but a dense cluster of the tiny `0x0599AE` helper, padding stubs, the large `0x0599F0` and `0x059B58` routines, the `0x059C48` continuation, the `0x059CAE` trampoline, and the large `0x059CC4` routine.
+- Corrected the Z11 census addendum: `0x0599AC` and `0x059FFC` are unreachable trailing restores after `RTS`, not delay slots; `0x059D94` is interior to `0x059CC4–0x059FFA`; `0x059CC4` is a confirmed entry; the routine has an internal pool `0x059EBA–0x059EF8` plus final pool `0x059FFE–0x05A018`.
+- Recorded follow-on entries through `0x05A48C`, including `0x05A020`, `0x05A066`, `0x05A0BE`, `0x05A160`, `0x05A270`, `0x05A29C`, `0x05A348`, `0x05A3B0`, and provisional `0x05A3B8`; identified 2-byte `4F 17` orphans before several entries and trailing restores after `RTS`.
+- Next: resolve the `0x05A3B8` entry/orphan question, then continue from `0x05A48C`.
+
+---
+
 # 2026-12-29 CHECKPOINT — Flash-service ingress / Path-B caller reconciliation
 
 **Execution:** additive static evidence reconciliation; RECORD_ONLY. No ROM, calibration, XML/XDF, A2L, workbook, scanner or tooling changes.
