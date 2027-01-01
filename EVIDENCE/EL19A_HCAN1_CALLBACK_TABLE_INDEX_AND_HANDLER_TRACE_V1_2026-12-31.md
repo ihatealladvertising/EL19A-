@@ -104,3 +104,41 @@ The direct HCAN1 receive/reassembly route remains a bounded negative for direct 
 The loc_B4C44 callback table is resolved as a 24-entry, 24-byte-stride table with exactly two non-null callbacks (selector 0 / 0xB54B8, selector 8 / sub_B86C0). Their only mapped source header bytes are 0x10 and 0x27, respectively. The high-bit 0xA0 mapping yields selector 0x17, whose callback slot is null.
 
 No accepted CAN frame, actual callback execution, CAN-to-Path-B ingress, E3 mutation, or live ECU behavior is established. RECORD_ONLY.
+
+
+## 10. Outer consumer resolved — ATU31_IMI3A callback group
+
+The previous statement in Section 7 that the outer callback-list consumer/cadence was not closed is superseded by this section.
+
+### 10.1 Direct consumer and interrupt caller
+
+The reference at off_20B24 is actively consumed by sub_209A6: PC 0x20A12 loads off_20B24 (pointer 0x216EC) into R13, and the loop at 0x20A16–0x20A22 indexes eight 32-bit function pointers at four-byte stride and calls each with jsr @r6. The eight entries are therefore executed in list order, not merely registered.
+
+sub_209A6 has one direct callsite in the audited LST: INT_ATU31_IMI3A at PC 0x20854. The alternate vector table entry at ROM 0x201E4 points to INT_ATU31_IMI3A@0x2040C. The ISR completes its preceding counter/status work and calls sub_209A6 before restoring registers and executing RTE. This places the callback group in the ATU31_IMI3A interrupt-service context. No fixed interrupt period or physical tick interval is assigned.
+
+### 10.2 Bit gates and callback-group selection
+
+sub_209A6 establishes GBR=FFFF8596, so its byte_8641 accesses resolve to FFFF8641.
+
+- Entry gate: PC 0x209C0 performs TST #2 and PC 0x209C2 branches to the worker body on T=1. For SH-2 TST, T=1 when the masked result is zero; therefore it enters only when FFFF8641.bit1 is clear. If bit1 is already set, it returns through the common exit.
+- Active/loop state: PC 0x209F0 ORs 0x02 into FFFF8641, setting bit1. At the bottom of each pass, PCs 0x20D90–0x20D94 test bit1 and branch back to loc_209FC while it remains set; when it has been cleared, the worker exits. The bit's higher-level semantic name remains unassigned.
+- Group selector: at loc_209FC, PC 0x209FE tests bit7 and PC 0x20A00 uses BT/S to branch to the alternate group path when bit7 is clear. Thus the off_216EC group is selected when FFFF8641.bit7 is set.
+- The INT_ATU31_IMI3A ISR sets bit7 at PC 0x2045A using GBR=FFFF8634 and byte offset 0x0D (effective target FFFF8641) before its call to sub_209A6. This is the setup for the bit7-selected callback group in that interrupt invocation.
+- After all eight callbacks return, the worker clears bit7 at PC 0x20A44 with AND.B #0x7F against FFFF8641, performs its timer-delta bookkeeping, and rechecks bit1. If bit1 remains set, it can continue through the other status-selected callback groups or loop again. The complete lifecycle of bit1 and all status transitions caused by every callback is not assigned here.
+
+### 10.3 Position of loc_B4C44
+
+The eight function pointers at off_216EC are:
+
+0. loc_25220
+1. loc_2525C
+2. message_timer_tick
+3. loc_AF47A
+4. loc_534A8
+5. loc_BC59A
+6. loc_B4C44
+7. loc_B85C2
+
+Therefore loc_B4C44 is the seventh callback (zero-based index 6) in the ATU31_IMI3A worker's bit7-selected callback group. During that call it tests channel status bit2 for each of the two channel records and dispatches only if that per-channel gate permits. Its selector table then reaches only the two non-null handlers already resolved in Sections 1–6: raw first-byte 0x10 -> selector 0 -> entry 0xB54B8, or 0x27 -> selector 8 -> sub_B86C0.
+
+This establishes a static, instruction-level route from the ATU31_IMI3A interrupt service routine to the HCAN-related callback dispatcher and its two callable handler slots. It does not establish an accepted CAN frame, an observed execution, a specific interrupt frequency, or CAN-to-Path-B/E3 writes. RECORD_ONLY.
