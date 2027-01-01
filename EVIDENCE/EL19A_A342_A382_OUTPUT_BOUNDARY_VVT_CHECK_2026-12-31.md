@@ -36,7 +36,7 @@ A further gated stage follows. R12 is set to `FFFF861A` at `0x37B38`, so `0x37C4
 
 The periodic `0x60`-byte snapshot copy from `FFFF8534` to `FFFF84D4` mirrors `FFFF8568` to `FFFF8508` at the same structure offset. A direct consequential reader for `FFFF8568`, its mirror `FFFF8508`, or `FFFF18D8` has not been established in this bounded audit. Generic copy helpers and computed/indirect consumers are not globally excluded.
 
-## Address correction to WO65305
+## Corrections to WO65305
 
 WO65305 attributed the store at `0x37C6E` to `FFFF1960`. That effective address is incorrect.
 
@@ -46,6 +46,8 @@ WO65305 attributed the store at `0x37C6E` to `FFFF1960`. That effective address 
 - `FFFF1960` is separately written at `0x35A14) with GBR-relative base `FFFF1860). It is not the A342/A382 complement destination.
 
 This correction is recorded here rather than editing closed WO65305.
+
+The same WO also gives the `FFFF861F.bit4` fallback polarity backwards. The exact caller setup at `0x37B38` loads R12=`FFFF861A`; `0x37C40` reads byte `FFFF861F`. If bit4 is **clear**, the `0x37C46` branch delay slot at `0x37C48` carries the map-derived value in R6 to R2. If bit4 is **set**, `0x37C44` branches to `0x37C54–0x37C56` and loads ROM UWORD `0x92E4`. Thus clear = retain map result; set = ROM fallback. This polarity correction is also additive and does not edit the closed WO.
 
 ## Selector-loop distinction
 
