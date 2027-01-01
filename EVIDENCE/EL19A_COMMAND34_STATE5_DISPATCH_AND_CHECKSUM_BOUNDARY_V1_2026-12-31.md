@@ -191,3 +191,39 @@ Consequently, the inspected state-6 setup can configure SCI1 hardware independen
 ### Updated boundary
 
 The active SCI0/SCI1/SCI2 RX vector set, the state-6 `0x34/0x83` control branch, the direct `0x08` setup branch, and the RXI1 cleanup tail have now been checked for the specific E3 bootstrap question. The remaining open categories are non-serial ingress, indirect stores/copies, alternate VBR/runtime contexts, or an as-yet-unidentified producer outside these traced paths. No accepted packet or actual E3 0-to-1 write is observed.
+
+
+## 10. Alternate HCAN1 receive path check — 2026-12-31
+
+### 10.1 Alternate vector-table boundary
+
+The alternate vector table at ROM 0x20374–0x203A0 routes the listed HCAN0 ERS/OVR/RM/SLE entries and HCAN1 ERS1 entry to alt_Poweron_Reset. HCAN1 OVR1 is routed to INT_HCAN1_OVR1@0xAFB1A, HCAN1 RM1 to INT_HCAN1_RM1@0xB56F0, and HCAN1 SLE1 to INT_HCAN1_SLE1@0xB5674. This is a statement about the inspected alternate VBR table, not all possible VBR/runtime configurations.
+
+### 10.2 HCAN1 receive ISR
+
+INT_HCAN1_RM1 checks HCAN1_IRR_W, then HCAN1_RXPR1_W mailbox-pending bits. The examined branches select HCAN1_MB30, HCAN1_MB29, or HCAN1_MB27, acknowledge the selected RXPR1 bit, and copy eight bytes using sub_B57D8 into a local stack buffer. The MB29 branch calls sub_B437E; the MB30/MB27 path calls sub_B5392. No direct write to FFFF8000+ or FFFF82E3 occurs in the ISR sequence.
+
+### 10.3 CAN-specific reassembly and fixed-buffer route
+
+sub_B437E is passed the stack frame in R4, establishes GBR=FFFF3B88, checks the local CAN status byte at FFFF3B9D and the frame-length byte, then classifies the frame by its leading nibble. Its fragment path copies bytes into the CAN-local area beginning at FFFF3B88+0x1C and updates the CAN-local progress/length fields at FFFF3B8A and FFFF3B8C. Completion handling uses the separate FFFF3DD0 frame area and task/status state in the FFFF3Bxx / FFFF3Dxx structures.
+
+sub_B5392 is the other receive-frame helper. It validates its local status/length/header conditions, obtains its destination from the ROM pointer table at 0x163A8 (FFFF3DBC), and copies seven bytes from the supplied stack frame into FFFF3DBC..FFFF3DC2. Its second direct caller, sub_BC578, first copies an eight-byte working frame from FFFF2CAC+0x2E into a local stack buffer and then calls sub_B5392; this is a separate internal working-state source, not evidence of a Path-B FFFF8000 ingress.
+
+sub_B4E4E moves/reorders bytes between the FFFF3BA4 ring/staging data and the separate FFFF3DD0-side working area. The reviewed copies remain inside the CAN-specific FFFF3Bxx / FFFF3Dxx structures.
+
+### 10.4 Dynamic-dispatch limitation
+
+The CAN-side control worker at loc_B4C44 uses an indexed ROM callback table and calls a selected function pointer through jsr @r6 (0xB4CB0–0xB4CB8). The inspected handlers and their data copies are CAN-local, but the complete callback table and every possible indirect target have not been exhaustively closed. Accordingly, this result is a bounded negative for the direct HCAN1 receive/reassembly path, not proof that no indirect callback or alternate runtime context can ever reach Path-B state.
+
+The inspected HCAN1 code region contains no direct literal reference to FFFF8000 or FFFF82E3. No accepted CAN frame, direct CAN-to-Path-B copy, E3 write, or E3 gate transition caused by CAN is demonstrated.
+
+### 10.5 Controlling E3-gate correction
+
+This report's older E3 conclusions in Sections 7–9 are superseded by EVIDENCE/EL19A_FFFF8566_WRITER_REACHABILITY_AND_SCI1_INGRESS_GATES_V1_2026-12-31.md and the latest CONTROL/WO90391.md addendum. The correct SCI1 RXI1 parser polarity is:
+
+- The call to sub_2B9A4 at 0x2B86C is reached when FFFF82E3.bit3=0 and FFFF82E3.bit0=0, with the other gates U32[FFFF8220] != 2 and U8[FFFF8212] != 6.
+- E3.bit3 is an ISR skip/inhibit bit. sub_2B792 can set it on a nonzero-R4 path; the State-6 0x09 handler sub_2DE1C also has conditional set/clear operations. The earlier statement that no ordinary bit3 setter existed is withdrawn.
+- E3.bit0 is cleared in the identified RXI1-entry conditions; no ordinary direct 0-to-1 writer was found in the audited fixed references. Startup zero-fill leaves both bits in the permissive state.
+- The State-6 0x80/0x08 full reset is entered when FFFF860D.bit5 is clear and its zero-fill includes E3, restoring the permissive parser-gate values.
+
+Thus the State-5 command-0x34 route is structurally reachable after the traced reset path; that does not prove a packet was accepted or that a destination-specific write occurred. Do not reuse the superseded “both E3 bits must be set” or “no bit3 setter” statements from earlier sections without this correction.
