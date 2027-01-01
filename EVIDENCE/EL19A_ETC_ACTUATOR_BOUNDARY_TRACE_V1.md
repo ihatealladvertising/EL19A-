@@ -23,3 +23,11 @@ The trace therefore stops at a target-side control/feedback state path. It does 
 ## Next bounded investigation
 
 Resolve the runtime meaning and initialization of the `FFFF1820` call/reference and identify the actual writer of the feedback state. Then trace the resulting ETC command state to a confirmed peripheral write and associated PFC/pin mapping. Reuse WO90265's sink inventory only after its candidate PCs are reconciled against the pinned listing; do not infer an actuator channel from unrelated timer activity.
+
+## 2027-01-01 superseding update — full software command path joined
+
+The bounded trace above is not the complete ETC software subsystem. The APP-to-commanded-throttle path is now joined in `EVIDENCE/EL19A_APP_TO_COMMANDED_THROTTLE_FULL_CHAIN_TRACE_V1_2027-01-01.md`.
+
+The earlier next-step statements are superseded: APP1/APP2 capture, plausibility, 0..800 normalization, progressivity/ratio selection, primary and mirror demand maps, torque request/arbitration, throttle-state filtering, QH0 PI contribution and software command endpoints `FFFF33EC` and `FFFF33EA/FFFF33E2` are traced. The alleged `sub_6B484` backend gap at `0x6B49E` is resolved: bytes `C8 80` decode as `tst #h'80,r0`. Actual TPS acquisition is separate through AN23/ADDR1; `FFFF1820` in `sub_36E02` is MAF lead/lag state, not TPS feedback.
+
+The remaining ETC boundary is physical/electrical output only. No proven path connects the software command words to an SH7058 ATU/PWM/GPIO output, H-bridge, SCI/HCAN1 command, external controller, or throttle connector. The independent 7,000-rpm soft limiter remains open. RECORD_ONLY.
