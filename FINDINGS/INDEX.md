@@ -2,7 +2,7 @@
 
 **Status:** SEEDED — TWO A2L SYNTHESIS BATCHES MIGRATED; ONGOING  
 **Authority:** This index is the entry point for calibration interpretation. See [README](README.md) for the full schemas and the mandatory XML build gate.  
-**Index revision:** FND-000092 / REC-000097 — adds the target-read 0x09ADE constant lookup, the branch-selected 4×4 UBYTE lookup family, and the DAD6 selector/overlap reconciliation; prior records remain historical.
+**Index revision:** FND-000093 / REC-000098 — adds the FFFF1C82 adaptive Bank 1 LTFT writer finding and reconciles the former unlocated-writer / second-channel boundary; prior records remain historical.
 
 ## Record schema
 
@@ -419,6 +419,11 @@ Timer local conversion is independently established: PSCR1=1, TCR8=0x55 => f=EXT
 - Reuse **FND-000037** for the 84-byte static group/subcode SupMask at `0x12844–0x12897`; the distinct runtime/request DTC status mask remains unresolved. Reuse **FND-000081 / REC-000083** for `0x0F426`; no duplicate finding is created. Preserve `0x0E1D2` at eight points.
 - Residuals `0x0CF56`, `0x0C456`, `0x0BD56`, and `0x11DC4` remain unpromoted because no EL19A target reader/axis proof is established. Donor same-address matches are not target evidence.
 - V23 remains unchanged at 472 roots / 462 axes, XML SHA-256 `b4651b7787f11d70450c632a15416846feb16ac56e4659befa4a55c847dce3cf`. The builder, workflow and tests still carry incompatible older V23 pins/counts; a V24 build/release reconciliation is required before XML/XDF generation.
+
+## 2027-01-01 — Adaptive LTFT writer and dual-channel A/F feedback closure
+
+- **FND-000093 — FFFF1C82:** sub_50888(0) is the periodic adaptive writer, reached through sub_51BF8; its indexed store at 0x0508FE–0x050904 resolves through FFFF1C78+0x0A to FFFF1C82 because the only adaptive helper calls pass channel 0. It combines the learned 8×8 cell factor FFFF1C86 and scalar FFFFB370 around neutral 0x6400, with qualified learning, clamps, reset overrides and Keep-Alive retention. FFFF1C82 is the active Bank 1 LTFT factor; FFFF1C84 remains the inactive Channel-1 slot. sub_915A4 is excluded as writer. See EVIDENCE/EL19A_LTFT_ADAPTIVE_WRITER_AND_DUAL_CHANNEL_FEEDBACK_V1_2027-01-01.md.
+- **REC-000098 — FFFF1C82 / FFFF33CE / FFFF33D2:** supersedes the earlier V4/V6 “adaptive writer unlocated” conclusion. Retains the dual-channel sub_55518 output/snapshot transport and resolves FFFF33D2's Channel-1 fuel and monitor consumers without creating a persistent Bank 2 STFT/LTFT field. Frozen mapping preserved: FFFF1C6C = Bank 1 STFT; FFFF1C6E = alignment only; FFFF1C82 = Bank 1 LTFT; FFFF1C84 = inactive Channel-1 slot. See FND-000093 and WO90393.
 
 ## DTC slot atlas
 
