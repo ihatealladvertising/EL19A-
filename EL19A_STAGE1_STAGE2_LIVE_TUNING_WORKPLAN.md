@@ -14,6 +14,9 @@
 
 >
 > **First-pass Stage 2 candidate ranking:** [`EVIDENCE/EL19A_STAGE2_LIVE_CANDIDATE_RANKING_V1_2026-12-31.md`](EVIDENCE/EL19A_STAGE2_LIVE_CANDIDATE_RANKING_V1_2026-12-31.md) compares high-leverage Sport controls, companion dependencies, alias rules and mirror footprint. Its 14-descriptor / 1,884-byte envelope is a planning case, not an approved final manifest; the warm-ignition branch and conditional rationality / TVO controls still affect the allocation.
+>
+> **7,000 rpm soft-limit and Sport axis authority (2026-12-31):** [EL19A_7000RPM_SOFT_LIMIT_AND_SPORT_AXIS_COVERAGE_V1_2026-12-31.md](EVIDENCE/EL19A_7000RPM_SOFT_LIMIT_AND_SPORT_AXIS_COVERAGE_V1_2026-12-31.md) distinguishes the proven stock hard injector cut from the still-unlocated high-side 7,000 rpm soft-throttle path and identifies 0x0E4BC / 0x0E291 as the two priority 7,000 rpm axis re-grids. It supersedes generic extension of all RPM-labelled axes and any use of 0x102E6, 0x0F0B2 or 0x0F3D6/0x0F3DE as a soft rev limiter. The 7,000 rpm ceiling remains absolute; no 7,100/7,200 rpm extension is permitted.
+
 
 ---
 
