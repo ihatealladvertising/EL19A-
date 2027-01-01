@@ -1528,3 +1528,14 @@ Consequently, the target proves a conditional SCI1 receive-parser path and a sta
 ## 2026-12-31 — E3 clear-bit SCI reconfiguration path
 
 `message_update_state@0x2C10C` reads `FFFF82E3.bit3`; when clear and its descriptor tests permit, it calls `sub_2C204@0x2C204`. That helper only masks `SCI_SMR1_B+2` with `0xAF`. The caller then updates `FFFF82E0.bit0` and SCI registers (PCs `0x2C12E–0x2C15A`), not `FFFF82E3`. Therefore this is a serial-hardware reconfiguration path responsive to E3.bit3 being clear, not an ordinary setter for E3.bit3 or bit0. The gate-bit producer gap remains OPEN; indirect writes and other contexts are not excluded. RECORD_ONLY.
+
+
+## 2026-12-31 — E3 indirect/bulk-write boundary refinement
+
+- Ordinary helper audit: `memory_copy_bytes` direct callers target stack frames or HCAN1 buffers; `sub_528` fill callers target hash stack buffers, `FFFF8248` work buffer, or its tail ending at `FFFF8250`; `message_buffer_copy` writes to `FFFF810A+`. No audited caller aims at `FFFF82E3`.
+- Additional explicit E3 reset: `loc_2C00E` uses GBR=`FFFF82D4` and applies masks `0x7F/0xBF/0xDF/0xEF/0xF7` to byte offset `0x0F`, target `FFFF82E3`. This clears bits 7..3; it does not set bit3 or bit0.
+- Actual dynamic writer `sub_2BDA6` has two callsites in the state-5 `sub_2C220` dispatcher: selector `0x34` → `sub_2C574` (destination from `FFFF8005..8008`, length `FFFF8009`, payload `FFFF800A+`, up to 250 bytes), and outer selector `0x80` / subcommand `0x19` → `loc_2CE04` (destination from `FFFF8006..8009`, length byte `FFFF8005` restricted to 1/2/4, payload `FFFF800A+`). There is no local destination-region whitelist; either could write E3 in principle, but neither actual write is observed.
+- Both dynamic writers require the state-5 dispatcher fed by the message path. The ordinary RXI1 parser call already requires `FFFF82E3.bit3==1` and `bit0==1`, plus `FFFF8212!=6` and `FFFF8220!=2`. Therefore the packet-directed copies are not a demonstrated way to bootstrap those flags from their startup-zero state over that same SCI1 path.
+- Selector `0xA0` enters `loc_2C97C`, which decodes pointers and stores them in `FFFF8234`; the inspected branch does not invoke `sub_2BDA6` or dereference those pointers. Do not promote it to an actual write path.
+
+Remaining question is whether an alternate ingress mode or indirect writer can activate the E3 gates before SCI1 parsing is available. No accepted packet, actual E3 copy, or ordinary software 0-to-1 setter is established. RECORD_ONLY; no ROM/calibration/XML/XDF/tooling/live-ECU/hardware change.
