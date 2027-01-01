@@ -1,0 +1,18 @@
+source	pc	instruction_or_transform	destination_or_next_stage	classification	status
+selected 0x0A342/0x0A382	0x37BE0-0x37BEA	FFFF85FB.bit7: set selects 0x0A382; clear selects 0x0A342	selected map pointer at 0x37BF8	selector	proven
+query X	0x37B88-0x37BEE	U8[FFFF857A]	stack byte argument to sub_22C38	query operand	proven; physical domain unresolved
+query Y	0x37BF0	U16[FFFF85DA]	UWORD query to sub_22C38	query operand	proven; timer-capture/RPM diagnostic relation only
+map read	0x37BF8	call sub_22C38; axes 0x0DFF2 / 0x0DFFA	UBYTE result in R0	lookup	proven
+map result	0x37C00	mov.b r0,@(2,gbr); GBR=FFFF1850	FFFF1852	unconditional stage	proven
+map result	0x37C0C	conditional store gated by FFFF1E40.bit5	FFFF185A	edge-latch stage	proven
+scaled result	0x37C14-0x37C3E	(result*ROM[0x8F68]*U16[FFFF85DA]*0x37)>>16; clamp 0x7FFF	FFFF189C and FFFF18C4	scaled state words	proven
+fallback gate	0x37B38; 0x37C40-0x37C58	R12=FFFF861A; bit4 clear retains map result; bit4 set selects ROM UWORD[0x92E4]	selected UWORD in R2	gate polarity corrected from WO65305	proven
+selected stage	0x37C5C	mov.w r2,@(0x34,r10); R10=FFFF8534	FFFF8568	UWORD state stage	proven
+snapshot mirror	0x20DCE / sub_21FFC	copy FFFF8534..+0x5F to FFFF84D4..+0x5F	FFFF8568 mirrors to FFFF8508	periodic snapshot	copy relationship proven; downstream reader unresolved
+complement stage	0x37C60-0x37C6E	max(0,0x8000-selected)	FFFF1850+0x88 = FFFF18D8	UWORD complement stage	proven effective address; downstream reader unresolved
+old WO65305 destination claim	0x37C6E	GBR+0x88 with GBR=FFFF1850	not FFFF1960; actual FFFF18D8	effective-address erratum	corrected additively; closed WO not edited
+FFFF1960 writer	0x35A14	GBR-relative store with GBR=FFFF1860	FFFF1960	separate state field; not A342/A382 output	proven distinction
+selector producer	0x37930-0x3794A	compare 4*U16[FFFF84AC] with U16[FFFF180E]	FFFF85FB.bit7	threshold/status selector	proven
+selector input	0x375AA; 0x37CDA-0x37CD4	FFFF18DC multiplier; current path writes from 0x0A552 or alternate selected byte	FFFF84AC then selector comparison	separate from A342/A382 result	proven separation; no direct map feedback shown
+BFR7B PWM input	prior-sweep snapshot / sub_AF538	reads U8[FFFF1D0A]	ATUII_BFR7B at FFFFF592	independent PWM command path	proven; no A342/A382 dataflow join found
+A342/A382 to BFR7B	bounded target-side consumer/path audit	no operand-level edge from FFFF1852/185A/189C/18C4/8568/8508/18D8 to FFFF1D0A or BFR7B calculation	no confirmed cam/phaser command sink	VVT hypothesis	unsupported on current evidence; computed/indirect consumer exclusion not global
