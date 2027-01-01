@@ -1505,7 +1505,7 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 - Published `EVIDENCE/EL19A_AF_EXTERNAL_COPY_WRITE_BOUNDARIES_V1_2026-12-31.md` and `EVIDENCE/EL19A_COMMAND34_STATE5_DISPATCH_AND_CHECKSUM_BOUNDARY_V1_2026-12-31.md`; both are indexed in `EVIDENCE/README.md`.
 - LTFT remains one typed factor at `FFFF1C82`, neutral initialized to `0x6400) and consumed downstream. The only established ordinary-code write is the setup seed. `sub_915A4) is not an established adaptive writer; the misleading `0x910EE) post-call store writes `FFFF337A). The adaptive commit is still unlocated.
 - The separate Path-B command-`0x34` route is a conditional packet-directed RAM-copy capability: destination `FFFF8005..FFFF8008), count `FFFF8009), payload `FFFF800A); local copy helper `sub_2BDA6) has no destination-region check. This makes `FFFF1C82) and `FFFF860D) potential destinations only; no accepted packet or actual writes to those addresses are observed.
-- Corrected state-machine boundary: `FFFF821C) is the dispatch state; `FFFF8220) is a separate protocol/parser field. In the main `loc_2B380) caller, state 3 plus nonzero `FFFF8220) selects state 5, then `sub_2C220) dispatches `U8[FFFF8003]==0x34) to `sub_2C574). The handler does not check `FFFF8004==0x83). `sub_31070)'s `0x34/0x83) comparison merely selects an initialization/fill branch that rejoins; it is not an authorization gate.
+- Corrected state-machine boundary: `FFFF821C) is the dispatch state; `FFFF8220) is a separate protocol/parser field. In the main `loc_2B380) caller, state 3 plus zero `FFFF8220) selects state 5, then `sub_2C220) dispatches `U8[FFFF8003]==0x34) to `sub_2C574). The handler does not check `FFFF8004==0x83). `sub_31070)'s `0x34/0x83) comparison merely selects an initialization/fill branch that rejoins; it is not an authorization gate.
 - `sub_2BD18) performs a segmented additive checksum over three buffer segments using lengths at `FFFF8105..FFFF8107) and check byte `FFFF8104). It proves framing/integrity work, not keyed/session authentication.
 - Further correction: `FFFF82E5) is a RAM byte within the `sub_275C) zero-fill interval `[FFFF8260, FFFF83CD)); it does **not** start at ROM literal `0x05). With GBR=`FFFF8220), `dword_82E4+1) is an offset expression resolving to `FFFF82E5), while ROM bytes at `0x82E4) are only the displacement anchor. `sub_2BEAC) clears `FFFF82E5) at `0x2BEFA) and conditionally increments it at `0x2BFF6) when its internal `R1==2) and `(U16[PCIOR_W+4]&2)==0). It compares counter bands `2..3`, `4..6`, `7..8`, and `0x30..0x34) to select protocol/setup branches. Cadence and exact meaning remain unassigned.
 - Correction to the same helper's branch input: PC `0x2BF24) loads ROM pointer `0x8405); `0x2BF26) reads ROM byte `0x0C) from `dword_8404+1). This is not a RAM read of `FFFF8405).
@@ -1515,7 +1515,7 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 
 ## 2026-12-31 — Path-B state-polarity and SCI1 receive-gate correction
 
-This entry supersedes earlier notes that stated (a) state 3 plus nonzero `FFFF8220` selects state 5, or (b) the SCI1 parser call requires `FFFF82E3.bit3/bit0` clear.
+This entry supersedes earlier notes that stated (a) state 3 plus zero `FFFF8220` selects state 5, or (b) the SCI1 parser call requires `FFFF82E3.bit3/bit0` clear.
 
 - **Correct state polarity:** In `sub_2B4A4`, current `U32[FFFF821C]==3` selects local state 5 when `U32[FFFF8220]==0`. At `0x2B680–0x2B688`, a zero test falls through the branch/delay slot that loads R6=5; the value is committed at `0x2B6B6–0x2B6B8`. Nonzero enters further qualification. The state-2-to-state-3 validation route likewise runs when `FFFF8220==0`; on checksum/header success it writes state 3 at `0x2B504`.
 - **Correct RXI parser polarity:** `INT_SCI1_RXI1` at `0x2B82C` diverts to `sub_33D30` when `U32[FFFF8220]==2`. Otherwise it calls `sub_2B9A4` only if `U8[FFFF8212]!=6`, `FFFF82E3.bit3==1`, and `FFFF82E3.bit0==1` (PCs `0x2B854–0x2B86E`).
@@ -1539,3 +1539,13 @@ Consequently, the target proves a conditional SCI1 receive-parser path and a sta
 - Selector `0xA0` enters `loc_2C97C`, which decodes pointers and stores them in `FFFF8234`; the inspected branch does not invoke `sub_2BDA6` or dereference those pointers. Do not promote it to an actual write path.
 
 Remaining question is whether an alternate ingress mode or indirect writer can activate the E3 gates before SCI1 parsing is available. No accepted packet, actual E3 copy, or ordinary software 0-to-1 setter is established. RECORD_ONLY; no ROM/calibration/XML/XDF/tooling/live-ECU/hardware change.
+
+
+## 2026-12-31 — Alternate serial ingress and state-6 E3 bootstrap boundary
+
+- Alternate vector table active serial RX entries: SCI0 at `0x20324/0x20328`, SCI1 at `0x20334/0x20338`, SCI2 at `0x20344/0x20348`. SCI3/SCI4 RX/error entries point to `alt_Poweron_Reset`.
+- SCI0 ISR `INT_SCI0_RXI0@0xAD094` uses GBR=`FFFF34C1`, writes to `FFFF2150+0x13F` and `FFFF9F4C`; SCI2 ISR `INT_SCI2_RXI2@0xAE338` uses GBR=`FFFF9F50`, appends to `FFFF2F00+0x322`, tracks index at `FFFF9831`. Neither writes the Path-B `FFFF8000+` message buffer or calls `sub_2B9A4`.
+- `sub_2B9A4` has one direct callsite at `INT_SCI1_RXI1@0x2B86C`, gated by `U8[FFFF8212]!=6` and E3.bit3/bit0 both set (plus the `FFFF8220!=2` path).
+- State-6 command `0x34/0x83` routes to `sub_30B2C`; its `sub_2B792` calls pass R4=0 or 0x34, which clear or preserve/reassert E3.bit3 but do not set it from zero.
+- The direct `0x08` case in `sub_2C2C0` enters `loc_2C634`. That routine tests `FFFF860D.bit5`; its optional large clear/reinitialization ranges start at `FFFF8478` and `FFFF1000`, it updates `FFFF82E0` / SCI1 control registers, then calls `sub_2C6DA` and `sub_2C74E`. These paths build status output/configure SCI1 but do not write `FFFF82E3`. The `sub_2B8EC` tail of RXI1 only masks SCI status.
+- Therefore another active SCI vector and this state-6 setup path do not bootstrap the two E3 parser gates. Parser activation remains open only to non-serial ingress, indirect stores/copies, alternate VBR/runtime contexts, or an unlocated producer. RECORD_ONLY; no ROM/calibration/XML/XDF/tooling/live-ECU/hardware changes.
