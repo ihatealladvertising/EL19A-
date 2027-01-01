@@ -1588,3 +1588,13 @@ off_216EC entries in order: loc_25220, loc_2525C, message_timer_tick, loc_AF47A,
 
 
 Producer-side qualification: sub_B5392 sets FFFF3DAC.bit6 directly after its successful mailbox-30/27 copy (0xB53FA–0xB53FE). The mailbox-29 simple path calls sub_B5356, which sets FFFF3DA8.bit6 (0xB5374–0xB5378). The mailbox-29 0x10-class segmented-start path only stages its first payload fragment and fragment state in the inspected branch; it does not take the simple-path sub_B5356 call at that point. The exact completion-to-parse-pending handoff for segmented packets remains open. Do not assume a start fragment alone raises bit6.
+
+
+## 2026-12-31 — HCAN1 callback-pending producer chain
+
+- Positive per-channel bit2 writer is sub_B52CE. It ORs bit2 into FFFF3DA8+4*channel only when FFFF3DB4+channel == 0 and R5 == 0.
+- Parser/status route: sub_B512A's bit1-clear branch takes loc_B52BA and explicitly forces R5=0 before sub_B52CE. Initial sub_B4B86 state has channel0 bit1 set / bit2 clear, channel1 bit1 clear / bit2 clear.
+- Channel0 preparation: raw selector 0x3E -> parser ID0x0E -> sub_B5524. One-byte payload 0x02 calls sub_B4982 to clear bit1, then sub_B512A. If DB4 remains zero, bit2 can be set. ID0x0E's final callback pointer is null, so it is a state-preparation path only. A subsequent valid ID0 payload can stage FFFF3DA4 and set bit2 for final handler 0xB54B8.
+- ID8 parser sub_B7AA6 -> sub_B7890: qualified normal payload 0x81 can directly invoke sub_B86C0 at 0xB7944 before sub_B512A; selected special FA/FB paths can also invoke it directly. Error paths write nonzero DBx status, blocking the bit2 write. ID8 has a separate final callback pointer to sub_B86C0.
+- Independent SLE1 route: sub_B4E30 can call sub_B52CE directly for channel0 if FFFF3DB9.bit2 is clear, DB4 is zero, and its caller argument is R4=0. Only the sub_B48AC path from INT_HCAN1_SLE1 with FFFF3B9D in {0x30,0x50} supplies that zero argument. The ISR itself requires the HCAN1 TX-acknowledgement condition. Other four direct sub_B4E30 callsites pass 3,3,2,5 and cannot set bit2.
+- loc_B4C44 consumes bit2 before its bit6 parser pass. These are static possibilities, not accepted live frames, actual SLE1 events, callback execution, or CAN-to-Path-B / FFFF82E3 writes. Full evidence: EVIDENCE/EL19A_HCAN1_CALLBACK_TABLE_INDEX_AND_HANDLER_TRACE_V1_2026-12-31.md §12. RECORD_ONLY; no ROM/calibration/XML/XDF/live changes.
