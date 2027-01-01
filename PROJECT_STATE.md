@@ -1,3 +1,9 @@
+## 2027-01-01 — Task register entries 3–7
+
+Recorded task register entries 3–7 in `TASK_REGISTER.md`: fuel/ignition closure (Z07–Z11 plus Z09), throttle/torque control (Z14 and Z13), monitor/qualification gaps (Z17), R14 mirror/trustful calibration bank, and R01/R02 startup/infrastructure boundaries. Entries 1–2 were not supplied. This is a recording only; no ROM, calibration, XML/XDF, A2L, tool, workbook, or work-order changes.
+
+---
+
 ## 2027-01-01 — 7,000 rpm high-side soft-limit follow-up
 
 Published [EVIDENCE/EL19A_7000RPM_SOFT_LIMIT_HIGH_SIDE_RECHECK_V1_2027-01-01.md](EVIDENCE/EL19A_7000RPM_SOFT_LIMIT_HIGH_SIDE_RECHECK_V1_2027-01-01.md) and added WO90228 Checkpoint V41; indexed the report in EVIDENCE/README.md.
