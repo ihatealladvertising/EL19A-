@@ -1,3 +1,14 @@
+## 2026-12-31 — FFFF2F5C/5D selector staging one-hop trace
+
+Addendum to `EVIDENCE/EL19A_HCAN1_ETC_QH0_CROSSCHECK_V1_2026-12-31.md): resolved the two direct callers of `sub_B0A5C` and the exact source offsets used to stage its selector/data bytes.
+
+- `sub_B0C1A` reads selector from `FFFF2FD1` and payload from `FFFF2FD2`; stages them to `FFFF2F5C/5D` and calls `sub_B0A5C` at `0xB0E34` (payload store is the SH-2 delay slot at `0xB0E36`).
+- `sub_B1D56` reads selector from `FFFF2FCC` and payload from `FFFF2FCD`; stages them to `FFFF2F5C/5D` and calls `sub_B0A5C` at `0xB1D7E` (payload store is the SH-2 delay slot at `0xB1D80`).
+- Both are direct callers in the `call_sub_B0850` service-record dispatch context. This closes the immediate staging mechanics, not the source of those four `FFFF2Fxx` bytes. No direct join to HCAN1 `FFFF3Bxx/FFFF3Dxx` receive staging or to ETC/QH0 state has been established.
+- Remaining exact target: find writers/ingress for `FFFF2FCC/D` and `FFFF2FD1/D2`; do not label the path CAN, SCI, or engine-control until that source boundary is proven.
+
+No ROM, calibration, XML/XDF, axes/scalings, live descriptor manifest, or ECU contents changed. RECORD_ONLY.
+
 ## 2026-12-31 — HCAN1 ↔ ETC/QH0 interface cross-check
 
 Published [EVIDENCE/EL19A_HCAN1_ETC_QH0_CROSSCHECK_V1_2026-12-31.md](EVIDENCE/EL19A_HCAN1_ETC_QH0_CROSSCHECK_V1_2026-12-31.md). Bounded comparison of existing HCAN1 transmit/receive evidence against the target QH0 inverse-model, F3D6/F3DE TVO-limit, and airflow-conditioning state anchors found no proven ETC command frame or CAN-originated write to those state fields.
