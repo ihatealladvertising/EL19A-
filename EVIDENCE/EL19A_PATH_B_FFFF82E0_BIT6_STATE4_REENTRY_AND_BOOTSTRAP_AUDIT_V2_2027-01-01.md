@@ -88,3 +88,15 @@ A follow-on read of the complete pinned LST checked the other named shared copy/
 - **`sub_2BDA6` — two direct callsites:** the already documented State-5 selector-`0x34` and selector-`0x80/0x19` paths. It remains the only helper in this bounded shared-helper census that accepts an unrestricted packet-derived destination. Both call paths are phase/state downstream; selector `0x34) needs phase 1/3, while selector `0x80/0x19) needs State-5 dispatch from the nonzero-phase State-4 re-entry and the E1.bit4 admission flag.
 
 **Bounded result:** no additional ordinary copy/fill helper was found that independently seeds `FFFF82E0.bit6` before the Path-B phase prerequisite. This is not a proof that every computed pointer, callback, unknown indirect call, or alternate execution context is impossible; those remain separate search boundaries. It does close the named shared-helper set above. Preserve the earlier E0 direct-store and FFFF8224 progression-word censuses; do not rerun them.
+
+
+## 8. Power-on initialization of the bit6 prerequisite
+
+The first-seed question is not explained by retained SRAM contents on the ordinary reset path:
+
+- `Poweron_Reset` begins at `0x264C) and calls `sub_2AA4` at `0x26BE) after its reset checks.
+- `sub_2AA4` calls `sub_2A2C`-independent initialization helpers and calls `sub_275C` at `0x2AC2).
+- In `sub_275C`, PC `0x27A4) loads the start address `FFFF8260`; PC `0x27A6) loads end sentinel `FFFF83CD); PC `0x27AC) sets fill value R5=0; loop `0x27AE–0x27B4) writes zero longwords and advances by four.
+- `FFFF82E0) is 0x80 bytes into that zero-fill interval. The longword store at `0x27AE) therefore initializes `FFFF82E0..FFFF82E3` to zero, including `FFFF82E0.bit6`, and also clears the adjacent `FFFF82E1.bit4` State-4 admission flag.
+
+This establishes a zero starting value for the two relevant bytes on the normal Poweron_Reset path. It does not exclude a distinct boot mode that bypasses this path, or a later software/DMA/alternate-context write. The first-seed source must therefore be post-initialization for the normal reset flow; it is not supplied by the initial RAM contents.
