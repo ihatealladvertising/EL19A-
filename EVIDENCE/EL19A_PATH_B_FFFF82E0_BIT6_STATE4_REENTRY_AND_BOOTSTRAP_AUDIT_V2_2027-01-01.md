@@ -1,4 +1,6 @@
-# EL19A Path-B FFFF82E0.bit6 State-4 re-entry and bootstrap audit V2
+# EL19A Path-B FFFF82E0.bit6 State-4 re-entry and bootstrap audit V2 — SUPERSEDED
+
+> **SUPERSEDED BY V3 — DO NOT USE THIS FILE FOR STATE-4 BRANCH POLARITY OR FIRST-SEED CONCLUSIONS.** The instruction-level reconciliation in [V3](EL19A_PATH_B_FFFF82E0_BIT6_FIRST_SEED_SCI1_ERROR_LATCH_V3_2027-01-01.md) corrects the V2 phase-zero State-5 branch, E1.bit4 polarity, and missed SCI1 ISR RMW at `0x2B8B8` that sets `FFFF82E0.bit6`. Retained startup zero-fill and bounded helper-census observations are useful only where repeated and reconciled in V3. The V2 text below is retained for audit history, not as a controlling conclusion.
 
 **Date:** 2027-01-01  
 **Target:** VERSA f501.bin / FID 8CMCKRN5 / SH7058-SH705822N / 1 MiB  
