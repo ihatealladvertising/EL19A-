@@ -11,7 +11,7 @@ The stock ROM has a real Channel 7B PWM output path to PB5/TO7B (established in 
 - `sub_AE6D6` supplies a qualified 0/1 selector. It is **not** supplied by `sub_AF290`.
 - Selector 0 is the normal path: `sub_AF014` builds a 24-bit temperature-conditioned value at `FFFF16E0`; `sub_AF17A` combines it with a 12 V-referenced supply-voltage normalization and writes an 8-bit result to `FFFF1D74`.
 - The scheduler copies `FFFF1D74` to `FFFF1D0A` after the callback sweep. The BFR7B writer consumes `FFFF1D0A`, i.e. the prior completed sweep's slot-0 byte.
-- Selector 1 selects the separate `FFFF16E4` input and writes `FFFF1D75). The BFR7B writer does **not** read the mirrored slot-1 byte; it reads `FFFF1D0A` specifically.
+- Selector 1 selects the separate `FFFF16E4` input and writes `FFFF1D75`. The BFR7B writer does **not** read the mirrored slot-1 byte; it reads `FFFF1D0A` specifically.
 - No measured-cam-angle minus target-angle error, PI integrator or other closed-loop angle calculation is established in this particular BFR7B chain. Its proven contents are environmental conditioning, qualification/state selection, supply-voltage normalization, a rate-presence fallback, and a timer compare write.
 
 **Disposition:** confirmed, state-gated, timer-backed PWM command path; cam/VVT/IVT actuator identity and closed-loop cam-control role remain unproven.
@@ -24,7 +24,7 @@ Callback `sub_AE670` invokes:
 - PC `0xAE678`: `bsr sub_AF290`.
 - PC `0xAE67A`: `mov r0,r14`, which is in the **BSR delay slot** of the call to `sub_AF290`. The delay-slot instruction executes before the callee; therefore it captures the return value left by `sub_AE6D6`, not a return value from `sub_AF290`.
 
-This corrects the older synthesis statements that credited `sub_AF290` with supplying the index. `sub_AF290` is a separate hysteresis/state updater using `U8[FFFF84BA]` (AN27-derived state) and ROM breakpoint `0x8457); it also updates another rate-related state using `FFFF85A8` / ROM `0x8FCB`. It does not supply the selector returned in R0 at the call site.
+This corrects the older synthesis statements that credited `sub_AF290` with supplying the index. `sub_AF290` is a separate hysteresis/state updater using `U8[FFFF84BA]` (AN27-derived state) and ROM breakpoint `0x8457`; it also updates another rate-related state using `FFFF85A8` / ROM `0x8FCB`. It does not supply the selector returned in R0 at the call site.
 
 ### Return values and qualification
 
@@ -53,7 +53,7 @@ At `0xAE81C`, the routine also records the selected state in `FFFF1D87.bit2`. Th
 - Selector 0 reads `U32[FFFF1054+0x68C] = U32[FFFF16E0]` and writes the result to indexed state byte `FFFF1D12+0x62 = FFFF1D74`.
 - Selector 1 reads `U32[FFFF1054+0x690] = U32[FFFF16E4]` and writes to `FFFF1D12+0x63 = FFFF1D75`.
 
-The callback's end-of-sweep block copy maps source `FFFF1D12` to destination `FFFF1CA8`. Thus `FFFF1D74` is copied to `FFFF1D0A), and `FFFF1D75` to `FFFF1D0B). The BFR7B calculation at `sub_AF538` reads **`FFFF1D0A`**, not `FFFF1D0B`. Therefore the newly calculated selector-1 byte is not the value directly consumed by BFR7B. Keep the slot-1 branch separate until its own consumer is established.
+The callback's end-of-sweep block copy maps source `FFFF1D12` to destination `FFFF1CA8`. Thus `FFFF1D74` is copied to `FFFF1D0A`, and `FFFF1D75` to `FFFF1D0B`. The BFR7B calculation at `sub_AF538` reads **`FFFF1D0A`**, not `FFFF1D0B`. Therefore the newly calculated selector-1 byte is not the value directly consumed by BFR7B. Keep the slot-1 branch separate until its own consumer is established.
 
 ## 3. Slot-0 producer — exact temperature-conditioned construction
 
@@ -62,7 +62,7 @@ The callback's end-of-sweep block copy maps source `FFFF1D12` to destination `FF
 `sub_AE5C4` uses GBR=`FFFF1028` and initializes:
 
 - `U32[FFFF13C0] = 0x00800000` at PC `0xAE5DC`.
-- `U32[FFFF1700] = 0x00800000` via base `FFFF1054`, offset `0x6AC), at PC `0xAE60C).
+- `U32[FFFF1700] = 0x00800000` via base `FFFF1054`, offset `0x6AC`, at PC `0xAE60C).
 
 It also writes neighboring fields at offsets `0x688`, `0x69C`, `0x6A0`, `0x6A8`, `0x6B3`, and `0x6B4`. It does **not** initialize either `FFFF16E0` (offset `0x68C`) or `FFFF16E4` (offset `0x690`).
 
@@ -71,7 +71,7 @@ It also writes neighboring fields at offsets `0x688`, `0x69C`, `0x6A0`, `0x6A8`,
 In `sub_AF014`, the dynamic base is recomputed from `U32[FFFF1700]`:
 
 - Load `W = U32[FFFF1054+0x6AC]` at `0xAF106`.
-- Subtract neutral `0x00800000` at `0xAF108).
+- Subtract neutral `0x00800000` at `0xAF108`.
 - Multiply by 128 through the sequence of shifts at `0xAF10C`, `0xAF110`, `0xAF112), and the `0xAF11A` delay slot.
 - Divide by `ROM[0x8FC5] = 0x50 = 80) using `sub_21AC0`.
 - Add the neutral `0x00800000`, clamp to unsigned 24-bit range, and store at `FFFF1054+0x36C = FFFF13C0` at `0xAF13A`.
@@ -98,7 +98,7 @@ This corrects the simplified description in the earlier progress discussion: the
 
 ## 4. Voltage normalization and the BFR-consumed byte
 
-`sub_AF17A` uses the selected U32 input together with `U8[FFFF84D4+0x56] = FFFF852A). Its fixed-point calculations use coefficient `150` and `sub_21BE4` division operations, then saturate the resulting byte before writing the selected `FFFF1D74` / `FFFF1D75` state slot.
+`sub_AF17A` uses the selected U32 input together with `U8[FFFF84D4+0x56] = FFFF852A`. Its fixed-point calculations use coefficient `150` and `sub_21BE4` division operations, then saturate the resulting byte before writing the selected `FFFF1D74` / `FFFF1D75` state slot.
 
 The existing EL19A signal scaling for `FFFF852A` is 0.08 V/count, so 150 counts correspond to 12.0 V. This is consistent with a nominal-12-V supply compensation of the selected command. It is not proof of a cam-angle sensor or feedback error.
 
