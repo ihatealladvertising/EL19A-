@@ -348,3 +348,41 @@ The same corrected xref identifies three additional longword writes to U32[FFFF8
 - Do not describe the packet-directed copy as an observed or ordinarily reachable FFFF1E6C producer. Keep it as a conditional capability subject to an unproven alternate state-3/selector-0x34 source and an accepted request.
 
 No ROM, calibration, XML/XDF, LST, tooling, or hardware changes.
+
+
+## 13. 2027-01-01 — FFFF82E0.bit6 prerequisite and alternate-ingress audit
+
+This section supersedes the unresolved phase-store wording at the end of §12. The phase-value producers are now resolved by `EVIDENCE/EL19A_PATH_B_FFFF8220_PHASE_PRODUCER_RECONCILIATION_V1_2026-12-31.md`: `sub_2BEAC` writes full-width `U32[FFFF8220]` values 1, 0/3, and 1 at PCs `0x2BF36`, `0x2BF74`, and `0x2BF92` respectively. Its phase table requires `U32[FFFF8224] == 2), the `FFFFF73E.bit1` port condition, and the recorded `FFFF82E5` counter bands. The phase-1 branch at `0x2BF36` is disabled in this ROM because `ROM[0x8405]=0x0C`; the later `0x2BF92` phase-1 branch remains conditional on counter `0x30..0x34`.
+
+### Bit-6 gate audit
+
+The transition that advances `U32[FFFF8224]` from 1 to 2 tests `FFFF82E0.bit6` at `0x2BEDA–0x2BEDE`. When set, `sub_2BEAC` clears it at `0x2BEEA`, clears the progression counter byte `FFFF82E5), and advances the dword state. The phase table is therefore downstream of a bit-6 activation prerequisite.
+
+The corrected global xref `EVIDENCE/WO65803_ram_byte_bit_xref_corrected.tsv` (blob `2e7771338842e6700874ca00bfafea5fe8f1ceee`) was re-read for all access spans overlapping `FFFF82E0`: 28 rows, all byte-width, with 11 explicit byte stores and no overlapping word/longword access. The store effects reconcile as follows:
+
+- `sub_2B4A4` at `0x2B560`, `0x2B5A4`, `0x2B64E` changes bit5 and/or bit4 while preserving bit6.
+- `sub_2B88A` at `0x2B89E`, `0x2B8E6` sets/clears bit7; bit6 is preserved.
+- `sub_2B9A4` at `0x2B9D6`, `0x2B9F0`, `0x2B9F6`, `0x2BB5E` changes bits4, 3, or 1, not bit6.
+- `sub_2BEAC` at `0x2BEEA` clears bit6; it is not a setter.
+- `sub_2C1E8` at `0x2C202` changes bit4, not bit6.
+- Two memory-operand RMW instructions are present in the xref as read-classified rows rather than store rows: `AND.B #0xDC` at `0x2C022` and `OR.B #0x10` at `0x2C036`, both resolving to `FFFF82E0` under GBR `FFFF82D4`. The AND mask retains bit6; the OR sets bit4 only. Neither is a bit6 setter.
+
+Two nearby bit-6 writes are to different bytes and must not be conflated with the gate: `0x2BA44–0x2BA46` sets `FFFF82E1.bit6`, and `0x306B0–0x306B6` sets `FFFF82E3.bit6`. Neither writes `FFFF82E0.bit6`.
+
+### Alternate SCI1 branch
+
+When `U32[FFFF8220] == 2`, `INT_SCI1_RXI1` diverts to `sub_33D30` rather than the ordinary `sub_2B9A4` parser. Its only indexed-xref access to `FFFF82E0` is the read at `0x33D3E`, with bit7 tested at `0x33D40`. The call summary shows `sub_33D30 → sub_33E3C → sub_33EDA`; the indexed writes in those functions target the separate `FFFF8460..FFFF846C` status block and other `FFFF3A6C/FFFF3B90` fields. This alternate receive/error branch does not provide the missing `FFFF82E0.bit6` set.
+
+A superficially similar bit-6 setter appears in the separate EM43A/Osiris `sub_2F16E` evidence, but that is not the pinned f501 handler. EL19A's SCI1 RXI1 entry is at `0x2B82C`; the EM43A routine is not transferable evidence for this target.
+
+### Remaining conditional copy boundary
+
+The Path-B `sub_2BDA6` helper remains a packet-destination writer with no local destination whitelist. It could write `FFFF82E0.bit6` if a caller were reached with that destination and a suitable payload. However:
+
+- The `0x34` receive format consumes `U32[FFFF8220]` phase 1 or 3 for its two-byte header; those phases are downstream of the `FFFF82E0.bit6` prerequisite.
+- The ordinary observed State-5 entry carries selector `0x81` and dispatches an outgoing response; no ordinary outer-state-3 producer for the State-5 copy selectors `0x34` or `0x80/0x19` has been established.
+- The separate service copy `sub_1C5C` is range-limited to `[FFFF8500, FFFFB D00)` (actual upper bound `FFFFBD00`), so it excludes `FFFF82E0`.
+
+Accordingly, no ordinary target-side 0-to-1 producer for `FFFF82E0.bit6` is identified. Packet-directed writing remains a conditional capability requiring an unproven route and an accepted transaction; it is not an observed bootstrap. The `FFFF1E6C.bit5` producer question remains OPEN: no ordinary writer has been found, and the possible packet-copy explanation remains conditional rather than a demonstrated runtime producer.
+
+No ROM, calibration, XML/XDF, A2L, LST, tooling, or hardware changes.
