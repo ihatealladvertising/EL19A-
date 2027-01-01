@@ -1,3 +1,23 @@
+## 2027-01-01 — RPM boundary and direct pedal-authority clarification
+
+Superseding user clarification applied to the MR18 usable-powerband goal, the three-mode plan alignment review, the Sport-first RPM authority note and the Stage-1 / Stage-2 workplan.
+
+- The intended one-time-flash RPM strategy is **7,000 rpm soft throttle-limiter ceiling / 7,100 rpm hard engine-speed backup**. These are boundaries, not shift targets or expected sustained operating speeds. The driver chooses shifts from measured power, gear crossover and conditions; approximately 6,800 rpm is a possible momentary shift point, not a requirement.
+- The user prefers a high enough calibrated boundary to retain shift discretion rather than an unnecessarily conservative low ceiling. The 7,100 rpm hard backup remains the final bounded intervention; no operation above it is authorized.
+- The soft throttle limiter must actually control acceleration at / around 7,000 rpm with sufficient anticipation, taper and hysteresis that the engine does not routinely overshoot into the 7,100 rpm hard cut. A nominal 100 rpm gap does not by itself prove that this will work. Validate transient overshoot and recovery.
+- The Stage-1 / Stage-2 workplan now retains 7,000 / 7,100, removes the unjustified 7,200 rpm operating-axis extension, and requires target-proven RPM-axis coverage only as far as runtime queries need it.
+- The user's intended pedal strategy is a direct, broadly linear / 1:1 one-time-flash pedal-to-demand relationship to maximize driver authority. Do not replace it with a conventional soft / exponential response. Implement the relationship in the correct normalized target demand domain; verify actual blade tracking because equal pedal / blade-angle percentages do not imply equal airflow or torque. Retain ETC feedback, plausibility and independent protections.
+- ShiftPower remains an optional temporary workaround and A/B comparison tool, not a required final component.
+- No ROM, calibration values, XML/XDF, ECU state or hardware were changed. Documentation / workplan wording only.
+
+Updated documents:
+- [MR18 usable powerband / shift / ETC goals](CONTROL/EL19A_MR18_USABLE_POWERBAND_AND_SHIFT_GOALS_2027-01-01.md)
+- [Three-mode plan alignment review](CONTROL/EL19A_THREE_MODE_PLAN_ALIGNMENT_REVIEW_2027-01-01.md)
+- [Sport-first RPM authority note and superseding clarification](EVIDENCE/EL19A_SPORT_FIRST_7000RPM_PLAN_CORRECTION_2026-12-31.md)
+- [Stage-1 / Stage-2 live tuning workplan](EL19A_STAGE1_STAGE2_LIVE_TUNING_WORKPLAN.md)
+
+---
+
 ## 2027-01-01 — ETC / driver-authority goals and three-mode plan alignment review
 
 Updated [MR18 usable-powerband and shift goals](CONTROL/EL19A_MR18_USABLE_POWERBAND_AND_SHIFT_GOALS_2027-01-01.md) and published [Three-Mode Plan Alignment Review](CONTROL/EL19A_THREE_MODE_PLAN_ALIGNMENT_REVIEW_2027-01-01.md).
