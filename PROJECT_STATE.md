@@ -1,3 +1,14 @@
+## 2026-12-31 — 7,000 rpm soft-limit and Sport axis coverage
+
+- Published EVIDENCE/EL19A_7000RPM_SOFT_LIMIT_AND_SPORT_AXIS_COVERAGE_V1_2026-12-31.md and indexed it in EVIDENCE/README.md.
+- Reused the stock hard-rev path: normal branch 0x095D6 / 0x095DE is 6,550 / 6,250 rpm and terminates in four-channel ATUII injector suppression. Alternate 0x095DC / 0x095E4 remains disabled at stock 0xFFFE.
+- Bounded the high-side soft-throttle search: 0x102E6 is a constant maximum/no-limit-compatible lookup; 0x0F0B2 is a VSS-indexed lower-side threshold / degraded-mode candidate; 0x0F3D6 / 0x0F3DE are TVO upper-opening schedules. None is a proven 7,000 rpm high-side soft cut. The target ETC target/filter/feedback path is known, but the post-comparison output remains unresolved.
+- Prioritized only two clear 7,000 rpm RPM-axis re-grids for Sport: warm ignition 0x09C2E / 0x09DAE (axis 0x0E4BC) and main fuel compensation 0x0A552 (axis 0x0E291), both currently ending at 6,400 rpm. Associated cell re-interpolation / measured calibration remains future work.
+- Recorded upper-cell carry for 0x0E424, 0x0EBE8 and TVO schedules; held uncertain or functionally unresolved 0x85A4 / 0x85D1 / 0x14EDA axes, 0x0A342 / 0x0A382, 0x0A272, and other diagnostic / state surfaces from blind extension.
+- Corrected candidate ranking language: 0x0FEE0 is a throttle-target conditioning lookup, not a proven MAF voltage-to-g/s curve; 0x0AB22 is a rich-operation hysteresis contour, not continuous AFR; 0x14EE2 belongs to A/F / STFT arbitration, not knock control.
+- Updated the Stage-2 candidate ranking, master workplan authority and EVIDENCE index to point to this correction. Stage-2 descriptors remain unfrozen; V23 remains canonical and V24 remains preview.
+- RECORD_ONLY. No ROM, calibration values, XML/XDF, patcher, ECU state, work-order lifecycle or live descriptor manifest changed. WO90228 remains IN_PROGRESS.
+
 ## 2026-12-31 — Stage 2 RAM persistence boundary established
 
 - Audited `tools/uprev_live_sci_port.py` and `tools/uprev_live_sci_port.md` against the assembled target handler. `can_live_rw_handler` subcommand `0x02` computes `ram_data_base + offset` and writes only the RAM mirror using byte / word / longword stores; no Stage-2 `A2` Flash commit is implemented.
