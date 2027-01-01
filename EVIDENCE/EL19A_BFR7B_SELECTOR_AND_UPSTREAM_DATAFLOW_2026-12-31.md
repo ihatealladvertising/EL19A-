@@ -666,3 +666,38 @@ The static sequence consequently requires opposite samples of this input: PCDR_W
 - No live SCI1 frame, target pin voltage, accepted selector-0x34 transaction, or packet-directed E3 write was observed.
 
 No ROM, calibration, XML/XDF, A2L, LST, tooling, or hardware changes.
+
+
+## 22. 2027-01-01 — Corrective addendum: direct FFFF82E3.bit0 setter in sub_2BEAC
+
+This section supersedes the §21 disposition stating that no direct FFFF82E3.bit0 setter was identified. A GBR-indexed store in sub_2BEAC was missed by the earlier search based on the named byte_82E3 symbol.
+
+### Setter and effective address
+
+At 0x2BF48, sub_2BEAC executes OR.B #1,@(R0,GBR) in the delay slot of BRA loc_2BF76. The immediately preceding instructions at 0x2BF40–0x2BF46 load R2=0xFFFFFFC3 and execute EXTU.B R2,R0, leaving R0=0xC3. The routine established GBR=FFFF8220 at 0x2BEAE–0x2BEB0. Therefore the delay-slot store targets FFFF8220+0xC3 = FFFF82E3 and sets bit0.
+
+### Exact gates for this setter
+
+The effective path to 0x2BF48 requires:
+
+1. U32[FFFF8224] == 2, selected by the progression comparison at 0x2BF00–0x2BF02.
+2. PCDR_W.bit1 == 1. At 0x2BF0A–0x2BF0C, TST #2 followed by BT loc_2BFB2 branches to the alternate path when bit1 is clear; bit1 set falls through.
+3. U8[FFFF82E5] is inclusively 2 or 3. The lower comparison at 0x2BF1A–0x2BF1C exits when below 2; the upper comparison at 0x2BF20–0x2BF22 exits when above 3.
+4. U8[FFFF8405].bit2 == 1. TST #4 at 0x2BF28 followed by BF loc_2BF38 enters the setter branch when bit2 is nonzero. If bit2 is clear, the alternate branch sets FFFF82E0.bit5 and phase U32[FFFF8220]=1; it does not set E3.bit0.
+
+Before these tests, the state-2 path clears FFFF82E0.bit6 with AND.B #0xBF at 0x2BF12. In the setter branch, the code writes zero to SCI1 SMR1 at 0x2BF3E, writes 0x3B to SCI1 SMR1+1 at 0x2BF42, then the branch delay slot at 0x2BF48 sets E3.bit0. The common tail sets R1=5 in the delay slot at 0x2BF78 and commits U32[FFFF8224]=5 at 0x2BFDE.
+
+### Relationship to the FER-qualified clear and RXI1 parser
+
+The other confirmed direct transition is sub_2B88A@0x2B8B4, which clears E3.bit0 when its FER / PCDR_W.bit1-clear gates pass and then sets FFFF82E0.bit6. The state-2 sub_2BEAC branch above sets E3.bit0 under the opposite PCDR_W.bit1 sample and its counter/8405 conditions. These are two conditional state-machine transitions, not evidence of a single unconditional restore operation.
+
+RXI1 parser polarity remains E3.bit3=0 and E3.bit0=0, together with U32[FFFF8220] != 2 and U8[FFFF8212] != 6. Thus the FER clear can make the bit-0 gate permissive, while the state-2 setter can set the inhibit bit again. The exact runtime ordering, live PC1 level, counter values, and whether a subsequent RXI1 frame is accepted are not observed.
+
+### Updated disposition
+
+- Identified direct E3.bit0 clear: sub_2B88A@0x2B8B4 (FER-qualified, PCDR_W.bit1 clear).
+- Identified direct E3.bit0 set: sub_2BEAC@0x2BF48 (progression 2, PCDR_W.bit1 set, E5=2..3, FFFF8405.bit2 set).
+- Do not describe the bit as having no firmware setter or as a one-way clear. Do not claim a normal runtime clear/set cycle without live evidence.
+- PCDR_W.bit1 is still best interpreted as PC1 input level under the documented POR-default mode; the external signal and board connection remain unknown.
+
+No ROM, calibration, XML/XDF, A2L, LST, tooling, or hardware changes.
