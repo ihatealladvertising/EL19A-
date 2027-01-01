@@ -1,3 +1,13 @@
+## 2026-12-31 — V2 high-side ETC boundary and Sport 7,000 rpm re-grid design
+
+- Published EVIDENCE/EL19A_7000RPM_ETC_BOUNDARY_AND_REGRID_DESIGN_V2_2026-12-31.md and companion EVIDENCE/EL19A_SPORT_7000RPM_REGRID_CANDIDATE_V1_2026-12-31.json; indexed both in EVIDENCE/README.md.
+- Closed the available stock-ROM high-side ETC search at a bounded software boundary: 0x0F3D6 / 0x0F3DE are RPM-indexed target-TVO upper-opening schedules. Their demonstrated consequences are internal 0x0F712 / 0x128FE flow/QH0 lookups and a sub_810A0/sub_810BC difference event; there is no proven motor/PWM/HCAN1 command endpoint on that branch. The separate off-chip ETC command / physical throttle controller remains unresolved. This is not a proven 7,000 rpm soft-throttle rev limiter.
+- Kept separate the stock hard injector cut at 6,550 / 6,250 rpm, 0x102E6 no-limit-compatible constant, 0x0F0B2 lower-side VSS/degraded-mode threshold, and 0x0F2DA TP-like upper bound. V23's reported 0x0957E scalar upper clamp is absolute TVO, not an RPM-indexed soft cut; its instruction path was not independently revalidated in this pass.
+- Designed warm ignition re-grid for 0x09C2E/0x09DAE on 0x0E4BC: [8,12,16,24,32,40,52,56,64,72,80,96,104,120,128,140] (400..7000 rpm). Removed 5600 rpm row is reconstructed through target interpolation; 7000 row duplicates stock 6400 row. Both map matrices remain identical and preserve bit-7 corner-carried flags.
+- Designed main fuel compensation re-grid for 0x0A552 on 0x0E291: [8,16,24,32,40,48,52,56,64,72,80,88,96,112,128,140] (400..7000 rpm). Removed 6000 rpm row is reconstructed between 5600/6400; retained 2800 rpm row; 7000 row duplicates the stock 6400 row.
+- Simulated both candidate matrices against stock across 143,616 helper-equivalent query pairs each. Ignition max numeric delta 1 count, RMSE 0.10542, zero bit-7 mismatches. Fuel max numeric delta 2 counts, RMSE 0.25078; this is raw compensation-factor deviation, not an AFR error.
+- Updated Stage-2 ranking and master workplan links. This is a design proposal only: no ROM, V23/V24 XML/XDF, patcher, live descriptor manifest, ECU state, or calibration cells changed. V23 remains canonical; V24 remains preview; Stage-2 manifest is still not frozen.
+
 ## 2026-12-31 — 7,000 rpm soft-limit and Sport axis coverage
 
 - Published EVIDENCE/EL19A_7000RPM_SOFT_LIMIT_AND_SPORT_AXIS_COVERAGE_V1_2026-12-31.md and indexed it in EVIDENCE/README.md.
