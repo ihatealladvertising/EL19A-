@@ -93,11 +93,11 @@ The startup prelude and first recurring updater were checked to distinguish fixe
 
 ### 5.1 INT_TRAPA62 / sub_20DCE setup
 
-`INT_TRAPA62` calls `sub_24DA2`, `sub_24C70`, `sub_24EA8`, `sub_24E42), and `sub_24F42` before `sub_24D98) installs priority 9 and the recurring loop starts.
+`INT_TRAPA62` calls `sub_24DA2`, `sub_24C70`, `sub_24EA8`, `sub_24E42`,  and `sub_24F42` before `sub_24D98` installs priority 9 and the recurring loop starts.
 
 Within `sub_20DCE` (called at `0x250A8`):
 - GBR is set to `FFFF85EC`.
-- The resolved copy/fill operations use explicit bases in `FFFF8478/847C/848A/8494`, `FFFF84CD`, `FFFF8534/84D4), `FFFF8594/8596/8598/859C), `FFFF9840/9844/984C/9850/9854/9858/9860/9916), `FFFF99CC/99D2), `FFFF1000/102A), `FFFF1C6C/1C72), `FFFF2118/2134), `FFFF33CC/33D0), `FFFFA324/A34C/A375/A374), and other `84xx/85xx/86xx/98xx/99xx` state blocks.
+- The resolved copy/fill operations use explicit bases in `FFFF8478/847C/848A/8494`, `FFFF84CD`, `FFFF8534/84D4`,  `FFFF8594/8596/8598/859C`,  `FFFF9840/9844/984C/9850/9854/9858/9860/9916`,  `FFFF99CC/99D2`,  `FFFF1000/102A`,  `FFFF1C6C/1C72`,  `FFFF2118/2134`,  `FFFF33CC/33D0`,  `FFFFA324/A34C/A375/A374`,  and other `84xx/85xx/86xx/98xx/99xx` state blocks.
 - The data-driven `sub_22008` call at `0x20F5A` is passed source `FFFF2118`, destination `FFFF2134`, and length `0x1C`; this is not a Path-B state destination.
 - The post-copy callback group is called through the table at `off_2187C`; there are 122 four-byte entries, iterated from `0x2120C–0x21218`.
 
@@ -106,9 +106,9 @@ These operations may initialize/update substantial application state, but their 
 ### 5.2 Relevant callback-table entries
 
 The table includes several nearby Path-B/scheduler-related entries:
-- cell `0x21998` → `loc_31864`, which branches to `loc_314E0` and operates on status/control fields around `FFFF3454`, `FFFF34C1), `FFFF3628), `FFFFB4A8), and related records.
-- cell `0x219B4` → `loc_2B31E`, which checks `FFFF1F9A`, `FFFF34C1), `FFFF33D8), and `FFFF2150), and may call `sub_BE352); it does not directly initialize the Path-B state fields.
-- cell `0x21A44` → `loc_30F48`, which uses `FFFF845A`, `FFFF99E7), `FFFF860B), and `FFFF2150) status/record structures.
+- cell `0x21998` → `loc_31864`, which branches to `loc_314E0` and operates on status/control fields around `FFFF3454`, `FFFF34C1`,  `FFFF3628`,  `FFFFB4A8`,  and related records.
+- cell `0x219B4` → `loc_2B31E`, which checks `FFFF1F9A`, `FFFF34C1), `FFFF33D8`,  and `FFFF2150`,  and may call `sub_BE352`; it does not directly initialize the Path-B state fields.
+- cell `0x21A44` → `loc_30F48`, which uses `FFFF845A`, `FFFF99E7`,  `FFFF860B`,  and `FFFF2150) status/record structures.
 - cell `0x21A58` → `loc_2131C`, a CAN/status event path.
 - cell `0x21A60` → `0x24910`, which writes the `FFFF8630` status destination.
 
@@ -117,9 +117,9 @@ The 122-entry table is not asserted to be exhaustively semantically understood. 
 ### 5.3 Corrected direct-writer cross-check
 
 The corrected global RAM xref was filtered for byte/word/longword write spans intersecting:
-- `FFFF8212);
-- `FFFF821C..FFFF8227);
-- `FFFF82E0..FFFF82E3).
+- `FFFF8212`;
+- `FFFF821C..FFFF8227`;
+- `FFFF82E0..FFFF82E3`.
 
 This produced 94 resolved direct-write records across the known Path-B parser, state, phase, ISR, and service routines. None of those 94 records is in the selected startup prefix functions (`INT_TRAPA62`, `sub_24C70`, `sub_24EA8`, `sub_24D98`, `sub_246EC`, `sub_259C4`), nor in the five specifically inspected nearby callback targets above. The Path-B writes therefore begin in the later Path-B state/ISR/protocol routines, after the state block has been cleared by `sub_24C70`.
 
