@@ -1558,3 +1558,12 @@ The alternate vector table sends HCAN1_RM1 to INT_HCAN1_RM1@0xB56F0; HCAN0 recei
 Caveat: loc_B4C44 has indexed ROM callback dispatch (mov.l @(r0,r13),r6 then jsr @r6). The callback table / all indirect targets and alternate VBR/runtime contexts are not globally closed. Treat the result as a bounded negative for the direct HCAN1 receive chain only. No CAN-to-Path-B ingress, E3 mutation, accepted external frame, or live execution is demonstrated.
 
 Controlling E3 correction: the newest WO90391 addendum and EVIDENCE/EL19A_FFFF8566_WRITER_REACHABILITY_AND_SCI1_INGRESS_GATES_V1_2026-12-31.md supersede the older inverted-gate summary. The SCI1 parser call is reached when E3.bit3 and bit0 are clear; bit3 is an ISR skip/inhibit bit with identified set/clear producers, and the startup zero-fill leaves both bits permissive. The State-6 0x80/0x08 reset when FFFF860D.bit5 is clear zero-fills E3. Do not retain the previous claim that both bits must be set or that bit3 has no software setter. RECORD_ONLY.
+
+
+## 2026-12-31 — HCAN1 callback dispatch table resolution
+
+Resolved loc_B4C44 as a 24-byte-stride callback-pointer table at ROM base 0x163C0. Only IDs 0 and 8 have nonzero callback pointers (0xB54B8 and sub_B86C0); the other 22 slots are zero. sub_B49D0 maps the source-buffer first byte from FFFF3BA4 / FFFF3DBC through 0x165F0 and stores the selected ID at FFFF3DA9 / FFFF3DAD. Low-range input 0x10 selects ID0; 0x27 selects ID8. The accepted high-bit input 0xA0 maps to ID0x17, whose slot is null. No other active source byte selects a non-null callback.
+
+Entry 0xB54B8 recognizes FFFF3DA4 event codes 0x81/0xC0/0x85/0xFA/0xFB, updates FFFF3DB8 via sub_B5486 and FFFF3DCE, then clears FFFF3DA4. sub_B86C0 uses WDT_RSTCSR, timer/interrupt state, VBR and TRAPA #0x3E; classify as watchdog/timer/exception-control reinitialization, not a specific CAN reset label. It also has independent direct callers at 0xB7944 and 0xB7A1C.
+
+sub_B49D0's separate optional function-pointer slot is null for all 24 IDs. The +4 neighboring record field is not read by loc_B4C44. A separate list at off_216EC contains loc_B4C44 as entry 6 and off_20B24 points to it, but the outer list consumer/cadence remains unresolved. This closes the callback table's static contents only; accepted traffic and live execution remain unproven. RECORD_ONLY. See EVIDENCE/EL19A_HCAN1_CALLBACK_TABLE_INDEX_AND_HANDLER_TRACE_V1_2026-12-31.md.
