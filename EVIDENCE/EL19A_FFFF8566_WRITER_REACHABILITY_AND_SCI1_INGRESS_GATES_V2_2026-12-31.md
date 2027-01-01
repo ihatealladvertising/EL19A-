@@ -171,3 +171,22 @@ Thus the full-fill path is taken when bit5 is clear, not set. The previous §9 p
 
 This uses the Renesas SH-2E Software Manual's TST, BT and BT/S definitions (§§7.2.11–7.2.12 and 7.2.66):
 https://www.renesas.com/en/document/mas/sh-2e-software-manual
+
+
+## 2027-01-01 — Corrective update: FFFF82E3.bit0 has a direct state-2 setter
+
+This supersedes the preceding statement that no direct E3.bit0 setter was identified.
+
+The pinned Stage-16 listing shows a second, GBR-indexed transition in sub_2BEAC. At 0x2BF48, OR.B #1,@(R0,GBR) executes in the delay slot of BRA loc_2BF76. The preceding code at 0x2BF40–0x2BF46 loads R2=0xFFFFFFC3 and then R0=0xC3; GBR was set to FFFF8220 at 0x2BEAE–0x2BEB0. The effective destination is therefore FFFF8220+0xC3 = FFFF82E3, and the instruction sets bit0.
+
+The setter requires all of the following:
+- U32[FFFF8224] == 2.
+- PCDR_W.bit1 == 1; TST #2 at 0x2BF0A followed by BT loc_2BFB2 sends the clear case to the alternate branch.
+- U8[FFFF82E5] is 2 or 3 inclusive; the compare/branch pairs at 0x2BF1A–0x2BF22 reject values below 2 or above 3.
+- U8[FFFF8405].bit2 == 1; TST #4 at 0x2BF28 and BF loc_2BF38 enter the setter branch on a nonzero bit. If the bit is clear, the other branch sets FFFF82E0.bit5 and phase U32[FFFF8220]=1, without setting E3.bit0.
+
+The state-2 path clears FFFF82E0.bit6 at 0x2BF12 before these tests. The E3 setter branch writes zero to SCI1 SMR1 and 0x3B to SMR1+1 at 0x2BF3E/0x2BF42, then sets E3.bit0 in the 0x2BF48 delay slot. The common tail commits progression U32[FFFF8224]=5 at 0x2BFDE.
+
+The previously identified sub_2B88A@0x2B8B4 transition clears E3.bit0 under the FER and PCDR_W.bit1-clear gates, then sets FFFF82E0.bit6. Consequently E3.bit0 has both an identified conditional clear and an identified conditional set; do not call the latter a generic restoration or assert that a normal clear/set cycle occurs at runtime.
+
+The RXI1 parser still requires E3.bit3=0 and E3.bit0=0, in addition to phase not 2 and FFFF8212 not equal to 6. The FER path's clear makes the bit-0 gate permissive; the state-2 setter sets the inhibit bit again under its separate gates. The external PC1 signal, live counter/status values, exact event ordering and accepted RXI1 frame remain unobserved.
