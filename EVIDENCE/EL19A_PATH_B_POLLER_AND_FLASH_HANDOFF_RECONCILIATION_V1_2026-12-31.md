@@ -1,0 +1,108 @@
+# Path-B SCI1 poller, state-gate and flash-handoff reconciliation — V1
+
+**Date:** 2026-12-31  
+**Target:** stock `VERSA f501.bin`, FID `8CMCKRN5`, SH7058 / SH705822N  
+**ROM SHA-256:** `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f9d5f64fd6a`  
+**Pinned annotated listing SHA-256:** `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`
+
+## 1. Executive result
+
+This pass integrates the earlier V19 / WO90266 observation of a second selector-`0x34` call edge with the later V2 SCI1 receive-buffer and gate corrections. It also resolves the IPR subfield mapping against the Renesas SH7058 manual.
+
+1. `FFFFED14 |= 0x0F00` sets SCI1's IPRK priority field, bits 11–8, to level 15. With the target's SR interrupt mask at level 14, SCI1 interrupts are eligible. `FFFFED16 |= 0x00E0` sets WDT's IPRL bits 7–4 to level 14; it is not another SCI1 setting.
+2. In addition to the State-5 `sub_2C220` dispatcher, the poller region around `0x2C760` has an independent selector-`0x34` comparison and direct call to `sub_2C574` at `0x2C90E–0x2C910`. This second call edge is recorded in V19 and WO90266; the present report joins it to the V2 RDR1 staging and receive-gate trace.
+3. The poller is reached through the State-6 `0x80/0x08` service setup when `FFFF860D.bit5` is clear. It temporarily enables SCI1 RE/RIE, allows the ISR to receive into the shared message buffer if its gates pass, then clears RE/RIE before the later validation/selector-dispatch logic.
+4. The second route is therefore a structurally connected, conditional receive-to-copy-handler path. It is not a captured or accepted transaction. In particular, the producer that supplies `FFFF8220` values 1 or 3 for the `0x34` two-byte-header phase remains unlocated, and the broader session/authorization conditions remain unresolved.
+5. No completed target-specific copy into `FFFF1800..FFFF1848`, `FFFF83D3`, or `FFFF85FC`, no valid four-byte handler pointer, and no dynamic call to `0x4B34` is established. The flash handoff remains OPEN.
+
+## 2. IPR mapping — resolved
+
+The Path-B setup writes `0x0F00` to `FFFFED14` and `0x00E0` to `FFFFED16`, then establishes the CPU SR interrupt mask at level 14.
+
+Renesas SH-2E SH7058 Hardware Manual, Rev. 3.0:
+- Table 7.3 identifies SCI1 ERI1 (vector 204), RXI1 (205), TXI1 (206) and TEI1 (207) as sharing IPRK bits 11–8. The fixed within-field rank is ERI1, RXI1, TXI1, TEI1.
+- Table 7.3 identifies WDT ITI (vector 224) as using IPRL bits 7–4.
+- Section 6.4.3 states that a maskable interrupt is accepted only when its priority is higher than the SR interrupt mask.
+
+Consequent register interpretation:
+
+| Target write | Register field | Result |
+|---|---|---|
+| `FFFFED14 |= 0x0F00` | IPRK bits 11–8 | SCI1 group priority = 15 |
+| `FFFFED16 |= 0x00E0` | IPRL bits 7–4 | WDT priority = 14 |
+| SR mask | `I3–I0` | level 14 |
+
+SCI1 priority 15 exceeds mask 14 and can be accepted. WDT priority 14 equals the mask and is not accepted while that mask remains in force. The within-SCI1 rank still determines ordering among simultaneous SCI1 sources; it does not make the four sources independently programmable.
+
+Manual source: [Renesas SH-2E SH7058 F-ZTAT Hardware Manual, Table 7.3 and §6.4.3](https://www.renesas.com/en/document/mah/sh-2e-sh7058-f-ztat-tm-hardware-manual?r=1054746#page=156).
+
+## 3. The alternate poller route to `sub_2C574`
+
+### 3.1 Setup and receive window
+
+- State-6 dispatcher `sub_2C2C0` recognizes outer selector `FFFF8003 == 0x80` and second byte `FFFF8004 == 0x08`, then enters `loc_2C634`.
+- `loc_2C634` tests `FFFF860D.bit5`. The `TST #0x20` / `BT` polarity means bit5 **clear** takes the full setup branch; bit5 set takes the short-response branch.
+- The full setup sets `FFFF82E2.bit7`, writes the IPR/SR settings above, and reaches the polling region beginning around `0x2C760`.
+- At `0x2C7A2`, the poller sets SCI1 SCR1 `RE` and `RIE` (`OR 0x50`). At `0x2C81C`, it clears both (`AND 0xAF`). The window is temporary, not a persistent reset-time enable.
+- During that window, `INT_SCI1_RXI1` can call `sub_2B9A4` only when `U32[FFFF8220] != 2`, `U8[FFFF8212] != 6`, `FFFF82E3.bit3 == 0`, and `FFFF82E3.bit0 == 0`.
+
+### 3.2 Buffer staging and later dispatch
+
+`sub_2B9A4` reads SCI1 RDR1 and stages one accepted byte stream according to `U32[FFFF8218]`: state 0 into `FFFF8000+index`, state 1 into `FFFF8003+index`, state 2 into `FFFF8005+index`, and state 3 into `FFFF8104`. For the selector-`0x34` framing path, state 1 selects a two-byte header when `U32[FFFF8220]` is 1 or 3; it then advances to state 2 for the destination/count/payload body.
+
+The poller later reads `FFFF8003` at `0x2C828`; after its `0x80` comparison path, it compares the selector with `0x34` at `0x2C90A` and branches to `sub_2C574` at `0x2C90E–0x2C910`. The V19 listing review documents this as a second callsite independent of `sub_2C220`.
+
+Because the polling routine clears RE/RIE at `0x2C81C` before its later selector dispatch, the intended static ordering is receive window first, then poll/validate/dispatch. The code contains timer polling through `FFFFF430` and a call to `sub_2BD18`; however, the exact relation between a successful checksum result and a particular data-bearing `0x34` transaction has not been proven.
+
+### 3.3 Copy sink contract
+
+At the shared `sub_2C574` entry, the delay slot at `0x2C57E` supplies `R4=0` to `sub_2BD74`. The effective command layout is therefore:
+
+| Buffer bytes | Use |
+|---|---|
+| `FFFF8003` | selector `0x34` |
+| `FFFF8004` | second header byte; not tested by this handler |
+| `FFFF8005..FFFF8008` | big-endian destination pointer |
+| `FFFF8009` | byte count |
+| `FFFF800A..` | copy payload |
+
+`sub_2BDA6` copies the body byte by byte and checks source-index wrap, allowing at most 250 bytes without wrap. It has no local destination-range whitelist. `sub_2BDEA` reads the destination back for comparison. These are static conditional copy semantics, not proof of a write to a flash-related address.
+
+## 4. Receive-state producers and their present limits
+
+| Field | Established behavior / writer | Remaining boundary |
+|---|---|---|
+| `FFFF860D.bit5` | `sub_24740` / callback slot 3 in the `sub_20DCE` 122-entry callback table sets bit5 when selected `U32[FFFF2F14]` is 2, 3 or 4; otherwise it clears bit5. Bit5 clear permits the full State-6 setup. | The upstream producer and operational meaning of `FFFF2F14` are not established. Treat bit5 as a state-class interlock, not proven session authentication. |
+| `FFFF8212` | RXI1 skips parsing only when this byte equals 6. Startup and the State-1 setup clear it. Other writers include the `0x2D34C–0x2D35A` threshold branch and selector-`0x22` parser `sub_2E97C`. | Multiple contexts write it; no single global authorization meaning is justified. |
+| `FFFF8220` | Separate U32 protocol/phase field, not the outer `FFFF821C` dispatcher state. RXI1 diverts to `sub_33D30` at value 2. The `0x34` two-byte-header route needs value 1 or 3; zero has a different state-machine use. | The producer that establishes 1 or 3 for the receive framing path remains unresolved. This is the most important static state-producer gap for completing the alternate poller chain. |
+| `FFFF82E3.bit3` | Clear permits RXI1 parsing; set inhibits/skips it. `sub_2B792` and `sub_2DE1C` have conditional set/clear operations; State-1 setup clears it. | State meaning is parser inhibition, not authentication. |
+| `FFFF82E3.bit0` | Clear permits RXI1 parsing; `sub_2B88A` has qualified clear operations. Startup initializes it clear. | No ordinary direct 0-to-1 writer is identified in the bounded direct-reference review; indirect or other-context writes are not globally excluded. |
+
+Do not reuse the superseded gate polarity from earlier V1 notes: the controlling V2 trace establishes that both E3 bits must be **clear** for the `sub_2B9A4` receive-parser call.
+
+## 5. Authorization boundary
+
+`sub_2BD18` is an additive segmented checksum over the staged message regions. It establishes framing/integrity checking, not a cryptographic MAC or keyed-session authorization. The `0x34` copy helper itself does not range-check the destination, but absence of a local whitelist does not prove the absence of all caller-level or session-level constraints.
+
+The `FFFF860D.bit5` callback is state-class dependent, not a demonstrated password, key, diagnostic-session bit or flash-write permission. Likewise `FFFF8212`, `FFFF8220`, and E3 are receive/parser state controls with distinct semantics. The global session authorization model remains unproven.
+
+## 6. Remaining flash-handoff chain
+
+The following are separate conditional capabilities and must not be joined as if a transaction had been observed:
+
+1. **Command-copy capability:** `sub_2C574` can write packet-supplied bytes to a packet-supplied RAM destination, subject to receive, polling and protocol-state conditions.
+2. **Flash primitive:** ROM routine `0x4B34` is already identified. It uses the SH7058 flash controller and invokes RAM-resident routines at `FFFF1820` and `FFFF1810`. No call edge from `sub_2C574` to `0x4B34` has been found.
+3. **TRAPA handler selection:** Service `0x71` at `loc_154E` requires `UWORD[FFFF8230] == 0x40` and `U8[FFFF83D3] == 2`, loads VBR from `FFFF8504`, then executes `TRAPA #0x3E`. With VBR set to `FFFF8504`, the vector slot is `FFFF85FC`; its complete four-byte handler pointer remains unknown.
+4. **Potential descriptor copy:** Service `0x74` / `sub_1C5C` has a CRC-validated, range-limited copy into `[FFFF8500, FFFFBD00)`, which includes `FFFF85FC`. The startup state has `FFFF83AD.bit3` set for this path. No live descriptor selecting the handler slot, full pointer installation, or runtime dispatch has been demonstrated.
+5. **State prerequisite:** Stock code paths identified for `FFFF83D3` write 0 or 1, not 2. A packet-directed copy could in principle supply a different value, but no accepted target-specific write to `FFFF83D3` is observed.
+
+Still unproven are valid bytes in `FFFF1800..FFFF1848`, a complete valid pointer at `FFFF85FC`, the state transition that meets service `0x71` conditions, and a dynamic handler call that reaches `0x4B34`.
+
+## 7. Updated disposition and next discriminators
+
+- **Closed:** IPRK/IPRL field mapping and resulting SCI1-vs-WDT priority interpretation.
+- **Reconciled:** two static `0x34 → sub_2C574` call edges: State-5 dispatcher `sub_2C220`, and the State-6 poller at `0x2C90E`. The latter now joins to the V2 RDR1 staging path as a conditional code-flow candidate.
+- **Partially reconciled:** `FFFF860D.bit5` writer and branch polarity. Upstream `FFFF2F14` class producer/semantics remain open.
+- **Open:** producer of `FFFF8220` values 1/3; broader acceptance/session gates; accepted packet and target-specific RAM writes; valid flash micro-ROM staging; complete `FFFF85FC` handler pointer; and dynamic `0x4B34` invocation.
+
+**Disposition:** RECORD_ONLY. Keep WO90391 OPEN/P1. No ROM, calibration, XML/XDF, A2L, LST, workbook, scanner, or tooling changes; no live ECU transaction or hardware flash operation was performed.
