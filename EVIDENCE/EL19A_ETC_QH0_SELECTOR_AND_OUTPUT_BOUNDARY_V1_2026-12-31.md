@@ -118,3 +118,11 @@ The target computes torque/QH0/TVO/ADNVPTD-related internal states. Any off-chip
 Keep these values and boundaries parameterized: torque/QH0 units, ADNVPTD/TVO conversion to blade angle, motor/output polarity, feedback-sensor identity, task cadence and all off-chip command semantics.
 
 RECORD_ONLY. No ROM, LST, A2L, XML/XDF, calibration values, build scripts, scanner/tooling, live ECU state or physical hardware was changed or tested.
+
+## 2027-01-01 integrated APP-to-commanded-throttle closure
+
+The complete software chain is recorded in `EVIDENCE/EL19A_APP_TO_COMMANDED_THROTTLE_FULL_CHAIN_TRACE_V1_2027-01-01.md`: APP sensor acquisition/arbitration, normalization, progressivity and ratio selection, `0x0D456/0x0D656) weighted demand maps with `0x10286), mirror task, driver/operating torque maps, stock `0x102E6) torque-arbitration input, QH0 PI output `FFFF1658), target filtering, software command values `FFFF33EC` and `FFFF33EA/FFFF33E2), actual TPS conversions and command/monitor discrepancy logic.
+
+**Correction:** `sub_6B484` PC `0x6B49E` is not a decoder gap. Target bytes `C8 80` decode as `tst #h'80,r0`. `0x102E6` is read in stock torque arbitration but contains all `0xFFFF` no-cap values; it is not the 7,000-rpm soft limiter.
+
+The physical motor/H-bridge/driver/PWM/GPIO/external-controller connection remains unproven. The independent high-side 7,000-rpm intervention remains open.
