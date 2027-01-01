@@ -420,3 +420,49 @@ The known 0x30 producer is `sub_B46D2`: after its timer/countdown and transport-
 The 0x30 and 0x50 bytes are distinct internal protocol-state values with different producer contexts. In the traced paths, both converge on the same selector-0 submission route through mailbox 28 and the same TXACK1/SLE1 consumer. This supports a common transmit/acknowledgement pipeline, not a claim that the two values are synonyms or encode different CAN identifiers.
 
 No live mailbox transmission, TXACK1 event, accepted packet, or callback execution is established. Exact state labels and the full meaning of the transport counters remain open. RECORD_ONLY.
+
+
+## 16. FFFF3DE2 enable latch and FFFF3DE3 single-slot ownership lifecycle — 2027-01-01
+
+This section corrects the Section 15 shorthand that called FFFF3DE2.bit0 a "busy gate". The SH-2 TST/BT polarity shows that bit0 is an **enable latch**: clear disables the submission path; set permits it. FFFF3DE3 is the one-slot ownership byte, with 0xFF as the free sentinel.
+
+### 16.1 Enable-latch polarity
+
+Both consumers test bit 0 and branch away when it is clear:
+- In `sub_B560E`, PC 0xB5616 executes `TST #1,r0`, then PC 0xB5618 uses `BT/S loc_B566C`. Because SH-2 TST sets T when the masked result is zero, bit0 clear returns zero without entering the reservation path; bit0 set continues.
+- In `sub_B5580`, PC 0xB55C0 tests the same bit and PC 0xB55C2 branches to the failure/release path when it is clear. A set bit permits the TXPR1 submission sequence.
+
+Therefore FFFF3DE2.bit0 is a transmit-scheduler enable, not a busy indication. The previous Section 15 label is superseded.
+
+### 16.2 Initializer and call context
+
+`sub_B5600` is the only fixed-address writer found for the enable byte and the initializer for the owner byte:
+- It writes 0xFF to FFFF3DE3 at PCs 0xB5600–0xB5604, establishing the free-slot sentinel.
+- It writes 1 to FFFF3DE2 in the RTS delay slot at PC 0xB560C, enabling the transmit scheduler.
+- It then branches to `loc_B4908`. If FFFF3B9D is zero, that helper returns immediately. If FFFF3B9D is nonzero, it loops through `sub_B560E` with selector 0 until a submission returns 1. This is a conditional retry/re-submit of the currently staged FFFF3DD0 message, not proof of an acknowledgement having occurred.
+
+The only direct call to `sub_B5600` is from `sub_AFA9E` at PC 0xAFB06. `sub_AFA9E` has two direct callers in this listing: PC 0x297EC and PC 0xB01C8 (inside `callback_process_records_dispatch_30`). Thus the enable/free-slot initialization is part of the HCAN controller setup/reconfiguration routine and can be reached from more than one higher-level context. The exact runtime ordering and whether either caller executes in a given session are not observed.
+
+### 16.3 FFFF3DE3 ownership transitions
+
+The fixed-reference transition set is:
+- **Initialize/free:** `sub_B5600` writes 0xFF to FFFF3DE3.
+- **Reserve:** `sub_B560E` compares FFFF3DE3 with 0xFF. Only when it is free does it store the caller token from R7 at PC 0xB5658. The direct call paths identified for `sub_B560E` supply token 0: `sub_B41FE` sets R4=IVECT1 in its JSR delay slot, `sub_B46D2` does the same for its direct call, and `loc_B4916` sets R14=IVECT1 before passing it as R4.
+- **Failed submit/release:** `sub_B5580` writes 0xFF to FFFF3DE3 at PC 0xB55EC when the owner/token or enable check does not permit submission.
+- **Transmit acknowledgement/release:** `INT_HCAN1_SLE1` writes 0xFF to FFFF3DE3 at PC 0xB56A8 after recognizing TXACK1 bit 0x1000, then calls `sub_B48AC`.
+- **Readers:** `sub_B560E` reads the byte to compare it with 0xFF; `sub_B5580` reads it again to ensure the reservation owner matches before setting TXPR1.
+
+The practical state machine represented by the fixed writers is therefore:
+- 0xFF = no reserved slot;
+- 0x00 = reserved by the only selector value supplied in the traced direct call paths;
+- return to 0xFF on failed submission, SLE1 TX acknowledgement, or reinitialization.
+
+This is a one-slot reservation/ownership protocol. Because the direct call paths all pass selector 0, no nonzero owner token is established in the audited call graph.
+
+### 16.4 Writer boundary and disposition
+
+The named fixed-address cross-reference inventory contains one positive writer for FFFF3DE2 (the initializer's write of 1) and the above bounded writers for FFFF3DE3. No ordinary fixed-address clear writer for FFFF3DE2.bit0 was found. After `sub_B5600` runs, the enable bit remains set in the traced local code unless reset/reinitialization or a separate indirect/out-of-band write changes it.
+
+The two bytes are declared as reserved RAM in the LST; that declaration does not establish their pre-initialization values. The previously identified Path-B `sub_2BDA6` packet-derived destination mechanism remains a conditional generic-write possibility outside the fixed-address writer set; no accepted packet or write to FFFF3DE2/FFFF3DE3 is established.
+
+Conservative conclusion: `sub_B5600` initializes the local one-slot scheduler to enabled/free; `sub_B560E` reserves the free slot as owner 0; `sub_B5580` submits the staged eight-byte mailbox-28 frame; TXACK1/SLE1 or the failed-submit path releases the owner byte. No live controller setup, mailbox request, TX acknowledgement, or actual transmission is observed. RECORD_ONLY.
