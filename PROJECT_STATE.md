@@ -1523,3 +1523,8 @@ This entry supersedes earlier notes that stated (a) state 3 plus nonzero `FFFF82
 - `FFFF8212` is a byte gate read by RXI1, but has multiple writers in independent service paths (including small status assignments and parsed-byte storage on the selector-`0x22` handler). Do not promote one global semantic label. `FFFF821C` is the U32 Path-B dispatch state in `sub_2B4A4`; other routines also address bytes in this RAM area in different dispatch contexts.
 
 Consequently, the target proves a conditional SCI1 receive-parser path and a state-5 command dispatcher, but not that a normal SCI1 packet from startup satisfies the E3 gates and reaches the command-`0x34` copy sink. The accepted-packet / actual-copy boundary remains OPEN. RECORD_ONLY; no ROM/calibration/XML/XDF/tooling/live-ECU/hardware change.
+
+
+## 2026-12-31 — E3 clear-bit SCI reconfiguration path
+
+`message_update_state@0x2C10C` reads `FFFF82E3.bit3`; when clear and its descriptor tests permit, it calls `sub_2C204@0x2C204`. That helper only masks `SCI_SMR1_B+2` with `0xAF`. The caller then updates `FFFF82E0.bit0` and SCI registers (PCs `0x2C12E–0x2C15A`), not `FFFF82E3`. Therefore this is a serial-hardware reconfiguration path responsive to E3.bit3 being clear, not an ordinary setter for E3.bit3 or bit0. The gate-bit producer gap remains OPEN; indirect writes and other contexts are not excluded. RECORD_ONLY.
