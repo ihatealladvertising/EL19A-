@@ -75,3 +75,9 @@ The BFR7B route reaches the MCU's PB5/TO7B PWM path, but the board-level load an
 ## Change boundary
 
 Documentation only. No ROM, XML/XDF, calibration values, closed WO, LST, A2L, or tooling was changed. WO90375 remains OPEN.
+
+## 2027-01-01 distinction — feed-forward BFR7B chain is separate
+
+The newer WO90375 result joins `0x0ADF2/0x0AF72` through the Channel 7B feed-forward chain to the MCU BFR7B compare and PB5/TO7B output. This does **not** alter the negative result for `0x0A342/0x0A382`: their `FFFF1852/185A/189C/18C4/8568/8508/18D8` outputs still have no operand-level edge to BFR7B or an established cam-feedback path.
+
+The two findings coexist: a distinct feed-forward path reaches the MCU's Channel 7B PWM pin, while `0x0A342/0x0A382` remain Paired Correction Response Surface A/B, not VVT maps. PCB load, solenoid wiring and cam feedback remain open. Full current trace: `EVIDENCE/EL19A_WO90375_CHANNEL7B_PWM_AND_VVT_BOUNDARY_CLOSURE_V1_2027-01-01.md`.
