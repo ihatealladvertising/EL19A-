@@ -273,11 +273,11 @@ There are therefore two distinct ways sub_B86C0 can run for ID 8: a direct parse
 
 sub_B4E30 is a second entry route to sub_B52CE that bypasses sub_B512A's channel-bit1 gate.
 
-- It first copies its input R4 to R5, then examines FFFF3DB9.bit2. If this shared latch bit is set, it clears that bit and returns without calling sub_B52CE. If clear, it passes the saved R5 value to sub_B52CE while setting R4=0 in the branch delay slot. This route can therefore only attempt to set the channel-0 pending bit.
+- It first copies its input R4 to R5, then tests FFFF3DB9.bit2. On SH-2, TST sets T when the masked result is zero: therefore **bit2 clear** branches to loc_B4E44 and calls sub_B52CE, while **bit2 set** falls through, clears bit2 with AND #0xFB, and returns. It is a one-shot suppression bit for this route: set suppresses one attempt and self-clears; clear permits the attempt. The delay slot sets R4=0, so this route can only attempt to set the channel-0 callback-pending bit.
 - The HCAN1 SLE1 ISR reaches sub_B48AC when the relevant HCAN1 transmit-acknowledgement bit is set. sub_B48AC checks FFFF3B9D; values 0x30 and 0x50 reach loc_B48F8, which calls sub_B4E30 with R4=0 in the delay slot. If FFFF3DB9.bit2 is clear and FFFF3DB4 is zero, sub_B52CE can set FFFF3DA8.bit2 even if channel-0 bit1 remains set.
 - Five direct sub_B4E30 callsites are present in the listing. Four supply nonzero R4 values (3, 3, 2, and 5) and therefore pass nonzero R5, so they cannot satisfy sub_B52CE's R5==0 set condition. The SLE1 loc_B48F8 caller is the direct zero-argument case.
 
-The SLE1 route is a conditional hardware-event path, not a demonstrated runtime event. The shared FFFF3DB9.bit2 latch's broader meaning/lifecycle is not assigned here; sub_B5104 does not set it.
+The SLE1 route is a conditional hardware-event path, not a demonstrated runtime event. Section 13 below traces the global FFFF3DB9.bit2 one-shot suppression behavior and the FFFF3B9D 0x30/0x50 producer/consumer lifecycle.
 
 ### 12.7 Consolidated conclusion and remaining bounds
 
@@ -288,3 +288,59 @@ The per-channel callback-pending bit is set by sub_B52CE, under a companion-byte
 For channel 0, ID 0x0E / payload 0x02 provides a parser-side way to clear bit1; a later valid ID-0 event may then set bit2 and stage an event for 0xB54B8. ID 8 has qualified parser-side direct calls to 0xB86C0 as well as the later final-callback pointer. A null callback slot such as ID 0x0E may consume a pending flag without calling a final handler.
 
 These are static control/data-flow paths only. They do not prove a live accepted CAN message, actual HCAN1 SLE1 acknowledgement, callback execution, or CAN-to-Path-B / FFFF82E3 write. The parser bit-6 scheduling and final callback bit-2 consumption remain separate stages, with bit-2 consumption occurring before the later bit-6 parse loop in loc_B4C44. RECORD_ONLY.
+
+
+## 13. Global FFFF3DB9.bit2 and FFFF3B9D state lifecycle — 2027-01-01
+
+### 13.1 Global FFFF3DB9.bit2: exact polarity and action
+
+FFFF3DB9 is the low byte of the UWORD at FFFF3DB8. sub_B4E30 is the relevant consumer:
+
+- It copies input R4 to R5, loads FFFF3DB8, and tests bit2 of byte FFFF3DB9.
+- SH-2 TST sets T when the masked result is zero. Thus, when FFFF3DB9.bit2 is **clear**, BT/S reaches loc_B4E44 and calls sub_B52CE with R4=0 in the delay slot. When the bit is **set**, execution falls through to AND #0xFB, writes the cleared byte, and returns without calling sub_B52CE.
+- This makes FFFF3DB9.bit2 a one-shot suppression bit for this path: set suppresses the current sub_B52CE attempt and self-clears; clear permits the attempt. This is distinct from the per-channel callback-pending bit2 at FFFF3DA8 / FFFF3DAC.
+
+The SLE1 caller supplies R4=0, so the saved R5 is also zero. Provided FFFF3DB4 is zero, sub_B52CE can then set FFFF3DA8.bit2. The other four direct sub_B4E30 callsites supply R4 values 3, 3, 2, and 5; those nonzero saved R5 values fail sub_B52CE's R5==0 condition and do not set the per-channel bit.
+
+### 13.2 Local writer/lifecycle audit for FFFF3DB9.bit2
+
+No ordinary positive setter for FFFF3DB9.bit2 was found in the audited HCAN1 transport / SLE1 code.
+
+- sub_B4E30 is the only direct byte writer found that explicitly addresses bit2. Its AND #0xFB store is reached only when bit2 is already set, so it consumes/clears the one-shot suppression bit; it does not set it.
+- sub_B4E4E's AND #0xCF operation changes bits4/5 of FFFF3DB9 and preserves bit2.
+- The sub_B4F4E/sub_B50F0 path changes bits3/4/5 of FFFF3DB9 (AND #0xDF, OR #0x10, or OR #8) and preserves bit2.
+- sub_B4B86's whole-word update of FFFF3DB8 applies AND #0x7F and OR #0x80. It changes bit7 of the high byte FFFF3DB8 and preserves the low byte FFFF3DB9, including bit2. Its channel-status initialization separately clears the per-channel callback bit2 in FFFF3DA8/FFFF3DAC; do not confuse those bytes with FFFF3DB9.
+- sub_B5104 reads the word at FFFF3DB8 but does not write FFFF3DB9.bit2. sub_B4226 resets the FFFF3B88 protocol state and FFFF3B9D byte but does not initialize FFFF3DB9.bit2.
+
+Therefore the normal local CAN code can consume a set global bit2 but does not explain who sets it or what its power-on value is. The seed/initialization source remains unresolved.
+
+There is one separate, conditional nonlocal write capability: the Path-B state-5 generic copy helper sub_2BDA6 takes a packet-derived destination pointer and writes packet bytes to that address; the command-0x34 and selector-0x80/subcommand-0x19 call paths do not impose a destination-region whitelist in that helper. A suitably accepted packet could theoretically target FFFF3DB9 and set bit2. This is not an ordinary HCAN1 writer, does not prove that such a packet was accepted, and is not evidence that the bit is normally set at runtime. See the existing command-0x34 evidence report for the bounded packet-copy path.
+
+### 13.3 FFFF3B9D state reset and 0x50 producers
+
+sub_B4226 is the explicit protocol-state initializer/reset: it writes zero to FFFF3B9D at PC 0xB426E while rebuilding the neighboring FFFF3B88 transport context. It has multiple callers in transport cleanup/error and reinitialization paths; this is not just a one-time power-on seed.
+
+The value 0x50 has three static producers:
+
+1. **sub_B4278, ordinary callback-worker/queue path.** It first requires FFFF3B9D==0 and the FFFF3B88 mode bits 0x30 clear. For the small-index branch (R4<=7), it prepares the transmit buffer, calls sub_B4E4E, and, on a zero result, writes 0x50 to FFFF3B9D and schedules substate 0x19. This is a normal transport/queue progression, not a diagnostic-only entry.
+2. **sub_B434A, callback-worker follow-on path.** It requires FFFF3B9D==0 and FFFF3B88&0x30 nonzero. It writes 0x50, stages the supplied command byte, and schedules substate 0x19.
+3. **sub_B437E, HCAN1_RM1 mailbox-29 receive path.** For an accepted eight-byte frame while FFFF3B9D==0, a qualified 0x10-class transport frame whose computed accumulated size crosses the 0x200 threshold builds a 0x32 response and writes 0x50 to FFFF3B9D. Thus 0x50 is not exclusively a transmit-ack marker; it is also used by a receive-driven transport response path.
+
+### 13.4 FFFF3B9D state 0x30 producer and SLE1 consumption
+
+The only direct 0x30 assignment found is in sub_B46D2 at PC 0xB4834. sub_B46D2 is reached from the regular callback-worker path after sub_B4278. Its 0x30 branch follows the timer/countdown logic, requires FFFF3B88&0x30==0x30, requires sub_B560E to return 1, and then takes the zero word-at-GBR+8 branch that prepares data through sub_B57C4 before storing 0x30 and substate 0x19. This is best described as a normal transport timer / transmit-slot progression; the exact semantic distinction between the 0x30 and 0x50 phases remains unlabelled.
+
+INT_HCAN1_SLE1 is present in the alternate vector table at 0x203A0. When its primary HCAN1_TXACK1 status bit 0x1000 is set, the ISR acknowledges that condition, raises the HCAN1 interrupt request, clears FFFF3DE3, and calls sub_B48AC. sub_B48AC branches on FFFF3B9D: both 0x30 and 0x50 reach loc_B48F8, which calls sub_B4E30 with R4=0. The state byte is then written back to zero at PC 0xB48FE. The 0x30/0x50 values are therefore normal internal transport states consumed by the SLE1 transmit-acknowledgement path; the ISR event itself remains unobserved.
+
+### 13.5 Can the SLE1 path coincide with the parser-generated selector state?
+
+Yes, as a static possibility; the two data items are independent:
+
+- sub_B49D0 stages the final selector IDs in FFFF3DA9 (channel 0, source FFFF3BA4) and FFFF3DAD (channel 1, source FFFF3DBC). The raw first-byte mappings 0x10->ID 0 and 0x27->ID 8 are unchanged by the SLE1 path.
+- For FFFF3B9D==0x30 or 0x50, SLE1 calls sub_B4E30 with R4=0. If FFFF3DB9.bit2 is clear and FFFF3DB4==0, sub_B52CE sets the channel-0 per-channel callback-pending bit FFFF3DA8.bit2.
+- On the next loc_B4C44 ATU31 callback pass, per-channel bit2 set is consumed (cleared) and the staged selector at FFFF3DA9 is dispatched through the final callback table. If FFFF3DB9.bit2 was set instead, sub_B4E30 clears that one-shot suppression bit and does not set FFFF3DA8.bit2 for this SLE1 event.
+- Because sub_B4E30 forces R4=0, this SLE1 shortcut only stages channel 0. It does not set FFFF3DAC.bit2 for channel 1 / selector FFFF3DAD.
+
+So the SLE1 route can coincide with a parser-generated channel-0 selector ID 0 or 8 already staged in FFFF3DA9. It does not generate or overwrite that selector. Whether the one-shot suppression bit is normally clear, or is ever set through the conditional Path-B copy route, remains unresolved; no live CAN selector, accepted packet, or SLE1 event is proven.
+
+RECORD_ONLY. No ROM, calibration, XML/XDF, scanner/tooling, live ECU, or hardware changes.
