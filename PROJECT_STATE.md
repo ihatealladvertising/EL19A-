@@ -1,3 +1,15 @@
+## 2026-12-31 — HCAN1 ↔ ETC/QH0 interface cross-check
+
+Published [EVIDENCE/EL19A_HCAN1_ETC_QH0_CROSSCHECK_V1_2026-12-31.md](EVIDENCE/EL19A_HCAN1_ETC_QH0_CROSSCHECK_V1_2026-12-31.md). Bounded comparison of existing HCAN1 transmit/receive evidence against the target QH0 inverse-model, F3D6/F3DE TVO-limit, and airflow-conditioning state anchors found no proven ETC command frame or CAN-originated write to those state fields.
+
+- MB28's `sub_B5580` copies `FFFF3DD0–FFFF3DD7` to MB28 data; the audited producers construct protocol/header/local-state bytes and constants/zero-fill, with no proven QH0/TVO signal crosswalk. A separate response-shaped path follows `03 31 81 01`; do not conflate the two buffer builders.
+- `sub_AFE5A` walks 30 service records and writes HCAN1 TX priority/request registers, but per-record message IDs, payloads, peer, and ETC relationship remain unresolved.
+- MB27/29/30 receive/parser routes stage data in `FFFF3Bxx/FFFF3Dxx`; the decoded ID0/ID8 callback paths are event/status or watchdog/timer/exception-control routes, not established throttle-command sinks. Remaining parser consumers and computed-pointer routes are not globally closed.
+- The separate `sub_B0A5C` selector/payload ingress (`FFFF2F5C/FFFF2F5D` → selected `FFFF9916` bytes) remains the best next software discriminator. Its transport origin and any ETC/QH0 consumer join are unresolved; do not infer HCAN ownership from its Z20 location.
+- Scope is a bounded static evidence cross-check, not a proof that HCAN1 is globally unrelated to ETC. No physical ETC driver, command frame, pin, actuator polarity, live CAN traffic, or hardware behavior is established.
+
+No ROM, live ECU, V23/V24 XML, XDF, axes/scalings, calibration cells, patcher, or live descriptor manifest changed. RECORD_ONLY.
+
 ## 2026-12-31 — V2 high-side ETC boundary and Sport 7,000 rpm re-grid design
 
 - Published EVIDENCE/EL19A_7000RPM_ETC_BOUNDARY_AND_REGRID_DESIGN_V2_2026-12-31.md and companion EVIDENCE/EL19A_SPORT_7000RPM_REGRID_CANDIDATE_V1_2026-12-31.json; indexed both in EVIDENCE/README.md.
