@@ -542,3 +542,23 @@ A targeted review of the pinned Stage-16 listing's resolved PCIOR_W literal-base
 No ordinary 0-to-1 or 1-to-0 software writer for PCDR_W.bit1 is found in the resolved FFFFF73A fixed-base population. All 11 identified PCDR_W stores preserve bit1. Consequently, the observed state transition required between the progression-state-0 gate and the sub_2B88A setter remains unexplained by these direct routines.
 
 This is a bounded fixed-literal-base result, not a global absence claim. Computed pointers, opaque transfer/copy paths, peripheral hardware updates and external electrical state are not excluded. Do not infer a physical pin, signal, direction or subsystem from the PCDR_W label alone. No live ECU observation was made.
+
+
+## 19. 2027-01-01 — SCI1 FER identity of the FFFF82E0.bit6 setter gate
+
+This section refines §14's status-register interpretation using the SH7058 hardware manual.
+
+In sub_2B88A, the listing loads SCI register base FFFFF008 (label SCI_SMR1_B) at 0x2B890. The byte read at 0x2B894 is offset +4, i.e. SSR1 at FFFFF00C. The target then:
+
+- tests SSR1 mask 0x38 at 0x2B896; if zero, BT/S takes the early loc_2B8E4 branch and the bit6 setter is not reached;
+- tests SSR1 mask 0x10 at 0x2B8A2; if zero, BT takes loc_2B8D8 and bypasses the setter;
+- therefore the setter arm specifically requires SSR1.bit4 set.
+
+The Renesas SH7058 hardware manual identifies SSR1.bit4 as **FER (Framing Error)**. FER=1 means SCI receive detected an invalid stop bit; the manual states that serial receiving cannot continue while FER remains set. The first 0x38 test is redundant once FER is required, but remains an actual instruction-level gate in the trace.
+
+With FER set, the setter still requires PCDR_W.bit1 clear. It clears FFFF82E3.bit0, then sets FFFF82E0.bit6 at 0x2B8B8. The later common cleanup at 0x2B8D8–0x2B8E2 masks SSR1 with 0xC7 and writes it back, clearing FER, PER and ORER while preserving the other masked status bits. Thus the proven semantic is a **FER-gated SCI1 error-recovery/status path** that raises FFFF82E0.bit6 subject to PCDR_W.bit1==0; do not infer why the framing error occurred or what external event changed PCDR_W.
+
+This refines the earlier generic description of the status gate; it does not prove that a particular error occurs during an ordinary session, that the receive state/counter progression reaches the later phase, or that a selector-0x34 packet is accepted.
+
+Hardware reference: Renesas, *SH-2E SH7059 F-ZTAT / SH7058S F-ZTAT Hardware Manual*, SH7058 Rev.3 SSR description, bit 4 FER (official Renesas document):
+https://www.renesas.com/en/document/mah/sh-2e-sh7059-f-ztattm-sh7058s-f-ztattm-hardware-manual
