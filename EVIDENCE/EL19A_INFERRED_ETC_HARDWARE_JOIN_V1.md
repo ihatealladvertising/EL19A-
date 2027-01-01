@@ -64,3 +64,9 @@ Therefore the ROM-only ETC closure is:
 `QH0/torque inverse model → target-TVO/airflow conditioning → filtered TPS target → feedback comparison`
 
 with the post-comparison controller/output stage remaining an explicit `UNRESOLVED` branch. Further promotion would require decoding a new backend/indirect path rather than adding semantic labels to the existing QH0 tables.
+
+## 2027-01-01 superseding correction — software command path and physical boundary
+
+The earlier backend-gap statement for `sub_6B484` is superseded. Target bytes `f501.bin[0x6B49E:0x6B4A0] = C8 80` decode as `tst #h'80,r0` on `FFFF864A.bit7`; the QH0 PI-like update uses `0x09746..0x09753`, updates `FFFF165A), and writes `FFFF1658`. The APP-to-software-commanded-throttle chain continues through stock torque arbitration, target filtering, and software command states `FFFF33EC` and `FFFF33EA/FFFF33E2`. Full chain: `EVIDENCE/EL19A_APP_TO_COMMANDED_THROTTLE_FULL_CHAIN_TRACE_V1_2027-01-01.md`.
+
+Do not describe the software chain as ending at `sub_6B484`, and do not treat `FFFF1810/FFFF1820` as a proven actual-TPS pair. Actual TPS conversion is separate. The physical actuator join remains **UNRESOLVED**: no proven target write from those command fields to PWM/GPIO/ATU, H-bridge, SCI/HCAN1 command, external controller, or throttle connector. The 7,000-rpm soft limiter is separate and open.
