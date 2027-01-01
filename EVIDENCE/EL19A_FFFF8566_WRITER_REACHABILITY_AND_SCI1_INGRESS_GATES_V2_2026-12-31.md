@@ -143,3 +143,16 @@ Still unobserved:
 **Disposition:** keep `FFFF8566` raw. Retain all three conditional writer mechanisms, but mark ordinary Path-B selector-`0x34` reachability **unproven**. The controlling RXI1 polarity is E3 bits3/0 clear; parser initialization comes from `sub_275C`, followed by the state-0/1 setup sequence, not the State-6 fill. `WO90391` remains OPEN/P1.
 
 **Source anchors in pinned listing:** `sub_275C` / `sub_2AA4` at ROM `0x275C` / `0x2AA4`; startup calls `0x26BE`, `0x2708`; state transitions and dispatch `0x2B4A4–0x2B72A`; SCI1 RXI1 `0x2B82C–0x2B86C); state-1 setup `sub_2C164` / `loc_2C00E`; State-6 fill `loc_2C634); State-5 dispatch `sub_2C220` / `sub_2C574`.
+
+
+## 9. 2027-01-01 — Erratum: 0x80/0x08 setup dispatch, bit5 polarity and second fill interval
+
+This section supersedes the incorrect dispatch and polarity statements in §§5 and 8 above.
+
+- The relevant outer dispatch uses the R6==5 branch at 0x2B6F0–0x2B6F8 to call sub_2C220. sub_2C220 handles FFFF8003==0x80 and FFFF8004==0x08, routing to loc_2C634. The separate R0==6 branch at 0x2B710–0x2B718 calls sub_2C2C0; it is not this entry.
+- TST #0x20 / BT loc_2C652 at 0x2C640–0x2C644 means FFFF860D.bit5 set enters the full setup/fill and subsequent poller. Bit5 clear takes the short sub_2C6DA(R4=0x80) response path. The earlier reverse-polarity statement is withdrawn.
+- The full path zero-fills both [FFFF8478, FFFFB614) and [FFFF1000, FFFF3B86). The latter is based on MEM[0x13B08]=FFFF1000 through MEM[0x13AFC]=FFFF3B86; its zero-longword loop at 0x2C6A8 includes FFFF1E6C. The setup therefore conditionally clears FFFF1E6C.bit5 in addition to the FFFF8566 byte covered by the first interval.
+- The 0x80 selector receives a two-byte header in sub_2B9A4 without requiring phase 1/3; selector 0x34 requires U32[FFFF8220] equal to 1 or 3 for its two-byte header. The poller inside sub_2C74E reaches sub_2C574 at 0x2C90E after the temporary SCI1 receive window.
+- The previous claim that the poller command arrived through sub_2C2C0 is corrected to the sub_2C220 route. The later 0x34 edge remains a conditional copy capability, not evidence of an accepted transaction or a write to FFFF8566.
+
+The existing State-5 normal-transition boundary remains unchanged: the observed ordinary state-2-to-state-3 path carries selector 0x81, not selector 0x34. The newly joined path is the separate 0x80/0x08 bootstrap into sub_2C74E, followed by a subsequent selector-0x34 receive. Do not merge these as one normal State-5 0x34 transition.
