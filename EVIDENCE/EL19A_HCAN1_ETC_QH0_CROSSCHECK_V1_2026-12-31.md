@@ -138,15 +138,15 @@ The remaining known copy routes were cross-checked against their callsite eviden
 
 - `message_buffer_copy` writes into its separate `FFFF810A + index` output buffer; the reviewed callers supply byte-sized or small output indices. It is not a writer into the `FFFF2Fxx` source window.
 - The prior `WO90271` audit checked all direct callsites of `memory_copy_bytes`, `sub_21FFC`, `copy_longwords_by_size`, and the data-driven `sub_22008`. Their reviewed destination intervals do not overlap `FFFF2FCC–FFFF2FD2`.
-- `sub_A7D60` contains a superficially similar `+0xCB) indexed store, but its base is `R14=FFFF371E`; the destination is `FFFF37E9), not this workspace.
-- The `0x3CC) access in `sub_B804E` uses base `FFFF2F00`, giving `FFFF32CC), not `FFFF2FCC`. The apparent string/offset match is not the target byte.
-- The `0xCB) argument passed to `sub_224EC` in the reviewed call family is a status-record selector argument, not a 203-byte memory-copy length.
+- `sub_A7D60` contains a superficially similar `+0xCB` indexed store, but its base is `R14=FFFF371E`; the destination is `FFFF37E9`, not this workspace.
+- The `0x3CC` access in `sub_B804E` uses base `FFFF2F00`, giving `FFFF32CC`, not `FFFF2FCC`. The apparent string/offset match is not the target byte.
+- The `0xCB` argument passed to `sub_224EC` in the reviewed call family is a status-record selector argument, not a 203-byte memory-copy length.
 
 ### 8.5 Result and remaining boundary
 
-**No writer for `FFFF2FCC`, `FFFF2FCD`, `FFFF2FD1`, or `FFFF2FD2` was identified** in the corrected fixed-effective-address rows, the 397 resolved `FFFF2F00)-based indexed stores, or the reviewed generic/block-copy callsites.
+**No writer for `FFFF2FCC`, `FFFF2FCD`, `FFFF2FD1`, or `FFFF2FD2` was identified** in the corrected fixed-effective-address rows, the 397 resolved `FFFF2F00`-based indexed stores, or the reviewed generic/block-copy callsites.
 
-The only proven uses in the service-selector chain remain the reads in `sub_B1D56` and `sub_B0C1A), immediately before staging those values into `FFFF2F5C/5D` for `sub_B0A5C`. The four bytes' producer, initialization/retention behavior, and transport origin remain unresolved. A dynamically computed pointer whose base is not represented in the checked populations, a DMA/peripheral write, or an unrecognized copy/restore path is not excluded.
+The only proven uses in the service-selector chain remain the reads in `sub_B1D56` and `sub_B0C1A`, immediately before staging those values into `FFFF2F5C/5D` for `sub_B0A5C`. The four bytes' producer, initialization/retention behavior, and transport origin remain unresolved. A dynamically computed pointer whose base is not represented in the checked populations, a DMA/peripheral write, or an unrecognized copy/restore path is not excluded.
 
 **Disposition:** no evidence presently supports assigning these bytes to HCAN1, SCI, ETC, QH0, or an engine-control command. Treat the interface as a local service-selector path with an unproven upstream source.
 
