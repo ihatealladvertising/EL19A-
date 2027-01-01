@@ -76,3 +76,15 @@ Byte-level stores at `0x352E`, `0x3556`, `0x3660–0x367E`, `0x37D6`, `0x3D80`, 
 - Any dynamic write to E0.bit6, successful Path-B session, micro-ROM staging, valid `FFFF85FC` handler installation, or dynamic flash invocation at `0x4B34`.
 
 **Next discriminator:** continue searching only for a first-seed E0.bit6 source outside the now-understood downstream packet-copy path—non-serial state setup, computed/indirect RAM copy, or another independently reachable protocol context. Preserve the completed direct-store and progression-word censuses; do not repeat them. No live ECU/hardware action was performed.
+
+
+## 7. Bounded generic copy/fill helper census
+
+A follow-on read of the complete pinned LST checked the other named shared copy/fill helpers, to avoid treating `sub_2BDA6` as the only relevant primitive without checking its neighbors.
+
+- **`memory_copy_bytes` — four direct callsites:** `0x087C` copies into a stack scratch frame; `0x4170` copies eight bytes from the local `FFFF8248` work buffer into a HCAN1 mailbox; `0x42EA` and `0x433E` copy receive-mailbox bytes into stack-local frames. None uses `FFFF82E0) or a packet-derived arbitrary destination.
+- **`sub_528` — five direct callsites:** three in the digest routine fill stack scratch storage; `0x2CEA) fills the tail of the fixed `FFFF8248) work buffer after its leading byte is written; `0x32B2) fills a computed subrange of that same `FFFF8248)-based message/work buffer. These do not reach `FFFF82E0).
+- **`sub_1C5C` — one direct caller:** `0x1D7C). Its packet-derived destination is range-checked to `[FFFF8500, FFFFBD00)`; this separately validated copy range does not include `FFFF82E0).
+- **`sub_2BDA6` — two direct callsites:** the already documented State-5 selector-`0x34` and selector-`0x80/0x19` paths. It remains the only helper in this bounded shared-helper census that accepts an unrestricted packet-derived destination. Both call paths are phase/state downstream; selector `0x34) needs phase 1/3, while selector `0x80/0x19) needs State-5 dispatch from the nonzero-phase State-4 re-entry and the E1.bit4 admission flag.
+
+**Bounded result:** no additional ordinary copy/fill helper was found that independently seeds `FFFF82E0.bit6` before the Path-B phase prerequisite. This is not a proof that every computed pointer, callback, unknown indirect call, or alternate execution context is impossible; those remain separate search boundaries. It does close the named shared-helper set above. Preserve the earlier E0 direct-store and FFFF8224 progression-word censuses; do not rerun them.
