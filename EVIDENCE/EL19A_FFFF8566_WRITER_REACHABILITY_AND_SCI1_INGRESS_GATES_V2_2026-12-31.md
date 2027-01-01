@@ -156,3 +156,18 @@ This section supersedes the incorrect dispatch and polarity statements in §§5 
 - The previous claim that the poller command arrived through sub_2C2C0 is corrected to the sub_2C220 route. The later 0x34 edge remains a conditional copy capability, not evidence of an accepted transaction or a write to FFFF8566.
 
 The existing State-5 normal-transition boundary remains unchanged: the observed ordinary state-2-to-state-3 path carries selector 0x81, not selector 0x34. The newly joined path is the separate 0x80/0x08 bootstrap into sub_2C74E, followed by a subsequent selector-0x34 receive. Do not merge these as one normal State-5 0x34 transition.
+
+
+## 10. 2027-01-01 — Final branch-polarity correction for FFFF860D.bit5
+
+This section supersedes the incorrect FFFF860D.bit5 polarity in §9 above. The earlier §5 description, which states that bit5 clear enters the full State-6 setup and bit5 set takes the short path, is correct.
+
+At 0x2C642–0x2C644, the target executes TST #0x20,R0 followed by BT loc_2C652. On SH-2E, TST sets T when the masked result is zero, and BT branches when T=1. Consequently:
+
+- FFFF860D.bit5 CLEAR → branch to loc_2C652 → full setup and zero-fill.
+- FFFF860D.bit5 SET → fall through → sub_2C6DA(R4=0x80) short-response path.
+
+Thus the full-fill path is taken when bit5 is clear, not set. The previous §9 polarity statement is withdrawn. The full fill also clears FFFF860D as it lies inside the first fill range.
+
+This uses the Renesas SH-2E Software Manual's TST, BT and BT/S definitions (§§7.2.11–7.2.12 and 7.2.66):
+https://www.renesas.com/en/document/mas/sh-2e-software-manual
