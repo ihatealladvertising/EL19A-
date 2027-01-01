@@ -90,7 +90,7 @@ The BFR7B selection gates remain important:
 - `sub_BE2B8` explicitly clears live `FFFF3632.bit3` with `and #0xF7` / store at PCs `0xBE2C6–0xBE2CA`. Its known callers include `0x2B2D6`, `0x2D3F2`, and `0xBC9CC`; the broader lifecycle/setter semantics of the live bit remain open.
 - `FFFF3620.bit3=0`: calculated branch; bit3=1: fallback branch.
 - In the calculated branch, `FFFF85F4.bit6=0` selects `FFFF1D0A`; bit6=1 selects ROM `0x8F2C=0xFF`. The seven-sweep bit6 latch is driven by a rising edge of `FFFF1E6C.bit5), whose ordinary runtime producer is still unlocated.
-- In the fallback branch, nonzero `FFFF85D0` selects compare `0x0339` (825 counts); zero selects zero. The ordinary producer of `FFFF3620.bit3` is still unlocated.
+- In the fallback branch, nonzero `FFFF85D0` selects compare `0x0339` (825 counts); zero selects zero. The ordinary setter/source of live `FFFF3632.bit3` remains unlocated; `FFFF3620.bit3` is its known post-callback mirror.
 - The compare arithmetic is `floor(x×33×39/80)` with period 4125. This is a timer compare ratio, not a proven electrical duty polarity or physical actuator position.
 
 ## 5. Critical query-axis correction / unresolved physical domain
