@@ -1808,3 +1808,15 @@ Corrects the Section 15 shorthand: **FFFF3DE2.bit0 is an enable latch, not a bus
 `sub_B5600` is the only fixed-address positive writer found for DE2.bit0. It writes FFFF3DE3=0xFF (free sentinel), writes FFFF3DE2=1, then enters `loc_B4908`: state zero returns immediately; a nonzero FFFF3B9D state retries `sub_B560E` with selector 0 until submission returns 1. Its only direct caller is `sub_AFA9E` at PC 0xAFB06; `sub_AFA9E` itself has direct callers at 0x297EC and 0xB01C8 (the latter inside `callback_process_records_dispatch_30`).
 
 The fixed FFFF3DE3 owner-byte transitions are: initializer writes 0xFF; `sub_B560E` claims it with caller token 0 at 0xB5658 only when the sentinel is free; `sub_B5580` releases it to 0xFF on failed owner/enable check; SLE1 TXACK1 path releases it to 0xFF at 0xB56A8. The direct call graph's three `sub_B560E` call forms all pass selector 0. No ordinary fixed-address clear writer for DE2.bit0 was found. RAM reservation does not establish pre-init value; Path-B generic copy remains only a conditional out-of-band candidate, with no actual write or live event established. See [HCAN1 callback report §16](EVIDENCE/EL19A_HCAN1_CALLBACK_TABLE_INDEX_AND_HANDLER_TRACE_V1_2026-12-31.md#16-ffff3de2-enable-latch-and-ffff3de3-single-slot-ownership-lifecycle--2027-01-01). RECORD_ONLY.
+
+
+## 2027-01-01 — WO90375 Channel-7B software-gap closure
+
+Published `EVIDENCE/EL19A_WO90375_CHANNEL7B_REMAINING_SOFTWARE_GAPS_CLOSURE_V1_2027-01-01.md` and appended the controlling checkpoint to `CONTROL/WO90375.md` §27.
+
+- `FFFF3620.bit3` is a snapshot of live `FFFF3632.bit3`; `sub_BE2B8` clears it and the RAM/ROM/DMAC integrity monitor `sub_BE352` sets it for fail-safe fallback.
+- `FFFF1E6C.bit5` is a snapshot of live `FFFF1E77.bit5`; `sub_AF374/sub_AF410` generate the qualified one-sweep event, followed by the existing seven-sweep `sub_AF484` latch.
+- The ADF2 X query on its normal data arm is `FFFF8494>>8`, sourced from the periodic snapshot of A552-corrected `FFFF8496`; `FFFF8496` is derived from the `0x10FEA` ECT-indexed result and `0x0A552` multiplier. Keep the upstream TP-like engineering unit uncalibrated and preserve the separate literal-`0xFF` bypass arm.
+- Corrected `FFFF85A4` to 50 diagnostic RPM/count and `0x0F4AE` to 1,200–5,200 diagnostic RPM; withdraw the earlier ×400 interpretation. `FFFF85A9` is a distinct ×25 query.
+- Slot-1 `FFFF16E4/FFFF1D75/FFFF1D0B` is a bounded negative: no active direct R4=1 caller, producer or consequential consumer established; BFR7B uses the slot-0 snapshot `FFFF1D0A`.
+- No remaining issue from this bounded pass blocks software-side Channel-7B feed-forward PWM isolation. Separate physical and other WO90375 branches remain open. WO90375 lifecycle remains OPEN. RECORD_ONLY; no ROM, calibration, XML/XDF, or hardware changes.
