@@ -1,3 +1,20 @@
+## 2027-01-01 — MR18 usable-powerband and gearing goals
+
+Published [CONTROL/EL19A_MR18_USABLE_POWERBAND_AND_SHIFT_GOALS_2027-01-01.md](CONTROL/EL19A_MR18_USABLE_POWERBAND_AND_SHIFT_GOALS_2027-01-01.md) as the user-directed planning record for the current naturally aspirated MR18 tuning objective.
+
+- Reframed the EM1 comparison: the target is a broad powerband matched to the Versa 6MT, with useful post-shift recovery, not a requirement to reproduce B16/VTEC behavior or make peak power at 6,800–7,000 rpm.
+- Recorded the current user-confirmed hardware: M4R 2.0 intake manifold, pod intake, full catless header/exhaust, lightweight crank pulley and single-mass mid-weight flywheel. These are already installed and are not future bolt-on gains.
+- Recorded the first/second-gear wheel-hop and torque-steer concerns, acceptable midrange, and premature upper-band power decline. Calibration priority is controllable low-gear torque, useful midrange retention and reduced upper-band fall-off.
+- Classified the reference dynos in up/ as MR18 unless explicitly identified as MR20/M4R, per the user's clarification. They are comparison examples only, not the user's vehicle. The Tiida chart reports 147.24 engine hp / 134.51 wheel hp; the June 2025 chart has cropped / non-identical summary and cursor values; the Cube chart advertises +10.6 hp / +9.1 torque units. These support reference-region investigation, not a measured result or guaranteed output for the user's Versa.
+- Reconciled the 6,800–6,900 rpm question: this is potential shift headroom, not a requirement to make peak power there. The existing 7,000 rpm absolute engine-speed ceiling remains unchanged; it is not a recommended shift point and no 7,100 rpm extension is authorized.
+- Recorded the expensive MR20 crank/rod, high-compression piston and cam options as deferred pending a complete current-MR18 baseline and tune. The Wiseco 11:1 piston listing is an advertised MR20 application value, not an additive one-point compression change; actual assembled compression and fitment require measurement.
+- Locked the user's valvetrain constraint: retain OEM MR18DE springs and retainers; aftermarket springs/retainers and their added wear / maintenance burden are excluded. Any future cam regrind must demonstrate compatibility with the measured OEM valvetrain and lash geometry.
+- Identified the evidence needed next: repeatable dyno curve for the user's car; full curve and test conditions; VVT, airflow, fueling, ignition and temperature logs; exact gearbox / final-drive / tire data for shift-crossover analysis; and separate chassis / driveline investigation for wheel hop and torque steer.
+
+This is a planning / objective record only. The current car's actual output has not been established by the reference charts. No ROM bytes, calibration cells, XML/XDF, ECU state, vehicle hardware, or live calibration were changed or tested.
+
+---
+
 ## 2027-01-01 — service-selector source-byte packet-copy writer reachability
 
 Published `EVIDENCE/EL19A_SERVICE_SELECTOR_SOURCE_BYTES_PACKET_COPY_REACHABILITY_V1_2027-01-01.md` and a controlling source-offset correction in `CONTROL/WO90391.md`.
