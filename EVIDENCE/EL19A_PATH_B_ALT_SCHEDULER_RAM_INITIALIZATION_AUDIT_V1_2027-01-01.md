@@ -78,13 +78,13 @@ These ranges are kept distinct; only `[FFFF8000, FFFF8474)` is the Path-B state 
 ## 4. Distinguishing sub_24C70 from the fallback sub_275C
 
 The fallback initializer remains separately understood:
-- VBR=0, TRAPA#3E resolves to vector slot `0xF8), which points to `loc_26F8`.
-- `loc_26F8` calls `sub_2AA4` at `0x270A`; `sub_2AA4` calls `sub_275C` at `0x2AC2).
+- VBR=0, TRAPA#3E resolves to vector slot `0xF8`,  which points to `loc_26F8`.
+- `loc_26F8` calls `sub_2AA4` at `0x270A`; `sub_2AA4` calls `sub_275C` at `0x2AC2`. 
 - `sub_275C` clears `[FFFF8260, FFFF83CD)`, which also contains E0/E1/E3/E5.
 
 That is not the same path as the pinned f501 boot:
 - The pinned boot predicate selects VBR `0x20004` and enters `INT_TRAPA62`.
-- Its direct caller `sub_24C70` clears a larger block beginning at `FFFF8000), including the complete Path-B message/state region.
+- Its direct caller `sub_24C70` clears a larger block beginning at `FFFF8000`,  including the complete Path-B message/state region.
 - VBR-zero TRAPA#3E may still enter the fallback `loc_26F8` context later; the two initialization routines and vector contexts must not be conflated.
 
 ## 5. Selected alternate scheduler: copy/helper and callback boundary
