@@ -1,0 +1,145 @@
+# FFFF8566 Writer Reachability and SCI1 Ingress Gate Reconciliation V2
+
+**Date:** 2026-12-31  
+**Target:** stock `VERSA f501.bin`, FID `8CMCKRN5`, SH7058 / SH705822N  
+**Scope:** read-only static analysis of the pinned target listing and RAM byte/bit xref. No ROM, calibration, XML, XDF, or A2L content changed.
+
+> **This V2 supersedes V1.** V1 incorrectly attributed parser-state clearing to the State-6 fill, treated the State-5 `0x34` arm as reached by the observed `0x81` handshake, and misidentified one E3 bit0 clear site. The corrected startup and state-transition analysis is below.
+
+## 1. Executive result
+
+The three conditional writers of `FFFF8566` remain present, but the current evidence separates their existence from ordinary Path-B reachability:
+
+1. **Startup initialization:** `sub_2AA4` calls `sub_275C` at `0x2AC2`. Its RAM fills include `FFFF8212`, `FFFF821C`, `FFFF8220`, and the longword containing `FFFF82E3`. These initialize the parser state and RXI1 gate bytes to zero. The relevant fill is a startup/reset path, not the State-6 `0x80/0x08` fill.
+2. **State progression:** from initial `U32[FFFF821C] == 0`, `sub_2B4A4` takes its state-0 branch when `FFFF82E0.bit5` is clear, calls `sub_2C18A`, then stores state 1. On the next dispatch, state 1 calls `sub_2C164`; that routine enters `loc_2C00E`, clears `FFFF82E3.bit3`, resets `FFFF8212`, preserves `FFFF82E3.bit0`, and the caller advances `FFFF821C` to 2.
+3. **Correct RXI1 polarity:** `INT_SCI1_RXI1` calls `sub_2B9A4` only when `U32[FFFF8220] != 2`, `U8[FFFF8212] != 6`, and **both** `FFFF82E3.bit3` and `FFFF82E3.bit0` are clear.
+4. **State-5 reachability is narrower than V1 stated:** the observed state-2-to-state-3 transition validates `FFFF8003 == 0x81`. With `FFFF8220 == 0`, the same `sub_2B4A4` invocation immediately selects State 5 and dispatches that unchanged `0x81) selector. The `0x81) arm builds a response; it does not turn the selector into `0x34`. The State-5 `0x34) copy arm exists, but a normal parser route that reaches it with `FFFF8003 == 0x34` has **not** been identified.
+5. The State-6 `0x80/0x08` full fill remains a conditional zero writer covering `FFFF8566`, but its range starts at `FFFF8478` and does not clear parser fields below that address.
+
+Do not assign physical engineering meaning or units to `FFFF8566`. These findings establish static code paths and conditions, not a live transaction or ordinary engine-control producer.
+
+## 2. Startup RAM initialization
+
+`Poweron_Reset` at `0x264C` has a path to `sub_2AA4` at `0x26BE`; the separate stack-setup path beginning at `0x26F8` also calls `sub_2AA4` at `0x2708`. The `sub_2AA4` routine calls `sub_275C` at `0x2AC2`.
+
+`sub_275C` performs four-byte zero stores over these nominal intervals:
+
+| Start | End-exclusive comparison | Relevant contents |
+|---|---|---|
+| `FFFF7000` | `FFFF7235` | startup RAM |
+| `FFFF7238` | `FFFF7241` | startup RAM |
+| `FFFF7244` | `FFFF7248` | startup RAM |
+| `FFFF8000` | `FFFF825E` | includes `FFFF8212`, `FFFF821C`, `FFFF8220` |
+| `FFFF8260` | `FFFF83CD` | includes `FFFF82E0..FFFF82E3` |
+| `FFFF83D0` | `FFFF83E1` | startup RAM |
+| `FFFF83E4` | `FFFF840D` | startup RAM |
+
+The loops compare the incremented pointer against the end value after each dword store; the relevant parser addresses are well inside the listed intervals. Therefore the startup fill sets:
+- `FFFF8212 = 0`;
+- `U32[FFFF821C] = 0`;
+- `U32[FFFF8220] = 0);
+- `FFFF82E3 = 0), so bits 3 and 0 start clear;
+- `FFFF82E0 = 0), including bit5.
+
+This corrects V1's attribution. The State-6 fill does not initialize these parser fields; `sub_275C` does.
+
+## 3. State-0 → state-1 → state-2 setup
+
+`sub_2B4A4` reads `U32[FFFF821C]` at `0x2B4AE`.
+
+### State 0 to state 1
+
+For state 0, control reaches `loc_2B6DA`. It reads byte `FFFF82E0` through `FFFF82DC+4) and tests bit5 at `0x2B6E0–0x2B6E4). If bit5 is clear:
+- it calls `sub_2C18A` at `0x2B6E8);
+- the delay-slot path loads `R0=1) at `0x2B6EE);
+- the store at `0x2B70E) writes `U32[FFFF821C]=1).
+
+Startup `sub_275C` clears `FFFF82E0). In the audited fixed-base xref, no ordinary writer setting `FFFF82E0.bit5` was identified; the direct state-machine write at `0x2B55C` clears that bit. The state-0-to-1 branch is therefore statically available from the initialized condition, subject to any untraced indirect or external mutation.
+
+### State 1 to state 2
+
+When `U32[FFFF821C] == 1), `sub_2B4A4` calls `sub_2C164` at `0x2B670), then stores `U32[FFFF821C]=2) at `0x2B676).
+
+`sub_2C164` sets SCI1 SCR control bits and branches to `loc_2C00E` (not `sub_2C004`). In `loc_2C00E`:
+- GBR is set to `FFFF82D4);
+- the masks at `0x2C046–0x2C04E` operate on GBR+0x0F, i.e. `FFFF82E3), clearing bits 7, 6, 5, 4, and 3. **Bit0 is preserved**;
+- `FFFF8212` is written as zero at `0x2C062` (the preceding U16 store at `0x2C034` also clears `FFFF8210..FFFF8211)).
+
+Thus the ordinary state-1 setup reinforces the permissive RXI1 values for bit3 and the independent 8212 gate; it does not set or clear E3.bit0. Do not attribute this sequence to `sub_2C004`: `sub_2C004` calls `sub_2C18A` and branches to `loc_2C1C0`, while `loc_2C00E` is reached from `sub_2C164`.
+
+## 4. SCI1 RXI1 gates and E3 bit writers
+
+`INT_SCI1_RXI1` at `0x2B82C` first calls `sub_2B88A`, then applies the following gates:
+
+| Field | Test | Parser proceeds when |
+|---|---|---|
+| `U32[FFFF8220]` | compare equal to 2 at `0x2B844–0x2B850` | value is not 2 |
+| `U8[FFFF8212]` | compare equal to 6 at `0x2B856–0x2B85A` | value is not 6 |
+| `FFFF82E3.bit3` | `TST #8` / `BF/S` at `0x2B860–0x2B862` | bit is clear |
+| `FFFF82E3.bit0` | `TST #1` / `BF` at `0x2B868–0x2B86A` | bit is clear |
+
+If all conditions pass, the ISR calls `sub_2B9A4` at `0x2B86C`. TST sets T when the masked result is zero; BF/BF-S exits when the bit is set. The required E3 polarity is **clear/clear**, not set/set.
+
+### E3.bit3
+
+- `sub_2B792` with R4=0 clears bit3 using `AND #0xF7` at `0x2B7B0).
+- With nonzero R4, `sub_2B792` can OR `0x08` at `0x2B7EA`, setting the parser inhibit/skip bit.
+- `sub_2DE1C` has conditional bit3 set/clear operations at `0x2E3A8`, `0x2E470), and `0x2E4C2).
+- State-6 `0xA0) handling in `sub_2D104` can call `sub_2B792` with R4=`0xA0` when `FFFF34B2.bit5` is clear.
+
+Treat bit3 setters as parser inhibition, not receive enable.
+
+### E3.bit0
+
+`sub_2B88A` is called at RXI1 entry. Under its qualified SCI status / port-direction conditions it clears E3.bit0 with indexed `AND.B #0xFE` at `0x2B8B4` (R0=3 while GBR=`FFFF82E0`, so the effective address is `FFFF82E3`). The later `AND.B #0xFE` at `0x2B8D6` is **not** an E3 write: R0 has been set to zero at `0x2B8D2`, so that instruction clears `FFFF82E0.bit0`. No ordinary direct 0-to-1 setter for E3.bit0 was identified in the audited fixed-reference paths.
+
+Other writes: `sub_2B4A4` at `0x2B614` clears E3.bit6 and preserves bits0/3; `sub_30688` sets bit6. `sub_2C004` does not clear E3; the E3 masks belong to `loc_2C00E` on the state-1 path above.
+
+## 5. State-6 `0x80/0x08` fill is separate
+
+The State-6 dispatcher `sub_2C2C0` reaches `loc_2C634` for `U8[FFFF8003] == 0x80` and `U8[FFFF8004] == 0x08`.
+
+At `0x2C640–0x2C644`, the code tests `FFFF860D.bit5). SH-2 TST/BT semantics mean bit5 clear enters the full setup branch; bit5 set takes the short response.
+
+`update_state_2F14_and_status_bits` is callback slot 3 (one-based) in the `sub_20DCE` callback table at ROM cell `0x21884). Selected state classes 2/3/4 set `FFFF860D.bit5` at `0x248B2`; other selected classes clear it at `0x248A6).
+
+The full fill stores zero over nominal range `[FFFF8478, FFFFB614)` (start literal `0x13B00`, end literal `0x13B1C`), four bytes at a time. It includes `FFFF8566` and `FFFF860D), but it **does not include** `FFFF8212`, `FFFF821C`, `FFFF8220`, or `FFFF82E3`, all of which are below `FFFF8478`. After the fill, `sub_2C74E` temporarily enables SCI1 RE/RIE at `0x2C7A2` and later clears those bits at `0x2C81C`. The branch is a conditional target-data zero-fill and SCI setup, not the source of parser-state initialization.
+
+## 6. State-5 dispatch and the `0x81` / `0x34` boundary
+
+The direct caller map in the pinned listing has one callsite to `sub_2C220`, at `0x2B6F6` inside `sub_2B4A4`. The State-5 dispatcher checks `U8[FFFF8003]); selector `0x34` branches to `sub_2C574` at `0x2C242–0x2C246`.
+
+However, the traced ordinary transition into State 5 is not a selector-`0x34` transition:
+
+1. With outer state 2 and `FFFF8220 == 0`, `sub_2B4A4` checks the segmented checksum via `sub_2BD18`, then requires `FFFF8001` in `{0x10,0x11,0x01}`, `FFFF8002 == 0xFD), and **`FFFF8003 == 0x81`** before storing `U32[FFFF821C]=3) at `0x2B504).
+2. The nonzero phase branch for `FFFF8220 == 1) or `3` also requires `FFFF8003 == 0x81` at `0x2B542–0x2B54C) before selecting state 3.
+3. For state 3 and `FFFF8220 == 0`, the same `sub_2B4A4` invocation selects local state 5 at `0x2B680–0x2B688) and calls `sub_2C220` immediately. The unchanged selector remains `0x81` and is dispatched to `loc_2CBD8`, which builds an outgoing response in the `FFFF810A` message buffer. It does not change `FFFF8003) to `0x34`.
+4. After the State-5 handler, the caller checks for selector `0xA1`; otherwise it stores outer state 4 at `0x2B70E). The observed `0x81` route therefore proceeds to state 4, not to a second State-5 `0x34` dispatch on the same buffer.
+
+**Reachability disposition:** the `0x34` branch and generic copy helper are real conditional code, but the audited normal state-2 → state-3 → state-5 path uses `0x81` and does not reach that arm. No other producer of outer state 3 paired with State-5 selector `0x34` has been established. A separate control/indirect-write route remains possible, but is not proven. Do not claim that a packet-directed write to `FFFF8566` has been shown reachable in an ordinary accepted serial session.
+
+### Selector-`0x34` copy semantics (conditional capability)
+
+If State 5 is entered with `U8[FFFF8003] == 0x34`, `sub_2C574` calls `sub_2BD74` with effective offset zero (delay slot at `0x2C57E` is `MOV #0,R4`). The helper assembles a big-endian U32 destination from `FFFF8005..FFFF8008`; count is `FFFF8009`; payload begins at `FFFF800A). `sub_2BDA6` copies payload bytes to the supplied destination, rejects 8-bit source-index wrap (maximum non-wrapping count 250), and has no local destination-region whitelist. `sub_2BDEA` reads back the destination. This remains a conditional generic memory-copy capability, not proof of accepted transaction or live write.
+
+## 7. Relation to the three `FFFF8566` writers
+
+1. **State-6 `0x80/0x08):** conditional full zero-fill covers `FFFF8566`; not a parser-state clear.
+2. **State-5 `0x34):** packet-supplied pointer/count/payload copy; generic helper has no local destination whitelist, but the ordinary state-3/State-5 route traced above is keyed on selector `0x81), so the `0x34) transaction path is not established.
+3. **Registered service `0x74):** descriptor/CRC-based copy bounded to `[FFFF8500, FFFFB D00)` (without the space: `FFFFBD00`), which includes `FFFF8566). The required service state and an actual transaction remain unobserved.
+
+No continuous normal engine-control writer for `FFFF8566` has been established.
+
+## 8. Limits and disposition
+
+Still unobserved:
+- live execution of the State-6 fill or any of the pointer-directed copies;
+- an accepted selector-`0x34` transaction targeting `FFFF8566`;
+- another outer-state-3 producer / alternate route that reaches the `0x34` State-5 arm;
+- global session/authorization semantics for the Path-B serial protocol;
+- an actual registered service-`0x74` transfer;
+- physical engineering meaning or units of `FFFF8566`.
+
+**Disposition:** keep `FFFF8566` raw. Retain all three conditional writer mechanisms, but mark ordinary Path-B selector-`0x34` reachability **unproven**. The controlling RXI1 polarity is E3 bits3/0 clear; parser initialization comes from `sub_275C`, followed by the state-0/1 setup sequence, not the State-6 fill. `WO90391` remains OPEN/P1.
+
+**Source anchors in pinned listing:** `sub_275C` / `sub_2AA4` at ROM `0x275C` / `0x2AA4`; startup calls `0x26BE`, `0x2708`; state transitions and dispatch `0x2B4A4–0x2B72A`; SCI1 RXI1 `0x2B82C–0x2B86C); state-1 setup `sub_2C164` / `loc_2C00E`; State-6 fill `loc_2C634); State-5 dispatch `sub_2C220` / `sub_2C574`.
