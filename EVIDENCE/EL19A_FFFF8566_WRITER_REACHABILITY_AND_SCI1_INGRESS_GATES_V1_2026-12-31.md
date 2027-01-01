@@ -1,3 +1,5 @@
+> **Superseded:** this V1 contains interim conclusions that were corrected after the startup RAM-init and State-5 transition were traced. Use [V2](EL19A_FFFF8566_WRITER_REACHABILITY_AND_SCI1_INGRESS_GATES_V2_2026-12-31.md) as the controlling report. In particular, the State-6 fill does not clear parser-state RAM, and ordinary selector-0x34 reachability has not been established.
+
 # FFFF8566 Writer Reachability and SCI1 Ingress Gate Reconciliation V1
 
 **Date:** 2026-12-31  
