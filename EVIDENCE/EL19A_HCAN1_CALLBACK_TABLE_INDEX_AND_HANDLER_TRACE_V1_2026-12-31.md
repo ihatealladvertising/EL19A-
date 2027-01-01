@@ -197,14 +197,14 @@ The prior description of the 0x163B8 array as the all-null optional table remain
 The status bits used around this pipeline have different roles:
 
 - The buffer-parse gate is bit 6. In loc_B4D58, the channel-1 status byte at FFFF3DAC is tested; if bit 6 is clear the branch skips parsing, and if set the code clears it and calls sub_B49D0 with channel index 1. In loc_B4D8A, the same pattern applies to FFFF3DA8 and channel index 0.
-- The later callback-dispatch gate is bit 2. In loc_B4C44, TST #4 followed by BT skips the callback when bit 2 is clear. When bit 2 is set, the routine clears bit 2 before reading the selector at FFFF3DA9 / FFFF3DAD and dispatching through 0x163C0 + 24*ID.
+- The callback-pending gate is bit 2 and is evaluated in loc_B4C44's initial per-channel loop, before the subsequent bit-6 buffer-parse checks. TST #4 followed by BT skips the callback when bit 2 is clear. When bit 2 is set, the routine clears bit 2 before reading the selector at FFFF3DA9 / FFFF3DAD and dispatching through 0x163C0 + 24*ID.
 
 This supersedes the earlier Section 2 sentence that gave the wrong bit-2 polarity. Bit 2 set is the pending-callback condition; bit 2 clear is the skip condition. Bit 6 is the separate gate that allows the buffer to be parsed and the selector field to be refreshed.
 
-The order of work inside the broader ATU31 callback worker and the asynchronous status handoff do not establish an exact CAN-to-callback latency or fixed period. The static gates and dispatch tables are resolved; the producer lifecycle for every pending bit is not fully promoted here.
+The bit-2 callback loop runs before the bit-6 buffer-parse checks within this loc_B4C44 invocation. The asynchronous status handoff and ATU31 worker scheduling do not establish an exact CAN-to-callback latency or fixed period. The static gates and dispatch tables are resolved; the producer lifecycle for every pending bit is not fully promoted here.
 
 ### 11.6 Bounded conclusion
 
 A valid mailbox-30/27 frame can place its second data byte unchanged at FFFF3DBC[0]. A mailbox-29 simple frame can place its second data byte at FFFF3BA4[0]; the segmented path can place its first copied application byte there. The traced copies do not exclude 0x10 or 0x27 in those selector positions. The lookup maps those values to IDs 0 and 8, respectively, and the corresponding ID-specific parser entries and later callback entries are present.
 
-This establishes static source-to-buffer-to-selector and table reachability, conditional on the receive, bit-6, and later bit-2 gates. It does not establish that either value appeared on the vehicle's CAN bus, that a receive frame was accepted in a live session, that either final callback executed, or that this route writes Path-B state / FFFF82E3. RECORD_ONLY.
+This establishes static source-to-buffer-to-selector and table reachability, conditional on the receive framing, the bit-6 selector-parse gate, and the separate bit-2 callback-pending gate. The bit-2 callback loop is evaluated before the bit-6 parse pass in loc_B4C44. It does not establish that either value appeared on the vehicle's CAN bus, that a receive frame was accepted in a live session, that either final callback executed, or that this route writes Path-B state / FFFF82E3. RECORD_ONLY.
