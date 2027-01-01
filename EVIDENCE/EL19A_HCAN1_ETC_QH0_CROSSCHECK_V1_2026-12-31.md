@@ -1,0 +1,93 @@
+# EL19A HCAN1 ↔ ETC/QH0 Cross-Check V1 — 2026-12-31
+
+**Disposition:** RECORD_ONLY / bounded static cross-check.  
+**Target:** stock `VERSA f501.bin`, FID `8CMCKRN5`, SH7058 / SH705822N.  
+**ROM SHA-256:** `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`.  
+**Pinned annotated LST SHA-256:** `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`.
+
+## 1. Executive result
+
+The reviewed HCAN1 transmit and receive paths do **not establish a command path from the traced ETC/QH0/TVO state into an external throttle controller**. Nor does the reviewed receive/parser path establish a CAN-originated write to the identified ETC/QH0 state.
+
+This is a bounded result, not a global statement that CAN is unrelated to ETC. The transmit-service dispatcher, non-null receive parsers beyond the few decoded IDs, computed-pointer aliases, and any external controller/peer semantics are not all resolved. No live CAN traffic or physical interface was tested.
+
+## 2. ETC/QH0 state used as search anchors
+
+The cross-check reused the already reconciled target-side state path rather than rediscovering it:
+
+- QH0 inverse-model branch: `FFFF1640/FFFF164C/FFFF1D72/FFFF1614/FFFF161A`.
+- F3D6/F3DE TVO-limit calculations: staged results `FFFF33EA` and `FFFF2C92`, derived from the paired 8-point curves and their separate clamps.
+- Airflow/throttle-conditioning branch: `FFFF1840 → FFFF1810`; `FFFF1820` is the prior filtered sample used by the MAF lead-lag/derivative calculation, not a proven throttle-position feedback word.
+- The existing target-side ETC report stops at internal state/monitor consumers. It does not identify a motor PWM, H-bridge register, unique external command frame, output pin, driver input, blade angle, or actuator polarity.
+
+These are software state anchors only; no new physical units or actuator identities are assigned here.
+
+## 3. Transmit-side checks
+
+### 3.1 MB28 fixed transmit helper
+
+The bounded mailbox evidence identifies MB28 as the active transmit mailbox in the inspected mailbox subset. The helper `sub_B5580`:
+
+- sets the MB28 identifier/control word to `0x7E80` (standard-ID candidate `0x7E8`) and DLC 8;
+- copies eight bytes from `FFFF3DD0–FFFF3DD7` to MB28 data `FFFFDC88–FFFFDC8F`;
+- requests transmission through TXPR1 bit `0x1000` under its state/argument gates.
+
+The byte-producer audit for `FFFF3DD0–FFFF3DD7` attributes the observed payload construction to protocol/header bytes, local CAN protocol state (including `FFFF3B8E)), constants, and zero-fill/template operations. It found no exact or fully explained transformed relationship from those eight bytes to the named OBD/Consult diagnostic source fields or to the QH0/TVO anchors above. It is therefore a transport/protocol staging buffer in this evidence, not a demonstrated stream of engine torque/throttle signals.
+
+A separate interrupt-side response path writes the response-shaped bytes `03 71 81 01 00 00 00 00` after matching `03 31 81 01`. Keep this response builder distinct from the `FFFF3DD0` producer family even though the transmit helper/reporting context uses MB28. This is evidence of a diagnostic/service-shaped response path, not a proven ETC command.
+
+### 3.2 Service-record transmit dispatcher
+
+`sub_AFE5A` walks 30 records rooted at `FFFF9A66` and writes HCAN1 TX priority/request registers `FFFFD820/FFFFD822`. This proves controller transmit-request mechanics. The record-to-message mapping, message ID, payload, peer, and any relation to the ETC/QH0 state remain unresolved. It must not be conflated with the MB28 `sub_B5580` buffer-copy path or treated as proof that every service record is an engine-control command.
+
+### 3.3 Address-pair cross-check
+
+The bounded repository/code-evidence search for direct pairings between the listed ETC/QH0 state anchors and the known HCAN1 request/payload locations found no concrete instruction-level join. In particular, no established route was found from those anchors to:
+
+- TX request registers `FFFFD820/FFFFD822`;
+- MB28 source buffer `FFFF3DD0–FFFF3DD7`;
+- MB28 hardware payload `FFFFDC88–FFFFDC8F`.
+
+This search is a cross-check against the current indexed evidence and direct address-pair references. It is **not** a proof that no computed-pointer, shared-structure, callback, or off-chip route exists.
+
+## 4. Receive-side checks
+
+The known HCAN1 receive ISR `INT_HCAN1_RM1` services mailboxes 30, 29, and 27.
+
+- MB30/MB27 route through `sub_B5392`, which validates the frame and stages seven bytes at `FFFF3DBC–FFFF3DC2), with adjacent parser state at `FFFF3DB2/FFFF3DAC`.
+- MB29 routes through `sub_B437E`; simple frames are copied to `FFFF3BA4–FFFF3BAA`, while segmented data is reassembled in the CAN-local `FFFF3Bxx` area.
+- The first byte of the selected application buffer is mapped through ROM table `0x165F0`. Separate parser and final-callback pointer arrays exist at `0x163BC) and `0x163C0) with 24-byte stride.
+- In the final-callback array, only IDs 0 and 8 have non-null pointers: ID 0 to `0xB54B8`, and ID 8 to `sub_B86C0`. The detailed trace additionally resolves parser ID 0, ID 8 and the ID 0x0E state-preparation path. These lead to event/status handling or watchdog/timer/exception-control behavior, not to a proven ETC command sink.
+
+The seven-byte receive staging area has not been exhaustively joined to every later consumer for all parser IDs. The current receive trace also does not establish that the reviewed frames carry a QH0/TVO quantity or write any of the identified ETC/QH0 anchors. No accepted live CAN frame, actual callback execution, or external peer identity is established.
+
+## 5. Separate service-selector path — remaining interface lead
+
+`sub_B0A5C` is a separate selector/payload decoder. It reads `FFFF2F5C` (selector) and `FFFF2F5D` (byte payload), then writes selected byte fields in the `FFFF9916` source-state block. Recorded selectors include `0x20/0x21/0x30/0x31/0x32/0x40/0x41/0x42), which address offsets `+0x09) through `+0x10).
+
+The upstream producer/transport for `FFFF2F5C/FFFF2F5D` and its relationship to HCAN1 are unresolved. This path should remain separate from the ADC/task-derived `FFFF992E → FFFF9878 → pedal-progression/blend → FFFF1000` normal-control bridge. In particular, the existence of selector writes into `FFFF9916` does not demonstrate an HCAN1-to-APS/QH0 path.
+
+**Best remaining software discriminator:** trace the concrete producer/transport caller that supplies `FFFF2F5C/FFFF2F5D`, then test whether its selector-driven writes enter any already proven ETC/QH0 consumer. Stop at the first unresolved transport/indirect-call boundary; do not infer CAN ownership from the Z20 code region alone.
+
+## 6. Disposition
+
+| Question | Result |
+|---|---|
+| Does the known MB28 transmit payload carry identified QH0/TVO state? | **Not demonstrated; bounded payload provenance instead supports protocol/header/state data.** |
+| Does the 30-record TX request loop map an ETC command frame? | **Unresolved.** Request registers are proven; record/message semantics are not. |
+| Does the decoded HCAN1 receive/callback path write identified ETC/QH0 state? | **Not demonstrated in the decoded routes.** |
+| Is HCAN1 globally excluded as an external throttle-controller interface? | **No.** The message/peer mapping and remaining ingress/indirect paths are incomplete. |
+| Is a physical ETC actuator endpoint established elsewhere in the ROM? | **No.** Existing target-side boundary remains internal software state/monitor logic. |
+
+## 7. Non-changes and reuse
+
+Reused without repeating the underlying work:
+
+- `EVIDENCE/EL19A_ETC_QH0_SELECTOR_AND_OUTPUT_BOUNDARY_V1_2026-12-31.md`
+- `EVIDENCE/EL19A_HCAN1_CALLBACK_TABLE_INDEX_AND_HANDLER_TRACE_V1_2026-12-31.md`
+- `EVIDENCE/ROM_CARTOGRAPHY_2026-12-29/EL19A_Z20_SERVICE_RECORD_TO_HCAN1_DRILLDOWN_2026-12-29.md`
+- `EVIDENCE/ROM_CARTOGRAPHY_2026-12-29/EL19A_Z21_PAYLOAD_STAGING_TO_CONSUMER_DRILLDOWN_2026-12-29.md`
+- `CONTROL/ARCHIVE/2026-12-13/WO65108.md` and `WO65260.md)
+- `EVIDENCE/EL19A_ROM_CARTOGRAPHY_V12_FFFF9916_SOURCE_BLOCK_TRACE_2026-12-26.md)
+
+No ROM bytes, live ECU contents, calibration cells, V23/V24 XML, XDF, axes, scalings, patcher, or live descriptor manifest were changed. No live bus capture, vehicle test, or physical hardware manipulation was performed. This is documentation/evidence only.
