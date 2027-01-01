@@ -219,3 +219,72 @@ The receive helpers do not raise the channel-0 and channel-1 parse-pending flags
 - The mailbox-29 0x10-class segmented-start branch at loc_B45DE instead stages payload beginning at mailbox byte 2 into FFFF3BA4 and updates fragment state. That start-fragment branch does not itself follow the simple-path call to sub_B5356. Do not infer that every segmented start fragment immediately raises FFFF3DA8.bit6; the complete fragment-completion-to-parse-pending handoff remains unpromoted here.
 
 This narrows the producer trace without claiming accepted segmented-message completion or a live parser/callback pass.
+
+
+## 12. Callback-pending bit-2 producers and parser-to-handler paths — 2026-12-31
+
+### 12.1 Single positive bit-2 setter and its exact condition
+
+The positive writer found for the per-channel callback-pending bit is sub_B52CE. It establishes GBR=FFFF3DA8 and uses the channel index in R4 to test the companion status byte at FFFF3DB4+channel. It ORs 0x04 into FFFF3DA8+4*channel only when:
+- U8[FFFF3DB4+channel] == 0; and
+- R5 == 0.
+
+The other work after the condition (sub_B5104 and channel-0 bookkeeping) does not create another bit-2 writer. sub_B5104 does not set FFFF3DB9.bit2. loc_B4C44 is the consumer: when channel bit2 is set, it clears the bit before selecting the final callback pointer. Startup/reset sub_B4B86 clears bit2 for both channel status bytes; it sets channel-0 bit1 and leaves channel-1 bit1 clear.
+
+There are two distinct ways into the setter.
+
+### 12.2 Parser/status route through sub_B512A
+
+sub_B512A is the shared parser-side wrapper. It reads channel status FFFF3DA8+4*channel. If bit1 is clear, it takes loc_B52BA; that block explicitly sets R5=0 and calls sub_B52CE with the channel index in R4. Thus the caller's original R5 value is not decisive on this branch. The setter still refuses to set bit2 if the companion status byte FFFF3DB4+channel is nonzero.
+
+If bit1 is set, sub_B512A takes its longer status-qualified path. Several error/status codes (including 0x11/0x12/0x80) can route toward the setter, but sub_B52CE's independent companion-byte-zero test remains controlling. Therefore do not reduce all calls to sub_B512A to an unconditional bit2 set.
+
+### 12.3 Channel-0 preparation message: selector ID 0x0E / raw byte 0x3E
+
+The mapping table at 0x165F0 maps raw source byte 0x3E to parser ID 0x0E. Its parser pointer at 0x163BC+24*0x0E is 0x000B5524 (sub_B5524). Its final callback pointer at 0x163C0+24*0x0E is null.
+
+sub_B5524 accepts a one-byte payload:
+- payload 0x02 calls sub_B4982, which clears bit1 of FFFF3DA8+4*channel, then reaches the common sub_B512A call;
+- payload 0x01 reaches the common call without that explicit bit1 clear;
+- other payloads, or a payload length other than one, write status code 0x12 into FFFF3DB4+channel before calling sub_B512A.
+
+For the 0x02 case, the clean-state path is concrete: the parser clears channel bit1; sub_B512A then takes its bit1-clear branch, forces R5=0, and sub_B52CE raises bit2 provided FFFF3DB4+channel remains zero. This provides a channel-0 state-preparation path despite channel-0 bit1 being set by startup initialization.
+
+Important limitation: ID 0x0E has a null final-callback pointer. The resulting bit2 is consumed by loc_B4C44 with no final handler call for that ID. The value of this parser is its state transition (clearing bit1), which can leave a later ID-0 or ID-8 parser event eligible to raise bit2. The two-stage sequence is statically possible; no live message sequence is observed.
+
+### 12.4 Parser ID 0: event staging and final handler 0xB54B8
+
+sub_B5428 accepts a one-byte payload in the set {0x81, 0xC0, 0x85, 0xFA, 0xFB}. It stores the accepted event byte in FFFF3DA4. Other payloads set FFFF3DB4+channel to 0x12. The parser then calls sub_B512A with an original R5 value of 1.
+
+When channel bit1 is clear, sub_B512A's loc_B52BA path replaces that R5 value with zero. If the companion byte remains zero, sub_B52CE sets the channel's bit2. The later final callback lookup uses the selector ID already staged in FFFF3DA9/FFFF3DAD; ID 0 selects entry 0xB54B8. That handler consumes FFFF3DA4, performs the event/status update, and clears the event byte.
+
+Thus for a channel already eligible (channel 1 starts with bit1 clear), a valid ID-0 event can stage the event and set pending bit2, subject to the companion status being zero. Channel 0 can become eligible after its bit1 is cleared by a qualifying state-preparation path such as ID 0x0E / payload 0x02.
+
+### 12.5 Parser ID 8: direct invocation plus pending callback path
+
+sub_B7AA6 selects either the normal ID-8 parser sub_B7890 or a special handler sub_B7A68 based on sub_B4976's result.
+
+- In the normal parser, the payload byte must be 0x81. The success route has several additional RAM/status/threshold qualifications. When those pass, it calls sub_5CF44 and invokes sub_B86C0 directly at PC 0xB7944. It then reaches the common sub_B512A call at 0xB7982. Failure routes write 0x22 or 0x11 into FFFF3DB4+channel before that call, which blocks the sub_B52CE bit2 write.
+- The special 0xFA / 0xFB handling uses sub_B7A68 and its subordinate branches. Some qualified paths can also reach sub_B86C0 directly (including the 0xFA path through 0xB7A1C); error/status paths write a nonzero companion code before sub_B512A. Do not promote every FA/FB message to a successful callback event.
+
+There are therefore two distinct ways sub_B86C0 can run for ID 8: a direct parser-side invocation when the ID-8 parser's qualifications pass, and the later loc_B4C44 final callback pointer at 0x163C0+24*8. These are separate calls in the code. The existence of the direct parser call is not proof that the pending-bit path also ran in a given transaction.
+
+### 12.6 Independent channel-0 SLE1 event route through sub_B4E30
+
+sub_B4E30 is a second entry route to sub_B52CE that bypasses sub_B512A's channel-bit1 gate.
+
+- It first copies its input R4 to R5, then examines FFFF3DB9.bit2. If this global latch bit is set, it clears that bit and returns without calling sub_B52CE. If clear, it passes the saved R5 value to sub_B52CE while setting R4=0 in the branch delay slot. This route can therefore only attempt to set the channel-0 pending bit.
+- The HCAN1 SLE1 ISR reaches sub_B48AC when the relevant HCAN1 transmit-acknowledgement bit is set. sub_B48AC checks FFFF3B9D; values 0x30 and 0x50 reach loc_B48F8, which calls sub_B4E30 with R4=0 in the delay slot. If FFFF3DB9.bit2 is clear and FFFF3DB4 is zero, sub_B52CE can set FFFF3DA8.bit2 even if channel-0 bit1 remains set.
+- Five direct sub_B4E30 callsites are present in the listing. Four supply nonzero R4 values (3, 3, 2, and 5) and therefore pass nonzero R5, so they cannot satisfy sub_B52CE's R5==0 set condition. The SLE1 loc_B48F8 caller is the direct zero-argument case.
+
+The SLE1 route is a conditional hardware-event path, not a demonstrated runtime event. The global FFFF3DB9.bit2 latch's broader meaning/lifecycle is not assigned here; sub_B5104 does not set it.
+
+### 12.7 Consolidated conclusion and remaining bounds
+
+The per-channel callback-pending bit is set by sub_B52CE, under a companion-byte-zero and R5-zero gate. Its two upstream entry families are:
+1. parser/status calls through sub_B512A, whose bit1-clear branch explicitly supplies R5=0; and
+2. sub_B4E30, which can supply channel index 0 / R5=0 from the qualifying HCAN1 SLE1 path.
+
+For channel 0, ID 0x0E / payload 0x02 provides a parser-side way to clear bit1; a later valid ID-0 event may then set bit2 and stage an event for 0xB54B8. ID 8 has qualified parser-side direct calls to 0xB86C0 as well as the later final-callback pointer. A null callback slot such as ID 0x0E may consume a pending flag without calling a final handler.
+
+These are static control/data-flow paths only. They do not prove a live accepted CAN message, actual HCAN1 SLE1 acknowledgement, callback execution, or CAN-to-Path-B / FFFF82E3 write. The parser bit-6 scheduling and final callback bit-2 consumption remain separate stages, with bit-2 consumption occurring before the later bit-6 parse loop in loc_B4C44. RECORD_ONLY.
