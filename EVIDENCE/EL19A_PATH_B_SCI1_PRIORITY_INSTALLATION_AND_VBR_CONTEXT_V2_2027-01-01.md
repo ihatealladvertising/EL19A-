@@ -99,7 +99,7 @@ The main-vector and alternate-vector outcomes must be distinguished by the **cur
 
 Under VBR=`0x20004`, the vector at `0x20100` (User TRAPA 63, immediate `0x3F`) points to `alt_Poweron_Reset`. That handler sets VBR to `0x20004` again and jumps to `INT_TRAPA62`, which reruns its setup including the IPRK priority configuration.
 
-Under VBR=0, TRAPA#3F resolves to the main-vector handler at `0x4250` (HCAN1 TX-ack path; ends in RTE and does not call the priority-9 writer). The main-vector TRAPA#3E target is `0x4304` (HCAN1 RX/status handler; also does not install IPRK). These main-vector targets are correct **only when VBR=0**; they do not describe the stock pinned startup branch before any later VBR change.
+Under VBR=0, the SH7058 instruction-exception vector formula is `VBR + (vector number × 4)`. Therefore TRAPA#3E reads vector slot `0x000000F8`, which contains `loc_26F8`; TRAPA#3F reads `0x000000FC`, which contains `Poweron_Reset` at `0x264C`. `loc_26F8` calls `sub_2AA4` at `0x270A` and performs the fallback reset/setup sequence; `Poweron_Reset` re-evaluates the pinned boot predicate, which selects VBR `0x20004` and TRAPA#3E into `INT_TRAPA62`. The earlier V2 assignments of VBR-zero TRAPA#3E/#3F to `0x4304`/`0x4250` were incorrect and are withdrawn. Those addresses are not the main-table targets for these trap immediates. This vector formula is confirmed by SH7058 Hardware Manual Rev.3 Table 6.4.
 
 The six literal TRAPA#3F callsites remain context-sensitive: `0x24B94`, `0x24C48`, `0x2A17C`, `0x2C946`, `0x9A964`, and `0xACF72`. In particular, the Path-B poller call at `0x2C946` runs with the current VBR context; if VBR is still `0x20004`, it enters `alt_Poweron_Reset` and restarts the alternate scheduler; if a later code path has switched VBR to 0 or a custom RAM table, the vector target differs. Do not globally assign one vector target to all six callsites without the runtime VBR state.
 
@@ -129,3 +129,20 @@ The earlier E0.bit6 lifecycle notes correctly identify the contents and effect o
 This does not weaken the fixed ISR setter at `sub_2B88A:0x2B8B8), its SSR1.FER / PCDR_W.bit1 gates, or the boot-time IPRK9 installation. It does reopen a separate initialization question: how the selected alternate scheduler path initializes the Path-B parser/latch fields before their first scheduled use. The 122-entry callback group and other early setup calls must be checked for those fields; this is the next RAM-state discriminator.
 
 **Supersession:** use this Section 7 caveat wherever lifecycle V1 or first-seed V3 describes the `sub_275C` zero-fill as the ordinary selected f501 boot initialization. Those statements describe the fallback branch unless an independent caller is proven.
+
+
+## 8. 2027-01-01 — Main VBR-zero TRAPA vector correction
+
+This section corrects the VBR-zero TRAPA target paragraph in Section 5 above; it is written here as an explicit erratum for downstream work-order references.
+
+Renesas SH7058 Hardware Manual Rev.3 Table 6.4 defines instruction-exception vector addresses as `VBR + (vector number × 4)`. The TRAPA immediate is the vector number. In the pinned LST's main vector table:
+- `0x000000F8) (VBR 0 + 0x3E×4) contains `0x000026F8`, `loc_26F8`.
+- `0x000000FC) (VBR 0 + 0x3F×4) contains `0x0000264C`, `Poweron_Reset`.
+
+The LST bytes at vector-table line `off_60` place `loc_26F8` at offset `0x98` from `0x60` (= `0xF8`) and `Poweron_Reset` at `0xFC). `loc_26F8` calls `sub_2AA4` at `0x270A), so the fallback `sub_275C` zero-fill can be invoked through VBR-zero TRAPA#3E. A VBR-zero TRAPA#3F re-enters `Poweron_Reset`; with the pinned ROM guards/signature it selects VBR=`0x20004` and transfers to `INT_TRAPA62` through TRAPA#3E.
+
+Under VBR=`0x20004`, the same calculations resolve to `0x200FC` → `INT_TRAPA62` for #3E and `0x20100` → `alt_Poweron_Reset` for #3F. Under custom RAM VBR values, the vector targets are correspondingly table-dependent.
+
+**Withdrawn statement:** main VBR-zero TRAPA#3E/#3F targets are not `0x4304`/`0x4250`. Do not use that mapping in any callsite analysis. It does not change the selected pinned boot result (VBR=`0x20004), IPRK9 installation, or the still-open question of which initialization calls execute before first Path-B use.
+
+Manual reference: Renesas SH7058 Hardware Manual Rev.3, Table 6.4, [official manual](https://www.renesas.com/en/document/mah/sh-2e-sh7058-f-ztat-tm-hardware-manual).
