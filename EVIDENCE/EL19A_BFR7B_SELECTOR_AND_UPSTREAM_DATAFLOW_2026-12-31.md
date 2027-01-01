@@ -244,3 +244,73 @@ Sources: `CONTROL/WO90391.md` (2026-12-31 caller, parser-gate and dispatch corre
 - Accepted packet naming `FFFF1E6C`, successful destination write, and later runtime value: **not observed / unresolved**.
 
 The remaining producer question is therefore narrowed: do not repeat the fixed-address xref. Resolve whether an accepted Path-B state-5 request can actually supply `FFFF1E6C` as its destination (or whether an opaque copy/indirect path does so). Until then, do not claim that bit 5 is always clear, that it is set by an ordinary VVT routine, or that the conditional packet-copy capability was exercised. No ROM, calibration, XML/XDF, listing, or hardware changes.
+
+## 11. 2026-12-31 sub_3458 phase-word mutation and State-5 reachability boundary
+
+This section follows the timer-side sub_3458 callback because its accesses touch the separate Path-B phase/state word U32[FFFF8220]. It is not a producer for FFFF1E6C and must not be conflated with the State-5 command-copy handler.
+
+### Caller and byte-address facts
+
+- The current direct-call inventory identifies sub_36A6 as the only direct caller of sub_3458. It calls the routine with selector 1 at 0x37E8 (R4=1 in the delay slot) and selector 0 at 0x381A (R4=0 in the delay slot).
+- timer1a_interrupt_handler calls sub_36A6 at 0x0E76. Thus the sub_3458 mutation below is in a timer-side callback path; the active relocated vector-slot mapping and live callback delivery are separate questions.
+- sub_3458 locally establishes GBR=FFFF821C at 0x3468 and re-establishes the same base at 0x3616. Under that base, byte displacement +4 resolves to FFFF8220.
+- Endianness matters: SH7058 is big-endian. FFFF8220 is the most-significant byte of the longword U32[FFFF8220]; it is not the least-significant byte. The same rule applies to byte FFFF821C within U32[FFFF821C].
+
+### Exact linear RMW tail at 0x3630–0x3652
+
+The pinned opcode/xref records and the archived bounded instruction checks establish this sequence when control reaches the tail:
+
+| PC | Instruction | Effective effect on U8[FFFF8220] |
+|---|---|---|
+| 0x3630 | mov.b @(4,gbr),r0 | Read current most-significant byte |
+| 0x3632 | and #0x7F,r0 | Clear bit 7 |
+| 0x3634 | mov.b r0,@(4,gbr) | Store the bit-7-cleared byte |
+| 0x3636 | mov.b @(4,gbr),r0 | Read updated byte |
+| 0x3638 | and #0xBF,r0 | Clear bit 6 |
+| 0x363A | mov.b r0,@(4,gbr) | Store the bit-6-cleared byte |
+| 0x363C | mov.b @(4,gbr),r0 | Read updated byte |
+| 0x363E | and #0xDF,r0 | Clear bit 5 |
+| 0x3640 | mov.b r0,@(4,gbr) | Store the bit-5-cleared byte |
+| 0x3642 | mov.b @(4,gbr),r0 | Read updated byte |
+| 0x3644 | and #0xE7,r0 | Clear bits 4 and 3 |
+| 0x3646 | mov.b r0,@(4,gbr) | Store the bits-4/3-cleared byte |
+| 0x3648 | mov.b @(4,gbr),r0 | Read updated byte |
+| 0x364A | and #0xFB,r0 | Clear bit 2 |
+| 0x364C | mov.b r0,@(4,gbr) | Store the bit-2-cleared byte |
+| 0x364E | mov.b @(4,gbr),r0 | Read updated byte |
+| 0x3650 | or #0x02,r0 | Set bit 1 |
+| 0x3652 | mov.b r0,@(4,gbr) | Store the bit-1-set byte |
+
+The net transformation of the most-significant byte is:
+
+U8'[FFFF8220] = (U8[FFFF8220] & 0x01) | 0x02.
+
+Bit 0 is preserved; bits 7–2 are cleared; bit 1 is set. This is not a whole-longword write. If the other three bytes of U32[FFFF8220] remain zero, the resulting big-endian U32 is 0x02000000 or 0x03000000, depending on the preserved bit 0. Do not call this numeric U32 value 2 or 3.
+
+The sequence is supported by the earlier bounded checks:
+- CONTROL/ARCHIVE/2026-12-13/WO65728.md: first store at 0x3634 follows AND #0x7F; no intervening bit-7 restoration.
+- CONTROL/ARCHIVE/2026-12-13/WO65740.md: the subsequent loads/masks/stores clear bits 5, 4, 3 and 2.
+- CONTROL/ARCHIVE/2026-12-13/WO65752.md: OR #2 at 0x3650 is stored at 0x3652; the subsequent accesses widen to FFFF8221 / FFFF8228.
+These bounded checks are reused; no new scanner or source modification was performed.
+
+### Consequence for the Path-B State-5 gate
+
+In sub_2B4A4, current U32[FFFF821C]==3 selects the State-5 dispatcher only when U32[FFFF8220]==0. Because the sub_3458 tail writes the first byte of that dword to a value with bit 1 set, the dword is nonzero after this update even when its other three bytes remain zero. Therefore, after this tail executes, the exact zero-phase condition for the State-3 → State-5 branch is false. This is a control-flow consequence of the byte write and big-endian layout; it does not prove that all State-5 entry paths are globally unreachable, because other writers can replace the U32 and the timer callback is conditional.
+
+The distinct early loc_2B380 comparison against exact U32[FFFF8220]==2 is also not established by this byte update: with the other three bytes zero, the result is 0x02000000 or 0x03000000, not numeric 2. Do not conflate byte bit 1 with equality of the 32-bit value to 2.
+
+The adjacent sub_3458 store at 0x3694 is also a byte write to FFFF821C, the most-significant byte of U32[FFFF821C]. Its R0 source is explicitly zero at 0x3690; the store is the delay slot of BSR sub_2C70 at 0x3692. This establishes only that the first byte is written with zero. It does not establish that the entire U32 state word is cleared or overwritten to zero. In particular, if the word is already represented as 00 00 00 03, this store leaves the numeric U32 value unchanged.
+
+### Separation from the FFFF1E6C producer question
+
+- No instruction in this sub_3458 RMW sequence writes FFFF1E6C.
+- The associated FFFF8234 / FFFF801C descriptor path and loc_1D64 → sub_1C5C callback copy are a separate mechanism. sub_1C5C validates destination addresses within FFFF8500–FFFFBD00, which excludes FFFF1E6C. It is not the packet-directed State-5 sub_2BDA6 handler.
+- This callback therefore contributes a State-5 reachability/phase-word condition, not a normal or service writer for FFFF1E6C.bit5.
+
+### Updated disposition
+
+- FFFF1E6C.bit5: no ordinary producer found; Path-B reset seed remains zero; the separate command-0x34 / selector-0x80-subcommand-0x19 packet-directed write capability remains conditional and not observed.
+- sub_3458: conditionally modifies the big-endian MSB of U32[FFFF8220] to (old & 1) | 2, which makes that dword nonzero if the other bytes remain zero.
+- State-5 selection: requires the exact U32 phase value zero in the State-3 branch; the sub_3458 byte update falsifies that condition after this callback tail runs, but does not prove global unreachability.
+- The zero store to FFFF821C at 0x3694 is an MSB-byte store, not a demonstrated whole-U32 state clear.
+- No ROM, calibration, XML/XDF, LST, tooling, or hardware changes. WO90375 remains OPEN.
