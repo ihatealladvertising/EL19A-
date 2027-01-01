@@ -431,3 +431,67 @@ This resolves the missing **static producer** for the prerequisite to the `sub_2
 - Packet acceptance, target-specific copy, alternate poller execution, and any flash handoff remain unobserved.
 
 No ROM, calibration, XML/XDF, A2L, LST, tooling, or hardware changes.
+
+
+## 15. 2027-01-01 — Poller path correction and FFFF1E6C bulk-clear / copy reachability
+
+This section supersedes the remaining unresolved portions of §14 concerning FFFF1E6C.bit5, and corrects the earlier poller description that called the 0x80/0x08 setup a State-6-dispatcher route and reversed the FFFF860D.bit5 branch polarity.
+
+### Exact command-dispatch entry and branch polarity
+
+- The dispatch-index-5 branch at 0x2B6F0–0x2B6F8 calls sub_2C220 when R6==5. The separate dispatch-index-6 branch at 0x2B710–0x2B718 calls sub_2C2C0; it is not the 0x80/0x08 entry.
+- sub_2C220 examines FFFF8003. Selector 0x80 enters its two-byte subcommand path; second byte FFFF8004==0x08 branches to loc_2C634 at 0x2C296–0x2C29A.
+- At loc_2C634, TST #0x20 / BT loc_2C652 at 0x2C640–0x2C644 means FFFF860D.bit5 SET takes the full setup and polling path. Bit5 clear calls sub_2C6DA with R4=0x80 and returns without entering sub_2C74E.
+- The callback-slot-3 writer recorded in the SCI1 ingress-gate report sets FFFF860D.bit5 for selected FFFF2F14 classes 2/3/4 and clears it for other classes. This remains a state-class gate, not established authentication.
+
+### Both exact bulk-clear intervals
+
+The full branch uses the pointer table at ROM 0x13AFC–0x13B1C:
+
+| Loop | Start pointer | End pointer | Store behavior |
+|---|---|---|---|
+| 0x2C690 loop | MEM[0x13B00] = FFFF8478 | MEM[0x13B1C] = FFFFB614 | MOV.L 0,@R2; add 4 until end |
+| 0x2C6A8 loop | MEM[0x13B08] = FFFF1000 | MEM[0x13AFC] = FFFF3B86 | MOV.L 0,@R2; add 4 until end |
+
+Consequences:
+
+- FFFF1E6C is 4-byte aligned and lies inside [FFFF1000, FFFF3B86). The second loop therefore writes a zero longword at FFFF1E6C, clearing FFFF1E6C.bit5 (and its three adjacent bytes) during the full 0x80/0x08 setup.
+- FFFF860D is inside the first interval, so the gate byte is itself cleared by the full setup after it has been tested. This is a consumable setup flag.
+- FFFF8000 message-buffer storage, FFFF8220/FFFF8224 phase/progression fields, and FFFF82E0 are outside both intervals. This fill therefore does not erase the staged 0x80/0x08 header or the phase/bit6 fields used by the subsequent receive chain.
+
+This is a conditional ordinary software zero-writer to the BFR7B selector byte. It was absent from the fixed-address RAM xref because the destination is produced by a bounded pointer loop.
+
+### Bootstrap framing versus the later selector-0x34 framing
+
+The pinned listing resolves a useful non-circular framing distinction in sub_2B9A4:
+
+- When the first header byte staged at FFFF8003 is 0x80, the state-1 receive path sets the header length to 2 at 0x2BA8E–0x2BAC6 without requiring U32[FFFF8220] to be 1 or 3. Thus the bootstrap 0x80/0x08 command can be framed while the phase word is still at its zero/initial state (provided the general RXI1 gates pass).
+- For other two-byte headers, the routine checks U32[FFFF8220]==3 or ==1 and then accepts the special first-byte set including 0x34 at 0x2BA9A–0x2BAB2. The later selector-0x34 payload command therefore still requires the phase-1/phase-3 framing state.
+
+The phase prerequisite is now statically connected to the ISR-side setter found in §14: INT_SCI1_RXI1 calls sub_2B88A before its parser gates; when its status/port conditions pass, sub_2B88A at 0x2B8B8 sets FFFF82E0.bit6. sub_2BEAC consumes that bit when U32[FFFF8224]==1, then its subsequent counter/port-gated progression writes phase values 1 or 3. This removes the apparent selector-header circularity at the static framing level, but does not prove the required live sequence.
+
+### PCDR gate correction and unresolved transition
+
+The earlier shorthand PCIOR_W+4 is clarified to the actual register address: the base literal is FFFFF73A (listing symbol PCIOR_W), and displacement +4 reads FFFFF73E, which the pinned listing labels PCDR_W.
+
+- The sub_2B88A bit6 setter proceeds only when PCDR_W.bit1 is clear.
+- The sub_2BEAC U32[FFFF8224]==0 branch advances the progression state to 1 only when PCDR_W.bit1 is set.
+- The later U32[FFFF8224]==2 branch also tests this same PCDR bit before its counter-band progression.
+
+Do not relabel this as a port-direction register or assign a physical signal. The direction/configuration and runtime source of PCDR_W.bit1, and the transition between the set and clear conditions required by the progression, remain unresolved. The phase bridge is target-static but gated by this unresolved port-data state.
+
+### Connected second-poller copy route and BFR7B consequence
+
+- The full loc_2C634 path calls sub_2C74E at 0x2C6CC.
+- sub_2C74E temporarily enables SCI1 RE/RIE at 0x2C7A2, clears them at 0x2C81C, then validates the received buffer and dispatches selector FFFF8003==0x34 to sub_2C574 at 0x2C90A–0x2C910.
+- In this poller call path, sub_2C574 supplies R4=0 to sub_2BD74 via its delay slot. Destination is the big-endian U32 at FFFF8005..FFFF8008, count is FFFF8009, and payload begins at FFFF800A. The byte-copy helper sub_2BDA6 has a source-index wrap guard but no destination-range whitelist.
+- Therefore a selector-0x34 message carrying destination FFFF1E6C, count at least one, and a payload byte with bit5 set is a statically supported conditional variable-destination writer to the BFR7B selector bit. The same route can target other RAM. It is not an observed accepted packet or runtime write.
+
+### Updated disposition
+
+- FFFF1E6C.bit5: conditional bulk-clear writer FOUND through loc_2C634; conditional packet-directed 0-to-1 capability FOUND through sub_2C74E → sub_2C574 → sub_2BDA6; no ordinary fixed-address 0-to-1 setter has been identified.
+- The selector-0x34 route is no longer only an unconnected hypothetical copy helper: its setup/poller call chain and phase-framing prerequisite are statically connected. It remains conditional on FFFF860D.bit5, RXI1 gates, the SCI status/PCDR state, phase progression/counter bands, checksum and a packet-supplied destination/payload.
+- No received transaction, target address FFFF1E6C, payload byte, or live execution is observed. Do not label the bit's physical purpose from this command capability.
+- The exact-address direct xref negative (8 byte reads, 0 fixed-address stores) remains correct for its scope; it does not enumerate these range-loop or computed-destination writes.
+
+No ROM, calibration, XML/XDF, A2L, LST, tooling or hardware changes.
