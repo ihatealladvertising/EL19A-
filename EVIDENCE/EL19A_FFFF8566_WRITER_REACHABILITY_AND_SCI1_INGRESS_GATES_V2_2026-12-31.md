@@ -126,7 +126,7 @@ If State 5 is entered with `U8[FFFF8003] == 0x34`, `sub_2C574` calls `sub_2BD74`
 
 1. **State-6 `0x80/0x08):** conditional full zero-fill covers `FFFF8566`; not a parser-state clear.
 2. **State-5 `0x34):** packet-supplied pointer/count/payload copy; generic helper has no local destination whitelist, but the ordinary state-3/State-5 route traced above is keyed on selector `0x81), so the `0x34) transaction path is not established.
-3. **Registered service `0x74):** descriptor/CRC-based copy bounded to `[FFFF8500, FFFFB D00)` (without the space: `FFFFBD00`), which includes `FFFF8566). The required service state and an actual transaction remain unobserved.
+3. **Registered service `0x74):** descriptor/CRC-based copy bounded to `[FFFF8500, FFFFBD00)`, which includes `FFFF8566). The required service state and an actual transaction remain unobserved.
 
 No continuous normal engine-control writer for `FFFF8566` has been established.
 
