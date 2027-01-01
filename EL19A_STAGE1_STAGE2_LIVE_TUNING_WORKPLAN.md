@@ -6,7 +6,7 @@
 **Primary Design Center:** **Sport** is the sole active calibration-development priority and the cold-boot default (Page 1). The current Stage-2 mirror is a **19-descriptor / 22-surface draft**, not a frozen allocation.  
 **Status:** **Phase 0 / Milestone A COMPLETE** (`tools/uprev_live_sci_port.py` retooled & SH-2 emulator verified); ready for Phase 1 Stage-1 + Baseline Stage-2 calibration design
 
-> **Current technical authority (2026-12-31):** The Sport-first / 7,000 rpm correction at [`EVIDENCE/EL19A_SPORT_FIRST_7000RPM_PLAN_CORRECTION_2026-12-31.md`](EVIDENCE/EL19A_SPORT_FIRST_7000RPM_PLAN_CORRECTION_2026-12-31.md) controls rpm limits, Sport priorities, unresolved VTC labels, fueling, and safety protections.
+> **Current technical authority (2027-01-01):** [`EVIDENCE/EL19A_SPORT_FIRST_7000RPM_PLAN_CORRECTION_2026-12-31.md`](EVIDENCE/EL19A_SPORT_FIRST_7000RPM_PLAN_CORRECTION_2026-12-31.md) §2027-01-01 superseding user clarification controls the intended **7,000 rpm soft throttle-limiter / 7,100 rpm hard backup** strategy. Neither is a shift target or sustained operating speed. The same document's stock-ROM trace observations and open soft-path question remain in force.
 >
 > **Current flash / allocation authority (2026-12-31):** [`EVIDENCE/EL19A_ONE_SHOT_STAGE1_STAGE2_LIVE_ALLOCATION_DECISION_2026-12-31.md`](EVIDENCE/EL19A_ONE_SHOT_STAGE1_STAGE2_LIVE_ALLOCATION_DECISION_2026-12-31.md) records the one-shot tuning-shop flash constraint and makes Stage 2 the deliberate post-flash live dial-in layer for major calibration surfaces. It supersedes any earlier assumption that a later corrective / permanent-flash pass will be available, and governs the selection and freeze criteria for the draft 19-descriptor allocation. It also requires resolving live-RAM persistence across cold starts before the Stage 2 workflow is treated as complete.
 
@@ -15,7 +15,7 @@
 >
 > **First-pass Stage 2 candidate ranking:** [`EVIDENCE/EL19A_STAGE2_LIVE_CANDIDATE_RANKING_V1_2026-12-31.md`](EVIDENCE/EL19A_STAGE2_LIVE_CANDIDATE_RANKING_V1_2026-12-31.md) compares high-leverage Sport controls, companion dependencies, alias rules and mirror footprint. Its 14-descriptor / 1,884-byte envelope is a planning case, not an approved final manifest; the warm-ignition branch and conditional rationality / TVO controls still affect the allocation.
 >
-> **7,000 rpm soft-limit and Sport axis authority (2026-12-31):** [EL19A_7000RPM_SOFT_LIMIT_AND_SPORT_AXIS_COVERAGE_V1_2026-12-31.md](EVIDENCE/EL19A_7000RPM_SOFT_LIMIT_AND_SPORT_AXIS_COVERAGE_V1_2026-12-31.md) distinguishes the proven stock hard injector cut from the still-unlocated high-side 7,000 rpm soft-throttle path and identifies 0x0E4BC / 0x0E291 as the two priority 7,000 rpm axis re-grids. It supersedes generic extension of all RPM-labelled axes and any use of 0x102E6, 0x0F0B2 or 0x0F3D6/0x0F3DE as a soft rev limiter. The 7,000 rpm ceiling remains absolute; no 7,100/7,200 rpm extension is permitted.
+> **7,000 rpm soft-limit and Sport axis authority (2026-12-31):** [EL19A_7000RPM_SOFT_LIMIT_AND_SPORT_AXIS_COVERAGE_V1_2026-12-31.md](EVIDENCE/EL19A_7000RPM_SOFT_LIMIT_AND_SPORT_AXIS_COVERAGE_V1_2026-12-31.md) distinguishes the proven stock hard injector cut from the still-unlocated high-side 7,000 rpm soft-throttle path and identifies 0x0E4BC / 0x0E291 as the two priority 7,000 rpm axis re-grids. It supersedes generic extension of all RPM-labelled axes and any use of 0x102E6, 0x0F0B2 or 0x0F3D6/0x0F3DE as a soft rev limiter. The intended boundaries are 7,000 rpm soft throttle intervention / 7,100 rpm hard backup. No 7,200 rpm operating-axis extension is justified solely by the hard limit; use target-proven map coverage only as far as required through the soft range and, where query paths warrant, the 7,100 rpm guard boundary.
 >
 > **V2 ETC boundary and actual Sport re-grid design (2026-12-31):** [ETC boundary and Sport 7,000 rpm re-grid design V2](EVIDENCE/EL19A_7000RPM_ETC_BOUNDARY_AND_REGRID_DESIGN_V2_2026-12-31.md) records the furthest static target-side ETC limiter trace and the exact proposed warm-ignition / main-fuel axis and cell re-grids. The distinct high-side soft-throttle actuator path remains unproven; do not call the 0x0F3D6/0x0F3DE TVO schedules a 7,000 rpm rev limiter. The companion JSON carries the proposed matrices; this is not applied to the canonical ROM/XML.
 
@@ -72,9 +72,9 @@ Audit performed directly against `tools/uprev_live_sci_port.py` (`3,534` lines),
 
 These surfaces live **outside** the `0x800 B` RAM mirror. They are tuned statically in Flash **strictly for Sport** (zero compromises for stock Normal feel or emissions), and shared across all 3 switcher maps:
 
-### 3.1 Rev Limit & Extended `7,100` RPM Axes
-- **Rev Limiter (`0x095D6`, 16 B; `0x095DC` hard entry / `0x095E4` recovery):** Locked permanently in Stage 1 at **7,000 RPM soft / 7,100 RPM hard** (`~6,950 RPM` recovery hysteresis).
-- **High-RPM Axis Rescaling (`7,000–7,200 RPM`):** Extend top RPM columns/breakpoints smoothly from stock `6,000–6,400 RPM` out to `7,000–7,200 RPM` across fuel, ignition, torque, and MAF rationality axes (`0x0E291`, `0x0E4BC`, `0x0E24D`, `0x0E2C1`/`0x0E2C9`, `0x0FBC8`, `0x14EDA`, `0x0FC10`), re-interpolating intermediate cells to preserve mid-range fidelity.
+### 3.1 RPM boundaries and calibration coverage
+- **Rev-limiter intent:** Stage 1 is intended to implement a **7,000 rpm soft throttle-limiter ceiling / 7,100 rpm hard engine-speed backup**. Neither value is a prescribed shift point or expected sustained operating speed; the driver chooses actual shifts from measured power and gear crossover. The user anticipates that a real shift may briefly approach approximately 6,800 rpm if the curve justifies it.
+- **RPM-axis coverage:** Re-grid target-proven RPM axes from stock `6,000–6,400 RPM` to cover the usable band through the 7,000 rpm soft region. Extend a specific map to the 7,100 rpm hard-guard boundary only if its runtime query can still reach beyond the soft intervention and boundary coverage is needed. Do not blanket-extend maps, and do not create a 7,200 rpm operating region solely because the hard backup is 7,100 rpm.
 
 ### 3.2 Linear 1:1 Pedal-to-Throttle & High-RPM Airflow Headroom
 - **Accelerator Pedal Mapping (`0x0D456` / `0x0D656` + mirrors `0x121C4` / `0x123C4`):** Linear `1:1` pedal travel vs. requested torque/throttle across gear ratios without upper-RPM OEM flattening. Smooth initial `0–10%` tip-in transition only as needed for single-mass flywheel + clutch damper delete drivability.
@@ -100,7 +100,7 @@ Every slot below is **statically pre-tuned** in Flash (Page 1 = Sport) AND **RAM
 
 | Idx | Flash Addr(s) | Label | Bytes | Page Off | `mov.l` sites | Static Pre-Tune & Live-Tune Function (Sport Design Center) |
 |---:|---|---|---:|---:|---:|---|
-| 0 | `0x09C2E` + `0x09DAE` *(shared)* | `warm_ignition_map_16x16_u8` | 256 | `0x000..0x0FF` | 7 *(5+2)* | Reclaims Warm Ignition budget cleanly at `@0x000`. Pre-pulled `-1.5°` safety margin on `90+` AKI; live-tuned `3,500–7,100 RPM` to knock-free MBT. |
+| 0 | `0x09C2E` + `0x09DAE` *(shared)* | `warm_ignition_map_16x16_u8` | 256 | `0x000..0x0FF` | 7 *(5+2)* | Reclaims Warm Ignition budget cleanly at `@0x000`. Pre-pulled `-1.5°` safety margin on `90+` AKI; live-tuned across the usable range through `7,000 RPM`, with extension toward `7,100 RPM` only if its runtime query requires guard-boundary coverage. |
 | 1 | `0x0A0F2` | `ign_advance_ceiling_8x8_u8` | 64 | `0x100..0x13F` | 1 | `ROM[0x08CD3]=0x80` gate ON; raise ceiling above target advance so `0x09C2E` isn't clamped past `4,500 RPM`. |
 | 2 | `0x0A0E2` | `mbt_flame_speed_4x4_u8` | 16 | `0x140..0x14F` | 1 | MBT flame-speed compensation (`Load × RPM`) for M4R chamber efficiency & high-RPM timing polish. |
 | 3 | `0x0AC12` | `ign_clamp_thresh_4x4_u8` | 16 | `0x150..0x15F` | 1 | Ignition timing clamp / trim threshold `4×4` table. |
@@ -117,7 +117,7 @@ Every slot below is **statically pre-tuned** in Flash (Page 1 = Sport) AND **RAM
 | 14 | `0x097F4` | `air_charge_100_load_u16` | 2 *(+2)* | `0x454..0x457` | 5 | `30914` 100% cylinder-filling load normalizer; aligns `BFS` load axis scaling with M4R + header VE. |
 | 15 | `0x094EE` | `op_model_q15_gain_u16` | 2 *(+2)* | `0x458..0x45B` | 2 | `27891` Q15 air-to-load operating gain paired with `0x097F4` and `0x0FEE0`. |
 | 16 | `0x0913A` | `mafhmax_upper_bound_u16` | 2 *(+2)* | `0x45C..0x45F` | 10 | `mAFHMAX` intake/MAF upper bound scalar (prevents airflow clipping at high RPM on pod + M4R + header). |
-| 17 | `0x0D8D6` | `engine_op_map_16x16_u16` | 512 | `0x460..0x65F` | 1 | `mTENGMAP` primary operating torque map; softens short-gear `1,500–3,500 RPM` surge and expands `4,500–7,100 RPM` pull. |
+| 17 | `0x0D8D6` | `engine_op_map_16x16_u16` | 512 | `0x460..0x65F` | 1 | `mTENGMAP` primary operating torque map; softens short-gear `1,500–3,500 RPM` surge and preserves pull across `4,500 RPM` through the upper 6,000s, with calibrated soft intervention at `7,000 RPM` and hard backup at `7,100 RPM`. |
 | 18 | `0x0CD56` + `0x11FC4` *(shared)* | `throttle_map_16x16_u16` | 512 | `0x660..0x85F` | 19 *(11+8)* | Target throttle opening vs. torque/RPM. Tames 1st/2nd gear jerkiness while unlocking crisp top-end response; written atomically via **one shared slot** (`0` `DTC 0x54` / `P2101` divergence). |
 
 - **Total Mirror Footprint:** `2,144 B` (`0x860 B`) used, **`96 B` (`0x60 B`) free**, **`19 / 32` descriptors**, **`59` `mov.l` instructions (`41` unique literal pool entries)**.
@@ -131,7 +131,7 @@ Every slot below is **statically pre-tuned** in Flash (Page 1 = Sport) AND **RAM
 
 | Page | Mode | Role | Throttle & Torque (`0x0CD56`+`0x11FC4`, `0x0D8D6`) | Ignition & VTC (`0x09C2E`+`0x09DAE`, `0x0A0F2`, `0x0A342/82`) | Fuel & Overrun (`0x0A552`, `0x0AB22`, `0x0AC62`, `0x0F692`) |
 |---:|---|---|---|---|---|
-| **Page 1** *(Default)* | **Sport** | Core track & daily street tune (`90+` AKI) | Smooth, controlled `1,500–3,500 RPM` low-gear torque delivery; unrestricted linear pull to `7,100 RPM` | Live-tuned `90+` AKI MBT-margin ceiling; `0x0A0F2` open; VTC dialed for top-end HP | `12.6–12.8:1` WOT (`~12.5:1` past `5,800 RPM`), clean `0x0AB22`/`0x0AC62` transitions, fast DFCO engine braking |
+| **Page 1** *(Default)* | **Sport** | Core track & daily street tune (`90+` AKI) | Smooth, controlled `1,500–3,500 RPM` low-gear torque delivery; direct, predictable pull to the `7,000 RPM` soft throttle ceiling; `7,100 RPM` remains hard backup only | Live-tuned `90+` AKI MBT-margin ceiling; `0x0A0F2` open; VTC dialed for top-end HP | `12.6–12.8:1` WOT (`~12.5:1` past `5,800 RPM`), clean `0x0AB22`/`0x0AC62` transitions, fast DFCO engine braking |
 | **Page 2** | **Normal** | Relaxed derivative (Sport toggle **OFF**) | Softer initial pedal-to-throttle ramp and stock-like low/mid torque ceiling | Conservative OEM-grade spark + milder cam overlap with `90` AKI safety headroom | Same M4R `0x0FEE0`/`0x097F4`/`0x094EE` airflow scaling; conservative AFR + clean DFCO |
 | **Page 3** | **Ludicrous** | Short-term event / show-off testing (buried in Settings) | Instant maximum throttle snap & aggressive mid-to-high load demand | Near-knock-limit high-load WOT advance (`93+` AKI / careful logging strongly advised) + rows `0–1` (`2,500–6,500 RPM`) retarded `-10°` to `-20°` | Extra top-end fuel + overrun enrichment in `0x0A552`/`0x0AB22` low-load cells for decel crackles inside the stock Stage-1 DFCO delay (`0x0E788`) window |
 
