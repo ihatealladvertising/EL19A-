@@ -103,3 +103,16 @@ Do not repeat the direct xref/offset census, the 94-site `FFFF1C78` audit, or th
 The next useful discriminator is the *runtime authorization/acceptance boundary* for the Path-B state-5 command-`0x34` copy path: determine whether the state/session gates can accept a packet with destination `FFFF860D` or `FFFF1C82`, or whether an upstream caller constrains the destination outside the local copy helper. Until that is resolved, both writes remain conditional capability only. The LTFT adaptive algorithm/ordinary commit remains unlocated independently of this service path.
 
 **Change boundary:** RECORD_ONLY. No ROM, LST, A2L, calibration payload, XML/XDF, tuning values, live ECU state, hardware, or tooling were changed or tested.
+
+
+## Addendum — state-5 dispatch and checksum boundary
+
+The separate state-machine follow-up is recorded in `EL19A_COMMAND34_STATE5_DISPATCH_AND_CHECKSUM_BOUNDARY_V1_2026-12-31.md`.
+
+The command-`0x34` copy sink is reached only through the conditional `FFFF821C` state machine. The observed state-5 route is: `FFFF821C==3` plus nonzero `FFFF8220` → `sub_2C220` → test of `U8[FFFF8003]` → `sub_2C574` when the selector is `0x34`. `FFFF821C) and `FFFF8220) are separate fields.
+
+An earlier `sub_2BD18` helper performs a segmented additive checksum using lengths at `FFFF8105..FFFF8107`, ranges starting at `FFFF8000`, `FFFF8003), and `FFFF8005`, and comparison byte `FFFF8104`. This establishes a framing/integrity check in the state transition; it is not a keyed authorization mechanism, and the exact successful-checksum-to-specific-command-0x34-packet sequence is not observed.
+
+Correction to avoid a false second-byte gate: `sub_31070` compares the header against `0x34` and `0x83`, but these comparisons choose an initialization/fill branch and then rejoin; they do not gate authorization to the state-5 copy handler. The main `sub_2C220) route to `sub_2C574` dispatches on `FFFF8003==0x34` without checking `FFFF8004==0x83`.
+
+Therefore the conditional packet-directed write capability to `FFFF1C82` / `FFFF860D` stands, but no actual accepted destination write, keyed authorization, adaptive LTFT update, or normal runtime bit-3 setter has been demonstrated.
