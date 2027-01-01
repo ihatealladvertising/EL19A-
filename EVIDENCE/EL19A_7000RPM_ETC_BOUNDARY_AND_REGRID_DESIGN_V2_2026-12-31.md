@@ -179,3 +179,9 @@ Primary target evidence:
 **Change boundary:** documentation and proposed data only. No ROM, V23/V24 XML, XDF, calibration file, patcher, ECU state, live descriptor manifest, or work-order lifecycle was modified. V23 remains canonical; V24 remains preview.
 
 **Disposition:** report and candidate re-grid are ready for calibration-engineering review. They are not a tune and must not be flashed as such.
+
+## 2027-01-01 clarification — `0x102E6` torque-arbitration reader resolved
+
+The later APP-to-commanded-throttle trace closes the stock reader/consumer chain for `0x102E6`: `sub_6758C` evaluates it at `0x6766E` into `FFFF2B8C), and the value participates in `loc_67388/sub_67C96` torque arbitration. Its stock payload remains eight `0xFFFF` words, a no-cap/maximum sentinel. It is **not** the 7,000-rpm soft rev limiter. This corrects the earlier wording that its consumer was unresolved; the separate conclusion that it does not prove the high-side soft limiter remains unchanged.
+
+The 7,000-rpm soft-throttle intervention remains unresolved. The `0x0F3D6/0x0F3DE` maps are low-range TVO upper-opening schedules, not that high-side limiter.
