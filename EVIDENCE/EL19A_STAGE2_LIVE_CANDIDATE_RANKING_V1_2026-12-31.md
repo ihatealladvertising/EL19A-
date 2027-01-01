@@ -103,3 +103,17 @@ Their Q16 blend produces the main and mirror driver-demand outputs. They are imp
 - [Sport-first 7,000 rpm correction](EL19A_SPORT_FIRST_7000RPM_PLAN_CORRECTION_2026-12-31.md) — current priorities, 7,000 rpm ceiling and required safety boundaries.
 
 **Change boundary:** Documentation only. No ROM bytes, calibration values, XML/XDF definitions, patcher code, ECU state, or live descriptor manifest were changed.
+
+
+## 2026-12-31 Addendum — soft-limit and Sport axis coverage
+
+The more specific target-path and axis review in [EL19A 7,000 rpm soft-limit boundary and Sport axis coverage V1](EL19A_7000RPM_SOFT_LIMIT_AND_SPORT_AXIS_COVERAGE_V1_2026-12-31.md) controls this first-pass ranking where older shorthand conflicts.
+
+- The actual 7,000 rpm high-side soft-throttle path remains unresolved. Do not treat 0x102E6, 0x0F0B2 or 0x0F3D6/0x0F3DE as that limiter.
+- 0x09C2E/0x09DAE and 0x0A552 are the two current priority RPM-axis re-grid candidates: both presently end at 6,400 rpm and use target-proven 50-rpm breakpoint conventions.
+- 0x0FEE0 remains a consequential target-TVO / throttle-feedback conditioning lookup. It is not a proven MAF voltage-to-g/s transfer curve; keep physical ADC4 / MAF source identity conditional and its target-control role separate.
+- 0x0AB22 is a rich-operation hysteresis/state contour, not a continuous AFR target. It remains a conditional branch-transition control, not a primary WOT lambda dial.
+- 0x14EE2 is now interpreted in the A/F / STFT arbitration path, not as a knock retard map; its current XML knock label and breakpoint conversion require correction before live tuning.
+- Do not automatically extend every RPM-labelled or RPM-compatible axis. Use the coverage dispositions in the linked report, preserve capped top-cell behavior where the query itself saturates, and hold unresolved 0x85A4 / 0x85D1 domains.
+
+This is a documentation correction only. The candidate set is still not a frozen descriptor manifest; no calibration values or live slots are approved by this addendum.
