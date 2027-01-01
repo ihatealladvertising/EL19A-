@@ -186,3 +186,17 @@ There are now three distinct conditional mutator routes in the static target evi
 
 Keep `FFFF8566` raw. The new writer evidence does not prove knock strength, an event counter, sensor amplitude, retard degrees, or any other physical engineering unit.
 
+
+
+## 9. Related message path is pointer-as-source, not a fourth writer
+
+The other call-graph reference to `sub_2BD74` / message-copy helpers must be kept separate from the state-5 command-`0x34` destination writer.
+
+In the `sub_2CCF6` path:
+- At `0x2CD58–0x2CD60`, the code uses `R4=1` and reads a type/width byte from `U8[FFFF8005]`.
+- It calls `sub_2BD74` at `0x2CD64`; this builds a pointer from the four-byte field beginning at `FFFF8005+1 = FFFF8006`.
+- For recognized widths `1`, `2`, or `4`, the path calls `sub_2CD94` at `0x2CD88`, passing the parsed pointer in R4 and width in R5.
+- `sub_2CD94` saves that pointer in R13, sets GBR to `FFFF810A`, and calls `message_buffer_copy` at `0x2CDBE` with R4=R13 (source pointer), R5=3 (destination offset into the message buffer), and R6=R14 (width).
+- The copy helper's actual loop reads from `@R4+` and stores to `FFFF810A + index`. It therefore copies **from** the pointer-supplied address **into** the internal outgoing message buffer; it does not store to the supplied pointer.
+
+This is a separate conditional pointer-read/reporting path, not another arbitrary RAM write. It may be relevant to how the ECU can return selected memory bytes, but the transaction/session conditions and actual use to read `FFFF8566` have not been observed. Do not count this source-pointer use as a fourth writer or conflate it with `sub_2C574 → sub_2BDA6`, where the packet-supplied pointer is the destination.
