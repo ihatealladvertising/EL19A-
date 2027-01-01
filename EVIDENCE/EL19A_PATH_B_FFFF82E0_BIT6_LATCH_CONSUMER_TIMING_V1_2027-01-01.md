@@ -11,6 +11,8 @@
 
 > **Priority/VBR interpretation superseded by V2:** this report's Section 5 and Section 8 initially treated `INT_TRAPA62` as an exceptional route that was not selected by stock Poweron_Reset. The actual f501 boot guards select VBR `0x20004` and enter `INT_TRAPA62` before the `sub_2AA4` fallback. See [priority/VBR V2](EL19A_PATH_B_SCI1_PRIORITY_INSTALLATION_AND_VBR_CONTEXT_V2_2027-01-01.md). The lifecycle/set/consume trace remains useful, but use V2 for stock boot priority and VBR.
 
+> **Path-B RAM initialization correction:** the selected `INT_TRAPA62` boot path calls `sub_24C70` at `0x25062`, which zero-fills `[FFFF8000, FFFF8474)` before IPRK9 setup and scheduler callbacks. This initializes the Path-B phase/progression/parser bytes, including E0.bit6. `sub_275C` remains the separate fallback initializer. See [alternate-scheduler RAM initialization audit V1](EL19A_PATH_B_ALT_SCHEDULER_RAM_INITIALIZATION_AUDIT_V1_2027-01-01.md).
+
 ## 1. Executive result
 
 The set/consume lifecycle of `FFFF82E0.bit6` is statically connected:
