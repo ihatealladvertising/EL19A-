@@ -1,0 +1,4 @@
+region_start	region_end	kind	entry	rts	trailing_or_padding	literal_pool_start	literal_pool_end	next_entry	confidence	notes
+0x05CBEC	0x05CD80	routine	0x05CBEC	0x05CD80	0x05CD82	0x05CD84	0x05CD8B	0x05CD8C	high	SCI initialization/write-control routine: saves r9-r14/pr, calls sub_5D79E, calls sci_write_control_06_and_poll, programs SCI SR/SMR2/IVECT1/PCIOR_W, calls sci_write_control_04_and_poll and sub_5D828, then restores pr/r14/r13/r12/r11/r10; RTS 0x05CD80; trailing r9 restore 0x05CD82; far pool 0x05CD84-0x05CD8B
+0x05CD82	0x05CD83	trailing_restore	-	-	0x05CD82	-	-	0x05CD84	high	2-byte 69 F6 trailing r9 restore after RTS 0x05CD80; unreachable; not an entry
+0x05CD84	0x05CD8B	literal_pool	-	-	-	0x05CD84	0x05CD8B	0x05CD8C	high	far literal pool for sub_5CBEC; includes sci_write_control_06_and_poll and sci_write_control_04_and_poll
