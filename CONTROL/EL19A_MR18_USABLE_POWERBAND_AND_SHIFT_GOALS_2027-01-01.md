@@ -106,19 +106,19 @@ The earlier 135–140 crank-hp figure should therefore be treated as a conservat
 
 ## 5. RPM and shift-headroom objective — important clarification
 
-The driver does **not** require the MR18 to make peak power at 6,800–7,000 rpm, or even to continue making increasing power there.
+The driver does **not** require the MR18 to make peak power at 6,800–7,000 rpm, or even to continue making increasing power there. The 6,800–6,900 rpm figure is potential shift headroom, not an expected cruise speed, sustained operating point or prescribed shift RPM. The user expects an actual shift might momentarily approach approximately 6,800 rpm if the measured power curve and gear crossover justify it.
 
-6,800–6,900 rpm was raised as a possible amount of upper-RPM headroom so the driver can choose a better shift point without being forced to shift just as the current engine's useful power is declining. That is a shift-flexibility question, not a demand for a 6,900-rpm horsepower peak.
+The intended one-time-flash RPM boundaries are:
 
-The existing project-wide mechanical constraint remains:
+- **7,000 rpm soft throttle-limiter ceiling:** the ECU should begin limiting throttle / engine acceleration at this threshold so the driver has a defined upper operating window and does not routinely run into the hard limiter.
+- **7,100 rpm hard engine-speed limiter:** retained as a backup intervention if transient overshoot carries speed beyond the soft ceiling. It is not a target operating speed.
+- Neither value is a prescribed shift point. The driver chooses shift RPM from measured power, gear-ratio crossover, traction and conditions.
+- The one-time flash should avoid an unnecessarily low ceiling that makes the upper useful band inaccessible. A high, but bounded, setting is preferred so the driver—not an overly conservative calibration—can determine the optimum shift point.
+- No operation above the 7,100 rpm hard boundary is authorized. Actual operation near the soft / hard boundaries still requires mechanical-condition assessment and controlled validation with the OEM valvetrain and rotating assembly.
 
-- **7,000 rpm is the absolute engine-speed ceiling.**
-- 7,000 rpm is not a prescribed shift point.
-- Do not set a 7,100 rpm hard limit or extend the engine's operating plan beyond 7,000 rpm.
-- Choose the actual shift point from measured power and gear-ratio crossover, not from the limiter value.
-- Operation in the 6,800–6,900 range is not automatically approved by this note; it requires appropriate mechanical condition checks and controlled validation.
+The required soft-throttle intervention path remains a target-side implementation item: the existence of desired 7,000 / 7,100 thresholds does not prove that a particular stock ROM table already implements them. Preserve real hard-limit and ETC protections. RPM-axis coverage should support the actually reachable calibrated range; consider coverage through the 7,000 rpm soft region and, only where runtime queries can sample it before hard intervention, the 7,100 rpm guard boundary. A 7,200 rpm operating axis is not justified merely by the 7,100 rpm hard limit.
 
-The desired result is power retention far enough beyond the current premature fall-off that the driver can select a useful shift point. It is acceptable—and likely—to have horsepower peak before 6,900 rpm, provided the power curve does not collapse too early and the post-shift engine speed lands in useful territory.
+The desired result is power retention far enough beyond the current premature fall-off that the driver can select a useful shift point. It is acceptable—and likely—to have horsepower peak well before 6,800 rpm, provided the power curve does not collapse too early and post-shift engine speed lands in useful territory.
 
 ## 6. Target powerband behavior
 
@@ -218,7 +218,7 @@ This engine objective sits underneath the existing three-mode strategy in [EL19A
 - **Sport:** practical, repeatable performance and the primary calibration-development priority; retain ordinary ANCAP Súper 95 fuel and environmental margins.
 - **Ludicrous:** separate experimental maximum-output mode for controlled testing / selected events, with ANCAP Premium 97 as its minimum intended fuel.
 
-The current usable-power / gearing goal is especially relevant to Sport. Ludicrous may explore additional measured output, but it does not override the 7,000 rpm ceiling, OEM-valvetrain constraint, fuel-delivery limits or genuine engine protections.
+The current usable-power / gearing goal is especially relevant to Sport. The intended 7,000 rpm soft / 7,100 rpm hard boundaries apply across all modes; no mode may override the hard limit, OEM-valvetrain constraint, fuel-delivery limits or genuine engine protections.
 
 ## 11. Settled decisions and open questions
 
@@ -227,7 +227,7 @@ The current usable-power / gearing goal is especially relevant to Sport. Ludicro
 - The comparison dynos under up/ are MR18 examples unless explicitly identified as MR20/M4R; they are not this Versa's dyno results.
 - The current hardware includes the M4R 2.0 intake manifold, pod intake, full catless header / exhaust, lightweight crank pulley and single-mass mid-weight flywheel.
 - 6,800–6,900 rpm is considered possible shift headroom, not a requirement to make peak power or keep increasing power there.
-- 7,000 rpm remains the absolute engine-speed ceiling, not a prescribed shift point.
+- 7,000 rpm is the intended soft throttle-limiter ceiling and 7,100 rpm the hard backup limiter; neither is a prescribed shift point.
 - Useful powerband shape, post-shift recovery and controlled low-gear torque delivery outrank peak horsepower.
 - Aftermarket valve springs and retainers are excluded.
 - Expensive MR20 stroker / piston / cam work is deferred until the existing MR18 is fully measured and calibrated.
@@ -261,7 +261,9 @@ The user reports that the current factory ETC implementation feels sluggish and 
 - **Predictable closure and reapplication:** make lift, shift transitions and throttle reapplication easy to coordinate; do not indiscriminately remove idle/dashpot functions that are needed for stable operation.
 - **Neutral control:** make small blips and steady partial-RPM holds in neutral repeatable, while recognizing that idle-state / no-load arbitration can differ from loaded operation.
 
-A literal 1:1 accelerator-pedal-to-throttle-plate curve is **not** the objective. The desired result is fine, progressive and predictable control of requested torque / throttle, not a simplistic equality of sensor percentages. Do not assume the pedal-demand surfaces command physical blade angle directly.
+The user's intended one-time-flash direction is a **direct, broadly linear / 1:1 pedal-to-throttle-demand relationship**, avoiding factory artificial softening, dead zones, delay or unnecessary nonlinear mediation that makes the driver fight the pedal. The purpose is maximum predictable driver authority: the driver should be able to feather / butterfly the input, make a quick manual blip and choose how much torque to request.
+
+Technical qualification: do not assume equal raw sensor-voltage percentages or equal pedal-angle / blade-angle degrees produce equal airflow or torque. The throttle plate's effective flow area is nonlinear near closed throttle, and the ECU may express driver demand in torque/load rather than physical blade angle. Therefore implement the closest defensible direct / linear relationship in the target's normalized demand domain, with only the minimum measured shaping needed to prevent a disproportionate near-closed response or instability. Do not add a conservative exponential response simply because it is conventional. Validate APP1/APP2, driver demand, requested throttle, actual plate position and RPM response. Preserve ETC position feedback, plausibility checks and independent protection paths.
 
 ### Separate the signal and control stages
 
@@ -295,7 +297,7 @@ Do not design the final EL19A pedal calibration on the assumption that the Shift
 
 ## 13. How the engine and ETC tracks combine
 
-The engine objective is a broad useful powerband from approximately 4,500 rpm through the upper 6,000s, with enough upper-rpm headroom to choose shifts from actual power crossover. The engine does not need to make peak power at 6,900–7,000 rpm. The existing absolute engine-speed ceiling remains 7,000 rpm.
+The engine objective is a broad useful powerband from approximately 4,500 rpm through the upper 6,000s, with enough upper-rpm headroom to choose shifts from actual power crossover. The engine does not need to make peak power at 6,900–7,000 rpm. The intended limits are 7,000 rpm soft throttle intervention and 7,100 rpm hard backup, neither of which is a shift target or expected sustained operating point.
 
 The ETC objective is to let the driver access that powerband accurately: strong, predictable midrange demand; fine low-pedal authority for traction-limited first / second gear; prompt and repeatable blips; and stable partial-RPM control in neutral.
 
