@@ -107,7 +107,7 @@ The direct SCI1 receive interrupt path exists, but its parser entry is condition
 - If `U32[FFFF8220] == 2`, the interrupt diverts to `sub_33D30`.
 - Otherwise, at `0x2B854–0x2B86E`, it requires `U8[FFFF8212] != 6`, `FFFF82E3.bit3 == 1`, and `FFFF82E3.bit0 == 1` before calling `sub_2B9A4`. The `TST #8` / `BF` and then `TST #1` / `BF` polarity is important: a clear bit skips the parser.
 
-The audited explicit mutators do not provide an ordinary setter for either required bit:
+`message_update_state` provides a useful negative check: at `0x2C124–0x2C12A` it reads E3.bit3 and, when the bit is clear under its descriptor checks, calls `sub_2C204`. That helper only masks `SCI_SMR1_B` byte `+2` with `0xAF` (`0x2C204–0x2C210`). On return, `message_update_state` sets bit0 of `FFFF82E0` (not E3) and updates SCI registers/descriptor state (`0x2C12E–0x2C15A`). This is a serial-hardware reconfiguration path in response to E3.bit3 being clear; it is not an E3 bit3/bit0 setter.\n\nThe audited explicit mutators do not provide an ordinary setter for either required bit:
 
 - `sub_2B792` clears `FFFF82E3.bit3` at `0x2B7AE–0x2B7B0` when its R4 argument is zero. With nonzero R4, it only ORs bit3 when bit3 was already set (`0x2B7E2–0x2B7EA`); that branch preserves/reasserts an existing 1, not a 0-to-1 transition.
 - `sub_2B88A` clears `FFFF82E3.bit0` at `0x2B8B0–0x2B8B4` (R0 is set to offset 3, GBR is `FFFF82E0`, and `AND.B #0xFE` is applied to byte `FFFF82E3`) under its SCI status and port-I/O conditions.
