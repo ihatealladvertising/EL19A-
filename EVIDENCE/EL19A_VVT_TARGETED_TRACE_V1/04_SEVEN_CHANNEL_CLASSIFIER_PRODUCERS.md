@@ -33,7 +33,7 @@ Separately, the same service samples the free-running timer:
 
 The ratio path at `0x25F64–0x25F92` passes the current interval multiplied by 64 as the numerator and the preceding interval as the denominator to `sub_21AC0`. That helper performs integer division and returns the quotient byte. The result is stored at `FFFF1054+0x5A6`. If the previous interval is zero, the path uses an invalid/sentinel value instead.
 
-So `FFFF1054+0x29E` is the most recent timer inter-arrival interval, and `FFFF1054+0x5A6` is the scaled current/previous interval ratio. Both are updated within the ICI0A service. These are timer-derived event-cadence quantities, not direct cam-angle values.
+So `FFFF1990+0x29E` is the most recent timer inter-arrival interval, and `FFFF1054+0x5A6` is the scaled current/previous interval ratio. Both are updated within the ICI0A service. These are timer-derived event-cadence quantities, not direct cam-angle values.
 
 ## 2. All seven selector-flag producers
 
