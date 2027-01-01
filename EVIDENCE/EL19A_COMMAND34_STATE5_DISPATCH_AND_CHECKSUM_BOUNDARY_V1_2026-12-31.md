@@ -278,3 +278,19 @@ The receive-copy operations do not exclude 0x10 or 0x27 in the application selec
 
 
 Producer-side qualification: sub_B5392 sets FFFF3DAC.bit6 directly after its successful mailbox-30/27 copy (0xB53FA–0xB53FE). The mailbox-29 simple path calls sub_B5356, which sets FFFF3DA8.bit6 (0xB5374–0xB5378). The mailbox-29 0x10-class segmented-start path only stages its first payload fragment and fragment state in the inspected branch; it does not take the simple-path sub_B5356 call at that point. The exact completion-to-parse-pending handoff for segmented packets remains open. Do not assume a start fragment alone raises bit6.
+
+
+## 14. HCAN1 callback-pending bit-2 producer closure — 2026-12-31
+
+The positive per-channel bit-2 writer is sub_B52CE. It ORs 0x04 into FFFF3DA8+4*channel only when FFFF3DB4+channel is zero and R5 is zero. It has two upstream entry families:
+
+1. Parser/status route through sub_B512A. If channel bit1 is clear, sub_B512A takes loc_B52BA, explicitly sets R5=0, and calls sub_B52CE with the channel index in R4. The parser's original R5 is therefore not decisive on that branch.
+2. A direct route through sub_B4E30. This routine saves its input R4 as R5 and checks FFFF3DB9.bit2; if that latch is set it clears it and returns, otherwise it calls sub_B52CE with channel index 0. Its five direct callers provide R4 values 3, 3, 2, 5, and 0; only the zero-argument case can satisfy the setter's R5==0 condition.
+
+The zero-argument sub_B4E30 caller is the HCAN1 SLE1 path. INT_HCAN1_SLE1 calls sub_B48AC when the TX acknowledgement bit is set. sub_B48AC routes FFFF3B9D values 0x30 or 0x50 to sub_B4E30(0). If FFFF3DB9.bit2 is clear and FFFF3DB4 is zero, it can set FFFF3DA8.bit2 without requiring channel-0 bit1 to be clear. This is conditional static capability, not an observed hardware event.
+
+Parser-state example: raw selector byte 0x3E maps to parser ID 0x0E; its parser sub_B5524 accepts one-byte payload 0x02, calls sub_B4982 to clear channel bit1, then reaches sub_B512A. If the companion byte remains zero, bit2 can be raised. ID 0x0E's final callback slot is null, so this is a state-preparation route rather than a final callback. A subsequent valid ID-0 message can stage one of {0x81,0xC0,0x85,0xFA,0xFB} in FFFF3DA4 and raise bit2, allowing the later callback table to select 0xB54B8. This multi-message sequence is static only.
+
+For ID 8, sub_B7AA6 dispatches to sub_B7890 or the special FA/FB handler. Its qualified normal 0x81 path calls sub_B86C0 directly at 0xB7944 before reaching sub_B512A; selected special paths can also call it directly, while error paths write a nonzero companion status and block the bit-2 set. ID 8 additionally has the final callback pointer sub_B86C0 at 0x163C0+24*8. The direct parser call and final callback call are distinct routes.
+
+The bit-2 callback loop in loc_B4C44 runs before the following bit-6 parser pass. A pending ID 0x0E slot may therefore be consumed as a null pointer; a later ID 0/8 parse and subsequent pass are needed for the final callback route. No live packet, SLE1 acknowledgement, or final callback execution is demonstrated. Full instruction trace is in the HCAN1 callback report Section 12. RECORD_ONLY.
