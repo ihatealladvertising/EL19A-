@@ -99,3 +99,31 @@ Page 1 remains the Sport default. Pages 2 and 3 may remain identical copies duri
 ## 7. Acceptance boundary
 
 The plan is ready for calibration design when the Sport-only priorities, 7,000 rpm boundary, proven RPM axes, live-mirror descriptor identities, and major map dependencies are explicit. This correction does not claim a finished tune, does not choose unmeasured cell values, and does not close unresolved physical actuator or engineering-unit boundaries.
+
+
+## 2027-01-01 superseding user clarification — 7,000 rpm soft / 7,100 rpm hard
+
+**This dated user clarification supersedes the earlier statements in this 2026-12-31 note that called 7,000 rpm the absolute engine-speed ceiling, prohibited a 7,100 rpm hard limit, and prohibited all axis coverage through 7,100 rpm.** The prior wording misinterpreted the user's intended one-time-flash strategy.
+
+The controlling intended strategy is:
+
+- **7,000 rpm = soft throttle-limiter ceiling.** The ECU should begin limiting throttle / acceleration at this threshold so the driver has a high but bounded shift window.
+- **7,100 rpm = hard engine-speed backup limiter.** Preserve it as the secondary intervention if transient overshoot passes the soft threshold.
+- Neither limiter value is a recommended shift RPM, expected cruise speed, or sustained operating point. The user expects a likely actual shift near approximately 6,800 rpm momentarily if measured power and gearing justify it, but the driver is to choose the shift point from the real power curve and gear crossover.
+- Because the calibration is intended as a one-time flash, the user prefers a sufficiently high boundary rather than an unnecessarily low limit that removes useful shift discretion. The hard backup remains bounded at 7,100 rpm; no operation above it is authorized.
+- This is not a request to turn the MR18 into an engine expected to live near 7,000 rpm, nor to assume B-series / EK9 head or rotating-assembly characteristics. OEM MR18DE springs and retainers remain required; mechanical condition and controlled validation are still necessary.
+
+### Axis and control implementation implications
+
+- The 7,000 rpm soft ceiling must be implemented through a target-proven ETC / throttle-limiting path. The earlier trace result still stands: `0x0F3D6` / `0x0F3DE` are RPM-indexed target-TVO upper-opening schedules, not by themselves proof of the complete high-side soft limiter. Locate and validate the actual soft intervention path.
+- RPM-dependent calibration surfaces must remain valid across the intended usable band through 7,000 rpm. Extend toward 7,100 rpm only for maps whose target query can still sample beyond the soft intervention before hard cutoff and where the extra boundary coverage is needed to prevent uncontrolled extrapolation. Do not blanket-extend all RPM maps.
+- A 7,200 rpm operating-axis extension is not justified by the 7,100 rpm hard backup.
+- The hard limiter should remain independent of pedal mapping and mode-specific driver demand. No Normal / Sport / Ludicrous page may raise or bypass it.
+
+### Pedal mapping is an affirmative driver-authority objective
+
+The user's intended one-time-flash direction is a direct, broadly linear / 1:1 relationship from pedal input to driver-demand / throttle request, removing unnecessary factory dead zones, response delay and artificial softening. The aim is to let the driver decide how to meter input, feather first / second gear, blip for rev matching and hold engine speed.
+
+This should not be misread as a requirement for raw sensor voltage percentage to equal physical blade-angle degrees. The target map's normalized input/output semantics must be established; physical throttle flow and engine torque are nonlinear with blade angle, particularly near closed throttle. Implement the most direct, monotonic, predictable relationship the target architecture supports, with only measured shaping necessary for stable control. Retain independent ETC feedback, plausibility and safety protections. ShiftPower remains an optional temporary workaround / A-B reference, not a required final component.
+
+**Authority note:** For this project goal, this 2027-01-01 addendum supersedes the conflicting 7,000 rpm absolute-ceiling wording above. The underlying stock-ROM observations about the 6,550 / 6,250 rpm baseline hard-cut words, the unlocated high-side soft-throttle path, and the classification of `0x0F3D6` / `0x0F3DE` remain as previously documented.
