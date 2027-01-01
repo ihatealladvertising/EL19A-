@@ -91,13 +91,13 @@ The common dispatcher context is now resolved one level further. `call_sub_B0850
 - key `0x4A20` → `sub_B0C1A` (branch/call at `0xB0484`); this handler later stages `FFFF2FD1/D2` for `sub_B0A5C`;
 - key `0xAC00` → `sub_B1D56` (branch/call at `0xB036E`); this handler stages `FFFF2FCC/CD` for `sub_B0A5C`.
 
-The dispatcher first calls `sub_B0850`. Its inspected body uses the same `FFFF2F00) workspace base but updates a different set of state fields (including several `FFFF9916` offsets and workspace offsets such as `+0xA0/+0xA4/+0xAA–+0xAD)); it does not populate either of the two selector/payload source pairs in the inspected body. Therefore, the new evidence confirms a **service-record-key → local service-handler → selector/payload application** chain. It still does not show where `FFFF2FCC/CD` or `FFFF2FD1/D2` are filled before the handlers run, and it does not identify the service peer or transport. Do not label either key as a CAN service, diagnostic command, or throttle control without that missing producer/protocol evidence.
+The dispatcher first calls `sub_B0850`. Its inspected body uses the same `FFFF2F00` workspace base but updates a different set of state fields (including several `FFFF9916` offsets and workspace offsets such as `+0xA0/+0xA4/+0xAA–+0xAD)); it does not populate either of the two selector/payload source pairs in the inspected body. Therefore, the new evidence confirms a **service-record-key → local service-handler → selector/payload application** chain. It still does not show where `FFFF2FCC/CD` or `FFFF2FD1/D2` are filled before the handlers run, and it does not identify the service peer or transport. Do not label either key as a CAN service, diagnostic command, or throttle control without that missing producer/protocol evidence.
 
-The annotated listing readback confirms both call paths and the SH-2 delay-slot order described above. The calls are therefore not using stale values already resident in `FFFF2F5C/FFFF2F5D`: each path copies a source selector and payload from its own two-byte window in the local `FFFF2F00) workspace immediately before calling `sub_B0A5C`.
+The annotated listing readback confirms both call paths and the SH-2 delay-slot order described above. The calls are therefore not using stale values already resident in `FFFF2F5C/FFFF2F5D`: each path copies a source selector and payload from its own two-byte window in the local `FFFF2F00` workspace immediately before calling `sub_B0A5C`.
 
 The source bytes are:
 - first path: selector `FFFF2FD1`, payload `FFFF2FD2`;
-- second path: selector `FFFF2FCC`, payload `FFFF2FCD).
+- second path: selector `FFFF2FCC`, payload `FFFF2FCD`.
 
 The source of those bytes is not closed by this hop. In particular, the HCAN1 receive path previously traced into `FFFF3Bxx/FFFF3Dxx` has not been joined to these `FFFF2Fxx` source windows. This tightens the remaining question from “who supplies `FFFF2F5C/5D`?” to “who populates `FFFF2FCC/D` and `FFFF2FD1/D2`, and under what service-dispatch context?” It does not change the report's main disposition: no QH0/TVO-to-HCAN transmit path or HCAN-to-QH0 write is demonstrated.
 
