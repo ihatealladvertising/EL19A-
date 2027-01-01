@@ -273,11 +273,11 @@ There are therefore two distinct ways sub_B86C0 can run for ID 8: a direct parse
 
 sub_B4E30 is a second entry route to sub_B52CE that bypasses sub_B512A's channel-bit1 gate.
 
-- It first copies its input R4 to R5, then examines FFFF3DB9.bit2. If this global latch bit is set, it clears that bit and returns without calling sub_B52CE. If clear, it passes the saved R5 value to sub_B52CE while setting R4=0 in the branch delay slot. This route can therefore only attempt to set the channel-0 pending bit.
+- It first copies its input R4 to R5, then examines FFFF3DB9.bit2. If this shared latch bit is set, it clears that bit and returns without calling sub_B52CE. If clear, it passes the saved R5 value to sub_B52CE while setting R4=0 in the branch delay slot. This route can therefore only attempt to set the channel-0 pending bit.
 - The HCAN1 SLE1 ISR reaches sub_B48AC when the relevant HCAN1 transmit-acknowledgement bit is set. sub_B48AC checks FFFF3B9D; values 0x30 and 0x50 reach loc_B48F8, which calls sub_B4E30 with R4=0 in the delay slot. If FFFF3DB9.bit2 is clear and FFFF3DB4 is zero, sub_B52CE can set FFFF3DA8.bit2 even if channel-0 bit1 remains set.
 - Five direct sub_B4E30 callsites are present in the listing. Four supply nonzero R4 values (3, 3, 2, and 5) and therefore pass nonzero R5, so they cannot satisfy sub_B52CE's R5==0 set condition. The SLE1 loc_B48F8 caller is the direct zero-argument case.
 
-The SLE1 route is a conditional hardware-event path, not a demonstrated runtime event. The global FFFF3DB9.bit2 latch's broader meaning/lifecycle is not assigned here; sub_B5104 does not set it.
+The SLE1 route is a conditional hardware-event path, not a demonstrated runtime event. The shared FFFF3DB9.bit2 latch's broader meaning/lifecycle is not assigned here; sub_B5104 does not set it.
 
 ### 12.7 Consolidated conclusion and remaining bounds
 
