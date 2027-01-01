@@ -3,9 +3,9 @@
 **Date:** 2027-01-01  
 **Status:** User-directed tuning and engine-development goals; planning record, not a calibration release or measured vehicle result.  
 **Vehicle:** 2008 Nissan Versa 6MT, MR18DE, EL19A / FID 8CMCKRN5.  
-**Purpose:** Preserve the clarified performance objective from the January 1, 2027 discussion and prevent peak-horsepower / redline assumptions from displacing the actual requirement: useful, repeatable acceleration across the gearbox.
+**Purpose:** Preserve the clarified January 1, 2027 performance and control objectives: useful, repeatable acceleration across the gearbox, plus precise driver authority over electronic throttle response. Peak horsepower and redline are secondary to controllability, shift recovery and a broad useful powerband.
 
-> **Controlling objective:** Develop the broadest, most usable MR18 powerband that works with the Versa's gear spacing. The EM1 Civic Si is a reference for how a well-matched engine powerband and transmission keep the engine in its useful range after shifts—not a requirement to reproduce a B16's VTEC behavior or make peak power at 6,900–7,000 rpm.
+> **Controlling objective:** Develop the broadest, most usable MR18 powerband that works with the Versa's gear spacing, while giving the driver precise, immediate and predictable control of the electronic throttle. The EM1 Civic Si is a reference for how a well-matched engine powerband and transmission keep the engine in its useful range after shifts—not a requirement to reproduce a B16's VTEC behavior or make peak power at 6,900–7,000 rpm.
 
 ## 1. The actual performance problem
 
@@ -244,3 +244,66 @@ The current usable-power / gearing goal is especially relevant to Sport. Ludicro
 8. Can useful power be carried farther into the upper band with the stock camshafts and OEM valvetrain, using intake VVT and calibration alone?
 
 **Success criterion:** The completed current-MR18 tune should deliver predictable first- and second-gear torque, strong midrange, a less abrupt upper-band power decline, and shift recovery that repeatedly places the engine in its useful range. Peak horsepower is a secondary metric. No particular output or 6,900 rpm power retention is assumed until measured.
+
+
+## 12. Electronic throttle, pedal feel and driver authority — co-equal objective
+
+The engine powerband and the driver's ability to meter it are two coordinated but independently measurable development tracks. A strong power curve is not sufficient if the factory electronic-throttle strategy makes the available torque difficult to request, feather or modulate.
+
+The user reports that the current factory ETC implementation feels sluggish and artificially mediated. It is difficult to manage throttle precisely, hold a particular RPM band while driving, and especially difficult to blip or hold RPM in neutral. The desired behavior is a direct, communicative relationship between the driver's foot and engine response.
+
+### Desired pedal / ETC behavior
+
+- **Fine low-pedal resolution:** very small pedal movements must produce small, repeatable changes in requested engine output; avoid a dead region followed by a sudden step.
+- **Progressive, predictable response:** a smooth monotonic progression through the pedal range, with sufficient resolution to feather or "butterfly" torque in first and second gear.
+- **Useful transient response:** minimize unnecessary delay between pedal movement, ECU demand, throttle target and actual throttle-plate movement, without creating overshoot, jerkiness or instability.
+- **Full permitted authority:** provide predictable access to the available throttle / engine output at high pedal demand, subject to real airflow, torque, temperature, knock, fuel and ETC protections.
+- **Predictable closure and reapplication:** make lift, shift transitions and throttle reapplication easy to coordinate; do not indiscriminately remove idle/dashpot functions that are needed for stable operation.
+- **Neutral control:** make small blips and steady partial-RPM holds in neutral repeatable, while recognizing that idle-state / no-load arbitration can differ from loaded operation.
+
+A literal 1:1 accelerator-pedal-to-throttle-plate curve is **not** the objective. The desired result is fine, progressive and predictable control of requested torque / throttle, not a simplistic equality of sensor percentages. Do not assume the pedal-demand surfaces command physical blade angle directly.
+
+### Separate the signal and control stages
+
+Diagnosis must distinguish:
+
+1. Accelerator-pedal sensor signals as received by the ECU.
+2. Driver-demand / requested-torque calculation.
+3. Torque arbitration and any filtering / rate limitation.
+4. Requested throttle target.
+5. Actual throttle-plate position and actuator tracking.
+6. Resulting airflow, fueling, ignition torque and RPM response.
+7. Idle / dashpot / deceleration state that may alter neutral or lift behavior.
+
+A pedal-map change cannot solve a slow requested-throttle filter or actuator-tracking problem. Conversely, a prompt actuator cannot compensate for poor low-pedal demand resolution. Record APP sensor tracks, requested throttle, actual throttle, RPM, load / airflow, lambda, ignition, injection and relevant idle/deceleration state together before selecting which calibration layer to change.
+
+### EL19A surfaces to investigate, not blindly alter
+
+- Accelerator-demand family: `0x0D456`, `0x0D656`, and associated mirrors `0x121C4`, `0x123C4`.
+- Related demand/blend and torque model context: `0x0D8D6` and the paired forward/inverse throttle-related surfaces `0x0CD56` / `0x11FC4`.
+- Throttle opening limits, QH0 / airflow arbitration and ETC target/feedback/filter paths must be understood as separate layers. Existing project work identifies some internal surfaces, but the complete requested-versus-actual dynamic response path is not yet closed.
+
+Preserve paired-table consistency and all ETC plausibility / diagnostic protections. Do not arbitrarily raise throttle / airflow ceilings or suppress P0101 / P2101 to mask a model mismatch. Do not impose blanket first-gear torque caps as a substitute for precise pedal control.
+
+### ShiftPower external throttle box — temporary workaround, not a design requirement
+
+The user currently uses a ShiftPower throttle-response box as a workaround for the factory pedal / ETC feel. Its reported setting is approximately 3–4% gain with a Dynamic / Exponential response curve. The intent is to make manual throttle blips / rev matching and pedal modulation more achievable.
+
+This box modifies the pedal signal presented to the ECU; it does not directly command the throttle plate and does not remove the ECU's internal demand arbitration, throttle filtering or actuator control. It is a current experimental workaround, not a required final vehicle component and not a source of additional engine horsepower.
+
+Do not design the final EL19A pedal calibration on the assumption that the ShiftPower will remain installed. Establish a clean ECU baseline with the box bypassed / absent where practical, then compare repeatable behavior with the current ShiftPower setting if useful. Its eventual retention is an open decision to be made from response, drivability, sensor-correlation and safety evidence.
+
+## 13. How the engine and ETC tracks combine
+
+The engine objective is a broad useful powerband from approximately 4,500 rpm through the upper 6,000s, with enough upper-rpm headroom to choose shifts from actual power crossover. The engine does not need to make peak power at 6,900–7,000 rpm. The existing absolute engine-speed ceiling remains 7,000 rpm.
+
+The ETC objective is to let the driver access that powerband accurately: strong, predictable midrange demand; fine low-pedal authority for traction-limited first / second gear; prompt and repeatable blips; and stable partial-RPM control in neutral.
+
+Success is therefore measured across two independent dimensions:
+
+- **Powerband / gearing:** wheel-power area across the acceleration range, pre-shift versus post-shift power, post-shift RPM recovery, and repeatability.
+- **Driver authority / ETC:** APP-to-requested-output relationship, request-to-throttle-target delay, throttle-target-to-actual-plate tracking, pedal resolution, blip repeatability, and neutral RPM-hold stability.
+
+The ShiftPower box may be retained only if testing demonstrates a meaningful advantage; it is not part of the required ECU design.
+
+See [EL19A Three-Mode Plan Alignment Review](EL19A_THREE_MODE_PLAN_ALIGNMENT_REVIEW_2027-01-01.md) for the review of the existing Normal / Sport / Ludicrous strategy against these combined objectives.
