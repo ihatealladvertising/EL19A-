@@ -344,3 +344,37 @@ Yes, as a static possibility; the two data items are independent:
 So the SLE1 route can coincide with a parser-generated channel-0 selector ID 0 or 8 already staged in FFFF3DA9. It does not generate or overwrite that selector. Whether the one-shot suppression bit is normally clear, or is ever set through the conditional Path-B copy route, remains unresolved; no live CAN selector, accepted packet, or SLE1 event is proven.
 
 RECORD_ONLY. No ROM, calibration, XML/XDF, scanner/tooling, live ECU, or hardware changes.
+
+
+## 14. FFFF3DB9 word-wide writer correction — 2027-01-01
+
+This section corrects the byte-lane description of the word-wide writes already mentioned in Section 13. The target listing represents the word literal `word_B5126` as bytes `FF 0F` and value `h'FF0F`, confirming that the byte at the lower ROM/RAM address is the high byte of the word. For `word_FFFF3DB8`, that means FFFF3DB8 is the high byte and FFFF3DB9 is the low byte.
+
+### 14.1 Two word-wide writes preserve DB9.bit2
+
+At `sub_B4B86`:
+- PC `0xB4B9A` loads the word at FFFF3DB8.
+- PCs `0xB4B9E–0xB4BA0` apply `AND #0x7F` followed by `OR #0x80`.
+- PC `0xB4BA2` writes the word back to FFFF3DB8.
+
+The resulting word is `(old_word & 0x007F) | 0x0080`. Its byte lanes are therefore:
+- FFFF3DB8 = `0x00`;
+- FFFF3DB9 = `(old_FFFF3DB9 & 0x7F) | 0x80`.
+
+So this operation sets FFFF3DB9.bit7, clears the adjacent FFFF3DB8 byte, and preserves FFFF3DB9.bits0–6—including bit2. It does **not** set DB8.bit7 while preserving the entire DB9 byte; that earlier byte-lane description is superseded.
+
+The independent helper `sub_B5408` repeats the same operation: it loads the word at FFFF3DB8, applies the same `AND #0x7F / OR #0x80` sequence, and stores it in the RTS delay slot at PC `0xB5416`. It likewise preserves DB9.bit2 while forcing DB9.bit7 and zeroing DB8.
+
+### 14.2 Other fixed-address DB9 writes in the audited xref set
+
+The fixed-address references to `word_FFFF3DB8` / its `+1` byte resolve to the following relevant DB9 write behaviors:
+
+- `loc_B4AE6` writes DB9 after `AND #0xFD`; it clears bit1 and preserves bit2.
+- `sub_B4E30` is the bit2 consumer/suppression gate: when bit2 is set it clears bit2 and returns; when clear it takes the SLE1 path toward `sub_B52CE`.
+- `sub_B4E4E` writes `DB9 & 0xCF`, clearing bits4–5 and preserving bit2.
+- `sub_B4F4E` and its exits clear bit5 (`AND #0xDF`) or set bit4 (`OR #0x10`) / bit3 (`OR #0x08`); these operations preserve bit2.
+- `sub_B4B86` and `sub_B5408` are the word-wide bit7 operations above; both preserve bit2.
+
+This bounded direct-xref audit still finds no ordinary positive local setter for FFFF3DB9.bit2. The previously identified Path-B `sub_2BDA6` remains a separate conditional packet-directed generic-copy possibility because its destination pointer is packet-derived; no accepted packet or actual write to FFFF3DB9 is established. The RAM `.res.b` declaration at FFFF3DB8 is storage reservation, not evidence of a power-on value. Initial/seed value and any out-of-band writer remain unresolved.
+
+The one-shot SLE1 suppression interpretation in Section 13 is unchanged. RECORD_ONLY.
