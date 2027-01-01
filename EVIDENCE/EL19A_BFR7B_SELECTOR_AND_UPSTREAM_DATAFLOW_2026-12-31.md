@@ -24,7 +24,7 @@ Callback `sub_AE670` invokes:
 - PC `0xAE678`: `bsr sub_AF290`.
 - PC `0xAE67A`: `mov r0,r14`, which is in the **BSR delay slot** of the call to `sub_AF290`. The delay-slot instruction executes before the callee; therefore it captures the return value left by `sub_AE6D6`, not a return value from `sub_AF290`.
 
-This corrects the older synthesis statements that credited `sub_AF290` with supplying the index. `sub_AF290` is a separate hysteresis/state updater using `U8[FFFF84BA]` (AN27-derived state) and ROM breakpoint `0x8457`; it also updates another rate-related state using `FFFF85A8` / ROM `0x8FCB`. It does not supply the selector returned in R0 at the call site.
+This corrects the older synthesis statements that credited `sub_AF290` with supplying the refresh qualification. `sub_AF290` is a separate hysteresis/state updater using `U8[FFFF84BA]` (AN27-derived state) and ROM breakpoint `0x8457`; it also updates another rate-related state using `FFFF85A8` / ROM `0x8FCB`. It does not supply the R0 value captured at the call site.
 
 ### Return values and qualification
 
@@ -35,7 +35,7 @@ At entry, `sub_AE6D6` initializes a stack-local result to `IVECT1` (numerical ze
 - Later status checks can restore zero at `0xAE7D8–0xAE7DA` or `0xAE80C–0xAE80E`.
 - `0xAE81E` returns the final stack-local value in R0.
 
-The selector therefore defaults to **0**; **1** is a special qualified branch. The qualification includes:
+The return value therefore defaults to **0**; **1** means the refresh qualification passed. The qualification includes:
 
 1. `FFFF99F0.bit6` set (the clear-bit path exits to the default).
 2. `sub_22918()` returns zero.
@@ -44,9 +44,9 @@ The selector therefore defaults to **0**; **1** is a special qualified branch. T
 5. `U8[FFFF860B].bit5` is clear and `U8[FFFF34C1+0xEC].bit3` is clear.
 6. A second set of status checks involving `FFFF860B`, `FFFF34C1+0x57`, `FFFF34C1+0x36`, and the `FFFF1D83`-relative flags must not reject the branch.
 
-At `0xAE81C`, the routine also records the selected state in `FFFF1D87.bit2`. The above is a qualification/mode selector, not a measured cam-angle error comparison.
+At `0xAE81C`, the routine also records the qualification state in `FFFF1D87.bit2`. This is a refresh/mode qualification, not a measured cam-angle error comparison.
 
-## 2. Selected input slots and their actual consumers
+## 2. Generic AF17A slot argument and active callback consumer
 
 `sub_AF17A` copies its caller's R4 argument into R14 and uses that byte as a four-byte index into the U32 array based at `FFFF1054+0x68C`:
 
@@ -54,6 +54,8 @@ At `0xAE81C`, the routine also records the selected state in `FFFF1D87.bit2`. Th
 - Index 1 would read `U32[FFFF16E4]` and write `FFFF1D75` if a caller supplied R4=1.
 
 For the active `loc_AE670` callback, the direct call at `0xAE6C4` sets R4=IVECT1 (zero) in its delay slot. Consequently the callback takes index 0, reads `FFFF16E0`, and writes `FFFF1D74`; it does not consume `FFFF16E4`.
+
+The post-sweep snapshot then copies `FFFF1D74→FFFF1D0A` and `FFFF1D75→FFFF1D0B`; `sub_AF538` consumes `FFFF1D0A`.
 
 ## 3. Slot-0 producer — exact temperature-conditioned construction
 
@@ -68,7 +70,7 @@ It also writes neighboring fields at offsets `0x688`, `0x69C`, `0x6A0`, `0x6A8`,
 
 **Runtime writer for this base:** callback `loc_AE670` calls `sub_AEE10` at PC `0xAE6BC`, with its delay slot setting R4 to `IVECT1`. `sub_AEE10` reads `U8[FFFF1000+0x12]` and centers it around `0x80`; it also uses `U8[FFFF84B4+6]` and `U8[FFFF859C+8]` in separate lookup/correction paths (including `sub_22C00` with ROM table `0xA452`, and `sub_22EFC` with ROM data at `0xE12C`). It combines intermediate fields at `FFFF16FC` (`FFFF1054+0x6A8`) and `FFFF16F0` (`FFFF1054+0x69C`), applies additional ROM/state-conditioned corrections, clamps the 24-bit result, and stores `U32[FFFF1054+0x6AC] = FFFF1700` at PC `0xAEFFA`.
 
-Thus `FFFF1700` is a runtime-generated, multi-input base, not merely its `sub_AE5C4` startup seed. Its full physical meaning and the units/roles of the `FFFF1000+0x12` and `FFFF84B4+6/+8` inputs remain unassigned. This closes the producer edge into `sub_AF014` without assigning an unsupported sensor or actuator label.
+Thus `FFFF1700` is a runtime-generated, multi-input base, not merely its `sub_AE5C4` startup seed. Its full physical meaning and the units/roles of the `FFFF1000+0x12`, `FFFF84B4+6`, and `FFFF859C+8` inputs remain unassigned. This closes the producer edge into `sub_AF014` without assigning an unsupported sensor or actuator label.
 
 ### Dynamic base at `FFFF13C0`
 
@@ -106,11 +108,11 @@ This corrects the simplified description in the earlier progress discussion: the
 
 The existing EL19A signal scaling for `FFFF852A` is 0.08 V/count, so 150 counts correspond to 12.0 V. This is consistent with a nominal-12-V supply compensation of the selected command. It is not proof of a cam-angle sensor or feedback error.
 
-For selector 0, the path is therefore:
+For the active callback (R4=0), the path is therefore:
 
 `FFFF1700 + 0x0F48E(FFFF84B8) → FFFF16E0 → supply-normalized FFFF1D74 → post-sweep FFFF1D0A → BFR7B`.
 
-Selector 1 follows `FFFF16E4 → FFFF1D75 → FFFF1D0B`, but the BFR7B writer does not read that second mirrored byte.
+If another caller supplied R4=1, the generic AF17A branch would follow `FFFF16E4 → FFFF1D75 → FFFF1D0B`; no such caller is established, and BFR7B does not read `FFFF1D0B`.
 
 ## 5. Rate gate and separate hysteresis state
 
@@ -130,7 +132,7 @@ The BFR7B fallback still uses `FFFF85D0` as a nonzero/zero gate. Existing target
 ### Corrected summary statements
 
 1. Correct refresh-qualification producer: `sub_AE6D6`; not `sub_AF290`. The delay-slot move at `0xAE67A` captures the preceding call's return.
-2. Correct slot-0 calculation: `clamp24((dynamic FFFF13C0 - 0x800000) + (curve_y << 16))); not a plain `(curve_y-128)` correction.
+2. Correct slot-0 calculation: `clamp24((dynamic FFFF13C0 - 0x800000) + (curve_y << 16))`; not a plain `(curve_y-128)` correction.
 3. Correct register-provenance result: `sub_B3924` is **not** an established writer of `FFFF3620`; the apparent offset-`0x0A` operation used a different base after R6 changed.
 
 ## Disposition
