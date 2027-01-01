@@ -62,7 +62,7 @@ It establishes GBR=FFFF3DA4 and tests the current event/state byte at FFFF3DA4 a
 | 0xFA | 0x40 |
 | 0xFB | 0x80 |
 
-For a recognized value, it writes 0x1313 to FFFF3DCE and calls sub_B5486. That helper conditionally updates the status word at FFFF3DB8 using the selected mask. The handler then writes IVECT1 (zero) to FFFF3DA4 and returns. An unrecognized value also reaches the clear/return path.
+For a recognized value, it calls sub_B5486 and updates FFFF3DCE: code 0x81 stores IVECT1 (zero), while 0xC0, 0x85, 0xFA, and 0xFB store 0x1313. The helper conditionally updates the status word at FFFF3DB8 using the selected mask. The handler then writes IVECT1 (zero) to FFFF3DA4 and returns. An unrecognized value also reaches the clear/return path.
 
 Conservative functional description: CAN-side event/status-code acknowledgement and flag update. The physical meaning of the five event codes and the individual status bits is not promoted here.
 
