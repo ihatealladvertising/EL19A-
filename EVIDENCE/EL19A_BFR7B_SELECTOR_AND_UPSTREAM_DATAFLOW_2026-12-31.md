@@ -190,3 +190,12 @@ A second pass expanded the producer search beyond literal absolute-address refer
 ### Disposition
 
 The producer audit is now stronger than a literal-xref-only negative: it includes checked register-base indexed stores, known GBR-relative aliases, and review of the closest dynamic-store candidates. It remains a bounded negative, not proof that no indirect pointer, table-driven bulk copy, DMA-like transfer, or external initialization can ever affect either byte. Both gate-bit producers remain unresolved, and WO90375 remains OPEN.
+
+
+## 9. 2026-12-31 slot-1 dispatch audit
+
+- A complete text search of the annotated listing finds one direct call to sub_AF17A: the BSR at 0xAE6C4 in loc_AE670. Its delay slot sets R4=IVECT1 (zero).
+- No additional BSR/JSR/JMP/BRA/BRAF operand resolves to sub_AF17A, and no named data-table entry to sub_AF17A was found in the listing.
+- FFFF16E4 appears as an uninitialized RAM allocation in the data map. The only code path established to read it is the generic index-1 branch inside sub_AF17A, selected only if a caller supplies R4=1. The active direct caller supplies zero and reads FFFF16E0 instead.
+- This is a bounded direct-call/reference negative. An opaque indirect dispatch or a relative/computed function pointer not symbolized in the listing cannot be ruled out. There is still no demonstrated producer or live consumer for the slot-1 result FFFF1D75/FFFF1D0B; BFR7B consumes FFFF1D0A.
+
