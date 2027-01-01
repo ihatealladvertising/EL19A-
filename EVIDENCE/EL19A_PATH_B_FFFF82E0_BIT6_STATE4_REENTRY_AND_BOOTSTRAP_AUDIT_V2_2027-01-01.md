@@ -59,7 +59,7 @@ The corrected xref's writes overlapping `FFFF8224..FFFF8227` confirm only three 
 - `0x2BFDE` in `sub_2BEAC` writes 1, 2, or 0 according to its predecessor branch. The 1-to-2 transition is the bit6-gated path; the progression-2 completion route can reset it to 0.
 - `0x33ECA` in `sub_33E90` resets the longword to 0.
 
-Other writes at `0x2B52E`, `0x2B556), `0x2B660–0x2B67E`, `0x2BF96), `0x2BFDE), `0x33ECA) are not an independent setter for progression value 2; byte-level writes to `FFFF8224` / `FFFF8225` elsewhere change upper-byte flag overlays and do not reach the low-order progression byte at `FFFF8227`. The corrected global xref contains no write to `FFFF8226` or `FFFF8227` other than the full-width stores.
+Byte-level stores at `0x352E`, `0x3556`, `0x3660–0x367E`, `0x37D6`, `0x3D80`, `0x3D9A`, and `0x3E12/0x3E44/0x3E4A` update the upper-byte flag overlay at `FFFF8224`; stores at `0x2922` and `0x3682` touch `FFFF8225`. They do not reach the low-order progression byte at `FFFF8227`. The corrected global xref contains no independent byte/word write to `FFFF8226` or `FFFF8227`; progression values are set by the three full-width stores listed above.
 
 ## 6. Status
 
@@ -68,7 +68,7 @@ Other writes at `0x2B52E`, `0x2B556), `0x2B660–0x2B67E`, `0x2BF96), `0x2BFDE),
 - Phase-zero State-4 promotion does not invoke State 5; it selects State 6 or another status route.
 - The `0x80/0x19` branch is a packet-directed arbitrary-destination copy capability, and the RX parser can buffer outer selector `0x80` while outer state is 4.
 - E1.bit4 admission is downstream of an earlier successful E0.bit6 progression gate.
-- No independent full-width `FFFF8224) progression-2 writer exists in the corrected xref.
+- No independent full-width `FFFF8224` progression-2 writer exists in the corrected xref.
 
 **Still open**
 - The first target-side producer/activation of `FFFF82E0.bit6`.
