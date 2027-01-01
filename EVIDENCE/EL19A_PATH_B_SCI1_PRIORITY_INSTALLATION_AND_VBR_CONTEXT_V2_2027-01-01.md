@@ -114,3 +114,18 @@ This supersedes the lifecycle V1 statement that priority 9 is installed only thr
 **Next useful discriminator:** overlay the first callback-group run with the state-0/state-1 SCI1 setup and determine whether the shared SCI1 handler is eligible immediately after its RIE/RE setup, while preserving the distinction between VBR=0, VBR=0x20004 and custom RAM vector contexts.
 
 No ROM, calibration, A2L, XML/XDF, LST, workbook, scanner/tooling, live ECU or hardware changes.
+
+
+## 7. Important RAM-initialization boundary on the selected boot route
+
+The earlier E0.bit6 lifecycle notes correctly identify the contents and effect of `sub_275C`, but their description of that fill as the selected f501 startup path needs qualification.
+
+- `Poweron_Reset` calls `sub_2AA4` at `0x26BE` only on the fallback branch.
+- The pinned f501 data and guards take `loc_26B8` instead: VBR=`0x20004`, then `TRAPA #0x3E` to `INT_TRAPA62`.
+- `INT_TRAPA62` enters its recurring scheduler loop at `0x2508E`; the loop tail at `0x250C8` branches back to `loc_2508E`. There is no ordinary fall-through from this selected path to `0x26BE`.
+- The only direct calls to `sub_2AA4` in the pinned listing are `0x26BE` and the separate function entry at `0x270A`; the selected `0x26B8` path does not call it.
+- Consequently, `sub_275C`'s fill of `FFFF8260..FFFF83CD` is proven when `sub_2AA4` is invoked, but it is **not proven to be the zero-fill executed on the selected f501 reset path**. Do not describe E0/E1/E3 as startup-zeroed on this specific route based solely on `sub_275C`.
+
+This does not weaken the fixed ISR setter at `sub_2B88A:0x2B8B8), its SSR1.FER / PCDR_W.bit1 gates, or the boot-time IPRK9 installation. It does reopen a separate initialization question: how the selected alternate scheduler path initializes the Path-B parser/latch fields before their first scheduled use. The 122-entry callback group and other early setup calls must be checked for those fields; this is the next RAM-state discriminator.
+
+**Supersession:** use this Section 7 caveat wherever lifecycle V1 or first-seed V3 describes the `sub_275C` zero-fill as the ordinary selected f501 boot initialization. Those statements describe the fallback branch unless an independent caller is proven.
