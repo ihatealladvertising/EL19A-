@@ -141,3 +141,26 @@ The bit6 setter from §14 statically feeds the phase progression: sub_2B88A at 0
 ### Updated status
 
 The second selector-0x34 edge at 0x2C90E now has a static setup route through sub_2C220 → loc_2C634 → sub_2C74E, and the range-loop clear of FFFF1E6C is identified. No accepted frame, packet destination, payload byte, runtime memory write or flash handoff is observed. Keep the latter boundaries open.
+
+
+## 9. 2027-01-01 — Final branch-polarity correction for FFFF860D.bit5
+
+This section supersedes the incorrect polarity statement in §8 above.
+
+The pinned instruction sequence at 0x2C640–0x2C644 is:
+
+- 0x2C640: MOV.B @R6,R0, where R6=FFFF860D.
+- 0x2C642: TST #0x20,R0.
+- 0x2C644: BT loc_2C652.
+
+The Renesas SH-2E Software Manual specifies that TST sets T=1 when the AND result is zero, and BT branches when T=1. Therefore:
+
+- FFFF860D.bit5 CLEAR → T=1 → branch to loc_2C652 → full RAM-clear / SCI1 setup / sub_2C74E polling path.
+- FFFF860D.bit5 SET → T=0 → fall through to sub_2C6DA(R4=0x80) → short response / return path, without the full poller.
+
+The earlier §8 claim that bit5 set enters the full setup was wrong and is withdrawn. The initial executive description in §1 (full setup when bit5 is clear) is correct. Because the full setup zero-fills a range containing FFFF860D itself, the gate is consumed by that operation.
+
+The same TST/BT rule also validates the separate sub_2B88A status-gate reading: TST #0x10 followed by BT branches away when SSR1.bit4 is clear, so the FFFF82E0.bit6 setter requires that status bit set.
+
+Source: Renesas, SH-2E Software Manual, §§7.2.11–7.2.12 and 7.2.66:
+https://www.renesas.com/en/document/mas/sh-2e-software-manual
