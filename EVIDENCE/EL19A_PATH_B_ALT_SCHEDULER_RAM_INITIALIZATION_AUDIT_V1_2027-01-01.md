@@ -71,20 +71,20 @@ The function also clears additional, distinct RAM intervals:
 - `[FFFF9840, FFFFA072)` through `0x24CAC–0x24CC0`;
 - `[FFFF2118, FFFF3B86)` through `0x24CC2–0x24CD6`;
 - `[FFFF3B88, FFFF3DF4)` through `0x24CD8–0x24CE8`;
-- `[FFFF3DF4, FFFF3F5D)` through `0x24CEA–0x24CFA).
+- `[FFFF3DF4, FFFF3F5D)` through PCs `0x24CEA–0x24CFA`.
 
 These ranges are kept distinct; only `[FFFF8000, FFFF8474)` is the Path-B state initializer discussed here.
 
 ## 4. Distinguishing sub_24C70 from the fallback sub_275C
 
 The fallback initializer remains separately understood:
-- VBR=0, TRAPA#3E resolves to vector slot `0xF8`,  which points to `loc_26F8`.
-- `loc_26F8` calls `sub_2AA4` at `0x270A`; `sub_2AA4` calls `sub_275C` at `0x2AC2`. 
+- VBR=0, TRAPA#3E resolves to vector slot `0xF8`, which points to `loc_26F8`.
+- `loc_26F8` calls `sub_2AA4` at `0x270A`; `sub_2AA4` calls `sub_275C` at `0x2AC2`.
 - `sub_275C` clears `[FFFF8260, FFFF83CD)`, which also contains E0/E1/E3/E5.
 
 That is not the same path as the pinned f501 boot:
 - The pinned boot predicate selects VBR `0x20004` and enters `INT_TRAPA62`.
-- Its direct caller `sub_24C70` clears a larger block beginning at `FFFF8000`,  including the complete Path-B message/state region.
+- Its direct caller `sub_24C70` clears a larger block beginning at `FFFF8000`, including the complete Path-B message/state region.
 - VBR-zero TRAPA#3E may still enter the fallback `loc_26F8` context later; the two initialization routines and vector contexts must not be conflated.
 
 ## 5. Selected alternate scheduler: copy/helper and callback boundary
@@ -93,11 +93,11 @@ The startup prelude and first recurring updater were checked to distinguish fixe
 
 ### 5.1 INT_TRAPA62 / sub_20DCE setup
 
-`INT_TRAPA62` calls `sub_24DA2`, `sub_24C70`, `sub_24EA8`, `sub_24E42`,  and `sub_24F42` before `sub_24D98` installs priority 9 and the recurring loop starts.
+`INT_TRAPA62` calls `sub_24DA2`, `sub_24C70`, `sub_24EA8`, `sub_24E42`, and `sub_24F42` before `sub_24D98` installs priority 9 and the recurring loop starts.
 
 Within `sub_20DCE` (called at `0x250A8`):
 - GBR is set to `FFFF85EC`.
-- The resolved copy/fill operations use explicit bases in `FFFF8478/847C/848A/8494`, `FFFF84CD`, `FFFF8534/84D4`,  `FFFF8594/8596/8598/859C`,  `FFFF9840/9844/984C/9850/9854/9858/9860/9916`,  `FFFF99CC/99D2`,  `FFFF1000/102A`,  `FFFF1C6C/1C72`,  `FFFF2118/2134`,  `FFFF33CC/33D0`,  `FFFFA324/A34C/A375/A374`,  and other `84xx/85xx/86xx/98xx/99xx` state blocks.
+- The resolved copy/fill operations use explicit bases in `FFFF8478/847C/848A/8494`, `FFFF84CD`, `FFFF8534/84D4`,  `FFFF8594/8596/8598/859C`, `FFFF9840/9844/984C/9850/9854/9858/9860/9916`, `FFFF99CC/99D2`, `FFFF1000/102A`, `FFFF1C6C/1C72`, `FFFF2118/2134`, `FFFF33CC/33D0`, `FFFFA324/A34C/A375/A374`, and other `84xx/85xx/86xx/98xx/99xx` state blocks.
 - The data-driven `sub_22008` call at `0x20F5A` is passed source `FFFF2118`, destination `FFFF2134`, and length `0x1C`; this is not a Path-B state destination.
 - The post-copy callback group is called through the table at `off_2187C`; there are 122 four-byte entries, iterated from `0x2120C–0x21218`.
 
@@ -106,9 +106,9 @@ These operations may initialize/update substantial application state, but their 
 ### 5.2 Relevant callback-table entries
 
 The table includes several nearby Path-B/scheduler-related entries:
-- cell `0x21998` → `loc_31864`, which branches to `loc_314E0` and operates on status/control fields around `FFFF3454`, `FFFF34C1`,  `FFFF3628`,  `FFFFB4A8`,  and related records.
-- cell `0x219B4` → `loc_2B31E`, which checks `FFFF1F9A`, `FFFF34C1), `FFFF33D8`,  and `FFFF2150`,  and may call `sub_BE352`; it does not directly initialize the Path-B state fields.
-- cell `0x21A44` → `loc_30F48`, which uses `FFFF845A`, `FFFF99E7`,  `FFFF860B`,  and `FFFF2150) status/record structures.
+- cell `0x21998` → `loc_31864`, which branches to `loc_314E0` and operates on status/control fields around `FFFF3454`, `FFFF34C1`,  `FFFF3628`, `FFFFB4A8`, and related records.
+- cell `0x219B4` → `loc_2B31E`, which checks `FFFF1F9A`, `FFFF34C1`,  `FFFF33D8`,  and `FFFF2150`, and may call `sub_BE352`; it does not directly initialize the Path-B state fields.
+- cell `0x21A44` → `loc_30F48`, which uses `FFFF845A`, `FFFF99E7`,  `FFFF860B`, and `FFFF2150` status/record structures.
 - cell `0x21A58` → `loc_2131C`, a CAN/status event path.
 - cell `0x21A60` → `0x24910`, which writes the `FFFF8630` status destination.
 
