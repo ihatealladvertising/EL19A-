@@ -1,6 +1,6 @@
 # EL19A Path-B FFFF82E0.bit6 first-seed and SCI1 error-latch reconciliation V3
 
-> **Startup-zero caveat added 2027-01-01:** Section 2.1 describes the `sub_275C` zero-fill on the `Poweron_Reset → loc_26BE → sub_2AA4` fallback branch. The pinned f501 reset predicate instead selects VBR `0x20004` and enters `INT_TRAPA62`; the linear `loc_26BE` / `sub_2AA4` path is not selected. Do not treat E0/E1/E3 zero values from `sub_275C` as proven initial state for the selected f501 boot path until the alternate scheduler's initialization is separately traced. The ISR writer at `0x2B8B8` and its FER/PCDR conditions remain valid.
+> **Selected-boot initialization correction, 2027-01-01:** Section 2.1 correctly describes the `sub_275C` zero-fill on the `Poweron_Reset → loc_26BE → sub_2AA4` fallback branch, not the selected f501 boot branch. The selected VBR=`0x20004` route instead calls `sub_24C70` from `INT_TRAPA62` at `0x25062`; its zero-longword loop clears `[FFFF8000, FFFF8474)`, including E0/E1/E3 and the Path-B state/progression fields. Therefore the normal selected f501 route does start these fields at zero, but the responsible initializer is `sub_24C70`, not `sub_275C`. See `EL19A_PATH_B_ALT_SCHEDULER_RAM_INITIALIZATION_AUDIT_V1_2027-01-01.md`. The ISR writer at `0x2B8B8` and its FER/PCDR conditions remain valid.
 
 
 **Date:** 2027-01-01  
