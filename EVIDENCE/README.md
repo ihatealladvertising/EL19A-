@@ -43,6 +43,7 @@
 
 # Evidence library index
 
+- [FFFF8566 cross-reader and packet-directed writer reconciliation, 2026-12-31](EL19A_FFFF8566_CROSS_READER_AND_TRAPA62_DISPATCH_RECONCILIATION_2026-12-31.md) — adds the `sub_69B24` UWORD-cap read and Path-B state-5 command-`0x34` generic RAM-copy capability alongside the existing `0x74` service path; records exact destination/count/payload fields, branch/receive gates, no-local-range-check boundary, and the unresolved absence of an observed transaction to `FFFF8566`.
 - [FFFF8566 conditional service/loader RAM-write path, 2026-12-27](EL19A_FFFF8566_CONDITIONAL_SERVICE_LOADER_WRITE_PATH_2026-12-27.md) â€” establishes the registered `0x74` handler and `0x40` state prerequisite, startup-set `FFFF83AD.bit3` parser gate, CRC/range/length-limited byte-copy capability covering `FFFF8566`, and countdown-driven state clear. Reconciles the direct `GBR+0x32` census: all six stores resolve elsewhere, including PC `0x64456` â†’ `FFFF8E86`. No actual descriptor or ordinary runtime writer is proven. RECORD_ONLY.
 
 - [0x14EE2 â†’ FFFF8ACA â†’ FFFF8566 writer join test, 2026-12-27](EL19A_14EE2_FFFF8ACA_TO_FFFF8566_JOIN_TEST_2026-12-27.md) â€” proves there is no direct dataflow from the `0x14EE2` result into adjacent `sub_55F66`. Records callback order, candidate rejections, and the completed six-entry `GBR+0x32` store census (PC `0x64456` resolves to `FFFF8E86`). The separate service/loader note establishes a conditional RAM-write capability but no actual transaction or ordinary engine-runtime producer. RECORD_ONLY.
