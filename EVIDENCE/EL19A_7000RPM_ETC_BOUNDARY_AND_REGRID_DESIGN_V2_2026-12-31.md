@@ -31,7 +31,7 @@ The staged values do not terminate at a demonstrated throttle command:
 
 The wider ETC/QH0 chain calculates torque, inverse-model, ADNVPTD and TVO states. The known `0x0FEE0` path conditions a filtered ADC4-derived software value; it is not proof of actual throttle-blade feedback. The target's ROM-wide peripheral census did not identify an ETC H-bridge/motor register. `ATUII_BFR7B` is variable PWM but is not proven to be the ETC actuator. No unique HCAN1 command frame, external controller command, actuator driver input, polarity, connector or physical blade-angle endpoint has been joined.
 
-The canonical V23 XML also describes scalar `0x0957E` (stock raw 545 / `0x0221`) as an absolute upper bound read near `0x658F6) on `FFFF33EA`. That scalar is not RPM-indexed and its exact instruction path was not revalidated in this bounded pass; it cannot be substituted for a high-side RPM soft limiter.
+The canonical V23 XML also describes scalar `0x0957E` (stock raw 545 / `0x0221`) as an absolute upper bound read near `0x658F6` on `FFFF33EA`. That scalar is not RPM-indexed and its exact instruction path was not revalidated in this bounded pass; it cannot be substituted for a high-side RPM soft limiter.
 
 ### Explicit exclusions
 
