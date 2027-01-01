@@ -90,7 +90,7 @@ The correct distinctions are:
 
 The 7,000 / 7,100 settings are calibration boundaries, not proof that every current component is validated for repeated operation at those speeds. Maintain mechanical-condition checks and controlled validation.
 
-### 4.2 Replace "linear 1:1 pedal-to-throttle" with the actual control objective
+### 4.2 Preserve the direct / broadly linear pedal authority objective, with correct physical interpretation
 
 The user's stated intent **is** a direct, broadly linear / 1:1 pedal-to-throttle-demand calibration as a one-time-flash choice, removing factory artificial mediation so the driver has the greatest practical authority over input. Retain that objective rather than replacing it with an ECU-imposed soft / exponential response.
 
@@ -196,7 +196,7 @@ Retain common independent protections across all pages:
 - Coolant / intake / exhaust temperature limits.
 - MAF / airflow plausibility.
 - ETC plausibility and diagnostic action.
-- Mechanical 7,000 rpm ceiling.
+- Common RPM strategy: 7,000 rpm soft throttle-limiter ceiling / 7,100 rpm hard backup, with no mode able to raise or bypass either boundary.
 
 A mode must not suppress a real protection to obtain more output. The old fixed AFR targets and blanket limit increases in the Stage-1 / Stage-2 workplan are not approved by this review.
 
@@ -208,20 +208,20 @@ A mode must not suppress a real protection to obtain more output. The old fixed 
 | Purpose | Calm, predictable daily | Practical daily/performance; main development target | Controlled maximum-output experiment |
 | Pedal feel | Smooth, precise, good small-input resolution | Most direct / finely controllable progressive response | Direct, predictable; no abrupt or unstable snap |
 | Low gears | Easy modulation, conservative torque progression | Precise feathering; no blunt arbitrary cap | Experimental output but still controllable; traction remains a limit |
-| Powerband | Safe, cohesive everyday curve | Broad 4,500 rpm to upper-6,000s useful band; shift-crossover optimized | Explore measured added output without extending beyond 7,000 rpm |
+| Powerband | Safe, cohesive everyday curve | Broad 4,500 rpm to upper-6,000s useful band; shift-crossover optimized | Explore measured added output within the common 7,000 rpm soft / 7,100 rpm hard boundaries |
 | Neutral / blips | Stable, predictable | Repeatable blips and partial-RPM hold | No special behavior required for power objective |
 | Protections | Full | Full | Full |
 | Burble / popcorn | Off | Off | Optional, separate, brief, thermally validated event feature |
-| RPM ceiling | 7,000 absolute project ceiling | 7,000 absolute project ceiling | 7,000 absolute project ceiling |
+| RPM boundary | 7,000 soft / 7,100 hard | 7,000 soft / 7,100 hard | 7,000 soft / 7,100 hard |
 
 This matrix is an objective definition, not proposed cell values. Mode-specific response must be implemented only where the target state and calibration surfaces are established.
 
 ## 6. Recommended implementation / validation sequence
 
-1. **Correct stale project-plan prescriptions:** remove the 7,100 rpm hard limit / 7,200 rpm axes, literal 1:1 pedal mapping, arbitrary airflow-ceiling percentage increases and fixed AFR targets that contradict the newer target-side correction.
+1. **Correct stale project-plan prescriptions:** retain 7,000 rpm soft / 7,100 rpm hard; remove unjustified 7,200 rpm operating-axis extension, arbitrary airflow-ceiling percentage increases and fixed AFR targets. Preserve direct / broadly linear pedal authority, implementing it in the correctly identified normalized demand domain.
 2. **Establish the stock ECU baseline:** repeatable dyno curve for the user's Versa, with gear ratios / tire data and test conditions recorded. Do not substitute the reference dynos under `up/` for the user's data.
 3. **Characterize ETC with ShiftPower bypassed:** record APP1 / APP2, driver demand if observable, requested throttle, actual throttle, RPM, load, lambda, ignition, fuel and idle/decel states. Compare the present ShiftPower setting only as a controlled A/B test.
-4. **Resolve pedal-demand versus ETC dynamic layers:** establish which maps control demand progression and which controls throttle target / filtering / tracking. Make a fine, progressive, monotonic response—not a 1:1 assumption.
+4. **Resolve pedal-demand versus ETC dynamic layers:** establish which maps control demand progression and which controls throttle target / filtering / tracking. Implement the intended direct / broadly linear pedal-demand relationship without artificial softening, then validate physical throttle tracking and actual torque response.
 5. **Tune Sport's usable powerband:** focus on broad midrange and upper-midrange power retention, VVT only where target semantics are confirmed, and actual post-shift recovery.
 6. **Resolve low-gear controllability:** evaluate throttle-demand shaping and chassis/driveline causes separately; avoid blunt torque caps.
 7. **Define page content:** decide which surfaces should be common and which need mode-specific variants. Add pedal-demand / ETC descriptors only if evidence shows they must vary by mode and the live mirror has a justified footprint.
@@ -236,7 +236,7 @@ This matrix is an objective definition, not proposed cell values. Mode-specific 
 - Sport remains the main calibration-development priority and practical performance/daily mode.
 - Use powerband shape, shift recovery and driver authority—not peak horsepower—as the principal success measures.
 - Treat ShiftPower as a temporary workaround / comparison tool, not a required final component.
-- Preserve the 7,000 rpm absolute ceiling, OEM valve springs / retainers and real ECU protections.
+- Preserve the 7,000 rpm soft throttle-limiter ceiling / 7,100 rpm hard backup, OEM valve springs / retainers and real ECU protections.
 
 ### Must resolve before final map freeze
 
