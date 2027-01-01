@@ -235,7 +235,7 @@ The follow-on table trace resolves loc_B4C44 as a 24-byte-stride callback lookup
 
 sub_B49D0 selects source buffers FFFF3BA4 / FFFF3DBC, maps their first byte through the table at 0x165F0, and writes the resulting selector to FFFF3DA9 / FFFF3DAD. For normal low-range bytes 0x00..0x3F, only raw header 0x10 maps to callable selector 0 and raw header 0x27 maps to callable selector 8. The alternate accepted high-bit mapping has only 0xA0 -> selector 0x17; that callback slot is null. The mapped IDs other than 0/8 also have null slots.
 
-Handler 0 (entry 0xB54B8) recognizes FFFF3DA4 codes 0x81, 0xC0, 0x85, 0xFA, and 0xFB, writes 0x1313 to FFFF3DCE, applies a corresponding 1/2/4/0x40/0x80 mask through sub_B5486 to status word FFFF3DB8, then clears FFFF3DA4. Conservative description: CAN-side event/status-code acknowledgement and flag update; physical meanings remain unassigned.
+Handler 0 (entry 0xB54B8) recognizes FFFF3DA4 codes 0x81, 0xC0, 0x85, 0xFA, and 0xFB; 0x81 writes zero to FFFF3DCE, while the other four write 0x1313. It applies the corresponding 1/2/4/0x40/0x80 mask through sub_B5486 to status word FFFF3DB8, then clears FFFF3DA4. Conservative description: CAN-side event/status-code acknowledgement and flag update; physical meanings remain unassigned.
 
 Handler 8 (sub_B86C0) checks FFFF3F3F.bit5, then on the active path performs protected WDT_RSTCSR access, timer/interrupt register setup, records timer samples at FFFF3E28/FFFF3E2A, sets VBR to IVECT1 and executes TRAPA #0x3E in a loop. Conservative description: watchdog/timer/exception-control reinitialization. It also has direct callers at 0xB7944 and 0xB7A1C, so it is reusable and not unique to the loc_B4C44 table.
 
