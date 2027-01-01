@@ -578,39 +578,39 @@ The pinned call summary `EVIDENCE/WO65120_function_call_summary.tsv` (blob `1bd3
 
 ### How outer state 3 is first produced
 
-For outer state 2 with phase zero, `sub_2B4A4` validates the staged message checksum and header fields. The accepted state-advance path requires the observed header fields `FFFF8001==0x10/0x11/0x01), `FFFF8002==0xFD`, and `FFFF8003==0x81`; it writes `U32[FFFF821C]=3` at `0x2B502–0x2B504). In the same invocation the state-3 branch dispatches the still-staged `0x81) selector, which routes to the response builder, not the `0x80/0x08` poller setup. The subsequent non-`0xA1` state update at `0x2B6FC–0x2B70E` writes outer state 4.
+For outer state 2 with phase zero, `sub_2B4A4` validates the staged message checksum and header fields. The accepted state-advance path requires the observed header fields `FFFF8001==0x10/0x11/0x01`, `FFFF8002==0xFD`, and `FFFF8003==0x81`; it writes `U32[FFFF821C]=3` at `0x2B502–0x2B504`. In the same invocation the state-3 branch dispatches the still-staged `0x81` selector, which routes to the response builder, not the `0x80/0x08` poller setup. The subsequent non-`0xA1` state update at `0x2B6FC–0x2B70E` writes outer state 4.
 
-Therefore the first ordinary phase-zero `0x81) transaction does **not** itself invoke `loc_2C634`.
+Therefore the first ordinary phase-zero `0x81` transaction does **not** itself invoke `loc_2C634`.
 
 ### Conditional outer-state-4 return to state 3
 
-A later `sub_2B4A4` pass with outer state 4 enters the state-4 handler at `0x2B566), calls `sub_2CFB8) at `0x2B570), then evaluates the `FFFF82DC` status bytes and packet-validation state. One explicit return-to-state-3 route is:
+A later `sub_2B4A4` pass with outer state 4 enters the state-4 handler at `0x2B566`, calls `sub_2CFB8` at `0x2B570), then evaluates the `FFFF82DC` status bytes and packet-validation state. One explicit return-to-state-3 route is:
 
 - `FFFF82DC+4.bit5=0);
 - `FFFF82DC+5.bit6=0), `FFFF82DC+5.bit4=1), and `FFFF82DC+5.bit7=1);
 - `FFFF82DC+4.bit0=1), `FFFF82DC+7.bit6=1), and `FFFF82DC+4.bit2=0);
-- `sub_2BD18` checksum returns nonzero, followed by the phase/header checks at `0x2B624–0x2B644). With phase zero (`U32[FFFF8220]==0)), the branch at `0x2B628) reaches `loc_2B662), whose delay slot loads R0=3; `0x2B676` stores that value back to `U32[FFFF821C]).
+- `sub_2BD18` checksum returns nonzero, followed by the phase/header checks at `0x2B624–0x2B644). With phase zero (`U32[FFFF8220]==0)), the branch at `0x2B628` reaches `loc_2B662`, whose delay slot loads R0=3; `0x2B676` stores that value back to `U32[FFFF821C]).
 
 The state-4 handler has other exits (including state 8 and a response/ack path). The route above is a **conditional state-machine recovery/re-entry path**, not a claim that every 0x81 response returns to state 3. No runtime values for these `FFFF82DC` status bytes or checksum were observed.
 
 ### Subsequent 0x80/0x08 dispatch and receive prerequisites
 
-Once outer state 3 is re-established while `U32[FFFF8220]==0), a later `sub_2B4A4` pass selects dispatch index 5 and calls `sub_2C220`. If the RXI1 staging path has placed `0x80,0x08` at `FFFF8003..FFFF8004`, the handler routes to `loc_2C634). `sub_2B9A4` gives initial selector `0x80` a two-byte header without requiring phase1/3. This is the non-circular bootstrap framing property recorded in §15.
+Once outer state 3 is re-established while `U32[FFFF8220]==0`, a later `sub_2B4A4` pass selects dispatch index 5 and calls `sub_2C220`. If the RXI1 staging path has placed `0x80,0x08` at `FFFF8003..FFFF8004`, the handler routes to `loc_2C634`. `sub_2B9A4` gives initial selector `0x80` a two-byte header without requiring phase1/3. This is the non-circular bootstrap framing property recorded in §15.
 
-The receive stage is still independently gated by the RXI1 prerequisites (`U32[FFFF8220]!=2`, `FFFF8212!=6`, and `FFFF82E3.bit3/bit0) set). The `sub_2B88A` FER path may clear `FFFF82E3.bit0` when it sets `FFFF82E0.bit6`; that can suppress parser entry on that same interrupt and remains a separate state-gate interaction, not something to ignore.
+The receive stage is still independently gated by the RXI1 prerequisites (`U32[FFFF8220]!=2`, `FFFF8212!=6`, and `FFFF82E3.bit3/bit0` set). The `sub_2B88A` FER path may clear `FFFF82E3.bit0` when it sets `FFFF82E0.bit6`; that can suppress parser entry on that same interrupt and remains a separate state-gate interaction, not something to ignore.
 
 ### Shared FFFF821C byte use is a different command context
 
 The fixed listing also contains unrelated uses of the same memory region:
 
 - `sub_3458` writes `FFFF821C+1` (byte `FFFF821D`) in its separate `sub_36A6` / timer1a service context. This is not a write to the Path-B outer state dword.
-- `loc_3EC6` uses GBR=`FFFF821C`; when its R5 argument equals 1, it may write the incoming byte to `FFFF821C), but only after matching the whitelist `0x81, 0xC0, 0x85, 0xC4, 0xC8, 0xD1, 0xFA, 0xFB, 0x86`. It does not set value 3 in this branch. `loc_3F44` later reads this byte for a separate command dispatch table. Do not merge that byte-tag context with the Path-B U32 state machine.
+- `loc_3EC6` uses GBR=`FFFF821C`; when its R5 argument equals 1, it may write the incoming byte to `FFFF821C`, but only after matching the whitelist `0x81, 0xC0, 0x85, 0xC4, 0xC8, 0xD1, 0xFA, 0xFB, 0x86`. It does not set value 3 in this branch. `loc_3F44` later reads this byte for a separate command dispatch table. Do not merge that byte-tag context with the Path-B U32 state machine.
 - The call summary gives `sub_2C220` only one direct caller, `sub_2B4A4`; no second direct caller was discovered in this pass.
 
 ### Updated disposition
 
-The outer route from the Path-B service loop to the `0x80/0x08` bootstrap is **conditionally reachable in static control flow**: phase-zero state 2 + accepted `0x81) state advance, then a qualifying state-4 return-to-state-3 path, then a later selector-`0x80` receive and dispatch. It is not an automatic consequence of a normal `0x81) transaction.
+The outer route from the Path-B service loop to the `0x80/0x08` bootstrap is **conditionally reachable in static control flow**: phase-zero state 2 + accepted `0x81) state advance, then a qualifying state-4 return-to-state-3 path, then a later selector-`0x80` receive and dispatch. It is not an automatic consequence of a normal `0x81` transaction.
 
-The following remain unobserved: real values of the state-4 `FFFF82DC) flags, the `sub_2BD18` checksum result on that branch, the RXI1 gate-bit restoration after the FER handler, an accepted `0x80/0x08` bootstrap, the full poller execution, a subsequent `0x34` frame naming `FFFF1E6C), and any runtime bit5-set write.
+The following remain unobserved: real values of the state-4 `FFFF82DC` flags, the `sub_2BD18` checksum result on that branch, the RXI1 gate-bit restoration after the FER handler, an accepted `0x80/0x08` bootstrap, the full poller execution, a subsequent `0x34` frame naming `FFFF1E6C`, and any runtime bit5-set write.
 
 No ROM, calibration, XML/XDF, A2L, LST, tooling or hardware changes.
