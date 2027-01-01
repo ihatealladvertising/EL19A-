@@ -117,3 +117,14 @@ The more specific target-path and axis review in [EL19A 7,000 rpm soft-limit bou
 - Do not automatically extend every RPM-labelled or RPM-compatible axis. Use the coverage dispositions in the linked report, preserve capped top-cell behavior where the query itself saturates, and hold unresolved 0x85A4 / 0x85D1 domains.
 
 This is a documentation correction only. The candidate set is still not a frozen descriptor manifest; no calibration values or live slots are approved by this addendum.
+
+
+## 2026-12-31 Addendum — V2 ETC boundary and actual re-grid design
+
+The detailed [V2 ETC boundary and Sport re-grid design](EL19A_7000RPM_ETC_BOUNDARY_AND_REGRID_DESIGN_V2_2026-12-31.md) and its [machine-readable candidate spec](EL19A_SPORT_7000RPM_REGRID_CANDIDATE_V1_2026-12-31.json) supersede the earlier V1 screening details where they differ.
+
+- The ROM-only high-side search closes at a bounded internal software boundary, not a physical throttle actuator: 0x0F3D6 / 0x0F3DE are commanded-TVO upper-opening schedules, and their demonstrated sinks are internal flow/QH0 and event/monitor paths. No distinct 7,000 rpm soft-throttle intervention to a motor/driver or external command has been proven.
+- Do not use 0x0F3D6 / 0x0F3DE as a soft rev limiter. Their query saturates at 6,375 rpm and the axis ends at 3,200 rpm; top-cell carry extends through the upper band. The scalar 0x0957E is described by the V23 XML as an absolute TVO upper bound, but its PC path was not independently revalidated in the V2 pass.
+- The approved *design proposal for review* uses ignition Y axis 0x0E4BC = [8,12,16,24,32,40,52,56,64,72,80,96,104,120,128,140] (50 rpm/step, top 7,000), removes the 5,600 rpm row, and interpolates it through target Q16 mechanics. Both 0x09C2E / 0x09DAE keep the same proposed matrix and bit-7 carrier pattern.
+- The fuel proposal uses 0x0E291 = [8,16,24,32,40,48,52,56,64,72,80,88,96,112,128,140], removes the 6,000 rpm row, retains the high-value 2,800 rpm row, and endpoint-holds the stock 6,400 rpm row at 7,000.
+- This is a stock-derived coordinate re-grid only, not a tuned calibration. No ROM/XML/XDF or live descriptor manifest changed; V23 remains canonical and the Stage-2 set remains unfrozen.
