@@ -89,7 +89,7 @@ The BFR7B selection gates remain important:
 - `FFFF3620.bit3` is a **post-callback snapshot mirror** of live `FFFF3632.bit3`: `sub_20DCE` copies 0x12 bytes from `FFFF3628` to `FFFF3616` after the callback sweep (call PC `0x21284`), so source offset +0x0A (`FFFF3632`) maps to destination offset +0x0A (`FFFF3620`). BFR7B therefore tests the prior completed-sweep copy, not an independently produced mode bit.
 - `sub_BE2B8` explicitly clears live `FFFF3632.bit3` with `and #0xF7` / store at PCs `0xBE2C6–0xBE2CA`. Its known callers include `0x2B2D6`, `0x2D3F2`, and `0xBC9CC`; the broader lifecycle/setter semantics of the live bit remain open.
 - `FFFF3620.bit3=0`: calculated branch; bit3=1: fallback branch.
-- In the calculated branch, `FFFF85F4.bit6=0` selects `FFFF1D0A`; bit6=1 selects ROM `0x8F2C=0xFF`. The seven-sweep bit6 latch is driven by a rising edge of `FFFF1E6C.bit5), whose ordinary runtime producer is still unlocated.
+- In the calculated branch, `FFFF85F4.bit6=0` selects `FFFF1D0A`; bit6=1 selects ROM `0x8F2C=0xFF`. The seven-sweep bit6 latch is driven by a rising edge of `FFFF1E6C.bit5`, whose ordinary runtime producer is still unlocated.
 - In the fallback branch, nonzero `FFFF85D0` selects compare `0x0339` (825 counts); zero selects zero. The ordinary setter/source of live `FFFF3632.bit3` remains unlocated; `FFFF3620.bit3` is its known post-callback mirror.
 - The compare arithmetic is `floor(x×33×39/80)` with period 4125. This is a timer compare ratio, not a proven electrical duty polarity or physical actuator position.
 
