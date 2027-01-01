@@ -1,5 +1,8 @@
 # EL19A Path-B FFFF82E0.bit6 first-seed and SCI1 error-latch reconciliation V3
 
+> **Startup-zero caveat added 2027-01-01:** Section 2.1 describes the `sub_275C` zero-fill on the `Poweron_Reset → loc_26BE → sub_2AA4` fallback branch. The pinned f501 reset predicate instead selects VBR `0x20004` and enters `INT_TRAPA62`; the linear `loc_26BE` / `sub_2AA4` path is not selected. Do not treat E0/E1/E3 zero values from `sub_275C` as proven initial state for the selected f501 boot path until the alternate scheduler's initialization is separately traced. The ISR writer at `0x2B8B8` and its FER/PCDR conditions remain valid.
+
+
 **Date:** 2027-01-01  
 **Target:** VERSA f501.bin / FID 8CMCKRN5 / SH7058-SH705822N / 1 MiB  
 **Target SHA-256:** bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f9d5f64fd6a  
