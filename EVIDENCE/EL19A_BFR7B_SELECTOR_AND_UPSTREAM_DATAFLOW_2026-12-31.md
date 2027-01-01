@@ -8,15 +8,15 @@ This is a bounded continuation of WO90375 against the stock `VERSA f501.bin` (FI
 
 The stock ROM has a real Channel 7B PWM output path to PB5/TO7B (established in the earlier BFR7B output note). The upstream command path is now better defined:
 
-- `sub_AE6D6` supplies a qualified 0/1 selector. It is **not** supplied by `sub_AF290`.
-- Selector 0 is the normal path: `sub_AF014` builds a 24-bit temperature-conditioned value at `FFFF16E0`; `sub_AF17A` combines it with a 12 V-referenced supply-voltage normalization and writes an 8-bit result to `FFFF1D74`.
+- `sub_AE6D6` supplies a 0/1 refresh qualification. Its return is captured in R14 at `0xAE67A`, before the separate `sub_AF290` call executes; it is not the array index passed to `sub_AF17A`.
+- When the qualification is nonzero and subsequent gates pass, `loc_AE670` runs `sub_AEC4A`, `sub_AEC7C`, `sub_AEE10`, and `sub_AF014` to refresh slot 0; a zero qualification skips that refresh block.
 - The scheduler copies `FFFF1D74` to `FFFF1D0A` after the callback sweep. The BFR7B writer consumes `FFFF1D0A`, i.e. the prior completed sweep's slot-0 byte.
-- Selector 1 selects the separate `FFFF16E4` input and writes `FFFF1D75`. The BFR7B writer does **not** read the mirrored slot-1 byte; it reads `FFFF1D0A` specifically.
+- The only direct `sub_AF17A` callsite is `0xAE6C4`; its delay slot sets R4 to `IVECT1` (zero). Thus this callback passes index 0, reads `FFFF16E0`, and writes `FFFF1D74`. Generic index-1 code exists in `sub_AF17A`, but no second direct caller is established; an indirect caller remains possible.
 - No measured-cam-angle minus target-angle error, PI integrator or other closed-loop angle calculation is established in this particular BFR7B chain. Its proven contents are environmental conditioning, qualification/state selection, supply-voltage normalization, a rate-presence fallback, and a timer compare write.
 
 **Disposition:** confirmed, state-gated, timer-backed PWM command path; cam/VVT/IVT actuator identity and closed-loop cam-control role remain unproven.
 
-## 1. Correct index producer — `sub_AE6D6`, not `sub_AF290`
+## 1. Refresh qualification producer — `sub_AE6D6`, not `sub_AF290`
 
 Callback `sub_AE670` invokes:
 
@@ -48,12 +48,12 @@ At `0xAE81C`, the routine also records the selected state in `FFFF1D87.bit2`. Th
 
 ## 2. Selected input slots and their actual consumers
 
-`sub_AF17A` receives the saved selector in R14 and uses it as a four-byte index into a U32 array based at `FFFF1054+0x68C):
+`sub_AF17A` copies its caller's R4 argument into R14 and uses that byte as a four-byte index into the U32 array based at `FFFF1054+0x68C`:
 
-- Selector 0 reads `U32[FFFF1054+0x68C] = U32[FFFF16E0]` and writes the result to indexed state byte `FFFF1D12+0x62 = FFFF1D74`.
-- Selector 1 reads `U32[FFFF1054+0x690] = U32[FFFF16E4]` and writes to `FFFF1D12+0x63 = FFFF1D75`.
+- Index 0 reads `U32[FFFF16E0]` and writes the result to `FFFF1D74`.
+- Index 1 would read `U32[FFFF16E4]` and write `FFFF1D75` if a caller supplied R4=1.
 
-The callback's end-of-sweep block copy maps source `FFFF1D12` to destination `FFFF1CA8`. Thus `FFFF1D74` is copied to `FFFF1D0A`, and `FFFF1D75` to `FFFF1D0B`. The BFR7B calculation at `sub_AF538` reads **`FFFF1D0A`**, not `FFFF1D0B`. Therefore the newly calculated selector-1 byte is not the value directly consumed by BFR7B. Keep the slot-1 branch separate until its own consumer is established.
+For the active `loc_AE670` callback, the direct call at `0xAE6C4` sets R4=IVECT1 (zero) in its delay slot. Consequently the callback takes index 0, reads `FFFF16E0`, and writes `FFFF1D74`; it does not consume `FFFF16E4`.
 
 ## 3. Slot-0 producer — exact temperature-conditioned construction
 
@@ -66,7 +66,7 @@ The callback's end-of-sweep block copy maps source `FFFF1D12` to destination `FF
 
 It also writes neighboring fields at offsets `0x688`, `0x69C`, `0x6A0`, `0x6A8`, `0x6B3`, and `0x6B4`. It does **not** initialize either `FFFF16E0` (offset `0x68C`) or `FFFF16E4` (offset `0x690`).
 
-**Runtime writer for this base:** the same callback `sub_AE670` calls `sub_AEE10` at PC `0xAE6BC`, with its delay slot setting R4 to `IVECT1`. `sub_AEE10` reads `U8[FFFF1000+0x12]` and centers it around `0x80`; it also uses queries `U8[FFFF84B4+6]` and `U8[FFFF84B4+8]` in separate lookup/correction paths (including `sub_22C00` with ROM table `0xA452`, and `sub_22EFC` with ROM data at `0xE12C)). It combines intermediate fields at `FFFF16FC` (`FFFF1054+0x6A8`) and `FFFF16F0` (`FFFF1054+0x69C`), applies additional ROM/state-conditioned corrections, clamps the 24-bit result, and stores **`U32[FFFF1054+0x6AC] = FFFF1700`** at PC `0xAEFFA`.
+**Runtime writer for this base:** callback `loc_AE670` calls `sub_AEE10` at PC `0xAE6BC`, with its delay slot setting R4 to `IVECT1`. `sub_AEE10` reads `U8[FFFF1000+0x12]` and centers it around `0x80`; it also uses `U8[FFFF84B4+6]` and `U8[FFFF859C+8]` in separate lookup/correction paths (including `sub_22C00` with ROM table `0xA452`, and `sub_22EFC` with ROM data at `0xE12C`). It combines intermediate fields at `FFFF16FC` (`FFFF1054+0x6A8`) and `FFFF16F0` (`FFFF1054+0x69C`), applies additional ROM/state-conditioned corrections, clamps the 24-bit result, and stores `U32[FFFF1054+0x6AC] = FFFF1700` at PC `0xAEFFA`.
 
 Thus `FFFF1700` is a runtime-generated, multi-input base, not merely its `sub_AE5C4` startup seed. Its full physical meaning and the units/roles of the `FFFF1000+0x12` and `FFFF84B4+6/+8` inputs remain unassigned. This closes the producer edge into `sub_AF014` without assigning an unsupported sensor or actuator label.
 
@@ -102,7 +102,7 @@ This corrects the simplified description in the earlier progress discussion: the
 
 ## 4. Voltage normalization and the BFR-consumed byte
 
-`sub_AF17A` uses the selected U32 input together with `U8[FFFF84D4+0x56] = FFFF852A`. Its fixed-point calculations use coefficient `150` and `sub_21BE4` division operations, then saturate the resulting byte before writing the selected `FFFF1D74` / `FFFF1D75` state slot.
+`sub_AF17A` uses its generic U32 slot argument together with `U8[FFFF84D4+0x56] = FFFF852A`. Its fixed-point calculations use coefficient `150` and `sub_21BE4` division operations, then saturate the resulting byte before writing the indexed state slot. The active `loc_AE670` caller passes index 0, so its output is `FFFF1D74`.
 
 The existing EL19A signal scaling for `FFFF852A` is 0.08 V/count, so 150 counts correspond to 12.0 V. This is consistent with a nominal-12-V supply compensation of the selected command. It is not proof of a cam-angle sensor or feedback error.
 
@@ -116,7 +116,7 @@ Selector 1 follows `FFFF16E4 → FFFF1D75 → FFFF1D0B`, but the BFR7B writer do
 
 The BFR7B fallback still uses `FFFF85D0` as a nonzero/zero gate. Existing target work traces it to a saturating byte derived from the captured timer interval (`min(U16[FFFF8596] >> 6, 255)`). Its physical signal identity and unit remain unproven; do not call it RPM or cam speed. In the BFR fallback, nonzero selects compare `0x0339` and zero selects compare zero.
 
-`sub_AF290` is separately responsible for AN27-based hysteresis and another rate-related state update. It is not the producer of R14's 0/1 slot selector.
+`sub_AF290` is separately responsible for AN27-based hysteresis and another rate-related state update. It is not the producer of R14's 0/1 refresh qualification.
 
 ## 6. Bounded negative results and remaining gaps
 
@@ -129,7 +129,7 @@ The BFR7B fallback still uses `FFFF85D0` as a nonzero/zero gate. Existing target
 
 ### Corrected summary statements
 
-1. Correct index producer: `sub_AE6D6`; not `sub_AF290`. The delay-slot move at `0xAE67A` captures the preceding call's return.
+1. Correct refresh-qualification producer: `sub_AE6D6`; not `sub_AF290`. The delay-slot move at `0xAE67A` captures the preceding call's return.
 2. Correct slot-0 calculation: `clamp24((dynamic FFFF13C0 - 0x800000) + (curve_y << 16))); not a plain `(curve_y-128)` correction.
 3. Correct register-provenance result: `sub_B3924` is **not** an established writer of `FFFF3620`; the apparent offset-`0x0A` operation used a different base after R6 changed.
 
