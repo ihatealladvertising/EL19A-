@@ -16,7 +16,7 @@ Thus this dispatch site has two callable handlers, not 24. This is a static ROM 
 
 loc_B4C44 sets GBR to FFFF3DA8, sets R14=1, and iterates down through R14=0. The two per-channel status bytes are therefore FFFF3DAC and FFFF3DA8; their adjacent selector bytes are FFFF3DAD and FFFF3DA9, respectively.
 
-For each channel, it checks status bit 2 at 0xB4C6C. If the bit is clear, it clears that bit and reads the adjacent selector byte. The selector byte is extended to UBYTE and converted to a byte offset as follows:
+For each channel, it tests status bit 2 at 0xB4C6C. With SH-2 TST/BT polarity, a clear bit branches to the skip path; a set bit proceeds, is cleared at 0xB4C88, and the adjacent selector byte is then read. The selector byte is extended to UBYTE and converted to a byte offset as follows:
 
 - ID << 1;
 - add ID to obtain 3*ID;
@@ -142,3 +142,69 @@ The eight function pointers at off_216EC are:
 Therefore loc_B4C44 is the seventh callback (zero-based index 6) in the ATU31_IMI3A worker's bit7-selected callback group. During that call it tests channel status bit2 for each of the two channel records and dispatches only if that per-channel gate permits. Its selector table then reaches only the two non-null handlers already resolved in Sections 1–6: raw first-byte 0x10 -> selector 0 -> entry 0xB54B8, or 0x27 -> selector 8 -> sub_B86C0.
 
 This establishes a static, instruction-level route from the ATU31_IMI3A interrupt service routine to the HCAN-related callback dispatcher and its two callable handler slots. It does not establish an accepted CAN frame, an observed execution, a specific interrupt frequency, or CAN-to-Path-B/E3 writes. RECORD_ONLY.
+
+
+## 11. HCAN1 receive-buffer provenance and two-stage selector dispatch — 2026-12-31
+
+This section traces the bytes that reach the selector lookup back to the HCAN1 receive mailboxes. It also corrects the bit-2 polarity in Section 2 and distinguishes the ID-specific parser table from the later callback table.
+
+### 11.1 Common receive-ISR framing
+
+INT_HCAN1_RM1 selects HCAN1 mailbox 30, 29, or 27 from the pending bits in HCAN1_RXPR1_W. sub_B57D8 copies eight consecutive mailbox bytes to a local stack frame without changing their values. The ISR then reads mailbox byte 5, masks it with 0x0F, and passes the result as the stack-frame metadata byte at SP+8. Both sub_B437E and sub_B5392 require that metadata byte to equal 8 before accepting their respective frame paths.
+
+The mailbox byte-5 low-nibble check is a separate frame-format gate. It is not the selector byte used by sub_B49D0.
+
+### 11.2 Mailbox 30 / mailbox 27: fixed seven-byte buffer copy
+
+For mailbox 30 and mailbox 27, the ISR calls sub_B5392.
+
+- The helper rejects a frame if the first copied byte has a nonzero high nibble, is zero, or is greater than 7. Thus mailbox data byte 0 must be 0x01..0x07.
+- It then skips mailbox data byte 0 and copies mailbox data bytes 1 through 7, unchanged, into FFFF3DBC..FFFF3DC2.
+- Therefore FFFF3DBC[0], the byte later consumed by the selector lookup, is mailbox data byte 1. This second byte is not constrained by the helper's 1..7 check; values 0x10 and 0x27 are not excluded by this copy routine.
+
+There is also a second, internal caller of sub_B5392 at sub_BC578, which constructs an eight-byte local frame from FFFF2CAC+0x2E. That is an additional working-state source for FFFF3DBC, not proof of a separate hardware receive event.
+
+### 11.3 Mailbox 29: simple frame and segmented reassembly
+
+For mailbox 29, the ISR calls sub_B437E.
+
+- The helper first requires its local busy/status gate to permit entry and the same SP+8 == 8 metadata check.
+- In the simple path, mailbox data byte 0 has a zero high nibble and must be in 0x01..0x07. The helper copies bytes 1 through 7, unchanged, into FFFF3BA4..FFFF3BAA. In this form, FFFF3BA4[0] is mailbox data byte 1.
+- In the segmented start path, the high nibble of mailbox data byte 0 is 0x10. The low nibble of that control byte and mailbox data byte 1 are used in the length/control calculation; the first payload copy begins at mailbox data byte 2. Subsequent continuation/final fragment paths use the fragment state and progress index (FFFF3B8A / FFFF3B8C) to append further bytes into the same CAN-local assembly area. The copied payload bytes are not transformed by those byte-copy operations.
+- The other recognized control classes include 0x20 continuation and 0x30 completion/control handling. The frame-control byte is not itself the application selector byte later read from FFFF3BA4.
+
+Thus the selector lookup sees the first assembled application-data byte. It is mailbox data byte 1 in the simple form, or the first copied payload byte (mailbox data byte 2 in the segmented-start path), not the frame's transport/control byte.
+
+### 11.4 Selector mapping and the distinct parser table
+
+sub_B49D0 chooses the source buffer from off_163A4: channel index 0 reads FFFF3BA4; channel index 1 reads FFFF3DBC. It reads byte 0 of that source buffer and maps it through the table at 0x165F0 for the low-range class. In the stock table:
+
+- raw source byte 0x10 maps to ID 0x00;
+- raw source byte 0x27 maps to ID 0x08.
+
+The mapped ID is first staged at FFFF3DA5, then the dynamic store at PC 0xB4AF6 writes it into the channel's selector field: index 0 -> FFFF3DA9; index 1 -> FFFF3DAD.
+
+There are three distinct ID-indexed pointer arrays with 24-byte stride. They must not be conflated:
+
+1. 0x163B8 + 24*ID: optional pointer field; all 24 entries are null in this ROM.
+2. 0x163BC + 24*ID: ID-specific parser entry. For ID 0 the pointer is 0x000B5428; for ID 8 it is 0x000B7AA6. sub_B49D0 calls this entry with the bytes after the selector byte (buffer+1) and the remaining length (length-1).
+3. 0x163C0 + 24*ID: later callback entry used by loc_B4C44. Its two non-null entries remain ID 0 -> 0x000B54B8 and ID 8 -> sub_B86C0@0xB86C0.
+
+The prior description of the 0x163B8 array as the all-null optional table remains correct; the additional, non-null parser table at 0x163BC is a separate array and is now explicitly accounted for.
+
+### 11.5 Separate producer and consumer status gates
+
+The status bits used around this pipeline have different roles:
+
+- The buffer-parse gate is bit 6. In loc_B4D58, the channel-1 status byte at FFFF3DAC is tested; if bit 6 is clear the branch skips parsing, and if set the code clears it and calls sub_B49D0 with channel index 1. In loc_B4D8A, the same pattern applies to FFFF3DA8 and channel index 0.
+- The later callback-dispatch gate is bit 2. In loc_B4C44, TST #4 followed by BT skips the callback when bit 2 is clear. When bit 2 is set, the routine clears bit 2 before reading the selector at FFFF3DA9 / FFFF3DAD and dispatching through 0x163C0 + 24*ID.
+
+This supersedes the earlier Section 2 sentence that gave the wrong bit-2 polarity. Bit 2 set is the pending-callback condition; bit 2 clear is the skip condition. Bit 6 is the separate gate that allows the buffer to be parsed and the selector field to be refreshed.
+
+The order of work inside the broader ATU31 callback worker and the asynchronous status handoff do not establish an exact CAN-to-callback latency or fixed period. The static gates and dispatch tables are resolved; the producer lifecycle for every pending bit is not fully promoted here.
+
+### 11.6 Bounded conclusion
+
+A valid mailbox-30/27 frame can place its second data byte unchanged at FFFF3DBC[0]. A mailbox-29 simple frame can place its second data byte at FFFF3BA4[0]; the segmented path can place its first copied application byte there. The traced copies do not exclude 0x10 or 0x27 in those selector positions. The lookup maps those values to IDs 0 and 8, respectively, and the corresponding ID-specific parser entries and later callback entries are present.
+
+This establishes static source-to-buffer-to-selector and table reachability, conditional on the receive, bit-6, and later bit-2 gates. It does not establish that either value appeared on the vehicle's CAN bus, that a receive frame was accepted in a live session, that either final callback executed, or that this route writes Path-B state / FFFF82E3. RECORD_ONLY.
