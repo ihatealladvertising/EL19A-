@@ -518,3 +518,27 @@ The corrected setter gate is therefore: SSR1.bit4 set and PCDR_W.bit1 clear (wit
 For the conditional FFFF1E6C bulk-clear described in §15, the full loc_2C634 branch is selected when **FFFF860D.bit5 is clear**. At 0x2C642–0x2C644 the code performs TST #0x20,R0 followed by BT loc_2C652. Since TST sets T on a zero masked result and BT branches when T=1, clear bit5 enters the full two-range fill and SCI1 poller; set bit5 takes the short response path. The full fill clears FFFF860D itself after testing it.
 
 This explicitly supersedes any interpretation elsewhere in this evidence file that bit5 set enables the full branch. The sub_2B88A SSR1.bit4 gate remains **set**, not clear, as corrected in §16.
+
+
+## 18. 2027-01-01 — Bounded PCDR_W.bit1 writer audit
+
+The phase bootstrap and ISR-side setter read the same port-data bit with opposite prerequisites:
+
+- sub_2BEAC advances progression U32[FFFF8224] from 0 to 1 only when (PCDR_W & 0x0002) is nonzero.
+- sub_2B88A reaches its FFFF82E0.bit6 setter only when (PCDR_W & 0x0002) is zero.
+
+A targeted review of the pinned Stage-16 listing's resolved PCIOR_W literal-base population was performed to see whether ordinary software explains the transition.
+
+### Fixed-base inventory
+
+- The listing contains 19 CODE references that load a base literal annotated PCIOR_W=FFFFF73A. The effective PCDR_W word is base+4=FFFFF73E.
+- Eleven of those code paths write the PCDR_W word. Each reads the current word, ANDs with immediate 0xEF, then writes the result back. This clears bit4 and preserves bit1; none sets or clears bit1.
+- The remaining relevant code references read PCDR_W and test bit1 or other status bits. The Path-B tests at 0x2B8A8, 0x2BEBE, 0x2BF06 and 0x2BFE8 are among these reads. The 0x46B6, 0x48A6 and 0x48F4 contexts also read/test bit1 without writing it.
+- The 0x5D79E helper writes a different port register base (PBIOR_W=FFFFF730), not PCDR_W. Do not count that as a PCDR bit1 writer.
+- Textual LST searches found no separate h'F73E literal or additional code symbol reference directly named PCDR_W beyond its register-map declaration; the identified code accesses use FFFFF73A plus displacement four.
+
+### Disposition and method limit
+
+No ordinary 0-to-1 or 1-to-0 software writer for PCDR_W.bit1 is found in the resolved FFFFF73A fixed-base population. All 11 identified PCDR_W stores preserve bit1. Consequently, the observed state transition required between the progression-state-0 gate and the sub_2B88A setter remains unexplained by these direct routines.
+
+This is a bounded fixed-literal-base result, not a global absence claim. Computed pointers, opaque transfer/copy paths, peripheral hardware updates and external electrical state are not excluded. Do not infer a physical pin, signal, direction or subsystem from the PCDR_W label alone. No live ECU observation was made.
