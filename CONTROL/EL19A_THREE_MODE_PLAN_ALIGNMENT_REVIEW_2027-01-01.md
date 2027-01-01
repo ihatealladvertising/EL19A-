@@ -11,8 +11,8 @@ The existing Normal / Sport / Ludicrous concept is directionally sound, especial
 
 However, the implementation details in the Stage-1 / Stage-2 workplan are not fully aligned with the clarified vehicle objectives. The plan still contains older prescriptions that should not be implemented literally:
 
-- 7,100 rpm hard-limit / 7,000–7,200 rpm axis language conflicts with the controlling 7,000 rpm absolute ceiling.
-- A linear 1:1 pedal-to-requested-throttle/torque prescription does not express the actual desired pedal feel. The objective is fine low-pedal resolution, progressive response and predictable driver authority—not percentage equality.
+- My earlier review incorrectly treated the 7,100 rpm hard backup as conflicting with a 7,000 rpm absolute ceiling. The user's clarified intent is **7,000 rpm soft throttle-limiter ceiling / 7,100 rpm hard engine-speed backup**; neither is a shift target or expected sustained operating speed. The unnecessary element is 7,200 rpm operating-axis extension, not the 7,100 rpm hard backup.
+- The linear / 1:1 pedal strategy is directionally intentional: it is a one-time-flash request for maximum direct driver authority, not an error to replace with an artificially soft or exponential map. Implementation must define the 1:1 relationship in the ECU's normalized demand domain and validate actual blade tracking, because equal pedal and blade-angle percentages do not imply equal airflow or torque.
 - The plan does not yet define or diagnose the separate dynamic ETC path needed for crisp but stable blipping, neutral RPM control and repeatable throttle-plate tracking.
 - The plan emphasizes mode-specific peak-output surfaces more than broad usable power, post-shift recovery and wheel-power crossover.
 - The tested three-page switcher infrastructure is not proof of a real, safe, driver-operated three-position selector.
@@ -29,7 +29,7 @@ The clarified project objectives are:
 3. **Traction-manageable low gears:** first and second gear need fine, progressive torque control because wheel hop and torque steer currently make available torque difficult to use. Do not apply a blunt, arbitrary low-gear torque cap.
 4. **Precise driver authority:** small pedal movements should produce small, repeatable changes; the driver should be able to feather / butterfly throttle, make consistent manual rev-match blips and hold partial RPM in neutral.
 5. **Correct ETC diagnosis:** distinguish APP input, driver-demand calculation, torque arbitration / filtering, requested throttle target, actual throttle-plate tracking and the resulting engine response.
-6. **Mechanical / fuel discipline:** retain the absolute 7,000 rpm ceiling, OEM MR18DE springs and retainers, real knock / fueling / temperature / MAF / ETC protections, and each mode's intended fuel baseline.
+6. **Mechanical / fuel discipline:** implement 7,000 rpm soft throttle intervention and 7,100 rpm hard backup, neither as a shift target; retain OEM MR18DE springs and retainers, real knock / fueling / temperature / MAF / ETC protections, and each mode's intended fuel baseline.
 7. **Cost discipline:** optimize the existing bolt-on MR18 before committing to the MR20 crank/rod conversion, high-compression pistons or camshaft work.
 
 The EM1 is a functional powerband-and-gearing reference. It is not a requirement to imitate B16 VTEC or its 8,000 rpm operating range.
@@ -51,7 +51,7 @@ Normal can be less aggressive than Sport, but should still feel coherent and con
 
 ### Sport — the primary development and validation mode
 
-The current strategy correctly makes Sport the practical long-term daily/performance mode on ANCAP Súper 95 with ambient, heat-soak and fuel-batch margin.
+The current strategy correctly makes Sport the practical long-term daily/performance mode on ANCAP Súper 95 with ambient, heat-soak and fuel-batch margin. It should carry the direct / linear driver-authority objective, not an artificial response-softening layer.
 
 Its content should be centered on:
 - Broad usable MR18 power from approximately 4,500 rpm into the upper 6,000s, with no requirement for peak power at the limiter.
@@ -71,7 +71,7 @@ The existing plan correctly separates Ludicrous onto ANCAP Premium 97 as a contr
 Recommended content:
 - Explore additional measured output only where knock, fueling, temperature, airflow and mechanical margins support it.
 - Retain the same fundamental pedal predictability and throttle safety. A more powerful mode must not become an unpredictable mode.
-- Preserve the 7,000 rpm absolute ceiling and the OEM-spring / retainer constraint.
+- Preserve the 7,000 rpm soft throttle-limiter ceiling / 7,100 rpm hard backup and the OEM-spring / retainer constraint.
 - Do not use Ludicrous to compensate for incomplete Sport calibration.
 - Keep burble / popcorn as a separate, optional, thermally reviewed event feature—not a core performance objective and not active in Normal or Sport.
 
@@ -79,29 +79,22 @@ Recommended content:
 
 ### 4.1 RPM authority is stale and must follow the 2026-12-31 correction
 
-The Stage-1 workplan still says 7,000 rpm soft / 7,100 rpm hard and proposes axis extension to 7,000–7,200 rpm. This is superseded.
+The Stage-1 workplan's **7,000 rpm soft / 7,100 rpm hard** numbers match the user's clarified one-time-flash intent and should be retained as the desired calibration boundaries. My earlier review incorrectly called the 7,100 rpm hard backup a conflict.
 
-The controlling Sport-first correction establishes:
-- 7,000 rpm is the absolute engine-speed ceiling.
-- No 7,100 rpm hard limit.
-- No 7,100–7,200 rpm table-axis extension.
-- 7,000 rpm is shift headroom only, not a target shift point.
-- The actual high-side soft-throttle path is not yet proven; `0x0F3D6` / `0x0F3DE` are RPM-indexed target-TVO upper-opening schedules, not a proven 7,000 rpm rev limiter.
+The correct distinctions are:
+- 7,000 rpm is the desired soft throttle-limiter ceiling. It should restrain acceleration before the backup hard limit is reached.
+- 7,100 rpm is the hard engine-speed backup, not a normal operating target.
+- Neither value prescribes a shift point; the driver chooses the shift from measured power, gearing and conditions. A momentary shift near 6,800 rpm is plausible as a hypothesis, not a command.
+- A 7,200 rpm operating axis is not justified simply because the hard limiter is 7,100 rpm. Target-proven maps should cover the soft operating range and extend to the 7,100 guard boundary only where runtime queries can reach it before hard intervention.
+- The actual high-side soft-throttle control path is not yet proven; `0x0F3D6` / `0x0F3DE` remain RPM-indexed target-TVO upper-opening schedules, not a proven rev limiter.
 
-The 7,000 rpm limit is a project constraint; it does not establish that every current hardware component has been validated to operate there. Maintain controlled mechanical validation.
+The 7,000 / 7,100 settings are calibration boundaries, not proof that every current component is validated for repeated operation at those speeds. Maintain mechanical-condition checks and controlled validation.
 
 ### 4.2 Replace "linear 1:1 pedal-to-throttle" with the actual control objective
 
-The Stage-1 workplan's linear 1:1 pedal travel versus requested torque / throttle prescription is not the user's goal.
+The user's stated intent **is** a direct, broadly linear / 1:1 pedal-to-throttle-demand calibration as a one-time-flash choice, removing factory artificial mediation so the driver has the greatest practical authority over input. Retain that objective rather than replacing it with an ECU-imposed soft / exponential response.
 
-The desired mapping is:
-- Fine, repeatable resolution in the first small portion of pedal travel.
-- Smoothly progressive response through the middle.
-- Prompt but predictable response at higher pedal demand.
-- Monotonic behavior without unexpected steps, dead zones or overshoot.
-- Enough authority to feather first / second gear and produce reliable manual blips.
-
-This is not necessarily a literal 1:1 sensor-percent mapping, and accelerator-demand tables must not be assumed to command physical blade angle directly.
+Implementation nuance: establish what the map's output actually represents. A 1:1 relationship in normalized driver-demand units may be appropriate; exact equality between raw APP percentage and physical blade-angle degrees is not necessarily equal airflow or torque because throttle effective area is nonlinear near closed throttle. Keep the map as direct and predictable as target semantics allow, with only measured shaping where required for stability or disproportionate near-closed response. Do not add arbitrary tip-in delay, dead zones or rate limiting. Validate APP1/APP2, requested demand, requested throttle, actual plate tracking and RPM response separately. Preserve actuator feedback, plausibility and protection logic.
 
 ### 4.3 The ETC dynamic-response path is not yet represented by the current surface list
 
@@ -262,6 +255,6 @@ This is a plan-alignment review only. It does not:
 - Prove physical selector availability or three-mode state propagation.
 - Prove the ECU can achieve a specific pedal-to-throttle response time.
 - Claim the user's Versa has any of the reference dyno outputs.
-- Authorize any engine-speed operation above 7,000 rpm.
+- Authorize any engine-speed operation above the 7,100 rpm hard backup or treat the soft / hard thresholds as shift targets.
 - Approve disabling, suppressing or weakening engine / ETC protections.
 
