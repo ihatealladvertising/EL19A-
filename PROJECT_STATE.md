@@ -1487,3 +1487,16 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 - PC 0x447CE writes FFFF1C7E (+6), and 0x44BB8 reads it; neither is an LTFT-word write.
 - No additional direct-base/computed-offset write to FFFF1C82 identified. Arbitrary-pointer and callback/descriptor paths remain open; adaptive LTFT writer remains unlocated.
 - RECORD_ONLY; WO90390 remains IN_PROGRESS.
+
+
+## 2026-12-31 — WO90390 A/F / LTFT and Path-B command-0x34 boundary reconciliation
+
+- Published `EVIDENCE/EL19A_AF_EXTERNAL_COPY_WRITE_BOUNDARIES_V1_2026-12-31.md` and `EVIDENCE/EL19A_COMMAND34_STATE5_DISPATCH_AND_CHECKSUM_BOUNDARY_V1_2026-12-31.md`; both are indexed in `EVIDENCE/README.md`.
+- LTFT remains one typed factor at `FFFF1C82`, neutral initialized to `0x6400) and consumed downstream. The only established ordinary-code write is the setup seed. `sub_915A4) is not an established adaptive writer; the misleading `0x910EE) post-call store writes `FFFF337A). The adaptive commit is still unlocated.
+- The separate Path-B command-`0x34` route is a conditional packet-directed RAM-copy capability: destination `FFFF8005..FFFF8008), count `FFFF8009), payload `FFFF800A); local copy helper `sub_2BDA6) has no destination-region check. This makes `FFFF1C82) and `FFFF860D) potential destinations only; no accepted packet or actual writes to those addresses are observed.
+- Corrected state-machine boundary: `FFFF821C) is the dispatch state; `FFFF8220) is a separate protocol/parser field. In the main `loc_2B380) caller, state 3 plus nonzero `FFFF8220) selects state 5, then `sub_2C220) dispatches `U8[FFFF8003]==0x34) to `sub_2C574). The handler does not check `FFFF8004==0x83). `sub_31070)'s `0x34/0x83) comparison merely selects an initialization/fill branch that rejoins; it is not an authorization gate.
+- `sub_2BD18) performs a segmented additive checksum over three buffer segments using lengths at `FFFF8105..FFFF8107) and check byte `FFFF8104). It proves framing/integrity work, not keyed/session authentication.
+- Further correction: `FFFF82E5) is a RAM byte within the `sub_275C) zero-fill interval `[FFFF8260, FFFF83CD)); it does **not** start at ROM literal `0x05). With GBR=`FFFF8220), `dword_82E4+1) is an offset expression resolving to `FFFF82E5), while ROM bytes at `0x82E4) are only the displacement anchor. `sub_2BEAC) clears `FFFF82E5) at `0x2BEFA) and conditionally increments it at `0x2BFF6) when its internal `R1==2) and `(U16[PCIOR_W+4]&2)==0). It compares counter bands `2..3`, `4..6`, `7..8`, and `0x30..0x34) to select protocol/setup branches. Cadence and exact meaning remain unassigned.
+- Correction to the same helper's branch input: PC `0x2BF24) loads ROM pointer `0x8405); `0x2BF26) reads ROM byte `0x0C) from `dword_8404+1). This is not a RAM read of `FFFF8405).
+- `FFFF860D.bit3) remains initially clear and preserved by identified ordinary status writers; the packet-copy route is a potential external writer only. No semantic label as closed-loop flag or coolant threshold is promoted.
+- WO90390 and WO90391 remain IN_PROGRESS / RECORD_ONLY. No ROM, LST, A2L, XML/XDF, calibration, live ECU, hardware or tooling changes.
