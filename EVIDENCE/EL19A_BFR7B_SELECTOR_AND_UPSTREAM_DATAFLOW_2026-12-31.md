@@ -314,3 +314,37 @@ The adjacent sub_3458 store at 0x3694 is also a byte write to FFFF821C, the most
 - State-5 selection: requires the exact U32 phase value zero in the State-3 branch; the sub_3458 byte update falsifies that condition after this callback tail runs, but does not prove global unreachability.
 - The zero store to FFFF821C at 0x3694 is an MSB-byte store, not a demonstrated whole-U32 state clear.
 - No ROM, calibration, XML/XDF, LST, tooling, or hardware changes. WO90375 remains OPEN.
+
+## 12. 2026-12-31 State-5 selector reachability correction and phase reset writer
+
+The latest Path-B ingress reconciliation supersedes the earlier inference that the existence of the State-5 selector-0x34 branch demonstrates an ordinarily reachable selector-0x34 copy transaction. The branch exists, but the observed ordinary state transition into State 5 carries selector 0x81.
+
+### Corrected ordinary startup and state progression
+
+The controlling source is EVIDENCE/EL19A_FFFF8566_WRITER_REACHABILITY_AND_SCI1_INGRESS_GATES_V2_2026-12-31.md (blob e40fc442e2d470074f0cb2dbe718c7445e96435a), which supersedes its V1 and the earlier interim reset/gate statements.
+
+- Startup sub_275C clears U32[FFFF821C], U32[FFFF8220], FFFF8212, and FFFF82E3 in separate zero-fill spans. The State-6 0x80/0x08 fill starts at FFFF8478 and does not clear those parser fields.
+- From outer state 0, sub_2B4A4 calls sub_2C18A and stores state 1 when FFFF82E0.bit5 is clear. State 1 calls sub_2C164, whose loc_2C00E path clears FFFF82E3.bit3 and FFFF8212 while preserving E3.bit0, then the caller advances outer state to 2.
+- The ordinary SCI1 RXI1 parser requires U32[FFFF8220] != 2, FFFF8212 != 6, and E3 bits 3 and 0 both clear.
+- The observed state-2-to-state-3 transition requires U32[FFFF8220]==0, the additive segmented checksum, and the header values FFFF8001 in {0x10,0x11,0x01}, FFFF8002==0xFD, and FFFF8003==0x81. It writes U32[FFFF821C]=3.
+- When outer state is 3 and U32[FFFF8220]==0, the same sub_2B4A4 invocation immediately selects State 5. The command byte is still 0x81; sub_2C220 dispatches that selector to loc_2CBD8, which builds an outgoing response. It does not rewrite FFFF8003 to 0x34. The caller then moves to outer state 4 unless selector 0xA1.
+- Therefore the observed ordinary parser path does **not** reach the State-5 0x34 copy arm. No other ordinary producer of outer state 3 paired with State-5 selector 0x34 has been established. The 0x34 arm remains a conditional code capability, not an evidenced normal accepted-session route.
+
+The State-5 packet-copy semantics from §10 remain correct as a description of what the arm would do **if it were reached**: the destination is packet-supplied, payload is copied through sub_2BDA6, and that helper has no local destination whitelist. However, the stronger reachability claim is withdrawn: there is no evidence that an ordinary accepted Path-B request targeting FFFF1E6C reaches that arm. This makes the potential FFFF1E6C write more weakly grounded than a normal runtime writer.
+
+### Whole-dword phase reset and unresolved writers
+
+The corrected global xref EVIDENCE/WO65803_ram_byte_bit_xref_corrected.tsv (blob 2e7771338842e6700874ca00bfafea5fe8f1ceee) identifies a longword store to U32[FFFF8220] in sub_33E90 at PC 0x33EC4. The register-lifetime evidence in CONTROL/ARCHIVE/2026-12-13/WO65632.md shows R2 loaded as immediate zero at 0x33E98 and retained through the subsequent stores; the effective base at 0x33EC4 is FFFF8220. Thus sub_33E90 contains a whole-dword zero writer for U32[FFFF8220]. The function-call inventory identifies sub_3188C as its caller and sub_2C164 as its callee. The outer loc_2B380/sub_2B306 path calls sub_3188C when U32[FFFF8220] equals exactly 2. This is a conditional phase-reset path, not proof of selector-0x34 reachability or a live reset event.
+
+The same corrected xref identifies three additional longword writes to U32[FFFF8220] inside sub_2BEAC at PCs 0x2BF36, 0x2BF74, and 0x2BF92. Their source values and branch conditions were not resolved in this bounded pass. sub_2BEAC is called by loc_2B380 and separately by sub_31070; do not assign these stores zero, 2, or another phase value without tracing the relevant R0 value and branch path.
+
+### Updated disposition for FFFF1E6C.bit5
+
+- No ordinary local producer for FFFF1E6C.bit5 has been found.
+- Path-B reset initializes the byte to zero.
+- The fixed-address opcode-validated xref contains eight reads and zero writes overlapping FFFF1E6C.
+- The State-5 packet-copy arm could write FFFF1E6C if selected in its packet-supplied destination, but ordinary selector-0x34 reachability is **not established**: the observed state-2-to-state-3-to-state-5 path uses selector 0x81 and returns a response.
+- A separate U32[FFFF8220] zero writer exists via sub_33E90; three sub_2BEAC full-dword writes remain unresolved. These are phase/state dataflow questions, not FFFF1E6C writers.
+- Do not describe the packet-directed copy as an observed or ordinarily reachable FFFF1E6C producer. Keep it as a conditional capability subject to an unproven alternate state-3/selector-0x34 source and an accepted request.
+
+No ROM, calibration, XML/XDF, LST, tooling, or hardware changes.
