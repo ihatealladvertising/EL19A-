@@ -92,3 +92,47 @@ Keep `FFFF8566` raw and producer-unresolved. No XML/XDF promotion is justified b
 - `CONTROL/WO65019.md`, `CONTROL/WO65092.md`, `CONTROL/WO65094.md`, and `CONTROL/WO90278.md`
 
 **Repository impact:** this additive evidence file only. No existing work order status changed; no ROM, LST, XML/XDF, A2L, calibration value, or tool source changed.
+
+
+## 6. Additional writer capability — Path-B SCI1 command 0x34
+
+A second packet-directed write mechanism must now be included alongside the registered 0x74 service/loader parser. The target-side route is documented in `EVIDENCE/EL19A_PATH_B_SERIAL_INGRESS_AND_COMMAND34_STAGING_TRACE_V2_2026-12-31.md`, `EVIDENCE/EL19A_COMMAND34_STATE5_DISPATCH_AND_CHECKSUM_BOUNDARY_V1_2026-12-31.md`, and `CONTROL/WO90391.md`.
+
+### 6.1 State and receive path
+
+- Path B selects `VBR=0x20004`; SCI1 ERI1/RXI1 vector slots at `0x20334/0x20338` point to `INT_SCI1_RXI1` at `0x2B82C`. Vector presence alone is not receive enable.
+- The first explicit SCI1 `RE/RIE` enable is the temporary SCR1 write at `0x2C7A2`, reached through the distinct state-6 `0x80/0x08` path when `FFFF860D.bit5` is clear. The same service routine later clears `RE/RIE` at `0x2C81C`.
+- The RXI/ERI handler calls `sub_2B9A4` only when `U32[FFFF8220] != 2`, `U8[FFFF8212] != 6`, and `FFFF82E3.bit3` and `.bit0` are both clear.
+- `sub_2B9A4` can stage one accepted byte stream through state 0/1/2/3 buffers. For the `0x34) framing route, state 1 stages the two-byte header at `FFFF8003+`index and state 2 stages the destination/count/payload body at `FFFF8005+`index.
+
+### 6.2 State-5 dispatch and exact destination field
+
+The state-5 route is separate from the state-6 receive-setup branch:
+
+1. `loc_2B380` calls `sub_2B4A4` at `0x2B3F0` unless `U32[FFFF8220] == 2` (that alternative calls `sub_3188C`).
+2. `sub_2B4A4` reads state `U32[FFFF821C]`. When state is 3 and `U32[FFFF8220]` is nonzero, it selects local state 5 and calls `sub_2C220`.
+3. `sub_2C220` compares `U8[FFFF8003]`; value `0x34` routes to `sub_2C574`. This branch does not require a second-byte `0x83` comparison.
+4. `sub_2C574` calls `sub_2BD74` with delay-slot `MOV #0,R4` at `0x2C57E). Therefore the four-byte big-endian destination pointer is read exactly from `FFFF8005..FFFF8008`; the earlier V24 claim that this offset remains caller-inherited is superseded.
+5. Count is `U8[FFFF8009]`; payload begins at `FFFF800A). `sub_2BDA6` copies bytes to the supplied destination and `sub_2BDEA` reads them back for comparison. The source-index guard prevents 8-bit wrap of `5+count`, giving a maximum non-wrapping count of 250 bytes.
+
+### 6.3 Implication for FFFF8566
+
+The local `sub_2BDA6` copy helper contains **no destination-region/range check**. Consequently, if the state/receive/session path accepts a command-0x34 buffer whose destination is `0xFFFF8566), a count of at least one can write the selector byte; a count of at least two can populate the UWORD read by `sub_69B24` (bytes `FFFF8566..FFFF8567`). The helper itself does not reject that address.
+
+This establishes a second **conditional generic write capability**, in addition to the registered `0x74` parser. It does not establish an actual write to `FFFF8566`:
+
+- No accepted command-0x34 transaction with destination `FFFF8566` was observed.
+- No live ECU receive/session trace or RAM snapshot establishes the command's execution.
+- The segmented additive checksum in `sub_2BD18` is framing/integrity validation, not a cryptographic MAC or proof of authorization. Its exact association with a specific destination-bearing command-0x34 transaction remains unproven.
+- The state/receive gates and global authorization/session boundary remain unresolved. A missing local destination check is not evidence of unrestricted memory access or a claim about what external requests the ECU accepts.
+
+### 6.4 Updated writer disposition
+
+| Mechanism | Destination coverage | What is proven | What remains unproven |
+|---|---|---|---|
+| Ordinary fixed/base/indexed CPU stores and audited callback/copy routes | Exact target cell | Bounded store census found no ordinary writer to `FFFF8566` | Unreviewed computed/inherited-pointer paths are not globally excluded |
+| Registered service command `0x74` / `sub_1C5C` | `FFFF8500–FFFFBCFF`, includes `FFFF8566` | CRC/range/length-validated packet copy capability; state `0x40` and permission-bit gates | No descriptor/transaction to `FFFF8566` observed |
+| Path-B SCI1 state-5 command `0x34` / `sub_2C574 → sub_2BDA6` | Packet-supplied destination pointer; no local range check | Conditional byte-copy capability; destination field, count, payload and state-5 route resolved | No accepted packet, target-specific write, or global authorization proof |
+
+**Revised conclusion:** the producer gap is no longer accurately described as “only the 0x74 route can write this RAM cell.” There are at least two statically proven, conditional packet-directed write capabilities. Neither proves an actual historical write or a normal combustion-control producer. Keep `FFFF8566` and its UWORD cap use raw and producer-unresolved; do not promote a knock, sensor, event-count, or retard-unit label.
+
