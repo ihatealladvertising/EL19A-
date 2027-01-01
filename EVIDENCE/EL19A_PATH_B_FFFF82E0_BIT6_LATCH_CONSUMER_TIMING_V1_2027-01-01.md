@@ -163,3 +163,24 @@ No fixed number of milliseconds or callback ticks can be assigned. The only stat
 **Next useful discriminator:** bound the startup-to-application transition that first installs a nonzero SCI1 IPRK priority, distinguishing the ordinary reset route from the trap/alternate-reset and Path-B service routes. Do not reopen the already completed direct E0 byte-store or FFFF8224 progression-word censuses.
 
 RECORD_ONLY. No accepted packet, live ECU transaction, or hardware operation was observed. No ROM, calibration, XML/XDF, A2L, LST, workbook, scanner, or tooling changed.
+
+
+## 8. Bounded IPRK writer inventory and startup ordering
+
+A final cross-check of every literal `FFFFED00` base use in the pinned LST separates IPRK (`FFFFED14`) from neighboring priority words. The bounded resolved IPRK field writers are:
+
+| PC / routine | Operation on IPRK | Reachability classification |
+|---|---|---|
+| `0x2882` / `sub_283E` | write zero | ordinary startup, called by `sub_2AA4` |
+| `0x259F0` / `sub_259C4` | write `0x798F` (SCI1 field = 9) | one caller through `sub_246EC` → `sub_24D98` → `INT_TRAPA62` |
+| `0x310AE` / `sub_31070` | OR `0x0F00` (SCI1 field = 15), after clearing priority words | two guarded state/service callsites, `0x30BFA` and `0x30CCE` |
+| `0x2C666` / `loc_2C652` | OR `0x0F00` (SCI1 field = 15) | State-5 outer selector `0x80`, subcommand `0x08` setup |
+
+Other literal `FFFFED00` base uses do **not** set the SCI1 field:
+- `loc_DD0` changes IPRD at `FFFFED06`, not IPRK.
+- `sub_1564`, startup `sub_2982`, and HCAN callback `sub_B86C0` update IPRL at `FFFFED16), not IPRK.
+- The other occurrences use a different computed base/destination (for example `FFFFEDE0` or a RAM structure) and are not writes to `FFFFED14`.
+
+Startup ordering is therefore specific: `sub_2AA4` calls `sub_283E` to zero IPRK; it later calls `sub_2982`, which modifies IPRL only; the final `loc_DD0` configures IPRD only. The ordinary Poweron_Reset helper sequence contains no later IPRK setter. A nonzero SCI1 priority is installed only after one of the three state/exception paths in the table above executes.
+
+This closes the bounded literal-base IPRK writer population, not the runtime ordering among those separate routes. It does not prove which route is first in a particular vehicle session, whether the alternate-reset trap path is taken, or when the main ATU callback first becomes SCI1-pre-emptible. The open item is now **which IPRK-setting context executes before the first relevant SCI1 ERI/RXI event**, rather than an unidentified IPRK writer.
