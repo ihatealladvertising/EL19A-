@@ -260,3 +260,18 @@ sub_209A6 uses GBR=FFFF8596 and tests FFFF8641:
 The eight-entry off_216EC order is loc_25220, loc_2525C, message_timer_tick, loc_AF47A, loc_534A8, loc_BC59A, loc_B4C44, loc_B85C2. Thus loc_B4C44 is callback 6 (zero-based), reached from the ATU31_IMI3A callback group, not from a dedicated CAN RX interrupt. Its per-channel status gate and selector then choose only entry 0xB54B8 or sub_B86C0 as previously traced.
 
 Full callback-table and outer-dispatch report: EVIDENCE/EL19A_HCAN1_CALLBACK_TABLE_INDEX_AND_HANDLER_TRACE_V1_2026-12-31.md. Static dispatch reachability is now established; accepted CAN frame, actual handler execution, interrupt cadence, and any CAN-to-Path-B/E3 effect remain unobserved. RECORD_ONLY.
+
+
+## 13. HCAN1 frame-byte provenance, parser table, and callback-gate polarity — 2026-12-31
+
+The follow-on receive-buffer trace now closes the source-byte path into the selector lookup. INT_HCAN1_RM1 copies eight mailbox bytes to a stack frame; its separate mailbox-byte-5 low-nibble check must equal 8 before the receive helpers accept the frame.
+
+- Mailbox 30/27 call sub_B5392. The first data byte must be 0x01..0x07; the helper skips it and copies data bytes 1..7 unchanged into FFFF3DBC..FFFF3DC2. Thus FFFF3DBC[0] is the second byte of the received mailbox payload and is not constrained by the first-byte 1..7 check. sub_BC578 is also an internal caller that builds a working frame from FFFF2CAC+0x2E.
+- Mailbox 29 calls sub_B437E. Its simple form likewise copies data bytes 1..7 unchanged to FFFF3BA4..FFFF3BAA, making mailbox byte 1 the first lookup byte. Its segmented start form is different: byte 0 is a transport/control value in the 0x10 class, byte 1 participates in length/control derivation, and the first copied application payload byte begins at mailbox byte 2. Continuation/final fragment handling appends the remaining payload into the same CAN-local assembly area. The selector byte is the first assembled application-data byte, not the transport-control byte.
+- sub_B49D0 maps the first source-buffer byte through 0x165F0: 0x10 -> ID 0 and 0x27 -> ID 8. It stores the ID at FFFF3DA9 or FFFF3DAD according to channel.
+
+Three separate 24-byte-stride fields must remain distinct: 0x163B8+24*ID is the all-null optional pointer; 0x163BC+24*ID is the per-ID parser entry (ID 0 -> 0xB5428; ID 8 -> 0xB7AA6); 0x163C0+24*ID is the later loc_B4C44 callback pointer (ID 0 -> 0xB54B8; ID 8 -> sub_B86C0). The earlier all-null finding referred only to the optional field at 0x163B8, not the parser table at 0x163BC.
+
+There are two distinct status gates around this processing. Bit 6 set on FFFF3DAC / FFFF3DA8 permits the buffer parser sub_B49D0 to run; the code clears bit 6 as it consumes that pending parse. Separately, loc_B4C44 tests bit 2 at PC 0xB4C6C: TST #4 followed by BT skips when bit 2 is clear. Bit 2 set is the pending final-callback condition; the routine clears bit 2 before reading the selector and dispatching through 0x163C0+24*ID. This corrects the earlier Section 2 description of bit-2 polarity.
+
+The receive-copy operations do not exclude 0x10 or 0x27 in the application selector position. This establishes static frame-to-buffer-to-selector/table reachability conditional on the mailbox format and status gates. It does not establish that either value appeared on the vehicle CAN bus, that a frame was accepted in a live session, that either callback executed, or that this route writes Path-B state / FFFF82E3. See the detailed instruction-level Section 11 in EVIDENCE/EL19A_HCAN1_CALLBACK_TABLE_INDEX_AND_HANDLER_TRACE_V1_2026-12-31.md. RECORD_ONLY.
