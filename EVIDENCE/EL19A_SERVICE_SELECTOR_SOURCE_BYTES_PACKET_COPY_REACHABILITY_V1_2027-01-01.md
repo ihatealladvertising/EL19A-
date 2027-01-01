@@ -51,9 +51,9 @@ The following `sub_2BDEA` call reads the same source offset and compares the cop
 
 - `0x2C57C` calls `sub_2BD74`; delay slot `0x2C57E` supplies `R4=0`.
 - Destination is therefore reconstructed from `FFFF8005..FFFF8008`.
-- `0x2C588` reads the count from `FFFF8009).
+- `0x2C588` reads the count from `FFFF8009.
 - `0x2C584` sets source offset `R5=5`; `0x2C58E` calls `sub_2BDA6`.
-- Payload starts at `FFFF800A) and is copied byte-by-byte to the packet-supplied destination.
+- Payload starts at `FFFF800A and is copied byte-by-byte to the packet-supplied destination.
 
 A seven-byte copy with destination `FFFF2FCC` writes the contiguous interval `FFFF2FCC..FFFF2FD2`. That interval includes all four selector/payload source bytes, with the three intervening workspace bytes `FFFF2FCE..FFFF2FD0` also written. The helper's non-wrapping source-index guard admits this length.
 
@@ -77,13 +77,13 @@ The parser treats outer selector `0x80` as a special two-byte-header form at `0x
 In the State-5 dispatcher, outer selector `0x80) selects its subcommand branch; `FFFF8004==0x19` reaches `loc_2CE04`.
 
 That handler:
-- reads requested length from `FFFF8005);
+- reads requested length from `FFFF8005;
 - accepts only lengths `1`, `2`, or `4`;
-- calls `sub_2BD74` with `R4=1), reconstructing destination from `FFFF8006..FFFF8009);
-- calls `sub_2BDA6` with `R5=5), so the payload begins at `FFFF800A);
+- calls `sub_2BD74` with `R4=1), reconstructing destination from `FFFF8006..FFFF8009;
+- calls `sub_2BDA6` with `R5=5, so the payload begins at `FFFF800A;
 - performs the same post-copy comparison using `sub_2BDEA).
 
-This can populate the two selector/payload pairs without touching the three intervening bytes. For example, two separate two-byte copies can target `FFFF2FCC) and `FFFF2FD1), respectively. The actual two payload bytes for each operation come from `FFFF800A..FFFF800B).
+This can populate the two selector/payload pairs without touching the three intervening bytes. For example, two separate two-byte copies can target `FFFF2FCC and `FFFF2FD1, respectively. The actual two payload bytes for each operation come from `FFFF800A..FFFF800B).
 
 The phase-zero State-4 → State-3 → State-5 route also makes this `0x80/0x19` arm statically reachable: the `0x80` header width is special-cased, and the State-5 dispatcher routes its second byte `0x19` to `loc_2CE04`. This is still a conditional code path, not an observed transaction.
 
@@ -91,7 +91,7 @@ The phase-zero State-4 → State-3 → State-5 route also makes this `0x80/0x19`
 
 A source-index review corrects the candidate example in the latest interim `CONTROL/WO90391.md` addendum that described the descriptor bytes at `FFFF8005..FFFF8009` as the copied data.
 
-The call at `0x2CE36) sets `R5=5` before entering `sub_2BDA6`. Inside the helper, the first read uses `FFFF8005 + R5), i.e. `FFFF800A`. Therefore the length byte and destination-pointer bytes are metadata, not the copy source. For a two-byte destination write to `FFFF82DF), the copied pair must be supplied at `FFFF800A..FFFF800B`; a candidate payload `00 40` would write `00` to `FFFF82DF` and `40` to `FFFF82E0). This is only a static illustration of the copy layout. It is not evidence of a received packet or a live bit6 transition, and the separate SCI1 ISR setter at `0x2B8B8` is the controlling statically identified first-seed source in V3.
+The call at `0x2CE36) sets `R5=5` before entering `sub_2BDA6`. Inside the helper, the first read uses `FFFF8005 + R5), i.e. `FFFF800A`. Therefore the length byte and destination-pointer bytes are metadata, not the copy source. For a two-byte destination write to `FFFF82DF, the copied pair must be supplied at `FFFF800A..FFFF800B`; a candidate payload `00 40` would write `00` to `FFFF82DF` and `40` to `FFFF82E0). For the corrected phase-zero E0.bit6 packet example, see [Path-B first-seed reconciliation V4](EL19A_PATH_B_FIRST_SEED_PHASE_ZERO_0X80_0X19_COPY_CANDIDATE_V4_2027-01-01.md): length 1, destination `FFFF82E0`, and payload byte `0x40` at `FFFF800A`. This is still an unobserved static candidate; the separate SCI1 ISR setter at `0x2B8B8` remains the controlling statically identified first-seed source in V3.
 
 ## 7. Reconciliation with the previous source-window census
 
@@ -107,7 +107,7 @@ That was a bounded negative over those fixed/explicit destinations. It did not i
 
 - No accepted SCI1 frame containing selector `0x34) or `0x80/0x19) was observed.
 - No dynamic execution of either `sub_2C574` or `loc_2CE04) was observed.
-- No live write to `FFFF2FCC–FFFF2FD2) was observed.
+- No live write to `FFFF2FCC–FFFF2FD2 was observed.
 - No timing/ordering join proves that values written by Path-B are then consumed by the `0xAC00` or `0x4A20` service-record handlers.
 - No target evidence assigns the service-record keys, the four source bytes, or their payload values to HCAN1, ETC, QH0, or a physical throttle controller.
 - No live CAN capture, vehicle interaction, or external ECU/service peer was identified.
