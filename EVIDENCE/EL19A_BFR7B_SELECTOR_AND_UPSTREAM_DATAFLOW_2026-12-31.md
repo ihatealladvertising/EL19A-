@@ -386,3 +386,48 @@ The Path-B `sub_2BDA6` helper remains a packet-destination writer with no local 
 Accordingly, no ordinary target-side 0-to-1 producer for `FFFF82E0.bit6` is identified. Packet-directed writing remains a conditional capability requiring an unproven route and an accepted transaction; it is not an observed bootstrap. The `FFFF1E6C.bit5` producer question remains OPEN: no ordinary writer has been found, and the possible packet-copy explanation remains conditional rather than a demonstrated runtime producer.
 
 No ROM, calibration, XML/XDF, A2L, LST, tooling, or hardware changes.
+
+
+## 14. 2027-01-01 — Corrected FFFF82E0.bit6 producer: sub_2B88A
+
+This section **supersedes the §13 conclusion** that no ordinary fixed-address producer for `FFFF82E0.bit6` had been identified. The previous 28-row exact-effective-address census remains correct for its scope, but it omitted unresolved indexed instructions until their R0 values were resolved from the pinned Stage-16 listing.
+
+### Exact setter and effective address
+
+The original unresolved xref `EVIDENCE/WO65118_ram_byte_bit_xref_unresolved.tsv` (blob `9561c1abb75e213815a2efaab115e1ecf945930b`) contains PC `0x2B8B8` as `index_not_provable`, instruction `or.b #h'40, @(r0,gbr)`, with GBR base `FFFF82E0`. The pinned Stage-16 listing resolves it:
+
+- `sub_2B88A` sets GBR to `FFFF82E0` at `0x2B88C–0x2B88E`.
+- At `0x2B8B6`, bytes `E0 00` decode as `MOV #0,R0` (the listing's `IVECT1` immediate-zero alias).
+- At `0x2B8B8`, bytes `CF 40` execute `OR.B #0x40,@(R0,GBR)`.
+- Therefore the exact effective destination is `FFFF82E0 + 0 = FFFF82E0`, and this instruction sets **bit 6 of the byte at FFFF82E0**.
+
+This is a fixed, instruction-resolved software setter—not a packet-supplied destination hypothesis.
+
+### Setter qualification
+
+The setter is conditional. In the same function:
+
+1. SCI status byte `SCI_SMR1_B+4` is read at `0x2B894`; `TST #0x38` at `0x2B896` and `BT/S loc_2B8E4` at `0x2B898` mean the setter arm requires `(SSR1 & 0x38) != 0`.
+2. The function then tests `SSR1 & 0x10` at `0x2B8A2`; `BT loc_2B8D8` means bit `0x10` must be clear to continue to the setter.
+3. It reads `PCIOR_W+4` at `0x2B8A8`; `TST #2` followed by `BF loc_2B8D8` at `0x2B8AC–0x2B8AE` means bit `0x0002` must be clear.
+4. Before the bit-6 OR, it sets R0=3 and executes `AND.B #0xFE,@(R0,GBR)` at `0x2B8B4`, clearing `FFFF82E3.bit0`. It then sets R0=0 and performs the bit-6 OR at `0x2B8B8`.
+
+The function subsequently consults `FFFF8212` and `FFFF82E3.bit3` to choose whether to perform additional SCI/state cleanup. Do not assign a broader physical or protocol meaning to the status/port conditions beyond these exact tests.
+
+### Caller and phase-generator connection
+
+- `INT_SCI1_RXI1` calls `sub_2B88A` at `0x2B83E`, before its separate `U32[FFFF8220]`, `FFFF8212`, and `FFFF82E3` parser gates at `0x2B842–0x2B86E`. The first ISR instruction also carries the `INT_SCI1_ERI1` vector comment; retain the observed common entry rather than assuming a distinct independent service.
+- The current call summary (`EVIDENCE/WO65120_function_call_summary.tsv`, blob `1bd318b15fa540ed5b629723c7f4618517db302f`) lists `INT_SCI1_RXI1` as the direct caller of `sub_2B88A`.
+- `sub_2BEAC` tests this exact bit at `0x2BEDA–0x2BEDE` when `U32[FFFF8224] == 1`. If set, it clears bit6 at `0x2BEEA`, writes its associated status/counter bytes, and advances `U32[FFFF8224]` to 2.
+- The main wrapper `loc_2B380` calls `sub_2BEAC` at `0x2B39E`; the periodic `sub_31070` route calls it at `0x31274) after its own `FFFF8440==5`, `FFFF82E0.bit1`, and local-counter gates. Thus the SCI1 ISR setter is connected statically to both known opportunities to consume the flag and advance the phase-generation progression.
+
+This resolves the missing **static producer** for the prerequisite to the `sub_2BEAC` phase table. It does not prove that SSR1 and PCIOR conditions occur in a live ECU, that `U32[FFFF8224]` reaches state 1 at the relevant time, that the counter reaches a phase band, or that a selector-0x34 packet is accepted and copied.
+
+### Updated disposition
+
+- `FFFF82E0.bit6`: ordinary target-side producer **FOUND** at `sub_2B88A@0x2B8B8`, with the conditional gates above. The prior no-writer conclusion in §13 is withdrawn.
+- `U32[FFFF8220]` phase-1/phase-3 producer: already resolved in the preceding phase-producer report; this section closes its previously missing bit-6 activation prerequisite at the static dataflow level.
+- `FFFF1E6C.bit5`: still has no ordinary producer identified. The `sub_2B88A` setter targets `FFFF82E0), not `FFFF1E6C`; no new BFR7B selector-bit writer is established.
+- Packet acceptance, target-specific copy, alternate poller execution, and any flash handoff remain unobserved.
+
+No ROM, calibration, XML/XDF, A2L, LST, tooling, or hardware changes.
