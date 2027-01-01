@@ -335,3 +335,6 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 
 
 - [Path-B ATU31 first slot-41 audit — controlling startup enable/root correction V2, 2027-01-01](EL19A_PATH_B_ATU31_FIRST_SLOT41_GATE_AUDIT_V1_2027-01-01.md) — supersedes the prior follow-on caveats: selected startup calls `sub_243AE` to write TIER3=`0x000B` (enables IMI3A) and `sub_246B4` to start channel 3 via TSTR1=`0x73` / STR3; configures internal-clock compare with TCNT3=GR3A=0. It bounds the later TIER3 alias writers and corrects the direct-call graph so `sub_31070` is downstream of slot 41, not an independent pre-slot-41 caller. First compare phase/wall-clock interval and all live Path-B events remain unobserved. RECORD_ONLY.
+
+
+- [EL19A 7,000 rpm high-side soft-limit follow-up V1, 2027-01-01](EL19A_7000RPM_SOFT_LIMIT_HIGH_SIDE_RECHECK_V1_2027-01-01.md) — rechecks the expected 7,000 rpm soft-throttle intervention against the stock f501 target; excludes `0x102E6` (no-cap torque-arbitration input), `0x0F3D6/0x0F3DE` (low-range TVO opening schedules), and `0x0F0B2` (below-threshold degraded-operation path); corrects `FFFF1820` to previous filtered MAF state; retains the hard 6,550/6,250 rpm injector cut separately and records the unresolved/possibly absent soft-limit boundary. RECORD_ONLY.
