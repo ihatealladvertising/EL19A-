@@ -152,12 +152,12 @@ This section supersedes the earlier interpretation in §2 that the `sub_AE6D6` 0
 
 ### Origin of FFFF1CA5 and FFFF1012
 
-- `sub_AE5C4` startup initialization sets `FFFF1D76=0x80` via `FFFF1D12+0x64` at `0xAE5D8`; sets `FFFF1012=0x80` at `0xAE61C); and initializes `FFFF1CA5) and `FFFF1CA6` to `0x80` at `0xAE624/0xAE626`. It also seeds `FFFF13C0` and `FFFF1700` to `0x00800000`.
+- `sub_AE5C4` startup initialization sets `FFFF1D76=0x80` via `FFFF1D12+0x64` at `0xAE5D8`; sets `FFFF1012` to `0x80` at `0xAE61C`, and initializes `FFFF1CA5` and `FFFF1CA6` to `0x80` at `0xAE624/0xAE626`. It also seeds `FFFF13C0` and `FFFF1700` to `0x00800000`.
 - Runtime producer for `FFFF1CA5` is `sub_AE942`, called by `loc_AE670` at `0xAE68E`. It has multiple status/range-dependent paths. One path takes `U16[FFFF847A]`, shifts it right by two, clamps to a byte, and stores it to `FFFF1CA5` at `0xAE99C`. Other paths select or calculate a byte using ROM/RAM reference values, `FFFF859C` bytes, `FFFF84B4+6`, the lookup results at `FFFF1054+0x6B3/+0x6B4`, and associated status/correction inputs; the common store is at `0xAEA92`. The physical meaning and units of this output remain unassigned.
 - `sub_AEC4A` is called at `0xAE6B4`; its delay slot at `0xAE6B6` sets `R4=IVECT1` (zero). It reads `U8[FFFF1CA5]`, reads `U8[FFFF1D12+0x64]` (that is `FFFF1D76`), and computes `clamp_u8(0x80 + FFFF1CA5 - FFFF1D76)` at `0xAEC4C–0xAEC72`. The `rts` delay slot at `0xAEC7A` writes the result to `FFFF1000+0x12 = FFFF1012`.
 - The audited direct stores through the `FFFF1D12` base show the explicit `FFFF1D76` store in `sub_AE5C4` initialization; no separate runtime store to offset `0x64` was found. Under that bounded writer audit, the reference remains `0x80`, so this callback's `sub_AEC4A` result equals the current `FFFF1CA5` byte. This is not a global alias/bulk-copy absence proof.
-- `sub_AEE10` then consumes `FFFF1012) as a centered byte by subtracting `0x80`. It also reads `FFFF84B4+6` and `FFFF859C+8` (not `FFFF84B4+8`) in its separate lookup/correction paths. The `sub_AE8CE` lookups at ROM maps `0xADF2` and `0xAF72` likewise use `FFFF859C+8` and write `FFFF1054+0x6B4/+0x6B3`.
-- Corrected upstream path: `sub_AE942 → FFFF1CA5 → sub_AEC4A → FFFF1012 → centered input to sub_AEE10`; `sub_AEE10` also uses `FFFF84B4+6` and `FFFF859C+8` to generate `FFFF1700), which feeds the already documented `sub_AF014 → FFFF16E0 → sub_AF17A(R4=0) → FFFF1D74 → FFFF1D0A → BFR7B` chain.
+- `sub_AEE10` then consumes `FFFF1012` as a centered byte by subtracting `0x80`. It also reads `FFFF84B4+6` and `FFFF859C+8` (not `FFFF84B4+8`) in its separate lookup/correction paths. The `sub_AE8CE` lookups at ROM maps `0xADF2` and `0xAF72` likewise use `FFFF859C+8` and write `FFFF1054+0x6B4/+0x6B3`.
+- Corrected upstream path: `sub_AE942 → FFFF1CA5 → sub_AEC4A → FFFF1012 → centered input to sub_AEE10`; `sub_AEE10` also uses `FFFF84B4+6` and `FFFF859C+8` to generate `FFFF1700`, which feeds the already documented `sub_AF014 → FFFF16E0 → sub_AF17A(R4=0) → FFFF1D74 → FFFF1D0A → BFR7B` chain.
 
 ### Updated disposition
 
