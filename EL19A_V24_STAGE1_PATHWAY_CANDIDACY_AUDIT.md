@@ -31,13 +31,15 @@ Every one of the `572` V24 root entries in `EL19A_V24_572_ENTRY_REGISTER.tsv` ma
 | `STAGE2_CONDITIONAL_OR_AXIS` | **19** | Priority axes (`0x0E4BC`, `0x0E291`, `0x0E24D`) plus conditional Stage-2 candidates (`0x0913A`, `0x10AF4/14`, `0x0F3D6/DE`, `0x10AC4/AE4`, `0x0A8A2`, `0x0A652`, `0x0F692..0x09106`, `0x0AF72/0x0ADF2/0x0F48E`) pending branch/binding confirmation. |
 | `STAGE1_STATIC_FLASH` | **25** | Strong static Flash-only Sport baselines (`0x095D6/DE`, `0x0D456/0x0D656`+`0x121C4/0x123C4`, `0x09B2E`, `0x09746`, `0x0EDF0`, dashpot/ISC `0x0E678/88`, `0x0EB30`, `0x0EFDC/EFA4`, `0x100BE/12A0E`, fans `0x08BD2/BEA/BEB`, catless `0x12844`, warmup/DFCO, `0x0A0E2` after join check). |
 | `HOLD_STOCK_SAFETY_OR_AXIS` | **119** | Genuine OEM protections (Knock `0x0821F..0x0E1B7`, Misfire `0x0B012/112/212`, stock injector latency `0x08578/0x08E64`, Cruise, EVAP/Trans, throttle physical flow `0x0F712/10F8A/128FE/12D58`), shared axes, and fixed gate flags. |
-| `UNKNOWN_HOLD_BEFORE_FLASH` | **169** | Active non-constant entries (`mov.l > 0`) whose downstream consumer, physical units, or branch condition remain open (`0x0A342/0x0A382`, `0x0AC12`, `0x0AC62/A2/E2/D2`, `0x10206..0x12D38`, cat thermal model, unclassified curves). **Keep stock in one-shot Stage 1** until traced. |
+| `UNKNOWN_HOLD_BEFORE_FLASH` | **169** | Active non-constant entries (`mov.l > 0`) whose edit effects, physical units, or branch conditions remain open (including `0x0A342/0x0A382`, `0x0AC12`, the four transient fuel surfaces `0x0AC62/0x0ACA2/0x0ACE2/0x0AD22`, catalyst thermal model and unclassified curves). Some software paths are target-traced but remain here because a static calibration baseline or physical/edit-effect boundary is not approved. **Keep stock in one-shot Stage 1** until each edit effect is accepted. |
 | `HOLD_STOCK_DEAD_OR_BYPASSED` | **229** | Constant `0x00`/`0xFF`/`0x80`/`4096`/`0xFFFF`/`0xFFFE` blobs, bypassed gates (`0x0D856` via `ROM[0x08B52]=0`), or `0 mov.l` unreferenced/donor entries. |
 | **Total Verified V24 Roots** | **572** | **100% parity** with `CALIBRATIONS/EL19A_8CMCKRN5_curated_v24.reconciled.preview.xml`. |
 
-*(Verification breakdown across the 572 entries: `23` `TARGET_CLOSED_END_TO_END`, `133` `TARGET_READER_PARTIAL_CHAIN`, `39` `AXIS_OR_SUPPORTING_OPERAND`, `151` `UNVERIFIED_ACTIVE_CANDIDATE`, `226` `BYPASSED_OR_NEUTRAL_IN_STOCK`.)*
+*(Verification breakdown after the 2027-01-01 ETC software-chain reconciliation: `34` `TARGET_CLOSED_END_TO_END`, `134` `TARGET_READER_PARTIAL_CHAIN`, `39` `AXIS_OR_SUPPORTING_OPERAND`, `139` `UNVERIFIED_ACTIVE_CANDIDATE`, `226` `BYPASSED_OR_NEUTRAL_IN_STOCK`.)*
 
 ---
+
+**Verification vs disposition:** verification status records how far a target software/data path is proven; Stage-1/Stage-2 disposition records whether editing is approved. The ETC closures update verification only. Stage counts and assignments remain unchanged: trace closure alone does not approve a calibration payload or static baseline.
 
 ## 3. End-to-End Control Chain & Pathway Atlas
 
@@ -74,11 +76,11 @@ Every one of the `572` V24 root entries in `EL19A_V24_572_ENTRY_REGISTER.tsv` ma
 
 ### 3.5 Electronic Throttle Control (ETC), Pedal Demand & Torque Model
 - **Driver-Demand -> Torque -> Throttle Chain:**
-  1. **Pedal Maps (`2,048 B` total -> Stage-1 Static Baseline):** Weighted Q16 blend of **`0x0D456` + `0x0D656`** paired with Trustful mirrors **`0x121C4` + `0x123C4`**, plus progressivity/ratio curves **`0x10206/10226/10CC2/10CE2`** (`sub_6F5E8`) & mirrors **`0x12A4E/12A6E/12D18/12D38`** (`sub_6F8EC`). Keep main/mirror matched (`1:1` normalized demand per user goal; don't spend `91%` of Stage-2 RAM on `2,048 B` pedal tables unless mode differentiation is required after Stage-1 baseline testing).
-  2. **Operating Torque & QH0 Follower:** **`0x0D8D6`** (`16x16` U16 `mTENGMAP` -> `loc_5C6A8 -> FFFF154C -> sub_5C040/398` — **Stage-2 Core** for progressive 1st/2nd-gear torque modulation) and **`0x09746..0x09753`** (`14 B` QH0 PI block, `3` interior `mov.l` refs -> **Stage-1 Flash only**).
-  3. **Paired Forward/Inverse Throttle & Consistency:** **`0x0CD56` + `0x11FC4`** (**Stage-2 Core, 1 shared atomic slot** — divergence triggers `FFFF14C8` vs `FFFF1754` / DTC `0x54` / `P2101`). Physical flow lookups **`0x0F712/10F8A/128FE/12D58`** stay **stock**.
-  4. **Inactive Branch:** **`0x0D856`** is bypassed (`ROM[0x08B52]=0x00`, all `0x8000`).
-- **Open ETC Boundary:** Target software ends at internal QH0/TVO/monitor registers (`FFFF1642`, `FFFF150C`, `FFFF1754`, `sub_810A0`); `0x0F3D6 / 0x0F3DE` TVO schedules end at `3,200 RPM` (`FFFF85A9` caps at `6,375`) and **do NOT implement a 7,000 rpm soft limiter**. Actual throttle filtering / motor-driver / HCAN1 actuation remains open until logged with ShiftPower bypassed.
+1. **Pedal Transfer and Progressivity:** APP1/APP2 capture, fault arbitration, 0..800 normalization, blend surface `0x0C3D6`, normal/alternate progressivity pairs `0x10206/0x10226` and `0x10CC2/0x10CE2`, conditional Q15 gain/ramped scalar, primary weighted-demand pair `0x0D456/0x0D656` plus blend `0x10286`, and mirror paths `0x11944` / `0x121C4/0x123C4` are joined through software command/monitor states. Preserve main/mirror dependencies. The broad-linear normalized-demand goal remains a calibration-baseline decision; trace closure does not prescribe payload changes.
+2. **Operating Torque & QH0 Follower:** **`0x0D8D6`** (`16x16` U16 `mTENGMAP` -> `loc_5C6A8 -> FFFF154C -> sub_5C040/398` — **Stage-2 Core** for torque-model evaluation) and **`0x09746..0x09753`** (`14 B` QH0 PI block -> **Stage-1 Flash only**).
+3. **Paired Forward/Inverse Throttle Model:** **`0x0CD56` + `0x11FC4`** remain paired and coordinated (**Stage-2 Core, 1 shared atomic slot**). The software model and downstream command/monitor paths are proven; physical blade scale and actuator output are not.
+4. **Inactive Branch:** **`0x0D856`** is bypassed (`ROM[0x08B52]=0x00`, all `0x8000`).
+- **ETC Boundary:** APP-to-software-commanded-throttle and monitor processing are target-closed, including QH0 PI, software command values `FFFF33EC` and `FFFF33EA/FFFF33E2`, actual TPS processing and command discrepancy checks. No direct physical motor/H-bridge/PWM/GPIO/HCAN1 output is proven. The independent `0x0F3D6/0x0F3DE` low-range TVO schedules end at 3,200 RPM (`FFFF85A9` caps at 6,375) and **do NOT implement the 7,000-rpm soft limiter**. See `EVIDENCE/EL19A_APP_TO_COMMANDED_THROTTLE_FULL_CHAIN_TRACE_V1_2027-01-01.md`.
 
 ### 3.6 Idle Speed, Dashpot & Single-Mass Flywheel Behavior
 - **`0x0EDF0`** (`16x1` U8, `x12.5 RPM` @ `0x3C770`): **Stage-1 Static** (`+50..+100 RPM` warm idle bump for SMF + M4R vacuum stability).
@@ -86,7 +88,7 @@ Every one of the `572` V24 root entries in `EL19A_V24_572_ENTRY_REGISTER.tsv` ma
 
 ### 3.7 Speed & RPM Limiters
 - **Hard Injector Cut (CLOSED):** **`0x095D6`** (entry, stock `6,550 RPM`) / **`0x095DE`** (recovery, stock `6,250 RPM`) via ATUII (`DCNT8A-D`) — **Stage-1 Static Flash** to **`7,100 RPM` backup** (`~6,850–6,900` recovery). Alternate branch `0x095DC/0x095E4` (`0xFFFE`) stays bypassed.
-- **Soft Throttle Rev Limiter (OPEN / UNRESOLVED):** **`0x102E6`** (`[0xFFFF]`, `sub_6758C -> FFFF2B8C`) is `65,535` neutral in stock with unresolved consumer; **`0x0F0B2`** is lower/VSS degraded RPM; **`0x0F2DA`** is a `FFFF8496` TP ceiling; **`0x0957E`** (`545`) is non-RPM scalar TVO bound. **Action required before final ROM build:** locate the real `7,000 RPM` soft-throttle limiter or verify via bench/dyno test before relying on `7,100 RPM` hard cut alone.
+- **Soft Throttle Rev Limiter (OPEN / UNRESOLVED):** **`0x102E6`** is a proven stock torque-arbitration input (`sub_6758C -> FFFF2B8C`), but its eight stock `0xFFFF` entries are a no-cap sentinel; it is **not** the 7,000-rpm soft rev limiter. **`0x0F0B2`** remains lower/VSS-degraded RPM; **`0x0F2DA`** is a `FFFF8496` TP ceiling; **`0x0957E`** (`545`) is a non-RPM scalar TVO bound. **Action required:** identify the separate high-side intervention or validate the backup strategy before relying on the 7,100-rpm hard cut alone.
 - **Vehicle Speed Limiter (VSL, CLOSED):** `0x08F9F` (`103` = `206 km/h`) / `0x08FB0` (`101` = `202 km/h`) verified active (`0x47FC0..0x48020`) — optionally raise in Stage 1 if track speeds warrant.
 
 ### 3.8 Cooling Fans & Temperature Linearization
@@ -120,7 +122,7 @@ Do not cut or flash the final one-shot Stage-1 ROM until these specific open bou
 
 | Priority | Open Item / Address | Exact Discrepancy / Gap | Required Discriminator |
 |---:|---|---|---|
-| **P0** | **7,000 RPM Soft Throttle Limiter** (`0x102E6`, `0x0F3D6/DE` unconfirmed) | No proven high-side RPM-to-ETC soft-cut path found yet; `0x102E6` is `0xFFFF`, `0x0F3D6` saturates at `6,375 RPM`. | Locate target high-side soft limiter (or HCAN1/sub-controller route) or validate safe soft ramp before shop flash. |
+| **P0** | **7,000 RPM Soft Throttle Limiter** (`0x102E6` excluded; `0x0F3D6/DE` are low-range TVO schedules) | No proven high-side RPM-to-software-commanded-throttle intervention; `0x102E6` is a proven stock torque-arbitration input but all `0xFFFF` no-cap, while `0x0F3D6` tops at 3,200 RPM and query saturates at 6,375 RPM. | Continue bounded target trace for the separate high-side intervention or document the unresolved static boundary before final flash decision. |
 | **P0** | **Host Stage-2 Profile Save/Restore** | `A2 02` is RAM-only; battery pull or `A2 04` wipes mirror. | Build & bench-test host profile save + `A2 02` replay + `A2 01` readback verifier before shop visit. |
 | **P0** | **Warm Spark Branch `FFFF1D7D.bit7`** (`0x09C2E` vs `0x09DAE`) | No in-ROM runtime `bit7` setter located outside init; stock maps identical. | Verify whether `FFFF1D7D.bit7` can toggle in live operation before aliasing or setting Sport/Ludicrous splits. |
 | **P1** | **ETC Dynamic Path & Pedal Semantics** (`0x0D456/656`, `0x10206..0x12D38`) | APP-to-demand normalized units & target filter/plate lag vs `ShiftPower` unmeasured. | Log APP1/APP2, demand, requested TVO, actual TPS, RPM with ShiftPower bypassed; trace `sub_6F5E8`/`6F8EC` selection. |
