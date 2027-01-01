@@ -28,7 +28,7 @@ This is one of the two direct caller sites of `sub_2B4A4`; the other is `sub_310
 
 `sub_2B4A4` establishes GBR=`FFFF8000` and reads `U32[FFFF821C]` at `0x2B4AE`.
 
-When the current state is 3, the routine reads `U32[FFFF8220]` at `0x2B680). If nonzero, it selects local state value 5 at `0x2B688`. The state-5 branch at `0x2B6F0–0x2B6F8` then calls `sub_2C220`. Other state values follow separate state/flag branches; state 5 is not the unconditional outcome of every call.
+When the current state is 3, the routine reads `U32[FFFF8220]` at `0x2B680`. **If zero**, the not-taken `BF` at `0x2B684` falls through the branch/delay-slot pair at `0x2B686–0x2B688`, loading local state value 5; it is committed at `0x2B6B6–0x2B6B8`. The state-5 branch at `0x2B6F0–0x2B6F8` then calls `sub_2C220`. If `FFFF8220` is nonzero, execution takes the additional qualification path beginning at `0x2B68A`; state 5 is **not** selected by that nonzero test.
 
 The earlier state-3 transition is conditional. In the `FFFF8220==0` route, the routine calls `sub_2BD18`, then checks:
 - `U8[FFFF8001]` is `0x10`, `0x11`, or `0x01`;
@@ -97,3 +97,31 @@ A closer effective-address review corrects the preceding interpretation of the h
 - `sub_2BEAC` is called at `0x2B39E` from `loc_2B380` and at `0x31274` from `sub_31070`. The latter caller has its own counter/timer gate; no fixed cadence is inferred.
 
 This corrects the previous working note that treated `FFFF82E5` as ROM-seeded `0x05) and `FFFF8405.bit2` as a RAM status input. The corrected target evidence shows a zero-initialized RAM counter with a clear path and a conditional increment path. It does not establish a keyed/authentication mechanism, a destination whitelist, or accepted-packet authorization.
+
+
+## 7. SCI1 receive-parser ingress gate and byte-state distinction
+
+The direct SCI1 receive interrupt path exists, but its parser entry is conditional:
+
+- `INT_SCI1_RXI1` begins at `0x2B82C` and calls `sub_2B88A` before checking its receive path.
+- If `U32[FFFF8220] == 2`, the interrupt diverts to `sub_33D30`.
+- Otherwise, at `0x2B854–0x2B86E`, it requires `U8[FFFF8212] != 6`, `FFFF82E3.bit3 == 1`, and `FFFF82E3.bit0 == 1` before calling `sub_2B9A4`. The `TST #8` / `BF` and then `TST #1` / `BF` polarity is important: a clear bit skips the parser.
+
+The audited explicit mutators do not provide an ordinary setter for either required bit:
+
+- `sub_2B792` clears `FFFF82E3.bit3` at `0x2B7AE–0x2B7B0` when its R4 argument is zero. With nonzero R4, it only ORs bit3 when bit3 was already set (`0x2B7E2–0x2B7EA`); that branch preserves/reasserts an existing 1, not a 0-to-1 transition.
+- `sub_2B88A` clears `FFFF82E3.bit0` at `0x2B8B0–0x2B8B4` (R0 is set to offset 3, GBR is `FFFF82E0`, and `AND.B #0xFE` is applied to byte `FFFF82E3`) under its SCI status and port-I/O conditions.
+- The other identified byte-`+3` RMW at `0x306B0–0x306B6` ORs `0x40` only; it changes bit6 and preserves bits3/0.
+- The `sub_275C` startup zero-fill interval `[FFFF8260, FFFF83CD)` includes `FFFF82E3`, so these two gate bits start clear on that initialization path.
+
+Thus the static references examined establish clear/preserve operations, not an ordinary software 0-to-1 producer for bit3 or bit0. This does not prove no such producer exists: indirect pointer writes, bulk copies, alternate execution modes, or unexamined contexts remain possible. Accordingly, the Path-B state-5 command-`0x34` sink is a conditional capability, but this trace does not yet prove it is reached through an ordinarily active SCI1 receive path from startup.
+
+`FFFF8212` must not be conflated with the U32 state at `FFFF821C`. The RX interrupt reads `FFFF8212` as a byte gate, but other service paths write it: `sub_2D3xx` assigns small status values (including 6 and 0) from a table/threshold branch, while `sub_2E97C` stores parsed command bytes into `FFFF8212` / `FFFF8214` when called from the separate selector-`0x22` route. Its single global semantic label remains unassigned.
+
+The `FFFF821C` U32 state interpretation is scoped to `sub_2B4A4`; other code also addresses bytes within this RAM area in separate dispatch contexts. Do not generalize the Path-B dword use to every reference to the address.
+
+### State-polarity correction
+
+This section supersedes the earlier sentence in §2.2 that said nonzero `FFFF8220` selects state 5. The state-5 selection is the **zero** case. The state-2-to-state-3 path at `0x2B4C8–0x2B512` likewise enters the checksum/header validation route when `U32[FFFF8220]` is zero; a successful validation writes state 3 at `0x2B504` and proceeds to the zero-case state-5 selection.
+
+No accepted runtime SCI1 packet, completed command-`0x34` copy, or target-specific write is thereby established.
