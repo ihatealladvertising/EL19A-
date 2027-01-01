@@ -296,3 +296,6 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 
 - [Command-0x34 state-5 dispatch, corrected SCI1 ingress polarity, and alternate HCAN1 boundary, 2026-12-31](EL19A_COMMAND34_STATE5_DISPATCH_AND_CHECKSUM_BOUNDARY_V1_2026-12-31.md) — Section 10 adds the bounded HCAN1 receive trace (MB30/29/27 → stack → CAN-local FFFF3Bxx/FFFF3Dxx buffers), records the unresolved indexed callback table, and explicitly supersedes the older E3-gate statements with the corrected permissive-clear polarity.
 - [EL19A FFFF8566 writer reachability and SCI1 ingress gates V1, 2026-12-31](EL19A_FFFF8566_WRITER_REACHABILITY_AND_SCI1_INGRESS_GATES_V1_2026-12-31.md) — controlling correction: RXI1 parser entry requires E3.bit3/bit0 clear; bit3 is a skip/inhibit bit with identified set/clear paths; full reset zero-fills E3; three conditional FFFF8566 writers remain unobserved in live execution. RECORD_ONLY.
+
+
+- [EL19A HCAN1 Callback Table Index and Handler Trace V1, 2026-12-31](EL19A_HCAN1_CALLBACK_TABLE_INDEX_AND_HANDLER_TRACE_V1_2026-12-31.md) — resolves loc_B4C44's 24-byte-stride selector table: only IDs 0/8 are callable (0xB54B8 / sub_B86C0); traces raw-byte-to-ID mapping, handler effects, null optional pointer field and unresolved outer callback-list consumer. RECORD_ONLY.
