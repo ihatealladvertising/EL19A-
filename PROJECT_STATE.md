@@ -1,3 +1,19 @@
+## 2027-01-01 — ETC / driver-authority goals and three-mode plan alignment review
+
+Updated [MR18 usable-powerband and shift goals](CONTROL/EL19A_MR18_USABLE_POWERBAND_AND_SHIFT_GOALS_2027-01-01.md) and published [Three-Mode Plan Alignment Review](CONTROL/EL19A_THREE_MODE_PLAN_ALIGNMENT_REVIEW_2027-01-01.md).
+
+- Added electronic-throttle / driver-authority as a co-equal objective with engine powerband development: fine low-pedal resolution, progressive monotonic response, predictable actual-plate tracking, controllable first/second-gear feathering, repeatable neutral blips and partial-RPM holding.
+- Recorded the user's current ShiftPower workaround setting (approximately 3–4% gain, Dynamic/Exponential curve). It is not a required final component; baseline EL19A calibration must not assume it remains installed. Compare with it bypassed and with the current setting only as a controlled A/B.
+- Reviewed Normal / Sport / Ludicrous against the clarified objectives. The concept and fuel separation are directionally sound; Sport remains the main development mode. Powerband shape / post-shift recovery and precise ETC should be primary success measures, not peak horsepower.
+- Identified stale Stage-1 / Stage-2 workplan prescriptions that must not be implemented as written: 7,100 rpm hard limit and 7,000–7,200 rpm axes (superseded by the 7,000 rpm absolute ceiling); literal 1:1 pedal-to-throttle mapping; arbitrary airflow-ceiling increases and generic AFR targets.
+- Identified architecture gaps: Stage-2's 19-descriptor / 22-surface live pool includes `0x0D8D6` and `0x0CD56/0x11FC4` but does not include accelerator-demand `0x0D456/0x0D656` and mirrors `0x121C4/0x123C4`; it therefore does not yet establish mode-specific pedal-feel control. The full ETC target/filter/actual-plate dynamic path still needs evidence.
+- Reaffirmed that the verified 3-page switcher infrastructure is not proof of a physical driver-operated three-state selector. Selector feasibility remains unresolved.
+- Identified a document conflict: the three-mode strategy requires Normal as cold-boot / fault fallback, while the Stage-1 / Stage-2 workplan says Page 1 Sport is loaded on cold boot. Resolve page numbering and fallback before final map freeze.
+- Corrected the mode-plan review to use the user's established labels for `0x0A342` / `0x0A382` ("Paired Correction Response Surface A/B"), not VTC cam-angle maps.
+- No three-mode strategy, Stage-1 / Stage-2 plan, ROM, calibration cells, XML/XDF, ECU state, vehicle hardware or live descriptors were changed. Review and goal documentation only.
+
+---
+
 ## 2027-01-01 — MR18 usable-powerband and gearing goals
 
 Published [CONTROL/EL19A_MR18_USABLE_POWERBAND_AND_SHIFT_GOALS_2027-01-01.md](CONTROL/EL19A_MR18_USABLE_POWERBAND_AND_SHIFT_GOALS_2027-01-01.md) as the user-directed planning record for the current naturally aspirated MR18 tuning objective.
