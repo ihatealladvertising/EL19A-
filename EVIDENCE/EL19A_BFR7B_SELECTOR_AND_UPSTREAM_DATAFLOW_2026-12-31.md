@@ -213,9 +213,9 @@ The corrected global byte/bit xref `EVIDENCE/WO65803_ram_byte_bit_xref_corrected
 | `0x6555C` | `sub_65548` | Read through `FFFF1E63+9`; bit 7 tested |
 | `0x68508` | `sub_684DE` | Read through `FFFF1E63+9` |
 | `0x68600` | `sub_685A6` | Read through `FFFF1E63+9`; bit 7 tested |
-| `0xAF494` | `sub_AF484` | GBR=`FFFF1E39`, displacement `0x33`; same byte, bit 5 tested/cleared with mask `0xDF` at `0xAF496` |
+| `0xAF494` | `sub_AF484` | GBR=`FFFF1E39`, displacement `0x33`; same byte, bit-5 condition input; the xref associates the following instruction at `0xAF496` with a `0xDF` mask. That local mask operation is not a proven store-back to this RAM byte |
 
-The adjacent-byte writes in this same cross-reference resolve to different addresses (including `FFFF1E61`, `FFFF1E62`, `FFFF1E6E`, and `FFFF1E6F)); none overlaps `FFFF1E6C`. This is a stronger direct/effective-address negative than the earlier local alias sweep, but it is still a static instruction-access index. It does not enumerate a runtime-computed destination for a generic packet-copy loop, nor does it prove that every opaque helper or transfer mechanism was modeled by the xref.
+The adjacent-byte writes in this same cross-reference resolve to different addresses (including `FFFF1E61`, `FFFF1E62`, `FFFF1E6E`, and `FFFF1E6F`; none overlaps `FFFF1E6C`. This is a stronger direct/effective-address negative than the earlier local alias sweep, but it is still a static instruction-access index. It does not enumerate a runtime-computed destination for a generic packet-copy loop, nor does it prove that every opaque helper or transfer mechanism was modeled by the xref.
 
 ### Path-B reset seed
 
@@ -229,18 +229,18 @@ A separate runtime-capable write path must be kept distinct from ordinary local 
 
 1. The Path-B SCI1 receive path stages a message through `sub_2B9A4` when its parser gates pass. The current corrected gate polarity is `FFFF8220 != 2`, `FFFF8212 != 6`, `FFFF82E3.bit3 = 0`, and `FFFF82E3.bit0 = 0`. The pinned Path-B setup and state/dispatcher trace make the route structurally possible; no live packet capture or accepted transaction is established.
 2. In the state-5 command dispatcher, `sub_2B4A4` selects state 5 from current state 3 when `U32[FFFF8220] == 0`, then `sub_2C220` dispatches `U8[FFFF8003] == 0x34` to `sub_2C574`. The checksum helper `sub_2BD18` is an additive segmented framing check, not a demonstrated cryptographic/session authorization mechanism.
-3. In `sub_2C574`, the delay slot at `0x2C57E` supplies `R4=0) to `sub_2BD74`. The handler therefore assembles a big-endian destination pointer from `FFFF8005..FFFF8008`, reads the byte count from `FFFF8009`, and copies payload beginning at `FFFF800A` through `sub_2BDA6`. The byte-copy helper checks source-index wrap but has no local destination-region/range check; the handler reads the destination back for comparison.
-4. Consequently, a packet with destination bytes `FF FF 1E 6C` and count at least one could write its first payload byte to `FFFF1E6C), including setting or clearing bit 5. This is a **conditional packet-directed write capability**, not a demonstrated accepted packet or a runtime observation.
-5. There is a second state-5 `sub_2BDA6` callsite for outer selector `0x80), subcommand `0x19`: it assembles a packet-supplied destination from `FFFF8006..FFFF8009`, takes length from `FFFF8005` (accepted values 1, 2, or 4), and copies payload from `FFFF800A`. It is another conditional arbitrary-destination capability, not evidence that this byte was selected.
+3. In `sub_2C574`, the delay slot at `0x2C57E` supplies `R4=0` to `sub_2BD74`. The handler therefore assembles a big-endian destination pointer from `FFFF8005..FFFF8008`, reads the byte count from `FFFF8009`, and copies payload beginning at `FFFF800A` through `sub_2BDA6`. The byte-copy helper checks source-index wrap but has no local destination-region/range check; the handler reads the destination back for comparison.
+4. Consequently, a packet with destination bytes `FF FF 1E 6C` and count at least one could write its first payload byte to `FFFF1E6C`, including setting or clearing bit 5. This is a **conditional packet-directed write capability**, not a demonstrated accepted packet or a runtime observation.
+5. There is a second state-5 `sub_2BDA6` callsite for outer selector `0x80`, subcommand `0x19`: it assembles a packet-supplied destination from `FFFF8006..FFFF8009`, takes length from `FFFF8005` (accepted values 1, 2, or 4), and copies payload from `FFFF800A`. It is another conditional arbitrary-destination capability, not evidence that this byte was selected.
 
 Sources: `CONTROL/WO90391.md` (2026-12-31 caller, parser-gate and dispatch corrections); `EVIDENCE/EL19A_PATH_B_SERIAL_INGRESS_AND_COMMAND34_STAGING_TRACE_V2_2026-12-31.md`, §§2–5; and `EVIDENCE/EL19A_COMMAND34_STATE5_DISPATCH_AND_CHECKSUM_BOUNDARY_V1_2026-12-31.md`, §§2–5. Preserve the distinction between a target-side write capability, a valid/accepted request, and an observed runtime write.
 
 ### Updated disposition
 
-- Path-B reset value of `FFFF1E6C): **0**.
+- Path-B reset value of `FFFF1E6C`: **0**.
 - Direct/effective-address access xref: **8 reads, 0 writes overlapping the target byte**.
 - Ordinary local producer of `FFFF1E6C.bit5`: **not located**.
 - Packet-directed write capability: **confirmed conditionally** through the state-5 copy handlers, subject to receive/parser/state and request-content conditions.
-- Accepted packet naming `FFFF1E6C), successful destination write, and later runtime value: **not observed / unresolved**.
+- Accepted packet naming `FFFF1E6C`, successful destination write, and later runtime value: **not observed / unresolved**.
 
 The remaining producer question is therefore narrowed: do not repeat the fixed-address xref. Resolve whether an accepted Path-B state-5 request can actually supply `FFFF1E6C` as its destination (or whether an opaque copy/indirect path does so). Until then, do not claim that bit 5 is always clear, that it is set by an ordinary VVT routine, or that the conditional packet-copy capability was exercised. No ROM, calibration, XML/XDF, listing, or hardware changes.
