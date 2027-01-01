@@ -6,7 +6,7 @@ map read	0x37BF8	call sub_22C38; axes 0x0DFF2 / 0x0DFFA	UBYTE result in R0	looku
 map result	0x37C00	mov.b r0,@(2,gbr); GBR=FFFF1850	FFFF1852	unconditional stage	proven
 map result	0x37C0C	conditional store gated by FFFF1E40.bit5	FFFF185A	edge-latch stage	proven
 scaled result	0x37C14-0x37C3E	(result*ROM[0x8F68]*U16[FFFF85DA]*0x37)>>16; clamp 0x7FFF	FFFF189C and FFFF18C4	scaled state words	proven
-fallback gate	0x37B38; 0x37C40-0x37C58	R12=FFFF861A; bit4 clear retains map result; bit4 set selects ROM UWORD[0x92E4]	selected UWORD in R2	gate polarity corrected from WO65305	proven
+fallback gate	0x37B38; 0x37C40-0x37C58	R12=FFFF861A; FFFF861F.bit4 clear retains map result; bit4 set selects ROM UWORD[0x92E4]	selected UWORD in R2	gate polarity corrected from WO65305 (earlier statement was inverted)	proven
 selected stage	0x37C5C	mov.w r2,@(0x34,r10); R10=FFFF8534	FFFF8568	UWORD state stage	proven
 snapshot mirror	0x20DCE / sub_21FFC	copy FFFF8534..+0x5F to FFFF84D4..+0x5F	FFFF8568 mirrors to FFFF8508	periodic snapshot	copy relationship proven; downstream reader unresolved
 complement stage	0x37C60-0x37C6E	max(0,0x8000-selected)	FFFF1850+0x88 = FFFF18D8	UWORD complement stage	proven effective address; downstream reader unresolved
