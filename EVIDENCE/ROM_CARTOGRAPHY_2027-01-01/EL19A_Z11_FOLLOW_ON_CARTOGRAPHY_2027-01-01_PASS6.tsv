@@ -1,0 +1,10 @@
+region_start	region_end	kind	entry	rts	trailing_or_padding	literal_pool_start	literal_pool_end	next_entry	confidence	notes
+0x05C220	0x05C2A0	routine	0x05C220	0x05C2A0	0x05C2A2	0x05C34C	0x05C4F0	0x05C2A4	high	routine tests dword_97F4, scales FFFF8494 through sub_21AC0, combines with FFFF859C+0x10, clamps to 0x8000, and stores FFFF1054+0x296 and FFFF1054+0x4F6; RTS 0x05C2A0; trailing restore 0x05C2A2; pools 0x05C34C-0x05C358 and 0x05C4B4-0x05C4F0
+0x05C2A2	0x05C2A3	trailing_restore	-	-	0x05C2A2			0x05C2A4	high	2-byte 6E F6 trailing r14 restore after RTS 0x05C2A0; unreachable; not an entry
+0x05C2A4	0x05C394	routine	0x05C2A4	0x05C394	0x05C396	0x05C34C	0x05C4F0	0x05C398	high	routine multiplies FFFF1054+0x514 by byte_88B7, calls sub_223FC, combines with FFFF1D12+0x3C and FFFF1054+0x4F6, and stores a clamped result at FFFF1054+0x4F8; RTS 0x05C394; trailing restore 0x05C396; pools 0x05C34C-0x05C358 and 0x05C4B4-0x05C4F0
+0x05C396	0x05C397	trailing_restore	-	-	0x05C396			0x05C398	high	2-byte 6E F6 trailing r14 restore after RTS 0x05C394; unreachable; not an entry
+0x05C34C	0x05C358	literal_pool	-	-	-	0x05C34C	0x05C358	0x05C35A	high	shared word pool for 0x05C220 and 0x05C2A4; includes 0x8494, 0x0296, 0x859C, 0x04F6, 0x0514, 0x3FFF, and 0x02AE
+0x05C398	0x05C46C	routine	0x05C398	0x05C46C	0x05C46E	0x05C4A6	0x05C4F0	0x05C470	high	routine mirrors 0x05BFC8: saves r8/r10-r14/pr/macl/gbr, sets GBR to FFFF1054, computes a clamped value from FFFF1D12+0x29/+0x3A and FFFF1054+0x2AD, calls sub_22F28 and sub_21AC0, and stores FFFF1054+0x4FA; RTS 0x05C46C; trailing restore 0x05C46E; pools 0x05C4A6-0x05C4AE and 0x05C4B4-0x05C4F0
+0x05C46E	0x05C46F	trailing_restore	-	-	0x05C46E			0x05C470	high	2-byte 68 F6 trailing r8 restore after RTS 0x05C46C; unreachable; not an entry
+0x05C4A6	0x05C4AE	literal_pool	-	-	-	0x05C4A6	0x05C4AE	0x05C4B0	high	word pool for 0x05C398; includes 0x7FFF, 0x02AD, 0x859C, and 0x04FA
+0x05C4B4	0x05C4F0	literal_pool	-	-	-	0x05C4B4	0x05C4F0	0x05C4F4	high	shared far literal pool for 0x05C220-0x05C398; includes FFFF1054, dword_97F4, sub_21AC0, h'FFFF1D12, byte_88B7, sub_223FC, sub_22AFC, sub_22F28, h'D8D6, h'E2ED, h'DE6E, and dword_E2E0+h'D
