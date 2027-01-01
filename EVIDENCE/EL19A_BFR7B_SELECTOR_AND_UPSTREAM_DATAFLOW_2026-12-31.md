@@ -701,3 +701,59 @@ RXI1 parser polarity remains E3.bit3=0 and E3.bit0=0, together with U32[FFFF8220
 - PCDR_W.bit1 is still best interpreted as PC1 input level under the documented POR-default mode; the external signal and board connection remain unknown.
 
 No ROM, calibration, XML/XDF, A2L, LST, tooling, or hardware changes.
+
+
+## 23. 2027-01-01 — Progression-state-5 return, FER re-entry, and HCAN1 overlay caveat
+
+This section continues §22 and qualifies the description of the state-5 bridge. It keeps separate the exact local transition, the SCI1 FER event path, and the independent HCAN1 receive path that can overlay the same RAM dword.
+
+### Local progression-5 transition
+
+In sub_2BEAC, the state-2 branch that sets FFFF82E3.bit0 at 0x2BF48 sets R1=5 in the delay slot at 0x2BF78 and stores U32[FFFF8224]=5 at 0x2BFDE. On the next invocation of sub_2BEAC, if the longword still equals exactly 5, the comparison at 0x2BFD6 succeeds; 0x2BFDA sets R1=1 and 0x2BFDE stores U32[FFFF8224]=1. The state-5 value is therefore a one-invocation bridge in the local progression state machine, not a stable wait state.
+
+The normal Path-B service wrapper at sub_2B380 calls sub_2BEAC, then sub_2B414, then (unless phase U32[FFFF8220]==2) sub_2B4A4. A second scheduled wrapper at 0x31272–0x31280 makes the same ordered calls. sub_2B380 raises the SR interrupt mask around this sequence and restores it at 0x2B408. The next callback's progression-5-to-1 transition is local control flow; it is not a guaranteed wall-clock timing or live event.
+
+### Progression 1 waits for the FER latch
+
+When sub_2BEAC enters with U32[FFFF8224]==1, it tests FFFF82E0.bit6 at 0x2BEDA–0x2BEDE. If bit6 is clear, it returns without advancing the progression word. If bit6 is set, it clears that latch at 0x2BEEA, writes the counter byte FFFF82E5=0 at 0x2BEFA, updates the adjacent status bytes, and commits U32[FFFF8224]=2 at 0x2BFDE.
+
+The qualified producer of that latch remains sub_2B88A, called at 0x2B83E by the common SCI1 ERI1/RXI1 vector handler. With SCI1 SSR1.FER set and PCDR_W.bit1 clear, it clears FFFF82E3.bit0 at 0x2B8B4 and sets FFFF82E0.bit6 at 0x2B8B8. Thus the local sequence is: progression 5 -> 1; wait in 1; an eligible FER path raises bit6 and clears E3.bit0; a later sub_2BEAC invocation consumes bit6, resets E5 and advances to 2. E3.bit0 is not cleared by the progression-1 consumer itself.
+
+### How the same interrupt interacts with RXI1 parsing
+
+The SCI1 ERI1 and RXI1 vector slots share the entry at 0x2B82C. The entry calls sub_2B88A before the parser gates. After that helper returns:
+
+- If U32[FFFF8220]==2, the handler diverts to sub_33D30 and does not call the ordinary sub_2B9A4 parser.
+- Otherwise it skips the parser when FFFF8212==6, FFFF82E3.bit3 is set, or FFFF82E3.bit0 is set.
+- The ordinary parser is eligible only when phase is not 2, FFFF8212 is not 6, and E3 bits3/0 are both clear.
+
+The FER helper's inner branch further conditions the FFFF8212 reset:
+- After setting E3.bit0 clear and E0.bit6 set, it checks FFFF8212.
+- If FFFF8212==6, it takes the reset path directly.
+- Otherwise it tests FFFF82E3.bit3; when bit3 is clear it also takes the reset path, clears SCI1 SCR with mask 0x5B, and writes FFFF8212=0.
+- When FFFF8212!=6 and bit3 is set, it exits that inner cleanup without clearing FFFF8212. The subsequent RXI1 gate still rejects parsing on bit3.
+
+Therefore the same FER interrupt can make the bit-0 and FFFF8212 gates permissive, but it does not clear E3.bit3. That bit remains an independent parser inhibit. sub_2B792 has parameterized bit3 set/clear behavior (R4=0 takes the AND #0xF7 clear path); its numerous callers have not been tied to this Path-B progression cycle. Do not infer that the FER event alone guarantees an accepted parser frame.
+
+### Shared FFFF8224 longword is also written by the HCAN1 receive path
+
+A separate receive path at loc_4304 (0x4304–0x43A8) services HCAN1 receive interrupts. Its accepted-message path copies HCAN1 mailbox data, calls sub_33FE at 0x434E to derive a selector, and, unless the result is 0x40, calls sub_3DDE at 0x435A with R4 pointing to the local frame buffer.
+
+sub_3DDE sets GBR=FFFF8220 and treats byte FFFF8224 as a status byte:
+- It returns early if FFFF8224.bit5 is already set.
+- It also requires frame byte [R4+8]==8, the first frame byte to have a nonzero high nibble, and that byte to be in the range 1..7.
+- On acceptance it sets FFFF8224.bit5 at 0x3E0E–0x3E12, copies seven message bytes to the indexed destination pointer from the 0x4D70 table, then masks the status byte with 0xE7 and sets bit4 at 0x3E3E–0x3E44 and bit6 at 0x3E46–0x3E4A.
+
+Because FFFF8224 is the first byte of the longword read by sub_2BEAC, this CAN-side status update overlays the high byte of the Path-B progression word. For example, if it occurs while the low 24 bits still contain 5, the longword no longer equals 5 and the exact state-5 comparison will not succeed. This is a distinct HCAN1 ISR path, not the SCI1 FER path, and it can intervene between Path-B service iterations.
+
+The timer/service routine sub_3458 later clears FFFF8224.bit5 with AND #0xDF at 0x352C–0x352E (and also at 0x3552–0x3556 in its alternate branch). Those shown clears do not clear bits4 or6. The complete consumer/clear lifecycle for the CAN-side bits4/6 and the mutual-exclusion rule, if any, between this HCAN1 status use and the SCI1 progression longword are not yet established. Treat the state-5-to-1 step as exact only when the whole U32[FFFF8224] value remains 5; do not claim the normal sequence is immune to concurrent CAN-side overlay.
+
+### Updated disposition
+
+- Local transition proven: U32[FFFF8224]=5 -> 1 on the next sub_2BEAC invocation, provided the full longword is still exactly 5.
+- State 1 waits for E0.bit6; the qualified FER helper clears E3.bit0 and raises E0.bit6; a later scheduled sub_2BEAC call consumes it and commits state 2.
+- The FER helper can also reset FFFF8212 when E3.bit3 is clear (or FFFF8212 was 6). It does not clear E3.bit3. RXI1 remains gated by E3 clear/clear and phase not 2.
+- HCAN1 sub_3DDE can overlay status bits into the high byte of the same FFFF8224 longword. The CAN-side bit4/bit6 lifecycle remains open; unconditional state-5 transition is not established.
+- No accepted CAN message, live SCI1 FER event, live pin state, accepted RXI1 frame, or actual Path-B phase cycle has been observed.
+
+No ROM, calibration, XML/XDF, A2L, LST, tooling, or hardware changes.
