@@ -381,7 +381,7 @@ The Path-B `sub_2BDA6` helper remains a packet-destination writer with no local 
 
 - The `0x34` receive format consumes `U32[FFFF8220]` phase 1 or 3 for its two-byte header; those phases are downstream of the `FFFF82E0.bit6` prerequisite.
 - The ordinary observed State-5 entry carries selector `0x81` and dispatches an outgoing response; no ordinary outer-state-3 producer for the State-5 copy selectors `0x34` or `0x80/0x19` has been established.
-- The separate service copy `sub_1C5C` is range-limited to `[FFFF8500, FFFFB D00)` (actual upper bound `FFFFBD00`), so it excludes `FFFF82E0`.
+- The separate service copy `sub_1C5C` is range-limited to `[FFFF8500, FFFFBD00)` (actual upper bound `FFFFBD00`), so it excludes `FFFF82E0`.
 
 Accordingly, no ordinary target-side 0-to-1 producer for `FFFF82E0.bit6` is identified. Packet-directed writing remains a conditional capability requiring an unproven route and an accepted transaction; it is not an observed bootstrap. The `FFFF1E6C.bit5` producer question remains OPEN: no ordinary writer has been found, and the possible packet-copy explanation remains conditional rather than a demonstrated runtime producer.
 
