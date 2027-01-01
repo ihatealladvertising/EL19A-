@@ -511,3 +511,10 @@ The pinned instructions resolve the actual condition:
 Because SSR1.bit4 set also makes the earlier 0x38 mask nonzero, the first condition is logically implied by the second for this path; retain both instruction tests in the evidence trail. Do not infer a specific error category or physical cause from the mask without separate status-register evidence.
 
 The corrected setter gate is therefore: SSR1.bit4 set and PCDR_W.bit1 clear (with the preceding 0x38 test also passing). The ISR call edge, FFFF82E3.bit0 clear and sub_2BEAC progression connection remain unchanged. No live status/port observation is available.
+
+
+## 17. 2027-01-01 — Explicit FFFF860D.bit5 poller polarity
+
+For the conditional FFFF1E6C bulk-clear described in §15, the full loc_2C634 branch is selected when **FFFF860D.bit5 is clear**. At 0x2C642–0x2C644 the code performs TST #0x20,R0 followed by BT loc_2C652. Since TST sets T on a zero masked result and BT branches when T=1, clear bit5 enters the full two-range fill and SCI1 poller; set bit5 takes the short response path. The full fill clears FFFF860D itself after testing it.
+
+This explicitly supersedes any interpretation elsewhere in this evidence file that bit5 set enables the full branch. The sub_2B88A SSR1.bit4 gate remains **set**, not clear, as corrected in §16.
