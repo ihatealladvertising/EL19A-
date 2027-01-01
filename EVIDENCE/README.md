@@ -286,3 +286,5 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 - [EL19A LTFT computed-pointer writer audit V6, 2026-12-31](EL19A_LTFT_COMPUTED_POINTER_WRITER_AUDIT_V6_2026-12-31.md) — audits 94 literal FFFF1C78 base-pointer loads and excludes PC 0x5086A from FFFF1C82 by its minimum +0x0E offset; callback/arbitrary-pointer paths remain open. RECORD_ONLY.
 
 - [A/F internal commit and external copy-write boundaries, 2026-12-31](EL19A_AF_EXTERNAL_COPY_WRITE_BOUNDARIES_V1_2026-12-31.md) — reconciles the unlocated internal LTFT commit with the conditional packet-directed command-0x34 RAM-copy capability; records the power-on-clear and preserved-bit3 boundaries for FFFF860D. RECORD_ONLY.
+
+- [Command-0x34 state-5 dispatch and checksum boundary, 2026-12-31](EL19A_COMMAND34_STATE5_DISPATCH_AND_CHECKSUM_BOUNDARY_V1_2026-12-31.md) — traces FFFF821C state-5 selection, sub_2C220 selector dispatch and the segmented additive checksum; establishes framing gates but no destination allowlist or keyed authorization. RECORD_ONLY.
