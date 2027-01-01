@@ -86,6 +86,8 @@ The downstream sequence is materially more complicated than a table-to-duty conv
 
 The BFR7B selection gates remain important:
 
+- `FFFF3620.bit3` is a **post-callback snapshot mirror** of live `FFFF3632.bit3`: `sub_20DCE` copies 0x12 bytes from `FFFF3628` to `FFFF3616` after the callback sweep (call PC `0x21284`), so source offset +0x0A (`FFFF3632`) maps to destination offset +0x0A (`FFFF3620`). BFR7B therefore tests the prior completed-sweep copy, not an independently produced mode bit.
+- `sub_BE2B8` explicitly clears live `FFFF3632.bit3` with `and #0xF7` / store at PCs `0xBE2C6–0xBE2CA`. Its known callers include `0x2B2D6`, `0x2D3F2`, and `0xBC9CC`; the broader lifecycle/setter semantics of the live bit remain open.
 - `FFFF3620.bit3=0`: calculated branch; bit3=1: fallback branch.
 - In the calculated branch, `FFFF85F4.bit6=0` selects `FFFF1D0A`; bit6=1 selects ROM `0x8F2C=0xFF`. The seven-sweep bit6 latch is driven by a rising edge of `FFFF1E6C.bit5), whose ordinary runtime producer is still unlocated.
 - In the fallback branch, nonzero `FFFF85D0` selects compare `0x0339` (825 counts); zero selects zero. The ordinary producer of `FFFF3620.bit3` is still unlocated.
@@ -117,7 +119,7 @@ The evidence supports these statements, and no stronger ones:
 - The actual PHASE input / measured cam angle has not been identified in the target's active capture path.
 - PB5/TO7B has not been physically joined to the ECU board driver, ECM terminal 73, or the MR18 intake-cam solenoid.
 - The path is feed-forward in the audited region; no cam target-minus-actual error or PI/integrator loop is established.
-- The source-selector producers `FFFF3620.bit3` and ordinary `FFFF1E6C.bit5` remain open.
+- The mirror lineage for `FFFF3620.bit3` is established (`FFFF3632.bit3` → post-sweep copy); `sub_BE2B8` provides a clear writer to the live source bit, but the source bit's complete setter/lifecycle remains open. An ordinary producer for `FFFF1E6C.bit5` remains unlocated.
 
 Consequently, **no calibration-cell change is justified yet**. Keep `0x0AF72`, `0x0ADF2`, `0x0A452`, `0x0E12C`, and `0x0F48E` at their current values. Retain raw/provisional Z and unresolved axes. Do not relabel `0x0A342/0x0A382` as VVT; they remain Paired Correction Response Surface A/B with no operand-level edge to BFR7B.
 
@@ -126,7 +128,7 @@ Consequently, **no calibration-cell change is justified yet**. Keep `0x0AF72`, `
 1. Establish the physical PB5/TO7B → ECU driver → ECM terminal 73 continuity and polarity.
 2. Identify the actual terminal-65 PHASE sensor input and its MCU receive path; the existing ICI0A route is the crank/POS candidate.
 3. Close the global/computed writer and snapshot-freshness audit for `FFFF85CC/FFFF85A4`, and reconcile the axis domain without relying on map-shape plausibility.
-4. Locate the ordinary writers for `FFFF3620.bit3` and `FFFF1E6C.bit5`.
+4. Complete the live `FFFF3632.bit3` setter/lifecycle trace beyond the known `sub_BE2B8` clear paths; retain `FFFF3620.bit3` as its post-callback mirror. Separately locate an ordinary producer for `FFFF1E6C.bit5` and determine when the seven-sweep latch is engaged.
 5. Only after those boundaries close, determine whether the complete correction chain offers a stable, measurable command-to-cam-phase relationship suitable for calibration.
 
 WO90375 remains OPEN. This report changes no ROM bytes, calibration cells, XML/XDF, A2L, ECU state, or hardware. It records target-side disassembly findings only.
