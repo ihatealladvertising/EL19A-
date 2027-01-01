@@ -88,7 +88,7 @@ The correct distinctions are:
 - A 7,200 rpm operating axis is not justified simply because the hard limiter is 7,100 rpm. Target-proven maps should cover the soft operating range and extend to the 7,100 guard boundary only where runtime queries can reach it before hard intervention.
 - The actual high-side soft-throttle control path is not yet proven; `0x0F3D6` / `0x0F3DE` remain RPM-indexed target-TVO upper-opening schedules, not a proven rev limiter.
 
-The 7,000 / 7,100 settings are calibration boundaries, not proof that every current component is validated for repeated operation at those speeds. Maintain mechanical-condition checks and controlled validation.
+The 7,000 / 7,100 settings are calibration boundaries, not proof that every current component is validated for repeated operation at those speeds. The soft limiter must use sufficient anticipation / taper and hysteresis to keep normal pulls away from the hard cut; verify transient overshoot with the actual reduced-inertia engine. Maintain mechanical-condition checks and controlled validation.
 
 ### 4.2 Preserve the direct / broadly linear pedal authority objective, with correct physical interpretation
 
@@ -206,7 +206,7 @@ A mode must not suppress a real protection to obtain more output. The old fixed 
 |---|---|---|---|
 | Fuel | ANCAP Súper 95 | ANCAP Súper 95 | ANCAP Premium 97 minimum |
 | Purpose | Calm, predictable daily | Practical daily/performance; main development target | Controlled maximum-output experiment |
-| Pedal feel | Smooth, precise, good small-input resolution | Most direct / finely controllable progressive response | Direct, predictable; no abrupt or unstable snap |
+| Pedal feel | Shared direct / broadly linear driver-input mapping; calm output without dulling pedal authority | Same direct mapping; broad output and fine modulation | Same direct mapping; higher available output without snap or unpredictable response |
 | Low gears | Easy modulation, conservative torque progression | Precise feathering; no blunt arbitrary cap | Experimental output but still controllable; traction remains a limit |
 | Powerband | Safe, cohesive everyday curve | Broad 4,500 rpm to upper-6,000s useful band; shift-crossover optimized | Explore measured added output within the common 7,000 rpm soft / 7,100 rpm hard boundaries |
 | Neutral / blips | Stable, predictable | Repeatable blips and partial-RPM hold | No special behavior required for power objective |
@@ -215,6 +215,8 @@ A mode must not suppress a real protection to obtain more output. The old fixed 
 | RPM boundary | 7,000 soft / 7,100 hard | 7,000 soft / 7,100 hard | 7,000 soft / 7,100 hard |
 
 This matrix is an objective definition, not proposed cell values. Mode-specific response must be implemented only where the target state and calibration surfaces are established.
+
+**Recommended default:** use the same direct / broadly linear pedal transfer across Normal, Sport and Ludicrous initially, preserving consistent driver muscle memory. Let modes differ primarily in their calibrated output / torque / ignition / fueling envelopes, not by making the pedal artificially dull in Normal or needlessly twitchy in Ludicrous. Add mode-specific pedal curves only if the driver deliberately requests distinct pedal character after testing.
 
 ## 6. Recommended implementation / validation sequence
 
