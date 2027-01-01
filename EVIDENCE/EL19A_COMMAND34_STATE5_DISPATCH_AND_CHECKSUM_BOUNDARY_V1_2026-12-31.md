@@ -116,7 +116,7 @@ The audited explicit mutators do not provide an ordinary setter for either requi
 
 Thus the static references examined establish clear/preserve operations, not an ordinary software 0-to-1 producer for bit3 or bit0. This does not prove no such producer exists: indirect pointer writes, bulk copies, alternate execution modes, or unexamined contexts remain possible. Accordingly, the Path-B state-5 command-`0x34` sink is a conditional capability, but this trace does not yet prove it is reached through an ordinarily active SCI1 receive path from startup.
 
-`FFFF8212` must not be conflated with the U32 state at `FFFF821C`. The RX interrupt reads `FFFF8212` as a byte gate, but other service paths write it: `sub_2D3xx` assigns small status values (including 6 and 0) from a table/threshold branch, while `sub_2E97C` stores parsed command bytes into `FFFF8212` / `FFFF8214` when called from the separate selector-`0x22` route. Its single global semantic label remains unassigned.
+`FFFF8212` must not be conflated with the U32 state at `FFFF821C`. The RX interrupt reads `FFFF8212` as a byte gate, but other service paths write it: the branch at `0x2D34C–0x2D35A` compares `U16[FFFF2150+0x6B4]` with `0x1FFF` and writes either 6 or 0 to `FFFF8212`; separately, `sub_2E97C` stores parsed command bytes into `FFFF8212` / `FFFF8214` when called from the selector-`0x22` route at `0x2C38C`. Its single global semantic label remains unassigned.
 
 The `FFFF821C` U32 state interpretation is scoped to `sub_2B4A4`; other code also addresses bytes within this RAM area in separate dispatch contexts. Do not generalize the Path-B dword use to every reference to the address.
 
