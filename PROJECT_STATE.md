@@ -1,3 +1,14 @@
+## 2027-01-01 addendum — soft-limit transient margin and consistent pedal transfer
+
+Follow-on detail to the RPM / driver-authority clarification:
+
+- The 7,000 rpm soft throttle intervention must use adequate anticipation / taper, control authority and hysteresis so routine pulls do not overshoot into the 7,100 rpm hard backup. The nominal 100 rpm gap is not a guarantee; actual RPM acceleration, rotating inertia, target delay and throttle-plate tracking require validation. The hard cut should be exceptional backup, not normal soft-limit control.
+- Recommended initial three-mode architecture: use the same direct / broadly linear normalized pedal transfer across Normal, Sport and Ludicrous to preserve driver muscle memory. Differentiate output envelopes through the appropriate calibrated torque / ignition / fueling / airflow behavior, not by making Normal artificially sluggish or Ludicrous arbitrarily twitchy. Mode-specific pedal curves remain optional only if deliberate user testing justifies them.
+- The direct / linear intent is retained; do not replace it with conventional exponential pedal softening. Exact raw pedal percentage = physical blade-angle degrees is not assumed; implement in the target-proven normalized demand domain and validate actual plate response while retaining ETC feedback and safety.
+- Documentation updated in the MR18 goals, three-mode alignment review, and Stage-1 / Stage-2 workplan. No ROM or calibration payload changed.
+
+---
+
 ## 2027-01-01 — RPM boundary and direct pedal-authority clarification
 
 Superseding user clarification applied to the MR18 usable-powerband goal, the three-mode plan alignment review, the Sport-first RPM authority note and the Stage-1 / Stage-2 workplan.
