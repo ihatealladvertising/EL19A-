@@ -614,3 +614,55 @@ The outer route from the Path-B service loop to the `0x80/0x08` bootstrap is **c
 The following remain unobserved: real values of the state-4 `FFFF82DC` flags, the `sub_2BD18` checksum result on that branch, the RXI1 gate-bit restoration after the FER handler, an accepted `0x80/0x08` bootstrap, the full poller execution, a subsequent `0x34` frame naming `FFFF1E6C`, and any runtime bit5-set write.
 
 No ROM, calibration, XML/XDF, A2L, LST, tooling or hardware changes.
+
+
+## 21. 2027-01-01 — RXI1 gate polarity correction, E3.bit0 writer audit, and PCDR_W input interpretation
+
+This section **supersedes the RXI1 gate-polarity and same-interrupt suppression statements in §20**, including the claim that FFFF82E3.bit3/bit0 must be set or that clearing bit0 in the FER helper suppresses parser entry.
+
+### RXI1 parser polarity — both E3 bits must be clear
+
+The pinned Stage-16 listing at INT_SCI1_RXI1 resolves the gates at 0x2B854–0x2B86E:
+
+- FFFF82E3 is loaded from GBR=FFFF82E0 with MOV.B @(3,R6),R0 at 0x2B85E.
+- TST #8,R0 at 0x2B860 is followed by BF/S loc_2B870 at 0x2B862. A nonzero masked result (bit3 set) branches to the parser-skip path. The delay-slot MOV R0,R2 does not change the tested byte.
+- TST #1,R0 at 0x2B868 is followed by BF loc_2B870 at 0x2B86A. Bit0 set also branches to the parser-skip path.
+- sub_2B9A4 is called only at 0x2B86C when both tests fall through: **FFFF82E3.bit3=0 and FFFF82E3.bit0=0**. The independent gates remain U32[FFFF8220] != 2 and U8[FFFF8212] != 6.
+
+Therefore the sub_2B88A FER arm's clear of FFFF82E3.bit0 at 0x2B8B4 makes the bit-0 parser condition true; it does **not** suppress parser entry. No restoration of bit0 is required for the RXI1 parser gate. The remaining bit-3 state and the phase/8212 gates still determine whether parsing proceeds.
+
+### FFFF82E3.bit0 — bounded direct writer result
+
+A complete occurrence review of the Stage-16 listing's named byte_82E3 references finds:
+
+- sub_2B792 reads and rewrites the byte at 0x2B79E/0x2B7B0 and 0x2B7EA. Its AND #0xF7 / OR #8 operations clear or set **bit3** and preserve bit0.
+- sub_2B88A clears bit0 at 0x2B8B4 (R0=3, GBR=FFFF82E0, AND.B #0xFE). It does not set bit0.
+- The later AND.B #0xFE at 0x2B8D6 is **not** an E3 write: R0 has been reset to zero at 0x2B8D2, so this operation clears FFFF82E0.bit0.
+- The other named E3 occurrences in the listing are reads/tests, not bit0 setters.
+
+No resolved ordinary direct-code 0→1 writer for FFFF82E3.bit0 was found. The already documented selector-0x34 generic destination/payload copy can conditionally address this byte, because its destination is packet-supplied and locally unwhitelisted; that is only a static capability. No accepted frame targeting FFFF82E3 or runtime restoration write is observed. This unknown setter is not a blocker for the parser's bit0 gate, which requires clear.
+
+### PCDR_W.bit1 — Port C data bit PC1, likely an input sample
+
+The 19 resolved Stage-16 code references that load PCIOR_W=FFFFF73A all use displacement +4 for PCDR_W=FFFFF73E. Eleven paths store the PCDR word after AND #0xEF; this clears bit4 and preserves bit1. The other relevant paths read/test PCDR. No ordinary software setter or clearer for PCDR_W.bit1 appears in this fixed-base population.
+
+The Renesas SH7058 Hardware Manual Rev. 3.0 identifies:
+- PCIOR at the Port C direction register; bit1 is PC1IOR, initially 0 (input).
+- PCCR at FFFFF73C; bit2 is PC1MD, initially 0 (general I/O), with 1 selecting the alternate RxD1 receive function.
+- PCDR at FFFFF73E; bit1 is PC1DR. When PC1 is configured as a general input, a PCDR read returns the pin state, not the output-data latch.
+- The package pin function is PC1/RxD1 (FP-256H pin 166, U11).
+
+In the pinned target listing, PCCR_W appears only in the register map; no resolved PCCR access or PC1 mode write was found. The 19 PCIOR_W base references use +4 for PCDR; no resolved write to the PCIOR base/direction bit was found in those paths. No separate FFFFF73C constant or PC1MD code reference was found. Thus, **under the SH7058's normal power-on-reset defaults, and absent an unresolved indirect write or a reset mode that preserves these registers, PC1 is configured as general input and PCDR_W.bit1 samples the physical PC1 pad level**. This is the best-supported interpretation of the opposite PCDR bit1 gates—not an ordinary firmware-owned state flag.
+
+The static sequence consequently requires opposite samples of this input: PCDR_W.bit1=0 for the qualifying FER setter and PCDR_W.bit1=1 for the progression-zero arm in sub_2BEAC. The signal connected to PC1, the actual ECU board trace, live voltage/transition, and whether an indirect configuration path changes PC1 mode are not established. Do not assign a vehicle-harness or subsystem name to the pin.
+
+**Hardware reference:** Renesas, *SH-2E SH7058 F-ZTAT Hardware Manual*, Rev. 3.0 (09/04), §§21.3.6–21.3.7 (pp. 757–759) and §22.4.2 (p. 809): https://www.renesas.com/en/document/mah/sh-2e-sh7058-f-ztat-tm-hardware-manual
+
+### Updated disposition
+
+- RXI1 parser gates are now settled as phase not 2, FFFF8212 != 6, and E3 bits3/0 both clear. The earlier same-interrupt suppression theory for E3.bit0 is withdrawn.
+- No direct E3.bit0 setter is identified; its restoration remains unlocated, but is not required for parser entry.
+- PCDR_W.bit1 is most likely a PC1 input-level sample under ordinary POR defaults; the physical signal and live transition remain unobserved.
+- No live SCI1 frame, target pin voltage, accepted selector-0x34 transaction, or packet-directed E3 write was observed.
+
+No ROM, calibration, XML/XDF, A2L, LST, tooling, or hardware changes.
