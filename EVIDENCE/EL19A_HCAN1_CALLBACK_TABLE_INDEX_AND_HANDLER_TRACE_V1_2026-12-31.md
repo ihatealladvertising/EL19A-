@@ -208,3 +208,14 @@ The bit-2 callback loop runs before the bit-6 buffer-parse checks within this lo
 A valid mailbox-30/27 frame can place its second data byte unchanged at FFFF3DBC[0]. A mailbox-29 simple frame can place its second data byte at FFFF3BA4[0]; the segmented path can place its first copied application byte there. The traced copies do not exclude 0x10 or 0x27 in those selector positions. The lookup maps those values to IDs 0 and 8, respectively, and the corresponding ID-specific parser entries and later callback entries are present.
 
 This establishes static source-to-buffer-to-selector and table reachability, conditional on the receive framing, the bit-6 selector-parse gate, and the separate bit-2 callback-pending gate. The bit-2 callback loop is evaluated before the bit-6 parse pass in loc_B4C44. It does not establish that either value appeared on the vehicle's CAN bus, that a receive frame was accepted in a live session, that either final callback executed, or that this route writes Path-B state / FFFF82E3. RECORD_ONLY.
+
+
+### 11.5.1 Producer-side distinction for the bit-6 parse-pending flag
+
+The receive helpers do not raise the channel-0 and channel-1 parse-pending flags through identical paths:
+
+- On the mailbox-30/27 route, successful sub_B5392 copying sets FFFF3DAC.bit6 directly at PCs 0xB53FA–0xB53FE.
+- On the mailbox-29 simple-data route, sub_B437E reaches the simple path at loc_B4674 and calls sub_B5356 at 0xB46C4; sub_B5356 sets FFFF3DA8.bit6 at 0xB5374–0xB5378.
+- The mailbox-29 0x10-class segmented-start branch at loc_B45DE instead stages payload beginning at mailbox byte 2 into FFFF3BA4 and updates fragment state. That start-fragment branch does not itself follow the simple-path call to sub_B5356. Do not infer that every segmented start fragment immediately raises FFFF3DA8.bit6; the complete fragment-completion-to-parse-pending handoff remains unpromoted here.
+
+This narrows the producer trace without claiming accepted segmented-message completion or a live parser/callback pass.
