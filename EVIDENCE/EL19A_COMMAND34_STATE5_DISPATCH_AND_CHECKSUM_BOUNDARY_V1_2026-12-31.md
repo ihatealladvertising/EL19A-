@@ -242,3 +242,21 @@ Handler 8 (sub_B86C0) checks FFFF3F3F.bit5, then on the active path performs pro
 The separate optional pointer lookup in sub_B49D0 reads 0x163B8 + 24*ID; all 24 such fields are zero, so that optional dispatch is skipped. The +4 fields in the same records are not the loc_B4C44 callback fields. The ROM list at off_216EC contains loc_B4C44 at entry 6 (0-based), and off_20B24 points at that list; the actual consumer/cadence of this outer list was not closed, so registration is not proof of live execution.
 
 Full enumeration and handler instruction evidence: EVIDENCE/EL19A_HCAN1_CALLBACK_TABLE_INDEX_AND_HANDLER_TRACE_V1_2026-12-31.md. This closes the direct callback-table contents, but not accepted CAN traffic, the outer callback-list consumer, alternate VBR/runtime contexts, or any live ECU behavior. RECORD_ONLY.
+
+
+## 12. Outer callback-list consumer and interrupt context resolved — 2026-12-31
+
+The former Section 11 caveat that off_216EC's consumer/cadence was unresolved is superseded.
+
+off_20B24 (pointer 0x216EC) is loaded by sub_209A6 at PC 0x20A12. Its loop at PCs 0x20A16–0x20A22 calls all eight table entries in order. The list is actively consumed, not just a registration. sub_209A6 has one direct callsite in the inspected LST, INT_ATU31_IMI3A at PC 0x20854; the alternate vector table entry at 0x201E4 points to INT_ATU31_IMI3A@0x2040C.
+
+sub_209A6 uses GBR=FFFF8596 and tests FFFF8641:
+- Entry at 0x209C0/0x209C2 proceeds when bit1 is clear (SH-2 TST sets T when the masked result is zero); an already-set bit1 exits.
+- It sets bit1 at 0x209F0 and loops at 0x20D8E–0x20D94 while the bit remains set. The bit's application-level identity is not promoted.
+- The first callback group is chosen when bit7 is set: TST #0x80 at 0x209FE followed by BT/S at 0x20A00 branches to the alternate group only when bit7 is clear.
+- INT_ATU31_IMI3A sets FFFF8641.bit7 at 0x2045A before calling sub_209A6.
+- After the eight callbacks, sub_209A6 clears bit7 at 0x20A44, records timer delta state, and checks bit1 again. The actual ATU interrupt period and all state transitions made by every callback remain unassigned.
+
+The eight-entry off_216EC order is loc_25220, loc_2525C, message_timer_tick, loc_AF47A, loc_534A8, loc_BC59A, loc_B4C44, loc_B85C2. Thus loc_B4C44 is callback 6 (zero-based), reached from the ATU31_IMI3A callback group, not from a dedicated CAN RX interrupt. Its per-channel status gate and selector then choose only entry 0xB54B8 or sub_B86C0 as previously traced.
+
+Full callback-table and outer-dispatch report: EVIDENCE/EL19A_HCAN1_CALLBACK_TABLE_INDEX_AND_HANDLER_TRACE_V1_2026-12-31.md. Static dispatch reachability is now established; accepted CAN frame, actual handler execution, interrupt cadence, and any CAN-to-Path-B/E3 effect remain unobserved. RECORD_ONLY.
