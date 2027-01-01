@@ -32,9 +32,9 @@ At the shared reader call `0x37BF8`:
 - The selected UBYTE result is stored unconditionally at `FFFF1852` (`0x37C00)); it is also edge-latched to `FFFF185A` when `FFFF1E40.bit5` is set (`0x37C0C)).
 - The result is combined with ROM byte `0x8F68`, the same `FFFF85DA` query and factor `0x37`, shifted right 16 and capped at `0x7FFF`. The resulting UWORD is written to `FFFF189C` and `FFFF18C4` (`0x37C3A`, `0x37C3E`).
 
-A further gated stage follows. `FFFF861F.bit4` selects either the scaled map result or the ROM UWORD at `0x92E4` (`0x37C40–0x37C58)). The selected UWORD is stored at `FFFF8568` (`0x37C5C`). The routine then computes `max(0, 0x8000 - selected)` and stores the result at `FFFF18D8` (`0x37C6E`).
+A further gated stage follows. R12 is set to `FFFF861A` at `0x37B38`, so `0x37C40` reads `FFFF861F`. The branch polarity is **bit clear = retain the scaled map result** (the delay-slot `mov r6,r2` at `0x37C48`); **bit set = substitute the ROM UWORD at `0x92E4`** (`0x37C44` branches to `0x37C54–0x37C56`). The selected UWORD is stored at `FFFF8568` (`0x37C5C`). The routine then computes `max(0, 0x8000 - selected)` and stores the result at `FFFF18D8` (`0x37C6E`).
 
-The periodic `0x60)-byte snapshot copy from `FFFF8534` to `FFFF84D4` mirrors `FFFF8568` to `FFFF8508` at the same structure offset. A direct consequential reader for `FFFF8568`, its mirror `FFFF8508`, or `FFFF18D8` has not been established in this bounded audit. Generic copy helpers and computed/indirect consumers are not globally excluded.
+The periodic `0x60`-byte snapshot copy from `FFFF8534` to `FFFF84D4` mirrors `FFFF8568` to `FFFF8508` at the same structure offset. A direct consequential reader for `FFFF8568`, its mirror `FFFF8508`, or `FFFF18D8` has not been established in this bounded audit. Generic copy helpers and computed/indirect consumers are not globally excluded.
 
 ## Address correction to WO65305
 
