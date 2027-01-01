@@ -32,7 +32,7 @@ The bounded mailbox evidence identifies MB28 as the active transmit mailbox in t
 - copies eight bytes from `FFFF3DD0–FFFF3DD7` to MB28 data `FFFFDC88–FFFFDC8F`;
 - requests transmission through TXPR1 bit `0x1000` under its state/argument gates.
 
-The byte-producer audit for `FFFF3DD0–FFFF3DD7` attributes the observed payload construction to protocol/header bytes, local CAN protocol state (including `FFFF3B8E)), constants, and zero-fill/template operations. It found no exact or fully explained transformed relationship from those eight bytes to the named OBD/Consult diagnostic source fields or to the QH0/TVO anchors above. It is therefore a transport/protocol staging buffer in this evidence, not a demonstrated stream of engine torque/throttle signals.
+The byte-producer audit for `FFFF3DD0–FFFF3DD7` attributes the observed payload construction to protocol/header bytes, local CAN protocol state (including `FFFF3B8E`), constants, and zero-fill/template operations. It found no exact or fully explained transformed relationship from those eight bytes to the named OBD/Consult diagnostic source fields or to the QH0/TVO anchors above. It is therefore a transport/protocol staging buffer in this evidence, not a demonstrated stream of engine torque/throttle signals.
 
 A separate interrupt-side response path writes the response-shaped bytes `03 71 81 01 00 00 00 00` after matching `03 31 81 01`. Keep this response builder distinct from the `FFFF3DD0` producer family even though the transmit helper/reporting context uses MB28. This is evidence of a diagnostic/service-shaped response path, not a proven ETC command.
 
@@ -54,7 +54,7 @@ This search is a cross-check against the current indexed evidence and direct add
 
 The known HCAN1 receive ISR `INT_HCAN1_RM1` services mailboxes 30, 29, and 27.
 
-- MB30/MB27 route through `sub_B5392`, which validates the frame and stages seven bytes at `FFFF3DBC–FFFF3DC2), with adjacent parser state at `FFFF3DB2/FFFF3DAC`.
+- MB30/MB27 route through `sub_B5392`, which validates the frame and stages seven bytes at `FFFF3DBC–FFFF3DC2`, with adjacent parser state at `FFFF3DB2/FFFF3DAC`.
 - MB29 routes through `sub_B437E`; simple frames are copied to `FFFF3BA4–FFFF3BAA`, while segmented data is reassembled in the CAN-local `FFFF3Bxx` area.
 - The first byte of the selected application buffer is mapped through ROM table `0x165F0`. Separate parser and final-callback pointer arrays exist at `0x163BC) and `0x163C0) with 24-byte stride.
 - In the final-callback array, only IDs 0 and 8 have non-null pointers: ID 0 to `0xB54B8`, and ID 8 to `sub_B86C0`. The detailed trace additionally resolves parser ID 0, ID 8 and the ID 0x0E state-preparation path. These lead to event/status handling or watchdog/timer/exception-control behavior, not to a proven ETC command sink.
@@ -63,14 +63,14 @@ The seven-byte receive staging area has not been exhaustively joined to every la
 
 ## 5. Separate service-selector path — remaining interface lead
 
-`sub_B0A5C` is a separate selector/payload decoder. It reads `FFFF2F5C` (selector) and `FFFF2F5D` (byte payload), then writes selected byte fields in the `FFFF9916` source-state block. Recorded selectors include `0x20/0x21/0x30/0x31/0x32/0x40/0x41/0x42), which address offsets `+0x09) through `+0x10).
+`sub_B0A5C` is a separate selector/payload decoder. It reads `FFFF2F5C` (selector) and `FFFF2F5D` (byte payload), then writes selected byte fields in the `FFFF9916` source-state block. Recorded selectors include `0x20/0x21/0x30/0x31/0x32/0x40/0x41/0x42`, which address offsets `+0x09` through `+0x10`.
 
 The upstream producer/transport for `FFFF2F5C/FFFF2F5D` and its relationship to HCAN1 are unresolved. This path should remain separate from the ADC/task-derived `FFFF992E → FFFF9878 → pedal-progression/blend → FFFF1000` normal-control bridge. In particular, the existence of selector writes into `FFFF9916` does not demonstrate an HCAN1-to-APS/QH0 path.
 
 **One-hop caller resolution (added 2026-12-31):** the two direct callers stage both bytes before calling `sub_B0A5C`:
 
-- `sub_B0C1A` at `0xB0E34): derives GBR=`FFFF2F00`; reads selector from `FFFF2FCB+6 = FFFF2FD1`, writes it to `FFFF2F5C`; reads payload from `FFFF2FCB+7 = FFFF2FD2`; calls `sub_B0A5C`; the `0xB0E36` delay-slot store writes that payload to `FFFF2F5D` before entering the callee.
-- `sub_B1D56` at `0xB1D7E`: reads selector from `FFFF2FCB+1 = FFFF2FCC`, writes it to `FFFF2F5C`; reads payload from `FFFF2FCB+2 = FFFF2FCD`; calls `sub_B0A5C`; the `0xB1D80` delay-slot store writes that payload to `FFFF2F5D) before entering the callee.
+- `sub_B0C1A` at `0xB0E34`: derives GBR=`FFFF2F00`; reads selector from `FFFF2FCB+6 = FFFF2FD1`, writes it to `FFFF2F5C`; reads payload from `FFFF2FCB+7 = FFFF2FD2`; calls `sub_B0A5C`; the `0xB0E36` delay-slot store writes that payload to `FFFF2F5D` before entering the callee.
+- `sub_B1D56` at `0xB1D7E`: reads selector from `FFFF2FCB+1 = FFFF2FCC`, writes it to `FFFF2F5C`; reads payload from `FFFF2FCB+2 = FFFF2FCD`; calls `sub_B0A5C`; the `0xB1D80` delay-slot store writes that payload to `FFFF2F5D` before entering the callee.
 
 Both are direct children of the `call_sub_B0850` service-record dispatcher in the direct-call summary. This establishes the local selector/payload staging chain, but **does not** establish who populated `FFFF2FCB–FFFF2FD2`, whether those bytes originated from HCAN1 or SCI, or whether their selector values describe engine control. The upstream source-buffer writer/ingress remains the next boundary. Do not infer CAN ownership from the Z20 code region alone.
 
@@ -85,7 +85,7 @@ Both are direct children of the `call_sub_B0850` service-record dispatcher in th
 | Is a physical ETC actuator endpoint established elsewhere in the ROM? | **No.** Existing target-side boundary remains internal software state/monitor logic. |
 
 
-## 8. Addendum — selector/payload caller staging resolved
+## 7. Addendum — selector/payload caller staging resolved
 
 The common dispatcher context is now resolved one level further. `call_sub_B0850` reads a 30-entry, four-byte-stride record list rooted at `FFFF9A66`. For each active record it forms a 16-bit handler key from record bytes +2/+3 and dispatches:
 - key `0x4A20` → `sub_B0C1A` (branch/call at `0xB0484`); this handler later stages `FFFF2FD1/D2` for `sub_B0A5C`;
@@ -102,6 +102,54 @@ The source bytes are:
 The source of those bytes is not closed by this hop. In particular, the HCAN1 receive path previously traced into `FFFF3Bxx/FFFF3Dxx` has not been joined to these `FFFF2Fxx` source windows. This tightens the remaining question from “who supplies `FFFF2F5C/5D`?” to “who populates `FFFF2FCC/D` and `FFFF2FD1/D2`, and under what service-dispatch context?” It does not change the report's main disposition: no QH0/TVO-to-HCAN transmit path or HCAN-to-QH0 write is demonstrated.
 
 
+## 8. Addendum — targeted source-window writer audit (2027-01-01)
+
+**Scope:** exact source bytes consumed by the two service-selector handlers. This is a bounded static writer audit against the pinned stock listing, not a whole-program proof for unmodeled DMA or arbitrary runtime pointers.
+
+### 8.1 Target bytes
+
+| Handler | Role | Source address | Workspace offset |
+|---|---|---:|---:|
+| `sub_B1D56` / key `0xAC00` | selector | `FFFF2FCC` | `0x0CC` |
+| `sub_B1D56` / key `0xAC00` | payload | `FFFF2FCD` | `0x0CD` |
+| `sub_B0C1A` / key `0x4A20` | selector | `FFFF2FD1` | `0x0D1` |
+| `sub_B0C1A` / key `0x4A20` | payload | `FFFF2FD2` | `0x0D2` |
+
+### 8.2 Corrected direct effective-address census
+
+The opcode-validated global RAM cross-reference `WO65803_ram_byte_bit_xref_corrected.tsv` contains 22,308 preserved rows. Filtering the corrected effective address and access width for any read/write span covering the four addresses above returned **zero rows**. This result applies to accesses whose effective address was reconstructed by that index; it does not include the manually resolved base-plus-index loads in `sub_B0C1A`/`sub_B1D56` or prove that all pointer-indirect operations are resolvable.
+
+### 8.3 All 397 indexed stores through the `FFFF2F00` workspace base
+
+The unresolved WO65118 RAM xref contains 397 indexed MOV store sites annotated with base `FFFF2F00`. Every site's effective index was recovered from the pinned listing for this check:
+
+- 383 sites had a directly recoverable immediate/literal-derived index.
+- The remaining 14 were resolved from byte-extension, shift, or delay-slot/local def-use context.
+- Across the 397 stores, recovered indices range from `0x02A` to `0x46C`.
+- Each store's width was included in the overlap test. **No effective write span intersects offsets `0x0CC–0x0D2`.**
+
+This closes that particular indexed-store population. It does not close arbitrary pointer-indirect writes whose base is not statically identified as `FFFF2F00`.
+
+### 8.4 Block-copy and generic-copy routes
+
+The pinned callsite review of generic byte-copy helper `sub_2245C` covers all **91 direct calls across 10 caller functions**. Their reconstructed destinations are stack scratch, or other explicit RAM regions (including `FFFF35xx`, `FFFF84xx–FFFF86xx`, `FFFF98xx/FFFF99xx`, `FFFFAxxx`, and service/monitor buffers); no call has a destination span covering the four source bytes.
+
+The remaining known copy routes were cross-checked against their callsite evidence:
+
+- `message_buffer_copy` writes into its separate `FFFF810A + index` output buffer; the reviewed callers supply byte-sized or small output indices. It is not a writer into the `FFFF2Fxx` source window.
+- The prior `WO90271` audit checked all direct callsites of `memory_copy_bytes`, `sub_21FFC`, `copy_longwords_by_size`, and the data-driven `sub_22008`. Their reviewed destination intervals do not overlap `FFFF2FCC–FFFF2FD2`.
+- `sub_A7D60` contains a superficially similar `+0xCB) indexed store, but its base is `R14=FFFF371E`; the destination is `FFFF37E9), not this workspace.
+- The `0x3CC) access in `sub_B804E` uses base `FFFF2F00`, giving `FFFF32CC), not `FFFF2FCC`. The apparent string/offset match is not the target byte.
+- The `0xCB) argument passed to `sub_224EC` in the reviewed call family is a status-record selector argument, not a 203-byte memory-copy length.
+
+### 8.5 Result and remaining boundary
+
+**No writer for `FFFF2FCC`, `FFFF2FCD`, `FFFF2FD1`, or `FFFF2FD2` was identified** in the corrected fixed-effective-address rows, the 397 resolved `FFFF2F00)-based indexed stores, or the reviewed generic/block-copy callsites.
+
+The only proven uses in the service-selector chain remain the reads in `sub_B1D56` and `sub_B0C1A), immediately before staging those values into `FFFF2F5C/5D` for `sub_B0A5C`. The four bytes' producer, initialization/retention behavior, and transport origin remain unresolved. A dynamically computed pointer whose base is not represented in the checked populations, a DMA/peripheral write, or an unrecognized copy/restore path is not excluded.
+
+**Disposition:** no evidence presently supports assigning these bytes to HCAN1, SCI, ETC, QH0, or an engine-control command. Treat the interface as a local service-selector path with an unproven upstream source.
+
 ## 9. Non-changes and reuse
 
 Reused without repeating the underlying work:
@@ -110,7 +158,7 @@ Reused without repeating the underlying work:
 - `EVIDENCE/EL19A_HCAN1_CALLBACK_TABLE_INDEX_AND_HANDLER_TRACE_V1_2026-12-31.md`
 - `EVIDENCE/ROM_CARTOGRAPHY_2026-12-29/EL19A_Z20_SERVICE_RECORD_TO_HCAN1_DRILLDOWN_2026-12-29.md`
 - `EVIDENCE/ROM_CARTOGRAPHY_2026-12-29/EL19A_Z21_PAYLOAD_STAGING_TO_CONSUMER_DRILLDOWN_2026-12-29.md`
-- `CONTROL/ARCHIVE/2026-12-13/WO65108.md` and `WO65260.md)
+- `CONTROL/ARCHIVE/2026-12-13/WO65108.md` and `WO65260.md`
 - `EVIDENCE/EL19A_ROM_CARTOGRAPHY_V12_FFFF9916_SOURCE_BLOCK_TRACE_2026-12-26.md)
 
 No ROM bytes, live ECU contents, calibration cells, V23/V24 XML, XDF, axes, scalings, patcher, or live descriptor manifest were changed. No live bus capture, vehicle test, or physical hardware manipulation was performed. This is documentation/evidence only.
