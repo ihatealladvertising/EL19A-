@@ -573,7 +573,7 @@ This section narrows §15's phrase "connected second-poller copy route." The 0x8
 The pinned call summary `EVIDENCE/WO65120_function_call_summary.tsv` (blob `1bd318b15fa540ed5b629723c7f4618517db302f`) lists `sub_2B4A4` as the only direct caller of `sub_2C220`. The target path is:
 
 - `sub_2B4A4` runs under GBR=`FFFF8000`; it reads outer state `U32[FFFF821C]`.
-- When the outer state is 3, the state machine tests `U32[FFFF8220]`. If phase is zero, it selects dispatch index R6=5 at `0x2B686–0x2B688), calls `sub_2C220` at `0x2B6F6–0x2B6F8), then reads the staged selector byte `FFFF8003`.
+- When the outer state is 3, the state machine tests `U32[FFFF8220]`. If phase is zero, it selects dispatch index R6=5 at `0x2B686–0x2B688`, calls `sub_2C220` at `0x2B6F6–0x2B6F8`, then reads the staged selector byte `FFFF8003`.
 - Within `sub_2C220`, selector `0x80` enters the two-byte subcommand parser and subcommand `0x08` routes to `loc_2C634`. This is distinct from the outer dispatch-index-6 call to `sub_2C2C0`.
 
 ### How outer state 3 is first produced
@@ -584,12 +584,12 @@ Therefore the first ordinary phase-zero `0x81` transaction does **not** itself i
 
 ### Conditional outer-state-4 return to state 3
 
-A later `sub_2B4A4` pass with outer state 4 enters the state-4 handler at `0x2B566`, calls `sub_2CFB8` at `0x2B570), then evaluates the `FFFF82DC` status bytes and packet-validation state. One explicit return-to-state-3 route is:
+A later `sub_2B4A4` pass with outer state 4 enters the state-4 handler at `0x2B566`, calls `sub_2CFB8` at `0x2B570`, then evaluates the `FFFF82DC` status bytes and packet-validation state. One explicit return-to-state-3 route is:
 
-- `FFFF82DC+4.bit5=0);
-- `FFFF82DC+5.bit6=0), `FFFF82DC+5.bit4=1), and `FFFF82DC+5.bit7=1);
-- `FFFF82DC+4.bit0=1), `FFFF82DC+7.bit6=1), and `FFFF82DC+4.bit2=0);
-- `sub_2BD18` checksum returns nonzero, followed by the phase/header checks at `0x2B624–0x2B644). With phase zero (`U32[FFFF8220]==0)), the branch at `0x2B628` reaches `loc_2B662`, whose delay slot loads R0=3; `0x2B676` stores that value back to `U32[FFFF821C]).
+- `FFFF82DC+4.bit5=0`
+- `FFFF82DC+5.bit6=0`, `FFFF82DC+5.bit4=1` and `FFFF82DC+5.bit7=1`
+- `FFFF82DC+4.bit0=1`, `FFFF82DC+7.bit6=1` and `FFFF82DC+4.bit2=0`
+- `sub_2BD18` checksum returns nonzero, followed by the phase/header checks at `0x2B624–0x2B644`. With phase zero (`U32[FFFF8220]==0`), the branch at `0x2B628` reaches `loc_2B662`, whose delay slot loads R0=3; `0x2B676` stores that value back to `U32[FFFF821C]`.
 
 The state-4 handler has other exits (including state 8 and a response/ack path). The route above is a **conditional state-machine recovery/re-entry path**, not a claim that every 0x81 response returns to state 3. No runtime values for these `FFFF82DC` status bytes or checksum were observed.
 
@@ -609,7 +609,7 @@ The fixed listing also contains unrelated uses of the same memory region:
 
 ### Updated disposition
 
-The outer route from the Path-B service loop to the `0x80/0x08` bootstrap is **conditionally reachable in static control flow**: phase-zero state 2 + accepted `0x81) state advance, then a qualifying state-4 return-to-state-3 path, then a later selector-`0x80` receive and dispatch. It is not an automatic consequence of a normal `0x81` transaction.
+The outer route from the Path-B service loop to the `0x80/0x08` bootstrap is **conditionally reachable in static control flow**: phase-zero state 2 + accepted `0x81` state advance, then a qualifying state-4 return-to-state-3 path, then a later selector-`0x80` receive and dispatch. It is not an automatic consequence of a normal `0x81` transaction.
 
 The following remain unobserved: real values of the state-4 `FFFF82DC` flags, the `sub_2BD18` checksum result on that branch, the RXI1 gate-bit restoration after the FER handler, an accepted `0x80/0x08` bootstrap, the full poller execution, a subsequent `0x34` frame naming `FFFF1E6C`, and any runtime bit5-set write.
 
