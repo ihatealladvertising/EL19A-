@@ -116,19 +116,23 @@ This supersedes the lifecycle V1 statement that priority 9 is installed only thr
 No ROM, calibration, A2L, XML/XDF, LST, workbook, scanner/tooling, live ECU or hardware changes.
 
 
-## 7. Important RAM-initialization boundary on the selected boot route
+## 7. Selected-path RAM initialization — corrected
 
-The earlier E0.bit6 lifecycle notes correctly identify the contents and effect of `sub_275C`, but their description of that fill as the selected f501 startup path needs qualification.
+The fallback initializer `sub_275C` is not called by the selected pinned f501 boot branch. However, the selected alternate scheduler has its own earlier Path-B state initializer: `sub_24C70`, called from `INT_TRAPA62` at `0x25062`.
 
-- `Poweron_Reset` calls `sub_2AA4` at `0x26BE` only on the fallback branch.
-- The pinned f501 data and guards take `loc_26B8` instead: VBR=`0x20004`, then `TRAPA #0x3E` to `INT_TRAPA62`.
-- `INT_TRAPA62` enters its recurring scheduler loop at `0x2508E`; the loop tail at `0x250C8` branches back to `loc_2508E`. There is no ordinary fall-through from this selected path to `0x26BE`.
-- The only direct calls to `sub_2AA4` in the pinned listing are `0x26BE` and the separate function entry at `0x270A`; the selected `0x26B8` path does not call it.
-- Consequently, `sub_275C`'s fill of `FFFF8260..FFFF83CD` is proven when `sub_2AA4` is invoked, but it is **not proven to be the zero-fill executed on the selected f501 reset path**. Do not describe E0/E1/E3 as startup-zeroed on this specific route based solely on `sub_275C`.
+- The boot guards take `loc_26B8`: VBR=`0x20004), then TRAPA #0x3E to `INT_TRAPA62`.
+- `INT_TRAPA62` calls `sub_24DA2` at `0x2505E), then `sub_24C70` at `0x25062), before `sub_24EA8), `sub_24E42), `sub_24F42), the `sub_24D98` priority-setup call, and the recurring scheduler loop at `0x2508E).
+- In `sub_24C70`, GBR is set to `off_13AE8`; the range descriptor contains start `FFFF8000` and end comparison `FFFF8471`. The loop at `0x24D38–0x24D40` writes zero longwords in four-byte increments while the pointer is below that end.
+- The last aligned store begins at `FFFF8470`; the cleared byte span is therefore `[FFFF8000, FFFF8474)`.
 
-This does not weaken the fixed ISR setter at `sub_2B88A:0x2B8B8), its SSR1.FER / PCDR_W.bit1 gates, or the boot-time IPRK9 installation. It does reopen a separate initialization question: how the selected alternate scheduler path initializes the Path-B parser/latch fields before their first scheduled use. The 122-entry callback group and other early setup calls must be checked for those fields; this is the next RAM-state discriminator.
+This clears the relevant Path-B startup state on the selected f501 route: `FFFF8212`, `FFFF821C..FFFF821F`, `FFFF8220..FFFF8223`, `FFFF8224..FFFF8227`, `FFFF82E0..FFFF82E3`, and `FFFF82E5). In particular, E0.bit6, the E3 parser bits, both U32 protocol/progression words, and the counter begin at zero after this loop.
 
-**Supersession:** use this Section 7 caveat wherever lifecycle V1 or first-seed V3 describes the `sub_275C` zero-fill as the ordinary selected f501 boot initialization. Those statements describe the fallback branch unless an independent caller is proven.
+The earlier `sub_275C` fill description remains correct for its fallback callers, but it is no longer the only known initializer for these fields and must not be used as the explanation for the selected boot. The selected route's Path-B initialization is provided by `sub_24C70`.
+
+See [selected alternate-scheduler RAM initialization audit V1](EL19A_PATH_B_ALT_SCHEDULER_RAM_INITIALIZATION_AUDIT_V1_2027-01-01.md) for the exact loop, additional ranges, callback boundary and bounded writer cross-check.
+
+**Supersession:** this section withdraws the earlier Section 7 statement that the selected f501 path's Path-B RAM initialization remained open. Runtime events and later writers remain separate questions.
+
 
 
 ## 8. 2027-01-01 — Main VBR-zero TRAPA vector correction
