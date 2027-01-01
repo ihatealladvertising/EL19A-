@@ -8,6 +8,8 @@
 **Controlling source:** latest 2027-01-01 instruction reconciliation in CONTROL/WO90391.md, plus the pinned Stage-16 LST.  
 **Disposition:** RECORD_ONLY. No ROM/calibration or tooling changes.
 
+> **Supplemented by V4:** the SCI1 framing-error latch documented here remains valid. V4 adds the independent phase-zero State-5 selector-`0x80/0x19` packet-copy candidate and corrects its exact source offset to `FFFF800A`; consult V4 for the expanded first-seed mechanism inventory.
+
 > **V3 supersedes the State-4 / first-seed conclusions in V2** `EL19A_PATH_B_FFFF82E0_BIT6_STATE4_REENTRY_AND_BOOTSTRAP_AUDIT_V2_2027-01-01.md`. V2 inverted the phase-zero State-5 branch, incorrectly required E1.bit4 set for the ordinary State-4 path, and missed the RMW at `0x2B8B8`. Use this V3 and the latest controlling WO90391 addenda.
 
 ## 1. Executive result
