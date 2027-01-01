@@ -215,11 +215,11 @@ The corrected global byte/bit xref `EVIDENCE/WO65803_ram_byte_bit_xref_corrected
 | `0x68600` | `sub_685A6` | Read through `FFFF1E63+9`; bit 7 tested |
 | `0xAF494` | `sub_AF484` | GBR=`FFFF1E39`, displacement `0x33`; same byte, bit-5 condition input; the xref associates the following instruction at `0xAF496` with a `0xDF` mask. That local mask operation is not a proven store-back to this RAM byte |
 
-The adjacent-byte writes in this same cross-reference resolve to different addresses (including `FFFF1E61`, `FFFF1E62`, `FFFF1E6E`, and `FFFF1E6F`; none overlaps `FFFF1E6C`. This is a stronger direct/effective-address negative than the earlier local alias sweep, but it is still a static instruction-access index. It does not enumerate a runtime-computed destination for a generic packet-copy loop, nor does it prove that every opaque helper or transfer mechanism was modeled by the xref.
+The adjacent-byte writes in this same cross-reference resolve to different addresses (including `FFFF1E61`, `FFFF1E62`, `FFFF1E6E`, and `FFFF1E6F`); none overlaps `FFFF1E6C`. This is a stronger direct/effective-address negative than the earlier local alias sweep, but it is still a static instruction-access index. It does not enumerate a runtime-computed destination for a generic packet-copy loop, nor does it prove that every opaque helper or transfer mechanism was modeled by the xref.
 
 ### Path-B reset seed
 
-The pinned ROM selects Path B. In `sub_24EA8`, the Path-B reset sequence zero-fills the end-exclusive interval `[FFFF1000, FFFF2118)`. `FFFF1E6C` lies within this interval (`FFFF1E6C - FFFF1000 = 0x0E6C)); therefore the byte, including bit 5, is **zero on completion of this reset fill**.
+The pinned ROM selects Path B. In `sub_24EA8`, the Path-B reset sequence zero-fills the end-exclusive interval `[FFFF1000, FFFF2118)`. `FFFF1E6C` lies within this interval (`FFFF1E6C - FFFF1000 = 0x0E6C); therefore the byte, including bit 5, is **zero on completion of this reset fill**.
 
 Source: `EVIDENCE/EL19A_FFFF1E6F_BIT6_FFFF1E77_BIT7_PATH_B_FIRST_PASS_V3.md`, §3 (Path-B selection and descriptor-driven startup zero-fill). This establishes the reset seed only. It does not imply that `FFFF1E6C` remains zero during later operation.
 
