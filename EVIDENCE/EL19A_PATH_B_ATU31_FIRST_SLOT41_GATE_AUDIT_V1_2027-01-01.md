@@ -95,3 +95,71 @@ The annotated listing names `FFFFF482` as `ATUII_TIER3_W` in its SFR table, but 
 This follow-on strengthens the timing boundary stated above: the tenth handler entry is the earliest counter-derived callback eligibility **conditional on the ATU31 source actually being enabled and firing**. It is not proof the source fires on the selected boot.
 
 RECORD_ONLY.
+
+
+## 2027-01-01 controlling correction V2 — selected ATU31 IMI3A enable/start and sub_31070 call-graph root
+
+This section supersedes the previous follow-on above that said the selected startup source-enable path was unlocated, and supersedes the earlier conclusion that `sub_31070` was an independent possible pre-slot-41 caller of `sub_2BEAC`. The earlier `loc_28C5A` RAM-relative offset analysis remains correct but is not the only selected-startup setup path.
+
+### 1. Selected startup really enables and starts channel 3
+
+Selected startup reaches `sub_246EC` through `sub_24D98 → sub_246EC`. `sub_246EC` calls `sub_243AE` at `0x246F2` and later calls `sub_246B4` at `0x24718`.
+
+In `sub_243AE`:
+
+- The pointer loaded from `word_2459C` is `FFFFF480` (`ATUII_TSR3_W` base).
+- At `0x24494`, the routine clears TSR3.
+- At `0x2448A`, it loads `0x000B`; at `0x24496`, it writes that word at base+`2` = `FFFFF482` (`ATUII_TIER3_W`).
+- On SH7058 TIER3 bit definitions, `0x000B` sets IME3A (bit0), IME3B (bit1) and IME3D (bit3). Thus IMI3A is explicitly enabled by the selected startup path. The same routine writes TMDR3=0 at `FFFFF484`, clears TCNT3 at `FFFFF4A0`, clears GR3A at `FFFFF4A2`, and configures TIOR3A/TIOR3B and TCR3. TCR3 is written `0x05` at `0x244BC`.
+- TIOR3A is written `0x12` at `0x244B2`; the corresponding channel-A mode is output compare. The compare-clear bit for channel 3A is left clear, so the counter is not configured to clear on this compare event.
+
+In `sub_246B4`:
+
+- The four prescaler registers are written `1`; PSCR1 at `FFFFF404` is therefore set to `0x01`.
+- At `0x246C8`, `0x73` is written to `TSTR1` at `FFFFF401`. Bit4 is STR3, which starts channel-3 TCNT3.
+- The return delay slot at `0x246D0` writes `1` to `TSTR3` at `FFFFF402`; that is the independent channel-11 start, not the channel-3 start.
+
+Consequently the selected boot path both **enables IMI3A through TIER3.bit0** and **starts channel 3 through TSTR1.bit4**. The prior statement that the actual source-enable path was still unlocated is withdrawn. The earlier `loc_28C5A` result remains valid: its `FFFF1054 + 0x482` store is RAM `FFFF14D6`, not TIER3.
+
+### 2. Bounded TIER3 alias/writer review
+
+Reviewed code references to the `FFFFF480` register-block base and their base+`2` TIER3 accesses:
+
+- `sub_243AE` is the selected-startup writer that sets bit0 (IME3A), via `TIER3=0x000B`.
+- The `sub_27F80` / `sub_27FF2` service path ORs upper bit10/bit11 masks into TIER3 (IME5A/IME5B).
+- `INT_ATU51_IMI5A` clears bit10; the corresponding IMI5B-side routine clears bit11.
+- The `sub_5F7A0` path clears bit1 (IME3B).
+- Other reviewed base users read/write TSR3 status or timer channel registers; they do not clear TIER3.bit0.
+
+Within this bounded static xref review, no later TIER3 write was found that clears IME3A.bit0. This is not a universal exclusion of every computed-pointer, DMA, or external write possibility; it is a bounded code-reference result. The startup enable itself, however, is directly established.
+
+### 3. Timer mode and first-event timing limit
+
+The selected setup writes `TMDR3=0`, `TCNT3=0`, `GR3A=0`, `TIOR3A=0x12`, `TCR3=0x05`, and `PSCR1=0x01`, then starts channel 3 through `TSTR1=0x73`. The SH7058 manual identifies PSCR1 as the first-stage prescaler for channel 3 and TCR3's `0x05` clock selection as the second-stage `φ'/32` input. Thus this is an internal-clock timer compare source, not a crank/cam edge-count input. The direct programmed values and manual clock-selection semantics are established; an absolute CPU/peripheral clock in Hz and a first-compare phase are not established here.
+
+With channel A in output-compare mode, the compare condition is `TCNT3 == GR3A`. Since the counter and compare register both start at zero and compare does not clear the counter, the steady-state recurring comparison is associated with the 16-bit counter returning to zero, assuming no later GR3A/TCNT3 reprogramming. The listing alone does not establish whether the initial equality is recognized immediately when the channel starts or whether the first IMI3A compare occurs only after the counter's first wrap. Therefore do not assign a wall-clock delay or claim an exact first interrupt phase. The existing counter gate remains: the earliest bit4 callback-group eligibility is on the tenth actual `INT_ATU31_IMI3A` handler entry after RAM initialization.
+
+### 4. Corrected direct-call root for sub_2BEAC
+
+A bounded direct-xref review finds two direct call sites to `sub_2BEAC`:
+
+- `0x2B39E` in `loc_2B380` (ATU31 callback slot index41).
+- `0x31274` inside `sub_31070`.
+
+The latter is not an independent root. The known call chain is:
+
+`loc_2B380 → sub_2B4A4 → sub_2C220 → loc_2C4F8 → sub_30B2C → sub_31070 → sub_2BEAC`
+
+`sub_31070` also calls `sub_2B4A4` at `0x31280`, forming a downstream loop back into the state-routing logic. The direct references to `sub_2B4A4` are from `loc_2B380` and `sub_31070`; the parser/command route to `sub_31070` is itself only entered downstream of the `loc_2B380` call through `sub_2B4A4`. Thus the known direct-call graph roots this service cycle at slot 41. The first known direct call to `sub_2BEAC` remains slot 41's call at `0x2B39E`; the later `sub_31070` call is re-entrant/downstream service.
+
+This is a direct-call graph finding. It does not prove absence of unknown computed function pointers or external control transfers into these routines.
+
+### Controlling disposition
+
+- Selected f501 startup statically enables TIER3.IMI3A and starts ATU-II channel 3.
+- Earliest slot-41 callback-group eligibility remains the tenth actual IMI3A handler entry after the initialized counter; exact first interrupt phase/elapsed time remains unresolved.
+- The known direct-call graph places `sub_31070` downstream of slot 41; no known independent pre-slot-41 `sub_2BEAC` root remains.
+- PCDR_W.bit1 set at progression0 arms progression1. A later SCI1 FER event with PCDR_W.bit1 clear sets E0.bit6; the next progression1 consumer checks E0.bit6 (without PCDR_W read) and advances to progression2.
+- No live interrupt, GPIO sample, FER event, latch transition, progression transition, phase/packet, or flash handoff is observed.
+
+RECORD_ONLY. WO90391 remains OPEN/P1. No ROM, calibration, XML/XDF, A2L, LST, workbook, scanner/tooling, live ECU, or hardware changes.
