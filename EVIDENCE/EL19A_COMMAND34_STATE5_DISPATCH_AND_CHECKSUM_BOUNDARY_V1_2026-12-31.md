@@ -161,3 +161,33 @@ The selector-`0xA0` branch enters `loc_2C97C`, which calls `sub_2BD74` with succ
 ### 8.5 Result and remaining limit
 
 The explicit software producers found for E3 bits 3/0 still only clear or preserve them; the new setup/reset mask also clears bit3. Ordinary memcpy/memset callsites are not aimed at E3. Two state-5 packet-directed handlers can write an arbitrary destination, and could set E3 if reached with a suitable payload, but both require the parser/message path whose SCI1 entry is already gated by those bits. Indirect pointer stores, alternate ingress modes, and unexamined bulk copies are not globally excluded. No accepted packet or actual E3 write was observed.
+
+
+## 9. Alternate serial ingress and state-6 setup audit
+
+### 9.1 Active SCI receive vectors do not feed the Path-B message buffer
+
+The alternate vector table contains three active SCI receive entries:
+
+- SCI0 ERI0/RXI0 vectors at `0x20324/0x20328` point to `INT_SCI0_RXI0@0xAD094`. This ISR sets GBR=`FFFF34C1`; when its status gate passes, it stores the received byte into `FFFF2150+0x13F` and `FFFF9F4C`. It does not write `FFFF8000+`, call `sub_2B9A4`, or call the Path-B dispatcher.
+- SCI1 ERI1/RXI1 vectors at `0x20334/0x20338` point to `INT_SCI1_RXI1@0x2B82C`. This remains the only direct callsite found for `sub_2B9A4`, and it retains the E3.bit3/bit0 and `FFFF8212` gates recorded in §7.
+- SCI2 ERI2/RXI2 vectors at `0x20344/0x20348` point to `INT_SCI2_RXI2@0xAE338`. This ISR uses GBR=`FFFF9F50` and appends received bytes into `FFFF2F00+0x322`, tracking the buffer with `FFFF9831`. It does not call `sub_2B9A4` or populate the `FFFF8000` Path-B message buffer.
+- SCI3 and SCI4 RX/error vector entries in this table point to `alt_Poweron_Reset`, not active receive handlers.
+
+Thus no other active SCI RX vector in this alternate table is an independently demonstrated ingress to the same `FFFF8000` command buffer. This does not exclude non-serial sources, indirect buffer writes, or other VBR/runtime contexts.
+
+### 9.2 State-6 command handlers do not provide an E3 bootstrap
+
+The state-6 dispatcher is separate from the state-5 `sub_2C220` path:
+
+- Its `0x34` branch checks `U8[FFFF8004]==0x83` at `0x2C3D6–0x2C3E8` and routes to `sub_30B2C@0x30B2C`. In that handler, the two calls to `sub_2B792` use R4=0 (at `0x30BA4`) or R4=0x34 (at `0x30BB2`). The former clears E3.bit3; the latter only preserves/reasserts an already-set bit3. Neither can make a zero bit3 become one. This is a state-6 control route, not an authorization check for the state-5 `0x34` copy sink.
+- Separately, the direct `0x08` selector case in `sub_2C2C0` (`0x2C296–0x2C29A`) enters `loc_2C634`. Do not conflate this direct `0x08` case with the separate outer `0x80` command branch elsewhere in the dispatcher.
+- `loc_2C634` tests `FFFF860D.bit5`. If clear, it calls `sub_2C6DA` with R4=0x80 and returns. If set, it clears/reinitializes other RAM ranges beginning at `FFFF8478` and `FFFF1000`, updates `FFFF82E0` and SCI1 registers, and then calls `sub_2C6DA` / `sub_2C74E`.
+- `sub_2C6DA` builds a message in `FFFF810A+` and calls `message_update_state`. `sub_2C74E` operates on `FFFF82E0` byte flags, `FFFF8003` message state, interrupt-controller state, and `SCI_SMR1_B`; the inspected code does not write byte `FFFF82E3`. The large fill begins above E3, so it cannot clear or set E3 through that range.
+- The unconditional RXI1 tail `sub_2B8EC` only snapshots and masks the SCI status register; it does not alter E3.
+
+Consequently, the inspected state-6 setup can configure SCI1 hardware independently of whether the E3 parser bits are set, but that configuration does not grant parser entry: `INT_SCI1_RXI1` still skips `sub_2B9A4` unless both E3 bits are already 1 and `FFFF8212 != 6`. No ordinary serial-vector bootstrap for E3.bit3/bit0 is established.
+
+### Updated boundary
+
+The active SCI0/SCI1/SCI2 RX vector set, the state-6 `0x34/0x83` control branch, the direct `0x08` setup branch, and the RXI1 cleanup tail have now been checked for the specific E3 bootstrap question. The remaining open categories are non-serial ingress, indirect stores/copies, alternate VBR/runtime contexts, or an as-yet-unidentified producer outside these traced paths. No accepted packet or actual E3 0-to-1 write is observed.
