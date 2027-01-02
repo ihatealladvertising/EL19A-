@@ -82,10 +82,10 @@ The State-6 caller stores raw child R0 into `U32[FFFF821C]`. No live outer-state
 - Lookup table access and sentinel: `0x30562–0x30576`.
 - Per-selector status-bit checks: `0x30578–0x305E4`.
 - Local rejection flag and split: `0x305E6–0x305EC`.
-- Direct `sub_2B792(R4=0,R5=0x78,R6=3)` route: `0x30648–0x30654`.
+- Direct `sub_2B792(R4=0x32,R5=0x78,R6=3)` route: `0x30648–0x30654`.
 - Response-builder `sub_2B792(R4=0,R5=0,R6=0)` and final `sub_2B734`: `0x305EE–0x30644`.
 - Generic range/table rejection: `0x30656–0x3065A`.
 - Common epilogue / sole RTS: `0x3065C–0x30662`.
-- Call-specific `sub_2B792` R4-zero/R6=3 behavior and generic finalizer bounds: helper body `0x2B792–0x2B822); V20.
+- Call-specific `sub_2B792` nonzero-R4/R6=3 behavior and generic finalizer bounds: helper body `0x2B792–0x2B822`; V20.
 
-Disposition: selector `0x32` / `sub_30540` is mixed: generic out-of-domain finalizer results or a direct `FFFF82E4 & 0x7F` byte return that may overlap 0–8. Do not assign undocumented state semantics. RECORD_ONLY; full flash chain NO-GO.
+Disposition: selector `0x32` / `sub_30540` returns only generic message-state outputs or the direct nonzero-R4 helper class (`0x0A` or `U8[FFFF82E4] | 0x80`). All identified return classes are outside outer states 0–8. RECORD_ONLY; full flash chain NO-GO.
