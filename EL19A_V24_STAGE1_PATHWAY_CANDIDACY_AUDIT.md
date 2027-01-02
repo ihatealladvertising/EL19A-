@@ -35,11 +35,11 @@ Every one of the `572` V24 root entries in `EL19A_V24_572_ENTRY_REGISTER.tsv` ma
 | `HOLD_STOCK_DEAD_OR_BYPASSED` | **229** | Constant `0x00`/`0xFF`/`0x80`/`4096`/`0xFFFF`/`0xFFFE` blobs, bypassed gates (`0x0D856` via `ROM[0x08B52]=0`), or `0 mov.l` unreferenced/donor entries. |
 | **Total Verified V24 Roots** | **572** | **100% parity** with `CALIBRATIONS/EL19A_8CMCKRN5_curated_v24.reconciled.preview.xml`. |
 
-*(Verification breakdown after the 2027-01-01 ETC and Channel-7B PWM reconciliations: `37` `TARGET_CLOSED_END_TO_END`, `132` `TARGET_READER_PARTIAL_CHAIN`, `39` `AXIS_OR_SUPPORTING_OPERAND`, `138` `UNVERIFIED_ACTIVE_CANDIDATE`, `226` `BYPASSED_OR_NEUTRAL_IN_STOCK`.)*
+*(Verification breakdown after the 2027-01-02 VVT neutral-companion reconciliation: `38` `TARGET_CLOSED_END_TO_END`, `131` `TARGET_READER_PARTIAL_CHAIN`, `39` `AXIS_OR_SUPPORTING_OPERAND`, `138` `UNVERIFIED_ACTIVE_CANDIDATE`, `226` `BYPASSED_OR_NEUTRAL_IN_STOCK`.)*
 
 ---
 
-**Verification vs disposition:** verification status records how far a target software/data path is proven; Stage-1/Stage-2 disposition records whether editing is approved. The ETC closures update verification only. Stage counts and assignments remain unchanged: trace closure alone does not approve a calibration payload or static baseline.
+**Verification vs disposition:** verification status records how far a target software/data path is proven; Stage-1/Stage-2 disposition records whether editing is approved. The VVT neutral-companion reconciliation updates one verification state and removes that constant-neutral object from the conditional Stage-2 pool; this does not approve any calibration payload or static baseline.
 
 ## 3. End-to-End Control Chain & Pathway Atlas
 
@@ -73,6 +73,19 @@ Every one of the `572` V24 root entries in `EL19A_V24_572_ENTRY_REGISTER.tsv` ma
 ### 3.4 Intake Cam / VVT vs `ATUII_BFR7B` (`PB5/TO7B`) vs `0x0A342 / 0x0A382`
 - **Critical Correction (`0x0A342 / 0x0A382` Revoked from VTC):** `sub_3723C` selects `0x0A342` (`FFFF85FB.bit7=0`) or `0x0A382` (`bit7=1`) and writes `FFFF1852/185A`, `FFFF189C/C4` (`0` in stock since `ROM[0x8F68]=0`), `FFFF8568`, and `FFFF18D8`. **Zero operand edge reaches `ATUII_BFR7B` or a cam phaser.** Reclassified as **`Paired Correction Response Surface A / B`** and removed from Stage-2 VTC slots (`UNKNOWN_HOLD_BEFORE_FLASH`).
 - **Channel 7B Feed-Forward / MCU PWM Path (TARGET-CLOSED TO PB5):** The stock chain is `0x0ADF2/0x0AF72` -> `sub_AE9EA/sub_AE942` -> `FFFF1CA5` -> `sub_AEC4A/sub_AEE10` (`0x0A452/0x0E12C`) -> `sub_AF014` (`0x0F48E`) -> `FFFF16E0` -> `sub_AF17A(R4=0)` -> `FFFF1D74` -> post-sweep `FFFF1D0A` -> `loc_AF538` -> `ATUII_BFR7B_W` (`FFFFF592`) -> PB5/TO7B MCU pin. Boot sets `CYLR7B=4125`, `TCR7B=0x55`, `TCR7A=0x35`, `TIER7=0`, `PBCRL=0x0445`, then `TSTR2=0x2F`. Correct polarity: `FFFF3620.bit3=0` calculated / bit3=1 fallback; in the calculated branch `FFFF85F4.bit6=0` selects `FFFF1D0A`, bit6=1 selects `ROM[0x8F2C]`. `FFFF85D0=min(U16[FFFF8596]>>6,255)`; the local seven-sweep latch is traced. Producers of `FFFF3620.bit3` and an ordinary `FFFF1E6C.bit5` writer remain open. **PB5-to-board-driver/ECM terminal 73/solenoid wiring and cam phase feedback are unproven.** Keep Stage-2/edit dispositions conditional until physical actuator identity and calibration effect are established.
+
+### 3.4.1 VVT calibration-readiness correction — 2027-01-02
+
+WO90395 reconciles software-path verification against calibration edit permission:
+
+- `0x0AF72` remains the conditional feed-forward request/correction surface candidate. Its software path reaches PB5/TO7B, but raw X/Z meaning and the physical command-to-cam-phase transfer remain unresolved. Keep its Stage-2/edit disposition conditional; do not label it a cam-angle target.
+- `0x0ADF2` is the all-`0x80` neutral companion. Its individual result participates in the same closed software path to PB5/TO7B, so its verification status is `TARGET_CLOSED_END_TO_END`; its calibration disposition is now `HOLD_STOCK_DEAD_OR_BYPASSED` and it is not an editable Stage-2 target.
+- `0x0A452` is a centered-request P-term coefficient calculation with divide-by-100 composition. The V6 `mMKPVTCL/mMKPVTC` match remains functional/calculation analogy only. No measured cam-phase error input is established; retain `UNKNOWN_HOLD_BEFORE_FLASH`.
+- `0x0EA5C` contains eight zero stock cells; its secondary request-difference term is neutral in this ROM. It is not a 128-valued curve or active I-gain. Retain stock.
+- `0x0F48E` remains the coolant-indexed Channel-7B output-conditioning curve. The V6 `mTVTBASE/mTVTBASEL` function/scale analogy is strong, but physical output polarity, PCB connection, coil current and phaser response remain open. Its Stage-2 disposition stays conditional.
+- The actual terminal-65 PHASE receive path, PB5-to-terminal-73 board/solenoid join, command-to-phase transfer, oil/hydraulic readiness relationship and engine-specific optimum cam schedule remain open. No cell, axis or ROM changes are authorized by this readiness update.
+
+Software verification to the MCU output is not equivalent to calibration readiness or physical actuator verification. See `EVIDENCE/EL19A_VVT_CALIBRATION_READINESS_AND_V24_DEFINITION_CORRECTION_V1_2027-01-02.md` and its machine-readable register.
 
 ### 3.5 Electronic Throttle Control (ETC), Pedal Demand & Torque Model
 - **Driver-Demand -> Torque -> Throttle Chain:**
