@@ -74,12 +74,12 @@ Do not promote the selector domain to a globally proven `0..6` invariant yet. Th
 
 ## Out-of-table sentinel and unresolved target cases
 
-For selector `0xFF`, the table arithmetic leaves the seven-record table:
+For selector `0xFF`, the table arithmetic leaves the seven-record table. The exact target ROM `VERSA f501.bin` was recovered from the Library and hash-verified (size 1,048,576 bytes; MD5 `46991697c502052752a2cabcb84c9e27`; SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`). Direct big-endian reads give:
 
-- `0x3718` computes the `+16` slot at `0x657C`, then null-checks the loaded dword. Its possible nonzero target is not adjudicated here.
-- `0x384C` computes the `+20` slot at `0x6580` and performs no null check. Its target is not adjudicated here.
+- `0x3718` computes the `+16` field at `0x657C`; `U32[0x657C]=0xFFFFFFFF`. Its local null test therefore does **not** suppress the call; the JSR target value is `0xFFFFFFFF`.
+- `0x384C` computes the `+20` field at `0x6580`; `U32[0x6580]=0xFFFFFFFF`. It has no null check and the JSR target value is also `0xFFFFFFFF`.
 
-These are out-of-table reads, not valid members of the 0x4D84 record set. Do not infer a callback target from adjacent code bytes or table geometry.
+Both locations are in the ROM's FF-filled area, outside the seven-record table. `0xFFFFFFFF` is not a valid in-table callback pointer. Static evidence now establishes the exact loaded value, but does not establish what the SH7058 does after attempting this invalid indirect transfer or whether the relevant state gates occur at runtime.
 
 ## Separate `0x3CCA` boundary
 
