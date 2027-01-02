@@ -478,3 +478,15 @@ The 43 remaining R6 calls are itemized in `EL19A_R6_INDIRECT_CALL_RECONCILIATION
 - Replaced four unresolved call observations/typed edges with four stack-proven call relationships. Function index remains **1,878 rows**; node index becomes **7,850 nodes**; typed relationships remain **10,711 rows**.
 - WO65120 now has **6,426 resolved call-target edges**, **126 unresolved observations** (**18 R6 + 108 non-R6**), and **2,068 summary rows**. Only call counters for `sub_A6E1C`, `sub_51274`, `sub_227E4`, and `sub_224EC` were updated.
 - Existing function extents remain index-derived candidates; branch feasibility, runtime invocation and helper semantics are not established. No ROM/calibration/A2L/XML/XDF/annotated-listing/ECU/hardware changes.
+
+## 27. R6 indirect-call reconciliation — batch 12 (2027-01-02)
+
+- Resolved `0x20BE4` in `sub_209A6` through the bounded six-entry table `dword_21858` (loop indices `0..5`). Static destinations: `0x253A2`, `0x3470C`, `0x347C4`, `0x43C40`, `0x5337E`, and `0x70C4C`; `0x43C40` is a return/locret label.
+- Batch 12 state: **6,432 resolved edges**, **125 unresolved ledger records** (**17 R6 + 108 non-R6**), **2,068 summary rows**, **1,878 function-index rows**, **7,850 nodes**, **10,717 relationships**.
+
+## 28. R6 indirect-call reconciliation — batch 13 (2027-01-02)
+
+- Resolved `0x20C7E`, `0x20CA4`, and `0x20CB0` in `sub_209A6` to `sub_2245C` from the literal `off_20E78 = 0x2245C` spill/reload chain through `[SP+0x30]`.
+- Resolved `0x0B25D6` in `sub_B2300` to `sub_21AC0`; both incoming branches seed `[SP]` with `0x21AC0` before the common reload.
+- Batch 13 state: **6,436 resolved edges**, **121 unresolved ledger records** (**13 R6 + 108 non-R6**), **2,068 summary rows**, **1,878 function-index rows**, **7,846 nodes**, **10,717 relationships**.
+- Target identity only; function boundaries, runtime reachability, and helper semantics remain open.
