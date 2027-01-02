@@ -15,8 +15,8 @@
 - `PDDR_W` is the Port D data register at `FFFFF746), not the direction register.
 - The constant `0x8000` noted during the initial quick pass is written to the Port B input-register location `FFFFF736` (PBIR), **not** Port D's PDIOR.
 - The controlling Port D setup in `sub_258C` writes `PDIOR=0x30EF` at PC `0x25D0`, and initializes `PDDR=0x0F00` at PC `0x25CC`. It writes zero to `PDCRH/PDCRL` at PCs `0x25D4/0x25D6`.
-- The second initializer `sub_258A4` also writes `PDIOR=0x30EF` (PC `0x258F0`) and `PDDR=0x0F02` (PC `0x258EC`), with `PDCRH/PDCRL=0` (PCs `0x258F4/0x258FA`).
-- Under the SH7058 port-direction convention (direction bit 1 = output, 0 = input), Port D bits 8–11 are inputs in both configurations. The zero PDCR settings retain the GPIO function for this group. A read of `PDDR` therefore samples the actual pin levels for the selected PD8–PD11 input bits; it is not a read of the direction state.
+- The second initializer `sub_258A4` writes `PDDR=0x0F02` (PC `0x258EC`), `PDIOR=0x30EF` (PC `0x258F0`), `PDCRH=0x0055` (PC `0x258F4`) and `PDCRL=0x0104` (PC `0x258FA`). This is materially different from the first `sub_258C` setup: PDCRL bit 8 sets PD4MD=1, selecting TIO1E rather than GPIO. PDIOR bit 4 remains clear, so PD4 is an input. See the 2027-01-02 PHASE receive-path cross-check.
+- Under the SH7058 port-direction convention (direction bit 1 = output, 0 = input), Port D bits 8–11 are inputs in both configurations. The first `sub_258C` initializer's zero PDCR settings retain GPIO mode for the PD8–PD11 group; that observation does not describe the later `sub_258A4` PD4 setting. A read of `PDDR` therefore samples the actual pin levels for the selected PD8–PD11 input bits; it is not a read of the direction state.
 
 This corrects wording in older notes that called `PDDR` a direction register. Keep the register names and roles distinct.
 
@@ -72,9 +72,9 @@ The target has multiple genuine discrete GPIO input candidates:
 3. Port D bits 8–11 used as selected/all-high discrete gates in the APC/Timer11/Timer5 scheduling family.
 4. PA0 connected to the ICI0A capture path, a timer-edge interval/engine-speed candidate.
 
-No target instruction path reviewed here identifies any of these Port H/Port C/Port D bits as external ECM terminal 65. No Port H/Port C/Port D input is converted into cam edge timing or measured cam angle in its traced consumer. The P0340-associated `FFFF98CE` source is independently resolved as a copied/filtered timer-derived qualifier, not measured cam phase.
+The Port H/Port C/PD8–PD11 GPIO readers traced here remain discrete-level consumers and are not cam-edge timing paths. A separate subsequent ATU-II audit has now identified PD4/TIO1E as an input-capture path: `sub_258A4` sets PDCRL=0x0104 and PDIOR=0x30EF; `sub_243AE` sets TIOR1C=0x06 and TIER1A=0x0010; the IMI1E ISR reads GR1E. This new timer-peripheral path is not one of the Port D bits 8–11 GPIO readers described above.
 
-Therefore the software evidence still does **not** close the ECM terminal 65 → SH7058 receive pin → cam-phase measurement path. The best remaining discriminator is a part-number-matched F501 board schematic/image or unpowered continuity from ECM terminal 65 to the SH7058 package pin, followed by pin-mux and consumer review for that exact net. Even if a GPIO is found, a level/presence flag alone is not proof of a phase measurement.
+The external ECM terminal-65-to-PD4/SH7058 board net remains unproven, as does any raw-count-to-angle conversion. The P0340-associated `FFFF98CE` remains a copied/filtered timer-derived qualifier, not a measured cam angle. See `EL19A_MR18DE_PHASE_RECEIVE_PATH_CROSSCHECK_V1_2027-01-02.md` for the superseding receiver-path result.
 
 The separate PB5/TO7B → board driver → ECM terminal 73/IVT solenoid join also remains open.
 
@@ -91,3 +91,7 @@ The separate PB5/TO7B → board driver → ECM terminal 73/IVT solenoid join als
 No ROM, calibration values, XML/XDF/A2L, ECU state, PCB, harness or hardware changed.
 
 RECORD_ONLY.
+
+## 2027-01-02 supersession note
+
+This report's Port C/Port H/PD8–PD11 GPIO consumer classifications remain valid. Its earlier statement that the second `sub_258A4` initializer has zero PDCRH/PDCRL and leaves the whole Port D input set in GPIO mode is superseded: `PDCRL=0x0104` routes PD4 to TIO1E. The new report establishes the separate channel-1E input-capture path but does not join ECM terminal 65 to the board net.
