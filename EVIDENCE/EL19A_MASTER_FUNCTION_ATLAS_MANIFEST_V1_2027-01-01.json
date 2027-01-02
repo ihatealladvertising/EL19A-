@@ -292,9 +292,9 @@
     },
     {
       "path": "EVIDENCE/EL19A_FUNCTION_BOUNDARY_ADJUDICATION_BATCH_03_2027-01-02.md",
-      "blob_sha": "6898c5f957c00e0337be2bb89c3b503cb1477341",
-      "lines": 144,
-      "role": "bounded pinned-LST Z17 monitor runner, qualification junction and shared persistence boundary/call ownership adjudication; not final function census"
+      "blob_sha": "712587deb47fd5327eb9a5c37f99782922daba01",
+      "lines": 160,
+      "role": "bounded pinned-LST Z17 monitor runner, qualification junction and shared persistence boundary/call ownership adjudication, including four stack-proven register-indirect call resolutions; not final function census"
     }
   ],
   "correlation_counts": {
@@ -362,7 +362,7 @@
       ]
     },
     "boundary_adjudication_batch_03": {
-      "report_blob_sha": "6898c5f957c00e0337be2bb89c3b503cb1477341",
+      "report_blob_sha": "712587deb47fd5327eb9a5c37f99782922daba01",
       "status": "PARTIAL_BOUNDED",
       "function_census_complete": false,
       "generated_candidate_index_or_call_graph_rewritten": false,
@@ -385,18 +385,43 @@
           "start": "0x71F74",
           "end_exclusive": "0x722F4",
           "resolved_incoming": 236,
-          "resolved_outgoing": 14,
-          "unresolved_indirect_sites": [
-            "0x72044",
-            "0x7207A",
-            "0x7218E",
-            "0x721E4"
-          ]
+          "published_resolved_outgoing": 14,
+          "adjudicated_resolved_outgoing": 18,
+          "unique_targets": 8
+        }
+      ],
+      "stack_proven_indirect_resolutions": [
+        {
+          "pc": "0x72044",
+          "target": "sub_227E4",
+          "provenance": "R6 saved in preceding JSR delay slot at 0x7203A, restored at 0x72042"
+        },
+        {
+          "pc": "0x7207A",
+          "target": "sub_2272E",
+          "provenance": "R6 saved in preceding JSR delay slot at 0x72058, restored at 0x72076"
+        },
+        {
+          "pc": "0x7218E",
+          "target": "sub_227E4",
+          "provenance": "R6 saved in preceding JSR delay slot at 0x72184, restored at 0x7218C"
+        },
+        {
+          "pc": "0x721E4",
+          "target": "sub_2272E",
+          "provenance": "R6 saved in preceding JSR delay slot at 0x721A2, restored at 0x721E2"
         }
       ],
       "z17_child_to_dtc_mapping_complete": false,
+      "generated_unresolved_register_still_contains_stack_proven_sites": true,
+      "known_unresolved_rows_with_exact_target_evidence_pending_regeneration": [
+        "0x20B7E",
+        "0x72044",
+        "0x7207A",
+        "0x7218E",
+        "0x721E4"
+      ],
       "remaining_limits": [
-        "computed callback targets in sub_71F74",
         "Z17 child-to-DTC/slot mapping",
         "full function census",
         "remaining summary mismatches and indirect/unhandled observations",
