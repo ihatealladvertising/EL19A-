@@ -1,5 +1,14 @@
 # EL19A Project State
 
+## Current static checkpoint — 2027-01-02 (Path-B State-6 selector 0xA0, V37)
+
+Published `EVIDENCE/EL19A_PATH_B_SELECTOR_A0_SUB_2D104_RETURN_CONTRACT_V37_2027-01-02.md` for the count-below-2 State-6 child `sub_2D104`.
+
+- Failed initial status-bit3 gate propagates generic `sub_30830` message-state output.
+- With status bit3 set and `FFFF34B2.bit5` clear, the child returns call-specific `sub_2B792(R4=0xA0,R6=5)` output: `0x0A` or `U8[FFFF82E4] | 0x80`. The helper's generic sub-branch value is overwritten by literal 0x0A.
+- With both bits set, the extended response branch calls `sub_2B792(R4=0,R6=0)`, `sub_2B734` and conditionally `sub_BE2B8`, but later overwrites R0 with fixed `0x90` for an indexed store before the common epilogue.
+- All identified completed return classes are outside outer states 0–8. No runtime failure inferred. RECORD_ONLY; full flash chain remains NO-GO. No ROM/calibration/XML/XDF/A2L/tool/ECU/hardware change.
+
 ## Current static checkpoint — 2027-01-02 (Path-B State-6 selector 0x27, V36)
 
 Published `EVIDENCE/EL19A_PATH_B_SELECTOR27_SUB_2FC6C_RETURN_CONTRACT_V36_2027-01-02.md` for count-below-2 State-6 child `sub_2FC6C`.
