@@ -209,21 +209,21 @@
   "outputs": [
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_INDEX_V1_2027-01-01.tsv",
-      "blob_sha": "c1c4d43b275ff9214540913f73d2138cb4dbfa09",
+      "blob_sha": "16a38ff904befc3b41b6eb314894c4ddd9761689",
       "rows": 1882,
       "role": "Locally boundary-adjudicated function index; global function census remains incomplete."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_NODE_INDEX_V1_2027-01-01.tsv",
-      "blob_sha": "c44f53277afd0a24dc32be1bb486cb997595c4db",
-      "rows": 7892,
-      "role": "Function, code/data-label, callback-table and non-code BSR observation nodes."
+      "blob_sha": "c81dad2c0a437c260d08d9ec533fd11537ca1677",
+      "rows": 7893,
+      "role": "Function, code/data-label, 122-entry and 62-entry callback-table, and non-code BSR observation nodes."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RELATIONSHIPS_V1_2027-01-01.tsv",
-      "blob_sha": "a43a11017a2a6e6961f80c39392ae8f832478c4f",
-      "rows": 10388,
-      "role": "Typed directed provenance-bearing graph including callback-table ownership edges and four explicit non-code BSR-decode observations."
+      "blob_sha": "09ca74e506a1c897596290fbbdecb462bdc6dcb6",
+      "rows": 10391,
+      "role": "Typed directed provenance-bearing graph including 122-entry and 62-entry callback-table ownership edges and four explicit non-code BSR-decode observations."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_ROM_ACCESS_RELATIONSHIPS_V1_2027-01-01.tsv",
@@ -283,9 +283,9 @@
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_ATLAS_V1_2027-01-01.md",
-      "blob_sha": "cbfe9664502d189fcbc96022a7d527274a253501",
+      "blob_sha": "f487d1b879a66a9f5ba1de07e6dd89993cfedda9",
       "lines": 0,
-      "role": "Top-level navigation report including batch04 and callback-table ownership reconciliation.",
+      "role": "Top-level navigation report including batch04 and both TRAPA62 and ATU31 callback-table owner reconciliations.",
       "rows": 295
     },
     {
@@ -347,6 +347,12 @@
       "blob_sha": "093fcf906d1f67523df03f5bc17cf65281650915",
       "lines": 48,
       "role": "Target-proven reconciliation of 0x219C4 as entry 83 of the 122-entry sub_20DCE callback table; closes owner for loc_AE670 only."
+    },
+    {
+      "path": "EVIDENCE/EL19A_MASTER_FUNCTION_ATU31_CALLBACK_TABLE_OWNER_RECONCILIATION_2027-01-02.md",
+      "blob_sha": "866d621daecf5afba357326b33dfffcdafe979ab",
+      "lines": 51,
+      "role": "Target-proven reconciliation of 0x217F4 as entry 38 of the 62-entry sub_209A6 ATU31 callback table; closes owner for loc_36814 only."
     }
   ],
   "correlation_counts": {
@@ -357,8 +363,8 @@
     "unresolved_indirect_call_observations": 226,
     "isr_vector_edges": 342,
     "dispatch_targets": 25,
-    "base_relationship_graph_edges": 10388,
-    "nodes": 7892,
+    "base_relationship_graph_edges": 10391,
+    "nodes": 7893,
     "rom_access_edges": 1053,
     "ram_access_edges": 22577,
     "total_access_edges": 23630,
@@ -561,12 +567,12 @@
       ]
     },
     "master_relationship_graph": {
-      "blob_sha": "a43a11017a2a6e6961f80c39392ae8f832478c4f",
-      "rows": 10388,
-      "unique_edge_ids": 10388,
-      "populated_endpoint_rows": 10388,
-      "populated_type_direction_rows": 10388,
-      "populated_evidence_rows": 10388,
+      "blob_sha": "09ca74e506a1c897596290fbbdecb462bdc6dcb6",
+      "rows": 10391,
+      "unique_edge_ids": 10391,
+      "populated_endpoint_rows": 10391,
+      "populated_type_direction_rows": 10391,
+      "populated_evidence_rows": 10391,
       "dangling_node_references": 0,
       "duplicate_edge_ids": 0,
       "empty_core_or_provenance_fields": 0,
@@ -581,9 +587,10 @@
         "P": 2,
         "A": 3,
         "F": 4,
-        "CBT": 3
+        "CBT": 3,
+        "ABT": 3
       },
-      "callback_table_ownership_edges": 3
+      "callback_table_ownership_edges": 6
     },
     "bounded_access_reattribution": {
       "date": "2027-01-02",
@@ -792,6 +799,48 @@
         "0x217F4 -> loc_36814 selector/table owner",
         "VECTOR_02187C / I277 same-address vector-vs-callback source-role conflict",
         "full 122-target callback table node/edge population"
+      ]
+    },
+    "atu31_callback_table_owner_resolution": {
+      "status": "TARGET_PROVEN_TABLE_OWNERSHIP",
+      "report_blob_sha": "866d621daecf5afba357326b33dfffcdafe979ab",
+      "table_base": "0x21760",
+      "table_size_longwords": 62,
+      "table_end_exclusive": "0x21858",
+      "entry_address": "0x217F4",
+      "zero_based_index": 37,
+      "one_based_entry": 38,
+      "target": "0x00036814",
+      "owner_function": "sub_209A6",
+      "caller": "INT_ATU31_IMI3A",
+      "selection": "FFFF8641 status-gated ATU31 bit4 callback group",
+      "source_reports": [
+        {
+          "path": "CONTROL/WO65021.md",
+          "blob_sha": "2e06680791501d8878be377fbb99767572d33c4d"
+        },
+        {
+          "path": "EVIDENCE/EL19A_PATH_B_ATU31_FIRST_SLOT41_GATE_AUDIT_V1_2027-01-01.md",
+          "blob_sha": "9f0ceee89ecf4a4193d41b23cf60b3dd7f435177"
+        },
+        {
+          "path": "EVIDENCE/EL19A_PATH_B_ATU31_STATIC_LANE_M1_M6_V1_2027-01-02.md",
+          "blob_sha": "8942797c636ff5efbd9c172690348dfa28662208"
+        },
+        {
+          "path": "EVIDENCE/WO65120_isr_dispatch_map.tsv",
+          "blob_sha": "c98819a2bdf434224706affa479493c723d83b0d"
+        },
+        {
+          "path": "EVIDENCE/EL19A_FUNCTION_BOUNDARY_ADJUDICATION_BATCH_02_2027-01-02.md",
+          "blob_sha": "f55f626babfac406754f675a553bc3f1bf12aeaa"
+        }
+      ],
+      "retained_open_items": [
+        "VECTOR_0217F4 / I243 same-address vector-vs-callback source-role conflict",
+        "full callback-target function-entry and edge population",
+        "full function census and remaining indirect/unhandled observations",
+        "Z17 child-to-DTC mapping"
       ]
     }
   },
