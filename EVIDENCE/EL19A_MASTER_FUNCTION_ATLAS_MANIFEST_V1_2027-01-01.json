@@ -209,50 +209,50 @@
   "outputs": [
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_INDEX_V1_2027-01-01.tsv",
-      "blob_sha": "16a38ff904befc3b41b6eb314894c4ddd9761689",
+      "blob_sha": "b43d0ec15c2776c4f0eb9e9278a952dcd2501599",
       "rows": 1882,
-      "role": "Locally boundary-adjudicated function index; global function census remains incomplete."
+      "role": "Function-entry index with locally adjudicated sub_20DCE and loc_2131C boundaries; whole-image census remains incomplete."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_NODE_INDEX_V1_2027-01-01.tsv",
       "blob_sha": "2a997ace49737cfac78eb074982360ca99601bbb",
-      "rows": 7894,
-      "role": "Function, code/data-label, two callback-table, and non-code BSR observation nodes; two former vector-map candidates reclassified."
+      "rows": 7946,
+      "role": "Function/code/data-label and pointer-target nodes; includes all 122 callback targets and the retained interior BLOCK_020FEA label."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RELATIONSHIPS_V1_2027-01-01.tsv",
-      "blob_sha": "0450e1e537077cc0287f658adbd161d553d54680",
-      "rows": 10393,
-      "role": "Typed directed graph with eight callback-table ownership edges and two reclassified legacy static-pointer map observations."
+      "blob_sha": "ec950348591e79fd44cac9ac17e137c0b3a8175a",
+      "rows": 10636,
+      "role": "Typed, provenance-bearing graph; includes 122 sequential callback calls and 122 callback-slot targets with corrected sub_20DCE/loc_2131C ownership."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_ROM_ACCESS_RELATIONSHIPS_V1_2027-01-01.tsv",
-      "blob_sha": "df99f7f4f33b99d459419fc7ec0f0bcb15eb95f6",
+      "blob_sha": "b1a1f29a66b200284cf0f34e6a0f6c19c03669f8",
       "rows": 1053
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RAM_ACCESS_RELATIONSHIPS_V1_PART1_2027-01-01.tsv",
-      "blob_sha": "943bc903c4879950cc220bd48b17713f8eb9ad47",
+      "blob_sha": "870074196ea4a67b8c00bd27235f0723df79183d",
       "rows": 4500
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RAM_ACCESS_RELATIONSHIPS_V1_PART2_2027-01-01.tsv",
-      "blob_sha": "2c097d352696fc8c11c5f8d6f7ee1d7cef097bc7",
+      "blob_sha": "74a3ace504c5051d1af0204eca25a0083c9c932a",
       "rows": 4500
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RAM_ACCESS_RELATIONSHIPS_V1_PART3_2027-01-01.tsv",
-      "blob_sha": "5388fe26b696d5a055e6e627430860ffa9ae56a4",
+      "blob_sha": "c0f64facfbfa8d18bc8d94fabaf2278a6321a1b9",
       "rows": 4500
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RAM_ACCESS_RELATIONSHIPS_V1_PART4_2027-01-01.tsv",
-      "blob_sha": "0406941b72d001b87e7f4f73b6c0b3c2d276d877",
+      "blob_sha": "a380b7f4d8f5c0ffacf2223f43a3b2c4377a46b4",
       "rows": 4500
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RAM_ACCESS_RELATIONSHIPS_V1_PART5_2027-01-01.tsv",
-      "blob_sha": "a8c964a9395a74276ab007ff7b219e117c9ea0e2",
+      "blob_sha": "d2eb28478766e6aa04b11d2d52d7ca31c57f0fe6",
       "rows": 4500
     },
     {
@@ -283,10 +283,10 @@
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_ATLAS_V1_2027-01-01.md",
-      "blob_sha": "f05f30bb5d6316e527ba9582f06f6552745a7c40",
+      "blob_sha": "f36cafe13ddcd59b6d4e75c622b1a9df30719af7",
       "lines": 0,
-      "role": "Top-level navigation report including both callback-table owner closures and the bounded ISR-map pointer-classification correction.",
-      "rows": 295
+      "role": "Navigation report; now includes section 18 with the complete off_2187C sequential-sweep and boundary integration.",
+      "rows": 357
     },
     {
       "path": "EVIDENCE/EL19A_FUNCTION_BOUNDARY_ADJUDICATION_BATCH_01_2027-01-02.md",
@@ -314,27 +314,27 @@
     },
     {
       "path": "EVIDENCE/WO65120_call_graph.tsv",
-      "blob_sha": "8a459e8e19a0f04149defc0fa4876856ac182651",
-      "rows": 6128,
-      "role": "Executable static target edges after batch04 removal of two BSR-shaped data-record words."
+      "blob_sha": "b70020c2d0b4ba407e316588ae3224cb2852c826",
+      "rows": 6250,
+      "role": "Resolved executable static targets, including 122 distinct sequential callback invocations and corrected loc_2131C callsite ownership."
     },
     {
       "path": "EVIDENCE/WO65120_function_call_summary.tsv",
-      "blob_sha": "42db77c288db80cfd040d4fe9602bbe5b6ff97b0",
-      "rows": 1873,
-      "role": "Recomputed exact per-label call summary from the post-batch04 executable call graph."
+      "blob_sha": "f7c9b44882c1efcb36efb92c9500f349d0f8249b",
+      "rows": 1993,
+      "role": "Exact call-summary recomputation from the current WO65120 call graph; zero incoming/outgoing mismatches."
     },
     {
       "path": "EVIDENCE/WO65120_call_graph_unresolved.tsv",
-      "blob_sha": "b21a702c94fa630576fc63f7985af112417f107a",
-      "rows": 226,
-      "role": "Remaining indirect/unhandled observations after two BSR-shaped data-record observations were excluded."
+      "blob_sha": "6633ff0bb6ed0879988bc3cb7fc871161d2938a9",
+      "rows": 225,
+      "role": "Remaining unresolved indirect/unhandled observations; 0x21212 is resolved while seven separate indirect sites in sub_20DCE remain."
     },
     {
       "path": "EVIDENCE/WO65120_dispatch_tables.tsv",
-      "blob_sha": "31495e1cebcae9cbb181c8bce37210313999f2e1",
-      "rows": 25,
-      "role": "dispatch register including eight bounded off_21744 scheduler callback targets"
+      "blob_sha": "ad83410b140e5bf5b474b945fe1f26c72c59870d",
+      "rows": 147,
+      "role": "Dispatch register; contains 122 decoded off_2187C sequential callback targets."
     },
     {
       "path": "EVIDENCE/EL19A_FUNCTION_BOUNDARY_AND_BSR_DECODE_ADJUDICATION_BATCH_04_2027-01-02.md",
@@ -359,6 +359,12 @@
       "blob_sha": "ae8bbb74a68410a17b75513004537b295f47b768",
       "lines": 49,
       "role": "Bounded audit of generator scan heuristic; reclassifies 0x217F4 and 0x2187C as known callback-table pointers and preserves remaining ISR-map candidates unadjudicated."
+    },
+    {
+      "path": "EVIDENCE/EL19A_SEQUENTIAL_CALLBACK_TABLE_AND_FUNCTION_BOUNDARY_ADJUDICATION_BATCH_05_2027-01-02.md",
+      "blob_sha": "e0e6d1f02b7842107251289ce71dbe2594159f97",
+      "rows": 52,
+      "role": "Pinned-LST proof of 122 sequential callbacks, sub_20DCE/loc_2131C boundary split and 65 source-PC memory-access reattributions."
     }
   ],
   "correlation_counts": {
@@ -573,31 +579,34 @@
       ]
     },
     "master_relationship_graph": {
-      "blob_sha": "0450e1e537077cc0287f658adbd161d553d54680",
-      "rows": 10393,
-      "unique_edge_ids": 10393,
-      "populated_endpoint_rows": 10393,
-      "populated_type_direction_rows": 10393,
-      "populated_evidence_rows": 10393,
+      "blob_sha": "ec950348591e79fd44cac9ac17e137c0b3a8175a",
+      "rows": 10636,
+      "unique_edge_ids": 10636,
+      "populated_endpoint_rows": 10636,
+      "populated_type_direction_rows": 10636,
+      "populated_evidence_rows": 10636,
       "dangling_node_references": 0,
       "duplicate_edge_ids": 0,
       "empty_core_or_provenance_fields": 0,
       "families": {
         "R": 1882,
         "Z": 1771,
-        "C": 6128,
-        "U": 226,
+        "C": 6250,
+        "U": 225,
         "I": 342,
         "D": 25,
         "T": 2,
         "P": 2,
         "A": 3,
         "F": 4,
-        "CBT": 5,
+        "CBT": 127,
         "ABT": 3
       },
-      "callback_table_ownership_edges": 8,
-      "legacy_vector_map_rows_reclassified": 2
+      "callback_table_ownership_edges": 130,
+      "legacy_vector_map_rows_reclassified": 2,
+      "sequential_callback_call_edges": 122,
+      "callback_slot_target_edges": 122,
+      "notes": "Includes two separately sourced callback tables: 122-entry TRAPA62/off_2187C full sequential sweep and 62-entry ATU31/off_21760 group. Existing 340 non-adjudicated pointer-map rows remain unclassified for CPU-vector ownership."
     },
     "bounded_access_reattribution": {
       "date": "2027-01-02",
@@ -682,13 +691,14 @@
       ]
     },
     "function_summary_reconciliation": {
-      "summary_rows": 1873,
+      "summary_rows": 1993,
       "graph_summary_mismatches": 0,
-      "call_graph_outgoing_edges": 6128,
-      "call_graph_incoming_edges": 6128,
-      "exact_shared_labels": 1858,
-      "index_only_labels": 24,
-      "summary_only_labels": 15
+      "call_graph_outgoing_edges": 6250,
+      "call_graph_incoming_edges": 6250,
+      "exact_shared_labels": 1862,
+      "index_only_labels": 20,
+      "summary_only_labels": 131,
+      "note": "Recomputed against current WO65120 graph after adding the 122 sequential off_2187C callback targets and reassigning nine callsites to loc_2131C."
     },
     "full_function_census_complete": false,
     "z17_child_to_dtc_mapping_complete": false,
@@ -803,9 +813,7 @@
         }
       ],
       "retained_open_items": [
-        "0x217F4 -> loc_36814 selector/table owner",
-        "VECTOR_02187C / I277 same-address vector-vs-callback source-role conflict",
-        "full 122-target callback table node/edge population"
+        "Remaining 340 rows in the broad pointer-map scan are unadjudicated as CPU-vector or other static-pointer roles; the CPU vector-table boundary is not proven."
       ]
     },
     "atu31_callback_table_owner_resolution": {
@@ -844,9 +852,7 @@
         }
       ],
       "retained_open_items": [
-        "VECTOR_0217F4 / I243 same-address vector-vs-callback source-role conflict",
-        "full callback-target function-entry and edge population",
-        "full function census and remaining indirect/unhandled observations",
+        "Full function census and remaining indirect/unhandled observations",
         "Z17 child-to-DTC mapping"
       ]
     },
@@ -877,6 +883,96 @@
       "remaining_rows_unadjudicated": 340,
       "generator_and_original_map_modified": false,
       "cpu_vector_table_boundary_proven": false
+    },
+    "sequential_callback_table_boundary_adjudication_batch_05": {
+      "status": "PINNED_LISTING_TARGET_PROVEN",
+      "report_blob_sha": "e0e6d1f02b7842107251289ce71dbe2594159f97",
+      "table": {
+        "symbol": "off_2187C",
+        "base": "0x2187C",
+        "end_exclusive": "0x21A64",
+        "bytes": 488,
+        "entries": 122,
+        "unique_targets": 122,
+        "all_targets_executable_code_entries": true,
+        "dispatch_rows": 122,
+        "semantics": "sequential_full_table_sweep",
+        "loop_count_register": "R13",
+        "loop_count_value": "0x7A",
+        "pointer_register": "R14",
+        "pointer_read_pc": "0x21210",
+        "indirect_jsr_pc": "0x21212",
+        "pointer_increment_delay_slot_pc": "0x21214"
+      },
+      "function_boundaries": [
+        {
+          "function": "sub_20DCE",
+          "start": "0x20DCE",
+          "end_exclusive": "0x212C0",
+          "return_pc": "0x212BC",
+          "rts_delay_slot": "0x212BE",
+          "delay_slot_instruction": "mov.l @r15+,r8"
+        },
+        {
+          "function": "loc_2131C",
+          "start": "0x2131C",
+          "end_exclusive": "0x21406",
+          "return_pc": "0x21402",
+          "rts_delay_slot": "0x21404",
+          "delay_slot_instruction": "mov.l @r15+,r9",
+          "table_zero_based_slot": 119
+        }
+      ],
+      "superseded_label": {
+        "label": "sub_20FEA",
+        "classification": "interior_basic_block_label",
+        "separate_function_entry": false
+      },
+      "direct_call_owner_corrections": 9,
+      "memory_access_reattributions": {
+        "total": 65,
+        "to_FN_020DCE": 61,
+        "to_FN_02131C": 4,
+        "old_FN_020FEA_rows_remaining": 0,
+        "rom_rows": 1053,
+        "ram_rows": 22577,
+        "total_rows": 23630,
+        "ram_shard_rows": [
+          4500,
+          4500,
+          4500,
+          4500,
+          4500,
+          77
+        ]
+      },
+      "graph": {
+        "call_graph_edges": 6250,
+        "resolved_sequential_targets_at_0x21212": 122,
+        "master_relationship_rows": 10636,
+        "sequential_call_relationships": 122,
+        "callback_slot_target_relationships": 122,
+        "unresolved_observations": 225,
+        "summary_rows": 1993,
+        "summary_mismatches": 0,
+        "node_rows": 7946,
+        "function_index_rows": 1882,
+        "dispatch_rows": 147,
+        "dangling_references": 0,
+        "duplicate_relationship_ids": 0
+      },
+      "unresolved_remaining_at_sub_20DCE": [
+        "0x21234",
+        "0x2123C",
+        "0x21244",
+        "0x2124C",
+        "0x21254",
+        "0x21270",
+        "0x21284"
+      ],
+      "full_function_census_complete": false,
+      "cpu_vector_table_boundary_proven": false,
+      "no_rom_or_calibration_changes": true
     }
   },
   "patent_sources": [
