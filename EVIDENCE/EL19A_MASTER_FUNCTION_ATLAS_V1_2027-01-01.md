@@ -450,3 +450,12 @@ The 43 remaining R6 calls are itemized in `EL19A_R6_INDIRECT_CALL_RECONCILIATION
 - Replaced 11 unresolved call observations/typed edges with 11 stack-proven resolved edges. WO65120 now has **6,412 resolved edges**, **140 unresolved observations** (32 R6 and 108 non-R6), and the **2,068-row** call summary. The master function index remains **1,878** rows; node index becomes **7,864** after removing 11 unknown target placeholders; typed relationships remain **10,711** rows.
 - Updated only call-count fields for `sub_65EBA`, `sub_5293C`, `sub_228F0`, and `sub_224EC`. Function extents remain index-derived candidates; no function entry or semantic identity is promoted.
 - Whole-ROM function census, Z17 child-to-DTC/slot mapping, remaining 32 R6 calls, 108 non-R6 observations, and pointer-map ownership questions remain open. No ROM, calibration, A2L, XML/XDF, annotated listing, ECU state or hardware was changed.
+
+## 24. R6 indirect-call reconciliation — batch 09 (2027-01-02)
+
+- Added `EVIDENCE/EL19A_R6_INDIRECT_CALL_RECONCILIATION_BATCH_09_2027-01-02.md`, pinned to the exact NEXT6_16 annotated listing.
+- Resolved four formerly unresolved `sub_6664A` R6 calls (`0x666C6, 0x6675E, 0x66834, 0x669E8`) to `sub_220C0`. Each target is independently seeded by a literal `sub_220C0` call, stored to frame slot `0x5C+var_50` in the JSR delay slot, then reloaded before the indirect call.
+- Resolved four formerly unresolved `sub_543CC` R6 calls (`0x54CDA, 0x54CE4, 0x54CEE, 0x54CF8`) to `sub_224EC`. The literal helper call at `0x54CD0` saves R6 to `[SP+0x10]` in its delay slot at `0x54CD2`; each indirect site reloads that exact slot immediately before JSR.
+- Replaced eight unresolved call observations/typed edges with eight stack-proven resolved edges. WO65120 now has **6,420 resolved edges**, **132 unresolved observations** (24 R6 and 108 non-R6), and the **2,068-row** call summary. The master function index remains **1,878** rows; node index becomes **7,856** after removing eight unknown-target placeholders; typed relationships remain **10,711** rows.
+- Updated only call-count fields for `sub_6664A`, `sub_543CC`, `sub_220C0`, and `sub_224EC`. Existing function extents remain index-derived candidates; no function entry or semantic identity is promoted.
+- Whole-ROM function census, Z17 child-to-DTC/slot mapping, remaining 24 R6 calls, 108 non-R6 observations, and pointer-map ownership questions remain open. No ROM, calibration, A2L, XML/XDF, annotated listing, ECU state or hardware was changed.
