@@ -207,3 +207,104 @@ The M1–M6 lane results are recorded in `EVIDENCE/EL19A_PATH_B_ATU31_STATIC_LAN
 The user stated that blockers 2–6 are done and that the work goes forward without them. Blockers 2–6 (EXTAL, first interrupt time, `PCDR_W` pin samples, SCI1 FER event, E0.bit6 / `FFFFDCAA`) are recorded as CLOSED by user statement, with no bench data stored in the repo. The user instruction is recorded as the G1 go decision, user-stated only.
 
 Bench interface: Tactrix Openport J2534. It gives bus frames (CAN ISO 15765-2, K-line ISO 9141 / KWP2000) only. It does not read internal SFR/RAM or probe pins. The bus-visible run plan for blockers 7–9 is in `EVIDENCE/EL19A_PATH_B_ATU31_STATIC_LANE_M1_M6_V1_2027-01-02.md` Addendum V2. No static result changes. RECORD_ONLY.
+
+
+## 2027-01-02 controlling correction V3 — GR3A compare stepping and first accepted IMI3A
+
+This section supersedes the prior V2 wording that the first compare phase remained unresolved and did not account for the ISR's update to GR3A. The prior address-space correction for `loc_28C5A`, TIER3 enable, channel-3 start, TIOR3A mode, and downstream `sub_31070` call graph remain valid.
+
+### 1. The IMI3A ISR advances GR3A by 0x0140 on every entry
+
+In `INT_ATU31_IMI3A` at `0x2040C`:
+
+- `word_20564` at `0x20564` supplies base `FFFFF480` (TSR3/TIER3 register block).
+- `r0=0x22` at `0x2042E`, so base+`0x22` is `FFFFF4A2` = `GR3A`.
+- `r5=0x50` at `0x20430`; `shll2 r5` at `0x20436` makes `r5=0x0140` (320 decimal).
+- The handler reads `GR3A` at `0x2043E`, adds `r5` at `0x20440`, and writes the result back at `0x20442`.
+- Before that update it reads TSR3 and writes `0x7FFE` at `0x2043C`, clearing the IMI3A match flag (bit0) while leaving other flag positions written as one.
+- It then increments the two RAM counters; the `FFFFB61C+0x0E` word still sets the bit4 callback-group request on count ten and resets to zero.
+
+This is a compare-schedule update, not a fixed GR3A value and not a counter clear. A bounded address-reference review found the GR3A register-block reference `word_20564` used at this single ISR site; selected startup's `sub_243AE` is the initializer that writes GR3A=0. No other direct GR3A writer was identified in the annotated listing. This is not a universal exclusion of computed pointers or external writers.
+
+### 2. TIOR3A=0x12 means free-running compare, no automatic counter clear
+
+The selected `sub_243AE` programming remains:
+
+- `TMDR3=0`
+- `TCNT3=0`
+- `GR3A=0`
+- `TIOR3A=0x12`
+- `TCR3=0x05)
+- `PSCR1=0x01)
+
+The TIOR3A byte `0x12` is `0001 0010b`:
+
+- Bit3 (`CCI3A`) is zero, so TCNT clearing on GR3A compare-match is disabled.
+- Bits2..0 (`IO3A2..IO3A0`) are `010`, selecting one-output-on-GR3A-compare in output-compare mode.
+- `TMDR3=0` leaves the channel in normal non-PWM mode.
+
+Thus TCNT3 free-runs through its 16-bit range; GR3A is advanced by firmware by 320 counts at each accepted IMI3A. This is a rolling compare scheduler. It is not a 320-count cyclic timer that hardware resets to zero on every match.
+
+### 3. First match and interrupt acceptance across startup masking
+
+The selected startup order is:
+
+1. `sub_243AE` clears TSR3 and writes `TIER3=0x000B`, enabling IMI3A (bit0).
+2. It initializes `TCNT3=0` and `GR3A=0`.
+3. `sub_246B4` writes `TSTR1=0x73` at `0x246C8`; bit4 (`STR3`) starts channel 3.
+4. The CPU is still at `SR.IMASK=15`: `INT_TRAPA62` sets that mask at `0x2503A`. The post-start path through `sub_246D8`, the `sub_246EC` epilogue, `loc_24C20`, `loc_24B08`, and the return to the selected startup loop has no wait/poll loop. `loc_24B08` temporarily sets IMASK15 and restores the saved mask, which is still 15.
+5. At `0x25094`, `ldc r2,sr` applies `SR & 0xFF0F`, clearing I3..I0 to zero. The priority-6 ATU31 request is then eligible for acceptance.
+
+Renesas Figure 11.38 states that the compare-match signal is generated in the last state of the match, when the matched TCNT value is updated. With `TCNT3=GR3A=0`, the initial compare is therefore generated on the first channel-3 counter-clock edge (the 0→1 update), not at an elapsed-time value derived from a guessed oscillator rate. TIER3.IMI3A is already enabled. The compare status/request can be raised while SR masks acceptance; the ISR clears the match flag with the `0x7FFE` TSR3 write when it is accepted after the mask is lowered.
+
+The straight-line selected startup tail between the TSTR1 channel-3 start and the IMASK clear contains only the short timer/peripheral cleanup and mask-restore path, with no polling loop. It is far shorter than the 320 counter-clock intervals to the next compare target. The first accepted IMI3A ISR therefore advances GR3A from 0 to `0x0140` before the next target is due in the selected static path. This is a control-flow/timing bound from the configured divider and straight-line code, not a live execution trace.
+
+### 4. Compare period and first slot-41 timing in timer counts
+
+The channel-3 count clock is:
+
+- `PSCR1=1` → first stage `Pφ/2`.
+- `TCR3=0x05` → second stage `φ'/32`.
+- Combined channel-3 count frequency: `Pφ/64`.
+
+The IMI3A match sequence is therefore:
+
+- Match/handler 1: initial `GR3A=0`, first counter-clock edge after TSTR1 start; ISR updates GR3A to 320.
+- Match/handler 2: at the next `GR3A=320` match, 320 channel-3 count clocks later; ISR updates GR3A to 640.
+- Each subsequent accepted handler advances GR3A by another 320, modulo the 16-bit counter range.
+- Handler 10 is the first one that takes the `+0x0E == 0x000A` branch and queues the 62-callback bit4 group. That group pass calls slot index41 at `0x21804` → `loc_2B380`.
+
+Consequently, assuming no missed compare/late ISR and no unreviewed GR3A writer:
+
+- Inter-handler compare interval: `320` channel-3 count clocks.
+- First slot-41 group: `1 + 9×320 = 2881` channel-3 count clocks after TSTR1 starts.
+- Later bit4 group passes recur every `10×320 = 3200` count clocks, provided the counter state and callback gate continue normally.
+
+If `Pφ` is expressed in hertz:
+
+`T_between_IMI3A = 20,480 / Pφ seconds`
+
+`T_first_slot41 = 184,384 / Pφ seconds`
+
+No absolute millisecond value is assigned because the absolute Pφ clock frequency is not established in this pass. The event count and divider relationship are the static result.
+
+### 5. PCDR sample boundary remains unchanged
+
+On the first slot-41 pass (the tenth IMI3A handler), `loc_2B380` calls `sub_2BEAC` first. If `U32[FFFF8224]` is still progression0, that call samples PCDR_W.bit1:
+
+- Bit1 set → progression 1.
+- Bit1 clear → remains progression0.
+
+This is the first slot-41 sample point; its actual input level is unknown. Once progression is one, the same helper's progression-one branch checks `FFFF82E0.bit6`, not PCDR_W. A later SCI1 FER path with PCDR_W.bit1 clear can set that latch; the progression-one consumer clears it and advances to progression2.
+
+The later `sub_31070` call to `sub_2BEAC` remains downstream of slot41 in the bounded direct-call graph; this V3 timer result does not make it an independent root. Direct callsites retained: `0x2B39E` (`loc_2B380`) and `0x31274` (`sub_31070`).
+
+### Controlling disposition
+
+- Selected boot enables IMI3A, starts channel3, and configures its first match at TCNT3=GR3A=0.
+- First compare match is generated on the first channel-3 count-clock edge; CPU acceptance is deferred by IMASK15 until `0x25094`.
+- Each accepted IMI3A handler advances GR3A by 320; the tenth handler is the first bit4-group dispatch and reaches `loc_2B380`.
+- First slot-41 eligibility is 2881 channel-3 count clocks after TSTR1 start; subsequent bit4-group passes are separated by 3200 count clocks under the stated conditions.
+- Absolute elapsed time, actual PCDR_W input, SCI1 FER occurrence, E0.bit6 set/consume, progression transition, and phase/packet/flash behavior remain unobserved.
+
+RECORD_ONLY. WO90391 remains OPEN/P1. No ROM, calibration, XML/XDF, A2L, LST, workbook, scanner/tooling, live ECU, or hardware changes.
