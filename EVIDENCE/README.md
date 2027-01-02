@@ -408,3 +408,6 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 
 
 - [Path-B SCI1 command-0x34 extended-frame extent and RAM-copy limit (V1), 2027-01-02](EL19A_PATH_B_COMMAND34_EXTENDED_FRAME_EXTENT_AND_RAM_COPY_LIMIT_V1_2027-01-02.md) — traces the phase-zero one-byte header / zero control-byte case to a 255-byte third-segment receive extent; reconciles the five-byte destination/count descriptor with 250 fresh payload bytes. Corrects the interpretation of `sub_2BDA6`: 250 is the maximum terminating copy length, not an enforced cap; larger lengths appear to wrap the byte source index without reaching the loop end condition. No actual frame or flash handoff observed. RECORD_ONLY.
+
+
+- [Path-B command-0x34 count-guard review and four flash RAM entrypoints (V1), 2027-01-02](EL19A_PATH_B_COUNT_GUARD_AND_FOUR_FLASH_RAM_ENTRYPOINTS_V1_2027-01-02.md) — reviews both direct `sub_2C574` callers and finds no descriptor-count vs segment-extent guard; confirms the segmented checksum does not enforce that relationship. Corrects the flash-side inventory to include `FFFF1010` and `FFFF1020` in addition to `FFFF1810` and `FFFF1820`. Verifies stock f501 binary hash and that the tuned image does not alter the ROM flash-entry/literal region. Exact RAM image extents remain unresolved; NO-GO unchanged. RECORD_ONLY.
