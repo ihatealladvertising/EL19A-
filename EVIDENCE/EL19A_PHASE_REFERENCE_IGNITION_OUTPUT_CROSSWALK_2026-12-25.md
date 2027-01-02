@@ -87,11 +87,11 @@ The four-byte vCMTMP_R#1–#4 family belongs to the Renault TK_X91_EUR_VC SH7058
 
 ## 5. Unresolved synchronization and producer boundary
 
-1. Trace incoming R0 provenance and the valid query range at `0x262DA`; determine which `0x13C0F` byte is selected for each phase event.
-2. Complete the alternate writer/initializer/copy census for FFFF3382; one resolved local writer is at `0x262E4`.
-3. Identify the phase/cam/crank input event that anchors the first selector value to physical cylinder 1; the Path-B zero-fill baseline does not supply this physical reference.
-4. Trace the now-established GR1E capture/interval values into the first-cylinder synchronization and FFFF3382 selector path; keep FFFF1113–FFFF1116 donor-derived labels provisional.
-5. Trace the producer bridge from FFFF3382 / the selector-indexed arrays to A2–A5 Mode $06 current-cycle and EWMA fields.
+1. Resolve live IMI1E/ICI0A event ordering and shared-state writer precedence for `FFFF1146` / `FFFF85C4[0]`; the static counter/class/slot composition is now established.
+2. Complete the alternate writer/initializer/copy census for FFFF3382; one resolved local store is at `0x262E4`.
+3. Identify the phase/cam/crank event that anchors the first selector event to physical cylinder 1; the Path-B zero-fill baseline does not supply this physical reference.
+4. Keep `FFFF1113–FFFF1116` donor-derived history labels provisional; they are not established GR1E samples.
+5. Trace the producer bridge from FFFF3382 / selector-indexed arrays to A2–A5 Mode $06 current-cycle and EWMA fields.
 
 ## 6. Change boundary
 
@@ -105,7 +105,7 @@ The four-byte vCMTMP_R#1–#4 family belongs to the Renault TK_X91_EUR_VC SH7058
 
 The selected Path-B startup sequence zero-fills `FFFF85C4`, `FFFF866D`, `FFFF866F`, `FFFF8684`, `FFFF1101`, `FFFF1132`, and `FFFF1146`. The first ATU02 event advances `FFFF1132` to 1; the first ATU12 event arms bit6 and advances `FFFF1101` to 1. Neither first branch sets `FFFF8684.bit7`. This defines startup RAM state but not a physical cylinder-1 sync event.
 
-The selector-source path is locally resolved: `FFFF85C4` is read at `0x262D6`; an indexed RAM read at `0x262DA` supplies the query to ROM table `0x13C0F`; the table result is stored to `FFFF3382` at `0x262E4`. The corrected table bytes `0x13C0F–0x13C13` are `00 04 03 02 01`. The prior `00 00 00 3D` statement is withdrawn because the original decoder did not remove base64 line breaks. The query input/domain and alternate writers remain open.
+The selector query is now resolved for the normal static path as `U8[FFFF85C4[0]]`; the GR1E/IMI1E handler can produce that class through `FFFF1101` and ROM `0x13C1E`, and ICI0A maps the class through ROM `0x13C0F` into `FFFF3382` under its admission gates. The corrected `0x13C0F–0x13C13` bytes are `00 04 03 02 01`; the counter-to-class bytes at `0x13C1E–0x13C22` are `00 03 01 04 02`. The prior `00 00 00 3D` statement is withdrawn because the original decoder did not remove base64 line breaks. Alternate writers and runtime precedence remain open.
 
 The corrected fixed-EA xref has zero resolved access rows for the eight A2–A5 Mode $06 endpoints. This is only a bounded negative. `sub_BAE82/sub_BADE4/sub_BACF2` describe and report descriptor-selected values but do not establish the calculation writers. The per-cylinder Mode $06 producer and current-to-EWMA bridge remain unproven. See [the 2026-12-26 WO90377 follow-up](EL19A_WO90377_PHASE_SYNC_SELECTOR_MODE06_FOLLOWUP_2026-12-26.md).
 
@@ -124,3 +124,8 @@ The channel-0 ICI0A handler is retained as a reference-pulse/interval service an
 ## 2027-01-02 GR1E/classifier/selector crosswalk correction
 
 The static channel-1E path now connects into the selector through `FFFF1101` → ROM `0x13C1E` → paired stores to `FFFF1146` and `FFFF85C4[0]` at `0x27560–0x27562`. The ICI0A selector consumer maps `FFFF85C4[0]` through ROM `0x13C0F` to `FFFF3382` at `0x262D6–0x262E4` when its gates pass. For counter values 1–4, class values are 3,1,4,2 and internal slots are 2,4,1,3. This is not yet a physical-cylinder mapping. See `EL19A_GR1E_PHASE_CLASS_TO_FFFF3382_EVENT_SELECTOR_TRACE_V1_2027-01-02.md`; live chronology, writer precedence and first-cylinder anchor remain open.
+
+
+## 2027-01-02 query-source and slot-identity correction
+
+The normal selector query at `0x262DA` is `FFFF85C4[0]`. The GR1E/IMI1E handler can produce it through `FFFF1101` → ROM `0x13C1E`; the ICI0A path can mirror F2 via `0x13C23`; the selector path maps it through `0x13C0F` into `FFFF3382`. Valid counter values 1–4 compose to internal slots 2,4,1,3. This replaces the earlier “query source/domain unresolved” wording. Physical slot-to-cylinder mapping remains unproven; the previous MEDIUM interpretation of FFFF3382 values 1–4 as cylinders 1–4 is withdrawn as a promoted claim until first-cylinder synchronization is anchored. See `EL19A_GR1E_PHASE_CLASS_TO_FFFF3382_EVENT_SELECTOR_TRACE_V1_2027-01-02.md`.
