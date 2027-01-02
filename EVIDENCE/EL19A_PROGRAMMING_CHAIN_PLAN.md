@@ -454,3 +454,11 @@ The count-below-2 selector-`0x1A` child sub_2F470 has no valid 0–8 return: it 
 See `EL19A_PATH_B_SELECTOR09_SUB_2DE1C_RETURN_CONTRACT_V29_2027-01-02.md`.
 
 The count-below-2 selector-`0x09` child sub_2DE1C has a common return epilogue reached only after sub_2B734 or sub_30830. Both preserve the generic message_update_state output, which is outside outer state values 0–8. No explicit state-valued override was identified.
+
+
+## 2027-01-02 V30 — State-6 selectors 0x21 / 0x22 return contracts
+
+See `EL19A_PATH_B_SELECTOR21_AND_SELECTOR22_RETURN_CONTRACT_V30_2027-01-02.md`.
+
+Selector 0x21 is mixed: raw FFFF9BFF byte values can overlap 0–8; a validation-error branch returns explicit 1; generic finalizers return out-of-domain message/SCI values. Selector 0x22 is out-of-domain on traced exits: generic message-state returns or the gated fixed 0x5AA override. No live execution or failure is inferred.
+
