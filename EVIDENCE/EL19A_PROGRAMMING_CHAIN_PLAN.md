@@ -510,3 +510,11 @@ See `EL19A_PATH_B_SELECTOR27_SUB_2FC6C_RETURN_CONTRACT_V36_2027-01-02.md`.
 
 Selector 0x27 is mixed: subcommand 1 generic errors or explicit 1 success; subcommand 2 explicit 0 rejection or `FFFF82E2 | 8` accepted response (may equal 8); unsupported subcommand generic. Values 0, 1, and potentially 8 overlap outer numeric state range. No state semantics or runtime event inferred.
 
+
+
+## 2027-01-02 V37 — State-6 selector-0xA0 return contract
+
+See `EL19A_PATH_B_SELECTOR_A0_SUB_2D104_RETURN_CONTRACT_V37_2027-01-02.md`.
+
+Selector 0xA0 / sub_2D104 returns generic sub_30830 output, call-specific sub_2B792 output (0x0A or FFFF82E4|0x80), or fixed 0x90 after response processing. All traced completed exits are outside outer states 0–8. No runtime event/failure inferred.
+
