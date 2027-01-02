@@ -1967,3 +1967,7 @@ The earlier PROJECT_STATE sentence stating that the direct `0x08` case in `sub_2
 ## 2027-01-02 — Path-B outer-State-5 bootstrap barrier
 
 The static caller/state audit in `EVIDENCE/EL19A_PATHB_OUTER_STATE5_BOOTSTRAP_GATE_AND_PACKET_COPY_CYCLE_V6_2027-01-02.md` finds that selected f501 boot zeroes outer state and `FFFF82E0.bit2`. The ordinary outer-State-2 transition to State 3 is gated by E0.bit2 set; if clear, state 2 is retained. The alternative State-4 recovery is downstream of prior State-4 entry and requires either E0.bit2 or a nonzero `FFFF8444 & 0xC0` mask. The two explicit `sub_2BDA6` copy call sites are both behind outer State 5, so they cannot explain the first State-5 admission in the known fixed-ROM path. No ordinary fixed 0-to-1 setter for E0.bit2 is identified. Unlocated indirect/external/alternate boot sources remain possible; global unreachability is not claimed. RECORD_ONLY; flash chain NO-GO.
+
+## 2027-01-02 — FFFF82E0.bit2 indexed-RMW audit
+
+`EVIDENCE/EL19A_FFFF82E0_BIT2_INDEXED_RMW_AND_FIRST_SEED_AUDIT_V7_2027-01-02.md` resolves the effective destinations for unresolved-xref GBR=`FFFF82E0` byte-RMW rows. None sets E0.bit2; `sub_2C0EA@0x2C0F2` only clears bits2/3, `sub_2B88A` sets bit6, `INT_SCI1_TEI1` sets bit1/clears bit0, and the other rows target E1/E3/E0+4 or E0.bit0. This closes that indexed-RMW population only; first post-boot bit2 seed remains open in computed/indirect/external/alternate contexts. RECORD_ONLY; flash chain NO-GO.
