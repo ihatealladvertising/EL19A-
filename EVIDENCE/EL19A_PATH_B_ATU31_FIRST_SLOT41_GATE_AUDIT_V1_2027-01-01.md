@@ -234,8 +234,8 @@ The selected `sub_243AE` programming remains:
 - `TCNT3=0`
 - `GR3A=0`
 - `TIOR3A=0x12`
-- `TCR3=0x05)
-- `PSCR1=0x01)
+- `TCR3=0x05
+- `PSCR1=0x01
 
 The TIOR3A byte `0x12` is `0001 0010b`:
 
