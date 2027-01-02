@@ -2070,3 +2070,13 @@ No live command, accepted buffer, state transition, or flash operation is observ
 - State-6 child returns 1, 2, and 5 identified in V18 correspond to defined next outer paths (State 1, State 2, and State 5 respectively).
 - A nonzero return outside 0–8 is not mapped to any handler: it passes the comparisons for 3, 8, 5, 6, and 7 and exits at `0x2B72A`. Generic message-builder returns and the selector-82 E3 return are register-derived and not yet proven to be constrained to 0–8.
 - This proves a static return-domain compatibility risk, not an observed no-op, lockup, or live state transition. Remaining child exits require per-route auditing. RECORD_ONLY; full flash chain NO-GO.
+
+
+## 2027-01-02 — V20: generic response and selector-82 returns proven out-of-domain
+
+`EVIDENCE/EL19A_PATH_B_SELECTOR82_AND_GENERIC_RESPONSE_OUT_OF_DOMAIN_RETURN_V20_2027-01-02.md` closes the two leading raw-return classes from V18/V19.
+
+- Generic `sub_30830 → sub_2B734 → message_update_state` returns `R0` untouched. `message_update_state` returns either E2 when E2.bit4 is set (unsigned byte necessarily `0x10–0xFF)), or SCI1 SCR1 OR `0x84` (byte necessarily `0x84–0xFF)). Both are outside outer states 0–8.
+- Dedicated selector `0x82` / `sub_30688` is out-of-domain on both branches: E2.bit3 set returns E3 after setting E3.bit6 (`0x40–0xFF)); E2.bit3 clear calls the generic helper and receives its out-of-domain R0.
+- The outer next-pass switch has no match for these values and exits at `0x2B72A`; no normalization to state 0–8 is present in this path. This may be a deliberate idle/sentinel convention; do not call it a runtime fault or lockup.
+- No selector receipt/execution or live state transition is observed. RECORD_ONLY; full flash chain NO-GO.
