@@ -430,3 +430,14 @@ A graph-integrity check found two duplicate relationship IDs on batch-06 `loc_B0
 | ROM/RAM access rows | **23,630** (1,053 ROM + 22,577 RAM) |
 
 The typed graph has zero dangling endpoints, zero duplicate node IDs and zero duplicate relationship IDs. The call graph and summary have zero incoming/outgoing mismatches; function-index call counters match the summary. All 23,630 memory-access rows and the six RAM-shard denominators are unchanged. The whole-ROM function census remains incomplete; Z17 child-to-DTC/slot mapping and the other previously listed atlas gaps remain open. No ROM, calibration, A2L, XML/XDF, ECU state or hardware was changed.
+
+## 22. R6 indirect-call reconciliation — batch 07 (2027-01-02)
+
+The largest unresolved register group, R6, has been reconciled against documented stack/literal provenance, event-dispatch traces, and two complete sequential dispatcher tables.
+
+- **41 R6 call instructions** are resolved: 36 fixed-helper calls, three event-dispatch calls to `sub_71F74`, and two table-dispatch calls with 17 total alternative targets.
+- The table calls are `0x20990` / `dword_21A64` (nine entries) and `0x20A1C` / `dword_216EC` (eight entries). Fifteen existing, previously unindexed code-target nodes are reclassified as code-entry candidates only; no function boundaries or semantics are inferred.
+- WO65120 now contains **6,401 resolved call-target edges**, **151 unresolved observations** (43 R6 plus 108 non-R6), and a recomputed **2,068-row** call summary.
+- The master function index remains **1,878 rows**, with affected existing call fields synchronized. The node index is **7,875 rows** and the typed relationship graph is **10,711 rows**; all relationship endpoints are validated.
+
+The 43 remaining R6 calls are itemized in `EL19A_R6_INDIRECT_CALL_RECONCILIATION_BATCH_07_2027-01-02.md`. The whole-ROM function census, Z17 child-to-DTC/slot mapping, remaining non-R6 observations and pointer-map ownership questions stay open. No ROM, calibration, XML/XDF, A2L, LST, ECU state or hardware was changed.
