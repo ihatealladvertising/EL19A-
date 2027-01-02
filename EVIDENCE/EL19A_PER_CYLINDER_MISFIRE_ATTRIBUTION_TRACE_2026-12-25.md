@@ -14,7 +14,7 @@ The investigation has moved from the shared B-family qualification path to a can
 3. sub_7B5B8 has separate branches for selector values 1, 3, 4 and 2, consumes captured interval state associated with FFFF17D0, and stores derived results at FFFF2D64, FFFF2D68 and FFFF2D6C.
 4. These structures are plausible intermediate per-cylinder attribution state. They are not yet proven to be the A2–A5 Mode $06 result counters.
 
-The 2026-12-26 follow-up resolves one local selector lookup-to-store chain: `FFFF85C4` participates in an indexed RAM read at `0x262DA`; the returned byte indexes ROM table `0x13C0F` at `0x262DE`; the table byte is stored to `FFFF3382` at `0x262E4`. The corrected first five ROM bytes are `00 04 03 02 01`. The former `00 00 00 3D` byte claim is withdrawn because the initial base64 decoder did not strip line breaks. The dynamic query input to `0x262DA`, the valid lookup domain, and other possible writers are still unresolved.
+The 2026-12-26 follow-up resolved the local selector lookup-to-store chain: `FFFF85C4[0]` is read at `0x262D6`, indexes ROM table `0x13C0F` at `0x262DE`, and the table byte is stored to `FFFF3382` at `0x262E4`. A 2027-01-02 cross-ISR trace now resolves its normal upstream class source: IMI1E renewal counter `FFFF1101` → ROM `0x13C1E` → `FFFF85C4[0]` / F2 staging. The first five bytes of `0x13C0F` are `00 04 03 02 01`; the counter table `0x13C1E–0x13C22` is `00 03 01 04 02`. The old `00 00 00 3D` byte claim remains withdrawn as a base64 line-break decoding error. Runtime ISR ordering, shared-state writer precedence and alternate `FFFF3382` writers remain open.
 
 ## 1. Mode $06 result endpoints already established
 
@@ -87,8 +87,8 @@ The separate selector-2 handling in sub_7B22E is further evidence that value 2 i
 | A2–A5 Mode $06 result fields identify cylinders 1–4; TID 0C is current-cycle and TID 0B is ten-cycle EWMA | High confidence; supported in the separate Mode $06 result-source map |
 | sub_7A4D8 performs selector-indexed UWORD updates in several FFFF2D2C-relative series | Target-side indexed-update path identified |
 | sub_7B5B8 consumes interval state and distinguishes selector values 1, 3, 4 and 2 | Target-side consumer structure identified |
-| FFFF3382 is definitively the current cylinder number | Provisional; all writers and exact source mapping still need reconciliation |
-| ROM 0x13C0F is part of the FFFF3382 writer path | Local lookup-to-store chain established; table bytes 00/04/03/02/01 for indices 0–4, but query provenance/domain and physical interpretation remain provisional |
+| FFFF3382 is definitively the current cylinder number | Not established; the new trace resolves an internal event-slot composition, but physical first-cylinder synchronization and slot-to-cylinder mapping remain open |
+| ROM 0x13C0F is part of the FFFF3382 writer path | Confirmed; query is `FFFF85C4[0]`, whose normal IMI1E source is `FFFF1101` → `0x13C1E`; sentinel and dynamic ISR-order cases remain qualified |
 | Intermediate arrays map one-to-one to A2–A5 current-cycle Mode $06 counters | Not established |
 | Current-cycle counters are reset/renewed at a specific engine-cycle boundary | Not established |
 | Current-cycle values are folded into the ten-cycle EWMA by a specific target update | Not established |
@@ -98,7 +98,7 @@ The separate selector-2 handling in sub_7B22E is further evidence that value 2 i
 
 WO90377 continues the exact unresolved path:
 
-1. Trace the incoming R0 provenance/domain at PC 0x262DA, determine which 0x13C0F entry is selected on each phase event, and complete the alternate writer/initializer/copy census for FFFF3382.
+1. Resolve live IMI1E/ICI0A ordering and last-writer precedence for `FFFF1146` / `FFFF85C4[0]`, and complete the alternate writer/initializer/copy census for `FFFF3382`.
 2. Trace the complete selector provenance from the captured interval/cam/crank event, keeping FFFF85C4, FFFF17D0 and any separate phase/reference state distinct until a real dataflow edge joins them.
 3. For each series at FFFF2CEE, FFFF2CF8, FFFF2CD0, FFFF2CDA and FFFF2CE4, identify increment predicates, reset/clear sites, readers and cycle cadence. Do not assign event-class names from array shape alone.
 4. Trace FFFF2D64/FFFF2D68/FFFF2D6C consumers and determine whether these are intermediates, thresholds, diagnostic values or another state class.
@@ -119,7 +119,7 @@ WO90377 continues the exact unresolved path:
 
 The 2008 MR18DE reference gives firing order 1–3–4–2 and coil ECM terminals C1=17/red, C2=18/light green, C3=22/sky blue, C4=21/green. Coil-side terminal 1 is ignition trigger, terminal 2 ground and terminal 3 ignition power. The firing-output sequence is therefore ECM 17→22→21→18. See the companion EL19A phase-reference/physical ignition-output crosswalk.
 
-This exact match between the target selector consumer branch sequence 1→3→4→2 and the MR18DE firing order raises the best-fit selector interpretation to MEDIUM confidence: FFFF3382 values 1–4 likely denote physical cylinders 1–4. It does not close the phase-to-cylinder-1 synchronization anchor, selector writer census, 0x13C0F table/source discrepancy, or bridge into A2–A5 Mode $06 result producers.
+The target selector consumer branch sequence 1→3→4→2 matches the MR18DE firing order, but this remains an external correlation, not a proven mapping of `FFFF3382` slot values to physical cylinders. The 2027-01-02 counter/class composition resolves internal slots 2,4,1,3 for renewal-counter values 1–4. It does not close live ISR ordering, the physical phase-to-cylinder-1 anchor, alternate selector writers, or the bridge into A2–A5 Mode $06 result producers.
 
 The TIER1A.bit4 audit identifies FFFFF462.bit4 as IME1E. Reset clears the relevant TIER1A state; resolved paths set/clear bit 0 (IME1A) and set bit 2 (IME1C), but no resolved path sets bit 4. The apparent sub_5CF44 OR #0x10 is I/O-port configuration, not TIER1A. IMI1AE handler/vector presence therefore does not prove runtime activation; the handler is present, activation unproven and likely inactive in this firmware build.
 
@@ -136,3 +136,8 @@ See [WO90377 phase-sync, selector lookup, and Mode $06 producer bridge](EL19A_WO
 - One statically resolved `FFFF3382` writer is present at `0x262E4`; source data comes from `ROM[0x13C0F + R0]` at `0x262DE`, with R0 generated by the indexed RAM read at `0x262DA` using the `FFFF85C4` byte. The incoming R0 source and valid domain remain open.
 - A2–A5 endpoint addresses remain descriptor-identified. The corrected fixed-EA xref has zero resolved rows at all eight exact endpoint addresses. The formatter/descriptor parser is not the result producer, and no edge to the intermediate selector arrays or current-to-EWMA writer has been proven.
 
+
+
+## 2027-01-02 selector source and physical-identity correction
+
+The incoming selector query is no longer unknown in the normal static path: it is `FFFF85C4[0]`, produced by the IMI1E renewal-counter lookup (`FFFF1101` → ROM `0x13C1E`) and also refreshed by the ICI0A F2 mirror through ROM `0x13C23`. The ICI0A selector maps that class through `0x13C0F` into `FFFF3382`. For counter 1–4, the composed internal slots are 2,4,1,3. The earlier physical-cylinder interpretation is downgraded: the matching 1–3–4–2 consumer branch order is not enough to establish the first-cylinder anchor or assign the internal slots to actual cylinders. See `EL19A_GR1E_PHASE_CLASS_TO_FFFF3382_EVENT_SELECTOR_TRACE_V1_2027-01-02.md`.
