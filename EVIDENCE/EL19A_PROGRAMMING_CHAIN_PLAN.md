@@ -384,3 +384,10 @@ The child common epilogue preserves the selected child's `R0`; the parent stores
 See `EL19A_PATH_B_STATE6_RETURN_VALUES_VERSUS_OUTER_STATE_ADMISSION_V19_2027-01-02.md`.
 
 The outer `sub_2B4A4` flow has explicit state handlers/gates for values 0–8. V18's explicit State-6 returns 1, 2 and 5 map to known outer paths. A nonzero raw return outside 0–8 misses the compare chain and exits at `0x2B72A`. Generic response-builder `R0` values and the selector-82 E3 byte are not yet proven to stay within the accepted state domain. This is a static compatibility risk; no runtime lockup or transition is claimed. The next analysis should audit each remaining child return site, prioritizing generic-builder and E3-return paths.
+
+
+## 2027-01-02 V20 — Generic and selector-82 return-domain closure
+
+See `EL19A_PATH_B_SELECTOR82_AND_GENERIC_RESPONSE_OUT_OF_DOMAIN_RETURN_V20_2027-01-02.md`.
+
+The generic message builder's `R0` is necessarily out of outer-state range: `message_update_state` returns E2 with bit4 set (byte `0x10–0xFF)) or SCI1 SCR1 OR `0x84` (byte `0x84–0xFF)). Dedicated selector `0x82` returns E3 with bit6 set (`0x40–0xFF)) when E2.bit3 is set, otherwise it routes through the same generic helper. These raw returns are stored to `FFFF821C`; the next outer pass has no matching 0–8 branch and exits at `0x2B72A`. Interpret as an out-of-domain/possible sentinel convention, not a proven runtime fault. Remaining child routines still require per-exit review.
