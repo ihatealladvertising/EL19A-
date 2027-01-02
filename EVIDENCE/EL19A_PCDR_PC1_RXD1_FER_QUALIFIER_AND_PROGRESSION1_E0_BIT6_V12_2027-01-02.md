@@ -1,3 +1,6 @@
+> **Sequencing clarification (V13, 2027-01-02):** the ordered table in §5/§6 is one possible progression-0 → FER → progression-1 execution, not the only possible ordering. Because progression 0 enables SCR1.RIE at `0x2BED2` before committing progression 1 at `0x2BFDE`, selected-startup SCI1 priority 9 can allow the FER ISR to pre-empt between those writes. In that case E0.bit6 can be set while the progression word is still 0, after which the suspended progression-0 branch commits 1. See `EL19A_SCI1_FER_LATCH_CLEAR_AND_PROGRESSION0_PREEMPTION_WINDOW_V13_2027-01-02.md`. The PC1/RxD1 identity and opposite PCDR sample conditions in this V12 note remain valid.
+
+
 # PCDR_W.bit1 / PC1-RxD1 framing-error qualifier and Path-B progression-1 latch — V12 (2027-01-02)
 
 ## Scope and disposition
