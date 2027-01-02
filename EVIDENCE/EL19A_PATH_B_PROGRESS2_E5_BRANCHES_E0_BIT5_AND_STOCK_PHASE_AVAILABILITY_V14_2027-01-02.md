@@ -105,3 +105,22 @@ The callback wrapper calls `sub_2B414` immediately after `sub_2BEAC`. This helpe
 - `0x2B46C`: `OR.B #0x20,@(R0,GBR)` → E1.bit5.
 
 It reads E0 to qualify these operations and to select phase-dependent E1 status handling, but it does not set or clear E0.bit5. Therefore it is a companion status helper, not an additional outer-State-0 enable writer. Do not merge its E1.bit5 operation with the E0.bit5 progression-2 setters in §2.
+
+## 7. Same-callback handoff to the outer State-0 gate
+
+The scheduler wrapper loc_2B380 executes this order:
+
+1. 0x2B39E: call sub_2BEAC (progression update and E5 phase decode).
+2. 0x2B3A2: call sub_2B414.
+3. Perform the wrapper's FFFF35AE/status bookkeeping.
+4. 0x2B3DA: call sub_2B054.
+5. 0x2B3E0: read U32[FFFF8220]; value 2 goes to sub_3188C, every other value goes to sub_2B4A4 at 0x2B3F0.
+
+The intervening helper boundary is now checked:
+- sub_2B414 uses GBR=FFFF82E0, but each indexed OR loads R0=1. Its writes at 0x2B434, 0x2B442, and 0x2B46C therefore target E1.bit7, E1.bit6, and E1.bit5 respectively. It reads E0 for gates and phase/state handling, but does not write E0.bit5 or the phase dword.
+- sub_2B054 sets GBR=FFFF82EE and calls sub_2ABE0, sub_2AE00, sub_2AEFA, and sub_2AF0C; it then calls sub_31366, updates the word at FFFF82EE, and writes a byte to the FFFF1054+0x344 work area. The inspected callees rebase GBR to other structures (FFFF35B7, FFFF1CA8, FFFF2150) or access FFFF9916, FFFF9A18, FFFF99F1, and FFFFB2E0. No E0.bit5 or FFFF8220 write is identified in this bounded direct helper chain.
+- The wrapper then uses the phase dword to select sub_2B4A4 for phase 0, 1, or 3. In outer State 0, sub_2B4A4 tests E0.bit5 at 0x2B6E2/0x2B6E4; SET takes the sub_2C18A / State-1 setup path, while CLEAR returns from that gate.
+
+Implication: for the E5=4..6 branch, the code sets E0.bit5 while writing phase 0; the same wrapper then bypasses the phase-2 sub_3188C route and reaches the outer sub_2B4A4 State-0 gate. The bounded intervening direct helpers contain no identified E0.bit5/phase clobber, so a same-callback State-0→State-1 path is statically supported, conditional on outer state actually being zero, E0.bit5 remaining set, the branch having been taken, and the surrounding status/scheduler gates.
+
+This is not a claim that the callback or transition happened on a vehicle. Computed/indirect writes, asynchronous higher-priority paths, and runtime interleavings are not globally excluded. The result is a static same-wrapper reachability finding only.
