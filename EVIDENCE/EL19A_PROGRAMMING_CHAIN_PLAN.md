@@ -398,3 +398,10 @@ The generic message builder's `R0` is necessarily out of outer-state range: `mes
 See `EL19A_PATH_B_SELECTOR36_COUNT3_SUB_30D04_RETURN_CONTRACT_V21_2027-01-02.md`.
 
 The selector-`0x36) / count-3 child `sub_30D04` compares a staged two-byte value with the current `FFFF8454) word and applies range/table checks. Its validated route appends response byte `0x76), calls `sub_2B734`, and returns the generic out-of-domain `message_update_state` value; its failure route appends a generic error response and returns explicit zero. `R2=1) on the first route is not the final return. No live command or response observed.
+
+
+## 2027-01-02 V22 — State-6 selector-0x37 return contract
+
+See `EL19A_PATH_B_SELECTOR37_SUB_30DAC_RETURN_CONTRACT_V22_2027-01-02.md`.
+
+The selector-`0x37` child `sub_30DAC` branches on FFFF8444/45 bit1-clear tests. The special paths return literal 10 or the FFFF82E4 status byte with bit7 set (via `sub_2B792(R4=0x37,R6=0))); both are out-of-domain. The other paths return FFFF8445 with bit1 cleared, preserving unknown other flag bits. Trace the producer/writers of FFFF8445 next; do not promote it to an outer-state value without that proof.
