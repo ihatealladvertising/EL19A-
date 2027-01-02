@@ -433,3 +433,10 @@ The child `sub_30B2C` returns 0 on count-2 validation failure and on the other-c
 See `EL19A_PATH_B_SELECTOR11_SUB_30EF4_RETURN_CONTRACT_V26_2027-01-02.md`.
 
 Both exits of sub_30EF4 propagate generic message_update_state R0: secondary FFFF8004=0x80 appends response byte 0x51 via sub_2B734; other secondary values use sub_30830 with R4=0x11/R5=0x12. Neither branch normalizes R0 into the 0–8 outer state range.
+
+
+## 2027-01-02 V27 — State-6 selector-0x14 return contract
+
+See `EL19A_PATH_B_SELECTOR14_SUB_2D0B4_RETURN_CONTRACT_V27_2027-01-02.md`.
+
+`sub_2D0B4` temporarily calls sub_2B734 after appending 0x54, then loads R0=0x3A8 and uses it as the offset for an indexed store under FFFFA378. Its epilogue preserves R0, so the final State-6 return is the fixed literal 0x3A8 (not message_update_state). This is out-of-domain relative to outer states 0–8; its semantic remains unassigned.
