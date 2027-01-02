@@ -368,3 +368,41 @@ The ten formerly unresolved register-indirect calls in `sub_20DCE` have fixed he
 The graph now has 7,936 nodes and remains at 10,636 typed relationships; resolved call edges rise to 6,260 and unresolved observations fall to 215. The 1,993-row function summary recomputes against the call graph with zero mismatches. The Master Function Index remains at 1,882 function rows; the relevant outgoing/incoming counters are updated for `sub_20DCE`, `sub_2245C` and `copy_longwords_by_size`.
 
 Evidence: [sub_20DCE fixed-helper register callsite resolution](EL19A_SUB_20DCE_FIXED_HELPER_REGISTER_CALLSITE_RESOLUTION_2027-01-02.md), `CONTROL/WO65031.md`, `CONTROL/WO65103.md`, and the pinned current annotated listing. The full function census and other unresolved indirect observations remain open; no physical semantics are inferred.
+
+
+## 20. Index-only candidate and ATU31 callback reconciliation — batch 06 (2027-01-02)
+
+The review of the remaining 20 function-index entries without exact call-summary label matches is complete for this bounded batch. Thirteen remain as legitimate reset/exception or interrupt-returning roots; these naturally lack ordinary function-call callers. The other seven boundary corrections comprise three false function entries from the index-only set and four related split/ownership corrections across the surrounding callback/copy code.
+
+- Rejected `glb_21F98` at `0x21F98` as a function: it is the 16-word code-pointer table embedded in `copy_longwords_by_size`. The owning function is now `[0x21F3C,0x21FFC)`.
+- Rejected `def_42112` at `0x421AC` as a function: it is the switch default arm inside `sub_41F60`; the parent extent is now `[0x41F60,0x422BA)`.
+- Rejected `callback_update_9A66_entries` at `0xB00E0` as a function: it is an internal branch block in `loc_B0060). The newly represented table callback entry is `[0xB0060,0xB010C)`.
+- Rejected the summary-matched interior candidates `call_sub_B0850` (`0xB0220`) and `cleanup_finalize_sub_B3FB8` (`0xB0590`) as separate function entries; both are now part of `callback_process_records_dispatch_30`, whose full extent is `[0xB01F4,0xB05A8)`.
+- Retained the remaining real roots: the reset hand-off `alt_Poweron_Reset`; helper `sub_22008`; WDT, NMI, ATU51, ATU11, ATU31, SCI and HCAN handlers with their target-verified `RTE` instructions and delay slots; the six-byte `sub_ABADA` BSRF helper; and callbacks `callback_clear_30_entry_flags` / `callback_process_records_dispatch_30`.
+- Shortened `INT_SCI0_RXI0` to `[0xAD094,0xAD11C)` and `INT_HCAN1_OVR1` to `[0xAFB1A,0xAFB7A)`; the HCAN handler's return is its `RTE 0xAFB76` plus NOP delay slot, not the later RTS stubs.
+- Reattributed 17 ROM/RAM access records by exact source PC: eight from the switch-default pseudo-node to `FN_041F60`, two from `sub_AFE5A` to `loc_B0060`, six from `call_sub_B0850` to `callback_process_records_dispatch_30`, and one at `0xABCE0` from `sub_ABADA` to independent block `loc_ABCDA`. All 23,630 access rows remain present and all six RAM shard counts are unchanged.
+
+### ATU31 callback table integration
+
+The 62-entry `off_21760` table, owned by `sub_209A6` from `INT_ATU31_IMI3A`, is now fully represented in the target call graph, dispatch register, node index and typed relationship graph. It spans `[0x21760,0x21858)), consists of 62 unique big-endian U32 targets, and is iterated sequentially under the `FFFF8641` status gates. The table pointer is loaded at `0x20C56), read at `0x20C5C), called by `JSR @R2` at `0x20C5E`, and incremented in the delay slot at `0x20C60`.
+
+The important entries are slot 3 / entry 4 `0x2176C → loc_B0060`, slot 4 / entry 5 `0x21770 → callback_clear_30_entry_flags`, slot 6 / entry 7 `0x21778 → callback_process_records_dispatch_30`, and slot 37 / entry 38 `0x217F4 → loc_36814`. This is a separate table from the 122-entry TRAPA62 `off_2187C` table; neither is being treated as the CPU vector table.
+
+The 61 remaining broad-scan `VECTOR_TO_ISR_HANDLER` rows in the `0x21760–0x21858` table-word range were removed and replaced by callback-entry-word/slot-target relationships. The older `0x217F4` pointer-word reclassification is retained. The other 279 broad pointer-map rows still require independent source-role review; no full CPU-vector boundary is claimed.
+
+### Reconciled current master counts
+
+| Product | Current |
+|---|---:|
+| Function index rows | **1,878** |
+| Node index rows | **7,937** |
+| Typed relationships | **10,696** |
+| Resolved call-target edges | **6,324** |
+| Unresolved call observations | **213** |
+| Function-call summary rows | **2,053** |
+| Dispatch rows | **209** |
+| ROM/RAM access rows | **23,630** (1,053 ROM + 22,577 RAM) |
+
+The two callback tables now contribute **184 sequential invocation edges** and **184 slot-to-target relationships** in total (122 for `off_2187C`, 62 for `off_21760`). The graph has zero dangling endpoints, zero duplicate edge IDs, and no missing required relationship/provenance fields. The call summary recomputes exactly from the graph with zero incoming/outgoing mismatches; function-index call counters match the summary. The unresolved register and unresolved master-graph edges both contain 213 observations, with the newly resolved `0x20C5E` and `0x20F5A` removed from both.
+
+WO90394 remains **IN_PROGRESS**. Thirteen unmatched index-only rows remain as reset/interrupt roots; the whole-ROM function census is not complete. The other 279 broad pointer-map rows, remaining whole-image indirect calls, the `0x3675C` orphan code island, the `0xAF5B0` RTS/NOP island, Z17 child-to-DTC/slot mapping, and physical endpoint/units where not target-proven remain open. No ROM, calibration, A2L, XML/XDF, tooling, ECU state or hardware was changed.
