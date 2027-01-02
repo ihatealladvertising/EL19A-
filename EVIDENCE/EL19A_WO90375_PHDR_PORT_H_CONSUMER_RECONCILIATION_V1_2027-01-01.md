@@ -57,13 +57,13 @@ The callback is strong evidence that Port H is sampled as a set of general-purpo
 
 Together with the previously established facts:
 
-- The only active ICI input-capture vector in the pinned target is ICI0A; its capture enters the timer/engine-speed lineage and is a POS/crank-reference candidate, not a proven PHASE input.
+- The active ICI0A path remains the channel-0 capture route into timer/engine-speed lineage and is a POS/crank-reference candidate. A separate channel-1E capture path is now established in the 2027-01-02 PD4/TIO1E report as the firmware-side PHASE candidate.
 - The P0340-only `FFFF98CE` operand is a snapshot of `FFFF9984`; `sub_396CC` writes the source from `FFFF85D0` or a bounded/history update. Both branches are timer-derived, not measured cam phase.
 - Port C bit 1 is sampled as an SCI/control gate.
 - Port D bits 8–11 are selected as PULS0–PULS3 APC alternate outputs by `PDCRH=0x0055`; the PDDR checks belong to APC output/state qualification, not external GPIO sensor inputs. PD4/TIO1E is the separate capture candidate.
 - None of these target-side software paths maps an input to ECM terminal 65.
 
-Therefore, no target-side receive path from external ECM terminal 65 to an SH7058 pin, first consumer, cam edge counter, or measured cam-angle state is established. The Port H inputs remain possible diagnostic/switch inputs, but the exact external net assignment remains unknown.
+The PD4/TIO1E capture path is the strong firmware-side PHASE receiver candidate; however, no physical target-side net from external ECM terminal 65 through the F501 board to SH7058 PD4 has been established. The Port H inputs remain possible diagnostic/switch inputs, but the exact external net assignments remain unknown.
 
 ## 4. Next decisive evidence
 
@@ -88,3 +88,8 @@ RECORD_ONLY.
 ## 2027-01-02 Port D mux correction
 
 The active Port D setup uses `PDCRH=0x0055` for PULS0–PULS3 outputs. The prior discrete-input description is superseded. See the 2027-01-02 PD4/TIO1E PHASE receive-path cross-check.
+
+
+## 2027-01-02 PHASE receiver / Port D correction
+
+A separate target channel-1E capture path is established at PD4/TIO1E (falling-edge into GR1E, IME1E enabled, ISR consumes GR1E). This supersedes the earlier negative statement above about no receiver candidate. `PDCRH=0x0055` maps PD8–PD11 to PULS0–PULS3 APC outputs, not discrete GPIO sensor inputs. The external ECM65-to-PD4 board net and count-to-angle conversion remain unproven.
