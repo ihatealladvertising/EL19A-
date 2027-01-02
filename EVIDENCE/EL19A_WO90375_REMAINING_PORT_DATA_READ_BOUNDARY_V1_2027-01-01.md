@@ -25,7 +25,7 @@ The Port H, Port C and Port D input paths are not part of this negative group; t
 
 - Port H: `loc_34820` samples PHDR and converts selected pins into discrete state/mode flags.
 - Port C: PC1/PCDR.bit1 is used as a serial/control gate.
-- Port D: PD8–PD11/PDDR are sampled as discrete level gates in the APC/Timer11/Timer5 scheduling path.
+- Port D: active `sub_258A4` sets `PDCRH=0x0055` and routes PD8–PD11 to PULS0–PULS3 APC alternate outputs. The PDDR reads belong to APC output/state qualification, not GPIO sensor sampling.
 - Port A: PA0/TI0A is the sole active capture route, through ICI0A, and is a crank/POS interval candidate rather than proven PHASE.
 
 None of the Port H/C/D read consumers identified in these traces timestamps transitions, counts cam pulses, calculates a phase period, or produces a measured cam-angle word.
@@ -37,10 +37,10 @@ The evidence set now separates the candidates clearly:
 1. **PA0 / ICI0A:** actual active input capture; the ISR reads ICR0A and the downstream lineage feeds timer interval / engine-speed state. This is the best POS/crank-reference candidate, but the connector-to-board-to-pin join is still not proven.
 2. **Port H:** actual polled GPIO input bank; first consequential consumers include APP plausibility gating through `FFFF8602.bit7` and Mode 22 status composition through `FFFF35BB.bit2`. Not a cam-phase measurement.
 3. **Port C bit 1:** polled serial/control handshake gate; not cam phase.
-4. **Port D bits 8–11:** discrete APC/Timer11 selector-level gates; not cam phase.
+4. **Port D bits 8–11:** PULS0–PULS3 APC alternate outputs; their PDDR reads are output/state qualification, not discrete sensor inputs or cam phase.
 5. **P0340 `FFFF98CE`:** snapshot of `FFFF9984`; its source is written by `sub_396CC` from `FFFF85D0` or bounded/history timer-derived state. Not measured cam phase.
 
-The later 2027-01-02 timer/PFC cross-check establishes PD4/TIO1E as a separate channel-1E falling-edge capture candidate: PDCRL=0x0104, TIOR1C=0x06, TIER1A=0x0010, GR1E reads in INT_ATU12_IMI1AE. This is distinct from the PA0/ICI0A channel-0 POS/crank candidate and from the Port H/C/D GPIO readers. The ECM terminal 65 → board protection/conditioning → PD4/SH7058 package net is still not proven. Do not conclude the terminal assignment from firmware alone.
+The later 2027-01-02 timer/PFC cross-check establishes PD4/TIO1E as a separate channel-1E falling-edge capture candidate: PDCRL=0x0104, TIOR1C=0x06, TIER1A=0x0010, GR1E reads in INT_ATU12_IMI1AE. This is distinct from the PA0/ICI0A channel-0 POS/crank candidate, Port H GPIO state readers, and Port C serial/control input. PD8–PD11 are PULS outputs, not GPIO input readers. The ECM terminal 65 → board protection/conditioning → PD4/SH7058 package net is still not proven. Do not conclude the terminal assignment from firmware alone.
 
 ## 3. ECU identity and public hardware-document boundary
 
@@ -80,3 +80,8 @@ RECORD_ONLY.
 ## 2027-01-02 supersession note
 
 The earlier broad negative on any second capture input is withdrawn. See `EL19A_MR18DE_PHASE_RECEIVE_PATH_CROSSCHECK_V1_2027-01-02.md`: F501 routes PD4 to TIO1E, configures falling-edge capture into GR1E, enables IME1E, and services GR1E values in the IMI1E handler. The external terminal-65-to-board net and degree conversion remain open.
+
+
+## 2027-01-02 Port D mux correction
+
+The active `sub_258A4` setup writes `PDCRH=0x0055`, selecting PD8/PULS0, PD9/PULS1, PD10/PULS2 and PD11/PULS3. This supersedes the prior description of PD8–PD11 as GPIO inputs/discrete gates. Their PDDR accesses are APC pulse-output/state qualification. The distinct input-capture candidate is PD4/TIO1E.
