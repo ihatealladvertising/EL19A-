@@ -13,6 +13,7 @@
 # method_limits: summary aggregates resolved call-target edges, including bounded pointer-table alternatives and stack-proven register-indirect targets; an indirect table call can contribute multiple possible target edges at one call_pc
 # classification: structural call facts only; no semantic, physical or unit naming
 # call_summary_adjudication: recomputed from the post-batch04 graph; false data-region BSR words excluded; see EVIDENCE/EL19A_FUNCTION_BOUNDARY_AND_BSR_DECODE_ADJUDICATION_BATCH_04_2027-01-02.md
+# call_summary_adjudication: recomputed from current post-batch04/batch05 graph and 2027-01-02 fixed-helper register resolution; ten fixed-helper calls added, unresolved total 215; zero count mismatches
 function	start_pc	callees	callers	calls_out	calls_in	first_call_pc	last_call_pc
 INT_ATU02_ICI0A	025D5A	service_ATU11_timer_compare_and_state,sub_2088C,sub_21AC0,sub_21BE4,sub_220C0,sub_22918,sub_25A9C,sub_25B5C,sub_25D36,sub_28400,sub_28794,sub_43964,sub_43B6C,sub_4D33C,sub_5028A		34	0	00025F72	00026EEA
 INT_ATU11_IMI11A	027978	sub_21BE4		1	0	00027A14	00027A14
