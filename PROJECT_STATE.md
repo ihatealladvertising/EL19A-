@@ -6,7 +6,7 @@ Published `EVIDENCE/EL19A_PATH_B_SELECTOR21_AND_SELECTOR22_RETURN_CONTRACT_V30_2
 
 - Selector `0x21` / `sub_2EF6C` is a mixed return contract: raw `FFFF9BFF` exits are bounded by bit 6 set (`0x40–0x7F`, or `0xC0–0xFF` after the helper reload), an explicit `R0=1` table-validation exit, and generic message/SCI finalizer results. The raw values are outside 0–8; the explicit 1 is numerically in-domain, but its state meaning is unresolved.
 - Selector `0x22` / `sub_2E97C` returns generic message-state output except for the selector-`0x11` response-marker path, which overwrites R0 with fixed `0x5AA` when marker `FFFF2150+0x80B == 0x46` and `FFFF8460` is nonzero. Both classes are outside outer states 0–8.
-- Both child returns flow to the State-6 caller's `FFFF821C` store. Out-of-domain results miss the outer 0–8 compare chain on the next pass, but no runtime fault is inferred. Selector 0x21's raw byte and explicit 1 must not be described as globally out-of-domain.
+- Both child returns flow to the State-6 caller's `FFFF821C` store. Out-of-domain results miss the outer 0–8 compare chain on the next pass, but no runtime fault is inferred. Selector 0x21 must not be classified globally as out-of-domain because its explicit return of 1 is numerically within the outer-state range; the raw status-byte classes themselves are outside 0–8.
 - Static listing only. No message reception/transmission, live ECU behavior, flash operation, ROM/calibration/XML/XDF/A2L/tooling or hardware change is claimed. RECORD_ONLY; full flash chain NO-GO.
 
 
