@@ -10,7 +10,7 @@
 
 The separate ATU-II channel-1E receive path is not only configured and serviced: its ISR updates a renewal counter which is converted into the phase-classification byte that the ICI0A selector path later maps to `FFFF3382`.
 
-The proven static composition is:
+The proven static composition is a **cross-invocation state flow**, not a single interrupt's increment-then-lookup sequence:
 
 ```text
 PD4 / TIO1E falling-edge capture
@@ -25,7 +25,7 @@ PD4 / TIO1E falling-edge capture
 
 This closes the **static firmware dataflow edge** from the channel-1E capture service into the internal event-slot selector. It does not prove that ECM terminal 65 is physically wired to PD4 on the fitted F501 ECU, that each table branch executes on every live event, or that event slots 1–4 are physically cylinders 1–4. The physical cylinder-1 synchronization anchor remains unresolved.
 
-## 2. Channel-1E capture and renewal counter
+## 2. Channel-1E capture and stateful renewal counter
 
 The receiver setup and ISR are detailed in [the PHASE receive-path cross-check](EL19A_MR18DE_PHASE_RECEIVE_PATH_CROSSCHECK_V1_2027-01-02.md):
 
@@ -35,19 +35,28 @@ The receiver setup and ISR are detailed in [the PHASE receive-path cross-check](
 - The handler reads GR1E at several PCs and performs timer-interval calculations.
 - Under its handler/re-arm and history gates, PC `0x26FFE` reads `FFFF1101` (GBR `FFFF1054+0xAD`), increments it with a saturating byte operation, and PC `0x27022` writes the new value back.
 
-The increment is therefore a **phase-reference renewal/event counter update associated with the IMI1E handler**, not an unconditional count of all physical cam edges. The current static trace does not establish live event frequency, actual event arrival order, or whether every physical PHASE edge satisfies the ISR's software gates.
+This is one `FFFF1101` update branch, not the immediate precursor of the class store in the same invocation. The counter is **stateful shared phase-reference state**, not a monotonically increasing cam-edge count: the ICI0A state machine also clears it (Path A at `0x26C32`, and Path B at `0x26AA2`), and a separate IMI1E arming branch writes a sentinel before its own saturating increment. The static listing does not establish a one-to-one count of physical cam edges, live event frequency, or runtime ordering among these updates.
 
-## 3. Counter-to-class mapping and paired state writes
+## 3. Qualified counter-to-class mapping and paired state writes
 
-Later in the same IMI1E handler:
+The class-write block is on the IMI1E **main branch** reached when `FFFF1E64.bit0` is set. It is separate from the `0x26FAC–0x27022` counter-increment branch above. It also requires the one-time `FFFF866F.bit6` arming state to have been established; the first main-path arming pass exits before the class write.
 
-- PC `0x27546` reloads `FFFF1101`.
+On a later qualifying main-path invocation:
+
+- PC `0x27546` reloads the current `FFFF1101` state.
 - PCs `0x27548–0x2754E` compare the counter against 5.
 - If the counter is 0–4, PCs `0x27554–0x27558` index ROM table `0x13C1E`.
 - If it is 5 or greater, PC `0x27550` loads `IVECT1`; the low byte subsequently stored is `0x4E`. Treat this as an invalid/sentinel path, not a valid event class.
 - PCs `0x2755A–0x27562` store the same selected byte to:
   - `FFFF1146` at PC `0x27560` (GBR+0xF2; phase-class staging byte / F2).
   - `FFFF85C4[0]` at PC `0x27562` (the phase-classification byte consumed by the selector path).
+
+The arming/eligibility distinction is material:
+
+- If `FFFF1E64.bit0` is clear, the ISR takes the `0x26FAC` branch. Subject to its timer/re-arm gates, it can update `FFFF1101` at `0x27022`, but that branch exits through `0x270BE/0x276D4` and does not reach the class store at `0x27560–0x27562`.
+- If `FFFF1E64.bit0` is set, the ISR takes the main branch at `0x270D0`. If `FFFF866F.bit6` is still clear, the gate at `0x27212–0x27218` routes to the arming path at `0x276AC`: it sets `FFFF866F.bit6`, writes `IVECT1` (low byte `0x4E`) to `FFFF1101`, increments that byte at `0x276B8–0x276D2`, and exits. This arming pass does not perform the class store.
+- The class-writing block at `0x27546–0x27562` is eligible only on a subsequent main-path invocation when `FFFF866F.bit6` is already set and the intervening timer/scheduler path reaches that block.
+- The ATU02 ICI0A state machine can also clear `FFFF1101` at `0x26C32` (Path A) or `0x26AA2` (Path B). Therefore a value in the 0–4 lookup domain reflects the current shared phase-state history, not a direct edge ordinal without further chronology proof.
 
 The relevant ROM bytes are:
 
@@ -91,7 +100,7 @@ For counter values in the valid 1–4 range, composing `0x13C1E` with `0x13C0F` 
 | 4 | 2 | 3 | Requires ICI0A selector admission |
 | 5+ | `0x4E` sentinel | Not assigned | Outside the valid class table; downstream handling not promoted as a valid slot |
 
-Thus the cross-ISR counter-to-selector composition is **statically resolved** for counter values 1–4. It supplies internal event-slot values, not a proof of physical-cylinder identity.
+Thus the cross-ISR state-to-selector composition is **statically resolved conditionally** for counter values 1–4 when the qualified main-path class write occurs and the ICI0A selector admission gates later pass. These are internal event-slot values, not a direct count of four successive cam edges and not proof of physical-cylinder identity.
 
 ## 6. Shared-state and chronology caveats
 
@@ -101,7 +110,7 @@ The path has multiple writers and spans two interrupt services:
 2. `INT_ATU02_ICI0A` later/independently can read `FFFF1146`, map it through `0x13C23`, and write `FFFF85C4[0]` at PC `0x268CA`.
 3. The ICI0A selector path consumes `FFFF85C4[0]` and conditionally writes `FFFF3382` at PC `0x262E4`.
 
-The static listing establishes these writers, data dependencies and gates. It does not establish ISR scheduling priority in a live cycle, relative arrival chronology, atomicity across the two handlers, which writer last owns the class byte at a particular selector update, or what happens when a sentinel is observed. Do not assume that every IMI1E counter increment is followed by a selector write before another event can update the shared state.
+The static listing establishes these writers, data dependencies and gates. It does not establish ISR scheduling priority in a live cycle, relative arrival chronology, atomicity across the two handlers, which writer last owns the class byte at a particular selector update, whether an arming/sentinel pass has been followed by an ICI0A reset before a class write, or what happens when a sentinel is observed. Do not assume that every IMI1E counter increment is followed by a selector write before another event can update the shared state.
 
 The separate `FFFF85E4` field must not be confused with this selector bridge. It is a shared timer-derived interval field written by both the ICI0A-side `sub_257AC` and the IMI1E handler; its unit and conversion remain unresolved. The class/selector bridge identified here runs through `FFFF1101`, `FFFF1146`, and `FFFF85C4[0]`, not through a demonstrated `FFFF85E4 → FFFF3382` arithmetic conversion.
 
@@ -137,3 +146,15 @@ No ECU, ROM, calibration values, XML/XDF/A2L, axes, hardware, PCB, harness or fl
 - [WO90377 phase synchronization / selector / Mode $06 follow-up](EL19A_WO90377_PHASE_SYNC_SELECTOR_MODE06_FOLLOWUP_2026-12-26.md) — startup phase state, selector writer and remaining physical-cylinder sync boundary.
 
 RECORD_ONLY.
+
+
+## 10. 2027-01-02 startup/arming chronology qualification
+
+A later cross-check of the bounded startup/first-eligible ISR audit tightens the interpretation of `FFFF1101`:
+
+- The `0x26FFE–0x27022` increment belongs to the `FFFF1E64.bit0==0` ATU12 branch, which exits before the class-store block.
+- The `FFFF1E64.bit0==1` main branch tests `FFFF866F.bit6` at `0x27212–0x27218`. If clear, the first main-path visit arms the bit at `0x276AC–0x276B2`, writes `IVECT1` to `FFFF1101` at `0x276B6`, then increments/stores the sentinel byte at `0x276B8–0x276D2`; it exits without executing `0x27560–0x27562`.
+- A later main-path visit with `FFFF866F.bit6` already set can reach the qualified class-writing block at `0x27546–0x27562`, subject to intervening calculation/scheduler gates.
+- ICI0A Path A at `0x26BCC–0x26C32` clears `FFFF1101`; Path B at `0x26A9C–0x26AA2` also clears it. Thus the counter's 0–4 values are a shared phase-state domain that is created/reset across handlers, not a simple per-edge sequence.
+
+This supersedes any reading of the composed table rows as “the first four GR1E edges yield slots 2,4,1,3.” Only the conditional value mapping is established. The order in which the counter enters each valid value, the event that resets/restarts it, the class-writer invocation, and the first physical cylinder anchor remain open.
