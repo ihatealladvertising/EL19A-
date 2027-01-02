@@ -558,3 +558,11 @@ See `EL19A_PATH_B_SELECTOR02_SELECTOR06_SUB_2DE04_SUB_2DE10_RETURN_CONTRACT_V42_
 
 Both selector wrappers set their respective R4 argument (2 or 6), R5=0x11 in the JMP delay slot, then tail-JMP to sub_30830 without R0 normalization. Generic message-state return, outside outer states 0–8. No runtime event/failure inferred.
 
+
+
+## 2027-01-02 V43 — Count-below-2 State-6 return-domain reconciliation
+
+See `EL19A_PATH_B_STATE6_COUNT_LT2_PRIMARY_MAP_RETURN_DOMAIN_RECONCILIATION_V43_2027-01-02.md`.
+
+All 20 direct-map entries and unmatched generic fallback are accounted for. Sixteen direct-map entries return only values outside outer states 0–8. Four have numeric overlap: selectors 0x21, 0x27, 0x34 and 0x31. The next bounded trace should connect only those four producers to their subsequent outer-state handlers; do not assign state meaning from integers alone.
+
