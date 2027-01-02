@@ -566,3 +566,11 @@ See `EL19A_PATH_B_STATE6_COUNT_LT2_PRIMARY_MAP_RETURN_DOMAIN_RECONCILIATION_V43_
 
 All 20 direct-map entries and unmatched generic fallback are accounted for. Sixteen direct-map entries return only values outside outer states 0–8. Four have numeric overlap: selectors 0x21, 0x27, 0x34 and 0x31. The next bounded trace should connect only those four producers to their subsequent outer-state handlers; do not assign state meaning from integers alone.
 
+
+
+## 2027-01-02 V44 — Outer-state 0–8 consumer map
+
+See EL19A_PATH_B_OUTER_STATE0_TO8_RETURN_CONSUMER_MAP_V44_2027-01-02.md.
+
+Raw child return values 0–8 are consumed by distinct outer branches: 0 State-0 gate; 1 sub_2C164 then 2; 2 parser/phase gates; 3 progression logic; 4 sub_2CFB8; 5 sub_2C220; 6 sub_2C2C0; 7 sub_31354; 8 progression-count gate to 7 or reset 0. This gives downstream control flow only; no semantic naming or live execution inferred.
+
