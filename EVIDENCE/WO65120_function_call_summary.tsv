@@ -107,14 +107,13 @@ sub_2082	002082	sub_12FC,sub_15CC,sub_2040,sub_2082,sub_2AEC,sub_2B2E,sub_3446,s
 sub_2088C	02088C	sub_257AC,sub_25804	INT_ATU02_ICI0A,INT_ATU12_IMI1AE	2	2	000208A6	000208AC
 sub_209A6	0209A6	loc_215A4,loc_252CA,loc_369D0,loc_37424,loc_9A4F0,loc_9A51A,loc_C2A16,locret_70BCC,sub_21FFC,sub_2245C	INT_ATU31_IMI3A	10	1	00020AC2	00020B98
 sub_20DCE	020DCE	copy_longwords_by_size,evaluate_status_and_store_8630,loc_2131C,loc_249A4,loc_2B31E,loc_30F48,loc_31864,loc_36518,loc_38A2C,loc_3964C,loc_39FB4,loc_3A37C,loc_3A408,loc_3C478,loc_3E65A,loc_41D4C,loc_42548,loc_42994,loc_467CE,loc_47642,loc_47764,loc_47A84,loc_47B54,loc_4A03C,loc_4A340,loc_4AB6C,loc_4AB98,loc_4BBC4,loc_4BBD0,loc_4BCE8,loc_4BF48,loc_4C734,loc_4F8AC,loc_4FCDC,loc_50088,loc_50374,loc_51BF8,loc_53828,loc_5446C,loc_546B8,loc_5475C,loc_54D6C,loc_55264,loc_56B38,loc_57E9C,loc_58BF4,loc_59CC4,loc_5BE56,loc_5C6A8,loc_5CBA8,loc_5E8FA,loc_5EF00,loc_5F86C,loc_64AE8,loc_65724,loc_659EE,loc_65F5C,loc_660CC,loc_66BF4,loc_66C80,loc_67070,loc_671A2,loc_67388,loc_68024,loc_680DC,loc_682D0,loc_688C8,loc_689A4,loc_68C7E,loc_68CD0,loc_68D94,loc_695D2,loc_695FC,loc_696F0,loc_69DA4,loc_6A01C,loc_6A1B0,loc_6AD44,loc_6AEC8,loc_6C450,loc_6CCFE,loc_6CD6C,loc_6ECF0,loc_6ED00,loc_6ED2C,loc_6ED74,loc_6ED84,loc_6ED98,loc_706B6,loc_70788,loc_80908,loc_80EAC,loc_81048,loc_815B0,loc_82720,loc_827E0,loc_82CA8,loc_82D48,loc_836EC,loc_83ADA,loc_862F0,loc_88D44,loc_8B918,loc_8B944,loc_90590,loc_98714,loc_9A352,loc_AB056,loc_AE670,loc_B3E92,loc_BC200,loc_BC48C,loc_BD900,loc_BDBD0,loc_BF094,loc_C28FA,locret_521BC,locret_521C0,locret_5A01C,locret_80904,set_1DC0_bit2_clear_17DD_1843,sub_21FFC,sub_2245C,update_14A2_counter_and_track_max,update_state_2F14_and_status_bits	INT_TRAPA62	135	1	00020E20	00021212
-sub_20FEA	020FEA	sub_21406,sub_2147C,sub_2149E,sub_214D0,sub_214F4,sub_21510,sub_21526		9	0	00021350	000213E8
-sub_21406	021406	sub_2147C,sub_2149E,sub_214D0,sub_214F4,sub_21510	sub_20FEA	5	3	0002141C	0002142C
-sub_2147C	02147C		sub_20FEA,sub_21406	0	2		
-sub_2149E	02149E		sub_20FEA,sub_21406	0	2		
-sub_214D0	0214D0		sub_20FEA,sub_21406	0	2		
-sub_214F4	0214F4		sub_20FEA,sub_21406	0	2		
-sub_21510	021510		sub_20FEA,sub_21406	0	2		
-sub_21526	021526		sub_20FEA	0	1		
+sub_21406	021406	sub_2147C,sub_2149E,sub_214D0,sub_214F4,sub_21510	loc_2131C	5	3	0002141C	0002142C
+sub_2147C	02147C		loc_2131C,sub_21406	0	2		
+sub_2149E	02149E		loc_2131C,sub_21406	0	2		
+sub_214D0	0214D0		loc_2131C,sub_21406	0	2		
+sub_214F4	0214F4		loc_2131C,sub_21406	0	2		
+sub_21510	021510		loc_2131C,sub_21406	0	2		
+sub_21526	021526		loc_2131C	0	1		
 sub_21542	021542		sub_7434C	0	1		
 sub_21574	021574	sub_21642,sub_216A0,sub_21BE4	sub_7434C	3	1	0002158E	00021626
 sub_21642	021642	sub_71F74	sub_21574	1	1	00021694	00021694
@@ -1887,7 +1886,7 @@ unk_FFFF1020	FFFF1020		sci_send_message_type3	0	1
 update_saturating_counters	07A378	sub_21BE4		3	0	0007A3B0	0007A456
 word_FFFF1810	FFFF1810		sci_send_message_type3	0	1		
 word_FFFF1820	FFFF1820		sci_send_message_type3	0	1		
-loc_2131C	0002131C		sub_20DCE	0	1		
+loc_2131C	0002131C	sub_21406,sub_2147C,sub_2149E,sub_214D0,sub_214F4,sub_21510,sub_21526	sub_20DCE	9	1	00021350	000213E8
 update_state_2F14_and_status_bits	024740		sub_20DCE	0	1		
 evaluate_status_and_store_8630	024910		sub_20DCE	0	1		
 loc_249A4	000249A4		sub_20DCE	0	1		
