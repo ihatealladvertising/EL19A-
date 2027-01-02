@@ -29,7 +29,7 @@ This establishes the initial state of the following objects after the fill:
 
 The first ATU02 invocation increments `FFFF1132` from 0 to 1; it does not take the alternate reset path that sets `FFFF8684.bit7`. The first ATU12 invocation arms `FFFF866F.bit6` and advances `FFFF1101` to 1; it does not set the shared latch or execute the later F2 writer. Neither first invocation therefore determines the first physical cylinder.
 
-**Synchronization boundary:** this is a concrete firmware-initialized phase-state baseline, not a crank/cam-to-cylinder-one anchor. It does not establish interrupt arrival order, the first later event that sets the shared latch, or which selector value corresponds to the first firing after synchronization. The prior `IME1E` concern remains: no resolved setter for `TIER1A.bit4` was found, so the `INT_ATU12_IMI1AE` queue-shift code cannot be assumed to refresh the history at runtime.
+**Synchronization boundary:** this is a concrete firmware-initialized phase-state baseline, not a crank/cam-to-cylinder-one anchor. It does not establish interrupt arrival order, the first later event that sets the shared latch, or which selector value corresponds to the first firing after synchronization. The prior `IME1E` concern is superseded by the 2027-01-02 bounded receiver-path audit: `sub_243AE` writes `TIER1A=0x0010` (IME1E) and `TIOR1C=0x06` (falling-edge capture into GR1E), and `INT_ATU12_IMI1AE` reads GR1E and processes its timer intervals. This establishes the configured capture/ISR path, but still does not establish a live event, the physical ECM65-to-PD4 board net, or the first physical cylinder synchronization anchor.
 
 ## 2. Corrected `0x13C0F` table and the `FFFF3382` writer
 
@@ -105,3 +105,8 @@ P0300–P0304 DTC status bytes remain a separate reporting/state path and are no
 Next work should therefore focus on (1) tracing incoming `R0` to `0x262DA` and bounding its query domain; (2) identifying the phase/cam/crank event that anchors selector output to physical cylinder 1; (3) closing alternate `FFFF3382` write/copy paths; and (4) following descriptor-derived result pointers backward to the actual current-cycle and EWMA stores.
 
 **Change boundary:** read-only ROM, listing, and xref analysis. No ROM, LST, A2L, XDF, XML, calibration, workbook, scanner/tool, or live-ECU changes. No Finding/Recommendation record created. WO90377 remains **IN_PROGRESS / RECORD_ONLY**.
+
+
+## 2027-01-02 IMI1E enable correction
+
+The earlier statement that no setter for `TIER1A.bit4` was found is withdrawn. See `EL19A_MR18DE_PHASE_RECEIVE_PATH_CROSSCHECK_V1_2027-01-02.md` for the active PD4/TIO1E setup, capture mode, interrupt enable, handler reads and unresolved terminal-to-board mapping. The broader first-cylinder synchronization and Mode $06 writer questions remain open.
