@@ -289,6 +289,12 @@
       "blob_sha": "f55f626babfac406754f675a553bc3f1bf12aeaa",
       "lines": 145,
       "role": "bounded pinned-LST ETC/QH0/TVO function-boundary and scheduler/tail-call ownership adjudication; not final function census"
+    },
+    {
+      "path": "EVIDENCE/EL19A_FUNCTION_BOUNDARY_ADJUDICATION_BATCH_03_2027-01-02.md",
+      "blob_sha": "6898c5f957c00e0337be2bb89c3b503cb1477341",
+      "lines": 144,
+      "role": "bounded pinned-LST Z17 monitor runner, qualification junction and shared persistence boundary/call ownership adjudication; not final function census"
     }
   ],
   "correlation_counts": {
@@ -353,6 +359,48 @@
         "selector/table owner for 0x217F4 -> loc_36814",
         "remaining indirect/unhandled observations",
         "full function census"
+      ]
+    },
+    "boundary_adjudication_batch_03": {
+      "report_blob_sha": "6898c5f957c00e0337be2bb89c3b503cb1477341",
+      "status": "PARTIAL_BOUNDED",
+      "function_census_complete": false,
+      "generated_candidate_index_or_call_graph_rewritten": false,
+      "locally_adjudicated_functions": [
+        {
+          "name": "sub_A6B30",
+          "start": "0xA6B30",
+          "end_exclusive": "0xA6DD2",
+          "resolved_calls": 28,
+          "unique_targets": 26
+        },
+        {
+          "name": "sub_ABD58",
+          "start": "0xABD58",
+          "end_exclusive": "0xAC41A",
+          "resolved_calls_to_sub_71F74": 55
+        },
+        {
+          "name": "sub_71F74",
+          "start": "0x71F74",
+          "end_exclusive": "0x722F4",
+          "resolved_incoming": 236,
+          "resolved_outgoing": 14,
+          "unresolved_indirect_sites": [
+            "0x72044",
+            "0x7207A",
+            "0x7218E",
+            "0x721E4"
+          ]
+        }
+      ],
+      "z17_child_to_dtc_mapping_complete": false,
+      "remaining_limits": [
+        "computed callback targets in sub_71F74",
+        "Z17 child-to-DTC/slot mapping",
+        "full function census",
+        "remaining summary mismatches and indirect/unhandled observations",
+        "graph/access shard denominator reconciliation"
       ]
     }
   },
