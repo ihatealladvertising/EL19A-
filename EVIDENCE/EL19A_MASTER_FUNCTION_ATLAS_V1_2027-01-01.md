@@ -157,3 +157,15 @@ Key findings:
 - The neighboring `sub_36A08`, `sub_36A26`, `sub_36A80`, `sub_36D80`, `sub_36E02) and `sub_3717E` candidate boundaries were locally corroborated with their delay-slot instructions included.
 
 No generated index, graph, summary, unresolved/dispatch register or access shard was rewritten. The full census and WO90394 acceptance gates remain open.
+
+
+## 10. Third instruction-level function-boundary audit — 2027-01-02 (Z17 monitor/qualification/persistence)
+
+[EL19A function-boundary adjudication batch 03](EL19A_FUNCTION_BOUNDARY_ADJUDICATION_BATCH_03_2027-01-02.md) reviews the Z17 monitor runner, separate qualification junction and shared persistence layer.
+
+- `sub_A6B30`: retain `[0xA6B30,0xA6DD2)`; 28 resolved call instructions to 26 unique child/helper targets, with conditional gates/order preserved; RTS delay slot restores R12.
+- `sub_ABD58`: retain `[0xABD58,0xAC41A)`; one caller at `0x70858`, 55 calls to shared `sub_71F74`, and an RTS delay slot restoring R14.
+- `sub_71F74`: retain `[0x71F74,0x722F4)`; 236 resolved incoming calls, 14 resolved outgoing edges and four unresolved indirect callback sites at `0x72044`, `0x7207A`, `0x7218E` and `0x721E4`. The source owner is confirmed; the computed targets remain unresolved.
+- These remain three separate architecture roles: ordered child runner, mask/snapshot qualification junction and shared persistence/callback layer. The 55 writer calls do not establish child-to-DTC slots or a direct one-to-one chain.
+
+The generated candidate index, call graph, summary, unresolved/dispatch registers and relationship shards were not rewritten. The overall function census and Z17 child-to-DTC mapping remain open.
