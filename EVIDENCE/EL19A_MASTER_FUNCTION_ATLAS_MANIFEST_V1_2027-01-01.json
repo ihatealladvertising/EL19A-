@@ -228,19 +228,19 @@
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_INDEX_V1_2027-01-01.tsv",
       "blob_sha": "1ae5f353cfd5b1e089715aa836f3245feb5567ac",
       "rows": 1878,
-      "role": "Locally boundary-adjudicated function index; fixed-helper call counters synchronized; whole-ROM function census remains incomplete."
+      "role": "Locally adjudicated function-entry index after batch06; 1,878 retained entries, including the new loc_B0060 callback; whole-ROM function census remains incomplete."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_NODE_INDEX_V1_2027-01-01.tsv",
       "blob_sha": "c291e1c452f190b545aa46eba8282ec647fab511",
       "rows": 7937,
-      "role": "Function, code-target, basic-block, callback-table, pointer and non-code BSR observation nodes; ten resolved fixed-helper callsites replace ten unknown-target placeholders."
+      "role": "Current nodes for function entries, code/basic-block labels, both callback tables and their pointer words, embedded code-pointer table, and non-code BSR observations."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RELATIONSHIPS_V1_2027-01-01.tsv",
       "blob_sha": "b2ad1dafdf70afcd6a5972df159cee2eb538d62d",
       "rows": 10696,
-      "role": "Validated master relationship graph; ten fixed-helper calls now resolved, unresolved edge count reduced by ten; no extent or access rows changed."
+      "role": "Current typed provenance graph; integrates both sequential callback tables, literal/BSRF call targets and corrected function ownership; zero dangling endpoints or duplicate IDs."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_ROM_ACCESS_RELATIONSHIPS_V1_2027-01-01.tsv",
@@ -302,7 +302,7 @@
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_ATLAS_V1_2027-01-01.md",
       "blob_sha": "e12ae8dac29e8a3718668a9c899c9632ae52202a",
       "lines": 408,
-      "role": "Master Atlas report including callback ownership, pointer-map classification, sequential 122-entry sweep, boundary adjudication and ten fixed-helper register call resolutions."
+      "role": "Master Atlas including batch06 candidate decisions, both separate callback-table sweeps, call/access ownership and current integrated product counts."
     },
     {
       "path": "EVIDENCE/EL19A_FUNCTION_BOUNDARY_ADJUDICATION_BATCH_01_2027-01-02.md",
@@ -332,25 +332,25 @@
       "path": "EVIDENCE/WO65120_call_graph.tsv",
       "blob_sha": "4a376802eb7083bba35c59c7e563c9a2961a9e5b",
       "rows": 6324,
-      "role": "WO65120 resolved call graph including ten new fixed-helper register call edges in sub_20DCE."
+      "role": "Adjudicated WO65120 resolved call graph including the 122-entry TRAPA62 sweep, 62-entry ATU31 sweep, fixed helper targets and BSRF/literal-backed target resolutions."
     },
     {
       "path": "EVIDENCE/WO65120_function_call_summary.tsv",
       "blob_sha": "277bcf1a7d5c6826ba44182bd3d592f757225729",
       "rows": 2053,
-      "role": "Recomputed 1,993-row function-call summary; zero incoming/outgoing mismatches with 6,260 resolved call-target edges."
+      "role": "Recomputed 2,053-row summary; zero incoming/outgoing mismatches against 6,324 resolved call-target edges."
     },
     {
       "path": "EVIDENCE/WO65120_call_graph_unresolved.tsv",
       "blob_sha": "833ed632aa916c62f120f1b2fbcbe495d40e84fa",
       "rows": 213,
-      "role": "Remaining indirect/unhandled observations after resolving ten sub_20DCE fixed-helper calls."
+      "role": "213 remaining whole-image indirect/unhandled call observations after resolving fixed callback/helper targets."
     },
     {
       "path": "EVIDENCE/WO65120_dispatch_tables.tsv",
       "blob_sha": "23c76073e1507da73dd0e9b2208a304b3a524e9e",
       "rows": 209,
-      "role": "Dispatcher and callback pointer inventory including 122 off_2187C sequential callback slots."
+      "role": "Dispatcher/callback inventory including all 122 off_2187C TRAPA62 entries and 62 off_21760 ATU31 entries."
     },
     {
       "path": "EVIDENCE/EL19A_FUNCTION_BOUNDARY_AND_BSR_DECODE_ADJUDICATION_BATCH_04_2027-01-02.md",
