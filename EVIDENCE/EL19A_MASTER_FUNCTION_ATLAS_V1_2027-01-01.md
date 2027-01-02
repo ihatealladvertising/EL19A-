@@ -370,7 +370,7 @@ The graph now has 7,936 nodes and remains at 10,636 typed relationships; resolve
 Evidence: [sub_20DCE fixed-helper register callsite resolution](EL19A_SUB_20DCE_FIXED_HELPER_REGISTER_CALLSITE_RESOLUTION_2027-01-02.md), `CONTROL/WO65031.md`, `CONTROL/WO65103.md`, and the pinned current annotated listing. The full function census and other unresolved indirect observations remain open; no physical semantics are inferred.
 
 
-## 20. Index-only candidate and ATU31 callback reconciliation — batch 06 (2027-01-02)
+## 20. Index-only candidate and ATU31 callback reconciliation — batch 06 (2027-01-02) — snapshot superseded by §21
 
 The review of the remaining 20 function-index entries without exact call-summary label matches is complete for this bounded batch. Thirteen remain as legitimate reset/exception or interrupt-returning roots; these naturally lack ordinary function-call callers. The other seven boundary corrections comprise three false function entries from the index-only set and four related split/ownership corrections across the surrounding callback/copy code.
 
@@ -406,3 +406,27 @@ The 61 remaining broad-scan `VECTOR_TO_ISR_HANDLER` rows in the `0x21760–0x218
 The two callback tables now contribute **184 sequential invocation edges** and **184 slot-to-target relationships** in total (122 for `off_2187C`, 62 for `off_21760`). The graph has zero dangling endpoints, zero duplicate edge IDs, and no missing required relationship/provenance fields. The call summary recomputes exactly from the graph with zero incoming/outgoing mismatches; function-index call counters match the summary. The unresolved register and unresolved master-graph edges both contain 213 observations, with the newly resolved `0x20C5E` and `0x20F5A` removed from both.
 
 WO90394 remains **IN_PROGRESS**. Thirteen unmatched index-only rows remain as reset/interrupt roots; the whole-ROM function census is not complete. The other 279 broad pointer-map rows, remaining whole-image indirect calls, the `0x3675C` orphan code island, the `0xAF5B0` RTS/NOP island, Z17 child-to-DTC/slot mapping, and physical endpoint/units where not target-proven remain open. No ROM, calibration, A2L, XML/XDF, tooling, ECU state or hardware was changed.
+
+
+## 21. sub_86D9C R5 fixed-helper callsite resolution and graph integrity repair — 2027-01-02
+
+The pinned listing resolves the 21 remaining `JSR @R5` observations in the indexed `sub_86D9C` interval to the fixed helper `sub_224EC` at `0x000224EC`. At `0x873A8` and `0x873D4`, the same literal `off_8755C` loads `0x224EC` into R5; the delay slots at `0x873B0` and `0x873DA` preserve that pointer in the same stack slot `@(-h'FF1C+arg_FF58,r15)`. Each of the 21 callsites reloads that slot immediately before `JSR @R5`. The two literal-backed direct calls at `0x873AE` and `0x873D8` independently anchor the value to `sub_224EC`. A bounded pinned-listing search found the two stores, 21 reloads and one unrelated stack-slot use at a different offset; no other writer to this exact slot was found in the search.
+
+The 21 resolved PCs are: `0x873B8`, `0x873C2`, `0x873E6`, `0x873F4`, `0x87412`, `0x87422`, `0x87442`, `0x8744E`, `0x8746C`, `0x8747A`, `0x8748A`, `0x87498`, `0x874A6`, `0x874B4`, `0x874C2`, `0x874D0`, `0x874E0`, `0x87580`, `0x8759E`, `0x875AE`, `0x875BE`. The original callsite node IDs are retained as `RESOLVED_REGISTER_CALLSITE` observations; their 21 unknown-target placeholder nodes and 21 unresolved edges are removed. Twenty-one fixed-helper edges (`FIXEDJSR002–FIXEDJSR022`) now connect `FN_086D9C` to `FN_0224EC`. `sub_86D9C` changes from 24 to 45 outgoing calls; `sub_224EC` changes from 601 to 622 incoming calls. The call summary and function-index counters match the revised call graph. Both function extents remain index-derived candidates; this is a call-target-only adjudication.
+
+A graph-integrity check found two duplicate relationship IDs on batch-06 `loc_B0060` membership rows. Only those identifiers were re-keyed: the second `R1` became `R1904`, and the second `Z1` became `Z1773`; the endpoint, relationship type, direction, source PC, span, details and provenance fields are unchanged. See `EL19A_MASTER_FUNCTION_RELATIONSHIP_EDGE_ID_COLLISION_REPAIR_2027-01-02.md`.
+
+### Reconciled master counts after §21
+
+| Product | Current |
+|---|---:|
+| Function index rows | **1,878** |
+| Node index rows | **7,916** |
+| Typed relationships | **10,696** |
+| Resolved call-target edges | **6,345** |
+| Unresolved call observations | **192** |
+| Function-call summary rows | **2,053** |
+| Dispatch rows | **209** |
+| ROM/RAM access rows | **23,630** (1,053 ROM + 22,577 RAM) |
+
+The typed graph has zero dangling endpoints, zero duplicate node IDs and zero duplicate relationship IDs. The call graph and summary have zero incoming/outgoing mismatches; function-index call counters match the summary. All 23,630 memory-access rows and the six RAM-shard denominators are unchanged. The whole-ROM function census remains incomplete; Z17 child-to-DTC/slot mapping and the other previously listed atlas gaps remain open. No ROM, calibration, A2L, XML/XDF, ECU state or hardware was changed.
