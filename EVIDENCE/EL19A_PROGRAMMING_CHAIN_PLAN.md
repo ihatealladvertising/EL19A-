@@ -486,3 +486,11 @@ See `EL19A_PATH_B_SELECTOR_A4_SUB_2F864_RETURN_CONTRACT_V33_2027-01-02.md`.
 
 Selector 0xA4 / sub_2F864 has generic message-state returns, the direct sub_2B792(R4=A4,R6=3) class (0x0A or FFFF82E4|0x80), and two fixed store-index returns (0x674 and 0x8D). All traced completed exits are outside outer states 0–8. No runtime event/failure inferred.
 
+
+
+## 2027-01-02 V34 — State-6 selector-0xAC return contract
+
+See `EL19A_PATH_B_SELECTOR_AC_SUB_2FEFC_RETURN_CONTRACT_V34_2027-01-02.md`.
+
+Selector 0xAC / sub_2FEFC returns fixed 0x83C, generic sub_30830 message-state output, or fixed 0x372 after its final sub_2B734 response-builder call. All are outside outer states 0–8. No runtime event/failure inferred.
+
