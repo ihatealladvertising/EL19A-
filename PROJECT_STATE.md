@@ -1,5 +1,14 @@
 # EL19A Project State
 
+## Current static checkpoint — 2027-01-02 (Path-B State-6 selector 0x32, V40)
+
+Published `EVIDENCE/EL19A_PATH_B_SELECTOR32_SUB_30540_RETURN_CONTRACT_V40_2027-01-02.md` for count-below-2 State-6 child `sub_30540`.
+
+- Zero, greater-than-0x0C, or lookup-sentinel paths call `sub_30830` and propagate generic message-state R0.
+- Selector-specific set status bits route through response construction, `sub_2B792(R4=0,R6=0)`, and final `sub_2B734`; that generic finalizer R0 survives, while the earlier helper result is temporary.
+- When those status gates are clear, the child directly returns the call-specific `sub_2B792(R4=0,R5=0x78,R6=3)` result: `U8[FFFF82E4] & 0x7F`. This differs from the previously audited nonzero-R4 helper route and can numerically overlap outer states 0–8.
+- Selector 0x32 is mixed/potentially overlapping; source-byte domain and state meaning unresolved. RECORD_ONLY; full flash chain remains NO-GO. No ROM/calibration/XML/XDF/A2L/tool/ECU/hardware change.
+
 ## Current static checkpoint — 2027-01-02 (Path-B State-6 selector 0x31, V39)
 
 Published `EVIDENCE/EL19A_PATH_B_SELECTOR31_SUB_306D0_RETURN_CONTRACT_V39_2027-01-02.md` for the count-below-2 State-6 child `sub_306D0`.
