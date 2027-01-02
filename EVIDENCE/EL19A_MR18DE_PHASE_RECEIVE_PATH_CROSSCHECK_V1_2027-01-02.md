@@ -93,7 +93,8 @@ The ISR's arithmetic establishes timestamp/interval processing; it does **not** 
 | IMI1E handler consumes GR1E timer values | High — direct reads and subsequent arithmetic in target ISR |
 | This receive path corresponds to MR18DE PHASE terminal 65 | Strong functional match; physical terminal-to-PCB net remains open |
 | GR1E delta reaches a downstream interval state (`FFFF1C50`, `FFFF85E4`) | High — direct ISR arithmetic and stores; units/meaning remain unresolved |
-| GR1E interval state directly feeds `FFFF85C4` / `FFFF3382` phase-cylinder selection | Not established by this pass |
+| GR1E/IMI1E service can update the class consumed by `FFFF3382` | High — `FFFF1101` → `0x13C1E` → `FFFF85C4[0]`; ICI0A path maps it through `0x13C0F` to `FFFF3382` under its admission gates |
+| `FFFF85E4` interval field directly feeds `FFFF3382` | Not established; it is a shared timer-derived interval field with multiple writers |
 | Captured values are already degrees of cam or crank angle | Not established |
 | A one-shot VVT calibration can safely use the AF72 raw Z values as degrees | Not established; keep numeric changes on hold |
 
@@ -101,7 +102,7 @@ The ISR's arithmetic establishes timestamp/interval processing; it does **not** 
 
 The highest-value next step is a part-number-matched F501 ECU board schematic/PCB net trace, or an already available board image with enough detail to trace **ECM terminal 65 → protection/conditioning → SH7058 PD4/TIO1E (FP-256H lead 253 / BP-272 ball D2, subject to package confirmation)**. Keep the POS terminal-61 / PA0 join separate.
 
-The next software boundary is whether the GR1E-derived `FFFF1C50` / `FFFF85E4` interval state feeds `FFFF85C4` phase classification or the `FFFF3382` cylinder selector, and what timer clock/event reference defines it. This pass does not establish a direct GR1E-to-`FFFF3382` path, first-cylinder anchor, or counter-to-angle conversion. Do not infer an AF72 degree/count scale from the mechanical 40° VVT envelope.
+The GR1E/IMI1E-to-selector path is now statically connected through a separate event-renewal/classification route: `FFFF1101` is mapped by ROM `0x13C1E`, and the result is stored to `FFFF85C4[0]` (and FFFF1146) at PCs `0x27560–0x27562`; the ICI0A selector consumer maps the class through `0x13C0F` to `FFFF3382` at `0x262D6–0x262E4`, subject to nonzero-class and additional event-validity gates. See `EL19A_GR1E_PHASE_CLASS_TO_FFFF3382_EVENT_SELECTOR_TRACE_V1_2027-01-02.md`. The separate `FFFF85E4` interval field remains shared timer-derived state and is not proven to be the direct selector input. First-cylinder anchoring, live ISR chronology/writer precedence, physical terminal-65-to-PD4 board net, and counter-to-angle conversion remain open. Do not infer an AF72 degree/count scale from the mechanical 40° VVT envelope.
 
 No physical measurement, flash, ECU operation, ROM edit, calibration edit, axis edit, XML/XDF/A2L edit or hardware change was made. V23 remains canonical; V24 remains a noncanonical preview.
 
@@ -125,3 +126,8 @@ The `PDCRH=0x0055` setting in the same active `sub_258A4` initialization selects
 ### GR1E interval-data boundary
 
 The explicit PC `0x27034` path establishes the arithmetic sequence — captured `GR1E` minus retained `FFFF1290`, stored at `FFFF1C50`. The handler subsequently produces a derived value at `FFFF85E4`, which the separate timer-capture consumer uses to calculate `FFFF8596`. This confirms consequential timing dataflow but not cam-angle units. No direct producer-to-consumer join from these fields to `FFFF85C4` or `FFFF3382` was demonstrated here.
+
+
+## 2027-01-02 selector bridge correction
+
+The earlier §7/§8 statement that the GR1E-derived service did not connect to `FFFF85C4` / `FFFF3382` is superseded. The static bridge is through the IMI1E phase-reference renewal counter `FFFF1101`, not through a proven `FFFF85E4` angle calculation: `FFFF1101` → ROM `0x13C1E` → paired stores to `FFFF1146` and `FFFF85C4[0]` at PCs `0x27560–0x27562`; the ICI0A consumer then maps `FFFF85C4[0]` through ROM `0x13C0F` to `FFFF3382` at `0x262D6–0x262E4` when its admission checks pass. The dedicated [GR1E-to-selector trace](EL19A_GR1E_PHASE_CLASS_TO_FFFF3382_EVENT_SELECTOR_TRACE_V1_2027-01-02.md) records the counter/class/slot composition and its caveats. `FFFF85E4` remains a separate, shared timer-interval field. Physical wiring, ISR chronology, first-cylinder synchronization and count-to-angle units remain unresolved.
