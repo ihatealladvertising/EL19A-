@@ -220,3 +220,41 @@ Check D — flash handoff (blocker 9, bus-visible part):
 - Pass: the observed bus behaviour matches the item above.
 - Fail: a response contradicts a static anchor. Record the raw frame and stop.
 - Stop: the M6 stop criteria apply. No ROM, calibration, XML/XDF, A2L, LST, workbook or tooling change. No flash write without separate authorization.
+
+
+## Addendum V3 — static safety correction to M6 bus-side plan (2027-01-02)
+
+This addendum supersedes any interpretation of Addendum V2 that labels an OpenPort 2.0 `SNIFF_MODE` capture as electrically listen-only or treats Check A's “answer with no bus error” as a non-destructive safety pass.
+
+### OpenPort capture mode
+
+The user's identified OpenPort firmware is `1.17.4877`. The reverse-engineered OpenPort 2.0 protocol study, measured against that firmware and compared with Tactrix's DLL, reports that `SNIFF_MODE` is accepted but ignored: the CAN controller still acknowledges frames, and the study documents a transmit operation on a channel opened with the flag. Therefore:
+
+- A J2534 `SNIFF_MODE` flag is not evidence of an electrically listen-only CAN connection.
+- An RX-oriented capture may still make the adapter a second CAN participant by acknowledging frames.
+- K-line passive behaviour must be validated separately; the CAN measurement does not establish K-line behaviour.
+- Record the adapter/driver/DLL version and exact capture mode, but do not label a capture “passive/listen-only” unless independently validated.
+
+Reference: [OpenPort 2.0 wire-protocol study, §§8 and 10](https://github.com/bisak/openport-j2534/blob/main/docs/PROTOCOL.md).
+
+### Check A — source byte 0x27
+
+The static mapping remains correct: source byte `0x27` maps through `0x165F0` to parser ID 8; parser pointer `0x1647C` resolves to `sub_B7AA6`; later callback pointer `0x16480` resolves to `sub_B86C0`. The ID-8 parser has conditional paths to the same watchdog/timer/exception-control routine, including the separate pending-callback route.
+
+Consequently, a response with no bus error is not a non-destructive pass criterion. **Keep active Check A transmission on hold in the static phase.** Any later live evaluation is a separately supervised shop decision and is not authorized by this static addendum.
+
+### Checks B–D
+
+- **B — timeout:** no static timeout constant is established. A timeout is a measured result only and should not be represented as a target-derived value.
+- **C — progression:** preserve the no-induced-framing-error rule. Bus-visible response changes cannot establish internal PC1/RxD1 level, SCI1 FER, `FFFF82E0.bit6`, or the progression word.
+- **D — programming session:** session entry is an active state transition, even when no erase/write command follows. No programming-session request is part of this static work.
+
+### Recovery boundary
+
+Renesas SH7058F on-board programming documentation identifies `H'40` as the boot-protocol transition to programming/erasing state and states that this transition erases both the user MAT and user boot MAT. It is destructive and is not a boot-mode “presence” probe. The same application note has a prose/table inconsistency around `H'20` and `H'10`; resolve it against the exact applicable manual/device marking before any tuner-prepared script. No boot command script is authorized or supplied here.
+
+References:
+- [Renesas SH7058F on-board programming note, §5.1, Tables 5.1–5.2](https://www.renesas.com/en/document/apn/sh7058f-group-018-m-process-f-ztat-microcomputer-board-programming)
+- [Renesas SH7058 hardware manual, §4.1, Table 4.1](https://www.renesas.com/en/document/mah/sh-2e-sh7058-f-ztat-tm-hardware-manual?r=1054746#page=114)
+
+**Disposition:** static documentation correction only. No ECU, J2534, live bus, boot-mode, pin, RAM/SFR or flash operation was performed. This addendum does not amend the historical user-stated G1 entry in V2 into bench evidence or an authorization for this task.
