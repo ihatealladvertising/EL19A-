@@ -30,7 +30,7 @@ After the helper returns, the child executes only:
 - GBR restore at `0x2F44A`;
 - PR restore at `0x2F44C`;
 - saved R14/R13/R12/R11/R10/R9 restores at `0x2F44E–0x2F458`;
-- RTS at `0x2F45A), with R8 restored in its delay slot `0x2F45C`.
+- RTS at `0x2F45A`, with R8 restored in its delay slot `0x2F45C`.
 
 None of these instructions assigns R0. Therefore the single completed return path propagates the R0 produced by `sub_2B734`.
 
