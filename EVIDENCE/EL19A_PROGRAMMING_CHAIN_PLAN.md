@@ -494,3 +494,11 @@ See `EL19A_PATH_B_SELECTOR_AC_SUB_2FEFC_RETURN_CONTRACT_V34_2027-01-02.md`.
 
 Selector 0xAC / sub_2FEFC returns fixed 0x83C, generic sub_30830 message-state output, or fixed 0x372 after its final sub_2B734 response-builder call. All are outside outer states 0–8. No runtime event/failure inferred.
 
+
+
+## 2027-01-02 V35 — State-6 selector-0x3B return contract
+
+See `EL19A_PATH_B_SELECTOR_3B_SUB_308B0_RETURN_CONTRACT_V35_2027-01-02.md`.
+
+Selector 0x3B / sub_308B0 routes through direct sub_2B734, nested sub_30AD4→sub_2B734, or sub_30830. The child and nested epilogues preserve R0; all traced completed exits propagate generic message-state output outside outer states 0–8. No runtime event/failure inferred.
+
