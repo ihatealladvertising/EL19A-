@@ -40,7 +40,7 @@ Target routine `sub_258A4` configures Port D from the port-register block:
 
 The Renesas SH7058 manual defines PD4MD as the selector for PD4/TIO1E: 0 is GPIO; 1 selects the ATU-II TIO1E input-capture/input-output-compare function. It also states that PFC must be configured when an ATU-II external pin is used. Therefore the target's `PDCRL=0x0104` and `PDIOR=0x30EF` form a coherent PD4/TIO1E input configuration. The same `sub_258A4` call sets `PDCRH=0x0055`, selecting PD8/PULS0, PD9/PULS1, PD10/PULS2 and PD11/PULS3 as alternate-function APC pulse outputs; those four pins must not be treated as additional GPIO sensor inputs.
 
-Renesas' package table maps TIO1E to FP-256H lead 253 / BP-272 ball D2. This is a package pin-function reference only; the exact fitted package and PCB net still need confirmation.
+Renesas' package table maps TIO1E to FP-256H lead 253 / BP-272 ball D2. This is a package pin-function reference only; the exact fitted package and PCB net still need confirmation. Keep the external **ECM terminal 65** numbering separate from the MCU package lead/ball numbering.
 
 ## 4. Target timer setup and interrupt enable
 
