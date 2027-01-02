@@ -46,7 +46,7 @@ Terminal 73 → PCB driver → PB5/TO7B is a separate output-side join and must 
 
 ## 4. Existing software disposition
 
-- The active ICI0A / PA0 path remains the single established input-capture path, a POS/crank-reference candidate; it is not proven to be terminal 61 and is not proof of terminal 65.
+- The active ICI0A / PA0 channel-0 capture path remains a POS/crank-reference candidate; it is not proven to be terminal 61. A separate channel-1E capture path at PD4/TIO1E is the firmware-side PHASE candidate; it is not yet physically joined to terminal 65.
 - Port H inputs are periodically sampled as discrete state/mode flags; their first identified consumers are APP plausibility and diagnostic/status composition, not measured cam phase.
 - Port C bit 1 is a serial/control gate.
 - Port D bits 8–11 are muxed to PULS0–PULS3 APC alternate outputs by `PDCRH=0x0055`; their PDDR accesses are output/state qualification, not external discrete input samples. The separate PHASE capture candidate is PD4/TIO1E.
@@ -68,3 +68,8 @@ RECORD_ONLY.
 ## 2027-01-02 Port D mux correction
 
 The active Port D PFC configuration selects PD8–PD11 as PULS0–PULS3 outputs. This supersedes any description of them as sensor input candidates. The PD4/TIO1E receive path is documented in the 2027-01-02 PHASE receive-path cross-check.
+
+
+## 2027-01-02 capture-path count correction
+
+The prior phrase “single established input-capture path” is superseded. The target has at least two configured capture routes in the reviewed firmware: PA0/TI0A/ICI0A (channel 0; POS/crank candidate) and PD4/TIO1E/GR1E/IMI1E (channel 1E; PHASE candidate). Neither external terminal-to-board net has been proven.
