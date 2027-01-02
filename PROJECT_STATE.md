@@ -1,5 +1,14 @@
 # EL19A Project State
 
+## Current static checkpoint — 2027-01-02 (Path-B outer State-3 progression fan-out, V48)
+
+Published `EVIDENCE/EL19A_PATH_B_OUTER_STATE3_PROGRESSION_FANOUT_V48_2027-01-02.md` for the consumer entered when U32[FFFF821C]=3.
+
+- If U32[FFFF8220] is zero, the path selects state 5.
+- If it is nonzero, FFFF8444+4 bits7:6 or FFFF82DC+6.bit4 set selects state 6; otherwise U32[FFFF8224]=2 selects state 8; otherwise FFFF82DC+0x0B nonzero retains 3, while zero selects 6.
+- The selected state-5/6/8 consumers run in the same sub_2B4A4 invocation: state 5 calls sub_2C220 and selects 0/4; state 6 calls sub_2C2C0 and stores its return; state 8 uses progression count to select 7 or reset to 0.
+- Selector-0x31 raw return 3 therefore enters a multi-gate progression, not a fixed terminal meaning. Static only; no runtime transition inferred. RECORD_ONLY; full flash chain remains NO-GO.
+
 ## Current static checkpoint — 2027-01-02 (Path-B outer State-2 admission gates, V47)
 
 Published `EVIDENCE/EL19A_PATH_B_OUTER_STATE2_ADMISSION_AND_CHECKSUM_GATES_V47_2027-01-02.md` for the outer consumer entered when U32[FFFF821C]=2.
