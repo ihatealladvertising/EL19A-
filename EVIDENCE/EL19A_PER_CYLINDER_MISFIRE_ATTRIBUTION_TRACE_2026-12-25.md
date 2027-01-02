@@ -14,7 +14,7 @@ The investigation has moved from the shared B-family qualification path to a can
 3. sub_7B5B8 has separate branches for selector values 1, 3, 4 and 2, consumes captured interval state associated with FFFF17D0, and stores derived results at FFFF2D64, FFFF2D68 and FFFF2D6C.
 4. These structures are plausible intermediate per-cylinder attribution state. They are not yet proven to be the A2–A5 Mode $06 result counters.
 
-The 2026-12-26 follow-up resolved the local selector lookup-to-store chain: `FFFF85C4[0]` is read at `0x262D6`, indexes ROM table `0x13C0F` at `0x262DE`, and the table byte is stored to `FFFF3382` at `0x262E4`. A 2027-01-02 cross-ISR trace now resolves its normal upstream class source: IMI1E renewal counter `FFFF1101` → ROM `0x13C1E` → `FFFF85C4[0]` / F2 staging. The first five bytes of `0x13C0F` are `00 04 03 02 01`; the counter table `0x13C1E–0x13C22` is `00 03 01 04 02`. The old `00 00 00 3D` byte claim remains withdrawn as a base64 line-break decoding error. Runtime ISR ordering, shared-state writer precedence and alternate `FFFF3382` writers remain open.
+The 2026-12-26 follow-up resolved the local selector lookup-to-store chain: `FFFF85C4[0]` is read at `0x262D6`, indexes ROM table `0x13C0F` at `0x262DE`, and the table byte is stored to `FFFF3382` at `0x262E4`. The 2027-01-02 cross-ISR trace establishes at least three class writers to `FFFF85C4[0]`: IMI1E `0x27562` from `FFFF1101` through `0x13C1E`; ICI0A F2 mirror `0x268CA` through `0x13C23`; and ICI0A Path-A remap `0x26D00` through `0x13C14`. Their source-to-slot compositions differ. The first five bytes of `0x13C0F` are `00 04 03 02 01`; the counter table `0x13C1E–0x13C22` is `00 03 01 04 02`; the Path-A table `0x13C14–0x13C18` is `00 02 04 01 03`; and the F2 mirror table `0x13C23–0x13C27` is `00 01 02 03 04`. The old `00 00 00 3D` byte claim remains withdrawn as a base64 line-break decoding error. Runtime ISR ordering, shared-state writer precedence and alternate `FFFF3382` writers remain open.
 
 ## 1. Mode $06 result endpoints already established
 
@@ -88,7 +88,7 @@ The separate selector-2 handling in sub_7B22E is further evidence that value 2 i
 | sub_7A4D8 performs selector-indexed UWORD updates in several FFFF2D2C-relative series | Target-side indexed-update path identified |
 | sub_7B5B8 consumes interval state and distinguishes selector values 1, 3, 4 and 2 | Target-side consumer structure identified |
 | FFFF3382 is definitively the current cylinder number | Not established; the new trace resolves an internal event-slot composition, but physical first-cylinder synchronization and slot-to-cylinder mapping remain open |
-| ROM 0x13C0F is part of the FFFF3382 writer path | Confirmed; query is `FFFF85C4[0]`, whose normal IMI1E source is `FFFF1101` → `0x13C1E`; sentinel and dynamic ISR-order cases remain qualified |
+| ROM 0x13C0F is part of the FFFF3382 writer path | Confirmed; query is `FFFF85C4[0]`; at least three source writers are identified (`0x13C1E`, `0x13C14`, `0x13C23`) with distinct compositions; live precedence remains unresolved |
 | Intermediate arrays map one-to-one to A2–A5 current-cycle Mode $06 counters | Not established |
 | Current-cycle counters are reset/renewed at a specific engine-cycle boundary | Not established |
 | Current-cycle values are folded into the ten-cycle EWMA by a specific target update | Not established |
@@ -133,7 +133,7 @@ See [WO90377 phase-sync, selector lookup, and Mode $06 producer bridge](EL19A_WO
 
 - Path-B startup through `sub_24EA8` zero-fills `FFFF85C4=0`, `FFFF866D=0`, `FFFF866F=0`, `FFFF8684=0`, `FFFF1101=0`, `FFFF1132=0`, and `FFFF1146=0`. The first ATU02 branch increments `FFFF1132` to 1; the first ATU12 branch arms bit6 and increments `FFFF1101` to 1. Neither sets `FFFF8684.bit7`. This is the software startup baseline, not a physical cylinder-1 synchronization point.
 - Corrected target table bytes `ROM[0x13C0F..0x13C13] = 00 04 03 02 01`. The former `00 00 00 3D` claim is withdrawn as a base64 offset-decoding error.
-- One statically resolved normal `FFFF3382` writer is present at `0x262E4`; source data comes from `ROM[0x13C0F + U8[FFFF85C4[0]]]` at `0x262DE`. The normal class source is connected to IMI1E renewal counter `FFFF1101` through `0x13C1E`; counter values 1–4 map to classes 3,1,4,2 and internal slots 2,4,1,3. Counter 5+ takes the `0x4E` sentinel route. Alternate `FFFF3382` writers, ISR chronology and physical slot-to-cylinder mapping remain open.
+- The normal `FFFF3382` selector consumer reads `U8[FFFF85C4[0]]` at `0x262D6`, maps it through `0x13C0F` at `0x262DE`, and stores the slot at `0x262E4`. At least three class writers are identified: IMI1E `0x27562` (`FFFF1101` through `0x13C1E`), ICI0A F2 mirror `0x268CA` (through `0x13C23`), and ICI0A Path-A remap `0x26D00` (through `0x13C14`). Source values 1–4 therefore produce source-specific internal slot permutations: IMI1E 2,4,1,3; ICI0A Path A 3,1,4,2; ICI0A mirror 4,3,2,1. The IMI1E counter's 5+ sentinel route is `0x4E`; do not generalize it to the F2 sources. The complete alternate `FFFF3382` writer census, live ISR chronology and physical slot-to-cylinder mapping remain open.
 - A2–A5 endpoint addresses remain descriptor-identified. The corrected fixed-EA xref has zero resolved rows at all eight exact endpoint addresses. The formatter/descriptor parser is not the result producer, and no edge to the intermediate selector arrays or current-to-EWMA writer has been proven.
 
 
@@ -151,3 +151,10 @@ The old MEDIUM-confidence physical-cylinder interpretation based on branch-order
 ## 2027-01-02 selector query and slot-domain supersession
 
 The prior `incoming R0 source and valid domain remain open` wording is superseded for the normal static path: query at `0x262DA` is `U8[FFFF85C4[0]]`, whose upstream IMI1E source is `FFFF1101` → ROM `0x13C1E`. Valid renewal-counter values 1–4 compose to internal slots 2,4,1,3 through ROM `0x13C0F`; 0 maps to the null class and 5+ takes the `0x4E` sentinel path. The remaining open domain questions concern dynamic ISR ordering, alternate `FFFF3382` writers, and physical cylinder synchronization. The 1→3→4→2 branch-order correlation is not promoted to a slot-to-cylinder assignment.
+
+
+## 2027-01-02 three-writer and same-handler ordering correction
+
+The selector path is pipelined through shared state. The ICI0A consumer reads `FFFF85C4[0]` and writes `FFFF3382` at PCs `0x262D6–0x262E4`. The ICI0A F2-mirror class write at `0x268CA` and Path-A remap at `0x26D00` occur later in the same handler's code flow; no backward branch to `0x262D0` was found. Those ICI0A writes therefore prepare class state for a subsequent selector pass, not the earlier selector read in that same invocation. The IMI1E class write at `0x27562` is in a separate ISR and may populate the shared class before a subsequent ICI0A selector pass, depending on live interrupt chronology. All three mappings are now recorded in [the GR1E phase-class to FFFF3382 trace](EL19A_GR1E_PHASE_CLASS_TO_FFFF3382_EVENT_SELECTOR_TRACE_V1_2027-01-02.md).
+
+The old physical-cylinder proposal based on the downstream branch order matching the MR18DE 1–3–4–2 firing sequence remains a correlation only. No internal slot is assigned to a physical cylinder until the first-cylinder phase anchor is proven.
