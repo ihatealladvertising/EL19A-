@@ -745,7 +745,7 @@
       "index_only_labels": 13,
       "summary_only_labels": 203,
       "function_index_summary_count_mismatches": 0,
-      "notes": "Summary reconciled from 6,422 resolved call-target edges including fixed-helper stack-proven calls, event dispatch, sequential callback alternatives, and the R6 batches 08–10. Batch10 adds two sub_808BC -> sub_71F74 fixed-helper calls. Summary-only labels include callback-table targets and internal code labels; they are not blanket function promotions."
+      "notes": "Summary reconciled from 6,422 resolved call-target edges including fixed-helper stack-proven calls, event dispatch, sequential callback alternatives, and the R6 batches 07–10. Batch10 adds two sub_808BC -> sub_71F74 fixed-helper calls. Summary-only labels include callback-table targets and internal code labels; they are not blanket function promotions."
     },
     "full_function_census_complete": false,
     "z17_child_to_dtc_mapping_complete": false,
