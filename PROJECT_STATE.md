@@ -1,5 +1,14 @@
 # EL19A Project State
 
+## Current static checkpoint — 2027-01-02 (Path-B State-6 selector 0x27, V36)
+
+Published `EVIDENCE/EL19A_PATH_B_SELECTOR27_SUB_2FC6C_RETURN_CONTRACT_V36_2027-01-02.md` for count-below-2 State-6 child `sub_2FC6C`.
+
+- Secondary selector 1: validation failures propagate generic `sub_30830` message-state output; accepted path calls `sub_2B734` and `sub_31382`, then explicitly returns `R0=1`.
+- Secondary selector 2: rejection branches call `sub_30830` but then explicitly set `R2=0`, converted to final `R0=0`; accepted response path returns `U8[FFFF82E2] | 0x08` after `sub_2B734`. That byte has bit3 set and can numerically equal 8; its producer domain remains open.
+- Unsupported secondary selector propagates generic `sub_30830` output.
+- Selector 0x27 is mixed and overlaps the outer state-number domain through returns 0, 1, and potentially 8. No semantics assigned; RECORD_ONLY; full flash chain remains NO-GO. No ROM/calibration/XML/XDF/A2L/tool/ECU/hardware change.
+
 ## Current static checkpoint — 2027-01-02 (Path-B State-6 selector 0x3B, V35)
 
 Published `EVIDENCE/EL19A_PATH_B_SELECTOR_3B_SUB_308B0_RETURN_CONTRACT_V35_2027-01-02.md` for the count-below-2 State-6 child `sub_308B0`.
