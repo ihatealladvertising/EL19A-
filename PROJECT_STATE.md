@@ -2131,3 +2131,13 @@ No live command, accepted buffer, state transition, or flash operation is observ
 - Main-route status 0 returns explicit zero (State 0). Status 1 appends response bytes and returns generic `message_update_state` output (out-of-domain).
 - `loc_30C08` direct error-response paths and accepted response path return generic message/SCI-state output. The `loc_30CD6` helper path calls `sub_2B792(R4=0x34,R6=0)` and returns literal 10 or `FFFF82E4|0x80`, both out-of-domain.
 - Thus this child returns either explicit 0 or an out-of-domain response/status value; no return 1 or 2 is identified. The V24 `sub_31070` reset is conditional and does not normalize these R0 values. No live transaction or state transition observed. RECORD_ONLY; full flash chain NO-GO.
+
+
+## 2027-01-02 — V26: selector-0x11 sub_30EF4 return contract
+
+`EVIDENCE/EL19A_PATH_B_SELECTOR11_SUB_30EF4_RETURN_CONTRACT_V26_2027-01-02.md` closes both exits of the count-below-2 State-6 selector-`0x11` child.
+
+- If secondary `FFFF8004==0x80), the child appends response byte `0x51) and calls `sub_2B734`; its final R0 is the generic `message_update_state` result.
+- For any other secondary byte, it calls `sub_30830(R4=0x11,R5=0x12)) and returns that generic result.
+- Neither branch rewrites R0 in the common epilogue. Both results are necessarily outside outer states 0–8 per V20. No explicit state-valued branch exists in this child.
+- This may be an intentional response-complete/idle sentinel; no live failure is claimed. RECORD_ONLY; full flash chain NO-GO.
