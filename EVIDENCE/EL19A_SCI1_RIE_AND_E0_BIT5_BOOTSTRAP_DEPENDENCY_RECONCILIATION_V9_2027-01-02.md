@@ -126,3 +126,11 @@ This is a **conditional activation loop in the audited fixed-ROM paths**, not a 
 - Phase producer report: `EL19A_PATH_B_FFFF8220_PHASE_PRODUCER_RECONCILIATION_V1_2026-12-31.md`.
 - V8 parser report (direct setter retained; clean-boot claim corrected here): `EL19A_FFFF82E0_BIT2_SCI1_PARSER_FIRST_SEED_AND_STATE5_BOOTSTRAP_RECONCILIATION_V8_2027-01-02.md`.
 - V4 flag writer/reset correction: `EL19A_FFFF8444_FLAG_INIT_AND_OUTER6_BLOCK_DISPATCH_RECONCILIATION_V4_2027-01-02.md`.
+
+## 2027-01-02 — V11 correction: OR #0x50 sets RIE+RE; fixed POR bootstrap route found
+
+The SCR mask interpretation and bootstrap conclusion in this V9 report are superseded by `EVIDENCE/EL19A_SCI1_RIE_EARLY_BOOTSTRAP_VIA_SUB2BEAC_PROGRESS0_V11_2027-01-02.md`.
+
+On SH7058, RIE is bit6 (`0x40`), TE bit5 (`0x20`), RE bit4 (`0x10`); therefore `OR #0x50` sets RIE+RE. `sub_2BEAC` executes this mask in progression 0 at `0x2BECE`, storing SCR1 in the delay slot at `0x2BED2`. Its direct caller `loc_2B380` calls `sub_2BEAC` at `0x2B39E` before phase selection or `sub_2B4A4`. The progression-0 path is gated by `U32[FFFF8224]==0` and PCDR_W.bit1 set; it commits progression 1. This is an earlier RIE setter than the State-1 `sub_2C164` caller and withdraws the V9 fixed-ROM bootstrap-loop conclusion.
+
+V9 remains useful for its corrected outer-State-0 E0.bit5 polarity and the remaining progression / E0.bit6 / E0.bit5 dependencies. No live interrupt or pin sample is claimed. RECORD_ONLY; full flash chain NO-GO.
