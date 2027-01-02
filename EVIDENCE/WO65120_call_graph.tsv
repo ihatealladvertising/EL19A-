@@ -374,14 +374,14 @@ sub_2082	0000225E	jsr_reg_ann	sub_3B90	00003B90	sub_3B90	jsr @r2 ; sub_3B90	base
 sub_2088C	000208A6	jsr_reg_ann	sub_257AC	000257AC	sub_257AC	jsr @r2 ; sub_257AC	base=000257AC
 sub_2088C	000208AC	jsr_reg_ann	sub_25804	00025804	sub_25804	jsr @r2 ; sub_25804	base=00025804
 sub_209A6	00020AC2	jsr_reg_ann	sub_2245C	0002245C	sub_2245C	jsr @r8 ; sub_2245C	base=0002245C
-sub_209A6	00020B7E	jsr_reg_table	loc_215A4	000215A4	loc_215A4	jsr @r2	table=dword_21744;index=7;loop_indices=0..7;table_base_load_pc=00020B76;static_target=confirmed
-sub_209A6	00020B7E	jsr_reg_table	loc_252CA	000252CA	loc_252CA	jsr @r2	table=dword_21744;index=1;loop_indices=0..7;table_base_load_pc=00020B76;static_target=confirmed
-sub_209A6	00020B7E	jsr_reg_table	loc_369D0	000369D0	loc_369D0	jsr @r2	table=dword_21744;index=2;loop_indices=0..7;table_base_load_pc=00020B76;static_target=confirmed
-sub_209A6	00020B7E	jsr_reg_table	loc_37424	00037424	loc_37424	jsr @r2	table=dword_21744;index=3;loop_indices=0..7;table_base_load_pc=00020B76;static_target=confirmed
-sub_209A6	00020B7E	jsr_reg_table	locret_70BCC	00070BCC	locret_70BCC	jsr @r2	table=dword_21744;index=4;loop_indices=0..7;table_base_load_pc=00020B76;static_target=confirmed
-sub_209A6	00020B7E	jsr_reg_table	loc_9A4F0	0009A4F0	loc_9A4F0	jsr @r2	table=dword_21744;index=0;loop_indices=0..7;table_base_load_pc=00020B76;static_target=confirmed
-sub_209A6	00020B7E	jsr_reg_table	loc_9A51A	0009A51A	loc_9A51A	jsr @r2	table=dword_21744;index=6;loop_indices=0..7;table_base_load_pc=00020B76;static_target=confirmed
-sub_209A6	00020B7E	jsr_reg_table	loc_C2A16	000C2A16	loc_C2A16	jsr @r2	table=dword_21744;index=5;loop_indices=0..7;table_base_load_pc=00020B76;static_target=confirmed
+sub_209A6	00020B7E	jsr_reg_table	loc_215A4	000215A4	loc_215A4	jsr @r2	table=off_21744;index=7;loop_indices=0..7;table_base_load_pc=00020B76;static_target=confirmed
+sub_209A6	00020B7E	jsr_reg_table	loc_252CA	000252CA	loc_252CA	jsr @r2	table=off_21744;index=1;loop_indices=0..7;table_base_load_pc=00020B76;static_target=confirmed
+sub_209A6	00020B7E	jsr_reg_table	loc_369D0	000369D0	loc_369D0	jsr @r2	table=off_21744;index=2;loop_indices=0..7;table_base_load_pc=00020B76;static_target=confirmed
+sub_209A6	00020B7E	jsr_reg_table	loc_37424	00037424	loc_37424	jsr @r2	table=off_21744;index=3;loop_indices=0..7;table_base_load_pc=00020B76;static_target=confirmed
+sub_209A6	00020B7E	jsr_reg_table	locret_70BCC	00070BCC	locret_70BCC	jsr @r2	table=off_21744;index=4;loop_indices=0..7;table_base_load_pc=00020B76;static_target=confirmed
+sub_209A6	00020B7E	jsr_reg_table	loc_9A4F0	0009A4F0	loc_9A4F0	jsr @r2	table=off_21744;index=0;loop_indices=0..7;table_base_load_pc=00020B76;static_target=confirmed
+sub_209A6	00020B7E	jsr_reg_table	loc_9A51A	0009A51A	loc_9A51A	jsr @r2	table=off_21744;index=6;loop_indices=0..7;table_base_load_pc=00020B76;static_target=confirmed
+sub_209A6	00020B7E	jsr_reg_table	loc_C2A16	000C2A16	loc_C2A16	jsr @r2	table=off_21744;index=5;loop_indices=0..7;table_base_load_pc=00020B76;static_target=confirmed
 sub_209A6	00020B98	jsr_reg_ann	sub_21FFC	00021FFC	sub_21FFC	jsr @r9 ; sub_21FFC	base=00021FFC
 sub_20DCE	00020E20	jsr_reg_ann	sub_2245C	0002245C	sub_2245C	jsr @r11 ; sub_2245C	base=0002245C
 sub_20DCE	00020E36	jsr_reg_ann	sub_2245C	0002245C	sub_2245C	jsr @r11 ; sub_2245C	base=0002245C
