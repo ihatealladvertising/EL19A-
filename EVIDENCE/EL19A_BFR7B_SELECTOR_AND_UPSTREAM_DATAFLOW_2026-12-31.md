@@ -683,20 +683,20 @@ The effective path to 0x2BF48 requires:
 1. U32[FFFF8224] == 2, selected by the progression comparison at 0x2BF00–0x2BF02.
 2. PCDR_W.bit1 == 1. At 0x2BF0A–0x2BF0C, TST #2 followed by BT loc_2BFB2 branches to the alternate path when bit1 is clear; bit1 set falls through.
 3. U8[FFFF82E5] is inclusively 2 or 3. The lower comparison at 0x2BF1A–0x2BF1C exits when below 2; the upper comparison at 0x2BF20–0x2BF22 exits when above 3.
-4. U8[FFFF8405].bit2 == 1. TST #4 at 0x2BF28 followed by BF loc_2BF38 enters the setter branch when bit2 is nonzero. If bit2 is clear, the alternate branch sets FFFF82E0.bit5 and phase U32[FFFF8220]=1; it does not set E3.bit0.
+4. `ROM[0x8405].bit2 == 1`. TST #4 at 0x2BF28 followed by BF loc_2BF38 branches when bit2 is set, entering the alternate SCI setup and E3.bit0 setter at 0x2BF48. If the ROM bit is clear, BF is not taken; the inline path sets E0.bit5 at 0x2BF30 and phase U32[FFFF8220]=1 at 0x2BF36, without setting E3.bit0.
 
 Before these tests, the state-2 path clears FFFF82E0.bit6 with AND.B #0xBF at 0x2BF12. In the setter branch, the code writes zero to SCI1 SMR1 at 0x2BF3E, writes 0x3B to SCI1 SMR1+1 at 0x2BF42, then the branch delay slot at 0x2BF48 sets E3.bit0. The common tail sets R1=5 in the delay slot at 0x2BF78 and commits U32[FFFF8224]=5 at 0x2BFDE.
 
 ### Relationship to the FER-qualified clear and RXI1 parser
 
-The other confirmed direct transition is sub_2B88A@0x2B8B4, which clears E3.bit0 when its FER / PCDR_W.bit1-clear gates pass and then sets FFFF82E0.bit6. The state-2 sub_2BEAC branch above sets E3.bit0 under the opposite PCDR_W.bit1 sample and its counter/8405 conditions. These are two conditional state-machine transitions, not evidence of a single unconditional restore operation.
+The other confirmed direct transition is sub_2B88A@0x2B8B4, which clears E3.bit0 when its FER / PCDR_W.bit1-clear gates pass and then sets FFFF82E0.bit6. The state-2 sub_2BEAC branch above sets E3.bit0 under the opposite PCDR_W.bit1 sample and its E5 / `ROM[0x8405]` ROM-constant conditions. These are two conditional state-machine transitions, not evidence of a single unconditional restore operation.
 
 RXI1 parser polarity remains E3.bit3=0 and E3.bit0=0, together with U32[FFFF8220] != 2 and U8[FFFF8212] != 6. Thus the FER clear can make the bit-0 gate permissive, while the state-2 setter can set the inhibit bit again. The exact runtime ordering, live PC1 level, counter values, and whether a subsequent RXI1 frame is accepted are not observed.
 
 ### Updated disposition
 
 - Identified direct E3.bit0 clear: sub_2B88A@0x2B8B4 (FER-qualified, PCDR_W.bit1 clear).
-- Identified direct E3.bit0 set: sub_2BEAC@0x2BF48 (progression 2, PCDR_W.bit1 set, E5=2..3, FFFF8405.bit2 set).
+- Identified direct E3.bit0 set: sub_2BEAC@0x2BF48 (progression 2, PCDR_W.bit1 set, E5=2..3, `ROM[0x8405].bit2` set; stock f501 selects this alternate SCI setup branch).
 - Do not describe the bit as having no firmware setter or as a one-way clear. Do not claim a normal runtime clear/set cycle without live evidence.
 - PCDR_W.bit1 is still best interpreted as PC1 input level under the documented POR-default mode; the external signal and board connection remain unknown.
 
@@ -797,3 +797,13 @@ The CAN receive path sub_3DDE can set FFFF8224 bits5,4,6. The periodic sub_36A6 
 - Complete high-byte cleanup is not established in a normal sequence because the bit4-clear routine's caller is unresolved. A runtime 5 -> 1 progression after an accepted CAN status frame remains unproven.
 
 No accepted HCAN1 message, executed reset-at-0x360E path, live SCI1 FER event, accepted RXI1 frame, or actual Path-B progression cycle was observed. No ROM/calibration/XML/XDF/A2L/LST/tooling/hardware change.
+
+## 2027-01-02 corrective addendum V14 — stock ROM bit2 branch polarity and E0.bit5 band 4..6
+
+The controlling progression-2 reconciliation is `EL19A_PATH_B_PROGRESS2_E5_BRANCHES_E0_BIT5_AND_STOCK_PHASE_AVAILABILITY_V14_2027-01-02.md`.
+
+- The `0x8405` source is a ROM byte, not RAM `FFFF8405`.
+- `TST #4` / `BF loc_2BF38` means ROM bit2 SET branches to the alternate SCI setup, sets E3.bit0 and does not select low-band phase1; bit2 CLEAR falls through and sets E0.bit5/phase1.
+- Stock ROM `0x0C` has bit2 SET, so the E5=`2..3` low-band phase1 branch is disabled in f501.
+- The E5=`4..6` branch also sets E0.bit5 at `0x2BF5A` before storing phase 0 at `0x2BF74`; E5=`7..8` sets E0.bit5/phase3; E5=`0x30..0x34` sets E0.bit5/phase1 and progression5.
+- All phase-selection paths still require progression2 and PCDR_W.bit1 high. No live branch or phase transition is observed. RECORD_ONLY; full flash chain NO-GO.
