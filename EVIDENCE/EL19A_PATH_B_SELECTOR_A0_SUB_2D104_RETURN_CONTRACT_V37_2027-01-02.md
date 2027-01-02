@@ -10,7 +10,7 @@ Primary listing: EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_AN
 
 V18's count-below-2 State-6 primary-selector map dispatches selector `0xA0` to `sub_2D104` at `0x2D104` (compare/target/call at `0x2C46C–0x2C478`). The child reads the staged first byte from `FFFF8005` and works with a status byte at `FFFF34C1+0x7A`.
 
-The child spans `0x2D104–0x2D436), has one RTS at `0x2D434), and one common epilogue at `0x2D428–0x2D436`. The epilogue restores stack, GBR, PR and saved registers; it does not assign R0.
+The child spans `0x2D104–0x2D436`, has one RTS at `0x2D434`, and one common epilogue at `0x2D428–0x2D436`. The epilogue restores stack, GBR, PR and saved registers; it does not assign R0.
 
 ## Status-byte admission and generic rejection
 
