@@ -6340,3 +6340,4 @@ sub_209A6	00020C5E	jsr_reg_table	loc_52380	00052380	loc_52380	jsr @r2	table=off_
 sub_209A6	00020C5E	jsr_reg_table	loc_C2A90	000C2A90	loc_C2A90	jsr @r2	table=off_21760;index=60;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
 sub_209A6	00020C5E	jsr_reg_table	loc_9A6D8	0009A6D8	loc_9A6D8	jsr @r2	table=off_21760;index=61;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
 sub_20DCE	00020F5A	jsr_reg_ann	sub_22008	00022008	sub_22008	jsr @r6 ; sub_22008	fixed literal pointer loaded into R6 by mov.l off_211D4,r6 at 00020F58; literal target 00022008
+loc_ABAC8	000ABACE	bsrf_rel	sub_ABADA	000ABADA	sub_ABADA	bsrf r2 ; sub_ABADA	R2 loaded from off_ABAE8 at 000ABACC with fixed value 00000008; SH-2 BSRF target 000ABACE+4+8=000ABADA
