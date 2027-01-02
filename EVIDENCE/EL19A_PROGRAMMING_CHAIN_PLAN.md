@@ -534,3 +534,11 @@ See `EL19A_PATH_B_SELECTOR31_SUB_306D0_RETURN_CONTRACT_V39_2027-01-02.md`.
 
 Selector 0x31 / sub_306D0 returns generic message-state output on zero/reject routes, raw table-resolved staged byte 2–12 (numeric overlap for 2–8), or fixed 0x41C on staged byte 1. No undocumented state semantics or runtime event inferred.
 
+
+
+## 2027-01-02 V40 — State-6 selector-0x32 return contract
+
+See `EL19A_PATH_B_SELECTOR32_SUB_30540_RETURN_CONTRACT_V40_2027-01-02.md`.
+
+Selector 0x32 / sub_30540 returns generic sub_30830 or sub_2B734 output on rejection/response-builder routes, or direct `FFFF82E4 & 0x7F` from R4-zero/R6=3 sub_2B792 when its status gates are clear. The latter may overlap outer states 0–8. Mixed; no state semantics inferred.
+
