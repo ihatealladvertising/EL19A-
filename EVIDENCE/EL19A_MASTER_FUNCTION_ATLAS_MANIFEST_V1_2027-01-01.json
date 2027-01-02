@@ -1,0 +1,278 @@
+{
+  "schema": "el19a_master_function_atlas_manifest_v1",
+  "manifest_date": "2027-01-01",
+  "target": {
+    "name": "Nissan VERSA f501.bin",
+    "fid": "8CMCKRN5",
+    "cpu": "SH7058/SH705822N",
+    "size_bytes": 1048576,
+    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "md5": "46991697c502052752a2cabcb84c9e27"
+  },
+  "annotated_listing": {
+    "member": "EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS.lst",
+    "sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+    "size_bytes": 27045080,
+    "identity_status": "VERIFIED_EXACT_HASH_AND_SIZE"
+  },
+  "structural_inputs": [
+    {
+      "path": "EVIDENCE/WO65116_function_gbr_map.tsv",
+      "blob_sha": "907a27e201884b7df7477aeacc1beb604e8cdcf3",
+      "rows": 1877
+    },
+    {
+      "path": "EVIDENCE/WO65117_effective_address_dictionary.tsv",
+      "blob_sha": "8e6045463ab6cb976d184fee3efbbe62b2217093",
+      "rows": 7731
+    },
+    {
+      "path": "EVIDENCE/WO65118_ram_byte_bit_xref.tsv",
+      "blob_sha": "2665ee62669ddcc141c1f659c0a1d4ac2cdaf423",
+      "rows": 22308
+    },
+    {
+      "path": "EVIDENCE/WO65120_call_graph.tsv",
+      "blob_sha": "9753731619af9c5b7c14fdb23b1b898f4a89186e",
+      "rows": 6118
+    },
+    {
+      "path": "EVIDENCE/WO65120_function_call_summary.tsv",
+      "blob_sha": "1bd318b15fa540ed5b629723c7f4618517db302f",
+      "rows": 1862
+    },
+    {
+      "path": "EVIDENCE/WO65120_call_graph_unresolved.tsv",
+      "blob_sha": "7e42529410fa8026b9e9440e7073369148af7060",
+      "rows": 233
+    },
+    {
+      "path": "EVIDENCE/WO65120_dispatch_tables.tsv",
+      "blob_sha": "d04e206ba998d4671924c43b2f475607737fa92c",
+      "rows": 17
+    },
+    {
+      "path": "EVIDENCE/WO65120_isr_dispatch_map.tsv",
+      "blob_sha": "c98819a2bdf434224706affa479493c723d83b0d",
+      "rows": 342
+    },
+    {
+      "path": "EVIDENCE/EL19A_ROM_LOGIC_DATA_MAP_V1.tsv",
+      "blob_sha": "d0ca4b67bc755f898e2c002e9f35920ad76a740c",
+      "rows": 31
+    },
+    {
+      "path": "EVIDENCE/EL19A_MAIN_APP_FUNCTIONAL_ZONES_V2_2026-12-28.tsv",
+      "blob_sha": "8005623283324307979a9d1d917b2674d167863f",
+      "rows": 22
+    }
+  ],
+  "metrology_prior_inputs": [
+    {
+      "path": "EVIDENCE/EL19A_MASTER_FUNCTION_XREF_METROLOGY_NODES_V1_2027-01-01.tsv",
+      "blob_sha": "d4ec57a6df3b1a88050b5306def029363536f750",
+      "rows": 305
+    },
+    {
+      "path": "EVIDENCE/EL19A_MASTER_FUNCTION_XREF_METROLOGY_RELATIONSHIPS_V1_2027-01-01.tsv",
+      "blob_sha": "7c39511b6143e3890c43a7bd120e96536e14066a",
+      "rows": 344
+    },
+    {
+      "path": "EVIDENCE/EL19A_CALIBRATION_TO_RUNTIME_EDGE_LEDGER_V1.tsv",
+      "blob_sha": "50fb02e640bd6f42e1393567ea36db9f1648550d",
+      "rows": 45
+    }
+  ],
+  "donor_inputs": [
+    {
+      "source": "V6-RFCC 64811000p2_m.a2l",
+      "sha256": "6c1248fb0acf5e80a77ff470cf8e14cda97260b291a556f330967748a7b30a88",
+      "git_blob_sha1": "017f82c337667ead4780eb24316eae5420d88d54",
+      "pairing": "paired donor ROM; SH7058RFCC"
+    },
+    {
+      "source": "Juke RFCC_2XHK19BDF1.a2l",
+      "git_blob_sha1": "b99e142f781c9e6d7982a439609172a069a9a2d8",
+      "pairing": "source-local donor; no native FUNCTION/FUNCTION_LIST"
+    },
+    {
+      "source": "M4R-712 RD96C000_INV.A2L",
+      "sha256": "46d3b72236c23df8b49da74d399d0c75e52abb7f9c4ae57e66d4073262dedb8c",
+      "pairing": "cross-architecture MR20DE-family reference; correlated with M4R-746"
+    },
+    {
+      "source": "M4R-746 RD9A0200_INV.A2L",
+      "sha256": "bc75cb58146b52508ddad08726b5007975713df193877a338553af391ce3833d",
+      "pairing": "cross-architecture MR20DE-family reference; correlated with M4R-712"
+    },
+    {
+      "source": "A2L FUNCTION_LIST anchor export",
+      "path": "EVIDENCE/A2L_FUNCTION_ANCHORS/a2l_function_anchors_v1_2_memberships.tsv",
+      "blob_sha": "110d90164c24e18b9dcf5760f818047a49e1398d",
+      "rows": 5143
+    }
+  ],
+  "prior_target_reports": [
+    {
+      "path": "EVIDENCE/EL19A_WO90375_FULL_CHAIN_SYMBOL_AND_CALC_XREF_V1_2027-01-01.md",
+      "blob_sha": "fa8e3bc13f2b212f9e5a157f69223aaef7f9cfdf",
+      "scope": "VTC chain"
+    },
+    {
+      "path": "EVIDENCE/EL19A_0F0B2_APS_TPS_LIMP_HOME_CROSSWALK_AND_PATENT_CONTEXT_2026-12-27.md",
+      "blob_sha": "2d601ba0d603f95fab8bc963ecfd26f81152720b",
+      "scope": "APS/TPS"
+    },
+    {
+      "path": "EVIDENCE/EL19A_THROTTLE_TABLE_PATTERN_MATCH_REGISTER_2026-12-22.md",
+      "blob_sha": "c456157897f5e2a99e7001f9a32b7cb04b5c6a7b",
+      "scope": "QH0/TVO and candidate rejects"
+    },
+    {
+      "path": "EVIDENCE/EL19A_V23_XDF_A2L_REFINEMENT_2026-12-23.md",
+      "blob_sha": "c9882ef33c983a32bc7afe7bcee5e376d1493e31",
+      "scope": "A2L/symbol refinement"
+    },
+    {
+      "path": "EVIDENCE/EL19A_ETC_ACTUATOR_BOUNDARY_TRACE_V1.md",
+      "blob_sha": "58be35565aa9132d831a22e1e86dbf507f7baf59",
+      "scope": "ETC actuator endpoint boundary"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "EVIDENCE/EL19A_MASTER_FUNCTION_INDEX_V1_2027-01-01.tsv",
+      "blob_sha": "a06a9b078a7d3458ddb74825d53a9f5d73616c18",
+      "rows": 1877
+    },
+    {
+      "path": "EVIDENCE/EL19A_MASTER_FUNCTION_NODE_INDEX_V1_2027-01-01.tsv",
+      "blob_sha": "6562aeb2dda9b8c008d9f505eeed04d927ae7f39",
+      "rows": 7879
+    },
+    {
+      "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RELATIONSHIPS_V1_2027-01-01.tsv",
+      "blob_sha": "a2ea925a3a59b5abc143205811251bca70dd967e",
+      "rows": 10374
+    },
+    {
+      "path": "EVIDENCE/EL19A_MASTER_FUNCTION_ROM_ACCESS_RELATIONSHIPS_V1_2027-01-01.tsv",
+      "blob_sha": "df99f7f4f33b99d459419fc7ec0f0bcb15eb95f6",
+      "rows": 1053
+    },
+    {
+      "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RAM_ACCESS_RELATIONSHIPS_V1_PART1_2027-01-01.tsv",
+      "blob_sha": "f8ac18af611e765e3e3ff70af258fccc82f4323a",
+      "rows": 4500
+    },
+    {
+      "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RAM_ACCESS_RELATIONSHIPS_V1_PART2_2027-01-01.tsv",
+      "blob_sha": "da3fd0deb6ea52d04ae3ca405bd54eca8a0bfe4f",
+      "rows": 4500
+    },
+    {
+      "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RAM_ACCESS_RELATIONSHIPS_V1_PART3_2027-01-01.tsv",
+      "blob_sha": "8d77bee0c3ea19db3147109775c40839c353da42",
+      "rows": 4500
+    },
+    {
+      "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RAM_ACCESS_RELATIONSHIPS_V1_PART4_2027-01-01.tsv",
+      "blob_sha": "706cb2f813b5e3304d0d270733853c87a8c1e71c",
+      "rows": 4500
+    },
+    {
+      "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RAM_ACCESS_RELATIONSHIPS_V1_PART5_2027-01-01.tsv",
+      "blob_sha": "a8c964a9395a74276ab007ff7b219e117c9ea0e2",
+      "rows": 4500
+    },
+    {
+      "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RAM_ACCESS_RELATIONSHIPS_V1_PART6_2027-01-01.tsv",
+      "blob_sha": "869a6161d7c50174869719116b3d2edc4a14960e",
+      "rows": 77
+    },
+    {
+      "path": "EVIDENCE/EL19A_MASTER_FUNCTION_NISSAN_SYMBOL_CORRELATIONS_V1_2027-01-01.tsv",
+      "blob_sha": "f06834641ec0be3b2cbcf5f63745a0c4b2128745",
+      "rows": 15
+    },
+    {
+      "path": "EVIDENCE/EL19A_MASTER_FUNCTION_CHAIN_PATTERN_COMPARISONS_V1_2027-01-01.tsv",
+      "blob_sha": "8b931ccfeb7d9239059bcf595ef3565f5584d387",
+      "rows": 3
+    },
+    {
+      "path": "EVIDENCE/EL19A_MASTER_FUNCTION_CHAIN_CALC_FUNCTION_ROM_CORRELATION_V1_2027-01-01.tsv",
+      "blob_sha": "9ecce8243c83babb74bb9dc684a05fb156aafb68",
+      "rows": 15
+    },
+    {
+      "path": "EVIDENCE/EL19A_MASTER_FUNCTION_SYMBOL_CHAIN_COMPARISON_V1_2027-01-01.md",
+      "blob_sha": "2334762477dfae80135f9092f272dd3bdcd9fe3b",
+      "lines": 152
+    }
+  ],
+  "correlation_counts": {
+    "target_function_entry_candidates": 1877,
+    "call_summary_rows": 1862,
+    "entries_without_exact_summary_label_join": 24,
+    "resolved_static_call_edges": 6118,
+    "unresolved_indirect_call_observations": 233,
+    "isr_vector_edges": 342,
+    "dispatch_targets": 17,
+    "base_relationship_graph_edges": 10374,
+    "nodes": 7879,
+    "rom_access_edges": 1053,
+    "ram_access_edges": 22577,
+    "total_access_edges": 23630,
+    "donor_symbol_crosswalk_rows": 15,
+    "chain_pattern_comparison_rows": 3,
+    "integrated_target_object_rows": 15
+  },
+  "validation": {
+    "base_graph_dangling_references": 0,
+    "base_graph_duplicate_edge_ids": 0,
+    "access_relation_node_refs": "validated before publication",
+    "all_small_table_outputs": "exact-content readback verified",
+    "larger_relation_parts": "per-file readback row-count verification",
+    "function_extents": "candidate only; LST boundary adjudication incomplete"
+  },
+  "patent_sources": [
+    {
+      "patent": "US6276333B1",
+      "url": "https://patents.google.com/patent/US6276333B1/en",
+      "anchor": "3rd embodiment FIGS.12–13, Eq.3, description lines 382–396"
+    },
+    {
+      "patent": "US6209518B1",
+      "url": "https://patents.google.com/patent/US6209518B1/en",
+      "anchor": "description lines 266–290"
+    },
+    {
+      "patent": "US6276331B1",
+      "url": "https://patents.google.com/patent/US6276331B1/en",
+      "anchor": "claims 1–2, lines 452–457"
+    },
+    {
+      "patent": "US6637391B2",
+      "url": "https://patents.google.com/patent/US6637391/",
+      "anchor": "description lines 405–410"
+    },
+    {
+      "patent": "US6729280B2",
+      "url": "https://patents.google.com/patent/US6729280",
+      "anchor": "description lines 123–125 and 218–222"
+    }
+  ],
+  "limitations": [
+    "Donor A2L FUNCTION_LIST establishes source-declaration membership only, not executable call order or target equivalence.",
+    "No donor executable code-chain fingerprint was available for the cited V6/Juke A2L matches; target fingerprint is the pinned EL19A chain.",
+    "M4R-712/M4R-746 are correlated cross-architecture variants, not independent confirmations.",
+    "Juke RFCC A2L has no native FUNCTION/FUNCTION_LIST.",
+    "V6 is paired SH7058RFCC but not identical to target firmware/application.",
+    "Patent stages are a comparator, not implementation proof or ROM-address mapping.",
+    "Target functions in inventory remain WO65116 index-derived extents, not final full-listing boundary adjudication.",
+    "Some target reader blocks (e.g. loc_369D0) are retained as interior/unresolved code labels rather than fabricated function entries.",
+    "Physical units, board pins, sensor/actuator identities and hardware endpoints remain open where static code cannot prove them."
+  ]
+}
