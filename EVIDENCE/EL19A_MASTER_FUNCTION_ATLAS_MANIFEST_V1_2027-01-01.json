@@ -263,8 +263,9 @@
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_CHAIN_CALC_FUNCTION_ROM_CORRELATION_V1_2027-01-01.tsv",
-      "blob_sha": "0a7bebd6496a0ffd5286b390dd32e8669b3ce572",
-      "rows": 27
+      "blob_sha": "2e69d50845ff9e18ded00f5e683d29d82be7f480",
+      "rows": 27,
+      "columns": 24
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_SYMBOL_CHAIN_COMPARISON_V1_2027-01-01.md",
@@ -311,7 +312,8 @@
       "diagnostic_integrated_object_rows": 2,
       "accepted_donor_symbol_matches_for_misfire_thresholds": 0,
       "accepted_donor_or_patent_matches_for_z17_monitor_orchestration": 0
-    }
+    },
+    "integrated_target_object_columns": 24
   },
   "validation": {
     "base_graph_dangling_references": 0,
