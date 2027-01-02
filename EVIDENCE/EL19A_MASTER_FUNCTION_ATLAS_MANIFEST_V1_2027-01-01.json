@@ -33,21 +33,21 @@
     },
     {
       "path": "EVIDENCE/WO65120_call_graph.tsv",
-      "blob_sha": "b70020c2d0b4ba407e316588ae3224cb2852c826",
-      "rows": 6250,
-      "role": "Static executable call graph including all 122 sequential off_2187C callback invocations at 0x21212."
+      "blob_sha": "51f973fdd8d7b2c4c97ff27d6aca12aa5cf49ca1",
+      "rows": 6260,
+      "role": "Resolved call graph including fixed-helper register calls and full sequential callback sweep."
     },
     {
       "path": "EVIDENCE/WO65120_function_call_summary.tsv",
-      "blob_sha": "f7c9b44882c1efcb36efb92c9500f349d0f8249b",
+      "blob_sha": "30f09d1ef32127db5bec3b28f11db63fc8ac48d1",
       "rows": 1993,
-      "role": "Recomputed per-label incoming/outgoing summary for the updated graph; zero count mismatches."
+      "role": "Call-summary recomputed after current fixed-helper resolution; no count mismatches."
     },
     {
       "path": "EVIDENCE/WO65120_call_graph_unresolved.tsv",
-      "blob_sha": "6633ff0bb6ed0879988bc3cb7fc871161d2938a9",
-      "rows": 225,
-      "role": "Remaining indirect/unhandled observations after resolving the off_2187C sequential callback sweep."
+      "blob_sha": "8d84b28207035b9ca21fbed306dd8534ff902c92",
+      "rows": 215,
+      "role": "Remaining unresolved register after ten fixed-helper sites removed."
     },
     {
       "path": "EVIDENCE/WO65120_dispatch_tables.tsv",
@@ -82,6 +82,12 @@
       "blob_sha": "e0e6d1f02b7842107251289ce71dbe2594159f97",
       "lines": 76,
       "role": "Pinned-LST sequential full-table callback-sweep proof; batch-05 function boundaries for sub_20DCE and loc_2131C; 9 call-owner and 65 ROM/RAM access-owner reattributions."
+    },
+    {
+      "path": "EVIDENCE/EL19A_SUB_20DCE_FIXED_HELPER_REGISTER_CALLSITE_RESOLUTION_2027-01-02.md",
+      "blob_sha": "d470bb26ca88e128a21e02173f1e72a2b2ff15a9",
+      "lines": 58,
+      "role": "Pinned-LST and WO65031 proof for ten fixed-helper register callsites in sub_20DCE; eight R11 calls to 0x2245C and two R9 calls to 0x21F3C."
     }
   ],
   "metrology_prior_inputs": [
@@ -220,21 +226,21 @@
   "outputs": [
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_INDEX_V1_2027-01-01.tsv",
-      "blob_sha": "b43d0ec15c2776c4f0eb9e9278a952dcd2501599",
+      "blob_sha": "016c0d53aa2465760e496702cb0c479fd38f3fe4",
       "rows": 1882,
-      "role": "Locally boundary-adjudicated function index; global function census remains incomplete."
+      "role": "Locally boundary-adjudicated function index; fixed-helper call counters synchronized; whole-ROM function census remains incomplete."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_NODE_INDEX_V1_2027-01-01.tsv",
-      "blob_sha": "2a997ace49737cfac78eb074982360ca99601bbb",
-      "rows": 7946,
-      "role": "Function, code-target, basic-block, callback-table, pointer and non-code BSR observation nodes; callback targets without verified extents remain code-target nodes."
+      "blob_sha": "790d087efff4d103639a2ea3fbf70b12aceb3a2d",
+      "rows": 7936,
+      "role": "Function, code-target, basic-block, callback-table, pointer and non-code BSR observation nodes; ten resolved fixed-helper callsites replace ten unknown-target placeholders."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RELATIONSHIPS_V1_2027-01-01.tsv",
-      "blob_sha": "ec950348591e79fd44cac9ac17e137c0b3a8175a",
+      "blob_sha": "d386714231011d1ab3a43c19e42b49cab91db0e1",
       "rows": 10636,
-      "role": "Validated master relationship graph including 122 callback-slot targets and 122 sequential invocation edges for off_2187C; batch-05 ownership corrections integrated."
+      "role": "Validated master relationship graph; ten fixed-helper calls now resolved, unresolved edge count reduced by ten; no extent or access rows changed."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_ROM_ACCESS_RELATIONSHIPS_V1_2027-01-01.tsv",
@@ -294,10 +300,10 @@
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_ATLAS_V1_2027-01-01.md",
-      "blob_sha": "f36cafe13ddcd59b6d4e75c622b1a9df30719af7",
-      "lines": 356,
-      "role": "Master atlas report including both callback-owner closures, source-map correction and sequential 122-entry callback/function-boundary reconciliation.",
-      "rows": 356
+      "blob_sha": "66577d0e7c1ef44efc71d39a3eb8572cca414b7c",
+      "lines": 370,
+      "role": "Master Atlas report including callback ownership, pointer-map classification, sequential 122-entry sweep, boundary adjudication and ten fixed-helper register call resolutions.",
+      "rows": 370
     },
     {
       "path": "EVIDENCE/EL19A_FUNCTION_BOUNDARY_ADJUDICATION_BATCH_01_2027-01-02.md",
@@ -325,27 +331,27 @@
     },
     {
       "path": "EVIDENCE/WO65120_call_graph.tsv",
-      "blob_sha": "b70020c2d0b4ba407e316588ae3224cb2852c826",
-      "rows": 6250,
-      "role": "Static call-target graph including the 122 sequential off_2187C callback invocations."
+      "blob_sha": "51f973fdd8d7b2c4c97ff27d6aca12aa5cf49ca1",
+      "rows": 6260,
+      "role": "WO65120 resolved call graph including ten new fixed-helper register call edges in sub_20DCE."
     },
     {
       "path": "EVIDENCE/WO65120_function_call_summary.tsv",
-      "blob_sha": "f7c9b44882c1efcb36efb92c9500f349d0f8249b",
+      "blob_sha": "30f09d1ef32127db5bec3b28f11db63fc8ac48d1",
       "rows": 1993,
-      "role": "Recomputed per-label incoming/outgoing call summary; zero mismatches against current graph."
+      "role": "Recomputed 1,993-row function-call summary; zero incoming/outgoing mismatches with 6,260 resolved call-target edges."
     },
     {
       "path": "EVIDENCE/WO65120_call_graph_unresolved.tsv",
-      "blob_sha": "6633ff0bb6ed0879988bc3cb7fc871161d2938a9",
-      "rows": 225,
-      "role": "Remaining indirect/unhandled observations; the 0x21212 callback sweep is resolved."
+      "blob_sha": "8d84b28207035b9ca21fbed306dd8534ff902c92",
+      "rows": 215,
+      "role": "Remaining indirect/unhandled observations after resolving ten sub_20DCE fixed-helper calls."
     },
     {
       "path": "EVIDENCE/WO65120_dispatch_tables.tsv",
       "blob_sha": "ad83410b140e5bf5b474b945fe1f26c72c59870d",
       "rows": 147,
-      "role": "Current dispatcher/callback pointer population including all 122 off_2187C slots."
+      "role": "Dispatcher and callback pointer inventory including 122 off_2187C sequential callback slots."
     },
     {
       "path": "EVIDENCE/EL19A_FUNCTION_BOUNDARY_AND_BSR_DECODE_ADJUDICATION_BATCH_04_2027-01-02.md",
@@ -376,18 +382,24 @@
       "blob_sha": "e0e6d1f02b7842107251289ce71dbe2594159f97",
       "rows": 52,
       "role": "Pinned-LST proof of 122 sequential callbacks, sub_20DCE/loc_2131C boundary split and 65 source-PC memory-access reattributions."
+    },
+    {
+      "path": "EVIDENCE/EL19A_SUB_20DCE_FIXED_HELPER_REGISTER_CALLSITE_RESOLUTION_2027-01-02.md",
+      "blob_sha": "d470bb26ca88e128a21e02173f1e72a2b2ff15a9",
+      "lines": 58,
+      "role": "Target-proven fixed-helper register callsite resolution for ten sub_20DCE JSRs; R11->0x2245C (8), R9->0x21F3C (2)."
     }
   ],
   "correlation_counts": {
     "target_function_entry_candidates": 1882,
     "call_summary_rows": 1993,
     "entries_without_exact_summary_label_join": 20,
-    "resolved_static_call_edges": 6250,
-    "unresolved_indirect_call_observations": 225,
+    "resolved_static_call_edges": 6260,
+    "unresolved_indirect_call_observations": 215,
     "isr_vector_edges": 340,
     "dispatch_targets": 147,
     "base_relationship_graph_edges": 10636,
-    "nodes": 7946,
+    "nodes": 7936,
     "rom_access_edges": 1053,
     "ram_access_edges": 22577,
     "total_access_edges": 23630,
@@ -422,7 +434,7 @@
   "validation": {
     "base_graph_dangling_references": 0,
     "base_graph_duplicate_edge_ids": 0,
-    "access_relation_node_refs": "All 23,630 ROM/RAM source and destination node references resolve after batch05; 65 source-PC owner reattributions were made (61 to FN_020DCE, four to FN_02131C); no access rows were dropped.",
+    "access_relation_node_refs": "All 23,630 ROM/RAM source and destination node references remain valid; batch05 reattributed 65 source-PC owners (61 to FN_020DCE, four to FN_02131C); fixed-helper callsite resolution changes no access rows.",
     "all_small_table_outputs": "exact-content readback verified",
     "larger_relation_parts": "per-file readback row-count verification",
     "function_extents": "Batch04 adds a target-byte-backed local boundary correction for sub_5C34; whole-image function census remains incomplete.",
@@ -590,7 +602,7 @@
       ]
     },
     "master_relationship_graph": {
-      "blob_sha": "ec950348591e79fd44cac9ac17e137c0b3a8175a",
+      "blob_sha": "d386714231011d1ab3a43c19e42b49cab91db0e1",
       "rows": 10636,
       "unique_edge_ids": 10636,
       "populated_endpoint_rows": 10636,
@@ -602,8 +614,8 @@
       "families": {
         "R": 1882,
         "Z": 1771,
-        "C": 6250,
-        "U": 225,
+        "C": 6260,
+        "U": 215,
         "I": 340,
         "LEGACY_POINTER_MAP": 2,
         "D": 25,
@@ -707,8 +719,8 @@
     "function_summary_reconciliation": {
       "summary_rows": 1993,
       "graph_summary_mismatches": 0,
-      "call_graph_outgoing_edges": 6250,
-      "call_graph_incoming_edges": 6250,
+      "call_graph_outgoing_edges": 6260,
+      "call_graph_incoming_edges": 6260,
       "exact_shared_labels": 1862,
       "index_only_labels": 20,
       "summary_only_labels": 131
@@ -1057,8 +1069,61 @@
       "notes": [
         "The 122 target addresses are unique and have code-target/function nodes; targets without independent local boundary evidence remain code-target nodes, not promoted functions.",
         "The callback sweep is sequential and executes each table target during a complete loop pass whenever sub_20DCE reaches that loop.",
-        "The seven separate indirect JSR sites at 0x21234, 0x2123C, 0x21244, 0x2124C, 0x21254, 0x21270 and 0x21284 remain unresolved."
+        "The seven residual sites listed in batch05 (0x21234, 0x2123C, 0x21244, 0x2124C, 0x21254, 0x21270 and 0x21284), plus three earlier sub_20DCE sites (0x21000, 0x210D0 and 0x210E8), were subsequently resolved to two fixed helper targets; see the sub_20DCE fixed-helper callsite report. Other whole-image unresolved calls remain."
       ]
+    },
+    "sub_20DCE_fixed_helper_resolution": {
+      "status": "TARGET_PROVEN_FIXED_HELPER_REGISTER_CALLSITES",
+      "report_blob_sha": "d470bb26ca88e128a21e02173f1e72a2b2ff15a9",
+      "routine": "sub_20DCE",
+      "register_provenance": [
+        {
+          "register": "R11",
+          "load_pc": "0x20E18",
+          "literal": "0x0002245C",
+          "target": "sub_2245C",
+          "node_id": "FN_02245C",
+          "call_pcs": [
+            "0x21000",
+            "0x210D0",
+            "0x210E8",
+            "0x21234",
+            "0x2123C",
+            "0x21244",
+            "0x21270",
+            "0x21284"
+          ]
+        },
+        {
+          "register": "R9",
+          "load_pc": "0x20E32",
+          "literal": "0x00021F3C",
+          "target": "copy_longwords_by_size",
+          "node_id": "FN_021F3C",
+          "call_pcs": [
+            "0x2124C",
+            "0x21254"
+          ]
+        }
+      ],
+      "callsites_resolved": 10,
+      "unresolved_observations_removed": 10,
+      "graph_edges_added": 10,
+      "unknown_target_nodes_removed": 10,
+      "master_graph_nodes": 7936,
+      "master_graph_relationships": 10636,
+      "call_graph_edges": 6260,
+      "unresolved_register_rows": 215,
+      "summary_rows": 1993,
+      "summary_mismatches": 0,
+      "function_index_counts": {
+        "sub_20DCE_calls_out": 145,
+        "sub_2245C_calls_in": 99,
+        "copy_longwords_by_size_calls_in": 3
+      },
+      "access_rows_changed": 0,
+      "physical_semantics_inferred": false,
+      "full_function_census_complete": false
     }
   },
   "patent_sources": [
