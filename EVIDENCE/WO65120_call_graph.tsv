@@ -1,18 +1,72 @@
 # WO65120 call graph and ISR/dispatcher scheduler map
-# generator_version: WO65120-CALLGRAPH-1.1.0
+# generator_version: WO65120-CALLGRAPH-1.2.0-ADJUDICATED
 # rom_path: EVIDENCE/VERSA f501.bin
 # rom_md5: 46991697c502052752a2cabcb84c9e27
 # rom_sha256: bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a
 # listing_member: EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS(1).lst
 # listing_sha256: 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549
 # listing_bytes: 27045080
-# run_date: 2026-11-21
+# run_date: 2027-01-02
 # pc_concordance_rows_checked: 306688
 # pc_concordance_rows_matched: 306688
 # target_file_sha256: N/A (static graph; no supplied targets)
-# method_limits: static direct calls only; computed/indirect targets and runtime pointer tables not modelled; unresolved sites are listed, never treated as absence; function extents and GBR values are not republished (WO65116)
+# method_limits: direct call edges plus adjudicated register-indirect stack-provenance and bounded pointer-table target edges; unresolved sites retain unproven targets; function extents and GBR values remain in the master function index
+# call_edge_semantics: multiple rows may share one indirect call_pc when a bounded static table supplies multiple possible targets; each row is a possible target edge, not a separate execution
+# adjudication_batches: pinned-LST boundary/call ownership batches 01-03, 2027-01-02
 # classification: structural call facts only; no semantic, physical or unit naming
 caller	call_pc	form	callee	callee_pc	ann	instruction	note
+calculate_and_update_1C01	00059A3A	jsr_reg_ann	sub_22E10	00022E10	sub_22E10	jsr @r13 ; sub_22E10	base=00022E10
+calculate_and_update_1C01	00059A4E	jsr_reg_ann	sub_223FC	000223FC	sub_223FC	jsr @r6 ; sub_223FC	base=000223FC
+calculate_and_update_1C01	00059A82	jsr_reg_ann	sub_22E10	00022E10	sub_22E10	jsr @r13 ; sub_22E10	base=00022E10
+calculate_bounded_correction_1088	00046D38	jsr_reg_ann	sub_22AB8	00022AB8	sub_22AB8	jsr @r2 ; sub_22AB8	base=00022AB8
+calculate_bounded_correction_1088	00046DCA	jsr_reg_ann	sub_22DF8	00022DF8	sub_22DF8	jsr @r2 ; sub_22DF8	base=00022DF8
+calculate_state_dependent_correction_1992	00047000	jsr_reg_ann	sub_220C0	000220C0	sub_220C0	jsr @r5 ; sub_220C0	base=000220C0
+call_sub_B0850	000B0220	bsr_direct	sub_B0850	000B0850	sub_B0850	bsr sub_B0850	base=000B0850
+call_sub_B0850	000B036E	jsr_reg_ann	sub_B1D56	000B1D56	sub_B1D56	jsr @r3 ; sub_B1D56	base=000B1D56
+call_sub_B0850	000B0378	jsr_reg_ann	sub_B1D1A	000B1D1A	sub_B1D1A	jsr @r3 ; sub_B1D1A	base=000B1D1A
+call_sub_B0850	000B0382	jsr_reg_ann	sub_B1CF6	000B1CF6	sub_B1CF6	jsr @r3 ; sub_B1CF6	base=000B1CF6
+call_sub_B0850	000B038C	jsr_reg_ann	sub_B1CA4	000B1CA4	sub_B1CA4	jsr @r3 ; sub_B1CA4	base=000B1CA4
+call_sub_B0850	000B0396	jsr_reg_ann	sub_B1C42	000B1C42	sub_B1C42	jsr @r3 ; sub_B1C42	base=000B1C42
+call_sub_B0850	000B03A0	jsr_reg_ann	sub_B1A24	000B1A24	sub_B1A24	jsr @r3 ; sub_B1A24	base=000B1A24
+call_sub_B0850	000B03AA	jsr_reg_ann	sub_B199A	000B199A	sub_B199A	jsr @r3 ; sub_B199A	base=000B199A
+call_sub_B0850	000B03B4	jsr_reg_ann	sub_B1726	000B1726	sub_B1726	jsr @r3 ; sub_B1726	base=000B1726
+call_sub_B0850	000B03BE	jsr_reg_ann	sub_B1708	000B1708	sub_B1708	jsr @r3 ; sub_B1708	base=000B1708
+call_sub_B0850	000B03D0	jsr_reg_ann	sub_B16B0	000B16B0	sub_B16B0	jsr @r3 ; sub_B16B0	base=000B16B0
+call_sub_B0850	000B03DA	jsr_reg_ann	sub_B1558	000B1558	sub_B1558	jsr @r3 ; sub_B1558	base=000B1558
+call_sub_B0850	000B03E4	jsr_reg_ann	sub_B1450	000B1450	sub_B1450	jsr @r3 ; sub_B1450	base=000B1450
+call_sub_B0850	000B03EE	jsr_reg_ann	sub_B13BC	000B13BC	sub_B13BC	jsr @r3 ; sub_B13BC	base=000B13BC
+call_sub_B0850	000B03F6	bsr_direct	sub_B133A	000B133A	sub_B133A	bsr sub_B133A	base=000B133A
+call_sub_B0850	000B03FE	bsr_direct	sub_B12FC	000B12FC	sub_B12FC	bsr sub_B12FC	base=000B12FC
+call_sub_B0850	000B0406	bsr_direct	sub_B12A6	000B12A6	sub_B12A6	bsr sub_B12A6	base=000B12A6
+call_sub_B0850	000B040E	bsr_direct	sub_B119A	000B119A	sub_B119A	bsr sub_B119A	base=000B119A
+call_sub_B0850	000B0416	bsr_direct	sub_B0FD8	000B0FD8	sub_B0FD8	bsr sub_B0FD8	base=000B0FD8
+call_sub_B0850	000B041E	bsr_direct	sub_B0F3E	000B0F3E	sub_B0F3E	bsr sub_B0F3E	base=000B0F3E
+call_sub_B0850	000B047C	bsr_direct	sub_B0E6C	000B0E6C	sub_B0E6C	bsr sub_B0E6C	base=000B0E6C
+call_sub_B0850	000B0484	bsr_direct	sub_B0C1A	000B0C1A	sub_B0C1A	bsr sub_B0C1A	base=000B0C1A
+call_sub_B0850	000B0500	jsr_reg_ann	sub_B3AB2	000B3AB2	sub_B3AB2	jsr @r3 ; sub_B3AB2	base=000B3AB2
+call_sub_B0850	000B050A	jsr_reg_ann	sub_B3A74	000B3A74	sub_B3A74	jsr @r3 ; sub_B3A74	base=000B3A74
+call_sub_B0850	000B0514	jsr_reg_ann	sub_B3A0E	000B3A0E	sub_B3A0E	jsr @r3 ; sub_B3A0E	base=000B3A0E
+call_sub_B0850	000B051E	jsr_reg_ann	sub_B3924	000B3924	sub_B3924	jsr @r3 ; sub_B3924	base=000B3924
+call_sub_B0850	000B0528	jsr_reg_ann	sub_B38B2	000B38B2	sub_B38B2	jsr @r3 ; sub_B38B2	base=000B38B2
+call_sub_B0850	000B0532	jsr_reg_ann	sub_B3864	000B3864	sub_B3864	jsr @r3 ; sub_B3864	base=000B3864
+call_sub_B0850	000B053C	jsr_reg_ann	sub_B37B0	000B37B0	sub_B37B0	jsr @r3 ; sub_B37B0	base=000B37B0
+cleanup_finalize_sub_B3FB8	000B0592	jsr_reg_ann	sub_B3FB8	000B3FB8	sub_B3FB8	jsr @r2 ; sub_B3FB8	base=000B3FB8
+decay_1239_toward_zero_when_20BD_expires	00047278	bsr_direct	decay_1239_toward_zero_when_20BD_expires	00047226	decay_1239_toward_zero_when_20BD_expires	bsr decay_1239_toward_zero_when_20BD_expires	base=00047226
+decay_1239_toward_zero_when_20BD_expires	0004727C	bsr_direct	sub_471D4	000471D4	sub_471D4	bsr sub_471D4	base=000471D4
+decay_1239_toward_zero_when_20BD_expires	00047280	bsr_direct	calculate_bounded_correction_1088	00046BC8	calculate_bounded_correction_1088	bsr calculate_bounded_correction_1088	base=00046BC8
+decay_1239_toward_zero_when_20BD_expires	00047284	bsr_direct	calculate_state_dependent_correction_1992	00046E3E	calculate_state_dependent_correction_1992	bsr calculate_state_dependent_correction_1992	base=00046E3E
+decay_1239_toward_zero_when_20BD_expires	00047288	bsr_direct	sub_470CC	000470CC	sub_470CC	bsr sub_470CC	base=000470CC
+decay_1239_toward_zero_when_20BD_expires	0004734C	jsr_reg_ann	sub_22CB8	00022CB8	sub_22CB8	jsr @r3 ; sub_22CB8	base=00022CB8
+decay_1239_toward_zero_when_20BD_expires	00047386	jsr_reg_ann	sub_22CB8	00022CB8	sub_22CB8	jsr @r3 ; sub_22CB8	base=00022CB8
+decay_1239_toward_zero_when_20BD_expires	000473C0	jsr_reg_ann	sub_22CB8	00022CB8	sub_22CB8	jsr @r3 ; sub_22CB8	base=00022CB8
+decay_1239_toward_zero_when_20BD_expires	00047430	jsr_reg_ann	sub_22CB8	00022CB8	sub_22CB8	jsr @r3 ; sub_22CB8	base=00022CB8
+decay_1239_toward_zero_when_20BD_expires	000474B0	jsr_reg_ann	sub_21AC0	00021AC0	sub_21AC0	jsr @r4 ; sub_21AC0	base=00021AC0
+decay_1239_toward_zero_when_20BD_expires	000474FE	jsr_reg_ann	sub_21AC0	00021AC0	sub_21AC0	jsr @r6 ; sub_21AC0	base=00021AC0
+decay_1239_toward_zero_when_20BD_expires	0004756A	jsr_reg_ann	sub_22CB8	00022CB8	sub_22CB8	jsr @r3 ; sub_22CB8	base=00022CB8
+decay_1239_toward_zero_when_20BD_expires	000475CA	jsr_reg_ann	sub_22CB8	00022CB8	sub_22CB8	jsr @r3 ; sub_22CB8	base=00022CB8
+decay_1239_toward_zero_when_20BD_expires	0004761E	jsr_reg_ann	sub_22CB8	00022CB8	sub_22CB8	jsr @r2 ; sub_22CB8	base=00022CB8
+initialize_state_2954_2955	00083812	jsr_reg_ann	sub_71F74	00071F74	sub_71F74	jsr @r2 ; sub_71F74	base=00071F74
+initialize_state_2954_2955	00083818	jsr_reg_ann	sub_71F74	00071F74	sub_71F74	jsr @r2 ; sub_71F74	base=00071F74
 INT_ATU02_ICI0A	00025F72	jsr_reg_ann	sub_21AC0	00021AC0	sub_21AC0	jsr @r2 ; sub_21AC0	base=00021AC0
 INT_ATU02_ICI0A	00026212	jsr_reg_ann	sub_4D33C	0004D33C	sub_4D33C	jsr @r2 ; sub_4D33C	base=0004D33C
 INT_ATU02_ICI0A	00026258	jsr_reg_ann	sub_28794	00028794	sub_28794	jsr @r2 ; sub_28794	base=00028794
@@ -147,65 +201,35 @@ INT_TRAPA62	0002536C	jsr_reg_ann	sub_2AA64	0002AA64	sub_2AA64	jsr @r14 ; sub_2AA
 INT_TRAPA62	0002537A	jsr_reg_ann	sub_2AA64	0002AA64	sub_2AA64	jsr @r14 ; sub_2AA64	base=0002AA64
 INT_TRAPA62	0002538A	jsr_reg_ann	sub_2AA64	0002AA64	sub_2AA64	jsr @r14 ; sub_2AA64	base=0002AA64
 INT_TRAPA62	000253A6	jsr_reg_ann	sub_2AA64	0002AA64	sub_2AA64	jsr @r2 ; sub_2AA64	base=0002AA64
-Poweron_Reset	000026BE	bsr_direct	sub_2AA4	00002AA4	sub_2AA4	bsr sub_2AA4	base=00002AA4
-Poweron_Reset	000026C8	jsr_reg_ann	sub_3A0	000003A0	sub_3A0	jsr @r2 ; sub_3A0	base=000003A0
-Poweron_Reset	0000270A	jsr_reg_ann	sub_2AA4	00002AA4	sub_2AA4	jsr @r2 ; sub_2AA4	base=00002AA4
-Poweron_Reset	00002728	jsr_reg_ann	sub_3E54	00003E54	sub_3E54	jsr @r2 ; sub_3E54	base=00003E54
-Poweron_Reset	0000272E	jsr_reg_ann	sub_3B64	00003B64	sub_3B64	jsr @r2 ; sub_3B64	base=00003B64
-Poweron_Reset	00002734	jsr_reg_ann	sub_2A2C	00002A2C	sub_2A2C	jsr @r2 ; sub_2A2C	base=00002A2C
-Poweron_Reset	0000273A	jsr_reg_ann	sub_42DA	000042DA	sub_42DA	jsr @r2 ; sub_42DA	base=000042DA
-calculate_and_update_1C01	00059A3A	jsr_reg_ann	sub_22E10	00022E10	sub_22E10	jsr @r13 ; sub_22E10	base=00022E10
-calculate_and_update_1C01	00059A4E	jsr_reg_ann	sub_223FC	000223FC	sub_223FC	jsr @r6 ; sub_223FC	base=000223FC
-calculate_and_update_1C01	00059A82	jsr_reg_ann	sub_22E10	00022E10	sub_22E10	jsr @r13 ; sub_22E10	base=00022E10
-calculate_bounded_correction_1088	00046D38	jsr_reg_ann	sub_22AB8	00022AB8	sub_22AB8	jsr @r2 ; sub_22AB8	base=00022AB8
-calculate_bounded_correction_1088	00046DCA	jsr_reg_ann	sub_22DF8	00022DF8	sub_22DF8	jsr @r2 ; sub_22DF8	base=00022DF8
-calculate_state_dependent_correction_1992	00047000	jsr_reg_ann	sub_220C0	000220C0	sub_220C0	jsr @r5 ; sub_220C0	base=000220C0
-call_sub_B0850	000B0220	bsr_direct	sub_B0850	000B0850	sub_B0850	bsr sub_B0850	base=000B0850
-call_sub_B0850	000B036E	jsr_reg_ann	sub_B1D56	000B1D56	sub_B1D56	jsr @r3 ; sub_B1D56	base=000B1D56
-call_sub_B0850	000B0378	jsr_reg_ann	sub_B1D1A	000B1D1A	sub_B1D1A	jsr @r3 ; sub_B1D1A	base=000B1D1A
-call_sub_B0850	000B0382	jsr_reg_ann	sub_B1CF6	000B1CF6	sub_B1CF6	jsr @r3 ; sub_B1CF6	base=000B1CF6
-call_sub_B0850	000B038C	jsr_reg_ann	sub_B1CA4	000B1CA4	sub_B1CA4	jsr @r3 ; sub_B1CA4	base=000B1CA4
-call_sub_B0850	000B0396	jsr_reg_ann	sub_B1C42	000B1C42	sub_B1C42	jsr @r3 ; sub_B1C42	base=000B1C42
-call_sub_B0850	000B03A0	jsr_reg_ann	sub_B1A24	000B1A24	sub_B1A24	jsr @r3 ; sub_B1A24	base=000B1A24
-call_sub_B0850	000B03AA	jsr_reg_ann	sub_B199A	000B199A	sub_B199A	jsr @r3 ; sub_B199A	base=000B199A
-call_sub_B0850	000B03B4	jsr_reg_ann	sub_B1726	000B1726	sub_B1726	jsr @r3 ; sub_B1726	base=000B1726
-call_sub_B0850	000B03BE	jsr_reg_ann	sub_B1708	000B1708	sub_B1708	jsr @r3 ; sub_B1708	base=000B1708
-call_sub_B0850	000B03D0	jsr_reg_ann	sub_B16B0	000B16B0	sub_B16B0	jsr @r3 ; sub_B16B0	base=000B16B0
-call_sub_B0850	000B03DA	jsr_reg_ann	sub_B1558	000B1558	sub_B1558	jsr @r3 ; sub_B1558	base=000B1558
-call_sub_B0850	000B03E4	jsr_reg_ann	sub_B1450	000B1450	sub_B1450	jsr @r3 ; sub_B1450	base=000B1450
-call_sub_B0850	000B03EE	jsr_reg_ann	sub_B13BC	000B13BC	sub_B13BC	jsr @r3 ; sub_B13BC	base=000B13BC
-call_sub_B0850	000B03F6	bsr_direct	sub_B133A	000B133A	sub_B133A	bsr sub_B133A	base=000B133A
-call_sub_B0850	000B03FE	bsr_direct	sub_B12FC	000B12FC	sub_B12FC	bsr sub_B12FC	base=000B12FC
-call_sub_B0850	000B0406	bsr_direct	sub_B12A6	000B12A6	sub_B12A6	bsr sub_B12A6	base=000B12A6
-call_sub_B0850	000B040E	bsr_direct	sub_B119A	000B119A	sub_B119A	bsr sub_B119A	base=000B119A
-call_sub_B0850	000B0416	bsr_direct	sub_B0FD8	000B0FD8	sub_B0FD8	bsr sub_B0FD8	base=000B0FD8
-call_sub_B0850	000B041E	bsr_direct	sub_B0F3E	000B0F3E	sub_B0F3E	bsr sub_B0F3E	base=000B0F3E
-call_sub_B0850	000B047C	bsr_direct	sub_B0E6C	000B0E6C	sub_B0E6C	bsr sub_B0E6C	base=000B0E6C
-call_sub_B0850	000B0484	bsr_direct	sub_B0C1A	000B0C1A	sub_B0C1A	bsr sub_B0C1A	base=000B0C1A
-call_sub_B0850	000B0500	jsr_reg_ann	sub_B3AB2	000B3AB2	sub_B3AB2	jsr @r3 ; sub_B3AB2	base=000B3AB2
-call_sub_B0850	000B050A	jsr_reg_ann	sub_B3A74	000B3A74	sub_B3A74	jsr @r3 ; sub_B3A74	base=000B3A74
-call_sub_B0850	000B0514	jsr_reg_ann	sub_B3A0E	000B3A0E	sub_B3A0E	jsr @r3 ; sub_B3A0E	base=000B3A0E
-call_sub_B0850	000B051E	jsr_reg_ann	sub_B3924	000B3924	sub_B3924	jsr @r3 ; sub_B3924	base=000B3924
-call_sub_B0850	000B0528	jsr_reg_ann	sub_B38B2	000B38B2	sub_B38B2	jsr @r3 ; sub_B38B2	base=000B38B2
-call_sub_B0850	000B0532	jsr_reg_ann	sub_B3864	000B3864	sub_B3864	jsr @r3 ; sub_B3864	base=000B3864
-call_sub_B0850	000B053C	jsr_reg_ann	sub_B37B0	000B37B0	sub_B37B0	jsr @r3 ; sub_B37B0	base=000B37B0
-cleanup_finalize_sub_B3FB8	000B0592	jsr_reg_ann	sub_B3FB8	000B3FB8	sub_B3FB8	jsr @r2 ; sub_B3FB8	base=000B3FB8
-decay_1239_toward_zero_when_20BD_expires	00047278	bsr_direct	decay_1239_toward_zero_when_20BD_expires	00047226	decay_1239_toward_zero_when_20BD_expires	bsr decay_1239_toward_zero_when_20BD_expires	base=00047226
-decay_1239_toward_zero_when_20BD_expires	0004727C	bsr_direct	sub_471D4	000471D4	sub_471D4	bsr sub_471D4	base=000471D4
-decay_1239_toward_zero_when_20BD_expires	00047280	bsr_direct	calculate_bounded_correction_1088	00046BC8	calculate_bounded_correction_1088	bsr calculate_bounded_correction_1088	base=00046BC8
-decay_1239_toward_zero_when_20BD_expires	00047284	bsr_direct	calculate_state_dependent_correction_1992	00046E3E	calculate_state_dependent_correction_1992	bsr calculate_state_dependent_correction_1992	base=00046E3E
-decay_1239_toward_zero_when_20BD_expires	00047288	bsr_direct	sub_470CC	000470CC	sub_470CC	bsr sub_470CC	base=000470CC
-decay_1239_toward_zero_when_20BD_expires	0004734C	jsr_reg_ann	sub_22CB8	00022CB8	sub_22CB8	jsr @r3 ; sub_22CB8	base=00022CB8
-decay_1239_toward_zero_when_20BD_expires	00047386	jsr_reg_ann	sub_22CB8	00022CB8	sub_22CB8	jsr @r3 ; sub_22CB8	base=00022CB8
-decay_1239_toward_zero_when_20BD_expires	000473C0	jsr_reg_ann	sub_22CB8	00022CB8	sub_22CB8	jsr @r3 ; sub_22CB8	base=00022CB8
-decay_1239_toward_zero_when_20BD_expires	00047430	jsr_reg_ann	sub_22CB8	00022CB8	sub_22CB8	jsr @r3 ; sub_22CB8	base=00022CB8
-decay_1239_toward_zero_when_20BD_expires	000474B0	jsr_reg_ann	sub_21AC0	00021AC0	sub_21AC0	jsr @r4 ; sub_21AC0	base=00021AC0
-decay_1239_toward_zero_when_20BD_expires	000474FE	jsr_reg_ann	sub_21AC0	00021AC0	sub_21AC0	jsr @r6 ; sub_21AC0	base=00021AC0
-decay_1239_toward_zero_when_20BD_expires	0004756A	jsr_reg_ann	sub_22CB8	00022CB8	sub_22CB8	jsr @r3 ; sub_22CB8	base=00022CB8
-decay_1239_toward_zero_when_20BD_expires	000475CA	jsr_reg_ann	sub_22CB8	00022CB8	sub_22CB8	jsr @r3 ; sub_22CB8	base=00022CB8
-decay_1239_toward_zero_when_20BD_expires	0004761E	jsr_reg_ann	sub_22CB8	00022CB8	sub_22CB8	jsr @r2 ; sub_22CB8	base=00022CB8
-initialize_state_2954_2955	00083812	jsr_reg_ann	sub_71F74	00071F74	sub_71F74	jsr @r2 ; sub_71F74	base=00071F74
-initialize_state_2954_2955	00083818	jsr_reg_ann	sub_71F74	00071F74	sub_71F74	jsr @r2 ; sub_71F74	base=00071F74
+loc_36814	00036838	jsr_reg_ann	sub_22DF8	00022DF8	sub_22DF8	jsr @r2 ; sub_22DF8	base=00022DF8
+loc_36814	000368DE	jsr_reg_ann	sub_228F0	000228F0	sub_228F0	jsr @r2 ; sub_228F0	base=000228F0
+loc_369D0	000369D2	bsr_direct	sub_36A80	00036A80	sub_36A80	bsr sub_36A80	base=00036A80
+loc_369D0	000369D6	bsr_direct	sub_36D80	00036D80	sub_36D80	bsr sub_36D80	base=00036D80
+loc_369D0	000369EA	jsr_reg_ann	sub_22E98	00022E98	sub_22E98	jsr @r2 ; sub_22E98	base=00022E98
+loc_369D0	000369F0	bsr_direct	sub_3717E	0003717E	sub_3717E	bsr sub_3717E	base=0003717E
+loc_369D0	000369F4	bsr_direct	sub_36A08	00036A08	sub_36A08	bsr sub_36A08	base=00036A08
+loc_369D0	000369F8	bsr_direct	sub_36A26	00036A26	sub_36A26	bsr sub_36A26	base=00036A26
+loc_369D0	000369FC	bsr_direct	sub_36E02	00036E02	sub_36E02	bsr sub_36E02	base=00036E02
+loc_369D0	00036A00	bsr_direct	sub_37074	00037074	sub_37074	bsr sub_37074	base=00037074
+loc_3709C	00037108	jsr_reg_ann	sub_220C0	000220C0	sub_220C0	jsr @r4 ; sub_220C0	base=000220C0
+loc_3709C	0003711E	jsr_reg_ann	sub_220C0	000220C0	sub_220C0	jsr @r4 ; sub_220C0	base=000220C0
+loc_3709C	00037124	jsr_reg_ann	sub_21BE4	00021BE4	sub_21BE4	jsr @r6 ; sub_21BE4	base=00021BE4
+loc_AE670	000AE674	bsr_direct	sub_AE6D6	000AE6D6	sub_AE6D6	bsr sub_AE6D6	base=000AE6D6
+loc_AE670	000AE678	bsr_direct	sub_AF290	000AF290	sub_AF290	bsr sub_AF290	base=000AF290
+loc_AE670	000AE67C	bsr_direct	sub_AE82E	000AE82E	sub_AE82E	bsr sub_AE82E	base=000AE82E
+loc_AE670	000AE680	bsr_direct	sub_AE8CE	000AE8CE	sub_AE8CE	bsr sub_AE8CE	base=000AE8CE
+loc_AE670	000AE68E	bsr_direct	sub_AE942	000AE942	sub_AE942	bsr sub_AE942	base=000AE942
+loc_AE670	000AE692	bsr_direct	sub_AEAE8	000AEAE8	sub_AEAE8	bsr sub_AEAE8	base=000AEAE8
+loc_AE670	000AE696	bsr_direct	sub_AEB6C	000AEB6C	sub_AEB6C	bsr sub_AEB6C	base=000AEB6C
+loc_AE670	000AE6B4	bsr_direct	sub_AEC4A	000AEC4A	sub_AEC4A	bsr sub_AEC4A	base=000AEC4A
+loc_AE670	000AE6B8	bsr_direct	sub_AEC7C	000AEC7C	sub_AEC7C	bsr sub_AEC7C	base=000AEC7C
+loc_AE670	000AE6BC	bsr_direct	sub_AEE10	000AEE10	sub_AEE10	bsr sub_AEE10	base=000AEE10
+loc_AE670	000AE6C0	bsr_direct	sub_AF014	000AF014	sub_AF014	bsr sub_AF014	base=000AF014
+loc_AE670	000AE6C4	bsr_direct	sub_AF17A	000AF17A	sub_AF17A	bsr sub_AF17A	base=000AF17A
+loc_AE670	000AE6C8	bsr_direct	sub_AF374	000AF374	sub_AF374	bsr sub_AF374	base=000AF374
+loc_AE670	000AE6CC	bsr_direct	sub_AF410	000AF410	sub_AF410	bsr sub_AF410	base=000AF410
+loc_AF47A	000AF47C	bsr_direct	sub_AF484	000AF484	sub_AF484	bsr sub_AF484	base=000AF484
+loc_AF538	000AF584	jsr_reg_ann	sub_21AC0	00021AC0	sub_21AC0	jsr @r6 ; sub_21AC0	base=00021AC0
 message_build_and_finalize	0002CB08	jsr_reg_ann	message_buffer_copy	0002BDCA	message_buffer_copy	jsr @r13 ; message_buffer_copy	base=0002BDCA
 message_build_and_finalize	0002CB3C	jsr_reg_ann	message_buffer_copy	0002BDCA	message_buffer_copy	jsr @r13 ; message_buffer_copy	base=0002BDCA
 message_build_and_finalize	0002CB72	jsr_reg_ann	message_buffer_copy	0002BDCA	message_buffer_copy	jsr @r13 ; message_buffer_copy	base=0002BDCA
@@ -223,6 +247,13 @@ message_build_and_finalize	0002CCB4	jsr_reg_ann	sub_2BD74	0002BD74	sub_2BD74	jsr
 message_build_and_finalize	0002CCE6	bsr_direct	sub_2CCF6	0002CCF6	sub_2CCF6	bsr sub_2CCF6	base=0002CCF6
 message_timer_tick	0002BC82	jsr_reg_ann	message_build_and_finalize	0002CABE	message_build_and_finalize	jsr @r2 ; message_build_and_finalize	base=0002CABE
 message_update_state	0002C12A	bsr_direct	sub_2C204	0002C204	sub_2C204	bsr sub_2C204	base=0002C204
+Poweron_Reset	000026BE	bsr_direct	sub_2AA4	00002AA4	sub_2AA4	bsr sub_2AA4	base=00002AA4
+Poweron_Reset	000026C8	jsr_reg_ann	sub_3A0	000003A0	sub_3A0	jsr @r2 ; sub_3A0	base=000003A0
+Poweron_Reset	0000270A	jsr_reg_ann	sub_2AA4	00002AA4	sub_2AA4	jsr @r2 ; sub_2AA4	base=00002AA4
+Poweron_Reset	00002728	jsr_reg_ann	sub_3E54	00003E54	sub_3E54	jsr @r2 ; sub_3E54	base=00003E54
+Poweron_Reset	0000272E	jsr_reg_ann	sub_3B64	00003B64	sub_3B64	jsr @r2 ; sub_3B64	base=00003B64
+Poweron_Reset	00002734	jsr_reg_ann	sub_2A2C	00002A2C	sub_2A2C	jsr @r2 ; sub_2A2C	base=00002A2C
+Poweron_Reset	0000273A	jsr_reg_ann	sub_42DA	000042DA	sub_42DA	jsr @r2 ; sub_42DA	base=000042DA
 prepare_85DF_and_19BF	00059BB4	bsr_direct	calculate_and_update_1C01	000599F0	calculate_and_update_1C01	bsr calculate_and_update_1C01	base=000599F0
 prepare_85DF_and_19BF	00059CB0	bsr_direct	prepare_85DF_and_19BF	00059B58	prepare_85DF_and_19BF	bsr prepare_85DF_and_19BF	base=00059B58
 process_runtime_table_value_5339E	00053414	jsr_reg_ann	sub_22DE0	00022DE0	sub_22DE0	jsr @r1 ; sub_22DE0	base=00022DE0
@@ -343,6 +374,14 @@ sub_2082	0000225E	jsr_reg_ann	sub_3B90	00003B90	sub_3B90	jsr @r2 ; sub_3B90	base
 sub_2088C	000208A6	jsr_reg_ann	sub_257AC	000257AC	sub_257AC	jsr @r2 ; sub_257AC	base=000257AC
 sub_2088C	000208AC	jsr_reg_ann	sub_25804	00025804	sub_25804	jsr @r2 ; sub_25804	base=00025804
 sub_209A6	00020AC2	jsr_reg_ann	sub_2245C	0002245C	sub_2245C	jsr @r8 ; sub_2245C	base=0002245C
+sub_209A6	00020B7E	jsr_reg_table	loc_215A4	000215A4	loc_215A4	jsr @r2	table=dword_21744;index=7;loop_indices=0..7;table_base_load_pc=00020B76;static_target=confirmed
+sub_209A6	00020B7E	jsr_reg_table	loc_252CA	000252CA	loc_252CA	jsr @r2	table=dword_21744;index=1;loop_indices=0..7;table_base_load_pc=00020B76;static_target=confirmed
+sub_209A6	00020B7E	jsr_reg_table	loc_369D0	000369D0	loc_369D0	jsr @r2	table=dword_21744;index=2;loop_indices=0..7;table_base_load_pc=00020B76;static_target=confirmed
+sub_209A6	00020B7E	jsr_reg_table	loc_37424	00037424	loc_37424	jsr @r2	table=dword_21744;index=3;loop_indices=0..7;table_base_load_pc=00020B76;static_target=confirmed
+sub_209A6	00020B7E	jsr_reg_table	locret_70BCC	00070BCC	locret_70BCC	jsr @r2	table=dword_21744;index=4;loop_indices=0..7;table_base_load_pc=00020B76;static_target=confirmed
+sub_209A6	00020B7E	jsr_reg_table	loc_9A4F0	0009A4F0	loc_9A4F0	jsr @r2	table=dword_21744;index=0;loop_indices=0..7;table_base_load_pc=00020B76;static_target=confirmed
+sub_209A6	00020B7E	jsr_reg_table	loc_9A51A	0009A51A	loc_9A51A	jsr @r2	table=dword_21744;index=6;loop_indices=0..7;table_base_load_pc=00020B76;static_target=confirmed
+sub_209A6	00020B7E	jsr_reg_table	loc_C2A16	000C2A16	loc_C2A16	jsr @r2	table=dword_21744;index=5;loop_indices=0..7;table_base_load_pc=00020B76;static_target=confirmed
 sub_209A6	00020B98	jsr_reg_ann	sub_21FFC	00021FFC	sub_21FFC	jsr @r9 ; sub_21FFC	base=00021FFC
 sub_20DCE	00020E20	jsr_reg_ann	sub_2245C	0002245C	sub_2245C	jsr @r11 ; sub_2245C	base=0002245C
 sub_20DCE	00020E36	jsr_reg_ann	sub_2245C	0002245C	sub_2245C	jsr @r11 ; sub_2245C	base=0002245C
@@ -1376,16 +1415,6 @@ sub_3648C	000364A0	jsr_reg_ann	sub_5D920	0005D920	sub_5D920	jsr @r12 ; sub_5D920
 sub_3648C	000364B0	jsr_reg_ann	sub_5D920	0005D920	sub_5D920	jsr @r12 ; sub_5D920	base=0005D920
 sub_3648C	000364D8	jsr_reg_ann	sub_5D920	0005D920	sub_5D920	jsr @r12 ; sub_5D920	base=0005D920
 sub_3648C	000364E6	jsr_reg_ann	sub_5D920	0005D920	sub_5D920	jsr @r12 ; sub_5D920	base=0005D920
-sub_366A4	00036838	jsr_reg_ann	sub_22DF8	00022DF8	sub_22DF8	jsr @r2 ; sub_22DF8	base=00022DF8
-sub_366A4	000368DE	jsr_reg_ann	sub_228F0	000228F0	sub_228F0	jsr @r2 ; sub_228F0	base=000228F0
-sub_366A4	000369D2	bsr_direct	sub_36A80	00036A80	sub_36A80	bsr sub_36A80	base=00036A80
-sub_366A4	000369D6	bsr_direct	sub_36D80	00036D80	sub_36D80	bsr sub_36D80	base=00036D80
-sub_366A4	000369EA	jsr_reg_ann	sub_22E98	00022E98	sub_22E98	jsr @r2 ; sub_22E98	base=00022E98
-sub_366A4	000369F0	bsr_direct	sub_3717E	0003717E	sub_3717E	bsr sub_3717E	base=0003717E
-sub_366A4	000369F4	bsr_direct	sub_36A08	00036A08	sub_36A08	bsr sub_36A08	base=00036A08
-sub_366A4	000369F8	bsr_direct	sub_36A26	00036A26	sub_36A26	bsr sub_36A26	base=00036A26
-sub_366A4	000369FC	bsr_direct	sub_36E02	00036E02	sub_36E02	bsr sub_36E02	base=00036E02
-sub_366A4	00036A00	bsr_direct	sub_37074	00037074	sub_37074	bsr sub_37074	base=00037074
 sub_36A6	0000375C	bsr_direct	sub_3E90	00003E90	sub_3E90	bsr sub_3E90	base=00003E90
 sub_36A6	000037B6	bsr_direct	sub_2DAC	00002DAC	sub_2DAC	bsr sub_2DAC	base=00002DAC
 sub_36A6	000037E8	bsr_direct	sub_3458	00003458	sub_3458	bsr sub_3458	base=00003458
@@ -1398,9 +1427,6 @@ sub_36A80	00036C84	jsr_reg_ann	sub_22EFC	00022EFC	sub_22EFC	jsr @r7 ; sub_22EFC	
 sub_36A80	00036CE8	jsr_reg_ann	sub_22EFC	00022EFC	sub_22EFC	jsr @r7 ; sub_22EFC	base=00022EFC
 sub_36D80	00036DE8	jsr_reg_ann	sub_21BE4	00021BE4	sub_21BE4	jsr @r2 ; sub_21BE4	base=00021BE4
 sub_36E02	00036FC6	jsr_reg_ann	sub_223FE	000223FE	sub_223FE	jsr @r6 ; sub_223FE	base=000223FE
-sub_37074	00037108	jsr_reg_ann	sub_220C0	000220C0	sub_220C0	jsr @r4 ; sub_220C0	base=000220C0
-sub_37074	0003711E	jsr_reg_ann	sub_220C0	000220C0	sub_220C0	jsr @r4 ; sub_220C0	base=000220C0
-sub_37074	00037124	jsr_reg_ann	sub_21BE4	00021BE4	sub_21BE4	jsr @r6 ; sub_21BE4	base=00021BE4
 sub_3717E	0003719E	bsr_direct	sub_371B2	000371B2	sub_371B2	bsr sub_371B2	base=000371B2
 sub_3717E	000371A2	bsr_direct	sub_371DC	000371DC	sub_371DC	bsr sub_371DC	base=000371DC
 sub_3717E	000371A6	bsr_direct	sub_3720E	0003720E	sub_3720E	bsr sub_3720E	base=0003720E
@@ -3313,11 +3339,15 @@ sub_719EA	00071DA8	bsr_direct	sub_71F06	00071F06	sub_71F06	bsr sub_71F06	base=00
 sub_71F74	00071F8E	jsr_reg_ann	sub_802BE	000802BE	sub_802BE	jsr @r2 ; sub_802BE	base=000802BE
 sub_71F74	00071FBC	bsr_direct	sub_722FE	000722FE	sub_722FE	bsr sub_722FE	base=000722FE
 sub_71F74	00072038	jsr_reg_ann	sub_227E4	000227E4	sub_227E4	jsr @r6 ; sub_227E4	base=000227E4
+sub_71F74	00072044	jsr_reg_stack	sub_227E4	sub_227E4	sub_227E4	jsr @r6	R6_stack_provenance=save_at_0007203A;reload_at_00072042;target=sub_227E4
 sub_71F74	00072056	jsr_reg_ann	sub_2272E	0002272E	sub_2272E	jsr @r6 ; sub_2272E	base=0002272E
+sub_71F74	0007207A	jsr_reg_stack	sub_2272E	sub_2272E	sub_2272E	jsr @r6	R6_stack_provenance=save_at_00072058;reload_at_00072076;target=sub_2272E
 sub_71F74	0007214E	bsr_direct	sub_72884	00072884	sub_72884	bsr sub_72884	base=00072884
 sub_71F74	00072156	bsr_direct	sub_72A2A	00072A2A	sub_72A2A	bsr sub_72A2A	base=00072A2A
 sub_71F74	00072182	jsr_reg_ann	sub_227E4	000227E4	sub_227E4	jsr @r6 ; sub_227E4	base=000227E4
+sub_71F74	0007218E	jsr_reg_stack	sub_227E4	sub_227E4	sub_227E4	jsr @r6	R6_stack_provenance=save_at_00072184;reload_at_0007218C;target=sub_227E4
 sub_71F74	000721A0	jsr_reg_ann	sub_2272E	0002272E	sub_2272E	jsr @r6 ; sub_2272E	base=0002272E
+sub_71F74	000721E4	jsr_reg_stack	sub_2272E	sub_2272E	sub_2272E	jsr @r6	R6_stack_provenance=save_at_000721A2;reload_at_000721E2;target=sub_2272E
 sub_71F74	00072242	bsr_direct	sub_72884	00072884	sub_72884	bsr sub_72884	base=00072884
 sub_71F74	0007224C	bsr_direct	sub_72A2A	00072A2A	sub_72A2A	bsr sub_72A2A	base=00072A2A
 sub_71F74	000722B0	bsr_direct	sub_72884	00072884	sub_72884	bsr sub_72884	base=00072884
@@ -5572,20 +5602,6 @@ sub_AE4D8	000AE4EC	jsr_reg_ann	sub_5D920	0005D920	sub_5D920	jsr @r5 ; sub_5D920	
 sub_AE4D8	000AE504	jsr_reg_ann	sub_5D920	0005D920	sub_5D920	jsr @r5 ; sub_5D920	base=0005D920
 sub_AE4D8	000AE51C	jsr_reg_ann	sub_5D920	0005D920	sub_5D920	jsr @r5 ; sub_5D920	base=0005D920
 sub_AE4D8	000AE534	jsr_reg_ann	sub_5D920	0005D920	sub_5D920	jsr @r5 ; sub_5D920	base=0005D920
-sub_AE5C4	000AE674	bsr_direct	sub_AE6D6	000AE6D6	sub_AE6D6	bsr sub_AE6D6	base=000AE6D6
-sub_AE5C4	000AE678	bsr_direct	sub_AF290	000AF290	sub_AF290	bsr sub_AF290	base=000AF290
-sub_AE5C4	000AE67C	bsr_direct	sub_AE82E	000AE82E	sub_AE82E	bsr sub_AE82E	base=000AE82E
-sub_AE5C4	000AE680	bsr_direct	sub_AE8CE	000AE8CE	sub_AE8CE	bsr sub_AE8CE	base=000AE8CE
-sub_AE5C4	000AE68E	bsr_direct	sub_AE942	000AE942	sub_AE942	bsr sub_AE942	base=000AE942
-sub_AE5C4	000AE692	bsr_direct	sub_AEAE8	000AEAE8	sub_AEAE8	bsr sub_AEAE8	base=000AEAE8
-sub_AE5C4	000AE696	bsr_direct	sub_AEB6C	000AEB6C	sub_AEB6C	bsr sub_AEB6C	base=000AEB6C
-sub_AE5C4	000AE6B4	bsr_direct	sub_AEC4A	000AEC4A	sub_AEC4A	bsr sub_AEC4A	base=000AEC4A
-sub_AE5C4	000AE6B8	bsr_direct	sub_AEC7C	000AEC7C	sub_AEC7C	bsr sub_AEC7C	base=000AEC7C
-sub_AE5C4	000AE6BC	bsr_direct	sub_AEE10	000AEE10	sub_AEE10	bsr sub_AEE10	base=000AEE10
-sub_AE5C4	000AE6C0	bsr_direct	sub_AF014	000AF014	sub_AF014	bsr sub_AF014	base=000AF014
-sub_AE5C4	000AE6C4	bsr_direct	sub_AF17A	000AF17A	sub_AF17A	bsr sub_AF17A	base=000AF17A
-sub_AE5C4	000AE6C8	bsr_direct	sub_AF374	000AF374	sub_AF374	bsr sub_AF374	base=000AF374
-sub_AE5C4	000AE6CC	bsr_direct	sub_AF410	000AF410	sub_AF410	bsr sub_AF410	base=000AF410
 sub_AE6D6	000AE75E	jsr_reg_ann	sub_22918	00022918	sub_22918	jsr @r2 ; sub_22918	base=00022918
 sub_AE6D6	000AE76A	jsr_reg_ann	sub_228F0	000228F0	sub_228F0	jsr @r2 ; sub_228F0	base=000228F0
 sub_AE8CE	000AE910	jsr_reg_ann	sub_22C00	00022C00	sub_22C00	jsr @r13 ; sub_22C00	base=00022C00
@@ -5604,8 +5620,6 @@ sub_AF17A	000AF20E	jsr_reg_ann	sub_21BE4	00021BE4	sub_21BE4	jsr @r5 ; sub_21BE4	
 sub_AF290	000AF2B6	jsr_reg_ann	sub_224D8	000224D8	sub_224D8	jsr @r2 ; sub_224D8	base=000224D8
 sub_AF290	000AF340	jsr_reg_ann	sub_228F0	000228F0	sub_228F0	jsr @r6 ; sub_228F0	base=000228F0
 sub_AF290	000AF34A	jsr_reg_ann	sub_228F0	000228F0	sub_228F0	jsr @r6 ; sub_228F0	base=000228F0
-sub_AF410	000AF47C	bsr_direct	sub_AF484	000AF484	sub_AF484	bsr sub_AF484	base=000AF484
-sub_AF484	000AF584	jsr_reg_ann	sub_21AC0	00021AC0	sub_21AC0	jsr @r6 ; sub_21AC0	base=00021AC0
 sub_AF5C0	000AF5C8	bsr_direct	sub_AF5B4	000AF5B4	sub_AF5B4	bsr sub_AF5B4	base=000AF5B4
 sub_AF6A6	000AF7B4	bsr_direct	sub_AF5E2	000AF5E2	sub_AF5E2	bsr sub_AF5E2	base=000AF5E2
 sub_AF6A6	000AF7BC	bsr_direct	sub_AF5BA	000AF5BA	sub_AF5BA	bsr sub_AF5BA	base=000AF5BA
