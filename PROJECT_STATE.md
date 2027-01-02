@@ -2080,3 +2080,13 @@ No live command, accepted buffer, state transition, or flash operation is observ
 - Dedicated selector `0x82` / `sub_30688` is out-of-domain on both branches: E2.bit3 set returns E3 after setting E3.bit6 (`0x40–0xFF)); E2.bit3 clear calls the generic helper and receives its out-of-domain R0.
 - The outer next-pass switch has no match for these values and exits at `0x2B72A`; no normalization to state 0–8 is present in this path. This may be a deliberate idle/sentinel convention; do not call it a runtime fault or lockup.
 - No selector receipt/execution or live state transition is observed. RECORD_ONLY; full flash chain NO-GO.
+
+
+## 2027-01-02 — V21: selector-0x36 / count-3 child return contract
+
+`EVIDENCE/EL19A_PATH_B_SELECTOR36_COUNT3_SUB_30D04_RETURN_CONTRACT_V21_2027-01-02.md` traces the State-6 selector-`0x36` route when `U32[FFFF8440]==3) and the two `FFFF8444` gate bits are clear.
+
+- `sub_30D04` compares the staged two-byte value at `FFFF8005/6` with the current `FFFF8454` value, then applies a record/range/table-bound path.
+- Success/match route sets temporary `R2=1`, appends response byte `0x76` ('v'), and calls `sub_2B734`; the final `R0` is the generic `message_update_state` result, necessarily outside outer states 0–8 (V20).
+- Comparison/range/bounds failure builds a generic error response, then sets `R2=0`; the subsequent `mov R2,R0` returns explicit zero. This is outer State 0.
+- The temporary `R2=1` is not the final return; this child is not Boolean 0/1. No live request or response is observed. RECORD_ONLY; full flash chain NO-GO.
