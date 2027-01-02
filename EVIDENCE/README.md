@@ -412,3 +412,6 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 
 
 - [Path-B command-0x34 count-guard review and four flash RAM entrypoints (V1), 2027-01-02](EL19A_PATH_B_COUNT_GUARD_AND_FOUR_FLASH_RAM_ENTRYPOINTS_V1_2027-01-02.md) — reviews both direct `sub_2C574` callers and finds no descriptor-count vs segment-extent guard; confirms the segmented checksum does not enforce that relationship. Corrects the flash-side inventory to include `FFFF1010` and `FFFF1020` in addition to `FFFF1810` and `FFFF1820`. Verifies stock f501 binary hash and that the tuned image does not alter the ROM flash-entry/literal region. Exact RAM image extents remain unresolved; NO-GO unchanged. RECORD_ONLY.
+
+
+- [Master Function Atlas V1 — typed graph and bounded access reattribution checkpoint, 2027-01-02](EL19A_MASTER_FUNCTION_ATLAS_V1_2027-01-01.md#13-bounded-function-index-and-access-shard-reattribution--2027-01-02) — adds five pinned-LST callback/tail entries, reassigns 42 source-PC access observations, and rebuilds the 10,405-row typed relationship graph with populated endpoints and provenance. Full census remains open; see atlas §13.

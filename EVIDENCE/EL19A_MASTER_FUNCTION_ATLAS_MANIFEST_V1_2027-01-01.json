@@ -1,6 +1,6 @@
 {
   "schema": "el19a_master_function_atlas_manifest_v1",
-  "manifest_date": "2027-01-01",
+  "manifest_date": "2027-01-02",
   "target": {
     "name": "Nissan VERSA f501.bin",
     "fid": "8CMCKRN5",
@@ -33,23 +33,23 @@
     },
     {
       "path": "EVIDENCE/WO65120_call_graph.tsv",
-      "blob_sha": "9753731619af9c5b7c14fdb23b1b898f4a89186e",
-      "rows": 6118
+      "blob_sha": "edcca5e4c932ccee7f626940021838475fd47665",
+      "rows": 6130
     },
     {
       "path": "EVIDENCE/WO65120_function_call_summary.tsv",
-      "blob_sha": "1bd318b15fa540ed5b629723c7f4618517db302f",
-      "rows": 1862
+      "blob_sha": "9ba8a0cb69162d0fe472296a2fe0dee6f0a36f2c",
+      "rows": 1875
     },
     {
       "path": "EVIDENCE/WO65120_call_graph_unresolved.tsv",
-      "blob_sha": "7e42529410fa8026b9e9440e7073369148af7060",
-      "rows": 233
+      "blob_sha": "5cdcd9a8cb9dabd924b0932d4cfa60c04c2d8fa2",
+      "rows": 228
     },
     {
       "path": "EVIDENCE/WO65120_dispatch_tables.tsv",
-      "blob_sha": "d04e206ba998d4671924c43b2f475607737fa92c",
-      "rows": 17
+      "blob_sha": "31495e1cebcae9cbb181c8bce37210313999f2e1",
+      "rows": 25
     },
     {
       "path": "EVIDENCE/WO65120_isr_dispatch_map.tsv",
@@ -203,18 +203,21 @@
   "outputs": [
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_INDEX_V1_2027-01-01.tsv",
-      "blob_sha": "a06a9b078a7d3458ddb74825d53a9f5d73616c18",
-      "rows": 1877
+      "blob_sha": "b87c44a6fb9df3285f9ecca89052dc8a69c2caa8",
+      "rows": 1882,
+      "role": "Bounded boundary-adjudicated function index; not a whole-image census."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_NODE_INDEX_V1_2027-01-01.tsv",
-      "blob_sha": "6562aeb2dda9b8c008d9f505eeed04d927ae7f39",
-      "rows": 7879
+      "blob_sha": "13616bb6db96abcc2e569a2250d0a45b0436870a",
+      "rows": 7889,
+      "role": "Updated stable function/block/dispatch/address node index."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RELATIONSHIPS_V1_2027-01-01.tsv",
-      "blob_sha": "a2ea925a3a59b5abc143205811251bca70dd967e",
-      "rows": 10374
+      "blob_sha": "e614311fbd690b133c5dd242c3876b24b0765cd8",
+      "rows": 10405,
+      "role": "Populated typed, directed master relationship graph with provenance."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_ROM_ACCESS_RELATIONSHIPS_V1_2027-01-01.tsv",
@@ -223,22 +226,22 @@
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RAM_ACCESS_RELATIONSHIPS_V1_PART1_2027-01-01.tsv",
-      "blob_sha": "f8ac18af611e765e3e3ff70af258fccc82f4323a",
+      "blob_sha": "943bc903c4879950cc220bd48b17713f8eb9ad47",
       "rows": 4500
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RAM_ACCESS_RELATIONSHIPS_V1_PART2_2027-01-01.tsv",
-      "blob_sha": "da3fd0deb6ea52d04ae3ca405bd54eca8a0bfe4f",
+      "blob_sha": "2c097d352696fc8c11c5f8d6f7ee1d7cef097bc7",
       "rows": 4500
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RAM_ACCESS_RELATIONSHIPS_V1_PART3_2027-01-01.tsv",
-      "blob_sha": "8d77bee0c3ea19db3147109775c40839c353da42",
+      "blob_sha": "5388fe26b696d5a055e6e627430860ffa9ae56a4",
       "rows": 4500
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RAM_ACCESS_RELATIONSHIPS_V1_PART4_2027-01-01.tsv",
-      "blob_sha": "706cb2f813b5e3304d0d270733853c87a8c1e71c",
+      "blob_sha": "0406941b72d001b87e7f4f73b6c0b3c2d276d877",
       "rows": 4500
     },
     {
@@ -274,9 +277,10 @@
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_ATLAS_V1_2027-01-01.md",
-      "blob_sha": "817c1675ff753df6ed497ae28996edcbd486006d",
+      "blob_sha": "05aa7c4708f6613e85719f60bfdf6cd5707f65a5",
       "lines": 132,
-      "role": "top-level navigation report"
+      "role": "Top-level navigation report with bounded function/access reattribution.",
+      "rows": 254
     },
     {
       "path": "EVIDENCE/EL19A_FUNCTION_BOUNDARY_ADJUDICATION_BATCH_01_2027-01-02.md",
@@ -328,15 +332,15 @@
     }
   ],
   "correlation_counts": {
-    "target_function_entry_candidates": 1877,
-    "call_summary_rows": 1862,
+    "target_function_entry_candidates": 1882,
+    "call_summary_rows": 1875,
     "entries_without_exact_summary_label_join": 24,
-    "resolved_static_call_edges": 6118,
-    "unresolved_indirect_call_observations": 233,
+    "resolved_static_call_edges": 6130,
+    "unresolved_indirect_call_observations": 228,
     "isr_vector_edges": 342,
-    "dispatch_targets": 17,
-    "base_relationship_graph_edges": 10374,
-    "nodes": 7879,
+    "dispatch_targets": 25,
+    "base_relationship_graph_edges": 10405,
+    "nodes": 7889,
     "rom_access_edges": 1053,
     "ram_access_edges": 22577,
     "total_access_edges": 23630,
@@ -361,15 +365,20 @@
       "accepted_donor_symbol_matches_for_misfire_thresholds": 0,
       "accepted_donor_or_patent_matches_for_z17_monitor_orchestration": 0
     },
-    "integrated_target_object_columns": 24
+    "integrated_target_object_columns": 24,
+    "function_index_summary_join": {
+      "exact_shared_labels": 1858,
+      "index_only_labels": 24,
+      "summary_only_labels": 17
+    }
   },
   "validation": {
     "base_graph_dangling_references": 0,
     "base_graph_duplicate_edge_ids": 0,
-    "access_relation_node_refs": "validated before publication",
+    "access_relation_node_refs": "All 23,630 source and destination references validated against the updated node index after bounded source-PC reattribution.",
     "all_small_table_outputs": "exact-content readback verified",
     "larger_relation_parts": "per-file readback row-count verification",
-    "function_extents": "candidate only; LST boundary adjudication incomplete",
+    "function_extents": "Four prior candidate boundaries locally adjudicated and five callback/tail entry candidates added; full-image function census remains incomplete.",
     "boundary_adjudication_batch_01": {
       "report_blob_sha": "47ad5a29332a907221194162e1642d03ee5cf28e",
       "status": "PARTIAL_BOUNDED",
@@ -532,7 +541,121 @@
         "Z17 child-to-DTC/slot mapping",
         "remaining unresolved indirect/unhandled observations and summary comparisons"
       ]
-    }
+    },
+    "master_relationship_graph": {
+      "blob_sha": "e614311fbd690b133c5dd242c3876b24b0765cd8",
+      "rows": 10405,
+      "unique_edge_ids": 10405,
+      "populated_endpoint_rows": 10405,
+      "populated_type_direction_rows": 10405,
+      "populated_evidence_rows": 10405,
+      "dangling_node_references": 0,
+      "duplicate_edge_ids": 0,
+      "empty_core_or_provenance_fields": 0,
+      "families": {
+        "R": 1902,
+        "Z": 1771,
+        "C": 6130,
+        "U": 228,
+        "I": 342,
+        "D": 25,
+        "T": 2,
+        "P": 2,
+        "A": 3
+      }
+    },
+    "bounded_access_reattribution": {
+      "date": "2027-01-02",
+      "function_index_blob_sha": "b87c44a6fb9df3285f9ecca89052dc8a69c2caa8",
+      "function_index_rows": 1882,
+      "node_index_blob_sha": "13616bb6db96abcc2e569a2250d0a45b0436870a",
+      "node_index_rows": 7889,
+      "new_function_entries": [
+        {
+          "label": "loc_AE670",
+          "id": "FN_0AE670",
+          "start": "0AE670",
+          "end_exclusive": "0AE6D6"
+        },
+        {
+          "label": "loc_AF47A",
+          "id": "FN_0AF47A",
+          "start": "0AF47A",
+          "end_exclusive": "0AF484"
+        },
+        {
+          "label": "loc_36814",
+          "id": "FN_036814",
+          "start": "036814",
+          "end_exclusive": "0369A6"
+        },
+        {
+          "label": "loc_369D0",
+          "id": "FN_0369D0",
+          "start": "0369D0",
+          "end_exclusive": "036A08"
+        },
+        {
+          "label": "loc_3709C",
+          "id": "FN_03709C",
+          "start": "03709C",
+          "end_exclusive": "03717E"
+        }
+      ],
+      "reassigned_access_rows": 42,
+      "reassigned_by_owner": {
+        "loc_36814": 27,
+        "loc_369D0": 1,
+        "loc_3709C": 8,
+        "loc_AE670": 2,
+        "loc_AF538": 4
+      },
+      "retained_in_shortened_bodies": 13,
+      "orphan_island": "0x3675C-0x36812; no access rows; not promoted",
+      "rom_access_rows": 1053,
+      "ram_access_rows": 22577,
+      "total_access_rows": 23630,
+      "ram_shard_rows": [
+        4500,
+        4500,
+        4500,
+        4500,
+        4500,
+        77
+      ],
+      "changed_ram_shards": [
+        {
+          "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RAM_ACCESS_RELATIONSHIPS_V1_PART1_2027-01-01.tsv",
+          "blob_sha": "943bc903c4879950cc220bd48b17713f8eb9ad47",
+          "rows": 4500
+        },
+        {
+          "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RAM_ACCESS_RELATIONSHIPS_V1_PART2_2027-01-01.tsv",
+          "blob_sha": "2c097d352696fc8c11c5f8d6f7ee1d7cef097bc7",
+          "rows": 4500
+        },
+        {
+          "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RAM_ACCESS_RELATIONSHIPS_V1_PART3_2027-01-01.tsv",
+          "blob_sha": "5388fe26b696d5a055e6e627430860ffa9ae56a4",
+          "rows": 4500
+        },
+        {
+          "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RAM_ACCESS_RELATIONSHIPS_V1_PART4_2027-01-01.tsv",
+          "blob_sha": "0406941b72d001b87e7f4f73b6c0b3c2d276d877",
+          "rows": 4500
+        }
+      ]
+    },
+    "function_summary_reconciliation": {
+      "summary_rows": 1875,
+      "graph_summary_mismatches": 0,
+      "exact_shared_labels": 1858,
+      "index_only_labels": 24,
+      "summary_only_labels": 17
+    },
+    "full_function_census_complete": false,
+    "z17_child_to_dtc_mapping_complete": false,
+    "generator_reproducibility": "Committed WO65120 generator source remains version 1.1.0 while current output headers identify 1.2.0-ADJUDICATED; no tooling changes were made."
   },
   "patent_sources": [
     {

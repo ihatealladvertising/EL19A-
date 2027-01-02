@@ -189,3 +189,66 @@ At the time batch 03 was first published, the four edges were not yet reflected 
 - The master function index, node index, function-call relationship atlas and ROM/RAM access shards remain pinned to their earlier candidate snapshot. They are not claimed to be synchronized until code-PC access ownership can be reattributed across the newly separated callback/continuation blocks and shard counts validated atomically.
 
 WO90394 remains IN_PROGRESS. Full function census, master atlas/access reconciliation and Z17 child-to-DTC mapping remain open.
+
+
+## 13. Bounded function-index and access-shard reattribution — 2027-01-02
+
+This update applies the locally supported entry/extent findings from pinned-LST boundary batches 01–03 to the master function index and address-access relationships. It is an additive, bounded atlas correction, not a whole-image function census.
+
+### 13.1 Function index corrections
+
+The master function index now contains **1,882 rows**: the original 1,877 candidates plus five separately adjudicated entry candidates:
+
+| Entry | Supported interval | Role |
+|---|---|---|
+| `loc_AE670` | `[0xAE670,0xAE6D6)` | Address-table-referenced callback/worker entry; selector/owner unresolved. |
+| `loc_AF47A` | `[0xAF47A,0xAF484)` | Dispatch-table entry 3; owns call at `0xAF47C` and continuation branch. |
+| `loc_36814` | `[0x36814,0x369A6)` | ROM-pointer-referenced entry; selector/owner unresolved. |
+| `loc_369D0` | `[0x369D0,0x36A08)` | Eight-entry scheduler callback from `off_21744`; tail-branches to `loc_3709C`. |
+| `loc_3709C` | `[0x3709C,0x3717E)` | Separate tail-entry with its own prologue and return/delay slot. |
+
+The index now applies the local boundary corrections to `sub_AE5C4`, `sub_AF484`, `sub_366A4` and `sub_37074`. The supported `sub_AE5C4` extent ends at the Z17/Z18 boundary, so its previous Z18 membership is removed. Existing caller/callee/count fields are refreshed from the reconciled 1,875-row WO65120 summary wherever an exact label join exists.
+
+The updated label comparison yields **1,858 exact shared labels**, 24 index-only labels and 17 summary-only labels. The 17 unpromoted summary-only labels remain explicit rather than being silently folded into adjacent functions.
+
+Two non-function nodes are retained separately: `BLOCK_0AF538` is the continuation block owned by `loc_AF47A`; `ISLAND_03675C` is the unresolved function-shaped code island, not a promoted function. The isolated `0xAF5B0` RTS/NOP remains unresolved.
+
+### 13.2 Access ownership by exact source PC
+
+The ROM/RAM access relations retain their original evidence rows and denominators (**1,053 ROM + 22,577 RAM = 23,630 total**). Source-node ownership was reassigned only where a source PC falls inside a locally adjudicated split:
+
+| Source block | Access rows | New source node |
+|---|---:|---|
+| `[0x36814,0x369A6)` | 27 | `FN_036814` |
+| `[0x369D0,0x36A08)` | 1 | `FN_0369D0` |
+| `[0x3709C,0x3717E)` | 8 | `FN_03709C` |
+| `[0xAE670,0xAE6D6)` | 2 | `FN_0AE670` |
+| `[0xAF538,0xAF594)` | 4 | `BLOCK_0AF538` |
+
+Thus **42** access rows change source-node owner. A further 13 rows lie inside the corrected `sub_AF484` and `sub_37074` bodies and correctly remain attached to those shortened function nodes. No access row falls inside `[0x3675C,0x36812)`; no access owner is fabricated for the orphan code island. The six RAM shard denominators remain unchanged (4,500 + 4,500 + 4,500 + 4,500 + 4,500 + 77).
+
+### 13.3 Rebuilt typed base relationship graph
+
+The master relationship file is now rebuilt with populated source/destination node IDs, relationship types, directions and evidence provenance. It contains **10,405 rows**:
+
+| Relation family | Rows |
+|---|---:|
+| Function → physical region memberships | 1,902 |
+| Function → functional zone memberships | 1,771 |
+| Resolved call / possible-target edges | 6,130 |
+| Explicit unresolved indirect-call edges | 228 |
+| Vector → ISR-handler edges | 342 |
+| Dispatch-table → target edges | 25 |
+| Tail/continuation control transfers | 2 |
+| ROM pointer-literal → code-entry references | 2 |
+| Original-label alias edges | 3 |
+
+Validation: **10,405** unique edge IDs; every edge has populated source/destination IDs, relationship type, direction, evidence artifact, evidence hash and status; zero dangling node references; zero duplicate IDs. The **7,889-row** node index includes the five new function entries, continuation and orphan-island nodes, the `off_21744` dispatch table, and two typed ROM pointer-literal nodes. All 23,630 ROM/RAM access rows reference existing nodes.
+
+The current WO65120 summary remains exact against the current call graph (1,875 rows; zero incoming/outgoing count mismatches). This does not close the 24 index-only / 17 summary-only label boundary.
+
+### 13.4 Current limits and disposition
+
+The index still contains candidate-derived extents for unreviewed functions. No complete instruction-level function census is claimed. The following remain open: selector/owner for `0x217F4 → loc_36814` and `0x219C4 → loc_AE670`; remaining indirect/unhandled observations; code island `0x3675C`; isolated `0xAF5B0`; full Z17 child-to-DTC mapping; and broader semantic coverage across the image.
+
+WO90394 remains **IN_PROGRESS**. No ROM, calibration, A2L, XML/XDF, tooling, ECU state or hardware was changed.

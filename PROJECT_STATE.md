@@ -1,5 +1,17 @@
 # EL19A Project State
 
+
+## Current master-atlas checkpoint — 2027-01-02 (typed graph and access reattribution)
+
+The master function index now contains 1,882 rows, including five locally adjudicated callback/tail entries from pinned-LST boundary batches 01–02. Prior candidate boundaries for `sub_AE5C4`, `sub_AF484`, `sub_366A4` and `sub_37074` have been corrected; `loc_AF538` is a continuation block and `0x3675C` remains an unresolved code island.
+
+A PC-bounded reattribution moved 42 access observations to their new owners; 13 remain correctly assigned within the shortened existing function bodies. ROM/RAM access denominators remain 1,053 + 22,577 = 23,630.
+
+The master relationship graph contains 10,405 typed, directed, provenance-bearing edges and references 7,889 nodes. All relationship endpoints and all 23,630 ROM/RAM access endpoints validate against the updated node index: zero dangling references, duplicate IDs or blank core/provenance fields. WO65120 remains reconciled at 6,130 call-target edges, 228 unresolved observations, 25 dispatch entries and 1,875 summary rows with zero graph-summary mismatches.
+
+This is bounded local atlas correction, not a complete executable-function census. Pointer selector ownership, orphan `0x3675C`, `0xAF5B0` RTS/NOP, remaining indirect observations and Z17 child-to-DTC mapping remain open. WO90394 remains IN_PROGRESS. No ROM, calibration, A2L, XML/XDF, tooling, ECU or hardware changed.
+
+
 ## Current static checkpoint — 2027-01-02 (ATU31 lane M1–M6)
 
 - `EVIDENCE/EL19A_PATH_B_ATU31_STATIC_LANE_M1_M6_V1_2027-01-02.md` records the M1–M6 static lane and the M6 bench-readiness package. It confirms the single `sub_209A6` call per serviced IMI3A interrupt, Pφ/64 channel-3 tick, the first-wrap compare expectation (manual-derived), the `FFFF3DAD`/`FFFF3DA9` idx=8 seeding possibility, the ID-8 parser `0x1647C→0xB7AA6`, the `0x24F48` entry and `FFFF3E28/2A` writer order, and the `0x10F4` VBR=0 trap destination `0x264C`. Addendum V2 records the user bench go decision (blockers 2–6 closed by user statement; G1 go, user-stated only) and the Openport J2534 bus-visible run plan for blockers 7–9. No bench data is recorded in the repo. Static RECORD_ONLY; no ROM/calibration/tooling edits.
