@@ -21,14 +21,14 @@ dword_216EC	000216EC	4	000534A8	loc_534A8	yes	yes	00020A12	count_reg=r14=8; code
 dword_216EC	000216EC	5	000BC59A	loc_BC59A	yes	yes	00020A12	count_reg=r14=8; code_pc_concordant (label may be absent)
 dword_216EC	000216EC	6	000B4C44	loc_B4C44	yes	yes	00020A12	count_reg=r14=8; code_pc_concordant (label may be absent)
 dword_216EC	000216EC	7	000B85C2	loc_B85C2	yes	yes	00020A12	count_reg=r14=8; code_pc_concordant (label may be absent)
-dword_21744	00021744	0	0009A4F0	loc_9A4F0	yes	yes	00020B76	count_reg=r14=7;loop_indices=0..7;indirect_call_pc=00020B7E;target_index=0;static_pointer_table_entry
-dword_21744	00021744	1	000252CA	loc_252CA	yes	yes	00020B76	count_reg=r14=7;loop_indices=0..7;indirect_call_pc=00020B7E;target_index=1;static_pointer_table_entry
-dword_21744	00021744	2	000369D0	loc_369D0	yes	yes	00020B76	count_reg=r14=7;loop_indices=0..7;indirect_call_pc=00020B7E;target_index=2;static_pointer_table_entry
-dword_21744	00021744	3	00037424	loc_37424	yes	yes	00020B76	count_reg=r14=7;loop_indices=0..7;indirect_call_pc=00020B7E;target_index=3;static_pointer_table_entry
-dword_21744	00021744	4	00070BCC	locret_70BCC	yes	yes	00020B76	count_reg=r14=7;loop_indices=0..7;indirect_call_pc=00020B7E;target_index=4;static_pointer_table_entry
-dword_21744	00021744	5	000C2A16	loc_C2A16	yes	yes	00020B76	count_reg=r14=7;loop_indices=0..7;indirect_call_pc=00020B7E;target_index=5;static_pointer_table_entry
-dword_21744	00021744	6	0009A51A	loc_9A51A	yes	yes	00020B76	count_reg=r14=7;loop_indices=0..7;indirect_call_pc=00020B7E;target_index=6;static_pointer_table_entry
-dword_21744	00021744	7	000215A4	loc_215A4	yes	yes	00020B76	count_reg=r14=7;loop_indices=0..7;indirect_call_pc=00020B7E;target_index=7;static_pointer_table_entry
+off_21744	00021744	0	0009A4F0	loc_9A4F0	yes	yes	00020B76	count_reg=r14=7;loop_indices=0..7;indirect_call_pc=00020B7E;target_index=0;static_pointer_table_entry
+off_21744	00021744	1	000252CA	loc_252CA	yes	yes	00020B76	count_reg=r14=7;loop_indices=0..7;indirect_call_pc=00020B7E;target_index=1;static_pointer_table_entry
+off_21744	00021744	2	000369D0	loc_369D0	yes	yes	00020B76	count_reg=r14=7;loop_indices=0..7;indirect_call_pc=00020B7E;target_index=2;static_pointer_table_entry
+off_21744	00021744	3	00037424	loc_37424	yes	yes	00020B76	count_reg=r14=7;loop_indices=0..7;indirect_call_pc=00020B7E;target_index=3;static_pointer_table_entry
+off_21744	00021744	4	00070BCC	locret_70BCC	yes	yes	00020B76	count_reg=r14=7;loop_indices=0..7;indirect_call_pc=00020B7E;target_index=4;static_pointer_table_entry
+off_21744	00021744	5	000C2A16	loc_C2A16	yes	yes	00020B76	count_reg=r14=7;loop_indices=0..7;indirect_call_pc=00020B7E;target_index=5;static_pointer_table_entry
+off_21744	00021744	6	0009A51A	loc_9A51A	yes	yes	00020B76	count_reg=r14=7;loop_indices=0..7;indirect_call_pc=00020B7E;target_index=6;static_pointer_table_entry
+off_21744	00021744	7	000215A4	loc_215A4	yes	yes	00020B76	count_reg=r14=7;loop_indices=0..7;indirect_call_pc=00020B7E;target_index=7;static_pointer_table_entry
 dword_21A64	00021A64	0	00034464		yes	yes	00020986	count_reg=r13=9; code_pc_concordant (label may be absent)
 dword_21A64	00021A64	1	0004D02C		yes	yes	00020986	count_reg=r13=9; code_pc_concordant (label may be absent)
 dword_21A64	00021A64	2	0003C45E		yes	yes	00020986	count_reg=r13=9; code_pc_concordant (label may be absent)
