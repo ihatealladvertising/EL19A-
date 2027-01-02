@@ -2011,3 +2011,16 @@ The FER helper's SSR1 `0xC7` write clears ORER/FER/PER; the ISR tail's `0xBF` wr
 The V14 progression-2 report now overlays sub_2BEAC with the rest of loc_2B380: after 0x2B39E calls sub_2BEAC, the wrapper calls sub_2B414, performs sub_2B054 status work, and tests the phase dword at 0x2B3E0. Phase 0, 1 or 3 continues to sub_2B4A4; only phase 2 diverts to sub_3188C.
 
 sub_2B414 indexed ORs at 0x2B434/0x2B442/0x2B46C target E1 bits because R0=1, not E0. The bounded direct sub_2B054 helper chain has no identified E0.bit5 or phase-dword write; it updates other structures and FFFF82EE. Consequently E5=4..6's E0.bit5 SET / phase0 result can reach the outer State-0 gate in sub_2B4A4 within the same callback. If the outer state is 0 and the bit remains set, that gate enters sub_2C18A / State1. This remains conditional static reachability; no callback or transition is observed.
+
+
+## 2027-01-02 — V15: Path-B State-0 → State-1 → State-2 setup chain
+
+`EVIDENCE/EL19A_PATH_B_STATE0_HANDOFF_SUB2C18A_AND_STATE1_SCI1_SETUP_V15_2027-01-02.md` closes the bounded caller/helper handoff:
+
+- Outer State 0 (`U32[FFFF821C]==0`) reaches `0x2B6E2/0x2B6E4`; E0.bit5 SET calls `sub_2C18A`, then its caller stores State 1 at `0x2B70E`.
+- `sub_2C18A` selects SMR1/BRR1 from `U32[FFFF8220]` and applies SCR1 mask `0xCC`: TE/RE/CKE[1:0] clear, RIE preserved but not set.
+- On a later State-1 dispatch, `sub_2C164` ORs `0x70` into SCR1 (RIE+TE+RE), then `loc_2C00E` initializes associated state: E0.bit5 cleared, E0.bit4 set, E0.bit2/3 cleared. The caller stores State 2.
+- The bounded helper chain reads but does not write phase `FFFF8220`; no progression `FFFF8224` write is identified. Phase/progression survive this setup for later dispatch.
+- The separate phase-nonzero `INT_SCI1_TEI1 → sub_2C1E8` path also sets RIE+RE and E0.bit4. E0.bit4's consumer is not yet identified; E0.bit2 remains the known parser-state-3 setter in `sub_2B9A4`.
+
+No actual interrupt, receive/parser event, or state transition is observed. RECORD_ONLY; full flash chain NO-GO.
