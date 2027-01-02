@@ -256,3 +256,15 @@ The CAN receive path sub_3DDE can set FFFF8224 bits5,4,6. The periodic sub_36A6 
 - Complete high-byte cleanup is not established in a normal sequence because the bit4-clear routine's caller is unresolved. A runtime 5 -> 1 progression after an accepted CAN status frame remains unproven.
 
 No accepted HCAN1 message, executed reset-at-0x360E path, live SCI1 FER event, accepted RXI1 frame, or actual Path-B progression cycle was observed. No ROM/calibration/XML/XDF/A2L/LST/tooling/hardware change.
+
+
+## 2027-01-02 — V5 correction: poller-tail outer-state ancestry
+
+The prior statement in this report that the poller at `0x2C90E` is reached through the State-6 `0x80/0x08` service setup was incorrect. The direct listing chain is:
+
+- `sub_2B4A4` outer State 5 calls `sub_2C220` at `0x2B6F8`.
+- Within `sub_2C220`, selector `0x80` / subcommand `0x08` branches to `loc_2C634` at `0x2C29A`.
+- `loc_2C634` calls `sub_2C74E` at `0x2C6CC`; this is the only direct caller of `sub_2C74E` and `0x2C29A` is the only direct branch-in to `loc_2C634`.
+- `sub_2C74E` later dispatches selector `0x34` to `sub_2C574` at `0x2C90E`.
+
+This is a second `sub_2C574` call site, but it remains an outer-State-5 descendant. Outer State 6 separately calls `sub_2C2C0` at `0x2B718`; the state-6 dispatcher is not the `loc_2C634` caller. Use `EVIDENCE/EL19A_SUB2C574_SECOND_CALLSITE_STATE5_TAIL_RECONCILIATION_V5_2027-01-02.md` for the exact callsite/boundary audit. The temporary SCI1 RE/RIE and checksum findings remain intact. RECORD_ONLY; no live receive or programming activity was performed.
