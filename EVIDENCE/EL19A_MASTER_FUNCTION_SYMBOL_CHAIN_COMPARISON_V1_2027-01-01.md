@@ -3,7 +3,7 @@
 **Target:** Nissan VERSA f501.bin / FID `8CMCKRN5` / SH7058-SH705822N  
 **Target SHA-256:** `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`  
 **Annotated listing SHA-256:** `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549` (27,045,080 bytes)  
-**Status:** V1 correlation tranche published; WO90394 remains IN_PROGRESS.  
+**Status:** V1 correlation package extended with ignition, fuel/A-F, misfire negative-control and Z17 monitor/qualification evidence; WO90394 remains IN_PROGRESS.  
 **Disposition:** RECORD_ONLY; no ROM, calibration, A2L, XML/XDF, tooling or hardware changes.
 
 ## 1. What this atlas combines
@@ -32,9 +32,9 @@ Each dimension is separately assessed. No aggregate score lets a symbol match co
 | Function/ROM/RAM node index | 7,879 | Stable node identifiers for graph joins |
 | ROM effective-address access relations | 1,053 | Separate source-PC observations |
 | RAM access relations | 22,577 | Exact-key merged WO65117/WO65118 observations, split into six TSV parts |
-| Nissan symbol correlations | 15 | Target-object-to-donor-symbol/relationship rows including rejected candidates |
-| Chain-pattern comparisons | 3 | VTC, APS/TPS degraded mode, QH0/TVO/ETC |
-| Integrated ROM-object correlation rows | 15 | Primary multi-layer ledger |
+| Nissan symbol correlations | 23 | Target-object-to-donor-symbol/relationship rows including rejected candidates |
+| Chain-pattern comparisons | 9 | VTC, APS/TPS degraded mode, QH0/TVO/ETC |
+| Integrated ROM-object correlation rows | 27 | Primary multi-layer ledger |
 | Dangling references / duplicate graph-edge IDs | 0 / 0 | Pre-publication node-reference and edge-ID validation |
 
 **Function-boundary caveat:** WO65116 entry/end pairs are *index-derived candidate extents*, not a complete instruction-level adjudication of every function boundary. R/Z memberships for those rows use candidate-interval overlap. The 24 no-summary rows remain visible; do not reinterpret them as definitely missing routines. The call map is static and bounded: its 233 unresolved indirect/unhandled sites are not silently treated as no-calls.
@@ -165,7 +165,7 @@ The existing ignition target/A2L chain report contributes additional candidates 
 ### Cranking and initial-retard stages
 - Target `0x0E590` is a coolant-indexed start-retard curve read by `sub_44FDA` (`FN_044FDA`); the target code then applies its own decrement/clamp handling. The source V6 symbol candidate is `mTCRADV`.
 - Target `0x0EA0C` and `0x0EA14` are two sequential initial-retard lookups in `sub_45AB6` (`FN_045AB6`), with the target order K2Y then K1. The associated V6 candidates are `mTKADVA` and `mTKADVR`; suffix meaning is not used to assign the lookup order.
-- Target `0x0F312`, `0x0F316`, `0x0F31A`, `0x0F31E`, and `0x0F322` form five distinct windows selected by `sub_46744` (`FN_046744`). Their related V6 symbol family is `mTTRADV1/2/22/3/4`. The family-level correlation is strong; the individual suffix-to-address mapping remains explicitly unresolved.
+- Target `0x0F312`, `0x0F316`, `0x0F31A`, `0x0F31E`, and `0x0F322` form five branch-selected windows inside `sub_45AB6` (`FN_045AB6`), not `sub_46744`/`FN_046744`. The ignition source report §15 supplies a **provisional ordinal suffix-to-window mapping** for V6 `mTTRADV1/2/22/3/4`; retain that mapping as provisional, and do not infer the donor's idle-step description as a proven target condition.
 - US20020026925A1, *Controlling of ignition timing of an internal combustion engine*, is a relevant Nissan patent comparator. Its disclosed cranking retard uses ignition-count/elapsed-cranking-time and estimated chamber-temperature context, with a separate re-crank coolant/restart qualification. This supplies a meaningful algorithmic comparison for start retard, but does **not** prove that the EL19A RAM inputs are those patent variables or that the five target windows represent patent stages. The correspondence is partial strategy-pattern context, not exact algorithm equivalence.
 
 **Disposition:** strong start/initial-retard family correlation, partial patent strategy alignment. Target retard terms are intermediate contributions; do not label them final spark advance or import donor time/temperature units.
@@ -196,7 +196,7 @@ Fuel/A-F is included using the already completed target traces. The target-side 
 **Disposition:** target chain proven; direct Nissan donor correlation remains open.
 
 ### Separate A/F candidate 0x0AB22
-- Target `0x0AB22` remains a separate unresolved 8×8 candidate in the dedicated fuel-path reconciliation. It is not merged with `0x0A552` and is not assigned a physical A/F function solely by neighborhood or a nearby controller path.
+- Target `0x0AB22` remains separate from `0x0A552`, but its target path is now confirmed: `sub_4E24C` reads the 8×8 surface through RPM axis `0x0E24D` and load-like axis `0x0E022`; centered lookup/hysteresis (129/130) writes the derived rich-operation state through stock writer arbitration to `FFFF1C9C`, contributes to `FFFF1C9A`, and enters the `sub_5425C` per-channel fuel-calculation path. It is **not** a continuous AFR command, and physical AFR/load units or electrical injector-on time remain unproven.
 - No donor symbol/function relationship is accepted in this tranche.
 
 **Disposition:** target-object-only; reader, query and semantic role remain unresolved.
@@ -208,3 +208,26 @@ Fuel/A-F is included using the already completed target traces. The target-side 
 
 **Disposition:** target-proven A/F feedback-control chain; no direct donor FUNCTION_LIST/patent match is claimed from the reused evidence.
 
+
+
+## 12. Diagnostic and monitor extension; source corrections
+
+### Z17 monitor / qualification architecture
+
+- `sub_A6B30` is the ordered, state-gated Z17 child runner (caller PC `0x9D598`); selected children include `sub_A05A4`, `sub_A0946`, `sub_A0CBA`, `sub_A1090`, `sub_A4664` and `sub_A58AE`.
+- `sub_ABD58` is a separate qualification junction using static mask bytes (`0x1284E/0x1284F`), snapshot state including `FFFF9860`, and runtime conditions. `sub_71F74` is a shared diagnostic-record writer/persistence layer.
+- Do not flatten these into a proven direct child→qualifier→DTC sequence. The child-to-slot mapping remains incomplete; the atlas preserves the orchestrator, qualifier and writer as distinct nodes. No accepted Nissan A2L FUNCTION_LIST or generic patent chain is assigned to this Z17 architecture.
+
+### Misfire comparison retained as a negative control
+
+- The target classifier in `sub_795AE` compares a supplied byte threshold against four adjacent UWORD values and asserts an aggregate when at least two comparisons pass. The four UWORD operands are not yet physically identified.
+- The old `mMFNID/mMFPID` assignment to target `0x894D/0x894E` is incorrect. `EL19A_scalar_alignment_v2.tsv` places `mMFNID` at target `0x894A` and `mMFPID` at `0x894B`; donor `mMFSPC/mMFSPE` align to `0x894D/0x894E`, but their catalyst/emission cylinder-reference descriptions do not match the target threshold-byte use. The exact donor semantic match is therefore rejected. The older P030x trace's A2L provenance label is also corrected here: `64811000p2_m.a2l` is the paired V6 RFCC source, not an M4R A2L.
+- Nissan US5920008A provides a broad two-or-more-cylinder diagnostic threshold analogy, but the target's four UWORD operands are not proven to be per-cylinder counts or ratios. US8136390B2 describes a different crankshaft-time/weighted-difference method and is not treated as an algorithm match.
+
+### Fuel/A-F distinctions preserved
+
+- `0x0A552` remains the user-established **Main Fuel Trim** object with target writer/reader path `loc_379B0` → `FFFF18DC` → `sub_37424`; no physical airflow unit or direct injector-duration mapping is inferred.
+- The `0x0AB22` rich-operation correction path is now target-traced into `FFFF1C9C/FFFF1C9A` and the per-channel `sub_5425C` fuel path, but its physical AFR/load units remain open.
+- The separate A/F controller produces signed internal terms in `sub_56B3C`; `loc_55264` writes Bank-1 STFT at `FFFF1C6C`, while `sub_50888(0)` writes Bank-1 LTFT at `FFFF1C82`. No direct Nissan A2L function or patent match is claimed for these target fuel-control paths.
+
+**Current TSV counts:** 23 Nissan-symbol rows, 9 chain-pattern rows and 27 integrated ROM-object/control-chain rows. Function extents and R/Z overlays remain candidate-grade; the graph is not yet a final instruction-level function census.
