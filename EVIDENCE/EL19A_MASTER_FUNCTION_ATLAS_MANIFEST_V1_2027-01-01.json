@@ -215,15 +215,15 @@
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_NODE_INDEX_V1_2027-01-01.tsv",
-      "blob_sha": "c81dad2c0a437c260d08d9ec533fd11537ca1677",
-      "rows": 7893,
-      "role": "Function, code/data-label, 122-entry and 62-entry callback-table, and non-code BSR observation nodes."
+      "blob_sha": "2a997ace49737cfac78eb074982360ca99601bbb",
+      "rows": 7894,
+      "role": "Function, code/data-label, two callback-table, and non-code BSR observation nodes; two former vector-map candidates reclassified."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RELATIONSHIPS_V1_2027-01-01.tsv",
-      "blob_sha": "09ca74e506a1c897596290fbbdecb462bdc6dcb6",
-      "rows": 10391,
-      "role": "Typed directed provenance-bearing graph including 122-entry and 62-entry callback-table ownership edges and four explicit non-code BSR-decode observations."
+      "blob_sha": "0450e1e537077cc0287f658adbd161d553d54680",
+      "rows": 10393,
+      "role": "Typed directed graph with eight callback-table ownership edges and two reclassified legacy static-pointer map observations."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_ROM_ACCESS_RELATIONSHIPS_V1_2027-01-01.tsv",
@@ -283,9 +283,9 @@
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_ATLAS_V1_2027-01-01.md",
-      "blob_sha": "f487d1b879a66a9f5ba1de07e6dd89993cfedda9",
+      "blob_sha": "f05f30bb5d6316e527ba9582f06f6552745a7c40",
       "lines": 0,
-      "role": "Top-level navigation report including batch04 and both TRAPA62 and ATU31 callback-table owner reconciliations.",
+      "role": "Top-level navigation report including both callback-table owner closures and the bounded ISR-map pointer-classification correction.",
       "rows": 295
     },
     {
@@ -353,6 +353,12 @@
       "blob_sha": "866d621daecf5afba357326b33dfffcdafe979ab",
       "lines": 51,
       "role": "Target-proven reconciliation of 0x217F4 as entry 38 of the 62-entry sub_209A6 ATU31 callback table; closes owner for loc_36814 only."
+    },
+    {
+      "path": "EVIDENCE/EL19A_WO65120_VECTOR_MAP_POINTER_CLASSIFICATION_AUDIT_2027-01-02.md",
+      "blob_sha": "ae8bbb74a68410a17b75513004537b295f47b768",
+      "lines": 49,
+      "role": "Bounded audit of generator scan heuristic; reclassifies 0x217F4 and 0x2187C as known callback-table pointers and preserves remaining ISR-map candidates unadjudicated."
     }
   ],
   "correlation_counts": {
@@ -363,8 +369,8 @@
     "unresolved_indirect_call_observations": 226,
     "isr_vector_edges": 342,
     "dispatch_targets": 25,
-    "base_relationship_graph_edges": 10391,
-    "nodes": 7893,
+    "base_relationship_graph_edges": 10393,
+    "nodes": 7894,
     "rom_access_edges": 1053,
     "ram_access_edges": 22577,
     "total_access_edges": 23630,
@@ -567,12 +573,12 @@
       ]
     },
     "master_relationship_graph": {
-      "blob_sha": "09ca74e506a1c897596290fbbdecb462bdc6dcb6",
-      "rows": 10391,
-      "unique_edge_ids": 10391,
-      "populated_endpoint_rows": 10391,
-      "populated_type_direction_rows": 10391,
-      "populated_evidence_rows": 10391,
+      "blob_sha": "0450e1e537077cc0287f658adbd161d553d54680",
+      "rows": 10393,
+      "unique_edge_ids": 10393,
+      "populated_endpoint_rows": 10393,
+      "populated_type_direction_rows": 10393,
+      "populated_evidence_rows": 10393,
       "dangling_node_references": 0,
       "duplicate_edge_ids": 0,
       "empty_core_or_provenance_fields": 0,
@@ -587,10 +593,11 @@
         "P": 2,
         "A": 3,
         "F": 4,
-        "CBT": 3,
+        "CBT": 5,
         "ABT": 3
       },
-      "callback_table_ownership_edges": 6
+      "callback_table_ownership_edges": 8,
+      "legacy_vector_map_rows_reclassified": 2
     },
     "bounded_access_reattribution": {
       "date": "2027-01-02",
@@ -842,6 +849,34 @@
         "full function census and remaining indirect/unhandled observations",
         "Z17 child-to-DTC mapping"
       ]
+    },
+    "wo65120_pointer_classification_audit": {
+      "status": "BOUNDED_TWO_ROW_RECLASSIFICATION",
+      "report_blob_sha": "ae8bbb74a68410a17b75513004537b295f47b768",
+      "generator_blob_sha": "4ac92933268c843a0c4b84701463568d3542bc3f",
+      "scan_range": "[0x20000,0x21A64)",
+      "candidate_rows_total": 342,
+      "reclassified_rows": [
+        {
+          "map_row": "I243",
+          "address": "0x217F4",
+          "owner_table": "0x21760",
+          "zero_based_index": 37,
+          "one_based_entry": 38,
+          "target": "0x00036814"
+        },
+        {
+          "map_row": "I277",
+          "address": "0x2187C",
+          "owner_table": "0x2187C",
+          "zero_based_index": 0,
+          "one_based_entry": 1,
+          "target": "0x000836EC"
+        }
+      ],
+      "remaining_rows_unadjudicated": 340,
+      "generator_and_original_map_modified": false,
+      "cpu_vector_table_boundary_proven": false
     }
   },
   "patent_sources": [
