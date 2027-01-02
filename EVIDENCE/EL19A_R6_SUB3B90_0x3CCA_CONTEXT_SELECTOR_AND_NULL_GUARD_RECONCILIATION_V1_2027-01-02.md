@@ -49,27 +49,19 @@ The corrected RAM crosswalk identifies the two direct writers to `FFFF8018`:
 
 The reset routine `sub_360E` also writes `0xFF` to the selector bytes `FFFF8221` and `FFFF8225` at `0x3656) and `0x3682` respectively. The ordinary `sub_3458` parser path copies its accepted SID-map result into `FFFF8221+4*R12` at `0x358A`; the accepted map values are 0..6, while the invalid map result is the `0xFF` sentinel.
 
-Most direct callers of `sub_3B90` pass `U8[FFFF8018]` in the JSR delay slot (examples: `0x0B0E`, `0x14B2`, `0x18C2`, `0x1F66`, `0x2024`, `0x218A`, `0x2260`, `0x243C`, `0x3F3A`). A separate call from within `sub_3458` at `0x35D6` passes R12 directly.
+The pinned listing contains 22 call instructions targeting `sub_3B90`. Twenty-one source R4 from `U8[FFFF8018]`: some load the byte through R6/R7, while the calls at `0x16DC` and `0x413C` read `@(0,GBR)` after their respective code regions set GBR to `FFFF8018` at `0x1626` and `0x4104`. The remaining call at `0x35D6` is inside `sub_3458` and passes R12 directly. The corrected RAM crosswalk identifies only two direct byte writers to `FFFF8018`: `sub_3458` at `0x35BA` and the reset path `sub_360E` at `0x3624`.
 
-`sub_3458`'s R12 is the zero-extended entry R4 (`0x346C`). The pinned listing identifies two direct BSR callsites, both inside `sub_36A6`: `0x37E8` with delay slot `0x37EA: mov #1,r4`, and `0x381A` with delay slot `0x381C: mov #0,r4`. No other direct BSR/JSR reference to `sub_3458` appears in the listing's textual xrefs. Therefore, on these two identified entry paths, `sub_3458` stores only 1 or 0 to `FFFF8018`; together with reset `0xFF`, the `FFFF8018`-sourced calls to `sub_3B90` have the candidate context set `{0,1,0xFF}`. Treat this as a bound for the identified direct-entry paths, not as proof excluding any unclassified indirect entry to `sub_3458`.
+`sub_3458`'s R12 is the zero-extended entry R4 (`0x346C`). The pinned listing identifies two direct BSR callsites, both inside `sub_36A6`: `0x37E8` with delay slot `0x37EA: mov #1,r4`, and `0x381A` with delay slot `0x381C: mov #0,r4`. No other direct BSR/JSR reference to `sub_3458` appears in the listing's textual xrefs. Therefore, for the enumerated direct callers, `FFFF8018` and the `0x35D6` R12 argument are in `{0,1}` after the corresponding parser call, or `0xFF` after reset. This is a bound for the identified direct-entry paths, not proof excluding any unclassified indirect entry to `sub_3458`.
 
-For context values 0/1 that pass through the ordinary parser path, the +1 selector fields are exactly the accepted SID-map indices 0..6 (or the reset/error sentinel `0xFF` depending on path state). For selector values 0..6 the +20 fields are all zero and the call is suppressed. The `0xFF` sentinel indexes outside the seven-record table and is not adjudicated.
+For context values 0/1, the ordinary parser path writes an accepted SID-map index 0..6 to the corresponding selector byte `FFFF8221` or `FFFF8225`; reset writes `0xFF`. In-table selector values 0..6 load zero from the +20 field and are suppressed by the local null guard. Selector `0xFF` indexes outside the seven-record table at address `0x6580`; that out-of-table dword has not been adjudicated. A first-level context of `0xFF` also changes the status/selector source to `FFFF85BC/FFFF85BD`, which lies outside the two-channel records and remains unresolved.
 
-## Other caller forms
-
-The listing also contains calls that do not use `FFFF8018` directly:
-
-- `0x16DC` passes the current GBR byte from `sub_15CC` (GBR=`FFFF827D`).
-- `0x413C` passes the current GBR byte from `sub_3D1E` (GBR=`FFFF8220`).
-- `0x35D6` passes R12 from `sub_3458`.
-
-Those are distinct context sources and do not inherit the ordinary `FFFF8018) value assumptions. Their full ranges, plus the relationship between their selected context entries and the +1 selector bytes, remain open.
+The earlier alternate-source interpretation of the calls at `0x16DC` and `0x413C` was incorrect: both inherit `GBR=FFFF8018`, not `FFFF827D` or `FFFF8220`.
 
 ## Disposition
 
 - The exact target expression at `0x3CCA` is `U32[0x4D98+24*U8(FFFF8221+4*R14)]`, where `R14=extu.b(R4)`.
 - For selector IDs 0..6, the +20 pointers are zero and the local null guard suppresses the call.
-- The standard parser path sets selector IDs 0..6; reset sets `0xFF`. The `FFFF8018) producer is tied to `sub_3458)'s unbounded incoming R4/R12 or reset FF, and separate callers also supply other GBR/register context bytes.
+- The standard parser path sets selector IDs 0..6; reset sets `0xFF`. For the enumerated direct callers, the first-level context set is `{0,1,0xFF}`; selector `0xFF` and context `0xFF` still leave out-of-table / alternate-RAM reads unresolved.
 - No complete caller-context domain or selector domain is proven. `0x3CCA` remains unresolved; do not promote a caller-supplied RAM pointer or a descriptor target based only on the first seven table rows.
 
 ## Reconciliation boundary
