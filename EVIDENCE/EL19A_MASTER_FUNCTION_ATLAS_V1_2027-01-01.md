@@ -129,3 +129,16 @@ The machine-readable overlay now contains **23 Nissan-symbol rows, 9 chain-patte
 - **Z17 monitor architecture:** `sub_A6B30` dispatches ordered, gated monitor children; `sub_ABD58` independently evaluates mask/snapshot/runtime qualification; `sub_71F74` persists shared diagnostic records. Do not infer direct child-to-slot mappings. No Nissan A2L symbol/function or generic monitor patent analogue was accepted.
 
 The fuel overlay also corrects the former open-candidate wording for `0x0AB22`: its reader, axes, hysteresis, stock writer arbitration and downstream per-channel fuel-correction dependency are traced, while physical AFR/load units and electrical injector-on-time remain open. `0x0A552` Main Fuel Trim and the Bank-1 A/F P/I → STFT/LTFT chain remain separate.
+
+
+## 8. First instruction-level function-boundary audit — 2027-01-02
+
+[EL19A function-boundary adjudication batch 01](EL19A_FUNCTION_BOUNDARY_ADJUDICATION_BATCH_01_2027-01-02.md) records the first pinned-listing review of the VTC-associated parent/worker chain and the adjacent dispatch callback.
+
+Key corrections:
+- `sub_AE5C4` ends at `0xAE63E`; the following literal pool is data. The VTC-associated 14-call worker begins at the separately address-table-referenced `loc_AE670`. Its pointer-table selector/owner remains unresolved.
+- `sub_AF410` retains `[0xAF410,0xAF47A)`; the BSR at `0xAF47C` belongs to dispatch entry `loc_AF47A`.
+- `sub_AF484` ends at `0xAF538`; the `loc_AF538` continuation and its `sub_21AC0` call belong to the `loc_AF47A` callback. The isolated `0xAF5B0` RTS/NOP pair remains unresolved.
+- The global SH-2 rule is corrected: `RTS` has a delay slot, and the instruction immediately following it executes before the return completes.
+
+The batch does not rewrite the 1,877-row candidate index, call graph, function-summary register or relationship shards. The entire function census and remaining acceptance issues remain open; these findings are a bounded local adjudication, not an exhaustiveness claim.
