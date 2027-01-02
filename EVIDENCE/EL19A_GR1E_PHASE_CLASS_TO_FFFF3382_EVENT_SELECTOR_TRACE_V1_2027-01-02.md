@@ -73,10 +73,23 @@ The counter-to-class map is target-byte-derived from `0x13C1E–0x13C22 = 00 03 
 
 ## 4. Shared ICI0A writer and class-to-event-slot lookup
 
-There is a second writer to the same `FFFF85C4[0]` state:
+There are **two additional ICI0A class writers** to the same `FFFF85C4[0]` byte. They have different lookup semantics and are selected by different state-machine paths.
 
-- In the ICI0A handler, PCs `0x268BC–0x268CA` read F2 from `FFFF1146`, index ROM table `0x13C23`, and store the result to `FFFF85C4[0]`.
-- The first five bytes at `0x13C23–0x13C27` are `00 01 02 03 04`, an identity mapping over normal classes 0–4. This path mirrors F2 back into the phase-class byte for those values.
+### ICI0A early F2 mirror — PC `0x268CA`
+
+- The early ICI0A block at PCs `0x268BC–0x268CA` reads F2 from `FFFF1146`, indexes ROM table `0x13C23`, and stores the result to `FFFF85C4[0]` at `0x268CA`.
+- The first five bytes at `0x13C23–0x13C27` are `00 01 02 03 04`, an identity mapping over F2 values 0–4.
+- This store is gated by the preceding `FFFF8684.bit7` branch at `0x2689A–0x268A0); a set bit skips the early update.
+
+### ICI0A Path-A remap — PC `0x26D00`
+
+- The ICI0A Path-A branch is selected at `0x2694E–0x26958` when `FFFF8682.bit7` is clear, after the `FFFF8684.bit7` admission gate at `0x26938).
+- Path A selects an F2 candidate from its finite-state switch at `0x26C64–0x26C82`, with a possible `sub_25A9C(0)` override when `FFFF3613.bit7` is set.
+- PCs `0x26CEE–0x26CFA` index ROM table `0x13C14` using F2. PC `0x26D00` writes the `0x13C14[F2]` result into `FFFF85C4[0]`.
+- Table bytes `0x13C14–0x13C18` are `00 02 04 01 03`, so this Path-A writer remaps normal F2 values 1–4 to class values 2,4,1,3.
+- The adjacent `0x13C19` lookup is a separate companion state store at `FFFF1154); it is not the class byte written at `0x26D00`.
+
+The two ICI0A writers are not interchangeable: Path-A `0x26D00` remaps F2 through `0x13C14`, whereas the early `0x268CA` store mirrors F2 through `0x13C23`. Path A and Path B are opposite sides of the `FFFF8682.bit7` branch, so the Path-A remap is not executed on the Path-B leg. The early mirror can occur before the later Path-A/Path-B fork when its `FFFF8684.bit7` gate permits it.
 
 The ICI0A selector consumer then uses the class byte:
 
@@ -87,30 +100,32 @@ The ICI0A selector consumer then uses the class byte:
 
 ROM `0x13C0F–0x13C13` is `00 04 03 02 01`, giving the class-to-slot map below. The direct selector consumer is in the ICI0A service path; it consumes shared state that the IMI1E path can write.
 
-## 5. Composed counter-to-event-slot mapping
+## 5. Source-specific class-to-event-slot compositions
 
-For counter values in the valid 1–4 range, composing `0x13C1E` with `0x13C0F` gives:
+The class-to-slot lookup at `0x13C0F` is `00 04 03 02 01` for class values 0–4. It maps a **given class byte** to an internal selector slot. The upstream class byte can come from three statically identified writers, and their composed results differ:
 
-| `FFFF1101` counter | `0x13C1E` class written to `FFFF85C4[0]` | `0x13C0F` event slot written to `FFFF3382` | Qualification |
-|---:|---:|---:|---|
-| 0 | 0 | No update on the ICI0A path's nonzero-class gate | Null/baseline class |
-| 1 | 3 | 2 | Requires ICI0A selector admission |
-| 2 | 1 | 4 | Requires ICI0A selector admission |
-| 3 | 4 | 1 | Requires ICI0A selector admission |
-| 4 | 2 | 3 | Requires ICI0A selector admission |
-| 5+ | `0x4E` sentinel | Not assigned | Outside the valid class table; downstream handling not promoted as a valid slot |
+| Class writer | Source value | Class lookup | Class for source 1,2,3,4 | Resulting `FFFF3382` slots for source 1,2,3,4 |
+|---|---|---|---|---|
+| IMI1E `0x27562` | Current `FFFF1101` renewal-state value | ROM `0x13C1E = [0,3,1,4,2]` | 3,1,4,2 | **2,4,1,3** |
+| ICI0A Path A `0x26D00` | F2 / `FFFF1146` | ROM `0x13C14 = [0,2,4,1,3]` | 2,4,1,3 | **3,1,4,2** |
+| ICI0A early mirror `0x268CA` | F2 / `FFFF1146` | ROM `0x13C23 = [0,1,2,3,4]` | 1,2,3,4 | **4,3,2,1** |
 
-Thus the cross-ISR state-to-selector composition is **statically resolved conditionally** for counter values 1–4 when the qualified main-path class write occurs and the ICI0A selector admission gates later pass. These are internal event-slot values, not a direct count of four successive cam edges and not proof of physical-cylinder identity.
+The IMI1E row applies only when its main-path class writer at `0x27560–0x27562` is reached (after the `FFFF866F.bit6` arming condition and intervening gates). It is **not** a claim that each of four successive GR1E edges maps directly to the displayed slots. The two ICI0A rows are separate control-flow paths: Path A's `0x26D00` remap is selected when `FFFF8682.bit7` is clear; the early `0x268CA` mirror has its own `FFFF8684.bit7` admission gate and can precede the later Path-A/Path-B fork.
+
+For all three normal tables, source value 0 maps to class 0 and class 0 causes the ICI0A selector consumer to skip its nonzero-class update. Out-of-range/sentinel values are not promoted as valid indices or slots: IMI1E counter 5+ selects `0x4E`; the F2 lookup domains and the downstream behavior of any invalid state require separate bounded handling.
+
+Therefore the new report closes the **normal dataflow and table transformations**, but it does not claim a unique live source of `FFFF85C4[0]` at every selector update. The actual slot written depends on which class writer last updated the shared byte and whether the ICI0A consumer's admission gates pass. These values are internal event slots, not physical-cylinder identities.
 
 ## 6. Shared-state and chronology caveats
 
 The path has multiple writers and spans two interrupt services:
 
-1. `INT_ATU12_IMI1AE` writes both `FFFF1146` and `FFFF85C4[0]` from the `FFFF1101` / `0x13C1E` mapping at PCs `0x27560` and `0x27562`.
-2. `INT_ATU02_ICI0A` later/independently can read `FFFF1146`, map it through `0x13C23`, and write `FFFF85C4[0]` at PC `0x268CA`.
-3. The ICI0A selector path consumes `FFFF85C4[0]` and conditionally writes `FFFF3382` at PC `0x262E4`.
+1. `INT_ATU12_IMI1AE` writes both `FFFF1146` and `FFFF85C4[0]` from the `FFFF1101` / `0x13C1E` mapping at PCs `0x27560` and `0x27562`, on its qualified main path.
+2. `INT_ATU02_ICI0A` has an early F2-to-class write through `0x13C23` at PC `0x268CA`, gated by `FFFF8684.bit7`.
+3. ICI0A Path A has another F2-to-class write through `0x13C14` at PC `0x26D00`, gated by the Path-A fork (`FFFF8682.bit7==0`) and its preceding conditions.
+4. The ICI0A selector path consumes the current `FFFF85C4[0]` byte and conditionally writes `FFFF3382` at PC `0x262E4`.
 
-The static listing establishes these writers, data dependencies and gates. It does not establish ISR scheduling priority in a live cycle, relative arrival chronology, atomicity across the two handlers, which writer last owns the class byte at a particular selector update, whether an arming/sentinel pass has been followed by an ICI0A reset before a class write, or what happens when a sentinel is observed. Do not assume that every IMI1E counter increment is followed by a selector write before another event can update the shared state.
+The static listing establishes at least these three class writers, their table mappings and their local gates. It does not establish ISR scheduling priority in a live cycle, relative arrival chronology, atomicity across the two handlers, which writer last owns the class byte at a particular selector update, whether an arming/sentinel pass has been followed by an ICI0A reset before a class write, the complete alternate-writer/copy census, or what happens when a sentinel is observed. Do not assume that every IMI1E counter increment is followed by a selector write before another event can update the shared state.
 
 The separate `FFFF85E4` field must not be confused with this selector bridge. It is a shared timer-derived interval field written by both the ICI0A-side `sub_257AC` and the IMI1E handler; its unit and conversion remain unresolved. The class/selector bridge identified here runs through `FFFF1101`, `FFFF1146`, and `FFFF85C4[0]`, not through a demonstrated `FFFF85E4 → FFFF3382` arithmetic conversion.
 
@@ -158,3 +173,8 @@ A later cross-check of the bounded startup/first-eligible ISR audit tightens the
 - ICI0A Path A at `0x26BCC–0x26C32` clears `FFFF1101`; Path B at `0x26A9C–0x26AA2` also clears it. Thus the counter's 0–4 values are a shared phase-state domain that is created/reset across handlers, not a simple per-edge sequence.
 
 This supersedes any reading of the composed table rows as “the first four GR1E edges yield slots 2,4,1,3.” Only the conditional value mapping is established. The order in which the counter enters each valid value, the event that resets/restarts it, the class-writer invocation, and the first physical cylinder anchor remain open.
+
+
+## 11. 2027-01-02 additional ICI0A class-writer correction
+
+A further fixed-PC audit found the ICI0A Path-A writer at `0x26D00`, which writes `ROM[0x13C14 + F2]` to `FFFF85C4[0]`. The table `0x13C14–0x13C18` is `00 02 04 01 03`, producing a different class permutation from the IMI1E `0x13C1E` table. The ICI0A early writer at `0x268CA` uses `0x13C23` (`00 01 02 03 04`) as an F2 identity mirror. This means at least three class producers exist; no unique runtime class source can be assumed. The source-specific compositions and gating are now in §4–§6. The `FFFF3382` result remains an internal event-slot selector, and the first-cylinder physical anchor remains open.
