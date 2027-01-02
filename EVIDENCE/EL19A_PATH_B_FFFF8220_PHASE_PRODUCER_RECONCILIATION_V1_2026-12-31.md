@@ -96,3 +96,13 @@ No ordinary fixed-address 0-to-1 producer for `FFFF82E0.bit6` is established by 
 - **OPEN — runtime transaction:** no accepted SCI1 packet, target-specific destination copy, valid RAM flash-kernel contents, complete `FFFF85FC` handler pointer, or dynamic `0x4B34` invocation is observed.
 
 **Disposition:** RECORD_ONLY. Keep WO90391 OPEN/P1. No ROM, calibration, XML/XDF, A2L, LST, workbook, scanner, tooling, live ECU or hardware state was changed.
+
+## 2027-01-02 V14 corrective addendum — include E0.bit5 effect in E5=4..6 and pin the low ROM gate
+
+The table and ROM-constant polarity in this report are confirmed by the complete pinned listing window `0x2BF24–0x2BF96` and the SH-2 TST/BF semantics. One consequential side effect not represented in the earlier phase-only table is now recorded:
+
+- For E5=`4..6`, `0x2BF5A` executes `OR.B #0x20,@(R0,GBR)` with GBR=`FFFF8220` and R0=`0xC0`; this sets `FFFF82E0.bit5`. The delay-slot load at `0x2BF5E` supplies phase zero, committed at `0x2BF74`. This branch can therefore satisfy the separate outer-State-0→State-1 E0.bit5 gate even though the phase remains zero.
+- For E5=`2..3`, `ROM[0x8405].bit2 CLEAR` is required for the inline phase1/E0.bit5 path at `0x2BF30/0x2BF36`. Stock byte `0x0C` has bit2 set, so `BF loc_2BF38` is taken to the alternate SCI setup/E3.bit0 setter; no phase1 or E0.bit5 is produced by that low-band arm on stock f501.
+- E5=`7..8` sets E0.bit5 and phase3; E5=`0x30..0x34` sets E0.bit5 and phase1/progression5. All require progression2 and PCDR_W.bit1 SET.
+
+The rest of the original phase-value table is unchanged. RECORD_ONLY; no runtime state or branch is observed.
