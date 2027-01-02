@@ -365,6 +365,9 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 
 - [WO90375 Port H downstream consumer reconciliation V1, 2027-01-01](EL19A_WO90375_PHDR_PORT_H_CONSUMER_RECONCILIATION_V1_2027-01-01.md) — traces PHDR bit 1 to APP plausibility/selection gating through `FFFF8602.bit7`, and the ROM-selected PHDR bit 2/4 to the Mode 22 CID `0x1302` status bitmap through `FFFF35BB.bit2`. These are discrete status uses, not cam-phase measurements; terminal 65→Port H remains unproved. RECORD_ONLY.
 
+
+- [WO90375 remaining GPIO port-read boundary and ECU identity limit V1, 2027-01-01](EL19A_WO90375_REMAINING_PORT_DATA_READ_BOUNDARY_V1_2027-01-01.md) — closes the identified PADR/PFDR/PLDR/PEDR/PGDR/PJDR/PKDR reads as output-latch/RMW or discarded values; documents the 1EL19A ROM identification field and 12-entry same-FID ECM P/N crosswalk while preserving its hardware-equivalence limit. No new cam-phase sample found; terminal65 board join remains OPEN. RECORD_ONLY.
+
 - [WO90375 PHDR / Port H GPIO input-bank assessment V1, 2027-01-01](EL19A_WO90375_PHDR_PORT_H_INPUT_BANK_ASSESSMENT_V1_2027-01-01.md) — identifies the scheduled `loc_34820` callback's PHDR sampling and reconciles it with the startup `PHIOR=0x8E00` / `PHCR=0` setup. The sampled bits become boolean state/mode flags, not captured cam-phase edges or angle; terminal 65→Port H pin remains unproved. Corrects the earlier fixed-address-only GPIO negative and MMIO function attribution. RECORD_ONLY.
 
 
