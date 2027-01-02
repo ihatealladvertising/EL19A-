@@ -16,7 +16,7 @@ At `sub_3B90` entry (`0x3B90`), R4 is zero-extended to R14 at `0x3B9E`; R13 beco
 The callsite at `0x3CCA` is reached only after several state gates:
 
 - `0x3BAC–0x3BB2`: status byte `U8[FFFF8220+4*R14]` must have bit 1 set.
-- `0x3BBE–0x3BF8`: status/config filters reject selected states (including the `0x10` status pattern and config-byte values `0x11`, `0x12`, or `0x80`).
+- `0x3BBE–0x3BF8`: if status bits `0x18` equal `0x10`, the routine checks the per-context config byte at `FFFF822C+R14` and skips only when that byte is `0x11`, `0x12`, or `0x80`; a different status pattern takes the normal path without those three config comparisons.
 - `0x3C8C–0x3C90`: the selector byte is read from `U8[FFFF8221+4*R14]`.
 - `0x3C96–0x3CA0`: the selector is scaled by the 24-byte record stride, and a byte from record `0x4D84+24*selector` is copied into the context buffer.
 - `0x3CA2–0x3CB8`: R6 is loaded as a dword from `0x4D98+24*selector` (record base `0x4D84`, field `+0x14/+20)).
