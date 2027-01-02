@@ -496,3 +496,10 @@ The 43 remaining R6 calls are itemized in `EL19A_R6_INDIRECT_CALL_RECONCILIATION
 - Resolved `0x35F8` in `sub_3458` to seven static alternatives via the `+12` field of the bounded 24-byte record table at `0x4D84`; the `FFFF821D` selector map at `0x4E2C` bounds the index to `0..6`.
 - Classified `0x35C4` as statically suppressed because the `+8` field is zero for every valid record and the null guard bypasses the JSR.
 - Batch 14: **6,443 resolved edges**, **119 unresolved records** (**11 R6 + 108 non-R6**), **2,068 summary rows**, **1,878 function-index rows**, **7,851 nodes**, **10,722 relationships**. Seven destinations remain labels, not function promotions.
+
+## 30. R6 indirect-call reconciliation — batch 15 (2027-01-02)
+
+- Added [stack-pointer provenance report](EL19A_R6_56AAA_CALLBACK_STACK_POINTER_PROVENANCE_V1_2027-01-02.md).
+- Resolved `0x575F8`, `0x577BE`, and `0x577E4` in `sub_56AAA` to `sub_21AC0`. All three reload R6 from `[SP+0x20]` in the active callback frame. Both reaching branches store the exact ROM literal `off_573C0 = 0x21AC0` into that slot (`0x571B6` or `0x571EA`), and no intervening replacement occurs before the three callsites.
+- Batch 15 state: **6,446 resolved edges**, **116 unresolved records** (**8 R6 + 108 non-R6**), **2,068 summary rows**, **1,878 function-index rows**, **7,848 nodes**, **10,722 typed relationships**.
+- Three unresolved observations/untyped edges were replaced by three stack-proven edges. Function extents remain index-derived candidates; branch feasibility, runtime invocation, and helper semantics remain unproven. No ROM, calibration, A2L, XML/XDF, annotated listing, ECU state, or hardware was changed.

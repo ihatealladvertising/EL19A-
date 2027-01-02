@@ -33,21 +33,21 @@
     },
     {
       "path": "EVIDENCE/WO65120_call_graph.tsv",
-      "blob_sha": "d248855867a94c7bbf0cec2812b9d20618a07690",
-      "rows": 6443,
-      "role": "Adjudicated resolved call graph after R6 batch14."
+      "blob_sha": "b1ee2da8e63c17933834e136421124d59f17447b",
+      "rows": 6446,
+      "role": "Adjudicated resolved call graph after R6 batch15."
     },
     {
       "path": "EVIDENCE/WO65120_function_call_summary.tsv",
-      "blob_sha": "0822a7e742b727b4cd346e3396048b1934ba0164",
+      "blob_sha": "8623275690e61c8b538b1340d7b07e2fe2993f07",
       "rows": 2068,
-      "role": "Recomputed 2,068-row call summary with zero incoming/outgoing mismatches against 6,443 resolved edges."
+      "role": "Recomputed 2,068-row call summary with zero incoming/outgoing mismatches against 6,446 resolved edges."
     },
     {
       "path": "EVIDENCE/WO65120_call_graph_unresolved.tsv",
-      "blob_sha": "76db800212a43e24946c6c89f06c6d103a92b6cc",
-      "rows": 119,
-      "role": "119 unresolved observations after R6 batch14; 11 R6 plus 108 non-R6; 00020C7E/00020CA4/00020CB0 -> sub_2245C; 000B25D6 -> sub_21AC0; 000035F8 seven targets; 000035C4 suppressed."
+      "blob_sha": "6bcc7bc1d32b9218503ae89c802de6fc2249c654",
+      "rows": 116,
+      "role": "116 unresolved observations after R6 batch15; 8 R6 plus 108 non-R6; 00020C7E/00020CA4/00020CB0 -> sub_2245C; 000B25D6 -> sub_21AC0; 000035F8 seven targets; 000035C4 suppressed."
     },
     {
       "path": "EVIDENCE/WO65120_dispatch_tables.tsv",
@@ -148,6 +148,12 @@
       "blob_sha": "57e4e38178689f17e5ca7dbc3e3f5ce7cffb0072",
       "lines": 33,
       "role": "Pinned-listing proof and graph/index reconciliation for sub_3458: 000035F8 bounded to seven table-derived code labels; 000035C4 statically suppressed by the all-zero +8 field and null guard."
+    },
+    {
+      "path": "EVIDENCE/EL19A_R6_56AAA_CALLBACK_STACK_POINTER_PROVENANCE_V1_2027-01-02.md",
+      "blob_sha": "1f1e9b167cf8ff32840194274a367b93fce14274",
+      "lines": 69,
+      "role": "Target-proven stack-slot provenance for 0x575F8/0x577BE/0x577E4; all three R6 callsites in sub_56AAA resolve to sub_21AC0."
     }
   ],
   "metrology_prior_inputs": [
@@ -286,21 +292,21 @@
   "outputs": [
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_INDEX_V1_2027-01-01.tsv",
-      "blob_sha": "7690bbd54652f3f9f79d128f32bb9cc7cbbdaf02",
+      "blob_sha": "0b8ab89cbfecf0dfa877fdb755e9460e4e745418",
       "rows": 1878,
-      "role": "Function index counters synchronized to the post-R6 batch14 graph; whole-ROM function census remains incomplete."
+      "role": "Function index counters synchronized to the post-R6 batch15 graph; whole-ROM function census remains incomplete."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_NODE_INDEX_V1_2027-01-01.tsv",
-      "blob_sha": "c98889afd51f34289b471ecd90d34540a8594833",
-      "rows": 7851,
-      "role": "Batch13/14 removed unknown-target placeholders and added the bounded 0x35F8 target nodes; endpoint and duplicate checks pass."
+      "blob_sha": "2ecd3549d7e230ceee728ae74b4555a836ae236e",
+      "rows": 7848,
+      "role": "Batch13/14/15 removed unknown-target placeholders and added resolved callsite nodes; endpoint and duplicate checks pass."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RELATIONSHIPS_V1_2027-01-01.tsv",
-      "blob_sha": "8eb8931114fa5128165f5fed0675053aacc1a903",
+      "blob_sha": "0fbbb42f56565ffcb0613ca4525783d51163e8b3",
       "rows": 10722,
-      "role": "Typed relationships include batch13 stack-proven and batch14 table-derived edges; endpoints validated."
+      "role": "Typed relationships include batch13/14/15 stack-proven edges; endpoints validated."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_ROM_ACCESS_RELATIONSHIPS_V1_2027-01-01.tsv",
@@ -360,9 +366,9 @@
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_ATLAS_V1_2027-01-01.md",
-      "blob_sha": "db2b07a543298548c49e8455f2855c240bfad408",
-      "lines": 498,
-      "role": "Master Atlas progress through R6 batch14; function census and other workstreams remain open."
+      "blob_sha": "02c5d1f5e2f292760b0784573c6d55d448ab1bc9",
+      "lines": 505,
+      "role": "Master Atlas progress through R6 batch15; function census and other workstreams remain open."
     },
     {
       "path": "EVIDENCE/EL19A_FUNCTION_BOUNDARY_ADJUDICATION_BATCH_01_2027-01-02.md",
@@ -387,24 +393,6 @@
       "blob_sha": "cdf552438808cad9e7951b751a31934b7a57f7eb",
       "lines": 136,
       "role": "controlled WO65120 graph reconciliation after pinned-LST function-boundary batches 01-03; index/access atlas remains prior snapshot"
-    },
-    {
-      "path": "EVIDENCE/WO65120_call_graph.tsv",
-      "blob_sha": "d248855867a94c7bbf0cec2812b9d20618a07690",
-      "rows": 6443,
-      "role": "Adjudicated resolved call graph after R6 batch14."
-    },
-    {
-      "path": "EVIDENCE/WO65120_function_call_summary.tsv",
-      "blob_sha": "0822a7e742b727b4cd346e3396048b1934ba0164",
-      "rows": 2068,
-      "role": "Recomputed 2,068-row call summary with zero incoming/outgoing mismatches against 6,443 resolved edges."
-    },
-    {
-      "path": "EVIDENCE/WO65120_call_graph_unresolved.tsv",
-      "blob_sha": "76db800212a43e24946c6c89f06c6d103a92b6cc",
-      "rows": 119,
-      "role": "119 unresolved observations after R6 batch14; 11 R6 plus 108 non-R6; 00020C7E/00020CA4/00020CB0 -> sub_2245C; 000B25D6 -> sub_21AC0; 000035F8 seven targets; 000035C4 suppressed."
     },
     {
       "path": "EVIDENCE/WO65120_dispatch_tables.tsv",
@@ -483,12 +471,12 @@
     "target_function_entry_candidates": 1878,
     "call_summary_rows": 2068,
     "entries_without_exact_summary_label_join": 13,
-    "resolved_static_call_edges": 6443,
-    "unresolved_indirect_call_observations": 119,
+    "resolved_static_call_edges": 6446,
+    "unresolved_indirect_call_observations": 116,
     "isr_vector_edges": 279,
     "dispatch_targets": 209,
     "base_relationship_graph_edges": 10722,
-    "nodes": 7851,
+    "nodes": 7848,
     "rom_access_edges": 1053,
     "ram_access_edges": 22577,
     "total_access_edges": 23630,
@@ -1567,6 +1555,38 @@
       "full_function_census_complete": false,
       "runtime_invocation_proven": false,
       "notes": "sub_3458 bounds the active record index to 0..6; 000035F8 has seven table-derived code-label targets, and 000035C4 is bypassed because the +8 longword is zero for all seven valid records and the null guard is taken. Function extents and semantic identities remain unpromoted; runtime invocation is unproven."
+    },
+    "r6_indirect_call_reconciliation_batch_15": {
+      "status": "COMPLETE",
+      "report_blob_sha": "1f1e9b167cf8ff32840194274a367b93fce14274",
+      "report_lines": 69,
+      "pinned_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+      "callsites_resolved": 3,
+      "caller_target_groups": {
+        "sub_56AAA": "3 calls -> sub_21AC0"
+      },
+      "unresolved_observations_removed": 3,
+      "resolved_call_graph_rows": 6446,
+      "unresolved_rows": 116,
+      "remaining_r6_observations": 8,
+      "remaining_non_r6_observations": 108,
+      "function_index_rows": 1878,
+      "node_index_rows": 7848,
+      "relationship_rows": 10722,
+      "summary_rows": 2068,
+      "summary_mismatches": 0,
+      "function_index_count_mismatches": 0,
+      "dangling_node_references": 0,
+      "duplicate_node_ids": 0,
+      "duplicate_edge_ids": 0,
+      "key_function_counts": {
+        "sub_56AAA_calls_out": 31,
+        "sub_21AC0_calls_in": 378
+      },
+      "function_extents_changed": false,
+      "full_function_census_complete": false,
+      "runtime_invocation_proven": false,
+      "notes": "Targets are statically proved from fixed stack-slot provenance: all three sites reload R6 from [SP+0x20] in the active sub_56AAA callback frame, seeded by off_573C0=0x21AC0 at 0x571B6 or 0x571EA, with no intervening replacement. Runtime invocation and branch feasibility remain unproven."
     }
   },
   "patent_sources": [
