@@ -1,5 +1,15 @@
 # EL19A Project State
 
+## Current static checkpoint — 2027-01-02 (Path-B State-6 selector 0x31, V39)
+
+Published `EVIDENCE/EL19A_PATH_B_SELECTOR31_SUB_306D0_RETURN_CONTRACT_V39_2027-01-02.md` for the count-below-2 State-6 child `sub_306D0`.
+
+- If staged first byte `FFFF8005` is zero, the child calls `sub_2B734` and propagates generic message-state R0.
+- Nonzero first bytes above 0x0C or with lookup-word sentinel 0xFFFF call `sub_30830` and propagate generic message-state R0.
+- Table-resolved nonzero bytes 2–12 are reloaded from the copied byte at `FFFF2150+0x83C` after `sub_2B734`. Values 2–12 are returned directly; 2–8 numerically overlap outer state numbers.
+- The table-resolved byte-1 path computes/stores a derived word and explicitly overwrites R0 with fixed 0x41C.
+- Selector 0x31 is mixed and overlaps outer numeric states 2–8; meanings unresolved. RECORD_ONLY; full flash chain remains NO-GO. No ROM/calibration/XML/XDF/A2L/tool/ECU/hardware change.
+
 ## Current static checkpoint — 2027-01-02 (Path-B State-6 selector 0x30, V38)
 
 Published `EVIDENCE/EL19A_PATH_B_SELECTOR30_SUB_2D450_RETURN_CONTRACT_V38_2027-01-02.md` for the count-below-2 State-6 child `sub_2D450`.
