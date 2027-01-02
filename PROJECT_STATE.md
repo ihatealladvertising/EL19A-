@@ -1896,3 +1896,8 @@ Completed a bounded read-only extension of WO90394 using already-published ignit
 **WO90394 remains IN_PROGRESS.** Remaining acceptance work is bounded pinned-LST instruction-level function-entry/extent adjudication, review of 24 no-summary candidate entries and unresolved indirect/tail/dispatch paths, plus final graph-shard/source-denominator reconciliation. The 1,877 function extents and R/Z interval edges remain candidate-grade, not a completed instruction-level census.
 
 **Repository state:** RECORD_ONLY; integration gate remains UNLOCKED.
+
+### 2027-01-02 — final integrated-ledger schema correction
+
+- Normalized all 27 rows in `EL19A_MASTER_FUNCTION_CHAIN_CALC_FUNCTION_ROM_CORRELATION_V1_2027-01-01.tsv` to a 24-column schema, separating A2L function/signal comparison, patent comparison, donor evidence and the donor-evidence-is-target-proof flag. The legacy `CORR-ETC-009` row's V6 `mTATVO` false-friend evidence, target weighted-lag equation and US6276333B1 patent equation are now mapped to separate fields.
+- Re-read every row: 27/27 have exactly 24 columns. Final data counts remain 23 symbol rows and 9 chain-pattern rows; the manifest is repinned to the normalized integrated TSV blob and records 27 rows / 24 columns.
