@@ -165,7 +165,14 @@ No generated index, graph, summary, unresolved/dispatch register or access shard
 
 - `sub_A6B30`: retain `[0xA6B30,0xA6DD2)`; 28 resolved call instructions to 26 unique child/helper targets, with conditional gates/order preserved; RTS delay slot restores R12.
 - `sub_ABD58`: retain `[0xABD58,0xAC41A)`; one caller at `0x70858`, 55 calls to shared `sub_71F74`, and an RTS delay slot restoring R14.
-- `sub_71F74`: retain `[0x71F74,0x722F4)`; 236 resolved incoming calls, 14 resolved outgoing edges and four unresolved indirect callback sites at `0x72044`, `0x7207A`, `0x7218E` and `0x721E4`. The source owner is confirmed; the computed targets remain unresolved.
+- `sub_71F74`: retain `[0x71F74,0x722F4)`; 236 resolved incoming calls, 14 call edges already represented in WO65120, plus four more JSRs resolved by stack-spill provenance: `0x72044`/`0x7218E → sub_227E4`; `0x7207A`/`0x721E4 → sub_2272E`. This gives 18 adjudicated outgoing call instructions to eight unique helper targets. The published graph/unresolved register remains unchanged pending controlled regeneration.
 - These remain three separate architecture roles: ordered child runner, mask/snapshot qualification junction and shared persistence/callback layer. The 55 writer calls do not establish child-to-DTC slots or a direct one-to-one chain.
 
 The generated candidate index, call graph, summary, unresolved/dispatch registers and relationship shards were not rewritten. The overall function census and Z17 child-to-DTC mapping remain open.
+
+
+## 11. Z17 shared-writer call-target correction — 2027-01-02
+
+Boundary batch 03 now includes a stack-spill provenance correction: `sub_71F74` call sites `0x72044` and `0x7218E` target `sub_227E4`; `0x7207A` and `0x721E4` target `sub_2272E`. Each R6 value was stored in the previous JSR delay slot and reloaded before the second call. These are resolved register-indirect calls, not unresolved callbacks.
+
+The four edges are not yet reflected in WO65120's generated call graph or unresolved register. Together with the independent batch-02 resolution at `0x20B7E`, five currently published unresolved observations have exact target evidence awaiting controlled regeneration. The published 233-row denominator is intentionally not adjusted here.
