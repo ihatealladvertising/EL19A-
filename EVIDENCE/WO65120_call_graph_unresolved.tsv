@@ -27,12 +27,10 @@ pc	reason	instruction	note
 00020A86	jsr_target_not_provable	jsr @r2	reg=r2
 00020AAA	jsr_target_not_provable	jsr @r9 ; sub_21FFC; // Copy 0x20 bytes (8 longwords) from RAM 0xFFFF2CEC	reg=r9
 00020BE4	jsr_target_not_provable	jsr @r6	reg=r6
-00020C5E	jsr_target_not_provable	jsr @r2	reg=r2
 00020C7E	jsr_target_not_provable	jsr @r6	reg=r6
 00020CA4	jsr_target_not_provable	jsr @r6	reg=r6
 00020CB0	jsr_target_not_provable	jsr @r6	reg=r6
 00020D26	jsr_target_not_provable	jsr @r2	reg=r2
-00020F5A	jsr_target_not_provable	jsr @r6 ; sub_22008; // Invoke data-driven dispatcher sub_22008.	reg=r6
 00022ACE	jsr_target_not_provable	jsr @r7	reg=r7
 00022B12	jsr_target_not_provable	jsr @r7	reg=r7
 00022B5E	jsr_target_not_provable	jsr @r7	reg=r7
