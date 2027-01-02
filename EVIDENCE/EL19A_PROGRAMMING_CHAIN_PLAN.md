@@ -324,3 +324,12 @@ See `EL19A_PATH_B_PROGRESS2_E5_BRANCHES_E0_BIT5_AND_STOCK_PHASE_AVAILABILITY_V14
 - E0.bit5, not phase nonzero, is the outer State-0→State-1 enable. Thus phase0 plus E0.bit5 in the 4..6 band is a meaningful separate result.
 
 No live branch or transaction is inferred. Full flash chain remains NO-GO; RECORD_ONLY.
+
+## 2027-01-02 V14 — same-callback State-0 gate handoff
+
+The loc_2B380 wrapper calls sub_2BEAC, then sub_2B414, runs sub_2B054 status work, then checks phase and calls sub_2B4A4 unless phase=2. The V14 bounded helper overlay shows:
+- sub_2B414 sets E1 bits, not E0.bit5; R0=1 makes its indexed OR targets FFFF82E1.
+- sub_2B054's inspected direct helper chain accesses other RAM objects and ends with a word update at FFFF82EE; no E0.bit5 or FFFF8220 clobber was identified in that bounded chain.
+- Thus E5=4..6 can set E0.bit5 and phase0, then reach the outer State-0 gate in sub_2B4A4 in the same callback. With outer state0 and E0.bit5 still set, that gate enters sub_2C18A / State1.
+
+This is conditional static reachability, not a runtime callback or State1 transition. Full flash chain remains NO-GO; RECORD_ONLY.
