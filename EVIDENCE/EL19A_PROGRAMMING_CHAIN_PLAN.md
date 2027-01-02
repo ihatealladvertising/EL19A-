@@ -447,3 +447,10 @@ See `EL19A_PATH_B_SELECTOR14_SUB_2D0B4_RETURN_CONTRACT_V27_2027-01-02.md`.
 See `EL19A_PATH_B_SELECTOR1A_SUB_2F470_RETURN_CONTRACT_V28_2027-01-02.md`.
 
 The count-below-2 selector-`0x1A` child sub_2F470 has no valid 0–8 return: it returns generic message_state output on data/error response branches, 0x0A or E2|0x80 on the nonzero-R4 helper branch, or FFFF99E9|0x20 on the staged-0x83/status branch. The 845A bit7 branch is taken when the bit is clear (TST/BT/S at 0x2F494–0x2F498).
+
+
+## 2027-01-02 V29 — State-6 selector-0x09 return contract
+
+See `EL19A_PATH_B_SELECTOR09_SUB_2DE1C_RETURN_CONTRACT_V29_2027-01-02.md`.
+
+The count-below-2 selector-`0x09` child sub_2DE1C has a common return epilogue reached only after sub_2B734 or sub_30830. Both preserve the generic message_update_state output, which is outside outer state values 0–8. No explicit state-valued override was identified.
