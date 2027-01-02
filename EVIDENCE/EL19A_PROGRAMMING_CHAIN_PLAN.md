@@ -426,3 +426,10 @@ See `EL19A_PATH_B_FFFF8445_FULL_BYTE_RESET_AND_CONDITIONAL_STATE_BOUND_V24_2027-
 See `EL19A_PATH_B_SELECTOR34_SUB_30B2C_RETURN_CONTRACT_V25_2027-01-02.md`.
 
 The child `sub_30B2C` returns 0 on count-2 validation failure and on the other-count fallback (which overwrites a prior generic-helper R0 with the stack-held zero status). Count-2/3 response-success branches return the generic `message_update_state` result; secondary response paths do likewise. Its nonzero-R4 `sub_2B792) route returns literal 10 or E2|0x80. Only explicit zero is within the outer state domain; all response/status classes described are out-of-domain. The conditional V24 reset does not normalize R0.
+
+
+## 2027-01-02 V26 — State-6 selector-0x11 return contract
+
+See `EL19A_PATH_B_SELECTOR11_SUB_30EF4_RETURN_CONTRACT_V26_2027-01-02.md`.
+
+Both exits of sub_30EF4 propagate generic message_update_state R0: secondary FFFF8004=0x80 appends response byte 0x51 via sub_2B734; other secondary values use sub_30830 with R4=0x11/R5=0x12. Neither branch normalizes R0 into the 0–8 outer state range.
