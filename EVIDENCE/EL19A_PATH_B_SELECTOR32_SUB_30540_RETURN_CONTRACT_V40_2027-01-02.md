@@ -38,16 +38,21 @@ The bit tests use `TST` followed by `BF` to the rejection label, so a set tested
 
 ## Gates clear: direct sub_2B792 return
 
-When the local rejection flag is zero, the child takes `loc_30648):
-- R4 is `IVECT1` (zero);
-- R5 is `0x78);
-- the call at `0x3064E) targets `sub_2B792);
-- its delay slot at `0x30650) sets R6=`3`;
-- the child branches directly to the common epilogue at `0x30652).
+When the local rejection flag is zero, the child takes `loc_30648`:
+- R4 is explicitly loaded with `0x32` at `0x3064A`;
+- R5 is `0x78` at `0x3064C`;
+- the call at `0x3064E` targets `sub_2B792`;
+- its delay slot at `0x30650` sets R6=`3`;
+- the child branches directly to the common epilogue at `0x30652`.
 
-No subsequent child instruction overwrites R0. For the call-specific helper route R4=0, R6=3, the helper's R4-zero branch clears E3.bit3 and clears E2.bit7 before returning. The direct child return is therefore **`U8[FFFF82E4] & 0x7F`** (as formed in the helper's R4-zero path), rather than a generic finalizer result.
+No subsequent child instruction overwrites R0. For this call-specific helper route R4 is nonzero (`0x32`) and R6 is nonzero (3). The helper's nonzero-R4 branch:
+- returns `U8[FFFF82E4] | 0x80` if E3.bit3 was clear (and is set by the helper);
+- also returns `U8[FFFF82E4] | 0x80` if E3.bit3 was already set and the word at `FFFF82E6` is nonzero;
+- if E3.bit3 was already set and `FFFF82E6` is zero, calls `sub_30830` but then explicitly overwrites that helper result with literal `0x0A`.
 
-This is not the V33 nonzero-R4/R6=3 route; the arguments differ. The resulting byte is not proven to be outside 0–8. Its possible numeric values include 0–8, so this path must not be described as globally out-of-domain without a producer-domain bound for FFFF82E4.
+Thus the direct child return is **`0x0A` or `U8[FFFF82E4] | 0x80`**. Both are numerically outside outer states 0–8. The generic helper value on the zero-word sub-branch is not propagated.
+
+This is the nonzero-R4/R6-nonzero helper family already seen on other selector children. It is distinct from the R4-zero helper call in the response-builder route below.
 
 ## Gate rejected: response builder and generic finalizer
 
@@ -62,11 +67,11 @@ The `sub_2B734` call is the finalizer. Its delay slot moves R0 to R5, and the br
 ## Return-domain conclusion
 
 Every traced completed path of selector `0x32` / `sub_30540` returns one of:
-- generic `sub_30830` message-state output for zero, greater-than-`0x0C), or lookup-sentinel rejection;
-- direct `U8[FFFF82E4] & 0x7F` from `sub_2B792(R4=0,R6=3)) when selector-specific status gates are clear;
+- generic `sub_30830` message-state output for zero, greater-than-`0x0C`, or lookup-sentinel rejection;
+- direct call-specific `sub_2B792(R4=0x32,R6=3)` output: literal `0x0A` or `U8[FFFF82E4] | 0x80`, when selector-specific status gates are clear;
 - generic `sub_2B734` message-state output when a selector-specific status gate is set and the response-builder route is selected.
 
-The R4-zero helper contract differs from the previously audited R4-nonzero helper routes. The direct byte return may overlap outer states 0–8; its source-byte domain has not been established. The generic finalizer classes are outside 0–8. Therefore selector 0x32 is mixed / potentially numeric-overlapping; no state meaning is assigned to the byte return.
+All identified return classes are outside outer states 0–8. The response-builder's earlier `sub_2B792(R4=0,R6=0)` return is temporary and is passed into `sub_2B734`; the latter supplies the final generic message-state return. Selector 0x32 is therefore out-of-domain on all traced completed exits; no return-state semantics are assigned.
 
 The State-6 caller stores raw child R0 into `U32[FFFF821C]`. No live outer-state transition, runtime failure or flash operation is inferred. No ROM, calibration, XML/XDF, A2L, tooling, ECU state or vehicle hardware was changed or tested. RECORD_ONLY; full flash chain NO-GO.
 
