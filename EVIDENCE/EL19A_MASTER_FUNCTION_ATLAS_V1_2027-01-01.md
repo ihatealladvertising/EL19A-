@@ -175,4 +175,17 @@ The generated candidate index, call graph, summary, unresolved/dispatch register
 
 Boundary batch 03 now includes a stack-spill provenance correction: `sub_71F74` call sites `0x72044` and `0x7218E` target `sub_227E4`; `0x7207A` and `0x721E4` target `sub_2272E`. Each R6 value was stored in the previous JSR delay slot and reloaded before the second call. These are resolved register-indirect calls, not unresolved callbacks.
 
-The four edges are not yet reflected in WO65120's generated call graph or unresolved register. Together with the independent batch-02 resolution at `0x20B7E`, five currently published unresolved observations have exact target evidence awaiting controlled regeneration. The published 233-row denominator is intentionally not adjusted here.
+At the time batch 03 was first published, the four edges were not yet reflected in WO65120's generated graph. This is now superseded by the controlled reconciliation in section 12: all four stack-proven edges and the eight `off_21744` table alternatives are present in the regenerated graph, and five observations have been removed from the unresolved register.
+
+
+## 12. Controlled WO65120 call-graph reconciliation — 2027-01-02
+
+[Controlled call-graph reconciliation after boundary batches 01–03](EL19A_CALL_GRAPH_RECONCILIATION_BATCH_01-03_2027-01-02.md) applies the pinned-LST ownership and target decisions to the WO65120 products.
+
+- Reassigned 29 call edges to `loc_AE670`, `loc_AF47A`, `loc_AF538`, `loc_36814`, `loc_369D0` and `loc_3709C`, rather than their former over-wide candidate owners.
+- Expanded the single indirect scheduler call at `0x20B7E` into eight possible target edges from the bounded `off_21744` pointer table; the target set includes `loc_369D0` as entry 2.
+- Resolved the four stack-spill-proven `sub_71F74` calls at `0x72044`, `0x7207A`, `0x7218E` and `0x721E4`.
+- Final WO65120 products: 6,130 graph edges, 1,875 matching summary rows, 228 unresolved observations and 25 dispatch entries. The summary was recomputed from the graph with zero mismatches.
+- The master function index, node index, function-call relationship atlas and ROM/RAM access shards remain pinned to their earlier candidate snapshot. They are not claimed to be synchronized until code-PC access ownership can be reattributed across the newly separated callback/continuation blocks and shard counts validated atomically.
+
+WO90394 remains IN_PROGRESS. Full function census, master atlas/access reconciliation and Z17 child-to-DTC mapping remain open.
