@@ -351,12 +351,12 @@ The pinned EL19A listing establishes that `off_2187C` is a 122-longword callback
 - The nine direct call edges at `0x21350`, `0x21354`, `0x21358`, `0x213D4`, `0x213D8`, `0x213DC`, `0x213E0`, `0x213E4`, and `0x213E8` now belong to `loc_2131C`. Their previous source owner `FN_020FEA` has been removed from the function index and retained as `BLOCK_020FEA`.
 - Memory access rows were reattributed by exact source PC: 61 to the corrected `FN_020DCE` extent and four to `FN_02131C`. All 23,630 access rows remain present (1,053 ROM and 22,577 RAM); none remains assigned to `FN_020FEA`.
 - Current integrated counts: 1,882 function-index rows; 7,946 nodes; 10,636 typed relationships; 6,250 resolved call-target edges; 225 unresolved indirect/unhandled observations; 1,993 call-summary rows; and 147 dispatch rows. The summary recomputes exactly from the graph (zero incoming/outgoing mismatches); every relationship endpoint resolves and all relationship IDs are unique.
-- The `0x21212` call is resolved and removed from the unresolved register. Separate register-indirect JSRs at `0x21234`, `0x2123C`, `0x21244`, `0x2124C`, `0x21254`, `0x21270`, and `0x21284` remain open. The full 340-row remainder of the broad pointer-map scan is still unadjudicated for CPU-vector ownership; no complete CPU vector-table boundary is claimed.
+- The `0x21212` sequential table call is resolved. The seven further register-indirect JSRs at `0x21234`, `0x2123C`, `0x21244`, `0x2124C`, `0x21254`, `0x21270`, and `0x21284`, plus three earlier sites at `0x21000`, `0x210D0`, and `0x210E8`, are now resolved as fixed-helper calls in Section 19. The full 340-row remainder of the broad pointer-map scan is still unadjudicated for CPU-vector ownership; no complete CPU vector-table boundary is claimed.
 
 Evidence: [Sequential callback-table and function-boundary adjudication batch 05](EL19A_SEQUENTIAL_CALLBACK_TABLE_AND_FUNCTION_BOUNDARY_ADJUDICATION_BATCH_05_2027-01-02.md), the current WO65120 call graph/summary/unresolved/dispatch registers, and the pinned annotated listing. This is local boundary and callback-table adjudication, not completion of the whole-ROM function census or proof of physical actuator/sensor semantics.
 
 
-## 18. sub_20DCE fixed-helper register callsite resolution — 2027-01-02
+## 19. sub_20DCE fixed-helper register callsite resolution — 2027-01-02
 
 The ten formerly unresolved register-indirect calls in `sub_20DCE` have fixed helper targets from the pinned listing and WO65031 residual-transfer audit.
 
