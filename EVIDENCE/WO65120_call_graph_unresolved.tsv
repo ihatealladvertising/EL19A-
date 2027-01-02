@@ -11,6 +11,7 @@
 # pc_concordance_rows_matched: 306688
 # target_file_sha256: N/A (static graph; no supplied targets)
 # method_limits: observations with exact static targets proven by bounded callback tables or stack-spill provenance are removed from this unresolved register; remaining computed/indirect/unhandled observations remain unresolved
+# fixed_helper_register_adjudication: ten sub_20DCE sites (R11=0x2245C, R9=0x21F3C) removed by EVIDENCE/EL19A_SUB_20DCE_FIXED_HELPER_REGISTER_CALLSITE_RESOLUTION_2027-01-02.md
 # classification: structural call facts only; no semantic, physical or unit naming
 # data_decode_adjudication: batch04 removes false BSR observations at 0x165CE and 0x16C7A; 0x20404 remains unresolved; see EVIDENCE/EL19A_FUNCTION_BOUNDARY_AND_BSR_DECODE_ADJUDICATION_BATCH_04_2027-01-02.md
 pc	reason	instruction	note
