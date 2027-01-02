@@ -300,3 +300,14 @@ See `EL19A_PCDR_PC1_RXD1_FER_QUALIFIER_AND_PROGRESSION1_E0_BIT6_V12_2027-01-02.m
 - The ERI1/RXI1-shared ISR helper requires SSR1.FER=1 and a later PC1/RxD1 sample of 0 before it sets E0.bit6. This is consistent with the SH7058 manual's framing-error / RxD break-detection procedure, but no actual break or pin transition is inferred.
 - Progression 1 consumes E0.bit6 and advances to 2; it does not sample PCDR. The later progression-2 PCDR read is a separate branch.
 - Exact samples, events, timing, accepted frames, and progression transitions remain unobserved. Full flash chain remains NO-GO; RECORD_ONLY.
+
+
+## 2027-01-02 V13 — SCI1 FER cleanup and progression-0 pre-emption window
+
+See `EL19A_SCI1_FER_LATCH_CLEAR_AND_PROGRESSION0_PREEMPTION_WINDOW_V13_2027-01-02.md`.
+
+- The progression-0 SCR1 write at `0x2BED2` precedes the progression=1 longword commit at `0x2BFDE`.
+- Selected-startup IPRK[SCI1]=9 and callback IMASK=7 make a pending eligible SCI1 ERI/RXI interrupt statically capable of pre-empting within that instruction window.
+- Thus the FER/PC1-low ISR may set E0.bit6 while the progression word is still 0; the suspended progression-0 path can then commit 1. If no pre-emption occurs in the window, the FER helper can run after progression 1 has been committed. Both are conditional static schedules.
+- The helper clears SSR1 ORER/FER/PER with `0xC7`; the tail clears RDRF with `0xBF`; E0.bit6 persists until progression 1 consumes it. This is a one-bit latch, not a counter; repeated events coalesce.
+- The previous claimed requirement that FER must precede the progression-0 call is superseded for the self-contained V11 bootstrap route. No runtime schedule or input transition is inferred. RECORD_ONLY; full flash chain remains NO-GO.
