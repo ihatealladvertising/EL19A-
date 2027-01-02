@@ -226,25 +226,25 @@
   "outputs": [
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_INDEX_V1_2027-01-01.tsv",
-      "blob_sha": "016c0d53aa2465760e496702cb0c479fd38f3fe4",
-      "rows": 1882,
+      "blob_sha": "1ae5f353cfd5b1e089715aa836f3245feb5567ac",
+      "rows": 1878,
       "role": "Locally boundary-adjudicated function index; fixed-helper call counters synchronized; whole-ROM function census remains incomplete."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_NODE_INDEX_V1_2027-01-01.tsv",
-      "blob_sha": "790d087efff4d103639a2ea3fbf70b12aceb3a2d",
-      "rows": 7936,
+      "blob_sha": "c291e1c452f190b545aa46eba8282ec647fab511",
+      "rows": 7937,
       "role": "Function, code-target, basic-block, callback-table, pointer and non-code BSR observation nodes; ten resolved fixed-helper callsites replace ten unknown-target placeholders."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RELATIONSHIPS_V1_2027-01-01.tsv",
-      "blob_sha": "d386714231011d1ab3a43c19e42b49cab91db0e1",
-      "rows": 10636,
+      "blob_sha": "b2ad1dafdf70afcd6a5972df159cee2eb538d62d",
+      "rows": 10696,
       "role": "Validated master relationship graph; ten fixed-helper calls now resolved, unresolved edge count reduced by ten; no extent or access rows changed."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_ROM_ACCESS_RELATIONSHIPS_V1_2027-01-01.tsv",
-      "blob_sha": "b1a1f29a66b200284cf0f34e6a0f6c19c03669f8",
+      "blob_sha": "7901bdb107e32e00c295eb4045a5896bcc5646da",
       "rows": 1053
     },
     {
@@ -254,22 +254,22 @@
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RAM_ACCESS_RELATIONSHIPS_V1_PART2_2027-01-01.tsv",
-      "blob_sha": "74a3ace504c5051d1af0204eca25a0083c9c932a",
+      "blob_sha": "952cdb7e7a73e505925298da772b1abb3dc294bb",
       "rows": 4500
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RAM_ACCESS_RELATIONSHIPS_V1_PART3_2027-01-01.tsv",
-      "blob_sha": "c0f64facfbfa8d18bc8d94fabaf2278a6321a1b9",
+      "blob_sha": "b95915466cd2877ef19680dbb6dfcd419bba0447",
       "rows": 4500
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RAM_ACCESS_RELATIONSHIPS_V1_PART4_2027-01-01.tsv",
-      "blob_sha": "a380b7f4d8f5c0ffacf2223f43a3b2c4377a46b4",
+      "blob_sha": "ab74f477763002375a68d186a615dbea203832fd",
       "rows": 4500
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RAM_ACCESS_RELATIONSHIPS_V1_PART5_2027-01-01.tsv",
-      "blob_sha": "d2eb28478766e6aa04b11d2d52d7ca31c57f0fe6",
+      "blob_sha": "6dbdff40a3ed82b9808d5b2c890865cfa29c4b5d",
       "rows": 4500
     },
     {
@@ -300,10 +300,9 @@
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_ATLAS_V1_2027-01-01.md",
-      "blob_sha": "66577d0e7c1ef44efc71d39a3eb8572cca414b7c",
-      "lines": 370,
-      "role": "Master Atlas report including callback ownership, pointer-map classification, sequential 122-entry sweep, boundary adjudication and ten fixed-helper register call resolutions.",
-      "rows": 370
+      "blob_sha": "e12ae8dac29e8a3718668a9c899c9632ae52202a",
+      "lines": 408,
+      "role": "Master Atlas report including callback ownership, pointer-map classification, sequential 122-entry sweep, boundary adjudication and ten fixed-helper register call resolutions."
     },
     {
       "path": "EVIDENCE/EL19A_FUNCTION_BOUNDARY_ADJUDICATION_BATCH_01_2027-01-02.md",
@@ -331,26 +330,26 @@
     },
     {
       "path": "EVIDENCE/WO65120_call_graph.tsv",
-      "blob_sha": "51f973fdd8d7b2c4c97ff27d6aca12aa5cf49ca1",
-      "rows": 6260,
+      "blob_sha": "4a376802eb7083bba35c59c7e563c9a2961a9e5b",
+      "rows": 6324,
       "role": "WO65120 resolved call graph including ten new fixed-helper register call edges in sub_20DCE."
     },
     {
       "path": "EVIDENCE/WO65120_function_call_summary.tsv",
-      "blob_sha": "30f09d1ef32127db5bec3b28f11db63fc8ac48d1",
-      "rows": 1993,
+      "blob_sha": "277bcf1a7d5c6826ba44182bd3d592f757225729",
+      "rows": 2053,
       "role": "Recomputed 1,993-row function-call summary; zero incoming/outgoing mismatches with 6,260 resolved call-target edges."
     },
     {
       "path": "EVIDENCE/WO65120_call_graph_unresolved.tsv",
-      "blob_sha": "8d84b28207035b9ca21fbed306dd8534ff902c92",
-      "rows": 215,
+      "blob_sha": "833ed632aa916c62f120f1b2fbcbe495d40e84fa",
+      "rows": 213,
       "role": "Remaining indirect/unhandled observations after resolving ten sub_20DCE fixed-helper calls."
     },
     {
       "path": "EVIDENCE/WO65120_dispatch_tables.tsv",
-      "blob_sha": "ad83410b140e5bf5b474b945fe1f26c72c59870d",
-      "rows": 147,
+      "blob_sha": "23c76073e1507da73dd0e9b2208a304b3a524e9e",
+      "rows": 209,
       "role": "Dispatcher and callback pointer inventory including 122 off_2187C sequential callback slots."
     },
     {
@@ -388,18 +387,24 @@
       "blob_sha": "d470bb26ca88e128a21e02173f1e72a2b2ff15a9",
       "lines": 58,
       "role": "Target-proven fixed-helper register callsite resolution for ten sub_20DCE JSRs; R11->0x2245C (8), R9->0x21F3C (2)."
+    },
+    {
+      "path": "EVIDENCE/EL19A_INDEX_ONLY_CANDIDATE_AND_ATU31_CALLBACK_RECONCILIATION_BATCH_06_2027-01-02.md",
+      "blob_sha": "7e92887e9af31e43a0d6b1a55f5de9c9765eedad",
+      "lines": 80,
+      "role": "Pinned-listing review of the 20 remaining index-only candidates, callback owner/table integration for all 62 off_21760 slots, locally adjudicated function extents, call ownership and source-PC access reattribution."
     }
   ],
   "correlation_counts": {
-    "target_function_entry_candidates": 1882,
-    "call_summary_rows": 1993,
-    "entries_without_exact_summary_label_join": 20,
-    "resolved_static_call_edges": 6260,
-    "unresolved_indirect_call_observations": 215,
-    "isr_vector_edges": 340,
-    "dispatch_targets": 147,
-    "base_relationship_graph_edges": 10636,
-    "nodes": 7936,
+    "target_function_entry_candidates": 1878,
+    "call_summary_rows": 2053,
+    "entries_without_exact_summary_label_join": 13,
+    "resolved_static_call_edges": 6324,
+    "unresolved_indirect_call_observations": 213,
+    "isr_vector_edges": 279,
+    "dispatch_targets": 209,
+    "base_relationship_graph_edges": 10696,
+    "nodes": 7937,
     "rom_access_edges": 1053,
     "ram_access_edges": 22577,
     "total_access_edges": 23630,
@@ -426,9 +431,9 @@
     },
     "integrated_target_object_columns": 24,
     "function_index_summary_join": {
-      "exact_shared_labels": 1862,
-      "index_only_labels": 20,
-      "summary_only_labels": 131
+      "exact_shared_labels": 1865,
+      "index_only_labels": 13,
+      "summary_only_labels": 188
     }
   },
   "validation": {
@@ -602,86 +607,57 @@
       ]
     },
     "master_relationship_graph": {
-      "blob_sha": "d386714231011d1ab3a43c19e42b49cab91db0e1",
-      "rows": 10636,
-      "unique_edge_ids": 10636,
-      "populated_endpoint_rows": 10636,
-      "populated_type_direction_rows": 10636,
-      "populated_evidence_rows": 10636,
+      "blob_sha": "b2ad1dafdf70afcd6a5972df159cee2eb538d62d",
+      "rows": 10696,
+      "unique_edge_ids": 10696,
+      "populated_endpoint_rows": 10696,
+      "populated_type_direction_rows": 10696,
+      "populated_evidence_rows": 10696,
       "dangling_node_references": 0,
       "duplicate_edge_ids": 0,
       "empty_core_or_provenance_fields": 0,
       "families": {
-        "R": 1882,
-        "Z": 1771,
-        "C": 6260,
-        "U": 215,
-        "I": 340,
+        "R": 1880,
+        "Z": 1769,
+        "C": 6324,
+        "U": 213,
+        "I": 279,
         "LEGACY_POINTER_MAP": 2,
         "D": 25,
         "T": 2,
         "P": 2,
         "A": 3,
         "F": 4,
-        "CBT": 127,
-        "ABT": 3
+        "CBT": 192,
+        "OWN": 1
       },
       "callback_table_ownership_edges": 8,
       "legacy_vector_map_rows_reclassified": 2,
-      "sequential_callback_call_edges": 122,
-      "callback_slot_target_edges": 122,
-      "notes": "Includes two separately sourced callback tables: 122-entry TRAPA62/off_2187C full sequential sweep and 62-entry ATU31/off_21760 group. Existing 340 non-adjudicated pointer-map rows remain unclassified for CPU-vector ownership.",
-      "callback_table_slot_target_edges": 122,
-      "sequential_callback_invocation_edges": 122
+      "atu31_callback_word_rows_reclassified": 61,
+      "sequential_callback_call_edges": 184,
+      "callback_slot_target_edges": 184,
+      "callback_table_word_nodes": 62,
+      "callback_table_owner_nodes": 2,
+      "notes": "The graph contains two separate sequential full-table callback sweeps: 122-entry TRAPA62/off_2187C and 62-entry ATU31/off_21760. The ATU31 table words at 0x21760-0x21854 are callback entry words, not CPU vector slots. The remaining 279 broad pointer-map rows are still unadjudicated for CPU-vector ownership."
     },
     "bounded_access_reattribution": {
       "date": "2027-01-02",
-      "function_index_blob_sha": "b87c44a6fb9df3285f9ecca89052dc8a69c2caa8",
-      "function_index_rows": 1882,
-      "node_index_blob_sha": "13616bb6db96abcc2e569a2250d0a45b0436870a",
-      "node_index_rows": 7889,
-      "new_function_entries": [
-        {
-          "label": "loc_AE670",
-          "id": "FN_0AE670",
-          "start": "0AE670",
-          "end_exclusive": "0AE6D6"
-        },
-        {
-          "label": "loc_AF47A",
-          "id": "FN_0AF47A",
-          "start": "0AF47A",
-          "end_exclusive": "0AF484"
-        },
-        {
-          "label": "loc_36814",
-          "id": "FN_036814",
-          "start": "036814",
-          "end_exclusive": "0369A6"
-        },
-        {
-          "label": "loc_369D0",
-          "id": "FN_0369D0",
-          "start": "0369D0",
-          "end_exclusive": "036A08"
-        },
-        {
-          "label": "loc_3709C",
-          "id": "FN_03709C",
-          "start": "03709C",
-          "end_exclusive": "03717E"
-        }
-      ],
-      "reassigned_access_rows": 42,
+      "function_index_blob_sha": "1ae5f353cfd5b1e089715aa836f3245feb5567ac",
+      "function_index_rows": 1878,
+      "node_index_blob_sha": "c291e1c452f190b545aa46eba8282ec647fab511",
+      "node_index_rows": 7937,
+      "reassigned_access_rows": 59,
       "reassigned_by_owner": {
         "loc_36814": 27,
         "loc_369D0": 1,
         "loc_3709C": 8,
         "loc_AE670": 2,
-        "loc_AF538": 4
+        "loc_AF538": 4,
+        "sub_41F60": 8,
+        "loc_B0060": 2,
+        "callback_process_records_dispatch_30": 6,
+        "loc_ABCDA": 1
       },
-      "retained_in_shortened_bodies": 13,
-      "orphan_island": "0x3675C-0x36812; no access rows; not promoted",
       "rom_access_rows": 1053,
       "ram_access_rows": 22577,
       "total_access_rows": 23630,
@@ -693,37 +669,18 @@
         4500,
         77
       ],
-      "changed_ram_shards": [
-        {
-          "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RAM_ACCESS_RELATIONSHIPS_V1_PART1_2027-01-01.tsv",
-          "blob_sha": "943bc903c4879950cc220bd48b17713f8eb9ad47",
-          "rows": 4500
-        },
-        {
-          "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RAM_ACCESS_RELATIONSHIPS_V1_PART2_2027-01-01.tsv",
-          "blob_sha": "2c097d352696fc8c11c5f8d6f7ee1d7cef097bc7",
-          "rows": 4500
-        },
-        {
-          "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RAM_ACCESS_RELATIONSHIPS_V1_PART3_2027-01-01.tsv",
-          "blob_sha": "5388fe26b696d5a055e6e627430860ffa9ae56a4",
-          "rows": 4500
-        },
-        {
-          "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RAM_ACCESS_RELATIONSHIPS_V1_PART4_2027-01-01.tsv",
-          "blob_sha": "0406941b72d001b87e7f4f73b6c0b3c2d276d877",
-          "rows": 4500
-        }
-      ]
+      "notes": "Cumulative source-PC reattribution across boundary batches 01-03 and batch06; batch06 adds 17 exact source-PC owner moves. No rows or shard denominators were added or removed."
     },
     "function_summary_reconciliation": {
-      "summary_rows": 1993,
+      "summary_rows": 2053,
       "graph_summary_mismatches": 0,
-      "call_graph_outgoing_edges": 6260,
-      "call_graph_incoming_edges": 6260,
-      "exact_shared_labels": 1862,
-      "index_only_labels": 20,
-      "summary_only_labels": 131
+      "call_graph_outgoing_edges": 6324,
+      "call_graph_incoming_edges": 6324,
+      "exact_shared_labels": 1865,
+      "index_only_labels": 13,
+      "summary_only_labels": 188,
+      "function_index_summary_count_mismatches": 0,
+      "notes": "Summary recomputed from the adjudicated graph including both callback sweeps, the fixed literal JSR 0x20F5A and BSRF 0xABACE. Summary-only labels include callback-table targets and internal code labels; they are not blanket function promotions."
     },
     "full_function_census_complete": false,
     "z17_child_to_dtc_mapping_complete": false,
@@ -844,46 +801,53 @@
       ]
     },
     "atu31_callback_table_owner_resolution": {
-      "status": "TARGET_PROVEN_TABLE_OWNERSHIP",
+      "status": "TARGET_PROVEN_TABLE_OWNERSHIP_AND_FULL_TARGET_POPULATION",
       "report_blob_sha": "866d621daecf5afba357326b33dfffcdafe979ab",
       "table_base": "0x21760",
-      "table_size_longwords": 62,
       "table_end_exclusive": "0x21858",
-      "entry_address": "0x217F4",
-      "zero_based_index": 37,
-      "one_based_entry": 38,
-      "target": "0x00036814",
+      "table_size_longwords": 62,
+      "unique_targets": 62,
       "owner_function": "sub_209A6",
       "caller": "INT_ATU31_IMI3A",
-      "selection": "FFFF8641 status-gated ATU31 bit4 callback group",
-      "source_reports": [
+      "selection": "FFFF8641 status-gated ATU31 bit4 group",
+      "base_load_pc": "0x20C56",
+      "pointer_read_pc": "0x20C5C",
+      "indirect_call_pc": "0x20C5E",
+      "pointer_increment_delay_slot_pc": "0x20C60",
+      "table_call_edges": 62,
+      "table_dispatch_rows": 62,
+      "callback_slot_target_edges": 62,
+      "key_entries": [
         {
-          "path": "CONTROL/WO65021.md",
-          "blob_sha": "2e06680791501d8878be377fbb99767572d33c4d"
+          "slot_zero_based": 3,
+          "entry_one_based": 4,
+          "table_word": "0x2176C",
+          "target": "0xB0060",
+          "label": "loc_B0060"
         },
         {
-          "path": "EVIDENCE/EL19A_PATH_B_ATU31_FIRST_SLOT41_GATE_AUDIT_V1_2027-01-01.md",
-          "blob_sha": "9f0ceee89ecf4a4193d41b23cf60b3dd7f435177"
+          "slot_zero_based": 4,
+          "entry_one_based": 5,
+          "table_word": "0x21770",
+          "target": "0xB010C",
+          "label": "callback_clear_30_entry_flags"
         },
         {
-          "path": "EVIDENCE/EL19A_PATH_B_ATU31_STATIC_LANE_M1_M6_V1_2027-01-02.md",
-          "blob_sha": "8942797c636ff5efbd9c172690348dfa28662208"
+          "slot_zero_based": 6,
+          "entry_one_based": 7,
+          "table_word": "0x21778",
+          "target": "0xB01F4",
+          "label": "callback_process_records_dispatch_30"
         },
         {
-          "path": "EVIDENCE/WO65120_isr_dispatch_map.tsv",
-          "blob_sha": "c98819a2bdf434224706affa479493c723d83b0d"
-        },
-        {
-          "path": "EVIDENCE/EL19A_FUNCTION_BOUNDARY_ADJUDICATION_BATCH_02_2027-01-02.md",
-          "blob_sha": "f55f626babfac406754f675a553bc3f1bf12aeaa"
+          "slot_zero_based": 37,
+          "entry_one_based": 38,
+          "table_word": "0x217F4",
+          "target": "0x36814",
+          "label": "loc_36814"
         }
       ],
-      "retained_open_items": [
-        "full 62-entry ATU31 target population and per-entry target/function reconciliation",
-        "full function census and remaining indirect/unhandled observations",
-        "Z17 child-to-DTC mapping",
-        "physical endpoint/units where not established by target software"
-      ]
+      "notes": "Distinct from the 122-entry sub_20DCE/off_2187C TRAPA62 callback table. All slots are sequentially visited on a complete sweep; they are not mutually exclusive selector alternatives."
     },
     "wo65120_pointer_classification_audit": {
       "status": "BOUNDED_TWO_ROW_RECLASSIFICATION",
@@ -1124,6 +1088,75 @@
       "access_rows_changed": 0,
       "physical_semantics_inferred": false,
       "full_function_census_complete": false
+    },
+    "index_only_candidate_and_atu31_batch_06": {
+      "report_blob_sha": "7e92887e9af31e43a0d6b1a55f5de9c9765eedad",
+      "report_lines": 80,
+      "status": "BOUNDED_CANDIDATE_AND_CALLBACK_RECONCILIATION",
+      "index_only_candidates_reviewed": 20,
+      "retained_index_only_roots": 13,
+      "false_function_entries_removed": 3,
+      "additional_false_split_candidates_removed": 2,
+      "new_function_entries": [
+        "loc_B0060"
+      ],
+      "corrected_function_extents": [
+        "copy_longwords_by_size",
+        "sub_41F60",
+        "sub_ABADA",
+        "INT_SCI0_RXI0",
+        "INT_HCAN1_OVR1",
+        "loc_B0060",
+        "callback_process_records_dispatch_30"
+      ],
+      "access_rows_reattributed": 17,
+      "full_function_census_complete": false,
+      "index_rows": 1878,
+      "node_rows": 7937,
+      "relationship_rows": 10696,
+      "call_graph_edges": 6324,
+      "unresolved_observations": 213,
+      "summary_rows": 2053,
+      "dispatch_rows": 209,
+      "access_rows_total": 23630,
+      "access_shard_rows": [
+        4500,
+        4500,
+        4500,
+        4500,
+        4500,
+        77
+      ],
+      "validations": {
+        "summary_mismatches": 0,
+        "index_summary_count_mismatches": 0,
+        "dangling_relationship_endpoints": 0,
+        "duplicate_relationship_ids": 0,
+        "missing_unresolved_relation_rows": 0,
+        "missing_callback_table_words": 0
+      },
+      "remaining_index_only_roots": [
+        "alt_Poweron_Reset",
+        "INT_WDT_ITI",
+        "alt_NMI",
+        "INT_ATU51_IMI5A",
+        "INT_ATU51_IMI5B",
+        "INT_ATU11_IMI1AB",
+        "INT_ATU11_IMI1AC",
+        "INT_ATU31_IMI3D",
+        "INT_SCI1_TXI1",
+        "INT_SCI0_RXI0",
+        "INT_SCI2_TXI2",
+        "INT_SCI2_TEI2",
+        "INT_HCAN1_OVR1"
+      ],
+      "limitations": [
+        "whole-ROM function census incomplete",
+        "279 remaining broad pointer-map rows remain unadjudicated for CPU-vector ownership",
+        "213 whole-image unresolved observations remain",
+        "Z17 child-to-DTC/slot mapping remains open",
+        "orphan code islands 0x3675C and 0xAF5B0 remain unpromoted"
+      ]
     }
   },
   "patent_sources": [
