@@ -99,7 +99,17 @@ The main identified writer is the dynamic `sub_B49D0` store at `0xB4AF6`, and re
 - `0xB7D2C` / `0xB7DB8` in `sub_B7B88`, `0xB7F9E` / `0xB7FE4` / `0xB8082` in `sub_B7E24`, and `0xBC960` / `0xBC97E` in `sub_BC638` similarly write into callback input buffers whose base is passed in R4, not the four-byte context records.
 - `0xB360A) and `0xB3258) use GBR=`FFFF2F00` and write unrelated protocol state; they are not channel-selector writes.
 
-The remaining older unresolved alias-xref candidates have not all been proven unable to alias the two selector addresses. Therefore do not elevate `{0} ∪ [2,23]` to an unconditional global selector invariant for every possible state. The 38/42 entries are confirmed ROM table contents but are **not** emitted by the normal 128-byte parser map; no dynamic source for those values has been established in this pass.
+The broader unresolved RAM xref contains many generic stores of the form `mov.b reg,@(1,Rn)`; those instructions are not selector writers unless the base register is proven to equal the selected context-record base. The relevant parser/callback candidates examined in this pass resolve as follows:
+
+- `0xB4AF6` is the actual selector-map store to the selected context record's +1 byte.
+- `0xB4A9C` copies +1 between receive buffers `FFFF3BA4` and `FFFF3DBC`; `0xB5218` writes +1 into the currently selected receive buffer.
+- `0xB5ED0` is in the callback parser whose R13 is copied from incoming R4; the callback receives the receive-buffer pointer at `0xB4B70), not the context-record base.
+- `0xB774A` and the `0xB7D2C/0xB7DB8/0xB7F9E/0xB7FE4/0xB8082` group are inside receive-buffer callback paths whose R14 is initialized from incoming R4 (payload pointer).
+- `0xBC960/0xBC97E` are in a helper called with a stack-local payload buffer pointer.
+- `0xB870C` writes a byte into an address derived from the ATU-II timer-register pointer, not the parser context array.
+- `0xBEE1A` writes to `FFFFA071); `0xC1AA2` writes through `FFFF2F9B); `0xC1AA8` writes through `FFFF9988`. These are separate objects.
+
+This disposes of those specific candidate stores, not the entire 202-instruction generic indexed-store census. The remaining global pointer-alias/writer set is not exhaustively closed. Therefore do not elevate `{0} ∪ [2,23]` to an unconditional global selector invariant for every possible state. The 38/42 entries are confirmed ROM table contents but are **not** emitted by the normal 128-byte parser map; no dynamic source for those values has been established in this pass.
 
 ## Context-FF case
 
