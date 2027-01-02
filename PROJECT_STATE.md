@@ -2110,3 +2110,14 @@ No live command, accepted buffer, state transition, or flash operation is observ
 - `sub_312BC` does not initialize the whole byte: bits 2–7 of `FFFF8445` are preserved. `sub_30DAC` only clears bit0 or bit1 and likewise preserves the other bits.
 - The other apparent +1 reference at `0x38F98` uses literal pointer `0x00008445` (ROM), not runtime `FFFF8445`. `sub_3F478` uses GBR=FFFF8444 but reads offset 0 and a separate +0xF9 field, not +1.
 - Thus selector-`0x37`'s `FFFF8445 & 0xFD` return is still not bounded to states 0–8 until the runtime upper-bit initializer or any indirect/bulk-copy writer is resolved. RECORD_ONLY; full flash chain NO-GO.
+
+
+## 2027-01-02 — V24: FFFF8445 full-byte reset and conditional selector-0x37 bound
+
+`EVIDENCE/EL19A_PATH_B_FFFF8445_FULL_BYTE_RESET_AND_CONDITIONAL_STATE_BOUND_V24_2027-01-02.md` corrects V23's assumption that the direct inventory contained only the low-bit read/modify/write operations.
+
+- A second whole-byte writer is `sub_31070@0x31130`: it writes R11 to `FFFF8445` (base R6=`FFFF8444`, offset +1), then writes the same R11 to `FFFF8444`.
+- R11 is set to zero unconditionally at `0x3110E). The called `sub_5CF44` saves R11 on entry and restores it from the stack in its RTS delay slot at `0x5D0D2); its internal R11 mask temporary therefore does not change the caller's zero. The pair writes are confirmed zero initialization of E5 and E4.
+- `sub_31070` has two direct call sites, both within State-6 child `sub_30B2C): `0x30BFA) and `0x30CCE), both guarded by `U32[FFFF8440] < 3). This is a conditional selector-0x34 setup/reset path, not proof that all selector-0x37 entries have passed through it.
+- After this reset, `sub_312BC` only sets E5.bit1 (sum equality) or E5.bit0 (sum mismatch), preserving upper bits; `sub_30DAC` clears selected low bit(s). Thus the E5-derived selector-0x37 masked return is conditionally bounded to 0 or 1 when the reset precedes the relevant producer/consumer sequence.
+- The special selector-0x37 `sub_2B792(R4=0x37,R6=0)` returns (10 or E2|0x80) remain out-of-domain; no universal sequencing claim is made. RECORD_ONLY; full flash chain NO-GO.
