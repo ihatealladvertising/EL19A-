@@ -1,5 +1,14 @@
 # EL19A Project State
 
+## Current static checkpoint — 2027-01-02 (Path-B outer State-0/1 handler effects, V45)
+
+Published `EVIDENCE/EL19A_PATH_B_OUTER_STATE0_STATE1_HANDLER_SUB_2C18A_SUB_2C164_V45_2027-01-02.md` to resolve two in-domain numeric consumer branches from V43/V44.
+
+- Incoming value 0 enters the State-0 gate. If FFFF82DC+4.bit5 is clear, the pass exits without advancement; if set, it calls sub_2C18A and commits state 1.
+- sub_2C18A masks SCI_SMR1_B+2, then selects SCI_SMR1_B+1 as 0x0F for U32[FFFF8220]=0, 0x40 for value 3, or 0x3B for other nonzero values.
+- Incoming value 1 calls sub_2C164, which ORs 0x70 into SCI_SMR1_B+2 and tail-enters shared loc_2C00E. That shared body resets parser/progression/response workspace including FFFF8440, then returns; outer code explicitly commits state 2.
+- These are static register/RAM write paths only. No live SCI activity, runtime transition or accepted transaction inferred. RECORD_ONLY; full flash chain remains NO-GO.
+
 ## Current static checkpoint — 2027-01-02 (Path-B outer-state 0–8 numeric return consumers, V44)
 
 Published EVIDENCE/EL19A_PATH_B_OUTER_STATE0_TO8_RETURN_CONSUMER_MAP_V44_2027-01-02.md to connect V43's numeric-overlap child returns to the outer consumer sub_2B4A4.
