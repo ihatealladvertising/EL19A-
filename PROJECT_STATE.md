@@ -1942,3 +1942,13 @@ Completed a bounded read-only extension of WO90394 using already-published ignit
 - Reattributed 65 memory-access rows by source PC (61 to `FN_020DCE`, four to `FN_02131C`); all 23,630 ROM/RAM access rows and six RAM shard denominators are preserved. No access remains assigned to `FN_020FEA`.
 - Verified integrated products: 1,882 function-index rows; 7,946 nodes; 10,636 typed relationships; 6,250 resolved call-target edges; 225 unresolved observations; 1,993 call-summary rows; 147 dispatch rows. Summary mismatch count is zero; relationship IDs are unique and endpoints resolve; no required provenance fields are blank.
 - Evidence report: `EVIDENCE/EL19A_SEQUENTIAL_CALLBACK_TABLE_AND_FUNCTION_BOUNDARY_ADJUDICATION_BATCH_05_2027-01-02.md`; navigation report section 18; WO90394 remains IN_PROGRESS. Full function census, 340 remaining pointer-map rows, other indirect targets and physical endpoint semantics remain open. No ROM/calibration/A2L/XML/XDF/tool/ECU/hardware changes. RECORD_ONLY.
+
+
+## 2027-01-02 — Correct State-5 poller-tail / State-6 dispatcher ancestry
+
+The earlier PROJECT_STATE sentence stating that the direct `0x08` case in `sub_2C2C0` enters `loc_2C634` is incorrect and superseded by `EVIDENCE/EL19A_SUB2C574_SECOND_CALLSITE_STATE5_TAIL_RECONCILIATION_V5_2027-01-02.md`.
+
+- The `0x80/0x08 -> loc_2C634` branch is at `0x2C29A` inside `sub_2C220`, called from the outer-State-5 arm at `0x2B6F8`.
+- `loc_2C634` has one direct branch-in (`0x2C29A`) and calls `sub_2C74E` at `0x2C6CC`; `sub_2C74E` has one direct caller.
+- The selector-`0x34` call to `sub_2C574` at `0x2C90E` is in that State-5 setup/poller tail. It is not a State-6 poller.
+- Outer State 6 separately calls `sub_2C2C0` at `0x2B718`. Keep it distinct from State-5 `sub_2C220` and the `0x2C90E` copy call.
