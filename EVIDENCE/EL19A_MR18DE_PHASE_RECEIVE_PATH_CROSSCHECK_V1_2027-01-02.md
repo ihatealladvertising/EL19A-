@@ -63,7 +63,7 @@ The earlier `sub_2898` reset helper clears the timer configuration, but it is no
 
 Vector-table entry `0x20194` contains the pointer `0x00026F46`, labelled `INT_ATU12_IMI1AE`.
 
-Within that handler, with R11 holding `FFFFF440`, the code reads **GR1E at `FFFFF44C`** at PCs `0x26FC4`, `0x27034`, `0x270D0`, and `0x27112`. The captured timer values are used in subtractions against the channel timer / previously retained values, then feed interval, scaling, and event-history state. This is a consequential data path, not just a vector stub.
+Within that handler, with R11 holding `FFFFF440`, the code reads **GR1E at `FFFFF44C`** at PCs `0x26FC4`, `0x27034`, `0x270D0`, and `0x27112`. One explicit interval path at PC `0x27034` subtracts the retained word at `FFFF1290` (`FFFF1054 + 0x23C`) from the captured GR1E word and stores the delta at `FFFF1C50` (`FFFF1990 + 0x2C0`). Further arithmetic/scaling and retained-state updates follow; the handler also writes a GR1E-derived calculated value to `FFFF85E4` at PC `0x271F2`. A separate consumer later reads `FFFF85E4` and computes `FFFF8596`, but the physical units and role remain unresolved. This is a consequential interval-processing path, not just a vector stub.
 
 There is also a two-mode timer handoff around the adjacent ICI0A / IMI1E handlers:
 
@@ -92,6 +92,8 @@ The ISR's arithmetic establishes timestamp/interval processing; it does **not** 
 | IMI1E interrupt is enabled by target setup | High — target writes `TIER1A=0x0010`; manual defines IME1E at bit 4 |
 | IMI1E handler consumes GR1E timer values | High — direct reads and subsequent arithmetic in target ISR |
 | This receive path corresponds to MR18DE PHASE terminal 65 | Strong functional match; physical terminal-to-PCB net remains open |
+| GR1E delta reaches a downstream interval state (`FFFF1C50`, `FFFF85E4`) | High — direct ISR arithmetic and stores; units/meaning remain unresolved |
+| GR1E interval state directly feeds `FFFF85C4` / `FFFF3382` phase-cylinder selection | Not established by this pass |
 | Captured values are already degrees of cam or crank angle | Not established |
 | A one-shot VVT calibration can safely use the AF72 raw Z values as degrees | Not established; keep numeric changes on hold |
 
@@ -99,7 +101,7 @@ The ISR's arithmetic establishes timestamp/interval processing; it does **not** 
 
 The highest-value next step is a part-number-matched F501 ECU board schematic/PCB net trace, or an already available board image with enough detail to trace **ECM terminal 65 → protection/conditioning → SH7058 PD4/TIO1E (FP-256H lead 253 / BP-272 ball D2, subject to package confirmation)**. Keep the POS terminal-61 / PA0 join separate.
 
-Once the external net is joined, continue the static dataflow from GR1E into the phase/cylinder selector and establish the timer clock, tooth/event reference, first-cylinder synchronization and any counter-to-angle conversion. Do not infer an AF72 degree/count scale from the mechanical 40° VVT envelope.
+The next software boundary is whether the GR1E-derived `FFFF1C50` / `FFFF85E4` interval state feeds `FFFF85C4` phase classification or the `FFFF3382` cylinder selector, and what timer clock/event reference defines it. This pass does not establish a direct GR1E-to-`FFFF3382` path, first-cylinder anchor, or counter-to-angle conversion. Do not infer an AF72 degree/count scale from the mechanical 40° VVT envelope.
 
 No physical measurement, flash, ECU operation, ROM edit, calibration edit, axis edit, XML/XDF/A2L edit or hardware change was made. V23 remains canonical; V24 remains a noncanonical preview.
 
@@ -118,3 +120,8 @@ RECORD_ONLY.
 ### PD8–PD11 mux correction
 
 The `PDCRH=0x0055` setting in the same active `sub_258A4` initialization selects PD8/PULS0, PD9/PULS1, PD10/PULS2 and PD11/PULS3 (Renesas SH7058 manual, PDCRH bit map). Earlier descriptions of these pins as GPIO input-level sensor candidates are superseded. Their existing PDDR tests are part of the APC pulse-output/state qualification path. PD4/TIO1E remains the separate input-capture candidate.
+
+
+### GR1E interval-data boundary
+
+The explicit PC `0x27034` path establishes the arithmetic sequence — captured `GR1E` minus retained `FFFF1290`, stored at `FFFF1C50`. The handler subsequently produces a derived value at `FFFF85E4`, which the separate timer-capture consumer uses to calculate `FFFF8596`. This confirms consequential timing dataflow but not cam-angle units. No direct producer-to-consumer join from these fields to `FFFF85C4` or `FFFF3382` was demonstrated here.
