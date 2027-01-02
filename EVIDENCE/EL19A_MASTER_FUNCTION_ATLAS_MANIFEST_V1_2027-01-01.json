@@ -295,6 +295,36 @@
       "blob_sha": "712587deb47fd5327eb9a5c37f99782922daba01",
       "lines": 160,
       "role": "bounded pinned-LST Z17 monitor runner, qualification junction and shared persistence boundary/call ownership adjudication, including four stack-proven register-indirect call resolutions; not final function census"
+    },
+    {
+      "path": "EVIDENCE/EL19A_CALL_GRAPH_RECONCILIATION_BATCH_01-03_2027-01-02.md",
+      "blob_sha": "cdf552438808cad9e7951b751a31934b7a57f7eb",
+      "lines": 136,
+      "role": "controlled WO65120 graph reconciliation after pinned-LST function-boundary batches 01-03; index/access atlas remains prior snapshot"
+    },
+    {
+      "path": "EVIDENCE/WO65120_call_graph.tsv",
+      "blob_sha": "edcca5e4c932ccee7f626940021838475fd47665",
+      "rows": 6130,
+      "role": "adjudicated static call-target edges, including bounded pointer-table alternatives and stack-proven register-indirect targets"
+    },
+    {
+      "path": "EVIDENCE/WO65120_function_call_summary.tsv",
+      "blob_sha": "9ba8a0cb69162d0fe472296a2fe0dee6f0a36f2c",
+      "rows": 1875,
+      "role": "summary regenerated from adjudicated WO65120 graph; zero row mismatches"
+    },
+    {
+      "path": "EVIDENCE/WO65120_call_graph_unresolved.tsv",
+      "blob_sha": "5cdcd9a8cb9dabd924b0932d4cfa60c04c2d8fa2",
+      "rows": 228,
+      "role": "remaining unresolved call observations after removing five proven target observations"
+    },
+    {
+      "path": "EVIDENCE/WO65120_dispatch_tables.tsv",
+      "blob_sha": "31495e1cebcae9cbb181c8bce37210313999f2e1",
+      "rows": 25,
+      "role": "dispatch register including eight bounded off_21744 scheduler callback targets"
     }
   ],
   "correlation_counts": {
@@ -426,6 +456,81 @@
         "full function census",
         "remaining summary mismatches and indirect/unhandled observations",
         "graph/access shard denominator reconciliation"
+      ]
+    },
+    "call_graph_reconciliation_batches_01_03": {
+      "report_blob_sha": "cdf552438808cad9e7951b751a31934b7a57f7eb",
+      "status": "PARTIAL_BOUNDED_GRAPH_RECONCILED",
+      "generator_version": "WO65120-CALLGRAPH-1.2.0-ADJUDICATED",
+      "moved_call_owner_edges": 29,
+      "added_resolved_target_edges": 12,
+      "removed_unresolved_observations": 5,
+      "before_after": {
+        "call_graph_edges": [
+          6118,
+          6130
+        ],
+        "function_summary_rows": [
+          1862,
+          1875
+        ],
+        "unresolved_observations": [
+          233,
+          228
+        ],
+        "dispatch_entries": [
+          17,
+          25
+        ]
+      },
+      "function_summary_validation": {
+        "rows": 1875,
+        "graph_summary_mismatches": 0
+      },
+      "pointer_table_resolution": {
+        "call_pc": "0x20B7E",
+        "table": "off_21744",
+        "table_address": "0x21744",
+        "source_owner": "sub_209A6",
+        "index_range": [
+          0,
+          7
+        ],
+        "targets": 8,
+        "table_load_pc": "0x20B76"
+      },
+      "stack_spill_resolutions": [
+        {
+          "pc": "0x72044",
+          "target": "sub_227E4"
+        },
+        {
+          "pc": "0x7207A",
+          "target": "sub_2272E"
+        },
+        {
+          "pc": "0x7218E",
+          "target": "sub_227E4"
+        },
+        {
+          "pc": "0x721E4",
+          "target": "sub_2272E"
+        }
+      ],
+      "master_function_index_rewritten": false,
+      "master_node_index_rewritten": false,
+      "master_function_relationships_rewritten": false,
+      "rom_ram_access_shards_rewritten": false,
+      "master_atlas_not_synchronized_to_reconciled_call_owners": true,
+      "reason_master_atlas_deferred": "The changed code boundaries split old candidate intervals and introduce callback/continuation nodes. ROM/RAM access rows and node/relationship references must be reattributed by source PC and validated together; updating the master function index alone would leave stale access ownership.",
+      "remaining_limits": [
+        "full function-entry census and boundary audit",
+        "master function index/node/relationship/ROM-RAM access reattribution and shard denominator validation",
+        "selector/table owner for 0x217F4 -> loc_36814",
+        "unreferenced code island 0x3675C",
+        "isolated RTS/NOP at 0xAF5B0",
+        "Z17 child-to-DTC/slot mapping",
+        "remaining unresolved indirect/unhandled observations and summary comparisons"
       ]
     }
   },
