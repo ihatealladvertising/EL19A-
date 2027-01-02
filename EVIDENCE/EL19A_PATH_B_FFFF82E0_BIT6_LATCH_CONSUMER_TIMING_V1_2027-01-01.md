@@ -188,3 +188,16 @@ Other literal `FFFFED00` base uses do **not** set the SCI1 field:
 Startup ordering is therefore specific: `sub_2AA4` calls `sub_283E` to zero IPRK; it later calls `sub_2982`, which modifies IPRL only; the final `loc_DD0` configures IPRD only. The ordinary Poweron_Reset helper sequence contains no later IPRK setter. A nonzero SCI1 priority is installed only after one of the three state/exception paths in the table above executes.
 
 This closes the bounded literal-base IPRK writer population, not the runtime ordering among those separate routes. It does not prove which route is first in a particular vehicle session, whether the alternate-reset trap path is taken, or when the main ATU callback first becomes SCI1-pre-emptible. The open item is now **which IPRK-setting context executes before the first relevant SCI1 ERI/RXI event**, rather than an unidentified IPRK writer.
+
+
+## 2027-01-02 corrective V2 — progression-0 RIE enable and nested SCI1 pre-emption
+
+This correction supersedes only the event-order sentence in §3 that said a first-seed sequence necessarily requires the ISR event before a progression-zero call. With the V11-discovered progression-0 SCR1 setter, the selected-startup path itself can enable RIE before its progression commit.
+
+Selected startup installs SCI1 IPRK priority 9 through `sub_259C4`. The primary `loc_2B380` callback sets CPU IMASK 7, then calls `sub_2BEAC). In progression 0, `sub_2BEAC` samples PCDR_W.bit1=1, writes SCR1 RIE+RE at `0x2BED2`, and only later commits progression 1 at `0x2BFDE`. Because SCI1 priority 9 exceeds IMASK 7, an eligible SCI1 ERI/RXI request can statically pre-empt after the SCR1 write and before the progression store. If FER and a later PCDR_W.bit1=0 sample qualify, that ISR can set E0.bit6 while the progression word is still 0; the suspended progression-zero branch then returns and commits 1. A later progression-one call consumes the latch.
+
+If no such pre-emption occurs in that interval, progression 0 can commit first and a later FER-qualified ISR can set E0.bit6 while progression is already 1. Both paths are statically compatible. The mandatory facts are: the progression-zero input sample is SET before this bootstrap route enables RIE; the FER helper's separate sample is CLEAR; the latch must be set before a progression-one consumer observes it. No actual interrupt, pre-emption, pin level, or runtime ordering is observed.
+
+The error helper clears SSR1 ORER/FER/PER with mask `0xC7` after the E0.bit6 RMW; the ISR tail separately clears RDRF with `0xBF`. Neither operation clears E0.bit6. The latch remains a one-bit pending flag until `sub_2BEAC` progression 1 clears it. Repeated qualifiers before consumption coalesce; a fresh FER assertion is needed for a later helper pass after the hardware error bits are cleared.
+
+See `EL19A_SCI1_FER_LATCH_CLEAR_AND_PROGRESSION0_PREEMPTION_WINDOW_V13_2027-01-02.md`. RECORD_ONLY; full flash chain remains NO-GO.
