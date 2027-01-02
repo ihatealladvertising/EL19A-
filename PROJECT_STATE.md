@@ -2121,3 +2121,13 @@ No live command, accepted buffer, state transition, or flash operation is observ
 - `sub_31070` has two direct call sites, both within State-6 child `sub_30B2C): `0x30BFA) and `0x30CCE), both guarded by `U32[FFFF8440] < 3). This is a conditional selector-0x34 setup/reset path, not proof that all selector-0x37 entries have passed through it.
 - After this reset, `sub_312BC` only sets E5.bit1 (sum equality) or E5.bit0 (sum mismatch), preserving upper bits; `sub_30DAC` clears selected low bit(s). Thus the E5-derived selector-0x37 masked return is conditionally bounded to 0 or 1 when the reset precedes the relevant producer/consumer sequence.
 - The special selector-0x37 `sub_2B792(R4=0x37,R6=0)` returns (10 or E2|0x80) remain out-of-domain; no universal sequencing claim is made. RECORD_ONLY; full flash chain NO-GO.
+
+
+## 2027-01-02 — V25: selector-0x34 sub_30B2C return contract
+
+`EVIDENCE/EL19A_PATH_B_SELECTOR34_SUB_30B2C_RETURN_CONTRACT_V25_2027-01-02.md` resolves the State-6 selector-`0x34` child returns.
+
+- The main `loc_30B58` route splits by `U32[FFFF8440]): count 3 sets stack status 1; count 2 sets status 1 or 0 from the FFFFB36E / FFFF1D12+0x36 checks; other counts call a generic response helper but then reload the initial stack status 0 into R0, overwriting the helper return.
+- Main-route status 0 returns explicit zero (State 0). Status 1 appends response bytes and returns generic `message_update_state` output (out-of-domain).
+- `loc_30C08` direct error-response paths and accepted response path return generic message/SCI-state output. The `loc_30CD6` helper path calls `sub_2B792(R4=0x34,R6=0)` and returns literal 10 or `FFFF82E4|0x80`, both out-of-domain.
+- Thus this child returns either explicit 0 or an out-of-domain response/status value; no return 1 or 2 is identified. The V24 `sub_31070` reset is conditional and does not normalize these R0 values. No live transaction or state transition observed. RECORD_ONLY; full flash chain NO-GO.
