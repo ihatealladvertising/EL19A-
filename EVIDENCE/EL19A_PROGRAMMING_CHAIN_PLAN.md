@@ -368,3 +368,12 @@ Correct timing: the phase-zero State-3 store at `0x2B502/0x2B504) and phase-1/3 
 - `sub_2C2C0` is a distinct State-6 staged-selector dispatch reading `FFFF8003) under `FFFF8440)/`FFFF8444` conditions, returning an outer-state value in R0.
 
 The State-6 per-selector return contract is the next discriminator. No live transaction or flash operation is observed; RECORD_ONLY; full flash chain NO-GO.
+
+
+## 2027-01-02 V18 — State-6 selector dispatch and child return values
+
+See `EL19A_PATH_B_STATE6_SUB_2C2C0_DISPATCH_AND_RETURN_CONTRACT_V18_2027-01-02.md`.
+
+The State-6 call at `0x2B714–0x2B71A` enters `sub_2C2C0` with `R0=4), dispatches on `FFFF8003` under `FFFF8001` / `FFFF8004` secondary fields and `U32[FFFF8440]` count, while `FFFF8444` provides separate bit7/bit6 gates. Count is at `FFFF8440`; do not mislabel it as `FFFF8444`.
+
+The child common epilogue preserves the selected child's `R0`; the parent stores it to `U32[FFFF821C]`. Generic response routes propagate `message_update_state` output (E2 byte or SCI1 SCR1|0x84), while explicit subroutes can return 1, 2, or 5 and update `FFFF8440` accordingly. This return mixture is not a proven single success/failure convention. Remaining child exit paths are open. No live transaction or flash erase/program chain is observed; RECORD_ONLY; full flash chain NO-GO.
