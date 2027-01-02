@@ -333,3 +333,14 @@ The loc_2B380 wrapper calls sub_2BEAC, then sub_2B414, runs sub_2B054 status wor
 - Thus E5=4..6 can set E0.bit5 and phase0, then reach the outer State-0 gate in sub_2B4A4 in the same callback. With outer state0 and E0.bit5 still set, that gate enters sub_2C18A / State1.
 
 This is conditional static reachability, not a runtime callback or State1 transition. Full flash chain remains NO-GO; RECORD_ONLY.
+
+
+## 2027-01-02 V15 — State-0 handoff and subsequent State-1 SCI1 enable
+
+See `EL19A_PATH_B_STATE0_HANDOFF_SUB2C18A_AND_STATE1_SCI1_SETUP_V15_2027-01-02.md`.
+
+The E0.bit5 State-0 gate at `sub_2B4A4@0x2B6E2/0x2B6E4` calls `sub_2C18A` only when the outer state is zero and E0.bit5 is set. `sub_2C18A` selects SMR1/BRR1 using phase `FFFF8220`, clears SCR1 TE/RE/CKE bits with effective mask `0xCC`, and preserves (does not set) RIE. The caller commits outer State 1.
+
+Receiver enable is a later stage: the next State-1 dispatch calls `sub_2C164`, ORs `0x70` into SCR1, runs `loc_2C00E`, clears E0.bit5 and E0.bit2/bit3, sets E0.bit4, then returns for outer State 2 to be stored. The separate SCI1 TEI path can call `sub_2C1E8` on nonzero phase and also set RIE+RE/E0.bit4. E0.bit4's consumer remains an open discriminator; do not call it a parser gate yet. E0.bit2's known parser setter remains `sub_2B9A4`.
+
+Both `FFFF8220` phase and `FFFF8224` progression are unchanged by this bounded setup chain. Static-only; no event or live transition observed; RECORD_ONLY; full flash chain NO-GO.
