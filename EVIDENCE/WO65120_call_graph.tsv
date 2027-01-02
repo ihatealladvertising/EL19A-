@@ -23,36 +23,36 @@ calculate_and_update_1C01	00059A82	jsr_reg_ann	sub_22E10	00022E10	sub_22E10	jsr 
 calculate_bounded_correction_1088	00046D38	jsr_reg_ann	sub_22AB8	00022AB8	sub_22AB8	jsr @r2 ; sub_22AB8	base=00022AB8
 calculate_bounded_correction_1088	00046DCA	jsr_reg_ann	sub_22DF8	00022DF8	sub_22DF8	jsr @r2 ; sub_22DF8	base=00022DF8
 calculate_state_dependent_correction_1992	00047000	jsr_reg_ann	sub_220C0	000220C0	sub_220C0	jsr @r5 ; sub_220C0	base=000220C0
-call_sub_B0850	000B0220	bsr_direct	sub_B0850	000B0850	sub_B0850	bsr sub_B0850	base=000B0850
-call_sub_B0850	000B036E	jsr_reg_ann	sub_B1D56	000B1D56	sub_B1D56	jsr @r3 ; sub_B1D56	base=000B1D56
-call_sub_B0850	000B0378	jsr_reg_ann	sub_B1D1A	000B1D1A	sub_B1D1A	jsr @r3 ; sub_B1D1A	base=000B1D1A
-call_sub_B0850	000B0382	jsr_reg_ann	sub_B1CF6	000B1CF6	sub_B1CF6	jsr @r3 ; sub_B1CF6	base=000B1CF6
-call_sub_B0850	000B038C	jsr_reg_ann	sub_B1CA4	000B1CA4	sub_B1CA4	jsr @r3 ; sub_B1CA4	base=000B1CA4
-call_sub_B0850	000B0396	jsr_reg_ann	sub_B1C42	000B1C42	sub_B1C42	jsr @r3 ; sub_B1C42	base=000B1C42
-call_sub_B0850	000B03A0	jsr_reg_ann	sub_B1A24	000B1A24	sub_B1A24	jsr @r3 ; sub_B1A24	base=000B1A24
-call_sub_B0850	000B03AA	jsr_reg_ann	sub_B199A	000B199A	sub_B199A	jsr @r3 ; sub_B199A	base=000B199A
-call_sub_B0850	000B03B4	jsr_reg_ann	sub_B1726	000B1726	sub_B1726	jsr @r3 ; sub_B1726	base=000B1726
-call_sub_B0850	000B03BE	jsr_reg_ann	sub_B1708	000B1708	sub_B1708	jsr @r3 ; sub_B1708	base=000B1708
-call_sub_B0850	000B03D0	jsr_reg_ann	sub_B16B0	000B16B0	sub_B16B0	jsr @r3 ; sub_B16B0	base=000B16B0
-call_sub_B0850	000B03DA	jsr_reg_ann	sub_B1558	000B1558	sub_B1558	jsr @r3 ; sub_B1558	base=000B1558
-call_sub_B0850	000B03E4	jsr_reg_ann	sub_B1450	000B1450	sub_B1450	jsr @r3 ; sub_B1450	base=000B1450
-call_sub_B0850	000B03EE	jsr_reg_ann	sub_B13BC	000B13BC	sub_B13BC	jsr @r3 ; sub_B13BC	base=000B13BC
-call_sub_B0850	000B03F6	bsr_direct	sub_B133A	000B133A	sub_B133A	bsr sub_B133A	base=000B133A
-call_sub_B0850	000B03FE	bsr_direct	sub_B12FC	000B12FC	sub_B12FC	bsr sub_B12FC	base=000B12FC
-call_sub_B0850	000B0406	bsr_direct	sub_B12A6	000B12A6	sub_B12A6	bsr sub_B12A6	base=000B12A6
-call_sub_B0850	000B040E	bsr_direct	sub_B119A	000B119A	sub_B119A	bsr sub_B119A	base=000B119A
-call_sub_B0850	000B0416	bsr_direct	sub_B0FD8	000B0FD8	sub_B0FD8	bsr sub_B0FD8	base=000B0FD8
-call_sub_B0850	000B041E	bsr_direct	sub_B0F3E	000B0F3E	sub_B0F3E	bsr sub_B0F3E	base=000B0F3E
-call_sub_B0850	000B047C	bsr_direct	sub_B0E6C	000B0E6C	sub_B0E6C	bsr sub_B0E6C	base=000B0E6C
-call_sub_B0850	000B0484	bsr_direct	sub_B0C1A	000B0C1A	sub_B0C1A	bsr sub_B0C1A	base=000B0C1A
-call_sub_B0850	000B0500	jsr_reg_ann	sub_B3AB2	000B3AB2	sub_B3AB2	jsr @r3 ; sub_B3AB2	base=000B3AB2
-call_sub_B0850	000B050A	jsr_reg_ann	sub_B3A74	000B3A74	sub_B3A74	jsr @r3 ; sub_B3A74	base=000B3A74
-call_sub_B0850	000B0514	jsr_reg_ann	sub_B3A0E	000B3A0E	sub_B3A0E	jsr @r3 ; sub_B3A0E	base=000B3A0E
-call_sub_B0850	000B051E	jsr_reg_ann	sub_B3924	000B3924	sub_B3924	jsr @r3 ; sub_B3924	base=000B3924
-call_sub_B0850	000B0528	jsr_reg_ann	sub_B38B2	000B38B2	sub_B38B2	jsr @r3 ; sub_B38B2	base=000B38B2
-call_sub_B0850	000B0532	jsr_reg_ann	sub_B3864	000B3864	sub_B3864	jsr @r3 ; sub_B3864	base=000B3864
-call_sub_B0850	000B053C	jsr_reg_ann	sub_B37B0	000B37B0	sub_B37B0	jsr @r3 ; sub_B37B0	base=000B37B0
-cleanup_finalize_sub_B3FB8	000B0592	jsr_reg_ann	sub_B3FB8	000B3FB8	sub_B3FB8	jsr @r2 ; sub_B3FB8	base=000B3FB8
+callback_process_records_dispatch_30	000B0220	bsr_direct	sub_B0850	000B0850	sub_B0850	bsr sub_B0850	base=000B0850;reowned_by_pinned_entry_extent_0B01F4_0B05A8
+callback_process_records_dispatch_30	000B036E	jsr_reg_ann	sub_B1D56	000B1D56	sub_B1D56	jsr @r3 ; sub_B1D56	base=000B1D56;reowned_by_pinned_entry_extent_0B01F4_0B05A8
+callback_process_records_dispatch_30	000B0378	jsr_reg_ann	sub_B1D1A	000B1D1A	sub_B1D1A	jsr @r3 ; sub_B1D1A	base=000B1D1A;reowned_by_pinned_entry_extent_0B01F4_0B05A8
+callback_process_records_dispatch_30	000B0382	jsr_reg_ann	sub_B1CF6	000B1CF6	sub_B1CF6	jsr @r3 ; sub_B1CF6	base=000B1CF6;reowned_by_pinned_entry_extent_0B01F4_0B05A8
+callback_process_records_dispatch_30	000B038C	jsr_reg_ann	sub_B1CA4	000B1CA4	sub_B1CA4	jsr @r3 ; sub_B1CA4	base=000B1CA4;reowned_by_pinned_entry_extent_0B01F4_0B05A8
+callback_process_records_dispatch_30	000B0396	jsr_reg_ann	sub_B1C42	000B1C42	sub_B1C42	jsr @r3 ; sub_B1C42	base=000B1C42;reowned_by_pinned_entry_extent_0B01F4_0B05A8
+callback_process_records_dispatch_30	000B03A0	jsr_reg_ann	sub_B1A24	000B1A24	sub_B1A24	jsr @r3 ; sub_B1A24	base=000B1A24;reowned_by_pinned_entry_extent_0B01F4_0B05A8
+callback_process_records_dispatch_30	000B03AA	jsr_reg_ann	sub_B199A	000B199A	sub_B199A	jsr @r3 ; sub_B199A	base=000B199A;reowned_by_pinned_entry_extent_0B01F4_0B05A8
+callback_process_records_dispatch_30	000B03B4	jsr_reg_ann	sub_B1726	000B1726	sub_B1726	jsr @r3 ; sub_B1726	base=000B1726;reowned_by_pinned_entry_extent_0B01F4_0B05A8
+callback_process_records_dispatch_30	000B03BE	jsr_reg_ann	sub_B1708	000B1708	sub_B1708	jsr @r3 ; sub_B1708	base=000B1708;reowned_by_pinned_entry_extent_0B01F4_0B05A8
+callback_process_records_dispatch_30	000B03D0	jsr_reg_ann	sub_B16B0	000B16B0	sub_B16B0	jsr @r3 ; sub_B16B0	base=000B16B0;reowned_by_pinned_entry_extent_0B01F4_0B05A8
+callback_process_records_dispatch_30	000B03DA	jsr_reg_ann	sub_B1558	000B1558	sub_B1558	jsr @r3 ; sub_B1558	base=000B1558;reowned_by_pinned_entry_extent_0B01F4_0B05A8
+callback_process_records_dispatch_30	000B03E4	jsr_reg_ann	sub_B1450	000B1450	sub_B1450	jsr @r3 ; sub_B1450	base=000B1450;reowned_by_pinned_entry_extent_0B01F4_0B05A8
+callback_process_records_dispatch_30	000B03EE	jsr_reg_ann	sub_B13BC	000B13BC	sub_B13BC	jsr @r3 ; sub_B13BC	base=000B13BC;reowned_by_pinned_entry_extent_0B01F4_0B05A8
+callback_process_records_dispatch_30	000B03F6	bsr_direct	sub_B133A	000B133A	sub_B133A	bsr sub_B133A	base=000B133A;reowned_by_pinned_entry_extent_0B01F4_0B05A8
+callback_process_records_dispatch_30	000B03FE	bsr_direct	sub_B12FC	000B12FC	sub_B12FC	bsr sub_B12FC	base=000B12FC;reowned_by_pinned_entry_extent_0B01F4_0B05A8
+callback_process_records_dispatch_30	000B0406	bsr_direct	sub_B12A6	000B12A6	sub_B12A6	bsr sub_B12A6	base=000B12A6;reowned_by_pinned_entry_extent_0B01F4_0B05A8
+callback_process_records_dispatch_30	000B040E	bsr_direct	sub_B119A	000B119A	sub_B119A	bsr sub_B119A	base=000B119A;reowned_by_pinned_entry_extent_0B01F4_0B05A8
+callback_process_records_dispatch_30	000B0416	bsr_direct	sub_B0FD8	000B0FD8	sub_B0FD8	bsr sub_B0FD8	base=000B0FD8;reowned_by_pinned_entry_extent_0B01F4_0B05A8
+callback_process_records_dispatch_30	000B041E	bsr_direct	sub_B0F3E	000B0F3E	sub_B0F3E	bsr sub_B0F3E	base=000B0F3E;reowned_by_pinned_entry_extent_0B01F4_0B05A8
+callback_process_records_dispatch_30	000B047C	bsr_direct	sub_B0E6C	000B0E6C	sub_B0E6C	bsr sub_B0E6C	base=000B0E6C;reowned_by_pinned_entry_extent_0B01F4_0B05A8
+callback_process_records_dispatch_30	000B0484	bsr_direct	sub_B0C1A	000B0C1A	sub_B0C1A	bsr sub_B0C1A	base=000B0C1A;reowned_by_pinned_entry_extent_0B01F4_0B05A8
+callback_process_records_dispatch_30	000B0500	jsr_reg_ann	sub_B3AB2	000B3AB2	sub_B3AB2	jsr @r3 ; sub_B3AB2	base=000B3AB2;reowned_by_pinned_entry_extent_0B01F4_0B05A8
+callback_process_records_dispatch_30	000B050A	jsr_reg_ann	sub_B3A74	000B3A74	sub_B3A74	jsr @r3 ; sub_B3A74	base=000B3A74;reowned_by_pinned_entry_extent_0B01F4_0B05A8
+callback_process_records_dispatch_30	000B0514	jsr_reg_ann	sub_B3A0E	000B3A0E	sub_B3A0E	jsr @r3 ; sub_B3A0E	base=000B3A0E;reowned_by_pinned_entry_extent_0B01F4_0B05A8
+callback_process_records_dispatch_30	000B051E	jsr_reg_ann	sub_B3924	000B3924	sub_B3924	jsr @r3 ; sub_B3924	base=000B3924;reowned_by_pinned_entry_extent_0B01F4_0B05A8
+callback_process_records_dispatch_30	000B0528	jsr_reg_ann	sub_B38B2	000B38B2	sub_B38B2	jsr @r3 ; sub_B38B2	base=000B38B2;reowned_by_pinned_entry_extent_0B01F4_0B05A8
+callback_process_records_dispatch_30	000B0532	jsr_reg_ann	sub_B3864	000B3864	sub_B3864	jsr @r3 ; sub_B3864	base=000B3864;reowned_by_pinned_entry_extent_0B01F4_0B05A8
+callback_process_records_dispatch_30	000B053C	jsr_reg_ann	sub_B37B0	000B37B0	sub_B37B0	jsr @r3 ; sub_B37B0	base=000B37B0;reowned_by_pinned_entry_extent_0B01F4_0B05A8
+callback_process_records_dispatch_30	000B0592	jsr_reg_ann	sub_B3FB8	000B3FB8	sub_B3FB8	jsr @r2 ; sub_B3FB8	base=000B3FB8;reowned_by_pinned_entry_extent_0B01F4_0B05A8
 decay_1239_toward_zero_when_20BD_expires	00047278	bsr_direct	decay_1239_toward_zero_when_20BD_expires	00047226	decay_1239_toward_zero_when_20BD_expires	bsr decay_1239_toward_zero_when_20BD_expires	base=00047226
 decay_1239_toward_zero_when_20BD_expires	0004727C	bsr_direct	sub_471D4	000471D4	sub_471D4	bsr sub_471D4	base=000471D4
 decay_1239_toward_zero_when_20BD_expires	00047280	bsr_direct	calculate_bounded_correction_1088	00046BC8	calculate_bounded_correction_1088	bsr calculate_bounded_correction_1088	base=00046BC8
@@ -6277,3 +6277,66 @@ timer1a_interrupt_handler	00000E7C	jsr_reg_ann	sub_2A2C	00002A2C	sub_2A2C	jsr @r
 update_saturating_counters	0007A3B0	jsr_reg_ann	sub_21BE4	00021BE4	sub_21BE4	jsr @r5 ; sub_21BE4	base=00021BE4
 update_saturating_counters	0007A41A	jsr_reg_ann	sub_21BE4	00021BE4	sub_21BE4	jsr @r6 ; sub_21BE4	base=00021BE4
 update_saturating_counters	0007A456	jsr_reg_ann	sub_21BE4	00021BE4	sub_21BE4	jsr @r6 ; sub_21BE4	base=00021BE4
+sub_209A6	00020C5E	jsr_reg_table	loc_215A4	000215A4	loc_215A4	jsr @r2	table=off_21760;index=0;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_9A5B2	0009A5B2	loc_9A5B2	jsr @r2	table=off_21760;index=1;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_252E4	000252E4	loc_252E4	jsr @r2	table=off_21760;index=2;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_B0060	000B0060	loc_B0060	jsr @r2	table=off_21760;index=3;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	callback_clear_30_entry_flags	000B010C	callback_clear_30_entry_flags	jsr @r2	table=off_21760;index=4;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_AFD36	000AFD36	loc_AFD36	jsr @r2	table=off_21760;index=5;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	callback_process_records_dispatch_30	000B01F4	callback_process_records_dispatch_30	jsr @r2	table=off_21760;index=6;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_3B740	0003B740	loc_3B740	jsr @r2	table=off_21760;index=7;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_241FC	000241FC	loc_241FC	jsr @r2	table=off_21760;index=8;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_3914E	0003914E	loc_3914E	jsr @r2	table=off_21760;index=9;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_69C2A	00069C2A	loc_69C2A	jsr @r2	table=off_21760;index=10;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_6987A	0006987A	loc_6987A	jsr @r2	table=off_21760;index=11;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_39EF8	00039EF8	loc_39EF8	jsr @r2	table=off_21760;index=12;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_34820	00034820	loc_34820	jsr @r2	table=off_21760;index=13;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_34D3C	00034D3C	loc_34D3C	jsr @r2	table=off_21760;index=14;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_C1A24	000C1A24	loc_C1A24	jsr @r2	table=off_21760;index=15;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_39B48	00039B48	loc_39B48	jsr @r2	table=off_21760;index=16;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_35CBC	00035CBC	loc_35CBC	jsr @r2	table=off_21760;index=17;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_69AC8	00069AC8	loc_69AC8	jsr @r2	table=off_21760;index=18;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_6C550	0006C550	loc_6C550	jsr @r2	table=off_21760;index=19;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_359F4	000359F4	loc_359F4	jsr @r2	table=off_21760;index=20;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_39BBC	00039BBC	loc_39BBC	jsr @r2	table=off_21760;index=21;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_353EC	000353EC	loc_353EC	jsr @r2	table=off_21760;index=22;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_3567C	0003567C	loc_3567C	jsr @r2	table=off_21760;index=23;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_687DC	000687DC	loc_687DC	jsr @r2	table=off_21760;index=24;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_64BDC	00064BDC	loc_64BDC	jsr @r2	table=off_21760;index=25;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_64CC4	00064CC4	loc_64CC4	jsr @r2	table=off_21760;index=26;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_68324	00068324	loc_68324	jsr @r2	table=off_21760;index=27;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_654C8	000654C8	loc_654C8	jsr @r2	table=off_21760;index=28;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_C21A4	000C21A4	loc_C21A4	jsr @r2	table=off_21760;index=29;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_380B0	000380B0	loc_380B0	jsr @r2	table=off_21760;index=30;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_33F58	00033F58	loc_33F58	jsr @r2	table=off_21760;index=31;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_389AC	000389AC	loc_389AC	jsr @r2	table=off_21760;index=32;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_35100	00035100	loc_35100	jsr @r2	table=off_21760;index=33;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_3719C	0003719C	loc_3719C	jsr @r2	table=off_21760;index=34;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_343DC	000343DC	loc_343DC	jsr @r2	table=off_21760;index=35;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_379B0	000379B0	loc_379B0	jsr @r2	table=off_21760;index=36;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_36814	00036814	loc_36814	jsr @r2	table=off_21760;index=37;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_37EE8	00037EE8	loc_37EE8	jsr @r2	table=off_21760;index=38;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	locret_33F54	00033F54	locret_33F54	jsr @r2	table=off_21760;index=39;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_382A4	000382A4	loc_382A4	jsr @r2	table=off_21760;index=40;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_2B380	0002B380	loc_2B380	jsr @r2	table=off_21760;index=41;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_3825E	0003825E	loc_3825E	jsr @r2	table=off_21760;index=42;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_38882	00038882	loc_38882	jsr @r2	table=off_21760;index=43;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_39158	00039158	loc_39158	jsr @r2	table=off_21760;index=44;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_39282	00039282	loc_39282	jsr @r2	table=off_21760;index=45;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_38BBA	00038BBA	loc_38BBA	jsr @r2	table=off_21760;index=46;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_390D8	000390D8	loc_390D8	jsr @r2	table=off_21760;index=47;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_3912A	0003912A	loc_3912A	jsr @r2	table=off_21760;index=48;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_39BD4	00039BD4	loc_39BD4	jsr @r2	table=off_21760;index=49;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_70BD0	00070BD0	loc_70BD0	jsr @r2	table=off_21760;index=50;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_6ED36	0006ED36	loc_6ED36	jsr @r2	table=off_21760;index=51;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	locret_3913C	0003913C	locret_3913C	jsr @r2	table=off_21760;index=52;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_AFFCE	000AFFCE	loc_AFFCE	jsr @r2	table=off_21760;index=53;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	locret_AFB80	000AFB80	locret_AFB80	jsr @r2	table=off_21760;index=54;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	sub_B05B4	000B05B4	sub_B05B4	jsr @r2	table=off_21760;index=55;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_B3F80	000B3F80	loc_B3F80	jsr @r2	table=off_21760;index=56;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_38094	00038094	loc_38094	jsr @r2	table=off_21760;index=57;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_AE1F2	000AE1F2	loc_AE1F2	jsr @r2	table=off_21760;index=58;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_52380	00052380	loc_52380	jsr @r2	table=off_21760;index=59;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_C2A90	000C2A90	loc_C2A90	jsr @r2	table=off_21760;index=60;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_209A6	00020C5E	jsr_reg_table	loc_9A6D8	0009A6D8	loc_9A6D8	jsr @r2	table=off_21760;index=61;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
+sub_20DCE	00020F5A	jsr_reg_ann	sub_22008	00022008	sub_22008	jsr @r6 ; sub_22008	fixed literal pointer loaded into R6 by mov.l off_211D4,r6 at 00020F58; literal target 00022008
