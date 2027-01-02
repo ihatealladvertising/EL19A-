@@ -49,7 +49,7 @@ Terminal 73 → PCB driver → PB5/TO7B is a separate output-side join and must 
 - The active ICI0A / PA0 path remains the single established input-capture path, a POS/crank-reference candidate; it is not proven to be terminal 61 and is not proof of terminal 65.
 - Port H inputs are periodically sampled as discrete state/mode flags; their first identified consumers are APP plausibility and diagnostic/status composition, not measured cam phase.
 - Port C bit 1 is a serial/control gate.
-- Port D bits 8–11 are discrete levels in the APC/Timer11/Timer5 scheduling family.
+- Port D bits 8–11 are muxed to PULS0–PULS3 APC alternate outputs by `PDCRH=0x0055`; their PDDR accesses are output/state qualification, not external discrete input samples. The separate PHASE capture candidate is PD4/TIO1E.
 - P0340 operand `FFFF98CE` is a copied/filtered timer-derived qualification byte, not a cam-angle sample.
 - No external terminal 65 → fitted SH7058 pin → cam-phase measurement path is established.
 
@@ -64,3 +64,7 @@ The manual defines package pin assignment only; it does not document the F501 PC
 No ROM, calibration values, XML/XDF/A2L, ECU state, PCB, harness or hardware changed.
 
 RECORD_ONLY.
+
+## 2027-01-02 Port D mux correction
+
+The active Port D PFC configuration selects PD8–PD11 as PULS0–PULS3 outputs. This supersedes any description of them as sensor input candidates. The PD4/TIO1E receive path is documented in the 2027-01-02 PHASE receive-path cross-check.
