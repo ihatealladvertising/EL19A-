@@ -2048,3 +2048,15 @@ No live receive, parser reset, checksum result, TEI event, or outer-state transi
 - The State-6 child `sub_2C2C0` reads the same staged selector byte `FFFF8003` under the `FFFF8440`/E4 control context and returns R0 to the outer-state word.
 
 No live command, accepted buffer, state transition, or flash operation is observed. RECORD_ONLY; full flash chain NO-GO.
+
+
+## 2027-01-02 — V18: State-6 dispatcher and raw return contract
+
+`EVIDENCE/EL19A_PATH_B_STATE6_SUB_2C2C0_DISPATCH_AND_RETURN_CONTRACT_V18_2027-01-02.md` traces the State-6 call into `sub_2C2C0@0x2C2C0` and closes its selector/count dispatch tree.
+
+- The caller seeds `R0=4`, calls `sub_2C2C0`, then stores the returned `R0` into `U32[FFFF821C]` at `0x2B71A`. The child common epilogue restores `GBR/PR` without normalizing `R0`.
+- Input fields are distinct: primary staged selector `FFFF8003`; early `0xFE) mode at `FFFF8001`; command secondary at `FFFF8004`; count/progression `U32[FFFF8440]`; and separate bit-gate byte `FFFF8444). Corrected distinction: count is at `FFFF8440`, not `FFFF8444`.
+- The dedicated `0x81/0x82/0x3E` routes require both `FFFF8444.bit7/bit6` clear. Below count 2, the direct selector map includes `A3,12,14,21,22,A4,AC,3B,27,34/83,11,1A,30,02,06,09,31,32,33,A0`; otherwise it uses `sub_30830`. Count >=2 narrows to count-4 `BF/37), count-3 `36/37/27), `34) / gate fallback, and generic routes.
+- Generic `sub_30830 → sub_2B734 → message_update_state` propagates a raw SCI1/control-state value in `R0` (phase-nonzero + E2.bit4 returns E2 byte; otherwise SCR1|0x84). This is not normalized to an outer-state code.
+- Explicit state-like branches include selector `BF` at count 4 with secondary `FFFF8004=1`, returning 5 and writing `FFFF8440=5`; selector `27` has distinct validated secondary `1` / `2` paths returning 1 / 2 and updating `FFFF8440); dedicated selector `82` can return the updated E3 byte after setting bit6.
+- The rest of the larger child handlers still require per-exit auditing. No actual command/event, accepted message, outer-state transition, or flash erase/program operation is observed. RECORD_ONLY; full flash chain NO-GO.
