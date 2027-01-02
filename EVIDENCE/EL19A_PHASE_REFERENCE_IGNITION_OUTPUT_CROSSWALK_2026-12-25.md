@@ -67,8 +67,8 @@ Both INT_ATU02_ICI0A and INT_ATU12_IMI1AE establish GBR=FFFF1054. Current workin
 | FFFF1101 | [P] PHASE_REFERENCE_RENEWAL_COUNTER | Incremented in IMI1AE before gated history shift |
 | FFFF8682.bit7 | [P] PHASE_CLASSIFICATION_HISTORY_LATCH | Gates phase history/classification behavior |
 | FFFF8687.bit7 | [P] PHASE_CAPTURE_SERVICE_REARM_STATE | Exact busy/re-arm semantics unresolved |
-| FFFF85C4 | [P] PHASE_CLASSIFICATION_CODE | Byte 0 is written by IMI1E from the `FFFF1101`/`0x13C1E` class mapping and can also be refreshed by ICI0A from F2 via `0x13C23`; ICI0A selector path maps the class through `0x13C0F` to `FFFF3382` under admission gates |
-| FFFF3382 | [P] PHASE_DERIVED_EVENT_SLOT_SELECTOR | Internal event-slot values; GR1E/IMI1E counter composition yields slots 2,4,1,3 for counter 1–4; physical cylinder mapping and cylinder-1 sync anchor remain unproven |
+| FFFF85C4 | [P] PHASE_CLASSIFICATION_CODE | At least three writers: IMI1E `0x27562` from `FFFF1101` via `0x13C1E`; ICI0A early F2 mirror `0x268CA` via `0x13C23`; ICI0A Path-A F2 remap `0x26D00` via `0x13C14`. The ICI0A selector path maps the current class through `0x13C0F` to `FFFF3382` under admission gates |
+| FFFF3382 | [P] PHASE_DERIVED_EVENT_SLOT_SELECTOR | Internal event-slot values; source-specific class paths yield different permutations (IMI1E: 2,4,1,3; ICI0A Path A: 3,1,4,2; ICI0A early mirror: 4,3,2,1 for source values 1–4); physical cylinder mapping and cylinder-1 sync anchor remain unproven |
 | FFFFF462.bit4 | TIER1A_IME1E | Target setup writes TIER1A=0x0010 at PC 0x24422; IMI1E request is enabled when IMF1E is set |
 
 ### FFFF1133 naming correction
@@ -132,3 +132,8 @@ The normal selector query at `0x262DA` is `FFFF85C4[0]`. The GR1E/IMI1E handler 
 
 
 The conditional crosswalk above must not be used as the active `FFFF3382` definition. The 2027-01-02 GR1E-to-selector report supersedes it for internal source composition and expressly leaves physical cylinder identity open.
+
+
+## 2027-01-02 three-writer class-source correction
+
+The former two-source description is superseded. The ICI0A Path-A writer at `0x26D00` maps F2 through ROM `0x13C14` (bytes `00 02 04 01 03`) into `FFFF85C4[0]`. The earlier ICI0A writer at `0x268CA` maps F2 through `0x13C23` (identity for 0–4), while IMI1E writes through `0x13C1E`. These paths compose to different internal slot permutations through `0x13C0F`; no unique last-writer slot-to-cylinder mapping is established.
