@@ -54,15 +54,19 @@ The vector table also contains active ATU1A IMI1AA/AB/AC and IMI1AE handlers. Th
 
 This is a bounded finding about the reviewed handlers and vectors, not a claim that all possible peripheral, indirect, polled, or external input mechanisms have been eliminated.
 
-### 3.3 Port and ADC boundary
+### 3.3 GPIO and ADC boundary — Port H input bank found
 
-The startup code configures port directions and peripheral muxes, including PA0 as the ICI0A input path and PB5 as TO7B for Channel 7 PWM. The reviewed fixed-address xrefs contain no direct named `PADR_W`, `PHDR_W`, or `PBDR_W` read that can be joined to the PHASE input. A pointer to `PBDR_W` occurs in a ROM data region at `0x15498`, but no use-site/dataflow from that pointer to PHASE is established.
+Startup configures Port H explicitly. In `sub_258C` and again in `sub_258A4`, the target writes `PHDR=0x0000`, `PHIOR=0x8E00`, and `PHCR=0x0000`. The SH7058 manual defines PHIOR bit 1 as output and bit 0 as input for general I/O; therefore Port H bits 0, 1, 2, 4, 5, 7, 12, 13 and 14 used by the callback are input pins. The PHDR data register is at `FFFFF72C`.
 
-The reviewed ADC setup is not a demonstrated PHASE pulse input: the known ADC0 setup scans an analog channel group; the MR18DE PHASE sensor is documented as a Hall-IC pulse source. A generic ADC or port abstraction outside the bounded direct-xref set is not globally excluded.
+The dynamic input read at PC `0x34840` belongs to scheduled callback `loc_34820`, pointer at `off_21760+0x34` / ROM `0x21794`. (The MMIO census' attribution of PC `0x34840` to helper `sub_346E0` is incorrect; `sub_346E0` ends at `0x346F6`.) The callback samples PHDR bits and reduces them to boolean mode/state flags: bit 0→`FFFF9A09.bit1`; bit 1→`FFFF8602.bit7`; bit 2 or 4, selected by `byte_8F69.bit1`,→`FFFF35BB.bit2`; bit 5→`FFFF9A06.bit0`; bit 7→`FFFF9A0B.bit0`; bits 12/13/14→bits 1/2/0 of `FFFF861E`. It composes a status byte at `FFFF1860+0x89`. This path does not capture edges, time transitions, count pulses, or calculate cam angle/phase.
 
-The previously noted `FFFF98CE` value remains a diagnostic/qualification input with no located producer establishing it as measured cam phase. The P0340 status/monitor activity that appears in ICI0A-related logic does not identify which physical input pin supplies PHASE.
+This closes a previously missed **polled GPIO receive path**, but it does not identify which Port H pin is wired to external ECM terminal 65. It also does not demonstrate a cam-phase timing/angle measurement. A discrete diagnostic/presence use of one input is not excluded; the exact terminal-to-MCU mapping remains open.
 
-**Receive-side disposition:** no target-side join from external ECM terminal 65 to a named SH7058 pin, active capture register, GPIO sample, or measured cam-phase RAM value has been proved.
+The separate `PBDR_W` read at PC `0x3B782` is a read-modify-write of the output latch in `sub_3B2B0`; startup sets `PBIOR=0xFFFF`, so it is not a sensor-sampling path. The ROM pointer at `0x15498` has no established dataflow to PHASE.
+
+The reviewed ADC0 setup still does not demonstrate a PHASE pulse input: it scans an analog channel group, whereas MR18DE PHASE is documented as a Hall-IC pulse source.
+
+**Receive-side disposition:** Port H is a real, polled discrete input bank and is the strongest new software-side receive candidate; no Port H bit is proven to be external terminal 65, and no target cam-phase edge/angle measurement path is established.
 
 ## 4. Correction to the prior FFFF3632.bit3 explanation
 
