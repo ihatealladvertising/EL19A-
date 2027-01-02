@@ -104,7 +104,7 @@
     {
       "path": "EVIDENCE/EL19A_R6_INDIRECT_CALL_RECONCILIATION_BATCH_07_2027-01-02.md",
       "blob_sha": "471a5e0c76811f822c84876c2c338eb1e57af0f4",
-      "lines": 144,
+      "lines": 150,
       "role": "Bounded R6 target adjudication; 39 fixed/event callsite proofs, two complete sequential dispatch tables, and 43 remaining R6 sites itemized."
     }
   ],
