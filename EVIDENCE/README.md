@@ -416,3 +416,6 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 
 
 - [Master Function Atlas V1 — typed graph and bounded access reattribution checkpoint, 2027-01-02](EL19A_MASTER_FUNCTION_ATLAS_V1_2027-01-01.md#13-bounded-function-index-and-access-shard-reattribution--2027-01-02) — adds five pinned-LST callback/tail entries, reassigns 42 source-PC access observations, and rebuilds the 10,405-row typed relationship graph with populated endpoints and provenance. Full census remains open; see atlas §13.
+
+
+- [Type-3 caller and flash-helper boundary reconciliation (V1), 2027-01-02](EL19A_TYPE3_CALLER_AND_FLASH_HELPER_BOUNDARY_RECONCILIATION_V1_2027-01-02.md) — traces the timer1a → sub_F66 state-5 → sub_1082 caller chain; establishes that the FFFF7000 selector-0x34 type-3 response follows a destination-copy readback mismatch and is not the flash helper. Splits the broad unadjudicated 0x4A32–0x4D3E candidate into the actual sender, RTE-terminated handler, flash helper and two wrappers; corrects the second wrapper entry from 0x4C94 to 0x4C96. No static inbound caller for the flash helper/wrappers is established; NO-GO unchanged. RECORD_ONLY.
