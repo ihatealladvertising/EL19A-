@@ -1,0 +1,11 @@
+region_start	region_end	kind	entry	rts	trailing_or_padding	literal_pool_start	literal_pool_end	next_entry	confidence	notes
+0x0644B2	0x0644FB	routine	0x0644B2	0x0644FA	0x0644FC	-	-	0x0644FE	high	sub_644B2: small helper processing an r7 record; tests r7+5 and r7+7, scales a word through r6/r0, stores through r7+8/5/2, and RTS 0x0644FA; trailing ldc.l GBR restore 0x0644FC-0x0644FD; next entry 0x0644FE.
+0x0644FC	0x0644FD	trailing_restore	-	-	0x0644FC	-	-	0x0644FE	high	2-byte GBR restore after RTS 0x0644FA; unreachable; not an entry.
+0x0644FE	0x06451F	routine	0x0644FE	0x06451E	0x064520	-	-	0x064522	high	sub_644FE: byte state update on an r4 record; advances a byte, writes r4+3/r4+4/r4+1, and RTS 0x06451E; trailing extu.b NOP padding 0x064520-0x064521; next entry 0x064522.
+0x064520	0x064521	padding	-	-	0x064520	-	-	0x064522	high	2-byte NOP padding after RTS 0x06451E; not an entry.
+0x064522	0x064591	routine	0x064522	0x064590	0x064592	0x064530	0x06456B	0x064594	high	sub_64522: clamps an r6 record and writes r6+4/r6+0A/r6+2; embedded word pool 0x064530-0x06456B; RTS 0x064590; trailing extu.b NOP padding 0x064592-0x064593; next entry 0x064594.
+0x064592	0x064593	padding	-	-	0x064592	-	-	0x064594	high	2-byte NOP padding after RTS 0x064590; not an entry.
+0x064594	0x064727	routine	0x064594	0x064726	0x064728	0x06472A	0x064742	0x064750	high	sub_64594: bulk GBR initialization and register/state writes; GBR from word_6472A, writes through 0x8E10-0x8ED9, then RTS 0x064726; trailing ldc.l GBR restore 0x064728-0x064729; far pool 0x06472A-0x064743; next entry 0x064750.
+0x064728	0x064729	trailing_restore	-	-	0x064728	-	-	0x064750	high	2-byte GBR restore after RTS 0x064726; unreachable; not an entry.
+0x06472A	0x064743	literal_pool	-	-	0x06472A	0x06472A	0x064743	0x064744	high	Far pool for sub_64594: GBR base 0x8E10, state words 0xEA60/0xB668/0x1CB6/0xB6C4/0x9C0C, and pointers 0xB67C/0xB682/0xB690/0xB696/0xB6A2/0xB6D5/0x8000; not executable.
+0x064744	0x06474E	padding	-	-	0x064744	-	-	0x064750	high	Standalone RTS/NOP pairs at 0x064744/0x064748/0x06474C with 2-byte NOPs between them; no direct references found; not entries.
