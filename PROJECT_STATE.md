@@ -2360,3 +2360,13 @@ Published `EVIDENCE/EL19A_MR18DE_MR20DE_VVT_SERVICE_TIMING_AND_ECM_PIN_FINGERPRI
 - No AF72 raw Z-to-degree conversion is assigned; 0x0AF72 remains a raw feed-forward request/correction surface. F501 board PB5-to-terminal-73 net and ECM terminal-65-to-SH7058 input/consumer remain unproven. Keep numeric VVT changes on hold.
 
 No ROM bytes, calibration cells, axes, ECU state or hardware were changed.
+
+
+## 2027-01-02 — MR18DE PHASE receive-path cross-check
+
+- Corrected the earlier negative on a second ATU-II receive path. Target `sub_258A4` configures `PDIOR=0x30EF`, `PDCRH=0x0055`, and `PDCRL=0x0104`; PD4 is an input and PD4MD selects TIO1E. The previous Port D note incorrectly described this second initializer as `PDCRH/PDCRL=0`; it is superseded.
+- Target `sub_243AE` writes `TIOR1C=0x06` at PC `0x24400` (IO1E2:0=`110`, falling-edge capture into GR1E) and `TIER1A=0x0010` at PC `0x24422` (IME1E enabled). This corrects the older `EL19A_PHASE_REFERENCE_IGNITION_OUTPUT_CROSSWALK_2026-12-25.md` statement that IME1E had no resolved setter and the handler was likely inactive.
+- Vector entry `0x20194` targets `INT_ATU12_IMI1AE` at `0x26F46`. That handler reads GR1E (`FFFFF44C`) and performs timer-difference/interval processing. The adjacent ICI0A/IMI1E code includes a temporary TIOR1C/GR1E compare/re-arm handoff. No live interrupt was observed.
+- This forms a strong firmware-side match for the separate MR18DE PHASE input (C11 F21 pin 3 → ECM65), distinct from the channel-0 PA0/ICI0A POS/crank candidate (C11 F15 pin 3 → ECM61). The external ECM65-to-F501-board-to-PD4 net remains unproven, and no GR1E-count-to-angle scale or first-cylinder sync reference is established.
+- P0340 `FFFF98CE` remains a copied/filtered timer-derived qualifier, not a measured cam-phase angle. `FFFF1113–FFFF1116` remain donor-derived analogies rather than proven GR1E samples. Do not infer an AF72 raw Z degree scale from the mechanical 40° crank envelope.
+- Evidence report: `EVIDENCE/EL19A_MR18DE_PHASE_RECEIVE_PATH_CROSSCHECK_V1_2027-01-02.md`. Record-only: no ROM, XML/XDF/A2L calibration, axes, hardware, ECU or flash state changed.
