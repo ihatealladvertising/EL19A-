@@ -68,9 +68,7 @@ Exhaust duration remains 212° by the service chart and its events are fixed. Th
 
 ## 3. External ECM signal contract
 
-The 2009 Z12 MR18DE Engine Control System service manual gives an explicit harness-to-ECM connector cross-reference:
-
-The C11-family MR18DE wiring reference gives the more relevant connector-side sensor split:
+The C11-family MR18DE wiring reference gives the connector-side sensor split most relevant to the user's Versa platform:
 
 | Signal | C11 harness connector | ECM terminal | Function |
 |---|---|---:|---|
