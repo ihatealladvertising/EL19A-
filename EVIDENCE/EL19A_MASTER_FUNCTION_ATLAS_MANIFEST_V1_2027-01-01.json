@@ -110,7 +110,7 @@
     {
       "path": "EVIDENCE/EL19A_R6_INDIRECT_CALL_RECONCILIATION_BATCH_08_2027-01-02.md",
       "blob_sha": "2d4632542371f23252d6faba9a0fbcc128099190",
-      "lines": 81,
+      "lines": 80,
       "role": "Pinned-listing proof and graph/index reconciliation for 11 additional R6 stack-proven fixed-helper callsites: six sub_65EBA -> sub_228F0 and five sub_5293C -> sub_224EC."
     }
   ],
@@ -433,7 +433,7 @@
     {
       "path": "EVIDENCE/EL19A_R6_INDIRECT_CALL_RECONCILIATION_BATCH_08_2027-01-02.md",
       "blob_sha": "2d4632542371f23252d6faba9a0fbcc128099190",
-      "lines": 81,
+      "lines": 80,
       "role": "Target-proven bounded R6 indirect-call reconciliation batch 08."
     }
   ],
@@ -1292,7 +1292,7 @@
     "r6_indirect_call_reconciliation_batch_08": {
       "status": "COMPLETE",
       "report_blob_sha": "2d4632542371f23252d6faba9a0fbcc128099190",
-      "report_lines": 81,
+      "report_lines": 80,
       "pinned_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
       "callsites_resolved": 11,
       "caller_target_groups": {
