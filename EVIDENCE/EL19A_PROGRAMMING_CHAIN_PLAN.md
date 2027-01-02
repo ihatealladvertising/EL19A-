@@ -582,3 +582,11 @@ See `EL19A_PATH_B_OUTER_STATE0_STATE1_HANDLER_SUB_2C18A_SUB_2C164_V45_2027-01-02
 
 Value 0 enters a gate; the set path calls sub_2C18A and commits 1. sub_2C18A selects SCI BRR 0x0F/0x40/0x3B from U32[FFFF8220]. Value 1 calls sub_2C164, which ORs SCR byte 0x70 and tail-enters shared loc_2C00E parser/progression reset; outer code then commits 2. Static only; no live SCI activity inferred.
 
+
+
+## 2027-01-02 V46 — Outer State-4 consumer
+
+See `EL19A_PATH_B_OUTER_STATE4_CONSUMER_SUB_2CFB8_STATUS_GATES_V46_2027-01-02.md`.
+
+State-4 calls sub_2CFB8 but discards its R0; the parent evaluates FFFF82DC status bits. High-priority bits can commit state 8; other bit7/bit0/bit6/bit2 and checksum/progression routes retain 4 or commit 3/8. Selector-31 raw return 4 enters this multi-gate handler; no single outcome inferred.
+
