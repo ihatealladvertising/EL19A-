@@ -289,3 +289,14 @@ Use `EVIDENCE/EL19A_SH7058_SCR1_POWERON_RESET_AND_PATHB_BOOTSTRAP_RECONCILIATION
 ## 2027-01-02 — V11 supersession: sub_2BEAC progression 0 sets SCI1 RIE
 
 Use `EVIDENCE/EL19A_SCI1_RIE_EARLY_BOOTSTRAP_VIA_SUB2BEAC_PROGRESS0_V11_2027-01-02.md` as controlling. V9/V10 misclassified SCR `OR #0x50`: SH7058 bit6 RIE + bit4 RE, so this mask enables RXI/ERI and reception. `sub_2BEAC` progression 0 executes this at `0x2BECE` and stores in SCR1 at `0x2BED2` when `U32[FFFF8224]==0` and PCDR_W.bit1 is set. `loc_2B380` calls this helper at `0x2B39E` before phase/outer-state dispatch and is ATU31 callback-table slot41. Earliest eligibility is the tenth actual `INT_ATU31_IMI3A` handler entry. Thus the earlier POR fixed-code RIE bootstrap loop is withdrawn, conditional on the PCDR input and timer callback. Subsequent E0.bit6/E0.bit5 progression gates remain. No live inputs/events observed; RECORD_ONLY; full flash chain NO-GO.
+
+
+## 2027-01-02 V12 — PC1/RxD1 sample and progression-1 latch clarification
+
+See `EL19A_PCDR_PC1_RXD1_FER_QUALIFIER_AND_PROGRESSION1_E0_BIT6_V12_2027-01-02.md`.
+
+- The selected target startup configures `PCIOR_W=0x0015` and `PCCR_W=0x0055`: PC1 remains an input and PC1MD selects RxD1. A PCDR_W.bit1 read at `FFFFF73E` therefore samples the PC1/RxD1 pin; `PCDR_W=0x0015` is only a latch write and does not force that later input sample to zero.
+- Progression 0 requires the sample to be 1 and then sets SCR1 RIE+RE (`OR #0x50`) and progression 1.
+- The ERI1/RXI1-shared ISR helper requires SSR1.FER=1 and a later PC1/RxD1 sample of 0 before it sets E0.bit6. This is consistent with the SH7058 manual's framing-error / RxD break-detection procedure, but no actual break or pin transition is inferred.
+- Progression 1 consumes E0.bit6 and advances to 2; it does not sample PCDR. The later progression-2 PCDR read is a separate branch.
+- Exact samples, events, timing, accepted frames, and progression transitions remain unobserved. Full flash chain remains NO-GO; RECORD_ONLY.
