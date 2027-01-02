@@ -502,3 +502,11 @@ See `EL19A_PATH_B_SELECTOR_3B_SUB_308B0_RETURN_CONTRACT_V35_2027-01-02.md`.
 
 Selector 0x3B / sub_308B0 routes through direct sub_2B734, nested sub_30AD4→sub_2B734, or sub_30830. The child and nested epilogues preserve R0; all traced completed exits propagate generic message-state output outside outer states 0–8. No runtime event/failure inferred.
 
+
+
+## 2027-01-02 V36 — State-6 selector-0x27 return contract
+
+See `EL19A_PATH_B_SELECTOR27_SUB_2FC6C_RETURN_CONTRACT_V36_2027-01-02.md`.
+
+Selector 0x27 is mixed: subcommand 1 generic errors or explicit 1 success; subcommand 2 explicit 0 rejection or `FFFF82E2 | 8` accepted response (may equal 8); unsupported subcommand generic. Values 0, 1, and potentially 8 overlap outer numeric state range. No state semantics or runtime event inferred.
+
