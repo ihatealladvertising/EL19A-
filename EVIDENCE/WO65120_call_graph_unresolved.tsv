@@ -1,5 +1,5 @@
 # WO65120 call graph and ISR/dispatcher scheduler map
-# generator_version: WO65120-CALLGRAPH-1.2.0-ADJUDICATED-R6-B08
+# generator_version: WO65120-CALLGRAPH-1.2.0-ADJUDICATED-R6-B09
 # rom_path: EVIDENCE/VERSA f501.bin
 # rom_md5: 46991697c502052752a2cabcb84c9e27
 # rom_sha256: bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a
@@ -17,6 +17,7 @@
 # r6_batch07: 41 R6 calls removed after target proof; 43 R6 unresolved remain; total unresolved observations=151.
 pc	reason	instruction	note
 # R6_batch08: 11 stack-proven call observations removed; 32 R6 and 108 non-R6 observations remain.
+# R6_batch09: 8 stack-proven call observations removed; 24 R6 and 108 non-R6 observations remain.
 000035C4	jsr_target_not_provable	jsr @r6	reg=r6
 000035F8	jsr_target_not_provable	jsr @r6	reg=r6
 00003718	jsr_target_not_provable	jsr @r6	reg=r6
@@ -68,10 +69,6 @@ pc	reason	instruction	note
 0004B64E	jsr_target_not_provable	jsr @r2	reg=r2
 00051310	jsr_target_not_provable	jsr @r6	reg=r6
 000530DE	jsr_target_not_provable	jsr @r4	reg=r4
-00054CDA	jsr_target_not_provable	jsr @r6	reg=r6
-00054CE4	jsr_target_not_provable	jsr @r6	reg=r6
-00054CEE	jsr_target_not_provable	jsr @r6	reg=r6
-00054CF8	jsr_target_not_provable	jsr @r6	reg=r6
 00056EEE	jsr_target_not_provable	jsr @r10	reg=r10
 00056F18	jsr_target_not_provable	jsr @r10	reg=r10
 00057212	jsr_target_not_provable	jsr @r13	reg=r13
@@ -111,11 +108,7 @@ pc	reason	instruction	note
 00062390	jsr_target_not_provable	jsr @r2	reg=r2
 00062798	jsr_target_not_provable	jsr @r5	reg=r5
 000627D0	jsr_target_not_provable	jsr @r5	reg=r5
-000666C6	jsr_target_not_provable	jsr @r6	reg=r6
-0006675E	jsr_target_not_provable	jsr @r6	reg=r6
-00066834	jsr_target_not_provable	jsr @r6	reg=r6
 0006692A	jsr_target_not_provable	jsr @r5	reg=r5
-000669E8	jsr_target_not_provable	jsr @r6	reg=r6
 0006C9B4	jsr_target_not_provable	jsr @r2	reg=r2
 0007682E	jsr_target_not_provable	jsr @r2	reg=r2
 00080B2C	jsr_target_not_provable	jsr @r2	reg=r2
