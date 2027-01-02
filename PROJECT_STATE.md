@@ -1933,3 +1933,12 @@ Completed a bounded read-only extension of WO90394 using already-published ignit
 
 - Normalized all 27 rows in `EL19A_MASTER_FUNCTION_CHAIN_CALC_FUNCTION_ROM_CORRELATION_V1_2027-01-01.tsv` to a 24-column schema, separating A2L function/signal comparison, patent comparison, donor evidence and the donor-evidence-is-target-proof flag. The legacy `CORR-ETC-009` row's V6 `mTATVO` false-friend evidence, target weighted-lag equation and US6276333B1 patent equation are now mapped to separate fields.
 - Re-read every row: 27/27 have exactly 24 columns. Final data counts remain 23 symbol rows and 9 chain-pattern rows; the manifest is repinned to the normalized integrated TSV blob and records 27 rows / 24 columns.
+
+## 2027-01-02 — sequential callback-table and function-boundary integration (WO90394)
+
+- Pinned-LST review proves `off_2187C` is 122 unique big-endian callback pointers in `[0x2187C,0x21A64)`, executed sequentially by `sub_20DCE` through `jsr @r2` at `0x21212`; the pointer increments in its delay slot. All 122 target slots now appear in the dispatch register and typed master graph.
+- Corrected the function boundary: `sub_20DCE=[0x20DCE,0x212C0)`, RTS `0x212BC` plus R8 delay slot `0x212BE`; `sub_20FEA` is an interior label/basic block; `loc_2131C=[0x2131C,0x21406)`, RTS `0x21402` plus R9 delay slot `0x21404`. The intervening `[0x212C0,0x2131C)` range is data/literal storage.
+- Reassigned nine direct calls to `loc_2131C`, removed the resolved JSR `0x21212` from unresolved observations, and retained the other seven register-indirect JSRs in `sub_20DCE` as unresolved pending separate target evidence.
+- Reattributed 65 memory-access rows by source PC (61 to `FN_020DCE`, four to `FN_02131C`); all 23,630 ROM/RAM access rows and six RAM shard denominators are preserved. No access remains assigned to `FN_020FEA`.
+- Verified integrated products: 1,882 function-index rows; 7,946 nodes; 10,636 typed relationships; 6,250 resolved call-target edges; 225 unresolved observations; 1,993 call-summary rows; 147 dispatch rows. Summary mismatch count is zero; relationship IDs are unique and endpoints resolve; no required provenance fields are blank.
+- Evidence report: `EVIDENCE/EL19A_SEQUENTIAL_CALLBACK_TABLE_AND_FUNCTION_BOUNDARY_ADJUDICATION_BATCH_05_2027-01-02.md`; navigation report section 18; WO90394 remains IN_PROGRESS. Full function census, 340 remaining pointer-map rows, other indirect targets and physical endpoint semantics remain open. No ROM/calibration/A2L/XML/XDF/tool/ECU/hardware changes. RECORD_ONLY.
