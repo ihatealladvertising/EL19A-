@@ -106,6 +106,12 @@
       "blob_sha": "471a5e0c76811f822c84876c2c338eb1e57af0f4",
       "lines": 150,
       "role": "Bounded R6 target adjudication; 39 fixed/event callsite proofs, two complete sequential dispatch tables, and 43 remaining R6 sites itemized."
+    },
+    {
+      "path": "EVIDENCE/EL19A_R6_INDIRECT_CALL_RECONCILIATION_BATCH_08_2027-01-02.md",
+      "blob_sha": "2d4632542371f23252d6faba9a0fbcc128099190",
+      "lines": 81,
+      "role": "Pinned-listing proof and graph/index reconciliation for 11 additional R6 stack-proven fixed-helper callsites: six sub_65EBA -> sub_228F0 and five sub_5293C -> sub_224EC."
     }
   ],
   "metrology_prior_inputs": [
@@ -423,18 +429,24 @@
       "blob_sha": "7f8ca6f8ec768436bf2bec92d8328271a3ff4d68",
       "lines": 23,
       "role": "Identifier-only repair of duplicate R1 and Z1 relationship IDs on the loc_B0060 membership edges; semantic fields unchanged."
+    },
+    {
+      "path": "EVIDENCE/EL19A_R6_INDIRECT_CALL_RECONCILIATION_BATCH_08_2027-01-02.md",
+      "blob_sha": "2d4632542371f23252d6faba9a0fbcc128099190",
+      "lines": 81,
+      "role": "Target-proven bounded R6 indirect-call reconciliation batch 08."
     }
   ],
   "correlation_counts": {
     "target_function_entry_candidates": 1878,
-    "call_summary_rows": 2053,
+    "call_summary_rows": 2068,
     "entries_without_exact_summary_label_join": 13,
-    "resolved_static_call_edges": 6324,
-    "unresolved_indirect_call_observations": 213,
+    "resolved_static_call_edges": 6412,
+    "unresolved_indirect_call_observations": 140,
     "isr_vector_edges": 279,
     "dispatch_targets": 209,
-    "base_relationship_graph_edges": 10696,
-    "nodes": 7937,
+    "base_relationship_graph_edges": 10711,
+    "nodes": 7864,
     "rom_access_edges": 1053,
     "ram_access_edges": 22577,
     "total_access_edges": 23630,
@@ -463,7 +475,7 @@
     "function_index_summary_join": {
       "exact_shared_labels": 1865,
       "index_only_labels": 13,
-      "summary_only_labels": 188
+      "summary_only_labels": 203
     }
   },
   "validation": {
@@ -637,12 +649,12 @@
       ]
     },
     "master_relationship_graph": {
-      "blob_sha": "9faa9abfcb0a126295b1822b378ce51081676de8",
-      "rows": 10696,
-      "unique_edge_ids": 10696,
-      "populated_endpoint_rows": 10696,
-      "populated_type_direction_rows": 10696,
-      "populated_evidence_rows": 10696,
+      "blob_sha": "f4fe69c9d467c1707ec5ad7c93286097e2d70c0c",
+      "rows": 10711,
+      "unique_edge_ids": 10711,
+      "populated_endpoint_rows": 10711,
+      "populated_type_direction_rows": 10711,
+      "populated_evidence_rows": 10711,
       "dangling_node_references": 0,
       "duplicate_edge_ids": 0,
       "empty_core_or_provenance_fields": 0,
@@ -650,7 +662,7 @@
         "R": 1880,
         "Z": 1769,
         "C": 6260,
-        "U": 192,
+        "U": 140,
         "I": 281,
         "D": 25,
         "T": 2,
@@ -660,9 +672,11 @@
         "CBT": 127,
         "ABT": 3,
         "ATU": 124,
+        "OWN": 1,
+        "R6JSR": 50,
+        "R6TBL": 17,
         "FIXEDJSR": 22,
-        "BSRF": 1,
-        "OWN": 1
+        "BSRF": 1
       },
       "callback_table_ownership_edges": 8,
       "legacy_vector_map_rows_reclassified": 2,
@@ -671,7 +685,7 @@
       "callback_slot_target_edges": 184,
       "callback_table_word_nodes": 62,
       "callback_table_owner_nodes": 2,
-      "notes": "The graph contains the two distinct sequential full-table callback sweeps: 122-entry TRAPA62/off_2187C and 62-entry ATU31/off_21760. The ATU31 words are callback entry words, not CPU vector slots. The remaining 279 broad pointer-map rows are unadjudicated for CPU-vector ownership. Twenty-one additional sub_86D9C fixed-helper register calls are now resolved; duplicate R1/Z1 IDs on the loc_B0060 membership rows were re-keyed without changing semantics."
+      "notes": "The graph retains the two distinct sequential callback sweeps (184 invocation edges and 184 slot-to-target edges). R6 batches 07–08 now account for 50 fixed/event stack-proven call edges and 17 bounded sequential-table alternatives; batch08 replaces 11 unresolved call edges with exact stack-proven helper targets. The remaining 32 R6 and 108 non-R6 observations remain unresolved; no function extent or semantic identity is promoted."
     },
     "bounded_access_reattribution": {
       "date": "2027-01-02",
@@ -705,15 +719,15 @@
       "notes": "Cumulative source-PC reattribution across boundary batches 01-03 and batch06; batch06 adds 17 exact source-PC owner moves. No rows or shard denominators were added or removed."
     },
     "function_summary_reconciliation": {
-      "summary_rows": 2053,
+      "summary_rows": 2068,
       "graph_summary_mismatches": 0,
-      "call_graph_outgoing_edges": 6345,
-      "call_graph_incoming_edges": 6345,
+      "call_graph_outgoing_edges": 6412,
+      "call_graph_incoming_edges": 6412,
       "exact_shared_labels": 1865,
       "index_only_labels": 13,
-      "summary_only_labels": 188,
+      "summary_only_labels": 203,
       "function_index_summary_count_mismatches": 0,
-      "notes": "Summary recomputed from the adjudicated graph including both sequential callback sweeps, fixed literal/register calls, BSRF target and 21 R5 stack-restored calls from sub_86D9C to sub_224EC. Summary-only labels include callback-table targets and internal code labels; they are not blanket function promotions."
+      "notes": "Summary reconciled from 6,412 resolved call-target edges including fixed-helper stack-proven calls, event dispatch, sequential callback alternatives, and the eleven batch08 R6 fixed-helper resolutions. Summary-only labels include callback-table targets and internal code labels; they are not blanket function promotions."
     },
     "full_function_census_complete": false,
     "z17_child_to_dtc_mapping_complete": false,
@@ -1274,6 +1288,41 @@
       "unique_edge_ids": 10696,
       "duplicate_edge_ids": 0,
       "semantic_fields_changed": false
+    },
+    "r6_indirect_call_reconciliation_batch_08": {
+      "status": "COMPLETE",
+      "report_blob_sha": "2d4632542371f23252d6faba9a0fbcc128099190",
+      "report_lines": 81,
+      "pinned_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+      "callsites_resolved": 11,
+      "caller_target_groups": {
+        "sub_65EBA": "6 calls -> sub_228F0",
+        "sub_5293C": "5 calls -> sub_224EC"
+      },
+      "unresolved_observations_removed": 11,
+      "resolved_call_graph_rows": 6412,
+      "unresolved_rows": 140,
+      "remaining_r6_observations": 32,
+      "remaining_non_r6_observations": 108,
+      "function_index_rows": 1878,
+      "node_index_rows": 7864,
+      "relationship_rows": 10711,
+      "summary_rows": 2068,
+      "summary_mismatches": 0,
+      "function_index_count_mismatches": 0,
+      "dangling_node_references": 0,
+      "duplicate_node_ids": 0,
+      "duplicate_edge_ids": 0,
+      "key_function_counts": {
+        "sub_65EBA_calls_out": 27,
+        "sub_5293C_calls_out": 10,
+        "sub_228F0_calls_in": 308,
+        "sub_224EC_calls_in": 637
+      },
+      "function_extents_changed": false,
+      "full_function_census_complete": false,
+      "runtime_invocation_proven": false,
+      "notes": "Static target identity established by literal helper pointer saved in the JSR delay slot and reloaded from [SP] before each indirect call. Branch feasibility and runtime invocation remain unproven."
     }
   },
   "patent_sources": [
