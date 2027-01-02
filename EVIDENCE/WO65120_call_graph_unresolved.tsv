@@ -35,7 +35,6 @@ pc	reason	instruction	note
 00021000	jsr_target_not_provable	jsr @r11	reg=r11
 000210D0	jsr_target_not_provable	jsr @r11	reg=r11
 000210E8	jsr_target_not_provable	jsr @r11	reg=r11
-00021212	jsr_target_not_provable	jsr @r2	reg=r2
 00021234	jsr_target_not_provable	jsr @r11	reg=r11
 0002123C	jsr_target_not_provable	jsr @r11	reg=r11
 00021244	jsr_target_not_provable	jsr @r11	reg=r11
