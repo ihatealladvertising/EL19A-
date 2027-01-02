@@ -1,5 +1,14 @@
 # EL19A Project State
 
+## Current static checkpoint — 2027-01-02 (Path-B State-6 selectors 0x02 / 0x06, V42)
+
+Published `EVIDENCE/EL19A_PATH_B_SELECTOR02_SELECTOR06_SUB_2DE04_SUB_2DE10_RETURN_CONTRACT_V42_2027-01-02.md` for the two count-below-2 State-6 direct-map wrappers.
+
+- `sub_2DE04` (selector 0x02) sets R4=2 and delay-slot R5=0x11, then tail-JMPs to `sub_30830`.
+- `sub_2DE10` (selector 0x06) sets R4=6 and delay-slot R5=0x11, then tail-JMPs to the same helper.
+- Neither wrapper has a local stack frame, return instruction, or R0 assignment; each preserves caller PR and propagates raw `sub_30830` R0.
+- By V20, both return generic message-state output outside outer states 0–8. No runtime event/failure inferred. RECORD_ONLY; full flash chain remains NO-GO. No ROM/calibration/XML/XDF/A2L/tool/ECU/hardware change.
+
 ## Current static checkpoint — 2027-01-02 (Path-B State-6 selector 0x33, V41)
 
 Published `EVIDENCE/EL19A_PATH_B_SELECTOR33_SUB_2FB8C_RETURN_CONTRACT_V41_2027-01-02.md` for the count-below-2 State-6 child `sub_2FB8C`.
