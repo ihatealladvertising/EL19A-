@@ -6,7 +6,8 @@
 **ROM SHA-256:** `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`  
 **ROM MD5:** `46991697c502052752a2cabcb84c9e27`  
 **Pinned listing SHA-256:** `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`  
-**Supporting RAM crosswalk:** `EVIDENCE/WO65803_ram_byte_bit_xref_corrected.tsv` and `EVIDENCE/WO65118_ram_byte_bit_xref_unresolved.tsv`  
+**Supporting RAM crosswalk:** `EVIDENCE/WO65803_ram_byte_bit_xref_corrected.tsv` and `EVIDENCE/WO65118_ram_byte_bit_xref_unresolved.tsv`
+**Raw target ROM verification:** Library `VERSA f501.bin`, 1,048,576 bytes; MD5 `46991697c502052752a2cabcb84c9e27`; SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`.  
 **Disposition:** PARTIALLY BOUNDED / RECORD_ONLY. Both R6 observations remain unresolved because the initialized `0xFF` selector indexes outside the proven descriptor extent.
 
 ## Scope and static region
@@ -81,7 +82,7 @@ For a valid translated selector (ID 0 or 2..23), the only possible call targets 
 
 All other valid IDs load zero and are skipped by the null guard.
 
-**Sentinel case remains open:** with selector `0xFF`, the load address becomes `0x163C0 + 24*0xFF = 0x17BA8`, outside the evidenced 24-record table. The local null check only helps if that out-of-table dword is zero. The pinned listing contains no row for `0x17BA8`, and raw `VERSA f501.bin` is not currently fetchable from remote `main`; therefore the dword cannot be independently re-read in this pass. No assumption is made that it is zero.
+**Sentinel value now verified:** with selector `0xFF`, the load address is `0x163C0 + 24*0xFF = 0x17BA8`, outside the evidenced 24-record table. The hash-verified target ROM gives `U32[0x17BA8]=0xFFFFFFFF`. This is nonzero, so the local null check does **not** suppress the call; the JSR target value is `0xFFFFFFFF`, not a valid in-table callback pointer.
 
 ## Site `0xB4DE2` — +20 field, no null guard
 
@@ -91,13 +92,13 @@ The bit-4 gate is not an invariantly clear bit. `sub_B4B86` clears bit 4 during 
 
 For every valid translated selector ID (0 or 2..23), the `+20` pointer is exactly zero. If the bit-4 branch is taken with a valid selector, the instruction executes `JSR @0`. That is a target-proven null indirect transfer, not a valid ROM destination. Whether the control condition and selector state coincide in a runtime execution is not established.
 
-For selector `0xFF`, the read address is `0x163C4 + 24*0xFF = 0x17BAC`, outside the evidenced table. Since the call has no null guard and the out-of-table dword cannot be re-read from the unavailable raw image, this sentinel case remains unresolved.
+For selector `0xFF`, the read address is `0x163C4 + 24*0xFF = 0x17BAC`, outside the evidenced table. The hash-verified target ROM gives `U32[0x17BAC]=0xFFFFFFFF`; the call has no null guard and therefore issues an indirect transfer using the invalid target value `0xFFFFFFFF`.
 
 ## Disposition and open discriminators
 
 - `0xB4CB6`: in-range target set is exactly `{0xB54B8, 0xB86C0}`; other valid IDs are locally suppressed. Keep unresolved because initialization sentinel `0xFF` indexes `0x17BA8), whose dword is unavailable.
-- `0xB4DE2`: for valid IDs, the loaded pointer is zero and the JSR is unguarded; the gate can be set. For sentinel `0xFF`, it loads unknown out-of-table dword `0x17BAC). Keep unresolved; do not manufacture a valid target edge to address zero.
-- Next discriminator requires the exact bytes at `0x17BA8) and `0x17BAC` from the hash-pinned ROM image, plus call-entry state qualification for the two dispatch paths. The remote main branch does not currently expose the raw ROM as a fetchable file, so the static listing alone cannot close those sentinel reads.
+- `0xB4DE2`: for valid IDs, the loaded pointer is zero and the JSR is unguarded; the gate can be set. For sentinel `0xFF`, it loads `0xFFFFFFFF` from `0x17BAC` and issues an indirect transfer with that invalid/OOB target value.
+- Exact raw values are now established from the Library ROM after hash verification: `U32[0x17BA8]=0xFFFFFFFF` and `U32[0x17BAC]=0xFFFFFFFF`. Remaining question is call-entry state qualification, not pointer-value uncertainty.
 
 ## Reconciliation boundary
 
