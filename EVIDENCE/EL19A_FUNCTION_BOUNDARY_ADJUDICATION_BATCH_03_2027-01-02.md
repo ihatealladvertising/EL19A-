@@ -141,3 +141,19 @@ Do not delete or collapse the four unresolved JSRs at `0x72044`, `0x7207A`, `0x7
 This batch adds only evidence/navigation/work-order records. It does not rewrite the 1,877-row candidate index, call graph, summary, unresolved register, dispatch register, node index or relation shards. The global function census, remaining summary mismatches and indirect/unhandled observations, access-shard/denominator reconciliation and Z17 child-to-DTC mapping remain open.
 
 No target/source ROM, calibration, XML/XDF, LST, A2L, tool, test, workbook, ECU state or hardware bytes were changed.
+
+
+## 8. Superseding call-target resolution — four apparent indirects in `sub_71F74`
+
+A further register/stack-provenance pass resolves the four `JSR @R6` observations described as unresolved in the initial version of §4. The saved R6 values are literal function addresses established immediately before the first call and preserved in the JSR delay slot; the later stack reloads restore those exact addresses:
+
+| Call site being resolved | Pointer provenance | Resolved target |
+|---:|---|---|
+| `0x72044` | `0x72038` loads `sub_227E4` into R6; delay slot `0x7203A` saves R6 to stack; `0x72042` reloads R6. | `sub_227E4` |
+| `0x7207A` | `0x72056` loads `sub_2272E` into R6; delay slot `0x72058` saves R6 to the local stack slot; `0x72076` reloads it. | `sub_2272E` |
+| `0x7218E` | `0x72182` loads/calls `sub_227E4`; delay slot `0x72184` saves R6; `0x7218C` reloads R6. | `sub_227E4` |
+| `0x721E4` | `0x721A0` loads/calls `sub_2272E`; delay slot `0x721A2` saves R6 in `var_10`; `0x721E2` reloads it. | `sub_2272E` |
+
+Therefore these are **resolved register-indirect JSR edges**, not unresolved callbacks. Their source owner remains `sub_71F74`; the corrected target set is two additional calls to `sub_227E4` and two additional calls to `sub_2272E`. The function has 18 adjudicated outgoing call instructions in total: the 14 already-resolved edges in WO65120 plus these four now resolved by stack-spill provenance.
+
+**Supersedes:** the four rows in §4's original unresolved-call table and the initial wording that described them as computed callback targets. The published WO65120 graph and 233-row unresolved register remain unchanged in this evidence-only tranche; those four records should be removed from the unresolved register and added as resolved `jsr_reg_ann` edges during the next controlled graph regeneration. Together with the separately adjudicated `0x20B7E` from batch 02, five currently published unresolved observations now have exact static target evidence, but no published denominator or unresolved-row count is changed here.
