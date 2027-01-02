@@ -311,3 +311,16 @@ See `EL19A_SCI1_FER_LATCH_CLEAR_AND_PROGRESSION0_PREEMPTION_WINDOW_V13_2027-01-0
 - Thus the FER/PC1-low ISR may set E0.bit6 while the progression word is still 0; the suspended progression-0 path can then commit 1. If no pre-emption occurs in the window, the FER helper can run after progression 1 has been committed. Both are conditional static schedules.
 - The helper clears SSR1 ORER/FER/PER with `0xC7`; the tail clears RDRF with `0xBF`; E0.bit6 persists until progression 1 consumes it. This is a one-bit latch, not a counter; repeated events coalesce.
 - The previous claimed requirement that FER must precede the progression-0 call is superseded for the self-contained V11 bootstrap route. No runtime schedule or input transition is inferred. RECORD_ONLY; full flash chain remains NO-GO.
+
+## 2027-01-02 V14 — progression-2 E5 bands and outer-state gate
+
+See `EL19A_PATH_B_PROGRESS2_E5_BRANCHES_E0_BIT5_AND_STOCK_PHASE_AVAILABILITY_V14_2027-01-02.md`.
+
+- Progression2 requires the full `U32[FFFF8224]==2` and a PCDR_W.bit1 SET sample to enter phase decoding. If PC1/RxD1 bit1 is clear, E5 increments on the guarded path through `0x2BFF6` (up to `0x34`); values above the threshold take the SCI/status exit and reset progression.
+- E5=`2..3`: phase1/E0.bit5 requires `ROM[0x8405].bit2 CLEAR`. Stock `0x0C` has bit2 SET, so it takes alternate SCI setup, sets E3.bit0, and does not set phase 1/E0.bit5 through this branch.
+- E5=`4..6`: sets E0.bit5 at `0x2BF5A` while writing phase zero at `0x2BF74`.
+- E5=`7..8`: sets E0.bit5 and phase 3.
+- E5=`0x30..0x34`: sets E0.bit5 and phase 1, with progression value 5.
+- E0.bit5, not phase nonzero, is the outer State-0→State-1 enable. Thus phase0 plus E0.bit5 in the 4..6 band is a meaningful separate result.
+
+No live branch or transaction is inferred. Full flash chain remains NO-GO; RECORD_ONLY.
