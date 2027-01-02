@@ -210,6 +210,12 @@
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_SYMBOL_CHAIN_COMPARISON_V1_2027-01-01.md",
       "blob_sha": "2334762477dfae80135f9092f272dd3bdcd9fe3b",
       "lines": 152
+    },
+    {
+      "path": "EVIDENCE/EL19A_MASTER_FUNCTION_ATLAS_V1_2027-01-01.md",
+      "blob_sha": "eceab422f6eaf0b4ef4d0bc35384676b79c7e5f7",
+      "lines": 94,
+      "role": "top-level navigation report"
     }
   ],
   "correlation_counts": {
