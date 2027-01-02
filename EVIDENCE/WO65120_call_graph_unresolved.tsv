@@ -1,5 +1,5 @@
 # WO65120 call graph and ISR/dispatcher scheduler map
-# generator_version: WO65120-CALLGRAPH-1.2.0-ADJUDICATED
+# generator_version: WO65120-CALLGRAPH-1.2.0-ADJUDICATED-R6-B08
 # rom_path: EVIDENCE/VERSA f501.bin
 # rom_md5: 46991697c502052752a2cabcb84c9e27
 # rom_sha256: bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a
@@ -16,6 +16,7 @@
 # data_decode_adjudication: batch04 removes false BSR observations at 0x165CE and 0x16C7A; 0x20404 remains unresolved; see EVIDENCE/EL19A_FUNCTION_BOUNDARY_AND_BSR_DECODE_ADJUDICATION_BATCH_04_2027-01-02.md
 # r6_batch07: 41 R6 calls removed after target proof; 43 R6 unresolved remain; total unresolved observations=151.
 pc	reason	instruction	note
+# R6_batch08: 11 stack-proven call observations removed; 32 R6 and 108 non-R6 observations remain.
 000035C4	jsr_target_not_provable	jsr @r6	reg=r6
 000035F8	jsr_target_not_provable	jsr @r6	reg=r6
 00003718	jsr_target_not_provable	jsr @r6	reg=r6
@@ -66,11 +67,6 @@ pc	reason	instruction	note
 00047C50	jsr_target_not_provable	jsr @r3 ; aKC; "$k$[`C"	reg=r3
 0004B64E	jsr_target_not_provable	jsr @r2	reg=r2
 00051310	jsr_target_not_provable	jsr @r6	reg=r6
-00052A40	jsr_target_not_provable	jsr @r6	reg=r6
-00052AEA	jsr_target_not_provable	jsr @r6	reg=r6
-00052B06	jsr_target_not_provable	jsr @r6	reg=r6
-00052B16	jsr_target_not_provable	jsr @r6	reg=r6
-00052B26	jsr_target_not_provable	jsr @r6	reg=r6
 000530DE	jsr_target_not_provable	jsr @r4	reg=r4
 00054CDA	jsr_target_not_provable	jsr @r6	reg=r6
 00054CE4	jsr_target_not_provable	jsr @r6	reg=r6
@@ -115,12 +111,6 @@ pc	reason	instruction	note
 00062390	jsr_target_not_provable	jsr @r2	reg=r2
 00062798	jsr_target_not_provable	jsr @r5	reg=r5
 000627D0	jsr_target_not_provable	jsr @r5	reg=r5
-00065FA2	jsr_target_not_provable	jsr @r6	reg=r6
-00065FAE	jsr_target_not_provable	jsr @r6	reg=r6
-00065FBA	jsr_target_not_provable	jsr @r6	reg=r6
-00065FC6	jsr_target_not_provable	jsr @r6	reg=r6
-00065FD2	jsr_target_not_provable	jsr @r6	reg=r6
-00065FDE	jsr_target_not_provable	jsr @r6	reg=r6
 000666C6	jsr_target_not_provable	jsr @r6	reg=r6
 0006675E	jsr_target_not_provable	jsr @r6	reg=r6
 00066834	jsr_target_not_provable	jsr @r6	reg=r6
