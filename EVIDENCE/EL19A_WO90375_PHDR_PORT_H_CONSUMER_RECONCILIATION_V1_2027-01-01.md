@@ -60,7 +60,7 @@ Together with the previously established facts:
 - The only active ICI input-capture vector in the pinned target is ICI0A; its capture enters the timer/engine-speed lineage and is a POS/crank-reference candidate, not a proven PHASE input.
 - The P0340-only `FFFF98CE` operand is a snapshot of `FFFF9984`; `sub_396CC` writes the source from `FFFF85D0` or a bounded/history update. Both branches are timer-derived, not measured cam phase.
 - Port C bit 1 is sampled as an SCI/control gate.
-- Port D bits 8–11 are sampled as discrete APC/Timer11 scheduling gates.
+- Port D bits 8–11 are selected as PULS0–PULS3 APC alternate outputs by `PDCRH=0x0055`; the PDDR checks belong to APC output/state qualification, not external GPIO sensor inputs. PD4/TIO1E is the separate capture candidate.
 - None of these target-side software paths maps an input to ECM terminal 65.
 
 Therefore, no target-side receive path from external ECM terminal 65 to an SH7058 pin, first consumer, cam edge counter, or measured cam-angle state is established. The Port H inputs remain possible diagnostic/switch inputs, but the exact external net assignment remains unknown.
@@ -84,3 +84,7 @@ The PB5/TO7B → board driver → ECM terminal 73/IVT solenoid join remains sepa
 No ROM, calibration values, XML/XDF/A2L, ECU state, PCB, harness or hardware changed.
 
 RECORD_ONLY.
+
+## 2027-01-02 Port D mux correction
+
+The active Port D setup uses `PDCRH=0x0055` for PULS0–PULS3 outputs. The prior discrete-input description is superseded. See the 2027-01-02 PD4/TIO1E PHASE receive-path cross-check.
