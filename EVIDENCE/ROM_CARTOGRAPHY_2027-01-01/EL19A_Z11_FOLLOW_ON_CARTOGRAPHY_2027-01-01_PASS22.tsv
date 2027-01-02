@@ -1,0 +1,3 @@
+region_start	region_end	kind	entry	rts	trailing_or_padding	literal_pool_start	literal_pool_end	next_entry	confidence	notes
+0x05FA70	0x0644AF	routine	0x05FA70	0x0644AE	0x0644B0	-	-	0x0644B2	high	sub_5FA70: large routine called from bsr at 0x05FA28; saves r8-r14/pr/mac/gbr and performs a long state/control sequence; no internal RTS or RTE in 0x05FA70-0x0644AF; RTS 0x0644AE; trailing r8 restore 0x0644B0-0x0644B1; next entry 0x0644B2. 916 embedded DATA/BSS lines occur throughout the routine; they are literal/data constants, not entries.
+0x0644B0	0x0644B1	trailing_restore	-	-	0x0644B0	-	-	0x0644B2	high	2-byte r8 restore after RTS 0x0644AE; unreachable; not an entry.
