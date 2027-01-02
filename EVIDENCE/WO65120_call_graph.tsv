@@ -14,6 +14,7 @@
 # call_edge_semantics: multiple rows may share one indirect call_pc when a bounded static table supplies multiple possible targets; each row is a possible target edge, not a separate execution
 # adjudication_batches: pinned-LST boundary/call ownership batches 01-03, 2027-01-02
 # classification: structural call facts only; no semantic, physical or unit naming
+# data_decode_adjudication: batch04 removes non-executable BSR record words at 0x1659E and 0x165B6; see EVIDENCE/EL19A_FUNCTION_BOUNDARY_AND_BSR_DECODE_ADJUDICATION_BATCH_04_2027-01-02.md
 caller	call_pc	form	callee	callee_pc	ann	instruction	note
 calculate_and_update_1C01	00059A3A	jsr_reg_ann	sub_22E10	00022E10	sub_22E10	jsr @r13 ; sub_22E10	base=00022E10
 calculate_and_update_1C01	00059A4E	jsr_reg_ann	sub_223FC	000223FC	sub_223FC	jsr @r6 ; sub_223FC	base=000223FC
@@ -2536,8 +2537,6 @@ sub_5C220	0005C248	jsr_reg_ann	sub_21AC0	00021AC0	sub_21AC0	jsr @r2 ; sub_21AC0	
 sub_5C220	0005C28E	jsr_reg_ann	sub_22AFC	00022AFC	sub_22AFC	jsr @r2 ; sub_22AFC	base=00022AFC
 sub_5C2A4	0005C2CC	jsr_reg_ann	sub_223FC	000223FC	sub_223FC	jsr @r6 ; sub_223FC	base=000223FC
 sub_5C2A4	0005C33E	jsr_reg_ann	sub_22EFC	00022EFC	sub_22EFC	jsr @r2 ; sub_22EFC	base=00022EFC
-sub_5C34	0001659E	bsr_direct	loc_16C7A	00016C7A	loc_16C7A	bsr loc_16C7A	base=00016C7A
-sub_5C34	000165B6	bsr_direct	loc_16F52	00016F52	loc_16F52	bsr loc_16F52	base=00016F52
 sub_5C398	0005C3F0	jsr_reg_ann	sub_22F28	00022F28	sub_22F28	jsr @r13 ; sub_22F28	base=00022F28
 sub_5C398	0005C420	jsr_reg_ann	sub_22F28	00022F28	sub_22F28	jsr @r13 ; sub_22F28	base=00022F28
 sub_5C398	0005C43E	jsr_reg_ann	sub_21AC0	00021AC0	sub_21AC0	jsr @r5 ; sub_21AC0	base=00021AC0

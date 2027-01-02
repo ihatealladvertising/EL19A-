@@ -422,3 +422,6 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 
 
 - [Flash-helper unresolved indirect-call audit (V1), 2027-01-02](EL19A_FLASH_HELPER_UNRESOLVED_INDIRECT_CALL_AUDIT_V1_2027-01-02.md) — resolves the sole unresolved call in the 0x4A32..0x4D3E cluster: 0x4CFC calls FFFF1010 with loop arguments 8..15. Direct branch-target decode, aligned ROM pointer checks and the fixed dispatch register show no static inbound target for 0x4B34 / 0x4C62 / 0x4C96. The other 227 unresolved indirect observations remain outside this bounded audit; NO-GO unchanged. RECORD_ONLY.
+
+
+- [Master Function Atlas V1 — batch04 target-ROM boundary and BSR data-record correction, 2027-01-02](EL19A_MASTER_FUNCTION_ATLAS_V1_2027-01-01.md#14-target-rom-boundary-and-bsr-data-record-correction--2027-01-02) — shortens `sub_5C34` using target RTS/delay-slot bytes; removes four BSR-shaped data-record words from executable call denominators while preserving typed non-code evidence; retains ambiguous `0x20404` unresolved. The overall census remains open.

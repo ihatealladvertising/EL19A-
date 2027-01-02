@@ -252,3 +252,44 @@ The current WO65120 summary remains exact against the current call graph (1,875 
 The index still contains candidate-derived extents for unreviewed functions. No complete instruction-level function census is claimed. The following remain open: selector/owner for `0x217F4 → loc_36814` and `0x219C4 → loc_AE670`; remaining indirect/unhandled observations; code island `0x3675C`; isolated `0xAF5B0`; full Z17 child-to-DTC mapping; and broader semantic coverage across the image.
 
 WO90394 remains **IN_PROGRESS**. No ROM, calibration, A2L, XML/XDF, tooling, ECU state or hardware was changed.
+
+
+## 14. Target-ROM boundary and BSR data-record correction — 2027-01-02
+
+[Function-boundary and BSR-decode adjudication batch 04](EL19A_FUNCTION_BOUNDARY_AND_BSR_DECODE_ADJUDICATION_BATCH_04_2027-01-02.md) adds a bounded local correction from direct target-ROM byte inspection.
+
+### 14.1 `sub_5C34` extent
+
+The prior 68,020-byte WO65116 candidate interval `[0x5C34,0x165E8)` is not supported by the target bytes at its local return. `RTS` is at `0x5C78`, and the executed return-delay-slot instruction is at `0x5C7A`. The corrected local extent is **`[0x5C34,0x5C7C)`, 72 bytes**, wholly inside R02. This correction removes the former R03–R22 memberships from the function node. No ROM/RAM access row was assigned to the old `FN_005C34` node, so access shard denominators are unchanged. This is a bounded boundary ruling, not a complete instruction-level census.
+
+### 14.2 BSR-shaped words rejected as executable calls
+
+Four BSR words in data-record regions were decoded arithmetically and checked against target-ROM source/target bytes:
+
+| Source PC | Word | Arithmetic target | Data disposition |
+|---:|---:|---:|---|
+| `0x1659E` | `B36C` | `0x16C7A` | R22 record word → R23 Mode-06 record data. |
+| `0x165B6` | `B4CC` | `0x16F52` | R22 record word → R24 active record data. |
+| `0x165CE` | `B69C` | `0x1730A` | R22 record word → R25 all-`FF` erased fill. |
+| `0x16C7A` | `B474` | `0x17566` | R23 Mode-06 record word → R25 all-`FF` erased fill. |
+
+The first two had been counted as resolved direct BSR call edges; the latter two were in the unresolved-BSR register. All four are now represented as typed non-code BSR-word observations, and the target labels `loc_16C7A`/`loc_16F52` are data-address labels, not function entries.
+
+The superficially similar `0x20404` BSR word still remains unresolved: it is at the start of R28 LOGIC immediately before `INT_ATU31_IMI3A`; this bounded pass does not prove its source code/data ownership. It has not been removed from the unresolved register.
+
+### 14.3 Recomputed source products
+
+| Product | Previous | Current |
+|---|---:|---:|
+| WO65120 resolved call-target edges | 6,130 | **6,128** |
+| WO65120 unresolved observations | 228 | **226** |
+| WO65120 function-summary rows | 1,875 | **1,873** |
+| Master function-index rows | 1,882 | **1,882** |
+| Master node rows | 7,889 | **7,891** |
+| Master typed relationship rows | 10,405 | **10,385** |
+
+The rebuilt summary exactly matches the retained call graph: **6,128 outgoing and 6,128 incoming target edges**, with zero count mismatches. Exact label joins are now 1,858 shared, 24 index-only and 15 summary-only. The master relationship graph now contains 1,882 R memberships, 1,771 Z memberships, 6,128 call/possible-target edges, 226 unresolved-call edges, 342 vector/ISR edges, 25 dispatch-target edges, two tail/continuation edges, two ROM-pointer edges, three alias edges and four explicit non-code BSR-decode edges.
+
+Validation: 10,385 unique relationship IDs; every edge has populated source/destination IDs, relationship type, direction and evidence provenance; zero dangling references, duplicate IDs or blank required fields. All 23,630 ROM/RAM access rows remain unchanged and continue to reference existing nodes.
+
+WO90394 remains **IN_PROGRESS**. Remaining indirect JSRs, the ambiguous `0x20404` BSR, other code/data and function-boundary cases, pointer-selector ownership, orphan code blocks, whole-image function census and Z17 child-to-DTC mapping remain open. No ROM, calibration, A2L, XML/XDF, scanner, parser, generator, ECU state or hardware was changed.

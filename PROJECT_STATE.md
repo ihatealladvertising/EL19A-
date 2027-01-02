@@ -1,6 +1,18 @@
 # EL19A Project State
 
 
+## Current master-atlas checkpoint — 2027-01-02 (batch04 target-byte boundary and BSR decode)
+
+The `sub_5C34` master-index extent has been corrected from the over-wide candidate `[0x5C34,0x165E8)` to `[0x5C34,0x5C7C)`, including its executed RTS delay slot. It is locally supported at 72 bytes and belongs only to R02.
+
+Four BSR-shaped words embedded in R22/R23 data records were removed from executable call/unresolved registers and retained as typed non-code observations: `0x1659E → 0x16C7A`, `0x165B6 → 0x16F52`, `0x165CE → 0x1730A`, and `0x16C7A → 0x17566`. The superficially similar `0x20404` BSR remains unresolved because this bounded audit does not prove source code/data ownership.
+
+Updated WO65120 counts: 6,128 resolved target edges, 226 unresolved observations, 1,873 summary rows with zero graph-summary count mismatches. Master index remains 1,882 rows; nodes now 7,891; typed relationship graph 10,385 rows with zero dangling references, duplicate IDs or blank required provenance. ROM/RAM access shards and all 23,630 access observations are unchanged.
+
+This is a bounded local correction, not a complete function census. Remaining indirect calls, code/data/orphan ownership, selector pointers and Z17 child-to-DTC mapping remain open. WO90394 remains IN_PROGRESS. No ROM, calibration, A2L, XML/XDF, tool, ECU or vehicle hardware changed.
+
+
+
 ## Current master-atlas checkpoint — 2027-01-02 (typed graph and access reattribution)
 
 The master function index now contains 1,882 rows, including five locally adjudicated callback/tail entries from pinned-LST boundary batches 01–02. Prior candidate boundaries for `sub_AE5C4`, `sub_AF484`, `sub_366A4` and `sub_37074` have been corrected; `loc_AF538` is a continuation block and `0x3675C` remains an unresolved code island.

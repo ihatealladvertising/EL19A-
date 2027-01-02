@@ -33,18 +33,18 @@
     },
     {
       "path": "EVIDENCE/WO65120_call_graph.tsv",
-      "blob_sha": "edcca5e4c932ccee7f626940021838475fd47665",
-      "rows": 6130
+      "blob_sha": "8a459e8e19a0f04149defc0fa4876856ac182651",
+      "rows": 6128
     },
     {
       "path": "EVIDENCE/WO65120_function_call_summary.tsv",
-      "blob_sha": "9ba8a0cb69162d0fe472296a2fe0dee6f0a36f2c",
-      "rows": 1875
+      "blob_sha": "42db77c288db80cfd040d4fe9602bbe5b6ff97b0",
+      "rows": 1873
     },
     {
       "path": "EVIDENCE/WO65120_call_graph_unresolved.tsv",
-      "blob_sha": "5cdcd9a8cb9dabd924b0932d4cfa60c04c2d8fa2",
-      "rows": 228
+      "blob_sha": "b21a702c94fa630576fc63f7985af112417f107a",
+      "rows": 226
     },
     {
       "path": "EVIDENCE/WO65120_dispatch_tables.tsv",
@@ -65,6 +65,12 @@
       "path": "EVIDENCE/EL19A_MAIN_APP_FUNCTIONAL_ZONES_V2_2026-12-28.tsv",
       "blob_sha": "8005623283324307979a9d1d917b2674d167863f",
       "rows": 22
+    },
+    {
+      "path": "EVIDENCE/EL19A_FUNCTION_BOUNDARY_AND_BSR_DECODE_ADJUDICATION_BATCH_04_2027-01-02.md",
+      "blob_sha": "64f004b8ba3d834965e65f1271be4d5ee05edce1",
+      "lines": 30,
+      "role": "Pinned target-ROM byte decode and local sub_5C34 RTS/delay-slot boundary adjudication; no broad census claim."
     }
   ],
   "metrology_prior_inputs": [
@@ -203,21 +209,21 @@
   "outputs": [
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_INDEX_V1_2027-01-01.tsv",
-      "blob_sha": "b87c44a6fb9df3285f9ecca89052dc8a69c2caa8",
+      "blob_sha": "9edb3215eae6e7530d3467830a2061582ac65c0c",
       "rows": 1882,
-      "role": "Bounded boundary-adjudicated function index; not a whole-image census."
+      "role": "Locally boundary-adjudicated function index; global function census remains incomplete."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_NODE_INDEX_V1_2027-01-01.tsv",
-      "blob_sha": "13616bb6db96abcc2e569a2250d0a45b0436870a",
-      "rows": 7889,
-      "role": "Updated stable function/block/dispatch/address node index."
+      "blob_sha": "3cc6937d8658260302a3918704f8527f03e5b8ff",
+      "rows": 7891,
+      "role": "Updated function, code/data-label and non-code BSR observation nodes."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RELATIONSHIPS_V1_2027-01-01.tsv",
-      "blob_sha": "e614311fbd690b133c5dd242c3876b24b0765cd8",
-      "rows": 10405,
-      "role": "Populated typed, directed master relationship graph with provenance."
+      "blob_sha": "07d6764ee83293ae761f3c77acf0ae9e6fab3f4c",
+      "rows": 10385,
+      "role": "Typed directed provenance-bearing graph including four explicit non-code BSR-decode observations."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_ROM_ACCESS_RELATIONSHIPS_V1_2027-01-01.tsv",
@@ -277,10 +283,10 @@
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_ATLAS_V1_2027-01-01.md",
-      "blob_sha": "05aa7c4708f6613e85719f60bfdf6cd5707f65a5",
+      "blob_sha": "2377beabf0483947c68d627148008efed03aca48",
       "lines": 132,
-      "role": "Top-level navigation report with bounded function/access reattribution.",
-      "rows": 254
+      "role": "Top-level navigation report including batch04 target-ROM boundary and data/call distinction.",
+      "rows": 295
     },
     {
       "path": "EVIDENCE/EL19A_FUNCTION_BOUNDARY_ADJUDICATION_BATCH_01_2027-01-02.md",
@@ -308,39 +314,45 @@
     },
     {
       "path": "EVIDENCE/WO65120_call_graph.tsv",
-      "blob_sha": "edcca5e4c932ccee7f626940021838475fd47665",
-      "rows": 6130,
-      "role": "adjudicated static call-target edges, including bounded pointer-table alternatives and stack-proven register-indirect targets"
+      "blob_sha": "8a459e8e19a0f04149defc0fa4876856ac182651",
+      "rows": 6128,
+      "role": "Executable static target edges after batch04 removal of two BSR-shaped data-record words."
     },
     {
       "path": "EVIDENCE/WO65120_function_call_summary.tsv",
-      "blob_sha": "9ba8a0cb69162d0fe472296a2fe0dee6f0a36f2c",
-      "rows": 1875,
-      "role": "summary regenerated from adjudicated WO65120 graph; zero row mismatches"
+      "blob_sha": "42db77c288db80cfd040d4fe9602bbe5b6ff97b0",
+      "rows": 1873,
+      "role": "Recomputed exact per-label call summary from the post-batch04 executable call graph."
     },
     {
       "path": "EVIDENCE/WO65120_call_graph_unresolved.tsv",
-      "blob_sha": "5cdcd9a8cb9dabd924b0932d4cfa60c04c2d8fa2",
-      "rows": 228,
-      "role": "remaining unresolved call observations after removing five proven target observations"
+      "blob_sha": "b21a702c94fa630576fc63f7985af112417f107a",
+      "rows": 226,
+      "role": "Remaining indirect/unhandled observations after two BSR-shaped data-record observations were excluded."
     },
     {
       "path": "EVIDENCE/WO65120_dispatch_tables.tsv",
       "blob_sha": "31495e1cebcae9cbb181c8bce37210313999f2e1",
       "rows": 25,
       "role": "dispatch register including eight bounded off_21744 scheduler callback targets"
+    },
+    {
+      "path": "EVIDENCE/EL19A_FUNCTION_BOUNDARY_AND_BSR_DECODE_ADJUDICATION_BATCH_04_2027-01-02.md",
+      "blob_sha": "64f004b8ba3d834965e65f1271be4d5ee05edce1",
+      "rows": 30,
+      "role": "Bounded target-ROM byte audit: shorten sub_5C34; reject four BSR-shaped record words; preserve 0x20404 unresolved."
     }
   ],
   "correlation_counts": {
     "target_function_entry_candidates": 1882,
-    "call_summary_rows": 1875,
+    "call_summary_rows": 1873,
     "entries_without_exact_summary_label_join": 24,
-    "resolved_static_call_edges": 6130,
-    "unresolved_indirect_call_observations": 228,
+    "resolved_static_call_edges": 6128,
+    "unresolved_indirect_call_observations": 226,
     "isr_vector_edges": 342,
     "dispatch_targets": 25,
-    "base_relationship_graph_edges": 10405,
-    "nodes": 7889,
+    "base_relationship_graph_edges": 10385,
+    "nodes": 7891,
     "rom_access_edges": 1053,
     "ram_access_edges": 22577,
     "total_access_edges": 23630,
@@ -369,16 +381,16 @@
     "function_index_summary_join": {
       "exact_shared_labels": 1858,
       "index_only_labels": 24,
-      "summary_only_labels": 17
+      "summary_only_labels": 15
     }
   },
   "validation": {
     "base_graph_dangling_references": 0,
     "base_graph_duplicate_edge_ids": 0,
-    "access_relation_node_refs": "All 23,630 source and destination references validated against the updated node index after bounded source-PC reattribution.",
+    "access_relation_node_refs": "All 23,630 ROM/RAM source and destination node references remain valid; batch04 changes no access rows and sub_5C34 had zero access rows.",
     "all_small_table_outputs": "exact-content readback verified",
     "larger_relation_parts": "per-file readback row-count verification",
-    "function_extents": "Four prior candidate boundaries locally adjudicated and five callback/tail entry candidates added; full-image function census remains incomplete.",
+    "function_extents": "Batch04 adds a target-byte-backed local boundary correction for sub_5C34; whole-image function census remains incomplete.",
     "boundary_adjudication_batch_01": {
       "report_blob_sha": "47ad5a29332a907221194162e1642d03ee5cf28e",
       "status": "PARTIAL_BOUNDED",
@@ -543,25 +555,26 @@
       ]
     },
     "master_relationship_graph": {
-      "blob_sha": "e614311fbd690b133c5dd242c3876b24b0765cd8",
-      "rows": 10405,
-      "unique_edge_ids": 10405,
-      "populated_endpoint_rows": 10405,
-      "populated_type_direction_rows": 10405,
-      "populated_evidence_rows": 10405,
+      "blob_sha": "07d6764ee83293ae761f3c77acf0ae9e6fab3f4c",
+      "rows": 10385,
+      "unique_edge_ids": 10385,
+      "populated_endpoint_rows": 10385,
+      "populated_type_direction_rows": 10385,
+      "populated_evidence_rows": 10385,
       "dangling_node_references": 0,
       "duplicate_edge_ids": 0,
       "empty_core_or_provenance_fields": 0,
       "families": {
-        "R": 1902,
+        "R": 1882,
         "Z": 1771,
-        "C": 6130,
-        "U": 228,
+        "C": 6128,
+        "U": 226,
         "I": 342,
         "D": 25,
         "T": 2,
         "P": 2,
-        "A": 3
+        "A": 3,
+        "F": 4
       }
     },
     "bounded_access_reattribution": {
@@ -647,15 +660,102 @@
       ]
     },
     "function_summary_reconciliation": {
-      "summary_rows": 1875,
+      "summary_rows": 1873,
       "graph_summary_mismatches": 0,
+      "call_graph_outgoing_edges": 6128,
+      "call_graph_incoming_edges": 6128,
       "exact_shared_labels": 1858,
       "index_only_labels": 24,
-      "summary_only_labels": 17
+      "summary_only_labels": 15
     },
     "full_function_census_complete": false,
     "z17_child_to_dtc_mapping_complete": false,
-    "generator_reproducibility": "Committed WO65120 generator source remains version 1.1.0 while current output headers identify 1.2.0-ADJUDICATED; no tooling changes were made."
+    "generator_reproducibility": "Committed WO65120 generator source remains version 1.1.0 while adjudicated output headers identify 1.2.0-ADJUDICATED; batch04 does not modify scanner/parser/generator tooling.",
+    "batch04_boundary_and_bsr_decode": {
+      "date": "2027-01-02",
+      "report_blob_sha": "64f004b8ba3d834965e65f1271be4d5ee05edce1",
+      "target_rom_git_blob_sha": "3c0b1a261a13801ecd703ba05f8f4e88d8bb4267",
+      "sub_5C34": {
+        "previous_interval": "[0x5C34,0x165E8)",
+        "supported_interval": "[0x5C34,0x5C7C)",
+        "return_pc": "0x5C78",
+        "return_delay_slot": "0x5C7A",
+        "length_bytes": 72,
+        "region": "R02",
+        "access_rows": 0
+      },
+      "false_bsr_observations": [
+        {
+          "pc": "0x1659E",
+          "word": "0xB36C",
+          "computed_target": "0x16C7A",
+          "source_region": "R22",
+          "target_region": "R23",
+          "old_kind": "RESOLVED_DIRECT_BSR",
+          "new_kind": "NONCODE_BSR_WORD_OBSERVATION"
+        },
+        {
+          "pc": "0x165B6",
+          "word": "0xB4CC",
+          "computed_target": "0x16F52",
+          "source_region": "R22",
+          "target_region": "R24",
+          "old_kind": "RESOLVED_DIRECT_BSR",
+          "new_kind": "NONCODE_BSR_WORD_OBSERVATION"
+        },
+        {
+          "pc": "0x165CE",
+          "word": "0xB69C",
+          "computed_target": "0x1730A",
+          "source_region": "R22",
+          "target_region": "R25_ALL_FF",
+          "old_kind": "UNRESOLVED_BSR",
+          "new_kind": "NONCODE_BSR_WORD_OBSERVATION"
+        },
+        {
+          "pc": "0x16C7A",
+          "word": "0xB474",
+          "computed_target": "0x17566",
+          "source_region": "R23",
+          "target_region": "R25_ALL_FF",
+          "old_kind": "UNRESOLVED_BSR",
+          "new_kind": "NONCODE_BSR_WORD_OBSERVATION"
+        }
+      ],
+      "retained_similar_observation": {
+        "pc": "0x20404",
+        "word": "0xBD50",
+        "computed_target": "0x1FEA8",
+        "status": "UNRESOLVED; source begins R28 LOGIC directly before INT_ATU31_IMI3A; ownership not proven."
+      },
+      "before_after": {
+        "call_edges": [
+          6130,
+          6128
+        ],
+        "summary_rows": [
+          1875,
+          1873
+        ],
+        "unresolved_rows": [
+          228,
+          226
+        ],
+        "R_membership_edges": [
+          1902,
+          1882
+        ],
+        "relationship_edges": [
+          10405,
+          10385
+        ],
+        "nodes": [
+          7889,
+          7891
+        ]
+      },
+      "memory_access_shards_changed": false
+    }
   },
   "patent_sources": [
     {
