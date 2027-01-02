@@ -106,11 +106,11 @@ Before the pair value is finally stored to `FFFF1CA5`, `sub_AE942` evaluates sta
 
 **or**
 
-`FFFF1D99+0x4B.bit4 SET AND FFFF34AB.bit6 SET`.
+`FFFF1D99+0x4B.bit4 SET AND FFFF356B.bit6 SET`.
 
 Otherwise the routine can write the explicit neutral sentinel `0x80).
 
-When `FFFF34AB.bit6` is set, a signed correction byte at `FFFF1054+0x386` is conditionally applied to the paired result; the corrected value is accepted only in the valid UBYTE range and negative results are floored at zero.
+When `FFFF356B.bit6` is set, a signed correction byte at `FFFF1054+0x386` is conditionally applied to the paired result; the corrected value is accepted only in the valid UBYTE range and negative results are floored at zero.
 
 ### 4.2 Alternate FFFF1CA5 producers
 
@@ -200,7 +200,7 @@ Before any single flash is proposed, the following model inputs must be closed:
 1. **Physical output join and electrical polarity:** SH7058 PB5/TO7B through the F501 board driver to ECM terminal 73, then to the MR18 IVT solenoid. The MR18 service information confirms terminal 73 is the IVT control output, but the internal board/net and polarity still need direct evidence or a part-matched schematic.
 2. **Actual PHASE measurement:** trace ECM terminal 65 through the F501 board to the MCU input and identify the live edge/phase calculation, or use a validated independent measurement record. The present software capture audit has not proven that path.
 3. **Raw-to-cam transfer:** establish which direction of command changes cam angle and the magnitude/time response over RPM, temperature and oil-pressure state. Neither AF72 Z nor the BFR7B compare ratio supplies a degree conversion.
-4. **Shared request state:** finish the meaning of `FFFF8494 >> 8`, alternate `sub_AE942` sources, `FFFF34AB.bit6` correction, refresh/hold gates and the exact active mode envelope. A one-shot table must be right in the actual state where it will execute.
+4. **Shared request state:** finish the meaning of `FFFF8494 >> 8`, alternate `sub_AE942` sources, `FFFF356B.bit6` correction, refresh/hold gates and the exact active mode envelope. A one-shot table must be right in the actual state where it will execute.
 5. **Torque optimum / engine envelope:** define whether the desired schedule maximizes low/midrange torque, high-RPM breathing, knock margin, or a chosen compromise. Static disassembly cannot determine the optimum cam phase by itself.
 
 **Decision:** current evidence is enough to describe when AF72 contributes and how it is transformed, but not enough to select new cell values for a one-time flash. Keep `0x0AF72), axes, `0x0ADF2), `0x0A452), `0x0E12C), and `0x0F48E) stock until the remaining physical and transfer functions are known. Do not convert raw 128-centered counts to crank-angle degrees or duty.
