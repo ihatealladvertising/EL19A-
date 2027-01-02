@@ -344,3 +344,14 @@ The E0.bit5 State-0 gate at `sub_2B4A4@0x2B6E2/0x2B6E4` calls `sub_2C18A` only w
 Receiver enable is a later stage: the next State-1 dispatch calls `sub_2C164`, ORs `0x70` into SCR1, runs `loc_2C00E`, clears E0.bit5 and E0.bit2/bit3, sets E0.bit4, then returns for outer State 2 to be stored. The separate SCI1 TEI path can call `sub_2C1E8` on nonzero phase and also set RIE+RE/E0.bit4. E0.bit4's consumer remains an open discriminator; do not call it a parser gate yet. E0.bit2's known parser setter remains `sub_2B9A4`.
 
 Both `FFFF8220` phase and `FFFF8224` progression are unchanged by this bounded setup chain. Static-only; no event or live transition observed; RECORD_ONLY; full flash chain NO-GO.
+
+
+## 2027-01-02 V16 — E0.bit4 parser reset/re-arm and E0.bit2 State-2 admission
+
+See `EL19A_PATH_B_E0_BIT4_PARSER_RESTART_LATCH_AND_STATE2_DISPATCH_V16_2027-01-02.md`.
+
+The direct E0-byte bit-4 consumer is `sub_2B9A4@0x2B9D0`: when E0.bit7 is clear and E0.bit4 is set, the parser clears E0.bit4, resets `FFFF8109` to zero, and sets `U32[FFFF8218]` to zero. When E0.bit7 is set, the parser takes its internal state-4 route. Four direct E0.bit4 setters are identified: outer-State-4 recovery (`0x2B5A0` and `0x2B64C`), State-1 initialization (`0x2C036`), and phase-nonzero TEI re-arm (`0x2C1FE–0x2C202`). Behavioral description: one-shot receive-parser reinitialization request; not an ingress-enable gate.
+
+The separate message-ready latch E0.bit2 is set on the internal parser-state-3 branch at `0x2BB1C/0x2BB20`. Outer State 2 requires outer-state word 2, E1 mask `0xA0` clear, E0.bit2 set, phase 0/1/3, a matching segmented checksum from `sub_2BD18`, and phase-specific header/selector gates. E0.bit4 is not tested in this State-2 gate. The indexed writer at `0x2BFCA` targets E1.bit4; nearby tests at `0x2BA3E` and `0x2C152` target E2.bit4, not E0.bit4.
+
+Static-only; no events or state transitions observed. RECORD_ONLY; full flash chain NO-GO.
