@@ -87,15 +87,17 @@ ROM routine `0x4C62`:
 
 The RAM routine's code and required byte extent are not present in the caller. No direct ROM callsite for entry `0x4C62` was established in this bounded review, so its own invocation/reachability must remain separate from the existence of the call instruction inside it.
 
-### 3.3 `FFFF1010` wrapper
+### 3.3 \`FFFF1010\` wrapper (actual entry \`0x4C96\`)
 
-ROM routine `0x4C94` calls `FFFF1010` at three instruction sites:
+The wrapper begins at \`0x4C96\`, not \`0x4C94\`. Address \`0x4C94\` is the \`mov.l @r15+,r14\` delay-slot instruction of the preceding wrapper's \`rts\` at \`0x4C92\`; it completes the \`0x4C62\` wrapper epilogue. The next routine prologue starts at \`0x4C96\`.
 
-- `0x4CBC` after loading `R4=7);
-- `0x4CD4` after loading `R4=8);
-- `0x4CFC` inside a loop whose `R4` values begin at 8 and advance through 15, with loop status tracked via `FFFF8271`.
+The \`0x4C96\` routine calls \`FFFF1010\` at three instruction sites:
 
-This establishes multiple parameterized calls to the RAM entrypoint, not the implementation or its code size. As with `0x4C62`, this audit does not establish a direct ROM caller for the wrapper entry `0x4C94`.
+- \`0x4CBC\` after loading \`R4=7\`;
+- \`0x4CD4\` after loading \`R4=8\`;
+- \`0x4CFC\` inside a loop whose \`R4\` values begin at 8 and advance through 15, with loop status tracked via \`FFFF8271\`. The listing loads \`FFFF1010\` into R12 at \`0x4CF0\`, moves R12 to R5 at \`0x4CF8\`, and calls through R5 at \`0x4CFC\`.
+
+This establishes multiple parameterized calls to the RAM entrypoint, not the implementation or its code size. As with \`0x4C62\`, this audit does not establish a direct ROM caller for the wrapper entry \`0x4C96\`.
 
 ## 4. RAM map and source/extent boundary
 
@@ -124,9 +126,20 @@ The stock ROM bytes inspected here include the entrypoint pointer literals but n
 - Stage-16 annotated listing:
   - `0x4B34..0x4C60`: flash routine and `FFFF1820` / `FFFF1020` calls.
   - `0x4C62..0x4C92`: `FFFF1810` wrapper.
-  - `0x4C94..0x4D3C`: `FFFF1010` wrapper/loop.
+  - `0x4C96..0x4D3C`: `FFFF1010` wrapper/loop (`0x4C94` is the prior wrapper's return-delay-slot pop).
   - `0x4D54`, `0x4D5C`, `0x4D64`, `0x4D6C`: four RAM-entrypoint literals.
   - `0x2C242..0x2C246`, `0x2C90A..0x2C912`, `0x2C574..0x2C5B2`: two selector-0x34 callers and shared handler.
   - `0x2BD18`, `0x2BDA6`: additive segmented checksum and byte-indexed copy helper.
 - `CONTROL/WO65505.md`: existing bounded negative for ordinary fixed-copy/movca.l transport into the `FFFF1800` overlay.
 - `EVIDENCE/EL19A_PATH_B_COMMAND34_EXTENDED_FRAME_EXTENT_AND_RAM_COPY_LIMIT_V1_2027-01-02.md`: phase-zero 255-byte third-segment and 250-byte terminating-copy analysis.
+
+
+## 2027-01-02 — Caller and function-boundary reconciliation
+
+A follow-up traced the high-level path to the routine at \`0x4A32\` and corrected the broad function-attribution issue in the current WO65120 candidate graph. The type-3 sender is the short routine \`0x4A32..0x4A68\`: it prepares a response, calculates its checksum, transmits it, and returns. It is called from \`sub_1082\` at \`0x12D8\`; for selector \`0x34\` in the separate \`FFFF7000\` message buffer, the \`R4=0x40\` response path is selected after a destination-copy readback mismatch. This is not a call to the flash helper.
+
+The interval \`0x4A32..0x4D3E\` in the master function index is marked \`INDEX_DERIVED_CANDIDATE_UNADJUDICATED\` and crosses multiple control-flow boundaries: the type-3 sender ends at \`0x4A68\`; a separate RTE-terminated handler spans \`0x4A7C..0x4B32\`; the flash helper spans \`0x4B34..0x4C60\`; the \`FFFF1810\` wrapper spans \`0x4C62..0x4C94\`; and the \`FFFF1010\` wrapper starts at \`0x4C96\` and spans through \`0x4D3E\`. \`0x4C94\` is a delay-slot pop completing the \`0x4C62\` wrapper, not an independent function entry.
+
+The aggregated call-graph edges at \`0x4BB0\`, \`0x4C28\`, \`0x4C74\`, \`0x4CBC\`, \`0x4CD4\`, and \`0x4CFC\` therefore do not belong to the \`0x4A32\` type-3 sender. No statically resolved inbound call edge or fixed ROM dispatch-table target was found for the separate entries \`0x4B34\`, \`0x4C62\`, or \`0x4C96\`; aligned ROM pointer-literal scans were also negative. This is not proof of unreachability because computed targets, unresolved indirect calls, RAM-resident dispatch, or another execution context remain possible.
+
+The type-3 message path through \`FFFF7000\` remains distinct from the Path-B SCI1 state-5 \`sub_2C574\` path through \`FFFF8000\`, despite both using numeric selector \`0x34\`. Full flash-chain disposition remains NO-GO; WO90391 remains OPEN/P1. See \`EVIDENCE/EL19A_TYPE3_CALLER_AND_FLASH_HELPER_BOUNDARY_RECONCILIATION_V1_2027-01-02.md\` for the source-pinned trace.
