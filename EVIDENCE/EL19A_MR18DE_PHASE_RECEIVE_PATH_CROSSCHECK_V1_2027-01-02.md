@@ -93,7 +93,8 @@ The ISR's arithmetic establishes timestamp/interval processing; it does **not** 
 | IMI1E handler consumes GR1E timer values | High — direct reads and subsequent arithmetic in target ISR |
 | This receive path corresponds to MR18DE PHASE terminal 65 | Strong functional match; physical terminal-to-PCB net remains open |
 | GR1E delta reaches a downstream interval state (`FFFF1C50`, `FFFF85E4`) | High — direct ISR arithmetic and stores; units/meaning remain unresolved |
-| GR1E/IMI1E service can update the class consumed by `FFFF3382` | High — `FFFF1101` → `0x13C1E` → `FFFF85C4[0]`; ICI0A path maps it through `0x13C0F` to `FFFF3382` under its admission gates |
+| GR1E/IMI1E service can update the class consumed by `FFFF3382` | High — `FFFF1101` → `0x13C1E` → `FFFF85C4[0]`; ICI0A maps the current class through `0x13C0F` under admission gates |
+| `FFFF85C4[0]` has a unique producer | No — at least three writers are identified: IMI1E `0x27562`, ICI0A early F2 mirror `0x268CA` via `0x13C23`, and ICI0A Path-A F2 remap `0x26D00` via `0x13C14` |
 | `FFFF85E4` interval field directly feeds `FFFF3382` | Not established; it is a shared timer-derived interval field with multiple writers |
 | Captured values are already degrees of cam or crank angle | Not established |
 | A one-shot VVT calibration can safely use the AF72 raw Z values as degrees | Not established; keep numeric changes on hold |
@@ -102,7 +103,7 @@ The ISR's arithmetic establishes timestamp/interval processing; it does **not** 
 
 The highest-value next step is a part-number-matched F501 ECU board schematic/PCB net trace, or an already available board image with enough detail to trace **ECM terminal 65 → protection/conditioning → SH7058 PD4/TIO1E (FP-256H lead 253 / BP-272 ball D2, subject to package confirmation)**. Keep the POS terminal-61 / PA0 join separate.
 
-The GR1E/IMI1E-to-selector path is now statically connected through a separate event-renewal/classification route: `FFFF1101` is mapped by ROM `0x13C1E`, and the result is stored to `FFFF85C4[0]` (and FFFF1146) at PCs `0x27560–0x27562`; the ICI0A selector consumer maps the class through `0x13C0F` to `FFFF3382` at `0x262D6–0x262E4`, subject to nonzero-class and additional event-validity gates. See `EL19A_GR1E_PHASE_CLASS_TO_FFFF3382_EVENT_SELECTOR_TRACE_V1_2027-01-02.md`. The separate `FFFF85E4` interval field remains shared timer-derived state and is not proven to be the direct selector input. First-cylinder anchoring, live ISR chronology/writer precedence, physical terminal-65-to-PD4 board net, and counter-to-angle conversion remain open. Do not infer an AF72 degree/count scale from the mechanical 40° VVT envelope.
+The GR1E/IMI1E-to-selector path is now statically connected through a conditional event-renewal/classification route: `FFFF1101` is mapped by ROM `0x13C1E`, and the result is stored to `FFFF85C4[0]` (and FFFF1146) at PCs `0x27560–0x27562` on a later eligible main-path invocation. It is not the only class source: ICI0A has an early F2 identity-mirror writer at `0x268CA` via `0x13C23`, and a Path-A F2 remap writer at `0x26D00` via `0x13C14`. The selector consumer maps whichever class byte is current through `0x13C0F` to `FFFF3382` at `0x262D6–0x262E4`, subject to nonzero-class and additional event-validity gates. See `EL19A_GR1E_PHASE_CLASS_TO_FFFF3382_EVENT_SELECTOR_TRACE_V1_2027-01-02.md`. The separate `FFFF85E4` interval field remains shared timer-derived state and is not the direct selector input. First-cylinder anchoring, live ISR chronology/writer precedence, physical terminal-65-to-PD4 board net, and counter-to-angle conversion remain open. Do not infer an AF72 degree/count scale from the mechanical 40° VVT envelope.
 
 No physical measurement, flash, ECU operation, ROM edit, calibration edit, axis edit, XML/XDF/A2L edit or hardware change was made. V23 remains canonical; V24 remains a noncanonical preview.
 
@@ -136,3 +137,8 @@ The earlier §7/§8 statement that the GR1E-derived service did not connect to `
 ## 2027-01-02 ATU12 arming-pass qualification
 
 The `FFFF1101` → `0x13C1E` → `FFFF85C4[0]` class mapping is a conditional state flow across ISR invocations, not a single GR1E capture increment followed immediately by the table store. The `0x26FFE–0x27022` increment is on the `FFFF1E64.bit0==0` branch, which exits before the class store. On the main branch, a clear `FFFF866F.bit6` routes to the arming path at `0x276AC`: it sets bit6, seeds `FFFF1101` with `IVECT1` (`0x4E`) and increments that sentinel before exit. Only a later main-path invocation with bit6 already set can reach the class-write block at `0x27546–0x27562`, subject to subsequent gates. ICI0A Path A/Path B can reset `FFFF1101` at `0x26C32` / `0x26AA2`. See §10 in the dedicated GR1E selector trace. This is why the valid 1–4 table mapping must not be read as the first four physical cam edges or as a live event chronology.
+
+
+## 2027-01-02 additional shared-class writer correction
+
+`FFFF85C4[0]` is not uniquely written by IMI1E. In addition to the GR1E-associated IMI1E class writer at `0x27562`, ICI0A has an early F2 mirror at `0x268CA` through ROM `0x13C23` and a Path-A F2-to-class remap at `0x26D00` through ROM `0x13C14`. These sources compose to different internal slot permutations through `0x13C0F`; see §§4–6 and §11 of the dedicated selector trace. Runtime writer chronology remains open.
