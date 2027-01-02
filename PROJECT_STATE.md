@@ -2385,3 +2385,8 @@ No ROM bytes, calibration cells, axes, ECU state or hardware were changed.
 - Composition for valid counter values: `FFFF1101` 1→class 3→slot 2; 2→1→4; 3→4→1; 4→2→3. Counter 0 maps to class 0 and skips the selector update; 5+ maps to sentinel `0x4E`, not a promoted valid slot.
 - This statically closes the GR1E/IMI1E-to-`FFFF3382` dataflow via the renewal-counter/class route. It does not prove live ISR chronology, last-writer precedence between IMI1E and ICI0A, a physical cylinder identity for slots, the cylinder-1 anchor, ECM65-to-PD4 board continuity, or any timer-count-to-angle conversion. The physical firing order 1–3–4–2 and coil ECM terminals 17/22/21/18 remain an external reference, not a proven slot mapping.
 - `EVIDENCE/EL19A_GR1E_PHASE_CLASS_TO_FFFF3382_EVENT_SELECTOR_TRACE_V1_2027-01-02.md` is the detailed record. No ROM/calibration/XML/XDF/A2L/axis/hardware/ECU changes.
+
+
+## 2027-01-02 — superseded selector query / physical-cylinder assumptions
+
+The older phase/misfire notes that left the normal `0x262DA` query source unknown are superseded by the GR1E-to-selector trace. Normal query is `U8[FFFF85C4[0]]`; IMI1E can produce it from renewal counter `FFFF1101` via ROM `0x13C1E`; ICI0A maps it through `0x13C0F` into `FFFF3382` under the recorded admission gates. Counter 1–4 composes to internal slots 2,4,1,3; counter 0 is null-class and 5+ takes `0x4E` sentinel. The old MEDIUM-confidence proposal that `FFFF3382` values 1–4 are physical cylinders 1–4 is withdrawn as a promoted claim. The 1→3→4→2 downstream branch-order match with MR18DE firing order remains correlation only; physical cylinder-1 anchoring and slot-to-cylinder identity are open.
