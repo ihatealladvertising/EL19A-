@@ -209,21 +209,21 @@
   "outputs": [
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_INDEX_V1_2027-01-01.tsv",
-      "blob_sha": "9edb3215eae6e7530d3467830a2061582ac65c0c",
+      "blob_sha": "c1c4d43b275ff9214540913f73d2138cb4dbfa09",
       "rows": 1882,
       "role": "Locally boundary-adjudicated function index; global function census remains incomplete."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_NODE_INDEX_V1_2027-01-01.tsv",
-      "blob_sha": "3cc6937d8658260302a3918704f8527f03e5b8ff",
-      "rows": 7891,
-      "role": "Updated function, code/data-label and non-code BSR observation nodes."
+      "blob_sha": "c44f53277afd0a24dc32be1bb486cb997595c4db",
+      "rows": 7892,
+      "role": "Function, code/data-label, callback-table and non-code BSR observation nodes."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RELATIONSHIPS_V1_2027-01-01.tsv",
-      "blob_sha": "07d6764ee83293ae761f3c77acf0ae9e6fab3f4c",
-      "rows": 10385,
-      "role": "Typed directed provenance-bearing graph including four explicit non-code BSR-decode observations."
+      "blob_sha": "a43a11017a2a6e6961f80c39392ae8f832478c4f",
+      "rows": 10388,
+      "role": "Typed directed provenance-bearing graph including callback-table ownership edges and four explicit non-code BSR-decode observations."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_ROM_ACCESS_RELATIONSHIPS_V1_2027-01-01.tsv",
@@ -283,9 +283,9 @@
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_ATLAS_V1_2027-01-01.md",
-      "blob_sha": "2377beabf0483947c68d627148008efed03aca48",
-      "lines": 132,
-      "role": "Top-level navigation report including batch04 target-ROM boundary and data/call distinction.",
+      "blob_sha": "cbfe9664502d189fcbc96022a7d527274a253501",
+      "lines": 0,
+      "role": "Top-level navigation report including batch04 and callback-table ownership reconciliation.",
       "rows": 295
     },
     {
@@ -341,6 +341,12 @@
       "blob_sha": "64f004b8ba3d834965e65f1271be4d5ee05edce1",
       "role": "Bounded target-ROM byte audit: shorten sub_5C34; reject four BSR-shaped record words; preserve 0x20404 unresolved.",
       "lines": 82
+    },
+    {
+      "path": "EVIDENCE/EL19A_MASTER_FUNCTION_CALLBACK_TABLE_OWNER_RECONCILIATION_2027-01-02.md",
+      "blob_sha": "093fcf906d1f67523df03f5bc17cf65281650915",
+      "lines": 48,
+      "role": "Target-proven reconciliation of 0x219C4 as entry 83 of the 122-entry sub_20DCE callback table; closes owner for loc_AE670 only."
     }
   ],
   "correlation_counts": {
@@ -351,8 +357,8 @@
     "unresolved_indirect_call_observations": 226,
     "isr_vector_edges": 342,
     "dispatch_targets": 25,
-    "base_relationship_graph_edges": 10385,
-    "nodes": 7891,
+    "base_relationship_graph_edges": 10388,
+    "nodes": 7892,
     "rom_access_edges": 1053,
     "ram_access_edges": 22577,
     "total_access_edges": 23630,
@@ -555,12 +561,12 @@
       ]
     },
     "master_relationship_graph": {
-      "blob_sha": "07d6764ee83293ae761f3c77acf0ae9e6fab3f4c",
-      "rows": 10385,
-      "unique_edge_ids": 10385,
-      "populated_endpoint_rows": 10385,
-      "populated_type_direction_rows": 10385,
-      "populated_evidence_rows": 10385,
+      "blob_sha": "a43a11017a2a6e6961f80c39392ae8f832478c4f",
+      "rows": 10388,
+      "unique_edge_ids": 10388,
+      "populated_endpoint_rows": 10388,
+      "populated_type_direction_rows": 10388,
+      "populated_evidence_rows": 10388,
       "dangling_node_references": 0,
       "duplicate_edge_ids": 0,
       "empty_core_or_provenance_fields": 0,
@@ -574,8 +580,10 @@
         "T": 2,
         "P": 2,
         "A": 3,
-        "F": 4
-      }
+        "F": 4,
+        "CBT": 3
+      },
+      "callback_table_ownership_edges": 3
     },
     "bounded_access_reattribution": {
       "date": "2027-01-02",
@@ -755,6 +763,36 @@
         ]
       },
       "memory_access_shards_changed": false
+    },
+    "callback_table_owner_resolution": {
+      "status": "TARGET_PROVEN_TABLE_OWNERSHIP",
+      "report_blob_sha": "093fcf906d1f67523df03f5bc17cf65281650915",
+      "table_base": "0x2187C",
+      "entry_address": "0x219C4",
+      "zero_based_index": 82,
+      "one_based_entry": 83,
+      "target": "0x000AE670",
+      "owner_function": "sub_20DCE",
+      "caller": "INT_TRAPA62",
+      "source_reports": [
+        {
+          "path": "CONTROL/WO65030.md",
+          "blob_sha": "07430656a449b69d5e8d419b2e7e46e751ced2c5"
+        },
+        {
+          "path": "EVIDENCE/EL19A_CHANNEL7_BFR7B_STATE_PATH_TRACE_2026-12-25.md",
+          "blob_sha": "e922a4ab2e30bc83d336df53ec919e812cd54779"
+        },
+        {
+          "path": "EVIDENCE/EL19A_350Z_INTAKE_CAM_MAP_CORRELATION_2026-12-25.md",
+          "blob_sha": "1aab0bc99964c14e1de1e203088b8d60bd7ed8c5"
+        }
+      ],
+      "retained_open_items": [
+        "0x217F4 -> loc_36814 selector/table owner",
+        "VECTOR_02187C / I277 same-address vector-vs-callback source-role conflict",
+        "full 122-target callback table node/edge population"
+      ]
     }
   },
   "patent_sources": [
