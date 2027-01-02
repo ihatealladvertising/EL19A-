@@ -1,0 +1,3 @@
+region_start	region_end	kind	entry	rts	trailing_or_padding	literal_pool_start	literal_pool_end	next_entry	confidence	notes
+0x05D5D8	0x05D772	routine	0x05D5D8	0x05D772	0x05D774	0x05D6E0	0x05D6E7	0x05D774	high	SCI/control routine: saves r8-r14/pr, moves r6 to r11, r4 to r13, and r5 to r14, calls sub_5D79E, programs SR/SMR2/IVECT1/PCIOR_W, loops over IVECT1, conditionally writes to SCI TDR and a second buffer, calls sub_5D828, restores pr/r14/r13/r12/r11/r10/r9/r8; RTS 0x05D772; trailing r8 restore 0x05D774; embedded word pool 0x05D6E0-0x05D6E7
+0x05D774	0x05D775	trailing_restore	-	-	0x05D774	-	-	0x05D776	high	2-byte 68 F6 trailing r8 restore after RTS 0x05D772; unreachable; not an entry
