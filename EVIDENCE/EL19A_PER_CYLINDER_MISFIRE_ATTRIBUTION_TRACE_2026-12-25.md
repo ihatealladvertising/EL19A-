@@ -150,7 +150,7 @@ The old MEDIUM-confidence physical-cylinder interpretation based on branch-order
 
 ## 2027-01-02 selector query and slot-domain supersession
 
-The prior `incoming R0 source and valid domain remain open` wording is superseded for the normal static path: query at `0x262DA` is `U8[FFFF85C4[0]]`, whose upstream IMI1E source is `FFFF1101` → ROM `0x13C1E`. Valid renewal-counter values 1–4 compose to internal slots 2,4,1,3 through ROM `0x13C0F`; 0 maps to the null class and 5+ takes the `0x4E` sentinel path. The remaining open domain questions concern dynamic ISR ordering, alternate `FFFF3382` writers, and physical cylinder synchronization. The 1→3→4→2 branch-order correlation is not promoted to a slot-to-cylinder assignment.
+The prior `incoming R0 source and valid domain remain open` wording is superseded for the normal static path: query at `0x262DA` is `U8[FFFF85C4[0]]`. That byte has three identified source paths: IMI1E `FFFF1101` → `0x13C1E`; ICI0A F2 mirror → `0x13C23`; and ICI0A Path-A F2 remap → `0x13C14`. The resulting source values 1–4 compose to slots 2,4,1,3; 3,1,4,2; and 4,3,2,1 respectively through `0x13C0F`. For the IMI1E branch only, counter 0 maps to null and 5+ takes the `0x4E` sentinel path. The remaining open questions concern dynamic ISR ordering, alternate `FFFF3382` writers and physical cylinder synchronization. The 1→3→4→2 branch-order correlation is not promoted to a slot-to-cylinder assignment.
 
 
 ## 2027-01-02 three-writer and same-handler ordering correction
