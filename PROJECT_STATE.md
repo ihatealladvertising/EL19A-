@@ -2348,3 +2348,15 @@ No live command, accepted buffer, state transition, or flash operation is observ
 WO90395 records a bounded VVT calibration-readiness correction for the noncanonical V24 preview. V24 XML descriptions now distinguish the 0x0AF72 raw feed-forward request/correction surface from a cam-angle target; 0x0A452 is described as the centered-request P-term coefficient calculation, not a confirmed closed-loop phase gain; 0x0EA5C is correctly recorded as eight zero stock cells and a neutral secondary request-difference contribution; and 0x0ADF2 remains the all-0x80 neutral companion. The V24 register now marks the 0x0ADF2 software path as closed to PB5/TO7B while keeping its calibration disposition keep-stock-only.
 
 The machine-readable readiness register and report preserve the remaining gates: terminal-65 PHASE receive/measurement, PB5-to-terminal-73 board/solenoid connection, command-to-phaser transfer, AF72 X/Z physical domains, oil/hydraulic readiness, engine-specific optimum schedule, and coverage after the separately planned Stage-1 RPM-axis rescaling. No ROM or calibration cell/axis values changed. The V24-specific workflow is regenerating the matching XDF/manifest from the corrected preview XML. V23 remains canonical and V24 remains `NONCANONICAL_PREVIEW_NOT_APPROVED`.
+
+
+## 2027-01-02 — MR18DE/MR20DE service timing and ECM pin fingerprint
+
+Published `EVIDENCE/EL19A_MR18DE_MR20DE_VVT_SERVICE_TIMING_AND_ECM_PIN_FINGERPRINT_V1_2027-01-02.{md,tsv}` under WO90395.
+
+- Nissan MR18DE service data (2009 Versa, revision October 2008) and MR20DE cross-family data match the user's timing values: 8° ATDC to 32° BTDC intake opening, 52° to 12° ABDC intake closing, fixed 25° BBDC exhaust opening and 7° ATDC exhaust closing. This is a 40° crank intake-phase shift (20° camshaft rotation), with 224° intake duration and 212° exhaust duration unchanged.
+- MR18DE service wiring identifies cam PHASE harness F26 pin 3 -> ECM F8 terminal 65, and IVT solenoid F41 pin 2 -> ECM F8 terminal 73 (F41 pin 1 battery feed). Solenoid longer ON pulse advances, shorter ON pulse retards, equal ON/OFF holds current phase.
+- This strongly identifies the F501 Channel-7B/PB5 software chain as an MR18DE-style intake-IVT command-path candidate and gives a mechanical phase envelope. It strengthens the physical function match for the coolant-indexed 0x0F48E neutral/base-duty curve, but not its final electrical-duty mapping.
+- No AF72 raw Z-to-degree conversion is assigned; 0x0AF72 remains a raw feed-forward request/correction surface. F501 board PB5-to-terminal-73 net and ECM terminal-65-to-SH7058 input/consumer remain unproven. Keep numeric VVT changes on hold.
+
+No ROM bytes, calibration cells, axes, ECU state or hardware were changed.
