@@ -142,3 +142,8 @@ The `FFFF1101` → `0x13C1E` → `FFFF85C4[0]` class mapping is a conditional st
 ## 2027-01-02 additional shared-class writer correction
 
 `FFFF85C4[0]` is not uniquely written by IMI1E. In addition to the GR1E-associated IMI1E class writer at `0x27562`, ICI0A has an early F2 mirror at `0x268CA` through ROM `0x13C23` and a Path-A F2-to-class remap at `0x26D00` through ROM `0x13C14`. These sources compose to different internal slot permutations through `0x13C0F`; see §§4–6 and §11 of the dedicated selector trace. Runtime writer chronology remains open.
+
+
+## 2027-01-02 ICI0A class-refresh ordering note
+
+The ICI0A selector consumer at `0x262D6–0x262E4` executes earlier in the handler's code flow than the ICI0A class-refresh stores at `0x268CA` and `0x26D00`. No backward branch from either later store to `0x262D0` was found in the bounded review. Treat those ICI0A stores as next-state refreshes; the IMI1E writer in the separate ISR is the cross-handler source that can populate the shared class before a later ICI0A selector read, subject to live chronology.
