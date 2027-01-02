@@ -134,3 +134,14 @@ The SCR mask interpretation and bootstrap conclusion in this V9 report are super
 On SH7058, RIE is bit6 (`0x40`), TE bit5 (`0x20`), RE bit4 (`0x10`); therefore `OR #0x50` sets RIE+RE. `sub_2BEAC` executes this mask in progression 0 at `0x2BECE`, storing SCR1 in the delay slot at `0x2BED2`. Its direct caller `loc_2B380` calls `sub_2BEAC` at `0x2B39E` before phase selection or `sub_2B4A4`. The progression-0 path is gated by `U32[FFFF8224]==0` and PCDR_W.bit1 set; it commits progression 1. This is an earlier RIE setter than the State-1 `sub_2C164` caller and withdraws the V9 fixed-ROM bootstrap-loop conclusion.
 
 V9 remains useful for its corrected outer-State-0 E0.bit5 polarity and the remaining progression / E0.bit6 / E0.bit5 dependencies. No live interrupt or pin sample is claimed. RECORD_ONLY; full flash chain NO-GO.
+
+## 2027-01-02 V14 corrective addendum — additional E0.bit5 writer and stock ROM low-band gate
+
+This supplement corrects the progression-2 summary above without changing the V11 RIE or V13 interrupt sequencing results.
+
+- The stock low E5=`2..3` branch is an alternate SCI setup, not the phase1/E0.bit5 branch: `ROM[0x8405]=0x0C`, bit2 set, causes `BF loc_2BF38` to branch. The E3.bit0 setter at `0x2BF48` is reached; E0.bit5 is not set there.
+- The E5=`2..3` inline phase1/E0.bit5 branch requires ROM bit2 clear.
+- The E5=`4..6` branch sets E0.bit5 at `0x2BF5A` and phase 0 at `0x2BF74`. It is an additional fixed E0.bit5 setter and can satisfy the outer-State-0 gate.
+- E5=`7..8` sets E0.bit5/phase3; E5=`0x30..0x34` sets E0.bit5/phase1 and progression5. Progression2 and PCDR_W.bit1 SET remain required.
+
+See V14 `EL19A_PATH_B_PROGRESS2_E5_BRANCHES_E0_BIT5_AND_STOCK_PHASE_AVAILABILITY_V14_2027-01-02.md`. No runtime branch, counter, phase or state transition is observed. RECORD_ONLY.
