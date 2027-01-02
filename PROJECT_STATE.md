@@ -2037,3 +2037,14 @@ No actual interrupt, receive/parser event, or state transition is observed. RECO
 - `sub_2C0EA` clears E0.bit2/bit3 but leaves E0.bit4 intact.
 
 No live receive, parser reset, checksum result, TEI event, or outer-state transition is observed. RECORD_ONLY; full flash chain NO-GO.
+
+
+## 2027-01-02 — V17: State-3 immediate child dispatch and phase split
+
+`EVIDENCE/EL19A_PATH_B_STATE3_IMMEDIATE_CHILD_DISPATCH_PHASE_SPLIT_V17_2027-01-02.md` corrects an important timing point: both State-3 stores fall through to `loc_2B678` within the same `sub_2B4A4` invocation; no later ATU31 callback is required.
+
+- Phase 0 immediately advances to State 5 and calls `sub_2C220`, a staged-selector dispatcher reading `FFFF8003` (and `FFFF8004` for the `0x80` family). Its explicit one-byte routes include `0x81`, `0x1A`, `0x34`, `0x35`, `0x36`, `0x3E`, `0xA0`, and `0xA1`. Selector `0x34` reaches `sub_2C574` → `sub_2BDA6` staging copy → `sub_2BDEA` check → response/status helper. This remains distinct from a proven flash primitive. The parent tests the post-handler `FFFF8003) value: `0xA1` selects State 0, otherwise State 4.
+- Phases 1/3 are separate: `FFFF8444 & 0xC0) nonzero or E2.bit4 set selects State 6 and calls `sub_2C2C0); progression 2 plus `FFFF8440) equal to 3/4 selects State 7 and a terminal `sub_31354` IMASK-15 spin; progression 2 otherwise calls the RAM/status reset helper `sub_2B268` and stores State 0. For progression not 2, nonzero `FFFF82E7` retains State 3, while zero selects State 6.
+- The State-6 child `sub_2C2C0` reads the same staged selector byte `FFFF8003` under the `FFFF8440`/E4 control context and returns R0 to the outer-state word.
+
+No live command, accepted buffer, state transition, or flash operation is observed. RECORD_ONLY; full flash chain NO-GO.
