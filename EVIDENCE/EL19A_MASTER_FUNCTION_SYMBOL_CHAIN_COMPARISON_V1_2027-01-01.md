@@ -149,3 +149,62 @@ The symbol crosswalk preserves positive, partial, target-only and rejected rows.
 - ETC/QH0/TVO: `EVIDENCE/EL19A_THROTTLE_TABLE_PATTERN_MATCH_REGISTER_2026-12-22.md`; `EVIDENCE/EL19A_V23_XDF_A2L_REFINEMENT_2026-12-23.md`; `CONTROL/WO65132.md`; `CONTROL/WO65313.md`; `CONTROL/WO65493.md`; `EVIDENCE/EL19A_ETC_ACTUATOR_BOUNDARY_TRACE_V1.md`.
 - Nissan A2L function membership package: `EVIDENCE/A2L_FUNCTION_ANCHORS/a2l_function_anchors_v1_2_memberships.tsv` (5,143 membership edges, source-scoped V6 records; no Juke FUNCTION_LIST).
 - Patent source links: US6276333B1, US6209518B1, US6276331B1, US6637391B2, US6729280B2 as cited above.
+
+
+## 10. Integrated exemplar D — ignition retard families, start-retard selectors and torque-down maps
+
+The existing ignition target/A2L chain report contributes additional candidates to the same correlation model. These are overlaid as families and selection chains rather than assuming one donor symbol maps one-to-one to a target address.
+
+### Coolant-conditioned retard family
+- Target maps `0x0E424`, `0x0E434`, `0x0E43C` are consumed by `sub_449C2` (`FN_0449C2`). The existing trace establishes RPM and coolant query domains for the family; the third query remains raw.
+- V6 RFCC declarations `mTA5N`, `mTA5TP`, `mTA5TW` are recorded as the related Nissan ignition-retard symbol family in the source chain report. The exact per-symbol native FUNCTION_LIST row IDs were not independently rejoined from the v1.2 anchor subset in this tranche; they are not presented as separately verified membership edges.
+- The paired target corrections `0x0E46C` / `0x0E47C` are read by `sub_44C60` (`FN_044C60`) and correlate to the V6 `mTADVC1` / `mTADVC2` pair. The target implicit query grid advances 400 RPM and 10°C. That query-domain agreement is stronger than a name-only match, but donor values/scaling remain source-local.
+
+**Disposition:** strong Nissan ignition-retard family correlation; the third query input and final spark composition remain open.
+
+### Cranking and initial-retard stages
+- Target `0x0E590` is a coolant-indexed start-retard curve read by `sub_44FDA` (`FN_044FDA`); the target code then applies its own decrement/clamp handling. The source V6 symbol candidate is `mTCRADV`.
+- Target `0x0EA0C` and `0x0EA14` are two sequential initial-retard lookups in `sub_45AB6` (`FN_045AB6`), with the target order K2Y then K1. The associated V6 candidates are `mTKADVA` and `mTKADVR`; suffix meaning is not used to assign the lookup order.
+- Target `0x0F312`, `0x0F316`, `0x0F31A`, `0x0F31E`, and `0x0F322` form five distinct windows selected by `sub_46744` (`FN_046744`). Their related V6 symbol family is `mTTRADV1/2/22/3/4`. The family-level correlation is strong; the individual suffix-to-address mapping remains explicitly unresolved.
+- US20020026925A1, *Controlling of ignition timing of an internal combustion engine*, is a relevant Nissan patent comparator. Its disclosed cranking retard uses ignition-count/elapsed-cranking-time and estimated chamber-temperature context, with a separate re-crank coolant/restart qualification. This supplies a meaningful algorithmic comparison for start retard, but does **not** prove that the EL19A RAM inputs are those patent variables or that the five target windows represent patent stages. The correspondence is partial strategy-pattern context, not exact algorithm equivalence.
+
+**Disposition:** strong start/initial-retard family correlation, partial patent strategy alignment. Target retard terms are intermediate contributions; do not label them final spark advance or import donor time/temperature units.
+
+### Torque-down retard pair
+- Target `0x0EAB8` and `0x0EAC8` are separate high-octane and regular torque-down retard surfaces. `FFFF1D7D.bit7` selects the high-octane/regular path.
+- V6 symbol candidates `mTKMRTRQH` / `mTKMRTRQR` form the corresponding high/regular pair.
+- The target selector and pair choice are stronger evidence than adjacency or symbol suffix. No specific patent claim is asserted for this pair.
+
+**Disposition:** strong high-octane/regular torque-down retard family correlation; downstream timing composition and physical scale remain separate.
+
+### Cold-start candidate retained at lower confidence
+- Target `0x1064C` is retained as a cold-start/initial-retard candidate with associated `0x1063C` multiplier context. V6 `mTFNCRADV` is a symbol candidate only.
+- Target query `U16[FFFF84F8] << 8` is raw and appears behind a low-range gate. The donor's 200-RPM axis is **not** transferred to the target. The associated stock multiplier appears neutral/unity in the recorded target image.
+- The patent is context only; no target RPM/ignition-count mapping or exact function owner is established.
+
+**Disposition:** provisional candidate; target query domain and function boundary unresolved.
+
+## 11. Integrated exemplar E — fuel, MAF/model and A/F feedback control chains
+
+Fuel/A-F is included using the already completed target traces. The target-side chain is now visible in the atlas even though no direct Nissan A2L symbol/function or patent analogue is strong enough to attach.
+
+### Main Fuel Trim and MAF/model handoff
+- Target `0x0A552` retains the user's established label **Main Fuel Trim**. The existing MAF/fuel operating-model report traces `loc_379B0` as the writer to `FFFF18DC`, with `sub_37424` as a reader. The adjacent model route includes `0x094EE`, `FFFF183C` and `FFFF84AC`.
+- This is a target chain and operating-model relationship. The report does not prove physical airflow units or an `FFFF84AC`-to-injector-duration edge. No donor A2L symbol or patent algorithm is assigned.
+- The internal `0x0FEE0` lookup remains a separate ETC target-conditioning object; it is not promoted to a physical MAF transfer curve or V6 `mTATVO`.
+
+**Disposition:** target chain proven; direct Nissan donor correlation remains open.
+
+### Separate A/F candidate 0x0AB22
+- Target `0x0AB22` remains a separate unresolved 8×8 candidate in the dedicated fuel-path reconciliation. It is not merged with `0x0A552` and is not assigned a physical A/F function solely by neighborhood or a nearby controller path.
+- No donor symbol/function relationship is accepted in this tranche.
+
+**Disposition:** target-object-only; reader, query and semantic role remain unresolved.
+
+### A/F P/I control and trim-write lifecycle
+- The existing target trace links `sub_56B3C` to signed controller inputs at `FFFF1054+0x420/+0x422`, then the P/I and integrator/control stages to the Bank-1 STFT write in `loc_55264` → `FFFF1C6C`.
+- Adaptive LTFT writer `sub_50888(0)` → `FFFF1C82` was found in the separate completed writer trace. Do not repeat the LTFT-writer search or reopen `sub_915A4`.
+- `FFFF1C6E` remains alignment only; `FFFF1C84` remains inactive. No Bank-2 STFT writer is inferred. The exact engineering AFR scale and complete injector-output consequence are not established by these static relationships.
+
+**Disposition:** target-proven A/F feedback-control chain; no direct donor FUNCTION_LIST/patent match is claimed from the reused evidence.
+
