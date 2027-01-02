@@ -361,6 +361,9 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 - [WO90375 FFFF98CE P0340 operand source backtrace V1, 2027-01-01](EL19A_WO90375_FFFF98CE_SOURCE_BACKTRACE_V1_2027-01-01.md) — traces the `sub_20DCE` `FFFF9916→FFFF9860` snapshot, identifies `sub_396CC` as the `FFFF9984` writer, and shows both branches are timer-derived from `FFFF85D0` / retained timer working state. Supersedes the previous unresolved-source status for `FFFF98CE`; does not identify the physical terminal-65 receive pin or prove absence of a separate PHASE input route. RECORD_ONLY.
 
 
+
+- [WO90375 Port H downstream consumer reconciliation V1, 2027-01-01](EL19A_WO90375_PHDR_PORT_H_CONSUMER_RECONCILIATION_V1_2027-01-01.md) — traces PHDR bit 1 to APP plausibility/selection gating through `FFFF8602.bit7`, and the ROM-selected PHDR bit 2/4 to the Mode 22 CID `0x1302` status bitmap through `FFFF35BB.bit2`. These are discrete status uses, not cam-phase measurements; terminal 65→Port H remains unproved. RECORD_ONLY.
+
 - [WO90375 PHDR / Port H GPIO input-bank assessment V1, 2027-01-01](EL19A_WO90375_PHDR_PORT_H_INPUT_BANK_ASSESSMENT_V1_2027-01-01.md) — identifies the scheduled `loc_34820` callback's PHDR sampling and reconciles it with the startup `PHIOR=0x8E00` / `PHCR=0` setup. The sampled bits become boolean state/mode flags, not captured cam-phase edges or angle; terminal 65→Port H pin remains unproved. Corrects the earlier fixed-address-only GPIO negative and MMIO function attribution. RECORD_ONLY.
 
 
