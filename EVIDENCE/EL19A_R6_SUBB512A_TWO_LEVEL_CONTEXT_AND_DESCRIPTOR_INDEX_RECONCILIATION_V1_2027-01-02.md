@@ -116,6 +116,6 @@ No target edge is promoted from the 38/42 samples alone. No generated graph, nod
 
 ## Reconciliation boundary
 
-The latest published call graph remains Batch 14: 6,443 resolved edges; 119 unresolved observations (11 R6 + 108 non-R6); 2,068 summary rows; 1,878 function-index rows; 7,851 nodes; 10,722 typed relationships.
+The latest published call graph is **Batch 15**: 6,446 resolved edges; 116 unresolved observations (8 R6 + 108 non-R6); 2,068 summary rows; 1,878 function-index rows; 7,848 nodes; 10,722 typed relationships. The eight current R6 observations are `0x3718`, `0x384C`, `0x3CCA`, `0xB4B3C`, `0xB4B70`, `0xB4CB6`, `0xB4DE2`, and `0xB5280`.
 
 No ROM, calibration, XML/XDF/A2L, annotated listing, ECU state, hardware, or tooling was changed.
