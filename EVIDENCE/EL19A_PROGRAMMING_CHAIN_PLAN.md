@@ -355,3 +355,16 @@ The direct E0-byte bit-4 consumer is `sub_2B9A4@0x2B9D0`: when E0.bit7 is clear 
 The separate message-ready latch E0.bit2 is set on the internal parser-state-3 branch at `0x2BB1C/0x2BB20`. Outer State 2 requires outer-state word 2, E1 mask `0xA0` clear, E0.bit2 set, phase 0/1/3, a matching segmented checksum from `sub_2BD18`, and phase-specific header/selector gates. E0.bit4 is not tested in this State-2 gate. The indexed writer at `0x2BFCA` targets E1.bit4; nearby tests at `0x2BA3E` and `0x2C152` target E2.bit4, not E0.bit4.
 
 Static-only; no events or state transitions observed. RECORD_ONLY; full flash chain NO-GO.
+
+
+## 2027-01-02 V17 — State-3 same-invocation consumer and phase-specific children
+
+See `EL19A_PATH_B_STATE3_IMMEDIATE_CHILD_DISPATCH_PHASE_SPLIT_V17_2027-01-02.md`.
+
+Correct timing: the phase-zero State-3 store at `0x2B502/0x2B504) and phase-1/3 State-3 store at `0x2B662/0x2B676) both fall into `loc_2B678` within the same `sub_2B4A4` invocation.
+
+- Phase zero immediately sets State 5 and calls `sub_2C220`. It dispatches `FFFF8003), with a secondary `FFFF8004) selector for top-level byte `0x80). Explicit top-level handlers include `0x34 → sub_2C574`; that path copies the staged range using `sub_2BDA6`, checks using `sub_2BDEA`, then selects a status/response helper. The parent subsequently chooses State 0 if the byte at `FFFF8003` is `0xA1`, otherwise State 4.
+- Phase 1/3 evaluates `FFFF8444 & 0xC0), E2.bit4, `FFFF8224), and `FFFF82E7`. Gate failures select State 6 → `sub_2C2C0`; a progression-2 + `FFFF8440)==3/4 route selects State 7 → `sub_31354` terminal IMASK-15 spin; progression-2 with other `FFFF8440) values calls `sub_2B268` reset and State 0; progression not 2 retains State 3 when `FFFF82E7) is nonzero and selects State 6 otherwise.
+- `sub_2C2C0` is a distinct State-6 staged-selector dispatch reading `FFFF8003) under `FFFF8440)/`FFFF8444` conditions, returning an outer-state value in R0.
+
+The State-6 per-selector return contract is the next discriminator. No live transaction or flash operation is observed; RECORD_ONLY; full flash chain NO-GO.
