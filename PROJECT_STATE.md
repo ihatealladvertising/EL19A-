@@ -2090,3 +2090,13 @@ No live command, accepted buffer, state transition, or flash operation is observ
 - Success/match route sets temporary `R2=1`, appends response byte `0x76` ('v'), and calls `sub_2B734`; the final `R0` is the generic `message_update_state` result, necessarily outside outer states 0–8 (V20).
 - Comparison/range/bounds failure builds a generic error response, then sets `R2=0`; the subsequent `mov R2,R0` returns explicit zero. This is outer State 0.
 - The temporary `R2=1` is not the final return; this child is not Boolean 0/1. No live request or response is observed. RECORD_ONLY; full flash chain NO-GO.
+
+
+## 2027-01-02 — V22: selector-0x37 sub_30DAC return contract
+
+`EVIDENCE/EL19A_PATH_B_SELECTOR37_SUB_30DAC_RETURN_CONTRACT_V22_2027-01-02.md` traces the count-dependent primary-selector-`0x37` child and decodes both SH `TST/BT` gate polarities.
+
+- `sub_30DAC` uses `GBR=FFFF8440`; byte +4 is `FFFF8444), byte +5 is `FFFF8445). BT/S at `0x30DBA` and `0x30DC2` branch when the tested bit1 is clear.
+- When the E4/8444 bit1 is clear, or when E4 bit1 is set and E5/8445 bit1 is clear with E5.bit0 clear, it calls `sub_2B792(R4=0x37,R6=0)`. That helper returns either literal 10 or the `FFFF82E4) byte with bit7 set; both are definitely outside outer states 0–8.
+- The remaining branches call a response/status helper chain and finally return `FFFF8445 & 0xFD`. That is a raw control byte with bit1 cleared; remaining bits are not proven to fit 0–8. It remains open pending writer/producer analysis of FFFF8445.
+- No live selector or return is observed; an outer no-match exit may be an intentional sentinel/idle convention. RECORD_ONLY; full flash chain NO-GO.
