@@ -21,9 +21,9 @@
   },
   "outputs": {
     "xdf": "CALIBRATIONS/EL19A_8CMCKRN5_curated_v24.reconciled.preview.xdf",
-    "xdf_sha256": "51a83b6889fb065befa8d40e61fdc5dde5288a0444147c7a52592fcc7f143be6",
+    "xdf_sha256": "e21b2d2cccac0a0e4b5ef1567b812c38fe6462526bd497347390433de7366099",
     "xml": "CALIBRATIONS/EL19A_8CMCKRN5_curated_v24.reconciled.preview.xml",
-    "xml_sha256": "05ff6f50709a8ac49a00646888554b527268b8fd4cf73ea3c6a6694258d55d08"
+    "xml_sha256": "dcc02d6cc1b2a214894bd410c6078bb9cba3091e86a174f8f83d5c0ed5bfc985"
   },
   "release_status": "NONCANONICAL_PREVIEW_NOT_APPROVED",
   "schema": "EL19A_V24_RECONCILED_PREVIEW_MANIFEST_V1",
