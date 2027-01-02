@@ -1863,3 +1863,19 @@ Published the first integrated master-function atlas package under WO90394.
 - ETC/QH0/TVO: reciprocal target table families correlate with V6/Juke symbol/axis and V6 native FUNCTION_LIST clusters. The target sub_36A26 formula (new×26 + old×230)>>8 is a direct calculation-pattern match to US6276333B1 Eq.3; the patent's gate/direction sequence differs and physical tQH0 units/identity remain unknown. The 0x0FEE0→mTATVO candidate is explicitly rejected.
 - US6209518B1 / US6276331B1 provide staged APS/TPS fail-safe comparison points; US6637391B2 / US6729280B2 provide VTC feedback/feed-forward/reference-learning comparison points. They are pattern comparators, not target implementation proof.
 - Manifest and detailed evidence report are indexed in EVIDENCE/README.md. WO90394 remains IN_PROGRESS pending further function boundary adjudication and extension of the same integrated correlation method to the high-value fuel/ignition and monitor/qualification chains. No ROM, LST, A2L, XML/XDF, calibration values, tools, workbook, live ECU or hardware changed. RECORD_ONLY.
+
+
+## 2027-01-01 — ignition and fuel/A-F integration extension to Master Function Atlas
+
+The atlas's existing chain × calculation × A2L/function × patent model has been extended using already-published target traces.
+
+- Added seven ignition symbol-family rows: mTA5N/TP/TW three-map retard family; mTADVC1/2 coolant correction pair; mTCRADV cranking-retard candidate; mTKADVA/R two-stage initial-retard pair; mTTRADV1/2/22/3/4 five-window family; mTKMRTRQH/QR high/regular torque-down pair; and the lower-confidence mTFNCRADV cold-start candidate.
+- Added ignition chain overlays for the coolant-retard families, the cranking/initial-retard sequence and high/regular torque-down selector. Exact per-symbol native V6 FUNCTION_LIST edges are not all independently surfaced by the v1.2 anchor export, so those are explicitly source-report-derived; no false “membership verified” claim is made.
+- Nissan US20020026925A1 is a partial strategy comparator for cranking/start retard (ignition-count/elapsed-crank and coolant/restart qualification). It is not asserted as exact target implementation; target inputs are not equated with patent counter/temperature variables. Five-window mTTRADV suffix-to-address mapping remains unresolved.
+- Added fuel/A-F target-only rows: 0x0A552 Main Fuel Trim writer/reader relation; separate unresolved 0x0AB22 candidate; and A/F PI/STFT/LTFT control chain. Target evidence reuses the established sub_56B3C controller input path, loc_55264→FFFF1C6C Bank-1 STFT write and sub_50888(0)→FFFF1C82 LTFT write. No donor symbol or patent equivalent is claimed where unavailable.
+- The MAF/model path remains distinct: loc_379B0→FFFF18DC and sub_37424 consumer. FFFF84AC is not promoted to injector duration; 0x0FEE0 remains ETC-conditioning, not an accepted physical MAF transfer curve. FFFF1C6E is alignment only, FFFF1C84 inactive, and no Bank-2 STFT write is inferred.
+- Updated the symbol crosswalk, chain comparison register, 25-row integrated ROM correlation ledger, detail report, atlas navigation report, manifest and EVIDENCE/README.md. Donor values/scales/axes are not transferred to the target.
+
+**Current integrated scope:** seven chain comparisons; 22 Nissan symbol crosswalk rows; 25 target-object/control-chain correlation rows. The structural counts remain 1,877 candidate function entries, 10,374 base graph edges, 1,053 ROM access relations and 22,577 RAM access relations.
+
+**Next:** extend to monitor/qualification only where a source-pinned A2L/patent pattern and target code chain provide real leverage; continue bounded function boundary/summary reconciliation. WO90394 remains IN_PROGRESS. No ROM/LST/A2L/XML/XDF/calibration/tool/workbook/vehicle changes. RECORD_ONLY.
