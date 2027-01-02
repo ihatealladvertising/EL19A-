@@ -2024,3 +2024,16 @@ sub_2B414 indexed ORs at 0x2B434/0x2B442/0x2B46C target E1 bits because R0=1, no
 - The separate phase-nonzero `INT_SCI1_TEI1 → sub_2C1E8` path also sets RIE+RE and E0.bit4. E0.bit4's consumer is not yet identified; E0.bit2 remains the known parser-state-3 setter in `sub_2B9A4`.
 
 No actual interrupt, receive/parser event, or state transition is observed. RECORD_ONLY; full flash chain NO-GO.
+
+
+## 2027-01-02 — V16: E0.bit4 restart request and State-2 message-ready gate
+
+`EVIDENCE/EL19A_PATH_B_E0_BIT4_PARSER_RESTART_LATCH_AND_STATE2_DISPATCH_V16_2027-01-02.md` closes the bounded E0.bit4 reader/consumer question:
+
+- `sub_2B9A4@0x2B9D0` is the direct E0.bit4 reader. When E0.bit7 is clear and E0.bit4 is set, it clears E0.bit4, resets the parser cursor byte `FFFF8109` to zero, and sets `U32[FFFF8218]` to zero. When E0.bit7 is set, the parser takes its internal state-4 route.
+- E0.bit4 has four identified direct setters: outer-State-4 recovery at `0x2B5A0`, outer-State-4 checksum-failure recovery at `0x2B64C`, State-1 setup at `0x2C036`, and phase-nonzero SCI1 TEI re-arm at `0x2C1FE–0x2C202`. Behaviorally it is a one-shot parser-reinitialization request, not a parser ingress-enable gate.
+- The apparent neighboring bit-4 tests at `0x2BA3E` and `0x2C152` read E2, not E0; `0x2BFCA` is an indexed E1.bit4 write.
+- Parser internal state 3 sets E0.bit2 at `0x2BB1C/0x2BB20`. Outer State 2 requires outer-state word 2, E1 mask `0xA0` clear, E0.bit2 set, phase 0/1/3, a matching segmented checksum from `sub_2BD18`, and phase-specific header/selector conditions. E0.bit4 is not tested in this State-2 gate.
+- `sub_2C0EA` clears E0.bit2/bit3 but leaves E0.bit4 intact.
+
+No live receive, parser reset, checksum result, TEI event, or outer-state transition is observed. RECORD_ONLY; full flash chain NO-GO.
