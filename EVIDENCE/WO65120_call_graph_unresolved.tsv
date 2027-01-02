@@ -1,16 +1,16 @@
 # WO65120 call graph and ISR/dispatcher scheduler map
-# generator_version: WO65120-CALLGRAPH-1.1.0
+# generator_version: WO65120-CALLGRAPH-1.2.0-ADJUDICATED
 # rom_path: EVIDENCE/VERSA f501.bin
 # rom_md5: 46991697c502052752a2cabcb84c9e27
 # rom_sha256: bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a
 # listing_member: EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS(1).lst
 # listing_sha256: 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549
 # listing_bytes: 27045080
-# run_date: 2026-11-21
+# run_date: 2027-01-02
 # pc_concordance_rows_checked: 306688
 # pc_concordance_rows_matched: 306688
 # target_file_sha256: N/A (static graph; no supplied targets)
-# method_limits: static direct calls only; computed/indirect targets and runtime pointer tables not modelled; unresolved sites are listed, never treated as absence; function extents and GBR values are not republished (WO65116)
+# method_limits: observations with exact static targets proven by bounded callback tables or stack-spill provenance are removed from this unresolved register; remaining computed/indirect/unhandled observations remain unresolved
 # classification: structural call facts only; no semantic, physical or unit naming
 pc	reason	instruction	note
 000035C4	jsr_target_not_provable	jsr @r6	reg=r6
@@ -26,7 +26,6 @@ pc	reason	instruction	note
 00020A1C	jsr_target_not_provable	jsr @r6	reg=r6
 00020A86	jsr_target_not_provable	jsr @r2	reg=r2
 00020AAA	jsr_target_not_provable	jsr @r9 ; sub_21FFC; // Copy 0x20 bytes (8 longwords) from RAM 0xFFFF2CEC	reg=r9
-00020B7E	jsr_target_not_provable	jsr @r2	reg=r2
 00020BE4	jsr_target_not_provable	jsr @r6	reg=r6
 00020C5E	jsr_target_not_provable	jsr @r2	reg=r2
 00020C7E	jsr_target_not_provable	jsr @r6	reg=r6
@@ -162,10 +161,6 @@ pc	reason	instruction	note
 0006C6C4	jsr_target_not_provable	jsr @r6	reg=r6
 0006C702	jsr_target_not_provable	jsr @r6	reg=r6
 0006C9B4	jsr_target_not_provable	jsr @r2	reg=r2
-00072044	jsr_target_not_provable	jsr @r6	reg=r6
-0007207A	jsr_target_not_provable	jsr @r6	reg=r6
-0007218E	jsr_target_not_provable	jsr @r6	reg=r6
-000721E4	jsr_target_not_provable	jsr @r6	reg=r6
 0007682E	jsr_target_not_provable	jsr @r2	reg=r2
 00080B2C	jsr_target_not_provable	jsr @r2	reg=r2
 00080B5C	jsr_target_not_provable	jsr @r2	reg=r2
