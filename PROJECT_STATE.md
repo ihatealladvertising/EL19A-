@@ -2295,3 +2295,10 @@ No live command, accepted buffer, state transition, or flash operation is observ
 - sub_2DE1C has a single common epilogue at `0x2E6E2–0x2E6EE). Its nine identified branches to that epilogue follow calls to either sub_2B734 or sub_30830.
 - Both helpers propagate the generic message_update_state output without normalization. No later R0 assignment occurs in the common epilogue.
 - Therefore every identified completed exit returns E2 with bit4 set or SCI1 SCR1|0x84, both outside outer states 0–8. No explicit state-valued return branch found. RECORD_ONLY; full flash chain NO-GO.
+
+
+## 2027-01-02 — VVT calibration readiness / V24 definition correction
+
+WO90395 records a bounded VVT calibration-readiness correction for the noncanonical V24 preview. V24 XML descriptions now distinguish the 0x0AF72 raw feed-forward request/correction surface from a cam-angle target; 0x0A452 is described as the centered-request P-term coefficient calculation, not a confirmed closed-loop phase gain; 0x0EA5C is correctly recorded as eight zero stock cells and a neutral secondary request-difference contribution; and 0x0ADF2 remains the all-0x80 neutral companion. The V24 register now marks the 0x0ADF2 software path as closed to PB5/TO7B while keeping its calibration disposition keep-stock-only.
+
+The machine-readable readiness register and report preserve the remaining gates: terminal-65 PHASE receive/measurement, PB5-to-terminal-73 board/solenoid connection, command-to-phaser transfer, AF72 X/Z physical domains, oil/hydraulic readiness, engine-specific optimum schedule, and coverage after the separately planned Stage-1 RPM-axis rescaling. No ROM or calibration cell/axis values changed. The V24-specific workflow is regenerating the matching XDF/manifest from the corrected preview XML. V23 remains canonical and V24 remains `NONCANONICAL_PREVIEW_NOT_APPROVED`.
