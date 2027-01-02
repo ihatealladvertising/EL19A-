@@ -526,3 +526,11 @@ See `EL19A_PATH_B_SELECTOR30_SUB_2D450_RETURN_CONTRACT_V38_2027-01-02.md`.
 
 Selector 0x30 / sub_2D450's common cleanup scans FFFF9BC0–FFFF9BCF: any nonzero preserves generic finalizer R0, all-zero forces fixed 0x24A. sub_2B18E error paths clear that scan region and therefore force 0x24A despite the helper's intermediate 0x27. All final classes outside 0–8. No runtime event/failure inferred.
 
+
+
+## 2027-01-02 V39 — State-6 selector-0x31 return contract
+
+See `EL19A_PATH_B_SELECTOR31_SUB_306D0_RETURN_CONTRACT_V39_2027-01-02.md`.
+
+Selector 0x31 / sub_306D0 returns generic message-state output on zero/reject routes, raw table-resolved staged byte 2–12 (numeric overlap for 2–8), or fixed 0x41C on staged byte 1. No undocumented state semantics or runtime event inferred.
+
