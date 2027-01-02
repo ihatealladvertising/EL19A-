@@ -55,9 +55,9 @@ Both INT_ATU02_ICI0A and INT_ATU12_IMI1AE establish GBR=FFFF1054. Current workin
 
 | Target object | Working label | Qualification |
 |---|---|---|
-| Vector 0x20194 | INT_ATU12_IMI1AE_VECTOR_ENTRY | Vector presence only; enable not implied |
+| Vector 0x20194 | INT_ATU12_IMI1AE_VECTOR_ENTRY | Vector entry; separate TIER1A=0x0010 setup now establishes IME1E enable |
 | Handler 0x26F46 | [P] ISR_ATU12_IMI1AE_CAPTURE_INTERVAL_SERVICE | Target setup enables IME1E; handler reads GR1E and performs timer-interval processing; no live event observed |
-| INT_ATU02_ICI0A | [P] ISR_ATU02_ICI0A_PHASE_EVENT_CLASSIFIER | Main supported phase-classification path |
+| INT_ATU02_ICI0A | [P] ISR_ATU02_ICI0A_REFERENCE_PULSE_INTERVAL_SERVICE | Channel-0 capture/interval path; best functional match is POS/crank, terminal 61 net unproven |
 | FFFF1113 | [P] PHASE_HISTORY_ANALOGY_0 | Donor-derived label only; this target cross-check does not establish it as a GR1E capture output |
 | FFFF1114 | [P] PHASE_HISTORY_ANALOGY_1 | Donor-derived label only; not established as a target capture sample |
 | FFFF1115 | [P] PHASE_HISTORY_ANALOGY_2 | Donor-derived label only; not established as a target capture sample |
@@ -114,3 +114,8 @@ The corrected fixed-EA xref has zero resolved access rows for the eight A2–A5 
 ## 2027-01-02 correction — IMI1E is configured and serviced
 
 The earlier §4 statement that no target setter enables TIER1A.bit4 and that IMI1E is likely inactive is withdrawn. The target F501 disassembly establishes PD4/TIO1E muxing, falling-edge capture into GR1E, TIER1A=0x0010 (IME1E), and direct GR1E reads in the IMI1E handler. The companion report `EL19A_MR18DE_PHASE_RECEIVE_PATH_CROSSCHECK_V1_2027-01-02.md` records the instruction-level chain and the remaining terminal-65-to-PCB-net caveat. The `FFFF1113–FFFF1116` entries remain donor-derived analogies and are not promoted to measured target capture samples.
+
+
+## 2027-01-02 channel-role refinement
+
+The channel-0 ICI0A handler is retained as a reference-pulse/interval service and is a POS/crank candidate, not independently identified as the PHASE input. The distinct channel-1E PD4/TIO1E/GR1E path is the firmware-side PHASE candidate; physical ECM65-to-PD4 remains open.
