@@ -590,3 +590,11 @@ See `EL19A_PATH_B_OUTER_STATE4_CONSUMER_SUB_2CFB8_STATUS_GATES_V46_2027-01-02.md
 
 State-4 calls sub_2CFB8 but discards its R0; the parent evaluates FFFF82DC status bits. High-priority bits can commit state 8; other bit7/bit0/bit6/bit2 and checksum/progression routes retain 4 or commit 3/8. Selector-31 raw return 4 enters this multi-gate handler; no single outcome inferred.
 
+
+
+## 2027-01-02 V47 — Outer State-2 admission gates
+
+See `EL19A_PATH_B_OUTER_STATE2_ADMISSION_AND_CHECKSUM_GATES_V47_2027-01-02.md`.
+
+Incoming numeric state 2 is gated by FFFF82DC status bits, U32[FFFF8220], sub_2BD18, and phase/header values. The path can retain 2, commit 3 for same-invocation State-3 handling, or reset to 0. sub_2BD18 is used as a predicate, not as a state return. Static only; no live transaction inferred.
+
