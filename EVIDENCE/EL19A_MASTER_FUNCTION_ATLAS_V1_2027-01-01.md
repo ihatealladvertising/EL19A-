@@ -490,3 +490,9 @@ The 43 remaining R6 calls are itemized in `EL19A_R6_INDIRECT_CALL_RECONCILIATION
 - Resolved `0x0B25D6` in `sub_B2300` to `sub_21AC0`; both incoming branches seed `[SP]` with `0x21AC0` before the common reload.
 - Batch 13 state: **6,436 resolved edges**, **121 unresolved ledger records** (**13 R6 + 108 non-R6**), **2,068 summary rows**, **1,878 function-index rows**, **7,846 nodes**, **10,717 relationships**.
 - Target identity only; function boundaries, runtime reachability, and helper semantics remain open.
+
+## 29. R6 indirect-call reconciliation — batch 14 (2027-01-02)
+
+- Resolved `0x35F8` in `sub_3458` to seven static alternatives via the `+12` field of the bounded 24-byte record table at `0x4D84`; the `FFFF821D` selector map at `0x4E2C` bounds the index to `0..6`.
+- Classified `0x35C4` as statically suppressed because the `+8` field is zero for every valid record and the null guard bypasses the JSR.
+- Batch 14: **6,443 resolved edges**, **119 unresolved records** (**11 R6 + 108 non-R6**), **2,068 summary rows**, **1,878 function-index rows**, **7,851 nodes**, **10,722 relationships**. Seven destinations remain labels, not function promotions.
