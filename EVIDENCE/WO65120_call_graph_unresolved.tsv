@@ -14,6 +14,7 @@
 # fixed_helper_register_adjudication: ten sub_20DCE sites (R11=0x2245C, R9=0x21F3C) removed by EVIDENCE/EL19A_SUB_20DCE_FIXED_HELPER_REGISTER_CALLSITE_RESOLUTION_2027-01-02.md
 # classification: structural call facts only; no semantic, physical or unit naming
 # data_decode_adjudication: batch04 removes false BSR observations at 0x165CE and 0x16C7A; 0x20404 remains unresolved; see EVIDENCE/EL19A_FUNCTION_BOUNDARY_AND_BSR_DECODE_ADJUDICATION_BATCH_04_2027-01-02.md
+# r6_batch07: 41 R6 calls removed after target proof; 43 R6 unresolved remain; total unresolved observations=151.
 pc	reason	instruction	note
 000035C4	jsr_target_not_provable	jsr @r6	reg=r6
 000035F8	jsr_target_not_provable	jsr @r6	reg=r6
@@ -22,8 +23,6 @@ pc	reason	instruction	note
 00003CCA	jsr_target_not_provable	jsr @r6	reg=r6
 00004CFC	jsr_target_not_provable	jsr @r5	reg=r5
 00020404	bsr_target_not_code_label	bsr dword_1FEA8	target=dword_1FEA8
-00020990	jsr_target_not_provable	jsr @r6	reg=r6
-00020A1C	jsr_target_not_provable	jsr @r6	reg=r6
 00020A86	jsr_target_not_provable	jsr @r2	reg=r2
 00020AAA	jsr_target_not_provable	jsr @r9 ; sub_21FFC; // Copy 0x20 bytes (8 longwords) from RAM 0xFFFF2CEC	reg=r9
 00020BE4	jsr_target_not_provable	jsr @r6	reg=r6
@@ -66,10 +65,7 @@ pc	reason	instruction	note
 000475E6	jsr_target_not_provable	jsr @r1	reg=r1
 00047C50	jsr_target_not_provable	jsr @r3 ; aKC; "$k$[`C"	reg=r3
 0004B64E	jsr_target_not_provable	jsr @r2	reg=r2
-0004B78A	jsr_target_not_provable	jsr @r6	reg=r6
-0005129E	jsr_target_not_provable	jsr @r6	reg=r6
 00051310	jsr_target_not_provable	jsr @r6	reg=r6
-00052A24	jsr_target_not_provable	jsr @r6	reg=r6
 00052A40	jsr_target_not_provable	jsr @r6	reg=r6
 00052AEA	jsr_target_not_provable	jsr @r6	reg=r6
 00052B06	jsr_target_not_provable	jsr @r6	reg=r6
@@ -82,8 +78,6 @@ pc	reason	instruction	note
 00054CF8	jsr_target_not_provable	jsr @r6	reg=r6
 00056EEE	jsr_target_not_provable	jsr @r10	reg=r10
 00056F18	jsr_target_not_provable	jsr @r10	reg=r10
-00056F86	jsr_target_not_provable	jsr @r6	reg=r6
-00056FAE	jsr_target_not_provable	jsr @r6	reg=r6
 00057212	jsr_target_not_provable	jsr @r13	reg=r13
 00057220	jsr_target_not_provable	jsr @r13	reg=r13
 00057322	jsr_target_not_provable	jsr @r5	reg=r5
@@ -118,22 +112,9 @@ pc	reason	instruction	note
 0005D264	jsr_target_not_provable	jsr @r2 ; sci_write_control_04_and_poll; // Call serial communication helper sub_5F070.	reg=r2
 0005E0E8	jsr_target_not_provable	jsr @r2	reg=r2
 0005E2EE	jsr_target_not_provable	jsr @r2	reg=r2
-0006216C	jsr_target_not_provable	jsr @r6	reg=r6
-000622AA	jsr_target_not_provable	jsr @r6	reg=r6
 00062390	jsr_target_not_provable	jsr @r2	reg=r2
-0006241E	jsr_target_not_provable	jsr @r6	reg=r6
-000625DC	jsr_target_not_provable	jsr @r6	reg=r6
-000625FA	jsr_target_not_provable	jsr @r6	reg=r6
-00062622	jsr_target_not_provable	jsr @r6	reg=r6
-00062778	jsr_target_not_provable	jsr @r6	reg=r6
 00062798	jsr_target_not_provable	jsr @r5	reg=r5
 000627D0	jsr_target_not_provable	jsr @r5	reg=r5
-00062822	jsr_target_not_provable	jsr @r6	reg=r6
-00062A0E	jsr_target_not_provable	jsr @r6	reg=r6
-00062DA0	jsr_target_not_provable	jsr @r6	reg=r6
-00062E54	jsr_target_not_provable	jsr @r6	reg=r6
-00062E6A	jsr_target_not_provable	jsr @r6	reg=r6
-00065F98	jsr_target_not_provable	jsr @r6	reg=r6
 00065FA2	jsr_target_not_provable	jsr @r6	reg=r6
 00065FAE	jsr_target_not_provable	jsr @r6	reg=r6
 00065FBA	jsr_target_not_provable	jsr @r6	reg=r6
@@ -145,32 +126,20 @@ pc	reason	instruction	note
 00066834	jsr_target_not_provable	jsr @r6	reg=r6
 0006692A	jsr_target_not_provable	jsr @r5	reg=r5
 000669E8	jsr_target_not_provable	jsr @r6	reg=r6
-0006C6C4	jsr_target_not_provable	jsr @r6	reg=r6
-0006C702	jsr_target_not_provable	jsr @r6	reg=r6
 0006C9B4	jsr_target_not_provable	jsr @r2	reg=r2
 0007682E	jsr_target_not_provable	jsr @r2	reg=r2
 00080B2C	jsr_target_not_provable	jsr @r2	reg=r2
 00080B5C	jsr_target_not_provable	jsr @r2	reg=r2
 00080D34	jsr_target_not_provable	jsr @r6	reg=r6
 00080D64	jsr_target_not_provable	jsr @r6	reg=r6
-00081782	jsr_target_not_provable	jsr @r6	reg=r6
-000817F6	jsr_target_not_provable	jsr @r6	reg=r6
-00081826	jsr_target_not_provable	jsr @r6	reg=r6
 00083FDE	jsr_target_not_provable	jsr @r2	reg=r2
 00087EB6	jsr_target_not_provable	jsr @r2	reg=r2
-00089F60	jsr_target_not_provable	jsr @r6	reg=r6
-00089F84	jsr_target_not_provable	jsr @r6	reg=r6
 000953BA	jsr_target_not_provable	jsr @r14	reg=r14
 000953EE	jsr_target_not_provable	jsr @r14	reg=r14
 0009A9D4	jsr_target_not_provable	jsr @r2	reg=r2
 000A6F04	jsr_target_not_provable	jsr @r6	reg=r6
 000A7048	jsr_target_not_provable	jsr @r6	reg=r6
 000A7052	jsr_target_not_provable	jsr @r6	reg=r6
-000A750C	jsr_target_not_provable	jsr @r6	reg=r6
-000A7516	jsr_target_not_provable	jsr @r6	reg=r6
-000A7522	jsr_target_not_provable	jsr @r6	reg=r6
-000A752C	jsr_target_not_provable	jsr @r6	reg=r6
-000A7536	jsr_target_not_provable	jsr @r6	reg=r6
 000A7588	jsr_target_not_provable	jsr @r7	reg=r7
 000A7594	jsr_target_not_provable	jsr @r7	reg=r7
 000A759E	jsr_target_not_provable	jsr @r7	reg=r7
@@ -185,11 +154,9 @@ pc	reason	instruction	note
 000B5280	jsr_target_not_provable	jsr @r6	reg=r6
 000BCE6A	jsr_target_not_provable	jsr @r2	reg=r2
 000BCED6	jsr_target_not_provable	jsr @r2	reg=r2
-000BCF7A	jsr_target_not_provable	jsr @r6	reg=r6
 000BD086	jsr_target_not_provable	jsr @r2	reg=r2
 000BD0F4	jsr_target_not_provable	jsr @r2	reg=r2
 000BD16E	jsr_target_not_provable	jsr @r2	reg=r2
-000BD1E8	jsr_target_not_provable	jsr @r6	reg=r6
 000BD37C	jsr_target_not_provable	jsr @r2	reg=r2
 000BD944	jsr_target_not_provable	jsr @r5	reg=r5
 000BD94E	jsr_target_not_provable	jsr @r5	reg=r5
@@ -198,12 +165,5 @@ pc	reason	instruction	note
 000BD972	jsr_target_not_provable	jsr @r5	reg=r5
 000BD97E	jsr_target_not_provable	jsr @r5	reg=r5
 000BD98A	jsr_target_not_provable	jsr @r5	reg=r5
-000BD9AE	jsr_target_not_provable	jsr @r6	reg=r6
-000BD9B8	jsr_target_not_provable	jsr @r6	reg=r6
-000BD9C4	jsr_target_not_provable	jsr @r6	reg=r6
-000BD9D0	jsr_target_not_provable	jsr @r6	reg=r6
-000BD9DC	jsr_target_not_provable	jsr @r6	reg=r6
-000BD9E8	jsr_target_not_provable	jsr @r6	reg=r6
-000BD9F4	jsr_target_not_provable	jsr @r6	reg=r6
 000C01B4	jsr_target_not_provable	jsr @r7	reg=r7
 000C0200	jsr_target_not_provable	jsr @r7	reg=r7
