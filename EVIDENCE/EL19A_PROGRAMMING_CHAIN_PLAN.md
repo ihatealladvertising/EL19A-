@@ -470,3 +470,11 @@ See `EL19A_PATH_B_SELECTOR_A3_SUB_2F324_RETURN_CONTRACT_V31_2027-01-02.md`.
 
 Selector 0xA3 / sub_2F324 has one completed exit through sub_2B734. The earlier sub_21BE4 call result is overwritten by the delay-slot literal R0=3. The final epilogue preserves generic message-state R0, outside outer states 0–8. No runtime event/failure inferred.
 
+
+
+## 2027-01-02 V32 — State-6 selector-0x12 return contract
+
+See `EL19A_PATH_B_SELECTOR12_SUB_2F6E8_RETURN_CONTRACT_V32_2027-01-02.md`.
+
+Selector 0x12 / sub_2F6E8 splits between validation-error sub_30830 and success sub_2B734. Both return generic message-state R0 through one preserving epilogue, outside outer states 0–8. No runtime event/failure inferred.
+
