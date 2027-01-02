@@ -69,7 +69,7 @@
     {
       "path": "EVIDENCE/EL19A_FUNCTION_BOUNDARY_AND_BSR_DECODE_ADJUDICATION_BATCH_04_2027-01-02.md",
       "blob_sha": "64f004b8ba3d834965e65f1271be4d5ee05edce1",
-      "lines": 58,
+      "lines": 82,
       "role": "Pinned target-ROM byte decode and local sub_5C34 RTS/delay-slot boundary adjudication; no broad census claim."
     }
   ],
@@ -340,7 +340,7 @@
       "path": "EVIDENCE/EL19A_FUNCTION_BOUNDARY_AND_BSR_DECODE_ADJUDICATION_BATCH_04_2027-01-02.md",
       "blob_sha": "64f004b8ba3d834965e65f1271be4d5ee05edce1",
       "role": "Bounded target-ROM byte audit: shorten sub_5C34; reject four BSR-shaped record words; preserve 0x20404 unresolved.",
-      "lines": 58
+      "lines": 82
     }
   ],
   "correlation_counts": {
