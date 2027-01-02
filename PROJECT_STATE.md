@@ -1,5 +1,14 @@
 # EL19A Project State
 
+## Current static checkpoint — 2027-01-02 (Path-B outer State-4 consumer, V46)
+
+Published `EVIDENCE/EL19A_PATH_B_OUTER_STATE4_CONSUMER_SUB_2CFB8_STATUS_GATES_V46_2027-01-02.md` for the consumer reached when U32[FFFF821C]=4.
+
+- State-4 calls sub_2CFB8, then immediately reloads FFFF82DC status bytes; the helper's R0 is discarded by the outer caller.
+- FFFF82DC+4.bit5, FFFF82DC+5.bit6, or FFFF82DC+5.bit4 set causes an explicit state-8 commit.
+- If those are clear, FFFF82DC+5.bit7 set clears bit7, sets bit4 in FFFF82DC+4 and calls sub_2C0EA while retaining state 4; bit7 clear enters a deeper tree using bit0, bit6, bit2, U32[FFFF8220], FFFF8444 and sub_2BD18 checks that may retain 4 or commit 3/8.
+- Selector-31 raw return 4 therefore enters a multi-gate consumer, not an automatic accepted state. Static only; no runtime transition or protocol acceptance inferred. RECORD_ONLY; full flash chain remains NO-GO.
+
 ## Current static checkpoint — 2027-01-02 (Path-B outer State-0/1 handler effects, V45)
 
 Published `EVIDENCE/EL19A_PATH_B_OUTER_STATE0_STATE1_HANDLER_SUB_2C18A_SUB_2C164_V45_2027-01-02.md` to resolve two in-domain numeric consumer branches from V43/V44.
