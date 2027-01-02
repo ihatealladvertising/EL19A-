@@ -1,5 +1,15 @@
 # EL19A Project State
 
+## Current static checkpoint — 2027-01-02 (Path-B State-6 count-below-2 return-domain reconciliation, V43)
+
+Published `EVIDENCE/EL19A_PATH_B_STATE6_COUNT_LT2_PRIMARY_MAP_RETURN_DOMAIN_RECONCILIATION_V43_2027-01-02.md`, consolidating the V18 count-below-2 selector map with individual return-contract evidence through V42.
+
+- All 20 direct-map primary selector entries are accounted for, including selector 0x34's secondary-0x83 route and selector 0x02/0x06 generic wrappers. Unmatched primary selectors use generic `sub_30830`.
+- 16 entries have only identified returns outside outer numeric states 0–8.
+- Four entries have at least one identified return that numerically overlaps 0–8: selector 0x21 (explicit 1), selector 0x27 (0/1/potentially 8), selector 0x34 (explicit 0 in its count-other/fallback path), and selector 0x31 (raw 2–12, including 2–8).
+- The four overlapping selectors require caller/consumer reconciliation before assigning state semantics. Numeric entry into the compare chain is not evidence of a valid transition, accepted transaction, or runtime failure.
+- Static only; no ROM/calibration/XML/XDF/A2L/tool/ECU/hardware change. RECORD_ONLY; full flash chain remains NO-GO.
+
 ## Current static checkpoint — 2027-01-02 (Path-B State-6 selectors 0x02 / 0x06, V42)
 
 Published `EVIDENCE/EL19A_PATH_B_SELECTOR02_SELECTOR06_SUB_2DE04_SUB_2DE10_RETURN_CONTRACT_V42_2027-01-02.md` for the two count-below-2 State-6 direct-map wrappers.
