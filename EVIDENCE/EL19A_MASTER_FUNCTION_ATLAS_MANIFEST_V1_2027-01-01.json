@@ -141,22 +141,22 @@
     },
     {
       "path": "EVIDENCE/EL19A_IGNITION_A2L_CHAIN_PROGRESS_2026-12-25.md",
-      "blob_sha": "source-pinned-at-execution",
+      "blob_sha": "34cf1d9db45cd26709dc7657d7f3ee38bbfae5b4",
       "scope": "ignition A2L chain families; target query/call patterns; symbol associations and unresolved suffix mapping"
     },
     {
       "path": "EVIDENCE/EL19A_0AB22_FUEL_PATH_RECONCILIATION_V3_2026-12-29.md",
-      "blob_sha": "source-pinned-at-execution",
+      "blob_sha": "f92ab412496238ad88de027941719f2a5960f6b1",
       "scope": "separate unresolved 0x0AB22 target candidate"
     },
     {
       "path": "EVIDENCE/EL19A_MAF_OPERATING_MODEL_FUEL_AFR_CHAIN_RECONCILIATION_2026-12-29.md",
-      "blob_sha": "source-pinned-at-execution",
+      "blob_sha": "e30aacac05cf136e9210677e66aa138bc3f59080",
       "scope": "0x0A552 main fuel trim and MAF/model writer-reader path"
     },
     {
       "path": "EVIDENCE/EL19A_AF_PI_P_TERM_INTEGRATOR_AND_STFT_HANDOFF_TRACE_2026-12-29.md",
-      "blob_sha": "source-pinned-at-execution",
+      "blob_sha": "8a06f8b8fd987afe252af05134342407b8029b0b",
       "scope": "A/F P/I control inputs and Bank1 STFT/LTFT writer paths"
     }
   ],
