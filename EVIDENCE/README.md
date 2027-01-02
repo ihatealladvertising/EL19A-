@@ -481,3 +481,5 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 - [Path-B selector-0x34 sub_30B2C return contract V25, 2027-01-02](EL19A_PATH_B_SELECTOR34_SUB_30B2C_RETURN_CONTRACT_V25_2027-01-02.md) — resolves child return classes: count-2 validation failure / other-count fallback return explicit 0; response-success branches return generic out-of-domain message/SCI state; nonzero-R4 helper branch returns 10 or E2|0x80. Clarifies the stack-held status overwrites helper R0 on the other-count fallback. RECORD_ONLY.
 
 - [Path-B selector-0x11 sub_30EF4 return contract V26, 2027-01-02](EL19A_PATH_B_SELECTOR11_SUB_30EF4_RETURN_CONTRACT_V26_2027-01-02.md) — traces both secondary-byte branches; each returns the generic message_update_state value, not a valid 0–8 outer state. RECORD_ONLY.
+
+- [Path-B selector-0x14 sub_2D0B4 return contract V27, 2027-01-02](EL19A_PATH_B_SELECTOR14_SUB_2D0B4_RETURN_CONTRACT_V27_2027-01-02.md) — distinguishes the temporary sub_2B734 message-state return from the final fixed R0=0x3A8, used as an indexed store offset and preserved by the epilogue; this value is outside outer states 0–8. RECORD_ONLY.
