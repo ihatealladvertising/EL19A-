@@ -75,7 +75,7 @@ The counter-to-class map is target-byte-derived from `0x13C1E–0x13C22 = 00 03 
 
 There are **two additional ICI0A class writers** to the same `FFFF85C4[0]` byte. They have different lookup semantics and are selected by different state-machine paths.
 
-### ICI0A early F2 mirror — PC `0x268CA`
+### ICI0A F2 mirror — PC `0x268CA`
 
 - The early ICI0A block at PCs `0x268BC–0x268CA` reads F2 from `FFFF1146`, indexes ROM table `0x13C23`, and stores the result to `FFFF85C4[0]` at `0x268CA`.
 - The first five bytes at `0x13C23–0x13C27` are `00 01 02 03 04`, an identity mapping over F2 values 0–4.
@@ -89,9 +89,13 @@ There are **two additional ICI0A class writers** to the same `FFFF85C4[0]` byte.
 - Table bytes `0x13C14–0x13C18` are `00 02 04 01 03`, so this Path-A writer remaps normal F2 values 1–4 to class values 2,4,1,3.
 - The adjacent `0x13C19` lookup is a separate companion state store at `FFFF1154); it is not the class byte written at `0x26D00`.
 
-The two ICI0A writers are not interchangeable: Path-A `0x26D00` remaps F2 through `0x13C14`, whereas the early `0x268CA` store mirrors F2 through `0x13C23`. Path A and Path B are opposite sides of the `FFFF8682.bit7` branch, so the Path-A remap is not executed on the Path-B leg. The early mirror can occur before the later Path-A/Path-B fork when its `FFFF8684.bit7` gate permits it.
+The two ICI0A writers are not interchangeable: Path-A `0x26D00` remaps F2 through `0x13C14`, whereas the `0x268CA` store mirrors F2 through `0x13C23`. Path A and Path B are opposite sides of the `FFFF8682.bit7` branch, so the Path-A remap is not executed on the Path-B leg. The `0x268CA` mirror is in the ICI0A code block after the earlier selector consumer described below.
 
-The ICI0A selector consumer then uses the class byte:
+### ICI0A selector consumer — PC `0x262E4`
+
+The ICI0A selector read/store block at PCs `0x262D6–0x262E4` is earlier in the same handler's code path than the class refresh blocks at `0x268CA` and `0x26D00`. No branch back from either later class store to `0x262D0` was found in the bounded control-flow check. Accordingly, the two ICI0A class writes prepare shared state for a subsequent selector pass; they are not the input to the earlier `0x262D6` read in that same pass. The IMI1E writer is in a separate interrupt service and may update the class before a later ICI0A selector read, depending on event chronology.
+
+The selector consumer then uses the class byte:
 
 - PC `0x2628A` tests `FFFF85C4[0]`; a zero class branches around the selector update.
 - PCs `0x26292–0x262B8` perform additional source/equality checks involving ROM bytes `0x8D8B` and `0x8D8A`.
@@ -108,7 +112,7 @@ The class-to-slot lookup at `0x13C0F` is `00 04 03 02 01` for class values 0–4
 |---|---|---|---|---|
 | IMI1E `0x27562` | Current `FFFF1101` renewal-state value | ROM `0x13C1E = [0,3,1,4,2]` | 3,1,4,2 | **2,4,1,3** |
 | ICI0A Path A `0x26D00` | F2 / `FFFF1146` | ROM `0x13C14 = [0,2,4,1,3]` | 2,4,1,3 | **3,1,4,2** |
-| ICI0A early mirror `0x268CA` | F2 / `FFFF1146` | ROM `0x13C23 = [0,1,2,3,4]` | 1,2,3,4 | **4,3,2,1** |
+| ICI0A F2 mirror `0x268CA` | F2 / `FFFF1146` | ROM `0x13C23 = [0,1,2,3,4]` | 1,2,3,4 | **4,3,2,1** |
 
 The IMI1E row applies only when its main-path class writer at `0x27560–0x27562` is reached (after the `FFFF866F.bit6` arming condition and intervening gates). It is **not** a claim that each of four successive GR1E edges maps directly to the displayed slots. The two ICI0A rows are separate control-flow paths: Path A's `0x26D00` remap is selected when `FFFF8682.bit7` is clear; the early `0x268CA` mirror has its own `FFFF8684.bit7` admission gate and can precede the later Path-A/Path-B fork.
 
@@ -178,3 +182,8 @@ This supersedes any reading of the composed table rows as “the first four GR1E
 ## 11. 2027-01-02 additional ICI0A class-writer correction
 
 A further fixed-PC audit found the ICI0A Path-A writer at `0x26D00`, which writes `ROM[0x13C14 + F2]` to `FFFF85C4[0]`. The table `0x13C14–0x13C18` is `00 02 04 01 03`, producing a different class permutation from the IMI1E `0x13C1E` table. The ICI0A early writer at `0x268CA` uses `0x13C23` (`00 01 02 03 04`) as an F2 identity mirror. This means at least three class producers exist; no unique runtime class source can be assumed. The source-specific compositions and gating are now in §4–§6. The `FFFF3382` result remains an internal event-slot selector, and the first-cylinder physical anchor remains open.
+
+
+## 12. 2027-01-02 same-handler ordering qualification
+
+The ICI0A selector consumer (`0x262D6–0x262E4`) appears before both ICI0A class-refresh stores (`0x268CA`, `0x26D00`) in the handler's control-flow region. The bounded branch-target search found no backward branch from those later stores to `loc_262D0`. Therefore the ICI0A writes are next-state/class refreshes for a subsequent selector service, not same-invocation feed-forward into the earlier `FFFF3382` store. A class value produced by IMI1E (`0x27562`) can be consumed by a later ICI0A invocation if it precedes that invocation; live interrupt priority and arrival chronology remain unobserved.
