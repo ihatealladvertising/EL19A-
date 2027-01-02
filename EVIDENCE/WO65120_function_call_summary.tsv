@@ -1,5 +1,5 @@
 # WO65120 call graph and ISR/dispatcher scheduler map
-# generator_version: WO65120-CALLGRAPH-1.2.0-ADJUDICATED-R6-B10
+# generator_version: WO65120-CALLGRAPH-1.2.0-ADJUDICATED-R6-B11
 # rom_path: EVIDENCE/VERSA f501.bin
 # rom_md5: 46991697c502052752a2cabcb84c9e27
 # rom_sha256: bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a
@@ -12,7 +12,7 @@
 # target_file_sha256: N/A (static graph; no supplied targets)
 # method_limits: summary aggregates resolved call-target edges, including bounded pointer-table alternatives and stack-proven register-indirect targets; an indirect table call can contribute multiple possible target edges at one call_pc
 # classification: structural call facts only; no semantic, physical or unit naming
-# call_summary_adjudication: recomputed from 6,422 resolved edges after R6 batch10; 2,068 rows; graph-derived counts reconciled.
+# call_summary_adjudication: recomputed from 6,426 resolved edges after R6 batch11; 2,068 rows; graph-derived counts reconciled.
 function	start_pc	callees	callers	calls_out	calls_in	first_call_pc	last_call_pc
 calculate_and_update_1C01	0599F0	sub_223FC,sub_22E10	prepare_85DF_and_19BF	3	1	00059A3A	00059A82
 calculate_bounded_correction_1088	046BC8	sub_22AB8,sub_22DF8	decay_1239_toward_zero_when_20BD_expires	2	1	00046D38	00046DCA
@@ -322,14 +322,14 @@ sub_22494	022494		process_runtime_table_value_5339E,sub_34200,sub_35262,sub_35F3
 sub_224B2	0224B2		sub_47DF6,sub_5A48C,sub_64A1C	0	3		
 sub_224C6	0224C6		sub_5A48C	0	3		
 sub_224D8	0224D8		sub_464B6,sub_6E3CC,sub_81C3C,sub_854BA,sub_AF290	0	12		
-sub_224EC	0224EC		INT_ATU31_IMI3B,sub_2251A,sub_22588,sub_22696,sub_229D0,sub_3723C,sub_39254,sub_3A178,sub_40F18,sub_47E7E,sub_49558,sub_498A8,sub_4B5B0,sub_4B94E,sub_4D33C,sub_50E5E,sub_51274,sub_5293C,sub_543CC,sub_54D1A,sub_75BF8,sub_7660C,sub_76736,sub_772D6,sub_77608,sub_7BD32,sub_7BF18,sub_7C136,sub_7D006,sub_7D758,sub_828D0,sub_84FB2,sub_85190,sub_8531E,sub_8566C,sub_86D9C,sub_8895A,sub_88CE0,sub_896EE,sub_89EA8,sub_91AD0,sub_9238E,sub_952EC,sub_959A4,sub_95C58,sub_95CDA,sub_95D62,sub_95FB2,sub_960A8,sub_97448,sub_97684,sub_97BBC,sub_9C194,sub_9CE90,sub_9DA34,sub_9DDCA,sub_9FA50,sub_9FE60,sub_A58AE,sub_A74D6,sub_A7730,sub_A77FC,sub_A78C8,sub_A79BA,sub_A7B36,sub_A81A0,sub_A8736,sub_AA9F4,sub_AAB92	0	641		
+sub_224EC	0224EC		INT_ATU31_IMI3B,sub_2251A,sub_22588,sub_22696,sub_229D0,sub_3723C,sub_39254,sub_3A178,sub_40F18,sub_47E7E,sub_49558,sub_498A8,sub_4B5B0,sub_4B94E,sub_4D33C,sub_50E5E,sub_51274,sub_5293C,sub_543CC,sub_54D1A,sub_75BF8,sub_7660C,sub_76736,sub_772D6,sub_77608,sub_7BD32,sub_7BF18,sub_7C136,sub_7D006,sub_7D758,sub_828D0,sub_84FB2,sub_85190,sub_8531E,sub_8566C,sub_86D9C,sub_8895A,sub_88CE0,sub_896EE,sub_89EA8,sub_91AD0,sub_9238E,sub_952EC,sub_959A4,sub_95C58,sub_95CDA,sub_95D62,sub_95FB2,sub_960A8,sub_97448,sub_97684,sub_97BBC,sub_9C194,sub_9CE90,sub_9DA34,sub_9DDCA,sub_9FA50,sub_9FE60,sub_A58AE,sub_A74D6,sub_A7730,sub_A77FC,sub_A78C8,sub_A79BA,sub_A7B36,sub_A81A0,sub_A8736,sub_AA9F4,sub_AAB92	0	642		
 sub_2251A	02251A	sub_224EC	sub_3A178,sub_454AE,sub_7631A,sub_76448,sub_7652C,sub_7660C,sub_76736,sub_772D6,sub_77608,sub_7BD32,sub_7BF18,sub_7C136,sub_7D006,sub_7D758,sub_828D0,sub_86D9C,sub_896EE,sub_91AD0,sub_9238E,sub_95208,sub_952EC,sub_97BBC,sub_9C194,sub_9CE90,sub_9FE60,sub_A58AE,sub_A74D6,sub_A7730,sub_A77FC,sub_A79BA,sub_A7B36	12	34	0002251C	00022574
 sub_22588	022588	sub_224EC,sub_228F0	sub_828D0,sub_9FE60,sub_A58AE	24	4	00022594	00022680
 sub_22696	022696	sub_224EC	sub_3A178,sub_7C136,sub_828D0,sub_88CE0,sub_9238E,sub_A74D6,sub_A7730,sub_A78C8	8	12	000226A4	000226F4
 sub_226E	00226E	sub_12FC,sub_1DA8,sub_226E,sub_33FE,sub_3446,sub_3B90	sub_226E	7	1	0000229C	0000243A
 sub_2270A	02270A		sub_9580C	0	2		
 sub_2272E	02272E	sub_2272E	INT_ATU31_IMI3B,sub_2272E,sub_48D2E,sub_71F74,sub_A6E1C	12	22	00022754	000227AC
-sub_227E4	0227E4	sub_227E4	INT_ATU31_IMI3B,sub_227E4,sub_38494,sub_50990,sub_71F74,sub_9C194,sub_9CE90,sub_9E164,sub_9E420,sub_9FE60,sub_A58AE,sub_A6E1C	20	72	0002280C	000228DA
+sub_227E4	0227E4	sub_227E4	INT_ATU31_IMI3B,sub_227E4,sub_38494,sub_50990,sub_71F74,sub_9C194,sub_9CE90,sub_9E164,sub_9E420,sub_9FE60,sub_A58AE,sub_A6E1C	20	75	0002280C	000228DA
 sub_228F0	0228F0		INT_ATU31_IMI3B,loc_36814,sub_22588,sub_22918,sub_3723C,sub_38592,sub_3C590,sub_3F700,sub_40790,sub_40C84,sub_416E4,sub_435EC,sub_4619C,sub_463E4,sub_464B6,sub_496FA,sub_4B94E,sub_4C752,sub_4D33C,sub_5A48C,sub_5BD7C,sub_64A72,sub_64BE6,sub_65730,sub_65EBA,sub_670A4,sub_67110,sub_6811A,sub_685A6,sub_6C4DC,sub_6EAAC,sub_6EB68,sub_6EBF8,sub_80120,sub_8016A,sub_801CC,sub_80448,sub_804DA,sub_81440,sub_81916,sub_819D8,sub_8566C,sub_859AA,sub_862D4,sub_896EE,sub_9908A,sub_9A8AC,sub_9AA0A,sub_9AA40,sub_9AA7E,sub_9AB7C,sub_9ACAA,sub_A988C,sub_A9B9E,sub_A9D80,sub_A9F70,sub_AA074,sub_AE6D6,sub_AEB6C,sub_AF290,sub_B1E1A,sub_B2300,sub_BCA30,sub_BD918,sub_BF34C,sub_BF814	0	308		
 sub_22918	022918	sub_228F0	INT_ATU02_ICI0A,sub_39962,sub_40790,sub_40C84,sub_64A72,sub_AE6D6	12	6	0002291A	00022972
 sub_22986	022986		sub_317C4,sub_3DA74,sub_4C608,sub_4C6A8,sub_64B5C,sub_81350,sub_BC3DE,sub_BDBE8	0	9		
@@ -923,7 +923,7 @@ sub_50DC2	050DC2		sub_506A0,sub_50A22,sub_51274	0	4
 sub_50E5E	050E5E	sub_21AC0,sub_224EC	sub_513AC	5	1	00050EAA	0005102C
 sub_50F4	0050F4		sub_54EA	0	1		
 sub_5119E	05119E		sub_513AC	0	1		
-sub_51274	051274	sub_224EC,sub_50D92,sub_50DC2	sub_513AC	9	1	00051294	00051366
+sub_51274	051274	sub_224EC,sub_50D92,sub_50DC2	sub_513AC	10	1	00051294	00051366
 sub_513AC	0513AC	sub_21AC0,sub_21BE4,sub_503E8,sub_5062C,sub_506A0,sub_50888,sub_50940,sub_50990,sub_509D6,sub_50A22,sub_50BDC,sub_50C66,sub_50E5E,sub_5119E,sub_51274	sub_50990	19	1	0005143E	00051C8E
 sub_51CFC	051CFC	sub_522A8	sub_28C36	1	1	00051DD6	00051DD6
 sub_51E48	051E48		sub_28C36	0	1		
@@ -1728,7 +1728,7 @@ sub_A659E	0A659E	sub_A0690,sub_A091A	sub_A6B30	2	1	000A6610	000A6620
 sub_A6650	0A6650	sub_21AC0,sub_22494,sub_9D26C,sub_A0690,sub_A091A	sub_A6B30	10	1	000A66D0	000A69C8
 sub_A6A44	0A6A44		sub_A6B30	0	1		
 sub_A6B30	0A6B30	sub_9FE60,sub_A04FE,sub_A05A4,sub_A0946,sub_A0CBA,sub_A1090,sub_A14F0,sub_A1A88,sub_A1D9E,sub_A1DBE,sub_A1F70,sub_A250A,sub_A2594,sub_A2BB0,sub_A2E84,sub_A31CC,sub_A333A,sub_A3942,sub_A3A88,sub_A3B98,sub_A4664,sub_A5090,sub_A58AE,sub_A659E,sub_A6650,sub_A6A44	sub_9D390	28	1	000A6B58	000A6DC0
-sub_A6E1C	0A6E1C	sub_2272E,sub_227E4	sub_7DD12,sub_86D9C,sub_88AB4,sub_91AD0,sub_9293A,sub_93DDE,sub_9C194,sub_9DA34,sub_9FA50,sub_A44D0,sub_A4664,sub_A8252,sub_A8736	5	27	000A6E6A	000A70D6
+sub_A6E1C	0A6E1C	sub_2272E,sub_227E4	sub_7DD12,sub_86D9C,sub_88AB4,sub_91AD0,sub_9293A,sub_93DDE,sub_9C194,sub_9DA34,sub_9FA50,sub_A44D0,sub_A4664,sub_A8252,sub_A8736	8	27	000A6E6A	000A70D6
 sub_A710C	0A710C		sub_9DA34	0	1		
 sub_A7124	0A7124		sub_A7150	0	1		
 sub_A7150	0A7150	sub_A7124	sub_70620	1	1	000A72FC	000A72FC
