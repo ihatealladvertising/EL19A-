@@ -59,12 +59,12 @@ This prior overlay remains a separate calibration/metrology layer. It does not s
 
 The primary object-level crosswalk is:
 
-`EL19A_MASTER_FUNCTION_CHAIN_CALC_FUNCTION_ROM_CORRELATION_V1_2027-01-01.tsv` (15 target-object rows).
+`EL19A_MASTER_FUNCTION_CHAIN_CALC_FUNCTION_ROM_CORRELATION_V1_2027-01-01.tsv` (27 integrated target-object/control-chain rows).
 
 Its supporting registers are:
 
-- `EL19A_MASTER_FUNCTION_NISSAN_SYMBOL_CORRELATIONS_V1_2027-01-01.tsv` — 15 symbol/function/candidate rows, including rejected and target-only candidates.
-- `EL19A_MASTER_FUNCTION_CHAIN_PATTERN_COMPARISONS_V1_2027-01-01.tsv` — 3 subsystem chain comparisons.
+- `EL19A_MASTER_FUNCTION_NISSAN_SYMBOL_CORRELATIONS_V1_2027-01-01.tsv` — 23 symbol/function/candidate rows, including rejected and target-only candidates.
+- `EL19A_MASTER_FUNCTION_CHAIN_PATTERN_COMPARISONS_V1_2027-01-01.tsv` — 9 subsystem/diagnostic chain comparisons.
 - `EL19A_MASTER_FUNCTION_SYMBOL_CHAIN_COMPARISON_V1_2027-01-01.md` — detailed multi-source interpretation and next discriminators.
 - `EL19A_MASTER_FUNCTION_ATLAS_MANIFEST_V1_2027-01-01.json` — exact source hashes, donor identities, output hashes and coverage counts.
 
@@ -96,7 +96,7 @@ The object-level Nissan correlation ledger has been extended beyond the initial 
 - **Paired coolant corrections:** `0x0E46C/0x0E47C` in `FN_044C60`, correlated with V6 `mTADVC1/mTADVC2`. Target implicit axes step 400 RPM and 10°C. No donor cells or scale are transferred.
 - **Cranking/start retard:** `0x0E590` in `FN_044FDA`, candidate V6 symbol `mTCRADV`. Nissan US20020026925A1 supplies a partial strategy comparison for ignition-count/time and coolant/restart-qualified cranking retard; target equivalence of those states is not proven.
 - **Two-stage initial retard:** `0x0EA0C` then `0x0EA14` in `FN_045AB6` (K2Y then K1), with V6 `mTKADVA/mTKADVR) family candidates.
-- **Five-window initial retard:** `0x0F312/0x0F316/0x0F31A/0x0F31E/0x0F322` in `FN_046744`, correlated with the V6 `mTTRADV1/2/22/3/4` family. Suffix-to-address mapping stays unresolved.
+- **Five-window initial retard:** `0x0F312/0x0F316/0x0F31A/0x0F31E/0x0F322` in `FN_045AB6` (`sub_45AB6`), correlated with the V6 `mTTRADV1/2/22/3/4` family. Source report §15 offers a provisional ordinal suffix map; it is not a proven target semantic mapping.
 - **High/regular torque-down retard:** `0x0EAB8/0x0EAC8`, selected by `FFFF1D7D.bit7`, correlated with `mTKMRTRQH/mTKMRTRQR).
 - **Cold-start candidate:** `0x1064C` plus `0x1063C) remains provisional against `mTFNCRADV`; target query `U16[FFFF84F8]<<8) is raw and no donor RPM axis is transferred.
 
@@ -105,7 +105,7 @@ All these are intermediate retard contributions, not final spark advance. Target
 ### Fuel and A/F control
 
 - `0x0A552) retains **Main Fuel Trim** as the target label. The existing target trace records `loc_379B0) → `FFFF18DC) writer and `sub_37424) reader; the neighboring MAF/model route includes `0x094EE), `FFFF183C) and `FFFF84AC). Physical airflow units and an injector-duration edge remain unproven.
-- `0x0AB22) stays a separate unresolved 8×8 target candidate, not merged with `0x0A552) or assigned a donor label.
+- `0x0AB22` remains separate from `0x0A552`, but its stock path is target-traced: RPM/load-like 8×8 lookup → 129/130 hysteresis → `FFFF1C9C` → `FFFF1C9A` → `sub_5425C` per-channel fuel calculation. It is not a continuous AFR command; physical units and injector-on-time remain open.
 - `sub_56B3C) creates the signed A/F controller inputs at `FFFF1054+0x420/+0x422); `loc_55264) writes Bank-1 STFT to `FFFF1C6C); `sub_50888(0)) writes Bank-1 LTFT to `FFFF1C82). The LTFT writer hunt is already closed and not repeated.
 - No direct Nissan A2L FUNCTION_LIST or patent match is claimed for the A/F PI/trim chain in this extension. It is retained as a target-proven chain with the donor relationship still open. `FFFF1C6E) remains alignment only and `FFFF1C84) inactive.
 
@@ -119,3 +119,13 @@ Updated comparison detail: `EL19A_MASTER_FUNCTION_SYMBOL_CHAIN_COMPARISON_V1_202
 4. Verify all graph shards and coverage denominators, then complete WO acceptance. WO90394 remains IN_PROGRESS; no semantic exhaustiveness claim is made.
 
 **Change control:** read-only target and donor evidence integration. No ROM/LST/A2L/XML/XDF/calibration values, tooling, tests, workflows, workbook, ECU state or hardware were changed.
+
+
+## 7. Diagnostic / monitor extension and current correlation counts
+
+The machine-readable overlay now contains **23 Nissan-symbol rows, 9 chain-pattern comparisons and 27 integrated object/control-chain rows**. The additional diagnostic work preserves two distinct dispositions:
+
+- **Misfire negative control:** `sub_795AE` compares a byte threshold against four UWORD operands and sets an aggregate at two-or-more matches. The prior assignment of `0x894D/0x894E` to `mMFNID/mMFPID` is withdrawn: those symbols align to target `0x894A/0x894B`; `0x894D/0x894E` align to `mMFSPC/mMFSPE`, whose descriptions do not match the target threshold role. No exact donor calculation is accepted. US5920008A is broad pattern context only; US8136390B2 is a different algorithm family.
+- **Z17 monitor architecture:** `sub_A6B30` dispatches ordered, gated monitor children; `sub_ABD58` independently evaluates mask/snapshot/runtime qualification; `sub_71F74` persists shared diagnostic records. Do not infer direct child-to-slot mappings. No Nissan A2L symbol/function or generic monitor patent analogue was accepted.
+
+The fuel overlay also corrects the former open-candidate wording for `0x0AB22`: its reader, axes, hysteresis, stock writer arbitration and downstream per-channel fuel-correction dependency are traced, while physical AFR/load units and electrical injector-on-time remain open. `0x0A552` Main Fuel Trim and the Bank-1 A/F P/I → STFT/LTFT chain remain separate.
