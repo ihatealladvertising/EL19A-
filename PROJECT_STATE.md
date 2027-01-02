@@ -1,5 +1,13 @@
 # EL19A Project State
 
+## Current static checkpoint — 2027-01-02 (Path-B State-6 selector 0x3B, V35)
+
+Published `EVIDENCE/EL19A_PATH_B_SELECTOR_3B_SUB_308B0_RETURN_CONTRACT_V35_2027-01-02.md` for the count-below-2 State-6 child `sub_308B0`.
+
+- The child has one common epilogue/RTS. Its three completed response routes are: zero-first-byte response through `sub_2B734`; accepted nonzero-header response through nested `sub_30AD4` and then `sub_2B734`; and invalid/default response through `sub_30830`.
+- The nested `sub_30AD4` helper's delay slot increments R5 only; its epilogue preserves R0. The parent returns directly from that nested helper to its own preserving epilogue.
+- By V20, both finalizer families propagate generic message-state R0, outside outer states 0–8. No fixed/state-valued return override was found. No live failure is inferred. RECORD_ONLY; full flash chain remains NO-GO. No ROM/calibration/XML/XDF/A2L/tool/ECU/hardware change.
+
 ## Current static checkpoint — 2027-01-02 (Path-B State-6 selector 0xAC, V34)
 
 Published `EVIDENCE/EL19A_PATH_B_SELECTOR_AC_SUB_2FEFC_RETURN_CONTRACT_V34_2027-01-02.md` for the count-below-2 State-6 child `sub_2FEFC`.
