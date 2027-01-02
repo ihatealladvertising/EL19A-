@@ -66,29 +66,51 @@ For these two contexts, the descriptor-index bytes are:
 
 This is a path-specific result. It cannot be transferred to every call of `sub_B512A`.
 
-## Nonstandard context supplied by sub_B66AC
+## Enumerated callsites and first-level context domain
 
-A separate target in the `sub_B49D0` callback map is `sub_B66AC` (descriptor ID 6). Its path is relevant because it calls `sub_B512A` at `0xB6B96` and passes `R4=U8[GBR+0]` in the delay slot (`0xB6B98)); the inherited GBR is `FFFF3DA4` on this callback path. Therefore its first-level context selector is the current byte at `FFFF3DA4`, not the parser's fixed 0/1 caller argument.
+The pinned listing contains **27 machine call instructions** targeting `sub_B512A` (48 textual references including the function label and literal pointers). Their first-level R4 provenance is now reconciled as follows:
 
-The writer/reset evidence for `FFFF3DA4` is:
+- **25 callsites** source R4 from the channel byte `U8[FFFF3BA0]` (some load through R6/R7; two read `@(0,GBR)` after the caller explicitly sets GBR to `FFFF3BA0`):
+  `0xB547A, 0xB5562, 0xB58E8, 0xB5CFC, 0xB6168, 0xB68B6, 0xB6A90, 0xB6B96, 0xB6DCA, 0xB756A, 0xB7866, 0xB7988, 0xB7A34, 0xB7A5E, 0xB7AA2, 0xB7DCE, 0xB80BA, 0xB9E30, 0xBAA7C, 0xBAB74, 0xBABDE, 0xBB342, 0xBB484, 0xBBF08, 0xBCA00`.
+- **One callsite**, `0xB4B4E` inside `sub_B49D0`, passes R12 directly. The two direct callers of `sub_B49D0` pass R4=1 (`0xB4D86/0xB4D88`) or R4=0 (`0xB4DB8/0xB4DBA`), so this path supplies context 1 or 0.
+- **One callsite**, `0xBB662` inside `sub_BAE96`, reads R4 from `U8[GBR+0]`. Its parent sets GBR to ROM address `0x16750`; the hash-verified ROM byte at `0x16750` is `0x01`. This call therefore supplies context 1, not an arbitrary event-code byte.
 
-- reset: `sub_B4B86` calls `sub_B4226` and stores returned R0 to `FFFF3DA4` in the delay slot at `0xB4C0C`;
-- `sub_B4226` sets R0 to zero at `0xB4258`, copies it to R1 at `0xB425C`, then restores R0 from R1 at `0xB4268` before returning at `0xB4274). The reset store therefore writes zero;
-- the direct byte writer at `0xB5466` stores one of the explicitly matched input bytes `0x81, 0xC0, 0x85, 0xFA, 0xFB` when `sub_B5428` sees R5=1 and the incoming first byte equals one of those five constants.
+The `FFFF3BA0` byte has two direct writers in the corrected RAM crosswalk: `sub_B49D0` stores its incoming R12, and `sub_B4B86` resets it to `0xFF`. Combined with the two direct callers above, the enumerated callsite set has first-level context candidates **`{0,1,0xFF}`**.
 
-For the traced reset/handler path, this gives first-level context candidates `0x00` or one of `{0x81,0x85,0xC0,0xFA,0xFB}`. The second-level selector is then read from `FFFF3DA9 + 4*context`. For nonzero event codes, these are separate RAM locations outside the ordinary context-0/context-1 parser selector bytes. Their complete upstream producers and legal byte domains have not been established in the current crosswalk. Do not substitute the ordinary 0..23 map domain for those locations.
+### Correction: sub_B66AC does not pass the FFFF3DA4 event code
 
-## Other callers and remaining caller-domain gap
+The earlier interpretation that `sub_B66AC` passes `U8[FFFF3DA4]` as R4 was incorrect. At its callsite `0xB68B6`, the delay slot at `0xB68B8` is `mov.b @r6,r4`, and R6 was loaded from `off_B68D4=FFFF3BA0` at `0xB68B0`. The separate event-code byte at `FFFF3DA4` is inspected and updated by the callback logic, but is not the `sub_B512A` first-level context argument. The other apparent nonstandard `@(0,GBR)` callers are also channel-based: `sub_B6AC8` sets GBR=`FFFF3BA0`, `sub_B7890` sets GBR=`FFFF3BA0`, and `sub_B5524` sets GBR=`FFFF3BA0`.
 
-The pinned listing contains 48 textual references to `sub_B512A`, including the function label, literal pointers and machine callsites. Several callsites pass `U8[FFFF3BA0]`; the corrected RAM crosswalk shows `sub_B49D0` writes R12 there and `sub_B4B86` resets it to `0xFF`. Other callsites pass a byte from their current GBR context or a stack/register-derived value. Those must be adjudicated per caller; neither the R4 context selector nor the +1 descriptor index can be assumed to be 0/1 across the entire routine's call graph.
+## Second-level selector provenance
 
-This pass does not promote every caller to a shared context domain, and it does not prove that the second-level index is globally limited to 0..23, 38, or 42. The UBYTE read allows a static arithmetic range of 0..255; the legal memory/table domain and safe record extent are not proven by the instruction alone.
+For first-level context 0 or 1, `sub_B512A` reads the second-level descriptor ID from `FFFF3DA9` or `FFFF3DAD`. The normal parser writer is `sub_B49D0` at `0xB4AF6`: after a non-`0xFF` translation result, it stores the selected map ID into the +1 byte of the selected four-byte context record. The complete 128-byte ROM translation `0x165F0..0x1666F` emits only `{0} ∪ [2,23]`; it never emits ID 1. `sub_B4B86` initializes both channel selector bytes to `0xFF` at `0xB4BCE` and `0xB4BFA`. A rejected map result leaves the prior selector unchanged.
+
+For each selector in the mapped set `{0} ∪ [2,23]`, the raw table dword `U32[0x163C4+24*ID]` is exactly zero. Thus the known successful-parser path reaches the local `tst R6` at `0xB5270` with R6=0, and `bt/s` at `0xB5272` skips the `JSR @R6` at `0xB5280`.
+
+The reset selector `0xFF` is different: it indexes `0x163C4+24*0xFF = 0x17BAC`, where the hash-verified ROM contains `0xFFFFFFFF`. This is nonzero, so the local null guard does not suppress the call; the JSR operand becomes the invalid/out-of-table value `0xFFFFFFFF`, not a valid descriptor target.
+
+### Remaining selector-writer qualification
+
+The main identified writer is the dynamic `sub_B49D0` store at `0xB4AF6`, and reset initializes the standard channel selectors to FF. Several other apparent byte stores at offset +1 have been traced to unrelated objects rather than the selector bytes:
+
+- `0xB4A9C` copies byte +1 between RAM receive buffers `FFFF3BA4` and `FFFF3DBC`.
+- `0xB5218` writes byte +1 into the selected receive buffer used by the current `sub_B512A` transaction; it does not write the selector byte.
+- `0xB774A` is in `sub_B75A4`, which sets R14 from incoming R4 (the receive-buffer pointer passed by the callback at `0xB4B70)); this is a payload-buffer write.
+- `0xB7D2C` / `0xB7DB8` in `sub_B7B88`, `0xB7F9E` / `0xB7FE4` / `0xB8082` in `sub_B7E24`, and `0xBC960` / `0xBC97E` in `sub_BC638` similarly write into callback input buffers whose base is passed in R4, not the four-byte context records.
+- `0xB360A) and `0xB3258) use GBR=`FFFF2F00` and write unrelated protocol state; they are not channel-selector writes.
+
+The remaining older unresolved alias-xref candidates have not all been proven unable to alias the two selector addresses. Therefore do not elevate `{0} ∪ [2,23]` to an unconditional global selector invariant for every possible state. The 38/42 entries are confirmed ROM table contents but are **not** emitted by the normal 128-byte parser map; no dynamic source for those values has been established in this pass.
+
+## Context-FF case
+
+For first-level context `R14=0xFF`, the context record is not either standard channel record: the status byte is `FFFF3DA8+4*FF = FFFF41A4`, and the second-level selector byte is `FFFF41A5`. The corrected RAM crosswalk has no entries for those addresses, so their initialization, writer set, status-gate reachability and selector value are unknown. Do not infer that context FF uses `FFFF3DA9` or `FFFF3DAD`, nor that its selector is in the normal map domain.
 
 ## Disposition
 
-- `0xB5280`: **remain unresolved globally**. The local null guard is confirmed. Descriptor entries 38 and 42 both contain the exact code pointer `0x50000`. The complete first-level caller context domain and second-level index producer/domain are not fully bounded.
-- Standard parser contexts 0/1 after a successful `sub_B49D0` translation yield IDs `{0} ∪ [2,23]`, whose +0x14 fields are zero, so those specific calls are skipped by the null guard.
-- The `sub_B66AC` inherited-GBR route can supply a distinct first-level context from `FFFF3DA4); its second-level selector byte remains unbounded for nonzero context values.
+- `0xB5280`: **remain unresolved globally**. The local null guard is confirmed. Descriptor entries 38 and 42 both contain `0x00050000`, but the normal parser map does not emit those IDs. For mapped channel IDs 0 and 2..23 the +0x14 field is zero and the call is skipped; selector FF loads `0xFFFFFFFF` from `0x17BAC` and is not suppressed by the null guard.
+- The enumerated first-level R4 sources are `{0,1,0xFF}`; the previous FFFF3DA4/event-code interpretation for the sub_B66AC caller is superseded.
+- Context FF uses a separate unverified context record at `FFFF41A4/FFFF41A5`; its selector is not bounded by the evidence currently available.
+- The selector writer inventory is not fully closed against every unresolved indexed/pointer-alias store, so no global selector-domain promotion is made.
 
 No target edge is promoted from the 38/42 samples alone. No generated graph, node, function index, unresolved register, summary or typed-relationship product is modified.
 
