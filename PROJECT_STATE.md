@@ -1,5 +1,15 @@
 # EL19A Project State
 
+## Current static checkpoint — 2027-01-02 (Path-B State-6 selector 0xA3, V31)
+
+Published `EVIDENCE/EL19A_PATH_B_SELECTOR_A3_SUB_2F324_RETURN_CONTRACT_V31_2027-01-02.md` for the count-below-2 State-6 child `sub_2F324`.
+
+- The complete function body has exactly two JSR sites (`sub_21BE4` at `0x2F34C`, `sub_2B734` at `0x2F444`) and one RTS at `0x2F45A`.
+- The first helper result is overwritten in the JSR delay slot by `R0=3`, consumed as the loop bound at `0x2F35C`; it is not returned.
+- All internal loop/branch paths converge on the final `sub_2B734` call. Its delay slot changes R5 only; the remaining epilogue preserves R0.
+- Under the V20 finalizer proof, every traced completed exit propagates generic message-state R0 outside outer states 0–8. This will miss the outer explicit state comparison chain if stored and consumed as-is, but no runtime failure is inferred.
+- RECORD_ONLY; full flash chain remains NO-GO. No ROM, calibration, XML/XDF, A2L, tool, ECU state or hardware change.
+
 ## Current static checkpoint — 2027-01-02 (Path-B State-6 selectors 0x21 / 0x22, V30)
 
 Published `EVIDENCE/EL19A_PATH_B_SELECTOR21_AND_SELECTOR22_RETURN_CONTRACT_V30_2027-01-02.md` for the count-below-2 State-6 child selectors.
