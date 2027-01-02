@@ -2060,3 +2060,13 @@ No live command, accepted buffer, state transition, or flash operation is observ
 - Generic `sub_30830 → sub_2B734 → message_update_state` propagates a raw SCI1/control-state value in `R0` (phase-nonzero + E2.bit4 returns E2 byte; otherwise SCR1|0x84). This is not normalized to an outer-state code.
 - Explicit state-like branches include selector `BF` at count 4 with secondary `FFFF8004=1`, returning 5 and writing `FFFF8440=5`; selector `27` has distinct validated secondary `1` / `2` paths returning 1 / 2 and updating `FFFF8440); dedicated selector `82` can return the updated E3 byte after setting bit6.
 - The rest of the larger child handlers still require per-exit auditing. No actual command/event, accepted message, outer-state transition, or flash erase/program operation is observed. RECORD_ONLY; full flash chain NO-GO.
+
+
+## 2027-01-02 — V19: State-6 return-domain versus outer-state admission
+
+`EVIDENCE/EL19A_PATH_B_STATE6_RETURN_VALUES_VERSUS_OUTER_STATE_ADMISSION_V19_2027-01-02.md` traces the next invocation of `sub_2B4A4` after a State-6 return.
+
+- The outer routine has explicit handling for state values 0 through 8: 0/1/2/3/4/5/6/7/8 each has a dedicated branch or gate in `0x2B4A4–0x2B728`. State 6 calls `sub_2C2C0` and stores the child's raw R0; the current invocation then exits.
+- State-6 child returns 1, 2, and 5 identified in V18 correspond to defined next outer paths (State 1, State 2, and State 5 respectively).
+- A nonzero return outside 0–8 is not mapped to any handler: it passes the comparisons for 3, 8, 5, 6, and 7 and exits at `0x2B72A`. Generic message-builder returns and the selector-82 E3 return are register-derived and not yet proven to be constrained to 0–8.
+- This proves a static return-domain compatibility risk, not an observed no-op, lockup, or live state transition. Remaining child exits require per-route auditing. RECORD_ONLY; full flash chain NO-GO.
