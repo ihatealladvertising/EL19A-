@@ -1,5 +1,14 @@
 # EL19A Project State
 
+## Current static checkpoint — 2027-01-02 (Path-B State-6 selector 0xA4, V33)
+
+Published `EVIDENCE/EL19A_PATH_B_SELECTOR_A4_SUB_2F864_RETURN_CONTRACT_V33_2027-01-02.md` for the count-below-2 State-6 child `sub_2F864`.
+
+- The child has one common RTS/epilogue. Completed exits return generic `sub_2B734/sub_30830` message-state values, direct `sub_2B792(R4=0xA4,R6=3)` values (`0x0A` or `FFFF82E4|0x80`), fixed `R0=0x674`, or fixed `R0=0x8D`.
+- The direct helper branch is reached by the FFFF9BFF bit gates or a specific staged-header path. The helper's R4-nonzero/R6=3 return was traced: the generic helper result in one branch is overwritten with literal 0x0A.
+- The `0x674` path uses the sub_2BD74 result to compute a store value, then returns the reloaded index 0x674. The `0x8D` path clears bit 2 of a status byte, then reloads the index 0x8D before epilogue; neither status byte is returned.
+- All identified return classes are outside outer states 0–8. This is a static return-domain result, not proof of a live failure or transaction. RECORD_ONLY; full flash chain remains NO-GO. No ROM/calibration/XML/XDF/A2L/tool/ECU/hardware change.
+
 ## Current static checkpoint — 2027-01-02 (Path-B State-6 selector 0x12, V32)
 
 Published `EVIDENCE/EL19A_PATH_B_SELECTOR12_SUB_2F6E8_RETURN_CONTRACT_V32_2027-01-02.md` for the count-below-2 State-6 child `sub_2F6E8`.
