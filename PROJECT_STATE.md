@@ -1834,3 +1834,18 @@ The Stage-16 Path-B / SCI1 review now resolves the local progression and qualifi
 - PC1 remains the best-supported interpretation of PCDR_W.bit1 under SH7058 POR defaults; its actual board signal and voltage remain unobserved.
 
 Controlling trace: EVIDENCE/EL19A_BFR7B_SELECTOR_AND_UPSTREAM_DATAFLOW_2026-12-31.md §§21–23 and its final corrective addendum. Supporting traces and corrections are appended to CONTROL/WO90391.md, CONTROL/WO90375.md, EVIDENCE/EL19A_PATH_B_POLLER_AND_FLASH_HANDOFF_RECONCILIATION_V1_2026-12-31.md, and EVIDENCE/EL19A_FFFF8566_WRITER_REACHABILITY_AND_SCI1_INGRESS_GATES_V2_2026-12-31.md. Static only; no accepted CAN/SCI frame, live progression, physical pin measurement, or hardware activity is established. No ROM, calibration, XML/XDF, A2L, LST or tooling changes.
+
+
+## 2027-01-01 — WO90394 Master Xref Pool / metrology / RAT_FUNC integration extension
+
+Published an additive source-preserving calibration/metrology graph layer for WO90394:
+
+- `EVIDENCE/EL19A_MASTER_FUNCTION_XREF_METROLOGY_NODES_V1_2027-01-01.tsv`
+- `EVIDENCE/EL19A_MASTER_FUNCTION_XREF_METROLOGY_RELATIONSHIPS_V1_2027-01-01.tsv`
+- `EVIDENCE/EL19A_MASTER_FUNCTION_XREF_METROLOGY_INTEGRATION_V1_2027-01-01.md`
+
+The integration uses Master Xref Pool v1.3.0 artifact 18269867837 (ZIP SHA-256 `b2462f3dcd42f8609ae87105865ddb27486b3397998ec0851b3ab5c8ed52c775`), current target metrology register V2 (blob `a65c6eb040c1f472b09ddd54bef71f89080058b4`), corrected RAT_FUNC direction audit V2 (blob `e2286acddabe7f17b20831d38e07ecbc95681796`), and the WO90390 runtime-edge ledger (blob `50fb02e640bd6f42e1393567ea36db9f1648550d`).
+
+Graph validation: 305 typed nodes, 344 unique directed relationships, 45 WO90390 runtime-path rows, 55 code-label references, 129 RAM-field references and 22 RAT_FUNC audit records; zero dangling references and zero duplicate semantic edges. A2L sources/methods remain keyed by source hash plus source-local identifier. RAT_FUNC declared PHYS→INT and analytic inverse INT→PHYS are separate. Target axes and donor Z factors remain separate; no donor unit is promoted without target arithmetic proof.
+
+This is an additive enrichment only. WO90394 remains OPEN: the whole-image function index, structural relationship graph, Nissan multi-layer chain correlation outputs and original acceptance criteria are not claimed complete. No ROM, calibration XML/XDF, axes/scalings, calibration values, tools, ECU state or hardware changed.
