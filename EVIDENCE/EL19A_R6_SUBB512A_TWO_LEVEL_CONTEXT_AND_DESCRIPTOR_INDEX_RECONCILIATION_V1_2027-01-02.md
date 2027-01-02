@@ -87,7 +87,7 @@ For first-level context 0 or 1, `sub_B512A` reads the second-level descriptor ID
 
 For each selector in the mapped set `{0} ∪ [2,23]`, the raw table dword `U32[0x163C4+24*ID]` is exactly zero. Thus the known successful-parser path reaches the local `tst R6` at `0xB5270` with R6=0, and `bt/s` at `0xB5272` skips the `JSR @R6` at `0xB5280`.
 
-The reset selector `0xFF` is different: it indexes `0x163C4+24*0xFF = 0x17BAC`, where the hash-verified ROM contains `0xFFFFFFFF`. This is nonzero, so the local null guard does not suppress the call; the JSR operand becomes the invalid/out-of-table value `0xFFFFFFFF`, not a valid descriptor target.
+The reset selector `0xFF` is different: after the standard context's status bit 2 has been set by the relevant helper/lifecycle path, it indexes `0x163C4+24*0xFF = 0x17BAC`, where the hash-verified ROM contains `0xFFFFFFFF`. This is nonzero, so the local null guard does not suppress the call; the JSR operand becomes the invalid/out-of-table value `0xFFFFFFFF`, not a valid descriptor target. If status bit 2 is still clear, `sub_B512A` diverts through `sub_B52CE` and returns without executing the R6 JSR on that invocation.
 
 ### Remaining selector-writer qualification
 
@@ -104,6 +104,10 @@ The remaining older unresolved alias-xref candidates have not all been proven un
 ## Context-FF case
 
 For first-level context `R14=0xFF`, the context record is not either standard channel record: the status byte is `FFFF3DA8+4*FF = FFFF41A4`, and the second-level selector byte is `FFFF41A5`. The corrected RAM crosswalk has no entries for those addresses, so their initialization, writer set, status-gate reachability and selector value are unknown. Do not infer that context FF uses `FFFF3DA9` or `FFFF3DAD`, nor that its selector is in the normal map domain.
+
+### Status-gate lifecycle nuance
+
+At reset, `sub_B4B86` writes selector FF to the two standard channel bytes `FFFF3DA9/FFFF3DAD` and clears status bit 2 in the two standard status bytes `FFFF3DA8/FFFF3DAC` (the mask `AND #0xFB` occurs at `0xB4BC2` and `0xB4BEE`). At `sub_B512A` entry, a clear status bit 2 takes the `0xB52BA` path to `sub_B52CE` and returns without reaching `0xB5280`. That helper may set bit 2 at the selected context status byte (`0xB52F6–0xB52FA)) when its local conditions are met, but it does not write the context's +1 selector byte. Therefore a later call can pass the status gate while the selector remains its prior value. For context `0xFF`, neither the status byte at `FFFF41A4` nor selector byte at `FFFF41A5` has an identified initializer/writer in the current evidence set; do not assume the helper establishes a valid selector.
 
 ## Disposition
 
