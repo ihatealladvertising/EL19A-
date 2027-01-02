@@ -2373,4 +2373,15 @@ No ROM bytes, calibration cells, axes, ECU state or hardware were changed.
 
 - Port D mux clarification: in the later active `sub_258A4` configuration, `PDCRH=0x0055` selects PD8/PULS0, PD9/PULS1, PD10/PULS2 and PD11/PULS3 APC outputs. Prior `PD8–PD11` GPIO-input/discrete-sensor interpretations and associated PDDR descriptions are withdrawn; PDDR is the data register, and those references are APC output/state qualification. The distinct PHASE receiver candidate is PD4/TIO1E.
 
-- GR1E downstream boundary: `INT_ATU12_IMI1AE` at PC `0x27034` subtracts retained word `FFFF1290` (`FFFF1054+0x23C`) from captured GR1E and stores the delta at `FFFF1C50` (`FFFF1990+0x2C0`). The ISR also writes a GR1E-derived calculated value to `FFFF85E4` at PC `0x271F2`; a separate consumer later uses `FFFF85E4` to calculate `FFFF8596`. This confirms interval processing, but no direct GR1E-derived path to `FFFF85C4` / `FFFF3382` phase-cylinder selection or counter-to-angle conversion is established.
+- GR1E interval side-path: `INT_ATU12_IMI1AE` at PC `0x27034` subtracts retained word `FFFF1290` (`FFFF1054+0x23C`) from captured GR1E and stores the delta at `FFFF1C50` (`FFFF1990+0x2C0`). The ISR also writes a GR1E-derived calculated value to `FFFF85E4` at PC `0x271F2`; a separate consumer later uses `FFFF85E4` to calculate `FFFF8596`. `FFFF85E4` is shared timer-derived state: the ICI0A-side `sub_257AC` also writes it from its own capture history. Do not treat it as a unique cam-phase/angle sample or as the direct selector bridge.
+
+
+## 2027-01-02 — GR1E phase-class to event-slot selector bridge
+
+- `INT_ATU12_IMI1AE` reads and services GR1E, then under its handler gates increments `FFFF1101` at PCs `0x26FFE–0x27022`.
+- Later in the same handler, PCs `0x27546–0x27558` use `FFFF1101` to select ROM table `0x13C1E` for indices 0–4; indices 5+ take the `IVECT1` sentinel path (low byte `0x4E`).
+- PCs `0x27560–0x27562` store the selected class byte to both `FFFF1146` (F2 staging) and `FFFF85C4[0]`.
+- The ICI0A path can mirror F2 back into `FFFF85C4[0]` via ROM `0x13C23` at PC `0x268CA`. Its selector consumer reads that class at `0x262D6`, maps through ROM `0x13C0F` at `0x262DE`, and stores the resulting internal slot to `FFFF3382` at `0x262E4`, subject to nonzero-class, source equality and event-validity gates.
+- Composition for valid counter values: `FFFF1101` 1→class 3→slot 2; 2→1→4; 3→4→1; 4→2→3. Counter 0 maps to class 0 and skips the selector update; 5+ maps to sentinel `0x4E`, not a promoted valid slot.
+- This statically closes the GR1E/IMI1E-to-`FFFF3382` dataflow via the renewal-counter/class route. It does not prove live ISR chronology, last-writer precedence between IMI1E and ICI0A, a physical cylinder identity for slots, the cylinder-1 anchor, ECM65-to-PD4 board continuity, or any timer-count-to-angle conversion. The physical firing order 1–3–4–2 and coil ECM terminals 17/22/21/18 remain an external reference, not a proven slot mapping.
+- `EVIDENCE/EL19A_GR1E_PHASE_CLASS_TO_FFFF3382_EVENT_SELECTOR_TRACE_V1_2027-01-02.md` is the detailed record. No ROM/calibration/XML/XDF/A2L/axis/hardware/ECU changes.
