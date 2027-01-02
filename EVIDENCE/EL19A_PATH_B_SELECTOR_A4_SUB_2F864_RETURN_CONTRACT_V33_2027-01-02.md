@@ -46,7 +46,7 @@ The other `sub_2B792` calls at `0x2F92C), `0x2F9D8), and `0x2FA64` do not return
 
 ## Generic finalizer paths
 
-The validation/default path at `0x2F97E–0x2F988` calls `sub_30830(R4=0xA4,R5=0x12`) and reaches the common epilogue without replacing R0.
+The validation/default path at `0x2F97E–0x2F988` calls `sub_30830(R4=0xA4,R5=0x12)` and reaches the common epilogue without replacing R0.
 
 The other response-completion paths use `sub_2B734):
 - the main staged-response branch reaches `loc_2FB4E) after the `sub_2B792` helper at `0x2F92C);
