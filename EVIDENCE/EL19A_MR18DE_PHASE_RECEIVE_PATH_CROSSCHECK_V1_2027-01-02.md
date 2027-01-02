@@ -33,12 +33,12 @@ Target routine `sub_258A4` configures Port D from the port-register block:
 
 | Target PC | Register | Value | Meaning |
 |---|---|---:|---|
-| `0x258EC` | PDDR `FFFFF746` | `0x0F02` | Port D data/direction setup |
+| `0x258EC` | PDDR `FFFFF746` | `0x0F02` | Port D data-register initialization; PDDR is not the direction register |
 | `0x258F0` | PDIOR `FFFFF740` | `0x30EF` | PD4 direction bit 4 is 0 (input) |
-| `0x258F4` | PDCRH `FFFFF742` | `0x0055` | High Port D mux settings |
-| `0x258FA` | PDCRL `FFFFF744` | `0x0104` | PD4MD, bit 8, is 1 |
+| `0x258F4` | PDCRH `FFFFF742` | `0x0055` | PD8/PULS0, PD9/PULS1, PD10/PULS2, PD11/PULS3 alternate outputs |
+| `0x258FA` | PDCRL `FFFFF744` | `0x0104` | PD4MD bit 8 selects TIO1E; bit 2 also selects PD1/TIO1B |
 
-The Renesas SH7058 manual defines PD4MD as the selector for PD4/TIO1E: 0 is GPIO; 1 selects the ATU-II TIO1E input-capture/input-output-compare function. It also states that PFC must be configured when an ATU-II external pin is used. Therefore the target's `PDCRL=0x0104` and `PDIOR=0x30EF` form a coherent PD4/TIO1E input configuration.
+The Renesas SH7058 manual defines PD4MD as the selector for PD4/TIO1E: 0 is GPIO; 1 selects the ATU-II TIO1E input-capture/input-output-compare function. It also states that PFC must be configured when an ATU-II external pin is used. Therefore the target's `PDCRL=0x0104` and `PDIOR=0x30EF` form a coherent PD4/TIO1E input configuration. The same `sub_258A4` call sets `PDCRH=0x0055`, selecting PD8/PULS0, PD9/PULS1, PD10/PULS2 and PD11/PULS3 as alternate-function APC pulse outputs; those four pins must not be treated as additional GPIO sensor inputs.
 
 Renesas' package table maps TIO1E to FP-256H lead 253 / BP-272 ball D2. This is a package pin-function reference only; the exact fitted package and PCB net still need confirmation.
 
@@ -78,7 +78,7 @@ The ISR's arithmetic establishes timestamp/interval processing; it does **not** 
 
 - **PA0 / ICI0A** remains a separate active channel-0 capture candidate, best matched to the MR18DE POS/crank input. The physical terminal-61-to-PA0 join is not proven.
 - **PD4 / TIO1E** is the newly identified channel-1E capture candidate, best matched to the separate MR18DE PHASE/cam input. Its physical terminal-65-to-PD4 join is not proven.
-- Port D bits 8–11 remain discrete GPIO level gates in the APC/Timer11 scheduling path. They are not the PD4/TIO1E capture path.
+- PD8–PD11 are selected as PULS0–PULS3 APC alternate-function outputs by `PDCRH=0x0055`; the existing PDDR references belong to APC output/state qualification and are not evidence of a separate external sensor input. PD4/TIO1E is the distinct input-capture candidate.
 - Port C bit 1 and the sampled Port H bits retain their previously traced serial/control and discrete-state roles.
 - P0340-associated `FFFF98CE` remains a copied/filtered timer-derived qualifier from the ICI0A-related timing state; it is not the GR1E capture timestamp or a measured cam angle.
 - `FFFF1113–FFFF1116` remain an unproven donor-derived phase-history analogy. This pass does not establish them as GR1E outputs or as target-side cam-angle samples.
@@ -113,3 +113,8 @@ No physical measurement, flash, ECU operation, ROM edit, calibration edit, axis 
 - [WO90375 FFFF98CE P0340 operand source backtrace](EL19A_WO90375_FFFF98CE_SOURCE_BACKTRACE_V1_2027-01-01.md).
 
 RECORD_ONLY.
+
+
+### PD8–PD11 mux correction
+
+The `PDCRH=0x0055` setting in the same active `sub_258A4` initialization selects PD8/PULS0, PD9/PULS1, PD10/PULS2 and PD11/PULS3 (Renesas SH7058 manual, PDCRH bit map). Earlier descriptions of these pins as GPIO input-level sensor candidates are superseded. Their existing PDDR tests are part of the APC pulse-output/state qualification path. PD4/TIO1E remains the separate input-capture candidate.
