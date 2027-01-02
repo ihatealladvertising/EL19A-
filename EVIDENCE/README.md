@@ -485,3 +485,5 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 - [Path-B selector-0x14 sub_2D0B4 return contract V27, 2027-01-02](EL19A_PATH_B_SELECTOR14_SUB_2D0B4_RETURN_CONTRACT_V27_2027-01-02.md) — distinguishes the temporary sub_2B734 message-state return from the final fixed R0=0x3A8, used as an indexed store offset and preserved by the epilogue; this value is outside outer states 0–8. RECORD_ONLY.
 
 - [Path-B selector-0x1A sub_2F470 return contract V28, 2027-01-02](EL19A_PATH_B_SELECTOR1A_SUB_2F470_RETURN_CONTRACT_V28_2027-01-02.md) — resolves all returns as out-of-domain generic message/SCI state, 0x0A or E2|0x80 helper status, or FFFF99E9|0x20; includes corrected TST/BT branch polarity for FFFF845A.bit7. RECORD_ONLY.
+
+- [Path-B selector-0x09 sub_2DE1C return contract V29, 2027-01-02](EL19A_PATH_B_SELECTOR09_SUB_2DE1C_RETURN_CONTRACT_V29_2027-01-02.md) — traces the child's staged-data/response branches to the two generic finalizer families and proves every identified exit returns out-of-domain message/SCI1 state R0 through a preserving common epilogue. RECORD_ONLY.
