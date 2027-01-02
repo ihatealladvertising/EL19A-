@@ -16,7 +16,7 @@
 - The constant `0x8000` noted during the initial quick pass is written to the Port B input-register location `FFFFF736` (PBIR), **not** Port D's PDIOR.
 - The controlling Port D setup in `sub_258C` writes `PDIOR=0x30EF` at PC `0x25D0`, and initializes `PDDR=0x0F00` at PC `0x25CC`. It writes zero to `PDCRH/PDCRL` at PCs `0x25D4/0x25D6`.
 - The second initializer `sub_258A4` writes `PDDR=0x0F02` (PC `0x258EC`), `PDIOR=0x30EF` (PC `0x258F0`), `PDCRH=0x0055` (PC `0x258F4`) and `PDCRL=0x0104` (PC `0x258FA`). This is materially different from the first `sub_258C` setup: PDCRL bit 8 sets PD4MD=1, selecting TIO1E rather than GPIO. PDIOR bit 4 remains clear, so PD4 is an input. See the 2027-01-02 PHASE receive-path cross-check.
-- Under the SH7058 port-direction convention (direction bit 1 = output, 0 = input), Port D bits 8–11 are inputs in both configurations. The first `sub_258C` initializer's zero PDCR settings retain GPIO mode for the PD8–PD11 group; that observation does not describe the later `sub_258A4` PD4 setting. A read of `PDDR` therefore samples the actual pin levels for the selected PD8–PD11 input bits; it is not a read of the direction state.
+- The first `sub_258C` initializer temporarily leaves PDCRH/PDCRL at zero. The later active `sub_258A4` initializer sets `PDCRH=0x0055`, selecting PD8/PULS0, PD9/PULS1, PD10/PULS2 and PD11/PULS3 as APC alternate-function outputs, and sets `PDCRL=0x0104`, selecting PD4/TIO1E (and PD1/TIO1B). Therefore PD8–PD11 are not four GPIO sensor inputs in the established active mux. PDDR at `FFFFF746` is the data register; it is not the direction register.
 
 This corrects wording in older notes that called `PDDR` a direction register. Keep the register names and roles distinct.
 
@@ -26,14 +26,14 @@ The target performs four relevant PDDR reads in the bounded code census:
 
 | PC | Context | What the read does |
 |---|---|---|
-| `0x264AE` | Timer/scheduler state path | Tests `PDDR & (U8[FFFF1054+0xEA] << 8)`; selected input level gates a later channel/state update. |
-| `0x2757C` | ATU12/selector-update path | Tests `PDDR & 0x0F00` against `0x0F00`; all four PD8–PD11 input levels high is a branch condition. |
+| `0x264AE` | Timer/scheduler state path | Tests `PDDR & (U8[FFFF1054+0xEA] << 8)` in the APC/Port-D context; with the later active PULS mux this is not a proven GPIO sensor-level test. |
+| `0x2757C` | ATU12/selector-update path | Tests `PDDR & 0x0F00` against `0x0F00`; this reads the upper Port-D data/output state while PD8–PD11 are muxed to PULS0–PULS3, not four external GPIO sensor levels. |
 | `0x27628` | Same surrounding event path | Reads the Port D data word as part of the follow-on selected-channel state logic. |
 | `0x27802` | `sub_27720`, normal spark-advance service | Tests the selected input bit using the mask `U8[FFFF1054+0xEA] << 8`; the qualified branch permits the `FFFF1154 → FFFF133A` selector mirror refresh, subject to additional `FFFF1B94 >= 0x28` and `FFFF1E64.bit0` gates. |
 
-The routine `sub_27720` is called from `sub_470CC` at PC `0x47180` on the normal advance/spark scheduling path. The PDDR condition is a discrete level gate in the Timer11/APC scheduling logic. It is not an edge capture: the reviewed instructions do not timestamp transitions, derive a pulse period, or calculate cam position/phase from the selected Port D input.
+The routine `sub_27720` is called from `sub_470CC` at PC `0x47180` on the normal advance/spark scheduling path. The PDDR condition is an APC pulse-output/state qualification in the Timer11/APC scheduling logic. It is not an independent sensor edge capture: the reviewed instructions do not timestamp an external PD8–PD11 GPIO transition or derive cam position/phase from those pins.
 
-The selector-derived mask is confined by the existing APC/PULS path to the PD8–PD11 bit positions. The external meaning of those pins remains unknown. Do not call them coil, injector, cam, or solenoid feedback without a physical pinout/net trace.
+The selector-derived mask is confined by the existing APC/PULS path to the PD8–PD11 output positions. Firmware and the SH7058 mux manual identify them as PULS0–PULS3 outputs. Their downstream board/driver load and physical function remain unresolved; do not assign them as a cam sensor.
 
 ## 3. Port C bit 1 is another discrete input, used in SCI1 control
 
@@ -69,10 +69,10 @@ The target has multiple genuine discrete GPIO input candidates:
 
 1. Port H bits sampled by `loc_34820` and reduced to switch/mode flags.
 2. Port C bit 1 used as a serial/control gate.
-3. Port D bits 8–11 used as selected/all-high discrete gates in the APC/Timer11/Timer5 scheduling family.
+3. Port D bits 8–11 selected as PULS0–PULS3 APC alternate outputs; their PDDR references are output/state qualification, not independent sensor inputs.
 4. PA0 connected to the ICI0A capture path, a timer-edge interval/engine-speed candidate.
 
-The Port H/Port C/PD8–PD11 GPIO readers traced here remain discrete-level consumers and are not cam-edge timing paths. A separate subsequent ATU-II audit has now identified PD4/TIO1E as an input-capture path: `sub_258A4` sets PDCRL=0x0104 and PDIOR=0x30EF; `sub_243AE` sets TIOR1C=0x06 and TIER1A=0x0010; the IMI1E ISR reads GR1E. This new timer-peripheral path is not one of the Port D bits 8–11 GPIO readers described above.
+The Port H/Port C GPIO readers traced here remain discrete-level consumers and are not cam-edge timing paths. PD8–PD11 are not additional input candidates: the later active `sub_258A4` mux sets `PDCRH=0x0055` for PULS0–PULS3 outputs. The separate PD4/TIO1E input-capture path is established by `PDCRL=0x0104`, `TIOR1C=0x06`, `TIER1A=0x0010`, and GR1E reads in IMI1E; see the 2027-01-02 PHASE receive-path report.
 
 The external ECM terminal-65-to-PD4/SH7058 board net remains unproven, as does any raw-count-to-angle conversion. The P0340-associated `FFFF98CE` remains a copied/filtered timer-derived qualifier, not a measured cam angle. See `EL19A_MR18DE_PHASE_RECEIVE_PATH_CROSSCHECK_V1_2027-01-02.md` for the superseding receiver-path result.
 
@@ -94,4 +94,9 @@ RECORD_ONLY.
 
 ## 2027-01-02 supersession note
 
-This report's Port C/Port H/PD8–PD11 GPIO consumer classifications remain valid. Its earlier statement that the second `sub_258A4` initializer has zero PDCRH/PDCRL and leaves the whole Port D input set in GPIO mode is superseded: `PDCRL=0x0104` routes PD4 to TIO1E. The new report establishes the separate channel-1E input-capture path but does not join ECM terminal 65 to the board net.
+The Port C/Port H GPIO consumer classifications remain valid. Both earlier statements treating PD8–PD11 as GPIO inputs are superseded: active `sub_258A4` sets `PDCRH=0x0055` for PULS0–PULS3 outputs and `PDCRL=0x0104` for PD4/TIO1E (plus PD1/TIO1B). The PDDR reads are APC output/state qualification. The separate channel-1E input-capture path is described in the 2027-01-02 PHASE receive-path report; ECM terminal 65 to PD4 PCB net remains open.
+
+
+## 2027-01-02 PD8–PD11 mux correction
+
+The `PDCRH=0x0055` write at PC `0x258F4` selects PD8/PULS0, PD9/PULS1, PD10/PULS2 and PD11/PULS3 as APC alternate-function outputs. The old GPIO-input reading of the PDDR tests is withdrawn; they are part of APC pulse-output/state qualification. The distinct PHASE capture candidate is PD4/TIO1E, not PD8–PD11.
