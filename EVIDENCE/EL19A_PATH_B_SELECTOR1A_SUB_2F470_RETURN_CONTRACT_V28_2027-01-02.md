@@ -15,8 +15,8 @@ V18 maps the count-below-2 State-6 primary selector 0x1A route to sub_2F470 at 0
 ### Early helper/status branch
 
 If FFFF99E9.bit5 is set and FFFF860D.bit5 is set, the child tests FFFF845A.bit7.
-- If FFFF845A.bit7 is set, it calls sub_2B792 with R4=0x1A, R6=0, and delay-slot R5=0x78 at 0x2F506–0x2F50C. By the sub_2B792 contract, the nonzero-R4 path returns either literal 0x0A or FFFF82E4|0x80. The child branches to its common epilogue without overwriting R0. Both outcomes are outside outer states 0–8.
-- If FFFF845A.bit7 is clear, it clears FFFF99E9.bit5, calls sub_2B792 with R4=0,R6=0, then enters loc_2F6AE, which calls sub_30830 with R4=0x1A,R5=0x94. The final return is the generic message_update_state result, outside states 0–8.
+- If FFFF845A.bit7 is clear, the TST/BT/S at 0x2F494–0x2F498 branches to loc_2F506 and calls sub_2B792 with R4=0x1A, R6=0, and delay-slot R5=0x78. By the sub_2B792 contract, the nonzero-R4 path returns either literal 0x0A or FFFF82E4|0x80. The child branches to its common epilogue without overwriting R0. Both outcomes are outside outer states 0–8.
+- If FFFF845A.bit7 is set, execution falls through to loc_2F49A, calls sub_2B792 with R4=0,R6=0, builds the response fields and calls sub_2B734. The final return is the generic message_update_state result, outside states 0–8.
 
 If FFFF99E9.bit5 is set but FFFF860D.bit5 is clear, the child clears FFFF99E9.bit5, calls sub_2B792 with R4=0,R6=0, and then enters the same generic sub_30830 error response at loc_2F6AE. Final R0 is again the generic out-of-domain message-state value.
 
@@ -40,7 +40,7 @@ If FFFF8005==0x83, the child reads FFFF860D and tests bit5:
 
 | Condition / branch | Final R0 | Outer-state compatibility |
 |---|---|---|
-| FFFF845A.bit7 set on early helper route | 0x0A or FFFF82E4|0x80 | Out-of-domain |
+| FFFF845A.bit7 clear on early helper route | 0x0A or FFFF82E4|0x80 | Out-of-domain |
 | Early generic error branches | message_update_state result | Out-of-domain |
 | Staged FFFF8005 = 0x80, 0x81, or 0x82 | message_update_state result | Out-of-domain |
 | Staged FFFF8005 other than 0x80/0x81/0x82/0x83 | sub_30830 result | Out-of-domain |
