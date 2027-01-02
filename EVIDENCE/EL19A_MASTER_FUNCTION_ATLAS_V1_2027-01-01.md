@@ -305,7 +305,7 @@ The earlier open owner for `0x219C4 → loc_AE670` is closed by the target-pinne
 - `0x219C0` is only the suffix start at slot 81 of this same table; it is not an independent 41-entry dispatcher. The table's last pointer begins at `0x21A60`.
 - Added typed graph node `CALLBACK_TABLE_02187C` and three edges for scheduler iteration, entry-word membership and target resolution. The index/node/relationship products retain evidence provenance and explicit status.
 
-The old `VECTOR_02187C` / `I277` source classification collides at the same base address with this target-proven callback-table use. It is retained as a separate reconciliation issue, not silently erased or accepted as proof of a second execution route. The separate `0x217F4 → loc_36814` owner is now resolved to entry 38 of the 62-entry ATU31 callback table; see Section 16. This correction establishes callback reachability for `loc_AE670`; it does not assign VVT/VTC physical meaning, a board pin, hardware output or callback wall-clock cadence.
+The old `VECTOR_02187C` / `I277` row is now reclassified as a legacy static code-pointer scan observation: the generator's broad `.data.l` scan did not validate a CPU vector slot, and this address is proven callback-table slot 0. Its provenance remains preserved; it is not accepted as a separate CPU-vector execution route. The separate `0x217F4 → loc_36814` owner is now resolved to entry 38 of the 62-entry ATU31 callback table; see Section 16. This correction establishes callback reachability for `loc_AE670`; it does not assign VVT/VTC physical meaning, a board pin, hardware output or callback wall-clock cadence.
 
 Evidence: `EL19A_MASTER_FUNCTION_CALLBACK_TABLE_OWNER_RECONCILIATION_2027-01-02.md`; earlier sources `CONTROL/WO65030.md`, `EL19A_CHANNEL7_BFR7B_STATE_PATH_TRACE_2026-12-25.md` and `EL19A_350Z_INTAKE_CAM_MAP_CORRELATION_2026-12-25.md`.
 
@@ -320,6 +320,20 @@ The earlier open owner for `0x217F4 → loc_36814` is closed by the independentl
 - Added typed graph node `CALLBACK_TABLE_021760` and three proven edges for dispatcher ownership, entry-word membership and entry-target resolution.
 - This is a separate table from the 122-entry `sub_20DCE` callback table at `0x2187C`. Do not merge their scheduling gates, callback indexes or timing.
 
-The older `VECTOR_0217F4` / `I243` map entry shares the same address and remains a source-role conflict. The callback-table evidence does not prove a separate CPU-vector execution path. Entry 38 is eligible only when the relevant ATU31 group is selected; it is not established to run on every serviced interrupt. No sensor, actuator, VVT/VTC function, board pin, physical output or real-world period is assigned.
+The older `VECTOR_0217F4` / `I243` row is now reclassified as a legacy static code-pointer scan observation: this address is proven ATU31 callback-table slot 37, not a separately established CPU-vector slot. The callback-table evidence does not prove a separate CPU-vector execution path. Entry 38 is eligible only when the relevant ATU31 group is selected; it is not established to run on every serviced interrupt. No sensor, actuator, VVT/VTC function, board pin, physical output or real-world period is assigned.
 
 Evidence: `EL19A_MASTER_FUNCTION_ATU31_CALLBACK_TABLE_OWNER_RECONCILIATION_2027-01-02.md`; sources include `CONTROL/WO65021.md`, the ATU31 first-slot-41 audit, the January 2 ATU31 static lane, the WO65120 map and function-boundary batch 02.
+
+
+## 17. WO65120 ISR-map pointer-classification correction — 2027-01-02
+
+Inspection of the committed `WO65120_call_graph_generator.py` established that the generated “ISR vector map” scans all 4-byte `.data.l` declarations in `[0x20000,0x21A64)` whose values match code labels. It does not verify CPU vector-slot ownership. The 342 map rows are therefore static code-pointer candidates unless independently validated; the generator and original TSV remain unchanged.
+
+Two map hits now have exact callback-table classifications:
+
+- `0x217F4 → 0x00036814`: slot 37 / entry 38 of the 62-entry `sub_209A6` ATU31 group at `0x21760`.
+- `0x2187C → 0x000836EC`: slot 0 / entry 1 of the 122-entry `sub_20DCE` TRAPA62 callback table.
+
+The graph retypes legacy node IDs `VECTOR_0217F4` and `VECTOR_02187C` as `STATIC_CODE_POINTER_CANDIDATE`, reclassifies edges `I243` and `I277` as legacy pointer-map observations, adds pointer node `ROMPTR_02187C`, and adds edges `CBT4–CBT5` to represent the first TRAPA62 callback entry explicitly. No other rows in the 342-row population are blanket-reclassified; their CPU-vector or callback role remains unadjudicated pending independent evidence.
+
+This resolves the two known source-role conflicts without claiming the full CPU vector table boundary or reclassifying all generated rows. Evidence: `EL19A_WO65120_VECTOR_MAP_POINTER_CLASSIFICATION_AUDIT_2027-01-02.md`.
