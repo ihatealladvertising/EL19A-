@@ -1,5 +1,5 @@
 # WO65120 call graph and ISR/dispatcher scheduler map
-# generator_version: WO65120-CALLGRAPH-1.2.0-ADJUDICATED-R6-B11
+# generator_version: WO65120-CALLGRAPH-1.2.0-ADJUDICATED-R6-B12
 # rom_path: EVIDENCE/VERSA f501.bin
 # rom_md5: 46991697c502052752a2cabcb84c9e27
 # rom_sha256: bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a
@@ -19,6 +19,7 @@
 # R6_batch07: 41 R6 call instructions resolved; 39 fixed/event edges plus 17 sequential dispatch alternatives.
 # R6_batch08: 11 additional stack-proven R6 calls; six sub_65EBA to sub_228F0 and five sub_5293C to sub_224EC.
 # call_graph_adjudication: post-batch09 resolved edges=6420; unresolved observations=132.
+# R6_batch12: 00020BE4 resolved to six dword_21858 possible-target edges; resolved edges 6426 -> 6432; unresolved observations 126 -> 125.
 caller	call_pc	form	callee	callee_pc	ann	instruction	note
 # R6_batch09: 8 additional stack-proven fixed-helper calls; four sub_6664A to sub_220C0 and four sub_543CC to sub_224EC.
 calculate_and_update_1C01	00059A3A	jsr_reg_ann	sub_22E10	00022E10	sub_22E10	jsr @r13 ; sub_22E10	base=00022E10
@@ -416,6 +417,12 @@ sub_209A6	00020B7E	jsr_reg_table	loc_9A51A	0009A51A	loc_9A51A	jsr @r2	table=off_
 sub_209A6	00020B7E	jsr_reg_table	loc_C2A16	000C2A16	loc_C2A16	jsr @r2	table=off_21744;index=5;loop_indices=0..7;table_base_load_pc=00020B76;static_target=confirmed
 sub_209A6	00020B7E	jsr_reg_table	locret_70BCC	00070BCC	locret_70BCC	jsr @r2	table=off_21744;index=4;loop_indices=0..7;table_base_load_pc=00020B76;static_target=confirmed
 sub_209A6	00020B98	jsr_reg_ann	sub_21FFC	00021FFC	sub_21FFC	jsr @r9 ; sub_21FFC	base=00021FFC
+sub_209A6	00020BE4	jsr_reg_table	loc_253A2	000253A2	loc_253A2	jsr @r6	table=dword_21858;index=0;loop_indices=0..5;table_base_load_pc=00020BDA;pointer_read_pc=00020BE2;loop_increment_pc=00020BE6;static_target=code_start_confirmed
+sub_209A6	00020BE4	jsr_reg_table	loc_3470C	0003470C	loc_3470C	jsr @r6	table=dword_21858;index=1;loop_indices=0..5;table_base_load_pc=00020BDA;pointer_read_pc=00020BE2;loop_increment_pc=00020BE6;static_target=code_start_confirmed
+sub_209A6	00020BE4	jsr_reg_table	loc_347C4	000347C4	loc_347C4	jsr @r6	table=dword_21858;index=2;loop_indices=0..5;table_base_load_pc=00020BDA;pointer_read_pc=00020BE2;loop_increment_pc=00020BE6;static_target=code_start_confirmed
+sub_209A6	00020BE4	jsr_reg_table	locret_43C40	00043C40	locret_43C40	jsr @r6	table=dword_21858;index=3;loop_indices=0..5;table_base_load_pc=00020BDA;pointer_read_pc=00020BE2;loop_increment_pc=00020BE6;static_target=code_start_confirmed
+sub_209A6	00020BE4	jsr_reg_table	loc_5337E	0005337E	loc_5337E	jsr @r6	table=dword_21858;index=4;loop_indices=0..5;table_base_load_pc=00020BDA;pointer_read_pc=00020BE2;loop_increment_pc=00020BE6;static_target=code_start_confirmed
+sub_209A6	00020BE4	jsr_reg_table	loc_70C4C	00070C4C	loc_70C4C	jsr @r6	table=dword_21858;index=5;loop_indices=0..5;table_base_load_pc=00020BDA;pointer_read_pc=00020BE2;loop_increment_pc=00020BE6;static_target=code_start_confirmed
 sub_209A6	00020C5E	jsr_reg_table	callback_clear_30_entry_flags	000B010C	callback_clear_30_entry_flags	jsr @r2	table=off_21760;index=4;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
 sub_209A6	00020C5E	jsr_reg_table	callback_process_records_dispatch_30	000B01F4	callback_process_records_dispatch_30	jsr @r2	table=off_21760;index=6;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed
 sub_209A6	00020C5E	jsr_reg_table	loc_215A4	000215A4	loc_215A4	jsr @r2	table=off_21760;index=0;loop_indices=0..61;table_base_load_pc=00020C56;pointer_read_pc=00020C5C;pointer_increment_delay_pc=00020C60;status_gated_sequential_sweep;static_target=confirmed

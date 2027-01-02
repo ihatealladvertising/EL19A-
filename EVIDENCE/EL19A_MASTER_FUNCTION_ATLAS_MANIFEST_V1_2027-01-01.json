@@ -33,21 +33,21 @@
     },
     {
       "path": "EVIDENCE/WO65120_call_graph.tsv",
-      "blob_sha": "ee95a566ff4e9482364870298140cb759ab502cb",
-      "rows": 6426,
-      "role": "Adjudicated resolved call graph after R6 batch11."
+      "blob_sha": "ae7aba4c15731538bf3c3c95aafb68c3f0223c53",
+      "rows": 6432,
+      "role": "Adjudicated resolved call graph after R6 batch12."
     },
     {
       "path": "EVIDENCE/WO65120_function_call_summary.tsv",
-      "blob_sha": "aded8ea692b0713e6378f11800a70ee0b203948f",
+      "blob_sha": "f394c7d68fcff44b18c77e0ef7c734d687e594e9",
       "rows": 2068,
-      "role": "Recomputed 2,068-row call summary with zero incoming/outgoing mismatches against 6,426 resolved edges."
+      "role": "Recomputed 2,068-row call summary with zero incoming/outgoing mismatches against 6,432 resolved edges."
     },
     {
       "path": "EVIDENCE/WO65120_call_graph_unresolved.tsv",
-      "blob_sha": "cacb199473f4ada31ebc7adba458e0a35c01189b",
-      "rows": 126,
-      "role": "126 unresolved observations after R6 batch11; 18 R6 plus 108 non-R6."
+      "blob_sha": "7ed6ac05ef603f6f4afd9dbcaa7fefc3a368d147",
+      "rows": 125,
+      "role": "125 unresolved observations after R6 batch12; 17 R6 plus 108 non-R6."
     },
     {
       "path": "EVIDENCE/WO65120_dispatch_tables.tsv",
@@ -130,6 +130,12 @@
       "blob_sha": "1077a8f14c6e9afbf35167d6ddb1ffcc2733d264",
       "lines": 41,
       "role": "Pinned-listing proof and graph/index reconciliation for four R6 fixed-helper callsites: three sub_A6E1C -> sub_227E4 and one sub_51274 -> sub_224EC."
+    },
+    {
+      "path": "EVIDENCE/EL19A_R6_INDIRECT_CALL_RECONCILIATION_BATCH_12_2027-01-02.md",
+      "blob_sha": "6fe8f640a2611b61dd87ed471d9dd55aaf99843d",
+      "lines": 51,
+      "role": "Pinned-listing proof and graph/index reconciliation for one R6 table-resolved callsite: sub_209A6 00020BE4 -> six dword_21858 targets."
     }
   ],
   "metrology_prior_inputs": [
@@ -268,9 +274,9 @@
   "outputs": [
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_INDEX_V1_2027-01-01.tsv",
-      "blob_sha": "e99609f955b7b77dbbad03f7f0d72cf027439c12",
+      "blob_sha": "4e72043aee45b7eb78349ff0b2148c99862293ae",
       "rows": 1878,
-      "role": "Function index counters synchronized to the post-R6 batch11 graph; whole-ROM function census remains incomplete."
+      "role": "Function index counters synchronized to the post-R6 batch12 graph; whole-ROM function census remains incomplete."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_NODE_INDEX_V1_2027-01-01.tsv",
@@ -280,9 +286,9 @@
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RELATIONSHIPS_V1_2027-01-01.tsv",
-      "blob_sha": "561b6721250a7c4987bc230afb149e6432711c5e",
-      "rows": 10711,
-      "role": "Typed relationships include four additional R6 stack-proven fixed-helper calls; endpoints validated."
+      "blob_sha": "ab8b06893410100c5feb6302abdbc32039e870bc",
+      "rows": 10717,
+      "role": "Typed relationships include six additional R6 table-resolved fixed-helper calls; endpoints validated."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_ROM_ACCESS_RELATIONSHIPS_V1_2027-01-01.tsv",
@@ -372,21 +378,21 @@
     },
     {
       "path": "EVIDENCE/WO65120_call_graph.tsv",
-      "blob_sha": "ee95a566ff4e9482364870298140cb759ab502cb",
-      "rows": 6426,
-      "role": "Adjudicated resolved call graph after R6 batch11."
+      "blob_sha": "ae7aba4c15731538bf3c3c95aafb68c3f0223c53",
+      "rows": 6432,
+      "role": "Adjudicated resolved call graph after R6 batch12."
     },
     {
       "path": "EVIDENCE/WO65120_function_call_summary.tsv",
-      "blob_sha": "aded8ea692b0713e6378f11800a70ee0b203948f",
+      "blob_sha": "f394c7d68fcff44b18c77e0ef7c734d687e594e9",
       "rows": 2068,
-      "role": "Recomputed 2,068-row call summary with zero incoming/outgoing mismatches against 6,426 resolved edges."
+      "role": "Recomputed 2,068-row call summary with zero incoming/outgoing mismatches against 6,432 resolved edges."
     },
     {
       "path": "EVIDENCE/WO65120_call_graph_unresolved.tsv",
-      "blob_sha": "cacb199473f4ada31ebc7adba458e0a35c01189b",
-      "rows": 126,
-      "role": "126 unresolved observations after R6 batch11; 18 R6 plus 108 non-R6."
+      "blob_sha": "7ed6ac05ef603f6f4afd9dbcaa7fefc3a368d147",
+      "rows": 125,
+      "role": "125 unresolved observations after R6 batch12; 17 R6 plus 108 non-R6."
     },
     {
       "path": "EVIDENCE/WO65120_dispatch_tables.tsv",
@@ -465,11 +471,11 @@
     "target_function_entry_candidates": 1878,
     "call_summary_rows": 2068,
     "entries_without_exact_summary_label_join": 13,
-    "resolved_static_call_edges": 6426,
-    "unresolved_indirect_call_observations": 126,
+    "resolved_static_call_edges": 6432,
+    "unresolved_indirect_call_observations": 125,
     "isr_vector_edges": 279,
     "dispatch_targets": 209,
-    "base_relationship_graph_edges": 10711,
+    "base_relationship_graph_edges": 10717,
     "nodes": 7850,
     "rom_access_edges": 1053,
     "ram_access_edges": 22577,
@@ -745,13 +751,13 @@
     "function_summary_reconciliation": {
       "summary_rows": 2068,
       "graph_summary_mismatches": 0,
-      "call_graph_outgoing_edges": 6426,
-      "call_graph_incoming_edges": 6426,
+      "call_graph_outgoing_edges": 6432,
+      "call_graph_incoming_edges": 6432,
       "exact_shared_labels": 1865,
       "index_only_labels": 13,
       "summary_only_labels": 203,
       "function_index_summary_count_mismatches": 0,
-      "notes": "Summary reconciled from 6,426 resolved call-target edges including R6 stack-proven calls, event dispatch and sequential callback alternatives. Batch11 adds three sub_A6E1C -> sub_227E4 calls and one sub_51274 -> sub_224EC call. Summary-only labels include callback-table targets and internal code labels; they are not blanket function promotions."
+      "notes": "Summary reconciled from 6,432 resolved call-target edges including R6 stack-proven calls, event dispatch and sequential callback alternatives. Batch12 adds six sub_209A6 -> dword_21858 possible-target edges (85 unique callee labels, 86 calls_out). Summary-only labels include callback-table targets and internal code labels; they are not blanket function promotions."
     },
     "full_function_census_complete": false,
     "z17_child_to_dtc_mapping_complete": false,
@@ -1449,6 +1455,37 @@
       "full_function_census_complete": false,
       "runtime_invocation_proven": false,
       "notes": "Targets proven by literal helper pointers saved in preceding direct JSR delay slots and reloaded before each R6-indirect call. The three sub_A6E1C sites share/reseed frame slot [SP+0x10+var_C]; the sub_51274 site reloads [SP]. Both indexed caller extents remain candidates; conditional branch reachability and runtime invocation are unproven."
+    },
+    "r6_indirect_call_reconciliation_batch_12": {
+      "status": "COMPLETE",
+      "report_blob_sha": "6fe8f640a2611b61dd87ed471d9dd55aaf99843d",
+      "report_lines": 51,
+      "pinned_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+      "callsites_resolved": 1,
+      "caller_target_groups": {
+        "sub_209A6": "1 callsite -> six dword_21858 possible targets"
+      },
+      "unresolved_observations_removed": 1,
+      "resolved_call_graph_rows": 6432,
+      "unresolved_rows": 125,
+      "remaining_r6_observations": 17,
+      "remaining_non_r6_observations": 108,
+      "function_index_rows": 1878,
+      "node_index_rows": 7850,
+      "relationship_rows": 10717,
+      "summary_rows": 2068,
+      "summary_mismatches": 0,
+      "function_index_count_mismatches": 0,
+      "dangling_node_references": 0,
+      "duplicate_node_ids": 0,
+      "duplicate_edge_ids": 0,
+      "key_function_counts": {
+        "sub_209A6_calls_out": 86
+      },
+      "function_extents_changed": false,
+      "full_function_census_complete": false,
+      "runtime_invocation_proven": false,
+      "notes": "Target identity is statically proved from the six-word dword_21858 table at 0x21858; indices 0..5 are possible targets at callsite 00020BE4. sub_209A6 remains an index-derived candidate; branch feasibility and runtime invocation remain unproven. 00043C40 is an RTS/locret return target, not a separately promoted function entry."
     }
   },
   "patent_sources": [
