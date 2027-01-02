@@ -180,3 +180,14 @@ Do not repeat the completed fixed-copy census, resolved direct callback table, o
 Continue with static record work only. No ECU request, passive-capture session, driver load, pin probe, RAM/SFR read, ROM operation, calibration change, or programming action was performed or authorized by this report.
 
 **Sources reused:** `CONTROL/WO90391.md`, `CONTROL/WO65062.md`, `CONTROL/WO90266.md`, `EVIDENCE/EL19A_FLASH_PROTECTION_STATIC_CLOSURE_V1.md`, `EVIDENCE/EL19A_PATH_B_POLLER_AND_FLASH_HANDOFF_RECONCILIATION_V1_2026-12-31.md`, `EVIDENCE/EL19A_HCAN1_CALLBACK_TABLE_INDEX_AND_HANDLER_TRACE_V1_2026-12-31.md`, `EVIDENCE/EL19A_PATH_B_ATU31_STATIC_LANE_M1_M6_V1_2027-01-02.md`.
+
+
+## 2027-01-02 correction — additional RAM entrypoints and count guard
+
+The initial inventory above named the `FFFF1820` and `FFFF1810` flash-mode entrypoints but omitted two more RAM call targets in the same ROM flash routine/wrapper region. The exact stock binary confirms `FFFF1020` at callsite `0x4C28` and `FFFF1010` at `0x4CBC`, `0x4CD4`, and `0x4CFC). Their pointer literals are `0x4D5C` and `0x4D6C`; the other two literals remain `0x4D54` and `0x4D64`. Therefore do not treat the `FFFF1800..FFFF1848` overlay as the complete RAM-code dependency of the flash path.
+
+The exact stock f501 binary has SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`; the two stored stock copies are byte-identical. The tuned `f501_MOD.bin` differs in 658 bytes overall and has no changes in `0x4B34..0x4D7F`.
+
+A separate caller audit of both `sub_2C574` dispatch sites (State-5 and poller) found no immediate descriptor-count versus received-segment-length comparison. The shared handler passes `FFFF8009` directly to `sub_2BDA6`; the additive segmented checksum uses `FFFF8105..FFFF8107` but does not cross-check that descriptor count. See `EVIDENCE/EL19A_PATH_B_COUNT_GUARD_AND_FOUR_FLASH_RAM_ENTRYPOINTS_V1_2027-01-02.md` for the source-pinned details.
+
+This correction does not establish the code bytes or exact extents at any of the four RAM entrypoints, a successful transfer, a complete custom vector, dynamic execution, or a flash operation. The full-chain NO-GO is unchanged.
