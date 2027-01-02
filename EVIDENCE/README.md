@@ -419,3 +419,6 @@ See EVIDENCE/NISSAN_SH7058_SYNTHESIZED_XML_EXTRACTION_METHOD_V1.md (PID 0x42 / A
 
 
 - [Type-3 caller and flash-helper boundary reconciliation (V1), 2027-01-02](EL19A_TYPE3_CALLER_AND_FLASH_HELPER_BOUNDARY_RECONCILIATION_V1_2027-01-02.md) — traces the timer1a → sub_F66 state-5 → sub_1082 caller chain; establishes that the FFFF7000 selector-0x34 type-3 response follows a destination-copy readback mismatch and is not the flash helper. Splits the broad unadjudicated 0x4A32–0x4D3E candidate into the actual sender, RTE-terminated handler, flash helper and two wrappers; corrects the second wrapper entry from 0x4C94 to 0x4C96. No static inbound caller for the flash helper/wrappers is established; NO-GO unchanged. RECORD_ONLY.
+
+
+- [Flash-helper unresolved indirect-call audit (V1), 2027-01-02](EL19A_FLASH_HELPER_UNRESOLVED_INDIRECT_CALL_AUDIT_V1_2027-01-02.md) — resolves the sole unresolved call in the 0x4A32..0x4D3E cluster: 0x4CFC calls FFFF1010 with loop arguments 8..15. Direct branch-target decode, aligned ROM pointer checks and the fixed dispatch register show no static inbound target for 0x4B34 / 0x4C62 / 0x4C96. The other 227 unresolved indirect observations remain outside this bounded audit; NO-GO unchanged. RECORD_ONLY.
