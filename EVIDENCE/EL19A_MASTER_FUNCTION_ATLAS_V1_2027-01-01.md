@@ -354,3 +354,17 @@ The pinned EL19A listing establishes that `off_2187C` is a 122-longword callback
 - The `0x21212` call is resolved and removed from the unresolved register. Separate register-indirect JSRs at `0x21234`, `0x2123C`, `0x21244`, `0x2124C`, `0x21254`, `0x21270`, and `0x21284` remain open. The full 340-row remainder of the broad pointer-map scan is still unadjudicated for CPU-vector ownership; no complete CPU vector-table boundary is claimed.
 
 Evidence: [Sequential callback-table and function-boundary adjudication batch 05](EL19A_SEQUENTIAL_CALLBACK_TABLE_AND_FUNCTION_BOUNDARY_ADJUDICATION_BATCH_05_2027-01-02.md), the current WO65120 call graph/summary/unresolved/dispatch registers, and the pinned annotated listing. This is local boundary and callback-table adjudication, not completion of the whole-ROM function census or proof of physical actuator/sensor semantics.
+
+
+## 18. sub_20DCE fixed-helper register callsite resolution — 2027-01-02
+
+The ten formerly unresolved register-indirect calls in `sub_20DCE` have fixed helper targets from the pinned listing and WO65031 residual-transfer audit.
+
+- `R11` is loaded with `0x0002245C` by `mov.l off_20E78,r11` at `0x20E18`. Eight calls at `0x21000`, `0x210D0`, `0x210E8`, `0x21234`, `0x2123C`, `0x21244`, `0x21270` and `0x21284` target `sub_2245C`.
+- `R9` is loaded with `0x00021F3C` by `mov.l off_20EA0,r9` at `0x20E32`. Two calls at `0x2124C` and `0x21254` target `copy_longwords_by_size`.
+- The two helper entries are already in the function index and their argument contracts remain unchanged. These are fixed helper calls, not callback-table dispatches or runtime-selected targets.
+- Added ten resolved register-call edges and retyped the ten original callsite nodes. Removed exactly the ten matching unknown-target placeholders and unresolved edges. No ROM/RAM access record or function extent changed.
+
+The graph now has 7,936 nodes and remains at 10,636 typed relationships; resolved call edges rise to 6,260 and unresolved observations fall to 215. The 1,993-row function summary recomputes against the call graph with zero mismatches. The Master Function Index remains at 1,882 function rows; the relevant outgoing/incoming counters are updated for `sub_20DCE`, `sub_2245C` and `copy_longwords_by_size`.
+
+Evidence: [sub_20DCE fixed-helper register callsite resolution](EL19A_SUB_20DCE_FIXED_HELPER_REGISTER_CALLSITE_RESOLUTION_2027-01-02.md), `CONTROL/WO65031.md`, `CONTROL/WO65103.md`, and the pinned current annotated listing. The full function census and other unresolved indirect observations remain open; no physical semantics are inferred.
