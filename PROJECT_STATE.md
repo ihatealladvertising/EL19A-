@@ -2005,3 +2005,9 @@ The FER helper's SSR1 `0xC7` write clears ORER/FER/PER; the ISR tail's `0xBF` wr
 ## 2027-01-02 — V14 companion status-helper boundary
 
 `sub_2B414` executes after `sub_2BEAC` in `loc_2B380`, but its GBR-relative ORs are not E0 writes. GBR is `FFFF82E0`; each OR loads `R0=1`, so `0x2B434`, `0x2B442`, and `0x2B46C` set E1.bit7, E1.bit6, and E1.bit5. The helper reads E0 and branches on its state, but it does not add another E0.bit5 setter. Keep the V14 E0.bit5 branch map scoped to `sub_2BEAC` writers at `0x2BF30`, `0x2BF5A`, `0x2BF70`, and `0x2BF8C`.
+
+## 2027-01-02 — V14 same-callback outer-state transition boundary
+
+The V14 progression-2 report now overlays sub_2BEAC with the rest of loc_2B380: after 0x2B39E calls sub_2BEAC, the wrapper calls sub_2B414, performs sub_2B054 status work, and tests the phase dword at 0x2B3E0. Phase 0, 1 or 3 continues to sub_2B4A4; only phase 2 diverts to sub_3188C.
+
+sub_2B414 indexed ORs at 0x2B434/0x2B442/0x2B46C target E1 bits because R0=1, not E0. The bounded direct sub_2B054 helper chain has no identified E0.bit5 or phase-dword write; it updates other structures and FFFF82EE. Consequently E5=4..6's E0.bit5 SET / phase0 result can reach the outer State-0 gate in sub_2B4A4 within the same callback. If the outer state is 0 and the bit remains set, that gate enters sub_2C18A / State1. This remains conditional static reachability; no callback or transition is observed.
