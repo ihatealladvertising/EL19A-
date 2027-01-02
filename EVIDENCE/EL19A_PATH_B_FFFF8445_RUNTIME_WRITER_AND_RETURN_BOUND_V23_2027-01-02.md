@@ -86,3 +86,10 @@ This avoids conflating:
 - Separate FFFF8444-relative arithmetic helper: `sub_3F478@0x3F478`.
 
 **Disposition:** the direct FFFF8445 producer is now identified: `sub_312BC` sets exactly one of bits 0/1 after a checksum-like comparison and preserves upper bits; `sub_30DAC` clears selected low bits and preserves the rest. The runtime upper-bit source/initialization is still open. The ROM byte at `0x8445` is a separate constant. RECORD_ONLY; full flash chain NO-GO.
+
+
+## V24 superseding correction — 2027-01-02
+
+V23's direct symbol/GBR-relative inventory missed a whole-byte writer using a loaded base pointer and indexed store. `sub_31070@0x31130` writes R11 to `FFFF8445` through base R6=`FFFF8444`, then writes the same R11 byte to `FFFF8444`. The caller sets R11=0 at `0x3110E`; `sub_5CF44` preserves/restores R11 (restore in the RTS delay slot at `0x5D0D2)), so both writes are zero. Its two guarded call sites in `sub_30B2C` are `0x30BFA` and `0x30CCE`.
+
+See V24, `EL19A_PATH_B_FFFF8445_FULL_BYTE_RESET_AND_CONDITIONAL_STATE_BOUND_V24_2027-01-02.md`, for the corrected writer inventory and the conditional E5-derived return bound. The V23 statement that runtime upper-bit initialization remained wholly unresolved is superseded for executions that pass through this reset path; it remains unproven that this reset precedes every selector-0x37 transaction.
