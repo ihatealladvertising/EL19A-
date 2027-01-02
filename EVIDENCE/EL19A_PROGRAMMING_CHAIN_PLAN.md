@@ -419,3 +419,10 @@ See `EL19A_PATH_B_FFFF8445_RUNTIME_WRITER_AND_RETURN_BOUND_V23_2027-01-02.md`.
 See `EL19A_PATH_B_FFFF8445_FULL_BYTE_RESET_AND_CONDITIONAL_STATE_BOUND_V24_2027-01-02.md`.
 
 `sub_31070@0x31130` is a full-byte writer missed by V23's symbolic offset-only scan: it writes R11 to FFFF8445, then FFFF8444. R11 is set to zero at 0x3110E; `sub_5CF44` saves/restores that register in its epilogue (restore at 0x5D0D2), so both bytes are cleared. Its two direct call sites are inside State-6 `sub_30B2C` and are guarded by U32[FFFF8440]<3. After that reset, `sub_312BC` sets only E5.bit0/bit1 and `sub_30DAC` masks selected low bits; the E5-derived selector-0x37 return is consequently 0/1 on the initialized sequence. This is not a universal ordering proof. Special selector-0x37 helper returns 10 / E2|0x80 remain out-of-domain.
+
+
+## 2027-01-02 V25 — State-6 selector-0x34 sub_30B2C return contract
+
+See `EL19A_PATH_B_SELECTOR34_SUB_30B2C_RETURN_CONTRACT_V25_2027-01-02.md`.
+
+The child `sub_30B2C` returns 0 on count-2 validation failure and on the other-count fallback (which overwrites a prior generic-helper R0 with the stack-held zero status). Count-2/3 response-success branches return the generic `message_update_state` result; secondary response paths do likewise. Its nonzero-R4 `sub_2B792) route returns literal 10 or E2|0x80. Only explicit zero is within the outer state domain; all response/status classes described are out-of-domain. The conditional V24 reset does not normalize R0.
