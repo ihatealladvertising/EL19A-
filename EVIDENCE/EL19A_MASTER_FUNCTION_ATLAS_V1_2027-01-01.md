@@ -468,3 +468,13 @@ The 43 remaining R6 calls are itemized in `EL19A_R6_INDIRECT_CALL_RECONCILIATION
 - Replaced two unresolved call observations/typed edges with two stack-proven call relationships. The function index remains **1,878 rows**; the node index becomes **7,854 nodes** after removing two unknown-target placeholders; typed relationships remain **10,711 rows**.
 - WO65120 now contains **6,422 resolved call-target edges**, **130 unresolved observations** (**22 R6 + 108 non-R6**), and the **2,068-row** call summary. Only call counters for indexed owner `sub_808BC` and target `sub_71F74` were incremented.
 - The current `sub_808BC` extent remains an index-derived candidate; this pass does not adjudicate that boundary. Branch feasibility, runtime invocation and helper semantics remain unproven. The three neighboring sites that only reload caller-supplied `[SP+0x20]` remain unresolved. No ROM/calibration/A2L/XML/XDF/annotated-listing/ECU/hardware changes.
+
+
+## 26. R6 indirect-call reconciliation — batch 11 (2027-01-02)
+
+- Added [batch 11 evidence report](EL19A_R6_INDIRECT_CALL_RECONCILIATION_BATCH_11_2027-01-02.md), pinned to the exact NEXT6_16 annotated listing.
+- Resolved three R6-indirect calls in indexed owner `sub_A6E1C` (`0xA6F04, 0xA7048, 0xA7052`) to `sub_227E4`. The literal pointer `off_A70F8` is loaded before direct helper calls and stored in frame slot `[SP+0x10+var_C]` in their JSR delay slots; each indirect site reloads that same slot.
+- Resolved `0x51310` in indexed owner `sub_51274` to `sub_224EC`. Literal `off_513A4 = 0x224EC` is loaded at `0x51300`, saved to `[SP]` in direct-call delay slot `0x51308`, and reloaded at `0x5130E` before `JSR @R6`.
+- Replaced four unresolved call observations/typed edges with four stack-proven call relationships. Function index remains **1,878 rows**; node index becomes **7,850 nodes**; typed relationships remain **10,711 rows**.
+- WO65120 now has **6,426 resolved call-target edges**, **126 unresolved observations** (**18 R6 + 108 non-R6**), and **2,068 summary rows**. Only call counters for `sub_A6E1C`, `sub_51274`, `sub_227E4`, and `sub_224EC` were updated.
+- Existing function extents remain index-derived candidates; branch feasibility, runtime invocation and helper semantics are not established. No ROM/calibration/A2L/XML/XDF/annotated-listing/ECU/hardware changes.
