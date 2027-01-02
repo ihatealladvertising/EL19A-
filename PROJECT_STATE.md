@@ -1952,3 +1952,13 @@ The earlier PROJECT_STATE sentence stating that the direct `0x08` case in `sub_2
 - `loc_2C634` has one direct branch-in (`0x2C29A`) and calls `sub_2C74E` at `0x2C6CC`; `sub_2C74E` has one direct caller.
 - The selector-`0x34` call to `sub_2C574` at `0x2C90E` is in that State-5 setup/poller tail. It is not a State-6 poller.
 - Outer State 6 separately calls `sub_2C2C0` at `0x2B718`. Keep it distinct from State-5 `sub_2C220` and the `0x2C90E` copy call.
+
+### 2027-01-02 — index-only function candidates and ATU31 callback table (WO90394 batch 06)
+
+- Reviewed the 20 remaining index-only function labels. Thirteen are retained as reset/interrupt roots; false function boundaries removed include `glb_21F98` (embedded pointer table), `def_42112` (switch-default block) and `callback_update_9A66_entries` (interior branch block). Added real callback entry `loc_B0060` and restored full extent for `callback_process_records_dispatch_30`, absorbing its interior `call_sub_B0850` and `cleanup_finalize_sub_B3FB8` labels.
+- Reconciled target-backed extents for `copy_longwords_by_size`, `sub_41F60`, `sub_ABADA`, SCI0 RXI0, HCAN1 OVR1, `loc_B0060` and the record-processing callback. Interrupt handlers use their RTE plus executed delay-slot boundaries; subroutines use RTS plus executed delay slots.
+- Proved and integrated the 62-entry `off_21760` ATU31 callback sweep owned by `sub_209A6`; the 62 unique targets are now in call graph, dispatch register and typed master relationships. This table is distinct from the 122-entry `off_2187C` TRAPA62 sweep.
+- Reclassified the 61 broad pointer-scan rows covering ATU31 callback entry words from false CPU-vector edges to callback-table entry/target relationships; no CPU vector-table boundary is claimed.
+- Resolved the fixed literal JSR at `0x20F5A → sub_22008` and the fixed BSRF at `0xABACE → sub_ABADA`. Removed both from unresolved graph/register products. Existing ten fixed-helper resolutions in `sub_20DCE` remain intact.
+- Current master counts: index 1,878; nodes 7,937; typed relationships 10,696; resolved call-target edges 6,324; unresolved observations 213; call summary 2,053; dispatch rows 209; ROM/RAM access rows 23,630. Summary mismatches, index-summary count mismatches, dangling relationship endpoints and duplicate edge IDs are all zero.
+- 17 source-PC memory-access records were reassigned while preserving all 23,630 access rows and six RAM shard denominators. Full function census, 279 remaining broad pointer-map candidates, other unresolved indirect calls, Z17 child-to-DTC/slot mapping, orphan code islands and unproven physical semantics remain open. No ROM/calibration/A2L/XML/XDF/tool/ECU/hardware changes. RECORD_ONLY.
