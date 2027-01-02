@@ -377,3 +377,10 @@ See `EL19A_PATH_B_STATE6_SUB_2C2C0_DISPATCH_AND_RETURN_CONTRACT_V18_2027-01-02.m
 The State-6 call at `0x2B714–0x2B71A` enters `sub_2C2C0` with `R0=4), dispatches on `FFFF8003` under `FFFF8001` / `FFFF8004` secondary fields and `U32[FFFF8440]` count, while `FFFF8444` provides separate bit7/bit6 gates. Count is at `FFFF8440`; do not mislabel it as `FFFF8444`.
 
 The child common epilogue preserves the selected child's `R0`; the parent stores it to `U32[FFFF821C]`. Generic response routes propagate `message_update_state` output (E2 byte or SCI1 SCR1|0x84), while explicit subroutes can return 1, 2, or 5 and update `FFFF8440` accordingly. This return mixture is not a proven single success/failure convention. Remaining child exit paths are open. No live transaction or flash erase/program chain is observed; RECORD_ONLY; full flash chain NO-GO.
+
+
+## 2027-01-02 V19 — Outer admission of State-6 return values
+
+See `EL19A_PATH_B_STATE6_RETURN_VALUES_VERSUS_OUTER_STATE_ADMISSION_V19_2027-01-02.md`.
+
+The outer `sub_2B4A4` flow has explicit state handlers/gates for values 0–8. V18's explicit State-6 returns 1, 2 and 5 map to known outer paths. A nonzero raw return outside 0–8 misses the compare chain and exits at `0x2B72A`. Generic response-builder `R0` values and the selector-82 E3 byte are not yet proven to stay within the accepted state domain. This is a static compatibility risk; no runtime lockup or transition is claimed. The next analysis should audit each remaining child return site, prioritizing generic-builder and E3-return paths.
