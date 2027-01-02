@@ -111,3 +111,11 @@ Thus the machine instruction is a confirmed writer, but the clean-POR route requ
 - `sub_2B88A` E0.bit6 setter: `0x2B8B8`.
 - `sub_2B9A4` E0.bit2 setter: `0x2BB20`.
 - Prior software-side reconciliation: `EL19A_SCI1_RIE_AND_E0_BIT5_BOOTSTRAP_DEPENDENCY_RECONCILIATION_V9_2027-01-02.md`.
+
+## 2027-01-02 — V11 correction: progression-0 OR #0x50 defeats the alleged POR RIE loop
+
+The SH7058 hardware-manual reset fact in V10 remains correct: SCR is zeroed by power-on reset/hardware standby and retained across manual reset/software standby. The V10 bootstrap conclusion is superseded by `EVIDENCE/EL19A_SCI1_RIE_EARLY_BOOTSTRAP_VIA_SUB2BEAC_PROGRESS0_V11_2027-01-02.md`.
+
+The earlier SCR mask interpretation was wrong: on SH7058, `0x50` sets RIE bit6 and RE bit4. `sub_2BEAC@0x2BECE` executes `OR #0x50` when its progression word is zero and PCDR_W.bit1 is set; it stores SCR1 at `0x2BED2` and commits progression 1. `loc_2B380` calls `sub_2BEAC` at `0x2B39E` before the outer-state decision. Thus a fixed-ROM RIE setter exists before outer State 1 and breaks the asserted clean-POR activation loop, subject to the progression-0 and PCDR gates.
+
+POR initial value and manual/software standby retention distinctions remain; no actual timer callback, PCDR sample, RIE transition, or SCI1 frame is observed. Full flash chain remains NO-GO; RECORD_ONLY.
