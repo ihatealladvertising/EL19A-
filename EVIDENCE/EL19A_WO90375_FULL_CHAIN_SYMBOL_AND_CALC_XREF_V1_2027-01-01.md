@@ -153,7 +153,7 @@ The same target routine maintains a separate 24-bit accumulator at `FFFF16F0`. I
 - an absolute request-delta threshold from ROM `0x8F40`;
 - `FFFF85F3.bit6`.
 
-The gated branch multiplies the request delta by a ROM coefficient at `0x8870`, divides by 100, adds the previous accumulator, and saturates the 24-bit result. Later thresholds and state determine how the accumulator, secondary term and P term contribute to `FFFF1700`.
+The gated branch loads a pointer through `off_AEFBC` at `0xAEEF0`; that pointer resolves to `0x8870` (`dword_8840 + 0x30`). The byte read through that pointer at `0xAEEF4` is the coefficient used to multiply the request delta. The product is divided by 100, added to the previous accumulator, and the result is saturated to 24 bits. This establishes the coefficient access path, not its standalone physical unit or semantic symbol. Later thresholds and state determine how the accumulator, secondary term and P term contribute to `FFFF1700`.
 
 This is structurally compatible with an integral/bias accumulation path. But the accumulated input is a request delta; no target-minus-actual cam-phase error is established. Do not promote it to a closed-loop VTC integrator solely because the M4R A2L has integral learning and anti-windup symbols.
 
