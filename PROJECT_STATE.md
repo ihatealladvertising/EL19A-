@@ -1,5 +1,14 @@
 # EL19A Project State
 
+## Current static checkpoint — 2027-01-02 (Path-B State-6 selector 0x12, V32)
+
+Published `EVIDENCE/EL19A_PATH_B_SELECTOR12_SUB_2F6E8_RETURN_CONTRACT_V32_2027-01-02.md` for the count-below-2 State-6 child `sub_2F6E8`.
+
+- Staged header validation requires bytes `FFFF8005..FFFF8007` to be `01 01 xx`, with unsigned `xx >= 0x81` and exact equality to the byte at `FFFF2F00+0x372`.
+- Failed validation calls `sub_30830`; successful response construction calls `sub_2B734`. Each path has its own helper finalizer.
+- The single epilogue preserves R0. Both helpers propagate generic message-state output outside outer states 0–8, so all traced completed exits of selector 0x12 are out-of-domain.
+- The raw return is stored to `FFFF821C`; next outer-state comparison behavior is static only. No runtime fault is inferred. RECORD_ONLY; full flash chain remains NO-GO. No ROM/calibration/XML/XDF/A2L/tooling/ECU/hardware change.
+
 ## Current static checkpoint — 2027-01-02 (Path-B State-6 selector 0xA3, V31)
 
 Published `EVIDENCE/EL19A_PATH_B_SELECTOR_A3_SUB_2F324_RETURN_CONTRACT_V31_2027-01-02.md` for the count-below-2 State-6 child `sub_2F324`.
