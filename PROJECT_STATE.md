@@ -2141,3 +2141,12 @@ No live command, accepted buffer, state transition, or flash operation is observ
 - For any other secondary byte, it calls `sub_30830(R4=0x11,R5=0x12)) and returns that generic result.
 - Neither branch rewrites R0 in the common epilogue. Both results are necessarily outside outer states 0–8 per V20. No explicit state-valued branch exists in this child.
 - This may be an intentional response-complete/idle sentinel; no live failure is claimed. RECORD_ONLY; full flash chain NO-GO.
+
+
+## 2027-01-02 — V27: selector-0x14 sub_2D0B4 final return
+
+`EVIDENCE/EL19A_PATH_B_SELECTOR14_SUB_2D0B4_RETURN_CONTRACT_V27_2027-01-02.md` closes the count-below-2 State-6 selector-`0x14` child.
+
+- `sub_2D0B4` appends response byte `0x54) and calls `sub_2B734`, but the generic message_state R0 is temporary.
+- It then sets R0 to literal `0x3A8` and stores dword FFFF9904 at FFFFA378+`0x3A8`. The epilogue restores GBR/PR without replacing R0.
+- Final child return is therefore exactly `0x3A8`, not the generic message-state result. The State-6 caller stores it to FFFF821C; it misses outer states 0–8 and reaches the no-match exit. Treat as a fixed non-state token/offset; do not infer meaning. RECORD_ONLY; full flash chain NO-GO.
