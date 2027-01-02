@@ -1987,3 +1987,10 @@ The static caller/state audit in `EVIDENCE/EL19A_PATHB_OUTER_STATE5_BOOTSTRAP_GA
 ## 2027-01-02 — V11: progression-0 SCI1 RIE bootstrap
 
 `EVIDENCE/EL19A_SCI1_RIE_EARLY_BOOTSTRAP_VIA_SUB2BEAC_PROGRESS0_V11_2027-01-02.md` supersedes V9/V10 SCR mask interpretation and clean-POR loop conclusion. SH7058 SCR bit6=RIE; `OR #0x50` sets RIE+RE, not TE+RE. `sub_2BEAC` progression0 executes it at `0x2BECE` (store `0x2BED2`) when `U32[FFFF8224]==0` and PCDR_W.bit1 is set. `loc_2B380` calls it at `0x2B39E` before outer-state dispatch; this is ATU31 62-entry table slot41, first statically eligible at tenth actual `INT_ATU31_IMI3A` entry. This supplies a fixed-ROM RIE setter before outer State1. PCDR/timer gates and actual runtime event remain unobserved; progression1/2 still require the known E0.bit6 and E0.bit5 conditions. POR SCR=0/manual-reset retention fact remains valid; no global deadlock claim; flash chain NO-GO.
+
+
+## 2027-01-02 — V12: PC1/RxD1 input identity and progression-1 E0.bit6 sequence
+
+`EVIDENCE/EL19A_PCDR_PC1_RXD1_FER_QUALIFIER_AND_PROGRESSION1_E0_BIT6_V12_2027-01-02.md` closes the static PCDR hardware discriminator. Selected startup sets `PCIOR_W=0x0015` and `PCCR_W=0x0055`, leaving PC1 input and selecting RxD1. `PCDR_W.bit1` (`FFFFF73E`, PC1DR) is therefore a PC1/RxD1 pin sample. The startup `PCDR_W=0x0015` latch write does not force the sample to zero.
+
+The ordered conditions are: progression 0 requires PC1/RxD1 sample=1 to set SCR1 RIE+RE and progression=1; `sub_2B88A` then requires SSR1.FER=1 plus a separate PC1/RxD1 sample=0 to clear E3.bit0 and set E0.bit6; progression 1 later consumes E0.bit6 and advances to 2 without another PCDR read. Renesas describes RxD sampling after FER for break detection, so this target predicate is consistent with a break/low-qualified receive check, but neither a live break nor a line transition is established. No actual ISR, pin value, latch transition, accepted frame, or progression event was observed. Full flash chain remains NO-GO; RECORD_ONLY.
