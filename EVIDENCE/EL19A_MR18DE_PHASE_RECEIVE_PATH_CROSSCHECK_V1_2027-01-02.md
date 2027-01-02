@@ -125,9 +125,14 @@ The `PDCRH=0x0055` setting in the same active `sub_258A4` initialization selects
 
 ### GR1E interval-data boundary
 
-The explicit PC `0x27034` path establishes the arithmetic sequence — captured `GR1E` minus retained `FFFF1290`, stored at `FFFF1C50`. The handler subsequently produces a derived value at `FFFF85E4`, which the separate timer-capture consumer uses to calculate `FFFF8596`. This confirms consequential timing dataflow but not cam-angle units. No direct producer-to-consumer join from these fields to `FFFF85C4` or `FFFF3382` was demonstrated here.
+The explicit PC `0x27034` path establishes the arithmetic sequence — captured `GR1E` minus retained `FFFF1290`, stored at `FFFF1C50`. The handler also produces a derived value at `FFFF85E4`, which a separate consumer uses to calculate `FFFF8596`. These are timer-interval side paths and do not themselves form the selector bridge. The separate GR1E/IMI1E renewal-counter/class route to `FFFF85C4[0]` and then the ICI0A-side `FFFF3382` lookup is established in the companion selector trace. Neither path supplies cam-angle units.
 
 
 ## 2027-01-02 selector bridge correction
 
 The earlier §7/§8 statement that the GR1E-derived service did not connect to `FFFF85C4` / `FFFF3382` is superseded. The static bridge is through the IMI1E phase-reference renewal counter `FFFF1101`, not through a proven `FFFF85E4` angle calculation: `FFFF1101` → ROM `0x13C1E` → paired stores to `FFFF1146` and `FFFF85C4[0]` at PCs `0x27560–0x27562`; the ICI0A consumer then maps `FFFF85C4[0]` through ROM `0x13C0F` to `FFFF3382` at `0x262D6–0x262E4` when its admission checks pass. The dedicated [GR1E-to-selector trace](EL19A_GR1E_PHASE_CLASS_TO_FFFF3382_EVENT_SELECTOR_TRACE_V1_2027-01-02.md) records the counter/class/slot composition and its caveats. `FFFF85E4` remains a separate, shared timer-interval field. Physical wiring, ISR chronology, first-cylinder synchronization and count-to-angle units remain unresolved.
+
+
+## 2027-01-02 ATU12 arming-pass qualification
+
+The `FFFF1101` → `0x13C1E` → `FFFF85C4[0]` class mapping is a conditional state flow across ISR invocations, not a single GR1E capture increment followed immediately by the table store. The `0x26FFE–0x27022` increment is on the `FFFF1E64.bit0==0` branch, which exits before the class store. On the main branch, a clear `FFFF866F.bit6` routes to the arming path at `0x276AC`: it sets bit6, seeds `FFFF1101` with `IVECT1` (`0x4E`) and increments that sentinel before exit. Only a later main-path invocation with bit6 already set can reach the class-write block at `0x27546–0x27562`, subject to subsequent gates. ICI0A Path A/Path B can reset `FFFF1101` at `0x26C32` / `0x26AA2`. See §10 in the dedicated GR1E selector trace. This is why the valid 1–4 table mapping must not be read as the first four physical cam edges or as a live event chronology.
