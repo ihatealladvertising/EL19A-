@@ -240,7 +240,7 @@ FFFFF724	PACRL_W	Ports / PFC	2	0	2	0	w	2	0x025A0(sub_258C:write.w); 0x258C2(sub_
 FFFFF726	PADR_W	Ports / PFC	6	2	4	0	w	3	0x02596(sub_258C:write.w); 0x258AE(sub_258A4:write.w); 0x3B76E(sub_3B2B0:read.w); 0x3B780(sub_3B2B0:write.w); 0x3B8BA(sub_3B2B0:read.w); 0x3B8C4(sub_3B2B0:write.w)
 FFFFF728	PHIOR_W	Ports / PFC	2	0	2	0	w	2	0x02602(sub_258C:write.w); 0x25926(sub_258A4:write.w)
 FFFFF72A	PHCR_W	Ports / PFC	2	0	2	0	w	2	0x02606(sub_258C:write.w); 0x2592A(sub_258A4:write.w)
-FFFFF72C	PHDR_W	Ports / PFC	9	5	4	0	w	5	0x025FE(sub_258C:write.w); 0x25922(sub_258A4:write.w); 0x34840(sub_346E0:read.w); 0x3B822(sub_3B2B0:read.w); 0x3B824(sub_3B2B0:write.w); 0x3B900(sub_3B2B0:read.w)
+FFFFF72C	PHDR_W	Ports / PFC	9	5	4	0	w	5	0x025FE(sub_258C:write.w); 0x25922(sub_258A4:write.w); 0x34840(loc_34820:read.w); 0x3B822(sub_3B2B0:read.w); 0x3B824(sub_3B2B0:write.w); 0x3B900(sub_3B2B0:read.w)
 FFFFF72E	ADTRGR1_B	Ports / PFC	1	0	1	0	b	1	0x25884(sub_25860:write.b)
 FFFFF72F	ADTRGR2_B	Ports / PFC	1	0	1	0	b	1	0x25892(sub_25860:write.b)
 FFFFF730	PBIOR_W	Ports / PFC	5	1	4	0	w	3	0x025B0(sub_258C:write.w); 0x25100(sub_24F42:write.w); 0x258D4(sub_258A4:write.w); 0x25970(sub_258A4:read.w); 0x25974(sub_258A4:write.w)
