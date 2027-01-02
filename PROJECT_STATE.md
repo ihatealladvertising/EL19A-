@@ -1,5 +1,13 @@
 # EL19A Project State
 
+## Current static checkpoint — 2027-01-02 (Path-B State-6 selector 0x33, V41)
+
+Published `EVIDENCE/EL19A_PATH_B_SELECTOR33_SUB_2FB8C_RETURN_CONTRACT_V41_2027-01-02.md` for the count-below-2 State-6 child `sub_2FB8C`.
+
+- The child has no local RTS; valid input/table paths tail-JMP to `sub_2B734`, while zero, above-10 and lookup-sentinel paths tail-BRA to `sub_30830`.
+- Valid staged first-byte range is 1–10 and the lookup entry from the table rooted at 0x14614 must not be FFFF. Per-value status gates select only a response flag (0/1) appended after marker 's'; they do not produce function R0.
+- Both terminal helpers propagate generic message-state R0 outside outer states 0–8. No direct numeric return or local R0 override exists. RECORD_ONLY; full flash chain remains NO-GO. No ROM/calibration/XML/XDF/A2L/tool/ECU/hardware change.
+
 ## Current static checkpoint — 2027-01-02 (Path-B State-6 selector 0x32, V40)
 
 Published `EVIDENCE/EL19A_PATH_B_SELECTOR32_SUB_30540_RETURN_CONTRACT_V40_2027-01-02.md` for count-below-2 State-6 child `sub_30540`.
