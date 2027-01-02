@@ -1,5 +1,14 @@
 # EL19A Project State
 
+## Current static checkpoint — 2027-01-02 (Path-B State-6 selector 0x30, V38)
+
+Published `EVIDENCE/EL19A_PATH_B_SELECTOR30_SUB_2D450_RETURN_CONTRACT_V38_2027-01-02.md` for the count-below-2 State-6 child `sub_2D450`.
+
+- The parent has one common cleanup and RTS. Cleanup scans 16 bytes `FFFF9BC0–FFFF9BCF`: any nonzero byte preserves the incoming R0; all-zero forces fixed `R0=0x24A`.
+- Incoming R0 is generically finalized by `sub_2B734`/nested `sub_2DDA8` or `sub_30830` on direct error routes; V20 puts those generic classes outside 0–8.
+- Three `sub_30830` error paths then call `sub_2B18E`. That helper clears the exact 16-byte region scanned by the parent, so the parent necessarily overwrites its `R0=0x27` helper return with `R0=0x24A`.
+- Final child return classes are generic message-state outputs or fixed 0x24A, both outside outer states 0–8. No runtime failure inferred. RECORD_ONLY; full flash chain remains NO-GO. No ROM/calibration/XML/XDF/A2L/tool/ECU/hardware change.
+
 ## Current static checkpoint — 2027-01-02 (Path-B State-6 selector 0xA0, V37)
 
 Published `EVIDENCE/EL19A_PATH_B_SELECTOR_A0_SUB_2D104_RETURN_CONTRACT_V37_2027-01-02.md` for the count-below-2 State-6 child `sub_2D104`.
