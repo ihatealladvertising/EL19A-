@@ -249,7 +249,7 @@ The current WO65120 summary remains exact against the current call graph (1,875 
 
 ### 13.4 Current limits and disposition
 
-The index still contains candidate-derived extents for unreviewed functions. No complete instruction-level function census is claimed. The following remain open: selector/owner for `0x217F4 → loc_36814`; remaining indirect/unhandled observations; code island `0x3675C`; isolated `0xAF5B0`; full Z17 child-to-DTC mapping; and broader semantic coverage across the image. The separate `0x219C4 → loc_AE670` owner is now resolved to entry 83 of the 122-entry `sub_20DCE` callback table; see the 2027-01-02 callback-table reconciliation.
+The index still contains candidate-derived extents for unreviewed functions. No complete instruction-level function census is claimed. The following remain open: remaining indirect/unhandled observations; code island `0x3675C`; isolated `0xAF5B0`; full Z17 child-to-DTC mapping; and broader semantic coverage across the image. The separate `0x219C4 → loc_AE670` owner is now resolved to entry 83 of the 122-entry `sub_20DCE` callback table; see the 2027-01-02 callback-table reconciliation.
 
 WO90394 remains **IN_PROGRESS**. No ROM, calibration, A2L, XML/XDF, tooling, ECU state or hardware was changed.
 
@@ -305,6 +305,21 @@ The earlier open owner for `0x219C4 → loc_AE670` is closed by the target-pinne
 - `0x219C0` is only the suffix start at slot 81 of this same table; it is not an independent 41-entry dispatcher. The table's last pointer begins at `0x21A60`.
 - Added typed graph node `CALLBACK_TABLE_02187C` and three edges for scheduler iteration, entry-word membership and target resolution. The index/node/relationship products retain evidence provenance and explicit status.
 
-The old `VECTOR_02187C` / `I277` source classification collides at the same base address with this target-proven callback-table use. It is retained as a separate reconciliation issue, not silently erased or accepted as proof of a second execution route. The independent `0x217F4 → loc_36814` pointer owner remains unresolved. This correction establishes callback reachability for `loc_AE670`; it does not assign VVT/VTC physical meaning, a board pin, hardware output or callback wall-clock cadence.
+The old `VECTOR_02187C` / `I277` source classification collides at the same base address with this target-proven callback-table use. It is retained as a separate reconciliation issue, not silently erased or accepted as proof of a second execution route. The separate `0x217F4 → loc_36814` owner is now resolved to entry 38 of the 62-entry ATU31 callback table; see Section 16. This correction establishes callback reachability for `loc_AE670`; it does not assign VVT/VTC physical meaning, a board pin, hardware output or callback wall-clock cadence.
 
 Evidence: `EL19A_MASTER_FUNCTION_CALLBACK_TABLE_OWNER_RECONCILIATION_2027-01-02.md`; earlier sources `CONTROL/WO65030.md`, `EL19A_CHANNEL7_BFR7B_STATE_PATH_TRACE_2026-12-25.md` and `EL19A_350Z_INTAKE_CAM_MAP_CORRELATION_2026-12-25.md`.
+
+
+## 16. ATU31 callback-table ownership reconciliation — 2027-01-02
+
+The earlier open owner for `0x217F4 → loc_36814` is closed by the independently established ATU31 grouped-dispatch architecture and target pointer value.
+
+- `sub_209A6`, called by `INT_ATU31_IMI3A`, dispatches the 62-entry big-endian callback table at `0x21760` under `FFFF8641` status gates. The callback loop is at `0x20C4C–0x20C64`.
+- `0x217F4 - 0x21760 = 0x94 = 37×4`: the pointer is zero-based slot 37 / one-based entry 38.
+- The word at `0x217F4` is `0x00036814`, targeting the locally boundary-adjudicated `FN_036814` interval `[0x36814,0x369A6)`.
+- Added typed graph node `CALLBACK_TABLE_021760` and three proven edges for dispatcher ownership, entry-word membership and entry-target resolution.
+- This is a separate table from the 122-entry `sub_20DCE` callback table at `0x2187C`. Do not merge their scheduling gates, callback indexes or timing.
+
+The older `VECTOR_0217F4` / `I243` map entry shares the same address and remains a source-role conflict. The callback-table evidence does not prove a separate CPU-vector execution path. Entry 38 is eligible only when the relevant ATU31 group is selected; it is not established to run on every serviced interrupt. No sensor, actuator, VVT/VTC function, board pin, physical output or real-world period is assigned.
+
+Evidence: `EL19A_MASTER_FUNCTION_ATU31_CALLBACK_TABLE_OWNER_RECONCILIATION_2027-01-02.md`; sources include `CONTROL/WO65021.md`, the ATU31 first-slot-41 audit, the January 2 ATU31 static lane, the WO65120 map and function-boundary batch 02.
