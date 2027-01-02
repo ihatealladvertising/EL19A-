@@ -1,5 +1,13 @@
 # EL19A Project State
 
+## Current static checkpoint — 2027-01-02 (Path-B State-6 selector 0xAC, V34)
+
+Published `EVIDENCE/EL19A_PATH_B_SELECTOR_AC_SUB_2FEFC_RETURN_CONTRACT_V34_2027-01-02.md` for the count-below-2 State-6 child `sub_2FEFC`.
+
+- The child has one common RTS/epilogue and three traced return classes: fixed `R0=0x83C` on the early staged-byte-below-`0x81` route; generic message-state output on two `sub_30830` branches; and fixed `R0=0x372` after the response-completion `sub_2B734` call.
+- The `sub_2BD74` result is used as continuing response data. The final `sub_2B734` result is overwritten by the fixed `0x83C` then `0x372` loads; the final store uses offset `FFFF2F00+0x372`.
+- All identified return classes are outside outer states 0–8. Static next-pass no-match behavior is not evidence of runtime failure. RECORD_ONLY; full flash chain remains NO-GO. No ROM/calibration/XML/XDF/A2L/tool/ECU/hardware change.
+
 ## Current static checkpoint — 2027-01-02 (Path-B State-6 selector 0xA4, V33)
 
 Published `EVIDENCE/EL19A_PATH_B_SELECTOR_A4_SUB_2F864_RETURN_CONTRACT_V33_2027-01-02.md` for the count-below-2 State-6 child `sub_2F864`.
