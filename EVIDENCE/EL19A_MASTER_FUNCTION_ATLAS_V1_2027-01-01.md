@@ -441,3 +441,12 @@ The largest unresolved register group, R6, has been reconciled against documente
 - The master function index remains **1,878 rows**, with affected existing call fields synchronized. The node index is **7,875 rows** and the typed relationship graph is **10,711 rows**; all relationship endpoints are validated.
 
 The 43 remaining R6 calls are itemized in `EL19A_R6_INDIRECT_CALL_RECONCILIATION_BATCH_07_2027-01-02.md`. The whole-ROM function census, Z17 child-to-DTC/slot mapping, remaining non-R6 observations and pointer-map ownership questions stay open. No ROM, calibration, XML/XDF, A2L, LST, ECU state or hardware was changed.
+
+## 23. R6 indirect-call reconciliation — batch 08 (2027-01-02)
+
+- Added `EVIDENCE/EL19A_R6_INDIRECT_CALL_RECONCILIATION_BATCH_08_2027-01-02.md`, using the exact pinned NEXT6_16 listing.
+- Resolved six previously open `sub_65EBA` R6 calls (`0x65FA2, 0x65FAE, 0x65FBA, 0x65FC6, 0x65FD2, 0x65FDE`) to `sub_228F0`. Each reloads `[SP]`, seeded by the literal-target call at `0x65F8E` and saved in its delay slot at `0x65F90`.
+- Resolved five previously open `sub_5293C` R6 calls (`0x52A40, 0x52AEA, 0x52B06, 0x52B16, 0x52B26`) to `sub_224EC`. Their stack-slot producers are the literal-annotated calls at `0x52A1A, 0x52A36, 0x52ADE, 0x52AFC` with R6 saves in the corresponding delay slots.
+- Replaced 11 unresolved call observations/typed edges with 11 stack-proven resolved edges. WO65120 now has **6,412 resolved edges**, **140 unresolved observations** (32 R6 and 108 non-R6), and the **2,068-row** call summary. The master function index remains **1,878** rows; node index becomes **7,864** after removing 11 unknown target placeholders; typed relationships remain **10,711** rows.
+- Updated only call-count fields for `sub_65EBA`, `sub_5293C`, `sub_228F0`, and `sub_224EC`. Function extents remain index-derived candidates; no function entry or semantic identity is promoted.
+- Whole-ROM function census, Z17 child-to-DTC/slot mapping, remaining 32 R6 calls, 108 non-R6 observations, and pointer-map ownership questions remain open. No ROM, calibration, A2L, XML/XDF, annotated listing, ECU state or hardware was changed.
