@@ -1879,3 +1879,20 @@ The atlas's existing chain × calculation × A2L/function × patent model has be
 **Current integrated scope:** seven chain comparisons; 22 Nissan symbol crosswalk rows; 25 target-object/control-chain correlation rows. The structural counts remain 1,877 candidate function entries, 10,374 base graph edges, 1,053 ROM access relations and 22,577 RAM access relations.
 
 **Next:** extend to monitor/qualification only where a source-pinned A2L/patent pattern and target code chain provide real leverage; continue bounded function boundary/summary reconciliation. WO90394 remains IN_PROGRESS. No ROM/LST/A2L/XML/XDF/calibration/tool/workbook/vehicle changes. RECORD_ONLY.
+
+
+## 2027-01-02 — Master Function Atlas diagnostic extension and ledger reconciliation
+
+Completed a bounded read-only extension of WO90394 using already-published ignition, fuel/A-F, misfire and Z17 monitor evidence. The three machine-readable correlation registers and manifest were read back from main.
+
+- Final overlay counts: **23 Nissan-symbol correlation rows, 9 chain-pattern comparisons and 27 integrated ROM-object/control-chain rows**. The previous 15/3/15 manifest population has been superseded; the manifest now carries the verified ledger blob hashes and current row counts.
+- Corrected the five initial-retard windows at `0x0F312/0x0F316/0x0F31A/0x0F31E/0x0F322`: their branch selection is in `sub_45AB6` / `FN_045AB6`, not `sub_46744` / `FN_046744`. Source report §15 offers a provisional ordinal `mTTRADV` suffix map; retain it as provisional.
+- Promoted the target-side `0x0AB22` chain from open candidate to a traced rich-operation/fuel-correction path: `sub_4E24C` reads the 8×8 surface using RPM and load-like axes, applies 129/130 hysteresis and stock writer arbitration, and routes the derived state through `FFFF1C9C/FFFF1C9A` into `sub_5425C` per-channel fuel calculation. This is not a continuous AFR command; physical units and injector-on time remain unresolved. `0x0A552` Main Fuel Trim remains separate.
+- Retained the A/F P/I and learned trim chain as target-only: signed internal inputs in `sub_56B3C`, Bank-1 STFT at `FFFF1C6C`, and computed-pointer Bank-1 LTFT write `sub_50888(0)` → `FFFF1C82`. No direct Nissan A2L function or patent match is accepted.
+- Added Z17 monitor architecture as target-only: `sub_A6B30` ordered state-gated child orchestration, `sub_ABD58` separate mask/snapshot/runtime qualification and `sub_71F74` shared DTC-record persistence. The direct child-to-slot map remains incomplete; no generic A2L or patent match is attached.
+- Added a misfire negative control: `sub_795AE` aggregates four UWORD comparisons with a two-or-more threshold. The older target `0x894D/E` → donor `mMFNID/mMFPID` assignment is withdrawn; those symbols align to `0x894A/B`, whereas `0x894D/E` align to `mMFSPC/mMFSPE`, whose descriptions do not establish the target threshold semantics. No exact donor-role or patent-algorithm match is accepted.
+- Updated detail report, atlas navigation, manifest and EVIDENCE/README. Donor values, conversions, axis units and source FUNCTION_LIST membership semantics remain separate from target facts. No ROM, LST, A2L, XML/XDF, calibration payload, scanner/tool, script, test, workbook, ECU state or hardware changed.
+
+**WO90394 remains IN_PROGRESS.** Remaining acceptance work is bounded pinned-LST instruction-level function-entry/extent adjudication, review of 24 no-summary candidate entries and unresolved indirect/tail/dispatch paths, plus final graph-shard/source-denominator reconciliation. The 1,877 function extents and R/Z interval edges remain candidate-grade, not a completed instruction-level census.
+
+**Repository state:** RECORD_ONLY; integration gate remains UNLOCKED.
