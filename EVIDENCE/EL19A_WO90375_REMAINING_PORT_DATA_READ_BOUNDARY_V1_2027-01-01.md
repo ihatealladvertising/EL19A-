@@ -1,7 +1,7 @@
 # WO90375 — Remaining port data-register read boundary and ECU identity limit V1
 
 **Date:** 2027-01-01  
-**Disposition:** RECORD_ONLY. The remaining indexed port data-register reads do not reveal another cam-phase receive/measurement path. Physical terminal-65-to-MCU assignment remains unresolved.
+**Disposition:** RECORD_ONLY. This closes the listed indexed port data-register reads only. A subsequent ATU-II/PFC cross-check identified a separate PD4/TIO1E input-capture path; its physical terminal-65-to-MCU board join remains unresolved.
 
 ## Target identity
 
@@ -40,7 +40,7 @@ The evidence set now separates the candidates clearly:
 4. **Port D bits 8–11:** discrete APC/Timer11 selector-level gates; not cam phase.
 5. **P0340 `FFFF98CE`:** snapshot of `FFFF9984`; its source is written by `sub_396CC` from `FFFF85D0` or bounded/history timer-derived state. Not measured cam phase.
 
-No target-side evidence currently joins ECM terminal 65 to any named Port H/C/D bit, to PA0/ICI0A, or to a separate capture channel. A second PHASE-related path may still be indirect, polled through a different mechanism, or connected through external circuitry not represented by these fixed-code xrefs. Do not conclude the PHASE sensor is unused/absent.
+The later 2027-01-02 timer/PFC cross-check establishes PD4/TIO1E as a separate channel-1E falling-edge capture candidate: PDCRL=0x0104, TIOR1C=0x06, TIER1A=0x0010, GR1E reads in INT_ATU12_IMI1AE. This is distinct from the PA0/ICI0A channel-0 POS/crank candidate and from the Port H/C/D GPIO readers. The ECM terminal 65 → board protection/conditioning → PD4/SH7058 package net is still not proven. Do not conclude the terminal assignment from firmware alone.
 
 ## 3. ECU identity and public hardware-document boundary
 
@@ -76,3 +76,7 @@ After the exact ECU part number/board is fixed, the same method should be applie
 No ROM, calibration values, XML/XDF/A2L, ECU state, PCB, harness or hardware changed.
 
 RECORD_ONLY.
+
+## 2027-01-02 supersession note
+
+The earlier broad negative on any second capture input is withdrawn. See `EL19A_MR18DE_PHASE_RECEIVE_PATH_CROSSCHECK_V1_2027-01-02.md`: F501 routes PD4 to TIO1E, configures falling-edge capture into GR1E, enables IME1E, and services GR1E values in the IMI1E handler. The external terminal-65-to-board net and degree conversion remain open.
