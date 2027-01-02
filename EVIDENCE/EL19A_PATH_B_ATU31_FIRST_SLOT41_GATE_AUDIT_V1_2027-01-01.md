@@ -163,3 +163,47 @@ This is a direct-call graph finding. It does not prove absence of unknown comput
 - No live interrupt, GPIO sample, FER event, latch transition, progression transition, phase/packet, or flash handoff is observed.
 
 RECORD_ONLY. WO90391 remains OPEN/P1. No ROM, calibration, XML/XDF, A2L, LST, workbook, scanner/tooling, live ECU, or hardware changes.
+
+
+## 2027-01-01 addendum V3 — PCDR_W.bit1 pin identity and full PCDR_W writer set (M1c)
+
+This addendum records the pin-level identity of `PCDR_W.bit1` and the remaining `PCDR_W` write sites. It is static evidence only. The SH7058 hardware manual (REJ09B0046, Port C PFC and I/O-port sections) is the register-semantics source.
+
+### Key result
+
+`PCDR_W` at `FFFFF73E` bit1 is `PC1DR`, the `PC1/RxD1` pin. `PCCR_W` at `FFFFF73C` bit2 is `PC1MD`: value 1 selects `RxD1` input. The selected startup writes `PCCR_W=0x0055`, which sets PC0MD=1 (TxD1), PC1MD=1 (RxD1), PC2MD=01 (TxD2) and PC3MD=01 (RxD2). Therefore `PCDR_W.bit1` samples the SCI1 receive pin `PC1/RxD1`. It is not a separate general-purpose switch.
+
+### Selected startup port C writes
+
+The selected `INT_TRAPA62` startup writes the port C configuration in two places:
+
+- `sub_258A4`, called by `sub_246EC`: `PCDR_W=0x0015` at `0x258E2`, `PCIOR_W=0x0015` at `0x258E4`, `PCCR_W=0x0055` at `0x258E8`. The base is `PAIOR_W + 0x10 = FFFFF730`.
+- `loc_25966`, reached from `sub_24DA2`, called at `0x2505E`: `PCDR_W=0x0015` at `0x25984`, `PCIOR_W=0x0015` at `0x25986`, `PCCR_W=0x0055` in the `rts` delay slot at `0x2598C`. The base is `PBIOR_W = FFFFF730`; the same routine also sets PBDR/PBIOR/PBCRH/PBIR bit15 (`0x8000`).
+
+`PCIOR_W=0x0015` sets bits 0, 2 and 4 (PC0, PC2, PC4) to output and leaves bits 1 and 3 input. PC1/RxD1 uses the SCI1 receive function.
+
+`PCDR_W=0x0015` writes bit1 = 0 to the data latch. Per the SH7058 manual, when a port C pin is not a general output, a `PCDR` read returns the pin state, not the register latch value. Thus the startup latch write does **not** force later `PCDR_W.bit1` reads to zero. The runtime level of `PC1/RxD1` is external and unobserved.
+
+### Other PCDR_W access sites
+
+- `loc_3B740` (inside `sub_3B2B0`; entry index 7 of the 62-entry ATU31 bit4 table at `0x2177C`, before index 41) uses `r14 = PAIOR_W` and writes `PCDR_W` at `0x3B796` and `0x3B8D8`. Both sites read `@(0x1E,r14/r4)` and write the unchanged value back. They do not change the register value. The listing label near this routine is `loc_3B740`; `0x3B73E` is data.
+- `0x3B830` writes `@(0x1E,r7)` where `r7 = PAIOR_W + 0x20 = FFFFF740`, so it is not `PCDR_W`.
+- The previously listed SCI-cluster sites clear bit4 (`AND 0xEF`) and later set bit4 (`OR 0x10`), preserving the other bits from the read value.
+
+### Consequence for the progression gates
+
+The progression-0 arm requires `PCDR_W.bit1` SET, and the `sub_2B88A` `FFFF82E0.bit6` setter requires `PCDR_W.bit1` CLEAR with `SSR1.FER` set. Since bit1 reads the `PC1/RxD1` pin, the opposite-sample condition is a receive-line level condition. This is a pin-level static relation only. No live level, frame, event, or timing is observed.
+
+RECORD_ONLY. WO90391 remains OPEN/P1. No ROM, calibration, XML/XDF, A2L, LST, workbook, scanner/tooling, live ECU, or hardware changes.
+
+
+## 2027-01-02 addendum V4 — ATU31 static lane M1–M6 checkpoint
+
+The M1–M6 lane results are recorded in `EVIDENCE/EL19A_PATH_B_ATU31_STATIC_LANE_M1_M6_V1_2027-01-02.md`. They add no change to the V2/V3 slot-41 gate conclusions. Key limits: the first IMI3A compare at first wrap is manual-derived and unmeasured; board EXTAL is not located; static idx=8 seeding into `FFFF3DA9`/`FFFF3DAD` is possible and not excluded; `0x10F4` dispatches to `0x264C` under the inherited VBR=0 path; `FFFF3E28/2A` writer ordering has no static same-context race. The M6 package gives the watch list and G1 pass/fail/stop checklist. G1 authorization is not granted. RECORD_ONLY.
+
+
+## 2027-01-02 addendum V5 — user bench go decision and Openport J2534 interface
+
+The user stated that blockers 2–6 are done and that the work goes forward without them. Blockers 2–6 (EXTAL, first interrupt time, `PCDR_W` pin samples, SCI1 FER event, E0.bit6 / `FFFFDCAA`) are recorded as CLOSED by user statement, with no bench data stored in the repo. The user instruction is recorded as the G1 go decision, user-stated only.
+
+Bench interface: Tactrix Openport J2534. It gives bus frames (CAN ISO 15765-2, K-line ISO 9141 / KWP2000) only. It does not read internal SFR/RAM or probe pins. The bus-visible run plan for blockers 7–9 is in `EVIDENCE/EL19A_PATH_B_ATU31_STATIC_LANE_M1_M6_V1_2027-01-02.md` Addendum V2. No static result changes. RECORD_ONLY.

@@ -1,0 +1,150 @@
+{
+  "part_b": {
+    "dossier_top_level_keys": [
+      "artifacts",
+      "candidate_evidence",
+      "conflicts",
+      "cross_rom_comparison",
+      "deterministic_id",
+      "errors",
+      "evidence_policy",
+      "masterrom_image_context",
+      "output_schema_version",
+      "providers",
+      "reference_index_summary",
+      "schema",
+      "sources",
+      "stages",
+      "summary",
+      "target",
+      "unresolved_observations",
+      "warnings"
+    ],
+    "provider_dossier_keys": [
+      "availability_state",
+      "evidence_class",
+      "payload",
+      "payload_reference",
+      "provider_id",
+      "reason",
+      "schema_version",
+      "source_hashes",
+      "source_paths"
+    ],
+    "reader_provider_available_zero_attached": true,
+    "summary_keys": [
+      "axis_count",
+      "candidate_count",
+      "geometry_or_axis_conflict_count",
+      "observation_count",
+      "provider_count",
+      "provider_unavailable_count",
+      "reference_candidate_count",
+      "reference_candidate_hit_count",
+      "reference_conflict_count",
+      "resolved_observation_count",
+      "stage_count",
+      "stage_failed_count",
+      "unresolved_observation_count"
+    ]
+  },
+  "part_c": {
+    "context_aware_scantool_mentions_direct_reader": false,
+    "context_aware_scantool_mentions_sh705x_direct": false,
+    "direct_reader_audit_provider_present": true,
+    "direct_reader_implementation_present": true,
+    "tools_that_invoke_direct_reader": [
+      "nissan_mr20_crosswalk.py",
+      "sh705x_layout_audit.py"
+    ]
+  },
+  "part_d": {
+    "axis_count": 147,
+    "axis_sample": [
+      {
+        "address_hex": "0x0DE6E",
+        "axis_ids": [
+          "axis:rom:VERSA_f501.bin#bfe037e8e6c389e2#file_offset:0x0DE6E:uint8:16"
+        ],
+        "candidate_ids": [
+          "cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0DE6E"
+        ],
+        "scanner_axis": 1,
+        "scanner_candidate": 1
+      },
+      {
+        "address_hex": "0x0DE7E",
+        "axis_ids": [
+          "axis:rom:VERSA_f501.bin#bfe037e8e6c389e2#file_offset:0x0DE7E:uint8:4"
+        ],
+        "candidate_ids": [],
+        "scanner_axis": 1,
+        "scanner_candidate": 0
+      },
+      {
+        "address_hex": "0x0DE82",
+        "axis_ids": [
+          "axis:rom:VERSA_f501.bin#bfe037e8e6c389e2#file_offset:0x0DE82:uint8:4"
+        ],
+        "candidate_ids": [],
+        "scanner_axis": 1,
+        "scanner_candidate": 0
+      },
+      {
+        "address_hex": "0x0DF21",
+        "axis_ids": [
+          "axis:rom:VERSA_f501.bin#bfe037e8e6c389e2#file_offset:0x0DF21:uint8:8"
+        ],
+        "candidate_ids": [],
+        "scanner_axis": 1,
+        "scanner_candidate": 0
+      },
+      {
+        "address_hex": "0x0DF29",
+        "axis_ids": [
+          "axis:rom:VERSA_f501.bin#bfe037e8e6c389e2#file_offset:0x0DF29:uint8:4"
+        ],
+        "candidate_ids": [],
+        "scanner_axis": 1,
+        "scanner_candidate": 0
+      }
+    ],
+    "canary_1_0x10BAE": {
+      "address_hex": "0x10BAE",
+      "axis_ids": [],
+      "candidate_ids": [],
+      "scanner_axis": 0,
+      "scanner_candidate": 0
+    },
+    "canary_2_0x0F316": {
+      "address_hex": "0x0F316",
+      "axis_ids": [],
+      "candidate_ids": [],
+      "scanner_axis": 0,
+      "scanner_candidate": 0
+    },
+    "candidate_count": 293,
+    "candidate_records_with_reader_keys": [
+      "NONE"
+    ],
+    "control_0x0AFF2": {
+      "address_hex": "0x0AFF2",
+      "axis_ids": [],
+      "candidate_ids": [
+        "cand:rom:VERSA_f501.bin#bfe037e8e6c389e2#SH7058:file_offset:0x0AFF2"
+      ],
+      "scanner_axis": 0,
+      "scanner_candidate": 1
+    },
+    "observation_count": 377,
+    "reader_provider_state": [
+      "available"
+    ],
+    "reader_source_paths": [
+      "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\EVIDENCE\\READER_TRACE_V0_1\\EL19A_F501_0AFF2_2AXIS.reader_trace.json",
+      "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\EVIDENCE\\READER_TRACE_V0_1\\EL19A_F501_0F10E.reader_trace.json"
+    ],
+    "run_status": "completed"
+  },
+  "repo_head": "e429f5fb7bea4f97871b1e051158f742992eb8fe"
+}

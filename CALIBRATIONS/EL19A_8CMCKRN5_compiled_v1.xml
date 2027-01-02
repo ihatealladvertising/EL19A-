@@ -13392,14 +13392,14 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </table>
     <table name="[RAW_GEOM_ONLY] BSKY 0x0AFD2 G01 H01 Fuel Cut Timing Retard Delay Table" category="BlueSky//MaxPool (RAW_GEOM_ONLY; non-target-proof)" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AFD2" storagetype="uint8" endian="big" sizex="4" sizey="4">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="BSKY 0x0AFD2 sample index X (X Axis; raw; role unverified)" type="X Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="4">
+      <table name="BSKY 0x0AFD2 sample index X (X Axis; raw; role unverified)" type="Static X Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="4">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>1</data>
         <data>2</data>
         <data>3</data>
       </table>
-      <table name="BSKY 0x0AFD2 sample index Y (Y Axis; raw; role unverified)" type="Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="4">
+      <table name="BSKY 0x0AFD2 sample index Y (Y Axis; raw; role unverified)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="4">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>1</data>
@@ -13410,14 +13410,14 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </table>
     <table name="[RAW_GEOM_ONLY] BSKY 0x0AFE2 G01 H01 Fuel Cut Timing Retard Delay Table" category="BlueSky//MaxPool (RAW_GEOM_ONLY; non-target-proof)" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AFE2" storagetype="uint8" endian="big" sizex="4" sizey="4">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="BSKY 0x0AFE2 sample index X (X Axis; raw; role unverified)" type="X Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="4">
+      <table name="BSKY 0x0AFE2 sample index X (X Axis; raw; role unverified)" type="Static X Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="4">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>1</data>
         <data>2</data>
         <data>3</data>
       </table>
-      <table name="BSKY 0x0AFE2 sample index Y (Y Axis; raw; role unverified)" type="Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="4">
+      <table name="BSKY 0x0AFE2 sample index Y (Y Axis; raw; role unverified)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="4">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>1</data>
@@ -13472,7 +13472,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </table>
     <table name="[RAW_GEOM_ONLY] BSKY 0x0E4F4 G01 H01 K1 Table _Acceleration Retard" category="BlueSky//MaxPool (RAW_GEOM_ONLY; non-target-proof)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E4F4" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="BSKY 0x0E4F4 sample index Y (Y Axis; raw; role unverified)" type="Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
+      <table name="BSKY 0x0E4F4 sample index Y (Y Axis; raw; role unverified)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>1</data>
@@ -13487,7 +13487,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </table>
     <table name="[RAW_GEOM_ONLY] BSKY 0x0E504 G01 H01 K1 Table _Acceleration Retard" category="BlueSky//MaxPool (RAW_GEOM_ONLY; non-target-proof)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E504" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="BSKY 0x0E504 sample index Y (Y Axis; raw; role unverified)" type="Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
+      <table name="BSKY 0x0E504 sample index Y (Y Axis; raw; role unverified)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>1</data>
@@ -13502,7 +13502,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </table>
     <table name="[RAW_GEOM_ONLY] BSKY 0x0E558 G01 H01 Fuel Cut Timing Retard Delay Table" category="BlueSky//MaxPool (RAW_GEOM_ONLY; non-target-proof)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E558" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="BSKY 0x0E558 sample index Y (Y Axis; raw; role unverified)" type="Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
+      <table name="BSKY 0x0E558 sample index Y (Y Axis; raw; role unverified)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>1</data>
@@ -13525,7 +13525,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </table>
     <table name="[RAW_GEOM_ONLY] BSKY 0x0E598 G01 H01 Fuel Cut Timing Retard Delay Table" category="BlueSky//MaxPool (RAW_GEOM_ONLY; non-target-proof)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E598" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="BSKY 0x0E598 sample index Y (Y Axis; raw; role unverified)" type="Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
+      <table name="BSKY 0x0E598 sample index Y (Y Axis; raw; role unverified)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>1</data>
@@ -13548,7 +13548,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </table>
     <table name="[RAW_GEOM_ONLY] BSKY 0x0E5A8 G01 H01 Fuel Cut Timing Retard Delay Table" category="BlueSky//MaxPool (RAW_GEOM_ONLY; non-target-proof)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E5A8" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="BSKY 0x0E5A8 sample index Y (Y Axis; raw; role unverified)" type="Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
+      <table name="BSKY 0x0E5A8 sample index Y (Y Axis; raw; role unverified)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>1</data>
@@ -13571,7 +13571,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </table>
     <table name="[RAW_GEOM_ONLY] BSKY 0x0E5D0 G01 H01 K1 Table _Acceleration Retard" category="BlueSky//MaxPool (RAW_GEOM_ONLY; non-target-proof)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E5D0" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="BSKY 0x0E5D0 sample index Y (Y Axis; raw; role unverified)" type="Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
+      <table name="BSKY 0x0E5D0 sample index Y (Y Axis; raw; role unverified)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>1</data>
@@ -13586,7 +13586,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </table>
     <table name="[RAW_GEOM_ONLY] BSKY 0x0E5D8 G01 H01 K1 Table _Acceleration Retard" category="BlueSky//MaxPool (RAW_GEOM_ONLY; non-target-proof)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E5D8" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="BSKY 0x0E5D8 sample index Y (Y Axis; raw; role unverified)" type="Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
+      <table name="BSKY 0x0E5D8 sample index Y (Y Axis; raw; role unverified)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>1</data>
@@ -13601,7 +13601,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </table>
     <table name="[RAW_GEOM_ONLY] BSKY 0x0E5E0 G01 H01 K1 Table _Acceleration Retard" category="BlueSky//MaxPool (RAW_GEOM_ONLY; non-target-proof)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E5E0" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="BSKY 0x0E5E0 sample index Y (Y Axis; raw; role unverified)" type="Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
+      <table name="BSKY 0x0E5E0 sample index Y (Y Axis; raw; role unverified)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>1</data>
@@ -13620,7 +13620,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </table>
     <table name="[RAW_GEOM_ONLY] BSKY 0x0E7C8 G01 H01 Target AFR Table _High Detonation" category="BlueSky//MaxPool (RAW_GEOM_ONLY; non-target-proof)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E7C8" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="BSKY 0x0E7C8 sample index Y (Y Axis; raw; role unverified)" type="Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
+      <table name="BSKY 0x0E7C8 sample index Y (Y Axis; raw; role unverified)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>1</data>
@@ -13635,7 +13635,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </table>
     <table name="[RAW_GEOM_ONLY] BSKY 0x0E860 G01 H02 VVT MBT Compensation Quantity Table" category="BlueSky//MaxPool (RAW_GEOM_ONLY; non-target-proof)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E860" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="BSKY 0x0E860 sample index Y (Y Axis; raw; role unverified)" type="Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
+      <table name="BSKY 0x0E860 sample index Y (Y Axis; raw; role unverified)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>1</data>
@@ -13650,7 +13650,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </table>
     <table name="[RAW_GEOM_ONLY] BSKY 0x0E890 G01 H02 Target AFR Table _High Detonation" category="BlueSky//MaxPool (RAW_GEOM_ONLY; non-target-proof)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E890" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="BSKY 0x0E890 sample index Y (Y Axis; raw; role unverified)" type="Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
+      <table name="BSKY 0x0E890 sample index Y (Y Axis; raw; role unverified)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>1</data>
@@ -13665,7 +13665,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </table>
     <table name="[RAW_GEOM_ONLY] BSKY 0x0E8A8 G01 H01 mTDSHPTN - QDSPT basic value table _Neutral" category="BlueSky//MaxPool (RAW_GEOM_ONLY; non-target-proof)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E8A8" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="BSKY 0x0E8A8 sample index Y (Y Axis; raw; role unverified)" type="Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
+      <table name="BSKY 0x0E8A8 sample index Y (Y Axis; raw; role unverified)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>1</data>
@@ -13680,7 +13680,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </table>
     <table name="[RAW_GEOM_ONLY] BSKY 0x0E994 G01 H04 mTKMRTQ - In the KMR delay_ torque compensation table" category="BlueSky//MaxPool (RAW_GEOM_ONLY; non-target-proof)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E994" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="BSKY 0x0E994 sample index Y (Y Axis; raw; role unverified)" type="Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
+      <table name="BSKY 0x0E994 sample index Y (Y Axis; raw; role unverified)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>1</data>
@@ -13695,7 +13695,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </table>
     <table name="[RAW_GEOM_ONLY] BSKY 0x0EAE0 G01 H01 mTNQD1 - D range NSET0 maintenance air quantity table _6_ 8 cylinder" category="BlueSky//MaxPool (RAW_GEOM_ONLY; non-target-proof)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EAE0" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="BSKY 0x0EAE0 sample index Y (Y Axis; raw; role unverified)" type="Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
+      <table name="BSKY 0x0EAE0 sample index Y (Y Axis; raw; role unverified)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>1</data>
@@ -13718,7 +13718,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </table>
     <table name="[RAW_GEOM_ONLY] BSKY 0x0EAF0 G01 H01 mTNQD1 - D range NSET0 maintenance air quantity table _6_ 8 cylinder" category="BlueSky//MaxPool (RAW_GEOM_ONLY; non-target-proof)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EAF0" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="BSKY 0x0EAF0 sample index Y (Y Axis; raw; role unverified)" type="Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
+      <table name="BSKY 0x0EAF0 sample index Y (Y Axis; raw; role unverified)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>1</data>
@@ -13741,7 +13741,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </table>
     <table name="[RAW_GEOM_ONLY] BSKY 0x0EC10 G01 H01 High Coolant Temperature Increase Compensation Table" category="BlueSky//MaxPool (RAW_GEOM_ONLY; non-target-proof)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EC10" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="BSKY 0x0EC10 sample index Y (Y Axis; raw; role unverified)" type="Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
+      <table name="BSKY 0x0EC10 sample index Y (Y Axis; raw; role unverified)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>1</data>
@@ -13756,7 +13756,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </table>
     <table name="[RAW_GEOM_ONLY] BSKY 0x0EC18 G01 H01 High Coolant Temperature Increase Compensation Table" category="BlueSky//MaxPool (RAW_GEOM_ONLY; non-target-proof)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EC18" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="BSKY 0x0EC18 sample index Y (Y Axis; raw; role unverified)" type="Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
+      <table name="BSKY 0x0EC18 sample index Y (Y Axis; raw; role unverified)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>1</data>
@@ -13771,7 +13771,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </table>
     <table name="[RAW_GEOM_ONLY] BSKY 0x0EC20 G01 H01 High Coolant Temperature Increase Compensation Table" category="BlueSky//MaxPool (RAW_GEOM_ONLY; non-target-proof)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EC20" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="BSKY 0x0EC20 sample index Y (Y Axis; raw; role unverified)" type="Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
+      <table name="BSKY 0x0EC20 sample index Y (Y Axis; raw; role unverified)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>1</data>
@@ -13786,7 +13786,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </table>
     <table name="[RAW_GEOM_ONLY] BSKY 0x0EC28 G01 H01 LTFT Map RPM Axis" category="BlueSky//MaxPool (RAW_GEOM_ONLY; non-target-proof)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EC28" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="BSKY 0x0EC28 sample index Y (Y Axis; raw; role unverified)" type="Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
+      <table name="BSKY 0x0EC28 sample index Y (Y Axis; raw; role unverified)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>1</data>
@@ -13801,7 +13801,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </table>
     <table name="[RAW_GEOM_ONLY] BSKY 0x0EE7E G01 H01 mTDSHPTN - QDSPT basic value table _Neutral" category="BlueSky//MaxPool (RAW_GEOM_ONLY; non-target-proof)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EE7E" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="BSKY 0x0EE7E sample index Y (Y Axis; raw; role unverified)" type="Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
+      <table name="BSKY 0x0EE7E sample index Y (Y Axis; raw; role unverified)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>1</data>
@@ -13824,7 +13824,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </table>
     <table name="[RAW_GEOM_ONLY] BSKY 0x0EFC8 G01 H01 Fuel Cut Timing Retard Delay Table" category="BlueSky//MaxPool (RAW_GEOM_ONLY; non-target-proof)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EFC8" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="BSKY 0x0EFC8 sample index Y (Y Axis; raw; role unverified)" type="Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
+      <table name="BSKY 0x0EFC8 sample index Y (Y Axis; raw; role unverified)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>1</data>
@@ -13851,7 +13851,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </table>
     <table name="[RAW_GEOM_ONLY] BSKY 0x0F05A G01 H01 Target AFR Table _High Detonation" category="BlueSky//MaxPool (RAW_GEOM_ONLY; non-target-proof)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F05A" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="BSKY 0x0F05A sample index Y (Y Axis; raw; role unverified)" type="Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
+      <table name="BSKY 0x0F05A sample index Y (Y Axis; raw; role unverified)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>1</data>
@@ -13890,7 +13890,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </table>
     <table name="[RAW_GEOM_ONLY] BSKY 0x103A4 G01 H01 Unresolved raw candidate" category="BlueSky//MaxPool (RAW_GEOM_ONLY; non-target-proof)" type="2D" scaling="Raw_UWORD" storageaddress="0x103A4" storagetype="uint16" endian="big" sizey="4">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-      <table name="BSKY 0x103A4 sample index Y (Y Axis; raw; role unverified)" type="Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="4">
+      <table name="BSKY 0x103A4 sample index Y (Y Axis; raw; role unverified)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="4">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>1</data>
@@ -13901,7 +13901,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </table>
     <table name="[RAW_GEOM_ONLY] BSKY 0x0106EC G01 H01 Unresolved raw candidate" category="BlueSky//MaxPool (RAW_GEOM_ONLY; non-target-proof)" type="2D" scaling="Raw_UWORD" storageaddress="0x0106EC" storagetype="uint16" endian="big" sizey="32">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-      <table name="BSKY 0x0106EC sample index Y (Y Axis; raw; role unverified)" type="Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="32">
+      <table name="BSKY 0x0106EC sample index Y (Y Axis; raw; role unverified)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="32">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>1</data>
@@ -13940,7 +13940,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </table>
     <table name="[RAW_GEOM_ONLY] BSKY 0x10904 G01 H01 Unresolved raw candidate" category="BlueSky//MaxPool (RAW_GEOM_ONLY; non-target-proof)" type="2D" scaling="Raw_UWORD" storageaddress="0x10904" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-      <table name="BSKY 0x10904 sample index Y (Y Axis; raw; role unverified)" type="Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
+      <table name="BSKY 0x10904 sample index Y (Y Axis; raw; role unverified)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>1</data>
@@ -13955,7 +13955,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </table>
     <table name="[RAW_GEOM_ONLY] BSKY 0x10A74 G01 H01 Fuel Cut Timing Retard Delay Table" category="BlueSky//MaxPool (RAW_GEOM_ONLY; non-target-proof)" type="2D" scaling="Raw_UWORD" storageaddress="0x10A74" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-      <table name="BSKY 0x10A74 sample index Y (Y Axis; raw; role unverified)" type="Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
+      <table name="BSKY 0x10A74 sample index Y (Y Axis; raw; role unverified)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>1</data>
@@ -14114,7 +14114,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
     </table>
     <table name="[RAW_GEOM_ONLY] BSKY 0x0125C4 G01 H01 Unresolved raw candidate" category="BlueSky//MaxPool (RAW_GEOM_ONLY; non-target-proof)" type="3D" scaling="Raw_UWORD" storageaddress="0x0125C4" storagetype="uint16" endian="big" sizex="8" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-      <table name="BSKY 0x0125C4 sample index X (X Axis; raw; role unverified)" type="X Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="8">
+      <table name="BSKY 0x0125C4 sample index X (X Axis; raw; role unverified)" type="Static X Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>1</data>
@@ -14125,7 +14125,7 @@ UpRev Rev2 correspondence: Estimated Torque Delivered / Throttle A is a provisio
         <data>6</data>
         <data>7</data>
       </table>
-      <table name="BSKY 0x0125C4 sample index Y (Y Axis; raw; role unverified)" type="Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
+      <table name="BSKY 0x0125C4 sample index Y (Y Axis; raw; role unverified)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>1</data>

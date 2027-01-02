@@ -1,0 +1,11 @@
+population_id	recomputed_count	recorded_count	derivation	verdict
+V22_TOP_LEVEL_TABLES	374	374	XML rom children with tag table	AGREE
+ELIGIBLE_ROOTS	108	108	108 expected: top-level table owning an eligible raw child axis	AGREE
+CONTROL_TABLE_NO_CHILD_AXIS	1	1	0x0AFF2 is a top-level table with no eligible child axis	AGREE
+ROOT_OBJECTS_COMPARED	109	109	108 eligible roots + control	AGREE
+CHILD_AXES	99	99	99 expected: eligible child axis deduplicated by address	AGREE
+EL19A_EL13A_DIFFERING_ROOTS	14	14	14 expected: eligible roots with a same-address byte difference	AGREE
+LEGACY_NON_AXIS_TABLES	15	15	15 expected: 14 differing roots + control table, recomputed from the legacy TSV	AGREE
+LEGACY_ARTIFACT_ROWS	114	114	114 expected: 99 axes + 15 non-axis rows	AGREE
+AXES_UNDER_DIFFERING_ROOT	10	10	axis whose parent root is in the 14-root set	AGREE
+AXES_DIFFERING_SAME_ADDRESS	4	4	axis with EL19A/EL13A same-address difference	AGREE

@@ -1,0 +1,87 @@
+{
+  "disposition": "READ_ONLY_RECORD_ONLY",
+  "wo_class_labels_assigned": 0,
+  "part_a": {
+    "objects_recomputed": 208,
+    "root_objects": 109,
+    "axis_objects": 99,
+    "objects_with_mismatch": 0,
+    "field_mismatches": 0,
+    "signature_rows_agreeing": 15,
+    "zero_count_signatures_present": [
+      "SIG_03",
+      "SIG_04",
+      "SIG_06",
+      "SIG_10",
+      "SIG_11",
+      "SIG_12"
+    ],
+    "population_rows_agreeing": 10,
+    "differing_roots": [
+      "0x0B012",
+      "0x0B112",
+      "0x0B212",
+      "0x0B756",
+      "0x0C0D6",
+      "0x0D456",
+      "0x0D656",
+      "0x0F0C2",
+      "0x0F276",
+      "0x0F326",
+      "0x10286",
+      "0x10BC8",
+      "0x121C4",
+      "0x123C4"
+    ],
+    "axes_under_differing_root": [
+      "0x0E0E2",
+      "0x0E2C1",
+      "0x0E3B3",
+      "0x0FB02",
+      "0x0FBF0",
+      "0x0FD3C",
+      "0x1072C",
+      "0x10BD8",
+      "0x1133A",
+      "0x12E18"
+    ],
+    "axes_differing_same_address": [
+      "0x1072C",
+      "0x10BD8",
+      "0x1133A",
+      "0x12E18"
+    ]
+  },
+  "census_rerun": {
+    "script": "out/wo90271_raw_axis_audit/wo90271_raw_axis_census_audit.py",
+    "script_sha256": "81434537f295a5dbe0568b5508dc553487da12c55d2a4d01bdc6942ebf409690",
+    "status": "RERUN_OK",
+    "exit_code": 0,
+    "reproduced_eligible_roots": 108,
+    "reproduced_axes": 99,
+    "reproduced_match_at_least_one": 84,
+    "reproduced_match_all_six": 45,
+    "reproduced_el13a_differing_roots": 14,
+    "input_el19a_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "input_xml_sha256": "82a279cafe45fe5313ae3c14b7bdf275e36f34debb62a1d1d36de4b241f9b553",
+    "reproduced_verdict": "REPRODUCES_108_99_84_45"
+  },
+  "part_b": {
+    "axes": 99,
+    "tier_counts": {
+      "C": 55,
+      "D": 26,
+      "B": 18
+    },
+    "linkage_status_counts": {
+      "RECORDED_READER_PATH_TARGET_SIDE": 74,
+      "NO_READER_EVIDENCE": 9,
+      "RECORDED_QUERY_PATH_TARGET_SIDE": 15,
+      "STRUCTURAL_QUERY_CANDIDATE_ONLY": 1
+    },
+    "axes_with_query_record": 99,
+    "axes_with_el19a_callsite": 87,
+    "axes_with_reader_object_relation": 0,
+    "axes_with_no_donor_match": 15
+  }
+}

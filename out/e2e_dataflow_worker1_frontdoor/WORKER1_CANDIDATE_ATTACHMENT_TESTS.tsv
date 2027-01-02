@@ -1,0 +1,2 @@
+test	input_records	provider_state	candidates_in_catalogue	candidates_with_reader_evidence	candidate_record_keys_with_reader	output_states_available_but_zero_attached	verdict
+reader_trace_rows_reach_candidates	7	available	2	0	NONE	YES (no field reports it)	CONFIRMED_DEFECT

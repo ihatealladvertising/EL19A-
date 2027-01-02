@@ -1,0 +1,123 @@
+{
+  "schema": "wo90271-p2-query-evidence-index-v1",
+  "disposition": "READ_ONLY / RECORD_ONLY",
+  "axis_population": {
+    "unique_child_axes": 99,
+    "eligible_roots": 108,
+    "top_level_tables_in_xml": 374,
+    "axes_with_shared_parents": 14,
+    "axes_matched_at_least_one_primary": 84,
+    "axes_matched_all_six_primary": 45,
+    "axes_matched_all_images": 45,
+    "axes_with_no_match_in_any_primary": 15
+  },
+  "reconciliation_with_prior_audit": {
+    "prior_audit_inputs_match": true,
+    "prior_audit_axis_rows": 99,
+    "mismatches": [],
+    "historical_v22_tsv_rows": 114,
+    "historical_denominator_note": "114 rows = 99 child axes + 15 top-level table payloads; not one denominator"
+  },
+  "per_image": {
+    "EL19A": {
+      "axes_matched": 99,
+      "same_address": 99,
+      "axes": 99,
+      "total_offsets": 59931,
+      "degenerate": 0
+    },
+    "QASHQAI": {
+      "axes_matched": 67,
+      "same_address": 0,
+      "axes": 99,
+      "total_offsets": 61226,
+      "degenerate": 7
+    },
+    "BB13D": {
+      "axes_matched": 67,
+      "same_address": 3,
+      "axes": 99,
+      "total_offsets": 74487,
+      "degenerate": 4
+    },
+    "9AH3E": {
+      "axes_matched": 69,
+      "same_address": 1,
+      "axes": 99,
+      "total_offsets": 51172,
+      "degenerate": 6
+    },
+    "4ME6B": {
+      "axes_matched": 71,
+      "same_address": 1,
+      "axes": 99,
+      "total_offsets": 90615,
+      "degenerate": 6
+    },
+    "9SA1A": {
+      "axes_matched": 60,
+      "same_address": 0,
+      "axes": 99,
+      "total_offsets": 49212,
+      "degenerate": 7
+    },
+    "3HN8A": {
+      "axes_matched": 63,
+      "same_address": 0,
+      "axes": 99,
+      "total_offsets": 81215,
+      "degenerate": 7
+    },
+    "14ME6B_20180703": {
+      "axes_matched": 71,
+      "same_address": 1,
+      "axes": 99,
+      "total_offsets": 90813,
+      "degenerate": 6
+    },
+    "14ME6B_20180802": {
+      "axes_matched": 71,
+      "same_address": 1,
+      "axes": 99,
+      "total_offsets": 90813,
+      "degenerate": 6
+    },
+    "EL13A": {
+      "axes_matched": 95,
+      "same_address": 95,
+      "axes": 99,
+      "total_offsets": 59037,
+      "degenerate": 0
+    }
+  },
+  "callsites": {
+    "rows": 128,
+    "axes_with_any_callsite": 87,
+    "axes_with_proven_target_readsite": 87,
+    "proven_rows": 111,
+    "scanner_candidate_rows": 17
+  },
+  "query_evidence": {
+    "axes_with_any_evidence": 92,
+    "axes_without_evidence": [
+      "0x0DF2D",
+      "0x0F7D2",
+      "0x0FDF0",
+      "0x1005E",
+      "0x104BC",
+      "0x1293E",
+      "0x129DE"
+    ],
+    "evidence_rows": 420
+  },
+  "groups": {
+    "group_count": 5,
+    "member_axes": 14,
+    "status_counts": {
+      "STRUCTURAL_CANDIDATE": 5
+    },
+    "ungrouped_axes": 85
+  },
+  "conflicts": 4,
+  "note": "No physical unit, sensor, actuator or engine function is assigned. No EL19A RAM address is transferred into an MR20 image."
+}

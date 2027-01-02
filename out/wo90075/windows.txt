@@ -1,0 +1,575 @@
+===== call_pc 0X28B6E =====
+00028B2E  DD B4                    CODE      mov.l   off_28E00, r13 ; h'F406
+00028B30  D7 B4                    CODE      mov.l   off_28E04, r7 ; h'22E28
+00028B32  65 0C                    CODE      extu.b  r0, r5
+00028B34  C0 54                    CODE      mov.b   r0, @(h'54,gbr)
+00028B36  9A 8D                    CODE      mov.w   word_28C54, r10 ; h'FFFF84BB
+00028B38  47 0B                    CODE      jsr     @r7 ; sub_22E28
+00028B3A  64 D3                    CODE      mov     r13, r4
+00028B3C  C0 55                    CODE      mov.b   r0, @(h'55,gbr)
+00028B3E  E4 1B                    CODE      mov     #h'1B, r4
+00028B40  80 A6                    CODE      mov.b   r0, @(6,r10)
+00028B42  4E 0B                    CODE      jsr     @r14 ; sub_253C0
+00028B44  E5 00                    CODE      mov     #IVECT1, r5
+00028B46  66 03                    CODE      mov     r0, r6
+00028B48  E0 34                    CODE      mov     #h'34, r0 ; '4'
+00028B4A  0C 65                    CODE      mov.w   r6, @(r0,r12)
+00028B4C  62 6D                    CODE      extu.w  r6, r2
+00028B4E  DB AE                    CODE      mov.l   off_28E08, r11 ; h'FFFF1860
+00028B50  42 09                    CODE      shlr2   r2
+00028B52  90 80                    CODE      mov.w   word_28C56, r0 ; h'10E
+00028B54  0B 24                    CODE      mov.b   r2, @(r0,r11)
+00028B56  D2 AD                    CODE      mov.l   off_28E0C, r2 ; h'35570
+00028B58  42 0B                    CODE      jsr     @r2 ; sub_35570
+00028B5A  00 09                    CODE      nop
+00028B5C  E5 00                    CODE      mov     #IVECT1, r5
+00028B5E  4E 0B                    CODE      jsr     @r14 ; sub_253C0
+00028B60  E4 1F                    CODE      mov     #h'1F, r4
+00028B62  81 CD                    CODE      mov.w   r0, @(h'1A,r12)
+00028B64  60 0D                    CODE      extu.w  r0, r0
+00028B66  40 09                    CODE      shlr2   r0
+00028B68  D7 A6                    CODE      mov.l   off_28E04, r7 ; h'22E28
+00028B6A  C0 4B                    CODE      mov.b   r0, @(h'4B,gbr)
+00028B6C  65 0C                    CODE      extu.b  r0, r5
+00028B6E  47 0B                    CODE      jsr     @r7 ; sub_22E28
+00028B70  64 D3                    CODE      mov     r13, r4
+00028B72  62 03                    CODE      mov     r0, r2
+00028B74  E0 D4                    CODE      mov     #unk_FFFFFFD4, r0
+00028B76  60 0C                    CODE      extu.b  r0, r0
+00028B78  0B 24                    CODE      mov.b   r2, @(r0,r11)
+===== call_pc 0X372F4 =====
+000372B4  60 0C                    CODE      extu.b  r0, r0
+000372B6  66 6C                    CODE      extu.b  r6, r6
+000372B8  30 68                    CODE      sub     r6, r0
+000372BA  C1 0A                    CODE      mov.w   r0, @(h'14,gbr)
+000372BC  7F 04                    CODE      add     #4, r15
+000372BE  4F 17                    CODE      ldc.l   @r15+, gbr
+000372C0  4F 16                    CODE      lds.l   @r15+, macl
+000372C2  4F 26                    CODE      lds.l   @r15+, pr
+000372C4  6E F6                    CODE      mov.l   @r15+, r14
+000372C6  00 0B                    CODE      rts
+000372C8  6D F6                    CODE      mov.l   @r15+, r13
+000372CA  2F C6                    CODE      mov.l   r12, @-r15
+000372CC  2F D6                    CODE      mov.l   r13, @-r15
+000372CE  2F E6                    CODE      mov.l   r14, @-r15
+000372D0  4F 22                    CODE      sts.l   pr, @-r15
+000372D2  4F 12                    CODE      sts.l   macl, @-r15
+000372D4  4F 13                    CODE      stc.l   gbr, @-r15
+000372D6  D0 4D                    CODE      mov.l   off_3740C, r0 ; h'10EEA
+000372D8  40 1E                    CODE      ldc     r0, gbr
+000372DA  D2 4D                    CODE      mov.l   off_37410, r2 ; h'FFFF33F8
+000372DC  E0 42                    CODE      mov     #h'42, r0 ; 'B'
+000372DE  0C 2D                    CODE      mov.w   @(r0,r2), r12
+000372E0  C5 AF                    CODE      mov.w   @((dword_10FEC+h'5C - h'10EEA),gbr), r0
+000372E2  66 CD                    CODE      extu.w  r12, r6
+000372E4  6E 0D                    CODE      extu.w  r0, r14
+000372E6  36 E3                    CODE      cmp/ge  r14, r6
+000372E8  89 0B                    CODE      bt      loc_37302
+000372EA  E2 48                    CODE      mov     #h'48, r2 ; 'H'
+000372EC  DE 49                    CODE      mov.l   off_37414, r14 ; h'22FAC
+000372EE  05 12                    CODE      stc     gbr, r5
+000372F0  04 12                    CODE      stc     gbr, r4
+000372F2  42 08                    CODE      shll2   r2
+000372F4  4E 0B                    CODE      jsr     @r14 ; sub_22FAC
+000372F6  35 2C                    CODE      add     r2, r5
+000372F8  A0 13                    CODE      bra     loc_37322
+000372FA  65 03                    CODE      mov     r0, r5
+000372FC  85 C4                    DATA      .data.w h'85C4
+000372FE  85 34                    DATA      .data.w h'8534
+===== call_pc 0X3730E =====
+000372CE  2F E6                    CODE      mov.l   r14, @-r15
+000372D0  4F 22                    CODE      sts.l   pr, @-r15
+000372D2  4F 12                    CODE      sts.l   macl, @-r15
+000372D4  4F 13                    CODE      stc.l   gbr, @-r15
+000372D6  D0 4D                    CODE      mov.l   off_3740C, r0 ; h'10EEA
+000372D8  40 1E                    CODE      ldc     r0, gbr
+000372DA  D2 4D                    CODE      mov.l   off_37410, r2 ; h'FFFF33F8
+000372DC  E0 42                    CODE      mov     #h'42, r0 ; 'B'
+000372DE  0C 2D                    CODE      mov.w   @(r0,r2), r12
+000372E0  C5 AF                    CODE      mov.w   @((dword_10FEC+h'5C - h'10EEA),gbr), r0
+000372E2  66 CD                    CODE      extu.w  r12, r6
+000372E4  6E 0D                    CODE      extu.w  r0, r14
+000372E6  36 E3                    CODE      cmp/ge  r14, r6
+000372E8  89 0B                    CODE      bt      loc_37302
+000372EA  E2 48                    CODE      mov     #h'48, r2 ; 'H'
+000372EC  DE 49                    CODE      mov.l   off_37414, r14 ; h'22FAC
+000372EE  05 12                    CODE      stc     gbr, r5
+000372F0  04 12                    CODE      stc     gbr, r4
+000372F2  42 08                    CODE      shll2   r2
+000372F4  4E 0B                    CODE      jsr     @r14 ; sub_22FAC
+000372F6  35 2C                    CODE      add     r2, r5
+000372F8  A0 13                    CODE      bra     loc_37322
+000372FA  65 03                    CODE      mov     r0, r5
+000372FC  85 C4                    DATA      .data.w h'85C4
+000372FE  85 34                    DATA      .data.w h'8534
+00037300  99 16                    DATA      .data.w h'9916
+00037302  04 12                    CODE      stc     gbr, r4
+00037304  E2 58                    CODE      mov     #h'58, r2 ; 'X'
+00037306  DE 43                    CODE      mov.l   off_37414, r14 ; h'22FAC
+00037308  05 12                    CODE      stc     gbr, r5
+0003730A  42 08                    CODE      shll2   r2
+0003730C  74 40                    CODE      add     #h'40, r4 ; '@'
+0003730E  4E 0B                    CODE      jsr     @r14 ; sub_22FAC
+00037310  35 2C                    CODE      add     r2, r5
+00037312  62 0D                    CODE      extu.w  r0, r2
+00037314  42 08                    CODE      shll2   r2
+00037316  E5 FF                    CODE      mov     #h'FFFFFFFF, r5
+00037318  42 08                    CODE      shll2   r2
+===== call_pc 0X3C55E =====
+0003C51E  8F 16                    CODE      bf/s    loc_3C54E
+0003C520  65 43                    CODE      mov     r4, r5
+0003C522  96 99                    CODE      mov.w   word_3C658, r6 ; h'FFFF85FF
+0003C524  84 61                    CODE      mov.b   @(1,r6), r0
+0003C526  C8 40                    CODE      tst     #h'40, r0
+0003C528  8B 11                    CODE      bf      loc_3C54E
+0003C52A  D6 73                    CODE      mov.l   off_3C6F8, r6 ; h'FFFF1D83
+0003C52C  84 67                    CODE      mov.b   @(7,r6), r0
+0003C52E  C8 80                    CODE      tst     #h'80, r0
+0003C530  8B 06                    CODE      bf      loc_3C540
+0003C532  C4 00                    CODE      mov.b   @((dword_89D4+h'46 - h'8A1A),gbr), r0
+0003C534  61 4C                    CODE      extu.b  r4, r1
+0003C536  62 0C                    CODE      extu.b  r0, r2
+0003C538  31 27                    CODE      cmp/gt  r2, r1
+0003C53A  89 07                    CODE      bt      loc_3C54C
+0003C53C  A0 06                    CODE      bra     loc_3C54C
+0003C53E  62 13                    CODE      mov     r1, r2
+0003C540  C4 07                    CODE      mov.b   @((dword_8A20+1 - h'8A1A),gbr), r0
+0003C542  61 4C                    CODE      extu.b  r4, r1
+0003C544  62 0C                    CODE      extu.b  r0, r2
+0003C546  31 27                    CODE      cmp/gt  r2, r1
+0003C548  89 00                    CODE      bt      loc_3C54C
+0003C54A  62 13                    CODE      mov     r1, r2
+0003C54C  65 23                    CODE      mov     r2, r5
+0003C54E  60 5C                    CODE      extu.b  r5, r0
+0003C550  00 0B                    CODE      rts
+0003C552  4F 17                    CODE      ldc.l   @r15+, gbr
+0003C554  4F 22                    CODE      sts.l   pr, @-r15
+0003C556  4F 12                    CODE      sts.l   macl, @-r15
+0003C558  95 7F                    CODE      mov.w   word_3C65A, r5 ; h'FFFF84B4
+0003C55A  D2 68                    CODE      mov.l   off_3C6FC, r2 ; h'22E10
+0003C55C  84 54                    CODE      mov.b   @(4,r5), r0
+0003C55E  42 0B                    CODE      jsr     @r2 ; sub_22E10
+0003C560  65 0C                    CODE      extu.b  r0, r5
+0003C562  62 03                    CODE      mov     r0, r2
+0003C564  D5 66                    CODE      mov.l   off_3C700, r5 ; h'FFFF1054
+0003C566  90 79                    CODE      mov.w   word_3C65C, r0 ; h'33D
+0003C568  66 2C                    CODE      extu.b  r2, r6
+===== call_pc 0X4734C =====
+0004730C  84 C1                    CODE      mov.b   @(1,r12), r0
+0004730E  67 C0                    CODE      mov.b   @r12, r7
+00047310  64 0C                    CODE      extu.b  r0, r4
+00047312  67 7C                    CODE      extu.b  r7, r7
+00047314  34 73                    CODE      cmp/ge  r7, r4
+00047316  8F 02                    CODE      bf/s    loc_4731E
+00047318  84 96                    CODE      mov.b   @(6,r9), r0
+0004731A  A1 0E                    CODE      bra     loc_4753A
+0004731C  00 09                    CODE      nop
+0004731E  65 0C                    CODE      extu.b  r0, r5
+00047320  35 77                    CODE      cmp/gt  r7, r5
+00047322  8B 34                    CODE      bf      loc_4738E
+00047324  D2 9D                    CODE      mov.l   off_4759C, r2 ; h'9C2E
+00047326  26 68                    CODE      tst     r6, r6
+00047328  8D 22                    CODE      bt/s    loc_47370
+0004732A  1F 21                    CODE      mov.l   r2, @(4,r15)
+0004732C  90 71                    CODE      mov.w   word_47412, r0 ; h'FFFFA825
+0004732E  CC 02                    CODE      tst.b   #2, @(r0,gbr)
+00047330  89 1E                    CODE      bt      loc_47370
+00047332  E2 FF                    CODE      mov     #h'FFFFFFFF, r2
+00047334  9B 6E                    CODE      mov.w   word_47414, r11 ; h'FFFF859C
+00047336  60 2C                    CODE      extu.b  r2, r0
+00047338  D3 9A                    CODE      mov.l   off_475A4, r3 ; h'22CB8
+0004733A  80 F8                    CODE      mov.b   r0, @(8,r15)
+0004733C  60 0E                    CODE      exts.b  r0, r0
+0004733E  05 12                    CODE      stc     gbr, r5
+00047340  80 F3                    CODE      mov.b   r0, @(3,r15)
+00047342  75 10                    CODE      add     #h'10, r5
+00047344  85 BB                    CODE      mov.w   @(h'16,r11), r0
+00047346  64 E3                    CODE      mov     r14, r4
+00047348  06 12                    CODE      stc     gbr, r6
+0004734A  67 0D                    CODE      extu.w  r0, r7
+0004734C  43 0B                    CODE      jsr     @r3 ; sub_22CB8
+0004734E  1F 33                    CODE      mov.l   r3, @(h'C,r15)
+00047350  62 03                    CODE      mov     r0, r2
+00047352  DE 95                    CODE      mov.l   off_475A8, r14 ; h'FFFF1054
+00047354  90 5F                    CODE      mov.w   word_47416, r0 ; h'2D0
+00047356  54 F1                    CODE      mov.l   @(4,r15), r4
+===== call_pc 0X47386 =====
+00047346  64 E3                    CODE      mov     r14, r4
+00047348  06 12                    CODE      stc     gbr, r6
+0004734A  67 0D                    CODE      extu.w  r0, r7
+0004734C  43 0B                    CODE      jsr     @r3 ; sub_22CB8
+0004734E  1F 33                    CODE      mov.l   r3, @(h'C,r15)
+00047350  62 03                    CODE      mov     r0, r2
+00047352  DE 95                    CODE      mov.l   off_475A8, r14 ; h'FFFF1054
+00047354  90 5F                    CODE      mov.w   word_47416, r0 ; h'2D0
+00047356  54 F1                    CODE      mov.l   @(4,r15), r4
+00047358  0E 24                    CODE      mov.b   r2, @(r0,r14)
+0004735A  84 F8                    CODE      mov.b   @(8,r15), r0
+0004735C  05 12                    CODE      stc     gbr, r5
+0004735E  80 F3                    CODE      mov.b   r0, @(3,r15)
+00047360  75 10                    CODE      add     #h'10, r5
+00047362  85 BB                    CODE      mov.w   @(h'16,r11), r0
+00047364  06 12                    CODE      stc     gbr, r6
+00047366  51 F3                    CODE      mov.l   @(h'C,r15), r1
+00047368  41 0B                    CODE      jsr     @r1
+0004736A  67 0D                    CODE      extu.w  r0, r7
+0004736C  A1 5C                    CODE      bra     loc_47628
+0004736E  62 03                    CODE      mov     r0, r2
+00047370  9A 52                    CODE      mov.w   word_47418, r10 ; h'FFFF8498
+00047372  64 E3                    CODE      mov     r14, r4
+00047374  9B 4E                    CODE      mov.w   word_47414, r11 ; h'FFFF859C
+00047376  84 A2                    CODE      mov.b   @(2,r10), r0
+00047378  05 12                    CODE      stc     gbr, r5
+0004737A  80 F3                    CODE      mov.b   r0, @(3,r15)
+0004737C  75 10                    CODE      add     #h'10, r5
+0004737E  85 BB                    CODE      mov.w   @(h'16,r11), r0
+00047380  D3 88                    CODE      mov.l   off_475A4, r3 ; h'22CB8
+00047382  06 12                    CODE      stc     gbr, r6
+00047384  67 0D                    CODE      extu.w  r0, r7
+00047386  43 0B                    CODE      jsr     @r3 ; sub_22CB8
+00047388  1F 33                    CODE      mov.l   r3, @(h'C,r15)
+0004738A  A1 20                    CODE      bra     loc_475CE
+0004738C  00 09                    CODE      nop
+0004738E  35 47                    CODE      cmp/gt  r4, r5
+00047390  89 01                    CODE      bt      loc_47396
+===== call_pc 0X4756A =====
+0004752A  CC 02                    CODE      tst.b   #2, @(r0,gbr)
+0004752C  8B 66                    CODE      bf      loc_475FC
+0004752E  05 12                    CODE      stc     gbr, r5
+00047530  75 10                    CODE      add     #h'10, r5
+00047532  D4 1E                    CODE      mov.l   off_475AC, r4 ; h'9B2E
+00047534  9A 26                    CODE      mov.w   word_47584, r10 ; h'FFFF8498
+00047536  A0 6C                    CODE      bra     loc_47612
+00047538  06 12                    CODE      stc     gbr, r6
+0004753A  62 0C                    CODE      extu.b  r0, r2
+0004753C  32 47                    CODE      cmp/gt  r4, r2
+0004753E  8B 58                    CODE      bf      loc_475F2
+00047540  D2 16                    CODE      mov.l   off_4759C, r2 ; h'9C2E
+00047542  26 68                    CODE      tst     r6, r6
+00047544  8D 36                    CODE      bt/s    loc_475B4
+00047546  1F 21                    CODE      mov.l   r2, @(4,r15)
+00047548  90 1F                    CODE      mov.w   word_4758A, r0 ; h'FFFFA825
+0004754A  CC 02                    CODE      tst.b   #2, @(r0,gbr)
+0004754C  89 32                    CODE      bt      loc_475B4
+0004754E  E2 FF                    CODE      mov     #h'FFFFFFFF, r2
+00047550  9B 19                    CODE      mov.w   word_47586, r11 ; h'FFFF859C
+00047552  62 2C                    CODE      extu.b  r2, r2
+00047554  D3 13                    CODE      mov.l   off_475A4, r3 ; h'22CB8
+00047556  E0 34                    CODE      mov     #h'34, r0 ; '4'
+00047558  64 E3                    CODE      mov     r14, r4
+0004755A  0F 24                    CODE      mov.b   r2, @(r0,r15)
+0004755C  60 2E                    CODE      exts.b  r2, r0
+0004755E  05 12                    CODE      stc     gbr, r5
+00047560  80 F3                    CODE      mov.b   r0, @(3,r15)
+00047562  75 10                    CODE      add     #h'10, r5
+00047564  85 BB                    CODE      mov.w   @(h'16,r11), r0
+00047566  06 12                    CODE      stc     gbr, r6
+00047568  67 0D                    CODE      extu.w  r0, r7
+0004756A  43 0B                    CODE      jsr     @r3 ; sub_22CB8
+0004756C  1F 33                    CODE      mov.l   r3, @(h'C,r15)
+0004756E  66 03                    CODE      mov     r0, r6
+00047570  DE 0D                    CODE      mov.l   off_475A8, r14 ; h'FFFF1054
+00047572  90 09                    CODE      mov.w   word_47588, r0 ; h'2D0
+00047574  54 F1                    CODE      mov.l   @(4,r15), r4
+===== call_pc 0X475CA =====
+0004758A  A8 25                    DATA      .data.w h'A825
+0004758C  00 00 E4 AC              DATA      .data.l dword_E48C+h'20
+00047590  FF FF 1D 80              DATA      .data.l unk_FFFF1D80
+00047594  FF FF 1D 7C              DATA      .data.l byte_FFFF1D7C
+00047598  00 00 9D AE              DATA      .data.l dword_9C60+h'14E
+0004759C  00 00 9C 2E              DATA      .data.l word_9C2E
+000475A0  00 00 8F 09              DATA      .data.l dword_8EF0+h'19
+000475A4  00 02 2C B8              DATA      .data.l sub_22CB8
+000475A8  FF FF 10 54              DATA      .data.l unk_FFFF1054
+000475AC  00 00 9B 2E              DATA      .data.l dword_9B24+h'A
+000475B0  00 02 1A C0              DATA      .data.l sub_21AC0
+000475B4  9A 47                    CODE      mov.w   word_47646, r10 ; h'FFFF8498
+000475B6  64 E3                    CODE      mov     r14, r4
+000475B8  9B 46                    CODE      mov.w   word_47648, r11 ; h'FFFF859C
+000475BA  84 A2                    CODE      mov.b   @(2,r10), r0
+000475BC  05 12                    CODE      stc     gbr, r5
+000475BE  80 F3                    CODE      mov.b   r0, @(3,r15)
+000475C0  75 10                    CODE      add     #h'10, r5
+000475C2  85 BB                    CODE      mov.w   @(h'16,r11), r0
+000475C4  D3 22                    CODE      mov.l   off_47650, r3 ; h'22CB8
+000475C6  06 12                    CODE      stc     gbr, r6
+000475C8  67 0D                    CODE      extu.w  r0, r7
+000475CA  43 0B                    CODE      jsr     @r3 ; sub_22CB8
+000475CC  1F 33                    CODE      mov.l   r3, @(h'C,r15)
+000475CE  66 03                    CODE      mov     r0, r6
+000475D0  DE 20                    CODE      mov.l   off_47654, r14 ; h'FFFF1054
+000475D2  90 3A                    CODE      mov.w   word_4764A, r0 ; h'2D0
+000475D4  54 F1                    CODE      mov.l   @(4,r15), r4
+===== call_pc 0X5AFDA =====
+0005AF9A  22 28                    CODE      tst     r2, r2
+0005AF9C  89 23                    CODE      bt      loc_5AFE6
+0005AF9E  96 7B                    CODE      mov.w   word_5B098, r6 ; h'FFFF99F4
+0005AFA0  84 6A                    CODE      mov.b   @(h'A,r6), r0
+0005AFA2  C8 01                    CODE      tst     #1, r0
+0005AFA4  C4 01                    CODE      mov.b   @((byte_84C8+2 - h'84C9),gbr), r0
+0005AFA6  8F 0C                    CODE      bf/s    loc_5AFC2
+0005AFA8  60 0C                    CODE      extu.b  r0, r0
+0005AFAA  88 01                    CODE      cmp/eq  #1, r0
+0005AFAC  8B 02                    CODE      bf      loc_5AFB4
+0005AFAE  D2 77                    CODE      mov.l   off_5B18C, r2 ; h'F1BA
+0005AFB0  A0 11                    CODE      bra     loc_5AFD6
+0005AFB2  00 09                    CODE      nop
+0005AFB4  C4 01                    CODE      mov.b   @((byte_84C8+2 - h'84C9),gbr), r0
+0005AFB6  E6 02                    CODE      mov     #2, r6
+0005AFB8  30 62                    CODE      cmp/hs  r6, r0
+0005AFBA  8B 0D                    CODE      bf      loc_5AFD8
+0005AFBC  D2 74                    CODE      mov.l   off_5B190, r2 ; h'F1C2
+0005AFBE  A0 0A                    CODE      bra     loc_5AFD6
+0005AFC0  00 09                    CODE      nop
+0005AFC2  88 01                    CODE      cmp/eq  #1, r0
+0005AFC4  8B 02                    CODE      bf      loc_5AFCC
+0005AFC6  D2 73                    CODE      mov.l   off_5B194, r2 ; h'F1AA
+0005AFC8  A0 05                    CODE      bra     loc_5AFD6
+0005AFCA  00 09                    CODE      nop
+0005AFCC  C4 01                    CODE      mov.b   @((byte_84C8+2 - h'84C9),gbr), r0
+0005AFCE  E6 02                    CODE      mov     #2, r6
+0005AFD0  30 62                    CODE      cmp/hs  r6, r0
+0005AFD2  8B 01                    CODE      bf      loc_5AFD8
+0005AFD4  D2 70                    CODE      mov.l   off_5B198, r2 ; h'F1B2
+0005AFD6  2F 22                    CODE      mov.l   r2, @r15
+0005AFD8  D2 70                    CODE      mov.l   off_5B19C, r2 ; h'22DF8
+0005AFDA  42 0B                    CODE      jsr     @r2 ; sub_22DF8
+0005AFDC  64 F2                    CODE      mov.l   @r15, r4
+0005AFDE  65 03                    CODE      mov     r0, r5
+0005AFE0  D6 6F                    CODE      mov.l   off_5B1A0, r6 ; h'FFFF2150
+0005AFE2  90 5A                    CODE      mov.w   word_5B09A, r0 ; h'908
+0005AFE4  06 54                    CODE      mov.b   r5, @(r0,r6)
+===== call_pc 0X5CB2A =====
+0005CAEA  2F 42                    CODE      mov.l   r4, @r15
+0005CAEC  47 0B                    CODE      jsr     @r7 ; sub_22E60
+0005CAEE  74 0A                    CODE      add     #h'A, r4
+0005CAF0  D6 37                    CODE      mov.l   off_5CBD0, r6 ; h'87C8
+0005CAF2  62 03                    CODE      mov     r0, r2
+0005CAF4  81 F2                    CODE      mov.w   r0, @(4,r15)
+0005CAF6  60 60                    CODE      mov.b   @r6, r0
+0005CAF8  C8 80                    CODE      tst     #h'80, r0
+0005CAFA  89 1F                    CODE      bt      loc_5CB3C
+0005CAFC  D2 35                    CODE      mov.l   off_5CBD4, r2 ; h'FFFF1D12
+0005CAFE  E0 34                    CODE      mov     #h'34, r0 ; '4'
+0005CB00  05 2D                    CODE      mov.w   @(r0,r2), r5
+0005CB02  E2 FE                    CODE      mov     #h'FFFFFFFE, r2
+0005CB04  42 18                    CODE      shll8   r2
+0005CB06  65 5D                    CODE      extu.w  r5, r5
+0005CB08  35 2C                    CODE      add     r2, r5
+0005CB0A  45 11                    CODE      cmp/pz  r5
+0005CB0C  89 00                    CODE      bt      loc_5CB10
+0005CB0E  E5 00                    CODE      mov     #IVECT1, r5
+0005CB10  66 53                    CODE      mov     r5, r6
+0005CB12  46 08                    CODE      shll2   r6
+0005CB14  46 08                    CODE      shll2   r6
+0005CB16  E5 FF                    CODE      mov     #h'FFFFFFFF, r5
+0005CB18  46 00                    CODE      shll    r6
+0005CB1A  65 5D                    CODE      extu.w  r5, r5
+0005CB1C  36 57                    CODE      cmp/gt  r5, r6
+0005CB1E  89 00                    CODE      bt      loc_5CB22
+0005CB20  65 63                    CODE      mov     r6, r5
+0005CB22  64 F2                    CODE      mov.l   @r15, r4
+0005CB24  65 5D                    CODE      extu.w  r5, r5
+0005CB26  D7 29                    CODE      mov.l   off_5CBCC, r7 ; h'22E60
+0005CB28  74 1A                    CODE      add     #h'1A, r4
+0005CB2A  47 0B                    CODE      jsr     @r7 ; sub_22E60
+0005CB2C  2F 42                    CODE      mov.l   r4, @r15
+0005CB2E  66 0D                    CODE      extu.w  r0, r6
+0005CB30  85 F2                    CODE      mov.w   @(4,r15), r0
+0005CB32  62 0D                    CODE      extu.w  r0, r2
+0005CB34  32 67                    CODE      cmp/gt  r6, r2
+===== call_pc 0X5F4F6 =====
+0005F4B6  89 00                    CODE      bt      loc_5F4BA
+0005F4B8  72 7F                    CODE      add     #h'7F, r2
+0005F4BA  D5 6F                    CODE      mov.l   off_5F678, r5 ; h'223FC
+0005F4BC  45 0B                    CODE      jsr     @r5 ; sub_223FC
+0005F4BE  60 23                    CODE      mov     r2, r0
+0005F4C0  62 03                    CODE      mov     r0, r2
+0005F4C2  65 23                    CODE      mov     r2, r5
+0005F4C4  D4 6D                    CODE      mov.l   off_5F67C, r4 ; h'E748
+0005F4C6  D2 6E                    CODE      mov.l   off_5F680, r2 ; h'22DF8
+0005F4C8  42 0B                    CODE      jsr     @r2 ; sub_22DF8
+0005F4CA  65 5C                    CODE      extu.b  r5, r5
+0005F4CC  80 F8                    CODE      mov.b   r0, @(h'14+var_C,r15)
+0005F4CE  E2 90                    CODE      mov     #unk_FFFFFF90, r2
+0005F4D0  C5 1D                    CODE      mov.w   @(h'3A,gbr), r0
+0005F4D2  62 2C                    CODE      extu.b  r2, r2
+0005F4D4  65 0D                    CODE      extu.w  r0, r5
+0005F4D6  35 23                    CODE      cmp/ge  r2, r5
+0005F4D8  8B 0A                    CODE      bf      loc_5F4F0
+0005F4DA  94 1C                    CODE      mov.w   word_5F516, r4 ; h'FFFFFF70
+0005F4DC  E7 FF                    CODE      mov     #h'FFFFFFFF, r7
+0005F4DE  66 53                    CODE      mov     r5, r6
+0005F4E0  67 7C                    CODE      extu.b  r7, r7
+0005F4E2  36 4C                    CODE      add     r4, r6
+0005F4E4  36 77                    CODE      cmp/gt  r7, r6
+0005F4E6  89 01                    CODE      bt      loc_5F4EC
+0005F4E8  35 4C                    CODE      add     r4, r5
+0005F4EA  67 53                    CODE      mov     r5, r7
+0005F4EC  A0 01                    CODE      bra     loc_5F4F2
+0005F4EE  65 73                    CODE      mov     r7, r5
+0005F4F0  E5 00                    CODE      mov     #IVECT1, r5
+0005F4F2  D2 63                    CODE      mov.l   off_5F680, r2 ; h'22DF8
+0005F4F4  65 5C                    CODE      extu.b  r5, r5
+0005F4F6  42 0B                    CODE      jsr     @r2 ; sub_22DF8
+0005F4F8  64 F3                    CODE      mov     r15, r4
+0005F4FA  65 0C                    CODE      extu.b  r0, r5
+0005F4FC  84 F8                    CODE      mov.b   @(h'14+var_C,r15), r0
+0005F4FE  75 80                    CODE      add     #unk_FFFFFF80, r5
+0005F500  60 0C                    CODE      extu.b  r0, r0
+===== call_pc 0X657CC =====
+0006578C  D6 6B                    CODE      mov.l   off_6593C, r6 ; h'FFFF3614
+0006578E  60 60                    CODE      mov.b   @r6, r0
+00065790  C8 40                    CODE      tst     #h'40, r0
+00065792  89 33                    CODE      bt      loc_657FC
+00065794  96 73                    CODE      mov.w   word_6587E, r6 ; h'FFFF860B
+00065796  60 60                    CODE      mov.b   @r6, r0
+00065798  C8 20                    CODE      tst     #h'20, r0
+0006579A  89 1C                    CODE      bt      loc_657D6
+0006579C  90 6D                    CODE      mov.w   word_6587A, r0 ; h'5DC
+0006579E  94 6F                    CODE      mov.w   word_65880, r4 ; h'FFFFB4A8
+000657A0  06 ED                    CODE      mov.w   @(r0,r14), r6
+000657A2  E0 46                    CODE      mov     #h'46, r0 ; 'F'
+000657A4  40 08                    CODE      shll2   r0
+000657A6  05 4D                    CODE      mov.w   @(r0,r4), r5
+000657A8  66 6D                    CODE      extu.w  r6, r6
+000657AA  62 63                    CODE      mov     r6, r2
+000657AC  32 5C                    CODE      add     r5, r2
+000657AE  42 11                    CODE      cmp/pz  r2
+000657B0  89 01                    CODE      bt      loc_657B6
+000657B2  A0 02                    CODE      bra     loc_657BA
+000657B4  E2 00                    CODE      mov     #IVECT1, r2
+000657B6  36 5C                    CODE      add     r5, r6
+000657B8  62 63                    CODE      mov     r6, r2
+000657BA  EE FF                    CODE      mov     #h'FFFFFFFF, r14
+000657BC  6E ED                    CODE      extu.w  r14, r14
+000657BE  32 E7                    CODE      cmp/gt  r14, r2
+000657C0  8F 01                    CODE      bf/s    loc_657C6
+000657C2  66 23                    CODE      mov     r2, r6
+000657C4  66 E3                    CODE      mov     r14, r6
+000657C6  D7 59                    CODE      mov.l   off_6592C, r7 ; h'22FAC
+000657C8  66 6D                    CODE      extu.w  r6, r6
+000657CA  64 C3                    CODE      mov     r12, r4
+000657CC  47 0B                    CODE      jsr     @r7 ; sub_22FAC
+000657CE  65 D3                    CODE      mov     r13, r5
+000657D0  62 0D                    CODE      extu.w  r0, r2
+000657D2  A0 2C                    CODE      bra     loc_6582E
+000657D4  2F 22                    CODE      mov.l   r2, @r15
+000657D6  96 54                    CODE      mov.w   word_65882, r6 ; h'FFFF9860
+===== call_pc 0X69472 =====
+00069432  07 67                    CODE      mul.l   r6, r7
+00069434  D6 40                    CODE      mov.l   off_69538, r6 ; h'21BE4
+00069436  60 43                    CODE      mov     r4, r0
+00069438  6E ED                    CODE      extu.w  r14, r14
+0006943A  46 0B                    CODE      jsr     @r6 ; sub_21BE4
+0006943C  01 1A                    CODE      sts     macl, r1
+0006943E  3E 08                    CODE      sub     r0, r14
+00069440  3E A6                    CODE      cmp/hi  r10, r14
+00069442  1F EC                    CODE      mov.l   r14, @(h'5C+var_2C,r15)
+00069444  8F 01                    CODE      bf/s    loc_6944A
+00069446  62 E3                    CODE      mov     r14, r2
+00069448  62 A3                    CODE      mov     r10, r2
+0006944A  7C 01                    CODE      add     #1, r12
+0006944C  56 FB                    CODE      mov.l   @(h'5C+var_30,r15), r6
+0006944E  6C CD                    CODE      extu.w  r12, r12
+00069450  60 D3                    CODE      mov     r13, r0
+00069452  3C B7                    CODE      cmp/gt  r11, r12
+00069454  8F CC                    CODE      bf/s    loc_693F0
+00069456  06 25                    CODE      mov.w   r2, @(r0,r6)
+00069458  D7 38                    CODE      mov.l   off_6953C, r7 ; h'FFFF1054
+0006945A  90 02                    CODE      mov.w   word_69462, r0 ; h'5EC
+0006945C  D2 38                    CODE      mov.l   off_69540, r2 ; h'8000
+0006945E  A0 01                    CODE      bra     loc_69464
+00069460  65 F3                    CODE      mov     r15, r5
+00069462  05 EC                    DATA      .data.w h'5EC
+00069464  06 7D                    CODE      mov.w   @(r0,r7), r6
+00069466  36 2C                    CODE      add     r2, r6
+00069468  E2 50                    CODE      mov     #h'50, r2 ; 'P'
+0006946A  04 12                    CODE      stc     gbr, r4
+0006946C  42 08                    CODE      shll2   r2
+0006946E  34 2C                    CODE      add     r2, r4
+00069470  D2 34                    CODE      mov.l   off_69544, r2 ; h'23170
+00069472  42 0B                    CODE      jsr     @r2 ; sub_23170
+00069474  66 6D                    CODE      extu.w  r6, r6
+00069476  62 03                    CODE      mov     r0, r2
+00069478  D7 30                    CODE      mov.l   off_6953C, r7 ; h'FFFF1054
+0006947A  90 51                    CODE      mov.w   word_69520, r0 ; h'72C
+0006947C  07 25                    CODE      mov.w   r2, @(r0,r7)
+===== call_pc 0X6AA5A =====
+0006AA1A  30 66                    CODE      cmp/hi  r6, r0
+0006AA1C  8D 01                    CODE      bt/s    loc_6AA22
+0006AA1E  62 03                    CODE      mov     r0, r2
+0006AA20  66 23                    CODE      mov     r2, r6
+0006AA22  60 63                    CODE      mov     r6, r0
+0006AA24  66 6D                    CODE      extu.w  r6, r6
+0006AA26  46 08                    CODE      shll2   r6
+0006AA28  D5 24                    CODE      mov.l   off_6AABC, r5 ; h'C000
+0006AA2A  46 08                    CODE      shll2   r6
+0006AA2C  46 08                    CODE      shll2   r6
+0006AA2E  36 56                    CODE      cmp/hi  r5, r6
+0006AA30  8D 01                    CODE      bt/s    loc_6AA36
+0006AA32  C1 91                    CODE      mov.w   r0, @(h'122,gbr)
+0006AA34  65 63                    CODE      mov     r6, r5
+0006AA36  92 27                    CODE      mov.w   word_6AA88, r2 ; h'FFFF84D4
+0006AA38  E0 2A                    CODE      mov     #h'2A, r0 ; '*'
+0006AA3A  D4 21                    CODE      mov.l   off_6AAC0, r4 ; h'985A
+0006AA3C  06 2D                    CODE      mov.w   @(r0,r2), r6
+0006AA3E  62 41                    CODE      mov.w   @r4, r2
+0006AA40  D4 20                    CODE      mov.l   off_6AAC4, r4 ; h'10D12
+0006AA42  36 22                    CODE      cmp/hs  r2, r6
+0006AA44  8F 08                    CODE      bf/s    loc_6AA58
+0006AA46  65 5D                    CODE      extu.w  r5, r5
+0006AA48  D2 1F                    CODE      mov.l   off_6AAC8, r2 ; h'22E44
+0006AA4A  42 0B                    CODE      jsr     @r2 ; sub_22E44
+0006AA4C  00 09                    CODE      nop
+0006AA4E  62 03                    CODE      mov     r0, r2
+0006AA50  D7 0F                    CODE      mov.l   off_6AA90, r7 ; h'FFFF1054
+0006AA52  90 1A                    CODE      mov.w   word_6AA8A, r0 ; h'430
+0006AA54  A0 07                    CODE      bra     loc_6AA66
+0006AA56  07 25                    CODE      mov.w   r2, @(r0,r7)
+0006AA58  D2 1B                    CODE      mov.l   off_6AAC8, r2 ; h'22E44
+0006AA5A  42 0B                    CODE      jsr     @r2 ; sub_22E44
+0006AA5C  74 08                    CODE      add     #8, r4
+0006AA5E  66 03                    CODE      mov     r0, r6
+0006AA60  D7 0B                    CODE      mov.l   off_6AA90, r7 ; h'FFFF1054
+0006AA62  90 12                    CODE      mov.w   word_6AA8A, r0 ; h'430
+0006AA64  07 65                    CODE      mov.w   r6, @(r0,r7)
+===== call_pc 0X6C77E =====
+0006C73E  45 00                    CODE      shll    r5
+0006C740  40 00                    CODE      shll    r0
+0006C742  2E E8                    CODE      tst     r14, r14
+0006C744  8B 01                    CODE      bf      loc_6C74A
+0006C746  A0 01                    CODE      bra     loc_6C74C
+0006C748  06 DD                    CODE      mov.w   @(r0,r13), r6
+0006C74A  06 7D                    CODE      mov.w   @(r0,r7), r6
+0006C74C  74 01                    CODE      add     #1, r4
+0006C74E  60 53                    CODE      mov     r5, r0
+0006C750  64 4C                    CODE      extu.b  r4, r4
+0006C752  34 C3                    CODE      cmp/ge  r12, r4
+0006C754  8F EE                    CODE      bf/s    loc_6C734
+0006C756  0F 65                    CODE      mov.w   r6, @(r0,r15)
+0006C758  E0 40                    CODE      mov     #h'40, r0 ; '@'
+0006C75A  02 FC                    CODE      mov.b   @(r0,r15), r2
+0006C75C  65 2C                    CODE      extu.b  r2, r5
+0006C75E  22 58                    CODE      tst     r5, r2
+0006C760  89 03                    CODE      bt      loc_6C76A
+0006C762  D6 1F                    CODE      mov.l   off_6C7E0, r6 ; h'FFFF1054
+0006C764  90 2D                    CODE      mov.w   word_6C7C2, r0 ; h'51A
+0006C766  A0 03                    CODE      bra     loc_6C770
+0006C768  06 6D                    CODE      mov.w   @(r0,r6), r6
+0006C76A  D6 1E                    CODE      mov.l   off_6C7E4, r6 ; h'FFFF2150
+0006C76C  90 2A                    CODE      mov.w   word_6C7C4, r0 ; h'92A
+0006C76E  06 6D                    CODE      mov.w   @(r0,r6), r6
+0006C770  92 29                    CODE      mov.w   word_6C7C6, r2 ; h'FFFF8000
+0006C772  E0 60                    CODE      mov     #h'60, r0 ; '`'
+0006C774  04 12                    CODE      stc     gbr, r4
+0006C776  36 2C                    CODE      add     r2, r6
+0006C778  DE 1B                    CODE      mov.l   off_6C7E8, r14 ; h'22F80
+0006C77A  66 6D                    CODE      extu.w  r6, r6
+0006C77C  65 F3                    CODE      mov     r15, r5
+0006C77E  4E 0B                    CODE      jsr     @r14 ; sub_22F80
+0006C780  0F E6                    CODE      mov.l   r14, @(r0,r15)
+0006C782  66 03                    CODE      mov     r0, r6
+0006C784  D2 19                    CODE      mov.l   off_6C7EC, r2 ; h'FFFF1860
+0006C786  E0 AA                    CODE      mov     #unk_FFFFFFAA, r0
+0006C788  60 0C                    CODE      extu.b  r0, r0

@@ -1,0 +1,174 @@
+{
+  "xml_sha256": "82a279cafe45fe5313ae3c14b7bdf275e36f34debb62a1d1d36de4b241f9b553",
+  "reader_source_sha256": "3ec573104ee793c0a622af29ed9df29d0ee9ba6d1a183bb1f5747e9bb08fd0a9",
+  "el19a_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+  "el13a_sha256": "50acb08f0e913a048d96846b0a87da633e787627b33dfea29110bd8b5d1af54a",
+  "v22_top_level_roots": 374,
+  "roots_with_eligible_raw_axis": 108,
+  "candidate_axes": 99,
+  "candidates_match_at_least_one": 84,
+  "candidates_match_all_six": 45,
+  "per_image_full_match": {
+    "QASHQAI": 67,
+    "BB13D": 67,
+    "9AH3E": 69,
+    "4ME6B": 71,
+    "9SA1A": 60,
+    "3HN8A": 63
+  },
+  "per_image_same_address": {
+    "QASHQAI": 0,
+    "BB13D": 3,
+    "9AH3E": 1,
+    "4ME6B": 1,
+    "9SA1A": 0,
+    "3HN8A": 0
+  },
+  "el13a_differing_roots": 14,
+  "top_level_table_payloads_ge8_bytes": 321,
+  "top_level_table_payloads_with_mr20_match": 199,
+  "table_payload_population_detail": {
+    "total_ge8": 321,
+    "match_at_least_one": 199,
+    "match_all_six": 130,
+    "same_address_at_least_one": 36,
+    "distinct_payload_hashes": 211,
+    "distinct_matching_payload_hashes": 123,
+    "match_by_root_type": {
+      "2D": 175,
+      "3D": 24
+    },
+    "eligible_root_subset_match_at_least_one": 73
+  },
+  "supplemental_full_match": {
+    "14ME6B_20180703": 71,
+    "14ME6B_20180802": 71
+  },
+  "reconciliation": {
+    "existing_rows": 114,
+    "existing_matches_axis_set": 99,
+    "existing_rows_not_child_axes": [
+      {
+        "address": "0x0AFF2",
+        "bytes": "16",
+        "hint": "3D",
+        "scaling": "8W83B_same=False",
+        "label": "RAW_0x0AFF2_3D_AXIS_uint8_4x4 [EL13A-DIFF]"
+      },
+      {
+        "address": "0x0B012",
+        "bytes": "256",
+        "hint": "3D",
+        "scaling": "8W83B_same=False",
+        "label": "Knock Slice Map 1 (16x16) [SH7058-TARGET] (0B012)"
+      },
+      {
+        "address": "0x0B112",
+        "bytes": "256",
+        "hint": "3D",
+        "scaling": "8W83B_same=False",
+        "label": "Knock Slice Map 2 (16x16) [SH7058-TARGET] (0B112)"
+      },
+      {
+        "address": "0x0B212",
+        "bytes": "256",
+        "hint": "3D",
+        "scaling": "8W83B_same=False",
+        "label": "Knock Slice Map 3 (16x16) [SH7058-TARGET] (0B212)"
+      },
+      {
+        "address": "0x0B756",
+        "bytes": "128",
+        "hint": "3D",
+        "scaling": "8W83B_same=False",
+        "label": "Accumulator Correction Surface [SH7058-CONSENSUS] (0x0B756)"
+      },
+      {
+        "address": "0x0C0D6",
+        "bytes": "512",
+        "hint": "3D",
+        "scaling": "8W83B_same=False",
+        "label": "RAW_0x0C0D6_3D_AXIS_uint16_16x16 [EL13A-DIFF]"
+      },
+      {
+        "address": "0x0D456",
+        "bytes": "512",
+        "hint": "3D",
+        "scaling": "8W83B_same=False",
+        "label": "Weighted Correction Surface A [SH7058-CONSENSUS] (0x0D456)"
+      },
+      {
+        "address": "0x0D656",
+        "bytes": "512",
+        "hint": "3D",
+        "scaling": "8W83B_same=False",
+        "label": "Weighted Correction Surface B [SH7058-CONSENSUS] (0x0D656)"
+      },
+      {
+        "address": "0x0F0C2",
+        "bytes": "8",
+        "hint": "2D",
+        "scaling": "8W83B_same=False",
+        "label": "RAW_0x0F0C2_2D_AXIS_uint8_8x1 [EL13A-DIFF]"
+      },
+      {
+        "address": "0x0F276",
+        "bytes": "8",
+        "hint": "2D",
+        "scaling": "8W83B_same=False",
+        "label": "RAW_0x0F276_2D_AXIS_uint8_8x1 [EL13A-DIFF]"
+      },
+      {
+        "address": "0x0F326",
+        "bytes": "8",
+        "hint": "2D",
+        "scaling": "8W83B_same=True",
+        "label": "RAW_0x0F326_2D_AXIS_uint8_8x1 [EL13A-DIFF]"
+      },
+      {
+        "address": "0x10286",
+        "bytes": "32",
+        "hint": "2D",
+        "scaling": "8W83B_same=False",
+        "label": "Q0.16 Blend Weight (Unitless; SH7058 Target) (0x10286)"
+      },
+      {
+        "address": "0x10BC8",
+        "bytes": "16",
+        "hint": "2D",
+        "scaling": "8W83B_same=False",
+        "label": "RAW_0x10BC8_2D_DATA_UWORD_8x1 [SH7058-TARGET; EFFECTIVE-ZERO; RAW-ONLY]"
+      },
+      {
+        "address": "0x121C4",
+        "bytes": "512",
+        "hint": "3D",
+        "scaling": "8W83B_same=False",
+        "label": "Weighted Correction Surface A Mirror [SH7058-CONSENSUS] (0x121C4)"
+      },
+      {
+        "address": "0x123C4",
+        "bytes": "512",
+        "hint": "3D",
+        "scaling": "8W83B_same=False",
+        "label": "Weighted Correction Surface B Mirror [SH7058-CONSENSUS] (0x123C4)"
+      }
+    ],
+    "axes_absent_from_existing": [],
+    "payload_hash_mismatches": [],
+    "el13a_flag_mismatches": [],
+    "hit_count_mismatches": []
+  },
+  "total_exact_match_offsets": 4464,
+  "repeated_payload_axes": [
+    "0x0DF21",
+    "0x0DF2D",
+    "0x0DF39",
+    "0x0DFB0",
+    "0x0E27D",
+    "0x0E285",
+    "0x0EEAE"
+  ],
+  "qashqai_standalone_sha256": "6c8073482993f55cb9821b94be08b95cd8d2a53243db79c018ced6b61f8448d2",
+  "qashqai_standalone_identical_to_zip_member": true
+}

@@ -1,0 +1,42 @@
+{
+  "schema": "wo90270-exact-head-reproduction-v1",
+  "branch": "main",
+  "head_commit": "7253c5a034dd4a93884896abc9573b9f1115d123",
+  "tool": "tools/nissan_mr20_crosswalk.py",
+  "tool_sha256": "52c8dc8be3050ac319ae608c8bba51126112a26c15f47922c1c914b5ece98183",
+  "test_file": "tools/test_nissan_mr20_crosswalk.py",
+  "test_file_sha256": "13b0d174353c7bfa516c9dec892dca0215db75499eeeb558dad7bf3a22aa0cb0",
+  "workflow_sha256": "87af6caff50d9a2e75291d43cff4266eec7e18215ffad66fc14ed08c3fd5aac5",
+  "tracked_tree_clean_except_untracked_out": "M EVIDENCE/EL19A_DIRECT_INDEX_STRUCTURES/direct_index_access_paths_v1.tsv\n M EVIDENCE/EL19A_DIRECT_INDEX_STRUCTURES/direct_index_object_register_v1.tsv\n?? out/",
+  "published_artifact_source_commit": "325f53bf2f132cc37ec69b7a14d4fbcc8a91ff1a",
+  "published_artifact_source_commit_is_ancestor_of_head": true,
+  "commits_touching_tool_since_published_artifact": [
+    "b05f85c3 Tighten Qashqai pilot boundary and enforce direct-reader acceptance",
+    "53b66635 Run Qashqai direct-reader pilot and emit unified address catalogues",
+    "505bfd85 Correct evidence report for validated MR20 plaintext",
+    "5007a0ee Join EL19A helper profiles to annotated listing symbols and export detailed function signatures",
+    "5ad07c85 Flag disputed Micra K12/MR20 catalogue identity on 3HN8A",
+    "1207ac5a Record competing 2012 Qashqai MEC951 and SH7055 catalogue leads for BB13D",
+    "e1707d3a Correct provenance label for Alientech processor compatibility listing",
+    "33862cbb Report inherited A2L metadata table nodes separately from addressed tables",
+    "68c843ef Retain all inherited A2L table nodes and distinguish storage-addressed entries"
+  ],
+  "outputs_byte_identical_to_published": [
+    "bb13d_9ah3e_diff_runs.tsv",
+    "canonical_backend_cfg_candidates.tsv",
+    "exact_table_payload_matches.tsv",
+    "pairwise_diff_summary.tsv",
+    "six_subsystem_crosswalk.tsv"
+  ],
+  "outputs_changed_since_published": [
+    "donor_xml_leads.json",
+    "function_profile_matches.tsv",
+    "inherited_base_a2l_tables.tsv",
+    "README.md",
+    "rom_inventory.json"
+  ],
+  "listing_symbol_enrichment_present": true,
+  "test_result": "12 tests, OK (python -m unittest tools/test_nissan_mr20_crosswalk.py)",
+  "determinism": "two runs differ only in generated_utc (rom_inventory.json, README.md); all other outputs byte-identical",
+  "workflow_assertions_local": "complete=True, 6 crosswalk rows, EL19A and 1TRKH1HN6 present"
+}

@@ -1,0 +1,17 @@
+{
+  "candidate_count": 293,
+  "dossier": {
+    "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\out\\e2e_dataflow_worker1_frontdoor\\run_el19a_canary\\evidence_dossier.json",
+    "sha256": "fd866b04c1898650679bbb23704e038ec54c6244da0383cf3402494cca261636",
+    "size_bytes": 4311972
+  },
+  "exit_status": 0,
+  "manifest": {
+    "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\out\\e2e_dataflow_worker1_frontdoor\\run_el19a_canary\\run_manifest.json",
+    "sha256": "850ef6d4037a4f3d9bf72bc582dfd5f5e414f2f175867fd05901d7c13528c853",
+    "size_bytes": 15782
+  },
+  "observation_count": 377,
+  "run_status": "success",
+  "target_decoded_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+}

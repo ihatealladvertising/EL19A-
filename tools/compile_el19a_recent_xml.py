@@ -46,6 +46,21 @@ def extent(table: ET.Element) -> tuple[int, int]:
     return start, start + count * width // 8
 
 
+def normalize_axes(table: ET.Element) -> None:
+    """Mark data-backed axes without a storage address as static axes."""
+    for child in table.findall("table"):
+        if child.get("storageaddress"):
+            continue
+        if not child.findall("data"):
+            continue
+        axis_type = (child.get("type") or "").strip()
+        if axis_type == "X Axis":
+            child.set("type", "Static X Axis")
+        elif axis_type == "Y Axis":
+            child.set("type", "Static Y Axis")
+        normalize_axes(child)
+
+
 def main() -> None:
     rom = ROM.read_bytes()
     rom_el = ET.parse(ROOT / SOURCES[0][1]).getroot().find("rom")
@@ -90,6 +105,7 @@ def main() -> None:
             if kept_names[name]:
                 skipped["duplicate_name"] += 1
                 continue
+            normalize_axes(table)
             new_rom.append(copy.deepcopy(table))
             used_addrs[addr] = label
             used_ranges.append((start, end, label))

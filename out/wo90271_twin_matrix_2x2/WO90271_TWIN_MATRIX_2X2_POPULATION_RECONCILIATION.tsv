@@ -1,0 +1,11 @@
+population_id	count	derivation	check
+V22_TOP_LEVEL_TABLES	374	XML rom children with tag table	OBSERVED
+ELIGIBLE_ROOTS	108	top-level table owning at least one eligible child raw axis	ASSERT_EQ_108
+CONTROL_TABLE_NO_CHILD_AXIS	1	raw 3D top-level table 0x0AFF2 with no eligible child axis	ASSERT_PRESENT
+ROOT_OBJECTS_COMPARED	109	108 eligible roots + 1 control table	ASSERT_EQ_109
+CHILD_AXES	99	eligible child axis deduplicated by storageaddress	ASSERT_EQ_99
+EL19A_EL13A_DIFFERING_ROOTS	14	eligible roots with byte difference at the same address	ASSERT_EQ_14
+LEGACY_NON_AXIS_TABLES	15	14 differing eligible roots + control 0x0AFF2	ASSERT_EQ_15
+LEGACY_ARTIFACT_ROWS	114	99 axis rows + 15 non-axis tables	ASSERT_EQ_114
+AXES_UNDER_DIFFERING_ROOT	10	axis whose parent root is in the 14-root differing set	OBSERVED
+AXES_DIFFERING_SAME_ADDRESS	4	axis with byte difference at the same address EL19A vs EL13A	OBSERVED

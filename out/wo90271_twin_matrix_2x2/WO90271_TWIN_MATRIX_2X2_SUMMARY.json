@@ -1,0 +1,151 @@
+{
+  "disposition": "READ_ONLY_RECORD_ONLY",
+  "correction_pass": "pass 2: structural signatures only; work-order class labels reserved",
+  "wo_class_labels_assigned": 0,
+  "inputs": {
+    "v22_xml_sha256": "82a279cafe45fe5313ae3c14b7bdf275e36f34debb62a1d1d36de4b241f9b553",
+    "v22_reader_source_sha256": "3ec573104ee793c0a622af29ed9df29d0ee9ba6d1a183bb1f5747e9bb08fd0a9",
+    "images": {
+      "EL19A": {
+        "decoded_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        "container_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      },
+      "EL13A": {
+        "decoded_sha256": "50acb08f0e913a048d96846b0a87da633e787627b33dfea29110bd8b5d1af54a",
+        "container_sha256": "50acb08f0e913a048d96846b0a87da633e787627b33dfea29110bd8b5d1af54a"
+      },
+      "BB13D": {
+        "decoded_sha256": "bdddc14bc93bd411279b8dc3372a16acd7d2645786b56c6245d9bedc8a1f1c16",
+        "container_sha256": "b7e9804fe1663486fde61167c6803014c8fbb0116ffe78f05fc65b5115a23c9e"
+      },
+      "9AH3E": {
+        "decoded_sha256": "c10df3d208a163d063b963937adf296f10647cd3754042abe91aa59800296aa7",
+        "container_sha256": "b7e9804fe1663486fde61167c6803014c8fbb0116ffe78f05fc65b5115a23c9e"
+      }
+    }
+  },
+  "counts": {
+    "v22_top_level_tables": 374,
+    "eligible_roots": 108,
+    "roots_compared": 109,
+    "child_axes": 99,
+    "legacy_non_axis_tables": 15,
+    "legacy_artifact_rows": 114,
+    "el19a_el13a_differing_roots": 14,
+    "control_table": "0x0AFF2",
+    "control_table_extent": 16,
+    "axes_under_differing_root": 10,
+    "axes_differing_same_address": 4
+  },
+  "signatures": {
+    "root_objects": {
+      "AB|C|D": 46,
+      "AB|CD": 46,
+      "A|B|C|D": 11,
+      "ABCD": 2,
+      "A|B|CD": 2,
+      "ACD|B": 1,
+      "A|BCD": 1
+    },
+    "axis_objects": {
+      "AB|C|D": 41,
+      "AB|CD": 51,
+      "ABC|D": 2,
+      "ABCD": 1,
+      "A|BD|C": 1,
+      "A|B|CD": 2,
+      "A|B|C|D": 1
+    },
+    "root_objects_by_name": {
+      "SIG_09": "EL19A_EQUAL_EL13A_ONLY",
+      "SIG_02": "WITHIN_ENGINE_PAIRS_EQUAL_CROSS_ENGINE_DIFFERENT",
+      "SIG_15": "ALL_FOUR_DIFFERENT",
+      "SIG_01": "ALL_FOUR_EQUAL",
+      "SIG_14": "BB13D_EQUAL_9AH3E_ONLY",
+      "SIG_07": "EL19A_BB13D_9AH3E_EQUAL_EL13A_DIFFERS",
+      "SIG_08": "EL13A_BB13D_9AH3E_EQUAL_EL19A_DIFFERS"
+    }
+  },
+  "precondition_counts": {
+    "roots": {
+      "class1_candidate_four_way_equal": 2,
+      "class2_structural_precondition_within_pair_equal_cross_engine_differ": 46,
+      "class3_structural_precondition_both_within_pairs_differ": 11,
+      "class3_mirror_both_equal_across_engines": 2
+    },
+    "axes": {
+      "class1_candidate_four_way_equal": 1,
+      "class2_structural_precondition_within_pair_equal_cross_engine_differ": 51,
+      "class3_structural_precondition_both_within_pairs_differ": 2,
+      "class3_mirror_both_equal_across_engines": 1
+    }
+  },
+  "class3_strict_mirror_among_precondition": {
+    "roots": 0,
+    "axes": 0
+  },
+  "control_table_signature": "A|B|C|D",
+  "diff_run_rows": 5274,
+  "pairwise": [
+    {
+      "pair_id": "EL19A_EL13A",
+      "image_a": "EL19A",
+      "image_b": "EL13A",
+      "common_extent": 1048576,
+      "different_bytes": 3708,
+      "different_runs": 952,
+      "first_difference": "0x08200",
+      "last_difference_end": "0x12E38"
+    },
+    {
+      "pair_id": "BB13D_9AH3E",
+      "image_a": "BB13D",
+      "image_b": "9AH3E",
+      "common_extent": 1048576,
+      "different_bytes": 19028,
+      "different_runs": 4069,
+      "first_difference": "0x08200",
+      "last_difference_end": "0x14692"
+    },
+    {
+      "pair_id": "EL19A_BB13D",
+      "image_a": "EL19A",
+      "image_b": "BB13D",
+      "common_extent": 1048576,
+      "different_bytes": 913177,
+      "different_runs": 19529,
+      "first_difference": "0x00000",
+      "last_difference_end": "0xEF040"
+    },
+    {
+      "pair_id": "EL19A_9AH3E",
+      "image_a": "EL19A",
+      "image_b": "9AH3E",
+      "common_extent": 1048576,
+      "different_bytes": 915153,
+      "different_runs": 19589,
+      "first_difference": "0x00000",
+      "last_difference_end": "0xEF040"
+    },
+    {
+      "pair_id": "EL13A_BB13D",
+      "image_a": "EL13A",
+      "image_b": "BB13D",
+      "common_extent": 1048576,
+      "different_bytes": 913266,
+      "different_runs": 19482,
+      "first_difference": "0x00000",
+      "last_difference_end": "0xEF040"
+    },
+    {
+      "pair_id": "EL13A_9AH3E",
+      "image_a": "EL13A",
+      "image_b": "9AH3E",
+      "common_extent": 1048576,
+      "different_bytes": 915236,
+      "different_runs": 19519,
+      "first_difference": "0x00000",
+      "last_difference_end": "0xEF040"
+    }
+  ]
+}

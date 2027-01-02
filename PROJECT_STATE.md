@@ -1,3 +1,11 @@
+# EL19A Project State
+
+## Current static checkpoint — 2027-01-02 (ATU31 lane M1–M6)
+
+- `EVIDENCE/EL19A_PATH_B_ATU31_STATIC_LANE_M1_M6_V1_2027-01-02.md` records the M1–M6 static lane and the M6 bench-readiness package. It confirms the single `sub_209A6` call per serviced IMI3A interrupt, Pφ/64 channel-3 tick, the first-wrap compare expectation (manual-derived), the `FFFF3DAD`/`FFFF3DA9` idx=8 seeding possibility, the ID-8 parser `0x1647C→0xB7AA6`, the `0x24F48` entry and `FFFF3E28/2A` writer order, and the `0x10F4` VBR=0 trap destination `0x264C`. Addendum V2 records the user bench go decision (blockers 2–6 closed by user statement; G1 go, user-stated only) and the Openport J2534 bus-visible run plan for blockers 7–9. No bench data is recorded in the repo. Static RECORD_ONLY; no ROM/calibration/tooling edits.
+
+---
+
 ## 2027-01-01 — Task register entries 3–7
 
 Recorded task register entries 3–7 in `TASK_REGISTER.md`: fuel/ignition closure (Z07–Z11 plus Z09), throttle/torque control (Z14 and Z13), monitor/qualification gaps (Z17), R14 mirror/trustful calibration bank, and R01/R02 startup/infrastructure boundaries. Entries 1–2 were not supplied. This is a recording only; no ROM, calibration, XML/XDF, A2L, tool, workbook, or work-order changes.

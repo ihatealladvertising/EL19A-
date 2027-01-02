@@ -1,0 +1,6 @@
+evidence_class	source	source_format	input_record_count	provider_state	payload_shape	payload_record_count	records_preserved	record_identity_preserved	source_path_preserved	source_hash_preserved	candidate_attachment_field	verdict
+reader_trace	synthetic_reader_trace.tsv	TSV	4	available	row_count,columns,first_row	1	1 of 4	NO (first row only)	YES	YES	NONE	CONFIRMED_ROW_LOSS
+reader_trace	synthetic_reader_trace.json	JSON	3	available	full document passthrough	3	3 of 3	YES	YES	YES	NONE	PASSED_BUT_RUN_LEVEL_ONLY
+access_index	wo65115_validation.tsv,function_gbr_map.tsv,catalog_179_consumer_summary.tsv	TSV	9	available	row_count,columns,first_row per file	3	3 of 9	NO (first row per file only)	YES	YES	NONE	DOCUMENTED_RUN_LEVEL_SUMMARY
+diagnostic_index	obd_mode01_pid_map.tsv,consult_mode22_pid_map.tsv,dtc_198_and_writers.tsv,sh7058_mmio_census.tsv	TSV	12	available	row_count,columns,first_row per file	4	4 of 12	NO (first row per file only)	YES	YES	NONE	DOCUMENTED_RUN_LEVEL_SUMMARY
+variant_metadata	generic_variant.tsv	TSV (generic)	2	available	row_count,columns,first_row	1	1 of 2	NO (first row only)	YES	YES	dev-dossier corpus_lead_evidence	CONFIRMED_ROW_LOSS

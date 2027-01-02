@@ -1,0 +1,250 @@
+# EL19A Active Programming / Flash-Protection Chain Plan
+
+Scope: `VERSA f501.bin` (SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`)
+and `EL19A-/out/wo90063/el19a.lst`. Offline static analysis only. No ECU, CAN or bench test was done.
+
+Tool for all offline checks: `wo90361_62_worktree/tools/el19a_security_bypass.py`
+(commands: `selftest`, `chain-test`, `key`, `chain`, `scode`, `stub-decode`, `stage-kernel`, `patch`, `gates`).
+
+## 1. Verdict
+
+- The f501 flash hardware primitive at `0x4B34` is real. It drives the FLMCR/EBR-like block
+  `FFFFE800..07`, sets `FFFF1800=0xFF`, switches `VBR=0`, and calls RAM addresses
+  `FFFF1820` (`0x4BB0`) and `FFFF1810` (`0x4C74`) directly with `jsr @r6`.
+- Its invocation chain and the RAM micro-ROM provisioning are NOT resolved:
+  no static caller of `0x4B34` exists in the ROM (0 hits for big-endian long `00 00 4B 34`);
+  `FFFF1800..FFFF1848` is dual-use data RAM with no ROM writer for the entry words.
+- Section 6.6 (2026-12-30, pass 2) proves the exact value set and gate for every writer of
+  `U32[FFFF8440]` (only `1`, `3`, `4`, `5`) and shows that every full-long store to
+  `U32[FFFF821C]` is in `sub_2B4A4`. Byte stores at `0x34AE` (`FFFF821D`) and `0x3F24`
+  (`FFFF821C`) overlap the longword state field; conflict handling is not shown. No byte or
+  word store to `FFFF8440..8443` was found; nearby byte writes touch only the flag bytes
+  `FFFF8444`/`FFFF8445`.
+- Section 6.7 (2026-12-30, pass 3) proves the static clear of `U8[FFFF82E0]` bit 1 at
+  `0x2C022` in `loc_2C00E` (`GBR=FFFF82D4`, `r0=0xC`, `and.b #0xDC`) and one ROM writer for
+  `FFFF8560` (`sub_B0C1A` `0xB0D72`, value `(byte>>2)&7`). It finds no ROM writer for
+  `FFFF8561`; that byte and the full word stay UNRESOLVED. Runtime entry into `loc_2C00E` and
+  `sub_B0C1A` is not verified. 753 inherited-GBR helpers have no resolved entry GBR; none is
+  shown to reach `FFFF82E0` or `FFFF8560..8561`, but none is excluded.
+- Section 6.8 (2026-12-30, pass 4) widens the `0x4B34` sweep: no direct branch or fallthrough,
+  no ROM pointer or literal address, no ROM vector-table entry, and no fixed indirect target
+  among 4,417 resolved sites. No static ROM bridge into `0x4B34` exists. Still UNRESOLVED:
+  203 dynamic indirect call sites, runtime RAM vector slot `U32[FFFF85FC]` via `TRAPA #0x3E`
+  at `0x157E` (`VBR=FFFF8504`), external `34 80` RAM writes, retained RAM, boot loader, DMA,
+  and staged code.
+- Requested UDS-style stages `10 85`, `31 81` erase, `31 82` and `34 83` are NOT proven handlers
+  of the serial security dispatcher. Keep them UNESTABLISHED.
+- Offline 0x27 key computation is established and executable. The oracle is
+  `sub_2FC6C -> sub_31382`: `key = NcsCoDec.encode(seed, 0xC6E19CF0)`, seed from
+  `U32[FFFFB2E0+0x30]`. Two failures increment `U32[FFFF844C]` and give NRC `0x36`;
+  transport state 7 calls `sub_31354` (SR mask + infinite branch = hard halt).
+
+Go/No-Go for live programming: **NO-GO**. The chain cannot be run on an ECU until a live
+session entry, an erase path and RAM-kernel provisioning are demonstrated on hardware.
+
+## 2. Stage Table
+
+| Stage | Requested frame | Static status | Evidence / handler | Gate to next |
+|---|---|---|---|---|
+| S0 Session entry | `10 85` | **UNESTABLISHED** | `sub_2FE6C` (SID 0x10) compares only `0x10`, `0x11`, `0xFE`; no `0x85` branch. Serial SID map `0x4E2C[0x10]=0` routes to record `0x4D84` (hdr `50`), handler slot `0x3EC6`. | No static path to a programming session. Test on bench only with logging. |
+| S1 Security access | `27 01`, `27 02 <key>` | **ESTABLISHED OFFLINE** | `sub_2FC6C` builds seed, `sub_31382` compares key at `FFFF8005..08`; success sets `U32[FFFF8440]=1` at `0x2FD84` (after its gate chain, `0x2FD06`); 2 fails -> NRC 0x36; state 7 -> `sub_2B4A4` `0x2B726` -> `sub_31354` halt. Section 6.6.3: the SID `0x27` branch from `sub_2C2C0` reaches this store only when SID is not `0x34`, `U8[FFFF8444]` bits 7/6 are clear, and `U32[FFFF8440]` is not 3. | Send correct key; avoid a second bad key. |
+| S2 Erase | `31 81` | **UNESTABLISHED** | `sub_306D0` (SID 0x31) reads the subfunction byte at `FFFF8005`. Subfunction 0 replies `71 00`; subfunctions `1..8` look up a 16-bit word from ROM table `0x14612 + 2*n` and stop when the word is the `0xFFFF` sentinel (`0x30782`–`0x30788`). Stock `VERSA f501.bin` at `0x14610`: `0000 E417 0001 0002 0004 0008 0010 0020 0040 0080 FFFF...` — the table is not all `0xFF`; only the unused slots hold `0xFFFF`. No flash-register writes. CAN path `0x4A86..0x4B30` (HCAN1 MB29) matches `03 31 81 01` and returns fixed `03 71 81 01 00 00 00 00` via MB28. No erase routine exists in ROM. | Do not expect erase from `31 81`. Only `0x4B34` touches flash control registers, and it has no caller. |
+| S3 RAM write transfer | `34 80 d2 d1 d0 len data` | **ESTABLISHED STATIC** (runtime gate unproven) | Serial map `0x4E2C[0x34]=4` -> record `0x4DE4` -> handler `0x1D64` -> `sub_1C5C`. Dest = `FF000000\|d2d1d0`, requires `dest>=FFFF8500`, `dest+len<=FFFFBD00`, `len<=255`; frame CRC16 residue `0xF0B8`. Runtime gate `sub_33FE() == 0x40` (`U16[FFFF8230]>>7`). | Runtime `FFFF8230` value not verified. Frame builder tested offline. |
+| S4 0x34 state 2 | `34 80` | **ESTABLISHED STATIC** | `sub_30B2C`: if state 2, sets `FFFF8444` bit `0x80`, replies `74 80`, reads `U32[FFFF8440]` at `0x30BEC` and stores `3` at `0x30BF6` only when the old value is below 3 (`0x30BEE`–`0x30BF0`), then calls `sub_31070` (`0x30BFA`). | `sub_31070` clears windows for 0x34 non-0x83 and skips kernel call unless `U8[FFFF82E0]` bit1 is set. |
+| S5 Block transfer | `36 <idx_hi><idx_lo> <32 B encoded>` | **ESTABLISHED STATIC** | `sub_30D04` reads 2-byte block index at `FFFF8005..06`, bounds-checks index, calls `sub_313D4` (`0x30D62`). `sub_313D4` decodes 8 words (32 B) from `FFFF8008..8027` with key `0x685BFBBA` into `U32[0x13B00]=FFFF8478 + idx*32`. SID `0x36` is absent from serial map (`0x4E2C[0x36]=FF`); handled only in restricted state dispatchers (`sub_2C220` etc.). | Note: previous "64 B block" note is corrected to 32 B (loop bound `r10=0x20`, step 4 at `0x313F0/0x31408/0x3144A`). Live state 3/4/5 routing not fully verified. |
+| S6 Checksum arm | `37 <expected word>` | **ESTABLISHED STATIC** | `sub_30DAC` sets `U32[FFFF8440]=4` at `0x30DE8` (from `sub_2C2C0` `0x2C52A`, when `U32[FFFF8440]==4` and SID `0x37`) and stores expected word at `FFFF8454`. The store runs only when `U8[FFFF8444]` bit 1 and `U8[FFFF8445]` bit 1 are both set (`0x30DB6`–`0x30DE8`, section 6.6.3). `sub_312BC` sums 16-byte blocks over `*(0x13B00)` and sets `FFFF8445` bits. | Runtime block count/sum not verified. |
+| S7 Arm kernel call | `BF 01` | **ESTABLISHED STATIC** | `sub_30E6C` sets `U32[FFFF8440]=5` at `0x30ED2` (from `sub_2C2C0` `0x2C48E`, when `U32[FFFF8440]==4` and SID `0xBF`), replies `FF 01`; subfunction 0 replies `FF 00`. The store runs only when `U8[FFFF8004]==1` (`0x30E76`–`0x30EA6` to `0x30ED2`, section 6.6.3). | State 5 dispatch `sub_2C220` (from `sub_2B4A4` `0x2B6F8`, after `U32[FFFF821C]=5` at `0x2B688`/`0x2B6B8`): `34 -> sub_2C574`, `36 -> loc_2CC1C`, `3E -> loc_2C978`, `80 xx` handlers. After the call `sub_2B4A4` writes `U32[FFFF821C]=4` at `0x2B70E` when `U8[FFFF8003]` is not `0xA1`, else `0` (`0x2B70A`). |
+| S8 Signature/verify | `31 82` | **UNESTABLISHED** | No `31 82` handler in `sub_306D0`; the `sub_312BC` checksum compare is internal, not a 0x31 service. | Keep UNESTABLISHED. |
+| S9 Finalize/invoke | `34 83` | **PARTIAL** | `sub_31070` builds context at `FFFF8000..800B` (flag word, `0x0020`, SCode words `124D CA1B`, pointer `FFFFF75E`) and calls `U32[0x13B00]=FFFF8478` (`jsr @r4`, `0x31196`) only when `U32[FFFF8440]==5` (`0x31134`) and `U8[FFFF82E0]` bit1 is set (`0x3113A`–`0x3113E`). Clear loop over `FFFF8478..FFFFB614`/`FFFF1000..FFFF3B86` is skipped for subfunction `0x83`. `34 83` reaches `sub_31070` through the message-state-6 dispatcher: `U32[FFFF821C]==6` → `sub_2C2C0` → SID `0x34`/byte `0x83` at `FFFF8003`/`FFFF8004` → `sub_30B2C` → `loc_30C08` → `sub_31070` (`0x30CCE`, when `U32[FFFF8440] < 3`). The state-5 route `sub_2C574` does not call `sub_31070`. **Pass-10 contradiction (see §2.3):** security map §6.12.2 proves the only two call sites enter `sub_31070` with state 3 or state `< 3`, so the `state == 5` body and `jsr @r4` at `0x31196` are statically unreachable in stock ROM. Section 6.6.4: every full-long store to `U32[FFFF821C]` is in `sub_2B4A4` (GBR=`FFFF8000`, offset `h'21C`); `6` is written at `0x2B6B8` from `0x2B6B4`, and the state-6 call `sub_2C2C0` at `0x2B718` writes `4` to `U32[FFFF821C]` in its delay slot (`0x2B71A`). |
+| S9a Bit1 source | internal | **ESTABLISHED STATIC** | `INT_SCI1_TEI1` sets GBR=`FFFF82E0` at `0x2BBE2` and `or.b #2,@(0,gbr)` at `0x2BC16` (when `U8[FFFF8212]==0`) and `0x2BC42` (when `U8[FFFF8212]==4` and incremented `U8[FFFF8213]` ≤ `U8[FFFF8214]`). Clear path for bit1 is **PROVEN STATIC** in section 6.7.1: `loc_2C00E` `0x2C022` runs `and.b #0xDC,@(r0,gbr)` with `GBR=FFFF82D4` and `r0=0xC`, target `FFFF82E0`; mask clears bits 0, 1 and 5. Callers of `sub_2C164` (`bra loc_2C00E`): `sub_2B4A4` `0x2B670` and `sub_33E90` `0x33ECE`. `sub_275C` zeroes `FFFF82E0` on Path A startup only. | Runtime entry into `loc_2C00E`, order with `INT_SCI1_TEI1`, and state `FFFF8440`/`FFFF821C` values not verified. |
+| S10 Flash primitive | internal | **STATIC ONLY** | `0x4B34` calls `FFFF1820` (`0x4BB0`, `r4=0xFA0,r5=0`) then `FFFF1020` (`0x4C28`, `r4=0xFA0,r5=0`); `0x4C62` calls `FFFF1810` (`0x4C74`, `r4=FFFF8328,r5=arg`); `0x4C96` calls `FFFF1010` (`0x4CBC`, `0x4CD4`, `0x4CFC`; `r4=7`, `8`, or loop `8..0x10`). Entry pointers come from literals `off_4D54`/`off_4D5C`/`off_4D64`/`off_4D6C`. Still no ROM writer found for code at `FFFF1010`/`FFFF1020`. Section 6.8: no static ROM bridge into `0x4B34` (no direct branch/fallthrough, no ROM pointer/literal, no ROM vector entry, no fixed indirect target). | Requires RAM code at exact addresses; see staging. Runtime entry via 203 dynamic indirect call sites or RAM vector slot `U32[FFFF85FC]` is UNRESOLVED. |
+
+## 2.1 Section 6.6 alignment (2026-12-30, pass 2)
+
+This section mirrors section 6.6 of `EVIDENCE/EL19A_SECURITY_STATIC_EVIDENCE_MAP.md`. Source: `EL19A-/out/wo90063/el19a.lst` only. No live test.
+
+### Proven (static)
+
+| Item | Result |
+|---|---|
+| Writer of `FFFF8560..8561` | **None found** in pass 2. Superseded by section 6.7.2: `FFFF8560` writer found at `sub_B0C1A` `0xB0D72`; `FFFF8561` still none. See 2.2.1. |
+| Startup fill covering `FFFF8560..8561` | `sub_275C` (`0x27DA`–`0x27F2`) writes longword `0x0000264C` to `FFFF8500 + 4*i`, `i=0..0xE7` (last store `0x27F2` at `FFFF889C..889F`). Runs on Path A startup. |
+| `FFFF8560..8561` read path | `sub_20DCE` loads `r2=FFFF8534` (source), `r1=FFFF84D4` (dest) at `0x20EEA`/`0x20EEC` and calls `sub_21FFC` (`0x20EF0`) with `r0=0x60`. It copies `FFFF8560` into `FFFF8500`; it does not write the source bank. |
+| `U32[FFFF8440]` writers (long stores only) | `sub_2FC6C` `0x2FD84`=`1`; `sub_30B2C` `0x30BF6`=`3` (only when old value `<3`); `sub_30DAC` `0x30DE8`=`4`; `sub_30E6C` `0x30ED2`=`5`. Gates are in the stage table (S1, S4, S6, S7). No byte or word store to `FFFF8440..8443` was found. |
+| `U32[FFFF821C]` writers | All full-long stores are in `sub_2B4A4` with GBR=`FFFF8000`, offset `h'21C`: `0x2B504`=`3`; `0x2B556`=`0`; `0x2B676`=`2` (after `sub_2C164`); `0x2B664`/`0x2B668`=`3`/`8`; `0x2B688`=`5`; `0x2B6B4`=`6`; `0x2B6A4`=`8`; `0x2B6D2`/`0x2B6D4`=`0`/`7` (7 when `U32[FFFF8440]` is 3 or 4); `0x2B70A`/`0x2B70E`=`0`/`4`; `0x2B71A`=`4`. |
+| `U8[FFFF82E0]` bit 1 set path | `INT_SCI1_TEI1` sets bit 1 at `0x2BC16` and `0x2BC42` (see S9a). |
+
+### Unresolved (static)
+
+| Item | What stays open |
+|---|---|
+| Writer of `FFFF8561` (pass-2 row kept for history) | **PARTIAL, see 2.2.1**: section 6.7.2 proves a ROM writer for `FFFF8560` (`sub_B0C1A` `0xB0D72`). No literal base, GBR base, displacement-index store, dynamic-index store, or inherited-GBR helper writes `FFFF8561`. No literal pointer to `FFFF8560` exists; the symbol has only its `UNDEFINED` definition. On Path B the low byte `U16[FFFF8500]` has no ROM producer; only a `34 80` RAM write, Path A fill, retained RAM, boot loader, or DMA can set it. |
+| Clear path for `U8[FFFF82E0]` bit 1 (pass-2 row kept for history) | **RESOLVED static in 6.7.1, see 2.2.1**: `loc_2C00E` `0x2C022` runs `and.b #0xDC,@(r0,gbr)` with `GBR=FFFF82D4`, `r0=0xC`, target `FFFF82E0`; bit 1 is cleared. The clear is outside the direct `GBR=FFFF82E0` stores because `loc_2C00E` uses `GBR=FFFF82D4` with `r0=0xC`. Direct `GBR=FFFF82E0` stores touch only bits 0, 2, 3, 4, 6, 7; `sub_2B88A` preserves bit 1. Only runtime entry into `loc_2C00E`, order with `INT_SCI1_TEI1`, and retained bit 1 across a Path B reset stay open. |
+| Byte stores over `FFFF821C..821F` | `sub_3458` `0x34AE` writes `FFFF821D` (table byte at `0x4E2C + U8[@r9]`, or `0xFF` when `U8[@r9]&0xC0` is nonzero or the entry is `0xFF`; read back at `0x3574` as index into table `0x4D84`; slot `+0xC` called at `0x35F8`). `loc_3EC6` `0x3F24` writes `FFFF821C` when `r5==1` and byte `@r4` matches `{0x81,0xC0,0x85,0xC4,0xC8,0xD1,0xFA,0xFB,0x86}`; `loc_3EC6` is table `0x4D84` record 0 slot `+0xC` (`0x4D90`), reached from `sub_3458` `0x35F8` when index byte `FFFF821D` is 0; `loc_3F44` is slot `+0x10` (`0x4D94`). The listing does not show how the firmware prevents conflict between these byte writes and the full-long state values. Runtime order and values are open. |
+| Initial/runtime values | Initial and runtime values of `U32[FFFF8440]` and `U32[FFFF821C]` are not verified. |
+| Other open items | Boot loader, retained RAM state, DMA writes, code at `FFFF1010`/`FFFF1020`, and `sub_8D510` index reachability remain open. Section 6.7 resolves the inherited-GBR helpers for `FFFF82E0` and `FFFF8560..8561` as not reaching those bytes (unproven, not excluded); see 2.2.1. |
+
+## 2.2 Section 6.7 and 6.8 alignment (2026-12-30, pass 3 and pass 4)
+
+This section mirrors sections 6.7 and 6.8 of `EVIDENCE/EL19A_SECURITY_STATIC_EVIDENCE_MAP.md`. Source: `EL19A-/out/wo90063/el19a.lst` and `EL19A-/VERSA f501.bin` only. No live test.
+
+### 2.2.1 Section 6.7 alignment (pass 3)
+
+Proven (static):
+
+| Item | Result |
+|---|---|
+| `U8[FFFF82E0]` bit 1 clear | `sub_2C164` `0x2C16A` `bra loc_2C00E`. `loc_2C00E` `0x2C014`/`0x2C016` loads `GBR=FFFF82D4`; `0x2C01E` `mov #0xC,r0`; `0x2C022` `and.b #0xDC,@(r0,gbr)` -> target `FFFF82E0`, mask clears bits 0, 1, 5. `0x2C036` sets bit 4. Callers: `sub_2B4A4` `0x2B670` (state 1->2) and `sub_33E90` `0x33ECE`. |
+| `FFFF8560` writer | `sub_B0C1A` `0xB0D72` `mov.b r0,@((byte_8560 - h'84C8),gbr)`; `GBR=FFFF84C8` from `0xB0C26`/`0xB0C28`, disp `0x98` -> `FFFF8560`. Value `(byte >> 2) & 7` from `0xB0D60`–`0xB0D70`. For f501 `ROM[0x8CD3]=0x80` and `ROM[0x87C8]=0x00`, so main body at `0xB0C44` runs and no branch skips the store. Call site `sub_AFE5A` `0xB0484`. |
+| `U8[FFFF82E0]` bit 1 set path | `INT_SCI1_TEI1` sets bit 1 at `0x2BC16` and `0x2BC42` (unchanged from 6.6.2). |
+
+Unresolved (static):
+
+| Item | What stays open |
+|---|---|
+| Runtime entry into the proven writers | Runtime execution of `loc_2C00E` (`0x2C022` clear) and `sub_B0C1A` (`0xB0D72` write) is not verified. No live or bench test was run. |
+| `FFFF8561` | No ROM writer found. Possible sources: `34 80` RAM write, Path A `sub_275C` fill (`0x264C` sets both bytes), retained RAM, boot loader, DMA, or untracked indirect/stack-loaded pointer writes. Path B still needs the low byte `FFFF8561` from one of these. |
+| 753 inherited-GBR helpers | No resolved entry GBR in direct-call propagation. None is shown to reach `FFFF82E0` or `FFFF8560..8561`; this is unproven, not excluded. Indirect calls through RAM/table function pointers, pointers loaded from RAM/stack, and DMA were not fully tracked. |
+| State fields and overlap | Initial and runtime values of `U32[FFFF8440]` and `U32[FFFF821C]`; byte-store overlap at `0x34AE`/`0x3F24` remains unresolved. |
+| Other open items | Code provisioning for `FFFF1010`/`FFFF1020`, boot-loader behavior, retained RAM at reset, and `sub_8D510` index reachability. |
+
+### 2.2.2 Section 6.8 alignment (pass 4)
+
+Scope: wider static sweep for any bridge into `0x4B34` (direct branches, literal and pointer tables, indirect calls, interrupt vectors, RAM/staged-code paths). No live test.
+
+Proven (static):
+
+| Item | Result |
+|---|---|
+| Entry context | `0x4B34` has no label. Previous code ends at `0x4B30` `rte` + `0x4B32` `nop` (delay slot); no fallthrough. Body `0x4B34..0x4C94` ends with `rts` `0x4C92` and delay slot `0x4C94`. |
+| Direct branches | No `bra/bsr/bf/bt/bf/s/bt/s` target is `0x4B34`. Only internal branches inside `0x4B34..0x4C94`: `0x4B9A`→`0x4BAA`, `0x4BB6`→`0x4BC6`, `0x4C00`→`0x4C22`, `0x4C0A`→`0x4C1E`, `0x4C2E`→`0x4C3E`, `0x4C7A`→`0x4C8C`. |
+| Exact pointer bytes | No `00 00 4B 34` or `34 4B 00 00` at any offset in the 1 MiB ROM. No aligned `.data.w` word `4B34`. Only `4B 34` byte pair at `0x41093` is an unaligned overlap of the `mov.w` bytes at `0x41092` and `sub` opcode at `0x41094`; not data. Only 4-byte window in `0x4B34..0x4C94` is `0x00004B4B` at `0xE826` inside `.sdata` text `"KKKX]]]]"`. |
+| Literal pools and MOVA | No `CODE` literal comment in `0x4B00..0x4D00`; no `DATA` value in that range. All 11 `mova` targets avoid `0x4B34`. |
+| Indirect calls | 4,620 `jsr @rN`/`jmp @rN` sites. 4,417 fixed targets resolved (4,379 via listing target-symbol comments, 38 via literal register load). None is `0x4B34` or in `0x4B00..0x4D00`. |
+| Pointer tables | No ROM table entry holds `0x4B34` (the 4-byte value does not exist in ROM). Callback table `0x2187C` (122 entries) and copy-stub table `0x2205C` contain no `0x4B34`. |
+| ROM vector tables | Both ROM vector tables (`0x0` and VBR base `0x20004`, 256 entries each) have no entry equal to `0x4B34` or in `0x4B34..0x4C94`. VBR writes: `0x20004` at `0x26BA`/`0x21AAE`; `0` at `0x26C4`/`0xB8764`; `FFFF8500` temporarily at `0x982`/`0xC4A`; `FFFF8504` at `0x157C`; inside `0x4B34`, VBR=`0` at `0x4B78`, restored at `0x4C3E`. |
+| ROM trap entries | `TRAPA #0x3E` at `0x26BC` with VBR=`0x20004` reads `U32[0x200FC]=0x00025004` (`INT_TRAPA62`), not `0x4B34`. `TRAPA #0x3E` at `0xB8766` with VBR=`0` reads `U32[0xF8]=0x000026F8`, not `0x4B34`. |
+| ROM constants to RAM | No code literal, data pointer, or store found that writes `0x4B34` to RAM. |
+| Outbound RAM calls from `0x4B34` | `FFFF1820` (`0x4BB0`), `FFFF1810` (`0x4C74`), `FFFF1010` (`0x4CBC`, `0x4CD4`, `0x4CFC`). These are calls from `0x4B34`, not bridges into it. |
+
+Unresolved (static):
+
+| Item | What stays open |
+|---|---|
+| 203 dynamic indirect calls | 184 load the target from memory/stack slots, 12 have no local write, 4 branch on a test before the call, 3 compute the target with `add`. None has a ROM literal source `0x4B34`. Runtime pointer values are unknown. |
+| RAM vector slot `U32[FFFF85FC]` | `loc_154E` `0x157C` sets VBR=`FFFF8504`; `TRAPA #0x3E` at `0x157E` reads `U32[FFFF85FC]`. Path A fill `sub_275C` writes `0x0000264C` there; Path B does not fill it. No ROM constant or ROM writer puts `0x4B34` there. If runtime data writes `0x00004B34` to `FFFF85FC` and the `loc_154E` gate holds (`sub_33FE()==0x40`, `U8[FFFF83D3]==2`), the TRAPA would enter `0x4B34`. Runtime-dependent path, not proven. |
+| Temporary RAM VBR | VBR=`FFFF8500` windows at `0x982`/`0xC4A` run with interrupts masked; no `TRAPA` and no static link to `0x4B34`. |
+| External/staged paths | `34 80` writes to `FFFF8500..FFFFBD00`, retained RAM, boot loader, DMA, and RAM-staged code could contain a call or pointer to `0x4B34`. Static ROM evidence cannot exclude this. |
+| 753 inherited-GBR helpers | Not shown to write `0x4B34` to RAM; unproven, not excluded. |
+| Code provisioning | Provisioning of `FFFF1010`/`FFFF1020` remains open. |
+
+## 2.3 2027-01-01 ATU31-chain / addendum alignment (W-9)
+
+Source: `EVIDENCE/EL19A_PATH_B_ATU31_FIRST_SLOT41_GATE_AUDIT_V1_2027-01-01.md`, `CONTROL/WO90391.md`, and `EVIDENCE/EL19A_SECURITY_STATIC_EVIDENCE_MAP.md` pass 10/11. Static only.
+
+### Folded ATU31-chain facts
+
+| Item | Static fact |
+|---|---|
+| Selected startup timer setup | `sub_24D98 -> sub_246EC` calls `sub_243AE` at `0x246F2` and `sub_246B4` at `0x24718`. `sub_243AE` writes `TIER3=0x000B` at `0x24496` (sets IME3A bit0, IME3B bit1, IME3D bit3), `TMDR3=0`, `TCNT3=0`, `GR3A=0`, `TIOR3A=0x12`, `TCR3=0x05`. `sub_246B4` writes `PSCR1=0x01` and `TSTR1=0x73` at `0x246C8` (STR3 bit4 starts channel 3); `TSTR3=1` at `0x246D0` starts channel 11. |
+| Earliest slot-41 eligibility | Startup zero/copy initializes the ATU31 counters and `FFFF8641` status. On the tenth actual `INT_ATU31_IMI3A` handler entry, the `+0x0E` counter reaches `0x0A` and sets `FFFF8641.bit4` (and bit0). The bit4 group runs the 62-entry table `off_21760`; entry index 41 at `0x21804` holds `loc_2B380`. Timing is ten handler entries, not a wall-clock value. |
+| Slot-41 / `sub_2BEAC` / `sub_31070` direct-call root | `loc_2B380` calls `sub_2BEAC` first at `0x2B39E`, then `sub_2B4A4` at `0x2B3F0`. Known chain: `loc_2B380 -> sub_2B4A4 -> sub_2C220 -> loc_2C4F8 -> sub_30B2C -> sub_31070 -> sub_2BEAC`; `sub_31070` also calls `sub_2B4A4` at `0x31280`. `sub_31070` is downstream of slot 41 in the known direct-call graph; its `sub_2BEAC` call at `0x31274` is not an independent pre-slot-41 root. Computed pointers are not excluded. |
+| Progression / PCDR sequence | Progression 0 reads `PCDR_W` at `FFFFF73E` bit1 (`0x2BEBE`–`0x2BEC2`, `PCIOR_W=FFFFF73A` +4) and advances `U32[FFFF8224]` to 1 when bit1 is SET (`0x2BFDA`–`0x2BFDE`); bit1 clear returns without advancing. Progression 1 tests/clears `FFFF82E0.bit6` (`0x2BEDA`–`0x2BEEA`) without reading `PCDR_W`, then advances to 2. `sub_2B88A` sets `FFFF82E0.bit6` at `0x2B8B8` when SSR1.FER (SSR1 bit4) is set and its own `PCDR_W.bit1` sample is CLEAR, after clearing `FFFF82E3.bit0` at `0x2B8B4`. Progression 2 samples `PCDR_W` again. PCDR bit1 must be SET at progression 0 and CLEAR at the FER setter. No live event is observed. |
+| PCDR_W.bit1 pin identity | `PCDR_W.bit1` (`FFFFF73E`) is `PC1DR`, the `PC1/RxD1` pin. `PCCR_W` bit2 (`PC1MD`)=1 selects RxD1; selected startup writes `PCCR_W=0x0055`, `PCIOR_W=0x0015`, `PCDR_W=0x0015` from `sub_258A4` (`0x258E2`/`0x258E4`/`0x258E8`) and `loc_25966` (`0x25984`/`0x25986`/`0x2598C`). PCDR read returns the pin state for non-general-output. `loc_3B740` (62-entry ATU31 bit4 index 7) does read-back writes at `0x3B796`/`0x3B8D8` only. The startup latch write does not force bit1 reads to zero. |
+| Phase-1 branches | In `sub_2BEAC` progression 2: low range `FFFF82E5` `2..3` reaches the phase-1 store at `0x2BF36` only when `ROM[0x8405].bit2` is CLEAR; stock byte `0x0C` has bit2 SET, so the branch is taken to `loc_2BF38` (`SCI_SMR1_B=0x00`, `SCI_BRR1_B=0x3B`, sets `FFFF82E3.bit0`). The `0x30..0x34` range writes phase 1 at `0x2BF92` without a `0x8405` test and stays statically open. Both need `U32[FFFF8224]==2` and `PCDR_W.bit1` SET. |
+| SID 0x31 table | `sub_306D0` word table is at `0x14612` (pointer `0x14610`), entries `n=1..8` = `0x0001..0x0080`, `n=9..0xC` = `0xFFFF` sentinel (`0x3077E`–`0x30788`). HCAN1 MB29 path replies via MB28 with `03 71 81 01 00 00 00 00`; bytes 4..7 are zero (`0x4B12`–`0x4B1A`). |
+
+### Pass-10 / pass-11 contradictions flagged
+
+- **S9 finalize vs security map §6.12.2:** S9 lists the `34 83 -> sub_31070` route and the `jsr @r4` at `0x31196`. Map §6.12.2 shows the only two direct calls to `sub_31070` enter with `U32[FFFF8440] == 3` (`0x30BFA`) or `< 3` (`0x30CCE`), while the body after `0x31138` requires `U32[FFFF8440] == 5`. The context build, marker writes and `jsr @r4` are therefore statically unreachable in stock ROM. Do not read S9 as a live kernel-invocation path. Map §6.12.3 repeats this consequence for the `0x36`-written blocks at `FFFF8478`.
+- **S4 gate text:** S4 says `sub_31070` skips the kernel call unless `U8[FFFF82E0] bit1` is set. That bit1 gate is inside the unreachable state-5 body; the direct-call reachability limit above applies first.
+- **WO90391 phase-1 wording:** the earlier WO90391 sentence that a set `0x8405.bit2` falls through to the `0x2BF36` phase-1 store was inverted; it is corrected in both WO90391 copies (bit2 SET branches to `loc_2BF38`; bit2 CLEAR falls through).
+- **WO90391 `FFFF860D.bit5` polarity:** the §9 statement was superseded by §10: bit5 CLEAR enters the full state-6 setup/poller; bit5 SET takes the short `sub_2C6DA` response path.
+- **S2 erase row:** corrected to the word table at `0x14612` with `0xFFFF` sentinel; subfunctions `9..0xC` are sentinel slots and do not handle erase.
+- Map §6.12.1 handler closure, §6.12.3 `FFFFE800` write census, §6.12.4 DMA/SCI2 and §6.13.2 writer/reader tables introduce no further contradiction with this plan. Map §6.12.2/6.12.3 do limit the S9 credibility to static dead-code status.
+
+## 3. RAM Kernel Staging Contract (`FFFF1800..FFFF1848`)
+
+Calls are direct (`mov.l literal,rN; jsr @rN`), not pointer dereferences, so code must sit at
+`FFFF1810` and `FFFF1820`. `stage-kernel` builds the 0x48-byte image:
+
+| Address | Size | Use | Source |
+|---|---|---|---|
+| `FFFF1800` | 1 B | Handshake byte, `0xFF` written by `0x4B34` at `0x4B60`, read at `0x4B96`/`0x4BFC` | ROM |
+| `FFFF1810` | 12 B | Entry for `0x4C74` call (`r4=FFFF8328`, `r5=arg`); SH trampoline: `mov.l @(4,pc),r0; jmp @r0; nop; .long target` | Staged |
+| `FFFF181C` | 4 B | Padding | Staged |
+| `FFFF1820` | 12 B | Entry for `0x4BB0` call (`r4=0xFA0`, `r5=0`); same trampoline to target | Staged |
+| `FFFF182C` | 0x14 B | Free padding/kernel data area inside block | Staged |
+| `FFFF1840` | 8 B | MAF/ETC data field; do not overwrite unless staged | Existing |
+
+Targets must lie in `FFFF8478..FFFFBCFF` (0x36 decode buffer or 34 80 write window), even and
+4-byte aligned. Kernel body is placed by `0x36` blocks (32 B encoded with `0x685BFBBA` at
+`FFFF8478+idx*32`) or by `34 80` writes to `FFFF8500..FFFFBCFF`.
+
+Not covered by this block and still UNPROVISIONED:
+`FFFF1000`, `FFFF1010`, `FFFF1020` entries used by `0x4B34` and the `0x4C96` routine;
+`VBR=FFFF8504` / `TRAPA #0x3E` slot `FFFF85FC` live vector install (no complete handler write proven).
+Section 6.8: `sub_275C` fills `FFFF85FC` with `0x0000264C` on Path A. On Path B the slot is not
+filled. No ROM constant or ROM writer puts `0x4B34` there. Only a runtime `34 80` write can
+place `0x00004B34` at `FFFF85FC`; that path is UNRESOLVED.
+
+## 4. Offline Live Key / SCode / Transfer Chain
+
+1. Send `27 01`; read `67 01 <seed4>` (seed = `U32[FFFFB2E0+0x30]` at the ECU).
+2. Compute `key = NcsCoDec.encode(seed, 0xC6E19CF0)`; send `27 02 <key4>`. Never send a second bad key.
+3. For RAM write: build `34 80 d2 d1 d0 len data` frames (dest within `FFFF8500..FFFFBD00`).
+4. For 0x36 blocks: encode 32-byte blocks with `0x685BFBBA` and give the 2-byte big-endian index;
+   `sub_313D4` decodes them to `FFFF8478 + idx*32`.
+5. `sub_312BC` verifies the 16-byte-block sum against `FFFF8454`; kernel call expects context at `FFFF8000`.
+6. SCode for data: `0x124DCA1B` at ROM `0x5FE0` and copy `0x311B0`; `scode encode|decode` uses NcsCoDec.
+
+## 5. Test Gates and Evidence
+
+Offline (run now, against `VERSA f501.bin`):
+- `python tools/el19a_security_bypass.py selftest` - codec vectors, key model, 32 B stub decode, ROM anchors.
+- `python tools/el19a_security_bypass.py chain-test` - ROM anchors, SID map/handler, 0x36 round-trip,
+  34 80 frame bounds, staging image, stage status summary.
+- `python tools/el19a_security_bypass.py stage-kernel --entry-1810 0xFFFF8500 --entry-1820 0xFFFF8500`
+- `python tools/el19a_security_bypass.py key --seed 0x12345678`
+- `python tools/el19a_security_bypass.py stub-decode in.bin out.bin` (input must be 32 bytes)
+
+Bench gates (not done, need ECU + CAN/serial log):
+1. Confirm live `27 01/02` seed and positive response; stop on any NRC 0x36.
+2. Confirm whether any session request reaches a programming state; record all NRCs for `10 85`.
+3. Confirm `34 80` reaches `sub_1C5C` (`U16[FFFF8230]` gate) and returns positive.
+4. Confirm `36` block decode writes `FFFF8478` and `37`/`BF 01` advance state to 5.
+5. Confirm whether `loc_2C00E` runs (static clear of `U8[FFFF82E0]` bit 1 at `0x2C022`,
+   section 6.7.1) and whether it runs before or after `INT_SCI1_TEI1`. Check whether bit 1
+   persists across a Path B reset. Confirm that `34 83` reaches `sub_31070` / `jsr FFFF8478`.
+   Do not expect erase until a flash routine caller is found.
+6. Confirm the source of `FFFF8561` on Path B. Section 6.7.2 proves a ROM writer for `FFFF8560`
+   (`sub_B0C1A` `0xB0D72`) but no writer for `FFFF8561`. A `34 80` RAM write, Path A fill,
+   retained RAM, or the boot loader is possible. Also watch for the byte stores at `0x34AE` and
+   `0x3F24` near the `U32[FFFF821C]` state field.
+7. Section 6.8: no static ROM bridge into `0x4B34` was found. To find a runtime entry, watch
+   the 203 dynamic indirect call sites, the RAM vector slot `U32[FFFF85FC]` at the `TRAPA #0x3E`
+   in `loc_154E` (`0x157E`), and `34 80` writes to the window `FFFF8500..FFFFBD00`.
+
+Stop conditions: any state 7 transition (hard halt `sub_31354`), any NRC 0x36 after two attempts,
+or any write outside `FFFF8500..FFFFBD00` / `FFFF8478..FFFFB614`.
+
+## 6. Hard Limits
+
+- No ECU/bench test was performed. Runtime state bytes, session flags, live routing and flash
+  hardware behavior are not verified.
+- The active erase and finalize UDS frames (`31 81`, `31 82`, `34 83` as a live service) cannot be
+  claimed as working handlers from this binary alone.
+- `0x4B34` has no static caller: section 6.8 finds no direct branch, no ROM pointer or literal,
+  no ROM vector entry, and no fixed indirect target among 4,417 resolved sites. The
+  FFFF8504/TRAPA #0x3E route is a runtime candidate path: no ROM writer puts `0x4B34` into
+  `FFFF85FC`, and its complete vector install is not proven from ROM writers.
+- Section 6.6 static findings stay static. The byte stores at `0x34AE` and `0x3F24` overlap
+  `U32[FFFF821C..821F]`; the listing does not show how conflict is prevented.
+- Section 6.7 results stay static: `U8[FFFF82E0]` bit 1 clear at `0x2C022` and `FFFF8560`
+  writer at `0xB0D72` are proven in ROM code, but runtime entry into `loc_2C00E` and
+  `sub_B0C1A` is not verified. `FFFF8561` still has no ROM writer.
+- Still open: initial/runtime values of `U32[FFFF8440]` and `U32[FFFF821C]`; 203 dynamic
+  indirect call sites; runtime `U32[FFFF85FC]`; external `34 80` writes; 753 inherited-GBR
+  helpers; non-constant-index stores; DMA; retained RAM; boot loader; code provisioning at
+  `FFFF1010`/`FFFF1020`; and `sub_8D510` reachability.
+- Earlier "64 B sub_313D4" annotation is corrected to 32 B in this plan and in the tool.
