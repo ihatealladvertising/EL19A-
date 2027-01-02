@@ -51,13 +51,18 @@ Intake closing:
 52° ABDC  ->  12° ABDC   = 40° crank advance
 ```
 
-Intake duration:
+Intake duration, using standard crank-angle event geometry:
 ```
-minimum: 8° + 180° + 52° = 240°?  (Do not derive duration by mixing reference segments.)
-service-manual duration field: 224° crank, unchanged in both states.
+minimum: 180° - 8° + 52° = 224° crank
+VVT ON:  180° + 32° + 12° = 224° crank
 ```
 
-**Duration is taken from Nissan's explicit `b=224°` service-manual field, not recalculated from the event shorthand without the exact diagram datum.** The intake opening and closing event movements independently establish the same 40° crank phase shift. Camshaft rotation is half crankshaft rotation, so 40° crank corresponds to 20° camshaft rotation.
+Exhaust duration:
+```
+180° + 25° + 7° = 212° crank
+```
+
+These calculations agree with Nissan's explicit `b=224°` intake-duration and `a=212°` exhaust-duration fields. The intake opening and closing event movements independently establish the same 40° crank phase shift. Camshaft rotation is half crankshaft rotation, so 40° crank corresponds to 20° camshaft rotation.
 
 Exhaust duration remains 212° by the service chart and its events are fixed. There is no exhaust-cam phaser represented in this fingerprint.
 
