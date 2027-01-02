@@ -77,9 +77,9 @@ Target code at 0x25F24–0x25F3E explicitly increments FFFF1133. The earlier cha
 
 ### TIER1A.bit4 / IME1E qualification
 
-The hardware register TIER1A at FFFFF462 has IME1E at bit 4. The reset/setup path sub_2898 clears the relevant TIER1A state. Resolved ICI0A paths set and clear bit 0 (IME1A); another path sets bit 0. The path around 0x5025C–0x50264 sets bit 2 (IME1C), not bit 4. The apparent sub_5CF44 path's OR #0x10 applies to I/O-port configuration after r12 is repurposed as an SR mask; it does not set TIER1A.bit4.
+The hardware register TIER1A at FFFFF462 has IME1E at bit 4. Although the earlier reset/setup helper sub_2898 clears the timer interrupt enables, the later configured path sub_243AE writes 0x0010 to TIER1A at PC 0x24422, setting IME1E. This is reached via sub_246EC ← sub_24D98 (call at 0x24D9A); sub_24D98 is called at 0x2508A. The same sub_243AE writes TIOR1C=0x06 at PC 0x24400, selecting falling-edge capture into GR1E. Therefore IMI1E is enabled in the established configured path, although no live interrupt was observed.
 
-This earlier conclusion was incorrect and is superseded. Target routine sub_243AE writes 0x0010 to TIER1A at PC 0x24422 (FFFFF462), which sets IME1E. The same routine writes TIOR1C=0x06 at PC 0x24400 (FFFFF45B), selecting falling-edge capture into GR1E. The setup is called by sub_246EC, reached from sub_24D98 at PC 0x24D9A; sub_24D98 is called at PC 0x2508A. The INT_ATU12_IMI1AE handler reads GR1E at PCs 0x26FC4, 0x27034, 0x270D0 and 0x27112 and uses those values in timer-interval arithmetic. Thus the firmware configures and services channel 1E; no live interrupt or physical terminal-65 net has been observed. See EVIDENCE/EL19A_MR18DE_PHASE_RECEIVE_PATH_CROSSCHECK_V1_2027-01-02.md.
+The configured path is then serviced by INT_ATU12_IMI1AE, which reads GR1E at PCs 0x26FC4, 0x27034, 0x270D0 and 0x27112 and uses those values in timer-interval arithmetic. Thus the target configures and consumes channel-1E capture data; no live interrupt or physical terminal-65 net has been observed. See EVIDENCE/EL19A_MR18DE_PHASE_RECEIVE_PATH_CROSSCHECK_V1_2027-01-02.md.
 
 ### Donor A2L analogy
 
