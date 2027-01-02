@@ -542,3 +542,11 @@ See `EL19A_PATH_B_SELECTOR32_SUB_30540_RETURN_CONTRACT_V40_2027-01-02.md`.
 
 Selector 0x32 / sub_30540 returns generic sub_30830 or sub_2B734 output on rejection/response-builder routes, or direct `0x0A` / `U8[FFFF82E4] | 0x80` from nonzero-R4/R6=3 sub_2B792 when its status gates are clear. All traced completed returns are outside outer states 0–8. No state semantics inferred.
 
+
+
+## 2027-01-02 V41 — State-6 selector-0x33 return contract
+
+See `EL19A_PATH_B_SELECTOR33_SUB_2FB8C_RETURN_CONTRACT_V41_2027-01-02.md`.
+
+Selector 0x33 / sub_2FB8C tail-routes valid 1–10/table hits to sub_2B734 and zero/range/sentinel failures to sub_30830. Per-value status gates alter a response flag only. Both helpers return generic message-state R0 outside outer states 0–8. No numeric state return identified.
+
