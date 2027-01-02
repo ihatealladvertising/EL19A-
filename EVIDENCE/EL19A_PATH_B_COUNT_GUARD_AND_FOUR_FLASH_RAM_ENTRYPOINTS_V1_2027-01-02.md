@@ -87,17 +87,17 @@ ROM routine `0x4C62`:
 
 The RAM routine's code and required byte extent are not present in the caller. No direct ROM callsite for entry `0x4C62` was established in this bounded review, so its own invocation/reachability must remain separate from the existence of the call instruction inside it.
 
-### 3.3 \`FFFF1010\` wrapper (actual entry \`0x4C96\`)
+### 3.3 `FFFF1010` wrapper (actual entry `0x4C96`)
 
-The wrapper begins at \`0x4C96\`, not \`0x4C94\`. Address \`0x4C94\` is the \`mov.l @r15+,r14\` delay-slot instruction of the preceding wrapper's \`rts\` at \`0x4C92\`; it completes the \`0x4C62\` wrapper epilogue. The next routine prologue starts at \`0x4C96\`.
+The wrapper begins at `0x4C96`, not `0x4C94`. Address `0x4C94` is the `mov.l @r15+,r14` delay-slot instruction of the preceding wrapper's `rts` at `0x4C92`; it completes the `0x4C62` wrapper epilogue. The next routine prologue starts at `0x4C96`.
 
-The \`0x4C96\` routine calls \`FFFF1010\` at three instruction sites:
+The `0x4C96` routine calls `FFFF1010` at three instruction sites:
 
-- \`0x4CBC\` after loading \`R4=7\`;
-- \`0x4CD4\` after loading \`R4=8\`;
-- \`0x4CFC\` inside a loop whose \`R4\` values begin at 8 and advance through 15, with loop status tracked via \`FFFF8271\`. The listing loads \`FFFF1010\` into R12 at \`0x4CF0\`, moves R12 to R5 at \`0x4CF8\`, and calls through R5 at \`0x4CFC\`.
+- `0x4CBC` after loading `R4=7`;
+- `0x4CD4` after loading `R4=8`;
+- `0x4CFC` inside a loop whose `R4` values begin at 8 and advance through 15, with loop status tracked via `FFFF8271`. The listing loads `FFFF1010` into R12 at `0x4CF0`, moves R12 to R5 at `0x4CF8`, and calls through R5 at `0x4CFC`.
 
-This establishes multiple parameterized calls to the RAM entrypoint, not the implementation or its code size. As with \`0x4C62\`, this audit does not establish a direct ROM caller for the wrapper entry \`0x4C96\`.
+This establishes multiple parameterized calls to the RAM entrypoint, not the implementation or its code size. As with `0x4C62`, this audit does not establish a direct ROM caller for the wrapper entry `0x4C96`.
 
 ## 4. RAM map and source/extent boundary
 
@@ -136,10 +136,10 @@ The stock ROM bytes inspected here include the entrypoint pointer literals but n
 
 ## 2027-01-02 — Caller and function-boundary reconciliation
 
-A follow-up traced the high-level path to the routine at \`0x4A32\` and corrected the broad function-attribution issue in the current WO65120 candidate graph. The type-3 sender is the short routine \`0x4A32..0x4A68\`: it prepares a response, calculates its checksum, transmits it, and returns. It is called from \`sub_1082\` at \`0x12D8\`; for selector \`0x34\` in the separate \`FFFF7000\` message buffer, the \`R4=0x40\` response path is selected after a destination-copy readback mismatch. This is not a call to the flash helper.
+A follow-up traced the high-level path to the routine at `0x4A32` and corrected the broad function-attribution issue in the current WO65120 candidate graph. The type-3 sender is the short routine `0x4A32..0x4A68`: it prepares a response, calculates its checksum, transmits it, and returns. It is called from `sub_1082` at `0x12D8`; for selector `0x34` in the separate `FFFF7000` message buffer, the `R4=0x40` response path is selected after a destination-copy readback mismatch. This is not a call to the flash helper.
 
-The interval \`0x4A32..0x4D3E\` in the master function index is marked \`INDEX_DERIVED_CANDIDATE_UNADJUDICATED\` and crosses multiple control-flow boundaries: the type-3 sender ends at \`0x4A68\`; a separate RTE-terminated handler spans \`0x4A7C..0x4B32\`; the flash helper spans \`0x4B34..0x4C60\`; the \`FFFF1810\` wrapper spans \`0x4C62..0x4C94\`; and the \`FFFF1010\` wrapper starts at \`0x4C96\` and spans through \`0x4D3E\`. \`0x4C94\` is a delay-slot pop completing the \`0x4C62\` wrapper, not an independent function entry.
+The interval `0x4A32..0x4D3E` in the master function index is marked `INDEX_DERIVED_CANDIDATE_UNADJUDICATED` and crosses multiple control-flow boundaries: the type-3 sender ends at `0x4A68`; a separate RTE-terminated handler spans `0x4A7C..0x4B32`; the flash helper spans `0x4B34..0x4C60`; the `FFFF1810` wrapper spans `0x4C62..0x4C94`; and the `FFFF1010` wrapper starts at `0x4C96` and spans through `0x4D3E`. `0x4C94` is a delay-slot pop completing the `0x4C62` wrapper, not an independent function entry.
 
-The aggregated call-graph edges at \`0x4BB0\`, \`0x4C28\`, \`0x4C74\`, \`0x4CBC\`, \`0x4CD4\`, and \`0x4CFC\` therefore do not belong to the \`0x4A32\` type-3 sender. No statically resolved inbound call edge or fixed ROM dispatch-table target was found for the separate entries \`0x4B34\`, \`0x4C62\`, or \`0x4C96\`; aligned ROM pointer-literal scans were also negative. This is not proof of unreachability because computed targets, unresolved indirect calls, RAM-resident dispatch, or another execution context remain possible.
+The aggregated call-graph edges at `0x4BB0`, `0x4C28`, `0x4C74`, `0x4CBC`, `0x4CD4`, and `0x4CFC` therefore do not belong to the `0x4A32` type-3 sender. No statically resolved inbound call edge or fixed ROM dispatch-table target was found for the separate entries `0x4B34`, `0x4C62`, or `0x4C96`; aligned ROM pointer-literal scans were also negative. This is not proof of unreachability because computed targets, unresolved indirect calls, RAM-resident dispatch, or another execution context remain possible.
 
-The type-3 message path through \`FFFF7000\` remains distinct from the Path-B SCI1 state-5 \`sub_2C574\` path through \`FFFF8000\`, despite both using numeric selector \`0x34\`. Full flash-chain disposition remains NO-GO; WO90391 remains OPEN/P1. See \`EVIDENCE/EL19A_TYPE3_CALLER_AND_FLASH_HELPER_BOUNDARY_RECONCILIATION_V1_2027-01-02.md\` for the source-pinned trace.
+The type-3 message path through `FFFF7000` remains distinct from the Path-B SCI1 state-5 `sub_2C574` path through `FFFF8000`, despite both using numeric selector `0x34`. Full flash-chain disposition remains NO-GO; WO90391 remains OPEN/P1. See `EVIDENCE/EL19A_TYPE3_CALLER_AND_FLASH_HELPER_BOUNDARY_RECONCILIATION_V1_2027-01-02.md` for the source-pinned trace.
