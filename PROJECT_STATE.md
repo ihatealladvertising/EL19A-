@@ -2150,3 +2150,13 @@ No live command, accepted buffer, state transition, or flash operation is observ
 - `sub_2D0B4` appends response byte `0x54) and calls `sub_2B734`, but the generic message_state R0 is temporary.
 - It then sets R0 to literal `0x3A8` and stores dword FFFF9904 at FFFFA378+`0x3A8`. The epilogue restores GBR/PR without replacing R0.
 - Final child return is therefore exactly `0x3A8`, not the generic message-state result. The State-6 caller stores it to FFFF821C; it misses outer states 0–8 and reaches the no-match exit. Treat as a fixed non-state token/offset; do not infer meaning. RECORD_ONLY; full flash chain NO-GO.
+
+
+## 2027-01-02 — V28: selector-0x1A sub_2F470 return contract
+
+`EVIDENCE/EL19A_PATH_B_SELECTOR1A_SUB_2F470_RETURN_CONTRACT_V28_2027-01-02.md` traces all exits of the count-below-2 State-6 selector-`0x1A` child.
+
+- If FFFF99E9.bit5 is set and FFFF860D.bit5 is set, FFFF845A.bit7 clear takes the `BT/S` branch to `sub_2B792(R4=0x1A,R6=0)), returning 0x0A or FFFF82E4|0x80. If FFFF845A.bit7 is set, the alternate R4=0 path builds a response and returns generic message_update_state output.
+- If FFFF99E9.bit5 is set and FFFF860D.bit5 is clear, the child clears E9.bit5, calls sub_2B792 with R4=0, then builds a generic error response.
+- If E9.bit5 is clear, staged secondary byte FFFF8005 values 0x80/0x81/0x82 build data responses and return generic message_update_state; other than 0x83 uses generic error response; 0x83 either uses generic error response when FFFF860D.bit5 set or returns FFFF99E9|0x20 when clear.
+- All return classes are outside outer states 0–8. The 845A polarity is confirmed: BT/S at 0x2F496 branches when bit7 is clear. No live transaction or failure is inferred. RECORD_ONLY; full flash chain NO-GO.
