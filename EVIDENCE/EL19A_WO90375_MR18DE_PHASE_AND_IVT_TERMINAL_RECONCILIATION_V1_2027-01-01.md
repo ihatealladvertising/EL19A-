@@ -10,12 +10,13 @@
 
 The MR18DE service documentation confirms that POS and PHASE are distinct Hall-effect sensor functions, and that the intake valve timing (IVT) solenoid has a separate ECM PWM output.
 
-The firmware has a proven Channel-7B PWM path through SH7058 PB5/TO7B. The MR18DE service information assigns ECM terminal 73 to the IVT solenoid command (solenoid terminal 2). However, the target ECU board connection between PB5 and ECM terminal 73 has not been demonstrated. Therefore:
+The firmware has a proven Channel-7B PWM path through SH7058 PB5/TO7B and, in the later targeted audit, a separate PD4/TIO1E channel-1E falling-edge capture path into GR1E with IME1E enabled. The MR18DE service information assigns ECM terminal 65 to PHASE and terminal 61 to POS. The target ECU board connections from PD4 to terminal 65 and from PB5 to terminal 73 have not been demonstrated. Therefore:
 
 - **Channel-7B timer/PWM → PB5/TO7B:** target-software/MCU function established.
 - **ECM terminal 73 → MR18DE IVT solenoid terminal 2:** service-manual harness function established for the MR18DE Versa family; year-specific physical harness/ECU variation should still be respected.
 - **PB5/TO7B → ECU board driver → ECM terminal 73:** not established.
-- **ECM terminal 65 PHASE sensor → SH7058 receive pin / live software consumer:** not established.
+- **PD4/TIO1E → GR1E / enabled IMI1E interval handler:** target firmware path established; this is the strong PHASE-receiver candidate.
+- **ECM terminal 65 PHASE sensor → PD4/TIO1E board net:** not established; physical terminal-to-package route remains open.
 - **Cam target-versus-actual phase loop:** not established by the current target trace.
 
 This makes the Channel-7B path a strong IVT-output candidate, but not yet a physically closed solenoid circuit or a complete VVT controller.
@@ -48,11 +49,9 @@ The active ICI0A handler reads ICR0A and stores the captured count to `FFFF14E0`
 
 That makes ICI0A a strong engine-speed/reference-pulse candidate, consistent with a POS-like role. It is **not** enough to identify its physical wire as ECM terminal 61, because the harness-to-board and board-to-MCU nets are not traced. Nor is it evidence that ICI0A is the PHASE signal.
 
-### 3.2 Other active ATU events
+### 3.2 Channel-1E capture path — supersedes the prior bounded negative
 
-The vector table also contains active ATU1A IMI1AA/AB/AC and IMI1AE handlers. The reviewed handlers access ATU1A timer/status state, including TCNT1A and event-status clearing; they do not expose a second captured PHASE-edge count analogous to ICR0A/FFFF14E0. The corresponding target code does not establish those IMI events as a cam-phase capture path.
-
-This is a bounded finding about the reviewed handlers and vectors, not a claim that all possible peripheral, indirect, polled, or external input mechanisms have been eliminated.
+The 2027-01-02 PHASE receiver cross-check establishes PD4/TIO1E muxing, TIOR1C=0x06 falling-edge capture into GR1E, TIER1A=0x0010 (IME1E), and direct GR1E reads in INT_ATU12_IMI1AE. This is the second capture path beside channel-0 ICI0A. See [the dedicated receive-path cross-check](EL19A_MR18DE_PHASE_RECEIVE_PATH_CROSSCHECK_V1_2027-01-02.md). The board route from ECM terminal 65 to PD4 remains unproven.
 
 ### 3.3 GPIO and ADC boundary — Port H input bank found
 
@@ -66,7 +65,7 @@ The separate `PBDR_W` read at PC `0x3B782` is a read-modify-write of the output 
 
 The reviewed ADC0 setup still does not demonstrate a PHASE pulse input: it scans an analog channel group, whereas MR18DE PHASE is documented as a Hall-IC pulse source.
 
-**Receive-side disposition:** Port H is a real, polled discrete input bank and is the strongest new software-side receive candidate; no Port H bit is proven to be external terminal 65, and no target cam-phase edge/angle measurement path is established.
+**Receive-side disposition:** Port H remains a real polled discrete input bank for boolean state/mode flags. The strongest software-side PHASE-receiver candidate is now PD4/TIO1E/GR1E; no Port H bit or board net is mapped to ECM terminal 65, and no captured-count-to-angle conversion is established.
 
 ## 4. Correction to the prior FFFF3632.bit3 explanation
 
@@ -97,7 +96,7 @@ The MR18DE service description establishes what the IVT solenoid command does wh
 ## 6. Next discriminators
 
 1. Obtain a part-number-matched F501 ECU PCB/board image or schematic, or perform an unpowered continuity trace from ECM connector terminal 73 back through the board driver to the SH7058 PB5 pad; establish driver topology and polarity.
-2. Trace ECM connector terminal 65 through the same board to the SH7058 pin. Then audit that pin's configured mode, input register/peripheral mux, first read/capture, and first consequential consumer.
+2. Trace ECM connector terminal 65 through the F501 board to PD4/TIO1E (SH7058 package function). The target mux, capture mode, interrupt enable and GR1E consumer are now identified; the physical net and count-to-angle reference remain the open questions.
 3. Identify whether the target's ICI0A signal actually lands on the POS terminal 61 path or another pin. Keep that distinct from PHASE until proven.
 4. Once both paths are joined, use a non-invasive scope/logging setup to compare commanded Channel-7B waveform, PHASE edges, and measured cam response. Only then estimate command polarity/transfer and build a measured operating schedule.
 5. Separate physical output verification from calibration optimization; first establish which physical signal changes, then test whether changing `0x0AF72` changes it and whether torque improves.
@@ -112,3 +111,8 @@ The MR18DE service description establishes what the IVT solenoid command does wh
 - [2007 Versa MR18DE P0075 — terminal 73 continuity and IVT circuit reference](https://boredmder.com/FSMs/Nissan/Versa/2007/EC.pdf#page=176)
 
 No ROM, calibration, XML/XDF, A2L, ECU state, PCB, harness or hardware was changed.
+
+
+## 2027-01-02 receive-path correction
+
+This report's earlier §3.2 statement that the reviewed ATU1 handlers did not expose a second capture path is superseded. Target sub_243AE writes TIOR1C=0x06 and TIER1A=0x0010; sub_258A4 configures PD4/TIO1E; INT_ATU12_IMI1AE reads GR1E and performs timer-interval arithmetic. The dedicated report records all PCs and the remaining external net caveat. The separate channel-0 POS/ICI0A candidate and the terminal-73/PB5 output uncertainty remain unchanged.
