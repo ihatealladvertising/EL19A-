@@ -460,5 +460,5 @@ The count-below-2 selector-`0x09` child sub_2DE1C has a common return epilogue r
 
 See `EL19A_PATH_B_SELECTOR21_AND_SELECTOR22_RETURN_CONTRACT_V30_2027-01-02.md`.
 
-Selector 0x21 is mixed: raw FFFF9BFF byte values can overlap 0–8; a validation-error branch returns explicit 1; generic finalizers return out-of-domain message/SCI values. Selector 0x22 is out-of-domain on traced exits: generic message-state returns or the gated fixed 0x5AA override. No live execution or failure is inferred.
+Selector 0x21 is mixed: raw FFFF9BFF returns have bit 6 set (0x40–0x7F or 0xC0–0xFF) and are out-of-domain; a validation-error branch returns explicit 1; generic finalizers return out-of-domain message/SCI values. Selector 0x22 is out-of-domain on traced exits: generic message-state returns or the gated fixed 0x5AA override. No live execution or failure is inferred.
 
