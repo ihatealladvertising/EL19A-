@@ -2160,3 +2160,12 @@ No live command, accepted buffer, state transition, or flash operation is observ
 - If FFFF99E9.bit5 is set and FFFF860D.bit5 is clear, the child clears E9.bit5, calls sub_2B792 with R4=0, then builds a generic error response.
 - If E9.bit5 is clear, staged secondary byte FFFF8005 values 0x80/0x81/0x82 build data responses and return generic message_update_state; other than 0x83 uses generic error response; 0x83 either uses generic error response when FFFF860D.bit5 set or returns FFFF99E9|0x20 when clear.
 - All return classes are outside outer states 0–8. The 845A polarity is confirmed: BT/S at 0x2F496 branches when bit7 is clear. No live transaction or failure is inferred. RECORD_ONLY; full flash chain NO-GO.
+
+
+## 2027-01-02 — V29: selector-0x09 sub_2DE1C return contract
+
+`EVIDENCE/EL19A_PATH_B_SELECTOR09_SUB_2DE1C_RETURN_CONTRACT_V29_2027-01-02.md` closes the count-below-2 State-6 selector-`0x09` child.
+
+- sub_2DE1C has a single common epilogue at `0x2E6E2–0x2E6EE). Its nine identified branches to that epilogue follow calls to either sub_2B734 or sub_30830.
+- Both helpers propagate the generic message_update_state output without normalization. No later R0 assignment occurs in the common epilogue.
+- Therefore every identified completed exit returns E2 with bit4 set or SCI1 SCR1|0x84, both outside outer states 0–8. No explicit state-valued return branch found. RECORD_ONLY; full flash chain NO-GO.
