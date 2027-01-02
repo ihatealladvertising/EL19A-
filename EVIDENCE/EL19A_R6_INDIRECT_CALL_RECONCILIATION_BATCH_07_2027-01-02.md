@@ -134,10 +134,10 @@ Specific caution: the fixed-helper result for one callsite does not propagate by
 | Unresolved call observations | 192 | **151** |
 | WO65120 function-call summary rows | 2,053 | **2,068** |
 | Master function index rows | 1,878 | **1,878** |
-| Master function node-index rows | 7,916 | **7,890** |
+| Master function node-index rows | 7,916 | **7,875** |
 | Master typed relationship rows | 10,696 | **10,711** |
 
-The 39 fixed/event callsites and the two table-dispatch callsites are removed from the unresolved register. Their callsite nodes are retained and reclassified as resolved register-callsite observations; the 41 unknown-target placeholder nodes are removed. Fifteen unindexed table destinations are represented as code-entry candidate nodes, preserving the open function-census boundary.
+The 39 fixed/event callsites and the two table-dispatch callsites are removed from the unresolved register. Their callsite nodes are retained and reclassified as resolved register-callsite observations; the 41 unknown-target placeholder nodes are removed. Fifteen pre-existing unindexed code-target nodes are reclassified as target-proven code-entry candidates, preserving the open function-census boundary.
 
 The call summary is recomputed from all 6,401 resolved edges. The master function index call fields are synchronized for affected existing rows. The master relationship graph replaces 41 unresolved-call edges with 56 resolved call edges and retains the original per-callsite source PCs. No ROM/RAM access rows or dispatch-table population records are altered.
 
