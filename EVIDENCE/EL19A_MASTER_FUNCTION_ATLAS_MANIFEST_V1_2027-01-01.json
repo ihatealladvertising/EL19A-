@@ -277,6 +277,12 @@
       "blob_sha": "817c1675ff753df6ed497ae28996edcbd486006d",
       "lines": 132,
       "role": "top-level navigation report"
+    },
+    {
+      "path": "EVIDENCE/EL19A_FUNCTION_BOUNDARY_ADJUDICATION_BATCH_01_2027-01-02.md",
+      "blob_sha": "47ad5a29332a907221194162e1642d03ee5cf28e",
+      "lines": 129,
+      "role": "bounded pinned-LST function-boundary and call/dispatch ownership adjudication; not final function census"
     }
   ],
   "correlation_counts": {
@@ -321,7 +327,13 @@
     "access_relation_node_refs": "validated before publication",
     "all_small_table_outputs": "exact-content readback verified",
     "larger_relation_parts": "per-file readback row-count verification",
-    "function_extents": "candidate only; LST boundary adjudication incomplete"
+    "function_extents": "candidate only; LST boundary adjudication incomplete",
+    "boundary_adjudication_batch_01": {
+      "report_blob_sha": "47ad5a29332a907221194162e1642d03ee5cf28e",
+      "status": "PARTIAL_BOUNDED",
+      "function_census_complete": false,
+      "generated_candidate_index_or_call_graph_rewritten": false
+    }
   },
   "patent_sources": [
     {
