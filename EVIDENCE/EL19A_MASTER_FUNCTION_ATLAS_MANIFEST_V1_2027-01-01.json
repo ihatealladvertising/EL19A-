@@ -283,6 +283,12 @@
       "blob_sha": "47ad5a29332a907221194162e1642d03ee5cf28e",
       "lines": 129,
       "role": "bounded pinned-LST function-boundary and call/dispatch ownership adjudication; not final function census"
+    },
+    {
+      "path": "EVIDENCE/EL19A_FUNCTION_BOUNDARY_ADJUDICATION_BATCH_02_2027-01-02.md",
+      "blob_sha": "f55f626babfac406754f675a553bc3f1bf12aeaa",
+      "lines": 145,
+      "role": "bounded pinned-LST ETC/QH0/TVO function-boundary and scheduler/tail-call ownership adjudication; not final function census"
     }
   ],
   "correlation_counts": {
@@ -333,6 +339,21 @@
       "status": "PARTIAL_BOUNDED",
       "function_census_complete": false,
       "generated_candidate_index_or_call_graph_rewritten": false
+    },
+    "boundary_adjudication_batch_02": {
+      "report_blob_sha": "f55f626babfac406754f675a553bc3f1bf12aeaa",
+      "status": "PARTIAL_BOUNDED",
+      "function_census_complete": false,
+      "generated_candidate_index_or_call_graph_rewritten": false,
+      "resolved_indirect_call_pc": "0x20B7E",
+      "resolved_pointer_table": "0x21744",
+      "exact_targets": 8,
+      "unresolved_code_island": "0x3675C",
+      "remaining_limits": [
+        "selector/table owner for 0x217F4 -> loc_36814",
+        "remaining indirect/unhandled observations",
+        "full function census"
+      ]
     }
   },
   "patent_sources": [
