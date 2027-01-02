@@ -1,5 +1,14 @@
 # EL19A Project State
 
+## Current static checkpoint — 2027-01-02 (Path-B outer State-2 admission gates, V47)
+
+Published `EVIDENCE/EL19A_PATH_B_OUTER_STATE2_ADMISSION_AND_CHECKSUM_GATES_V47_2027-01-02.md` for the outer consumer entered when U32[FFFF821C]=2.
+
+- FFFF82DC+5 mask 0xA0 nonzero resets outer state to 0; FFFF82DC+4.bit2 clear skips deeper admission and retains 2.
+- With bit2 set, U32[FFFF8220]=0 requires sub_2BD18 nonzero plus phase 0x10/0x11/0x01, FFFF8002=0xFD and FFFF8003=0x81 to commit state 3.
+- If U32[FFFF8220] is nonzero, only values 1 or 3 are accepted; sub_2BD18 and phase/header checks then either commit state 3, reset progression while retaining state 2, or reset outer state to 0 for unsupported values.
+- State 3 is entered through the shared continuation in the same sub_2B4A4 invocation. The sub_2BD18 result is a predicate, not an outer-state return. Static only; no live transaction inferred. RECORD_ONLY; full flash chain remains NO-GO.
+
 ## Current static checkpoint — 2027-01-02 (Path-B outer State-4 consumer, V46)
 
 Published `EVIDENCE/EL19A_PATH_B_OUTER_STATE4_CONSUMER_SUB_2CFB8_STATUS_GATES_V46_2027-01-02.md` for the consumer reached when U32[FFFF821C]=4.
