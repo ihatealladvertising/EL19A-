@@ -598,3 +598,11 @@ See `EL19A_PATH_B_OUTER_STATE2_ADMISSION_AND_CHECKSUM_GATES_V47_2027-01-02.md`.
 
 Incoming numeric state 2 is gated by FFFF82DC status bits, U32[FFFF8220], sub_2BD18, and phase/header values. The path can retain 2, commit 3 for same-invocation State-3 handling, or reset to 0. sub_2BD18 is used as a predicate, not as a state return. Static only; no live transaction inferred.
 
+
+
+## 2027-01-02 V48 — Outer State-3 progression fan-out
+
+See `EL19A_PATH_B_OUTER_STATE3_PROGRESSION_FANOUT_V48_2027-01-02.md`.
+
+State 3 selects 5 if U32[FFFF8220]=0; otherwise status bits may select 6, progression word FFFF8224=2 selects 8, and FFFF82DC+0x0B chooses retain-3 vs 6. State 5/6/8 handlers continue in the same outer invocation. Numeric value 3 has no one-to-one terminal meaning.
+
