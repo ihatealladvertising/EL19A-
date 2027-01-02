@@ -1,5 +1,15 @@
 # EL19A Project State
 
+## Current static checkpoint — 2027-01-02 (Path-B outer-state 0–8 numeric return consumers, V44)
+
+Published EVIDENCE/EL19A_PATH_B_OUTER_STATE0_TO8_RETURN_CONSUMER_MAP_V44_2027-01-02.md to connect V43's numeric-overlap child returns to the outer consumer sub_2B4A4.
+
+- The outer function loads raw U32[FFFF821C] and consumes it as a numeric branch value.
+- Value 0 enters the State-0 gate; if E0.bit5 is set, sub_2C18A runs and state 1 is committed; if clear, the routine exits without advancement.
+- Value 1 calls sub_2C164 and is then replaced by state 2.
+- Value 2 has dedicated parser/phase/header/checksum admission; 3 has progression gates and may select 5/6/8; 4 calls sub_2CFB8; 5 calls sub_2C220 and selects 0/4; 6 calls sub_2C2C0; 7 calls sub_31354; 8 selects 7 or resets to 0 based on progression count.
+- This maps control-flow consequences but does not assign intended protocol semantics or prove live ECU activity. RECORD_ONLY; full flash chain remains NO-GO. No ROM/calibration/XML/XDF/A2L/tool/ECU/hardware change.
+
 ## Current static checkpoint — 2027-01-02 (Path-B State-6 count-below-2 return-domain reconciliation, V43)
 
 Published `EVIDENCE/EL19A_PATH_B_STATE6_COUNT_LT2_PRIMARY_MAP_RETURN_DOMAIN_RECONCILIATION_V43_2027-01-02.md`, consolidating the V18 count-below-2 selector map with individual return-contract evidence through V42.
