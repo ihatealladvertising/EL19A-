@@ -2100,3 +2100,13 @@ No live command, accepted buffer, state transition, or flash operation is observ
 - When the E4/8444 bit1 is clear, or when E4 bit1 is set and E5/8445 bit1 is clear with E5.bit0 clear, it calls `sub_2B792(R4=0x37,R6=0)`. That helper returns either literal 10 or the `FFFF82E4) byte with bit7 set; both are definitely outside outer states 0–8.
 - The remaining branches call a response/status helper chain and finally return `FFFF8445 & 0xFD`. That is a raw control byte with bit1 cleared; remaining bits are not proven to fit 0–8. It remains open pending writer/producer analysis of FFFF8445.
 - No live selector or return is observed; an outer no-match exit may be an intentional sentinel/idle convention. RECORD_ONLY; full flash chain NO-GO.
+
+
+## 2027-01-02 — V23: FFFF8445 writer inventory and unresolved upper-bit provenance
+
+`EVIDENCE/EL19A_PATH_B_FFFF8445_RUNTIME_WRITER_AND_RETURN_BOUND_V23_2027-01-02.md` traces the direct runtime producer of the byte returned by selector-`0x37`.
+
+- `sub_312BC` is called after the bounded `sub_2BEAC → sub_2B414 → sub_2B4A4` chain in its caller. It requires `FFFF8444.bit1` set and `FFFF8445.bit1/bit0` clear; it compares a calculated byte sum with `FFFF8454), then sets E5.bit1 on equality or E5.bit0 on mismatch.
+- `sub_312BC` does not initialize the whole byte: bits 2–7 of `FFFF8445` are preserved. `sub_30DAC` only clears bit0 or bit1 and likewise preserves the other bits.
+- The other apparent +1 reference at `0x38F98` uses literal pointer `0x00008445` (ROM), not runtime `FFFF8445`. `sub_3F478` uses GBR=FFFF8444 but reads offset 0 and a separate +0xF9 field, not +1.
+- Thus selector-`0x37`'s `FFFF8445 & 0xFD` return is still not bounded to states 0–8 until the runtime upper-bit initializer or any indirect/bulk-copy writer is resolved. RECORD_ONLY; full flash chain NO-GO.
