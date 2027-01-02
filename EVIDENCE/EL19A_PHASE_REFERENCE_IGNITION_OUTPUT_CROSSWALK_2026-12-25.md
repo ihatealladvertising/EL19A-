@@ -25,7 +25,7 @@ Sources: [NICOclub — 2008 Versa EC factory service information](https://www.ni
 
 The target trace identifies a candidate byte selector at FFFF3382, selector-indexed UWORD series under GBR=FFFF2D2C, and downstream consumer branches for selector values 1, 3, 4 and 2. Those branches consume interval-related state associated with FFFF17D0 and write derived intermediate values at FFFF2D64, FFFF2D68 and FFFF2D6C.
 
-The downstream branch sequence **1 → 3 → 4 → 2** exactly matches the physical MR18DE firing order. The best-fit working interpretation is therefore:
+The downstream branch sequence **1 → 3 → 4 → 2** exactly matches the physical MR18DE firing order. A prior best-fit physical-cylinder interpretation was explored, but is now **superseded as a promoted claim** by the 2027-01-02 GR1E counter/class/slot trace. The table below records only the conditional correlation hypothesis:
 
 | Selector value | Best-fit physical cylinder | Firing position | ECM output |
 |---:|---:|---:|---:|
@@ -34,7 +34,7 @@ The downstream branch sequence **1 → 3 → 4 → 2** exactly matches the physi
 | 4 | Cylinder 4 | 3rd | 21 |
 | 2 | Cylinder 2 | 4th | 18 |
 
-**Confidence: MEDIUM / PROVISIONAL.** This non-numeric branch ordering is meaningful target-to-vehicle correlation and supports treating selector values 1–4 as physical cylinder numbers rather than arbitrary event slots. It does not establish that the selector producer is synchronized to physical cylinder 1.
+**Disposition: CORRELATION ONLY / NOT PROMOTED.** The branch-order match is meaningful, but the newly composed selector outputs are internal event slots 2,4,1,3 for renewal-counter values 1–4. No slot-to-cylinder assignment is established without the physical cylinder-1 sync anchor.
 
 ## 3. Conditional Mode $06 diagnostic crosswalk
 
@@ -129,3 +129,6 @@ The static channel-1E path now connects into the selector through `FFFF1101` →
 ## 2027-01-02 query-source and slot-identity correction
 
 The normal selector query at `0x262DA` is `FFFF85C4[0]`. The GR1E/IMI1E handler can produce it through `FFFF1101` → ROM `0x13C1E`; the ICI0A path can mirror F2 via `0x13C23`; the selector path maps it through `0x13C0F` into `FFFF3382`. Valid counter values 1–4 compose to internal slots 2,4,1,3. This replaces the earlier “query source/domain unresolved” wording. Physical slot-to-cylinder mapping remains unproven; the previous MEDIUM interpretation of FFFF3382 values 1–4 as cylinders 1–4 is withdrawn as a promoted claim until first-cylinder synchronization is anchored. See `EL19A_GR1E_PHASE_CLASS_TO_FFFF3382_EVENT_SELECTOR_TRACE_V1_2027-01-02.md`.
+
+
+The conditional crosswalk above must not be used as the active `FFFF3382` definition. The 2027-01-02 GR1E-to-selector report supersedes it for internal source composition and expressly leaves physical cylinder identity open.
