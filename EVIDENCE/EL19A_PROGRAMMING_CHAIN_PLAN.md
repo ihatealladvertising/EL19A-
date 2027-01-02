@@ -405,3 +405,10 @@ The selector-`0x36) / count-3 child `sub_30D04` compares a staged two-byte value
 See `EL19A_PATH_B_SELECTOR37_SUB_30DAC_RETURN_CONTRACT_V22_2027-01-02.md`.
 
 The selector-`0x37` child `sub_30DAC` branches on FFFF8444/45 bit1-clear tests. The special paths return literal 10 or the FFFF82E4 status byte with bit7 set (via `sub_2B792(R4=0x37,R6=0))); both are out-of-domain. The other paths return FFFF8445 with bit1 cleared, preserving unknown other flag bits. Trace the producer/writers of FFFF8445 next; do not promote it to an outer-state value without that proof.
+
+
+## 2027-01-02 V23 — FFFF8445 writer and return bound
+
+See `EL19A_PATH_B_FFFF8445_RUNTIME_WRITER_AND_RETURN_BOUND_V23_2027-01-02.md`.
+
+`sub_312BC` is the direct runtime producer identified for `FFFF8445`: under E4/E5 low-bit gates it performs a calculated-sum comparison against `FFFF8454), then sets E5.bit1 on equality or E5.bit0 on mismatch. It preserves E5 bits 2–7. `sub_30DAC` clears selected low bits and preserves the rest. The ROM constant at absolute address `0x8445` is not the runtime byte. Remaining gap: prove the runtime upper-bit initialization or indirect/bulk-copy writers before bounding the E5 return.
