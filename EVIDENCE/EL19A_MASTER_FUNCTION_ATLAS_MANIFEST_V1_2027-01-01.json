@@ -313,7 +313,7 @@
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_ATLAS_V1_2027-01-01.md",
       "blob_sha": "3c92c19fb9df3df52069529601f0afe1aee5001e",
-      "lines": 433,
+      "lines": 432,
       "role": "Master Atlas including batch06, both sequential callback sweeps, fixed-helper callsite reconciliation through §21 and graph integrity repair."
     },
     {
