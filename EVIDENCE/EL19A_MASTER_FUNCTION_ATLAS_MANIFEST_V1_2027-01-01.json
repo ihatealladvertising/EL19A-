@@ -33,21 +33,21 @@
     },
     {
       "path": "EVIDENCE/WO65120_call_graph.tsv",
-      "blob_sha": "1fb7e20dde7f43e3f018a01ab43c9156548ea724",
-      "rows": 6345,
-      "role": "Resolved call graph after 21 fixed-helper register callsites were reclassified to sub_224EC."
+      "blob_sha": "7761d779a1d22eb184a4e89b8352201b77c38714",
+      "rows": 6401,
+      "role": "Resolved call graph after R6 batch07: 39 fixed/event edges plus 17 bounded sequential dispatch alternatives."
     },
     {
       "path": "EVIDENCE/WO65120_function_call_summary.tsv",
-      "blob_sha": "f4023409f4207ac9bd1301ce84b5307d22c4c59b",
-      "rows": 2053,
-      "role": "Call-summary source recomputed from 6,345 resolved edges, zero mismatches."
+      "blob_sha": "05ea02b5d48978b76a23cfc88ed87b1eaefbe408",
+      "rows": 2068,
+      "role": "Recomputed 2,068-row call summary from 6,401 resolved edges; graph-derived counts reconciled."
     },
     {
       "path": "EVIDENCE/WO65120_call_graph_unresolved.tsv",
-      "blob_sha": "f312e73293ad9ebb37a8b9bebca9149c5e6c29a3",
-      "rows": 192,
-      "role": "Unresolved register after 21 additional R5 fixed-helper observations were removed."
+      "blob_sha": "240881e8d0db76729f6cea78cbf6fddb3811a811",
+      "rows": 151,
+      "role": "151 remaining unresolved observations after resolving 41 R6 call instructions; 43 R6 plus 108 non-R6."
     },
     {
       "path": "EVIDENCE/WO65120_dispatch_tables.tsv",
@@ -100,6 +100,12 @@
       "blob_sha": "7f8ca6f8ec768436bf2bec92d8328271a3ff4d68",
       "lines": 23,
       "role": "Audit record for two duplicate relationship-ID corrections; only IDs changed."
+    },
+    {
+      "path": "EVIDENCE/EL19A_R6_INDIRECT_CALL_RECONCILIATION_BATCH_07_2027-01-02.md",
+      "blob_sha": "471a5e0c76811f822c84876c2c338eb1e57af0f4",
+      "lines": 144,
+      "role": "Bounded R6 target adjudication; 39 fixed/event callsite proofs, two complete sequential dispatch tables, and 43 remaining R6 sites itemized."
     }
   ],
   "metrology_prior_inputs": [
@@ -238,21 +244,21 @@
   "outputs": [
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_INDEX_V1_2027-01-01.tsv",
-      "blob_sha": "127e835dbfa4a24cc4fe45d4cf5811f162191d6f",
+      "blob_sha": "5b3ae028de3fb483e5b56f1559db1d73971bbec7",
       "rows": 1878,
-      "role": "Locally adjudicated function-entry index after batch06 and subsequent fixed-helper target reconciliation; 1,878 retained entries; whole-ROM function census remains incomplete."
+      "role": "Function index call fields synchronized to the post-R6 6,401-edge graph; whole-ROM function census remains incomplete."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_NODE_INDEX_V1_2027-01-01.tsv",
-      "blob_sha": "ae419658df43040ad66fbadacc61a78c11acb437",
-      "rows": 7916,
-      "role": "Current node index after resolving 21 sub_86D9C fixed-helper callsites; 21 unknown-target nodes removed and original callsite nodes retained as resolved."
+      "blob_sha": "7147102d0f117d8642b6049eb18e0ead6df0536d",
+      "rows": 7875,
+      "role": "41 callsite nodes reclassified, 41 unknown-target placeholders removed, and 15 existing dispatch code-target nodes promoted to target-proven code-entry candidates only."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RELATIONSHIPS_V1_2027-01-01.tsv",
-      "blob_sha": "9faa9abfcb0a126295b1822b378ce51081676de8",
-      "rows": 10696,
-      "role": "Current typed provenance graph after 21 fixed-helper call edges and two identifier-only collision repairs; zero dangling endpoints and unique relationship IDs."
+      "blob_sha": "ab6a5c6a423dd83b1b6ef374d06b054d15dcb53d",
+      "rows": 10711,
+      "role": "R6 unresolved edges replaced with 39 fixed/event call relationships and 17 sequential dispatch alternatives; endpoints validated."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_ROM_ACCESS_RELATIONSHIPS_V1_2027-01-01.tsv",
@@ -312,9 +318,9 @@
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_ATLAS_V1_2027-01-01.md",
-      "blob_sha": "3c92c19fb9df3df52069529601f0afe1aee5001e",
-      "lines": 432,
-      "role": "Master Atlas including batch06, both sequential callback sweeps, fixed-helper callsite reconciliation through §21 and graph integrity repair."
+      "blob_sha": "1a5c9fcd03c36603b9388be4415091bdd9139f7c",
+      "lines": 443,
+      "role": "Master Atlas progress through batch07 R6 call-target reconciliation; census and other workstreams remain open."
     },
     {
       "path": "EVIDENCE/EL19A_FUNCTION_BOUNDARY_ADJUDICATION_BATCH_01_2027-01-02.md",
