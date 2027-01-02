@@ -95,3 +95,13 @@ Renesas, *SH-1/SH-2/SH-DSP Software Manual*, Rev. 5.00, document REJ09B0171-0500
 - Official document: https://www.renesas.com/en/document/mas/sh-1sh-2sh-dsp-software-manual?r=1054686
 
 **Final disposition: RECORD_ONLY.** Progression-2 branch values and stock ROM gate polarity are resolved statically. The E5=`4..6` E0.bit5+phase-zero branch is now explicitly recorded. No runtime counter value, E0.bit5 set, outer-state transition, phase 1/3, accepted message, or flash handoff is observed. Full flash chain NO-GO.
+
+## 6. Companion helper boundary — sub_2B414 writes E1, not E0
+
+The callback wrapper calls `sub_2B414` immediately after `sub_2BEAC`. This helper also uses GBR=`FFFF82E0`, but its indexed RMWs load `R0=1`, so their effective destination is byte `FFFF82E1` (E1), not `FFFF82E0`:
+
+- `0x2B434`: `OR.B #0x80,@(R0,GBR)` → E1.bit7.
+- `0x2B442`: `OR.B #0x40,@(R0,GBR)` → E1.bit6.
+- `0x2B46C`: `OR.B #0x20,@(R0,GBR)` → E1.bit5.
+
+It reads E0 to qualify these operations and to select phase-dependent E1 status handling, but it does not set or clear E0.bit5. Therefore it is a companion status helper, not an additional outer-State-0 enable writer. Do not merge its E1.bit5 operation with the E0.bit5 progression-2 setters in §2.
