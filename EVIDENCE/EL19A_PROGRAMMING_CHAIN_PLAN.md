@@ -574,3 +574,11 @@ See EL19A_PATH_B_OUTER_STATE0_TO8_RETURN_CONSUMER_MAP_V44_2027-01-02.md.
 
 Raw child return values 0–8 are consumed by distinct outer branches: 0 State-0 gate; 1 sub_2C164 then 2; 2 parser/phase gates; 3 progression logic; 4 sub_2CFB8; 5 sub_2C220; 6 sub_2C2C0; 7 sub_31354; 8 progression-count gate to 7 or reset 0. This gives downstream control flow only; no semantic naming or live execution inferred.
 
+
+
+## 2027-01-02 V45 — Outer State-0/1 handler effects
+
+See `EL19A_PATH_B_OUTER_STATE0_STATE1_HANDLER_SUB_2C18A_SUB_2C164_V45_2027-01-02.md`.
+
+Value 0 enters a gate; the set path calls sub_2C18A and commits 1. sub_2C18A selects SCI BRR 0x0F/0x40/0x3B from U32[FFFF8220]. Value 1 calls sub_2C164, which ORs SCR byte 0x70 and tail-enters shared loc_2C00E parser/progression reset; outer code then commits 2. Static only; no live SCI activity inferred.
+
