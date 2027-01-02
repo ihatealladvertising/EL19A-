@@ -412,3 +412,10 @@ The selector-`0x37` child `sub_30DAC` branches on FFFF8444/45 bit1-clear tests. 
 See `EL19A_PATH_B_FFFF8445_RUNTIME_WRITER_AND_RETURN_BOUND_V23_2027-01-02.md`.
 
 `sub_312BC` is the direct runtime producer identified for `FFFF8445`: under E4/E5 low-bit gates it performs a calculated-sum comparison against `FFFF8454), then sets E5.bit1 on equality or E5.bit0 on mismatch. It preserves E5 bits 2–7. `sub_30DAC` clears selected low bits and preserves the rest. The ROM constant at absolute address `0x8445` is not the runtime byte. Remaining gap: prove the runtime upper-bit initialization or indirect/bulk-copy writers before bounding the E5 return.
+
+
+## 2027-01-02 V24 — FFFF8445 full-byte reset and conditional selector-37 return bound
+
+See `EL19A_PATH_B_FFFF8445_FULL_BYTE_RESET_AND_CONDITIONAL_STATE_BOUND_V24_2027-01-02.md`.
+
+`sub_31070@0x31130` is a full-byte writer missed by V23's symbolic offset-only scan: it writes R11 to FFFF8445, then FFFF8444. R11 is set to zero at 0x3110E; `sub_5CF44` saves/restores that register in its epilogue (restore at 0x5D0D2), so both bytes are cleared. Its two direct call sites are inside State-6 `sub_30B2C` and are guarded by U32[FFFF8440]<3. After that reset, `sub_312BC` sets only E5.bit0/bit1 and `sub_30DAC` masks selected low bits; the E5-derived selector-0x37 return is consequently 0/1 on the initialized sequence. This is not a universal ordering proof. Special selector-0x37 helper returns 10 / E2|0x80 remain out-of-domain.
