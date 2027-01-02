@@ -56,12 +56,12 @@ Both INT_ATU02_ICI0A and INT_ATU12_IMI1AE establish GBR=FFFF1054. Current workin
 | Target object | Working label | Qualification |
 |---|---|---|
 | Vector 0x20194 | INT_ATU12_IMI1AE_VECTOR_ENTRY | Vector presence only; enable not implied |
-| Handler 0x26F46 | [P] ISR_ATU12_IMI1AE_PHASE_HISTORY_SERVICE | Code present; runtime activation unproven / likely inactive |
+| Handler 0x26F46 | [P] ISR_ATU12_IMI1AE_CAPTURE_INTERVAL_SERVICE | Target setup enables IME1E; handler reads GR1E and performs timer-interval processing; no live event observed |
 | INT_ATU02_ICI0A | [P] ISR_ATU02_ICI0A_PHASE_EVENT_CLASSIFIER | Main supported phase-classification path |
-| FFFF1113 | [P] PHASE_INPUT_CRANK_COUNTER_SNAPSHOT_0 | First byte in four-byte history; donor analogy only |
-| FFFF1114 | [P] PHASE_INPUT_CRANK_COUNTER_SNAPSHOT_1 | Second retained byte |
-| FFFF1115 | [P] PHASE_INPUT_CRANK_COUNTER_SNAPSHOT_2 | Third retained byte |
-| FFFF1116 | [P] PHASE_INPUT_CRANK_COUNTER_SNAPSHOT_3 | Fourth retained byte |
+| FFFF1113 | [P] PHASE_HISTORY_ANALOGY_0 | Donor-derived label only; this target cross-check does not establish it as a GR1E capture output |
+| FFFF1114 | [P] PHASE_HISTORY_ANALOGY_1 | Donor-derived label only; not established as a target capture sample |
+| FFFF1115 | [P] PHASE_HISTORY_ANALOGY_2 | Donor-derived label only; not established as a target capture sample |
+| FFFF1116 | [P] PHASE_HISTORY_ANALOGY_3 | Donor-derived label only; not established as a target capture sample |
 | FFFF1132 | [P] PHASE_EVENT_SEQUENCE_COUNTER | Incremented byte; unit/rollover role unresolved |
 | FFFF1133 | [P] PHASE_EVENT_COUNTER | Explicitly incremented; not established as a timer sample |
 | FFFF1101 | [P] PHASE_REFERENCE_RENEWAL_COUNTER | Incremented in IMI1AE before gated history shift |
@@ -69,7 +69,7 @@ Both INT_ATU02_ICI0A and INT_ATU12_IMI1AE establish GBR=FFFF1054. Current workin
 | FFFF8687.bit7 | [P] PHASE_CAPTURE_SERVICE_REARM_STATE | Exact busy/re-arm semantics unresolved |
 | FFFF85C4 | [P] PHASE_CLASSIFICATION_CODE | Intermediate phase class/state |
 | FFFF3382 | [P] PHASE_DERIVED_CYLINDER_NUMBER_SELECTOR | Values 1–4 provisionally correspond to physical cylinders 1–4 |
-| FFFFF462.bit4 | TIER1A_IME1E | ATU1 channel 1E interrupt-enable bit; no resolved setter |
+| FFFFF462.bit4 | TIER1A_IME1E | Target setup writes TIER1A=0x0010 at PC 0x24422; IMI1E request is enabled when IMF1E is set |
 
 ### FFFF1133 naming correction
 
@@ -79,7 +79,7 @@ Target code at 0x25F24–0x25F3E explicitly increments FFFF1133. The earlier cha
 
 The hardware register TIER1A at FFFFF462 has IME1E at bit 4. The reset/setup path sub_2898 clears the relevant TIER1A state. Resolved ICI0A paths set and clear bit 0 (IME1A); another path sets bit 0. The path around 0x5025C–0x50264 sets bit 2 (IME1C), not bit 4. The apparent sub_5CF44 path's OR #0x10 applies to I/O-port configuration after r12 is repurposed as an SR mask; it does not set TIER1A.bit4.
 
-No resolved direct or pointer-mediated target path sets IME1E. Therefore INT_ATU12_IMI1AE is present in the vector/handler layout but runtime activation is **unproven and likely inactive in this firmware build**. Do not treat its queue-shift code as proof that history is being refreshed at runtime; an unresolved alternate path is still possible.
+This earlier conclusion was incorrect and is superseded. Target routine sub_243AE writes 0x0010 to TIER1A at PC 0x24422 (FFFFF462), which sets IME1E. The same routine writes TIOR1C=0x06 at PC 0x24400 (FFFFF45B), selecting falling-edge capture into GR1E. The setup is called by sub_246EC, reached from sub_24D98 at PC 0x24D9A; sub_24D98 is called at PC 0x2508A. The INT_ATU12_IMI1AE handler reads GR1E at PCs 0x26FC4, 0x27034, 0x270D0 and 0x27112 and uses those values in timer-interval arithmetic. Thus the firmware configures and services channel 1E; no live interrupt or physical terminal-65 net has been observed. See EVIDENCE/EL19A_MR18DE_PHASE_RECEIVE_PATH_CROSSCHECK_V1_2027-01-02.md.
 
 ### Donor A2L analogy
 
@@ -90,7 +90,7 @@ The four-byte vCMTMP_R#1–#4 family belongs to the Renault TK_X91_EUR_VC SH7058
 1. Trace incoming R0 provenance and the valid query range at `0x262DA`; determine which `0x13C0F` byte is selected for each phase event.
 2. Complete the alternate writer/initializer/copy census for FFFF3382; one resolved local writer is at `0x262E4`.
 3. Identify the phase/cam/crank input event that anchors the first selector value to physical cylinder 1; the Path-B zero-fill baseline does not supply this physical reference.
-4. Determine whether any alternate path refreshes FFFF1113–FFFF1116 while IME1E is not resolved as enabled.
+4. Trace the now-established GR1E capture/interval values into the first-cylinder synchronization and FFFF3382 selector path; keep FFFF1113–FFFF1116 donor-derived labels provisional.
 5. Trace the producer bridge from FFFF3382 / the selector-indexed arrays to A2–A5 Mode $06 current-cycle and EWMA fields.
 
 ## 6. Change boundary
@@ -109,3 +109,8 @@ The selector-source path is locally resolved: `FFFF85C4` is read at `0x262D6`; a
 
 The corrected fixed-EA xref has zero resolved access rows for the eight A2–A5 Mode $06 endpoints. This is only a bounded negative. `sub_BAE82/sub_BADE4/sub_BACF2` describe and report descriptor-selected values but do not establish the calculation writers. The per-cylinder Mode $06 producer and current-to-EWMA bridge remain unproven. See [the 2026-12-26 WO90377 follow-up](EL19A_WO90377_PHASE_SYNC_SELECTOR_MODE06_FOLLOWUP_2026-12-26.md).
 
+
+
+## 2027-01-02 correction — IMI1E is configured and serviced
+
+The earlier §4 statement that no target setter enables TIER1A.bit4 and that IMI1E is likely inactive is withdrawn. The target F501 disassembly establishes PD4/TIO1E muxing, falling-edge capture into GR1E, TIER1A=0x0010 (IME1E), and direct GR1E reads in the IMI1E handler. The companion report `EL19A_MR18DE_PHASE_RECEIVE_PATH_CROSSCHECK_V1_2027-01-02.md` records the instruction-level chain and the remaining terminal-65-to-PCB-net caveat. The `FFFF1113–FFFF1116` entries remain donor-derived analogies and are not promoted to measured target capture samples.
