@@ -146,3 +146,8 @@ The incoming selector query is no longer unknown in the normal static path: it i
 ## 2027-01-02 internal-slot interpretation correction
 
 The old MEDIUM-confidence physical-cylinder interpretation based on branch-order coincidence is withdrawn as a promoted claim. The newly resolved counter-to-class-to-selector composition defines internal event slots only. No slot is assigned to cylinder 1–4 until a target phase event is tied to physical crank/cam synchronization. See `EL19A_GR1E_PHASE_CLASS_TO_FFFF3382_EVENT_SELECTOR_TRACE_V1_2027-01-02.md`.
+
+
+## 2027-01-02 selector query and slot-domain supersession
+
+The prior `incoming R0 source and valid domain remain open` wording is superseded for the normal static path: query at `0x262DA` is `U8[FFFF85C4[0]]`, whose upstream IMI1E source is `FFFF1101` → ROM `0x13C1E`. Valid renewal-counter values 1–4 compose to internal slots 2,4,1,3 through ROM `0x13C0F`; 0 maps to the null class and 5+ takes the `0x4E` sentinel path. The remaining open domain questions concern dynamic ISR ordering, alternate `FFFF3382` writers, and physical cylinder synchronization. The 1→3→4→2 branch-order correlation is not promoted to a slot-to-cylinder assignment.
