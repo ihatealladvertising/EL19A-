@@ -2372,3 +2372,5 @@ No ROM bytes, calibration cells, axes, ECU state or hardware were changed.
 - Evidence report: `EVIDENCE/EL19A_MR18DE_PHASE_RECEIVE_PATH_CROSSCHECK_V1_2027-01-02.md`. Record-only: no ROM, XML/XDF/A2L calibration, axes, hardware, ECU or flash state changed.
 
 - Port D mux clarification: in the later active `sub_258A4` configuration, `PDCRH=0x0055` selects PD8/PULS0, PD9/PULS1, PD10/PULS2 and PD11/PULS3 APC outputs. Prior `PD8–PD11` GPIO-input/discrete-sensor interpretations and associated PDDR descriptions are withdrawn; PDDR is the data register, and those references are APC output/state qualification. The distinct PHASE receiver candidate is PD4/TIO1E.
+
+- GR1E downstream boundary: `INT_ATU12_IMI1AE` at PC `0x27034` subtracts retained word `FFFF1290` (`FFFF1054+0x23C`) from captured GR1E and stores the delta at `FFFF1C50` (`FFFF1990+0x2C0`). The ISR also writes a GR1E-derived calculated value to `FFFF85E4` at PC `0x271F2`; a separate consumer later uses `FFFF85E4` to calculate `FFFF8596`. This confirms interval processing, but no direct GR1E-derived path to `FFFF85C4` / `FFFF3382` phase-cylinder selection or counter-to-angle conversion is established.
