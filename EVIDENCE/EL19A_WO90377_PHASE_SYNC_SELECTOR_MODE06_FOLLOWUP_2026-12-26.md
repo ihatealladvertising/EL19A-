@@ -110,3 +110,8 @@ Next work should therefore focus on (1) tracing incoming `R0` to `0x262DA` and b
 ## 2027-01-02 IMI1E enable correction
 
 The earlier statement that no setter for `TIER1A.bit4` was found is withdrawn. See `EL19A_MR18DE_PHASE_RECEIVE_PATH_CROSSCHECK_V1_2027-01-02.md` for the active PD4/TIO1E setup, capture mode, interrupt enable, handler reads and unresolved terminal-to-board mapping. The broader first-cylinder synchronization and Mode $06 writer questions remain open.
+
+
+## 2027-01-02 GR1E-to-selector source closure
+
+See [the dedicated GR1E phase-class to `FFFF3382` selector trace](../EVIDENCE/EL19A_GR1E_PHASE_CLASS_TO_FFFF3382_EVENT_SELECTOR_TRACE_V1_2027-01-02.md). The prior unresolved statement about the `FFFF3382` query input is superseded for the normal static path: the query is `FFFF85C4[0]`, and the GR1E/IMI1E handler can produce it through `FFFF1101` and ROM `0x13C1E`. What remains unresolved is dynamic ordering between the two ISR writers, the PHASE terminal-to-PD4 board net, and the physical cylinder-1 sync anchor. The 1–4 slot composition remains an internal mapping only.
