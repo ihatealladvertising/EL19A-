@@ -142,3 +142,18 @@ Key corrections:
 - The global SH-2 rule is corrected: `RTS` has a delay slot, and the instruction immediately following it executes before the return completes.
 
 The batch does not rewrite the 1,877-row candidate index, call graph, function-summary register or relationship shards. The entire function census and remaining acceptance issues remain open; these findings are a bounded local adjudication, not an exhaustiveness claim.
+
+
+## 9. Second instruction-level function-boundary audit — 2027-01-02 (ETC/QH0/TVO)
+
+[EL19A function-boundary adjudication batch 02](EL19A_FUNCTION_BOUNDARY_ADJUDICATION_BATCH_02_2027-01-02.md) reviews the ETC internal-conditioning, clamp/filter and weighted-lag chain.
+
+Key findings:
+- `sub_366A4` ends at `0x3675A`, after its RTS delay slot. The previous 770-byte candidate merged it with a function-shaped unreferenced code island at `0x3675C` and the separate table-referenced `loc_36814` entry.
+- The `loc_36814` entry owns the calls at `0x36838` and `0x368DE`; the code island at `0x3675C` remains unresolved because no static incoming call/pointer was found.
+- `loc_369D0` is confirmed as zero-based slot 2 of the eight-entry pointer array at `0x21744`, invoked by the scheduler's `JSR @R2` loop at `0x20B78–0x20B84`. Its eight outgoing call PCs were previously assigned to `sub_366A4`.
+- This table resolves the target set for the previously unresolved indirect call instruction at `0x20B7E` to eight exact table entries. WO65120's generated unresolved register is not edited yet.
+- `sub_37074` ends at `0x3709C`; `loc_3709C` is a separate tail-entry reached from `loc_369D0` and owns the three calls at `0x37108`, `0x3711E` and `0x37124`.
+- The neighboring `sub_36A08`, `sub_36A26`, `sub_36A80`, `sub_36D80`, `sub_36E02) and `sub_3717E` candidate boundaries were locally corroborated with their delay-slot instructions included.
+
+No generated index, graph, summary, unresolved/dispatch register or access shard was rewritten. The full census and WO90394 acceptance gates remain open.
