@@ -550,3 +550,11 @@ See `EL19A_PATH_B_SELECTOR33_SUB_2FB8C_RETURN_CONTRACT_V41_2027-01-02.md`.
 
 Selector 0x33 / sub_2FB8C tail-routes valid 1–10/table hits to sub_2B734 and zero/range/sentinel failures to sub_30830. Per-value status gates alter a response flag only. Both helpers return generic message-state R0 outside outer states 0–8. No numeric state return identified.
 
+
+
+## 2027-01-02 V42 — State-6 selectors 0x02 / 0x06 return contracts
+
+See `EL19A_PATH_B_SELECTOR02_SELECTOR06_SUB_2DE04_SUB_2DE10_RETURN_CONTRACT_V42_2027-01-02.md`.
+
+Both selector wrappers set their respective R4 argument (2 or 6), R5=0x11 in the JMP delay slot, then tail-JMP to sub_30830 without R0 normalization. Generic message-state return, outside outer states 0–8. No runtime event/failure inferred.
+
