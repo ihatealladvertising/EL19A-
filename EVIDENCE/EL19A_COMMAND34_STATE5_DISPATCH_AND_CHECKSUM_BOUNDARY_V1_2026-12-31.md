@@ -294,3 +294,12 @@ Parser-state example: raw selector byte 0x3E maps to parser ID 0x0E; its parser 
 For ID 8, sub_B7AA6 dispatches to sub_B7890 or the special FA/FB handler. Its qualified normal 0x81 path calls sub_B86C0 directly at 0xB7944 before reaching sub_B512A; selected special paths can also call it directly, while error paths write a nonzero companion status and block the bit-2 set. ID 8 additionally has the final callback pointer sub_B86C0 at 0x163C0+24*8. The direct parser call and final callback call are distinct routes.
 
 The bit-2 callback loop in loc_B4C44 runs before the following bit-6 parser pass. A pending ID 0x0E slot may therefore be consumed as a null pointer; a later ID 0/8 parse and subsequent pass are needed for the final callback route. No live packet, SLE1 acknowledgement, or final callback execution is demonstrated. Full instruction trace is in the HCAN1 callback report Section 12. RECORD_ONLY.
+
+
+## 2027-01-02 — Correct dispatcher owner for loc_2C634
+
+The preceding §9.2 bullet incorrectly attributes the direct `0x08` branch to `sub_2C2C0`. The branch at `0x2C296..0x2C29A` is inside the State-5 selector dispatcher `sub_2C220`, not inside `sub_2C2C0`. `sub_2C220` is called from outer State 5 at `0x2B6F8`; outer State 6 separately calls `sub_2C2C0` at `0x2B718`.
+
+`loc_2C634` has one direct branch-in at `0x2C29A`, calls `sub_2C74E` at `0x2C6CC`, and that poller tail calls `sub_2C574` at `0x2C90E` for selector `0x34`. Thus the `0x2C90E` call is a State-5 descendant, not a State-6 poller. See `EVIDENCE/EL19A_SUB2C574_SECOND_CALLSITE_STATE5_TAIL_RECONCILIATION_V5_2027-01-02.md`.
+
+All claims in this older report about the temporary SCI1 RE/RIE window, checksum validation, and E3 non-writes are retained subject to this caller correction. RECORD_ONLY.
