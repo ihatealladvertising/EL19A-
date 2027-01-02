@@ -18,15 +18,18 @@ The dispatcher stores each returned R0 into `U32[FFFF821C]` in its caller delay 
 
 ### Direct status-byte exits
 
-The child loads `FFFF9BFF` into R14 at `0x2F042–0x2F046`, then tests bit 7 and bit 6:
+The child loads `FFFF9BFF` into R14 at `0x2F042–0x2F046`. SH-2 `TST` sets T when the masked result is zero, so the following `BT` instructions branch when their tested bits are **clear**:
 
-- `TST #0x80` / `BT loc_2F08E` at `0x2F048–0x2F04A`: bit 7 set skips the masking block and tests bit 6 at the common point.
-- With bit 7 clear, `TST #0x40` / `BT loc_2F080` at `0x2F04C–0x2F04E`: bit 6 set calls `sub_2B792(R4=0x21,R5=0x78)`. The child then reloads `FFFF9BFF` at `0x2F08A–0x2F08C`; the helper's R0 is not the child return.
-- If both bits are clear, the child updates the byte and stores `R14 & 0x3F` back to `FFFF9BFF` at `0x2F070–0x2F07E`. At `loc_2F08E`, the second bit-6 test is clear, so the branch at `0x2F094` exits directly through the epilogue. Final R0 is the masked byte, in the raw range `0x00–0x3F`.
-- If bit 7 is set while bit 6 is clear, the first branch reaches `loc_2F08E` without masking. The same direct epilogue path returns the original byte, `0x80–0xBF`.
-- If the bit-6 helper path is taken, the reloaded `FFFF9BFF` is tested again. If bit 6 is now clear, that reloaded byte is returned directly; if bit 6 remains set, normal processing continues.
+- `TST #0x80` / `BT loc_2F08E` at `0x2F048–0x2F04A` branches directly to the second gate when bit 7 is clear. If bit 7 is set, execution continues to the bit-6 test.
+- With bit 7 set, `TST #0x40` / `BT loc_2F080` at `0x2F04C–0x2F04E` calls `sub_2B792(R4=0x21,R5=0x78)` when bit 6 is clear. The child then reloads `FFFF9BFF` at `0x2F08A–0x2F08C`; the helper's R0 is not the child return.
+- If both bits are set, neither BT is taken. The block at `0x2F050–0x2F07E` updates related bytes and masks R14 with `0x3F`, writing that reduced value back to `FFFF9BFF`. This clears bit 6 and feeds the subsequent processing path; it is **not** a direct return of the masked value.
+- At `loc_2F08E`, `TST #0x40` / `BT loc_2F098` at `0x2F090–0x2F092` continues normal processing when bit 6 is clear. When bit 6 is set, the branch is not taken and `0x2F094` exits through the epilogue, preserving R14 in R0.
 
-These are raw RAM-byte returns, not proven enumerated states. The masked `0x00–0x3F` class includes values 0–8, so the static evidence does not establish that every selector-0x21 exit is outside the outer-state domain.
+Therefore the direct raw-byte return occurs when the byte reaching `loc_2F08E` has bit 6 set:
+- initially, bit 7 clear and bit 6 set: raw `FFFF9BFF` value in `0x40–0x7F`;
+- after the `sub_2B792` path, if the reloaded `FFFF9BFF` has bit 6 set: raw value in `0x40–0x7F` or `0xC0–0xFF`.
+
+These raw return classes are outside outer states 0–8. If the helper path reloads a byte with bit 6 clear, or the masked update path clears bit 6, processing continues instead of returning the raw byte. The valid producer/domain and meaning of `FFFF9BFF` remain unassigned.
 
 ### Explicit R0 = 1 path
 
@@ -36,7 +39,7 @@ The bounded pointer/table validation loop reaches the error edge at `0x2F10E–0
 - `0x2F124–0x2F128`: `R0 = R11` and branch to `loc_2F138`;
 - `0x2F138–0x2F140`: the nonzero R11 condition takes the direct cleanup branch to `loc_2F2F6`.
 
-The child therefore returns explicit **1** on this validation-error route. It does not return the temporary generic `sub_30830` result.
+The child therefore returns explicit **1** on this validation-error route. It does not return the temporary generic `sub_30830` result. This is the only identified selector-0x21 return class inside the outer 0–8 numerical domain; its state meaning is not assigned.
 
 ### Generic response exits and epilogue
 
