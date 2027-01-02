@@ -67,8 +67,8 @@ Both INT_ATU02_ICI0A and INT_ATU12_IMI1AE establish GBR=FFFF1054. Current workin
 | FFFF1101 | [P] PHASE_REFERENCE_RENEWAL_COUNTER | Incremented in IMI1AE before gated history shift |
 | FFFF8682.bit7 | [P] PHASE_CLASSIFICATION_HISTORY_LATCH | Gates phase history/classification behavior |
 | FFFF8687.bit7 | [P] PHASE_CAPTURE_SERVICE_REARM_STATE | Exact busy/re-arm semantics unresolved |
-| FFFF85C4 | [P] PHASE_CLASSIFICATION_CODE | Intermediate phase class/state |
-| FFFF3382 | [P] PHASE_DERIVED_CYLINDER_NUMBER_SELECTOR | Values 1–4 provisionally correspond to physical cylinders 1–4 |
+| FFFF85C4 | [P] PHASE_CLASSIFICATION_CODE | Byte 0 is written by IMI1E from the `FFFF1101`/`0x13C1E` class mapping and can also be refreshed by ICI0A from F2 via `0x13C23`; ICI0A selector path maps the class through `0x13C0F` to `FFFF3382` under admission gates |
+| FFFF3382 | [P] PHASE_DERIVED_EVENT_SLOT_SELECTOR | Internal event-slot values; GR1E/IMI1E counter composition yields slots 2,4,1,3 for counter 1–4; physical cylinder mapping and cylinder-1 sync anchor remain unproven |
 | FFFFF462.bit4 | TIER1A_IME1E | Target setup writes TIER1A=0x0010 at PC 0x24422; IMI1E request is enabled when IMF1E is set |
 
 ### FFFF1133 naming correction
@@ -119,3 +119,8 @@ The earlier §4 statement that no target setter enables TIER1A.bit4 and that IMI
 ## 2027-01-02 channel-role refinement
 
 The channel-0 ICI0A handler is retained as a reference-pulse/interval service and is a POS/crank candidate, not independently identified as the PHASE input. The distinct channel-1E PD4/TIO1E/GR1E path is the firmware-side PHASE candidate; physical ECM65-to-PD4 remains open.
+
+
+## 2027-01-02 GR1E/classifier/selector crosswalk correction
+
+The static channel-1E path now connects into the selector through `FFFF1101` → ROM `0x13C1E` → paired stores to `FFFF1146` and `FFFF85C4[0]` at `0x27560–0x27562`. The ICI0A selector consumer maps `FFFF85C4[0]` through ROM `0x13C0F` to `FFFF3382` at `0x262D6–0x262E4` when its gates pass. For counter values 1–4, class values are 3,1,4,2 and internal slots are 2,4,1,3. This is not yet a physical-cylinder mapping. See `EL19A_GR1E_PHASE_CLASS_TO_FFFF3382_EVENT_SELECTOR_TRACE_V1_2027-01-02.md`; live chronology, writer precedence and first-cylinder anchor remain open.
