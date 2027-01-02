@@ -1,0 +1,94 @@
+# EL19A Master Function Atlas V1 — ROM, runtime and Nissan correlation navigation
+
+**Target:** Nissan VERSA f501.bin / FID `8CMCKRN5` / SH7058-SH705822N  
+**Target SHA-256:** `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`  
+**Target MD5:** `46991697c502052752a2cabcb84c9e27`  
+**Annotated listing:** `EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS.lst`  
+**Listing SHA-256:** `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549` (27,045,080 bytes)  
+**Work order:** [WO90394](../CONTROL/WO90394.md), currently IN_PROGRESS.
+
+## 1. Atlas purpose
+
+The master atlas connects three target navigation dimensions—physical ROM regions R01–R31, functional code zones Z01–Z22, and the function/call/dataflow graph—with a separate, evidence-preserving Nissan correlation overlay.
+
+The intended navigation is bidirectional:
+
+`target ROM object → reader/consumer function(s) → runtime RAM fields and handoffs → Nissan A2L symbol/function/calculation cluster → relevant patent calculation/strategy stage`
+
+and
+
+`Nissan A2L/patent functional pattern → target chain fingerprint → EL19A functions and call edges → exact target ROM objects and R/Z locations`.
+
+The Nissan overlay is not a name-lookup supplement. A candidate is evaluated across target code-chain shape, arithmetic, A2L symbol/function/signal relationships and patent-disclosed stages before it is attached to exact target atlas nodes. Each evidence family retains its own status, source and counter-evidence. No composite score replaces the separate assessments.
+
+## 2. Structural graph package
+
+| Artifact | Content | Data rows |
+|---|---|---:|
+| `EL19A_MASTER_FUNCTION_INDEX_V1_2027-01-01.tsv` | WO65116 function/GBR entry candidates; candidate extents, GBR, caller/callee summary join and R/Z overlaps | 1,877 |
+| `EL19A_MASTER_FUNCTION_NODE_INDEX_V1_2027-01-01.tsv` | Stable function, address, RAM, region, zone, vector, dispatch and unresolved node IDs | 7,879 |
+| `EL19A_MASTER_FUNCTION_RELATIONSHIPS_V1_2027-01-01.tsv` | Static call, unresolved call, region/zone, ISR/vector and dispatch links | 10,374 |
+| `EL19A_MASTER_FUNCTION_ROM_ACCESS_RELATIONSHIPS_V1_2027-01-01.tsv` | Function-to-ROM effective-address observations | 1,053 |
+| `EL19A_MASTER_FUNCTION_RAM_ACCESS_RELATIONSHIPS_V1_PART1..PART6_2027-01-01.tsv` | Merged function-to-RAM access observations with source-row provenance | 22,577 |
+
+The six RAM access files are parts of one logical relationship set. Their row counts are 4,500 + 4,500 + 4,500 + 4,500 + 4,500 + 77. The base graph and the access relations are intentionally separate files; join them by stable node IDs.
+
+### Structural counts and interpretation
+
+- 1,877 WO65116 function/GBR entry candidates; 1,862 WO65120 call-summary rows.
+- 24 function entries do not obtain an exact same-label call-summary join. This is an index reconciliation count, not proof those functions have no callers.
+- 6,118 resolved static call edges and 233 unresolved indirect/unhandled call observations.
+- 342 ISR/vector edges and 17 dispatch-table target rows.
+- 3,664 region/zone membership edges (candidate interval overlaps).
+- 7,879 graph nodes; 10,374 base relationships; 1,053 ROM-access relationships; 22,577 RAM-access relationships.
+- Base graph validation recorded zero dangling endpoint references and zero duplicate edge IDs. Access-edge node references were checked against the published node index before publication; each access file was subsequently read back.
+
+**Function-boundary restriction:** WO65116 start/end pairs remain `INDEX_DERIVED_CANDIDATE_UNADJUDICATED`. R/Z membership edges are based on interval overlap using those candidate extents. They are not a universal instruction-level function census. Aliases, alternate entries, interior labels, continuation blocks, embedded literal pools, padding, post-RTS bytes and unresolved boundaries remain candidates for later pinned-LST adjudication. An unresolved indirect call is retained as an unresolved observation, not a missing call or guessed target.
+
+## 3. Prior calibration/runtime and metrology overlay
+
+The master function atlas reuses rather than rebuilds the prior cross-reference subgraph:
+
+- `EL19A_MASTER_FUNCTION_XREF_METROLOGY_NODES_V1_2027-01-01.tsv` — 305 source-scoped nodes.
+- `EL19A_MASTER_FUNCTION_XREF_METROLOGY_RELATIONSHIPS_V1_2027-01-01.tsv` — 344 directed relationships.
+- `EL19A_CALIBRATION_TO_RUNTIME_EDGE_LEDGER_V1.tsv` — 45 WO90390 runtime paths.
+
+This prior overlay remains a separate calibration/metrology layer. It does not stand in for the full function inventory or static call graph.
+
+## 4. Integrated Nissan chain / calculation / A2L / patent overlay
+
+The primary object-level crosswalk is:
+
+`EL19A_MASTER_FUNCTION_CHAIN_CALC_FUNCTION_ROM_CORRELATION_V1_2027-01-01.tsv` (15 target-object rows).
+
+Its supporting registers are:
+
+- `EL19A_MASTER_FUNCTION_NISSAN_SYMBOL_CORRELATIONS_V1_2027-01-01.tsv` — 15 symbol/function/candidate rows, including rejected and target-only candidates.
+- `EL19A_MASTER_FUNCTION_CHAIN_PATTERN_COMPARISONS_V1_2027-01-01.tsv` — 3 subsystem chain comparisons.
+- `EL19A_MASTER_FUNCTION_SYMBOL_CHAIN_COMPARISON_V1_2027-01-01.md` — detailed multi-source interpretation and next discriminators.
+- `EL19A_MASTER_FUNCTION_ATLAS_MANIFEST_V1_2027-01-01.json` — exact source hashes, donor identities, output hashes and coverage counts.
+
+### The three integrated exemplars
+
+**VTC feed-forward chain.** Target `0x0A452` is a strong calculation/function-family match to V6 `mMKPVTC/mMKPVTCL` P-gain in `KF7-393.1C[8]`: the target lookup multiplies a centered request delta and divides by 100. Target `0x0F48E` is a very strong neutral/base-duty calculation match to `mTVTBASE/mTVTBASEL` in the same donor function group: eight coolant points, near-identical compare quantization and battery-voltage normalization. US6637391B2/US6729280B2 provide feedback/feed-forward and phase/reference-learning stage comparisons. The target feed-forward BFR7B software route is established; actual PHASE receive, closed-loop phase feedback and board/solenoid endpoint remain open.
+
+**APS/TPS degraded-mode correlation.** Target `0x0F0B2` and `0x09828` correlate with V6 `mTSENNRPM` and `mTPSLMT` in native A2L function `KF7-450.50[10]`, “Software limp home”, alongside APS/TPS fault symbols. US6209518B1 and US6276331B1 provide specific staged single-sensor fail-safe, deceleration/default-position and remaining-sensor limiting stages. Target mismatch producers and gates are traced, but physical channel identities and exact speed-threshold purpose remain provisional. The target `0x0F0B2` branch is a below-threshold contribution, not a proven conventional high-side limiter.
+
+**QH0/TVO/ETC chain.** Reciprocal QH0 and TVO target table families correlate with V6/Juke symbol/axis declarations and V6 native multi-function memberships. The target `sub_36A26` weighted average, `(new×26 + old×230)>>8`, is a direct calculation-pattern match to US6276333B1 Equation 3. The patent's surrounding gate/direction sequence differs, and physical tQH0 variable identities/units remain open. The target `0x0FEE0` lookup is explicitly not assigned donor `mTATVO` (rejected false friend).
+
+### Donor/patent boundaries
+
+- V6 `64811000p2_m.a2l` is paired to its V6 image and is a Nissan SH7058RFCC reference, not the EL19A firmware/application itself.
+- Juke RFCC A2L provides symbol/axis/payload corroboration but has no native FUNCTION/FUNCTION_LIST; no donor function group is synthesized.
+- M4R-712/M4R-746 are related cross-architecture variants and are counted as one correlated functional-reference pair, not two independent confirmations.
+- Patent passages are used as specific equation/sequence comparators; no patent proves EL19A implementation or assigns a target ROM address.
+- Donor values, COMPU_METHOD units, axis conversions and physical meanings are not transferred automatically into target facts.
+
+## 5. Remaining work under WO90394
+
+1. Continue bounded pinned-LST function entry/extent adjudication, prioritizing the unresolved and cross-boundary functions touched by high-value calibration chains.
+2. Reconcile aliases, continuations, literal pools, post-RTS bytes and the 24 candidate/summary unmatched cases; preserve unresolved call and computed-dispatch observations.
+3. Extend the same chain × calculation × A2L relationship × patent-stage overlay to already-traced fuel/ignition and monitor/qualification clusters without repeating closed target-side traces.
+4. Verify all graph shards and coverage denominators, then complete WO acceptance. WO90394 remains IN_PROGRESS; no semantic exhaustiveness claim is made.
+
+**Change control:** read-only target and donor evidence integration. No ROM/LST/A2L/XML/XDF/calibration values, tooling, tests, workflows, workbook, ECU state or hardware were changed.
