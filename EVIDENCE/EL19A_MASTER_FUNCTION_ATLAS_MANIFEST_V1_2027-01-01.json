@@ -33,27 +33,27 @@
     },
     {
       "path": "EVIDENCE/WO65120_call_graph.tsv",
-      "blob_sha": "51f973fdd8d7b2c4c97ff27d6aca12aa5cf49ca1",
-      "rows": 6260,
-      "role": "Resolved call graph including fixed-helper register calls and full sequential callback sweep."
+      "blob_sha": "1fb7e20dde7f43e3f018a01ab43c9156548ea724",
+      "rows": 6345,
+      "role": "Resolved call graph after 21 fixed-helper register callsites were reclassified to sub_224EC."
     },
     {
       "path": "EVIDENCE/WO65120_function_call_summary.tsv",
-      "blob_sha": "30f09d1ef32127db5bec3b28f11db63fc8ac48d1",
-      "rows": 1993,
-      "role": "Call-summary recomputed after current fixed-helper resolution; no count mismatches."
+      "blob_sha": "f4023409f4207ac9bd1301ce84b5307d22c4c59b",
+      "rows": 2053,
+      "role": "Call-summary source recomputed from 6,345 resolved edges, zero mismatches."
     },
     {
       "path": "EVIDENCE/WO65120_call_graph_unresolved.tsv",
-      "blob_sha": "8d84b28207035b9ca21fbed306dd8534ff902c92",
-      "rows": 215,
-      "role": "Remaining unresolved register after ten fixed-helper sites removed."
+      "blob_sha": "f312e73293ad9ebb37a8b9bebca9149c5e6c29a3",
+      "rows": 192,
+      "role": "Unresolved register after 21 additional R5 fixed-helper observations were removed."
     },
     {
       "path": "EVIDENCE/WO65120_dispatch_tables.tsv",
-      "blob_sha": "ad83410b140e5bf5b474b945fe1f26c72c59870d",
-      "rows": 147,
-      "role": "Four table populations including 122 off_2187C sequential callback slots."
+      "blob_sha": "23c76073e1507da73dd0e9b2208a304b3a524e9e",
+      "rows": 209,
+      "role": "Dispatcher/callback inventory with 122-entry TRAPA62 and 62-entry ATU31 full-table sweeps."
     },
     {
       "path": "EVIDENCE/WO65120_isr_dispatch_map.tsv",
@@ -88,6 +88,18 @@
       "blob_sha": "d470bb26ca88e128a21e02173f1e72a2b2ff15a9",
       "lines": 58,
       "role": "Pinned-LST and WO65031 proof for ten fixed-helper register callsites in sub_20DCE; eight R11 calls to 0x2245C and two R9 calls to 0x21F3C."
+    },
+    {
+      "path": "EVIDENCE/EL19A_SUB_86D9C_R5_FIXED_HELPER_CALLSITE_RESOLUTION_2027-01-02.md",
+      "blob_sha": "667eb1d9cf9af093274c73ecf73aac5363d3f2d3",
+      "lines": 62,
+      "role": "Target-proven helper-register provenance and source-PC mapping for 21 sub_86D9C callsites."
+    },
+    {
+      "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RELATIONSHIP_EDGE_ID_COLLISION_REPAIR_2027-01-02.md",
+      "blob_sha": "7f8ca6f8ec768436bf2bec92d8328271a3ff4d68",
+      "lines": 23,
+      "role": "Audit record for two duplicate relationship-ID corrections; only IDs changed."
     }
   ],
   "metrology_prior_inputs": [
@@ -226,21 +238,21 @@
   "outputs": [
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_INDEX_V1_2027-01-01.tsv",
-      "blob_sha": "1ae5f353cfd5b1e089715aa836f3245feb5567ac",
+      "blob_sha": "127e835dbfa4a24cc4fe45d4cf5811f162191d6f",
       "rows": 1878,
-      "role": "Locally adjudicated function-entry index after batch06; 1,878 retained entries, including the new loc_B0060 callback; whole-ROM function census remains incomplete."
+      "role": "Locally adjudicated function-entry index after batch06 and subsequent fixed-helper target reconciliation; 1,878 retained entries; whole-ROM function census remains incomplete."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_NODE_INDEX_V1_2027-01-01.tsv",
-      "blob_sha": "c291e1c452f190b545aa46eba8282ec647fab511",
-      "rows": 7937,
-      "role": "Current nodes for function entries, code/basic-block labels, both callback tables and their pointer words, embedded code-pointer table, and non-code BSR observations."
+      "blob_sha": "ae419658df43040ad66fbadacc61a78c11acb437",
+      "rows": 7916,
+      "role": "Current node index after resolving 21 sub_86D9C fixed-helper callsites; 21 unknown-target nodes removed and original callsite nodes retained as resolved."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RELATIONSHIPS_V1_2027-01-01.tsv",
-      "blob_sha": "b2ad1dafdf70afcd6a5972df159cee2eb538d62d",
+      "blob_sha": "9faa9abfcb0a126295b1822b378ce51081676de8",
       "rows": 10696,
-      "role": "Current typed provenance graph; integrates both sequential callback tables, literal/BSRF call targets and corrected function ownership; zero dangling endpoints or duplicate IDs."
+      "role": "Current typed provenance graph after 21 fixed-helper call edges and two identifier-only collision repairs; zero dangling endpoints and unique relationship IDs."
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_ROM_ACCESS_RELATIONSHIPS_V1_2027-01-01.tsv",
@@ -300,9 +312,9 @@
     },
     {
       "path": "EVIDENCE/EL19A_MASTER_FUNCTION_ATLAS_V1_2027-01-01.md",
-      "blob_sha": "e12ae8dac29e8a3718668a9c899c9632ae52202a",
-      "lines": 408,
-      "role": "Master Atlas including batch06 candidate decisions, both separate callback-table sweeps, call/access ownership and current integrated product counts."
+      "blob_sha": "3c92c19fb9df3df52069529601f0afe1aee5001e",
+      "lines": 433,
+      "role": "Master Atlas including batch06, both sequential callback sweeps, fixed-helper callsite reconciliation through §21 and graph integrity repair."
     },
     {
       "path": "EVIDENCE/EL19A_FUNCTION_BOUNDARY_ADJUDICATION_BATCH_01_2027-01-02.md",
@@ -330,21 +342,21 @@
     },
     {
       "path": "EVIDENCE/WO65120_call_graph.tsv",
-      "blob_sha": "4a376802eb7083bba35c59c7e563c9a2961a9e5b",
-      "rows": 6324,
-      "role": "Adjudicated WO65120 resolved call graph including the 122-entry TRAPA62 sweep, 62-entry ATU31 sweep, fixed helper targets and BSRF/literal-backed target resolutions."
+      "blob_sha": "1fb7e20dde7f43e3f018a01ab43c9156548ea724",
+      "rows": 6345,
+      "role": "Adjudicated WO65120 resolved call graph after the 21-call sub_86D9C fixed-helper cluster reconciliation."
     },
     {
       "path": "EVIDENCE/WO65120_function_call_summary.tsv",
-      "blob_sha": "277bcf1a7d5c6826ba44182bd3d592f757225729",
+      "blob_sha": "f4023409f4207ac9bd1301ce84b5307d22c4c59b",
       "rows": 2053,
-      "role": "Recomputed 2,053-row summary; zero incoming/outgoing mismatches against 6,324 resolved call-target edges."
+      "role": "Recomputed 2,053-row call summary; zero incoming/outgoing mismatches against 6,345 resolved call-target edges."
     },
     {
       "path": "EVIDENCE/WO65120_call_graph_unresolved.tsv",
-      "blob_sha": "833ed632aa916c62f120f1b2fbcbe495d40e84fa",
-      "rows": 213,
-      "role": "213 remaining whole-image indirect/unhandled call observations after resolving fixed callback/helper targets."
+      "blob_sha": "f312e73293ad9ebb37a8b9bebca9149c5e6c29a3",
+      "rows": 192,
+      "role": "192 remaining whole-image indirect/unhandled call observations after resolving 21 additional fixed-helper sites."
     },
     {
       "path": "EVIDENCE/WO65120_dispatch_tables.tsv",
@@ -393,6 +405,18 @@
       "blob_sha": "7e92887e9af31e43a0d6b1a55f5de9c9765eedad",
       "lines": 80,
       "role": "Pinned-listing review of the 20 remaining index-only candidates, callback owner/table integration for all 62 off_21760 slots, locally adjudicated function extents, call ownership and source-PC access reattribution."
+    },
+    {
+      "path": "EVIDENCE/EL19A_SUB_86D9C_R5_FIXED_HELPER_CALLSITE_RESOLUTION_2027-01-02.md",
+      "blob_sha": "667eb1d9cf9af093274c73ecf73aac5363d3f2d3",
+      "lines": 62,
+      "role": "Pinned-listing proof that 21 R5-indirect callsites in the sub_86D9C indexed interval restore fixed helper pointer 0x224EC from a stack slot populated by off_8755C."
+    },
+    {
+      "path": "EVIDENCE/EL19A_MASTER_FUNCTION_RELATIONSHIP_EDGE_ID_COLLISION_REPAIR_2027-01-02.md",
+      "blob_sha": "7f8ca6f8ec768436bf2bec92d8328271a3ff4d68",
+      "lines": 23,
+      "role": "Identifier-only repair of duplicate R1 and Z1 relationship IDs on the loc_B0060 membership edges; semantic fields unchanged."
     }
   ],
   "correlation_counts": {
@@ -607,7 +631,7 @@
       ]
     },
     "master_relationship_graph": {
-      "blob_sha": "b2ad1dafdf70afcd6a5972df159cee2eb538d62d",
+      "blob_sha": "9faa9abfcb0a126295b1822b378ce51081676de8",
       "rows": 10696,
       "unique_edge_ids": 10696,
       "populated_endpoint_rows": 10696,
@@ -619,16 +643,19 @@
       "families": {
         "R": 1880,
         "Z": 1769,
-        "C": 6324,
-        "U": 213,
-        "I": 279,
-        "LEGACY_POINTER_MAP": 2,
+        "C": 6260,
+        "U": 192,
+        "I": 281,
         "D": 25,
         "T": 2,
         "P": 2,
         "A": 3,
         "F": 4,
-        "CBT": 192,
+        "CBT": 127,
+        "ABT": 3,
+        "ATU": 124,
+        "FIXEDJSR": 22,
+        "BSRF": 1,
         "OWN": 1
       },
       "callback_table_ownership_edges": 8,
@@ -638,7 +665,7 @@
       "callback_slot_target_edges": 184,
       "callback_table_word_nodes": 62,
       "callback_table_owner_nodes": 2,
-      "notes": "The graph contains two separate sequential full-table callback sweeps: 122-entry TRAPA62/off_2187C and 62-entry ATU31/off_21760. The ATU31 table words at 0x21760-0x21854 are callback entry words, not CPU vector slots. The remaining 279 broad pointer-map rows are still unadjudicated for CPU-vector ownership."
+      "notes": "The graph contains the two distinct sequential full-table callback sweeps: 122-entry TRAPA62/off_2187C and 62-entry ATU31/off_21760. The ATU31 words are callback entry words, not CPU vector slots. The remaining 279 broad pointer-map rows are unadjudicated for CPU-vector ownership. Twenty-one additional sub_86D9C fixed-helper register calls are now resolved; duplicate R1/Z1 IDs on the loc_B0060 membership rows were re-keyed without changing semantics."
     },
     "bounded_access_reattribution": {
       "date": "2027-01-02",
@@ -674,13 +701,13 @@
     "function_summary_reconciliation": {
       "summary_rows": 2053,
       "graph_summary_mismatches": 0,
-      "call_graph_outgoing_edges": 6324,
-      "call_graph_incoming_edges": 6324,
+      "call_graph_outgoing_edges": 6345,
+      "call_graph_incoming_edges": 6345,
       "exact_shared_labels": 1865,
       "index_only_labels": 13,
       "summary_only_labels": 188,
       "function_index_summary_count_mismatches": 0,
-      "notes": "Summary recomputed from the adjudicated graph including both callback sweeps, the fixed literal JSR 0x20F5A and BSRF 0xABACE. Summary-only labels include callback-table targets and internal code labels; they are not blanket function promotions."
+      "notes": "Summary recomputed from the adjudicated graph including both sequential callback sweeps, fixed literal/register calls, BSRF target and 21 R5 stack-restored calls from sub_86D9C to sub_224EC. Summary-only labels include callback-table targets and internal code labels; they are not blanket function promotions."
     },
     "full_function_census_complete": false,
     "z17_child_to_dtc_mapping_complete": false,
@@ -1157,6 +1184,90 @@
         "Z17 child-to-DTC/slot mapping remains open",
         "orphan code islands 0x3675C and 0xAF5B0 remain unpromoted"
       ]
+    },
+    "sub_86D9C_fixed_helper_resolution": {
+      "status": "TARGET_PROVEN_FIXED_HELPER_REGISTER_CALLSITES",
+      "report_blob_sha": "667eb1d9cf9af093274c73ecf73aac5363d3f2d3",
+      "caller": "sub_86D9C",
+      "caller_extent_status": "INDEX_DERIVED_CANDIDATE_UNADJUDICATED",
+      "target": "sub_224EC",
+      "target_address": "0x224EC",
+      "target_extent_status": "INDEX_DERIVED_CANDIDATE_UNADJUDICATED",
+      "register": "R5",
+      "literal": "0x000224EC",
+      "literal_load_pcs": [
+        "0x873A8",
+        "0x873D4"
+      ],
+      "stack_store_pcs": [
+        "0x873B0",
+        "0x873DA"
+      ],
+      "stack_slot": "@(-h'FF1C+arg_FF58,r15)",
+      "callsites": [
+        "0x873B8",
+        "0x873C2",
+        "0x873E6",
+        "0x873F4",
+        "0x87412",
+        "0x87422",
+        "0x87442",
+        "0x8744E",
+        "0x8746C",
+        "0x8747A",
+        "0x8748A",
+        "0x87498",
+        "0x874A6",
+        "0x874B4",
+        "0x874C2",
+        "0x874D0",
+        "0x874E0",
+        "0x87580",
+        "0x8759E",
+        "0x875AE",
+        "0x875BE"
+      ],
+      "callsites_resolved": 21,
+      "unresolved_observations_removed": 21,
+      "fixed_call_edges_added": 21,
+      "unknown_target_nodes_removed": 21,
+      "master_function_index_rows": 1878,
+      "master_node_rows": 7916,
+      "master_relationship_rows": 10696,
+      "resolved_call_graph_rows": 6345,
+      "unresolved_rows": 192,
+      "summary_rows": 2053,
+      "caller_calls_out": 45,
+      "target_calls_in": 622,
+      "access_rows_changed": false,
+      "function_extents_changed": false,
+      "physical_semantics_inferred": false
+    },
+    "relationship_edge_id_collision_repair": {
+      "status": "IDENTIFIER_ONLY_REPAIR",
+      "report_blob_sha": "7f8ca6f8ec768436bf2bec92d8328271a3ff4d68",
+      "duplicate_ids_before": [
+        "R1",
+        "Z1"
+      ],
+      "rekeyed": [
+        {
+          "node": "FN_0B0060",
+          "relationship_type": "FUNCTION_TO_PHYSICAL_REGION_MEMBERSHIP",
+          "old_id": "R1",
+          "new_id": "R1904"
+        },
+        {
+          "node": "FN_0B0060",
+          "relationship_type": "FUNCTION_TO_FUNCTIONAL_ZONE_MEMBERSHIP",
+          "old_id": "Z1",
+          "new_id": "Z1773"
+        }
+      ],
+      "relationship_rows": 10696,
+      "unique_edge_ids": 10696,
+      "duplicate_edge_ids": 0,
+      "semantic_fields_changed": false
     }
   },
   "patent_sources": [
