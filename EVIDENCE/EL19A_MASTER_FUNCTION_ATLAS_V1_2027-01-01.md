@@ -459,3 +459,12 @@ The 43 remaining R6 calls are itemized in `EL19A_R6_INDIRECT_CALL_RECONCILIATION
 - Replaced eight unresolved call observations/typed edges with eight stack-proven resolved edges. WO65120 now has **6,420 resolved edges**, **132 unresolved observations** (24 R6 and 108 non-R6), and the **2,068-row** call summary. The master function index remains **1,878** rows; node index becomes **7,856** after removing eight unknown-target placeholders; typed relationships remain **10,711** rows.
 - Updated only call-count fields for `sub_6664A`, `sub_543CC`, `sub_220C0`, and `sub_224EC`. Existing function extents remain index-derived candidates; no function entry or semantic identity is promoted.
 - Whole-ROM function census, Z17 child-to-DTC/slot mapping, remaining 24 R6 calls, 108 non-R6 observations, and pointer-map ownership questions remain open. No ROM, calibration, A2L, XML/XDF, annotated listing, ECU state or hardware was changed.
+
+
+## 25. R6 indirect-call reconciliation — batch 10 (2027-01-02)
+
+- Added [batch 10 evidence report](EL19A_R6_INDIRECT_CALL_RECONCILIATION_BATCH_10_2027-01-02.md), pinned to the exact NEXT6_16 annotated listing.
+- Resolved two R6-indirect calls in the indexed `sub_808BC` owner interval: `0x80D34` and `0x80D64` both target `sub_71F74`. Each site reloads `[SP+0x14]`, seeded by the literal `off_80DF4 = 0x71F74` load and saved in the delay slot of the preceding direct `JSR @R6` call to that same helper.
+- Replaced two unresolved call observations/typed edges with two stack-proven call relationships. The function index remains **1,878 rows**; the node index becomes **7,854 nodes** after removing two unknown-target placeholders; typed relationships remain **10,711 rows**.
+- WO65120 now contains **6,422 resolved call-target edges**, **130 unresolved observations** (**22 R6 + 108 non-R6**), and the **2,068-row** call summary. Only call counters for indexed owner `sub_808BC` and target `sub_71F74` were incremented.
+- The current `sub_808BC` extent remains an index-derived candidate; this pass does not adjudicate that boundary. Branch feasibility, runtime invocation and helper semantics remain unproven. The three neighboring sites that only reload caller-supplied `[SP+0x20]` remain unresolved. No ROM/calibration/A2L/XML/XDF/annotated-listing/ECU/hardware changes.
