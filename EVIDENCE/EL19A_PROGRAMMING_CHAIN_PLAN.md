@@ -478,3 +478,11 @@ See `EL19A_PATH_B_SELECTOR12_SUB_2F6E8_RETURN_CONTRACT_V32_2027-01-02.md`.
 
 Selector 0x12 / sub_2F6E8 splits between validation-error sub_30830 and success sub_2B734. Both return generic message-state R0 through one preserving epilogue, outside outer states 0–8. No runtime event/failure inferred.
 
+
+
+## 2027-01-02 V33 — State-6 selector-0xA4 return contract
+
+See `EL19A_PATH_B_SELECTOR_A4_SUB_2F864_RETURN_CONTRACT_V33_2027-01-02.md`.
+
+Selector 0xA4 / sub_2F864 has generic message-state returns, the direct sub_2B792(R4=A4,R6=3) class (0x0A or FFFF82E4|0x80), and two fixed store-index returns (0x674 and 0x8D). All traced completed exits are outside outer states 0–8. No runtime event/failure inferred.
+
