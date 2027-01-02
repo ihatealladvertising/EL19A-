@@ -1,5 +1,5 @@
 # WO65120 call graph and ISR/dispatcher scheduler map
-# generator_version: WO65120-CALLGRAPH-1.2.0-ADJUDICATED-R6-B10
+# generator_version: WO65120-CALLGRAPH-1.2.0-ADJUDICATED-R6-B11
 # rom_path: EVIDENCE/VERSA f501.bin
 # rom_md5: 46991697c502052752a2cabcb84c9e27
 # rom_sha256: bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a
@@ -2432,6 +2432,7 @@ sub_51274	000512C4	bsr_direct	sub_50D92	00050D92	sub_50D92	bsr sub_50D92	base=00
 sub_51274	000512E0	bsr_direct	sub_50D92	00050D92	sub_50D92	bsr sub_50D92	base=00050D92
 sub_51274	000512EE	bsr_direct	sub_50DC2	00050DC2	sub_50DC2	bsr sub_50DC2	base=00050DC2
 sub_51274	00051306	jsr_reg_ann	sub_224EC	000224EC	sub_224EC	jsr @r6 ; sub_224EC	base=000224EC
+sub_51274	00051310	jsr_reg_stack	sub_224EC	sub_224EC	sub_224EC	jsr @r6	R6_stack_provenance=R6 from literal off_513A4 (=0x224EC) loaded at 00051300; saved to [SP] in delay slot at 00051308; reload=0005130E;target=sub_224EC;evidence=EVIDENCE/EL19A_R6_INDIRECT_CALL_RECONCILIATION_BATCH_11_2027-01-02.md
 sub_51274	00051334	bsr_direct	sub_50D92	00050D92	sub_50D92	bsr sub_50D92	base=00050D92
 sub_51274	00051358	bsr_direct	sub_50D92	00050D92	sub_50D92	bsr sub_50D92	base=00050D92
 sub_51274	00051366	bsr_direct	sub_50DC2	00050DC2	sub_50DC2	bsr sub_50DC2	base=00050DC2
@@ -5502,8 +5503,11 @@ sub_A6B30	000A6CFE	jsr_reg_ann	sub_A58AE	000A58AE	sub_A58AE	jsr @r3 ; sub_A58AE	
 sub_A6B30	000A6DC0	bsr_direct	sub_A6A44	000A6A44	sub_A6A44	bsr sub_A6A44	base=000A6A44
 sub_A6E1C	000A6E6A	jsr_reg_ann	sub_227E4	000227E4	sub_227E4	jsr @r2 ; sub_227E4	base=000227E4
 sub_A6E1C	000A6EF4	jsr_reg_ann	sub_227E4	000227E4	sub_227E4	jsr @r6 ; sub_227E4	base=000227E4
+sub_A6E1C	000A6F04	jsr_reg_stack	sub_227E4	sub_227E4	sub_227E4	jsr @r6	R6_stack_provenance=R6 from literal off_A70F8 (=0x227E4) loaded at 000A6EF2; saved to [SP+0x10+var_C] in delay slot at 000A6EF6; reload=000A6F02;target=sub_227E4;evidence=EVIDENCE/EL19A_R6_INDIRECT_CALL_RECONCILIATION_BATCH_11_2027-01-02.md
 sub_A6E1C	000A6FFA	jsr_reg_ann	sub_2272E	0002272E	sub_2272E	jsr @r2 ; sub_2272E	base=0002272E
 sub_A6E1C	000A703C	jsr_reg_ann	sub_227E4	000227E4	sub_227E4	jsr @r6 ; sub_227E4	base=000227E4
+sub_A6E1C	000A7048	jsr_reg_stack	sub_227E4	sub_227E4	sub_227E4	jsr @r6	R6_stack_provenance=R6 from literal off_A70F8 (=0x227E4) loaded at 000A703A; saved to [SP+0x10+var_C] in delay slot at 000A703E; reload=000A7046;target=sub_227E4;evidence=EVIDENCE/EL19A_R6_INDIRECT_CALL_RECONCILIATION_BATCH_11_2027-01-02.md
+sub_A6E1C	000A7052	jsr_reg_stack	sub_227E4	sub_227E4	sub_227E4	jsr @r6	R6_stack_provenance=R6 from literal off_A70F8 (=0x227E4) loaded at 000A703A; saved to [SP+0x10+var_C] in delay slot at 000A703E; reload=000A7050;target=sub_227E4;evidence=EVIDENCE/EL19A_R6_INDIRECT_CALL_RECONCILIATION_BATCH_11_2027-01-02.md
 sub_A6E1C	000A70D6	jsr_reg_ann	sub_2272E	0002272E	sub_2272E	jsr @r2 ; sub_2272E	base=0002272E
 sub_A7150	000A72FC	bsr_direct	sub_A7124	000A7124	sub_A7124	bsr sub_A7124	base=000A7124
 sub_A734E	000A7372	bsr_direct	sub_A7330	000A7330	sub_A7330	bsr sub_A7330	base=000A7330
