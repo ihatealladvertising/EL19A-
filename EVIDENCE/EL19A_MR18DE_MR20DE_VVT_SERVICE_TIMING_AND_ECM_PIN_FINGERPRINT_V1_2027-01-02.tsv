@@ -1,0 +1,14 @@
+fingerprint	service_value_or_behavior	derived_physical_constraint	F501_correlation	confidence_and_limit
+Intake valve opening	8deg ATDC minimum; 32deg BTDC VVT ON	40deg crank advance between documented endpoints; 20deg camshaft rotation	0x0AF72 raw request/correction path is the leading VTC schedule candidate; raw Z has no target deg transform	High mechanical-system match; no raw-count conversion
+Intake valve closing	52deg ABDC minimum; 12deg ABDC VVT ON	Same 40deg crank advance; intake event duration unchanged	Confirms phase shift rather than duration change	High mechanical-system match
+Intake duration	224deg crank in Nissan service table	Constant operating angle through phaser travel	Do not alter cam-lobe duration or call AF72 a lift/duration surface	Service specification
+Exhaust opening	25deg BBDC in both states	Fixed exhaust timing	Single intake cam phaser; no exhaust target surface implied	Service specification
+Exhaust closing	7deg ATDC in both states	Fixed exhaust timing; 212deg exhaust duration in service table	Single intake cam phaser	Service specification
+PHASE input	MR18DE 2009 Z12 harness F26 pin3 -> ECM connector F8 terminal65	Expected camshaft-position/phase input into ECM	Firmware PHASE receiver and consumer not identified; active ICI0A is crank/POS candidate	Strong external interface reference; target PCB/MCU join open
+IVT output	Harness F41 pin2 -> ECM F8 terminal73; F41 pin1 battery feed	ECM duty controls hydraulic IVT solenoid	F501 software PB5/TO7B Channel7B output path found; PB5-to-terminal73 PCB net not proven	Strong external interface and software function match; physical join open
+Solenoid direction	Longer ON pulse advances; shorter ON pulse retards; equal ON/OFF holds	ON-duty sign and hold condition are physically constrained	Must map timer polarity and board inversion before interpreting PB5 compare direction	Nissan MR18DE system manual
+0x0AF72	8x8 raw UBYTE request/correction, Z 128..188; final RPM row neutral	Could represent phase request schedule but not proven degrees or full stroke	Pair with 0x0ADF2, temperature/state gated, downstream to BFR7B PWM	Leading request surface; no raw-to-angle scale
+0x0ADF2	8x8 UBYTE all 0x80	Neutral companion	Used paired with 0x0AF72	Keep stock
+0x0A452	8x8 UBYTE; multiply centered request by gain and divide by 100	P-term conditioning function	No measured PHASE input shown in this specific arithmetic	Hold numeric edits
+0x0EA5C	8x1 UBYTE all zero	Secondary request-difference term neutral in stock	Zero lookup -> neutral 0x80 contribution	Keep stock; do not activate
+0x0F48E	8-point ECT curve [72,80,87,96,103,107,113,131]; timer 0.3900% per count before full command summation/normalization	Strong neutral/base-duty curve analogue; service hold point requires equal ON/OFF at solenoid	sub_AF014 adds curve to dynamic base; V6 mTVTBASE analogy	High function/calculation match; not standalone final coil-duty
