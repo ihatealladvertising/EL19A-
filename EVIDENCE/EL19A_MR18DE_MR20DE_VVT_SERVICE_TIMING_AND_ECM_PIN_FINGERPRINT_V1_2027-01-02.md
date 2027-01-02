@@ -70,22 +70,27 @@ Exhaust duration remains 212° by the service chart and its events are fixed. Th
 
 The 2009 Z12 MR18DE Engine Control System service manual gives an explicit harness-to-ECM connector cross-reference:
 
-| Physical signal | Vehicle harness connector | ECM connector | ECM terminal |
-|---|---|---|---:|
-| Camshaft position sensor (PHASE), signal | F26 pin 3 | F8 | **65** |
-| IVT control solenoid output | F41 pin 2 | F8 | **73** |
-| IVT solenoid supply | F41 pin 1 | battery voltage | — |
+The C11-family MR18DE wiring reference gives the more relevant connector-side sensor split:
 
-The same manual says:
-- The ECM receives crankshaft position, camshaft position, engine speed and coolant-temperature inputs for intake-VVT control.
-- The actuator is hydraulically controlling cam phase continuously while the intake valve's operating angle remains fixed.
-- The ECM drives the IVT solenoid using ON/OFF pulse-duty signals.
-- Longer solenoid ON pulse width advances valve angle; shorter pulse width retards it.
+| Signal | C11 harness connector | ECM terminal | Function |
+|---|---|---:|---|
+| Camshaft position sensor PHASE | F21 pin 3 | **65** | Camshaft phase signal input |
+| PHASE sensor supply | F21 pin 1 | **78** | 5-V sensor supply |
+| PHASE sensor ground | F21 pin 2 | **63** | Sensor ground |
+| Crankshaft position sensor POS | F15 pin 3 | **61** | Crank/POS signal input |
+| POS sensor supply | F15 pin 1 | **75** | 5-V sensor supply |
+| POS sensor ground | F15 pin 2 | **62** | Sensor ground |
+
+The C11 MR18DE ECM terminal inspection table separately identifies terminal **73** as the intake valve timing control solenoid output. A 2007 Versa MR18DE wiring/diagnosis manual independently traces the IVT solenoid output to ECM terminal 73 (connector F23 pin 2 in that manual's harness drawing). A 2009 Z12 MR18DE manual also maps PHASE to terminal 65 and IVT output to terminal 73, but uses different F26/F41 connector names. Those Z12 connector labels must not be transferred to the C11 harness.
+
+The MR18DE system description says the ECM receives crankshaft position, camshaft position, engine speed and coolant-temperature inputs for intake-VVT control. The actuator hydraulically controls cam phase continuously while intake operating duration remains fixed. The solenoid is driven using ON/OFF pulse duty:
+- Longer solenoid ON pulse width advances valve angle.
+- Shorter ON pulse width retards valve angle.
 - Equal ON and OFF pulse widths stop oil flow and hold the present cam position.
 
-This is the most useful physical/control fingerprint for the F501 analysis. It establishes what external ECM terminal 65 and 73 are expected to mean on the MR18DE harness, and the sign of the solenoid's action at the valve itself.
+This is the most useful physical/control fingerprint for the F501 analysis. It separates the external POS/crank signal (C11 terminal 61) from the external PHASE signal (C11 terminal 65), while identifying terminal 73 as the IVT output. That lets the software input investigation be constrained to the distinct PHASE receiver, rather than misclassifying the known ICI0A crank/POS path.
 
-**Applicability boundary:** the cited electrical page is from a 2009 Z12 MR18DE manual. It is strong same-engine service evidence, not a board schematic or an exact F501 part-number wiring diagram. The user's 2008 application should be pinned against its exact harness/ECM part-number documentation before treating connector cavities as guaranteed identical.
+**Applicability boundary:** these are same-engine C11 MR18DE service references plus a 2007 Versa service reference for terminal 73. The exact 2008 F501 ECM part-number/board net still needs its own harness/pin and PCB confirmation; these manuals do not identify the SH7058 package leads or prove PB5 is wired to terminal 73.
 
 ## 4. Correlation with the EL19A target path
 
@@ -191,7 +196,11 @@ Given the one-shot constraint, retain stock VVT cells and axes until those joins
 
 1. Nissan 2009 Versa MR18DE Engine Mechanical Service Manual, revision October 2008, EM-227 / Valve Timing. The table gives `a=212`, `b=224`, `c=-8 (32)`, `d=52 (12)`, `e=7`, `f=25`; parentheses mean valve-timing control ON.  
    https://manualzilla.com/doc/6016839/em-139---4-8-15-16-23-42
-2. Nissan 2009 Z12 MR18DE Engine Control System Service Manual, EC-78/79 and EC-132–134. System description states the ECM receives crank, cam PHASE, RPM and ECT signals and sends ON/OFF pulse-duty to the IVT solenoid; longer ON advances, shorter ON retards, equal ON/OFF holds; F26-3 maps to ECM F8-65 and F41-2 maps to ECM F8-73.  
+2. Nissan C11 MR18DE service wiring/ECU-diagnosis manual, EC-1005: PHASE F21-3 maps to ECM terminal 65; POS F15-3 maps to ECM terminal 61, with separate 5-V and ground pins. The ECM terminal inspection identifies 73 as the IVT solenoid output.  
+   https://www.zinref.ru/avtomobili/Nissan/001_00_00_Nissan_Tiida_C11_Service_Manual_ENGLISH/587.htm
+3. Nissan 2007 Versa MR18DE Engine Control System Service Manual, EC-173–175: longer ON pulse advances, shorter pulse retards, equal ON/OFF holds; the IVT solenoid output is ECM terminal 73 (F23 pin 2 in that manual's wiring).  
+   https://ww2-secure.justanswer.com/uploads/fixurnissan/2011-06-30_192413_07_versa_p0075_ivt_solenoid.pdf
+4. Nissan 2009 Z12 MR18DE Engine Control System Service Manual, EC-78/79 and EC-132–134: independent same-engine corroboration of the control algorithm and terminal 65/73 roles, but with variant-specific F26/F41 connector labels. Do not transfer those connector names to C11.  
    https://www.manualzz.com/doc/36272793/nissan-mr18de-engine-control-system-service-manual
 3. Nissan MR20DE service timing data, SM9E-1B16U0 / EM-139 equivalent, same PBIC4542E diagram and values.  
    https://valvulita.com/sites/default/files/manual_de_servicio_nissan_mr20de.pdf
