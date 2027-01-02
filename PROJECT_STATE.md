@@ -1971,3 +1971,7 @@ The static caller/state audit in `EVIDENCE/EL19A_PATHB_OUTER_STATE5_BOOTSTRAP_GA
 ## 2027-01-02 — FFFF82E0.bit2 indexed-RMW audit
 
 `EVIDENCE/EL19A_FFFF82E0_BIT2_INDEXED_RMW_AND_FIRST_SEED_AUDIT_V7_2027-01-02.md` resolves the effective destinations for unresolved-xref GBR=`FFFF82E0` byte-RMW rows. None sets E0.bit2; `sub_2C0EA@0x2C0F2` only clears bits2/3, `sub_2B88A` sets bit6, `INT_SCI1_TEI1` sets bit1/clears bit0, and the other rows target E1/E3/E0+4 or E0.bit0. This closes that indexed-RMW population only; first post-boot bit2 seed remains open in computed/indirect/external/alternate contexts. RECORD_ONLY; flash chain NO-GO.
+
+## 2027-01-02 — V8: SCI1 parser first-setter for FFFF82E0.bit2
+
+`EVIDENCE/EL19A_FFFF82E0_BIT2_SCI1_PARSER_FIRST_SEED_AND_STATE5_BOOTSTRAP_RECONCILIATION_V8_2027-01-02.md` supersedes V6's claim of a fixed-ROM bootstrap barrier. `sub_2B9A4` sets E0.bit2 at `0x2BB20` when its internal `U32[FFFF8218]` parser state is 3. The parser itself enters state3 when `U8[FFFF8107]==0` at `0x2BADA..0x2BB0C`; next parser invocation sets E0.bit2 and advances state to4. Selected boot zeroes the parser state but later outer-state1 setup enables SCI1 RIE/RE and clears the E3 gates for the RXI1 parser. The outer State-2 gate can then progress subject to checksum/header conditions. Static only; no accepted receive stream or runtime transition observed. Full flash chain remains NO-GO.
