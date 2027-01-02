@@ -120,7 +120,7 @@ The match now has multiple independent layers:
 | Duty controls phase | More ON time advances; less ON time retards; equal halves hold | Channel-7B timer compare and 0x0F48E output conditioning | Strong command-class match; MCU-to-terminal polarity still open |
 | Temperature-dependent neutral behavior | Hydraulic phaser and solenoid response are temperature dependent | 0x0F48E is coolant-indexed; V6 A2L comparator calls mTVTBASE neutral-position duty ratio | Strong function/calculation analogy; physical duty still to be measured |
 
-This strengthens the identification of the software subsystem as MR18DE-style intake IVT control. It does **not** establish that PB5 is wired to F8 terminal 73 on the actual F501 PCB, or that F8 terminal 65 reaches any particular SH7058 package pin.
+This strengthens the identification of the software subsystem as MR18DE-style intake IVT control. It does **not** establish that PB5 is wired to ECM terminal 73 on the actual F501 PCB, or that ECM terminal 65 reaches any particular SH7058 package pin.
 
 ## 5. What the physical fingerprint does to each calibration candidate
 
@@ -169,8 +169,8 @@ The service manual confirms that a cam-phase input exists in the expected ECM in
 
 The service fingerprint narrows the next target-side work; it does not justify a tune-value change.
 
-1. **PHASE receiver:** follow the MR18DE F8 terminal-65 input through the exact F501 board/net and identify the SH7058 package input, capture/port configuration, edge stream and its consumers. Do not reuse the crank/POS ICI0A path as PHASE without signal-source proof.
-2. **IVT output net:** follow SH7058 PB5/TO7B through the F501 board driver to F8 terminal 73 / F41 pin 2. Identify any transistor inversion so a higher MCU compare/duty is not automatically assumed to mean a longer ON pulse at the solenoid.
+1. **PHASE receiver:** follow the MR18DE ECM terminal-65 PHASE input through the exact F501 board/net and identify the SH7058 package input, capture/port configuration, edge stream and its consumers. Do not reuse the crank/POS ICI0A path as PHASE without signal-source proof.
+2. **IVT output net:** follow SH7058 PB5/TO7B through the F501 board driver to the C11 IVT solenoid connector input served by ECM terminal 73 (do not import the Z12 F41 pin label). Identify any transistor inversion so a higher MCU compare/duty is not automatically assumed to mean a longer ON pulse at the solenoid.
 3. **Complete hold-duty calculation:** reconstruct every base, correction, supply-normalization and timer-polarity term through the actual terminal output. Check that the service-described equal ON/OFF hold point is represented by the complete command under the correct operating state.
 4. **Physical angle limits:** use 0–40° crank advance (0–20° camshaft rotation) as the service mechanical envelope only after the minimum and advanced reference positions are confirmed for the exact fitted phaser/sprocket. It is not an AF72 raw axis conversion.
 5. **Target schedule:** derive the engine's desired phase versus stock/Stage-1 RPM and its true normalized operating coordinate only after those coordinates are mapped. Then determine the required advance within the hardware envelope from valid engine torque/airflow/combustion evidence.
