@@ -269,3 +269,7 @@ Use `EVIDENCE/EL19A_SUB2C574_SECOND_CALLSITE_STATE5_TAIL_RECONCILIATION_V5_2027-
 ## 2027-01-02 — First State-5 entry / E0.bit2 bootstrap barrier
 
 Use `EVIDENCE/EL19A_PATHB_OUTER_STATE5_BOOTSTRAP_GATE_AND_PACKET_COPY_CYCLE_V6_2027-01-02.md` as controlling. Selected boot zeroes `[FFFF8000,FFFF8474)`, including `U32[FFFF821C]` and `FFFF82E0..E3`. Outer State 2 reaches State 3 only when `FFFF82E0.bit2` is set; with it clear the state remains 2. State-4 recovery is downstream of an existing State-4 value (stored after State-5/6 calls) and, when bit2 is clear, requires `FFFF8444 & 0xC0` nonzero. The two explicit `sub_2BDA6` callers are both outer-State-5 `sub_2C220` paths, so the arbitrary packet-copy writer cannot explain the first State-5 admission through its known callers. No ordinary fixed 0-to-1 E0.bit2 writer has been identified; alternate/indirect/external sources remain open. RECORD_ONLY; full flash chain NO-GO.
+
+## 2027-01-02 — E0.bit2 indexed-RMW first-seed audit
+
+Use `EVIDENCE/EL19A_FFFF82E0_BIT2_INDEXED_RMW_AND_FIRST_SEED_AUDIT_V7_2027-01-02.md` as the targeted indexed-RMW supplement to V6. Every recovered GBR=`FFFF82E0` indexed RMW effective address is E0, E1, E3, or E0+4. No positive E0.bit2 setter appears: `sub_2C0EA@0x2C0F2` is the sole listed RMW affecting bit2 and clears it via AND #0xF3; all other operations affect other bits/bytes. The first seed remains unlocated among indirect/computed, external loader/boot, retained RAM, DMA, or alternate contexts. Do not repeat direct/indexed RMW censuses. RECORD_ONLY; full flash chain NO-GO.
