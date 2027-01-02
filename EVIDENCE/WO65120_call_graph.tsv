@@ -1,5 +1,5 @@
 # WO65120 call graph and ISR/dispatcher scheduler map
-# generator_version: WO65120-CALLGRAPH-1.2.0-ADJUDICATED-R6-B08
+# generator_version: WO65120-CALLGRAPH-1.2.0-ADJUDICATED-R6-B09
 # rom_path: EVIDENCE/VERSA f501.bin
 # rom_md5: 46991697c502052752a2cabcb84c9e27
 # rom_sha256: bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a
@@ -18,8 +18,9 @@
 # data_decode_adjudication: batch04 removes non-executable BSR record words at 0x1659E and 0x165B6; see EVIDENCE/EL19A_FUNCTION_BOUNDARY_AND_BSR_DECODE_ADJUDICATION_BATCH_04_2027-01-02.md
 # R6_batch07: 41 R6 call instructions resolved; 39 fixed/event edges plus 17 sequential dispatch alternatives.
 # R6_batch08: 11 additional stack-proven R6 calls; six sub_65EBA to sub_228F0 and five sub_5293C to sub_224EC.
-# call_graph_adjudication: post-batch08 resolved edges=6412; unresolved observations=140.
+# call_graph_adjudication: post-batch09 resolved edges=6420; unresolved observations=132.
 caller	call_pc	form	callee	callee_pc	ann	instruction	note
+# R6_batch09: 8 additional stack-proven fixed-helper calls; four sub_6664A to sub_220C0 and four sub_543CC to sub_224EC.
 calculate_and_update_1C01	00059A3A	jsr_reg_ann	sub_22E10	00022E10	sub_22E10	jsr @r13 ; sub_22E10	base=00022E10
 calculate_and_update_1C01	00059A4E	jsr_reg_ann	sub_223FC	000223FC	sub_223FC	jsr @r6 ; sub_223FC	base=000223FC
 calculate_and_update_1C01	00059A82	jsr_reg_ann	sub_22E10	00022E10	sub_22E10	jsr @r13 ; sub_22E10	base=00022E10
@@ -2547,6 +2548,10 @@ sub_543CC	00054CAA	jsr_reg_ann	sub_224EC	000224EC	sub_224EC	jsr @r14 ; sub_224EC
 sub_543CC	00054CB4	jsr_reg_ann	sub_224EC	000224EC	sub_224EC	jsr @r14 ; sub_224EC	base=000224EC
 sub_543CC	00054CBE	jsr_reg_ann	sub_224EC	000224EC	sub_224EC	jsr @r14 ; sub_224EC	base=000224EC
 sub_543CC	00054CD0	jsr_reg_ann	sub_224EC	000224EC	sub_224EC	jsr @r6 ; sub_224EC	base=000224EC
+sub_543CC	00054CDA	jsr_reg_stack	sub_224EC	sub_224EC	sub_224EC	jsr @r6	R6_stack_provenance=R6 reloaded from stack slot SP+0x10 written at 054CD2 after literal sub_224EC call at 054CD0;reload=054CD8;target=sub_224EC;evidence=EVIDENCE/EL19A_R6_INDIRECT_CALL_RECONCILIATION_BATCH_09_2027-01-02.md
+sub_543CC	00054CE4	jsr_reg_stack	sub_224EC	sub_224EC	sub_224EC	jsr @r6	R6_stack_provenance=R6 reloaded from stack slot SP+0x10 written at 054CD2 after literal sub_224EC call at 054CD0;reload=054CE2;target=sub_224EC;evidence=EVIDENCE/EL19A_R6_INDIRECT_CALL_RECONCILIATION_BATCH_09_2027-01-02.md
+sub_543CC	00054CEE	jsr_reg_stack	sub_224EC	sub_224EC	sub_224EC	jsr @r6	R6_stack_provenance=R6 reloaded from stack slot SP+0x10 written at 054CD2 after literal sub_224EC call at 054CD0;reload=054CEC;target=sub_224EC;evidence=EVIDENCE/EL19A_R6_INDIRECT_CALL_RECONCILIATION_BATCH_09_2027-01-02.md
+sub_543CC	00054CF8	jsr_reg_stack	sub_224EC	sub_224EC	sub_224EC	jsr @r6	R6_stack_provenance=R6 reloaded from stack slot SP+0x10 written at 054CD2 after literal sub_224EC call at 054CD0;reload=054CF6;target=sub_224EC;evidence=EVIDENCE/EL19A_R6_INDIRECT_CALL_RECONCILIATION_BATCH_09_2027-01-02.md
 sub_543CC	00054D00	bsr_direct	sub_54D1A	00054D1A	sub_54D1A	bsr sub_54D1A	base=00054D1A
 sub_54D1A	00054DF0	jsr_reg_ann	sub_22494	00022494	sub_22494	jsr @r2 ; sub_22494	base=00022494
 sub_54D1A	00054E80	jsr_reg_ann	sub_224EC	000224EC	sub_224EC	jsr @r14 ; sub_224EC	base=000224EC
@@ -3077,14 +3082,18 @@ sub_660F2	00066184	jsr_reg_ann	sub_22494	00022494	sub_22494	jsr @r13 ; sub_22494
 sub_660F2	0006618E	jsr_reg_ann	sub_21BE4	00021BE4	sub_21BE4	jsr @r6 ; sub_21BE4	base=00021BE4
 sub_6664A	000666A4	jsr_reg_ann	sub_22180	00022180	sub_22180	jsr @r5 ; sub_22180	base=00022180
 sub_6664A	000666BA	jsr_reg_ann	sub_220C0	000220C0	sub_220C0	jsr @r6 ; sub_220C0	base=000220C0
+sub_6664A	000666C6	jsr_reg_stack	sub_220C0	sub_220C0	sub_220C0	jsr @r6	R6_stack_provenance=R6 reloaded from stack slot 0x5C+var_50 written at 0666BC after literal sub_220C0 call at 0666BA;reload=0666C2;target=sub_220C0;evidence=EVIDENCE/EL19A_R6_INDIRECT_CALL_RECONCILIATION_BATCH_09_2027-01-02.md
 sub_6664A	00066722	jsr_reg_ann	sub_22180	00022180	sub_22180	jsr @r7 ; sub_22180	base=00022180
 sub_6664A	00066754	jsr_reg_ann	sub_220C0	000220C0	sub_220C0	jsr @r6 ; sub_220C0	base=000220C0
+sub_6664A	0006675E	jsr_reg_stack	sub_220C0	sub_220C0	sub_220C0	jsr @r6	R6_stack_provenance=R6 reloaded from stack slot 0x5C+var_50 written at 066756 after literal sub_220C0 call at 066754;reload=06675C;target=sub_220C0;evidence=EVIDENCE/EL19A_R6_INDIRECT_CALL_RECONCILIATION_BATCH_09_2027-01-02.md
 sub_6664A	00066816	jsr_reg_ann	sub_22180	00022180	sub_22180	jsr @r5 ; sub_22180	base=00022180
 sub_6664A	00066828	jsr_reg_ann	sub_220C0	000220C0	sub_220C0	jsr @r6 ; sub_220C0	base=000220C0
+sub_6664A	00066834	jsr_reg_stack	sub_220C0	sub_220C0	sub_220C0	jsr @r6	R6_stack_provenance=R6 reloaded from stack slot 0x5C+var_50 written at 06682A after literal sub_220C0 call at 066828;reload=066830;target=sub_220C0;evidence=EVIDENCE/EL19A_R6_INDIRECT_CALL_RECONCILIATION_BATCH_09_2027-01-02.md
 sub_6664A	0006690C	jsr_reg_ann	sub_22180	00022180	sub_22180	jsr @r7 ; sub_22180	base=00022180
 sub_6664A	0006691E	jsr_reg_ann	sub_220C0	000220C0	sub_220C0	jsr @r5 ; sub_220C0	base=000220C0
 sub_6664A	000669C6	jsr_reg_ann	sub_22180	00022180	sub_22180	jsr @r4 ; sub_22180	base=00022180
 sub_6664A	000669D8	jsr_reg_ann	sub_220C0	000220C0	sub_220C0	jsr @r6 ; sub_220C0	base=000220C0
+sub_6664A	000669E8	jsr_reg_stack	sub_220C0	sub_220C0	sub_220C0	jsr @r6	R6_stack_provenance=R6 reloaded from stack slot 0x5C+var_50 written at 0669DA after literal sub_220C0 call at 0669D8;reload=0669E4;target=sub_220C0;evidence=EVIDENCE/EL19A_R6_INDIRECT_CALL_RECONCILIATION_BATCH_09_2027-01-02.md
 sub_66B58	00066C82	bsr_direct	sub_66C8E	00066C8E	sub_66C8E	bsr sub_66C8E	base=00066C8E
 sub_66B58	00066C86	bsr_direct	sub_66CDC	00066CDC	sub_66CDC	bsr sub_66CDC	base=00066CDC
 sub_66CDC	00066D0E	jsr_reg_ann	sub_22E7C	00022E7C	sub_22E7C	jsr @r6 ; sub_22E7C	base=00022E7C
