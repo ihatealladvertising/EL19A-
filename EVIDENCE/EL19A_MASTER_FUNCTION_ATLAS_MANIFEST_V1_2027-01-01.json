@@ -112,6 +112,12 @@
       "blob_sha": "2d4632542371f23252d6faba9a0fbcc128099190",
       "lines": 80,
       "role": "Pinned-listing proof and graph/index reconciliation for 11 additional R6 stack-proven fixed-helper callsites: six sub_65EBA -> sub_228F0 and five sub_5293C -> sub_224EC."
+    },
+    {
+      "path": "EVIDENCE/EL19A_R6_INDIRECT_CALL_RECONCILIATION_BATCH_09_2027-01-02.md",
+      "blob_sha": "3e9e1dac33d78036180a1b0c56be379206f602b2",
+      "lines": 72,
+      "role": "Pinned-listing proof and graph/index reconciliation for eight additional R6 stack-proven fixed-helper callsites: four sub_6664A -> sub_220C0 and four sub_543CC -> sub_224EC."
     }
   ],
   "metrology_prior_inputs": [
@@ -435,18 +441,24 @@
       "blob_sha": "2d4632542371f23252d6faba9a0fbcc128099190",
       "lines": 80,
       "role": "Target-proven bounded R6 indirect-call reconciliation batch 08."
+    },
+    {
+      "path": "EVIDENCE/EL19A_R6_INDIRECT_CALL_RECONCILIATION_BATCH_09_2027-01-02.md",
+      "blob_sha": "3e9e1dac33d78036180a1b0c56be379206f602b2",
+      "lines": 72,
+      "role": "Target-proven bounded R6 indirect-call reconciliation batch 09."
     }
   ],
   "correlation_counts": {
     "target_function_entry_candidates": 1878,
     "call_summary_rows": 2068,
     "entries_without_exact_summary_label_join": 13,
-    "resolved_static_call_edges": 6412,
-    "unresolved_indirect_call_observations": 140,
+    "resolved_static_call_edges": 6420,
+    "unresolved_indirect_call_observations": 132,
     "isr_vector_edges": 279,
     "dispatch_targets": 209,
     "base_relationship_graph_edges": 10711,
-    "nodes": 7864,
+    "nodes": 7856,
     "rom_access_edges": 1053,
     "ram_access_edges": 22577,
     "total_access_edges": 23630,
@@ -649,7 +661,7 @@
       ]
     },
     "master_relationship_graph": {
-      "blob_sha": "f4fe69c9d467c1707ec5ad7c93286097e2d70c0c",
+      "blob_sha": "01f947e494e79abc7079a4aaa768ed82746802f1",
       "rows": 10711,
       "unique_edge_ids": 10711,
       "populated_endpoint_rows": 10711,
@@ -662,7 +674,7 @@
         "R": 1880,
         "Z": 1769,
         "C": 6260,
-        "U": 140,
+        "U": 132,
         "I": 281,
         "D": 25,
         "T": 2,
@@ -673,7 +685,7 @@
         "ABT": 3,
         "ATU": 124,
         "OWN": 1,
-        "R6JSR": 50,
+        "R6JSR": 58,
         "R6TBL": 17,
         "FIXEDJSR": 22,
         "BSRF": 1
@@ -685,7 +697,7 @@
       "callback_slot_target_edges": 184,
       "callback_table_word_nodes": 62,
       "callback_table_owner_nodes": 2,
-      "notes": "The graph retains the two distinct sequential callback sweeps (184 invocation edges and 184 slot-to-target edges). R6 batches 07–08 now account for 50 fixed/event stack-proven call edges and 17 bounded sequential-table alternatives; batch08 replaces 11 unresolved call edges with exact stack-proven helper targets. The remaining 32 R6 and 108 non-R6 observations remain unresolved; no function extent or semantic identity is promoted."
+      "notes": "The graph retains the two distinct sequential callback sweeps (184 invocation edges and 184 slot-to-target edges). R6 batches 07–09 account for 58 fixed-helper/event stack-proven edges and 17 bounded sequential-table alternatives; batch09 replaces eight unresolved call edges with exact stack-proven helper targets. The remaining 24 R6 and 108 non-R6 observations remain unresolved; no function extent or semantic identity is promoted."
     },
     "bounded_access_reattribution": {
       "date": "2027-01-02",
@@ -721,13 +733,13 @@
     "function_summary_reconciliation": {
       "summary_rows": 2068,
       "graph_summary_mismatches": 0,
-      "call_graph_outgoing_edges": 6412,
-      "call_graph_incoming_edges": 6412,
+      "call_graph_outgoing_edges": 6420,
+      "call_graph_incoming_edges": 6420,
       "exact_shared_labels": 1865,
       "index_only_labels": 13,
       "summary_only_labels": 203,
       "function_index_summary_count_mismatches": 0,
-      "notes": "Summary reconciled from 6,412 resolved call-target edges including fixed-helper stack-proven calls, event dispatch, sequential callback alternatives, and the eleven batch08 R6 fixed-helper resolutions. Summary-only labels include callback-table targets and internal code labels; they are not blanket function promotions."
+      "notes": "Summary reconciled from 6,420 resolved call-target edges including fixed-helper stack-proven calls, event dispatch, sequential callback alternatives, and the eight batch09 R6 fixed-helper resolutions. Summary-only labels include callback-table targets and internal code labels; they are not blanket function promotions."
     },
     "full_function_census_complete": false,
     "z17_child_to_dtc_mapping_complete": false,
@@ -1323,6 +1335,41 @@
       "full_function_census_complete": false,
       "runtime_invocation_proven": false,
       "notes": "Static target identity established by literal helper pointer saved in the JSR delay slot and reloaded from [SP] before each indirect call. Branch feasibility and runtime invocation remain unproven."
+    },
+    "r6_indirect_call_reconciliation_batch_09": {
+      "status": "COMPLETE",
+      "report_blob_sha": "3e9e1dac33d78036180a1b0c56be379206f602b2",
+      "report_lines": 72,
+      "pinned_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+      "callsites_resolved": 8,
+      "caller_target_groups": {
+        "sub_6664A": "4 calls -> sub_220C0",
+        "sub_543CC": "4 calls -> sub_224EC"
+      },
+      "unresolved_observations_removed": 8,
+      "resolved_call_graph_rows": 6420,
+      "unresolved_rows": 132,
+      "remaining_r6_observations": 24,
+      "remaining_non_r6_observations": 108,
+      "function_index_rows": 1878,
+      "node_index_rows": 7856,
+      "relationship_rows": 10711,
+      "summary_rows": 2068,
+      "summary_mismatches": 0,
+      "function_index_count_mismatches": 0,
+      "dangling_node_references": 0,
+      "duplicate_node_ids": 0,
+      "duplicate_edge_ids": 0,
+      "key_function_counts": {
+        "sub_6664A_calls_out": 14,
+        "sub_543CC_calls_out": 62,
+        "sub_220C0_calls_in": 67,
+        "sub_224EC_calls_in": 641
+      },
+      "function_extents_changed": false,
+      "full_function_census_complete": false,
+      "runtime_invocation_proven": false,
+      "notes": "Each target is statically proved from the literal helper load, JSR delay-slot stack save, and per-site R6 reload: sub_6664A uses stack frame slot 0x5C+var_50; sub_543CC uses [SP+0x10]. Conditional branch execution and runtime invocation remain unproven."
     }
   },
   "patent_sources": [
